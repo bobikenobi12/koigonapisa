@@ -2,60 +2,60 @@
 
 Drafts only. The owner sends every message; nothing goes out without his go (`../plan.md`).
 
-| File | For | Hook |
+**Approach (26.12.2026):** lead with one concrete, striking case in the first two lines; one ask;
+short. No „безплатен“, no open source, CC0 or Lean in the opening; „неработеща препратка“, never
+„мъртва“; „проблем“, never „находка“. Never call a reference illegal or a scandal: the facts are the
+hook. The right-of-reply letter (08) stays factual, with no marketing tone.
+
+| File | For | Case it leads with |
 |---|---|---|
-| [01-press-release.bg.md](01-press-release.bg.md) | Press release under embargo to 10.01.2027, 10:00 | ЗДвП |
-| [02-pitch-editor.bg.md](02-pitch-editor.bg.md) | A short pitch to an anchor or editor | ЗДвП |
-| [03-deans.bg.md](03-deans.bg.md) | Deans of law faculties: guest lecture, student review event, seminar material | СК |
-| [04-bar.bg.md](04-bar.bg.md) | ВАдвС and the regional bar councils: lawyer verifiers | ЗДвП |
-| [05-committees.bg.md](05-committees.bg.md) | Standing committees of the Народно събрание: the per-committee cleanup list (#70) | one from the committee's own list |
-| [06-ngo.bg.md](06-ngo.bg.md) | NGO partnership note | СК or ЗДвП |
-| [07-international.en.md](07-international.en.md) | International Lean and legal-tech community (English) | ЗДвП |
-| [08-right-of-reply.bg.md](08-right-of-reply.bg.md) | Right of reply to an institution before anything names it | the findings that name it |
+| [01-press-release.bg.md](01-press-release.bg.md) | Press release under embargo to 10.01.2027, 10:00 | ЗЗ чл. 213б: a 1000-лв. fine for points that do not exist |
+| [02-pitch-editor.bg.md](02-pitch-editor.bg.md) | A short pitch to an anchor or editor | ЗЗ, or the one closest to the desk |
+| [03-deans.bg.md](03-deans.bg.md) | Deans of law faculties: guest lecture, review evening | СК чл. 106 (or НПК чл. 239) |
+| [04-bar.bg.md](04-bar.bg.md) | ВАдвС and the regional bar councils: lawyer reviewers | ЗДвП чл. 189е |
+| [05-committees.bg.md](05-committees.bg.md) | Standing committees: the per-committee list (#70) | one from the committee's own list |
+| [06-ngo.bg.md](06-ngo.bg.md) | NGO partnership note | ЗЗДН § 3, or the one nearest the field |
+| [07-international.en.md](07-international.en.md) | International Lean and legal-tech community (English) | ДОПК чл. 278д: a dropped letter in the gazette |
+| [08-right-of-reply.bg.md](08-right-of-reply.bg.md) | Right of reply before anything names an institution | the problems that name it |
 
-## The two hooks
+## The cases
 
-Both are live on the site, at tier „Вероятно“, and were checked against the ДВ text on 16.12.2026
-(`data/review/ai/zdvp.jsonl`, `data/review/ai/sk.jsonl`, verdict `holds`). Neither is confirmed by a
-lawyer yet. No finding on the site is „Потвърдено от юрист“ today (`data/export.json`:
-`proven: 0`).
+All at tier „Вероятно“ and live on the site; each was checked against the ДВ pages it links to on
+26.12.2026. None is confirmed by a lawyer (`data/export.json`: `proven: 0`).
 
-1. **ЗДвП** – [zdvp-chl-189e-al-13--r4](https://koigonapisa.bg/nahodka/zdvp-chl-189e-al-13--r4).
-   Чл. 189е, ал. 13 (in force from 01.01.2019, ДВ, бр. 105 от 2018 г.) applies „чл. 189, ал. 1 – 3
-   и ал. 13 – 16“. Чл. 189, ал. 13 („Не подлежат на обжалване наказателни постановления и
-   електронни фишове, с които е наложена глоба до 50 лв. включително.“) was declared
-   unconstitutional by Решение № 1 от 1 март 2012 г. по к. д. № 10/2011 (ДВ, бр. 20 от 2012 г.).
-   The range endpoint is named in the text, so it keeps its tier (`docs/METHODOLOGY.md`, „Ranges“).
-   Lead committee: Транспорт и съобщения (3808).
-2. **СК** – [sk-chl-106-al-1-t-1--r7](https://koigonapisa.bg/nahodka/sk-chl-106-al-1-t-1--r7).
-   Чл. 106, ал. 1, т. 1 (grounds to end an adoption) cites „чл. 82, ал. 1, т. 1“. Since ДВ, бр. 106
-   от 2023 г. (§ 6), чл. 82, ал. 1 has a new text without points, so т. 1 no longer exists.
-   Lead committee: Правни въпроси (3816).
+| Case | Problem | Lead committee (check /komisii) |
+|---|---|---|
+| ЗЗ чл. 213б, ал. 1 → чл. 49, ал. 1, т. 1, 4, 7, 10 (ал. 1 has no points since ДВ, бр. 1/2014) | [zz-chl-213b-al-1--r1](https://koigonapisa.bg/nahodka/zz-chl-213b-al-1--r1) | 3806 (name: /komisii) |
+| ЗДвП чл. 189е, ал. 13 → чл. 189, ал. 13 (КС, ДВ, бр. 20/2012) | [zdvp-chl-189e-al-13--r4](https://koigonapisa.bg/nahodka/zdvp-chl-189e-al-13--r4) | 3808 (Транспорт и съобщения) |
+| ДОПК чл. 278д, ал. 1 → чл. 143¹¹ (never existed; ДВ, бр. 100/2022 dropped „я“) | [dopk-chl-278d-al-1--r2](https://koigonapisa.bg/nahodka/dopk-chl-278d-al-1--r2) | 3793 (name: /komisii) |
+| ЗЗЛД чл. 85, ал. 2 → чл. 25з, ал. 2 (КС, ДВ, бр. 93/2019; ал. 2 amended again in ДВ, бр. 11/2023) | [zzld-chl-85-al-2--r17](https://koigonapisa.bg/nahodka/zzld-chl-85-al-2--r17) | see /komisii |
+| ИК чл. 14, ал. 3 → чл. 14, ал. 5 (repealed, ДВ, бр. 71/2026) | [ik-chl-14-al-3--r5](https://koigonapisa.bg/nahodka/ik-chl-14-al-3--r5) | Правни въпроси |
+| СК чл. 106, ал. 1, т. 1 → чл. 82, ал. 1, т. 1 (no points since ДВ, бр. 106/2023) | [sk-chl-106-al-1-t-1--r7](https://koigonapisa.bg/nahodka/sk-chl-106-al-1-t-1--r7) | Правни въпроси |
+| НПК чл. 239, ал. 6 → ал. 3 (renumbered, ДВ, бр. 98/2020) | [npk-chl-239-al-6--r1](https://koigonapisa.bg/nahodka/npk-chl-239-al-6--r1) | Правни въпроси |
+| ЗЗДН § 3 ЗР → чл. 5, ал. 1, т. 5 и 6 (renumbered, ДВ, бр. 66/2023) | [zzdn-zr-par-3--r1](https://koigonapisa.bg/nahodka/zzdn-zr-par-3--r1) | see /komisii |
 
 What „Вероятно“ means, in one sentence for every template: *машинно проверено и сверено с
-Държавен вестник, но още непотвърдено от юрист.* (`docs/METHODOLOGY.md` § 4; README.)
+Държавен вестник, но още непотвърдено от юрист.*
 
-## Figures (data as of 19.12.2026, release `export-2026-12-19-50956072191`)
+## Figures (data as of 19.12.2026)
 
-Re-read `data/export.json` and README.md on main the day before sending, and update every number.
+Re-read `data/export.json` and the home page the day before sending. The data moves to ~05.01.2027
+on 04.01 (#182).
 
-| | 49 acts checked by hand | 291 laws built automatically | Together |
+| | 49 curated acts (the site's headline) | 329 acts built automatically | Together |
 |---|---:|---:|---:|
-| Acts | 49 | 291 | 340 |
-| References | 62 522 | 88 852 | 151 374 |
-| „Вероятно“ | 190 (in 38 acts) | 371 (checked against ДВ by AI) | 561 |
-| „За проверка“ (not counted) | 106 | 114 | 220 |
+| Acts | 49 | 329 | 378 |
+| References | 62 545 | 100 697 | 163 242 |
+| „Вероятно“ | 190 | 484 (checked against ДВ by AI) | 674 |
+| „За проверка“ (not counted) | 106 | 137 | 243 |
 | „Потвърдено от юрист“ | 0 | 0 | 0 |
 
-For the 49 acts only: median time broken 7,5 years; 81 broken for over 10 years; the oldest 25,5
-years. LLM benchmark (README, `apps/web/bench/results.md`): Claude Opus 5.5 alone answered 36% of
-174 citations correctly; with the `check_citation` tool, 100%.
+Curated acts only: median time not working 7,5 years; 81 for over 10 years. Lead with „190 в 49
+акта“; use 674 only with „заедно с автоматично изградените актове“.
 
 ## Before sending any template
 
 - Swap the placeholders `[…]`. The sender's name and address are the owner's.
-- The site is on https://koigonapisa.bg; zakon.alethialabs.io redirects there.
-- `/za-yuristi` is being built in another lane. Until it is live, point to `/pregled`.
-- Check the hook is still on the site and still „Вероятно“ or better. If a lawyer has confirmed it,
-  say „потвърдено от юрист“ instead and drop the tier sentence.
-- If the message names an institution, the right-of-reply letter (08) must have gone out first.
+- Check the case is still on the site and still „Вероятно“ or better. If a lawyer has confirmed
+  it, say „потвърдено от юрист“ instead and drop the tier sentence.
+- If the message names an institution's act, the right-of-reply letter (08) must have gone first.
