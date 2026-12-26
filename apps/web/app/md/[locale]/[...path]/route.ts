@@ -2,19 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getAct, getFinding, getIndex } from "@/lib/data";
+import { isIsoDate } from "@/lib/legal/timeline";
 import { actMarkdown, findingMarkdown, provisionMarkdown } from "@/lib/markdown";
 import type { Lang } from "@/lib/trust";
 
 /**
  * Markdown twins. Public URLs (`/akt/zpp.md`, `/en/nahodka/{id}.md`) are rewritten here by
- * proxy.ts; see lib/md-route.ts.
+ * proxy.ts; see lib/md-route.ts. A provision's twin takes `?den=YYYY-MM-DD` (the text in force that
+ * day), as its page does; an act's twin is always on the export's day.
  */
 // Per request, cached by the CDN (proxy.ts), like the unit pages: no ISR writes.
 export const dynamic = "force-dynamic";
 
 const md = (body: string) => new Response(body, { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
 
-export async function GET(_req: Request, { params }: { params: Promise<{ locale: string; path: string[] }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ locale: string; path: string[] }> }) {
   const { locale, path } = await params;
   const lang: Lang = locale === "en" ? "en" : "bg";
   const index = getIndex();
@@ -28,7 +30,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     const act = getAct(first);
     if (act && rest.length === 0) return md(actMarkdown(act, lang, opts));
     const unit = act?.units.find((u) => u.slug === rest.join("/"));
-    if (act && unit) return md(provisionMarkdown(act, unit, lang, opts));
+    if (act && unit) {
+      const den = new URL(req.url).searchParams.get("den");
+      return md(provisionMarkdown(act, unit, lang, isIsoDate(den) ? { ...opts, asOf: den } : opts));
+    }
   }
   return new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

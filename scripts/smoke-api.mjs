@@ -134,6 +134,8 @@ const schema = await get("/api/v1/schema.json");
 ok(schema.json?.$defs?.Act && schema.json?.$defs?.Finding, "/api/v1/schema.json has the export contract");
 const md = await get(`/akt/${slug}.md`);
 ok(md.status === 200 && /text\/markdown/.test(md.headers.get("content-type") ?? "") && md.text.includes(curated[0].short), `/akt/${slug}.md: Markdown twin`, md.status);
+const mdDay = await get("/akt/zzd/chl-45/al-2.md?den=2010-01-01");
+ok(mdDay.status === 200 && mdDay.text.includes("Текст към 2010-01-01"), "provision twin on a day (?den=)", mdDay.text.slice(0, 200));
 const llms = await get("/llms.txt");
 ok(llms.status === 200 && llms.text.includes(`${totals.acts} acts, ${totals.references} references`) && llms.text.includes("## Machine interfaces"), "/llms.txt: totals and interfaces");
 ok(!/\.md\):\s+—/.test(llms.text), "/llms.txt: no empty act descriptions");

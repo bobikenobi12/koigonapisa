@@ -169,7 +169,7 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   );
   out.push(`- [Check a citation](${SITE_URL}/api/v1/check?q=чл.+78а+от+ГПК&date=2025-01-15) and POST ${SITE_URL}/api/v1/check-decree {"text": "…"} for a whole penalty decree`);
   out.push(`- Full text of an act on a date: ${SITE_URL}/akt/<act>/tekst?den=YYYY-MM-DD; what one ДВ issue changed: ${SITE_URL}/akt/<act>/izmenenia/<year>-<number>`);
-  out.push(`- [JSON Schema](${SITE_URL}/api/v1/schema.json)`, `- Markdown twin of any page: append \`.md\` (e.g. ${SITE_URL}/akt/${acts[0]?.summary.slug ?? "zpp"}.md)`);
+  out.push(`- [JSON Schema](${SITE_URL}/api/v1/schema.json)`, `- Markdown twin of an act, provision or finding page: append \`.md\` (e.g. ${SITE_URL}/akt/${acts[0]?.summary.slug ?? "zpp"}.md; a provision's twin takes ?den=YYYY-MM-DD)`);
   out.push(`- [Full text for LLMs](${SITE_URL}/llms-full.txt)`);
   out.push("", "## Acts", "");
   for (const a of acts) {
