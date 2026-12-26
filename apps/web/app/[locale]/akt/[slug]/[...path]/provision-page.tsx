@@ -9,7 +9,6 @@ import { DayScope } from "@/components/day";
 import { DayPicker } from "@/components/day-picker";
 import { Inspector } from "@/components/inspector";
 import { Container, JsonLd } from "@/components/marks";
-import { Scrubber } from "@/components/scrubber";
 import { Link } from "@/i18n/navigation";
 import { getAct, getIndex } from "@/lib/data";
 import { readerHrefOf } from "@/lib/reader-html";
@@ -18,7 +17,7 @@ import { pageMeta } from "@/lib/meta";
 import { versionAt } from "@/lib/legal/timeline";
 import { slugAlias } from "@/lib/slug-alias";
 import type { Lang } from "@/lib/trust";
-import { actTitle, findingsUnder, refsUnder, scrubberLabels, stopsForAct, targetHrefs, targetsFor, unitsUnder } from "@/lib/view";
+import { actTitle, findingsUnder, refsUnder, stopsForAct, targetHrefs, targetsFor, unitsUnder } from "@/lib/view";
 
 /**
  * A provision's page for one day, drawn on the server. Two routes draw it, both kept in Next's page
@@ -55,7 +54,6 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
   const lang = locale as Lang;
   const index = getIndex();
   const tf = await getTranslations("finding");
-  const ts = await getTranslations("scrubber");
   const tr = await getTranslations("review");
   const tread = await getTranslations("reader");
   const references = refsUnder(act, units);
@@ -144,7 +142,6 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
           <Link className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/pregled?target=${encodeURIComponent(`${slug}/${unitSlug}`)}`}>{tr("action")}</Link>
         </p>
       </Container>
-      <Scrubber stops={stops} lang={lang} labels={scrubberLabels(ts)} />
     </DayScope>
   );
 }

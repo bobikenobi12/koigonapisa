@@ -13,7 +13,7 @@ Container Apps environment as production, running the very image production will
 | Accounts store | `ACCOUNTS_REPO` + token | none: sign-up and passkeys are off (staging must never write to the real accounts repository) |
 | Lawyer review, КЕП | on | off: no `LAWYER_SECRET`, no `KEP_GATEWAY_*` (the gateway answers only to production) |
 | Review issues | `GITHUB_REVIEW_TOKEN` | none (staging must not file issues on the real repository) |
-| Donations | off unless `SUPPORT_ENABLED=1` | off (never set) |
+| Donations | on when `SUPPORT_STRIPE_LINK` (Payment Link URL) or `SUPPORT_GITHUB_SPONSORS=1` is set | off (never set) |
 
 Staging has no secrets at all, so nothing needs rotating or copying; its non-secret env is
 `SITE_NOINDEX=1`, `GITHUB_REVIEW_REPO`, `LAWYER_MAIL_FROM`, `REVIEW_NOTIFY_TO`.

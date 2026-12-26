@@ -5,11 +5,10 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/marks";
-import { SupportForm } from "@/components/support-form";
-import { loadSupporters, stripeReady, supportEnabled, TIERS } from "@/lib/support";
+import { GITHUB_SPONSORS_URL, githubSponsors, stripeLink, supportEnabled } from "@/lib/support";
 import { pageMeta } from "@/lib/meta";
 
-/** Rendered per request so "payments open" follows the key; Stripe reads are still cached hourly. */
+/** Rendered per request so the page follows the env switches. */
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,114 +18,29 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMeta({ title: t("title"), description: t("lede"), path: "/podkrepa" });
 }
 
-const TIER_KEYS = ["supporter", "sponsor", "principal"] as const;
-const PAYS = ["pays1", "pays2", "pays3", "pays4", "pays5"] as const;
-const NOT = ["not1", "not2", "not3", "not4"] as const;
-
 export default async function Support({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!supportEnabled()) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("pages.support");
-  const open = stripeReady();
-  const supporters = await loadSupporters();
-  const eur = (n: number) => `${n.toLocaleString("bg-BG")} €`;
+  const card = stripeLink();
 
   return (
     <Container className="pt-4 pb-16 md:pt-6">
       <h1 className="max-w-3xl t-title">{t("title")}</h1>
-
-      <div className="mt-6 grid max-w-5xl gap-10 md:grid-cols-[1.1fr_1fr]">
-        <section aria-labelledby="people-h">
-          <h2 id="people-h" className="t-heading mb-5">{t("peopleTitle")}</h2>
-          <SupportForm
-            open={open}
-            labels={{
-              once: t("once"),
-              monthly: t("monthly"),
-              amount: t("amount"),
-              other: t("other"),
-              give: t("give"),
-              giveMonthly: t("giveMonthly"),
-              busy: t("busy"),
-              errorAmount: t("errorAmount"),
-              errorStripe: t("errorStripe"),
-              closed: t("closed"),
-              choose: t("choose"),
-            }}
-          />
-          <p className="mt-3 text-[12.5px] text-text-tertiary">{t("stripeNote")}</p>
-        </section>
-
-        <section aria-labelledby="pays-h">
-          <h2 id="pays-h" className="text-[17px] font-medium tracking-tight">{t("paysEyebrow")}</h2>
-          <ul className="mt-4 space-y-2.5 text-[14px]">
-            {PAYS.map((k) => (
-              <li key={k} className="flex gap-3">
-                <span aria-hidden="true" className="text-text-tertiary">—</span>
-                <span>{t(k)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-5">
-            <h2 className="text-[17px] font-medium tracking-tight">{t("notEyebrow")}</h2>
-            <ul className="mt-3 space-y-2 text-[14px]">
-              {NOT.map((k) => (
-                <li key={k}>{t(k)}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      <p className="mt-3 max-w-2xl text-[17px] text-text-secondary">{t("lede")}</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        {card ? (
+          <a href={card} className="ui-btn ui-btn--primary ui-btn--lg" rel="noopener">
+            {t("card")}
+          </a>
+        ) : null}
+        {githubSponsors() ? (
+          <a href={GITHUB_SPONSORS_URL} className={`ui-btn ui-btn--lg ${card ? "" : "ui-btn--primary"}`} rel="noopener">
+            {t("github")}
+          </a>
+        ) : null}
       </div>
-
-      <section className="mt-20 max-w-5xl" aria-labelledby="org-h">
-        <h2 id="org-h" className="t-heading">{t("orgTitle")}</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {TIER_KEYS.map((k) => (
-            <article key={k} className={`mc-panel flex flex-col p-6 ${k === "principal" ? "border-[var(--ink)]" : ""}`}>
-              <h3 className="text-[17px] tracking-tight">{t(`${k}Name`)}</h3>
-              <p className="mt-2 font-mono text-[22px] tabular">
-                {eur(TIERS[k].eur)}
-                <span className="ml-1.5 text-[13px] text-text-tertiary">{TIERS[k].yearly ? t("perYear") : t("onceOff")}</span>
-              </p>
-              <ul className="mt-4 flex-1 space-y-2 text-[13.5px] text-text-secondary">
-                {(t.raw(`${k}Gets`) as string[]).map((g) => (
-                  <li key={g} className="flex gap-2">
-                    <span aria-hidden="true">·</span>
-                    <span>{g}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6">
-                <a
-                  href={`https://github.com/bobikenobi12/koigonapisa/issues/new?title=${encodeURIComponent(`Организация: ${t(`${k}Name`)}`)}`}
-                  className="ui-btn"
-                  rel="noopener"
-                >
-                  {t("tierPay")}
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p className="mt-4 max-w-3xl text-[13px] text-text-secondary">{t("invoice")}</p>
-      </section>
-
-      <section className="mt-20 max-w-5xl" aria-labelledby="thanks-h">
-        <h2 id="thanks-h" className="text-[17px] font-medium tracking-tight">{t("thanksEyebrow")}</h2>
-        {supporters.length === 0 ? (
-          <p className="mt-3 text-[14px] text-text-secondary">{t("thanksEmpty")}</p>
-        ) : (
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-            {supporters.map((s) => (
-              <li key={s.name} className={s.plan === "sponsor" || s.plan === "principal" ? "font-medium" : ""}>
-                {s.name}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-3 text-[12.5px] text-text-tertiary">{t("thanksNote")}</p>
-      </section>
     </Container>
   );
 }

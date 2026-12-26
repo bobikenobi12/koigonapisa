@@ -32,6 +32,28 @@ function isTyping(el: EventTarget | null): boolean {
   return tag === "INPUT" && (el as HTMLInputElement).type !== "range";
 }
 
+/** ←/→ step one ДВ issue, Shift+←/→ one year, anywhere on the page except while typing. */
+export function useIssueKeys(stops: Stop[]) {
+  const { day, setDay } = useDay();
+  const dayRef = useRef(day);
+  useEffect(() => {
+    dayRef.current = day;
+  }, [day]);
+
+  useEffect(() => {
+    if (!stops.length) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.altKey || e.metaKey || e.ctrlKey || isTyping(e.target)) return;
+      if (e.target instanceof HTMLInputElement && e.target.type === "range") return; // the scrubber's own handler
+      e.preventDefault();
+      setDay(stepStop(stops, dayRef.current, e.key === "ArrowRight" ? 1 : -1, e.shiftKey).day);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [stops, setDay]);
+}
+
 /**
  * Bottom-docked time-travel scrubber over ДВ issues. Snaps to `stops`; ←/→ step one issue,
  * Shift+←/→ one year. Writes `?den=` without a server round trip.
@@ -40,22 +62,7 @@ export function Scrubber({ stops, lang, labels }: { stops: Stop[]; lang: Lang; l
   const { day, asOf, setDay } = useDay();
   const idx = stopIndexAt(stops, day);
   const current = stops[idx];
-  const dayRef = useRef(day);
-  useEffect(() => {
-    dayRef.current = day;
-  }, [day]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      if (e.altKey || e.metaKey || e.ctrlKey || isTyping(e.target)) return;
-      if (e.target instanceof HTMLInputElement && e.target.type === "range") return; // handled below
-      e.preventDefault();
-      setDay(stepStop(stops, dayRef.current, e.key === "ArrowRight" ? 1 : -1, e.shiftKey).day);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [stops, setDay]);
+  useIssueKeys(stops);
 
   const onRangeKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;

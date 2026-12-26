@@ -150,7 +150,7 @@ no fill, sentence case.
   offers „Търсене в текстовете“ for the words typed. Keyboard: ↑/↓ move, Enter opens, Esc
   closes and returns focus. Without JavaScript the button is a link to /tarsene.
 - **Footer**: one row of secondary links (За проекта, Поправки, Преглед, Подкрепа
-  only with `SUPPORT_ENABLED=1`, API, За AI, изходен код, контакт) and the credit „Борислав Борисов в партньорство с“ followed by the Alethia Labs lockup. No columns.
+  only when `SUPPORT_STRIPE_LINK` or `SUPPORT_GITHUB_SPONSORS=1` is set, API, За AI, изходен код, контакт) and the credit „Борислав Борисов в партньорство с“ followed by the Alethia Labs lockup. No columns.
 - **„За юристи“** (the lawyer-verification flow) follows „Проверка“ in the bar.
 
 ## Patterns
@@ -266,9 +266,9 @@ into letters).
 ## Time machine
 
 Every act and provision page can be seen as it stood on a chosen day: `?den=ГГГГ-ММ-ДД`. The
-control is in the detail toolbar: a date field with the previous/next ДВ issue and „Днес“. The
-slim bar at the bottom of the screen stays for stepping issue by issue. Links from those pages
-carry the day along.
+control is in the detail toolbar: a date field with the previous/next ДВ issue and „Днес“; ←/→
+step one issue, Shift+←/→ one year. Act and provision pages show only that control; the slim bar
+at the bottom of the screen stays on the problem page. Links from those pages carry the day along.
 
 ## Filters and query parameters
 
@@ -317,7 +317,7 @@ link from before the redo keeps working.
 | `/vklyuchete-se` | **Merged** into /za-proekta (26.12) | 308 → `/za-proekta#zadachi`. It was reachable only from the footer and repeated /danni (API, MCP, llms.txt) and join.txt (the steps). |
 | `/prinos` | **Merged** (into /vklyuchete-se, now /za-proekta) | 308 → `/za-proekta#zadachi`. |
 | `/profil`, `/vhod` | **Removed** (26.12): the profile is a dialog in the top bar | 308 → `/#profil`, which opens it. `/za-yuristi/vhod` (КЕП) stays a page. |
-| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless `SUPPORT_ENABLED=1` | Donations off since 25.12.2026 |
+| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless `SUPPORT_STRIPE_LINK` or `SUPPORT_GITHUB_SPONSORS=1` | Two outbound links (Stripe Payment Link, GitHub Sponsors); money to Borislav Borisov personally |
 | `/za-ai` | Already a 308 to `/danni#ai` | Moves to the redirect table in `lib/redirects.ts`. |
 | `/labirint` | Removed in #146 | Its 308s stay. |
 

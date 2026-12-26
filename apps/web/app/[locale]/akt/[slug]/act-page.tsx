@@ -8,7 +8,6 @@ import { ActFindings, ActTree, TimelineStrip } from "@/components/act-server";
 import { DayLink, DayScope } from "@/components/day";
 import { DayPicker } from "@/components/day-picker";
 import { Container, JsonLd, TierMark } from "@/components/marks";
-import { Scrubber } from "@/components/scrubber";
 import { Link } from "@/i18n/navigation";
 import { DELIBERATE_RULE, actHeadline } from "@/lib/buckets";
 import { getAct, getConsolidation, getIndex } from "@/lib/data";
@@ -16,7 +15,7 @@ import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import type { Lang } from "@/lib/trust";
 import { effectiveDays, slimAct } from "@/lib/slim";
-import { actTitle, scrubberLabels, stopsForAct, targetsFor } from "@/lib/view";
+import { actTitle, stopsForAct, targetsFor } from "@/lib/view";
 
 /**
  * An act's page for one day: the problems, the tree and the timeline arrive as HTML and the browser
@@ -49,7 +48,6 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
   const t = await getTranslations("act");
   const tt = await getTranslations("tier");
   const tkind = await getTranslations("actKind");
-  const ts = await getTranslations("scrubber");
   const tr = await getTranslations("review");
   const index = getIndex();
   const day = chosen ?? index.asOf;
@@ -133,8 +131,11 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
             </div>
           </dl>
           {k ? (
-            <details className="mt-1 t-label text-text-secondary" data-kernel-checked={k.checked}>
-              <summary className="inline-flex min-h-8 cursor-pointer items-center hover:text-text-primary">{t("kernelSummary")}</summary>
+            <details className="group mt-1 t-label text-text-secondary" data-kernel-checked={k.checked}>
+              <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 hover:text-text-primary [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="text-text-tertiary transition-transform group-open:rotate-90">›</span>
+                {t("kernelSummary")}
+              </summary>
               <div className="mt-1 max-w-3xl space-y-1">
                 <p>{t("kernel", { checked: k.checked, date: formatDate(k.asOf, lang), ok: k.ok, defect: k.defect, inactive: k.inactive })}</p>
                 {k.outOfScope ? <p>{t("kernelScope", { count: k.outOfScope })}</p> : null}
@@ -219,7 +220,6 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
           <span className="ml-auto font-mono text-text-tertiary">{SITE_URL.replace(/^https?:\/\//, "")}/akt/{slug}</span>
         </p>
       </Container>
-      <Scrubber stops={stops} lang={lang} labels={scrubberLabels(ts)} />
     </DayScope>
   );
 }

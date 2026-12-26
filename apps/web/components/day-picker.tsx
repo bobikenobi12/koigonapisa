@@ -9,16 +9,19 @@ import { formatDv } from "@/lib/format";
 import { stepStop, stopIndexAt, type Stop } from "@/lib/legal/timeline";
 import type { Lang } from "@/lib/trust";
 import { useDay } from "./day";
+import { useIssueKeys } from "./scrubber";
 
 /**
  * The time machine as a first-class control (#146, docs/DESIGN.md „Time machine“): under an act's
  * or a provision's title, a date field, the previous and next ДВ issue, and back to the data date.
- * It writes `?den=` like the bar at the bottom, so both move together.
+ * It writes `?den=`. On these pages it is the only date control (the bottom bar is not shown),
+ * so it also takes the bar's keys: ←/→ one issue, Shift+←/→ one year.
  */
 export function DayPicker({ stops, lang }: { stops: Stop[]; lang: Lang }) {
   const t = useTranslations("act");
   const ts = useTranslations("scrubber");
   const { day, asOf, setDay } = useDay();
+  useIssueKeys(stops);
   const current = stops.length ? stops[stopIndexAt(stops, day)] : undefined;
   const first = stops[0]?.day;
   const btn = "ui-btn w-8 px-0 disabled:opacity-40";

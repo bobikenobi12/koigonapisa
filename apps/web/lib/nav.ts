@@ -40,7 +40,7 @@ export const PLACES: Place[] = [
   { key: "about", href: "/za-proekta" },
   { key: "corrections", href: "/popravki" },
   { key: "review", href: "/pregled" },
-  // donations: off unless SUPPORT_ENABLED=1 (lib/support.ts)
+  // donations: only when a link is configured (lib/support.ts)
   { key: "support", href: "/podkrepa", when: supportEnabled },
   // accounts (lib/accounts.ts): no place; the avatar in the bar opens a dialog (components/account/account-menu.tsx)
   // the forum (lib/forum.ts), only when it is switched on at build time
