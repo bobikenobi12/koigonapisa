@@ -22,7 +22,7 @@ export function CopyButton({ text, label, done, failed }: { text: string; label:
     <button
       type="button"
       onClick={onClick}
-      className="ui-btn"
+      className="ui-btn relative"
     >
       {state === "done" ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
       <span>{label}</span>
