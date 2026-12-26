@@ -60,7 +60,7 @@ export default async function CorrectionsPage({ params }: { params: Params }) {
                     </span>
                   ))}
                   {" · "}
-                  {t("test")} <a href={testUrl(c.test)} className="mc-link font-mono text-[12px]" rel="noopener">{c.test}</a>
+                  {t("test")} <a href={testUrl(c.test)} className="mc-link break-all font-mono text-[12px]" rel="noopener">{c.test}</a>
                 </p>
               </div>
             </details>
