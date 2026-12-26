@@ -126,7 +126,7 @@ const examples = picks.map((p, i) => {
   const cause = f.brokenSince?.cause;
   let receipt;
   let receiptDate = "";
-  if (cause?.ruling) [receipt, receiptDate] = [`Конституционен съд · ${cause.ruling}`, cause.dv ? dv(cause.dv) : ""];
+  if (cause?.ruling) [receipt, receiptDate] = [`КС · ${cause.ruling}`, cause.dv ? `${dv(cause.dv)} · ${date(cause.dv.date)}` : ""];
   else if (cause?.dv) [receipt, receiptDate] = [`Държавен вестник · ${dv(cause.dv)}`, date(cause.dv.date)];
   else if (srcNow.cause?.dv) [receipt, receiptDate] = [`Текстът е от ${dv(srcNow.cause.dv)}`, date(srcNow.cause.dv.date)];
   else fail(`${p.id}: no ДВ issue to show as the receipt`);
@@ -151,14 +151,31 @@ const examples = picks.map((p, i) => {
   };
 });
 
+// The scale over the whole corpus (curated and automatic acts), as the architecture film counts
+// it: the picks come from both.
+const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const both = (k) => (index?.totals?.[k] ?? 0) + (index?.totalsAutomatic?.[k] ?? 0);
+const dead = both("proven") + both("probable");
+const actsWith = (index?.acts ?? []).filter((a) => a.health.findings.proven + a.health.findings.probable > 0).length;
+const scale = index
+  ? {
+      dead,
+      figure: num(dead),
+      label: dead === 1 ? "неработеща препратка" : "неработещи препратки",
+      acts: `в ${num(actsWith)} от ${num(both("acts"))} акта`,
+      checked: `${num(both("references"))} препратки · данни към ${date(index.asOf)}`,
+    }
+  : { dead: 0, figure: "?", label: "неработещи препратки", acts: "", checked: "" };
+if (index && actsWith > both("acts")) fail(`${actsWith} acts with problems, but only ${both("acts")} acts`);
+
 const EXAMPLE_SECONDS = 12;
 const out = {
   asOf: index?.asOf ?? "",
-  // the scale beat shows the film's own numbers (src/film.json, scripts/facts.mjs)
   placeholders: examples.filter((e) => e.placeholder).length,
   examples,
   copy: {
     hook: ["Един член ви праща към друг.", "Отваряте го.", "Там няма нищо."],
+    scale,
     tier: "„Вероятно“: машинно проверено, още непотвърдено от юрист.",
     count: examples.map((_, i) => `${i + 1} от ${examples.length}`),
     site: [

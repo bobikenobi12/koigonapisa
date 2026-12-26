@@ -96,14 +96,16 @@ only „За проверка“. On screen, per example:
 | the citing text, the reference underlined | the shortlist's `quote` if it is the provision's own text on `F.asOf` and holds `R.quote`; else a window of that text around `R.quote` |
 | the target, and its text while it worked | `F.tgt.label`; the target unit's last `live` version before `F.brokenSince.date` (a „?“ if it never had one) |
 | the verdict | `F.kind`, in the fixed words of the copy skill §4 |
-| the line under it | the shortlist's `why`; for a renumbered target, what the number holds now (export) |
-| the receipt | `F.brokenSince.cause`: the КС ruling and its ДВ issue, or the ДВ issue that ended the target; for a target that never existed, the ДВ issue of the citing text |
+| the line under it | the shortlist's `why`; for a renumbered target, what the number holds now (export). Two `why` lines were reworded from „КС отмени“ to „КС обяви за противоконституционно“, the legal term |
+| the receipt | `F.brokenSince.cause`: the КС ruling (`.ruling`) and its ДВ issue, or the ДВ issue that ended the target; for a target that never existed, the ДВ issue of the citing text |
 | the tier | `F.tier` (only „Вероятно“ or „Потвърдено от юрист“ get on screen) |
 | the address | `koigonapisa.bg/nahodka/<id>` |
 
 Beats: hook (5 s: „Един член ви праща към друг. / Отваряте го. / Там няма нищо.“), one beat per
-example (12 s each), the scale (6.5 s, the film's own numbers from `src/film.json`, with
-„„Вероятно“: машинно проверено, още непотвърдено от юрист.“), what the site does (9 s), the close
+example (12 s each), the scale (6.5 s: `proven + probable` and `references` over curated and
+automatic acts together, `index.json` `.totals + .totalsAutomatic`, the acts with any from
+`.acts[]`; the picks come from both kinds of act, so the count does too; with „„Вероятно“:
+машинно проверено, още непотвърдено от юрист.“), what the site does (9 s), the close
 (6 s, with the credit „Борислав Борисов в партньорство с Alethia Labs“). Entries whose id starts
 with `PLACEHOLDER` are drawn with „ПРИМЕР ЗА ЗАМЯНА“ on screen and need no export.
 

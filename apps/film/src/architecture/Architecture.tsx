@@ -63,7 +63,8 @@ function Strip() {
               alignItems: "center",
               justifyContent: "center",
               fontFamily: font.mono,
-              fontSize: label.length > 14 ? 16 : 18,
+              fontSize: label.length > 14 ? 14 : 18,
+              letterSpacing: label.length > 14 ? "-0.03em" : undefined,
               border: `1px solid ${now || done ? color.ink : color.line}`,
               background: now ? color.ink : color.bg,
               color: now ? color.bg : done ? color.ink : color.ink3,
@@ -316,7 +317,7 @@ function Lawyers() {
   return (
     <AbsoluteFill style={{ backgroundColor: color.bg }}>
       <Card lines={c.lawyers.headline} at={s(0.2)} size={64} style={{ left: LEFT, top: BODY, width: 860 }} />
-      <Card lines={[c.lawyers.line]} at={s(2.2)} size={48} style={{ left: LEFT, top: BODY + 140, width: 860, color: color.ink2 }} />
+      <Card lines={c.lawyers.line} at={s(2.2)} size={48} style={{ left: LEFT, top: BODY + 140, width: 860, color: color.ink2 }} />
       {/* two signatures, one per lawyer */}
       {[0, 1].map((k) => (
         <div key={k} style={{ position: "absolute", left: LEFT + k * 220, top: BODY + 380, width: 190, height: 120, border: `1px solid ${color.ink2}`, boxSizing: "border-box", padding: 18, opacity: progress(frame, s(1.2) + k * s(0.5), s(1.6) + k * s(0.5)) }}>

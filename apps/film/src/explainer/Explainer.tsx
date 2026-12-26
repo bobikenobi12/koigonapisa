@@ -1,9 +1,8 @@
 // The explainer (60–90 s): what koigonapisa.bg is for, told through 3–5 real references that point
 // nowhere. Every string comes from src/explainer.json (scripts/explainer-facts.mjs, which checks
-// each pick against data/export) or, for the scale, from src/film.json (scripts/facts.mjs).
+// each pick against data/export).
 import type { CSSProperties } from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
-import { COPY as FILM_COPY, FILM } from "../film";
 import { color, easeInOut, font, progress, s } from "../theme";
 import { Beats, Card, Chip, Count, Label, LEFT, Panel } from "../ui";
 import data from "../explainer.json";
@@ -51,9 +50,17 @@ function Citing({ e, size }: { e: Example; size: number }) {
           {w}
         </span>
       ))}
-      <span style={{ position: "relative", whiteSpace: "nowrap", opacity: wordIn(words.length) }}>
+      <span
+        style={{
+          opacity: wordIn(words.length),
+          whiteSpace: e.quote.length > 40 ? "normal" : "nowrap",
+          textDecorationLine: "underline",
+          textDecorationThickness: Math.max(3, size / 18),
+          textUnderlineOffset: size * 0.14,
+          textDecorationColor: `rgba(250,250,250,${mark})`,
+        }}
+      >
         {e.quote}
-        <span style={{ position: "absolute", left: 0, bottom: -size * 0.08, height: Math.max(3, size / 18), width: `${mark * 100}%`, background: color.ink }} />
       </span>
       <span style={{ opacity: wordIn(words.length + 1), color: dim }}>{e.after}</span>
     </div>
@@ -152,11 +159,11 @@ function ExampleScene({ i }: { i: number }) {
         </Label>
       ) : null}
       {/* The receipt and the tier. */}
-      <Label at={T.receipt} style={{ left: LEFT, top: 905, color: color.ink }}>
-        {e.receipt}
-        {e.receiptDate ? <span style={{ color: color.ink3 }}>{`  ·  ${e.receiptDate}`}</span> : null}
+      <Label at={T.receipt} style={{ left: LEFT, top: 900, color: color.ink }}>{e.receipt}</Label>
+      <Label at={T.receipt + s(0.3)} style={{ left: LEFT, top: 945 }}>
+        {e.receiptDate}
+        <span style={{ color: color.ink3 }}>{`${e.receiptDate ? "  ·  " : ""}${e.url}`}</span>
       </Label>
-      <Label at={T.receipt + s(0.3)} style={{ left: LEFT, top: 950, color: color.ink3, fontSize: 22 }}>{e.url}</Label>
       <div style={{ position: "absolute", right: LEFT, top: 92 }}>
         <Chip at={T.receipt + s(0.5)} strong>{e.tier}</Chip>
       </div>
@@ -172,15 +179,15 @@ function ExampleScene({ i }: { i: number }) {
 /** The scale, as the film and the home page count it. */
 function Scale() {
   const frame = useCurrentFrame();
-  const c = FILM_COPY.scale;
+  const c = data.copy.scale;
   const sub = progress(frame, s(1.6), s(2.2));
   return (
     <AbsoluteFill style={{ backgroundColor: color.bg }}>
       <div style={{ position: "absolute", left: LEFT, top: 250 }}>
         <div style={{ fontFamily: font.text, fontWeight: 600, fontSize: 280, lineHeight: 1, letterSpacing: "-0.05em", color: color.ink }}>
-          <Count to={FILM.numbers.dead} from={s(0.2)} until={s(1.8)} />
+          <Count to={c.dead} from={s(0.2)} until={s(1.8)} />
         </div>
-        <div style={{ fontFamily: font.text, fontWeight: 600, fontSize: 76, letterSpacing: "-0.03em", color: color.ink, marginTop: 10 }}>{c.figureLabel}</div>
+        <div style={{ fontFamily: font.text, fontWeight: 600, fontSize: 76, letterSpacing: "-0.03em", color: color.ink, marginTop: 10 }}>{c.label}</div>
         <div style={{ fontFamily: font.text, fontWeight: 600, fontSize: 76, letterSpacing: "-0.03em", color: color.ink3, opacity: sub }}>{c.acts}</div>
       </div>
       <Label at={s(2.6)} style={{ left: LEFT, top: 880 }}>{c.checked}</Label>
