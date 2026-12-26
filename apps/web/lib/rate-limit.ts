@@ -23,6 +23,8 @@ export const LIMITS = {
   search: { name: "search", perMinute: 120 },
   list: { name: "list", perMinute: 120 },
   mcp: { name: "mcp", perMinute: 60 },
+  // the card form (app/api/donate/intent): a person needs a few tries at most
+  donate: { name: "donate", perMinute: 10 },
 } as const satisfies Record<string, Limit>;
 
 const WINDOW = 60_000;

@@ -23,7 +23,7 @@ for p in / /akt/zdvp /akt/zdvp/chl-189z /api/v1/index.json /opengraph-image /za-
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$base$p"); echo "$code $p"
   [ "$code" = 200 ] || fail=1
 done
-# Donations show only when SUPPORT_STRIPE_LINK or SUPPORT_GITHUB_SPONSORS=1 is set (lib/support.ts).
+# Donations show only when the card form (Stripe keys) or SUPPORT_GITHUB_SPONSORS=1 is on (lib/support.ts).
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$base/podkrepa"); echo "$code /podkrepa"
 [ "$code" = 404 ] || [ "$code" = 200 ] || fail=1
 if [ -n "$mode" ]; then

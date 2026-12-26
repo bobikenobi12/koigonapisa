@@ -47,6 +47,19 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
         ],
       },
+      // The card form (/podkrepa): Stripe.js from js.stripe.com draws the Payment Element, 3-D
+      // Secure and its fraud signals in frames of its own (docs.stripe.com/security/guide#content-
+      // security-policy; Link on link.com). The site sets no script-src or connect-src, so js.stripe.com and
+      // api.stripe.com need no entry; frames here are limited to Stripe's. Last match wins.
+      ...["/podkrepa", "/podkrepa/:path*"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://m.stripe.network https://link.com https://*.link.com",
+          },
+        ],
+      })),
       // The public API and MCP server are open to any origin (no cookies are read or set there):
       // a preflight for a JSON POST must name the headers, and a browser may read the paging and
       // rate-limit headers only when they are exposed.

@@ -4,11 +4,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { DonateForm, type DonateLabels } from "@/components/donate-form";
 import { Container } from "@/components/marks";
-import { GITHUB_SPONSORS_URL, githubSponsors, stripeLink, supportEnabled } from "@/lib/support";
+import { MAX_EUR, MIN_EUR } from "@/lib/donation";
+import { GITHUB_SPONSORS_URL, githubSponsors, publishableKey, supportEnabled } from "@/lib/support";
 import { staticPageMeta } from "@/lib/meta";
 
-/** Rendered per request so the page follows the env switches. */
+/** Rendered per request so the page follows the env switches (and the Stripe keys, read at runtime). */
 export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
@@ -16,35 +18,35 @@ export function generateMetadata(): Metadata {
   return staticPageMeta("podkrepa");
 }
 
+const LABELS = ["once", "monthly", "plan", "amount", "other", "email", "card", "give", "giveMonthly", "busy", "errorEmail", "errorStripe", "errorBusy", "errorLoad", "doneTitle", "doneText", "processing", "again"] as const;
+
 export default async function Support({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!supportEnabled()) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("pages.support");
-  const card = stripeLink();
+  const key = publishableKey();
+  const github = githubSponsors();
+  const labels = Object.fromEntries(LABELS.map((k) => [k, t.raw(k) as string])) as Omit<DonateLabels, "errorAmount">;
 
   return (
     <Container className="pt-4 pb-16 md:pt-6">
       <h1 className="max-w-3xl t-title">{t("title")}</h1>
       <p className="mt-3 max-w-2xl text-[17px] text-text-secondary">{t("lede")}</p>
-      <div className="mt-8 flex flex-wrap gap-6">
-        {card ? (
-          <div>
-            <a href={card} className="ui-btn ui-btn--primary ui-btn--lg" rel="noopener">
-              {t("card")}
-            </a>
-            <p className="mt-2 text-[13px] text-text-secondary">{t("cardNote")}</p>
-          </div>
-        ) : null}
-        {githubSponsors() ? (
-          <div>
-            <a href={GITHUB_SPONSORS_URL} className={`ui-btn ui-btn--lg ${card ? "" : "ui-btn--primary"}`} rel="noopener">
-              {t("github")}
-            </a>
-            <p className="mt-2 text-[13px] text-text-secondary">{t("githubNote")}</p>
-          </div>
-        ) : null}
-      </div>
+      {key ? (
+        <div className="mt-8">
+          <DonateForm publishableKey={key} labels={{ ...labels, errorAmount: t("errorAmount", { min: MIN_EUR, max: MAX_EUR }) }} />
+          <p className="mt-3 max-w-xl text-[13px] text-text-secondary">{t("cardNote")}</p>
+        </div>
+      ) : null}
+      {github ? (
+        <div className={key ? "mt-10" : "mt-8"}>
+          <a href={GITHUB_SPONSORS_URL} className={`ui-btn ui-btn--lg ${key ? "" : "ui-btn--primary"}`} rel="noopener">
+            {t("github")}
+          </a>
+          <p className="mt-2 text-[13px] text-text-secondary">{t("githubNote")}</p>
+        </div>
+      ) : null}
     </Container>
   );
 }

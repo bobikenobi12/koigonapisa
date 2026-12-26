@@ -150,7 +150,7 @@ no fill, sentence case.
   offers „Търсене в текстовете“ for the words typed. Keyboard: ↑/↓ move, Enter opens, Esc
   closes and returns focus. Without JavaScript the button is a link to /tarsene.
 - **Footer**: one row of secondary links (За проекта, Поправки, Преглед, Подкрепа
-  only when `SUPPORT_STRIPE_LINK` or `SUPPORT_GITHUB_SPONSORS=1` is set, API, За AI, изходен код, контакт) and the credit „Борислав Борисов в партньорство с“ followed by the Alethia Labs lockup. No columns.
+  only when the card form or `SUPPORT_GITHUB_SPONSORS=1` is on, API, За AI, изходен код, контакт) and the credit „Борислав Борисов в партньорство с“ followed by the Alethia Labs lockup. No columns.
 - **„За юристи“** (the lawyer-verification flow) follows „Проверка“ in the bar.
 
 ## Patterns
@@ -317,9 +317,36 @@ link from before the redo keeps working.
 | `/vklyuchete-se` | **Merged** into /za-proekta (26.12) | 308 → `/za-proekta#zadachi`. It was reachable only from the footer and repeated /danni (API, MCP, llms.txt) and join.txt (the steps). |
 | `/prinos` | **Merged** (into /vklyuchete-se, now /za-proekta) | 308 → `/za-proekta#zadachi`. |
 | `/profil`, `/vhod` | **Removed** (26.12): the profile is a dialog in the top bar | 308 → `/#profil`, which opens it. `/za-yuristi/vhod` (КЕП) stays a page. |
-| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless `SUPPORT_STRIPE_LINK` or `SUPPORT_GITHUB_SPONSORS=1` | Two outbound links: GitHub Sponsors (to Borislav Borisov personally) and a Stripe Payment Link on Alethia Labs' account, the partner (hidden before `SUPPORT_STRIPE_FROM`) |
+| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless the card form (both Stripe keys, from `SUPPORT_STRIPE_FROM`) or `SUPPORT_GITHUB_SPONSORS=1` is on | The card form on the page (see „Support“ below; to Alethia Labs, the partner) and GitHub Sponsors (to Borislav Borisov personally). /blagodarim is the return page after 3-D Secure or a redirect |
 | `/za-ai` | Already a 308 to `/danni#ai` | Moves to the redirect table in `lib/redirects.ts`. |
 | `/labirint` | Removed in #146 | Its 308s stay. |
+
+### Support (`/podkrepa`)
+
+The card form is the site's own, not a Stripe page: no redirect to Stripe Checkout or a Payment Link
+(owner's decision, 26.12). `components/donate-form.tsx`, top to bottom, in one hairline panel:
+
+1. „Еднократно“ / „Всеки месец“, a two-way switch (the chosen half is ink).
+2. Amount chips 5, 10, 25, 50 € (mono, the chosen one framed) and „Друга“ for any amount from 1
+   to 5000 € (`lib/donation.ts`; the server checks again).
+3. „Имейл за разписката“, a large input.
+4. Stripe's Payment Element (card, Apple Pay, Google Pay, Link where Stripe offers them), themed
+   from the site's tokens at runtime: flat theme, the tokens' colours converted to sRGB, 2 px
+   radius, Geist served from `/api/donate/font/*` (Stripe's frame cannot see the page's fonts).
+   A refused field is marked by a heavier frame and a message, never by red.
+5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“).
+
+Under the panel one line: „Плащането с карта отива при Alethia Labs, партньор на проекта.“ Then
+GitHub Sponsors as the second option with „Отива лично при Борислав Борисов.“
+
+Flow: Elements start without a payment (Stripe's deferred intent), so amount and plan change
+freely. On submit Stripe checks the fields, then `POST /api/donate/intent` creates a PaymentIntent
+(once) or a Customer and an incomplete Subscription priced inline against the product
+`koigonapisa-donation-monthly` (monthly), and the browser confirms it with `redirect: "if_required"`.
+Success shows inline („Благодарим ви.“); 3-D Secure or a redirect-based method returns to
+`/podkrepa/blagodarim?redirect_status=…`. Card data never reaches our server (PCI SAQ-A). The API
+checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
+logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
 
 ## Redirects
 

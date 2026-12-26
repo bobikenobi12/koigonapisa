@@ -13,11 +13,36 @@ Container Apps environment as production, running the very image production will
 | Accounts store | `ACCOUNTS_REPO` + token | none: sign-up and passkeys are off (staging must never write to the real accounts repository) |
 | Lawyer review, КЕП | on | off: no `LAWYER_SECRET`, no `KEP_GATEWAY_*` (the gateway answers only to production) |
 | Review issues | `GITHUB_REVIEW_TOKEN` | none (staging must not file issues on the real repository) |
-| Donations | on when `SUPPORT_STRIPE_LINK` (Payment Link URL) or `SUPPORT_GITHUB_SPONSORS=1` is set | off (never set) |
+| Donations | card form with LIVE Stripe keys (from `SUPPORT_STRIPE_FROM`), GitHub Sponsors with `SUPPORT_GITHUB_SPONSORS=1` | card form with TEST Stripe keys, if set; no money moves |
 
-Staging has no secrets at all, so nothing needs rotating or copying; its non-secret env is
+Staging's only secret is the Stripe TEST secret key, if set (below); its non-secret env is
 `SITE_NOINDEX=1`, `GITHUB_REVIEW_REPO`, `LAWYER_MAIL_FROM`, `REVIEW_NOTIFY_TO`.
 It costs only while it serves (Azure credits, consumption plan).
+
+## Stripe keys (the card form on /podkrepa)
+
+The keys are typed in by hand, never stored in the repository or a file:
+
+```sh
+scripts/set-stripe-keys.sh koigonapisa-staging   # TEST keys: sk_test_… (or rk_test_…), pk_test_…
+scripts/set-stripe-keys.sh koigonapisa           # LIVE keys: sk_live_… (or rk_live_…), pk_live_…
+```
+
+It asks for the secret key, the publishable key and, optionally, the webhook signing secret with
+hidden input, refuses keys of the wrong mode for the app, stores the secret key (and the webhook
+secret) as container secrets referenced by `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET`, sets
+`STRIPE_PUBLISHABLE_KEY` as plain env, and restarts the active revision. A deploy only changes the
+image, so the keys stay. The form shows once both keys are set and `SUPPORT_STRIPE_FROM` (prod:
+`2027-01-01`) has come; until then `POST /api/donate/intent` answers 503 `{"error":"not-configured"}`.
+
+A restricted key (`rk_…`) works if it may write PaymentIntents, Customers, Subscriptions, Products
+and Prices. Optional webhook: in the Stripe dashboard, an endpoint
+`https://koigonapisa.bg/api/donate/webhook` (staging: its FQDN) with `payment_intent.succeeded`,
+`payment_intent.payment_failed`, `invoice.paid`, `invoice.payment_failed`,
+`customer.subscription.deleted`; the site only logs the event type and ids. Test cards on staging:
+4242 4242 4242 4242 (any future date, any CVC); 4000 0027 6000 3184 asks for 3-D Secure.
+
+To take the form down: `az containerapp update -g koigonapisa -n <app> --remove-env-vars STRIPE_PUBLISHABLE_KEY`.
 
 ## The deploy (`.github/workflows/deploy-azure.yml`)
 

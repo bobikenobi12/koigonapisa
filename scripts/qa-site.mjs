@@ -37,7 +37,7 @@ const REMOVED = [
   [/^\/(en\/)?za-ai(\/|$|\?|#)/, "/danni#ai"],
   [/^\/(en\/)?labirint(\/|$|\?|#)/, "/akt/… or /nahodka/…"],
 ];
-// /podkrepa answers 404 where no donation link is configured (lib/support.ts), as on staging.
+// /podkrepa answers 404 where no way to give is configured (lib/support.ts), as on staging.
 const MAY_404 = new Set(["/podkrepa"]);
 const STALE = [/alethialabs-io\/koigonapisa/i, /github\.com\/alethialabs-io\/(murtvi|koigonapisa)/i];
 
