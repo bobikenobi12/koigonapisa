@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         # TEMP push matrix: production and this branch built on the runner
-        target: ${{ fromJSON(github.event_name == 'push' && '["https://koigonapisa.bg","build"]' || ((inputs.ref || '') != '' && '["build"]') || format('["{0}"]', inputs.site || 'https://koigonapisa.bg')) }}
+        target: ${{ fromJSON(github.event_name == 'push' && '["https://koigonapisa.bg","https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io","build"]' || ((inputs.ref || '') != '' && '["build"]') || format('["{0}"]', inputs.site || 'https://koigonapisa.bg')) }}
     steps:
       - uses: actions/checkout@v4
         with:
