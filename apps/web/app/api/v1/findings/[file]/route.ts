@@ -5,7 +5,9 @@ import { getAllFindings, getFinding, getIndex } from "@/lib/data";
 import { findingUrl } from "@/lib/markdown";
 import { trustSentence } from "@/lib/trust";
 
-export const dynamicParams = false;
+// Known files are prebuilt; any other name reaches the handler, which answers a JSON 404
+// (with `false`, Next would answer its HTML error page).
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return getAllFindings().map((f) => ({ file: `${f.id}.json` }));
@@ -15,7 +17,7 @@ export function generateStaticParams() {
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const f = file.endsWith(".json") ? getFinding(file.slice(0, -5)) : undefined;
-  if (!f) return Response.json({ error: "not found" }, { status: 404 });
+  if (!f) return Response.json({ error: "Unknown finding. See /api/v1/index.json." }, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
   return Response.json({
     finding: f,
     demo: getIndex().demo,

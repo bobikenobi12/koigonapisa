@@ -25,6 +25,7 @@ export function formerSlugRedirects(formerSlugs: Record<string, string> | undefi
       { source: `/akt/${old}`, destination: `/akt/${now}`, permanent: true },
       { source: `/akt/${old}.md`, destination: `/akt/${now}.md`, permanent: true },
       { source: `/akt/${old}/:path*`, destination: `/akt/${now}/:path*`, permanent: true },
+      { source: `/api/v1/acts/${old}.json`, destination: `/api/v1/acts/${now}.json`, permanent: true },
     );
   }
   return out;

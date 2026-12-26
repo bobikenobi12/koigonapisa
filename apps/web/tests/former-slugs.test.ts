@@ -8,12 +8,13 @@ import { describe, expect, it } from "vitest";
 import { formerSlugRedirects, readFormerSlugs } from "@/lib/former-slugs";
 
 describe("a renamed act keeps its old URLs (308)", () => {
-  it("redirects the act, its markdown twin and every page under it", () => {
+  it("redirects the act, its markdown twin, its JSON and every page under it", () => {
     const r = formerSlugRedirects({ ztr: "ztrryulnts" });
     expect(r).toEqual([
       { source: "/akt/ztr", destination: "/akt/ztrryulnts", permanent: true },
       { source: "/akt/ztr.md", destination: "/akt/ztrryulnts.md", permanent: true },
       { source: "/akt/ztr/:path*", destination: "/akt/ztrryulnts/:path*", permanent: true },
+      { source: "/api/v1/acts/ztr.json", destination: "/api/v1/acts/ztrryulnts.json", permanent: true },
     ]);
   });
   it("skips what is not a slug, and a slug that stays", () => {
