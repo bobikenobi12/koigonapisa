@@ -224,3 +224,12 @@ def test_a_point_a_forms_list_cites_is_of_that_list() -> None:
         registry=load_registry(), exists=lambda p: path_slug(p) in have or len(p) < 3,
     )  # fmt: skip
     assert [r for r in refs if r.act == "ppzfi"] == []
+
+
+def test_a_section_of_a_chapter_named_first() -> None:
+    """ДВ бр. 60/2018, § 20 on ППЗАДС: „Раздел ІІІа на глава четвърта се отменя.“ (its чл. 72в –
+    72е, the fuel vouchers, go with it)."""
+    ops, _ = classify_text("Раздел ІІІа на глава четвърта се отменя.", _Ctx(), unit="§ 20")
+    assert [(o.kind, [path_slug(t) for t in o.targets]) for o in ops] == [
+        ("repeal", ["glava-4/razdel-3a"])
+    ]
