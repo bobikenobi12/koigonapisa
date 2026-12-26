@@ -83,6 +83,17 @@ describe("MCP tools", () => {
     const early = toolListFindings(ds, { date: "2021-01-01" }) as { findings: { id: string }[] };
     expect(early.findings.map((f) => f.id)).not.toContain("zpp-chl-9--r1");
   });
+
+  it("list_findings pages with offset and limits to curated acts as the headline totals do", () => {
+    const all = toolListFindings(ds) as { total: number; findings: { id: string }[] };
+    const page = toolListFindings(ds, { offset: 1, limit: 1 }) as { total: number; offset: number; limit: number; findings: { id: string }[] };
+    expect(page.total).toBe(all.total);
+    expect(page.offset).toBe(1);
+    expect(page.findings.map((f) => f.id)).toEqual(all.findings.slice(1, 2).map((f) => f.id));
+    const curated = toolListFindings(ds, { curated: true }) as { total: number };
+    const automatic = toolListFindings(ds, { curated: false }) as { total: number };
+    expect(curated.total + automatic.total).toBe(all.total);
+  });
 });
 
 describe("reference highlighting", () => {

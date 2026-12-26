@@ -208,19 +208,25 @@ export interface FindingFilters {
   act?: string;
   tier?: "proven" | "probable" | "signal";
   kind?: string;
+  /** true: curated acts only (the headline totals); false: automatic acts only. */
+  curated?: boolean;
   date?: string;
   limit?: number;
+  offset?: number;
 }
 
 export function toolListFindings(ds: Dataset, filters: FindingFilters = {}) {
   const d = filters.date ? day(ds, filters.date) : undefined;
   const all = ds.acts
+    .filter((a) => filters.curated === undefined || ((a.summary.curation ?? "curated") === "curated") === filters.curated)
     .flatMap((a) => a.findings)
     .filter((f) => !filters.act || f.act === filters.act || f.tgt.act === filters.act)
     .filter((f) => !filters.tier || f.tier === filters.tier)
     .filter((f) => !filters.kind || f.kind === filters.kind)
     .filter((f) => !d || isActive(ds, f, d));
-  return envelope(ds, { date: d ?? ds.index.asOf, total: all.length, findings: all.slice(0, filters.limit ?? 50).map((f) => presentFinding(f)) });
+  const offset = filters.offset ?? 0;
+  const limit = filters.limit ?? 50;
+  return envelope(ds, { date: d ?? ds.index.asOf, total: all.length, offset, limit, findings: all.slice(offset, offset + limit).map((f) => presentFinding(f)) });
 }
 
 export function toolGetFinding(ds: Dataset, id: string) {

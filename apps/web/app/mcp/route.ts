@@ -22,9 +22,11 @@ import {
 export const dynamic = "force-dynamic";
 
 const dataset = (): Dataset => getDataset();
+/** A tool's answer; one with an `error` (unknown act, unreadable path …) is flagged `isError`. */
 const result = (value: object) => ({
   content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
   structuredContent: value as Record<string, unknown>,
+  ...("error" in value ? { isError: true } : {}),
 });
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Day to evaluate on, YYYY-MM-DD. Defaults to the dataset's as-of date.");
@@ -104,13 +106,16 @@ const handler = createMcpHandler(
       "list_findings",
       {
         title: "List findings",
-        description: "Findings filtered by act, tier, kind and the date on which they apply. Each carries its tier and the trust-boundary sentence.",
+        description:
+          "Findings filtered by act, tier, kind and the date on which they apply. Each carries its tier and the trust-boundary sentence. The site's headline totals count curated acts only: pass curated: true to match them (e.g. tier 'probable' = the home page's „Вероятно“ count). Page with offset.",
         inputSchema: z.object({
           act: z.string().max(80).optional(),
           tier: z.enum(["proven", "probable", "signal"]).optional(),
           kind: z.string().max(40).optional(),
+          curated: z.boolean().optional().describe("true: curated acts only (the site's headline totals); false: automatic acts only; omitted: all."),
           date,
           limit: z.number().int().min(1).max(200).optional(),
+          offset: z.number().int().min(0).optional(),
         }),
         annotations: readOnly,
       },
@@ -128,9 +133,9 @@ const handler = createMcpHandler(
     );
   },
   {
-    serverInfo: { name: "koigonapisa", version: "0.1.0" },
+    serverInfo: { name: "koigonapisa", version: "0.2.0" },
     instructions:
-      "koigonapisa.bg: checks cross-references in Bulgarian legislation. When you quote a finding, always state its tier (Proven / Probable / Signal) and its trust boundary: Lean proves the rule given the facts, not that the facts were read correctly. If a result says demo: true, the acts are fictional.",
+      "koigonapisa.bg: checks cross-references in Bulgarian legislation. When you quote a finding, always state its tier (Proven / Probable / Signal; on the site „Потвърдено от юрист“ / „Вероятно“ / „За проверка“) and its trust boundary: Lean proves the rule given the facts, not that the facts were read correctly. If a result says demo: true, the acts are fictional.",
   },
 );
 
