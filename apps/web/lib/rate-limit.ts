@@ -92,10 +92,13 @@ export function ingressClient(forwardedFor: string | null | undefined, realIp?: 
   return last || realIp?.trim() || "unknown";
 }
 
-/** The client's address as the platform reports it; one shared bucket when unknown. */
+/**
+ * The client's address for the public budgets: the entry the ingress appended (see
+ * {@link ingressClient}), so a client cannot get a fresh budget per request by sending its own
+ * X-Forwarded-For. One shared bucket when unknown.
+ */
 export function clientKey(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return fwd || req.headers.get("x-real-ip") || "unknown";
+  return ingressClient(req.headers.get("x-forwarded-for"), req.headers.get("x-real-ip"));
 }
 
 /** Wrap a route handler with a per-client budget. */

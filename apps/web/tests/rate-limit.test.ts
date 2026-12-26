@@ -48,8 +48,9 @@ describe("limited", () => {
     expect((await h(req("5.6.7.8"))).headers.get("RateLimit-Remaining")).toBe("4");
   });
 
-  it("keys on the first forwarded address", () => {
+  it("keys on the address the ingress appended, not on one the client sent", () => {
     expect(clientKey(req("9.9.9.9"))).toBe("9.9.9.9");
+    expect(clientKey(new Request("https://x", { headers: { "x-forwarded-for": "6.6.6.6, 9.9.9.9" } }))).toBe("9.9.9.9");
     expect(clientKey(new Request("https://x"))).toBe("unknown");
   });
 });
