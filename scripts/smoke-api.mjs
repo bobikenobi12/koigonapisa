@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: Apache-2.0
+//
+// Smoke test of the public data contract (docs/DATA-CONTRACT.md) on a running site: the JSON API,
+// its error shape, CORS, paging, rate-limit headers, the Markdown twins, llms.txt and the MCP
+// server (a real Streamable HTTP handshake and tool calls). Counts are checked against each other
+// (headline totals = curated acts' sums = filtered lists = MCP), never against fixed numbers.
+//   node scripts/smoke-api.mjs <base-url>
+// No dependencies (Node ≥ 20). When ajv is installed (apps/web's devDependencies: PR CI), the
+// act, index, graph and finding files are also validated against packages/schema/murtvi.schema.json.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const base = (process.argv[2] ?? "").replace(/\/$/, "");
+if (!base) {
+  console.error("usage: smoke-api.mjs <base-url>");
+  process.exit(2);
+}
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let failures = 0;
+const ok = (cond, what, detail = "") => {
+  console.log(`${cond ? "ok  " : "FAIL"} ${what}${!cond && detail ? ` — ${String(detail).slice(0, 300)}` : ""}`);
+  if (!cond) failures++;
+  return cond;
+};
+const UA = { "User-Agent": "koigonapisa-smoke" };
+async function get(p, init = {}) {
+  const res = await fetch(base + p, { redirect: "manual", ...init, headers: { ...UA, ...(init.headers ?? {}) } });
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {}
+  return { status: res.status, headers: res.headers, text, json };
+}
+const q = (s) => encodeURIComponent(s);
+
+// Optional JSON Schema validation (ajv from apps/web when installed).
+let validate = null;
+try {
+  const req = createRequire(path.join(repo, "apps/web/package.json"));
+  const Ajv2020 = req("ajv/dist/2020.js").default;
+  const schema = JSON.parse(readFileSync(path.join(repo, "packages/schema/murtvi.schema.json"), "utf8"));
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  ajv.addSchema(schema);
+  validate = (def, data, what) => {
+    const v = ajv.getSchema(`${schema.$id}#/$defs/${def}`);
+    ok(v(data), `${what} conforms to #/$defs/${def}`, JSON.stringify(v.errors?.slice(0, 3)));
+  };
+  console.log("schema validation: on");
+} catch {
+  console.log("schema validation: off (ajv not installed)");
+}
+
+// --- index and headline totals -----------------------------------------------------------------
+const index = await get("/api/v1/index.json");
+ok(index.status === 200 && index.json?.asOf && Array.isArray(index.json?.acts), "GET /api/v1/index.json", index.status);
+ok(index.headers.get("access-control-allow-origin") === "*", "index.json: CORS any origin");
+const totals = index.json.totals;
+validate?.("Index", index.json, "index.json");
+const curated = index.json.acts.filter((a) => (a.curation ?? "curated") === "curated");
+ok(curated.length === totals.acts, `totals.acts (${totals.acts}) = curated acts in the index`, curated.length);
+const sum = (f) => curated.reduce((n, a) => n + f(a), 0);
+ok(sum((a) => a.health.references) === totals.references, `totals.references (${totals.references}) = sum over curated acts`, sum((a) => a.health.references));
+for (const t of ["proven", "probable", "signal"]) ok(sum((a) => a.health.findings[t]) === totals[t], `totals.${t} (${totals[t]}) = sum over curated acts`, sum((a) => a.health.findings[t]));
+
+// --- lists: filters, paging, Link, rate-limit headers -------------------------------------------
+const acts = await get("/api/v1/acts?vid=kurirani&limit=2");
+ok(acts.status === 200 && acts.json?.total === totals.acts, "/api/v1/acts?vid=kurirani total = totals.acts", acts.json?.total);
+ok(acts.json?.acts?.length === 2 && acts.json.acts.every((a) => a.url && a.json && "committee" in a), "acts list: two items with url, json, committee");
+ok(/rel="next"/.test(acts.headers.get("link") ?? ""), "acts list: Link header with rel=next", acts.headers.get("link"));
+ok(acts.headers.get("ratelimit-limit") !== null, "acts list: RateLimit-* headers");
+const page2 = await get("/api/v1/acts?vid=kurirani&limit=1&offset=1");
+ok(page2.json?.acts?.[0]?.slug === acts.json?.acts?.[1]?.slug, "acts list: offset pages consistently");
+const tiers = { veroyatno: "probable", "za-proverka": "signal", yurist: "proven" };
+for (const [p, t] of Object.entries(tiers)) {
+  const r = await get(`/api/v1/findings?vid=kurirani&problemi=${p}&limit=1`);
+  ok(r.json?.total === totals[t], `/api/v1/findings?vid=kurirani&problemi=${p} total = totals.${t} (${totals[t]})`, r.json?.total);
+}
+const findings = await get("/api/v1/findings?limit=1");
+const fid = findings.json?.findings?.[0]?.id;
+ok(findings.status === 200 && fid && findings.json.findings[0].tier, "/api/v1/findings: items with id and tier");
+
+// --- one act, one finding, unknowns ------------------------------------------------------------
+const slug = curated[0]?.slug;
+const act = await get(`/api/v1/acts/${slug}.json`);
+ok(act.status === 200 && ["summary", "units", "references", "findings", "timeline"].every((k) => k in (act.json ?? {})), `GET /api/v1/acts/${slug}.json`, act.status);
+validate?.("Act", act.json, `acts/${slug}.json`);
+if (fid) {
+  const f = await get(`/api/v1/findings/${fid}.json`);
+  ok(f.status === 200 && f.json?.finding?.id === fid && f.json?.trustBoundary?.bg && f.json?.permalink, `GET /api/v1/findings/${fid}.json`, f.status);
+  validate?.("Finding", f.json?.finding, `findings/${fid}.json`);
+}
+for (const p of ["/api/v1/acts/no-such-act.json", "/api/v1/findings/no-such-finding.json", "/api/v1/no-such-endpoint"]) {
+  const r = await get(p);
+  ok(r.status === 404 && typeof r.json?.error === "string", `${p}: 404 {"error": …}`, `${r.status} ${r.headers.get("content-type")}`);
+}
+if (validate) {
+  const g = await get("/api/v1/graph.json");
+  validate("Graph", g.json, "graph.json");
+}
+
+// --- check, decree, search ---------------------------------------------------------------------
+const check = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=2024-01-01`);
+ok(check.json?.result?.type === "verdict" && check.json?.result?.tier && check.json?.trustBoundary?.bg, "/api/v1/check: a verdict with tier and trust boundary", check.text);
+const badDate = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=bad`);
+ok(badDate.json?.result?.type === "bad-date", "/api/v1/check: bad-date", badDate.text);
+const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
+const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
+ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >= 2, "POST /api/v1/check-decree: every citation checked", decree.text);
+ok(decree.headers.get("cache-control") === "no-store", "check-decree: no-store");
+const bad = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: "not json" });
+ok(bad.status === 400 && typeof bad.json?.error === "string", "check-decree: malformed body is 400 {\"error\": …}", bad.status);
+const search = await get(`/api/v1/search?q=${q("189з здвп")}`);
+ok(search.json?.jump?.act === "zdvp" && search.json.jump.slug === "chl-189z" && search.json.jump.url, "/api/v1/search: citation jump to чл. 189з ЗДвП", search.text);
+const words = await get(`/api/v1/search?q=${q("данък")}&limit=2&page=2`);
+ok(words.json?.offset === 2 && words.json?.hits?.length === 2 && words.json.total > 2, "/api/v1/search: page=2 is offset 2", words.text);
+
+// --- CORS preflights ---------------------------------------------------------------------------
+const pre = async (p, headers) =>
+  (await fetch(base + p, { method: "OPTIONS", headers: { ...UA, Origin: "https://example.org", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": headers } })).headers;
+const preDecree = await pre("/api/v1/check-decree", "content-type");
+ok(preDecree.get("access-control-allow-origin") === "*" && /content-type/i.test(preDecree.get("access-control-allow-headers") ?? ""), "CORS preflight: check-decree allows a JSON POST", preDecree.get("access-control-allow-headers"));
+const preMcp = await pre("/mcp", "content-type,mcp-session-id,mcp-protocol-version");
+ok(preMcp.get("access-control-allow-origin") === "*" && /mcp-session-id/i.test(preMcp.get("access-control-allow-headers") ?? ""), "CORS preflight: /mcp allows MCP headers", preMcp.get("access-control-allow-headers"));
+
+// --- descriptions, twins, llms.txt, no private data --------------------------------------------
+const oa = await get("/api/openapi.json");
+ok(oa.json?.openapi?.startsWith("3.1") && ["/api/v1/acts", "/api/v1/findings", "/api/v1/search", "/api/v1/check", "/api/v1/check-decree", "/api/v1/digest"].every((p) => p in (oa.json.paths ?? {})), "/api/openapi.json documents every endpoint");
+const schema = await get("/api/v1/schema.json");
+ok(schema.json?.$defs?.Act && schema.json?.$defs?.Finding, "/api/v1/schema.json has the export contract");
+const md = await get(`/akt/${slug}.md`);
+ok(md.status === 200 && /text\/markdown/.test(md.headers.get("content-type") ?? "") && md.text.includes(curated[0].short), `/akt/${slug}.md: Markdown twin`, md.status);
+const llms = await get("/llms.txt");
+ok(llms.status === 200 && llms.text.includes(`${totals.acts} acts, ${totals.references} references`) && llms.text.includes("## Machine interfaces"), "/llms.txt: totals and interfaces");
+ok(!/\.md\):\s+—/.test(llms.text), "/llms.txt: no empty act descriptions");
+const account = await get("/api/account");
+ok(account.status === 200 && account.json?.signedIn === false && Object.keys(account.json).every((k) => ["signedIn", "configured"].includes(k)), "/api/account without a session reveals nothing", account.text);
+ok(!(await get("/api/account")).headers.get("access-control-allow-origin"), "/api/account: not open to other origins");
+const leaks = /"(email|password|passkey|credential|token|secret|egn|session)"\s*:/i;
+ok(!leaks.test(index.text) && !leaks.test(act.text), "index and act JSON carry no account or credential fields");
+
+// --- MCP: Streamable HTTP handshake and tool calls ---------------------------------------------
+let session;
+let id = 0;
+async function rpc(method, params, notification = false) {
+  const headers = { ...UA, "Content-Type": "application/json", Accept: "application/json, text/event-stream", "Mcp-Protocol-Version": "2025-06-18" };
+  if (session) headers["Mcp-Session-Id"] = session;
+  const body = notification ? { jsonrpc: "2.0", method, params } : { jsonrpc: "2.0", id: ++id, method, params };
+  const res = await fetch(`${base}/mcp`, { method: "POST", headers, body: JSON.stringify(body) });
+  session ??= res.headers.get("mcp-session-id") ?? undefined;
+  const text = await res.text();
+  if (notification) return { status: res.status };
+  const data = (res.headers.get("content-type") ?? "").includes("event-stream") ? text.split("\n").filter((l) => l.startsWith("data:")).pop()?.slice(5) : text;
+  try {
+    return { status: res.status, msg: JSON.parse(data ?? "") };
+  } catch {
+    return { status: res.status, msg: { error: { message: text.slice(0, 200) } } };
+  }
+}
+const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "koigonapisa-smoke", version: "1" } });
+ok(init.msg?.result?.serverInfo?.name === "koigonapisa" && init.msg.result.capabilities?.tools, "MCP initialize", JSON.stringify(init.msg));
+ok([200, 202, 204].includes((await rpc("notifications/initialized", {}, true)).status), "MCP notifications/initialized accepted");
+const tools = (await rpc("tools/list", {})).msg?.result?.tools?.map((t) => t.name) ?? [];
+const expected = ["search", "get_act", "get_provision", "resolve_citation", "check_decree", "validate_citations", "list_findings", "get_finding"];
+ok(expected.every((t) => tools.includes(t)), "MCP tools/list has every documented tool", tools.join(","));
+const call = async (name, args) => {
+  const r = await rpc("tools/call", { name, arguments: args });
+  return { isError: r.msg?.result?.isError === true, sc: r.msg?.result?.structuredContent, raw: r.msg };
+};
+const s = await call("search", { query: "189з здвп", limit: 3 });
+ok(s.sc?.results?.some((x) => x.id === "zdvp/chl-189z"), "MCP search finds чл. 189з ЗДвП", JSON.stringify(s.raw));
+const a = await call("get_act", { slug });
+ok(a.sc?.summary?.slug === slug && Array.isArray(a.sc?.provisions), `MCP get_act ${slug}`, JSON.stringify(a.raw).slice(0, 300));
+const unknown = await call("get_act", { slug: "no-such-act" });
+ok(unknown.isError && unknown.sc?.error, "MCP get_act on an unknown act is isError", JSON.stringify(unknown.raw).slice(0, 300));
+const p = await call("get_provision", { act: "ЗЗД", path: "чл. 45, ал. 2", date: "2024-01-01" });
+ok(p.sc?.slug === "chl-45/al-2" && p.sc?.date === "2024-01-01" && p.sc?.status === "live" && p.sc?.text, "MCP get_provision чл. 45, ал. 2 ЗЗД on 2024-01-01", JSON.stringify(p.raw).slice(0, 300));
+const r = await call("resolve_citation", { text: "чл. 45, ал. 2 от ЗЗД", date: "2024-01-01" });
+ok(r.sc?.resolved === true, "MCP resolve_citation", JSON.stringify(r.raw).slice(0, 300));
+const lf = await call("list_findings", { tier: "probable", curated: true, limit: 1 });
+ok(lf.sc?.total === totals.probable && lf.sc?.findings?.[0]?.tierLabel, `MCP list_findings curated probable = totals.probable (${totals.probable})`, lf.sc?.total);
+if (fid) {
+  const gf = await call("get_finding", { id: fid });
+  ok(gf.sc?.finding?.id === fid && gf.sc.finding.trustBoundary, "MCP get_finding", JSON.stringify(gf.raw).slice(0, 300));
+}
+const vc = await call("validate_citations", { text: "Съгласно чл. 999 от ЗЗД и чл. 45 от ЗЗД" });
+ok(vc.sc?.citations?.some((c) => c.flag === "invented"), "MCP validate_citations flags an invented provision", JSON.stringify(vc.raw).slice(0, 300));
+const cd = await call("check_decree", { text: decreeText });
+ok(cd.sc?.result?.type === "decree", "MCP check_decree", JSON.stringify(cd.raw).slice(0, 300));
+
+console.log(failures ? `\n${failures} check(s) failed against ${base}` : `\nevery check passed against ${base}`);
+process.exit(failures ? 1 : 0);

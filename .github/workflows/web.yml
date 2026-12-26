@@ -6,15 +6,15 @@ on:
   workflow_dispatch:
   # every branch: corpus branches change the export (data/export.json) without a PR, and the web parses it
   push:
-    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", ".github/workflows/web.yml"]
+    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", "scripts/smoke-api.mjs", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", ".github/workflows/web.yml"]
+    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", "scripts/smoke-api.mjs", ".github/workflows/web.yml"]
 permissions:
   contents: read
 jobs:
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: The certified export (a release asset named by data/export.json)
@@ -29,3 +29,8 @@ jobs:
       - run: pnpm --filter web check-types
       - run: pnpm --filter web test
       - run: pnpm --filter web build
+      - name: Smoke-test the data contract on the built site (API, MCP, schema)
+        run: |
+          (cd apps/web && PORT=3020 nohup pnpm start > ../../next-start.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3020/api/v1/index.json && break; sleep 2; done
+          node scripts/smoke-api.mjs http://localhost:3020 || { tail -50 next-start.log; exit 1; }

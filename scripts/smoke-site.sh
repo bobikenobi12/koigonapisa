@@ -7,6 +7,7 @@
 #   scripts/smoke-site.sh <base-url> [noindex|indexed]
 # noindex: every page must carry X-Robots-Tag noindex and robots.txt must disallow / (staging).
 # indexed: neither (production must never inherit staging's flag).
+# Then scripts/smoke-api.mjs checks the public data contract (API, MCP) on the same site.
 # Waits up to SMOKE_WAIT seconds (default 60) for the first answer: staging scales to zero.
 set -u
 base=${1:?base url}; base=${base%/}
@@ -37,4 +38,6 @@ if [ -n "$mode" ]; then
     echo "$page" | grep -qi noindex && { echo "an indexed site sends noindex"; fail=1; }
   fi
 fi
+# The data contract (docs/DATA-CONTRACT.md): JSON API, errors, CORS, paging, Markdown twins, MCP.
+node "$(dirname "$0")/smoke-api.mjs" "$base" || fail=1
 exit $fail
