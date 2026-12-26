@@ -42,4 +42,14 @@ describe("support links", () => {
     vi.stubEnv("SUPPORT_STRIPE_LINK", "https://donate.stripe.com/abc");
     expect(stripeLink()).toBe("https://donate.stripe.com/abc");
   });
+
+  it("keeps the card link hidden before SUPPORT_STRIPE_FROM, a day in Sofia time", () => {
+    vi.stubEnv("SUPPORT_GITHUB_SPONSORS", "");
+    vi.stubEnv("SUPPORT_STRIPE_LINK", "https://buy.stripe.com/abc");
+    vi.stubEnv("SUPPORT_STRIPE_FROM", "2027-01-01");
+    expect(stripeLink(new Date("2026-12-31T21:59:00Z"))).toBeNull(); // 23:59 in Sofia
+    expect(stripeLink(new Date("2026-12-31T22:00:00Z"))).toBe("https://buy.stripe.com/abc"); // 00:00 on 1.1
+    vi.stubEnv("SUPPORT_STRIPE_FROM", "not a date");
+    expect(stripeLink(new Date("2026-06-01T00:00:00Z"))).toBe("https://buy.stripe.com/abc");
+  });
 });

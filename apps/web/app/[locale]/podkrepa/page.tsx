@@ -29,16 +29,22 @@ export default async function Support({ params }: { params: Promise<{ locale: st
     <Container className="pt-4 pb-16 md:pt-6">
       <h1 className="max-w-3xl t-title">{t("title")}</h1>
       <p className="mt-3 max-w-2xl text-[17px] text-text-secondary">{t("lede")}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-wrap gap-6">
         {card ? (
-          <a href={card} className="ui-btn ui-btn--primary ui-btn--lg" rel="noopener">
-            {t("card")}
-          </a>
+          <div>
+            <a href={card} className="ui-btn ui-btn--primary ui-btn--lg" rel="noopener">
+              {t("card")}
+            </a>
+            <p className="mt-2 text-[13px] text-text-secondary">{t("cardNote")}</p>
+          </div>
         ) : null}
         {githubSponsors() ? (
-          <a href={GITHUB_SPONSORS_URL} className={`ui-btn ui-btn--lg ${card ? "" : "ui-btn--primary"}`} rel="noopener">
-            {t("github")}
-          </a>
+          <div>
+            <a href={GITHUB_SPONSORS_URL} className={`ui-btn ui-btn--lg ${card ? "" : "ui-btn--primary"}`} rel="noopener">
+              {t("github")}
+            </a>
+            <p className="mt-2 text-[13px] text-text-secondary">{t("githubNote")}</p>
+          </div>
         ) : null}
       </div>
     </Container>

@@ -317,7 +317,7 @@ link from before the redo keeps working.
 | `/vklyuchete-se` | **Merged** into /za-proekta (26.12) | 308 → `/za-proekta#zadachi`. It was reachable only from the footer and repeated /danni (API, MCP, llms.txt) and join.txt (the steps). |
 | `/prinos` | **Merged** (into /vklyuchete-se, now /za-proekta) | 308 → `/za-proekta#zadachi`. |
 | `/profil`, `/vhod` | **Removed** (26.12): the profile is a dialog in the top bar | 308 → `/#profil`, which opens it. `/za-yuristi/vhod` (КЕП) stays a page. |
-| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless `SUPPORT_STRIPE_LINK` or `SUPPORT_GITHUB_SPONSORS=1` | Two outbound links (Stripe Payment Link, GitHub Sponsors); money to Borislav Borisov personally |
+| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless `SUPPORT_STRIPE_LINK` or `SUPPORT_GITHUB_SPONSORS=1` | Two outbound links: GitHub Sponsors (to Borislav Borisov personally) and a Stripe Payment Link on Alethia Labs' account, the partner (hidden before `SUPPORT_STRIPE_FROM`) |
 | `/za-ai` | Already a 308 to `/danni#ai` | Moves to the redirect table in `lib/redirects.ts`. |
 | `/labirint` | Removed in #146 | Its 308s stay. |
 

@@ -472,13 +472,15 @@
     },
     "support": {
       "title": "Подкрепете проекта",
-      "lede": "Парите отиват лично при Борислав Борисов и плащат сървърите и данните на сайта. Проектът остава безплатен и с отворен код.",
+      "lede": "The money pays for the site's servers and data. The project stays free and open source.",
       "card": "Дарете с карта",
       "github": "Подкрепете в GitHub",
       "doneTitle": "Благодарим ви.",
       "doneText": "Разписката идва по имейл от Stripe.",
       "doneActs": "Към актовете",
-      "doneJoin": "Включете се и с работа"
+      "doneJoin": "Включете се и с работа",
+      "githubNote": "Goes to Borislav Borisov personally.",
+      "cardNote": "Goes to Alethia Labs, the project's partner."
     }
   },
   "check": {
