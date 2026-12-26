@@ -59,7 +59,8 @@ export function listActs(raw: RawQuery) {
   const col: ActCol = cols.includes(podredba) ? podredba : "probable";
   const red = one(raw.red);
   const dir: 1 | -1 = red === "asc" ? 1 : red === "desc" ? -1 : col === "act" ? 1 : -1;
-  const matched = sortActs(filterActsBy(all, filter, actFacts()), col, dir);
+  const facts = actFacts();
+  const matched = sortActs(filterActsBy(all, filter, facts), col, dir);
   const { limit, offset } = paging(raw);
   return {
     demo: index.demo,
@@ -68,7 +69,7 @@ export function listActs(raw: RawQuery) {
     total: matched.length,
     limit,
     offset,
-    acts: matched.slice(offset, offset + limit).map((a: ActSummary) => ({ ...a, committee: committeeOf(a.slug) ?? null, url: `/akt/${a.slug}`, json: `/api/v1/acts/${a.slug}.json` })),
+    acts: matched.slice(offset, offset + limit).map((a: ActSummary) => ({ ...a, committee: committeeOf(a.slug) ?? null, source: facts.sourceOf(a.slug), url: `/akt/${a.slug}`, json: `/api/v1/acts/${a.slug}.json` })),
   };
 }
 

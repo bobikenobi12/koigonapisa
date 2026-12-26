@@ -89,6 +89,14 @@ export function openApi(siteUrl: string, demo: boolean) {
                   demo: { type: "boolean" },
                   permalink: { type: "string", format: "uri" },
                   trustBoundary: { type: "object", properties: { bg: { type: "string" }, en: { type: "string" } } },
+                  opinions: {
+                    type: "object",
+                    description: "Opinions from the open review form (public GitHub issues labelled legal-review), as given. Not blind; they never change the tier (that is `finding.lawyers`).",
+                    properties: {
+                      counts: { type: "object", properties: { confirm: { type: "integer" }, dispute: { type: "integer" }, unclear: { type: "integer" } } },
+                      opinions: { type: "array", items: { type: "object", properties: { issue: { type: "integer" }, url: { type: "string", format: "uri" }, date: schema("Date"), verdict: { enum: ["confirm", "dispute", "unclear"] }, reading: { enum: ["yes", "no", "unclear"] }, facts: { enum: ["yes", "no", "unclear"] }, role: { enum: ["attorney", "in-house-counsel", "magistrate", "academic", "law-student", "other"] }, conflict: { type: "boolean" } } } },
+                    },
+                  },
                 },
               },
               "Finding",
@@ -257,8 +265,8 @@ export function openApi(siteUrl: string, demo: boolean) {
         Error: { type: "object", required: ["error"], properties: { error: { type: "string" } } },
         ActListItem: {
           type: "object",
-          description: `Every field of ${siteUrl}/api/v1/schema.json#/$defs/ActSummary, plus committee, url and json.`,
-          required: ["slug", "kind", "title", "short", "health", "lastAmended", "consolidation", "committee", "url", "json"],
+          description: `Every field of ${siteUrl}/api/v1/schema.json#/$defs/ActSummary, plus committee, source, url and json.`,
+          required: ["slug", "kind", "title", "short", "health", "lastAmended", "consolidation", "committee", "source", "url", "json"],
           properties: {
             slug: schema("ActSlug"),
             kind: schema("ActKind"),
@@ -275,6 +283,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             kernel: schema("ActKernel"),
             coverage: schema("Coverage"),
             committee: { type: ["string", "null"], description: "Lead committee id (parliament.bg), see /api/v1/digest?committees" },
+            source: { enum: ["dv", "seed", "unknown"], description: "Base text (the izvor filter): dv = rebuilt from the promulgated text in ДВ; seed = from an official consolidated text, then ДВ; unknown = from its amendments alone, the earliest text not available" },
             url: { type: "string", description: "Site path of the act page" },
             json: { type: "string", description: "Path of the full act's JSON" },
           },

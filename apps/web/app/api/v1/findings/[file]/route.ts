@@ -3,6 +3,7 @@
 
 import { getAllFindings, getFinding, getIndex } from "@/lib/data";
 import { findingUrl } from "@/lib/markdown";
+import { opinionsFor } from "@/lib/opinions";
 import { trustSentence } from "@/lib/trust";
 
 // Known files are prebuilt; any other name reaches the handler, which answers a JSON 404
@@ -13,7 +14,7 @@ export function generateStaticParams() {
   return getAllFindings().map((f) => ({ file: `${f.id}.json` }));
 }
 
-/** The finding as in the export, plus the trust boundary and permalink so the caveat travels with it. */
+/** The finding as in the export, plus the trust boundary, permalink and open-form opinions, so the caveat travels with it. */
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const f = file.endsWith(".json") ? getFinding(file.slice(0, -5)) : undefined;
@@ -23,5 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
     demo: getIndex().demo,
     trustBoundary: { bg: trustSentence(f, "bg"), en: trustSentence(f, "en") },
     permalink: findingUrl("bg", f.id),
+    // Opinions from the open review form (public GitHub issues): shown on the finding page, never a tier.
+    opinions: opinionsFor(f.id),
   });
 }
