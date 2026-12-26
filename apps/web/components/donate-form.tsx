@@ -6,6 +6,7 @@
 import type { Appearance, Stripe, StripeElements } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { useEffect, useRef, useState } from "react";
+import { mountPaymentElement } from "@/lib/donate-elements";
 import { SUGGESTED_EUR, formatEur, parseCents, validEmail, type Plan } from "@/lib/donation";
 
 export interface DonateLabels {
@@ -78,20 +79,49 @@ function appearance(): Appearance {
 
 const newAttempt = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
+type Done = "succeeded" | "processing";
+
 /**
  * The card form on /podkrepa: amount, once or monthly, e-mail for the receipt and Stripe's Payment
  * Element (card, Apple Pay, Google Pay). Elements start without a payment (Stripe's deferred
  * intent), so amount and plan can change freely; the server creates the PaymentIntent or
  * Subscription only on submit (app/api/donate/intent). Card data stays in Stripe's frames.
+ *
+ * Each round of the form is its own component instance (keyed by `round`): „Дарете отново“
+ * starts a new one, so the Payment Element, the try's id and any intent are all new.
  */
 export function DonateForm({ publishableKey, labels }: { publishableKey: string; labels: DonateLabels }) {
+  const [round, setRound] = useState(0);
+  const [done, setDone] = useState<Done | null>(null);
+
+  if (done) {
+    return (
+      <div role="status" className="mc-panel max-w-xl p-6">
+        <p className="text-[19px] font-medium">{labels.doneTitle}</p>
+        <p className="mt-2 text-[15px] text-text-secondary">{done === "processing" ? labels.processing : labels.doneText}</p>
+        <button
+          type="button"
+          className="mt-5 ui-btn"
+          onClick={() => {
+            setRound((r) => r + 1);
+            setDone(null);
+          }}
+        >
+          {labels.again}
+        </button>
+      </div>
+    );
+  }
+  return <CardForm key={round} publishableKey={publishableKey} labels={labels} onDone={setDone} />;
+}
+
+function CardForm({ publishableKey, labels, onDone }: { publishableKey: string; labels: DonateLabels; onDone: (d: Done) => void }) {
   const [plan, setPlan] = useState<Plan>("once");
   const [amount, setAmount] = useState("10");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<{ field: Field; text: string } | null>(null);
-  const [done, setDone] = useState<null | "succeeded" | "processing">(null);
   const stripe = useRef<Stripe | null>(null);
   const elements = useRef<StripeElements | null>(null);
   const mount = useRef<HTMLDivElement>(null);
@@ -100,40 +130,24 @@ export function DonateForm({ publishableKey, labels }: { publishableKey: string;
   const cents = parseCents(amount);
   const mode = plan === "monthly" ? "subscription" : "payment";
 
-  // Load Stripe.js and mount the Payment Element once; it follows amount and plan through update().
+  // Load Stripe.js (cached by Stripe.js after the first round) and mount a fresh Payment Element.
   useEffect(() => {
     let cancelled = false;
+    let mounted: ReturnType<typeof mountPaymentElement> | null = null;
     (async () => {
       const s = await loadStripe(publishableKey, { locale: "bg" }).catch(() => null);
       if (cancelled) return;
       if (!s || !mount.current) return setError({ field: "card", text: labels.errorLoad });
-      const origin = window.location.origin;
-      const els = s.elements({
-        mode: "payment",
-        amount: 1000,
-        currency: "eur",
-        locale: "bg",
-        appearance: appearance(),
-        fonts: [
-          { family: "Geist", src: `url(${origin}/api/donate/font/geist-400.ttf)`, weight: "400" },
-          { family: "Geist", src: `url(${origin}/api/donate/font/geist-600.ttf)`, weight: "600" },
-        ],
+      mounted = mountPaymentElement(s, mount.current, window.location.origin, appearance(), {
+        ready: () => !cancelled && setReady(true),
+        loaderror: () => !cancelled && setError({ field: "card", text: labels.errorLoad }),
       });
-      const el = els.create("payment", {
-        layout: { type: "tabs" },
-        // The e-mail comes from our own field (it is the receipt's address too).
-        fields: { billingDetails: { email: "never" } },
-        wallets: { applePay: "auto", googlePay: "auto" },
-      });
-      el.on("ready", () => !cancelled && setReady(true));
-      el.on("loaderror", () => !cancelled && setError({ field: "card", text: labels.errorLoad }));
-      el.mount(mount.current);
       stripe.current = s;
-      elements.current = els;
+      elements.current = mounted.elements;
     })();
     return () => {
       cancelled = true;
-      elements.current?.getElement("payment")?.destroy();
+      mounted?.destroy();
       elements.current = null;
     };
   }, [publishableKey, labels.errorLoad]);
@@ -183,8 +197,8 @@ export function DonateForm({ publishableKey, labels }: { publishableKey: string;
         return setError({ field: forPayer ? "card" : "form", text: forPayer && failed.message ? failed.message : labels.errorStripe });
       }
       if (paymentIntent?.status === "succeeded" || paymentIntent?.status === "processing") {
-        attempt.current = newAttempt();
-        setDone(paymentIntent.status);
+        onDone(paymentIntent.status);
+        return;
       } else {
         setError({ field: "form", text: labels.errorStripe });
       }
@@ -194,18 +208,6 @@ export function DonateForm({ publishableKey, labels }: { publishableKey: string;
       setBusy(false);
     }
   };
-
-  if (done) {
-    return (
-      <div role="status" className="mc-panel max-w-xl p-6">
-        <p className="text-[19px] font-medium">{labels.doneTitle}</p>
-        <p className="mt-2 text-[15px] text-text-secondary">{done === "processing" ? labels.processing : labels.doneText}</p>
-        <button type="button" className="mt-5 ui-btn" onClick={() => setDone(null)}>
-          {labels.again}
-        </button>
-      </div>
-    );
-  }
 
   const fieldError = (f: Field) =>
     error?.field === f ? (
@@ -219,11 +221,12 @@ export function DonateForm({ publishableKey, labels }: { publishableKey: string;
     <form onSubmit={submit} noValidate className="mc-panel max-w-xl p-5 sm:p-6">
       <fieldset>
         <legend className="sr-only">{labels.plan}</legend>
-        <div className="inline-flex rounded-[var(--radius-md)] border border-border p-0.5">
+        {/* Two equal halves that never wrap or clip their words, down to a 320 px screen. */}
+        <div className="grid w-full grid-cols-2 rounded-[var(--radius-md)] border border-border p-0.5 min-[400px]:inline-grid min-[400px]:w-auto">
           {(["once", "monthly"] as const).map((p) => (
             <label
               key={p}
-              className={`cursor-pointer rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[13px] has-[:focus-visible]:outline-2 ${plan === p ? "bg-[var(--ink)] text-[var(--ink-foreground)]" : "text-text-secondary hover:text-text-primary"}`}
+              className={`cursor-pointer whitespace-nowrap rounded-[var(--radius-sm)] px-3 py-1.5 text-center text-[13px] has-[:focus-visible]:outline-2 ${plan === p ? "bg-[var(--ink)] text-[var(--ink-foreground)]" : "text-text-secondary hover:text-text-primary"}`}
             >
               <input type="radio" name="plan" value={p} checked={plan === p} onChange={() => setPlan(p)} className="sr-only" />
               {labels[p]}

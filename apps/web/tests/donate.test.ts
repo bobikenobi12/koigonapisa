@@ -166,7 +166,7 @@ describe("POST /api/donate/intent", () => {
     expect(params).toMatchObject({
       amount: 1250,
       currency: "eur",
-      automatic_payment_methods: { enabled: true },
+      payment_method_types: ["card"],
       receipt_email: "ivan@example.bg",
       metadata: { purpose: "koigonapisa-donation" },
     });
@@ -192,7 +192,7 @@ describe("POST /api/donate/intent", () => {
       customer: "cus_1",
       items: [{ price_data: { currency: "eur", product: "koigonapisa-donation-monthly", unit_amount: 1000, recurring: { interval: "month" } } }],
       payment_behavior: "default_incomplete",
-      payment_settings: { save_default_payment_method: "on_subscription" },
+      payment_settings: { save_default_payment_method: "on_subscription", payment_method_types: ["card"] },
       expand: ["latest_invoice.confirmation_secret"],
     });
     h.calls.length = 0;

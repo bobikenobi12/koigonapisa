@@ -4,6 +4,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import Stripe from "stripe";
+import { PAYMENT_METHOD_TYPES } from "./donate-elements";
 import type { DonationInput } from "./donation";
 import { stripeKeys } from "./support";
 
@@ -63,7 +64,8 @@ export async function createDonation(stripe: Stripe, d: DonationInput): Promise<
       {
         amount: d.cents,
         currency: "eur",
-        automatic_payment_methods: { enabled: true },
+        // The same types as the Payment Element (lib/donate-elements.ts): card with its wallets, no Link.
+        payment_method_types: [...PAYMENT_METHOD_TYPES],
         receipt_email: d.email,
         description: DESCRIPTION,
         metadata: { purpose: PURPOSE },
@@ -80,7 +82,7 @@ export async function createDonation(stripe: Stripe, d: DonationInput): Promise<
       customer: customer.id,
       items: [{ price_data: { currency: "eur", product, unit_amount: d.cents, recurring: { interval: "month" } } }],
       payment_behavior: "default_incomplete",
-      payment_settings: { save_default_payment_method: "on_subscription" },
+      payment_settings: { save_default_payment_method: "on_subscription", payment_method_types: [...PAYMENT_METHOD_TYPES] },
       description: DESCRIPTION,
       metadata: { purpose: PURPOSE },
       expand: ["latest_invoice.confirmation_secret"],

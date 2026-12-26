@@ -26,7 +26,9 @@ export type Purpose =
   | "kep-result"
   /** An account's session (accounts.ts), and a passkey ceremony's challenge. */
   | "account-v1"
-  | "webauthn";
+  | "webauthn"
+  /** The link that stops a monthly donation (donate-cancel.ts). */
+  | "donate-cancel";
 
 /** A key for `label`, derived from `secret`. */
 export const sealKey = (secret: string, label: string) => createHash("sha256").update(`${label}\u0000${secret}`).digest();

@@ -495,7 +495,24 @@
       "failedTitle": "The payment did not go through.",
       "failedRetry": "Try again",
       "doneActs": "Към актовете",
-      "doneJoin": "Включете се и с работа"
+      "doneJoin": "Включете се и с работа",
+      "stop": {
+        "link": "Stop the monthly donation",
+        "title": "Stop the monthly donation",
+        "lede": "Enter the e-mail you donate with. We will send a link to stop it.",
+        "email": "E-mail",
+        "send": "Send link",
+        "sending": "Sending…",
+        "sent": "If this e-mail has a monthly donation, the link arrives within a few minutes.",
+        "confirmLede": "There will be no further payments.",
+        "confirm": "Stop the donation",
+        "confirming": "Stopping…",
+        "done": "The monthly donation is stopped. There will be no further payments.",
+        "expired": "The link has expired.",
+        "again": "Ask for a new link",
+        "errorEmail": "Enter an e-mail.",
+        "error": "Something went wrong. Try again."
+      }
     }
   },
   "check": {

@@ -330,7 +330,8 @@ The card form is the site's own, not a Stripe page: no redirect to Stripe Checko
 2. Amount chips 5, 10, 25, 50 € (mono, the chosen one framed) and „Друга“ for any amount from 1
    to 5000 € (`lib/donation.ts`; the server checks again).
 3. „Имейл за разписката“, a large input.
-4. Stripe's Payment Element (card, Apple Pay, Google Pay, Link where Stripe offers them), themed
+4. Stripe's Payment Element (card, Apple Pay, Google Pay; never Link, whose „save my information“
+   block is clutter: `payment_method_types: ["card"]` on both sides, `lib/donate-elements.ts`), themed
    from the site's tokens at runtime: flat theme, the tokens' colours converted to sRGB, 2 px
    radius, Geist served from `/api/donate/font/*` (Stripe's frame cannot see the page's fonts).
    A refused field is marked by a heavier frame and a message, never by red.
@@ -347,6 +348,16 @@ Success shows inline („Благодарим ви.“); 3-D Secure or a redirec
 `/podkrepa/blagodarim?redirect_status=…`. Card data never reaches our server (PCI SAQ-A). The API
 checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
 logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
+„Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
+
+Stopping a monthly donation is on the site too, never Stripe's hosted portal (`lib/donate-cancel.ts`):
+a small „Спрете месечното дарение“ link under the form → `/podkrepa/sprete` takes the e-mail →
+`POST /api/donate/cancel` answers 202 the same for every address, then (after the answer) finds that
+address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, only if there are
+some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
+sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
+subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
+at the end of the paid month. Shown only with the card form on, SES set up and a secret.
 
 ## Redirects
 

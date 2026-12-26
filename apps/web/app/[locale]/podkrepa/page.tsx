@@ -6,6 +6,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { DonateForm, type DonateLabels } from "@/components/donate-form";
 import { Container } from "@/components/marks";
+import { Link } from "@/i18n/navigation";
+import { cancelEnabled } from "@/lib/donate-cancel";
 import { MAX_EUR, MIN_EUR } from "@/lib/donation";
 import { GITHUB_SPONSORS_URL, githubSponsors, publishableKey, supportEnabled } from "@/lib/support";
 import { staticPageMeta } from "@/lib/meta";
@@ -37,6 +39,13 @@ export default async function Support({ params }: { params: Promise<{ locale: st
         <div className="mt-8">
           <DonateForm publishableKey={key} labels={{ ...labels, errorAmount: t("errorAmount", { min: MIN_EUR, max: MAX_EUR }) }} />
           <p className="mt-3 max-w-xl text-[13px] text-text-secondary">{t("cardNote")}</p>
+          {cancelEnabled() ? (
+            <p className="mt-2 text-[13px]">
+              <Link href="/podkrepa/sprete" className="mc-link text-text-secondary">
+                {t("stop.link")}
+              </Link>
+            </p>
+          ) : null}
         </div>
       ) : null}
       {github ? (
