@@ -8,6 +8,7 @@ import { FilterForm } from "@/components/filter-form";
 import { HashToQuery } from "@/components/hash-to-query";
 import { EmptyState, FilterChips, FilterMulti, FilterText, FilterYears, ListTitle, Pagination } from "@/components/list-ui";
 import { Container } from "@/components/marks";
+import { OpenOnHash } from "@/components/open-on-hash";
 import { Link } from "@/i18n/navigation";
 import { DELIBERATE_RULE, allDeliberate, indexHeadline, totalsHeadline } from "@/lib/buckets";
 import { DCOLS, coveredRow, denominatorRow, FINE_QUEUE, heldBackRows, notBuilt } from "@/lib/coverage";
@@ -136,7 +137,10 @@ export default async function CoveragePage({ params, searchParams }: { params: P
           </table>
         </div>
         <Pagination paged={paged} href={pageHref} />
-        <p className="mt-3 max-w-3xl text-[12.5px] text-text-tertiary">{t("completeNote")}</p>
+        <details className="mt-3 max-w-3xl">
+          <summary className="cursor-pointer text-[12.5px] text-text-secondary hover:text-text-primary">{t("explain")}</summary>
+          <p className="mt-1 text-[12.5px] text-text-tertiary">{t("completeNote")}</p>
+        </details>
       </>
     );
   } else if (view === "znamenateli") {
@@ -202,7 +206,10 @@ export default async function CoveragePage({ params, searchParams }: { params: P
           </table>
         </div>
         <Pagination paged={paged} href={pageHref} />
-        <p className="mt-3 max-w-3xl text-[12.5px] text-text-tertiary">{t("denominatorsText")}</p>
+        <details className="mt-3 max-w-3xl">
+          <summary className="cursor-pointer text-[12.5px] text-text-secondary hover:text-text-primary">{t("explain")}</summary>
+          <p className="mt-1 text-[12.5px] text-text-tertiary">{t("denominatorsText")}</p>
+        </details>
       </>
     );
   } else {
@@ -229,7 +236,10 @@ export default async function CoveragePage({ params, searchParams }: { params: P
           isFiltered(actFilterQuery(filter)) ? <EmptyState clearHref={clearHref} /> : <p className="t-label text-text-tertiary">{t("deliberateNone")}</p>
         )}
         <Pagination paged={paged} href={pageHref} />
-        <p className="mt-3 max-w-3xl text-[12.5px] text-text-tertiary">{t("deliberateText")}</p>
+        <details className="mt-3 max-w-3xl">
+          <summary className="cursor-pointer text-[12.5px] text-text-secondary hover:text-text-primary">{t("explain")}</summary>
+          <p className="mt-1 text-[12.5px] text-text-tertiary">{t("deliberateText")}</p>
+        </details>
       </>
     );
   }
@@ -243,6 +253,7 @@ export default async function CoveragePage({ params, searchParams }: { params: P
         ]}
         path={path}
       />
+      <OpenOnHash />
       <ListTitle>{t("title")}</ListTitle>
 
       <nav aria-label={t("views")} className="ui-tabs">
@@ -275,8 +286,8 @@ export default async function CoveragePage({ params, searchParams }: { params: P
       <div className="mt-3">{body}</div>
 
       {held.length || never.beforeHtml || never.noBase ? (
-        <>
-          <h2 id="held-back" className="t-heading mt-12 scroll-mt-20">{t("heldBack")}</h2>
+        <details id="held-back" className="mt-12 scroll-mt-20">
+          <summary className="cursor-pointer t-heading">{t("heldBack")}</summary>
           <div className="mt-3 overflow-x-auto">
             <table className="ui-table max-w-4xl" data-held-back={held.length}>
               <thead>
@@ -310,15 +321,16 @@ export default async function CoveragePage({ params, searchParams }: { params: P
               </tbody>
             </table>
           </div>
-        </>
+        </details>
       ) : null}
 
       <h2 className="t-heading mt-12">{t("outside")}</h2>
       <p className="mt-2 max-w-2xl text-[14px] text-text-secondary">{t("outsideText")}</p>
 
-      <h2 className="t-heading mt-12">{t("next")}</h2>
-      <p className="mt-2 max-w-2xl text-[14px] text-text-secondary">{t("nextText")}</p>
-      <ol className="mt-4 max-w-3xl divide-y divide-border-faint border-y border-border text-[13.5px]">
+      <details className="mt-12">
+        <summary className="cursor-pointer t-heading">{t("next")}</summary>
+        <p className="mt-2 max-w-2xl text-[14px] text-text-secondary">{t("nextText")}</p>
+        <ol className="mt-4 max-w-3xl divide-y divide-border-faint border-y border-border text-[13.5px]">
         {queue.map((q, i) => (
           <li key={q.title} className="flex flex-wrap items-baseline gap-x-4 py-2.5">
             <span className="w-6 font-mono text-[12px] tabular text-text-tertiary">{i + 1}</span>
@@ -327,7 +339,8 @@ export default async function CoveragePage({ params, searchParams }: { params: P
             <span className="text-[12.5px] text-text-secondary">{q.fines}</span>
           </li>
         ))}
-      </ol>
+        </ol>
+      </details>
       <p className="mt-6 text-[14px]">
         <Link href="/proveri/np" className="mc-link font-medium">{t("toChecker")}</Link>
       </p>

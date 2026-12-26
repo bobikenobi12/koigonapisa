@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/marks";
+import { OpenOnHash } from "@/components/open-on-hash";
 import { Link } from "@/i18n/navigation";
 import { commitUrl, CORRECTIONS, testUrl } from "@/lib/corrections";
 import { getIndex } from "@/lib/data";
@@ -30,29 +31,39 @@ export default async function CorrectionsPage({ params }: { params: Params }) {
     <Container className="pt-4 pb-16 md:pt-6">
       <h1 className="t-title">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-[13px] text-text-tertiary">{t("report")}</p>
-      <ol className="mt-10 max-w-4xl divide-y divide-border border-y border-border">
+      {/* One line per correction; what was wrong, the fix and the test fold under it. A link to #C-… opens it. */}
+      <OpenOnHash />
+      <ol className="mt-6 max-w-4xl divide-y divide-border border-y border-border">
         {CORRECTIONS.map((c) => (
-          <li key={c.id} id={c.id} className="py-5">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[11.5px] tabular text-text-tertiary">
-              <span className="font-medium text-text-primary">{c.id}</span>
-              <span>{formatDate(c.date, lang)}</span>
-              <span className="uppercase tracking-[0.08em]">{t(`area.${c.area}`)}</span>
-              {c.act && acts.has(c.act) ? (
-                <Link href={`/akt/${c.act}`} className="mc-link">{acts.get(c.act)}</Link>
-              ) : null}
-            </div>
-            <p className="mt-2 text-[14px] leading-relaxed" lang="bg">{c.wrong}</p>
-            <p className="mt-2 text-[12.5px] text-text-secondary">
-              {t("fixed")}{" "}
-              {c.fix.split(/,\s*/).map((sha, i) => (
-                <span key={sha}>
-                  {i > 0 ? ", " : ""}
-                  <a href={commitUrl(sha)} className="mc-link font-mono" rel="noopener">{sha}</a>
-                </span>
-              ))}
-              {" · "}
-              {t("test")} <a href={testUrl(c.test)} className="mc-link font-mono text-[12px]" rel="noopener">{c.test}</a>
-            </p>
+          <li key={c.id}>
+            <details id={c.id} className="scroll-mt-20">
+              <summary className="flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5 font-mono text-[11.5px] tabular text-text-tertiary">
+                <span className="font-medium text-text-primary">{c.id}</span>
+                <span>{formatDate(c.date, lang)}</span>
+                <span className="uppercase tracking-[0.08em]">{t(`area.${c.area}`)}</span>
+                {c.act && acts.has(c.act) ? <span>{acts.get(c.act)}</span> : null}
+              </summary>
+              <div className="pb-4">
+                <p className="text-[14px] leading-relaxed" lang="bg">{c.wrong}</p>
+                <p className="mt-2 text-[12.5px] text-text-secondary">
+                  {c.act && acts.has(c.act) ? (
+                    <>
+                      <Link href={`/akt/${c.act}`} className="mc-link">{acts.get(c.act)}</Link>
+                      {" · "}
+                    </>
+                  ) : null}
+                  {t("fixed")}{" "}
+                  {c.fix.split(/,\s*/).map((sha, i) => (
+                    <span key={sha}>
+                      {i > 0 ? ", " : ""}
+                      <a href={commitUrl(sha)} className="mc-link font-mono" rel="noopener">{sha}</a>
+                    </span>
+                  ))}
+                  {" · "}
+                  {t("test")} <a href={testUrl(c.test)} className="mc-link font-mono text-[12px]" rel="noopener">{c.test}</a>
+                </p>
+              </div>
+            </details>
           </li>
         ))}
       </ol>

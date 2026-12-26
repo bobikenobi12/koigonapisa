@@ -48,14 +48,6 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
     validate: JSON.stringify({ method: "tools/call", params: { name: "validate_citations", arguments: { text: "… съгласно чл. 78а от ГПК …", date: "2025-01-15" } } }, null, 2),
     limits: "check         60 / min\ncheck-decree  20 / min\nsearch       120 / min\nacts, findings 120 / min\n/mcp          60 / min\n\nHTTP 429 + Retry-After",
   };
-  const toc: [string, string][] = [
-    ["izteglyane", t("toc.files")],
-    ["api", "API"],
-    ["mcp", "MCP"],
-    ["ai", t("toc.ai")],
-    ["tsitirane", t("toc.cite")],
-    ["limiti", ta("limits")],
-  ];
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -75,16 +67,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
     <Container className="pt-4 pb-16 md:pt-6">
       <JsonLd data={dataset} />
       <h1 className="sr-only">{t("title")}</h1>
-      <div className="grid gap-10 lg:grid-cols-[11rem_minmax(0,1fr)]">
-        <nav aria-label={t("toc.label")} className="hidden lg:block">
-          <ul className="sticky top-16 space-y-1 t-label">
-            {toc.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`} className="block rounded-[2px] px-2 py-1 text-text-secondary hover:bg-surface-muted hover:text-text-primary">{label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div>
         <div className="min-w-0 max-w-4xl">
           <p className="t-label text-text-secondary">{t("lede")}</p>
 
@@ -111,6 +94,8 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
             <p className="mt-1 t-label text-text-secondary">
               {t("apiText")} <a href="/api/openapi.json" className="mc-link">OpenAPI 3.1</a>
             </p>
+            <details className="mt-2">
+              <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{t("endpoints", { count: endpoints.length })}</summary>
             <div className="mt-2 overflow-x-auto">
               <table className="ui-table min-w-[640px]">
                 <tbody>
@@ -127,15 +112,18 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
               </table>
             </div>
             <p className="mt-2 t-meta text-text-tertiary">{t("apiFilters")}</p>
+            </details>
           </section>
 
           <section id="mcp" aria-labelledby="mcp-h" className="mt-10 scroll-mt-20">
             <h2 id="mcp-h" className="t-heading">{ta("mcp")}</h2>
             <p className="mt-1 t-label text-text-secondary">{ta("mcpText")}</p>
             <pre className="mc-code mt-3"><code>{blocks.mcp}</code></pre>
-            <h3 className="mt-5 t-label font-medium">{ta("validate")}</h3>
-            <p className="mt-1 t-label text-text-secondary">{ta("validateText")}</p>
-            <pre className="mc-code mt-3"><code>{blocks.validate}</code></pre>
+            <details className="mt-3">
+              <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{ta("validate")}</summary>
+              <p className="mt-2 t-label text-text-secondary">{ta("validateText")}</p>
+              <pre className="mc-code mt-3"><code>{blocks.validate}</code></pre>
+            </details>
           </section>
 
           <section id="ai" aria-labelledby="ai-h" className="mt-10 scroll-mt-20">
@@ -163,7 +151,10 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
           <section id="limiti" aria-labelledby="limits-h" className="mt-10 scroll-mt-20">
             <h2 id="limits-h" className="t-heading">{ta("limits")}</h2>
             <p className="mt-1 t-label text-text-secondary">{ta("limitsText")}</p>
-            <pre className="mc-code mt-3"><code>{blocks.limits}</code></pre>
+            <details className="mt-2">
+              <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{ta("limitsTable")}</summary>
+              <pre className="mc-code mt-3"><code>{blocks.limits}</code></pre>
+            </details>
           </section>
         </div>
       </div>

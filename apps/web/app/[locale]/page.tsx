@@ -43,17 +43,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const top = index.acts
     .filter((a) => !auto.has(a.slug))
     .sort((a, b) => b.health.findings.probable - a.health.findings.probable || actHeadline(b).signals - actHeadline(a).signals)
-    .slice(0, 8);
-  const breaks = latestBreaks(6);
+    .slice(0, 5);
+  const breaks = latestBreaks(5);
   const head = indexHeadline(index);
   const age = brokenAge(curatedFindings(), index.asOf);
   const num = (n: number) => n.toLocaleString("bg-BG");
   const years = (n: number) => t("facts.yearsValue", { years: n.toLocaleString("bg-BG", { maximumFractionDigits: 1 }) });
 
-  // Every figure here is over the curated acts only (index.totals): the corpus headline.
+  // Every figure here is over the curated acts only (index.totals); the count of problems and acts is the h1.
   const figures: [string, string, string?][] = [
-    [num(head.defects), t("facts.defects"), "/aktove?problemi=yurist,veroyatno&vid=kurirani"],
-    [num(index.totals.acts), t("facts.acts"), "/aktove?vid=kurirani"],
     [num(index.totals.references), t("facts.references")],
     ...(age
       ? ([
@@ -80,11 +78,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </h1>
 
       <HomeSearch label={ts("title")} placeholder={t("searchPlaceholder")} submit={ts("submit")} />
-      <p className="mt-2 hidden t-meta text-text-tertiary sm:block">
-        {t("searchHint")} <kbd>⌘K</kbd>
-      </p>
 
-      <dl className="mt-8 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-5">
+      <dl className="mt-8 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-3">
         {figures.map(([v, l, href], i) => (
           <div key={l} className={`flex flex-col-reverse justify-end bg-surface p-4 ${i === 0 && figures.length % 2 ? "col-span-2 lg:col-span-1" : ""}`}>
             <dt className="mt-1.5 t-label text-text-secondary">{l}</dt>
@@ -160,14 +155,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
           {(
             [
-              ["/proveri", t("tool.check"), t("tool.checkText")],
-              ["/proveri/np", t("tool.decree"), t("tool.decreeText")],
-              ["/danni", t("tool.data"), t("tool.dataText")],
+              ["/proveri", t("tool.check")],
+              ["/proveri/np", t("tool.decree")],
+              ["/danni", t("tool.data")],
             ] as const
-          ).map(([href, title, text]) => (
+          ).map(([href, title]) => (
             <Link key={href} href={href} className="group block bg-surface p-4 hover:bg-surface-muted">
               <p className="t-body font-medium">{title} <span className="text-text-tertiary transition-transform group-hover:translate-x-0.5">→</span></p>
-              <p className="mt-1 t-label text-text-secondary">{text}</p>
             </Link>
           ))}
         </div>

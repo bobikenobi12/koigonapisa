@@ -91,7 +91,12 @@ async function Queue({ act, page }: { act: string; page: number }) {
           {t("start")}
         </Link>
       ) : null}
-      <nav aria-label={t("byAct")} className={`${queue[0] ? "mt-6" : ""} flex flex-wrap gap-2`}>
+      {/* The acts are a long list: folded under „По акт“, open when one is chosen. */}
+      <details open={Boolean(act)} className={queue[0] ? "mt-6" : ""}>
+        <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">
+          {t("byAct")}{act ? `: ${actShort(act)}` : ""} <span className="tabular text-text-tertiary">{act ? queue.length : total}</span>
+        </summary>
+      <nav aria-label={t("byAct")} className="mt-3 flex flex-wrap gap-2">
         <Link href="/pregled" className={chip(!act)}>
           {t("all")} <span className="tabular text-text-tertiary">{total}</span>
         </Link>
@@ -101,6 +106,7 @@ async function Queue({ act, page }: { act: string; page: number }) {
           </Link>
         ))}
       </nav>
+      </details>
       {queue.length ? null : <EmptyState text={t("queueEmpty")} />}
       {queue.length ? (
       <ol className="mt-6 divide-y divide-border border-y border-border text-[14px]">
@@ -142,8 +148,8 @@ export default async function ReviewPage({
     return (
       <Container className="pt-4 pb-16 md:pt-6">
         <h1 className="sr-only">{t("title")}</h1>
+        <p className="mb-4 max-w-2xl t-label text-text-secondary">{t("queueLede")}</p>
         <Queue act={act} page={pageParam(sp)} />
-        <p className="mt-10 max-w-2xl t-meta text-text-tertiary">{t("queueLede")}</p>
       </Container>
     );
   }

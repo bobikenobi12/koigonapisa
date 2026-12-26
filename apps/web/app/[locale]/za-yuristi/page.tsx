@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LawyerQueueList } from "@/components/lawyer/queue";
 import { Container } from "@/components/marks";
+import { OpenOnHash } from "@/components/open-on-hash";
 import { Link } from "@/i18n/navigation";
 import { getAllFindings } from "@/lib/data";
 import { acknowledged, queue } from "@/lib/lawyer-data";
@@ -62,41 +63,35 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
         ) : null}
       </div>
 
-      <div className="mt-14 grid gap-12 lg:grid-cols-2">
-        <section aria-labelledby="why">
-          <h2 id="why" className="t-heading">{t("whyTitle")}</h2>
-          <p className="mt-3 text-text-secondary">{t("why")}</p>
-        </section>
-        <section aria-labelledby="how">
-          <h2 id="how" className="t-heading">{t("howTitle")}</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-text-secondary">{list("how")}</ol>
-        </section>
-        <section aria-labelledby="podpis-h" id="podpis" className="scroll-mt-20">
-          <h2 id="podpis-h" className="t-heading">{t("signTitle")}</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-text-secondary">{list("sign")}</ul>
-        </section>
-        <section aria-labelledby="credit">
-          <h2 id="credit" className="t-heading">{t("creditTitle")}</h2>
-          <p className="mt-3 text-text-secondary">{t("credit")}</p>
-          <h3 className="mt-6 text-[13px] font-medium text-text-secondary">{t("thanksTitle")}</h3>
-          <p className="mt-2">
-            {thanks.names.length ? thanks.names.join(", ") : t("thanksNone")}
-            {thanks.names.length && thanks.count > thanks.names.length ? (
-              <span className="text-text-secondary"> {t("thanksAnonymous", { count: thanks.count - thanks.names.length })}</span>
-            ) : null}
-          </p>
-        </section>
-        <section aria-labelledby="danni-h" id="danni" className="scroll-mt-20">
-          <h2 id="danni-h" className="t-heading">{t("privacyTitle")}</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-[14px] text-text-secondary">{list("privacy")}</ul>
-        </section>
+      <section aria-labelledby="how" className="mt-12 max-w-3xl">
+        <h2 id="how" className="t-heading">{t("howTitle")}</h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-text-secondary">{list("how")}</ol>
+        <p className="mt-4 text-text-secondary">
+          {t("credit")} <span className="text-text-tertiary">{t("thanksTitle")}:</span>{" "}
+          {thanks.names.length ? thanks.names.join(", ") : t("thanksNone")}
+          {thanks.names.length && thanks.count > thanks.names.length ? (
+            <span className="text-text-secondary"> {t("thanksAnonymous", { count: thanks.count - thanks.names.length })}</span>
+          ) : null}
+        </p>
+      </section>
+
+      {/* The detail a lawyer needs only once: how to sign, and what we keep. Links to #podpis and #danni open them. */}
+      <OpenOnHash />
+      <div className="mt-8 max-w-3xl border-t border-border">
+        <details id="podpis" className="scroll-mt-20 border-b border-border">
+          <summary className="flex min-h-11 cursor-pointer items-center t-body font-medium">{t("signTitle")}</summary>
+          <ul className="list-disc space-y-2 pb-4 pl-5 text-[14px] text-text-secondary">{list("sign")}</ul>
+        </details>
+        <details id="danni" className="scroll-mt-20 border-b border-border">
+          <summary className="flex min-h-11 cursor-pointer items-center t-body font-medium">{t("privacyTitle")}</summary>
+          <ul className="list-disc space-y-2 pb-4 pl-5 text-[14px] text-text-secondary">{list("privacy")}</ul>
+        </details>
       </div>
 
       <section aria-labelledby="queue-h" id="queue" className="mt-14 scroll-mt-20">
         <h2 id="queue-h" className="t-heading">
           {t("queueTitle")} <span className="ml-2 font-mono text-[14px] tabular text-text-tertiary">{q.length}</span>
         </h2>
-        <p className="mt-2 text-[13px] text-text-secondary">{t("queueOrder")}</p>
         <LawyerQueueList paged={paginate(q, page)} href={(p) => `${hrefWith("/za-yuristi", {}, { str: p })}#queue`} />
       </section>
     </Container>

@@ -34,6 +34,7 @@ export default async function DecreePage({ params }: { params: Params }) {
     <Container className="pt-4 pb-16 md:pt-6 print:py-0">
       <h1 id="decree-h" className="sr-only">{tc("pageTitle")}</h1>
       <CheckTabs current="/proveri/np" />
+      <p className="mt-3 max-w-3xl t-label text-text-secondary print:hidden">{t("lede")}</p>
       <div className="mt-4 max-w-3xl">
         <ScopedMessages namespaces={["check", "decree"]}>
         <DecreeBox
@@ -49,7 +50,6 @@ export default async function DecreePage({ params }: { params: Params }) {
         />
         </ScopedMessages>
       </div>
-      <p className="mt-10 max-w-3xl t-meta text-text-tertiary print:hidden">{t("lede")}</p>
     </Container>
   );
 }
