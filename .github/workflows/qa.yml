@@ -1,18 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
 #
-# QA pass over a live site (scripts/qa-site.mjs): sitemap and internal links, stale repo links,
-# links to removed routes, titles and descriptions, duplicate ids, images without alt, sideways
-# scroll at 360 px, plus screenshots of the key pages at 360 and 1280 px. The report is the step
-# summary and an artifact; the run fails only if the crawl itself breaks. Run by hand against
-# production or staging; also every morning against production.
+# QA pass over a site (scripts/qa-site.mjs): sitemap and internal links, stale repo links, links
+# to removed routes, titles and descriptions, duplicate ids, images without alt, sideways scroll
+# at 360 px, plus screenshots of the key pages at 360 and 1280 px. The report is the step summary
+# and an artifact; the run fails only if the crawl itself breaks. Run by hand against production,
+# staging, or a branch built and started on the runner (ref; nothing is deployed). Also every
+# morning against production.
 name: qa
 on:
   workflow_dispatch:
     inputs:
       site:
-        description: "Base URL"
+        description: "Base URL (ignored when ref is set)"
         default: "https://koigonapisa.bg"
+      ref:
+        description: "Or: a branch or commit to build and check on the runner"
+        default: ""
       sample:
         description: "Pages per route group taken from the sitemap"
         default: "10"
@@ -25,15 +29,38 @@ permissions:
 jobs:
   qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON(github.event_name == 'push' && '["https://koigonapisa.bg","https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io"]' || format('["{0}"]', inputs.site || 'https://koigonapisa.bg')) }}
+        # TEMP push matrix: production and this branch built on the runner
+        target: ${{ fromJSON(github.event_name == 'push' && '["https://koigonapisa.bg","build"]' || ((inputs.ref || '') != '' && '["build"]') || format('["{0}"]', inputs.site || 'https://koigonapisa.bg')) }}
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts
+          ref: ${{ inputs.ref || github.sha }}
+          sparse-checkout: ${{ matrix.target != 'build' && 'scripts' || '' }}
+      - name: The certified export (a release asset named by data/export.json)
+        if: matrix.target == 'build'
+        run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+        if: matrix.target == 'build'
+      - uses: actions/setup-node@v4
+        if: matrix.target == 'build'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Build and start
+        if: matrix.target == 'build'
+        env:
+          LAWYER_SECRET: qa-only-not-a-secret-${{ github.run_id }}-00000000000000
+          LAWYER_DRY_RUN: ${{ github.workspace }}/dry
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter web build
+          (cd apps/web && nohup pnpm start > ../../server.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://localhost:3020/ >/dev/null && break; sleep 2; done
+          curl -sf http://localhost:3020/ >/dev/null || { cat server.log; exit 1; }
       - name: Playwright
         run: |
           mkdir -p /tmp/qa && cp scripts/qa-site.mjs /tmp/qa/
@@ -41,7 +68,7 @@ jobs:
           npx -y playwright install --with-deps chromium >/dev/null
       - name: Crawl
         env:
-          SITE: ${{ matrix.site }}
+          SITE: ${{ matrix.target == 'build' && 'http://localhost:3020' || matrix.target }}
           QA_SAMPLE: ${{ inputs.sample || '10' }}
         run: |
           cd /tmp/qa && node qa-site.mjs "$SITE"
