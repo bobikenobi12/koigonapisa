@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sk-chl-130-al-5--r1",
+    "citing_act": "Семеен кодекс",
+    "citing_provision": "чл. 130, ал. 5",
+    "quote": "За сделките на встъпилия в брак непълнолетен се прилага само ограничението по чл. 6, ал. 4.",
+    "points_to": "чл. 6, ал. 4 от СК",
+    "actually_there": "Отменена с § 1 от ЗИД на СК.",
+    "since_dv": "ДВ, бр. 106 от 2023 г.",
+    "tier": "Вероятно",
+    "url": "https://koigonapisa.bg/nahodka/sk-chl-130-al-5--r1",
+    "why": "Stand-in until the marketing shortlist arrives: the home-page film's own example."
+  },
+  {
+    "id": "PLACEHOLDER-1",
+    "citing_act": "ПРИМЕР ЗА ЗАМЯНА",
+    "citing_provision": "чл. ?",
+    "quote": "по чл. ?",
+    "points_to": "чл. ?",
+    "actually_there": "Чака списъка с примери.",
+    "since_dv": "ДВ, бр. ? от ? г.",
+    "tier": "—",
+    "url": "koigonapisa.bg",
+    "why": "Placeholder: waiting for video-examples.json from the marketing lane."
+  },
+  {
+    "id": "PLACEHOLDER-2",
+    "citing_act": "ПРИМЕР ЗА ЗАМЯНА",
+    "citing_provision": "чл. ?",
+    "quote": "по чл. ?",
+    "points_to": "чл. ?",
+    "actually_there": "Чака списъка с примери.",
+    "since_dv": "ДВ, бр. ? от ? г.",
+    "tier": "—",
+    "url": "koigonapisa.bg",
+    "why": "Placeholder: waiting for video-examples.json from the marketing lane."
+  },
+  {
+    "id": "PLACEHOLDER-3",
+    "citing_act": "ПРИМЕР ЗА ЗАМЯНА",
+    "citing_provision": "чл. ?",
+    "quote": "по чл. ?",
+    "points_to": "чл. ?",
+    "actually_there": "Чака списъка с примери.",
+    "since_dv": "ДВ, бр. ? от ? г.",
+    "tier": "—",
+    "url": "koigonapisa.bg",
+    "why": "Placeholder: waiting for video-examples.json from the marketing lane."
+  }
+]

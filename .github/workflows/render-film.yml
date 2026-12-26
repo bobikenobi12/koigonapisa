@@ -1,14 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: CC0-1.0
 #
-# The home-page film (#134): renders apps/film with Remotion from the data/export of the branch it
-# runs on, and commits film.mp4, film-poster.jpg and film.bg.vtt to apps/web/public/film/ on that
-# branch. Stills of every beat are the run's artifact. A push by this workflow does not start other
-# workflows: push a commit of your own afterwards to get web CI.
+# The films in apps/film, rendered with Remotion from the data/export of the branch it runs on.
+# `composition` picks which: Film (the home-page film, #134), Explainer (what the site is for,
+# through real examples), Architecture (how it works), or all. Film is committed (film.mp4,
+# film-poster.jpg, film.bg.vtt) to apps/web/public/film/ on that branch; Explainer and Architecture
+# are the run's artifacts only (explainer-<run>, architecture-<run>: the MP4 and a still per beat).
+# A push by this workflow does not start other workflows: push a commit of your own afterwards to
+# get web CI.
 name: render-film
 on:
   workflow_dispatch:
     inputs:
+      composition:
+        description: "Which film to render"
+        type: choice
+        options: [Film, Explainer, Architecture, all]
+        default: Film
       crf:
         description: "h264 CRF (higher is smaller)"
         default: "26"
@@ -18,7 +26,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: render-film-${{ github.ref }}
+  group: render-film-${{ github.ref }}-${{ inputs.composition || 'Film' }}
   cancel-in-progress: true
 jobs:
   render:
@@ -29,6 +37,7 @@ jobs:
       FILM_ADDRESS: ${{ inputs.address || 'koigonapisa.bg' }}
       OUT: ${{ github.workspace }}/apps/web/public/film
       MAX_BYTES: "8000000"
+      COMPOSITION: ${{ inputs.composition || 'Film' }}
     defaults:
       run:
         working-directory: apps/film
@@ -46,36 +55,78 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: python3 scripts/export-store.py fetch
       - name: Facts from data/export, and captions
-        run: node scripts/facts.mjs --vtt "$OUT/film.bg.vtt"
+        run: |
+          node scripts/facts.mjs --vtt "$OUT/film.bg.vtt"
+          node scripts/explainer-facts.mjs
+          node scripts/architecture-facts.mjs
       - run: pnpm exec tsc --noEmit
       - run: pnpm exec remotion browser ensure
       - name: Bundle once
         run: pnpm exec remotion bundle src/index.ts --out-dir=out/bundle
       - name: Render the film
+        if: env.COMPOSITION == 'Film' || env.COMPOSITION == 'all'
         run: pnpm exec remotion render out/bundle Film "$OUT/film.mp4" --codec=h264 --crf="$CRF" --x264-preset=slow --pixel-format=yuv420p --muted
       - name: Poster
+        if: env.COMPOSITION == 'Film' || env.COMPOSITION == 'all'
         run: pnpm exec remotion still out/bundle Poster "$OUT/film-poster.jpg" --image-format=jpeg --jpeg-quality=85
-      - name: Stills of every beat (artifact)
+      - name: Render the explainer and the architecture film
         run: |
-          mkdir -p out/stills
-          for f in 90 330 555 810 1300 1500; do
-            pnpm exec remotion still out/bundle Film "out/stills/film-$f.png" --frame=$f
+          for comp in Explainer Architecture; do
+            if [ "$COMPOSITION" != "$comp" ] && [ "$COMPOSITION" != "all" ]; then continue; fi
+            name=$(echo "$comp" | tr '[:upper:]' '[:lower:]')
+            mkdir -p "out/$name"
+            pnpm exec remotion render out/bundle "$comp" "out/$name/$name.mp4" --codec=h264 --crf="$CRF" --x264-preset=slow --pixel-format=yuv420p --muted
+          done
+      - name: Stills of every beat
+        run: |
+          for comp in Film Explainer Architecture; do
+            if [ "$COMPOSITION" != "$comp" ] && [ "$COMPOSITION" != "all" ]; then continue; fi
+            name=$(echo "$comp" | tr '[:upper:]' '[:lower:]')
+            dir=out/stills; [ "$comp" = Film ] || dir="out/$name/stills"
+            mkdir -p "$dir"
+            node scripts/stills.mjs "$comp" | while read -r frame still; do
+              pnpm exec remotion still out/bundle "$comp" "$dir/$name-$still.png" --frame="$frame"
+            done
           done
       - name: Check size and length
         run: |
-          bytes=$(stat -c %s "$OUT/film.mp4")
-          pnpm exec remotion ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of default=nw=1 "$OUT/film.mp4" | tee out/probe.txt
-          echo "film.mp4: $bytes bytes; poster: $(stat -c %s "$OUT/film-poster.jpg") bytes" | tee -a out/probe.txt
-          if [ "$bytes" -gt "$MAX_BYTES" ]; then echo "::error::film.mp4 is $bytes bytes, over $MAX_BYTES; raise the CRF"; exit 1; fi
-          { echo "### Film"; echo; echo '```'; cat out/probe.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          : > out/probe.txt
+          for f in "$OUT/film.mp4" out/explainer/explainer.mp4 out/architecture/architecture.mp4; do
+            [ -f "$f" ] || continue
+            [ "$f" = "$OUT/film.mp4" ] && [ "$COMPOSITION" != Film ] && [ "$COMPOSITION" != all ] && continue
+            bytes=$(stat -c %s "$f")
+            echo "$(basename "$f"): $bytes bytes" | tee -a out/probe.txt
+            pnpm exec remotion ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of default=nw=1 "$f" | tee -a out/probe.txt
+            if [ "$bytes" -gt "$MAX_BYTES" ]; then echo "::error::$f is $bytes bytes, over $MAX_BYTES; raise the CRF"; exit 1; fi
+          done
+          node -e 'const e=require("./src/explainer.json"); if (e.placeholders) console.log(`explainer: ${e.placeholders} placeholder example(s), marked on screen`)' | tee -a out/probe.txt
+          { echo "### Films ($COMPOSITION)"; echo; echo '```'; cat out/probe.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: env.COMPOSITION == 'Film' || env.COMPOSITION == 'all'
         with:
           name: film-${{ github.run_id }}
           path: |
             apps/film/out/stills/*.png
             apps/film/out/probe.txt
             apps/web/public/film/*
-      - name: Commit to the branch
+      - uses: actions/upload-artifact@v4
+        if: env.COMPOSITION == 'Explainer' || env.COMPOSITION == 'all'
+        with:
+          name: explainer-${{ github.run_id }}
+          path: |
+            apps/film/out/explainer/
+            apps/film/out/probe.txt
+            apps/film/src/explainer.json
+      - uses: actions/upload-artifact@v4
+        if: env.COMPOSITION == 'Architecture' || env.COMPOSITION == 'all'
+        with:
+          name: architecture-${{ github.run_id }}
+          path: |
+            apps/film/out/architecture/
+            apps/film/out/probe.txt
+            apps/film/src/architecture.json
+      - name: Commit the film to the branch
+        if: env.COMPOSITION == 'Film' || env.COMPOSITION == 'all'
         working-directory: .
         run: |
           git config user.name "github-actions[bot]"

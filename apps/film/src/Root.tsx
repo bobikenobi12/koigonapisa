@@ -1,10 +1,14 @@
-// Compositions: `Film` is the home-page film; `Poster` is its poster frame (the dead end, settled).
+// Compositions: `Film` is the home-page film; `Poster` is its poster frame (the dead end, settled);
+// `Explainer` (what the site is for, through real examples) and `Architecture` (how it works).
 // Beat lengths live in timeline.json, which scripts/facts.mjs also reads to time the captions.
 import type { ComponentType, ReactNode } from "react";
 import { AbsoluteFill, Composition, Sequence, useCurrentFrame } from "remotion";
 import { CitingScene } from "./scenes/CitingScene";
 import { Close } from "./scenes/Close";
 import { DeadEnd } from "./scenes/DeadEnd";
+import { Architecture, ARCHITECTURE } from "./architecture/Architecture";
+import { Explainer, EXPLAINER } from "./explainer/Explainer";
+import { beatStarts } from "./ui";
 import { Follow } from "./scenes/Follow";
 import { Gazette } from "./scenes/Gazette";
 import { Open } from "./scenes/Open";
@@ -72,6 +76,8 @@ export function Root() {
     <>
       <Composition id="Film" component={Film} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
       <Composition id="Poster" component={Poster} durationInFrames={1} fps={FPS} width={WIDTH} height={HEIGHT} />
+      <Composition id="Explainer" component={Explainer} durationInFrames={beatStarts(EXPLAINER.beats).total} fps={FPS} width={WIDTH} height={HEIGHT} />
+      <Composition id="Architecture" component={Architecture} durationInFrames={beatStarts(ARCHITECTURE.beats).total} fps={FPS} width={WIDTH} height={HEIGHT} />
     </>
   );
 }

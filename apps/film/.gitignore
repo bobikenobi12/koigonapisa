@@ -2,3 +2,5 @@ node_modules
 out/
 # generated from data/export by scripts/facts.mjs
 src/film.json
+src/explainer.json
+src/architecture.json

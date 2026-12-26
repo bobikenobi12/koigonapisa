@@ -2,12 +2,12 @@
   "name": "film",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "The koigonapisa.bg home-page film, built in code with Remotion. Standalone: not part of the pnpm workspace or the web build.",
+  "description": "The koigonapisa.bg films, built in code with Remotion: the home-page film, the explainer and the architecture film. Standalone: not part of the pnpm workspace or the web build.",
   "scripts": {
-    "facts": "node scripts/facts.mjs",
-    "studio": "node scripts/facts.mjs && remotion studio src/index.ts",
-    "check-types": "node scripts/facts.mjs && tsc --noEmit",
-    "still": "node scripts/facts.mjs && remotion still src/index.ts Film"
+    "facts": "node scripts/facts.mjs && node scripts/explainer-facts.mjs && node scripts/architecture-facts.mjs",
+    "studio": "pnpm run facts && remotion studio src/index.ts",
+    "check-types": "pnpm run facts && tsc --noEmit",
+    "still": "pnpm run facts && remotion still src/index.ts Film"
   },
   "dependencies": {
     "@remotion/cli": "4.0.540",

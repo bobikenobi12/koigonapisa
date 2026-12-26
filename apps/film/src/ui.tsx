@@ -1,6 +1,6 @@
 // Shared pieces: a mono label, a headline that resolves out of blur, a hairline panel.
 import type { CSSProperties, ReactNode } from "react";
-import { useCurrentFrame } from "remotion";
+import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { color, font, progress, s } from "./theme";
 
 /** The left edge and headline line every scene shares, so nothing jumps between cuts. */
@@ -81,4 +81,72 @@ export function Count({ to, from, until }: { to: number; from: number; until: nu
   const frame = useCurrentFrame();
   const n = Math.round(to * progress(frame, from, until));
   return <>{String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")}</>;
+}
+
+/** Fades a beat in and out (the last one holds), with a slow 1.5% push-in so nothing sits still. */
+export function Fade({ length, children, last }: { length: number; children: ReactNode; last: boolean }) {
+  const frame = useCurrentFrame();
+  const inn = progress(frame, 0, s(0.4));
+  const out = last ? 0 : progress(frame, length - s(0.45), length);
+  const push = 1 + 0.015 * (frame / length);
+  return <AbsoluteFill style={{ opacity: inn * (1 - out), transform: `scale(${push})` }}>{children}</AbsoluteFill>;
+}
+
+/** Beats end to end, each in its own fading sequence; `render(i)` draws beat i. */
+export function Beats({ beats, render, background }: { beats: { id: string; seconds: number }[]; render: (i: number) => ReactNode; background?: ReactNode }) {
+  let from = 0;
+  return (
+    <AbsoluteFill style={{ backgroundColor: color.bg }}>
+      {background}
+      {beats.map((b, i) => {
+        const frames = s(b.seconds);
+        const el = (
+          <Sequence key={b.id} from={from} durationInFrames={frames} name={b.id}>
+            <Fade length={frames} last={i === beats.length - 1}>
+              {render(i)}
+            </Fade>
+          </Sequence>
+        );
+        from += frames;
+        return el;
+      })}
+    </AbsoluteFill>
+  );
+}
+
+/** Frame where each beat starts, and the total. */
+export function beatStarts(beats: { seconds: number }[]): { starts: number[]; total: number } {
+  const starts: number[] = [];
+  let at = 0;
+  for (const b of beats) {
+    starts.push(at);
+    at += s(b.seconds);
+  }
+  return { starts, total: at };
+}
+
+/** A small mono chip in a hairline box: tiers, formats, receipts. */
+export function Chip({ children, at = 0, strong = false, style }: { children: ReactNode; at?: number; strong?: boolean; style?: CSSProperties }) {
+  const frame = useCurrentFrame();
+  const p = progress(frame, at, at + s(0.5));
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        fontFamily: font.mono,
+        fontSize: 26,
+        padding: "10px 22px",
+        border: `1px solid ${strong ? color.ink : color.line}`,
+        background: strong ? color.ink : "transparent",
+        color: strong ? color.bg : color.ink,
+        opacity: p,
+        transform: `scale(${0.94 + 0.06 * p})`,
+        whiteSpace: "nowrap",
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
 }

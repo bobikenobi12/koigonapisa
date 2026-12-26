@@ -1,0 +1,14 @@
+{
+  "beats": [
+    { "id": "title", "seconds": 4.5 },
+    { "id": "sources", "seconds": 9 },
+    { "id": "crawl", "seconds": 7 },
+    { "id": "consolidation", "seconds": 12 },
+    { "id": "references", "seconds": 9.5 },
+    { "id": "lean", "seconds": 9.5 },
+    { "id": "ai", "seconds": 8.5 },
+    { "id": "lawyers", "seconds": 8 },
+    { "id": "export", "seconds": 7 },
+    { "id": "close", "seconds": 7 }
+  ]
+}
