@@ -5,16 +5,19 @@
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
   const json = (s: object, description: string) => ({ description, content: { "application/json": { schema: s } } });
+  /** Every refusal (400, 404, 413, 429) is `{"error": "…"}` with a human-readable sentence. */
+  const error = (description: string) => json({ $ref: "#/components/schemas/Error" }, description);
+  const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers") };
   return {
     openapi: "3.1.0",
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
     info: {
       title: "koigonapisa.bg API",
-      version: "1.0.0",
+      version: "1.1.0",
       summary: "Cross-references in Bulgarian legislation, checked with Lean 4 proofs.",
       description:
         (demo ? "DEMO DEPLOYMENT: every act is fictional. " : "") +
-        "Read-only static JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server is available at /mcp. Rate limits per client and minute: check 60, check-decree 20, search 120, acts and findings lists 120, /mcp 60; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. The static JSON files and the dataset releases are not limited: use them for bulk access. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).",
+        "Read-only static JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, no auth) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON `{"error": "…"}` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: check 60, check-decree 20, search 120, acts and findings lists 120, /mcp 60; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. The static JSON files and the dataset releases are not limited: use them for bulk access. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).",
       license: { name: "CC0-1.0 (data)", identifier: "CC0-1.0" },
       contact: { name: "Borislav Borisov", url: "https://github.com/bobikenobi12/koigonapisa", email: "inquiry@koigonapisa.bg" },
     },
@@ -41,7 +44,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 500, default: 100 } },
             { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
           ],
-          responses: { "200": json({ type: "object", required: ["total", "acts"], properties: { asOf: { type: "string" }, total: { type: "integer" }, limit: { type: "integer" }, offset: { type: "integer" }, filter: { type: "object" }, acts: { type: "array", items: schema("ActSummary") } } }, "Acts") },
+          responses: { "200": json({ type: "object", required: ["total", "acts"], properties: { asOf: { type: "string" }, total: { type: "integer" }, limit: { type: "integer" }, offset: { type: "integer" }, filter: { type: "object" }, acts: { type: "array", items: { $ref: "#/components/schemas/ActListItem" } } } }, "Acts"), ...limitedResponses },
         },
       },
       "/api/v1/findings": {
@@ -60,7 +63,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 500, default: 100 } },
             { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
           ],
-          responses: { "200": json({ type: "object", required: ["total", "findings"], properties: { asOf: { type: "string" }, total: { type: "integer" }, findings: { type: "array", items: { type: "object", properties: { id: { type: "string" }, act: { type: "string" }, src: { type: "string" }, tgt: { type: "string" }, kind: { type: "string" }, tier: { enum: ["proven", "probable", "signal"] }, brokenSince: { type: ["object", "null"] }, theorem: { type: ["string", "null"] }, dv: { type: ["string", "null"] }, url: { type: "string" }, json: { type: "string" } } } } } }, "Findings") },
+          responses: { "200": json({ type: "object", required: ["total", "findings"], properties: { asOf: { type: "string" }, total: { type: "integer" }, findings: { type: "array", items: { type: "object", required: ["id", "act", "src", "tgt", "kind", "tier", "asOf", "url", "json"], properties: { id: { type: "string" }, act: { type: "string" }, src: { type: "string", description: "Label of the citing provision" }, tgt: { type: "string", description: "Label of the cited provision" }, kind: schema("DefectKind"), tier: schema("Tier"), asOf: schema("Date"), brokenSince: { type: ["object", "null"], properties: { date: schema("Date") } }, theorem: { type: ["string", "null"] }, dv: { type: ["string", "null"], description: "URL of the ДВ issue the reference stopped working with" }, url: { type: "string", description: "Site path of the finding page" }, json: { type: "string", description: "Path of the finding's JSON" } } } } } }, "Findings"), ...limitedResponses },
         },
       },
       "/api/v1/acts/{slug}.json": {
@@ -68,7 +71,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "getAct",
           summary: "Full act: units with versions, references (each with its kernel-checked verdict on asOf, or why it has none), findings, ДВ timeline",
           parameters: [{ name: "slug", in: "path", required: true, schema: schema("ActSlug") }],
-          responses: { "200": json(schema("Act"), "Act"), "404": { description: "Unknown act" } },
+          responses: { "200": json(schema("Act"), "Act"), "404": error("Unknown act"), "308": { description: "A former slug: redirect to the act's slug now" } },
         },
       },
       "/api/v1/findings/{id}.json": {
@@ -90,7 +93,7 @@ export function openApi(siteUrl: string, demo: boolean) {
               },
               "Finding",
             ),
-            "404": { description: "Unknown finding" },
+            "404": error("Unknown finding"),
           },
         },
       },
@@ -125,6 +128,7 @@ export function openApi(siteUrl: string, demo: boolean) {
               },
               "Check result",
             ),
+            ...limitedResponses,
           },
         },
       },
@@ -167,8 +171,9 @@ export function openApi(siteUrl: string, demo: boolean) {
               },
               "Decree check",
             ),
-            "400": { description: "Malformed body" },
-            "413": { description: "Text too long" },
+            "400": error("Malformed body"),
+            "413": error("Text too long"),
+            ...limitedResponses,
           },
         },
       },
@@ -207,11 +212,74 @@ export function openApi(siteUrl: string, demo: boolean) {
               },
               "Search result",
             ),
+            ...limitedResponses,
+          },
+        },
+      },
+      "/api/v1/digest": {
+        get: {
+          operationId: "getDigest",
+          summary: "What changed since a day: ДВ issues and findings, as Markdown (newsletter body) or JSON",
+          parameters: [
+            { name: "since", in: "query", schema: { type: "string", format: "date" } },
+            { name: "lang", in: "query", schema: { enum: ["bg", "en"], default: "bg" } },
+            { name: "format", in: "query", schema: { enum: ["md", "json"], default: "md" } },
+            { name: "committee", in: "query", schema: { type: "string" }, description: "Committee id (parliament.bg): only the acts it leads" },
+            { name: "committees", in: "query", schema: { type: "string" }, allowEmptyValue: true, description: "Present: answer the committee list instead ({assembly, committees: {id: {name, url, assembly, current}}, acts: {slug: id}})" },
+          ],
+          responses: {
+            "200": {
+              description: "Digest",
+              content: {
+                "text/markdown": { schema: { type: "string" } },
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["since", "entries"],
+                    properties: {
+                      since: { type: ["string", "null"], format: "date" },
+                      entries: { type: "array", items: { type: "object", required: ["kind", "id", "date", "title", "url"], properties: { kind: { type: "string" }, id: { type: "string" }, date: schema("Date"), title: { type: "string" }, summary: { type: "string" }, url: { type: "string", format: "uri" } } } },
+                    },
+                  },
+                },
+              },
+            },
+            "404": error("Unknown committee"),
+            ...limitedResponses,
           },
         },
       },
       "/api/v1/graph.json": { get: { operationId: "getGraph", summary: "Citation graph", responses: { "200": json(schema("Graph"), "Graph") } } },
       "/api/v1/schema.json": { get: { operationId: "getSchema", summary: "JSON Schema 2020-12 of the export contract", responses: { "200": { description: "JSON Schema" } } } },
+    },
+    components: {
+      schemas: {
+        Error: { type: "object", required: ["error"], properties: { error: { type: "string" } } },
+        ActListItem: {
+          type: "object",
+          description: `Every field of ${siteUrl}/api/v1/schema.json#/$defs/ActSummary, plus committee, url and json.`,
+          required: ["slug", "kind", "title", "short", "health", "lastAmended", "consolidation", "committee", "url", "json"],
+          properties: {
+            slug: schema("ActSlug"),
+            kind: schema("ActKind"),
+            title: { type: "string" },
+            titleEn: { type: "string" },
+            short: { type: "string" },
+            promulgated: schema("DvIssue"),
+            lastAmended: schema("DvIssue"),
+            status: { enum: ["in-force", "repealed", "pending"] },
+            consolidation: { enum: ["complete", "partial"] },
+            curation: { enum: ["curated", "automatic"] },
+            partial: { type: "boolean" },
+            health: schema("Health"),
+            kernel: schema("ActKernel"),
+            coverage: schema("Coverage"),
+            committee: { type: ["string", "null"], description: "Lead committee id (parliament.bg), see /api/v1/digest?committees" },
+            url: { type: "string", description: "Site path of the act page" },
+            json: { type: "string", description: "Path of the full act's JSON" },
+          },
+        },
+      },
     },
   };
 }
