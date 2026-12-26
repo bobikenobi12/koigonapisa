@@ -6,13 +6,13 @@
 // checks status, <title>, meta description, duplicate ids, images without alt, sideways scroll and
 // links (stale repo, removed routes, internal links that do not answer 200 or 308). Screenshots of
 // the key pages at 360 and 1280 px go to qa-out/shots. Needs playwright@1 installed next to it.
-//   node scripts/qa-site.mjs <base-url>   (QA_SAMPLE per route, default 6; QA_LINKS max, default 1500)
+//   node scripts/qa-site.mjs <base-url>   (QA_SAMPLE per route, default 10; QA_LINKS max, default 1500)
 // Writes qa-out/report.json and qa-out/report.md; exits 0 (the report is the result).
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = (process.argv[2] || "https://koigonapisa.bg").replace(/\/$/, "");
-const SAMPLE = Number(process.env.QA_SAMPLE || 6);
+const SAMPLE = Number(process.env.QA_SAMPLE || 10);
 const MAX_LINKS = Number(process.env.QA_LINKS || 1500);
 const OUT = "qa-out";
 mkdirSync(`${OUT}/shots`, { recursive: true });
@@ -34,7 +34,11 @@ const REMOVED = [
   [/^\/(en\/)?vhod(\/|$|\?|#)/, "/#profil"],
   [/^\/(en\/)?vklyuchete-se(\/|$|\?|#)/, "/za-proekta#zadachi"],
   [/^\/(en\/)?prinos(\/|$|\?|#)/, "/za-proekta#zadachi"],
+  [/^\/(en\/)?za-ai(\/|$|\?|#)/, "/danni#ai"],
+  [/^\/(en\/)?labirint(\/|$|\?|#)/, "/akt/… or /nahodka/…"],
 ];
+// /podkrepa answers 404 where no donation link is configured (lib/support.ts), as on staging.
+const MAY_404 = new Set(["/podkrepa"]);
 const STALE = [/alethialabs-io\/koigonapisa/i, /github\.com\/alethialabs-io\/(murtvi|koigonapisa)/i];
 
 const findings = {
@@ -120,6 +124,10 @@ for (const p of pages) {
     continue;
   }
   const code = resp ? resp.status() : 0;
+  if (code === 404 && MAY_404.has(p)) {
+    console.log(`${p}: 404, donations are off on this deployment`);
+    continue;
+  }
   if (code !== 200) add("status", { page: p, code, note: "page (after redirects)" });
   await page.waitForTimeout(300);
   const r = await page.evaluate(() => {
@@ -129,12 +137,19 @@ for (const p of pages) {
     const vis = (e) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
     const wide = [];
     const vw = document.documentElement.clientWidth;
+    // An element inside a sideways scroller (overflow-x auto/scroll/hidden) does not widen the page.
+    const clipped = (e) => {
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement)
+        if (getComputedStyle(a).overflowX !== "visible") return true;
+      return false;
+    };
     if (document.documentElement.scrollWidth > vw)
-      document.querySelectorAll("body *").forEach((e) => {
-        const b = e.getBoundingClientRect();
-        if (b.right > vw + 1 && vis(e) && wide.length < 5 && !e.closest("[data-qa-wide]"))
-          wide.push(`${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).slice(0, 3).join(".") : ""} →${Math.round(b.right)}`);
-      });
+      [...document.querySelectorAll("body *")]
+        .map((e) => [e, e.getBoundingClientRect().right])
+        .filter(([e, r]) => r > vw + 1 && vis(e) && !clipped(e))
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .forEach(([e, r]) => wide.push(`${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).slice(0, 3).join(".") : ""} "${(e.textContent || "").trim().slice(0, 40)}" →${Math.round(r)}`));
     return {
       title: document.title.trim(),
       desc: desc ? (desc.getAttribute("content") || "").trim() : "",

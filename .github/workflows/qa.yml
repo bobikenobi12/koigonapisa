@@ -15,7 +15,7 @@ on:
         default: "https://koigonapisa.bg"
       sample:
         description: "Pages per route group taken from the sitemap"
-        default: "6"
+        default: "10"
   schedule:
     - cron: "40 5 * * *"
   push:
@@ -42,7 +42,7 @@ jobs:
       - name: Crawl
         env:
           SITE: ${{ matrix.site }}
-          QA_SAMPLE: ${{ inputs.sample || '6' }}
+          QA_SAMPLE: ${{ inputs.sample || '10' }}
         run: |
           cd /tmp/qa && node qa-site.mjs "$SITE"
           cat qa-out/report.md >> "$GITHUB_STEP_SUMMARY"
