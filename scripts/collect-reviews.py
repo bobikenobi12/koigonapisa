@@ -298,7 +298,7 @@ ABOUT = (
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--repo", default="alethialabs-io/koigonapisa")
+    ap.add_argument("--repo", default="bobikenobi12/koigonapisa")
     ap.add_argument("--issues", type=Path, help="a saved `gh issue list --json` answer, instead of GitHub")
     ap.add_argument("--answers", type=Path, default=ROOT / "review/rounds/public/answers.jsonl")
     ap.add_argument("--opinions", type=Path, default=ROOT / "data/reviews/opinions.json")

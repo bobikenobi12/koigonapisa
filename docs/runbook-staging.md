@@ -45,17 +45,17 @@ To re-deploy production, re-run the last push run of deploy-azure.
 
 ```sh
 az containerapp revision list -g koigonapisa -n koigonapisa -o table   # the previous image tag
-az containerapp update -g koigonapisa -n koigonapisa --image ghcr.io/alethialabs-io/koigonapisa:<sha>
+az containerapp update -g koigonapisa -n koigonapisa --image ghcr.io/bobikenobi12/koigonapisa:<sha>
 ```
 
 ## Recreating staging
 
 ```sh
 az containerapp create -g koigonapisa -n koigonapisa-staging --environment koigonapisa-env \
-  --image ghcr.io/alethialabs-io/koigonapisa:latest \
+  --image ghcr.io/bobikenobi12/koigonapisa:latest \
   --ingress external --target-port 3000 --transport auto \
   --cpu 1 --memory 2Gi --min-replicas 0 --max-replicas 1 \
-  --env-vars SITE_NOINDEX=1 GITHUB_REVIEW_REPO=alethialabs-io/koigonapisa \
+  --env-vars SITE_NOINDEX=1 GITHUB_REVIEW_REPO=bobikenobi12/koigonapisa \
     "LAWYER_MAIL_FROM=koigonapisa.bg <noreply@koigonapisa.bg>" REVIEW_NOTIFY_TO=borislav@alethialabs.io \
   --tags env=staging
 ```

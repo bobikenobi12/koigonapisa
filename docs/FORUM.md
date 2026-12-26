@@ -40,4 +40,4 @@ the newest 3000 threads. Enough for launch; past it, a real database is the next
 
 1. Accounts set up (docs/ACCOUNTS.md, Owner setup).
 2. `FORUM_MAINTAINERS=U-…` on the container app (the maintainers' account ids from the profile dialog).
-3. `gh variable set FORUM --body on --repo alethialabs-io/koigonapisa`, then a deploy.
+3. `gh variable set FORUM --body on --repo bobikenobi12/koigonapisa`, then a deploy.

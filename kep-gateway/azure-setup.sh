@@ -21,7 +21,7 @@ HOST=${HOST:-kep.koigonapisa.bg}
 LABEL=${LABEL:-koigonapisa-kep}
 SA=${SA:-koigonapisakepcerts}
 CONTAINER=kep-certs
-IMAGE=${IMAGE:-ghcr.io/alethialabs-io/koigonapisa-kep:latest}
+IMAGE=${IMAGE:-ghcr.io/bobikenobi12/koigonapisa-kep:latest}
 FQDN="${LABEL}.${LOCATION}.azurecontainer.io"
 STORE="https://${SA}.blob.core.windows.net/${CONTAINER}"
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -67,5 +67,5 @@ az containerapp secret set -g "$RG" -n "$MAIN_APP" --secrets kep-gateway-secret=
 az containerapp update -g "$RG" -n "$MAIN_APP" \
   --set-env-vars KEP_GATEWAY_URL="https://${HOST}" KEP_GATEWAY_SECRET=secretref:kep-gateway-secret -o none
 unset GSECRET
-echo "Done. Last: gh variable set KEP_RUNTIME --body aci --repo alethialabs-io/koigonapisa"
-echo "          gh variable set KEP_DEPLOY --body on --repo alethialabs-io/koigonapisa"
+echo "Done. Last: gh variable set KEP_RUNTIME --body aci --repo bobikenobi12/koigonapisa"
+echo "          gh variable set KEP_DEPLOY --body on --repo bobikenobi12/koigonapisa"

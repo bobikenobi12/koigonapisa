@@ -61,14 +61,14 @@ No email, no name, no ЕГН. Public keys are not secret, but the files are pers
 
 ## Owner setup
 
-1. Create a private repository, e.g. `alethialabs-io/koigonapisa-accounts` (empty, private).
+1. Create a private repository, e.g. `bobikenobi12/koigonapisa-accounts` (empty, private).
 2. Create a fine-grained token limited to that repository, permission **Contents: read and write**
    only, expiry as long as the org allows; note to renew it.
 3. On the container app:
    ```
    az containerapp secret set -g koigonapisa -n koigonapisa --secrets accounts-token=<token>
    az containerapp update -g koigonapisa -n koigonapisa \
-     --set-env-vars ACCOUNTS_REPO=alethialabs-io/koigonapisa-accounts ACCOUNTS_TOKEN=secretref:accounts-token
+     --set-env-vars ACCOUNTS_REPO=bobikenobi12/koigonapisa-accounts ACCOUNTS_TOKEN=secretref:accounts-token
    ```
 Until 3 is done the profile dialog says profiles are not on yet, and a КЕП sign-in still opens a lawyer
 session (with no account), as before.

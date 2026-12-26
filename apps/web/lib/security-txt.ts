@@ -14,11 +14,11 @@ export function securityTxt(now: Date = new Date()): string {
   expires.setUTCHours(0, 0, 0, 0);
   return [
     `Contact: mailto:${SECURITY_CONTACT}`,
-    "Contact: https://github.com/alethialabs-io/koigonapisa/security/advisories/new",
+    "Contact: https://github.com/bobikenobi12/koigonapisa/security/advisories/new",
     `Expires: ${expires.toISOString().replace(/\.\d{3}Z$/, "Z")}`,
     "Preferred-Languages: bg, en",
     "Canonical: https://koigonapisa.bg/.well-known/security.txt",
-    "Policy: https://github.com/alethialabs-io/koigonapisa/blob/main/SECURITY.md",
+    "Policy: https://github.com/bobikenobi12/koigonapisa/blob/main/SECURITY.md",
     "",
   ].join("\n");
 }

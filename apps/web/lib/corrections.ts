@@ -22,5 +22,5 @@ export interface Correction {
 
 export const CORRECTIONS: Correction[] = (raw as { corrections: Correction[] }).corrections;
 
-export const commitUrl = (sha: string) => `https://github.com/alethialabs-io/koigonapisa/commit/${sha}`;
-export const testUrl = (test: string) => `https://github.com/alethialabs-io/koigonapisa/blob/main/${test.split(" :: ")[0]}`;
+export const commitUrl = (sha: string) => `https://github.com/bobikenobi12/koigonapisa/commit/${sha}`;
+export const testUrl = (test: string) => `https://github.com/bobikenobi12/koigonapisa/blob/main/${test.split(" :: ")[0]}`;

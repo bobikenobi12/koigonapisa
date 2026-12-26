@@ -8,7 +8,7 @@ import path from "node:path";
 
 /**
  * A small key–value store with no database (docs/ACCOUNTS.md): JSON files in a **private**
- * GitHub repository (ACCOUNTS_REPO, e.g. alethialabs-io/koigonapisa-accounts), read and written
+ * GitHub repository (ACCOUNTS_REPO, e.g. bobikenobi12/koigonapisa-accounts), read and written
  * through the contents API with a token limited to that repository (ACCOUNTS_TOKEN, Contents:
  * read and write). A write names the version it replaces (the file's sha), so two instances
  * can't overwrite each other: the loser gets `conflict` and retries. Reads by path are direct

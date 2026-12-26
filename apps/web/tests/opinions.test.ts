@@ -26,7 +26,7 @@ const labels = (counts: Record<string, number>): OpinionLabels => ({
 
 const op = (issue: number, verdict: Opinion["verdict"], extra: Partial<Opinion> = {}): Opinion => ({
   issue,
-  url: `https://github.com/alethialabs-io/koigonapisa/issues/${issue}`,
+  url: `https://github.com/bobikenobi12/koigonapisa/issues/${issue}`,
   date: "2026-12-14",
   verdict,
   reading: "yes",
@@ -69,7 +69,7 @@ describe("opinions", () => {
   it("renders counts, a link per issue and the caveat", () => {
     const html = render("f1", { f1: [op(12, "confirm"), op(15, "dispute", { role: "magistrate", conflict: true })] });
     expect(html).toContain("Потвърждават: 1 · Оспорват: 1 · Неясно: 0");
-    expect(html).toContain('href="https://github.com/alethialabs-io/koigonapisa/issues/12"');
+    expect(html).toContain('href="https://github.com/bobikenobi12/koigonapisa/issues/12"');
     expect(html).toContain("Сигнал №15");
     expect(html).toContain("магистрат");
     expect(html).toContain("деклариран конфликт");

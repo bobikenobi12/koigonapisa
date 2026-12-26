@@ -2483,7 +2483,7 @@ no day keeps the published export's (`data/export.json` `asOf`, `config.default_
 after the move nothing moves it by accident; before 22.12.2026 the default was today.
 
 Below, `D` is the new day (e.g. `2027-01-05`), `OLD` the published one (`jq -r .asOf
-data/export.json`), `R=alethialabs-io/koigonapisa`, `B=scale-asof` (a branch from main).
+data/export.json`), `R=bobikenobi12/koigonapisa`, `B=scale-asof` (a branch from main).
 
 ### 1. Curated acts: every amendment up to D in their recipes (D − 2 days; 10 min of Actions)
 

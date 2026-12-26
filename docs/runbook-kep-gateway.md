@@ -2,7 +2,7 @@
 
 The card route of „Вход с КЕП“ (docs/research-lawyer-auth.md §5): a small gateway on
 `kep.koigonapisa.bg` that asks the browser for a client certificate in the TLS handshake.
-Code: `kep-gateway/` and `apps/web/lib/kep-tls.ts`. Image: `ghcr.io/alethialabs-io/koigonapisa-kep`,
+Code: `kep-gateway/` and `apps/web/lib/kep-tls.ts`. Image: `ghcr.io/bobikenobi12/koigonapisa-kep`,
 built by `.github/workflows/kep-gateway.yml`.
 
 Until the main site has `KEP_GATEWAY_URL` the card option is hidden: the signed-file route works as before.
@@ -32,7 +32,7 @@ group's managed identity: no key, no connection string, and the container defini
 
 ## 1. Before: the image
 
-1. Merge the PR. The `kep-gateway` workflow on main pushes `ghcr.io/alethialabs-io/koigonapisa-kep:latest`
+1. Merge the PR. The `kep-gateway` workflow on main pushes `ghcr.io/bobikenobi12/koigonapisa-kep:latest`
    (a push to any branch pushes `:<commit>`, for a test group).
 2. The package is public; the container group pulls it with no credentials.
 
@@ -67,7 +67,7 @@ The store, the container group and its secret already exist (see the PR); then:
 
 1. `HOSTS=koigonapisa-kep.germanywestcentral.azurecontainer.io` checks of §3 pass.
 2. Cloudflare: `kep` CNAME → `koigonapisa-kep.germanywestcentral.azurecontainer.io`, DNS only.
-3. `bash kep-gateway/aci-deploy.sh ghcr.io/alethialabs-io/koigonapisa-kep:latest` (adds
+3. `bash kep-gateway/aci-deploy.sh ghcr.io/bobikenobi12/koigonapisa-kep:latest` (adds
    `kep.koigonapisa.bg`; its certificate is issued on the first visit, within seconds).
 4. A new secret on both sides (sign-ins in flight fail once; nothing stored depends on it):
    ```
@@ -81,7 +81,7 @@ The store, the container group and its secret already exist (see the PR); then:
    az containerapp revision restart -g koigonapisa -n koigonapisa --revision "$(az containerapp show -g koigonapisa -n koigonapisa --query properties.latestRevisionName -o tsv)"
    ```
    `KEP_GATEWAY_URL` stays `https://kep.koigonapisa.bg`.
-5. `gh variable set KEP_RUNTIME --body aci --repo alethialabs-io/koigonapisa`.
+5. `gh variable set KEP_RUNTIME --body aci --repo bobikenobi12/koigonapisa`.
 6. Sign in with a card in Chrome, Safari and Firefox. Then delete the old app and its TXT records:
    `az containerapp delete -g koigonapisa -n koigonapisa-kep`; Cloudflare `asuid.kep`, `_dnsauth.kep`.
 

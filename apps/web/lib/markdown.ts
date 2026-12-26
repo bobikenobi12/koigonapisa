@@ -177,7 +177,7 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
     out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug}.md): ${s.titleEn ?? ""} — ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
   }
   out.push("", "## Docs", "");
-  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Downloads](${SITE_URL}/danni)`, `- [Source code](https://github.com/alethialabs-io/koigonapisa)`);
+  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Downloads](${SITE_URL}/danni)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
   out.push("", "## Contact", "", "- Questions: inquiry@koigonapisa.bg", "- Personal data: privacy@koigonapisa.bg", `- Security: security@koigonapisa.bg (${SITE_URL}/.well-known/security.txt)`);
   if (opts.full) {
     out.push("", "## All findings", "");

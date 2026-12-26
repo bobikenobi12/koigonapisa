@@ -22,7 +22,7 @@ concurrency:
   group: kep-gateway-${{ github.ref }}
   cancel-in-progress: true
 env:
-  IMAGE: ghcr.io/alethialabs-io/koigonapisa-kep
+  IMAGE: ghcr.io/bobikenobi12/koigonapisa-kep
 jobs:
   gateway:
     runs-on: ubuntu-latest

@@ -33,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 POINTER = ROOT / "data" / "export.json"
 ASSET = "koigonapisa-export.tar.gz"
-REPO = os.environ.get("GITHUB_REPOSITORY", "alethialabs-io/koigonapisa")
+REPO = os.environ.get("GITHUB_REPOSITORY", "bobikenobi12/koigonapisa")
 
 
 def sha256(path: Path) -> str:

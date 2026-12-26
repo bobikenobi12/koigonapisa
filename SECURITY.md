@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 # Security
 
 Report a vulnerability privately to **security@koigonapisa.bg** or through
-[GitHub security advisories](https://github.com/alethialabs-io/koigonapisa/security/advisories/new),
+[GitHub security advisories](https://github.com/bobikenobi12/koigonapisa/security/advisories/new),
 not as a public issue. We reply within 7 days. Machine-readable:
 [`/.well-known/security.txt`](https://koigonapisa.bg/.well-known/security.txt).
 

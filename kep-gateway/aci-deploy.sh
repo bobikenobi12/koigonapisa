@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
 # Creates or updates the КЕП gateway's container group (Azure Container Instances) with one image:
-#   bash kep-gateway/aci-deploy.sh ghcr.io/alethialabs-io/koigonapisa-kep:<sha> [extra az flags]
+#   bash kep-gateway/aci-deploy.sh ghcr.io/bobikenobi12/koigonapisa-kep:<sha> [extra az flags]
 # Used by kep-gateway/azure-setup.sh (once, with the role flags) and by the kep-gateway workflow.
 # The gateway terminates TLS itself on 443 (its own Let's Encrypt certificate, http-01 on 80), so
 # the handshake names no foreign CA (docs/runbook-kep-gateway.md). The definition holds no secret:

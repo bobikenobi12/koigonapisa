@@ -3,7 +3,7 @@
 
 import { SITE_URL } from "./format";
 
-export const REPO = "https://github.com/alethialabs-io/koigonapisa";
+export const REPO = "https://github.com/bobikenobi12/koigonapisa";
 
 /** The kinds of work, each a GitHub search a person or an agent can start from. */
 export const WORK = [

@@ -12,7 +12,7 @@ COPY kep-gateway/package.json kep-gateway/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM mirror.gcr.io/library/node:24-bookworm-slim
-LABEL org.opencontainers.image.source=https://github.com/alethialabs-io/koigonapisa
+LABEL org.opencontainers.image.source=https://github.com/bobikenobi12/koigonapisa
 ENV NODE_ENV=production PORT=8080 KEP_TRUSTED_LIST=/app/kep-trusted-list.json
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules

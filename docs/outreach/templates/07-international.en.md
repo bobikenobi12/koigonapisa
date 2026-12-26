@@ -31,7 +31,7 @@ Data as of 19 Dec 2026: 340 acts, 151,374 references, 561 probable dead referenc
 What may interest you:
 
 - Lean proves the rule; the pipeline proves the reading. We keep the two apart on every finding
-  (method: https://github.com/alethialabs-io/koigonapisa/blob/main/docs/METHODOLOGY.md).
+  (method: https://github.com/bobikenobi12/koigonapisa/blob/main/docs/METHODOLOGY.md).
 - Each finding also carries its kind in Lexifina's shared classification (`danglingRef`,
   `refToInactive`, `wrongReference`; STANDARDS.md §2) and a `basis` per §3.
 - An MCP server (`https://koigonapisa.bg/mcp`, no key) and a REST API. In our benchmark,
@@ -39,7 +39,7 @@ What may interest you:
   100% (`apps/web/bench/results.md`).
 - Code: AGPL-3.0 (site), Apache-2.0 (pipeline, kernel). Data and docs: CC0.
 
-Repo: https://github.com/alethialabs-io/koigonapisa
+Repo: https://github.com/bobikenobi12/koigonapisa
 
 Comparisons with other jurisdictions, and corrections, are very welcome.
 

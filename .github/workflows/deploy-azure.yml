@@ -29,7 +29,7 @@ concurrency:
   group: deploy-azure
   cancel-in-progress: ${{ github.event_name == 'push' }}
 env:
-  IMAGE: ghcr.io/alethialabs-io/koigonapisa
+  IMAGE: ghcr.io/bobikenobi12/koigonapisa
   RG: koigonapisa
 jobs:
   deploy:

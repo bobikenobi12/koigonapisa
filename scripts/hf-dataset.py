@@ -61,7 +61,7 @@ configs:
 ---
 
 > Release **{tag}**, data as of {meta.get("asOf", "?")}. Source of truth and every earlier release:
-> https://github.com/alethialabs-io/koigonapisa/releases. The original release files
+> https://github.com/bobikenobi12/koigonapisa/releases. The original release files
 > (JSON export, SQLite, sources, SHA256SUMS) are under `releases/{tag}/`.
 
 """

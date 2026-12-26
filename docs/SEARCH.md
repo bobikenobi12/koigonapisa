@@ -90,8 +90,8 @@ same queries (the golden set's 61 at the time, the last word completed as in a s
 acts, which every engine does once. „Queries answered“ counts golden queries with at least one
 result; the others are citations and act names, which only ours reads — FTS5, MiniSearch and
 FlexSearch get the same stemmed words and still miss the typos and Latin spellings. Run
-[51490686476](https://github.com/alethialabs-io/koigonapisa/actions/runs/51490686476); an earlier run on a
-faster runner ([51487096856](https://github.com/alethialabs-io/koigonapisa/actions/runs/51487096856)) gave the same order with every time about a third lower (ours: build 13 s, p95 5.8 ms).
+[51490686476](https://github.com/bobikenobi12/koigonapisa/actions/runs/51490686476); an earlier run on a
+faster runner ([51487096856](https://github.com/bobikenobi12/koigonapisa/actions/runs/51487096856)) gave the same order with every time about a third lower (ours: build 13 s, p95 5.8 ms).
 
 - **Ours** (`lib/search-disk.ts`): the inverted index the site already had (#137), extended. On
   disk, so the heap holds only the dictionary; the build is part of the data layer's one pass.
@@ -121,7 +121,7 @@ must come first (the jump, the first act, an act among the first hits, the sugge
 the warm-path latency: p95 under 100 ms. A case is skipped only when an act it names is not in the
 export.
 
-On the certified export (356 acts, run [51487257482](https://github.com/alethialabs-io/koigonapisa/actions/runs/51487257482)):
+On the certified export (356 acts, run [51487257482](https://github.com/bobikenobi12/koigonapisa/actions/runs/51487257482)):
 **all pass**; the whole engine (all four groups, the ranked-list cache off) answers in
 7–9 ms at the median and 20–50 ms at p95 over every query plain and as typed (runner to runner).
 On the site's one vCPU expect about twice that.

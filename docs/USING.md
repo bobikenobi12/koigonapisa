@@ -61,7 +61,7 @@ curl https://koigonapisa.bg/api/v1/graph.json
 
 ## Bulk data
 
-Each release under [Releases](https://github.com/alethialabs-io/koigonapisa/releases)
+Each release under [Releases](https://github.com/bobikenobi12/koigonapisa/releases)
 (`data-vYYYY.MM.DD`) contains:
 - the JSON export
 - a SQLite file

@@ -99,7 +99,7 @@ export default async function Support({ params }: { params: Promise<{ locale: st
               </ul>
               <div className="mt-6">
                 <a
-                  href={`https://github.com/alethialabs-io/koigonapisa/issues/new?title=${encodeURIComponent(`Организация: ${t(`${k}Name`)}`)}`}
+                  href={`https://github.com/bobikenobi12/koigonapisa/issues/new?title=${encodeURIComponent(`Организация: ${t(`${k}Name`)}`)}`}
                   className="ui-btn"
                   rel="noopener"
                 >

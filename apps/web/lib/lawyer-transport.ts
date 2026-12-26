@@ -34,7 +34,7 @@ function dryWrite(kind: "mail" | "issue", payload: object): number {
 export async function fileIssue(draft: IssueDraft, token: string | undefined): Promise<{ number: number; url: string }> {
   if (dryRunDir()) {
     const n = dryWrite("issue", draft);
-    return { number: n, url: `https://github.com/alethialabs-io/koigonapisa/issues?dry-run=${n}` };
+    return { number: n, url: `https://github.com/bobikenobi12/koigonapisa/issues?dry-run=${n}` };
   }
   if (!token) throw new Error("no GitHub token");
   return createGithubIssue(draft, token);
