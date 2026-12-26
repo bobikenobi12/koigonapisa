@@ -42,7 +42,7 @@ describe("sitemap", () => {
     for (const e of all) {
       // canonical form: lowercase ASCII, no trailing slash, nothing to percent-encode
       expect(e.path === "/" || !e.path.endsWith("/"), e.path).toBe(true);
-      expect(e.path, e.path).toMatch(/^\/[a-z0-9./-]*$/);
+      expect(e.path, e.path).toMatch(/^\/[a-z0-9._/-]*$/);
       expect(e.lastmod, e.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
