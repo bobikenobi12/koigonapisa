@@ -2,8 +2,8 @@
 // lane's picks, by finding id), checks every pick against data/export, and writes
 // src/explainer.json with every on-screen string. The labels, the ДВ issue, the date and the tier
 // on screen come from the export, never from the shortlist; from the shortlist come only the
-// choice, the excerpt of the citing text (it must contain the reference's own words) and the
-// one-line `actually_there`.
+// choice, the excerpt of the citing text (it must be the provision's own words, with the
+// reference in them) and the one-line `why` shown under the verdict.
 //
 //   node scripts/explainer-facts.mjs
 //
@@ -73,8 +73,8 @@ const examples = picks.map((p, i) => {
       after: "",
       target: p.points_to ?? "чл. ?",
       targetText: "",
-      kind: p.actually_there ?? "Няма такава разпоредба.",
-      also: "",
+      kind: "Няма такава разпоредба.",
+      also: p.why ?? "",
       receipt: p.since_dv ?? "ДВ, бр. ? от ? г.",
       receiptDate: "",
       tier: p.tier ?? "Вероятно",
@@ -117,14 +117,16 @@ const examples = picks.map((p, i) => {
   const broke = f.brokenSince?.date;
   const before = tgt && [...tgt.versions].reverse().find((v) => v.status === "live" && v.text && (!broke || v.span.from < broke));
   const now = tgt && versionOn(tgt, f.asOf);
-  const also = f.kind === "misdirected" && now?.text ? `Сега там пише: „${cut(now.text, 110)}“` : (p.actually_there ?? "");
+  // Under the verdict: the shortlist's one-line `why` (its punchline, checked against ДВ by the
+  // marketing lane); for a renumbered target, what the number holds now, from the export.
+  const also = f.kind === "misdirected" && now?.text ? `Сега там пише: „${cut(now.text, 110)}“` : (p.why ?? "");
 
   // The receipt: the ДВ issue (or КС ruling) that ended the target; for a target that never
   // existed, the ДВ issue that wrote the citing text.
   const cause = f.brokenSince?.cause;
   let receipt;
   let receiptDate = "";
-  if (cause?.ruling) receipt = `Конституционен съд · ${cause.ruling}`;
+  if (cause?.ruling) [receipt, receiptDate] = [`Конституционен съд · ${cause.ruling}`, cause.dv ? dv(cause.dv) : ""];
   else if (cause?.dv) [receipt, receiptDate] = [`Държавен вестник · ${dv(cause.dv)}`, date(cause.dv.date)];
   else if (srcNow.cause?.dv) [receipt, receiptDate] = [`Текстът е от ${dv(srcNow.cause.dv)}`, date(srcNow.cause.dv.date)];
   else fail(`${p.id}: no ДВ issue to show as the receipt`);
@@ -149,7 +151,7 @@ const examples = picks.map((p, i) => {
   };
 });
 
-const EXAMPLE_SECONDS = 11;
+const EXAMPLE_SECONDS = 12;
 const out = {
   asOf: index?.asOf ?? "",
   // the scale beat shows the film's own numbers (src/film.json, scripts/facts.mjs)
@@ -157,6 +159,7 @@ const out = {
   examples,
   copy: {
     hook: ["Един член ви праща към друг.", "Отваряте го.", "Там няма нищо."],
+    tier: "„Вероятно“: машинно проверено, още непотвърдено от юрист.",
     count: examples.map((_, i) => `${i + 1} от ${examples.length}`),
     site: [
       "Всяка сутрин чете новия брой на Държавен вестник.",

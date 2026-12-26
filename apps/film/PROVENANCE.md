@@ -73,3 +73,53 @@ uploaded as the run's artifact. Locally, use `remotion still` only.
 |---|---|---|---|
 | 15.12.2026 | [49509335576](https://github.com/bobikenobi12/koigonapisa/actions/runs/49509335576) | 15.12.2026 (103 dead references in 22 of 31 acts) | h264 1920×1080, 51.5 s, CRF 26, 1 736 627 bytes; poster 94 018 bytes |
 | 15.12.2026 | [49510811218](https://github.com/bobikenobi12/koigonapisa/actions/runs/49510811218) | 15.12.2026 (same) | „40 582 препратки“ without „проверени“; address zakon.alethialabs.io. h264 1920×1080, 51.5 s, CRF 26, 1 746 366 bytes; poster 94 018 bytes |
+
+# Explainer and Architecture: provenance
+
+Two more compositions in the same package, look and rules (1920×1080, 30 fps, silent, Geist /
+Geist Mono / Space Grotesk, grayscale, nothing but code on screen). They are not on the site:
+`render-film.yml` with `composition=Explainer|Architecture|all` uploads them as the run's
+artifacts (`explainer-<run>`, `architecture-<run>`: the MP4, a still per beat, and the JSON the
+render read) and commits nothing.
+
+## Explainer (`src/explainer/`, about 86 s)
+
+What the site is for, told through 3–5 real references that point nowhere. The picks are an
+editorial choice, by finding id, in `src/data/video-examples.json` (the marketing shortlist,
+checked by its lane against the ДВ pages linked from each problem). `scripts/explainer-facts.mjs`
+checks every pick against `data/export` at render time and stops the render if one is gone or is
+only „За проверка“. On screen, per example:
+
+| What | Where it comes from |
+|---|---|
+| act title · citing provision | `acts/<act>.json` `.summary.title`; `F.src.label` |
+| the citing text, the reference underlined | the shortlist's `quote` if it is the provision's own text on `F.asOf` and holds `R.quote`; else a window of that text around `R.quote` |
+| the target, and its text while it worked | `F.tgt.label`; the target unit's last `live` version before `F.brokenSince.date` (a „?“ if it never had one) |
+| the verdict | `F.kind`, in the fixed words of the copy skill §4 |
+| the line under it | the shortlist's `why`; for a renumbered target, what the number holds now (export) |
+| the receipt | `F.brokenSince.cause`: the КС ruling and its ДВ issue, or the ДВ issue that ended the target; for a target that never existed, the ДВ issue of the citing text |
+| the tier | `F.tier` (only „Вероятно“ or „Потвърдено от юрист“ get on screen) |
+| the address | `koigonapisa.bg/nahodka/<id>` |
+
+Beats: hook (5 s: „Един член ви праща към друг. / Отваряте го. / Там няма нищо.“), one beat per
+example (12 s each), the scale (6.5 s, the film's own numbers from `src/film.json`, with
+„„Вероятно“: машинно проверено, още непотвърдено от юрист.“), what the site does (9 s), the close
+(6 s, with the credit „Борислав Борисов в партньорство с Alethia Labs“). Entries whose id starts
+with `PLACEHOLDER` are drawn with „ПРИМЕР ЗА ЗАМЯНА“ on screen and need no export.
+
+## Architecture (`src/architecture/`, 82 s)
+
+How a reference gets from ДВ to the site, a strip of nine stages on top: ДВ и КС → Изтегляне →
+Консолидиран текст → Препратки → Lean 4 → AI преглед → Юрист с КЕП → Данни → koigonapisa.bg.
+
+| Beat | Shows | Where it comes from |
+|---|---|---|
+| sources | dv.parliament.bg, constcourt.bg; sha256 of every fetch; the daily ДВ watcher | `docs/METHODOLOGY.md`, README, `watch-dv.yml` |
+| crawl | number of acts | `index.json` `.totals.acts + .totalsAutomatic.acts` |
+| consolidation | СК чл. 6, ал. 4 on a time axis, struck by ДВ бр. 106/2023; applied steps | `src/film.json` (the film's example); `steps − failedSteps`, curated + automatic |
+| references | the citing text, the reference resolved to its target | `src/film.json`; `.references`, curated + automatic |
+| lean | the finding's theorem as emitted, proof shortened to `… (by decide +kernel)` | `F.proof.theorem`, `F.proof.statement` (`pipeline/src/murtvi/certify/lean.py`) |
+| ai | the tier ladder; AI lifts to „Вероятно“, never to „Потвърдено от юрист“ | `docs/REVIEW-AI.md`; `.probable`, curated + automatic |
+| lawyers | two КЕП signatures; two confirmations → „Потвърдено от юрист“ | `docs/REVIEW-LAWYERS.md` §2; `.proven` (shown only when above 0) |
+| export | JSON, SQLite, Markdown, REST API, MCP; CC0, SHA256SUMS | `docs/USING.md`, `docs/DATASET.md` |
+| close | koigonapisa.bg; „Борислав Борисов в партньорство с Alethia Labs“ | README |

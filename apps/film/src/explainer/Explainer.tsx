@@ -97,7 +97,7 @@ function ExampleScene({ i }: { i: number }) {
   const e = data.examples[i];
   const size = textSize(e.before.length + e.quote.length + e.after.length);
   const seed = e.id;
-  const panelTop = 600;
+  const panelTop = 590;
   // The arrow: drawn down from the citing text, its head lands on the target's panel.
   const arrow = progress(frame, T.arrow, T.arrow + s(0.6));
   const shake = frame >= T.shake && frame < T.boom ? Math.sin(frame * 2.3) * 10 * progress(frame, T.shake, T.boom) : 0;
@@ -116,7 +116,7 @@ function ExampleScene({ i }: { i: number }) {
         <path d="M6 82 L20 98 L34 82" fill="none" stroke={color.ink} strokeWidth={3} opacity={progress(frame, T.arrow + s(0.45), T.arrow + s(0.6))} />
       </svg>
       {/* The target, until it goes. */}
-      <Panel at={T.target} style={{ left: LEFT, top: panelTop, width: W, height: 250, padding: "34px 44px", border: gone ? "none" : `1px solid ${color.ink3}`, background: "transparent" }}>
+      <Panel at={T.target} style={{ left: LEFT, top: panelTop, width: W, height: 280, padding: "34px 44px", border: gone ? "none" : `1px solid ${color.ink3}`, background: "transparent" }}>
         <div style={{ transform: `translateX(${shake}px)` }}>
         <Shatter text={e.target} at={T.boom} seed={`${seed}-l`} style={{ fontFamily: font.mono, fontSize: 30, color: color.ink2, marginBottom: 18 }} />
         {e.targetText ? (
@@ -132,7 +132,7 @@ function ExampleScene({ i }: { i: number }) {
           style={{
             position: "absolute",
             left: 960 - 900 * flash,
-            top: panelTop + 125 - 900 * flash,
+            top: panelTop + 140 - 900 * flash,
             width: 1800 * flash,
             height: 1800 * flash,
             borderRadius: "50%",
@@ -142,22 +142,26 @@ function ExampleScene({ i }: { i: number }) {
         />
       ) : null}
       {/* What is left: an empty frame and the verdict. */}
-      <div style={{ position: "absolute", left: LEFT, top: panelTop, width: W, height: 250, border: `2px dashed ${color.ink3}`, boxSizing: "border-box", opacity: frameIn, padding: "34px 44px" }}>
+      <div style={{ position: "absolute", left: LEFT, top: panelTop, width: W, height: 280, border: `2px dashed ${color.ink3}`, boxSizing: "border-box", opacity: frameIn, padding: "34px 44px" }}>
         <div style={{ fontFamily: font.mono, fontSize: 30, color: color.ink3, marginBottom: 18, opacity: frameIn }}>{e.target}</div>
       </div>
       <Card lines={[e.kind]} at={T.residue} size={60} style={{ left: LEFT + 44, top: panelTop + 92, width: W - 88 }} />
-      {e.also ? <Label at={T.residue + s(0.5)} style={{ left: LEFT + 44, top: panelTop + 178, fontSize: 26, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: W - 88, color: color.ink2 }}>{e.also}</Label> : null}
+      {e.also ? (
+        <Label at={T.residue + s(0.6)} style={{ left: LEFT + 44, top: panelTop + 170, width: W - 88, fontFamily: font.text, fontWeight: 500, fontSize: 32, lineHeight: 1.3, letterSpacing: "-0.01em", whiteSpace: "normal", color: color.ink2 }}>
+          {e.also}
+        </Label>
+      ) : null}
       {/* The receipt and the tier. */}
       <Label at={T.receipt} style={{ left: LEFT, top: 905, color: color.ink }}>
         {e.receipt}
         {e.receiptDate ? <span style={{ color: color.ink3 }}>{`  ·  ${e.receiptDate}`}</span> : null}
       </Label>
       <Label at={T.receipt + s(0.3)} style={{ left: LEFT, top: 950, color: color.ink3, fontSize: 22 }}>{e.url}</Label>
-      <div style={{ position: "absolute", right: LEFT, top: 902 }}>
+      <div style={{ position: "absolute", right: LEFT, top: 92 }}>
         <Chip at={T.receipt + s(0.5)} strong>{e.tier}</Chip>
       </div>
       {e.placeholder ? (
-        <div style={{ position: "absolute", right: LEFT, top: 92, fontFamily: font.mono, fontSize: 26, color: color.ink, border: `2px dashed ${color.ink}`, padding: "8px 18px" }}>
+        <div style={{ position: "absolute", left: 760, top: 92, fontFamily: font.mono, fontSize: 26, color: color.ink, border: `2px dashed ${color.ink}`, padding: "8px 18px" }}>
           ПРИМЕР ЗА ЗАМЯНА
         </div>
       ) : null}
@@ -179,7 +183,8 @@ function Scale() {
         <div style={{ fontFamily: font.text, fontWeight: 600, fontSize: 76, letterSpacing: "-0.03em", color: color.ink, marginTop: 10 }}>{c.figureLabel}</div>
         <div style={{ fontFamily: font.text, fontWeight: 600, fontSize: 76, letterSpacing: "-0.03em", color: color.ink3, opacity: sub }}>{c.acts}</div>
       </div>
-      <Label at={s(2.6)} style={{ left: LEFT, top: 900 }}>{c.checked}</Label>
+      <Label at={s(2.6)} style={{ left: LEFT, top: 880 }}>{c.checked}</Label>
+      <Label at={s(3.2)} style={{ left: LEFT, top: 930, color: color.ink3 }}>{data.copy.tier}</Label>
     </AbsoluteFill>
   );
 }
