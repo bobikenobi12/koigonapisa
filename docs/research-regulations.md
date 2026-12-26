@@ -816,7 +816,9 @@ steps (not superseded), automatic findings capped („За проверка“; 
   приложение № 7в става приложение № 7г и се изменя така: … § 116. Досегашното приложение №
   7з става приложение № 7к …“ (бр. 25/2013) is one group for ordering, as cascades of
   articles are (`timeline._WHOLE` holds the annex).
-- „Вчл. 30 …“ (бр. 78/2010, бр. 59/2024), „В т. 7 към приложение № 7в към чл. 37б, ал. 1 …“
+- „Раздел ІІІа на глава четвърта се отменя.“ (бр. 60/2018, § 20: чл. 72в – 72е, the fuel
+  vouchers, went with it; their four „repealed“ findings on чл. 45а and 45б ЗАДС were false);
+  „Вчл. 30 …“ (бр. 78/2010, бр. 59/2024), „В т. 7 към приложение № 7в към чл. 37б, ал. 1 …“
   (бр. 7/2012), and „§ 39. Член 88 се изменя така: „Чл. 88. …“ left unclosed before „§ 40. В
   чл. 89:“ (бр. 2/2016).
 - *References in a form's list*: a bare „т. 19“ in a point of a list is of that list
@@ -827,7 +829,7 @@ steps (not superseded), automatic findings capped („За проверка“; 
 The 20 forms of the base (бр. 42/2006, pp. 35 – 73 of the issue PDF, among them two XML file
 layouts) are not transcribed: the steps that fail for want of them are few once the forms
 replaced in 2010 and 2013 are read (приложение № 12's base form would fix one; its later
-words come from a form ДВ prints only in a PDF). What is left (176 steps): rows, columns, cells
+words come from a form ДВ prints only in a PDF). What is left (175 steps): rows, columns, cells
 and „поредни №“ of tables (приложения № 7у, 7ц and the list of codes), annexes created with
 two-letter numbers („№ 5ба“, „№ 17аа“: no such unit in our model), forms whose text is only in
 an issue's PDF, and words the rebuild does not have.
@@ -849,6 +851,21 @@ decrees is many times ППЗЛОД's work; it waits for wave 5.
 
 | правилник | before (wave 3) | now |
 |---|---|---|
-| ППЗАДС | held: 296 of 1,828 (16.2 %) | **published**: 176 of 1,824 (9.6 %) |
-| ППЗЛОД (ДВ бр. 58/2001) | held: base a scan | **published**: 39 of 467 (8.4 %) |
+| ППЗАДС | held: 296 of 1,828 (16.2 %) | **published**: 175 of 1,824 (9.6 %); 48 findings „За проверка“, 2 read against ДВ: hold |
+| ППЗЛОД (ДВ бр. 58/2001) | held: base a scan | **published**: 39 of 467 (8.4 %); 22 findings „За проверка“, not yet read |
 | ППЗСПЗЗ (ДВ бр. 34/1991) | held | held: assessed, not started |
+
+**Review:** `data/review/ai/ppzads.jsonl`: чл. 66в, ал. 19 still cites чл. 76а and 76б ЗАДС,
+repealed by ДВ бр. 105/2023, § 36: holds („Вероятно“, from the next batch). The other findings
+are not yet read and stay „За проверка“.
+
+**Release** export-2026-12-19-51983723239 (batch 51983723239 on main b3bf9bdc with this
+branch, data/export.json). **Against main** (compare run 52008652940 against
+export-2026-12-19-51898706647): the curated headline is unchanged (proven 0, probable 190,
+signal 106, 49 acts, 62,545 references), steps 31,297 → 31,294, failed steps 911 → 907; no
+act's findings change. 378 → 380 acts (ППЗАДС, ППЗЛОД). The forms read as lists give 24 acts
+new versions of annex units (rows and their points), ЗООС among the curated ones, with no
+finding changed. Run 51961716696 had held ЗПИПИАОИ (a буква „(д) …:“ that leads points lost
+them: fixed, reprep run 51982203071).
+
+With wave 3's 38, **40 правилници за прилагане** are published.
