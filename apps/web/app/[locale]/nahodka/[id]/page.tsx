@@ -281,7 +281,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
           <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/api/v1/findings/${f.id}.json`}>JSON</a>
           <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={localePath(lang, `/nahodka/${f.id}.md`)}>Markdown</a>
           <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/nahodka/${f.id}/opengraph-image`} download={`koigonapisa-${f.id}.png`}>{t("downloadCard")}</a>
-          <span className="ml-auto font-mono text-text-tertiary">{f.id}</span>
+          <span className="ml-auto break-all font-mono text-text-tertiary">{f.id}</span>
         </p>
       </Container>
       <Scrubber stops={stopsForAct(act)} lang={lang} labels={scrubberLabels(ts)} />

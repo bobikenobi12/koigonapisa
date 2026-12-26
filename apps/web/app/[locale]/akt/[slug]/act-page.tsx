@@ -217,7 +217,7 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
           <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={localePath(lang, `/akt/${slug}.md`)}>Markdown</a>
           <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/akt/${slug}/opengraph-image`}>{t("card")}</a>
           <Link className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/pregled?target=${slug}`}>{tr("action")}</Link>
-          <span className="ml-auto font-mono text-text-tertiary">{SITE_URL.replace(/^https?:\/\//, "")}/akt/{slug}</span>
+          <span className="ml-auto break-all font-mono text-text-tertiary">{SITE_URL.replace(/^https?:\/\//, "")}/akt/{slug}</span>
         </p>
       </Container>
     </DayScope>
