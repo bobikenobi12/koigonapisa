@@ -103,7 +103,7 @@ export async function ActTree({ act, targets, day, asOf }: { act: Pick<Act, "uni
           <li key={u.slug} className="border-b border-border-faint">
             <details open={problems > 0}>
               <summary className="flex cursor-pointer items-baseline justify-between gap-3 py-2.5 text-[13.5px]">
-                <span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   <span className="t-meta text-text-tertiary">{u.label}</span>{" "}
                   <span className="font-medium">{u.heading}</span>
                 </span>
