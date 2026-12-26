@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# QA pass over a live site (scripts/qa-site.mjs): sitemap and internal links, stale repo links,
+# links to removed routes, titles and descriptions, duplicate ids, images without alt, sideways
+# scroll at 360 px, plus screenshots of the key pages at 360 and 1280 px. The report is the step
+# summary and an artifact; the run fails only if the crawl itself breaks. Run by hand against
+# production or staging; also every morning against production.
+name: qa
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Base URL"
+        default: "https://koigonapisa.bg"
+      sample:
+        description: "Pages per route group taken from the sitemap"
+        default: "6"
+  schedule:
+    - cron: "40 5 * * *"
+  push:
+    branches: [qa-beta] # TEMP: removed before the PR
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(github.event_name == 'push' && '["https://koigonapisa.bg","https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io"]' || format('["{0}"]', inputs.site || 'https://koigonapisa.bg')) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Playwright
+        run: |
+          mkdir -p /tmp/qa && cp scripts/qa-site.mjs /tmp/qa/
+          cd /tmp/qa && npm init -y >/dev/null && npm i -s playwright@1 >/dev/null
+          npx -y playwright install --with-deps chromium >/dev/null
+      - name: Crawl
+        env:
+          SITE: ${{ matrix.site }}
+          QA_SAMPLE: ${{ inputs.sample || '6' }}
+        run: |
+          cd /tmp/qa && node qa-site.mjs "$SITE"
+          cat qa-out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-report-${{ strategy.job-index }}
+          path: /tmp/qa/qa-out
