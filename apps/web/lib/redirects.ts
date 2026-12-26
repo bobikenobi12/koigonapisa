@@ -40,3 +40,14 @@ export function removedPageRedirect(pathname: string, search: URLSearchParams): 
   const den = search.get("den") ?? search.get("day");
   return den && /^\d{4}-\d{2}-\d{2}$/.test(den) && target !== "/aktove" ? `${target}?den=${den}` : target;
 }
+
+/**
+ * One canonical form for data URLs (docs/SEO.md): slugs and problem ids are lowercase ASCII, so
+ * `/akt/ZZD/Chl-45` goes (308) to `/akt/zzd/chl-45` instead of a 404. Null when already canonical.
+ */
+export function lowercaseRedirect(pathname: string): string | null {
+  if (!/^\/(akt|nahodka)\//.test(pathname)) return null;
+  // percent-escapes (`%D0%B0`) keep their case: they are not part of a slug
+  const lower = pathname.replace(/%[0-9A-Fa-f]{2}|[A-Z]+/g, (m) => (m.startsWith("%") ? m : m.toLowerCase()));
+  return lower === pathname ? null : lower;
+}

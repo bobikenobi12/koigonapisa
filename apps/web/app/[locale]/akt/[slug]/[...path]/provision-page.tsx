@@ -13,7 +13,8 @@ import { Link } from "@/i18n/navigation";
 import { getAct, getIndex } from "@/lib/data";
 import { readerHrefOf } from "@/lib/reader-html";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
-import { pageMeta } from "@/lib/meta";
+import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { ACTS_CRUMB, breadcrumbLd, legislationObjectLd } from "@/lib/jsonld";
 import { versionAt } from "@/lib/legal/timeline";
 import { slugAlias } from "@/lib/slug-alias";
 import type { Lang } from "@/lib/trust";
@@ -31,12 +32,15 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
   if (!act || !unit) return {};
   const lang = locale as Lang;
   const text = versionAt(unit, getIndex().asOf)?.text;
+  const t = await getTranslations({ locale, namespace: "seo" });
   return pageMeta({
     title: `${act.summary.short}, ${unit.label}${unit.heading ? ` – ${unit.heading}` : ""}`,
-    description: text ? (text.length > 180 ? `${text.slice(0, 177).trimEnd()}…` : text) : `${unit.label} ${lang === "bg" ? "от" : "of"} ${actTitle(act, lang)}`,
+    description: text ? (text.length > 180 ? `${text.slice(0, 177).trimEnd()}…` : text) : t("provision", { label: unit.label, title: actTitle(act, lang) }),
     path: `/akt/${slug}/${unitSlug}`,
     type: "article",
     alternates: { "text/markdown": localePath(lang, `/akt/${slug}/${unitSlug}.md`) },
+    image: cardImage(`/akt/${slug}`),
+    imageAlt: `${SITE_NAME} · ${act.summary.short}`,
   });
 }
 
@@ -63,23 +67,15 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
   const parent = unit.parent ? act.units.find((u) => u.slug === unit.parent) : undefined;
   const stops = stopsForAct(act);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LegislationObject",
-    name: `${act.summary.short}, ${unit.label}`,
-    legislationIdentifier: `${act.summary.short}, ${unit.label}`,
-    legislationLegalValue: "https://schema.org/UnofficialLegalValue",
-    encodingFormat: "text/html",
-    legislationJurisdiction: { "@type": "AdministrativeArea", name: "BG" },
-    legislationDate: unit.versions[0]?.span.from,
-    legislationLegalForce: current?.status === "live" ? "https://schema.org/InForce" : current?.status === "pending" ? "https://schema.org/PartiallyInForce" : "https://schema.org/NotInForce",
-    legislationChanges: unit.versions.slice(1).map((v) => ({ "@type": "Legislation", legislationDate: v.span.from, name: v.cause.type })),
-    isPartOf: { "@type": "Legislation", name: act.summary.title, legislationIdentifier: act.summary.short, url: `${SITE_URL}${localePath(lang, `/akt/${slug}`)}` },
-    text: current?.text,
-    inLanguage: "bg",
-    url: `${SITE_URL}${localePath(lang, `/akt/${slug}/${unitSlug}`)}`,
-    ...(index.demo ? { description: "DEMO: fictional provision. Not Bulgarian law." } : {}),
-  };
+  const jsonLd = [
+    legislationObjectLd(act, unit, index.asOf, { demo: index.demo }),
+    breadcrumbLd([
+      ACTS_CRUMB,
+      [act.summary.short, `/akt/${slug}`],
+      ...(parent ? [[parent.label, `/akt/${slug}/${parent.slug}`] as [string, string]] : []),
+      [unit.label, `/akt/${slug}/${unitSlug}`],
+    ]),
+  ];
 
   return (
     <DayScope asOf={index.asOf} day={day ?? index.asOf}>

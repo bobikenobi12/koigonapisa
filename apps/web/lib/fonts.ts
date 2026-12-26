@@ -8,15 +8,19 @@ import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
  * loads Geist and Geist Mono here with the cyrillic subsets, under the very CSS variables the
  * brand tokens read (--font-geist-sans, --font-geist-mono). Space Grotesk has no Cyrillic at
  * all; it is loaded only for the Latin "Alethia Labs" lockup (--font-space-grotesk).
+ *
+ * `subsets` is what gets preloaded; the other ranges stay declared and load only when a page uses
+ * them. Bulgarian needs only basic Cyrillic, so cyrillic-ext is not preloaded: four font files
+ * compete with the first paint, not six (docs/SEO.md „Performance“).
  */
 const geistSans = Geist({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-sans",
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-mono",
   display: "swap",
 });

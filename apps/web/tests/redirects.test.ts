@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { inSection } from "@/lib/nav";
-import { removedPageRedirect } from "@/lib/redirects";
+import { lowercaseRedirect, removedPageRedirect } from "@/lib/redirects";
 
 const go = (path: string, q = "") => removedPageRedirect(path, new URLSearchParams(q));
 
@@ -53,5 +53,16 @@ describe("navigation marks the current section", () => {
     expect(inSection("/komisii", acts)).toBe(true);
     expect(inSection("/aktovete", acts)).toBe(false);
     expect(inSection("/", acts)).toBe(false);
+  });
+});
+
+describe("one canonical case for data URLs (docs/SEO.md)", () => {
+  it("lowercases act and problem paths, nothing else", () => {
+    expect(lowercaseRedirect("/akt/ZZD")).toBe("/akt/zzd");
+    expect(lowercaseRedirect("/akt/Zzd/Chl-45")).toBe("/akt/zzd/chl-45");
+    expect(lowercaseRedirect("/nahodka/APK-chl-1--r1")).toBe("/nahodka/apk-chl-1--r1");
+    expect(lowercaseRedirect("/akt/zzd")).toBeNull();
+    expect(lowercaseRedirect("/akt/zzd/%D0%B0")).toBeNull();
+    expect(lowercaseRedirect("/Aktove")).toBeNull();
   });
 });

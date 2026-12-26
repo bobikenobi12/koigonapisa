@@ -14,15 +14,13 @@ import { committeeLists, committeeMarkdown, committeeRows, filterCommitteeRows, 
 import { getActsLight, getIndex } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
 import { DEFECT_KINDS, hrefWith, hrefWithout, isFiltered, listCanonical, many, pageParam, paginate, yearRange, type Query, type RawQuery } from "@/lib/list-query";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
 
-export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Promise<RawQuery> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "committees" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: listCanonical("/komisii", await searchParams) });
+export async function generateMetadata({ searchParams }: { searchParams: Promise<RawQuery> }): Promise<Metadata> {
+  return staticPageMeta("komisii", listCanonical("/komisii", await searchParams));
 }
 
 const TIER_PARAM = { yurist: "proven", veroyatno: "probable" } as const;

@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/copy-button";
 import { Container } from "@/components/marks";
 import { OpenWork } from "@/components/open-work";
 import { REPO_URL, SITE_URL } from "@/lib/format";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 import { supportEnabled } from "@/lib/support";
 
 /** The open tasks (#zadachi) are read from GitHub at most once an hour. */
@@ -25,10 +25,8 @@ const CONTACTS = [
 ] as const;
 const LOGOS = ["lockup-dark", "lockup-light", "mark-dark", "mark-light"] as const;
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "pages.about" });
-  return pageMeta({ title: t("title"), description: t("p1"), path: "/za-proekta" });
+export function generateMetadata(): Metadata {
+  return staticPageMeta("zaProekta");
 }
 
 /**

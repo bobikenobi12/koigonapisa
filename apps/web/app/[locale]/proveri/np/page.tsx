@@ -9,19 +9,13 @@ import { DecreeBox } from "@/components/decree-box";
 import { Container } from "@/components/marks";
 import { getActsLight, getIndex, knownFrom } from "@/lib/data";
 import { actNames } from "@/lib/legal/check";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Params;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "decree" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: "/proveri/np" });
+export function generateMetadata(): Metadata {
+  return staticPageMeta("proveriNp");
 }
 
 /** „Провери наказателно постановление“: paste a decree, check every provision it cites. */

@@ -11,19 +11,17 @@ import { getDataset, getIndex } from "@/lib/data";
 import { checkCitation, todayInSofia } from "@/lib/legal/check";
 import type { Lang } from "@/lib/trust";
 import { checkExample } from "@/lib/view";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 
 type Params = Promise<{ locale: string }>;
 type Search = Promise<{ q?: string | string[]; den?: string | string[] }>;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "check" });
+export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
   // The tool is a page to find; an answer to one query is not.
   const answer = Boolean(one((await searchParams).q));
-  return { ...pageMeta({ title: t("title"), description: t("lede"), path: "/proveri" }), ...(answer ? { robots: { index: false } } : {}) };
+  return { ...staticPageMeta("proveri"), ...(answer ? { robots: { index: false } } : {}) };
 }
 
 /** The no-JavaScript answer page for the homepage form; with JS the same box answers inline. */

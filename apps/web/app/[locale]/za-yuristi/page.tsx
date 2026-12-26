@@ -10,14 +10,12 @@ import { Link } from "@/i18n/navigation";
 import { getAllFindings } from "@/lib/data";
 import { acknowledged, queue } from "@/lib/lawyer-data";
 import { hrefWith, pageParam, paginate, type RawQuery } from "@/lib/list-query";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 import { gatewayOrigin, gatewaySecret } from "@/lib/kep-tls";
 import { cardSignIn } from "./actions";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "lawyers" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: "/za-yuristi" });
+export function generateMetadata(): Metadata {
+  return staticPageMeta("zaYuristi");
 }
 
 const BUTTON =

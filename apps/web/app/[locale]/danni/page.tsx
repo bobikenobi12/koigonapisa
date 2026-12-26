@@ -5,22 +5,18 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container, JsonLd } from "@/components/marks";
 import { getIndex } from "@/lib/data";
-import { REPO_URL, SITE_URL, exampleHref, localePath } from "@/lib/format";
-import type { Lang } from "@/lib/trust";
-import { pageMeta } from "@/lib/meta";
+import { REPO_URL, SITE_URL, exampleHref } from "@/lib/format";
+import { datasetLd } from "@/lib/jsonld";
+import { staticPageMeta } from "@/lib/meta";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "pages.data" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: "/danni" });
+export function generateMetadata(): Metadata {
+  return staticPageMeta("danni");
 }
 
 export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const lang = locale as Lang;
   const t = await getTranslations("pages.data");
-  const m = await getTranslations("meta");
   const index = getIndex();
   const files: { href: string; label: string; pattern?: string }[] = [
     { href: "/api/v1/index.json", label: t("index") },
@@ -48,21 +44,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
     validate: JSON.stringify({ method: "tools/call", params: { name: "validate_citations", arguments: { text: "… съгласно чл. 78а от ГПК …", date: "2025-01-15" } } }, null, 2),
     limits: "check         60 / min\ncheck-decree  20 / min\nsearch       120 / min\nacts, findings 120 / min\n/mcp          60 / min\n\nHTTP 429 + Retry-After",
   };
-  const dataset = {
-    "@context": "https://schema.org",
-    "@type": "Dataset",
-    name: `${m("title")} — ${lang === "bg" ? "препратки и проблеми" : "references and findings"}`,
-    description: index.demo ? `${m("description")} DEMO: synthetic data about fictional acts.` : m("description"),
-    url: `${SITE_URL}${localePath(lang, "/danni")}`,
-    license: "https://creativecommons.org/publicdomain/zero/1.0/",
-    isAccessibleForFree: true,
-    creator: { "@type": "Person", name: "Borislav Borisov" },
-    dateModified: index.generatedAt,
-    temporalCoverage: `../${index.asOf}`,
-    spatialCoverage: { "@type": "Country", name: "Bulgaria" },
-    inLanguage: ["bg", "en"],
-    distribution: files.map((f) => ({ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE_URL}${f.href}`, name: f.label })),
-  };
+  const dataset = datasetLd(index);
   return (
     <Container className="pt-4 pb-16 md:pt-6">
       <JsonLd data={dataset} />

@@ -11,7 +11,7 @@ import { formatDate, formatDv } from "@/lib/format";
 import { issueCounts, issueKey } from "@/lib/legal/changes";
 import type { Lang } from "@/lib/trust";
 import { RangeForm } from "./range-form";
-import { pageMeta } from "@/lib/meta";
+import { cardImage, pageMeta } from "@/lib/meta";
 
 export function generateStaticParams() {
   return [];
@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const act = getAct(slug);
   if (!act) return {};
   const t = await getTranslations({ locale, namespace: "changes" });
-  return pageMeta({ title: t("listTitle", { act: act.summary.short }), description: `${act.summary.title}: всяко изменение в Държавен вестник.`, path: `/akt/${slug}/izmenenia` });
+  const ts = await getTranslations({ locale, namespace: "seo" });
+  return pageMeta({ title: t("listTitle", { act: act.summary.short }), description: ts("changes", { short: act.summary.short }), path: `/akt/${slug}/izmenenia`, image: cardImage(`/akt/${slug}`) });
 }
 
 /** Every ДВ issue that changed the act, newest first, each linking to its word-level diff. */

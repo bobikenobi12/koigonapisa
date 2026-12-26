@@ -12,7 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { DELIBERATE_RULE, actHeadline } from "@/lib/buckets";
 import { getAct, getConsolidation, getIndex } from "@/lib/data";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
-import { pageMeta } from "@/lib/meta";
+import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
 import type { Lang } from "@/lib/trust";
 import { effectiveDays, slimAct } from "@/lib/slim";
 import { actTitle, stopsForAct, targetsFor } from "@/lib/view";
@@ -27,15 +28,18 @@ export async function actMetadata(locale: string, slug: string): Promise<Metadat
   const act = getAct(slug);
   if (!act) return {};
   const lang = locale as Lang;
-  const t = await getTranslations({ locale, namespace: "act" });
   const s = act.summary;
   const head = actHeadline(s);
+  const t = await getTranslations({ locale, namespace: "seo" });
   return pageMeta({
     title: `${s.short} – ${actTitle(act, lang)}`,
-    description: t("description", { short: s.short, defects: s.health.findings.proven + s.health.findings.probable, signals: head.signals, references: s.health.references, date: formatDate(getIndex().asOf, lang) }),
+    description: t("act", { short: s.short, defects: s.health.findings.proven + s.health.findings.probable, signals: head.signals, references: s.health.references }),
     path: `/akt/${slug}`,
     type: "article",
     alternates: { "text/markdown": localePath(lang, `/akt/${slug}.md`), "application/json": `/api/v1/acts/${slug}.json` },
+    // the day route (den/[day]) has no card file of its own
+    image: cardImage(`/akt/${slug}`),
+    imageAlt: `${SITE_NAME} · ${s.short}`,
   });
 }
 
@@ -61,27 +65,7 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
   const stops = stopsForAct(act);
   const statusLabel = s.status === "repealed" ? t("repealed") : s.status === "pending" ? t("pendingAct") : t("inForce");
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Legislation",
-    name: s.title,
-    alternateName: [s.short, s.titleEn].filter(Boolean),
-    legislationIdentifier: s.short,
-    legislationType: tkind(s.kind),
-    legislationJurisdiction: { "@type": "AdministrativeArea", name: "BG" },
-    legislationDate: s.promulgated?.date,
-    dateModified: s.lastAmended.date,
-    legislationLegalForce: s.status === "repealed" ? "https://schema.org/NotInForce" : "https://schema.org/InForce",
-    legislationChanges: act.timeline.slice(1).map((e) => ({
-      "@type": "Legislation",
-      name: `${formatDv(e.dv, "bg")}: ${e.change}`,
-      legislationDate: e.dv.date,
-    })),
-    inLanguage: "bg",
-    url: `${SITE_URL}${localePath(lang, `/akt/${slug}`)}`,
-    isAccessibleForFree: true,
-    ...(index.demo ? { description: "DEMO: fictional act. Not Bulgarian law." } : {}),
-  };
+  const jsonLd = [legislationLd(act, { kindLabel: tkind(s.kind), demo: index.demo }), breadcrumbLd([ACTS_CRUMB, [s.short, `/akt/${slug}`]])];
 
   const sections = [
     { id: "findings", label: t("findings"), count: head.defects + head.signals },

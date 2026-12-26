@@ -6,37 +6,56 @@
  * a page (about 290 000 at 340 acts). /sitemap.xml is the index; /sitemap/<n>.xml are the parts.
  */
 
-import { getActsLight, getAllFindings, getSkeleton } from "./data";
+import { getActsLight, getAllFindings, getIndex, getSkeleton } from "./data";
 import { supportEnabled } from "./support";
 
 /** URLs per part: under the protocol's 50 000, and a part stays a few MB. */
 export const SITEMAP_PART = 40_000;
 
-const STATIC = ["/", "/aktove", "/metodologia", "/danni", "/pokritie", "/popravki", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/pregled", "/za-yuristi"];
+/** Indexable pages without data in their path. /pregled (a form, noindex) and /tarsene (results, noindex) stay out. */
+const STATIC = ["/", "/aktove", "/metodologia", "/danni", "/pokritie", "/popravki", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/za-yuristi"];
 
-/**
- * Every page path, in a stable order: the static pages, then act by act, then the findings. Each
- * path once: one ДВ issue can carry several amendments of the same act (several timeline events),
- * but it has one /izmenenia/<year>-<number> page.
- */
-export function sitemapPaths(): string[] {
-  return dedupe([
-    ...STATIC,
-    ...(supportEnabled() ? ["/podkrepa"] : []),
-    ...getActsLight().flatMap((a) => [
-      `/akt/${a.summary.slug}`,
-      `/akt/${a.summary.slug}/tekst`,
-      `/akt/${a.summary.slug}/izmenenia`,
-      ...a.timeline.filter((e) => e.dv.number).map((e) => `/akt/${a.summary.slug}/izmenenia/${e.dv.year}-${e.dv.number}`),
-      ...(getSkeleton(a.summary.slug)?.units ?? []).map((u) => `/akt/${a.summary.slug}/${u.slug}`),
-    ]),
-    ...getAllFindings().map((f) => `/nahodka/${f.id}`),
-  ]);
+/** A page and the day its content last changed (YYYY-MM-DD). */
+export interface SitemapEntry {
+  path: string;
+  lastmod: string;
 }
 
-/** The paths in their first order, each once. */
-export function dedupe(paths: string[]): string[] {
-  return [...new Set(paths)];
+const day = (iso: string) => iso.slice(0, 10);
+
+/** The latest start of a version on or before `asOf`: the day the provision's text last changed. */
+export function lastChange(versions: { span: { from: string } }[], asOf: string, fallback: string): string {
+  let last = "";
+  for (const v of versions) if (v.span.from <= asOf && v.span.from > last) last = v.span.from;
+  return last || fallback;
+}
+
+/**
+ * Every indexable page with its lastmod, in a stable order: the static pages, then act by act, then
+ * the problems. lastmod comes from the data, not the deploy: the export's day for the static pages,
+ * the day the act was last checked for its pages, the ДВ issue's day for an amendment's page, the
+ * day a provision's text last changed, the problem's own day. Each path once: one ДВ issue can carry
+ * several amendments of the same act, but it has one /izmenenia/<year>-<number> page.
+ */
+export function sitemapEntries(): SitemapEntry[] {
+  const index = getIndex();
+  const asOf = index.asOf;
+  const entries: SitemapEntry[] = [...STATIC, ...(supportEnabled() ? ["/podkrepa"] : [])].map((path) => ({ path, lastmod: asOf }));
+  for (const a of getActsLight()) {
+    const slug = a.summary.slug;
+    const checked = day(a.summary.kernel?.asOf ?? asOf);
+    entries.push({ path: `/akt/${slug}`, lastmod: checked }, { path: `/akt/${slug}/tekst`, lastmod: checked }, { path: `/akt/${slug}/izmenenia`, lastmod: checked });
+    for (const e of a.timeline) if (e.dv.number) entries.push({ path: `/akt/${slug}/izmenenia/${e.dv.year}-${e.dv.number}`, lastmod: day(e.dv.date) });
+    for (const u of getSkeleton(slug)?.units ?? []) entries.push({ path: `/akt/${slug}/${u.slug}`, lastmod: lastChange(u.versions, asOf, checked) });
+  }
+  for (const f of getAllFindings()) entries.push({ path: `/nahodka/${f.id}`, lastmod: day(f.asOf) });
+  const seen = new Set<string>();
+  return entries.filter((e) => !seen.has(e.path) && Boolean(seen.add(e.path)));
+}
+
+/** Every page path, in sitemap order. */
+export function sitemapPaths(): string[] {
+  return sitemapEntries().map((e) => e.path);
 }
 
 export function sitemapParts(total: number): number {
@@ -45,17 +64,24 @@ export function sitemapParts(total: number): number {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function sitemapIndexXml(site: string, parts: number, lastModified: string): string {
-  const items = Array.from({ length: parts }, (_, i) => `<sitemap><loc>${esc(`${site}/sitemap/${i}.xml`)}</loc><lastmod>${lastModified}</lastmod></sitemap>`);
+export function sitemapIndexXml(site: string, lastmods: string[]): string {
+  const items = lastmods.map((m, i) => `<sitemap><loc>${esc(`${site}/sitemap/${i}.xml`)}</loc>${m ? `<lastmod>${m}</lastmod>` : ""}</sitemap>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join("\n")}\n</sitemapindex>\n`;
 }
 
-export function sitemapPartXml(site: string, paths: string[], part: number, lastModified: string): string | undefined {
-  if (!Number.isInteger(part) || part < 0 || part >= sitemapParts(paths.length)) return undefined;
-  const items = paths
+export function sitemapPartXml(site: string, entries: SitemapEntry[], part: number): string | undefined {
+  if (!Number.isInteger(part) || part < 0 || part >= sitemapParts(entries.length)) return undefined;
+  const items = entries
     .slice(part * SITEMAP_PART, (part + 1) * SITEMAP_PART)
-    .map((p) => `<url><loc>${esc(`${site}${p === "/" ? "" : p}`)}</loc><lastmod>${lastModified}</lastmod></url>`);
+    .map((e) => `<url><loc>${esc(`${site}${e.path === "/" ? "" : e.path}`)}</loc><lastmod>${e.lastmod}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join("\n")}\n</urlset>\n`;
+}
+
+/** Each part's lastmod: the latest of its pages. */
+export function partLastmods(entries: SitemapEntry[]): string[] {
+  return Array.from({ length: sitemapParts(entries.length) }, (_, i) =>
+    entries.slice(i * SITEMAP_PART, (i + 1) * SITEMAP_PART).reduce((m, e) => (e.lastmod > m ? e.lastmod : m), ""),
+  );
 }
 
 export const XML = { "Content-Type": "application/xml; charset=utf-8" };

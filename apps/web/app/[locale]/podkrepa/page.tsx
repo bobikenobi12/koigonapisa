@@ -6,16 +6,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/marks";
 import { GITHUB_SPONSORS_URL, githubSponsors, stripeLink, supportEnabled } from "@/lib/support";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 
 /** Rendered per request so the page follows the env switches. */
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
+export function generateMetadata(): Metadata {
   if (!supportEnabled()) return {};
-  const t = await getTranslations({ locale, namespace: "pages.support" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: "/podkrepa" });
+  return staticPageMeta("podkrepa");
 }
 
 export default async function Support({ params }: { params: Promise<{ locale: string }> }) {

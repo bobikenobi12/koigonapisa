@@ -10,14 +10,12 @@ import { commitUrl, CORRECTIONS, testUrl } from "@/lib/corrections";
 import { getIndex } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import type { Lang } from "@/lib/trust";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 
 type Params = Promise<{ locale: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "corrections" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: "/popravki" });
+export function generateMetadata(): Metadata {
+  return staticPageMeta("popravki");
 }
 
 /** „Поправки“: every confirmed reading error, how it was fixed, and the test that keeps it fixed. */

@@ -7,7 +7,7 @@ import { actDayRedirect, actDayRewrite } from "./lib/act-day";
 import { BROWSER_CACHE, CDN_CACHE, cdnCacheable } from "./lib/cdn-cache";
 import { isLocaleImage } from "./lib/locale-image";
 import { englishRedirect } from "./lib/single-locale";
-import { removedPageRedirect } from "./lib/redirects";
+import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
 import { routing } from "./i18n/routing";
@@ -42,6 +42,12 @@ function route(request: NextRequest): NextResponse {
   if (bg !== null) {
     const url = request.nextUrl.clone();
     url.pathname = bg;
+    return NextResponse.redirect(url, 308);
+  }
+  const lower = lowercaseRedirect(request.nextUrl.pathname);
+  if (lower !== null) {
+    const url = request.nextUrl.clone();
+    url.pathname = lower;
     return NextResponse.redirect(url, 308);
   }
   const moved = removedPageRedirect(request.nextUrl.pathname, request.nextUrl.searchParams);

@@ -14,7 +14,7 @@ import { resolveDay } from "@/lib/legal/timeline";
 import { readerHtml, readerPages, shownUnits, type ReaderPage } from "@/lib/reader-html";
 import type { Lang } from "@/lib/trust";
 import { actTitle } from "@/lib/view";
-import { pageMeta } from "@/lib/meta";
+import { cardImage, pageMeta } from "@/lib/meta";
 
 /** Rendered per request: the day comes from `?den=`. */
 export const dynamic = "force-dynamic";
@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const act = getAct(slug);
   if (!act) return {};
   const t = await getTranslations({ locale, namespace: "reader" });
-  return pageMeta({ title: t("title", { act: act.summary.short }), description: `${act.summary.title}: консолидиран текст с всяка редакция, към коя да е дата.`, path: `/akt/${slug}/tekst` });
+  const ts = await getTranslations({ locale, namespace: "seo" });
+  return pageMeta({ title: t("title", { act: act.summary.short }), description: ts("tekst", { title: act.summary.title }), path: `/akt/${slug}/tekst`, image: cardImage(`/akt/${slug}`) });
 }
 
 /**

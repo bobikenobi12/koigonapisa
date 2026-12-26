@@ -14,12 +14,10 @@ import { formatDate } from "@/lib/format";
 import { hrefWith, pageParam, paginate } from "@/lib/list-query";
 import type { Lang } from "@/lib/trust";
 import { submitReview } from "./actions";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "review" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: "/pregled" });
+export function generateMetadata(): Metadata {
+  return { ...staticPageMeta("pregled"), robots: { index: false, follow: true } };
 }
 
 /** What the reviewer is judging, so they need not leave the page: citing text, target, kind, day. */

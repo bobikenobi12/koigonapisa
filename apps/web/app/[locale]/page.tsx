@@ -9,7 +9,8 @@ import { Link } from "@/i18n/navigation";
 import { actHeadline, indexHeadline } from "@/lib/buckets";
 import { brokenAge } from "@/lib/broken-age";
 import { automaticActs, curatedFindings, getIndex, latestBreaks } from "@/lib/data";
-import { SITE_URL, formatDate, formatDv } from "@/lib/format";
+import { formatDate, formatDv } from "@/lib/format";
+import { websiteLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/meta";
 import type { Lang } from "@/lib/trust";
 
@@ -61,14 +62,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       : []),
   ];
 
-  const site = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "koigonapisa.bg",
-    url: SITE_URL,
-    inLanguage: "bg",
-    potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/tarsene?q={q}`, "query-input": "required name=q" },
-  };
+  const site = websiteLd();
 
   return (
     <Container className="pt-6 pb-16 md:pt-10">

@@ -18,9 +18,10 @@ import { Link } from "@/i18n/navigation";
 import { timingText } from "@/lib/buckets";
 import { prerenderedFindings } from "@/lib/render-budget";
 import { findReference, getAct, getAllFindings, getFinding, getIndex } from "@/lib/data";
-import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
+import { formatDate, formatDv, localePath } from "@/lib/format";
 import { findingMarkdown, findingUrl } from "@/lib/markdown";
-import { SITE_NAME } from "@/lib/meta";
+import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { ACTS_CRUMB, breadcrumbLd, claimLd } from "@/lib/jsonld";
 import { buildDossier } from "@/lib/lawyer-dossier";
 import { opinionsFor } from "@/lib/opinions";
 import { problemView, shortLabel } from "@/lib/problem";
@@ -43,15 +44,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const plain = plainFinding(f, lang);
   const title = `${f.src.label} → ${f.tgt.label} – ${TIER_LABEL[f.tier].bg}`;
   const description = `${getIndex().demo ? (lang === "bg" ? "ДЕМО (измислени данни). " : "DEMO (fictional data). ") : ""}${plain.what} ${plain.why}`;
-  return {
+  const base = pageMeta({
     title,
     description,
-    openGraph: { title: `${plain.what} · ${SITE_NAME}`, description: plain.why, type: "article", url: localePath(lang, `/nahodka/${id}`), siteName: SITE_NAME, locale: "bg_BG" },
-    twitter: { card: "summary_large_image", title: plain.what, description: plain.why },
-    alternates: {
-      canonical: localePath(lang, `/nahodka/${id}`),
-      types: { "text/markdown": localePath(lang, `/nahodka/${id}.md`), "application/json": `/api/v1/findings/${id}.json` },
-    },
+    path: localePath(lang, `/nahodka/${id}`),
+    type: "article",
+    alternates: { "text/markdown": localePath(lang, `/nahodka/${id}.md`), "application/json": `/api/v1/findings/${id}.json` },
+    image: cardImage(`/nahodka/${id}`),
+  });
+  // the share card leads with the one-sentence problem, not the citation pair
+  return {
+    ...base,
+    openGraph: { ...base.openGraph, title: `${plain.what} · ${SITE_NAME}`, description: plain.why },
+    twitter: { ...base.twitter, title: plain.what, description: plain.why },
   };
 }
 
@@ -99,23 +104,11 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
   ]
     .filter(Boolean)
     .join("\n");
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Claim",
-    name: `${f.src.label} → ${f.tgt.label}`,
-    text: f.explanation[lang],
-    datePublished: f.asOf,
-    url: `${SITE_URL}${localePath(lang, `/nahodka/${f.id}`)}`,
-    about: {
-      "@type": "LegislationObject",
-      name: f.src.label,
-      url: `${SITE_URL}${localePath(lang, `/akt/${f.src.act}/${f.src.slug}`)}`,
-      isPartOf: { "@type": "Legislation", name: act.summary.title, legislationIdentifier: act.summary.short, url: `${SITE_URL}${localePath(lang, `/akt/${act.summary.slug}`)}` },
-    },
-    ...(f.anchors.find((a) => a.source === "dv") ? { isBasedOn: f.anchors.find((a) => a.source === "dv")!.url } : {}),
-    author: { "@type": "Person", name: "Borislav Borisov" },
-    ...(index.demo ? { disambiguatingDescription: "DEMO: fictional finding. Not Bulgarian law." } : {}),
-  };
+  const jsonLd = [
+    claimLd(f, act, { demo: index.demo }),
+    breadcrumbLd([ACTS_CRUMB, [act.summary.short, `/akt/${act.summary.slug}`], [`${f.src.label} → ${f.tgt.label}`, `/nahodka/${f.id}`]]),
+  ];
+
 
   const dossier = buildDossier(f);
   const view = problemView(f, ref, act, f.tgt.act === f.act ? act : getAct(f.tgt.act));

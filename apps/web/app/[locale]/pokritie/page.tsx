@@ -17,7 +17,7 @@ import { formatDate, localePath } from "@/lib/format";
 import { actFacts } from "@/lib/act-facets";
 import { actFilterUi } from "@/lib/act-filter-ui";
 import { actFilterQuery, filterActsBy, hrefWith, isFiltered, listCanonical, one, pageParam, paginate, parseActFilter, promulgationYears, type RawQuery } from "@/lib/list-query";
-import { pageMeta } from "@/lib/meta";
+import { staticPageMeta } from "@/lib/meta";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
@@ -28,10 +28,8 @@ type View = (typeof VIEWS)[number];
 /** Applied steps per act (the store's catalog keeps the count). */
 const stepsOf = (slug: string) => getConsolidation(slug)?.steps ?? 0;
 
-export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Promise<RawQuery> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "coverage" });
-  return pageMeta({ title: t("title"), description: t("lede"), path: listCanonical("/pokritie", await searchParams) });
+export async function generateMetadata({ searchParams }: { searchParams: Promise<RawQuery> }): Promise<Metadata> {
+  return staticPageMeta("pokritie", listCanonical("/pokritie", await searchParams));
 }
 
 /**
