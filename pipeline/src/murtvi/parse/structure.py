@@ -1005,7 +1005,7 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
                 # its own words lead the points, not a line below it („ж) ред, начин …;“
                 # then „Прилагам следните документи:“, a form's second list: ДВ бр. 25/2013,
                 # § 113 on ППЗАДС, приложение № 7ж)
-                and len(letter.text_lines) == 1
+                and (len(letter.text_lines) == 1 or letter.text_lines[0].rstrip().endswith(":"))
             ):
                 lead = letter
             item = add(seg, lead or (heads[-1] if heads else root), m.group(3), k)
