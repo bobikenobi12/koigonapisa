@@ -16,7 +16,12 @@ const jsonSchema = readJson(path.join(REPO, "packages/schema/murtvi.schema.json"
 /** Every `$ref` in the spec, rewritten so ajv resolves it: export defs by the schema's $id, components locally. */
 function refs(v: unknown, out: string[] = []): string[] {
   if (Array.isArray(v)) v.forEach((x) => refs(x, out));
-  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) k === "$ref" ? out.push(String(x)) : refs(x, out);
+  else if (v && typeof v === "object") {
+    for (const [k, x] of Object.entries(v)) {
+      if (k === "$ref") out.push(String(x));
+      else refs(x, out);
+    }
+  }
   return out;
 }
 const rewrite = (v: unknown): unknown =>
