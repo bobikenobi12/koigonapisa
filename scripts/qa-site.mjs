@@ -137,10 +137,17 @@ for (const p of pages) {
     const vis = (e) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
     const wide = [];
     const vw = document.documentElement.clientWidth;
-    // An element inside a sideways scroller (overflow-x auto/scroll/hidden) does not widen the page.
+    // An element inside a sideways scroller (overflow-x auto/scroll/hidden) does not widen the page,
+    // unless it is absolutely positioned against something outside the scroller (an sr-only span
+    // in a table that scrolls does widen it).
     const clipped = (e) => {
-      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement)
-        if (getComputedStyle(a).overflowX !== "visible") return true;
+      let abs = getComputedStyle(e).position === "absolute";
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const cs = getComputedStyle(a);
+        if (abs && cs.position === "static") continue;
+        if (cs.overflowX !== "visible") return true;
+        abs = cs.position === "absolute";
+      }
       return false;
     };
     if (document.documentElement.scrollWidth > vw)
