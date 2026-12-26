@@ -331,7 +331,7 @@ The card form is the site's own, not a Stripe page: no redirect to Stripe Checko
    to 5000 € (`lib/donation.ts`; the server checks again).
 3. „Имейл за разписката“, a large input.
 4. Stripe's Payment Element (card, Apple Pay, Google Pay; never Link, whose „save my information“
-   block is clutter: `payment_method_types: ["card"]` on both sides, `lib/donate-elements.ts`), themed
+   block is clutter: card only on both sides, `allowed_payment_method_types` and the subscription's `payment_method_types`, `lib/donate-elements.ts`), themed
    from the site's tokens at runtime: flat theme, the tokens' colours converted to sRGB, 2 px
    radius, Geist served from `/api/donate/font/*` (Stripe's frame cannot see the page's fonts).
    A refused field is marked by a heavier frame and a message, never by red.

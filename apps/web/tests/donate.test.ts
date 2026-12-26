@@ -166,7 +166,7 @@ describe("POST /api/donate/intent", () => {
     expect(params).toMatchObject({
       amount: 1250,
       currency: "eur",
-      payment_method_types: ["card"],
+      allowed_payment_method_types: ["card"],
       receipt_email: "ivan@example.bg",
       metadata: { purpose: "koigonapisa-donation" },
     });

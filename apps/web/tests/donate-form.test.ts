@@ -37,7 +37,7 @@ const noop = { ready() {}, loaderror() {} };
 describe("the Payment Element's set-up", () => {
   it("offers card (with Apple Pay and Google Pay) and never Link", () => {
     const o = elementsOptions("https://koigonapisa.bg", {});
-    expect(o.paymentMethodTypes).toEqual(["card"]);
+    expect(o.allowedPaymentMethodTypes).toEqual(["card"]);
     expect(o).toMatchObject({ mode: "payment", currency: "eur", locale: "bg" });
     expect(PAYMENT_ELEMENT_OPTIONS.wallets).toEqual({ applePay: "auto", googlePay: "auto", link: "never" });
     expect(PAYMENT_ELEMENT_OPTIONS.fields).toEqual({ billingDetails: { email: "never" } });

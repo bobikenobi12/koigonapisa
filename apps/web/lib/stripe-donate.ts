@@ -65,7 +65,7 @@ export async function createDonation(stripe: Stripe, d: DonationInput): Promise<
         amount: d.cents,
         currency: "eur",
         // The same types as the Payment Element (lib/donate-elements.ts): card with its wallets, no Link.
-        payment_method_types: [...PAYMENT_METHOD_TYPES],
+        allowed_payment_method_types: [...PAYMENT_METHOD_TYPES],
         receipt_email: d.email,
         description: DESCRIPTION,
         metadata: { purpose: PURPOSE },

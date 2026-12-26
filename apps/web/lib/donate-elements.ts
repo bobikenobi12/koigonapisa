@@ -28,7 +28,7 @@ export function elementsOptions(origin: string, appearance: Appearance): StripeE
     amount: 1000,
     currency: "eur",
     locale: "bg",
-    paymentMethodTypes: [...PAYMENT_METHOD_TYPES],
+    allowedPaymentMethodTypes: [...PAYMENT_METHOD_TYPES],
     appearance,
     fonts: [
       { family: "Geist", src: `url(${origin}/api/donate/font/geist-400.ttf)`, weight: "400" },
