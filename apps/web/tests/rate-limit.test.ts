@@ -36,7 +36,8 @@ describe("RateLimiter", () => {
 });
 
 describe("limited", () => {
-  const req = (ip: string) => new Request("https://x/api", { headers: { "x-forwarded-for": `${ip}, 10.0.0.1` } });
+  // Whatever the client sent first, then the address the ingress appended (the one that counts).
+  const req = (ip: string) => new Request("https://x/api", { headers: { "x-forwarded-for": `10.0.0.1, ${ip}` } });
 
   it("adds RateLimit headers and answers 429 with Retry-After past the budget", async () => {
     const h = limited(L, async () => Response.json({ ok: true }), new RateLimiter(() => 0));
