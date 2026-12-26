@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lighthouse (mobile) on the three pages search engines see most: the home page, an act and a
+# problem (docs/SEO.md). Never on a laptop. On a pull request that touches the site it builds the
+# head and measures localhost; by hand it can measure a deployed site instead:
+#   gh workflow run lighthouse.yml -f url=https://koigonapisa.bg
+# The step summary has the scores, LCP, CLS and TBT; the JSON reports are the artifact.
+# A noindex server (staging, SITE_NOINDEX=1) loses the SEO score's „is crawlable“ audit by design.
+name: lighthouse
+on:
+  pull_request:
+    paths: ["apps/web/**", ".github/workflows/lighthouse.yml"]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "A deployed site to measure (empty: build this ref and measure localhost)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PAGES: "/ /akt/zsv /nahodka/zsv-chl-201-al-2--r1 /akt/zsv/chl-201 /aktove /danni"
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.url }}
+      - name: The certified export (a release asset named by data/export.json)
+        if: ${{ !inputs.url }}
+        run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+        if: ${{ !inputs.url }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: ${{ !inputs.url }}
+        run: pnpm install --frozen-lockfile
+      - name: Production build, started on :3020
+        if: ${{ !inputs.url }}
+        run: |
+          pnpm --filter web build
+          (pnpm --filter web start > /tmp/next.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3020/robots.txt && break; sleep 2; done
+      - name: Lighthouse (mobile)
+        env:
+          BASE: ${{ inputs.url || 'http://localhost:3020' }}
+        run: |
+          mkdir -p lighthouse
+          # Warm the page cache and Chrome's first run, so neither lands on the first page measured.
+          for p in $PAGES; do curl -s -o /dev/null "$BASE$p"; done
+          npx -y lighthouse "$BASE/" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/warmup.json || true
+          {
+            echo "### Lighthouse (mobile) on $BASE"
+            echo "| page | performance | accessibility | best practices | SEO | LCP (s) | CLS | TBT (ms) |"
+            echo "|---|---|---|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for p in $PAGES; do
+            f="lighthouse/$(echo "$p" | tr '/' '_' | sed 's/^_//;s/^$/home/').json"
+            npx -y lighthouse "$BASE$p" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$f" || continue
+            node -e '
+              const r = require(process.argv[1]); const c = r.categories, a = r.audits;
+              const s = (k) => Math.round(c[k].score * 100);
+              const lcp = (a["largest-contentful-paint"].numericValue / 1000).toFixed(2);
+              const cls = a["cumulative-layout-shift"].numericValue.toFixed(3);
+              const tbt = Math.round(a["total-blocking-time"].numericValue);
+              console.log(`| \`${process.argv[2]}\` | ${s("performance")} | ${s("accessibility")} | ${s("best-practices")} | ${s("seo")} | ${lcp} | ${cls} | ${tbt} |`);
+              const failed = Object.values(a).filter((x) => r.categories.seo.auditRefs.some((ref) => ref.id === x.id && ref.weight > 0) && x.score !== null && x.score < 1).map((x) => x.id);
+              if (failed.length) console.error(`${process.argv[2]} SEO audits failing: ${failed.join(", ")}`);
+            ' "./$f" "$p" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse/
