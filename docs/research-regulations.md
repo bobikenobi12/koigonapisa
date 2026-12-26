@@ -783,3 +783,72 @@ headline is unchanged (proven 0, probable 190, signal 106, 49 acts, 62,545 refer
 31,296 → 31,297 and failed steps 910 → 911 (one annex step more read, not applied); no curated
 act's findings change. Automatic: 328 → 329 acts; the finding changes are AI review round 11's
 verdicts (main e5398fb6) taking effect and ППЗЗКИ's two.
+
+## Wave 4: ППЗАДС's forms, ППЗЛОД's scanned base (26.12.2026)
+
+Wave 3 left three правилници held (ППЗАДС, ППЗЛОД, ППЗСПЗЗ). Same gates: under 10 % failed
+steps (not superseded), automatic findings capped („За проверка“; AI verdicts lift to
+„Вероятно“ only), the curated headline unchanged, the published export still as of 19.12.2026.
+
+**ППЗАДС: its forms modelled** (`pipeline/tests/test_regs_4.py`).
+
+- *A form with two or more numbered lists* (ДВ бр. 25/2013, § 109, приложение № 7в: „1. … 6.“,
+  then „Прилагам следните документи …:“ and „1. … 10.“) is no list the annex parser read, so
+  the form stayed one unit and „В т. 9 …“ had no т. 9. Each list is now a row of the form
+  without a number (``pril-7v/red-2``), its words the line that leads it, its points under it
+  (`structure._form_lists`). A list of blanks („Доставчици: 1. …… 2. ……“, приложение № 19а)
+  is words of the form; when one list is left, its points are the form's own. A list from
+  „1.“ again under „ЧАСТ Б“ (ЗОП, приложение № 4) stays as before: one unit. A буква whose
+  next line „…:“ leads a new list no longer takes that list as its points (приложение № 7ж).
+- *A list named by its line*: „в секция „Прилагам следните документи:“ …“, „В
+  подразделението „…“ …“ (бр. 80/2017, бр. 25/2019) name the row; the name may hold the line
+  before or the start of the list's line, or have lost a word to an edit of the same §
+  (`ActState._form_row`). A section that is no list („в секция „Идентификационен номер““) is a
+  place in the form's words. „Текстът след секция „…“ се изменя така:“ is a stretch of the
+  form's words: not read, where it had replaced the whole form (бр. 2/2016, § 62).
+- *A point named alone* in a form with several lists is the one of the list whose point holds
+  the instruction's words, or of the list the § has just named (`ActState._form_point`); the
+  same for an annex's раздели („В приложение № 9д, т. 2 …“, т. 2 being in раздел I).
+- „след т. 11 се добавя: „Предоставям следната информация …:““: words of the form after the
+  point, read on after its words; „в т. 2.5 на обяснителните бележки думите …“: words of т. 2,
+  if т. 2 has them once.
+- *Annex cascades across §§*: „§ 109. Създава се ново приложение № 7в … § 110. Досегашното
+  приложение № 7в става приложение № 7г и се изменя така: … § 116. Досегашното приложение №
+  7з става приложение № 7к …“ (бр. 25/2013) is one group for ordering, as cascades of
+  articles are (`timeline._WHOLE` holds the annex).
+- „Вчл. 30 …“ (бр. 78/2010, бр. 59/2024), „В т. 7 към приложение № 7в към чл. 37б, ал. 1 …“
+  (бр. 7/2012), and „§ 39. Член 88 се изменя така: „Чл. 88. …“ left unclosed before „§ 40. В
+  чл. 89:“ (бр. 2/2016).
+- *References in a form's list*: a bare „т. 19“ in a point of a list is of that list
+  (`refs.extract._complete`), and one the lists lack is not cited, as in a form read as one
+  unit (compare run 51950253954 had shown false „dangling“ signals in ППЗФИ, ППЗМИП, ЗОБВВПИ
+  and the ЗПИИ acts, from points newly read).
+
+The 20 forms of the base (бр. 42/2006, pp. 35 – 73 of the issue PDF, among them two XML file
+layouts) are not transcribed: the steps that fail for want of them are few once the forms
+replaced in 2010 and 2013 are read (приложение № 12's base form would fix one; its later
+words come from a form ДВ prints only in a PDF). What is left (176 steps): rows, columns, cells
+and „поредни №“ of tables (приложения № 7у, 7ц and the list of codes), annexes created with
+two-letter numbers („№ 5ба“, „№ 17аа“: no such unit in our model), forms whose text is only in
+an issue's PDF, and words the rebuild does not have.
+
+**ППЗЛОД (ДВ бр. 58/2001, ПМС № 151/2001).** A scan whose text layer is no text (its fonts map
+to no letters). Read by hand from the page images of pp. 2 – 21 (the decree, чл. 1 – 117, § 1
+ДР, §§ 2 – 9 ПЗР, приложения № 1 – 3), each column in crops, and checked word by word in a
+second, separate reading (`data/dvpdf/hand/2001-058-pms151-ppzlod.txt`, sources.json). The
+print's misprints are kept: „ръзвъждане“ (чл. 8, ал. 2), „(приложение № 2)“ in чл. 112, ал. 1,
+т. 2 for the protocol printed as приложение № 3, and the German ones of приложение № 3. The
+cut then held it for бр. 43/2002: the ВАС's Решение № 3722/2002 annulling words of чл. 58, 72
+and чл. 78, ал. 4, read from the issue's text layer and checked against p. 43
+(`2002-043-vas3722-ppzlod.txt`, kind „ks“). Cut by scale runs 51923809000 and 51924265595.
+
+**ППЗСПЗЗ (ДВ бр. 34/1991): assessed, not started.** Its base and 25 amending issues of
+1991 – 2001 (бр. 60 and 80/1991 … бр. 41 and 44/2001) are before ДВ HTML and mostly scans; its
+history also names бр. 15/2015, which no material explains. Hand-reading the base and those
+decrees is many times ППЗЛОД's work; it waits for wave 5.
+
+| правилник | before (wave 3) | now |
+|---|---|---|
+| ППЗАДС | held: 296 of 1,828 (16.2 %) | **published**: 176 of 1,824 (9.6 %) |
+| ППЗЛОД (ДВ бр. 58/2001) | held: base a scan | **published**: 39 of 467 (8.4 %) |
+| ППЗСПЗЗ (ДВ бр. 34/1991) | held | held: assessed, not started |
