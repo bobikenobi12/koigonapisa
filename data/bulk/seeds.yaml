@@ -117,3 +117,95 @@
   # бр. 18/2022 of 4.03.2022 is КС Решение № 3/2022 (on § 2 of the ЗИ of бр. 7/2018): in force
   # three days after it (Конституция, чл. 151, ал. 2)
   inForce: "2022-03-07"
+
+"1970-55:кодекс на търговското корабоплаване":
+  url: "https://www.marad.bg/sites/default/files/upload/documents/2025-08/KTK_01082025.pdf"
+  original: "https://www.marad.bg/"
+  publisher: "Изпълнителна агенция „Морска администрация“"
+  origin: >-
+    Consolidated text the Изпълнителна агенция „Морска администрация“ (the authority under
+    the code) publishes on marad.bg, a Ciela print of 160 pages, current through ДВ бр.
+    63/2025. Its history line has every issue the ДВ law index gives the code from 2004 to
+    2025, and the words of the amending materials (idMat 19995 – 236377) are in it, but for
+    those a later ДВ issue changed. Converted by murtvi.parse.seed.ciela_pdf_layout_text,
+    which drops the page footers.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: d941a47ab9cee46834489aadf681f0873d25169dd905000fd87ca113d2a9829e
+  format: "application/pdf"
+  converter: "pdftotext -layout (poppler 26.09.0) + murtvi.parse.seed.ciela_pdf_layout_text"
+  text: seeds/ktk.txt
+  textSha256: fba327a8645a0559eee3bb45a2b76d147bbc18b5fc3ff8951bf3a24ad360e033
+  through: {year: 2025, number: 63}
+  # бр. 63/2025: „в сила от 01.08.2025 г.“, the latest in the seed's notes
+  inForce: "2025-08-01"
+
+"1988-60:закон за арбитража":
+  url: "https://arbitrage.mjs.bg/declarations/27/file/download"
+  original: "https://arbitrage.mjs.bg/documents-and-samples"
+  publisher: "Министерство на правосъдието"
+  origin: >-
+    Consolidated text the Министерство на правосъдието publishes in its Регистър на
+    арбитражите („Закон за арбитража“, 3.12.2025), a PDF of 10 pages, current through ДВ бр.
+    87/2025. Its history line has every issue the ДВ law index gives the act (бр. 59/2007,
+    8/2017, 63/2025, 87/2025), and their words are in it, but for those a later issue changed.
+    Converted by murtvi.parse.seed.indented_pdf_layout_text.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: 58a8250e8fc527b89a078a4eebcd8f4af06b6de4b8ce1892218b34df2338f381
+  format: "application/pdf"
+  converter: "pdftotext -layout (poppler 26.09.0) + murtvi.parse.seed.indented_pdf_layout_text"
+  text: seeds/za.txt
+  textSha256: ae62a01d7ad0b64c74e3a45e334e90997235a71cfbdd083fa450f25a2c635252
+  through: {year: 2025, number: 87}
+  # „в сила от 03.03.2026 г.“ (бр. 63/2025), the latest in the seed's notes
+  inForce: "2026-03-03"
+
+"1974-54:закон за опазване на селскостопанското имущество":
+  url: "https://www.mzh.government.bg/odz-kustendil/Libraries/%D0%97%D0%B0%D0%BA%D0%BE%D0%BD%D0%B8/ZAKON_za_opazvane_na_selskostopanskoto_imushtestvo.sflb.ashx"
+  original: "https://www.mzh.government.bg/ODZ-Kustendil/bg/norm_aktove/laws.aspx"
+  publisher: "Министерство на земеделието и храните, Областна дирекция „Земеделие“ – Кюстендил"
+  origin: >-
+    Consolidated text the Областна дирекция „Земеделие“ – Кюстендил publishes on its page
+    „Закони“ (mzh.government.bg), an APIS print of 21 pages, current through ДВ бр. 102/2023,
+    the last issue the ДВ law index gives the act. The older text of the directorate in Ямбол
+    (current through бр. 88/2010) has the same 225 provisions, and they
+    differ where ДВ бр. 19/2011, 77/2012, 58/2017, 102/2022 and 102/2023 changed the act, in
+    чл. 20, ал. 3 („кмета на района или кметството“, there „общинския (районния) народен
+    съвет“) and in misprints of the older copy. Converted by
+    murtvi.parse.seed.unwrap_apis_pdf_text.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: 190f036d5bff5e6494ee571d2b9b21ce824284b75cc5bc01775c4f7fbc3d2312
+  format: "application/pdf"
+  converter: "pdftotext (poppler 26.09.0) + murtvi.parse.seed.unwrap_apis_pdf_text"
+  text: seeds/zosi.txt
+  textSha256: 7cd608513f6cb8ecd5652c67fa62da7cda7bc22220f8dd152b5bacda363d9a9b
+  through: {year: 2023, number: 102}
+  # бр. 102/2023 of 8.12.2023 prints no „в сила от“ in the seed's history line: three days
+  # after it (Конституция, чл. 5, ал. 5)
+  inForce: "2023-12-11"
+
+"1958-13:закон за борба срещу противообществените прояви на малолетните и непълнолетните":
+  url: "https://www.mvr.bg/upload/210539/0c3c4a81-zakonzaborbasmaloletniineprtf4b1e07a31b3848e58110af070f2e4cd8.rtf"
+  original: "https://www.mvr.bg/nspp/съветът/нормативна-уредба/нормативни-актове-и-документи"
+  publisher: "Министерство на вътрешните работи"
+  origin: >-
+    Consolidated text the Министерство на вътрешните работи publishes on the page „Нормативни
+    актове и документи“ of mvr.bg/nspp, an APIS text in RTF, current through ДВ бр. 50/2010;
+    the ДВ amendments after it (бр. 82/2012, 15/2013, 68/2013, 59/2016, 24/2019) are applied
+    from ДВ. Its history line has every issue the ДВ law index gives the act from 2004 to
+    2010, and the words of those materials (idMat 19505 – 34209) are in it, but for those a
+    later issue changed. The Централна комисия's own copy (ckbppmn.government.bg) does not
+    answer. Converted by murtvi.parse.seed.apis_word_text; the chapters „I.“ … „IX.“ are
+    named „Глава първа“ … as ДВ бр. 66/2004, §§ 5 and 33 name them.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: 4c51a4868abb4e841e1a0c6f144fc1bc0102f99dfb8ebbaebdb125a6a4e2a970
+  format: "text/rtf"
+  converter: "textutil -convert txt (macOS 26.2; its MacRoman read back as windows-1251), then murtvi.parse.seed.apis_word_text"
+  text: seeds/zbsppmn.txt
+  textSha256: 35c5c8baa40dc507984ea9bf383c86974b404295613a0627207db6a57fdae108
+  through: {year: 2010, number: 50}
+  # бр. 50/2010 of 2.07.2010: three days after it (Конституция, чл. 5, ал. 5)
+  inForce: "2010-07-05"

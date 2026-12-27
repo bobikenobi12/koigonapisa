@@ -53,7 +53,7 @@ _HIST_ITEM_RE = re.compile(
 _HIST_APIS_ITEM_RE = re.compile(r"бр\.\s*(\d+)\s+от\s+(\d{1,2})\.(\d{1,2})\.(\d{4})\s*г")
 #: ЗЗД's history line opens with its correction: "Попр. ДВ. бр.2 от 5 Декември 1950г., обн. …"
 #: … and ГВА's ЗГВ (caa.bg) with a dash: "Обн. - ДВ, бр. 94 от 01.12.1972 г.; изм. …"
-_HIST_LINE_RE = re.compile(r"^(?:Обн\.|обн\.|Попр\.)\s*[,–-]?\s*ДВ")
+_HIST_LINE_RE = re.compile(r"^(?:Обн\.|обн\.|Попр\.)\s*[,–-]?\s*(?:ДВ|Изв\.)")
 #: Start of the transitional provisions of an amending act appended by the consolidator.
 _FOREIGN_ZONE_RE = re.compile(r"разпоредби\s+(?:КЪМ|към)\s+\S", re.I)
 _JUNK_RE = re.compile(r"^(?:PAGE|NUMPAGES)\s+\\\*|^\s*$")
@@ -76,7 +76,9 @@ _NOTE_HEAD = (
     r"раздел\s+\S+\s+„)"
 )
 _NOTE_RE = re.compile(
-    r"\s*\(\s*" + _NOTE_HEAD + r"(?:[^()]|\([^()]*\))*?(?:ДВ|РКС|Решение)(?:[^()]|\([^()]*\))*\)",
+    r"\s*\(\s*"
+    + _NOTE_HEAD
+    + r"(?:[^()]|\([^()]*\))*?(?:ДВ|Изв\.|РКС|Решение)(?:[^()]|\([^()]*\))*\)",
     re.I,
 )
 #: "ДВ, бр. 59 от 1998 г."; APIS drops "ДВ" after the first issue of a note ("(Изм. - ДВ,
@@ -591,6 +593,27 @@ _PROVISION_START_RE = re.compile(
 )
 
 
+def ciela_pdf_layout_text(text: str) -> str:
+    """One provision per line from ``pdftotext -layout`` output of a Ciela text printed from
+    Word (the КТК of the Изпълнителна агенция „Морска администрация“, marad.bg, 2025): the
+    page footer „Източник: Правно-информационни системи …“ goes, each page's left margin is
+    taken off, and the rest is read as an indented print (:func:`indented_pdf_layout_text`)."""
+    pages: list[str] = []
+    for page in text.split("\f"):
+        lines = [x for x in page.splitlines() if not _APIS_FURNITURE_RE.match(x.strip())]
+        margin = min((len(x) - len(x.lstrip()) for x in lines if x.strip()), default=0)
+        pages.append("\n".join(x[margin:] for x in lines))
+    out: list[str] = []
+    for ln in indented_pdf_layout_text("\n".join(pages)).splitlines():
+        # "Раздел V  Управление на трафика и … на" / "корабоплаването": a title set on two
+        # centred lines
+        if out and re.match(r"^Раздел\s", out[-1]) and re.match(r"^[а-я]{3,}", ln):
+            out[-1] = f"{out[-1]} {ln}"
+        else:
+            out.append(ln)
+    return "\n".join(out) + "\n"
+
+
 def unwrap_pdf_text(text: str) -> str:
     """One provision per line from ``pdftotext`` output of a consolidated text (the
     АОП's ППЗОП PDF): a line that does not start a provision continues the one before."""
@@ -622,7 +645,7 @@ _APIS_START_RE = re.compile(
     r"^(?:(?:ПРЕХОДНИ|ЗАКЛЮЧИТЕЛНИ|ДОПЪЛНИТЕЛН[А-Я]*)\s|Изпълнението\s+на\s+настоящия\s+закон)"
 )
 #: A line that is a consolidator's note and nothing else ("(Нова - ДВ, бр. 79 от 2005 г.)").
-_APIS_NOTE_LINE_RE = re.compile(r"^\([^()]*ДВ[^()]*\)$")
+_APIS_NOTE_LINE_RE = re.compile(r"^\([^()]*(?:ДВ|Изв\.)[^()]*\)$")
 
 
 def unwrap_apis_pdf_text(text: str) -> str:
@@ -642,7 +665,7 @@ def unwrap_apis_pdf_text(text: str) -> str:
     prev_caps = False  # the last line is a title in capitals
     for raw in text.replace("\f", "\n").splitlines():
         line = raw.strip()
-        if not line or _APIS_PAGE_RE.match(line):
+        if not line or _APIS_PAGE_RE.match(line) or _APIS_FURNITURE_RE.match(line):
             continue
         if _APIS_EDITOR_RE.match(line):
             in_editor_note = True
@@ -1048,6 +1071,40 @@ def word_doc_text(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+#: The chapters of an act that numbers them „I.“, „II.“ (ЗБСППМН, 1958).
+_ROMAN_CHAPTERS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
+_CHAPTER_WORDS = (
+    "първа", "втора", "трета", "четвърта", "пета", "шеста", "седма", "осма", "девета", "десета",
+)  # fmt: skip
+
+
+def apis_word_text(text: str) -> str:
+    """One provision per line from ``textutil -convert txt`` output of an APIS text saved as
+    RTF (the ЗБСППМН of МВР's Национален съвет …, mvr.bg): the lines that name the APIS
+    collections („Сборник закони - АПИС, кн. …“) and the dotted rules go, a heading's note on
+    its own line and a zone title broken over lines are joined, and the chapters „I. Общи
+    положения“ are named as ДВ names them („Глава първа“)."""
+    out: list[str] = []
+    for raw in text.splitlines():
+        line = re.sub(r"\s+", " ", raw).strip()
+        if not line or re.match(r"^(?:Сборник|Библиотека) закони - АПИС", line):
+            continue
+        if re.fullmatch(r"[. ]+", line):
+            continue
+        prev = out[-1] if out else ""
+        if m := re.match(r"^([IVX]+)\.\s+(\S.*)$", line):
+            word = _CHAPTER_WORDS[_ROMAN_CHAPTERS.index(m[1])]
+            out.append(f"Глава {word} {m[2]}")
+        elif (prev.startswith("Глава ") and _APIS_NOTE_LINE_RE.match(line)) or (
+            re.match(r"^(?:ПРЕХОДНИ|ЗАКЛЮЧИТЕЛНИ|ДОПЪЛНИТЕЛНИ)\s", prev)
+            and not re.match(r"^(?:§|Чл\.)", line)
+        ):
+            out[-1] = f"{prev} {line}"
+        else:
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -1106,6 +1163,8 @@ __all__ = [
     "SeedNote",
     "apis_html_text",
     "apis_pdf_bbox_text",
+    "apis_word_text",
+    "ciela_pdf_layout_text",
     "cyrillic_start",
     "indented_pdf_layout_text",
     "old_layout",

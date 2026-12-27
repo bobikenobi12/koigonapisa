@@ -652,7 +652,7 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             act.closing.append(line)
             i += 1
             continue
-        if _ANNEX_RE.match(line):
+        if _ANNEX_RE.match(line) and not _heads_article(line, lines[i + 1 : i + 2]):
             mode = "annex"
             act.annexes.append(Annex(title=line, line=i))
             i += 1
@@ -796,6 +796,13 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
                 act.units.extend(units)
                 taken.update(u.slug for u in units)
     return acts
+
+
+def _heads_article(line: str, after: list[str]) -> bool:
+    """„Приложение към специалните видове кораби“ over „Чл. 5.“ (КТК): the heading of an
+    article, not an annex. An annex made of articles starts with „Чл. 1.“."""
+    m = re.match(r"^Чл\.\s*(\d+)", after[0]) if after else None
+    return bool(m and int(m.group(1)) > 1 and line.startswith("Приложение към "))
 
 
 # --------------------------------------------------------------------------- annexes

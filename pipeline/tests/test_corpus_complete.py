@@ -70,3 +70,37 @@ def test_published_slugs_are_one_to_one() -> None:
     curated = {a["slug"] for a in yaml.safe_load(
         (DATA / "registry/acts.yaml").read_text("utf-8"))["acts"]}  # fmt: skip
     assert not curated & set(slugs.values())
+
+
+def _seed(census_id: str) -> tuple[set[str], str]:
+    spec = yaml.safe_load((DATA / "bulk/seeds.yaml").read_text("utf-8"))[census_id]
+    doc = read_seed((DATA / spec["text"]).read_text("utf-8"), type_word="ЗАКОН")
+    (act,) = parse_structure(doc.lines)
+    assert not act.annexes
+    return {u.slug for u in act.units}, "\n".join(doc.lines)
+
+
+def test_the_seeds_of_the_partial_acts_read_whole() -> None:
+    """КТК, ЗА, ЗОСИ and ЗБСППМН: every article up to the last one, the notes cut out."""
+    ktk, text = _seed("1970-55:кодекс на търговското корабоплаване")
+    # „Приложение към специалните видове кораби“ heads чл. 5; it opens no annex
+    assert {"chl-1/al-1", "chl-5/al-3", "chl-346g/al-4", "chl-385/al-3"} <= ktk
+    assert "информационно обслужване на корабоплаването\n" in text
+    assert "Сиела" not in text
+    za, _ = _seed("1988-60:закон за арбитража")
+    assert {"chl-1/al-2", "chl-54/al-2"} <= za
+    zosi, _ = _seed("1974-54:закон за опазване на селскостопанското имущество")
+    assert {"chl-2/al-1/t-6", "chl-47"} <= zosi
+    zb, text = _seed(
+        "1958-13:закон за борба срещу противообществените прояви на малолетните и непълнолетните"
+    )
+    assert {"chl-2/al-1/b-a", "chl-4/al-1", "chl-49a/t-5", "chl-50/al-4"} <= zb
+    assert "Изв., бр." not in text and "Глава девета Особени разпоредби" in text
+
+
+def test_an_annex_of_articles_still_opens_an_annex() -> None:
+    body = ["ЗАКОН", "за пример", "Чл. 1. Едно.", "Приложение към специалните кораби"]
+    (heading,) = parse_structure([*body, "Чл. 2. Две."])
+    assert not heading.annexes
+    (annex,) = parse_structure([*body, "Чл. 1. Едно.", "Чл. 2. Две."])
+    assert len(annex.annexes) == 1
