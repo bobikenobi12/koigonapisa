@@ -93,7 +93,7 @@ export async function IssuePage({ locale, slug, issue, page: asked = 1 }: { loca
             <DiffLegend />
             <p className="text-small text-ink-2">{t("legend")}</p>
           </div>
-          <ChangeContents changes={listed} perPage={PER_PAGE} page={paged.page} href={href} label={t("contents")} />
+          <ChangeContents changes={listed} perPage={PER_PAGE} page={paged.page} href={href} label={t("jump")} />
           <HashPage />
           <Rows className="mt-4" testId="changes">
             {paged.rows.map((c, i) => (
