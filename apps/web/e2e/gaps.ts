@@ -16,6 +16,20 @@ export interface Gap {
 }
 
 export const GAPS: Record<string, Gap> = {
+<<<<<<< HEAD
+=======
+  "states/search-home.500": { page: "Home", reason: "a failed search looks like no results: no message" },
+  "states/search-home.offline": { page: "Home", reason: "a failed search looks like no results: no message" },
+  "states/search-home.429": { page: "Home", reason: "does not say when to search again (Retry-After)" },
+  "states/search-home.slow": { page: "Home", reason: "nothing visible while the answer is on its way" },
+  "home/map-references": { page: "Home", reason: "the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)" },
+  "states/search-dialog.500": { page: "Search dialog", reason: "a failed search looks like no results: no message" },
+  "states/search-dialog.offline": { page: "Search dialog", reason: "a failed search looks like no results: no message" },
+  "states/search-dialog.429": { page: "Search dialog", reason: "does not say when to search again (Retry-After)" },
+  "states/search-dialog.slow": { page: "Search dialog", reason: "nothing visible while the answer is on its way" },
+  "states/search-submit.double": { page: "Home", reason: "the search button opens the results twice on a double click" },
+  "a11y/search-dialog": { page: "Search dialog", reason: "the „Esc“ and shortcut keys are labelled with other words than they show" },
+>>>>>>> origin/redesign
   "states/check.429": { page: "Citation check", reason: "says it is too many, not when to try again (Retry-After)" },
   "states/check.slow": { page: "Citation check", reason: "aria-busy is on an empty box: nothing visible while waiting, the button stays active" },
   "states/check.double": { page: "Citation check", reason: "the button asks again although the same check is under way" },
