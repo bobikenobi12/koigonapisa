@@ -42,7 +42,11 @@ export default async function Support({ params }: { params: Promise<{ locale: st
       <div className="mt-7 grid grid-cols-1 gap-x-9 gap-y-9 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
         {key ? (
           <section aria-label={t("form")}>
-            <NoJs>{t("nojs")} {github ? t("nojsGithub") : null}</NoJs>
+            <NoJs>
+              {t("nojs")} {github ? t("nojsGithub") : null}
+              {/* a card form that cannot send should not ask for a card */}
+              <style>{'[data-testid="donate-form"]{display:none}'}</style>
+            </NoJs>
             <DonateForm publishableKey={key} labels={labels} github={github ? GITHUB_SPONSORS_URL : undefined} stop={stop} />
           </section>
         ) : null}

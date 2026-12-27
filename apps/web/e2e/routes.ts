@@ -117,8 +117,8 @@ export const NOT_LISTED: Record<string, string> = {
   "akt/[slug]/chast/[part]": "internal: `?chast=` is rewritten to it",
   "akt/[slug]/den/[day]/chast/[part]": "internal, as above",
   "akt/[slug]/izmenenia/[issue]/str/[page]": "internal: `?str=` is rewritten to it",
-  "forum/novo": "needs a signed-in reader: accounts.spec.ts",
-  "forum/t/[id]": "needs a thread: accounts.spec.ts",
+  "forum/novo": "needs a signed-in reader: surfaces.ts, accounts.spec.ts",
+  "forum/t/[id]": "needs a thread: surfaces.ts, accounts.spec.ts",
 };
 
 /** Addresses that must answer 404 with the designed page. */

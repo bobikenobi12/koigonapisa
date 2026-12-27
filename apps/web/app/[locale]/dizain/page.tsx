@@ -119,7 +119,7 @@ function LogoRules() {
       <dl className="grid content-start gap-3">
         <div><dt className="font-semibold">Какво е</dt><dd>Параграф, чиято долна извивка е паднала: препратка, която не води до нищо.</dd></div>
         <div><dt className="font-semibold">Въздух</dt><dd>Една ширина на знака от всички страни.</dd></div>
-        <div><dt className="font-semibold">Най-малко</dt><dd>Знакът: 20 px височина. Иконата има своя рисунка и стига до 16 px. Името: 21 px.</dd></div>
+        <div><dt className="font-semibold">Най-малко</dt><dd>Знакът: 20 px височина. Иконата има своя рисунка и стига до 16 px. Името: 19 px.</dd></div>
         <div><dt className="font-semibold">Цветове</dt><dd>Знакът и името са в цвета на текста (ink), само извивката е червена (red). На един цвят всичко е ink.</dd></div>
       </dl>
       <div className="grid content-start gap-3">
@@ -147,7 +147,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
         <Section id="logo" title="Лого">
           <BothThemes>
             <div className="grid gap-6">
-              <Logo size="text-[2.5rem]" />
+              <Logo size="text-[2rem] sm:text-[2.5rem]" />
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4"><Logo size="" /><Logo size="" mono /></div>
               <div className="flex items-end gap-6"><SiteMark className="h-24 w-auto" /><SiteMark className="h-12 w-auto" /><SiteMark className="h-8 w-auto" /><SiteMark className="h-5 w-auto" /></div>
               <div className="flex items-end gap-6"><SiteMark icon className="h-24 w-auto" /><SiteMark icon className="h-12 w-auto" /><SiteMark icon className="h-8 w-auto" /><SiteMark icon className="h-4 w-auto" /><span className="text-small text-ink-2">иконата: раздел на браузъра, начален екран</span></div>

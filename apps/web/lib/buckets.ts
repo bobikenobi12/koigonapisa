@@ -79,14 +79,6 @@ export function timingText(f: Finding, lang: Lang): string | null {
   return (TIMING_BY_KIND[f.kind]?.[f.timing.case] ?? TIMING[f.timing.case])[lang].replace("{since}", since);
 }
 
-/** A short label of the timing case. */
-export const TIMING_LABEL: Record<TimingCase, { bg: string; en: string }> = {
-  "ended-after-source": { bg: "спряла да работи по-късно", en: "ended after the source" },
-  "born-broken": { bg: "сгрешена от самото начало", en: "born broken" },
-  "before-coverage": { bg: "не знаем: няма толкова стар текст", en: "before coverage" },
-  undetermined: { bg: "не знаем", en: "undetermined" },
-};
-
 /** Why a deliberate reference is kept, by its rule, in a few words. */
 export const DELIBERATE_RULE: Record<DeliberateRule, { bg: string; en: string }> = {
   "named-repealed": { bg: "текстът сам казва, че разпоредбата е отменена", en: "„по отменения …“ (named as repealed)" },

@@ -9,6 +9,7 @@ import { LawQuote } from "@/components/ui/law";
 import { TextLink } from "@/components/ui/link";
 import { RedRing, Stamp, Strike } from "@/components/ui/marks";
 import type { Facts } from "@/lib/lawyer-dossier";
+import { joined } from "@/lib/ui/cite-words";
 
 /** Side by side: the words that cite, ringed, and what stands where they point, stamped with what became of it and by which issue of ДВ. */
 export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Finding["kind"] }) {
@@ -50,10 +51,10 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
               <p className="text-ink-2">{t(none ? "targetNever" : "citingNone")}</p>
             )}
             {none && target.href ? <p className="text-small"><TextLink look="action" href={target.href}>{t("nearest")}</TextLink></p> : null}
-            {facts.since?.dv ? <p className="text-small text-ink-2">{t("targetSince", { date: facts.since.date })} <TextLink href={facts.since.dv.url}>{facts.since.dv.label}</TextLink></p> : null}
+            {facts.since?.dv ? <p className="text-small text-ink-2">{t("targetSince", { date: facts.since.date })} <TextLink href={facts.since.dv.url}>{joined(facts.since.dv.label)}</TextLink></p> : null}
           </>
         ),
-        foot: <Stamp>{stamp}{gone || target.state === "pending" ? by : ""}</Stamp>,
+        foot: <Stamp>{`${stamp}${gone || target.state === "pending" ? by : ""}`}</Stamp>,
       }}
       then={
         intended ? (

@@ -137,11 +137,6 @@ function makeStore(env: NodeJS.ProcessEnv): Store | undefined {
   return undefined;
 }
 
-/** For the tests: forget the configured store (env changed). */
-export function resetStore(): void {
-  cached = null;
-}
-
 /**
  * Read, change, write; on a conflict read again and retry (a few times). `change` returns the new
  * value, or undefined to leave the key as it is.

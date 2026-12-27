@@ -105,8 +105,6 @@ export interface DenominatorRow {
   deliberate: number;
 }
 
-export const DCOLS = ["act", "extracted", "inScope", "checked", "outside", "wholeAct", "failed", "probable", "signals", "deliberate"] as const;
-
 export function denominatorRow(s: ActSummary): DenominatorRow {
   const c = s.coverage;
   const h = actHeadline(s);

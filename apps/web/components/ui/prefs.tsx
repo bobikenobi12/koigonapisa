@@ -21,7 +21,7 @@ export function ThemeButton({ words }: { /** With its name beside it, in the pho
   const dark = useSyncExternalStore(watch, () => currentTheme() === "dark", () => false);
   const label = t(dark ? "light" : "dark");
   return (
-    <button type="button" className={words ? "k-btn" : "k-icon-btn"} aria-label={label} title={words ? undefined : label} onClick={() => setTheme(dark ? "light" : "dark")}>
+    <button type="button" data-js="" className={words ? "k-btn" : "k-icon-btn"} aria-label={label} title={words ? undefined : label} onClick={() => setTheme(dark ? "light" : "dark")}>
       <Icon name="moon" className="k-theme__moon" />
       <Icon name="sun" className="k-theme__sun" />
       {words ? <span>{label}</span> : null}
@@ -37,7 +37,7 @@ export function WordsSwitch() {
   const t = useTranslations("ui.prefs");
   const on = useSyncExternalStore(watch, fullWords, () => false);
   return (
-    <button type="button" role="switch" aria-checked={on} title={t("wordsHint")} className="k-switch k-switch--words" onClick={() => setFullWords(!on)}>
+    <button type="button" data-js="" role="switch" aria-checked={on} title={t("wordsHint")} className="k-switch k-switch--words" onClick={() => setFullWords(!on)}>
       <span aria-hidden="true" />
       <span>{t("words")}</span>
     </button>

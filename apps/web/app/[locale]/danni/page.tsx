@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import release from "../../../../../data/export.json";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Copyable } from "@/components/reading/api-example";
 import { Numbers } from "@/components/reading/numbers";

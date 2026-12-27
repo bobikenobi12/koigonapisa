@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayScope } from "@/components/day";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { MissingPage, missingMeta } from "@/components/missing-page";
 import { History } from "@/components/provision/history";
 import { ProblemList, byRange } from "@/components/provision/problems";

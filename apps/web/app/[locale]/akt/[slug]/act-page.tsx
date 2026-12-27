@@ -9,7 +9,7 @@ import "@/components/act/act-text.css";
 import { IssueRow } from "@/components/act/issue-row";
 import { DayScope } from "@/components/day";
 import { DayGapNotice } from "@/components/day-gap";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { MissingPage, missingMeta } from "@/components/missing-page";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CiteText } from "@/components/ui/cite";
@@ -33,7 +33,7 @@ import { dayGap, firstDay, type DayGap } from "@/lib/legal/day-scope";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { shortLabel } from "@/lib/problem";
 import { problemsOn, readerLayout } from "@/lib/reader-html";
-import { effectiveDays } from "@/lib/slim";
+import { effectiveDays } from "@/lib/effective-days";
 import type { Lang } from "@/lib/trust";
 import { actTitle } from "@/lib/view";
 
@@ -154,7 +154,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
               {notes.length ? <Notice className="mt-5">{notes.map((n) => <p key={n} className="not-first:mt-1.5"><Explained text={n} seen={seen} /></p>)}</Notice> : null}
             </div>
             <div className="min-w-0">
-              {badDay ? <Notice testId="notice" className="mb-5">{t("badDay", { date: formatDate(asOf, lang) })}</Notice> : null}
+              {badDay ? <Notice testId="notice" className="mb-8">{t("badDay", { date: formatDate(asOf, lang) })}</Notice> : null}
               {gap ? <DayGapNotice gap={gap} day={day} asOf={asOf} act={s.short} href={`/akt/${slug}`} lang={lang} /> : <ActProblems act={act} findings={[...problems.values()].flat()} day={day} asOf={asOf} />}
             </div>
           </Columns>

@@ -40,9 +40,3 @@ export function refMarkAt(ref: Reference, findings: Finding[], target: Pick<Unit
   }
   return { mark: day <= asOf && target && versionAt(target, day)?.status === "live" ? "ok" : "unchecked" };
 }
-
-/** The mark's CSS class: what is not judged, or not a problem, shares the thin grey line. */
-export const refMarkClass = (m: RefMark): string => `mc-ref mc-ref--${m === "unchecked" || m === "deliberate" ? "scope" : m}`;
-
-/** The key of the mark's words in `status.*`. */
-export const refMarkWord = (m: RefMark) => (m === "scope" ? "outOfScope" : m);

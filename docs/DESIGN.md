@@ -13,7 +13,6 @@ Where things are:
 | Their pure helpers | `lib/ui/*.ts` |
 | Their words | `messages/bg.json`, namespace `ui` |
 | Fonts and their licences | `assets/fonts/README.md`, `lib/fonts.ts` |
-| Class names of the old design | `app/legacy.css` (goes away page by page) |
 | Copy rules | `lib/glossary/style.json`, dictionary in `lib/glossary/terms.json` |
 | Test ids | `e2e/TESTIDS.md` |
 
@@ -244,7 +243,7 @@ Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), day
 |---|---|---|
 | `Notice` S (`notice.tsx`) | `tone` plain · info · warning, `title?`, `testId?` | `testId="notice"` when the page shows something other than the address asked for. |
 | `TrustBoundary` S | `title` | What is proved and what is not. Beside every problem and every check, open, in full. Sets `trust-boundary`. |
-| `NoJs` S | | Where a part cannot work without JavaScript. |
+| `NoJs` S | | Where a part cannot work without JavaScript. Put a `<style>` in it that hides the part itself; a button of the header gets `data-js` and disappears. |
 | `SkeletonBlock`, `Skeleton` S (`states.tsx`) | `shape` text · rows · table · figures, `count` | In the shape of what comes. |
 | `Busy` S | `on` | Old content stays, dimmed, while the new loads. |
 | `EmptyState` S | `title`, `good?`, `actions` | Always a way on. `good` for „Няма открити проблеми.“ |
@@ -252,7 +251,7 @@ Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), day
 | `Dialog`, `DialogButton` C | `title`, `foot`, `sheet?` | To answer or decide. The main button first, „Отказ“ after. |
 | `toast()` C | text, `action?` | It was done. Never an error. The `Toaster` is in the layout. |
 | `VisuallyHidden`, `Kbd` S (`a11y.tsx`), `Tooltip` S (`button.tsx`) | | Words only for a screen reader; a key; a short hover text, never the only place something is said. |
-| `Icon` S | `name` | The only icons. `s-*` and `t-*` only through the marks. No lucide in new code. |
+| `Icon` S | `name` | The only icons. `s-*` and `t-*` only through the marks. |
 
 ## The map
 
@@ -336,11 +335,10 @@ Before a page is done:
 2. **Not yours**: `components/ui/**`, `lib/ui/**`, `app/globals.css`, the layouts, `site-header`, `site-footer`,
    `lib/nav.ts` (except „Проблеми“, for its lane), `lib/fonts.ts`, `package.json`, the namespace `ui`. Something missing or wrong
    there: tell the coordinator; do not copy a component and do not write `k-*` classes in a page.
-3. **Shared by several pages** (`components/day.tsx`, `marks.tsx`, `list-ui.tsx`, `problem-compare.tsx`, `search/*` …): make the new
+3. **Shared by several pages** (`components/day.tsx`, `problem-compare.tsx`, `search/*` …): make the new
    part beside it and leave the old file for the lanes that still use it; delete it when `grep` finds no user.
-4. **Old classes** (`vx-*`, `mc-*`, `ui-*`, `t-*`, `rd-*`), old colour names (`text-text-primary`, `bg-surface-*`, `border-border`),
-   `lucide-react` and `@alethialabs/ui` leave with your page. The last lane deletes `app/legacy.css`, the „old names“ in
-   `globals.css` and the three `@source` lines.
+4. **Nothing of the old design is left** (`legacy.css`, `vx-*`, `mc-*`, `text-text-primary`, `lucide-react`, `@alethialabs/ui`). `e2e/tests/design.spec.ts`
+   fails on a class that no rule draws.
 5. **Messages**: add keys only inside your namespace, at its end, so that merges stay clean; remove the ones nothing uses. A client component's
    namespace must reach the browser: `lib/client-messages.ts` lists the common ones, `ScopedMessages` sends the others from your page. Large copy stays on the server.
 6. **Server first.** `"use client"` only on the smallest part that needs it. No data in props that the page does not show.

@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createHash } from "node:crypto";
-import { test as base, type Page } from "@playwright/test";
+import { test as base, type BrowserContext, type Page } from "@playwright/test";
 import { BASE_URL, LOCAL, RUN_GAPS } from "./env.ts";
 import { GAPS } from "./gaps.ts";
 import { stubStripe } from "./mocks.ts";
 import { load, type SiteData } from "./site-data.ts";
+import { SURFACES, type Surface } from "./surfaces.ts";
 
 export { expect } from "@playwright/test";
+export { hydrated, open } from "./hooks.ts";
 
 /** What a page complained about while it was open. */
 export interface Trouble {
@@ -77,16 +79,20 @@ export const test = base.extend<Fixtures, { data: SiteData }>({
   },
 });
 
-/** Waits until React has taken over the page, so a key press or a click is not lost. */
-export async function hydrated(page: Page): Promise<void> {
-  await page.waitForFunction(() => {
-    const el = document.querySelector("main a, main button, main form, header a, header button");
-    return Boolean(el && Object.keys(el).some((k) => k.startsWith("__reactProps")));
-  });
-}
-
-/** Opens a page of the site and waits for it to be ready to use. */
-export async function open(page: Page, path: string): Promise<void> {
-  await page.goto(path);
-  await hydrated(page);
+/**
+ * A test for every state of surfaces.ts, in the project's own browser: `title` begins with the id.
+ * What cannot be seen here (another width, a switch that is off, a site that is not ours) is skipped.
+ */
+export function eachSurface(title: (s: Surface) => string, body: (at: { page: Page; site: SiteData; context: BrowserContext }, s: Surface) => Promise<void>, list = SURFACES): void {
+  for (const js of [true, false])
+    test.describe(js ? "states" : "states without JavaScript", () => {
+      if (!js) test.use({ javaScriptEnabled: false });
+      for (const s of list.filter((x) => !x.nojs === js))
+        test(title(s), async ({ page, site, context }) => {
+          test.skip(s.when?.(site) === false, "switched off here, or no example in the data");
+          test.skip(Boolean(s.local) && !LOCAL, "needs the runner's own secret and store");
+          test.setTimeout(90_000);
+          await body({ page, site, context }, s);
+        });
+    });
 }

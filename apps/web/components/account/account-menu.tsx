@@ -124,13 +124,13 @@ export function AccountMenu() {
         title={label}
         data-testid="account-open"
         data-in={signedIn}
+        data-js=""
         className="k-avatar"
       >
         <span>{letter ?? <Icon name="user" />}</span>
       </button>
-      <noscript>
-        <span role="note" data-testid="nojs-note" className="absolute right-4 top-full mt-0.5 bg-paper px-1 text-tiny text-ink-2">{t("nojs")}</span>
-      </noscript>
+      {/* the header's buttons that do nothing then; the footer says so of the profile */}
+      <noscript><style>{"[data-js]{display:none!important}"}</style></noscript>
       <Dialog
         open={open}
         sheet
@@ -201,7 +201,7 @@ export function AccountMenu() {
                         <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                           <span>{t("passkeyItem", { date: bgDate(p.created) })} <span className="text-small text-ink-3">{p.id.slice(0, 8)}</span></span>
                           {confirming === p.id ? null : (
-                            <Button size="sm" variant="quiet" icon="bin" aria-label={`${t("passkeyRemove")}: ${t("passkeyItem", { date: bgDate(p.created) })}`} stateLabel={t("waiting")} {...button(p.id)} onClick={() => void act({ op: "drop-passkey", id: p.id }, p.id)}>{t("passkeyRemove")}</Button>
+                            <Button size="sm" variant="quiet" icon="bin" className="max-sm:-ml-2.5" aria-label={`${t("passkeyRemove")}: ${t("passkeyItem", { date: bgDate(p.created) })}`} stateLabel={t("waiting")} {...button(p.id)} onClick={() => void act({ op: "drop-passkey", id: p.id }, p.id)}>{t("passkeyRemove")}</Button>
                           )}
                           {confirming === p.id ? (
                             <div role="alert" className="grid w-full grid-cols-1 gap-2">
@@ -237,7 +237,7 @@ export function AccountMenu() {
                       </div>
                     )}
                   </Field>
-                  {view.name ? <div><Button size="sm" variant="quiet" stateLabel={t("waiting")} {...button("unname")} onClick={() => void act({ op: "name", name: "" }, "unname")}>{t("nameRemove")}</Button></div> : null}
+                  {view.name ? <div className="-ml-2.5"><Button size="sm" variant="quiet" stateLabel={t("waiting")} {...button("unname")} onClick={() => void act({ op: "name", name: "" }, "unname")}>{t("nameRemove")}</Button></div> : null}
                 </form>
               ) : null}
 

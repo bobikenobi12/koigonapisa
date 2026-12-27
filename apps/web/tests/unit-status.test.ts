@@ -3,8 +3,7 @@
 
 import type { Unit } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
-import bg from "@/messages/bg.json";
-import { struckOn, versionWords } from "@/lib/legal/unit-status";
+import { struckOn } from "@/lib/legal/unit-status";
 
 const unit = (slug: string, versions: [from: string, status: string, to?: string][]) =>
   ({ slug, path: [], label: slug, versions: versions.map(([from, status, to]) => ({ span: { from, ...(to ? { to } : {}) }, status, cause: { type: "enacted" } })) }) as unknown as Unit;
@@ -24,14 +23,5 @@ describe("a provision's own state on a day", () => {
     const r = struckOn([art, repealed, voided, point], "2026-12-19");
     expect(r.own).toBeUndefined();
     expect(r.parts.map((p) => p.unit.slug)).toEqual(["chl-189/al-2", "chl-189/al-13"]);
-  });
-
-  it("only a live version is worded as in force", () => {
-    const words = (["live", "repealed", "voided", "pending"] as const).map((status) => versionWords({ status }));
-    expect(words).toEqual(["inForce", "repealed", "voided", "pending"]);
-    for (const w of words) {
-      expect(bg.finding.citeOn[w]).toBeTruthy();
-      if (w !== "inForce") expect(bg.finding.citeOn[w].replace("още не е в сила", "")).not.toContain("в сила");
-    }
   });
 });

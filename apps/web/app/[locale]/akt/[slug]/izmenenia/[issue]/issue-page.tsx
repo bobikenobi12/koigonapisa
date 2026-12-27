@@ -21,7 +21,7 @@ import { articleSlug, bareAmender, changesInIssue, gather, issueStats, parseIssu
 import { dvIssueUrl } from "@/lib/legal/check";
 import { paginate } from "@/lib/list-query";
 import { cardImage, pageMeta } from "@/lib/meta";
-import { effectiveDays } from "@/lib/slim";
+import { effectiveDays } from "@/lib/effective-days";
 import type { Lang } from "@/lib/trust";
 
 /** Provisions on one page. The tax laws change by the hundred. */
@@ -75,7 +75,7 @@ export async function IssuePage({ locale, slug, issue, page: asked = 1 }: { loca
   const actions = (
     <div className="flex flex-wrap gap-2.5">
       {from <= asOf ? <LawButton href={from === asOf ? `/akt/${slug}` : `/akt/${slug}?den=${from}`}>{t("textAfter")}</LawButton> : null}
-      {url ? <ButtonLink href={url} variant="quiet">{t("source")}</ButtonLink> : null}
+      {url ? <ButtonLink href={url} variant="quiet" className="max-sm:-ml-2.5">{t("source")}</ButtonLink> : null}
     </div>
   );
   return (
