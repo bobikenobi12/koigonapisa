@@ -1249,7 +1249,7 @@
       "pattern": "на този сървър",
       "use": "в момента",
       "why": "читателят не знае какъв сървър",
-      "pending": ["review.errorNotConfigured", "account.notConfigured", "account.errors.not-configured", "forum.errors.not-configured"]
+      "pending": ["review.errorNotConfigured"]
     },
     {
       "id": "na-ti",

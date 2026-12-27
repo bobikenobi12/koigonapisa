@@ -55,6 +55,12 @@ No email, no name, no ЕГН. Public keys are not secret, but the files are pers
   link changes (so a session from a removed passkey can no longer answer). A КЕП joins the
   signed-in account only when the answer form named that account; the returning „Вход с КЕП“ never
   joins one.
+- **The last passkey** can't be removed (409 `last-passkey`): there is no email and no recovery. A
+  lawyer whose КЕП has a personal number may, after confirming (`confirm-last`): the КЕП finds the
+  account. Decided inside the store's compare-and-swap, so two tabs can't leave an account with none.
+- **Unknown is not signed out.** When the store does not answer, `GET /api/account` is 503 and the
+  dialog says it could not check; it offers neither a sign-in nor a new profile
+  (`lib/account-client.ts`). „Изтрит“ is said only when the account is gone.
 - **RP ID** is the site's host: `koigonapisa.bg` since 25.12.2026 (the site moved from
   zakon.alethialabs.io, which now redirects). Passkeys made on the old host no longer work there;
   their owners add a new one. A lawyer can always sign in with the КЕП.
