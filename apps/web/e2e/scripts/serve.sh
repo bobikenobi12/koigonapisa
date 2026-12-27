@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Starts the built site on the runner for the browser tests, with every feature on and nothing real
+# behind it: mails and issues become files (LAWYER_DRY_RUN), accounts a folder (ACCOUNTS_DIR), and the
+# Stripe keys only have the right shape (the tests answer in Stripe's place). The forum is switched on
+# at build time (NEXT_PUBLIC_FORUM=on). Never for a real site.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/../../../.." && pwd)
+out=$repo/apps/web/e2e/.out
+mkdir -p "$out"
+export PORT=3020
+export NEXT_PUBLIC_FORUM=on
+export MURTVI_CACHE_DIR=${MURTVI_CACHE_DIR:-$repo/.store-cache}
+export LAWYER_SECRET=e2e-only-not-a-secret-0000000000000000
+export LAWYER_DRY_RUN=$out/dry
+export ACCOUNTS_DIR=$out/accounts
+export WEBAUTHN_ORIGIN=http://localhost:$PORT
+export STRIPE_SECRET_KEY=sk_test_e2e
+export STRIPE_PUBLISHABLE_KEY=pk_test_e2e
+cd "$repo/apps/web"
+nohup pnpm start > "$out/server.log" 2>&1 &
+for _ in $(seq 120); do
+  curl -sf -o /dev/null "http://localhost:$PORT/api/v1/index.json" && exit 0
+  sleep 1
+done
+tail -50 "$out/server.log"
+exit 1

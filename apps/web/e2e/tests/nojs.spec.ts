@@ -1,0 +1,202 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { Page } from "@playwright/test";
+import { ACT, PROBLEM, hooks, linked } from "../hooks.ts";
+import { WORDS, citation } from "../routes.ts";
+import { expect, test } from "../fixtures.ts";
+
+/** Without JavaScript (the project turns it off): links and forms only. */
+
+interface ActItem {
+  slug: string;
+}
+type Get = (path: string) => Promise<{ json: () => Promise<unknown> }>;
+const actsOf = async (get: Get, query: string) => ((await (await get(`/api/v1/acts?${query}&limit=500`)).json()) as { acts: ActItem[] }).acts.map((a) => a.slug);
+
+/** Every row of a list, page by page, by its own „next“ links. */
+async function walk(page: Page, row: RegExp, limit = 12): Promise<string[]> {
+  const all: string[] = [];
+  for (let n = 1; n <= limit; n++) {
+    for (const x of await linked(hooks.results(page), row)) if (!all.includes(x)) all.push(x);
+    const next = page.locator(`main a[href*="str=${n + 1}"]`).first();
+    if (!(await next.count())) break;
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`[?&]str=${n + 1}(&|$)`));
+  }
+  return all;
+}
+
+// The list's filters, against the same filters of /api/v1/acts.
+const FILTERS: [string, string][] = [
+  ["vid", "vid=kurirani"],
+  ["problemi", "problemi=veroyatno"],
+  ["problemi-two", "problemi=veroyatno,za-proverka&vid=kurirani"],
+  ["tip", "tip=kodeks"],
+  ["izvor", "izvor=dv&vid=kurirani"],
+  ["godini", "ot=1990&do=2000"],
+  ["defekt", "defekt=repealed"],
+  ["ime", `q=${encodeURIComponent("данък")}`],
+];
+for (const [id, query] of FILTERS) {
+  test(`nojs/acts-filter.${id}: the list and the API agree`, async ({ page, request }) => {
+    const want = await actsOf((p) => request.get(p), query);
+    expect(want.length).toBeGreaterThan(0);
+    await page.goto(`/aktove?${query}`);
+    expect((await walk(page, ACT)).sort()).toEqual([...want].sort());
+  });
+}
+
+test("nojs/acts-filter.komisia: a committee's acts are the API's", async ({ page, request }) => {
+  const { acts } = (await (await request.get("/api/v1/acts?limit=500")).json()) as { acts: { committee: string | null }[] };
+  const id = acts.find((a) => a.committee)!.committee!;
+  const want = await actsOf((p) => request.get(p), `komisia=${id}`);
+  await page.goto(`/aktove?komisia=${id}`);
+  expect((await walk(page, ACT)).sort()).toEqual([...want].sort());
+});
+
+test("nojs/acts-form: the filter form sends its choices", async ({ page, request }) => {
+  await page.goto("/aktove");
+  const form = hooks.filterForm(page, "/aktove");
+  await form.locator('[name="q"]').fill("кодекс");
+  // a choice inside a closed disclosure: open it first, as a reader would
+  const box = page.locator('[name="problemi"][value="veroyatno"]');
+  const panel = form.locator("details", { has: box }).locator("summary");
+  await panel.click();
+  await form.locator(box).check({ force: true });
+  // an open panel may cover the button
+  await panel.click();
+  await form.locator('[type="submit"]').first().click();
+  await expect(page).toHaveURL(/[?&]q=/);
+  await expect(page).toHaveURL(/problemi=veroyatno/);
+  const want = await actsOf((p) => request.get(p), `q=${encodeURIComponent("кодекс")}&problemi=veroyatno`);
+  expect((await walk(page, ACT)).sort()).toEqual([...want].sort());
+});
+
+test("nojs/acts-pages: the pages hold every act once", async ({ page, site, request }) => {
+  const want = await actsOf((p) => request.get(p), "");
+  await page.goto("/aktove");
+  const got = await walk(page, ACT);
+  expect(got).toHaveLength(want.length);
+  expect(want.length).toBeGreaterThanOrEqual(site.totals.acts);
+});
+
+test("nojs/acts-sort: the order is in the address", async ({ page, request }) => {
+  const want = await actsOf((p) => request.get(p), "podredba=references&red=desc");
+  await page.goto("/aktove?podredba=references&red=desc");
+  const got = await linked(hooks.results(page), ACT);
+  expect(got.length).toBeGreaterThan(5);
+  expect(got).toEqual(want.slice(0, got.length));
+});
+
+test("nojs/committees: the list is every curated problem above „За проверка“", async ({ page, request }) => {
+  const { acts } = (await (await request.get("/api/v1/acts?limit=500")).json()) as { acts: { committee: string | null }[] };
+  const id = acts.find((a) => a.committee)!.committee!;
+  await page.goto(`/komisii?komisia=${id}`);
+  const got = await walk(page, PROBLEM);
+  const { findings } = (await (await request.get(`/api/v1/findings?komisia=${id}&problemi=yurist,veroyatno&limit=500`)).json()) as { findings: { id: string }[] };
+  expect(got.sort()).toEqual(findings.map((f) => f.id).sort());
+});
+
+test("nojs/coverage-pages: the pages of coverage are links", async ({ page }) => {
+  await page.goto("/pokritie");
+  const first = await linked(hooks.results(page), ACT);
+  await page.locator('main a[href*="str=2"]').first().click();
+  await expect(page).toHaveURL(/[?&]str=2/);
+  expect(await linked(hooks.results(page), ACT)).not.toEqual(first);
+});
+
+for (const [id, path, row] of [
+  ["review", "/pregled", /^\/pregled\?target=([^&]+)/],
+  ["lawyers", "/za-yuristi", /^\/za-yuristi\/proverka\/([^/?#]+)/],
+] as const) {
+  test(`nojs/${id}-pages: the queue's pages are links`, async ({ page }) => {
+    await page.goto(path);
+    const first = await linked(hooks.results(page), row);
+    expect(first.length).toBeGreaterThan(5);
+    await page.locator('main a[href*="str=2"]').first().click();
+    await expect(page).toHaveURL(/[?&]str=2/);
+    const second = await linked(hooks.results(page), row);
+    expect(second.length).toBeGreaterThan(0);
+    // the „start here“ link may repeat the first one
+    expect(second.filter((x) => first.includes(x)).length).toBeLessThanOrEqual(1);
+  });
+}
+
+test("nojs/search: the home search opens the results, page by page", async ({ page }) => {
+  await page.goto("/");
+  const form = hooks.searchForm(page);
+  await form.locator("[name=q]").fill(WORDS);
+  await form.locator('[type="submit"]').click();
+  await expect(page).toHaveURL(/\/tarsene\?q=/);
+  await expect(hooks.searchForm(page).locator("[name=q]")).toHaveValue(WORDS);
+  await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
+  await page.locator('main a[href^="/tarsene"][href*="page=2"], main a[href^="/tarsene"][href*="str=2"]').first().click();
+  await expect(page).toHaveURL(/(page|str)=2/);
+  await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
+});
+
+test("nojs/search-citation: a citation in the search opens the provision", async ({ page, site }) => {
+  await page.goto("/tarsene");
+  await hooks.searchForm(page).locator("[name=q]").fill(citation(site));
+  await hooks.searchForm(page).locator('[type="submit"]').click();
+  await expect(page).toHaveURL(new RegExp(`/akt/${site.provision.act}/${site.provision.slug}$`));
+});
+
+test("nojs/check: the citation check answers on the server", async ({ page, site }) => {
+  await page.goto("/proveri");
+  const form = hooks.checkForm(page);
+  await form.locator("[name=q]").fill(citation(site));
+  await form.locator("[name=den]").fill(site.provision.then.day);
+  await form.locator('[type="submit"]').click();
+  await expect(page).toHaveURL(/\/proveri\?q=/);
+  await expect(hooks.checkForm(page).locator("[name=den]")).toHaveValue(site.provision.then.day);
+  await expect(page.locator(`main a[href^="/akt/${site.provision.act}/${site.provision.slug}?den=${site.provision.then.day}"]`).first()).toBeVisible();
+});
+
+test("nojs/changes-between: two days compared by a plain form", async ({ page, site }) => {
+  await page.goto(`/akt/${site.act.slug}/izmenenia`);
+  const form = page.locator(`main form[action="/akt/${site.act.slug}/izmenenia/mezhdu"]`).first();
+  await form.locator("[name=ot]").fill(site.actDay);
+  await form.locator("[name=do]").fill(site.asOf);
+  await form.locator('[type="submit"]').click();
+  await expect(page).toHaveURL(new RegExp(`/izmenenia/mezhdu\\?ot=${site.actDay}&do=${site.asOf}`));
+  await expect(page.locator(`main a[href^="/akt/${site.provision.act}/${site.provision.slug}"]`).first()).toBeAttached();
+});
+
+test("nojs/text-day: the full text of a chosen day by a plain form", async ({ page, site }) => {
+  await page.goto(`/akt/${site.act.slug}/tekst`);
+  const form = page.locator(`main form[action="/akt/${site.act.slug}/tekst"]`).first();
+  await form.locator("[name=den]").fill(site.actDay);
+  await form.locator('[type="submit"]').first().click();
+  await expect(page).toHaveURL(new RegExp(`den=${site.actDay}`));
+});
+
+test("nojs/act-day: an act's day can be chosen without JavaScript", async ({ page, site }) => {
+  await page.goto(`/akt/${site.act.slug}`);
+  const form = page.locator("main form:has([name=den])").first();
+  await form.locator("[name=den]").fill(site.actDay);
+  await form.locator('[type="submit"]').first().click();
+  await expect(page).toHaveURL(new RegExp(`/akt/${site.act.slug}\\?den=${site.actDay}`));
+});
+
+test("nojs/places: every place of the site is a link in the bar, the menu or the footer", async ({ page }) => {
+  await page.goto("/");
+  for (const href of ["/aktove", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/popravki", "/pregled"]) {
+    await expect(page.locator(`a[href="${href}"]`).first(), href).toBeAttached();
+  }
+});
+
+test("nojs/search-link: the search button leads to the search page", async ({ page }) => {
+  await page.goto("/aktove");
+  await page.locator('header a[href="/tarsene"]:visible').first().click();
+  await expect(page).toHaveURL(/\/tarsene$/);
+  await expect(hooks.searchForm(page)).toBeVisible();
+});
+
+for (const [id, path] of [["decree", "/proveri/np"], ["account", "/aktove"]] as const) {
+  test(`nojs/${id}-note: what needs JavaScript says so`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByTestId("nojs-note").filter({ hasText: /\S/ }).first()).toBeVisible();
+  });
+}

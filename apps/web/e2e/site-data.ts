@@ -1,0 +1,152 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Act, ActSummary, Index, Unit, Version } from "@murtvi/schema";
+import { BASE_URL, LOCAL } from "./env.ts";
+
+/**
+ * The example parameters of the tests, chosen from the site's own API before the run. Nothing is
+ * hard-coded: the data freeze may add or remove any act, problem or provision.
+ */
+
+export interface FindingItem {
+  id: string;
+  act: string;
+  src: string;
+  tgt: string;
+  kind: string;
+  tier: "proven" | "probable" | "signal";
+}
+
+export interface SiteData {
+  asOf: string;
+  totals: Index["totals"];
+  /** A curated act with a few problems and a middling size. */
+  act: ActSummary;
+  /** The `den` before the act's last change, when it was already in force. */
+  actDay: string;
+  /** Its newest ДВ issue, as /izmenenia writes it. */
+  issue: string;
+  automatic: string;
+  largest: string;
+  /** A provision whose text changed, and one day in each of two versions. */
+  provision: { act: string; short: string; slug: string; label: string; now: { day: string; text: string }; then: { day: string; text: string } };
+  probable: FindingItem[];
+  signal: FindingItem[];
+  proven: FindingItem[];
+  /** Old act slug → the slug it has now. */
+  former: [string, string] | null;
+  /** Pages that exist only when switched on (docs/runbook-staging.md). */
+  features: { forum: boolean; support: boolean; stop: boolean };
+}
+
+const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), ".out", "site.json");
+
+async function get(p: string): Promise<Response> {
+  let last: unknown;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const res = await fetch(BASE_URL + p, { redirect: "manual", signal: AbortSignal.timeout(60_000), headers: { "User-Agent": "koigonapisa-e2e" } });
+      if (res.status !== 429 && res.status < 500) return res;
+      last = new Error(`${p}: ${res.status}`);
+    } catch (e) {
+      last = e;
+    }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  throw last;
+}
+const json = async <T>(p: string): Promise<T> => {
+  const res = await get(p);
+  if (!res.ok) throw new Error(`GET ${p}: ${res.status}`);
+  return (await res.json()) as T;
+};
+
+/** Letters and digits only, so markup, spacing and Latin look-alikes in between do not matter. */
+export const squash = (s: string) => s.normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
+
+const live = (v: Version) => v.status === "live" && Boolean(v.text);
+
+/** The first stretch of `a` that `b` does not have, squashed: what tells two versions apart. */
+export function distinct(a: string, b: string, size = 30): string | null {
+  const x = squash(a);
+  const y = squash(b);
+  // Latin letters that look Cyrillic are drawn as they are meant (lib/homoglyph): stay clear of them
+  for (let i = 0; i + size <= x.length; i += 5) {
+    const s = x.slice(i, i + size);
+    if (!y.includes(s) && !/[a-z]/.test(s)) return s;
+  }
+  return null;
+}
+
+function changedProvision(act: Act, asOf: string): SiteData["provision"] | null {
+  const candidates = act.units.filter((u: Unit) => u.path.at(-1)?.t === "art" || u.path.at(-1)?.t === "para");
+  for (const u of candidates) {
+    if (u.parallel?.length) continue;
+    const now = u.versions.find((v) => v.span.from <= asOf && (!v.span.to || asOf < v.span.to));
+    if (!now || !live(now)) continue;
+    const then = [...u.versions].reverse().find((v) => v !== now && live(v) && v.span.to && v.span.to <= now.span.from);
+    if (!then) continue;
+    const a = distinct(now.text!, then.text!);
+    const b = distinct(then.text!, now.text!);
+    if (!a || !b) continue;
+    return { act: act.summary.slug, short: act.summary.short, slug: u.slug, label: u.label, now: { day: asOf, text: a }, then: { day: then.span.from, text: b } };
+  }
+  return null;
+}
+
+export async function collect(): Promise<SiteData> {
+  const index = await json<Index>("/api/v1/index.json");
+  const list = async (tier: string) => (await json<{ findings: FindingItem[] }>(`/api/v1/findings?vid=kurirani&problemi=${tier}&limit=500`)).findings;
+  const [probable, signal, proven] = [await list("veroyatno"), await list("za-proverka"), await list("yurist")];
+  const curated = index.acts.filter((a) => a.curation !== "automatic");
+  const size = (a: ActSummary) => a.health.references;
+  const few = curated.filter((a) => a.health.findings.probable >= 1 && a.health.findings.probable <= 8 && a.status === "in-force").sort((a, b) => size(a) - size(b));
+  // from the middle outwards: the first act that also has a provision whose text changed
+  const order = few.map((a, i) => ({ a, d: Math.abs(i - few.length / 2) })).sort((x, y) => x.d - y.d).map((x) => x.a);
+  let act: Act | undefined;
+  let provision: SiteData["provision"] | null = null;
+  for (const a of order.slice(0, 8)) {
+    const full = await json<Act>(`/api/v1/acts/${a.slug}.json`);
+    provision = changedProvision(full, index.asOf);
+    if (provision && full.timeline.some((e) => e.dv.number)) {
+      act = full;
+      break;
+    }
+  }
+  if (!act || !provision) throw new Error("no curated act with a problem and a changed provision: the site has no usable data");
+  const issues = act.timeline.filter((e) => e.dv.number && e.dv.date <= index.asOf);
+  const issue = issues.at(-1)!.dv;
+  const automatic = index.acts.filter((a) => a.curation === "automatic").sort((a, b) => b.health.findings.probable - a.health.findings.probable)[0];
+  const former = Object.entries(index.formerSlugs ?? {})[0] ?? null;
+  const on = async (p: string) => (await get(p)).status === 200;
+  const features = { forum: await on("/forum"), support: await on("/podkrepa"), stop: await on("/podkrepa/sprete") };
+  if (LOCAL && !(features.forum && features.support && features.stop)) {
+    throw new Error(`the local site must run with every feature on (e2e/scripts/serve.sh): ${JSON.stringify(features)}`);
+  }
+  return {
+    asOf: index.asOf,
+    totals: index.totals,
+    act: act.summary,
+    actDay: provision.then.day,
+    issue: `${issue.year}-${issue.number}`,
+    automatic: (automatic ?? curated[0]!).slug,
+    largest: [...curated].sort((a, b) => size(b) - size(a))[0]!.slug,
+    provision,
+    probable,
+    signal,
+    proven,
+    former,
+    features,
+  };
+}
+
+export function save(d: SiteData): void {
+  mkdirSync(path.dirname(FILE), { recursive: true });
+  writeFileSync(FILE, JSON.stringify(d));
+}
+
+export const load = () => JSON.parse(readFileSync(FILE, "utf8")) as SiteData;

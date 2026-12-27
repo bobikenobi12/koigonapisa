@@ -1,0 +1,190 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# Browser end-to-end tests (docs/TESTING.md, apps/web/e2e). On every push to a redesign branch: build
+# the site once, start it on each shard's runner with every feature on (e2e/scripts/serve.sh; no real
+# mail, issue, account or payment behind it) and run the suite. By hand it can read a deployed site
+# instead, and then nothing is built and the tests that write are skipped:
+#   gh workflow run e2e.yml --ref redesign -f base_url=https://koigonapisa.bg
+# Artifacts: e2e-report (HTML, with traces of failures), e2e-shots-* (every page, light and dark,
+# desktop and phone). The pictures are compared once the release `e2e-baseline` exists (recorded at the freeze).
+name: e2e
+on:
+  push:
+    branches: ["redesign*"]
+    paths: ["apps/web/**", "packages/**", "data/export.json", "scripts/export-store.py", "scripts/smoke-api.mjs", "pnpm-lock.yaml", ".github/workflows/e2e.yml"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or commit to test (empty: the branch the run is started from)"
+        default: ""
+      base_url:
+        description: "A deployed site to read instead of building one, e.g. https://koigonapisa.bg"
+        default: ""
+      baseline:
+        description: "Pictures: compare with the baseline when there is one, or record a new one"
+        type: choice
+        options: [compare, record]
+        default: compare
+permissions:
+  contents: read
+concurrency:
+  group: e2e-${{ github.ref }}-${{ inputs.base_url }}
+  cancel-in-progress: true
+env:
+  E2E_BASE_URL: ${{ inputs.base_url }}
+  NEXT_TELEMETRY_DISABLED: 1
+jobs:
+  build:
+    if: ${{ !inputs.base_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: The certified export (a release asset named by data/export.json)
+        run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The list of gaps is up to date and names real tests
+        run: |
+          pnpm --filter web exec playwright test --list > /tmp/tests.txt
+          pnpm --filter web e2e:gaps --check --ids /tmp/tests.txt
+      - name: Build, with the forum on
+        env:
+          NEXT_PUBLIC_FORUM: "on"
+          MURTVI_CACHE_DIR: ${{ github.workspace }}/.store-cache
+        run: pnpm --filter web build
+      - name: Pack the built site, its data and the data layer's cache
+        run: tar --exclude=apps/web/.next/cache -I 'zstd -T0 -3' -cf /tmp/site.tar.zst apps/web/.next data/export .store-cache && ls -lh /tmp/site.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: /tmp/site.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  test:
+    needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # Lane branches run the tests; the pictures and the look at the gaps only where lanes meet.
+        part: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_name == 'redesign' || github.ref_name == 'redesign-e2e') && '["test-1","test-2","test-3","test-4","pictures-1","pictures-2","gaps-1"]' || '["test-1","test-2","test-3","test-4"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright's version
+        id: pw
+        run: echo "version=$(pnpm --filter web exec playwright --version | grep -oE '[0-9.]+$')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.base_url }}
+        with:
+          name: site
+          path: /tmp/site
+      - name: Start the site on :3020
+        if: ${{ !inputs.base_url }}
+        run: |
+          tar -I zstd -xf /tmp/site/site.tar.zst && rm /tmp/site/site.tar.zst
+          apps/web/e2e/scripts/serve.sh
+      - name: The recorded pictures, when there are any
+        if: ${{ startsWith(matrix.part, 'pictures') && inputs.baseline != 'record' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download e2e-baseline -p baseline.tar.gz -D /tmp 2>/dev/null; then
+            mkdir -p apps/web/e2e/baseline && tar -xzf /tmp/baseline.tar.gz -C apps/web/e2e/baseline
+          else
+            echo "no baseline yet: the pictures are only saved"
+          fi
+      - name: Run
+        env:
+          PART: ${{ matrix.part }}
+          E2E_BASELINE: ${{ inputs.baseline }}
+        run: |
+          cd apps/web
+          n=${PART#*-}
+          case $PART in
+            test-*) pnpm exec playwright test --project=desktop --project=mobile --project=nojs --shard="$n/4" ;;
+            pictures-*) pnpm exec playwright test --project=visual --shard="$n/2" $([ "$E2E_BASELINE" = record ] && echo --update-snapshots=all) ;;
+            # Which gaps are closed already? Red tests are expected here: they are the gaps still open.
+            gaps-*) E2E_GAPS=run PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/gaps.json pnpm exec playwright test --project=desktop --project=mobile --project=nojs --retries=0 --reporter=json || true
+                    node e2e/scripts/summary.ts /tmp/gaps.json --gaps | tee -a "$GITHUB_STEP_SUMMARY" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && !startsWith(matrix.part, 'gaps') }}
+        with:
+          name: blob-${{ matrix.part }}
+          path: apps/web/e2e/.out/blob
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && startsWith(matrix.part, 'pictures') }}
+        with:
+          name: e2e-shots-${{ matrix.part }}
+          path: apps/web/e2e/.out/shots
+          include-hidden-files: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ startsWith(matrix.part, 'pictures') && inputs.baseline == 'record' }}
+        with:
+          name: e2e-baseline-${{ matrix.part }}
+          path: apps/web/e2e/baseline
+          if-no-files-found: error
+          retention-days: 14
+      - if: ${{ failure() && !inputs.base_url }}
+        run: tail -100 apps/web/e2e/.out/server.log
+
+  report:
+    needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-*
+          path: /tmp/blob
+          merge-multiple: true
+      - name: One report
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: /tmp/report
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: /tmp/report.json
+        run: |
+          cd apps/web
+          pnpm exec playwright merge-reports --reporter=html,json /tmp/blob
+          node e2e/scripts/summary.ts /tmp/report.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: /tmp/report
+          retention-days: 14

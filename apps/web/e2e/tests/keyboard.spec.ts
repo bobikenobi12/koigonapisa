@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { Locator, Page } from "@playwright/test";
+import { citation } from "../routes.ts";
+import { expect, open, test } from "../fixtures.ts";
+import { hooks } from "../hooks.ts";
+
+test("keyboard/skip-link: the first Tab offers to skip to the content", async ({ page }) => {
+  await open(page, "/aktove");
+  await page.keyboard.press("Tab");
+  await expect(hooks.skip(page)).toBeFocused();
+  await expect(hooks.skip(page)).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main")).toBeFocused();
+});
+
+/**
+ * Compares how the focused element (and the box around it) looks with and without focus. Any
+ * difference will do: an outline, a ring, a border, a background.
+ */
+const focusShows = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    // the browser draws the focus inside its own player and frames
+    if (!el || el === document.body || el.matches("video, audio, iframe")) return null;
+    const look = () => {
+      const out: string[] = [];
+      let n: Element | null = el;
+      for (let i = 0; n && i < 3; i++, n = n.parentElement) {
+        for (const c of [n, ...(i ? Array.from(n.children) : [])]) {
+          const s = getComputedStyle(c);
+          const outline = s.outlineStyle === "none" || s.outlineWidth === "0px" ? "none" : `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`;
+          out.push([outline, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine, s.clip, s.opacity].join("/"));
+        }
+      }
+      return out.join("|");
+    };
+    const on = look();
+    el.blur();
+    const off = look();
+    el.focus({ focusVisible: true } as FocusOptions);
+    const name = `${el.tagName.toLowerCase()} „${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}“`;
+    return { shows: on !== off, name };
+  });
+
+for (const [id, path] of [["home", "/"], ["acts", "/aktove"], ["check", "/proveri"], ["search", "/tarsene?q=данък"]] as const) {
+  test(`keyboard/focus-${id}: whatever Tab reaches shows that it has the focus`, async ({ page }) => {
+    await open(page, path);
+    const hidden: string[] = [];
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press("Tab");
+      const f = await focusShows(page);
+      if (f && !f.shows) hidden.push(f.name);
+    }
+    expect(hidden).toEqual([]);
+  });
+}
+
+async function modal(page: Page, opener: Locator, openIt: () => Promise<void>) {
+  await openIt();
+  const dialog = hooks.dialog(page);
+  await expect(dialog).toBeVisible();
+  // named for a screen reader
+  const name = await dialog.evaluate((d) => d.getAttribute("aria-label") || document.getElementById(d.getAttribute("aria-labelledby") ?? "")?.textContent || "");
+  expect(name.trim()).not.toBe("");
+  await expect.poll(() => dialog.evaluate((d) => d.contains(document.activeElement)), { message: "focus moves into the dialog" }).toBe(true);
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press(key);
+      // a native dialog lets the focus rest on the browser itself, never on the page behind
+      const inside = await dialog.evaluate((d) => document.activeElement === document.body || document.activeElement === null || d.contains(document.activeElement));
+      expect(inside, `${key} ${i + 1} stays in the dialog`).toBe(true);
+    }
+  }
+  await dialog.locator("button, input, a").first().focus();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener, "focus returns to the opener").toBeFocused();
+}
+
+test("keyboard/search-dialog: opens with the shortcut, keeps the focus, closes with Esc", async ({ page }) => {
+  await open(page, "/aktove");
+  await modal(page, hooks.searchOpen(page), () => page.keyboard.press("Control+k"));
+});
+
+test("keyboard/search-slash: „/“ opens the search, but not while typing", async ({ page }) => {
+  await open(page, "/proveri");
+  await hooks.checkForm(page).locator("[name=q]").focus();
+  await page.keyboard.press("/");
+  await expect(hooks.dialog(page)).toHaveCount(0);
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("/");
+  await expect(hooks.dialog(page)).toBeVisible();
+});
+
+test("keyboard/account-dialog: opens with Enter, keeps the focus, closes with Esc", async ({ page }) => {
+  await open(page, "/aktove");
+  const opener = hooks.accountOpen(page);
+  await modal(page, opener, async () => {
+    await opener.focus();
+    await page.keyboard.press("Enter");
+  });
+});
+
+test("keyboard/account-hash: #profil opens the profile on any page", async ({ page }) => {
+  await open(page, "/metodologia#profil");
+  await expect(hooks.dialog(page)).toBeVisible();
+});
+
+test("keyboard/menu: the phone menu opens, closes with Esc and gives the focus back", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the bar has the places on a desktop");
+  await open(page, "/");
+  const menu = hooks.menuOpen(page);
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  const place = page.locator('header a[href="/komisii"]:visible, dialog[open] a[href="/komisii"], [role="dialog"] a[href="/komisii"]').first();
+  await expect(place).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(place).toBeHidden();
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("Enter");
+  await place.click();
+  await expect(page).toHaveURL(/\/komisii$/);
+  await expect(place).toBeHidden();
+});
+
+test("keyboard/suggestions: arrows choose, Esc closes, Enter opens", async ({ page, site }) => {
+  await open(page, "/");
+  const input = hooks.searchForm(page).locator("[name=q]");
+  await input.fill(citation(site));
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(input).toHaveValue(citation(site));
+  // to the first option from wherever the field starts, then open it
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  const active = await input.getAttribute("aria-activedescendant");
+  expect(active, "the active option is named").toBeTruthy();
+  await expect(page.locator(`[id="${active}"]`)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(page).not.toHaveURL(/\/$/);
+});

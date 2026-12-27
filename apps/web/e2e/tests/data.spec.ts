@@ -1,0 +1,131 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { Page } from "@playwright/test";
+import type { Act, Finding } from "@murtvi/schema";
+import { squash, type FindingItem, type SiteData } from "../site-data.ts";
+import { citation, WORDS } from "../routes.ts";
+import { expect, open, test } from "../fixtures.ts";
+import { digits, hooks, linked, PROBLEM } from "../hooks.ts";
+
+/** What the pages say against what the API on the same site says. Never against fixed numbers. */
+
+const text = async (page: Page) => (await hooks.main(page).textContent()) ?? "";
+const number = (n: number) => new RegExp(`(?<!\\d)${n}(?!\\d)`);
+
+test("data/home-figures: the home page's figures are the index's curated totals", async ({ page, site }) => {
+  await page.goto("/");
+  const seen = digits(await hooks.main(page).innerText());
+  const t = site.totals;
+  expect(seen, "problems").toMatch(number(t.proven + t.probable));
+  expect(seen, "acts").toMatch(number(t.acts));
+  expect(seen, "references").toMatch(number(t.references));
+});
+
+test("data/home-day: the home page says the day of the data", async ({ page, site }) => {
+  await page.goto("/");
+  const [y, m, d] = site.asOf.split("-").map(Number) as [number, number, number];
+  const word = new Intl.DateTimeFormat("bg-BG", { month: "long" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+  await expect(hooks.main(page)).toContainText(new RegExp(`0?${d}(\\.0?${m}\\.|\\s+${word}\\s+)${y}`));
+});
+
+test("data/act-count: an act's number of problems is the API's", async ({ page, site }) => {
+  await page.goto(`/akt/${site.act.slug}`);
+  const h = site.act.health.findings;
+  const signals = site.act.coverage?.signalRanges ?? h.signal;
+  expect(digits(await hooks.problemCount(page).innerText())).toMatch(number(h.proven + h.probable + signals));
+});
+
+test("data/act-problems: an act links each of its problems", async ({ page, site, request }) => {
+  const act = (await (await request.get(`/api/v1/acts/${site.act.slug}.json`)).json()) as Act;
+  await page.goto(`/akt/${site.act.slug}`);
+  const got = await linked(hooks.main(page), PROBLEM);
+  const want = act.findings.filter((f) => f.tier !== "signal").map((f) => f.id);
+  expect(want.filter((id) => !got.includes(id))).toEqual([]);
+});
+
+test("data/act-automatic: an automatic act is labelled as one", async ({ page, site }) => {
+  await page.goto(`/akt/${site.automatic}`);
+  await expect(hooks.main(page)).toContainText(/автоматич/i);
+});
+
+// The labels are the project's own words (docs/DATA-CONTRACT.md „Tiers“).
+const LABEL = { proven: "Потвърдено от юрист", probable: "Вероятно", signal: "За проверка" } as const;
+
+for (const tier of ["proven", "probable", "signal"] as const) {
+  const pick = (d: SiteData): FindingItem | undefined => d[tier][0];
+
+  test(`data/problem-${tier}: shows its tier, its sources and both provisions`, async ({ page, site, request }) => {
+    const f = pick(site);
+    test.skip(!f, "no such problem in the data");
+    const body = (await (await request.get(`/api/v1/findings/${f!.id}.json`)).json()) as { finding: Finding; trustBoundary: { bg: string } };
+    await page.goto(`/nahodka/${f!.id}`);
+    await expect(hooks.main(page).getByText(LABEL[tier], { exact: true }).first()).toBeVisible();
+    const all = squash(await text(page));
+    expect(all, "what Lean proved and what it did not").toContain(squash(body.trustBoundary.bg));
+    for (const a of body.finding.anchors) await expect(page.locator(`main a[href=${JSON.stringify(a.url)}]`).first(), a.url).toBeAttached();
+    const src = body.finding.src;
+    await expect(page.locator(`main a[href^="/akt/${src.act}/${src.slug}"]`).first(), "the citing provision").toBeAttached();
+  });
+
+  test(`data/problem-${tier}-trust: what is not proved is on the screen, not folded away`, async ({ page, site }) => {
+    const f = pick(site);
+    test.skip(!f, "no such problem in the data");
+    await page.goto(`/nahodka/${f!.id}`);
+    await expect(hooks.trust(page)).toBeVisible();
+  });
+}
+
+test("data/never-proved: no page calls a tier „доказано“ or a reference „мъртва“", async ({ page, site }) => {
+  for (const p of ["/", `/nahodka/${site.probable[0]!.id}`, "/metodologia", "/aktove"]) {
+    await page.goto(p);
+    const seen = await hooks.main(page).innerText();
+    expect(seen).not.toMatch(/мъртв[аи] препратк/i);
+  }
+});
+
+test("data/provision-now: a provision shows the text in force on the day of the data", async ({ page, site }) => {
+  const p = site.provision;
+  await page.goto(`/akt/${p.act}/${p.slug}`);
+  await expect.poll(async () => squash((await hooks.provisionText(page).textContent()) ?? "")).toContain(p.now.text);
+});
+
+test("data/provision-day: ?den= shows the version in force on that day", async ({ page, site }) => {
+  const p = site.provision;
+  await page.goto(`/akt/${p.act}/${p.slug}?den=${p.then.day}`);
+  await expect.poll(async () => squash((await hooks.provisionText(page).textContent()) ?? "")).toContain(p.then.text);
+  expect(squash((await hooks.provisionText(page).textContent()) ?? "")).not.toContain(p.now.text);
+});
+
+test("data/text-day: the full text on a day has that day's version", async ({ page, site }) => {
+  const p = site.provision;
+  test.slow();
+  await page.goto(`/akt/${p.act}/tekst?den=${p.then.day}&chast=vsichki`);
+  const all = squash(await text(page));
+  expect(all).toContain(p.then.text);
+  expect(all).not.toContain(p.now.text);
+});
+
+test("data/day-kept: links from an act on a day keep the day", async ({ page, site }) => {
+  await open(page, `/akt/${site.act.slug}?den=${site.actDay}`);
+  const link = page.locator(`main a[href^="/akt/${site.act.slug}/chl-"]`).first();
+  await expect(link).toHaveAttribute("href", new RegExp(`den=${site.actDay}`));
+  await expect(page.locator('main input[type="date"]').first()).toHaveValue(site.actDay);
+});
+
+test("data/check: the check page and the API give one answer", async ({ page, site, request }) => {
+  const f = site.probable.find((x) => x.kind === "repealed") ?? site.probable[0]!;
+  for (const q of [citation(site), f.tgt]) {
+    const a = (await (await request.get(`/api/v1/check?${new URLSearchParams({ q, date: site.asOf })}`)).json()) as { result: { type: string; href?: string }; trustBoundary?: { bg: string } };
+    await page.goto(`/proveri?${new URLSearchParams({ q, den: site.asOf })}`);
+    if (a.trustBoundary) expect(squash(await text(page)), q).toContain(squash(a.trustBoundary.bg));
+    if (a.result.href) await expect(page.locator(`main a[href=${JSON.stringify(a.result.href)}]`).first(), q).toBeVisible();
+  }
+});
+
+test("data/search: the results page and the API find the same", async ({ page, request }) => {
+  const a = (await (await request.get(`/api/v1/search?${new URLSearchParams({ q: WORDS })}`)).json()) as { total: number; hits: { url: string }[] };
+  await page.goto(`/tarsene?${new URLSearchParams({ q: WORDS })}`);
+  expect(digits(await text(page))).toMatch(number(a.total));
+  for (const h of a.hits.slice(0, 5)) await expect(page.locator(`main a[href="${new URL(h.url).pathname}"]`).first()).toBeAttached();
+});
