@@ -57,6 +57,17 @@ describe("reader html", () => {
     });
   }
 
+  // чл. 189е, ал. 13 ЗДвП: „чл. 189, ал. 1 – 3 и ал. 13 – 16“ is seven references, and only the one to ал. 13 does not work
+  it.skipIf(!actSlugs().includes("zdvp"))("draws words that name several provisions as the one that does not work", () => {
+    const act = getAct("zdvp")!;
+    const asOf = getIndex().asOf;
+    const unit = act.units.find((u) => u.slug === "chl-189e/al-13")!;
+    const html = readerHtml(act, { day: asOf, prefix: "", slug: "zdvp", labels, units: shownUnits(act, asOf).filter((x) => x.unit === unit) }, asOf);
+    const bad = act.findings.find((f) => f.src.slug === unit.slug && f.tgt.slug === "chl-189/al-13")!;
+    expect(bad).toBeDefined();
+    expect(html).toMatch(/<a href='\/akt\/zdvp\/chl-189\/al-13' class='k-cite' data-tone='(?:dead|check)'[^>]*>чл\. 189, ал\. 1 – 3 и ал\. 13 – 16<span/);
+  });
+
   it("prints a number as the law does", () => {
     const u = (label: string, t: string, n: number, s = 0) => ({ label, path: [{ t, n, s }] }) as Parameters<typeof numberOf>[0];
     expect(numberOf(u("чл. 189з", "art", 189, 8))).toBe("Чл. 189з.");
