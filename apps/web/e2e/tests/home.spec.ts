@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Page } from "@playwright/test";
 import type { Finding } from "@murtvi/schema";
 import { expect, open, test } from "../fixtures.ts";
 import { digits, hooks, linked, PROBLEM } from "../hooks.ts";
@@ -52,11 +53,22 @@ test("home/links: every figure and „всички“ lead to a page that is the
   }
 });
 
-test("home/map: the table under the map says the same as the API", async ({ page, site }) => {
-  await open(page, "/");
+/** The sums under the map, opened: references and problems. */
+async function mapSums(page: Page) {
   const map = page.locator("main section#karta");
   await map.locator("summary").click();
-  const foot = digits(await map.locator("table tfoot, table tr:last-child").last().innerText());
-  expect(foot).toContain(String(site.totals.references));
-  await expect(map.locator("table tbody tr")).toHaveCount(site.totals.acts);
+  const cells = await map.locator("table tfoot td, table tfoot th").allInnerTexts();
+  return { rows: map.locator("table tbody tr"), refs: Number(/\d+$/.exec(digits(cells.at(-2)!))![0]), problems: Number(/\d+$/.exec(digits(cells.at(-1)!))![0]) };
+}
+
+test("home/map: every curated act and every problem of the headline is on the map", async ({ page, site }) => {
+  await open(page, "/");
+  const sums = await mapSums(page);
+  await expect(sums.rows).toHaveCount(site.totals.acts);
+  expect(sums.problems).toBe(site.totals.proven + site.totals.probable + (site.totals.signalRanges ?? site.totals.signal));
+});
+
+test("home/map-references: the map draws the references the page says were checked", async ({ page, site }) => {
+  await open(page, "/");
+  expect((await mapSums(page)).refs).toBe(site.totals.references);
 });
