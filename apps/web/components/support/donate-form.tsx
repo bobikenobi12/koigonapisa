@@ -279,7 +279,7 @@ function CardForm({ publishableKey, labels, github, draft, refused, onSettled }:
   };
 
   const alert = (text: string | undefined) => (text ? <span role="alert">{text}</span> : undefined);
-  const give = fill(plan === "monthly" ? labels.giveMonthly : labels.give, { amount: cents !== null ? formatEur(cents) : "…" });
+  const give = fill(plan === "monthly" ? labels.giveMonthly : labels.give, { amount: cents !== null ? formatEur(cents) : "" }).replace(/ {2,}/g, " ").trim();
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="max-w-[40rem]" data-testid="donate-form">
