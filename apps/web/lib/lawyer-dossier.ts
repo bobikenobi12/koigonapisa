@@ -6,6 +6,7 @@ import { childUnits, findReference, getAct } from "./data";
 import { causeLabel, formatDate, formatDv } from "./format";
 import { nearestUnit, versionAt } from "./lawyer";
 import { dvIssueUrl } from "./legal/check";
+import { joinTexts, versionText } from "./legal/text-table";
 import { plainFinding } from "./plain";
 import { excerptAround, problemView, type ProblemView } from "./problem";
 
@@ -49,15 +50,15 @@ function citingText(act: string, slug: string, day: string): string | undefined 
   const a = getAct(act);
   const unit = a?.units.find((u) => u.slug === slug);
   if (!a || !unit) return undefined;
-  const own = versionAt(unit.versions, day)?.text;
+  const own = versionText(versionAt(unit.versions, day));
   if (own) return own;
   const parts = childUnits(a, slug)
     .map((c) => {
-      const t = versionAt(c.versions, day)?.text;
-      return t ? `${c.label}. ${t}` : undefined;
+      const t = versionText(versionAt(c.versions, day));
+      return t ? { lead: `${c.label}.`, text: t } : undefined;
     })
-    .filter(Boolean);
-  return parts.length ? parts.join("\n") : undefined;
+    .filter((p) => p !== undefined);
+  return parts.length ? joinTexts(parts) : undefined;
 }
 
 /** The claim and what it rests on, short enough to judge without scrolling. */
@@ -79,7 +80,7 @@ const cut = (s: string | undefined) => (s ? excerptAround(s, undefined, SHORT).b
 /** What a provision that is not in force said while it was: „(Отм. – ДВ, бр. …)“ is not its text. */
 function lastWords(f: Finding): string | undefined {
   const unit = getAct(f.tgt.act)?.units.find((u) => u.slug === f.tgt.slug);
-  return unit?.versions.findLast((v) => v.status === "live" && v.text && v.span.from <= f.asOf)?.text ?? undefined;
+  return versionText(unit?.versions.findLast((v) => v.status === "live" && v.text && v.span.from <= f.asOf));
 }
 
 export function buildFacts(f: Finding): Facts {

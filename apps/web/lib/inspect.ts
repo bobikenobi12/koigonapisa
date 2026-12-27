@@ -14,7 +14,7 @@ import { citeState } from "./legal/cite-state";
 import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
 import { referenceLiveAt, versionAt } from "./legal/timeline";
-import { cutText, hasTable } from "./legal/text-table";
+import { cutText, hasTable, versionText } from "./legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "./provision-text";
 import { excerptAround } from "./problem";
 import { trustBoundary } from "./trust";
@@ -122,7 +122,7 @@ export function inspectCiting(act: string, id: string, day: string, t: InspectWo
   const unit = units[0];
   if (!src || !ref || !unit) return undefined;
   const version = versionAt(unit, day);
-  const words = version?.text;
+  const words = versionText(version);
   const hint = ref.start !== undefined && ref.end !== undefined ? { start: ref.start, end: ref.end } : undefined;
   const e = words ? excerptAround(words, ref.quote, 420, hint) : undefined;
   return {

@@ -12,7 +12,7 @@ import { dayGap, type DayGap } from "./legal/day-scope";
 import { parseCitation, type ActName } from "./legal/citation";
 import { checkDecree, checkReading, readDecree } from "./legal/decree";
 import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
-import { cutText, hasTable } from "./legal/text-table";
+import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
 import { SITE_URL } from "./format";
 import { search, searchIndex, type SearchIndex } from "./search";
@@ -171,7 +171,7 @@ export function toolSearch(ds: Dataset, query: string, limit = 10) {
     results.unshift({ type: "provision", id: `${found.jump.act}/${found.jump.slug}`, title: found.jump.label, url: unitUrl("bg", found.jump.act, found.jump.slug) });
   }
   for (const h of found.hits) {
-    results.push({ type: "provision", id: `${h.act}/${h.slug}`, title: `${h.label} от ${h.short}${h.historic ? " (earlier version)" : ""}`, snippet: h.snippet, url: `${unitUrl("bg", h.act, h.slug)}${h.day ? `?den=${h.day}` : ""}` });
+    results.push({ type: "provision", id: `${h.act}/${h.slug}`, title: `${h.label} от ${h.short}${h.historic ? " (earlier version)" : ""}`, snippet: plainBars(h.snippet), url: `${unitUrl("bg", h.act, h.slug)}${h.day ? `?den=${h.day}` : ""}` });
   }
   return envelope(ds, { query, results: results.slice(0, limit), total: results.length - found.hits.length + found.total });
 }
@@ -293,7 +293,7 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
         flag,
         ...(res.kernel?.agrees ? { theorem: res.kernel.theorem } : {}),
         ...(res.finding ? { finding: res.finding.id, tier: res.finding.tier } : {}),
-        ...(res.text ? { textOnDate: hasTable(res.text) ? cutText(res.text, 0, 400).text : res.text.slice(0, 400) } : {}),
+        ...(res.text ? { textOnDate: hasTable(res.text) ? plainBars(cutText(versionText(res)!, 0, 400).text) : res.text.slice(0, 400) } : {}),
         url: `${SITE_URL}${res.href}`,
       };
     }

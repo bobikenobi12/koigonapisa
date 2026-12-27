@@ -11,7 +11,7 @@
 import type { Act, Cause, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { locate, type Span } from "./legal/highlight";
-import { cutText, hasTable } from "./legal/text-table";
+import { cutText, hasTable, joinTexts, versionText } from "./legal/text-table";
 import { inSpan } from "./legal/timeline";
 
 export interface Excerpt {
@@ -77,24 +77,25 @@ function nearest<U extends { slug: string }>(units: readonly U[], slug: string):
 
 /** A provision's text on the day: its own, or its parts' (one line each) when it has none. */
 export function textOn(units: readonly Unit[], unit: Unit, day: string): string | undefined {
-  const own = unit.versions.find((v) => inSpan(v.span, day))?.text;
+  const own = versionText(unit.versions.find((v) => inSpan(v.span, day)));
   if (own) return own;
   const parts = units
     .filter((u) => u.parent === unit.slug)
     .map((c) => {
-      const t = c.versions.find((v) => inSpan(v.span, day))?.text;
-      return t ? `${c.label}. ${t}` : undefined;
+      const t = versionText(c.versions.find((v) => inSpan(v.span, day)));
+      return t ? { lead: `${c.label}.`, text: t } : undefined;
     })
-    .filter(Boolean);
+    .filter((p) => p !== undefined);
   // a table needs its lines
-  return parts.length ? parts.join(parts.some((p) => hasTable(p!)) ? "\n" : " ") : undefined;
+  if (!parts.length) return undefined;
+  return parts.some((p) => hasTable(p.text)) ? joinTexts(parts) : parts.map((p) => `${p.lead} ${p.text}`).join(" ");
 }
 
 /** „Министърът на правосъдието:“ before „3. утвърждава …“: a точка alone does not say who or what. */
 function stemOf(units: readonly Unit[], unit: Unit, text: string): string | undefined {
   const t = unit.path[unit.path.length - 1]?.t;
   if (t !== "item" && t !== "letter") return undefined;
-  const from = [...unit.versions].reverse().find((v) => v.text === text)?.span.from;
+  const from = [...unit.versions].reverse().find((v) => versionText(v) === text)?.span.from;
   const parent = units.find((u) => u.slug === unit.parent);
   if (!from || !parent) return undefined;
   const stem = parent.versions.find((v) => inSpan(v.span, from))?.text?.trim();
@@ -158,8 +159,8 @@ export function problemView(
     target = { label: f.tgt.label, state: "never", ...(near && near.slug !== f.tgt.slug ? { href: unitHref(f.tgt.act, near.slug) } : {}) };
   } else {
     const v = tgtUnit.versions.find((x) => inSpan(x.span, day));
-    const lastText = [...tgtUnit.versions].reverse().find((x) => x.text && x.span.from <= day)?.text;
-    const text = v?.text ?? (tgtAct ? textOn(tgtAct.units, tgtUnit, day) : undefined) ?? lastText;
+    const lastText = versionText([...tgtUnit.versions].reverse().find((x) => x.text && x.span.from <= day));
+    const text = versionText(v) ?? (tgtAct ? textOn(tgtAct.units, tgtUnit, day) : undefined) ?? lastText;
     const stem = tgtAct && text ? stemOf(tgtAct.units, tgtUnit, text) : undefined;
     target = {
       label: f.tgt.label,

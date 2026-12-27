@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { splitRuns } from "@/lib/legal/highlight";
-import { hasTable, sliceRuns } from "@/lib/legal/text-table";
+import { hasTable, sliceRuns, versionText } from "@/lib/legal/text-table";
 import type { RefMark } from "@/lib/legal/ref-mark";
 import { partsOn, tableOn, wordsOf, type Part } from "@/lib/provision-text";
 import { ageOf } from "@/lib/ui/blame";
@@ -121,7 +121,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
         </StateMark>
       );
     }
-    const words = <Words text={v.text!} refs={byUnit.get(p.unit.slug) ?? []} label={p.unit.label} />;
+    const words = <Words text={versionText(v)!} refs={byUnit.get(p.unit.slug) ?? []} label={p.unit.label} />;
     if (v.status !== "pending") return words;
     return (
       <>
@@ -161,7 +161,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
     if (own) {
       close();
       base = p.depth;
-      rows.push({ id: p.depth ? p.unit.slug.slice(units[0]!.slug.length + 1).replaceAll("/", "-") : undefined, marker: p.marker || undefined, text: body(p), block: hasTable(p.version?.text ?? ""), blame: blameOf(p, above), parts: [p] });
+      rows.push({ id: p.depth ? p.unit.slug.slice(units[0]!.slug.length + 1).replaceAll("/", "-") : undefined, marker: p.marker || undefined, text: body(p), block: hasTable(versionText(p.version) ?? ""), blame: blameOf(p, above), parts: [p] });
       return;
     }
     if (!rows.length || other) {
