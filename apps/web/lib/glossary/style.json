@@ -1209,10 +1209,6 @@
         "pages.method.p4",
         "pages.data.releases",
         "pages.ai.validateText",
-        "check.uncovered",
-        "decree.summary",
-        "decree.uncovered",
-        "decree.coverage",
         "coverage.outside",
         "coverage.outsideText",
         "coverage.denominatorsText"
@@ -1223,7 +1219,7 @@
       "pattern": "границ\\S* на довери",
       "use": "Какво е доказано и какво не",
       "why": "превод на „trust boundary“",
-      "pending": ["inspector.trust", "pages.method.s4", "pages.ai.lede", "check.trust"]
+      "pending": ["inspector.trust", "pages.method.s4", "pages.ai.lede"]
     },
     {
       "id": "znamenateli",
@@ -1262,14 +1258,6 @@
         "review.submit",
         "review.successLink",
         "review.openIssue",
-        "check.title",
-        "check.submit",
-        "decree.title",
-        "decree.submit",
-        "decree.useDate",
-        "decree.copy",
-        "decree.homeCta",
-        "decree.copyLink",
         "changes.compare",
         "search.submit",
         "reader.show",
@@ -1291,7 +1279,7 @@
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed", "decree.copyFailed", "committees.copyFailed"]
+      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed", "committees.copyFailed"]
     },
     {
       "id": "saglasen",

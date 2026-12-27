@@ -9,19 +9,19 @@
  * nothing here is translated.
  */
 
-import type { DvIssue } from "@murtvi/schema";
+import type { DvIssue, Tier } from "@murtvi/schema";
 import { formatDate, formatDv, localePath, SITE_URL } from "../format";
 import type { Lang } from "../trust";
-import type { ActName } from "./citation";
-import type { CheckVerdict } from "./check";
-import { qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
+import type { CheckResult, CheckVerdict } from "./check";
+import { dayHref } from "./answer";
+import { MAX_DECREE_CHARS, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
 import { decreeFragment } from "./permalink";
 import { versionLine, type Words } from "./version-line";
 
 export { versionLine, type Words };
 
-/** How a row reads at a glance: in force, a defect we stand behind, a defect to check, or not checked at all. */
+/** How a row reads at a glance: in force, a defect we stand behind, a defect to check, or no answer. */
 export type ReportStatus = "ok" | "defect" | "signal" | "unchecked";
 
 export type ReportOutcome =
@@ -35,6 +35,10 @@ export type ReportOutcome =
 
 export interface ReportRow {
   label: string;
+  /** The label without the изр./пр. */
+  cite: string;
+  /** The act, when it is one we have. */
+  act?: { slug: string; short: string; title: string };
   role?: CitationRole;
   count: number;
   status: ReportStatus;
@@ -49,6 +53,12 @@ export interface ReportRow {
   certified: boolean;
   findingUrl?: string;
   provisionUrl?: string;
+  /** The same as a path of the site, for a link on it. */
+  href?: string;
+  /** The published problem behind the verdict. */
+  finding?: { id: string; tier: Tier };
+  /** A § that the act has in several parts. */
+  candidates?: { label: string; href: string }[];
   later: LaterVerdict[];
 }
 
@@ -61,6 +71,11 @@ export interface DecreeReport {
   afterAsOf: boolean;
   lean?: string;
   counts: DecreeCheck["counts"];
+  /** What the headline says; always equal to the rows. `rest`: without an answer. */
+  tally: { total: number; ok: number; bad: number; rest: number };
+  /** The rows a theorem or a problem above „За проверка“ stands behind. */
+  proved: number;
+  /** Those that were not in force first, then those without an answer. */
   rows: ReportRow[];
   unread: string[];
   truncated: boolean;
@@ -70,26 +85,31 @@ export interface DecreeReport {
   permalink: string;
   /** This printable report, for the same check. */
   reportUrl: string;
-  coverage: { slug: string; short: string; from?: string }[];
+  /** How many acts are checked at all. */
+  covered: number;
   coverageUrl: string;
 }
 
-/** „чл. 6, ал. 1 ЗДвП (изр. 2)“, or the citation as read when it reached no act. */
-export function linkLabel(l: DecreeLink): string {
-  const r = l.result;
-  const q = qualifiersOf(l.citation.raw);
-  if (r.type === "verdict") return q.length ? `${r.label} (${q.join(", ")})` : r.label;
-  const act = l.citation.actText ? ` от ${l.citation.actText}` : "";
-  return `${pathLabel(l.citation.path)}${act}`;
+/** „чл. 6, ал. 1 от ЗДвП“, or the citation as read when it reached no act. */
+function citeOf(l: DecreeLink): string {
+  if (l.result.type === "verdict") return l.result.label;
+  return `${pathLabel(l.citation.path)}${l.citation.actText ? ` от ${l.citation.actText}` : ""}`;
 }
+
+const actOf = (r: CheckResult) => ("act" in r ? { slug: r.act.slug, short: r.act.short, title: r.act.title } : undefined);
 
 function row(l: DecreeLink, lang: Lang): ReportRow {
   const r = l.result;
+  const cite = citeOf(l);
+  const qualifiers = qualifiersOf(l.citation.raw);
+  const act = actOf(r);
   const base = {
-    label: linkLabel(l),
+    label: qualifiers.length && r.type === "verdict" ? `${cite} (${qualifiers.join(", ")})` : cite,
+    cite,
+    ...(act ? { act } : {}),
     ...(l.citation.role ? { role: l.citation.role } : {}),
     count: l.count,
-    qualifiers: qualifiersOf(l.citation.raw),
+    qualifiers,
     later: l.later,
   };
   if (r.type !== "verdict") {
@@ -103,26 +123,33 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
           : r.type === "uncovered" || r.type === "ambiguous"
             ? { type: r.type }
             : { type: "no-act" };
-    return { ...base, status: "unchecked", outcome, certified: false, later: [] };
+    return { ...base, status: "unchecked", outcome, certified: false, later: [], ...(r.type === "ambiguous" ? { candidates: r.candidates } : {}) };
   }
   const theorem = r.kernel?.agrees ? { id: r.kernel.theorem, lemma: r.kernel.lemma, lean: r.kernel.lean } : undefined;
   return {
     ...base,
-    status: r.verdict === "ok" ? "ok" : r.finding && r.tier !== "signal" ? "defect" : "signal",
+    // two texts under one number: we cannot say which one the decree means
+    status: r.verdict === "ok" ? "ok" : r.verdict === "ambiguous" ? "unchecked" : r.finding && r.tier !== "signal" ? "defect" : "signal",
     outcome: { type: "verdict", verdict: r.verdict },
     ...(r.version ? { version: r.version } : {}),
     ...(r.source ? { source: { role: r.source.role, dv: r.source.dv, ...(r.source.url ? { url: r.source.url } : {}) } } : {}),
     ...(theorem ? { theorem } : {}),
     certified: Boolean(theorem || r.finding),
     ...(r.finding ? { findingUrl: `${SITE_URL}${localePath(lang, `/nahodka/${r.finding.id}`)}` } : {}),
-    provisionUrl: `${SITE_URL}${localePath(lang, r.href)}`,
+    ...(r.finding ? { finding: { id: r.finding.id, tier: r.finding.tier } } : {}),
+    provisionUrl: `${SITE_URL}${localePath(lang, dayHref(r))}`,
+    href: dayHref(r),
   };
 }
 
-/** The report for a finished check. `seeds`: a seeded act's first known day, by slug (#110). */
-export function decreeReport(r: DecreeCheck, { lang, acts = [], seeds = {} }: { lang: Lang; acts?: ActName[]; seeds?: Record<string, string> }): DecreeReport {
+const ORDER: Record<ReportStatus, number> = { defect: 0, signal: 0, unchecked: 1, ok: 2 };
+
+/** The report for a finished check. `covered`: how many acts we check. */
+export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang; covered?: number }): DecreeReport {
   const frag = decreeFragment(r);
   const lean = r.links.map((l) => (l.result.type === "verdict" && l.result.kernel?.agrees ? l.result.kernel.lean : undefined)).find(Boolean);
+  const rows = r.links.map((l) => row(l, lang)).sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const count = (...of: ReportStatus[]) => rows.filter((x) => of.includes(x.status)).length;
   return {
     date: r.date,
     dateSource: r.dateSource,
@@ -131,13 +158,15 @@ export function decreeReport(r: DecreeCheck, { lang, acts = [], seeds = {} }: { 
     afterAsOf: r.date > r.asOf,
     ...(lean ? { lean } : {}),
     counts: r.counts,
-    rows: r.links.map((l) => row(l, lang)),
+    tally: { total: rows.length, ok: count("ok"), bad: count("defect", "signal"), rest: count("unchecked") },
+    proved: rows.filter((x) => x.theorem || (x.finding && x.finding.tier !== "signal")).length,
+    rows,
     unread: r.unread.map((u) => `${u.raw}…`),
     truncated: r.truncated,
     fragment: frag,
     permalink: `${SITE_URL}${localePath(lang, "/proveri/np")}#${frag}`,
     reportUrl: `${SITE_URL}${localePath(lang, "/proveri/np/doklad")}#${frag}`,
-    coverage: acts.map((a) => ({ slug: a.slug, short: a.short, ...(seeds[a.slug] ? { from: seeds[a.slug] } : {}) })),
+    covered,
     coverageUrl: `${SITE_URL}${localePath(lang, "/pokritie")}`,
   };
 }
@@ -169,28 +198,45 @@ export function outcomeLine(o: ReportOutcome, t: Words, tc: Words, lang: Lang): 
   }
 }
 
-/** „ГПК, ЗАНН (от 31.10.2025), …“: a seeded act is checked only from its seed (round np-0, W7). */
-export function coverageLine(rep: DecreeReport, t: Words, lang: Lang): string {
-  return rep.coverage.map((a) => (a.from ? `${a.short} (${t("seedFrom", { date: formatDate(a.from, lang) })})` : a.short)).join(", ");
+/** „3 от 4 разпоредби са били в сила на 12.05.2024. 1 не е.“ Only about the texts: never whether a fine stands. */
+export function headline(rep: Pick<DecreeReport, "tally" | "date">, t: Words, lang: Lang): string {
+  const { total, ok, bad, rest } = rep.tally;
+  const date = formatDate(rep.date, lang);
+  if (!ok && !bad) return t("headNone", { total, date });
+  const out: string[] = [];
+  if (ok === total) out.push(t("headAll", { total, date }));
+  else if (bad === total) out.push(t("headBad", { total, date }));
+  else if (ok) {
+    out.push(t("headSome", { ok, total, date }));
+    if (bad) out.push(t("headSomeBad", { count: bad }));
+  } else out.push(t("headBadSome", { bad, total, date }));
+  if (rest) out.push(t("headRest", { count: rest }));
+  return out.join(" ");
 }
+
+/** Where the day came from. */
+export const dateLine = (rep: Pick<DecreeReport, "dateSource">, t: Words): string => t({ given: "dateGiven", found: "dateFound", guessed: "dateGuessed", today: "dateToday" }[rep.dateSource]);
 
 /** The plain-text report, for pasting into an objection or a letter to a lawyer, or saving as a file. */
 export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, decreeNo = ""): string {
-  const lines = [t("reportTitle"), ...(decreeNo ? [t("decreeNo", { no: decreeNo })] : []), t("checkedOn", { date: formatDate(rep.date, lang) }), ""];
+  const lines = [t("reportTitle"), ...(decreeNo ? [t("decreeNo", { no: decreeNo })] : []), headline(rep, t, lang), dateLine(rep, t), ""];
   for (const r of rep.rows) {
     let line = `• ${r.label}: ${outcomeLine(r.outcome, t, tc, lang)}`;
     if (r.outcome.type === "verdict") {
-      if (r.version) line += ` — ${versionLine(r.version, tc, lang)}`;
+      if (r.version) line += `. ${versionLine(r.version, tc, lang)}`;
       if (r.source) line += ` (${r.source.role === "version" ? t("versionSource") : t("actSource")} ${formatDv(r.source.dv, lang)}${r.source.url ? `, ${r.source.url}` : ""})`;
       if (r.theorem) line += ` [Lean: ${r.theorem.id}]`;
       if (r.findingUrl) line += ` ${r.findingUrl}`;
       for (const x of r.later) line += `; ${laterLine(x, t, tc, lang)}`;
-      if (!r.certified) line += ` [${tc("uncertified")}]`;
     }
     lines.push(line);
   }
   if (rep.unread.length) lines.push("", `${t("unread", { count: rep.unread.length })}: ${rep.unread.join("; ")}`);
-  if (rep.coverage.length) lines.push("", t("coverage", { acts: coverageLine(rep, t, lang) }), t("dataAsOf", { date: formatDate(rep.asOf, lang) }));
+  if (rep.truncated) lines.push("", t("truncated", { max: MAX_DECREE_CHARS }));
+  if (rep.rows.some((r) => r.later.length)) lines.push("", t("laterNote"));
+  lines.push("", `${t("proves", { proved: rep.proved, total: rep.tally.total })} ${t("provesNot")}`);
+  if (rep.covered) lines.push(t("coverage", { count: rep.covered }));
+  lines.push(t("dataAsOf", { date: formatDate(rep.asOf, lang) }));
   lines.push("", `${t("permalink")}: ${rep.permalink}`);
   lines.push("", t("disclaimer"), t("reportFooter"));
   return lines.join("\n");
