@@ -198,6 +198,7 @@ test.describe("the donation", () => {
   });
 
   test("reading/donate-return: Stripe's own answer wins over the address, and the secret leaves it", async ({ page }) => {
+    test.skip(!LOCAL, "a deployed site asks the real Stripe, which has no such payment");
     await stubStripe(page, { retrieve: "requires_payment_method" });
     await page.goto(`/podkrepa/blagodarim?redirect_status=succeeded&payment_intent=pi_e2e&payment_intent_client_secret=${SECRET}`);
     await expect(page.getByTestId("donate-failed")).toBeVisible();
@@ -207,6 +208,7 @@ test.describe("the donation", () => {
   });
 
   test("reading/donate-return-unknown: an unfinished confirmation can only be asked about", async ({ page }) => {
+    test.skip(!LOCAL, "a deployed site asks the real Stripe, which has no such payment");
     await stubStripe(page, { retrieve: "processing" });
     await page.goto(`/podkrepa/blagodarim?redirect_status=succeeded&payment_intent=pi_e2e&payment_intent_client_secret=${SECRET}`);
     await expect(page.getByTestId("payment-unknown").or(page.getByTestId("donate-done"))).toBeVisible();
