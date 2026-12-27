@@ -422,7 +422,13 @@ laws:
   - title: Закон за лихвите върху данъци, такси и други подобни държавни вземания
     promulgated: {number: 91, year: 1957}
     short: ЗЛДТДПДВ
-    amendedBy: [{number: 103, year: 1999}]
+    # the history note of ДВ бр. 103/1999, § 9 (and „бр. 52 от 1965 г.“)
+    amendedBy:
+      - {number: 38, year: 1989}
+      - {number: 21, year: 1991}
+      - {number: 51, year: 1997}
+      - {number: 153, year: 1998}
+      - {number: 103, year: 1999}
     evidence: >-
       cited as in force in the current texts of ЗКПО (чл. 9, чл. 89, ал. 5), ЗЕВИ, ЗХ and others;
       „Известия“ бр. 91/1957, last amended ДВ бр. 103/1999; no repeal found
