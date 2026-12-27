@@ -1,4 +1,8 @@
 {
+ "1992-104:закон за възстановяване собствеността върху конфискуваните с указ № 88 на президиума на народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти, принадлежащи на католическата черква в пределите на народна република българия": "zvsikts",
+ "1996-68:закон за финансово оздравяване на държавни предприятия": "zfodp",
+ "1998-48:закон за преобразуване на държавната спестовна каса": "zpdsk",
+ "2001-97:закон за международните договори на република българия": "zmdrb",
  "about": "The slug of every published automatic law by its census id (data/bulk/in-force.jsonl): a URL on the site. A law added later never takes one of them (bulk.dryrun.add_acts), whatever its short name: the Закон за собствеността (ДВ бр. 92/1951) is zs1951, zs being the Закон за статистиката since 12.2026. bulk batch reads it; add the new laws of a published batch.",
  "slugs": {
   "1949-182:закон за лицата и семейството": "zls",

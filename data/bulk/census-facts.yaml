@@ -444,3 +444,31 @@ laws:
     evidence: >-
       the issue PDF of ДВ бр. 21/1991 (15.03.1991), чл. 1 – 3 and ПЗР § 1 – 6; no act of the index
       amends or repeals it
+  # Laws of 1989–2002 the index never names, found by reading every issue PDF of those years
+  # (bulk pdf-sweep 52098570258, 52139362168; 27.12.2026), and no repeal in them or after.
+  - title: Закон за международните договори на Република България
+    promulgated: {number: 97, year: 2001}
+    evidence: >-
+      the issue PDF of ДВ бр. 97/2001 (13.11.2001); cited by the КС in ДВ бр. 55/2002; no act of
+      the sweep or of the index amends or repeals it
+  - title: >-
+      Закон за възстановяване собствеността върху конфискуваните с Указ № 88 на Президиума на
+      Народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти,
+      принадлежащи на Католическата черква в пределите на Народна република България
+    promulgated: {number: 104, year: 1992}
+    short: ЗВСИКЦ
+    evidence: >-
+      the issue PDF of ДВ бр. 104/1992 (24.12.1992), чл. 1 – 4 and § 1 – 2; no act of the sweep
+      or of the index amends or repeals it
+  - title: Закон за преобразуване на Държавната спестовна каса
+    promulgated: {number: 48, year: 1998}
+    amendedBy: [{number: 91, year: 2002}]
+    evidence: >-
+      the issue PDF of ДВ бр. 48/1998 (28.04.1998); § 3 of its ПЗР added by ДВ бр. 91/2002, § 14;
+      no repeal found
+  - title: Закон за финансово оздравяване на държавни предприятия
+    promulgated: {number: 68, year: 1996}
+    amendedBy: [{number: 155, year: 1998}]
+    evidence: >-
+      the issue PDF of ДВ бр. 68/1996 (9.08.1996); amended by ДВ бр. 155/1998, § 43; its time
+      limits are long past, but no repeal was found

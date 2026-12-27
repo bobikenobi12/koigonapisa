@@ -837,5 +837,15 @@
   ],
   "title": "Законът за изменение и допълнение на Закона за международния търговски арбитраж",
   "from": "the cut its OCR gave (dvpdf/auto/1993-093-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1992-104-zvsicc.txt": {
+  "issue": "бр. 104/1992",
+  "idFileAtt": 285680,
+  "sha256": "44bbbc86d17b02af10632dcf12fc0ec2a7b73508be55c4a212ce1bf65c5ac9b4",
+  "pages": [
+   1
+  ],
+  "title": "Законът за възстановяване собствеността върху конфискуваните с Указ № 88 на Президиума на Народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти, принадлежащи на Католическата черква в пределите на Народна република България",
+  "from": "the scan's OCR, checked word by word against the page images and mended"
  }
 }
