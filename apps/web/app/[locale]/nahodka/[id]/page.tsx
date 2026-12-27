@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MissingPage, missingMeta } from "@/components/missing-page";
 import { CiteBox } from "@/components/cite-box";
 import { CopyButton } from "@/components/copy-button";
 import { DayScope } from "@/components/day";
@@ -17,7 +17,7 @@ import { Scrubber } from "@/components/scrubber";
 import { Link } from "@/i18n/navigation";
 import { timingText } from "@/lib/buckets";
 import { prerenderedFindings } from "@/lib/render-budget";
-import { findReference, getAct, getAllFindings, getFinding, getIndex } from "@/lib/data";
+import { findReference, getAct, getAllFindings, getFinding, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
 import { findingMarkdown, findingUrl } from "@/lib/markdown";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
@@ -25,6 +25,7 @@ import { ACTS_CRUMB, breadcrumbLd, claimLd } from "@/lib/jsonld";
 import { buildDossier } from "@/lib/lawyer-dossier";
 import { opinionsFor } from "@/lib/opinions";
 import { problemView, shortLabel } from "@/lib/problem";
+import { sourceWords } from "@/lib/legal/source-words";
 import { plainFinding } from "@/lib/plain";
 import { TIER_LABEL, kernelVerdictWord, trustBoundary, type Lang } from "@/lib/trust";
 import { scrubberLabels, stopsForAct, targetsFor } from "@/lib/view";
@@ -39,7 +40,7 @@ export const dynamicParams = true;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
   const f = getFinding(id);
-  if (!f) return {};
+  if (!f) return missingMeta(locale);
   const lang = locale as Lang;
   const plain = plainFinding(f, lang);
   const title = `${f.src.label} → ${f.tgt.label} – ${TIER_LABEL[f.tier].bg}`;
@@ -64,7 +65,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
   const { locale, id } = await params;
   setRequestLocale(locale);
   const f = getFinding(id);
-  if (!f) notFound();
+  if (!f) return <MissingPage />;
   const lang = locale as Lang;
   const index = getIndex();
   const t = await getTranslations("finding");
@@ -143,7 +144,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
         </div>
 
         <ProblemCompare view={view} lang={lang} actShort={short} />
-        <FindingDayNote finding={f} reference={ref} target={target} lang={lang} />
+        <FindingDayNote finding={f} reference={ref} target={target} knownFrom={knownFrom(f.act)} lang={lang} />
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Link href={primary.href} className="ui-btn ui-btn--primary ui-btn--lg">{primary.label}</Link>
@@ -158,7 +159,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
             {t("howWeKnow")}
           </summary>
           <div className="mt-3 space-y-6">
-            <p className="max-w-3xl t-copy text-text-secondary">{f.explanation[lang]}</p>
+            <p className="max-w-3xl t-copy text-text-secondary">{sourceWords(f.explanation[lang], lang)}</p>
             {timing ? <p className="max-w-3xl t-label text-text-secondary" data-timing={f.timing?.case}>{timing}</p> : null}
 
             {dossier.target.rows.length ? (
@@ -205,7 +206,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
                 <ul className="mt-2 space-y-2 t-body">
                   {f.anchors.map((a, i) => (
                     <li key={i}>
-                      <a href={a.url} className="mc-link" rel="noopener nofollow">{a.fact ?? a.url}</a>
+                      <a href={a.url} className="mc-link" rel="noopener nofollow">{a.fact ? sourceWords(a.fact, lang) : a.url}</a>
                       {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-text-secondary">„{a.quote}“</blockquote> : null}
                     </li>
                   ))}

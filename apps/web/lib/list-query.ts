@@ -83,6 +83,11 @@ export function pageParam(raw: RawQuery): number {
   return n > 1 ? n : 1;
 }
 
+/** A page number within a list of `pages` pages: past the end is the last page, an empty list has one. */
+export function clampPage(page: number, pages: number): number {
+  return Math.min(Math.max(1, page), Math.max(1, pages));
+}
+
 /**
  * The page numbers a pager shows (Geist's pagination): the first, the last, the current one and
  * one on each side; a gap where at least two pages are skipped (a single skipped page is shown,

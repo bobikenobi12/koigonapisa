@@ -5,6 +5,7 @@ import type { Act, Finding, Reference, Unit } from "@murtvi/schema";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDv } from "@/lib/format";
+import { issuesOf } from "@/lib/legal/changes";
 import { findingActiveAt, versionAt, type RefState } from "@/lib/legal/timeline";
 import { groupProblems, shortLabel, type ProblemGroup } from "@/lib/problem";
 import type { Lang } from "@/lib/trust";
@@ -184,9 +185,12 @@ export async function ActFindings({ act, targets, lang, day, asOf }: { act: Pick
         {t("findingsOnDay", { date: formatDate(day, lang) })}
       </h2>
       {active.length === 0 ? (
-        <p className="mt-3 text-[14px] text-text-secondary">{t("noFindings")}</p>
+        <p className="mt-3 text-[14px] text-text-secondary">
+          {act.summary.partial ? t("noFindingsPartial") : day === asOf ? t("noFindings") : t("noFindingsPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}
+        </p>
       ) : (
         <>
+          {day !== asOf ? <p className="mt-1 t-label text-text-secondary">{t("findingsPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}</p> : null}
           <ul className="mt-3 divide-y divide-border border-y border-border">
             {first.map((g) => (
               <Row key={g.key} g={g} />
@@ -220,7 +224,7 @@ export async function TimelineStrip({ act, effective: eff0, lang, day, asOf }: {
   const t = await getTranslations("act");
   const tc = await getTranslations("changes");
   const slug = act.summary.slug;
-  const tl = [...act.timeline].reverse();
+  const tl = issuesOf(act.timeline).reverse();
   if (!tl.length) return null;
   const effective = (dv: { year: number; number: number; date: string }) => eff0[`${dv.year}-${dv.number}`] ?? dv.date;
   return (

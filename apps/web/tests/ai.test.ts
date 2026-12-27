@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { findingMarkdown, llmsTxt } from "@/lib/markdown";
 import { markdownRewrite } from "@/lib/md-route";
 import { toolCheckDecree, toolGetFinding, toolGetProvision, toolListFindings, toolResolveCitation, toolSearch, toolValidateCitations } from "@/lib/mcp-tools";
+import { sourceWords } from "@/lib/legal/source-words";
 import { splitRuns } from "@/lib/legal/highlight";
 import { demoDataset } from "./helpers";
 
@@ -23,7 +24,7 @@ describe("markdown twins", () => {
   it("every finding block is self-contained", () => {
     for (const f of findings) {
       const md = findingMarkdown(f, "bg", { demo: true });
-      expect(md).toContain(f.explanation.bg);
+      expect(md).toContain(sourceWords(f.explanation.bg, "bg"));
       expect(md).toMatch(/Машинно доказано/);
       expect(md).toMatch(/Не е доказано/);
       expect(md).toContain(`/nahodka/${f.id}`);

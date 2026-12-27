@@ -4,12 +4,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { DayGapNotice } from "@/components/day-gap";
 import { Container } from "@/components/marks";
 import { Link } from "@/i18n/navigation";
-import { getAct, getIndex } from "@/lib/data";
+import { getAct, getIndex, knownFrom } from "@/lib/data";
 import { PrintButton } from "@/components/print-button";
 import { formatDate, formatDv, localePath, SITE_URL } from "@/lib/format";
 import { dvIssueUrl } from "@/lib/legal/check";
+import { issuesOf } from "@/lib/legal/changes";
+import { dayGap, firstDay } from "@/lib/legal/day-scope";
 import { resolveDay } from "@/lib/legal/timeline";
 import { readerHtml, readerPages, shownUnits, type ReaderPage } from "@/lib/reader-html";
 import type { Lang } from "@/lib/trust";
@@ -50,8 +53,10 @@ export default async function Reader({ params, searchParams }: { params: Params;
   const index = getIndex();
   const search = await searchParams;
   const day = resolveDay(one(search.den), index.asOf);
+  // A day the data cannot speak about: no text, and a line that says why.
+  const gap = dayGap(day, { asOf: index.asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
   // A long act reads in pages (#42); ?chast=vsichki is the whole text, for printing.
-  const shown = shownUnits(act, day);
+  const shown = gap ? [] : shownUnits(act, day);
   const pages = readerPages(shown);
   const chast = one(search.chast);
   const all = chast === "vsichki" || pages.length === 1;
@@ -93,16 +98,18 @@ export default async function Reader({ params, searchParams }: { params: Params;
         <Link href={`/akt/${slug}`} className="hover:text-text-primary">{act.summary.short}</Link> <span aria-hidden="true">/</span> {t("eyebrow")}
       </nav>
       <h1 className="mt-1 max-w-4xl t-title">{actTitle(act, lang)}</h1>
-      <p className="mt-1 t-label text-text-secondary">
-        {t("onDay", { date: formatDate(day, lang) })}
-        {last ? (
-          <>
-            {" · "}
-            {t("lastChange")}{" "}
-            {dvIssueUrl(last.dv) ? <a href={dvIssueUrl(last.dv)} className="mc-link" rel="noopener nofollow">{formatDv(last.dv, lang)}</a> : formatDv(last.dv, lang)}
-          </>
-        ) : null}
-      </p>
+      {gap ? null : (
+        <p className="mt-1 t-label text-text-secondary">
+          {t("onDay", { date: formatDate(day, lang) })}
+          {last ? (
+            <>
+              {" · "}
+              {t("lastChange")}{" "}
+              {dvIssueUrl(last.dv) ? <a href={dvIssueUrl(last.dv)} className="mc-link" rel="noopener nofollow">{formatDv(last.dv, lang)}</a> : formatDv(last.dv, lang)}
+            </>
+          ) : null}
+        </p>
+      )}
       <form method="get" action={localePath(lang, `/akt/${slug}/tekst`)} className="mt-3 flex flex-wrap items-end gap-2 print:hidden">
         <label>
           <span className="vx-eyebrow">{t("dateLabel")}</span>
@@ -120,17 +127,23 @@ export default async function Reader({ params, searchParams }: { params: Params;
         <PrintButton label={t("print")} />
         <Link href={`/akt/${slug}/izmenenia`} className="ui-btn ui-btn--ghost">{t("changes")}</Link>
       </form>
-      <p className="mt-4 max-w-3xl text-[12.5px] text-text-tertiary">{t("note", { asOf: formatDate(index.asOf, lang) })}</p>
+      {gap ? (
+        <div className="mt-6">
+          <DayGapNotice gap={gap} day={day} asOf={index.asOf} act={act.summary.short} href={`/akt/${slug}/tekst`} lang={lang} />
+        </div>
+      ) : (
+        <p className="mt-4 max-w-3xl text-[12.5px] text-text-tertiary">{t("note", { asOf: formatDate(index.asOf, lang) })}</p>
+      )}
 
       {pageNav}
       {/* One HTML string, not ~3,000 React elements: serialized once, hydrated as one node (#42). */}
-      <article
+      {gap ? null : <article
         className="mt-10 max-w-3xl"
         lang="bg"
         dangerouslySetInnerHTML={{
           __html: readerHtml(act, { day, prefix, slug, units: page ? shown.slice(page.start, page.end) : shown, labels: { repealed: t("repealed"), voided: t("voided"), state: (s) => ts(s as Parameters<typeof ts>[0]) } }, index.asOf),
         }}
-      />
+      />}
 
       {page && pageNo < pages.length ? (
         <p className="mt-10 max-w-3xl text-[14px] print:hidden">
@@ -138,7 +151,7 @@ export default async function Reader({ params, searchParams }: { params: Params;
         </p>
       ) : null}
       {/* Printed only: where the text comes from, so a printout can be checked against the ДВ. */}
-      <section className="mt-10 hidden border-t border-border pt-4 text-[11px] leading-snug print:block" lang="bg">
+      {gap ? null : <section className="mt-10 hidden border-t border-border pt-4 text-[11px] leading-snug print:block" lang="bg">
         <p>
           {t("permalink")}: {SITE_URL}
           {base}/tekst?den={day}
@@ -148,7 +161,7 @@ export default async function Reader({ params, searchParams }: { params: Params;
         </p>
         <p className="mt-2 font-medium">{t("sources")}</p>
         <ol className="mt-1 columns-2 gap-6">
-          {act.timeline
+          {issuesOf(act.timeline)
             .filter((e) => e.dv.date <= day)
             .map((e) => (
               <li key={`${e.dv.year}-${e.dv.number}`}>
@@ -157,7 +170,7 @@ export default async function Reader({ params, searchParams }: { params: Params;
               </li>
             ))}
         </ol>
-      </section>
+      </section>}
     </Container>
   );
 }

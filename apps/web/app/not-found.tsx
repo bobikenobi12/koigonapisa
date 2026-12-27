@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: "Тази страница не води никъде · koigonapisa.bg", robots: { index: false } };
 
 /** Fallback for paths outside any locale (the localized one is app/[locale]/not-found.tsx). */
 export default function GlobalNotFound() {

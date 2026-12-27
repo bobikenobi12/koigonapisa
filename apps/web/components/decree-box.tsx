@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDv } from "@/lib/format";
 import type { CheckResult, CheckVerdict } from "@/lib/legal/check";
-import { qualifiersOf, readDecree, strippedReading, type DecreeLink, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
+import { MAX_DECREE_CHARS, qualifiersOf, readDecree, strippedReading, type DecreeLink, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
 import { decreeFragment, readDecreeFragment } from "@/lib/legal/permalink";
 import type { ActName } from "@/lib/legal/citation";
 import { coverageLine, decreeReport, laterLine, linkLabel, reportText, versionLine } from "@/lib/legal/report";
@@ -95,12 +95,16 @@ export function DecreeBox({ lang, demo, acts, seeds = {} }: { lang: Lang; demo: 
             onChange={(e) => setText(e.target.value)}
             placeholder={t("placeholder")}
             rows={10}
-            maxLength={40000}
+            aria-describedby="decree-length"
             spellCheck={false}
             autoComplete="off"
             className="ui-input mt-1.5 block h-auto w-full resize-y p-3 text-[14px] leading-relaxed"
           />
         </label>
+        {/* No maxLength: the browser would cut a pasted decree without a word. */}
+        <p id="decree-length" aria-live="polite" className={text.length > MAX_DECREE_CHARS ? "mt-1.5 text-[13px]" : "mt-1.5 text-[12px] text-text-tertiary"}>
+          {text.length > MAX_DECREE_CHARS ? t("tooLong", { count: text.length, max: MAX_DECREE_CHARS }) : t("limit", { max: MAX_DECREE_CHARS })}
+        </p>
         <p className="mt-1.5 text-[12px] text-text-tertiary">{t("privacy")}</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="sm:w-52">
@@ -177,11 +181,13 @@ function LinkRow({ link, lang }: { link: DecreeLink; lang: Lang }) {
           ? r.reason === "unknown-unit"
             ? t("unknownUnit")
             : t("beforeSeed", { from: formatDate(r.knownFrom, lang) })
-          : r.type === "no-act"
-            ? t("noAct")
-            : r.type === "ambiguous"
-              ? t("ambiguous")
-              : "";
+          : r.type === "after-data"
+            ? t("afterData", { asOf: formatDate(r.asOf, lang) })
+            : r.type === "no-act"
+              ? t("noAct")
+              : r.type === "ambiguous"
+                ? t("ambiguous")
+                : "";
     return (
       <li className="py-4" data-verdict={r.type}>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -212,7 +218,7 @@ function LinkRow({ link, lang }: { link: DecreeLink; lang: Lang }) {
         {meta}
       </div>
       <p className="mt-1 text-[14px]">{verdictWord(tc, r.verdict)}</p>
-      {r.version ? <p className="mt-0.5 text-[12.5px] text-text-secondary">{versionLine(r.version, t, lang)}</p> : null}
+      {r.version ? <p className="mt-0.5 text-[12.5px] text-text-secondary">{versionLine(r.version, tc, lang)}</p> : null}
       {qualifiersOf(link.citation.raw).length ? <p className="mt-0.5 text-[12.5px] text-text-tertiary">{t("qualifierNote")}</p> : null}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-text-secondary">
         {r.finding ? <TierMark tier={r.tier} label={tt(r.tier)} /> : null}
@@ -309,7 +315,7 @@ export function DecreeResultView({ result, lang, demo, onDate, acts = [], seeds 
         ))}
       </ul>
       <UnreadList unread={r.unread} />
-      {r.truncated ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("truncated")}</p> : null}
+      {r.truncated ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("truncated", { max: MAX_DECREE_CHARS })}</p> : null}
       {r.date > r.asOf ? <p className="mt-3 text-[12.5px] text-text-tertiary">{tc("afterAsOf", { date: formatDate(r.asOf, lang) })}</p> : null}
       <p className="mt-4 rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-3 text-[13px]">{t("disclaimer")}</p>
       {acts.length ? (

@@ -10,7 +10,9 @@ import { Marked } from "@/components/search/search-options";
 import { Link } from "@/i18n/navigation";
 import { searchEverything } from "@/lib/data";
 import { localePath } from "@/lib/format";
+import { clampPage } from "@/lib/list-query";
 import { pageMeta } from "@/lib/meta";
+import { hitHref } from "@/lib/search";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
@@ -36,13 +38,16 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   const lang = locale as Lang;
   const sp = await searchParams;
   const q = one(sp.q).slice(0, 200).trim();
-  const page = Math.max(1, Math.floor(Number(one(sp.page) || one(sp.str))) || 1);
+  const asked = Math.max(1, Math.floor(Number((one(sp.page) || one(sp.str)).slice(0, 7))) || 1);
   const t = await getTranslations("search");
   const tt = await getTranslations("tier");
   const tk = await getTranslations("kind");
-  const r = q ? searchEverything(q, { limit: PAGE, offset: (page - 1) * PAGE }) : undefined;
-  if (r?.jump?.exact && page === 1) redirect(localePath(lang, `/akt/${r.jump.act}/${r.jump.slug}`));
+  let r = q ? searchEverything(q, { limit: PAGE, offset: (asked - 1) * PAGE }) : undefined;
   const pages = r ? Math.ceil(r.total / PAGE) : 0;
+  // a page past the last is the last, as in every other list
+  const page = clampPage(asked, pages);
+  if (r && page !== asked) r = searchEverything(q, { limit: PAGE, offset: (page - 1) * PAGE });
+  if (r?.jump?.exact && page === 1) redirect(localePath(lang, `/akt/${r.jump.act}/${r.jump.slug}`));
   const href = (query: string, n = 1) => `/tarsene?${new URLSearchParams({ q: query, ...(n > 1 ? { page: String(n) } : {}) })}`;
   const nothing = r && !r.total && !r.acts.length && !r.jump && !r.findings.length;
   const from = (page - 1) * PAGE + 1;
@@ -159,7 +164,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                 {r.hits.map((h) => (
                   <li key={`${h.act}/${h.slug}`} className="py-3">
                     <div className="flex flex-wrap items-baseline gap-x-3">
-                      <Link prefetch={false} href={`/akt/${h.act}/${h.slug}`} className="font-medium hover:underline">{`${h.short}, ${h.label}`}</Link>
+                      <Link prefetch={false} href={hitHref(h)} className="font-medium hover:underline">{`${h.short}, ${h.label}`}</Link>
                       {h.heading ? <span className="t-label text-text-secondary">{h.heading}</span> : null}
                       {h.historic ? <span className="ui-badge">{t("historic")}</span> : null}
                     </div>

@@ -11,6 +11,7 @@ import { actShort, findReference, getAllFindings, getFinding, getIndex } from "@
 import { opinionsFor } from "@/lib/opinions";
 import { nextInQueue, queueActs, reviewQueue } from "@/lib/review-queue";
 import { formatDate } from "@/lib/format";
+import { sourceWords } from "@/lib/legal/source-words";
 import { hrefWith, pageParam, paginate } from "@/lib/list-query";
 import type { Lang } from "@/lib/trust";
 import { submitReview } from "./actions";
@@ -53,7 +54,7 @@ async function FindingSummary({ id, lang }: { id: string; lang: Lang }) {
           </div>
         </div>
       </dl>
-      <p className="mt-3 text-[13px] text-text-secondary">{f.explanation[lang]}</p>
+      <p className="mt-3 text-[13px] text-text-secondary">{sourceWords(f.explanation[lang], lang)}</p>
       <Link href={`/nahodka/${f.id}`} className="mc-link mt-3 inline-block text-[13px]">{t("summaryOpen")}</Link>
     </section>
   );

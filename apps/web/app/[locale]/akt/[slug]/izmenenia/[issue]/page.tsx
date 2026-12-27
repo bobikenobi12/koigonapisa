@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MissingPage, missingMeta } from "@/components/missing-page";
 import { Container } from "@/components/marks";
 import { WordDiff } from "@/components/word-diff";
 import { Link } from "@/i18n/navigation";
@@ -33,7 +33,7 @@ function load(slug: string, issue: string) {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug, issue } = await params;
   const hit = load(slug, issue);
-  if (!hit) return {};
+  if (!hit) return missingMeta(locale);
   const lang = locale as Lang;
   const t = await getTranslations({ locale, namespace: "changes" });
   const ts = await getTranslations({ locale, namespace: "seo" });
@@ -52,7 +52,7 @@ export default async function IssueChanges({ params }: { params: Params }) {
   const { locale, slug, issue } = await params;
   setRequestLocale(locale);
   const hit = load(slug, issue);
-  if (!hit) notFound();
+  if (!hit) return <MissingPage />;
   const { act, changes } = hit;
   const lang = locale as Lang;
   const t = await getTranslations("changes");

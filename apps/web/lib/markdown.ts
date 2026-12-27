@@ -9,6 +9,8 @@
 
 import type { Act, Finding, Index, Reference, Unit } from "@murtvi/schema";
 import { SITE_URL, formatCause, formatDate, formatDv, localePath } from "./format";
+import { sourceWords } from "./legal/source-words";
+import { dayGap } from "./legal/day-scope";
 import { actHeadline, indexHeadline, timingText } from "./buckets";
 import { refKernel } from "./legal/ref-kernel";
 import { versionAt } from "./legal/timeline";
@@ -32,7 +34,7 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
   lines.push(`${h} ${f.src.label} → ${f.tgt.label}`);
   lines.push("");
   if (opts.demo) lines.push(DEMO_NOTE[lang], "");
-  lines.push(f.explanation[lang]);
+  lines.push(sourceWords(f.explanation[lang], lang));
   lines.push("");
   lines.push(`- ${L ? "Проблем" : "Finding"}: \`${f.id}\``);
   lines.push(`- ${L ? "Вид" : "Kind"}: ${VERDICT[f.kind][lang]} (\`${f.kind}\`)`);
@@ -59,7 +61,7 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
     lines.push("", `**${L ? "Източници" : "Sources"}:**`, "");
     for (const a of f.anchors) {
       const quote = a.quote ? ` — „${a.quote}“` : "";
-      lines.push(`- [${a.fact ?? a.url}](${a.url}) (${a.source})${quote}`);
+      lines.push(`- [${a.fact ? sourceWords(a.fact, lang) : a.url}](${a.url}) (${a.source})${quote}`);
     }
   }
   return lines.join("\n");
@@ -117,15 +119,20 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
 }
 
 /** Markdown twin of a provision page: every version, references, and the findings in full. */
-export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo: boolean; asOf: string }): string {
+export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo: boolean; asOf: string; /** The day asked for (default asOf). */ day?: string; knownFrom?: string }): string {
+  const day = opts.day ?? opts.asOf;
+  const gap = dayGap(day, opts);
   const L = lang === "bg";
   const s = act.summary;
   const out: string[] = [`# ${unit.label} ${L ? "от" : "of"} ${s.short}${unit.heading ? ` — ${unit.heading}` : ""}`, ""];
   if (opts.demo) out.push(DEMO_NOTE[lang], "");
   out.push(`${L ? s.title : (s.titleEn ?? s.title)} · ${unitUrl(lang, s.slug, unit.slug)}`, "");
-  const current = versionAt(unit, opts.asOf);
-  out.push(`## ${L ? "Текст към" : "Text as of"} ${opts.asOf}`, "");
-  out.push(current?.text ? current.text : L ? "_Няма текст към тази дата._" : "_No version on this day._", "");
+  const current = gap ? undefined : versionAt(unit, day);
+  out.push(`## ${L ? "Текст към" : "Text as of"} ${day}`, "");
+  if (gap) {
+    const known = gap.kind === "after-data" ? (L ? `Данните са към ${gap.nearest}.` : `The data ends on ${gap.nearest}.`) : L ? `Текстът на ${s.short} е известен от ${gap.nearest}.` : `The text of ${s.short} is known from ${gap.nearest}.`;
+    out.push(L ? `_Не знаем текста към тази дата. ${known}_` : `_The text on this day is not known. ${known}_`, "");
+  } else out.push(current?.text ? current.text : L ? "_Няма текст към тази дата._" : "_No version on this day._", "");
   out.push(`## ${L ? "Редакции" : "Versions"}`, "");
   for (const v of unit.versions) {
     const span = `${v.span.from} – ${v.span.to ?? "…"}`;

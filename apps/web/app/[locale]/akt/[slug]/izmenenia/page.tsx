@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MissingPage, missingMeta } from "@/components/missing-page";
 import { Container } from "@/components/marks";
 import { Link } from "@/i18n/navigation";
 import { getAct } from "@/lib/data";
@@ -24,7 +24,7 @@ type Params = Promise<{ locale: string; slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   const act = getAct(slug);
-  if (!act) return {};
+  if (!act) return missingMeta(locale);
   const t = await getTranslations({ locale, namespace: "changes" });
   const ts = await getTranslations({ locale, namespace: "seo" });
   return pageMeta({ title: t("listTitle", { act: act.summary.short }), description: ts("changes", { short: act.summary.short }), path: `/akt/${slug}/izmenenia`, image: cardImage(`/akt/${slug}`) });
@@ -35,7 +35,7 @@ export default async function ChangesList({ params }: { params: Params }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const act = getAct(slug);
-  if (!act) notFound();
+  if (!act) return <MissingPage />;
   const lang = locale as Lang;
   const t = await getTranslations("changes");
   const rows = issueCounts(act);

@@ -7,7 +7,7 @@ import { actHeadline } from "@/lib/buckets";
 import { committeeLists, committeeRows, filterCommitteeRows } from "@/lib/committee-list";
 import { COMMITTEES } from "@/lib/committees";
 import { getActsLight, getIndex } from "@/lib/data";
-import { committeeOf, facetCounts, filterActsBy, hrefWith, hrefWithout, listCanonical, many, pageItems, pageParam, paginate, parseActFilter, promulgationYears, queryString } from "@/lib/list-query";
+import { clampPage, committeeOf, facetCounts, filterActsBy, hrefWith, hrefWithout, listCanonical, many, pageItems, pageParam, paginate, parseActFilter, promulgationYears, queryString } from "@/lib/list-query";
 
 const acts = getIndex().acts;
 
@@ -73,6 +73,7 @@ describe("list query", () => {
     expect(seen).toEqual(xs);
     expect(paginate(xs, 3)).toMatchObject({ page: 3, pages: 3, from: 101, to: 123, total: 123 });
     expect(paginate(xs, 99).page).toBe(3);
+    expect([clampPage(9999, 170), clampPage(0, 170), clampPage(5, 0)]).toEqual([170, 1, 1]);
     expect(paginate([], 1)).toMatchObject({ page: 1, pages: 1, from: 0, to: 0 });
   });
 

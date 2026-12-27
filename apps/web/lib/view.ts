@@ -13,11 +13,13 @@ const key = (r: { act: string; slug: string }) => `${r.act}/${r.slug}`;
  * The target units that decide whether findings hold on a day, keyed `act/slug`. Only what
  * {@link findingActiveAt} reads (span and status of each version) goes to the client: a
  * target's full versions (ДВ data, lineage, text) would multiply the page's payload.
- * Pass findings: a reference without a finding is "ok" whatever its target says. The targets of
+ * Pass findings; on a day other than the data's, the references too (lib/legal/ref-mark.ts). The targets of
  * findings are kept in memory (lib/data.ts); any other unit is read from its act's unit list.
  */
 export function targetsFor(items: { tgt: UnitRef }[]): Record<string, Pick<Unit, "versions">> {
   const out: Record<string, Pick<Unit, "versions">> = {};
+  // one lookup table per cited act: a code cites the same acts thousands of times
+  const units = new Map<string, Map<string, ReturnType<typeof skeletonUnit>>>();
   for (const { tgt } of items) {
     const k = key(tgt);
     if (k in out) continue;
@@ -28,7 +30,10 @@ export function targetsFor(items: { tgt: UnitRef }[]): Record<string, Pick<Unit,
     }
     const sk = getSkeleton(tgt.act);
     // A whole-act reference (slug "") follows the act's first provision; act-level repeal repeals all.
-    const u = sk && skeletonUnit(sk, tgt.slug);
+    if (!sk) continue;
+    let bySlug = units.get(tgt.act);
+    if (!bySlug) units.set(tgt.act, (bySlug = new Map(sk.units.map((x) => [x.slug, x]))));
+    const u = tgt.slug ? bySlug.get(tgt.slug) : skeletonUnit(sk, "");
     if (u) out[k] = { versions: u.versions as Unit["versions"] };
   }
   return out;

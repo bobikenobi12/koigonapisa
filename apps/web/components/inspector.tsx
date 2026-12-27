@@ -8,7 +8,10 @@ import { useTranslations } from "next-intl";
 import { formatCause, formatDate } from "@/lib/format";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { splitRuns } from "@/lib/legal/highlight";
-import { findingActiveAt, referenceStateAt, versionAt, type RefState } from "@/lib/legal/timeline";
+import { sourceWords } from "@/lib/legal/source-words";
+import { refMarkAt, refMarkClass, refMarkWord } from "@/lib/legal/ref-mark";
+import { findingActiveAt, versionAt, type RefState } from "@/lib/legal/timeline";
+import { struckOn } from "@/lib/legal/unit-status";
 import { kernelOkOn, refKernel } from "@/lib/legal/ref-kernel";
 import { kernelVerdictWord, refTrustBoundary, trustBoundary, type Lang } from "@/lib/trust";
 import { DayLink, useDay } from "./day";
@@ -24,6 +27,8 @@ export interface InspectorProps {
   targets: Record<string, Pick<Unit, "versions">>;
   /** Page path of every cited unit we publish, keyed `act/slug`. */
   targetHref: Record<string, string>;
+  /** The act's references are not checked at all (its first text is not available). */
+  unchecked?: boolean;
 }
 
 const key = (r: { act: string; slug: string }) => `${r.act}/${r.slug}`;
@@ -35,7 +40,7 @@ function VersionStatus({ v }: { v: Version | undefined }) {
   return <StateMark state={state} label={t(status)} />;
 }
 
-function ProvisionText({ unit, props, day }: { unit: Unit; props: InspectorProps; day: string }) {
+function ProvisionText({ unit, props, day, asOf }: { unit: Unit; props: InspectorProps; day: string; asOf: string }) {
   const t = useTranslations("inspector");
   const ts = useTranslations("status");
   const v = versionAt(unit, day);
@@ -45,11 +50,11 @@ function ProvisionText({ unit, props, day }: { unit: Unit; props: InspectorProps
     refs.map((r) => ({
       quote: r.quote,
       hint: r.start !== undefined && r.end !== undefined ? { start: r.start, end: r.end } : undefined,
-      mark: { ref: r, ...referenceStateAt(r, props.findings, props.targets[key(r.tgt)], day), scope: refKernel(r, "").kind === "out-of-scope" },
+      mark: { ref: r, ...refMarkAt(r, props.findings, props.targets[key(r.tgt)], day, asOf) },
     })),
   );
   return (
-    <div className="border-l border-border pl-4">
+    <div id={`v-${unit.slug}`} className="scroll-mt-24 border-l border-border pl-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="font-mono text-[12px] text-text-secondary">{unit.label}</span>
         {unit.heading ? <span className="text-[13px] text-text-secondary">{unit.heading}</span> : null}
@@ -59,18 +64,16 @@ function ProvisionText({ unit, props, day }: { unit: Unit; props: InspectorProps
         <p className="mc-text mt-2">
           {runs.map((run, i) => {
             if (!run.mark) return <span key={i}>{run.text}</span>;
-            const { ref, state, finding, scope } = run.mark;
-            // out of scope: judged by nothing, so never drawn or titled as in order
-            const shown = !finding && scope ? "scope" : state;
+            const { ref, mark, finding } = run.mark;
             const href = finding ? `/nahodka/${finding.id}` : props.targetHref[key(ref.tgt)];
-            const title = `${ref.tgt.label} — ${shown === "scope" ? ts("outOfScope") : ts(state)}`;
-            const cls = `mc-ref mc-ref--${shown}`;
+            const title = `${ref.tgt.label} — ${ts(refMarkWord(mark))}`;
+            const cls = refMarkClass(mark);
             return href ? (
-              <DayLink key={i} href={href} className={cls} title={title} data-ref-state={shown}>
+              <DayLink key={i} href={href} className={cls} title={title} data-ref-state={mark}>
                 {run.text}
               </DayLink>
             ) : (
-              <span key={i} className={cls} title={title} data-ref-state={shown}>
+              <span key={i} className={cls} title={title} data-ref-state={mark}>
                 {run.text}
               </span>
             );
@@ -98,7 +101,7 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
       <h3 id={`f-${f.id}`} className="mt-3 text-[17px] tracking-tight">
         {tk(f.kind)}: {f.src.label} → {f.tgt.label}
       </h3>
-      <p className="mt-2 text-[14px] text-text-secondary">{f.explanation[lang]}</p>
+      <p className="mt-2 text-[14px] text-text-secondary">{sourceWords(f.explanation[lang], lang)}</p>
       {f.brokenSince ? (
         <p className="mt-2 font-mono text-[12px] text-text-secondary">
           {t("since", { date: formatDate(f.brokenSince.date, lang) })}
@@ -147,9 +150,9 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
             {f.anchors.map((a, i) => (
               <li key={i} className="text-[13px]">
                 <a href={a.url} className="mc-link" rel="noopener nofollow">
-                  {a.fact ?? a.url}
+                  {a.fact ? sourceWords(a.fact, lang) : a.url}
                 </a>
-                <span className="ui-badge ml-2">{a.source}</span>
+                <span className="ui-badge ml-2">{t(`anchorSource.${a.source}`)}</span>
                 {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-text-secondary">„{a.quote}“</blockquote> : null}
               </li>
             ))}
@@ -194,6 +197,34 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
   );
 }
 
+/** The provision's own state, before anything about its references: a struck text does not apply. */
+function StruckNote({ units, day, lang }: { units: Unit[]; day: string; lang: Lang }) {
+  const t = useTranslations("inspector");
+  const { own, parts } = struckOn(units, day);
+  if (!own && !parts.length) return null;
+  return (
+    <div className="mc-panel p-5 lg:col-span-2" role="note" data-struck={own?.version.status ?? "parts"}>
+      {own ? (
+        <>
+          <p className="text-[16px] font-medium tracking-tight">{t(`struck.${own.version.status}`, { date: formatDate(own.version.span.from, lang) })}</p>
+          <p className="mt-1 text-[13.5px] text-text-secondary">{formatCause(own.version.cause, lang)}</p>
+        </>
+      ) : (
+        <>
+          <p className="font-medium">{t("struckParts")}</p>
+          <ul className="mt-1 text-[13.5px] text-text-secondary">
+            {parts.map((p) => (
+              <li key={p.unit.slug}>
+                <a href={`#v-${p.unit.slug}`} className="mc-link">{p.unit.label}</a>: {t(`struckPart.${p.version.status}`, { date: formatDate(p.version.span.from, lang) })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Proof Inspector: provision text on the selected day (left), proofs and trust boundary (right). */
 export function Inspector(props: InspectorProps) {
   const { day, asOf } = useDay();
@@ -205,16 +236,18 @@ export function Inspector(props: InspectorProps) {
   const active = props.findings.filter((f) => findingActiveAt(f, refsById.get(f.reference), props.targets[key(f.tgt)], day));
   const inactive = props.findings.filter((f) => !active.includes(f));
   if (!unit) return null;
+  const struck = Boolean(struckOn([unit], day).own);
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <StruckNote units={props.units} day={day} lang={lang} />
       <section aria-labelledby="text-h">
         <p className="vx-eyebrow" id="text-h">
           {t("textAsOf", { date: formatDate(day, lang) })}
         </p>
         <div className="mt-4 space-y-5">
-          <ProvisionText unit={unit} props={props} day={day} />
+          <ProvisionText unit={unit} props={props} day={day} asOf={asOf} />
           {children.map((c) => (
-            <ProvisionText key={c.slug} unit={c} props={props} day={day} />
+            <ProvisionText key={c.slug} unit={c} props={props} day={day} asOf={asOf} />
           ))}
         </div>
 
@@ -238,11 +271,11 @@ export function Inspector(props: InspectorProps) {
           <ul className="mt-3 divide-y divide-border border-y border-border">
             {props.references.map((r) => {
               const live = r.live.from <= day && (!r.live.to || day < r.live.to);
-              const st = referenceStateAt(r, props.findings, props.targets[key(r.tgt)], day);
+              const st = refMarkAt(r, props.findings, props.targets[key(r.tgt)], day, asOf);
               const href = props.targetHref[key(r.tgt)];
               const k = refKernel(r, asOf);
               const tb = refTrustBoundary(k, lang);
-              const scope = k.kind === "out-of-scope" && !st.finding;
+              const mark = st.mark;
               // what Lean proved about it on asOf, when that is not what the finding already says
               const leanNote = k.kind === "checked" && k.asOf === day && !st.finding ? k : undefined;
               return (
@@ -261,13 +294,13 @@ export function Inspector(props: InspectorProps) {
                     <span className="font-mono text-[11px] text-text-tertiary">
                       {formatDate(r.live.from, lang)} – {r.live.to ? formatDate(r.live.to, lang) : "…"}
                     </span>
-                    {live && scope ? (
-                      <span className="text-[12px] text-text-tertiary" title={`${tb.proves} ${tb.doesNotProve}`}>
-                        {ts("outOfScope")}
+                    {!live ? null : mark === "ok" || mark === "defect" || mark === "signal" ? (
+                      <StateMark state={mark} label={ts(mark)} />
+                    ) : (
+                      <span className="text-[12px] text-text-tertiary" title={mark === "deliberate" ? undefined : `${tb.proves} ${tb.doesNotProve}`}>
+                        {ts(refMarkWord(mark))}
                       </span>
-                    ) : live ? (
-                      <StateMark state={st.state} label={ts(st.state)} />
-                    ) : null}
+                    )}
                     {live && leanNote ? (
                       <span
                         className="font-mono text-[10.5px] text-text-tertiary"
@@ -316,8 +349,10 @@ export function Inspector(props: InspectorProps) {
       <section aria-label={t("proof")} className="space-y-6">
         {active.length ? (
           active.map((f) => <FindingPanel key={f.id} f={f} lang={lang} />)
-        ) : (
-          <p className="mc-panel p-5 text-[14px] text-text-secondary">{t("noActiveFinding")}</p>
+        ) : struck ? null : (
+          <p className="mc-panel p-5 text-[14px] text-text-secondary">
+            {props.unchecked ? t("noFindingUnchecked") : day === asOf ? t("noActiveFinding") : t("noFindingPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}
+          </p>
         )}
         {inactive.length ? (
           <ul className="space-y-1 text-[13px] text-text-tertiary">

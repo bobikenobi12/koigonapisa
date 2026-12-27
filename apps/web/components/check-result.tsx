@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDv } from "@/lib/format";
 import type { CheckResult, CoveredAct } from "@/lib/legal/check";
+import { versionLine } from "@/lib/legal/version-line";
 import { ZONE_LABEL } from "@/lib/legal/path";
 import { checkTrustBoundary, type Lang } from "@/lib/trust";
 import { StateMark, TierMark } from "./marks";
@@ -41,7 +42,6 @@ function Notice({ title, children }: { title: string; children?: React.ReactNode
 export function CheckResultView({ result, lang, demo }: { result: CheckResult; lang: Lang; demo?: boolean }) {
   const t = useTranslations("check");
   const tt = useTranslations("tier");
-  const td = useTranslations("decree");
   if (result.type === "empty") return null;
   const demoNote = demo ? <p className="mt-3 t-meta text-text-tertiary">{t("demo")}</p> : null;
 
@@ -103,6 +103,19 @@ export function CheckResultView({ result, lang, demo }: { result: CheckResult; l
     );
   }
 
+  if (result.type === "after-data") {
+    return (
+      <Notice title={t("afterData")}>
+        <p className="mt-1 font-mono text-[12px] text-text-tertiary">{result.label}</p>
+        <p className="mt-3 text-[14px] text-text-secondary">{t("afterDataDetail", { asOf: formatDate(result.asOf, lang), date: formatDate(result.date, lang) })}</p>
+        <p className="mt-3 text-[14px]">
+          <Link href={result.href} className="mc-link">{t("beforeSeedLink", { from: formatDate(result.asOf, lang) })}</Link>
+        </p>
+        {demoNote}
+      </Notice>
+    );
+  }
+
   const r = result;
   const ok = r.verdict === "ok";
   const tb = checkTrustBoundary(r, lang);
@@ -133,10 +146,7 @@ export function CheckResultView({ result, lang, demo }: { result: CheckResult; l
       {r.text ? <p className="mc-text mt-3 line-clamp-3 border-l border-border pl-3 text-[13.5px] text-text-secondary">{r.text}</p> : null}
       {r.version ? (
         <p className="mt-2 text-[12.5px] text-text-secondary">
-          {r.version.to
-            ? td("versionSpan", { from: formatDate(r.version.from, lang), to: formatDate(r.version.to, lang) })
-            : td("versionFrom", { from: formatDate(r.version.from, lang) })}
-          {r.version.partial ? `. ${td("versionPartial")}` : null}
+          {versionLine(r.version, t, lang)}
         </p>
       ) : null}
 
@@ -166,7 +176,6 @@ export function CheckResultView({ result, lang, demo }: { result: CheckResult; l
         ) : null}
       </div>
       {r.zoneAssumed ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("zoneAssumed", { zone: ZONE_LABEL[r.zoneAssumed] })}</p> : null}
-      {r.date > r.asOf ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("afterAsOf", { date: formatDate(r.asOf, lang) })}</p> : null}
       {demoNote}
     </article>
   );

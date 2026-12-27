@@ -48,9 +48,24 @@ function kindOf(v: Version, before: Version | undefined): ChangeKind {
   return v.text !== undefined ? "amended" : "other";
 }
 
+/**
+ * The act's timeline with each ДВ issue once. An issue that changed the act through several laws
+ * (ДВ, бр. 16 от 2026 г. and ЗДвП) has an entry per law; what they did is joined, in order.
+ */
+export function issuesOf(timeline: Act["timeline"]): Act["timeline"] {
+  const byIssue = new Map<string, Act["timeline"][number]>();
+  for (const e of timeline) {
+    const k = issueKey(e.dv);
+    const seen = byIssue.get(k);
+    if (!seen) byIssue.set(k, e);
+    else if (!seen.change.split("; ").includes(e.change)) byIssue.set(k, { ...seen, change: `${seen.change}; ${e.change}` });
+  }
+  return [...byIssue.values()];
+}
+
 /** What `dv` changed in `act`, in document order; null when the act has no such issue. */
 export function changesInIssue(act: Act, dv: { year: number; number: number }): IssueChanges | null {
-  const entry = act.timeline.find((e) => e.dv.year === dv.year && e.dv.number === dv.number);
+  const entry = issuesOf(act.timeline).find((e) => e.dv.year === dv.year && e.dv.number === dv.number);
   const changes: UnitChange[] = [];
   for (const u of act.units) {
     if (u.path.length === 0) continue;
@@ -87,7 +102,7 @@ function findDv(act: Act, dv: { year: number; number: number }): DvIssue | undef
 
 /** Number of provisions each issue of the act changed, newest first. */
 export function issueCounts(act: Act): { dv: DvIssue; change: string; count: number }[] {
-  return [...act.timeline].reverse().map((e) => ({ dv: e.dv, change: e.change, count: changesInIssue(act, e.dv)?.changes.length ?? 0 }));
+  return issuesOf(act.timeline).reverse().map((e) => ({ dv: e.dv, change: e.change, count: changesInIssue(act, e.dv)?.changes.length ?? 0 }));
 }
 
 export interface RangeChange extends Omit<UnitChange, "by" | "from"> {
@@ -141,11 +156,16 @@ export function changesBetween(act: Act, from: string, to: string): RangeChange[
   return out;
 }
 
-/** The two days to compare, oldest first; defaults to the year before the data's date. */
-export function rangeOf(ot: string | undefined, to: string | undefined, asOf: string): [string, string] {
-  const end = isIsoDate(to) ? to : asOf;
+/**
+ * The two days to compare, oldest first; defaults to the year before the data's date. Both are
+ * kept within the days we know the act on (`knownFrom` to `asOf`): outside them every provision
+ * would read as new, or as unchanged.
+ */
+export function rangeOf(ot: string | undefined, to: string | undefined, asOf: string, knownFrom?: string): [string, string] {
+  const known = (d: string) => (d > asOf ? asOf : knownFrom && d < knownFrom ? knownFrom : d);
+  const end = isIsoDate(to) ? known(to) : asOf;
   // 29 February has no day a year before; take the 28th.
   const yearBefore = `${Number(end.slice(0, 4)) - 1}${end.slice(4).replace(/^-02-29$/, "-02-28")}`;
-  const start = isIsoDate(ot) ? ot : yearBefore;
+  const start = known(isIsoDate(ot) ? ot : yearBefore);
   return start <= end ? [start, end] : [end, start];
 }

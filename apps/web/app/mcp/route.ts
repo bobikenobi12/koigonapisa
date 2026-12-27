@@ -6,6 +6,7 @@ import { LIMITS, limited } from "@/lib/rate-limit";
 import { z } from "zod";
 import { getDataset, getTimelines, knownFrom } from "@/lib/data";
 import { todayInSofia } from "@/lib/legal/check";
+import { MAX_DECREE_CHARS } from "@/lib/legal/decree";
 import {
   toolGetAct,
   toolGetFinding,
@@ -84,7 +85,7 @@ const handler = createMcpHandler(
         description:
           "Find every provision a Bulgarian penalty decree (наказателно постановление) or similar text cites, and check each on the violation date: in force, repealed, declared unconstitutional, not yet in force, or never existed. The violation date is read from the text unless given. Acts outside the corpus come back as 'uncovered', never as in order. Each verdict names its Lean theorem when one exists. Information, not legal advice.",
         inputSchema: z.object({
-          text: z.string().min(1).max(20000),
+          text: z.string().min(1).max(MAX_DECREE_CHARS),
           date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Violation date, YYYY-MM-DD. Default: read from the text, else today."),
         }),
         annotations: readOnly,
@@ -97,7 +98,7 @@ const handler = createMcpHandler(
         title: "Validate citations in a text",
         description:
           "Check every Bulgarian legal citation in a text (for example your own draft answer) on one day: flags 'invented' (no version of the act ever had it), 'repealed', 'act-repealed', 'ks-voided' (declared unconstitutional), 'pending' (not yet in force), 'absent'; 'uncovered' means the act is outside the corpus and nothing is claimed. Run it before quoting Bulgarian law. Checks existence and force only, not content.",
-        inputSchema: z.object({ text: z.string().min(1).max(20000), date }),
+        inputSchema: z.object({ text: z.string().min(1).max(MAX_DECREE_CHARS), date }),
         annotations: readOnly,
       },
       async ({ text, date: d }) => result(toolValidateCitations({ ...dataset(), timelines: getTimelines, knownFrom }, text, d)),

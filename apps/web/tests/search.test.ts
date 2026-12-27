@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { getIndex, getSearchIndex } from "@/lib/data";
 import { pathSlug } from "@/lib/legal/path";
-import { search, searchIndex, snippetOf, stem } from "@/lib/search";
+import { hitHref, search, searchIndex, snippetOf, stem } from "@/lib/search";
 import { matchActs } from "@/lib/search-acts";
 import { parseLooseCitation } from "@/lib/search-cite";
 import { editDistance, fold, toCyrillic } from "@/lib/search-text";
@@ -42,6 +42,19 @@ describe("search on the demo dataset", () => {
     const fallback = search(idx, `${word} несъществуващадума`);
     expect(fallback.partial).toBe(true);
     expect(fallback.total).toBe(r.total);
+  });
+
+  it("a hit found only in an earlier version opens on a day that has its words", () => {
+    const base = ds.acts.find((a) => a.summary.slug === "zpp")!;
+    const v = (from: string, text: string, to?: string) => ({ span: { from, ...(to ? { to } : {}) }, status: "live", cause: { type: "enacted" }, text });
+    const unit = { slug: "chl-900", path: [{ t: "art", n: 900 }], label: "чл. 900", versions: [v("2015-01-01", "Старата дума щъркелница.", "2020-01-01"), v("2020-01-01", "Новата дума кошница.", "2099-01-01"), v("2099-01-01", "Бъдещата дума люлчица.")] };
+    const i2 = searchIndex([{ ...base, units: [unit] } as unknown as typeof base], ds.index.asOf);
+    const old = search(i2, "щъркелница").hits[0]!;
+    expect(old).toMatchObject({ historic: true, day: "2015-01-01" });
+    expect(hitHref(old)).toBe("/akt/zpp/chl-900?den=2015-01-01");
+    expect(hitHref(search(i2, "кошница").hits[0]!)).toBe("/akt/zpp/chl-900");
+    // a text not yet in force has no day we can show
+    expect(search(i2, "люлчица").hits[0]).not.toHaveProperty("day");
   });
 
   it("an empty query returns nothing", () => {

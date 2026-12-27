@@ -42,6 +42,19 @@ describe("checkCitation on the demo dataset", () => {
     expect(verdict(check("чл. 7 от ЗПП", undefined, "2021-01-01")).verdict).toBe("ok");
   });
 
+  it("an empty date never goes past the data's day", () => {
+    expect(verdict(check("чл. 7 от ЗПП", "", "2099-01-01")).date).toBe(asOf);
+  });
+
+  it("a day after the data's is not judged, whatever the citation leads to", () => {
+    for (const q of ["чл. 5 от ЗПП", "чл. 7 от ЗПП", "чл. 999 от ЗПП"]) {
+      const r = check(q, "2099-01-01");
+      expect(r.type, q).toBe("after-data");
+      if (r.type === "after-data") expect([r.asOf, r.href.includes("?")], q).toEqual([asOf, false]);
+    }
+    expect(check("чл. 1 от Закон за нищото", "2099-01-01").type).toBe("uncovered");
+  });
+
   it("a provision that never existed is dangling, linked to its finding", () => {
     const r = verdict(check("чл. 40 от ЗПП"));
     expect(r.verdict).toBe("dangling");
@@ -180,9 +193,8 @@ describe("checkCitation edge cases", () => {
     expect(verdict(c("чл. 1 от ЗХ")).source?.url).toBe("https://dv.parliament.bg/DVWeb/materiali.faces?idObj=42");
   });
 
-  it("a day after the dataset's evaluation date is still answered, with asOf to warn", () => {
-    const r = verdict(c("чл. 1 от ЗХ", "2030-01-01"));
-    expect(r.date > r.asOf).toBe(true);
+  it("a day after the dataset's evaluation date is not answered as if nothing changed", () => {
+    expect(c("чл. 1 от ЗХ", "2030-01-01")).toMatchObject({ type: "after-data", date: "2030-01-01" });
   });
 });
 

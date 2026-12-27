@@ -217,6 +217,24 @@ route `/akt/<slug>/den/<day>/…`, which redirects to the public `?den=` URL. MC
 on a day per `findingActiveAt` (lib/legal/timeline.ts). Seeded acts are known only from
 `knownFrom(act)`: before that day, answers are `before-seed`/`unchecked`, never a verdict.
 
+**What can be said about a day** (`lib/legal/day-scope.ts`, `dayKnowledge`). Problems are judged on
+one day, `asOf`:
+
+- `as-of`: the judged day;
+- `past`: today's problems wound back. A problem already fixed before `asOf` is not in the data, so
+  an empty list on a past day does not mean there was none, and the pages and MCP
+  (`findingsNote`) say so;
+- `before-coverage` (before `knownFrom`), `before-act` (before the act's first provision took
+  effect) and `after-data` (after `asOf`): no text and no list of problems is shown, only the reason
+  and the nearest known day.
+
+Changed in December 2026: a day after `asOf` used to be answered like `asOf` itself. Now
+`/api/v1/check` answers `after-data`; MCP `get_act`, `get_provision` and `resolve_citation` answer
+`status: "unknown"` with `reason` (`after-data` or `before-coverage`), `nearestKnownDay` and `note`,
+without text or findings; `list_findings` answers an `error` for a day after `asOf` and leaves out
+acts not yet known on the day. Without a date, a check runs on today or on `asOf`, whichever is
+earlier.
+
 ### Committee
 
 The lead committee of the National Assembly for an act, from parliament.bg
@@ -237,19 +255,23 @@ page also reads each act's consolidation summary (`getConsolidation`: `seed`, `b
 ### Check results
 
 `/api/v1/check?q=<citation>&date=` and the „Провери“ page return `result.type` ∈ `empty unparsed
-bad-date no-act uncovered ambiguous before-seed verdict`. A `verdict` carries `verdict` (`ok
+bad-date no-act uncovered ambiguous before-seed after-data verdict`. A `verdict` carries `verdict` (`ok
 act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `check.verdict.*`),
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
 that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `uncovered` means the act
-is outside the corpus: nothing is claimed. `POST /api/v1/check-decree {text, date?}` applies this
+is outside the corpus: nothing is claimed. `after-data` (`{date, asOf, act, label, href}`) means
+the day is after the data's: nothing is claimed either. `POST /api/v1/check-decree {text, date?}` applies this
 to every citation in a penalty decree: `result {type: decree, date, dateSource, dates, links:
-[{citation, count, result, later}]}`. The text is never logged or stored.
+[{citation, count, result, later}]}`. The text is at most 20,000
+characters, as in the form and MCP `check_decree`; a longer one is a 413 (until December 2026 text
+of up to 40,000 was cut to the first 20,000). The text is never logged or stored.
 
 ### Search results
 
 `/api/v1/search?q=&limit=&offset=|page=&mode=instant` (docs/SEARCH.md): `jump` (a citation →
 `{act, slug, label, exact, url}`), `acts`, `findings` (first page only), `hits` (`{act, short,
-slug, label, snippet, marks: [[start, end]], historic, url}`), `total`, `understood`,
+slug, label, snippet, marks: [[start, end]], historic, day?, url}`;
+a `historic` hit's `url` opens the provision on `day`, when its words were in force), `total`, `understood`,
 `suggestion`, `within`. Every item has an absolute `url`.
 
 ## Public surfaces
@@ -295,7 +317,7 @@ as text. An answer with `error` (unknown act, unreadable path …) has `isError:
 | `get_provision` | `act` (slug or abbreviation), `path` (slug or „чл. 5, ал. 1“), `date?` | `{exact, act, actTitle, actShort, provision, slug, date, status, text, versionSpan, references, findings, findingsCitingThis, url}` |
 | `resolve_citation` | `text`, `date?` | `{input, date, parsed, resolved, exact?, leadsTo, reason?, …provision fields}` |
 | `check_decree` | `text`, `date?` | `{result}` as `/api/v1/check-decree` |
-| `validate_citations` | `text`, `date?` | `{date, citations: [{citation, flag: ok\|invented\|repealed\|act-repealed\|ks-voided\|pending\|absent\|uncovered\|unchecked, theorem?, url}], problems, note}` |
+| `validate_citations` | `text`, `date?` | `{date, citations: [{citation, flag: ok\|invented\|repealed\|act-repealed\|ks-voided\|pending\|absent\|uncovered\|unchecked, reason?, theorem?, url}], problems, note}` |
 | `list_findings` | `act?`, `tier?`, `kind?`, `curated?`, `date?`, `limit?` (≤ 200), `offset?` | `{date, total, offset, limit, findings}`. Pass `curated: true` to match the headline totals |
 | `get_finding` | `id` | `{finding}` (full: with `proof`, `anchors`, `brokenSinceCause`, `reference`) |
 

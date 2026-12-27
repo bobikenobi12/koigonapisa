@@ -61,11 +61,44 @@ const TIMING: Record<TimingCase, { bg: string; en: string }> = {
   },
 };
 
+const NEVER = {
+  bg: "Не намираме такава разпоредба в нито една редакция, с която разполагаме, затова не можем да кажем дали препратката е работила при приемането на текста{since}.",
+  en: "We find no such provision in any version we hold, so we cannot tell whether the reference worked when the citing text was enacted{since}.",
+};
+
+/**
+ * Kinds for which the general sentence is false: it says the target „вече не е действала“ or „е
+ * действала“, but a dangling target never existed, an ambiguous one is in force twice, and a
+ * misdirected one is in force with other words.
+ */
+const TIMING_BY_KIND: Partial<Record<Finding["kind"], Partial<Record<TimingCase, { bg: string; en: string }>>>> = {
+  dangling: {
+    "born-broken": {
+      bg: "Такава разпоредба не е имало и когато текстът е приет или повторен{since}. Често това е грешка при изготвянето, но препратката пак не работи.",
+      en: "Born broken: there was no such provision when the citing text was enacted or restated{since} either. Often a drafting slip, but still a defect.",
+    },
+    "ended-after-source": NEVER,
+    "before-coverage": NEVER,
+  },
+  ambiguous: {
+    "born-broken": {
+      bg: "Когато текстът е приет или повторен{since}, вече е имало две разпоредби с един и същ номер.",
+      en: "Born broken: when the citing text was enacted or restated{since}, two provisions already had this number.",
+    },
+  },
+  misdirected: {
+    "born-broken": {
+      bg: "Когато текстът е приет или повторен{since}, под този номер вече е стоял друг текст. Често това е грешка при изготвянето, но препратката пак води на друго място.",
+      en: "Born broken: when the citing text was enacted or restated{since}, this number already held another text. Often a drafting slip, but still a defect.",
+    },
+  },
+};
+
 /** The timing case of a finding in one plain sentence, or null when the export has none. */
 export function timingText(f: Finding, lang: Lang): string | null {
   if (!f.timing) return null;
   const since = f.timing.enacted ? (lang === "bg" ? ` (в сила от ${formatDate(f.timing.enacted, lang)})` : ` (in force from ${formatDate(f.timing.enacted, lang)})`) : "";
-  return TIMING[f.timing.case][lang].replace("{since}", since);
+  return (TIMING_BY_KIND[f.kind]?.[f.timing.case] ?? TIMING[f.timing.case])[lang].replace("{since}", since);
 }
 
 /** A short label of the timing case. */

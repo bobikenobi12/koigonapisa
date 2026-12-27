@@ -17,6 +17,9 @@ import type { CheckVerdict } from "./check";
 import { qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
 import { decreeFragment } from "./permalink";
+import { versionLine, type Words } from "./version-line";
+
+export { versionLine, type Words };
 
 /** How a row reads at a glance: in force, a defect we stand behind, a defect to check, or not checked at all. */
 export type ReportStatus = "ok" | "defect" | "signal" | "unchecked";
@@ -26,6 +29,7 @@ export type ReportOutcome =
   | { type: "uncovered" }
   | { type: "before-seed"; knownFrom: string }
   | { type: "unknown-unit" }
+  | { type: "after-data"; asOf: string }
   | { type: "no-act" }
   | { type: "ambiguous" };
 
@@ -94,9 +98,11 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
         ? r.reason === "unknown-unit"
           ? { type: "unknown-unit" }
           : { type: "before-seed", knownFrom: r.knownFrom }
-        : r.type === "uncovered" || r.type === "ambiguous"
-          ? { type: r.type }
-          : { type: "no-act" };
+        : r.type === "after-data"
+          ? { type: "after-data", asOf: r.asOf }
+          : r.type === "uncovered" || r.type === "ambiguous"
+            ? { type: r.type }
+            : { type: "no-act" };
     return { ...base, status: "unchecked", outcome, certified: false, later: [] };
   }
   const theorem = r.kernel?.agrees ? { id: r.kernel.theorem, lemma: r.kernel.lemma, lean: r.kernel.lean } : undefined;
@@ -136,15 +142,6 @@ export function decreeReport(r: DecreeCheck, { lang, acts = [], seeds = {} }: { 
   };
 }
 
-/** A message lookup, as next-intl's `t` (kept loose so tests can pass a stub). */
-export type Words = (key: string, values?: Record<string, string | number>) => string;
-
-/** „Приложена редакция: в сила от … до …“, with the warning when we rebuilt it only in part. */
-export function versionLine(v: { from: string; to?: string; partial?: boolean }, t: Words, lang: Lang): string {
-  const span = v.to ? t("versionSpan", { from: formatDate(v.from, lang), to: formatDate(v.to, lang) }) : t("versionFrom", { from: formatDate(v.from, lang) });
-  return v.partial ? `${span}. ${t("versionPartial")}` : span;
-}
-
 /** A later day: the verdict changed, or the provision stayed in force with its text amended. */
 export function laterLine(x: LaterVerdict, t: Words, tc: Words, lang: Lang): string {
   const at = { date: formatDate(x.date, lang), when: t(`when.${x.when}`) };
@@ -163,6 +160,8 @@ export function outcomeLine(o: ReportOutcome, t: Words, tc: Words, lang: Lang): 
       return t("beforeSeed", { from: formatDate(o.knownFrom, lang) });
     case "unknown-unit":
       return t("unknownUnit");
+    case "after-data":
+      return t("afterData", { asOf: formatDate(o.asOf, lang) });
     case "no-act":
       return t("noAct");
     case "ambiguous":
@@ -181,7 +180,7 @@ export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, d
   for (const r of rep.rows) {
     let line = `• ${r.label}: ${outcomeLine(r.outcome, t, tc, lang)}`;
     if (r.outcome.type === "verdict") {
-      if (r.version) line += ` — ${versionLine(r.version, t, lang)}`;
+      if (r.version) line += ` — ${versionLine(r.version, tc, lang)}`;
       if (r.source) line += ` (${r.source.role === "version" ? t("versionSource") : t("actSource")} ${formatDv(r.source.dv, lang)}${r.source.url ? `, ${r.source.url}` : ""})`;
       if (r.theorem) line += ` [Lean: ${r.theorem.id}]`;
       if (r.findingUrl) line += ` ${r.findingUrl}`;

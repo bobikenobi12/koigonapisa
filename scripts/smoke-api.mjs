@@ -108,12 +108,40 @@ const check = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=2024-01-01
 ok(check.json?.result?.type === "verdict" && check.json?.result?.tier && check.json?.trustBoundary?.bg, "/api/v1/check: a verdict with tier and trust boundary", check.text);
 const badDate = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=bad`);
 ok(badDate.json?.result?.type === "bad-date", "/api/v1/check: bad-date", badDate.text);
+const future = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=2099-01-01`);
+ok(future.json?.result?.type === "after-data" && future.json.result.asOf === index.json.asOf && !future.json.trustBoundary, "/api/v1/check: a day after the data's is after-data, not a verdict", future.text);
+const early = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=1960-01-01`);
+ok(early.json?.result?.type === "before-seed", "/api/v1/check: a day before the act's first known text is before-seed", early.text);
+// a day we cannot judge never reads as a clean one
+for (const [p, gap] of [["/akt/zzd?den=1960-01-01", "before-coverage"], ["/akt/zdvp?den=2099-01-01", "after-data"], ["/akt/zdvp?den=1960-01-01", "before-act"], ["/akt/zzd/chl-45?den=1960-01-01", "before-coverage"], ["/akt/zzd/chl-45?den=2099-01-01", "after-data"], ["/akt/zzd/tekst?den=1960-01-01", "before-coverage"], ["/akt/zzd/tekst?den=2099-01-01", "after-data"]]) {
+  const r = await get(p);
+  ok(r.status === 200 && r.text.includes(`data-day-gap="${gap}"`) && !/Не открихме проблем/.test(r.text.replace(/<script[\s\S]*?<\/script>/g, "")), `${p}: says the day is not known (${gap})`, r.status);
+}
+// the page of a past day speaks of that day's version: its reader link and its address keep the day
+const past = await get("/akt/zdvp/chl-5?den=2010-01-01");
+ok(past.status === 200 && past.text.includes('/akt/zdvp/tekst?den=2010-01-01') && past.text.includes("/akt/zdvp/chl-5?den=2010-01-01"), "provision on a past day: reader link and citation keep ?den=", past.status);
+// a voided text says so first, and is never called free of problems
+const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "");
+const voidedPage = visible((await get("/akt/zdvp/chl-189/al-13")).text);
+ok(voidedPage.includes('data-struck="voided"') && voidedPage.includes("обявен е за противоконституционен") && !/Не открихме проблем/.test(voidedPage), "чл. 189, ал. 13 ЗДвП: the page says the text is void, not that it has no problem");
+const farPage = visible((await get(`/tarsene?q=${q("срок за обжалване")}&page=9999`)).text);
+ok(/aria-current="page"/.test(farPage) && !/199961|9999 от/.test(farPage), "/tarsene?page=9999 shows the last page");
+const kinds = visible((await get(`/proveri?q=${q("чл. 45 ЗЗД")}&den=2024-01-01`)).text);
+ok(kinds.includes("Приложена редакция") && !kinds.includes("decree.version"), "/proveri: no raw message key");
+// a page that does not exist says so in the HTML itself, with its own title
+for (const p of ["/no-such-page", "/no/such/page", "/akt/no-such-act", "/akt/no-such-act?den=2015-01-01", "/akt/zdvp/chl-9999", "/akt/zdvp/izmenenia/1901-1", "/nahodka/no-such-problem"]) {
+  const r = await get(p);
+  const html = visible(r.text);
+  ok(r.status === 404 && /<h1[^>]*>Тази страница не води никъде/.test(html) && /<title>Тази страница не води никъде/.test(html), `${p}: 404 with its text and title in the HTML`, `${r.status} ${html.match(/<title>[^<]*/)?.[0]} h1=${/<h1/.test(html)}`);
+}
 const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
 const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
 ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >= 2, "POST /api/v1/check-decree: every citation checked", decree.text);
 ok(decree.headers.get("cache-control") === "no-store", "check-decree: no-store");
 const bad = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: "not json" });
 ok(bad.status === 400 && typeof bad.json?.error === "string", "check-decree: malformed body is 400 {\"error\": …}", bad.status);
+const long = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "а".repeat(20001) }) });
+ok(long.status === 413 && typeof long.json?.error === "string", "check-decree: over 20 000 characters is 413", long.status);
 const search = await get(`/api/v1/search?q=${q("189з здвп")}`);
 ok(search.json?.jump?.act === "zdvp" && search.json.jump.slug === "chl-189z" && search.json.jump.url, "/api/v1/search: citation jump to чл. 189з ЗДвП", search.text);
 const words = await get(`/api/v1/search?q=${q("данък")}&limit=2&page=2`);

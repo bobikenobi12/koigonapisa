@@ -14,6 +14,7 @@
  */
 
 import type { Act, DefectKind, DvIssue, Finding, Index, Tier, Unit, Version } from "@murtvi/schema";
+import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
 import { pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
@@ -70,7 +71,7 @@ export interface CheckVerdictResult {
   type: "verdict";
   input: string;
   date: string;
-  /** The dataset's evaluation date; later days do not reflect later ДВ issues. */
+  /** The dataset's evaluation date: `date` is never after it. */
   asOf: string;
   act: CoveredAct;
   path: Seg[];
@@ -102,6 +103,7 @@ export type CheckResult =
   | { type: "uncovered"; input: string; actText: string; label: string; covered: CoveredAct[] }
   | { type: "ambiguous"; input: string; act: CoveredAct; candidates: { label: string; href: string }[] }
   | BeforeSeedResult
+  | AfterDataResult
   | CheckVerdictResult;
 
 /**
@@ -119,6 +121,19 @@ export interface BeforeSeedResult {
   /** The first day the act is known to us. */
   knownFrom: string;
   /** The provision (or the act) on the first known day. */
+  href: string;
+}
+
+/** A covered act cited on a day after the data's: later ДВ issues are not in it, so nothing is checked. */
+export interface AfterDataResult {
+  type: "after-data";
+  input: string;
+  date: string;
+  /** The data's day: the last one that can be checked. */
+  asOf: string;
+  act: CoveredAct;
+  label: string;
+  /** The provision (or the act) on the data's day. */
   href: string;
 }
 
@@ -234,13 +249,13 @@ function sourceFor(act: Act, verdict: CheckVerdict, version: Version | undefined
 }
 
 /**
- * Check a pasted citation on `date` (empty = `today`). The dataset decides what is covered;
- * nothing outside it is ever reported as in order.
+ * Check a pasted citation on `date` (empty = `today`, or the data's day when today is after it).
+ * The dataset decides what is covered; nothing outside it is ever reported as in order.
  */
 export function checkCitation(ds: CheckDataset, input: string, date: string | undefined, today: string): CheckResult {
   const text = input.trim();
   if (!text) return { type: "empty" };
-  const d = date?.trim() ? date.trim() : today;
+  const d = date?.trim() ? date.trim() : defaultDay(today, ds.index.asOf);
   if (!isIsoDate(d)) return { type: "bad-date", input: text, date: d };
   const parsed = parseCitation(text, actNames(ds));
   if (!parsed) return { type: "unparsed", input: text };
@@ -280,6 +295,18 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     };
   }
   const path = candidates[0]!;
+  if (d > ds.index.asOf) {
+    const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));
+    return {
+      type: "after-data",
+      input: text,
+      date: d,
+      asOf: ds.index.asOf,
+      act: actInfo,
+      label: pathLabel(path, short),
+      href: `/akt/${act.summary.slug}${unit ? `/${unit.slug}` : ""}`,
+    };
+  }
   const knownFrom = ds.knownFrom?.(act.summary.slug);
   if (knownFrom && d < knownFrom) {
     const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));

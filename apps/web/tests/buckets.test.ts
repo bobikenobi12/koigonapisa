@@ -61,6 +61,16 @@ describe("timing in plain words (docs/PEERS.md B)", () => {
     expect(timingText(f("z", "probable"), "bg")).toBeNull();
   });
 
+  it("never says that a provision which never existed once applied", () => {
+    for (const c of ["born-broken", "ended-after-source", "before-coverage"] as const) {
+      const s = timingText({ ...f("x", "probable"), kind: "dangling", timing: { case: c, enacted: "2011-08-05" } }, "bg")!;
+      expect(s, c).not.toMatch(/вече не е действала|е действала|е отпаднала/);
+      expect(s, c).toContain("05.08.2011");
+    }
+    // still the general sentence where it is true
+    expect(timingText({ ...f("x", "probable"), kind: "repealed", timing: { case: "ended-after-source" } }, "bg")).toContain("е действала");
+  });
+
   it("gives every finding of a certified export a timing case, a basis and a Lexifina kind", () => {
     const all = getActsLight().flatMap((a) => a.findings);
     if (!all.some((x) => x.timing)) return; // an export from before these fields
