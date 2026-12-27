@@ -2475,6 +2475,39 @@ finer pool's 174, 20 of the 463 signals): **39 of 40 and 19 of 20 carry a curren
 (13 of the 40 from this round), none false; ППЗЧРБ ПЗР § 6 (r2) and ППЗСПД ПЗР § 5, ал. 1 (r4) carry
 an „unsettled“ one, not read again.
 
+## The laws that were missing (`corpus-complete`)
+
+The question was „every law in force, or its reason“. The denominator is the census
+(`bulk census`: ДВ's contents lists since 28.1.2003) plus what the lists cannot show, a law of
+before 2003 that no later issue names in a title or an amending clause. Those were looked for
+in two other places: the citations in our own texts to laws the registry does not know, and
+the issue PDFs of 1989 – 2002 (`bulk pdf-sweep`: a law's heading at the top of a material).
+Each law added by hand is in `data/bulk/census-facts.yaml` under `laws`, with its evidence.
+
+**What each kind of gap took**
+
+| Gap | Route | Acts |
+|---|---|---|
+| ДВ's issue PDF exists, the census had not seen the law | `bulk pre2003` cut, hand-read pages where the two columns or the scan defeat it (`data/dvpdf/hand`) | ЗГРБ, ЗОКРБП, ЗУНК, ЗВСБГТП, ЗВСОИ, ЗВСМРСА, ЗАВОИ, ЗУСЗБК |
+| Promulgated before ДВ's PDFs begin | the consolidated text its authority publishes, as a seed (Decisions, 18.12.2026) | ЗС, КТК, ЗА (1988), ЗОСИ, ЗБСППМН; ППЗСПЗЗ, ППЗДвП, ППЗУПГМЖСВ |
+| No official text found | published from its amendments alone, partial | ЗДТ, ЗЛДТДПДВ, ЗЖСК |
+| ДВ has no PDF of the issue | held back | ЗДЛ (#183) |
+
+`data/bulk/coverage.jsonl` (`bulk coverage`) is a row a law: status, what its text rests on,
+why not. `data/bulk/regs-in-force.jsonl` (`bulk regs-coverage`) does it for the правилници and
+наредби. The index's `heldBack` carries the laws only: 2,500 наредби there would drown them.
+
+**Left out by definition**, so that the count can be argued with: budget laws of one year,
+ratifications, amnesties and other one-off laws, laws that only amend. Decrees with the force of
+law (Указ № 904 for petty hooliganism, Указ № 2242 for the free zones) are in force and are not
+laws: the registry has no kind for them yet.
+
+**Tables inside an article.** A table of values is read a row a line, cells between ` | `
+(`sources/dv.py`), and „таблицата се изменя така“ keeps the words before the table. The speed
+limits of чл. 21, ал. 1 ЗДвП were one run of numbers, and the steps of ДВ бр. 43/2002 and
+47/2012 that change a row, a value and a column had failed: the text said 120 km/h on a
+motorway until 2025. The recipe writes the table out after each of the two (`reads`).
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is

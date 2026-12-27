@@ -869,3 +869,15 @@ finding changed. Run 51961716696 had held ЗПИПИАОИ (a буква „(д)
 them: fixed, reprep run 51982203071).
 
 With wave 3's 38, **40 правилници за прилагане** are published.
+
+## Wave 5: the seeds, and the list of what is in force (27.12.2026)
+
+ППЗСПЗЗ, ППЗДвП and ППЗУПГМЖСВ start before ДВ's PDFs or are too far from a readable base: they
+are published from the consolidated text of their authority (МЗХ, МВР, МРРБ), as seeds. Two
+steps do not apply: ППЗСПЗЗ, ДВ бр. 93/2018, § 2 (чл. 47щ, ал. 6), and ППЗУПГМЖСВ, ДВ бр.
+12/2009, § 1 (words of the title).
+
+`data/bulk/regs-in-force.jsonl` lists every правилник, наредба, инструкция and тарифа the index
+says is in force, with whether it is published: 45 of the 59 правилници за прилагане are, and the 14 left belong
+to laws no longer in force, to decrees or a treaty, or are the same act listed twice. The
+наредби (2,544) are waves 2 and 3 above; their dates stand.
