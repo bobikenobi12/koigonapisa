@@ -1249,7 +1249,7 @@
       ],
       "example": {
         "text": "Текстът на ЗДвП на този сайт",
-        "href": "/akt/zdvp/tekst"
+        "href": "/akt/zdvp#tekst"
       },
       "sources": ["zna", "zdv"],
       "related": ["redaktsia", "dv", "nachalen-tekst"]

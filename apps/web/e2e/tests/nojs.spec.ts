@@ -221,14 +221,6 @@ test("nojs/changes-between: two days compared by a plain form", async ({ page, s
   await expect(page.locator(`main a[href^="/akt/${site.provision.act}/${site.provision.slug}"]`).first()).toBeAttached();
 });
 
-test("nojs/text-day: the full text of a chosen day by a plain form", async ({ page, site }) => {
-  await page.goto(`/akt/${site.act.slug}/tekst`);
-  const form = page.locator(`main form[action="/akt/${site.act.slug}/tekst"]`).first();
-  await form.locator("[name=den]").fill(site.actDay);
-  await form.locator('[type="submit"]').first().click();
-  await expect(page).toHaveURL(new RegExp(`den=${site.actDay}`));
-});
-
 test("nojs/act-day: an act's day can be chosen without JavaScript", async ({ page, site }) => {
   await page.goto(`/akt/${site.act.slug}`);
   const form = page.locator("main form:has([name=den])").first();

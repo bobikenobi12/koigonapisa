@@ -49,14 +49,14 @@ describe("a reference is marked as working only when something says so", () => {
   it("the reader draws an out-of-scope or unchecked reference as such, not as working", () => {
     for (const kernel of [{ scope: "outside" }, { unchecked: "x" }]) {
       const act = {
-        summary: { slug: "a" },
+        summary: { slug: "a", short: "А" },
         references: [ref(kernel)],
         findings: [],
         units: [{ slug: "chl-1", path: [{ t: "art", n: 1 }], label: "чл. 1", versions: [{ span: { from: "2000-01-01" }, status: "live", cause: { type: "enacted" }, text: "По чл. 2 от Б." }] }],
       } as unknown as Act;
-      const html = readerHtml(act, { day: ASOF, prefix: "", slug: "a", labels: { repealed: "отм.", voided: "противоконст.", state: (s) => `S:${s}` } }, ASOF);
-      expect(html).toContain("mc-ref--scope");
-      expect(html).not.toMatch(/mc-ref--ok|S:ok/);
+      const html = readerHtml(act, { day: ASOF, prefix: "", slug: "a", labels: { repealed: "отм.", voided: "противоконст.", state: (s) => `S:${s}`, tier: String, kind: String, more: String, wrote: "", original: "", seed: "", zone: String } }, ASOF);
+      expect(html).toContain("data-tone='none'");
+      expect(html).not.toMatch(/data-tone='live'/);
     }
   });
 });

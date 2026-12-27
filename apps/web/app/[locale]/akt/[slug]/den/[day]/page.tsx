@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { MissingPage } from "@/components/missing-page";
 import { routeDay } from "@/lib/act-day";
 import { ActPage, actMetadata } from "../../act-page";
 
@@ -27,7 +27,5 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ActDayPage({ params }: { params: Params }) {
   const { locale, slug, day } = await params;
   const asked = routeDay(day);
-  if (!asked) notFound();
-  // TODO(act lane): `asked.bad` is „?den=“ that is not a day: say so (`notice`)
-  return <ActPage locale={locale} slug={slug} day={asked.day} />;
+  return asked ? <ActPage locale={locale} slug={slug} day={asked.day} badDay={asked.bad} /> : <MissingPage />;
 }

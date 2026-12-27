@@ -52,7 +52,7 @@ function walkable(path) {
   const [p, q] = path.split("?");
   if (/\.(xml|txt|json|md|png|svg|ico|woff2?)$/.test(p)) return false;
   if (/opengraph-image|twitter-image/.test(p)) return false;
-  const unit = /^\/akt\/([^/]+)\/(?!tekst|izmenenia)[^?]+/.exec(p);
+  const unit = /^\/akt\/([^/]+)\/(?!izmenenia)[^?]+/.exec(p);
   if (unit) {
     const n = perActUnits.get(unit[1]) ?? 0;
     if (n >= UNITS_PER_ACT) return false;
