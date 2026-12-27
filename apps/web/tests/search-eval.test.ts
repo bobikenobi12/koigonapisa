@@ -18,7 +18,27 @@ const { cases } = JSON.parse(readFileSync(path.join(import.meta.dirname, "fixtur
 const real = !getIndex().demo;
 
 /** The least share of each kind that must pass, in percent. */
-const FLOOR: Record<string, number> = {};
+const FLOOR: Record<string, number> = {
+  topic: 78,
+  question: 65,
+  everyday: 79,
+  typo: 81,
+  inflection: 90,
+  translit: 87,
+  layout: 95,
+  citation: 98,
+  "citation-no-act": 100,
+  act: 97,
+  outside: 100,
+  phrase: 100,
+  number: 80,
+  "dv-issue": 100,
+  date: 100,
+  finding: 100,
+  instant: 92,
+  robust: 100,
+  all: 86.9,
+};
 
 describe("the evaluation set", () => {
   it("has at least 300 queries, each once, each with an expectation and a reason", () => {

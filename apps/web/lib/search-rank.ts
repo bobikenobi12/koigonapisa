@@ -51,6 +51,10 @@ const FAINT = new Set(["право", "закон", "законът", "закон
 const K1 = 1.2;
 const B = 0.75;
 const RERANK = 80;
+/**
+ * The weights, set by hand. Tuning them on the evaluation set's open queries raised those and
+ * lowered the holdout, so the tuned ones were not kept: check the holdout's rate after any change.
+ */
 export const T = { doc: 0.3, art: 1, cites: 0.1, act: 0.04, first: 1.3, need: 0.62, titled: 0.6, core: 1.12, lead: 0.5, head: 0.3, lex: 1.45, typical: 0.35, wholeAct: 0.25, near: 1.45, sib: 0.45, alt: 0.95, auto: 0.88, cover: 0.85, only: 0.2 };
 const PREFIX_TERMS = 12;
 const FAMILY_TERMS = 10;
@@ -196,6 +200,10 @@ function groupOf(index: SearchIndex, word: string, complete: boolean): Group {
       if (typo === word) typo = undefined;
     }
   }
+  if (!typo && !complete && !latin && word.length > 5 && !index.df(stem(word)))
+    // Found by its family alone, and one slip inside the word away from a form the law has:
+    // „обжалвне“. A different ending („превишени“) is a form, not a slip.
+    typo = fuzzyTerms(index, stem(word), false, 40).flatMap(([t]) => index.forms(t)).find((x) => x.slice(-2) === word.slice(-2) && editDistance(word, x, 1) === 1);
   return { terms: [...out], ...(typo ? { typo } : {}) };
 }
 
@@ -414,8 +422,11 @@ function readQuery(index: SearchIndex, q: string, prefix: boolean): Read {
     if (alts.length) out.concepts.push({ alts, weight: Math.min(12, Math.max(...alts.map((a) => weigh(a.groups)))) });
     else out.unknown++;
   }
+  // „закон“ and „кодекс“ are in every act: beside other words they say nothing and cost the most.
+  const telling = kept.some((w, i) => !inPhrase.has(i) && !GENERIC.has(stem(typos.get(w) ?? w)) && !STOP.has(w));
   kept.forEach((w, i) => {
     if (inPhrase.has(i) || w === "без" || w === "не") return;
+    if ((telling || out.concepts.length) && GENERIC.has(stem(latinWord(w) ? toCyrillic(w) : w))) return;
     const g = groupFor(w);
     if (!g.terms.length) {
       out.unknown++;

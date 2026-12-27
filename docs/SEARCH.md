@@ -21,9 +21,22 @@ One call, four groups (`lib/search-engine.ts`):
 | `findings` | the problem named by its id; the problems of the cited provision or of the act asked for; those whose explanation has the words | „189з здвп“, „ЗДвП“ |
 | `hits` | full text of every version of every provision, ranked, with highlighted snippets | „наказателно постановление“, „nakazatelno postanovlenie“, „обжалвне“ (typo), „ЗДвП глоба“ (only in ЗДвП) |
 
-Also: `understood` (the query transliterated from Latin letters), `suggestion` („Може би …?“, when
+What else a query says (`lib/search-query.ts`, read before anything is searched):
+
+| Field | What | Examples |
+|---|---|---|
+| `day` | a day beside an act or a citation: the links open the text of that day. A year or a month alone is its last day; next to plain words it stays a word | „здвп към 2015“, „чл. 5 здвп 01.02.2015“ |
+| `issue` | an issue of Държавен вестник, with the acts it changed | „ДВ бр. 55 от 2026“, „дв 55/2026“ |
+| `layout` + `understood` | typed with the other keyboard layout on (BDS, phonetic, both ways). Taken only when the query as typed has few words of the corpus and the other reading nearly only such | „kewijfxud“ → „неустойка“ |
+| `outside` | an act asked for that the corpus does not have (`not-covered`), or has held back (`held-back`, from `index.heldBack`). No other act with the same letters is opened for it | „чл. 79 ЗС“ |
+| `provisions` without `jump` | an article with no act: in the acts that have it, the codes first | „чл. 45“ |
+| `also` | the law's words searched besides an everyday one | „шофьорска книжка“ → „свидетелство за управление“ |
+
+An address of this site or a problem's id opens it.
+
+Also: `understood` (the query transliterated from Latin letters, or typed on another layout), `suggestion` („Може би …?“, when
 a word matched only with a typo), `within` (the act a query was limited to because it started or
-ended with the act's abbreviation), `top` (`jump` or `act`: what Enter opens straight away).
+ended with the act's abbreviation), `top` (`jump`, `act`, `issue` or `finding`: what Enter opens straight away).
 
 - **Citations** (`lib/search-cite.ts`) are rewritten into the form the strict parser
   (`lib/legal/citation.ts`) reads, then checked against the act's units: when the act has no such
@@ -42,13 +55,26 @@ ended with the act's abbreviation), `top` (`jump` or `act`: what Enter opens str
   in buckets by first and by second letter, so a typo in either is found.
 - **As you type** (`mode=instant`): the last word also matches every term it starts (the 12
   commonest).
-- **Ranking**: BM25 (k1 1.2, b 0.75) over stemmed terms, heading words weighing three times, a
-  completed or corrected term weighing less than an exact one; every word must match, and when
-  nothing has every word the hits with most of them come first, marked `partial`. The first 60 are
-  re-ranked on the text: words in force today first (a hit only in an earlier version ×0.7), the
-  words side by side ×1.5. Acts: abbreviation exactly (100), slug, abbreviation prefix, one typo
-  (88), abbreviation among a few words (86), then title or nickname words (50–80); curated before
-  automatic on a tie.
+- **The dictionary** (`data/search-lexicon.json`, read by `lib/search-lexicon.ts`): what people say →
+  what the law says, 179 entries. `from` (matched by stem, the longest first), `to` (phrases of the
+  law searched besides it), `acts` (ranked higher), `pin` (provisions put first although their text
+  does not have the words, for short queries only). `core` lists the codes and laws most asked for, `outside`
+  the acts the corpus does not have. Edited by hand; `tests/search-lexicon.test.ts` checks
+  that every act and pin exists and is in force and that the corpus uses the words of every `to`.
+- **Ranking** (`lib/search-rank.ts`): an article is read as a whole. A query becomes concepts (a word
+  with its forms and typos, or a dictionary entry with its alternatives); an article must cover
+  enough of them together with its chapter's headings and its act's title, so „глоба“ in ал. 1 and
+  „скорост“ in the heading count. Its provisions are then scored by BM25 (k1 1.2, b 0.75) of their
+  own text and of the article, times: how typical the topic is of the act, the act's title, how
+  often other provisions cite it; less for automatic and repealed acts, for text not in force, for
+  transitional provisions, annexes and headings. „Закон“, „кодекс“ and the like are not searched
+  beside other words. Of a provision's versions, the one that says a word
+  most counts, so ten amendments do not make it ten times more relevant. The first 80 are re-read
+  for words side by side and for headings that say the query. Quotation marks ask for the words side
+  by side. When nothing covers the whole query the closest come, marked `partial`. The weights (`T`)
+  are set by hand: tuning them on the open queries of the evaluation set raised those and lowered
+  the holdout. Acts are ranked as before: abbreviation exactly
+  (100), slug, abbreviation prefix, one typo (88), among a few words (86), title or nickname (50–80).
 
 ## The index
 
@@ -57,7 +83,8 @@ cache (`lib/data.ts`, docs/RENDERING.md): `next build` writes it into `MURTVI_CA
 Dockerfile ships that directory in the image, so a new container answers its first query without
 reading an act. Files (`lib/search-disk.ts`): `terms.json` (the sorted vocabulary, each term's
 postings range, document count and commonest written form), `postings.bin` (doc id, weight
-pairs), `lengths.bin`, `docs.bin` + `offsets.bin` (what a hit shows, every text it had) and
+pairs), `lengths.bin`, `docs.bin` + `offsets.bin` (what a hit shows, every text it had) `meta.bin` + `meta.json` (each
+provision's parent, article, whether it is in force and how often it is cited) and
 `units/<act>.json` (each act's units in document order, for citations).
 
 In memory: the term dictionary and vocabulary, document lengths and offsets, a 24 MB LRU of
@@ -126,10 +153,26 @@ On the certified export (356 acts, run [51487257482](https://github.com/bobikeno
 7–9 ms at the median and 20–50 ms at p95 over every query plain and as typed (runner to runner).
 On the site's one vCPU expect about twice that.
 
+## Quality: the evaluation set
+
+The golden set says what must never break; `apps/web/tests/fixtures/search-eval.json` says how good
+the search is: 583 queries of 18 kinds, each with the article, act or answer it should find and why
+(checked against the corpus). A topic query passes when an expected article is among the first five
+different articles. `tests/search-eval.test.ts` runs them on the certified export and fails when a
+kind falls under its floor (`FLOOR`); a floor is raised when the engine improves and never lowered.
+A third of the queries are a holdout: tune on the others, look only at the holdout's rate.
+`node bench/search-eval.ts <site> <cache dir>` (through jiti) asks a running site instead.
+
+
+The queries were written by the author of the engine, not taken from what visitors type.
+
 ## API
 
 `GET /api/v1/search?q=…&limit=20&offset=0` (or `&page=`), `&mode=instant` for as-you-type. Rate
-limit 120 a minute per client. Every item carries a `url`. Described in `/api/openapi.json` and
+limit 120 a minute per client. Filters of the hits: `act` and `kind` (repeat or commas),
+`status=in-force|historic`, `problems=1`; `group=article` gives one hit per article with `more`, and
+`inActs` the acts with most hits. A `page` past the last is the last (`page`, `pages` in the answer).
+A hit whose words are not in today's text links to a day they were in force (`?den=`). Every item carries a `url`. Described in `/api/openapi.json` and
 `/llms.txt`. Example: `/api/v1/search?q=189з+здвп`.
 
 ## Interface

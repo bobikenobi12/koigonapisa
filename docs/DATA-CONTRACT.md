@@ -252,6 +252,13 @@ to every citation in a penalty decree: `result {type: decree, date, dateSource, 
 slug, label, snippet, marks: [[start, end]], historic, url}`), `total`, `understood`,
 `suggestion`, `within`. Every item has an absolute `url`.
 
+Optional parameters: `act`, `kind` (each may repeat, or commas), `status=in-force|historic`,
+`problems=1`, `group=article`. Added fields: `page`, `pages`, `day`, `issue {year, number, date, acts}`,
+`layout`, `outside [{short, title, reason: held-back|not-covered}]`, `also`, `inActs [{act, short,
+count}]`, `findingsTotal`; on a hit `day`, `status`, `trail [{slug, label, heading}]`, `more`,
+`problems`; on a provision `status`. `top` may also be `issue` or `finding`. The `url` of a historic
+hit, and of everything when the query names a day, carries `?den=`.
+
 ## Public surfaces
 
 | Surface | URL | Returns | Cache | Limit / min |
