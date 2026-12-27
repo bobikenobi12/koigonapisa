@@ -1205,16 +1205,6 @@
       "use": "актовете, които проверяваме",
       "why": "жаргон",
       "pending": [
-<<<<<<< HEAD
-        "check.uncovered",
-        "decree.summary",
-        "decree.uncovered",
-        "decree.coverage"
-=======
-        "pages.method.p4",
-        "pages.data.releases",
-        "pages.ai.validateText"
->>>>>>> origin/redesign
       ]
     },
     {
@@ -1222,25 +1212,19 @@
       "pattern": "границ\\S* на довери",
       "use": "Какво е доказано и какво не",
       "why": "превод на „trust boundary“",
-<<<<<<< HEAD
-      "pending": ["inspector.trust", "check.trust"]
-=======
-      "pending": ["inspector.trust", "pages.method.s4", "pages.ai.lede"]
->>>>>>> origin/redesign
+      "pending": ["inspector.trust"]
     },
     {
       "id": "znamenateli",
       "pattern": "знаменател",
       "use": "колко сме проверили",
-      "why": "превод на „denominators“",
-      "pending": []
+      "why": "превод на „denominators“"
     },
     {
       "id": "izgledi",
       "pattern": "изгледи",
       "use": "раздели",
-      "why": "превод на „views“",
-      "pending": []
+      "why": "превод на „views“"
     },
     {
       "id": "bliznatsi",
@@ -1283,11 +1267,7 @@
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-<<<<<<< HEAD
-      "pending": ["finding.copyFailed", "decree.copyFailed"]
-=======
-      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed"]
->>>>>>> origin/redesign
+      "pending": ["finding.copyFailed"]
     },
     {
       "id": "saglasen",
