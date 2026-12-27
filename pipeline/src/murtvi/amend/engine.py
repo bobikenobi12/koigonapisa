@@ -2085,6 +2085,19 @@ class ActState:
                     elif op.kind in ("replace-words", "delete-words"):
                         op = replace(op, old=alt, new=new_text)
                     break
+        listed = None if hits else _in_article_list([n.text for n in scope], needle)
+        if listed and (op.kind == "insert-words" or (op.new or "").startswith("чл. ")):
+            # "след думите „чл. 34“ съюзът „и“ се заменя със запетая, а след думите „чл. 26“ се
+            # добавя „и чл. 58“" in "чл. 32 до 34 и чл. 37", "чл. 25, 26" (ДВ бр. 28/2000, §§
+            # 32 and 34 on ЗАПСМП): an article a list names by its number alone
+            step.warnings.append(f"„{needle}“ read as „{listed}“ (in a list of articles)")
+            hits = self._occurrences(scope, listed, op)
+            if op.kind == "insert-words":
+                op = replace(op, anchor=listed)
+            else:
+                head = listed[: len(listed) - len(needle) + len("чл. ")]
+                op = replace(op, old=listed, new=head + (op.new or "").removeprefix("чл. "))
+            needle = listed
         if not hits and op.kind == "replace-words" and op.new and "“" not in needle:
             # "след думата „полицай“ запетаята се заменя с „и“" in "„разследващ полицай“,
             # …" (ДВ бр. 16/2026, § 40): a quotation closes after the word; the quote stays
@@ -4328,6 +4341,24 @@ _HANDLERS = {
 }
 
 
+_FIRST_ART_RE = re.compile(r"чл\. (\d+[а-я]?)(?![а-я\d])")
+
+
+def _in_article_list(texts: list[str], needle: str) -> str | None:
+    """„чл. 34 и“ as a list of articles has it, „чл. 32 до 34 и“: from the list's „чл.“ to
+    the quoted words' end, when just one list of the texts, with nothing but articles in it,
+    names the article by its number alone."""
+    m = _FIRST_ART_RE.match(needle)
+    if m is None or not re.fullmatch(r"(?: и|,)?", needle[m.end() :]):
+        return None
+    rx = re.compile(
+        rf"чл\. \d+[а-я]?(?:(?:, | и | до | – )\d+[а-я]?)*?(?:, | и | до | – ){m[1]}"
+        rf"(?![а-я\d]){re.escape(needle[m.end() :])}"
+    )
+    found = [x[0] for t in texts for x in rx.finditer(t)]
+    return found[0] if len(found) == 1 else None
+
+
 def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     """Other spellings of quoted words the text does not have as written, each with the
     new words that go with it and why: ДВ types a space wrong, the text does not."""
@@ -4426,7 +4457,12 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     ):
         if (alt := re.sub(rx, repl, needle)) != needle:
             out.append((alt, op.new, "thousands written in words or in figures"))
-    cents = re.sub(r"(?<=\d,\d)0(?=\s+лв\.)", "", needle)
+    # "думите „от 100 до 1000 лв.“ се заменят …" in "от 100 до 1000 лева" (ДВ бр. 45/2002, § 34
+    # on ЗПРПМ чл. 84, a text of 1993), and the other way round
+    for a, b in (("лв.", "лева"), ("лева", "лв.")):
+        if (cur := re.sub(rf"(?<=\d ){re.escape(a)}$", b, needle)) != needle:
+            out.append((cur, op.new, "„лв.“ and „лева“"))
+    cents = re.sub(r"(?<=\d,\d)0(?=\s+(?:лв\.|до\s+\d))", "", needle)
     if cents != needle:
         out.append((cents, op.new, "стотинки written without the trailing zero"))
     area = re.sub(r"\b(кв|куб)\. (?=м\b)", r"\1.", needle)
