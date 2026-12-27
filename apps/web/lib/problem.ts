@@ -93,9 +93,9 @@ function stemOf(units: readonly Unit[], unit: Unit, text: string): string | unde
 /**
  * The cited provision on the day: `live` (with its text), `repealed`, `voided` or `pending`
  * (with the day it changed, the cause and the last text it had), or `never` (no version of the
- * act ever had it).
+ * act ever had it); `absent`: it was there once and no version of it is left on the day.
  */
-export type TargetState = Version["status"] | "never";
+export type TargetState = Version["status"] | "never" | "absent";
 
 export interface ProblemView {
   citing: { label: string; href: string; excerpt?: Excerpt };
@@ -153,7 +153,7 @@ export function problemView(
     target = {
       label: f.tgt.label,
       href: unitHref(f.tgt.act, f.tgt.slug),
-      state: v?.status ?? "never",
+      state: v?.status ?? "absent",
       ...(text ? { text } : {}),
       ...(stem ? { stem } : {}),
       ...(v && v.status !== "live" ? { since: v.span.from, cause: v.cause } : {}),

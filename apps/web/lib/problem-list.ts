@@ -15,7 +15,7 @@ export type TierParam = keyof typeof TIER_PARAM;
 const TIERS = Object.keys(TIER_PARAM) as TierParam[];
 const VID = Object.keys(CURATION) as CurationParam[];
 
-/** `?podredba=`: the reference that stopped working last, first; the oldest first; by act. */
+/** `?podredba=`: the reference that stopped working last, first (those from before our oldest text at the end); the oldest first; by act. */
 export const PROBLEM_ORDERS = ["novi", "stari", "akt"] as const;
 export type ProblemOrder = (typeof PROBLEM_ORDERS)[number];
 
@@ -78,11 +78,12 @@ export function filterProblems(rows: readonly ProblemRow[], f: ProblemFilter, ex
 }
 
 export function sortProblems(rows: readonly ProblemRow[], order: ProblemOrder): ProblemRow[] {
-  const day = (r: ProblemRow, none: string) => r.finding.brokenSince?.date ?? none;
+  // a reference broken before our oldest text did not break on that text's day: it is not „new“
+  const known = (r: ProblemRow) => (r.finding.timing?.case === "before-coverage" ? undefined : r.finding.brokenSince?.date);
   const id = (x: ProblemRow, y: ProblemRow) => x.finding.id.localeCompare(y.finding.id);
   return [...rows].sort((x, y) => {
     if (order === "akt") return x.act.short.localeCompare(y.act.short, "bg") || x.finding.id.localeCompare(y.finding.id, "en", { numeric: true });
-    return (order === "novi" ? day(y, "0000").localeCompare(day(x, "0000")) : day(x, "9999").localeCompare(day(y, "9999"))) || id(x, y);
+    return (order === "novi" ? (known(y) ?? "").localeCompare(known(x) ?? "") : (x.finding.brokenSince?.date ?? "9999").localeCompare(y.finding.brokenSince?.date ?? "9999")) || id(x, y);
   });
 }
 

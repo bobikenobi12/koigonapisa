@@ -110,8 +110,7 @@ picture that has two versions.) `data-theme` on any element makes that part ligh
   Проверка, За юристи**, search (⌘K, `/`), „Без съкращения“, the theme, the profile avatar. Below 1280 px
   the switch, below 1024 px the places and the theme move into the menu, a `<details>`.
 - **Footer** (`site-footer.tsx`): not an official site; everything else in three groups; the licence; the maker and the partner's lockup.
-- `lib/nav.ts` is the one list for the bar, the menu, the footer and the palette. „Проблеми“ has
-  `enabled: false` until `app/[locale]/problemi` exists: its lane drops the flag (and the line in `tests/meta.test.ts`).
+- `lib/nav.ts` is the one list for the bar, the menu, the footer and the palette.
 - Who is signed in comes from `/api/account` after load; no page reads the session. `#profil` opens the profile dialog on any page.
 - The page itself is `<main id="main">` from the layout: do not add another `main`, header or footer.
 
@@ -367,16 +366,16 @@ link from before the redo keeps working.
 | Parameter | Meaning | Values | Multi | Pages |
 |---|---|---|---|---|
 | `q` | name of the act (lists) or words (search) | text | – | /aktove, /pokritie, /tarsene |
-| `vid` | curation | `kurirani`, `avtomatichni` | yes | /aktove, /pokritie |
-| `problemi` | problems by tier | `da` (any), `yurist`, `veroyatno`, `za-proverka`, `ne` | yes | /aktove, /pokritie, /komisii (tiers only) |
-| `defekt` | kind of problem | `dangling`, `repealed`, `pending`, `ks-voided`, … (the export's kinds) | yes | /aktove, /komisii |
-| `komisia` | committee of the National Assembly | registry id | yes | /aktove, /pokritie, /komisii |
+| `vid` | curation | `kurirani`, `avtomatichni` | yes | /aktove, /problemi (curated when nothing is chosen, unless `akt` names an act), /pokritie |
+| `problemi` | problems by tier | `da` (any), `yurist`, `veroyatno`, `za-proverka`, `ne` | yes | /aktove, /pokritie, /problemi and /komisii (tiers only) |
+| `defekt` | kind of problem | `dangling`, `repealed`, `pending`, `ks-voided`, … (the export's kinds) | yes | /aktove, /problemi, /komisii |
+| `komisia` | committee of the National Assembly | registry id | yes | /aktove, /problemi, /pokritie, /komisii |
 | `tip` | kind of act | `konstitutsiya`, `kodeks`, `zakon`, `pravilnik`, `naredba`, … | yes | /aktove, /pokritie |
 | `izvor` | where the base text comes from | `dv`, `seed`, `unknown` | yes | /aktove, /pokritie |
-| `akt` | one or more acts | slug | yes | /komisii |
-| `ot`, `do` | year range (promulgation for acts; the reference stopped working, for problems) | `ГГГГ` | range | /aktove, /pokritie, /komisii |
+| `akt` | one or more acts | slug | yes | /problemi, /komisii |
+| `ot`, `do` | year range (promulgation for acts; the reference stopped working, for problems) | `ГГГГ` | range | /aktove, /problemi, /pokritie, /komisii |
 | `godina` | one year (before the redo) | `ГГГГ` | read as `ot=do=` | all three |
-| `podredba`, `red` | sort column, direction | column id; `asc`, `desc` | – | /aktove |
+| `podredba`, `red` | sort column, direction | column id; `asc`, `desc` | – | /aktove; /problemi takes `podredba` = `novi`, `stari`, `akt` |
 | `izgled` | view | `izvor`, `znamenateli`, `umishleni` | – | /pokritie |
 | `str` | page | 2… | – | lists |
 | `den` | the day the law is shown at | `ГГГГ-ММ-ДД` | – | act, provision, finding |

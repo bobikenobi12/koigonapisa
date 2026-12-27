@@ -364,6 +364,7 @@ each page's data.
 | `/akt/<slug>/tekst` | `getAct` units and versions on the day (`reader-html`) | `acts/<slug>.json` |
 | `/akt/<slug>/izmenenia[/<issue>\|/mezhdu]` | `getAct` timeline, versions by cause (`legal/changes`) | `acts/<slug>.json` (`timeline`, `versions[].cause.dv`) |
 | `/nahodka/<id>` | `getFinding`, `getAct` (source and target text), `lawyer-dossier` (target history), `opinionsFor`, range siblings, trust sentence | `findings/<id>.json`; MCP `get_finding`; `/nahodka/<id>.md` |
+| `/problemi` | `getActsLight` findings (`lib/problem-list`, shared with the API), a range once, curated acts by default | `/api/v1/findings` with the same parameters |
 | `/tarsene` | `searchEverything` | `/api/v1/search` |
 | `/proveri` | `getDataset`, `checkCitation` | `/api/v1/check`; MCP `resolve_citation` |
 | `/proveri/np`, `/proveri/np/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |

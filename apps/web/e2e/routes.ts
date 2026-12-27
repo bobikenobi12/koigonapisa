@@ -115,6 +115,7 @@ export const MISSING: { id: string; path: (d: SiteData) => string; when?: (d: Si
   { id: "changes-issue", path: (d) => `/akt/${d.act.slug}/izmenenia/1800-1` },
   { id: "changes-issue-malformed", path: (d) => `/akt/${d.act.slug}/izmenenia/nyama` },
   { id: "problem", path: () => "/nahodka/nyama-takav-problem--r1" },
+  { id: "problem-gone", path: (d) => `/nahodka/${d.act.slug}-chl-99999--r1` },
   { id: "lawyers-verify", path: () => "/za-yuristi/proverka/nyama-takav-problem--r1" },
   { id: "forum-thread", path: () => "/forum/t/nyama", when: (d) => d.features.forum },
   { id: "forum-problem", path: () => "/forum/problem/nyama-takav-problem--r1", when: (d) => d.features.forum },

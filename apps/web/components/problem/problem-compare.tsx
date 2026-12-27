@@ -44,17 +44,16 @@ export async function ProblemCompare({ f, view, srcAct, tgtAct }: { f: Finding; 
   const noun = unitNoun(f.tgt.path);
   const dv = target.cause?.dv ? `, ${unbroken(formatDv(target.cause.dv, "bg"))}` : "";
   const never = target.state === "never";
-  const gone = target.state === "repealed" || target.state === "voided";
+  const gone = target.state === "repealed" || target.state === "voided" || target.state === "absent";
   const text = !never && target.text ? latinLookalikes(target.text) : undefined;
   const shown = text ? (clipped(text) ?? text) : undefined;
-  // an article repealed as a whole keeps no words: say when, not nothing
   const stamp = (() => {
     if (f.kind === "ambiguous") return t("stamp.two");
     if (target.state === "repealed") return `${t("stamp.repealed", { g: noun.gender })}${dv}`;
     if (target.state === "voided") return `${t("stamp.voided", { g: noun.gender })}${dv}`;
     if (target.state === "pending") return t("stamp.pending", { date: target.since ? formatDate(target.since, "bg") : "" });
     if (f.kind === "misdirected") return `${t("stamp.other")}${f.brokenSince?.cause?.dv ? `, ${unbroken(formatDv(f.brokenSince.cause.dv, "bg"))}` : ""}`;
-    return t(never || f.kind === "dangling" ? "stamp.none" : "stamp.gone", { such: noun.such });
+    return never || f.kind === "dangling" ? t("stamp.none", { such: noun.such }) : `${t("stamp.gone", { such: noun.such })}${f.brokenSince?.cause?.dv ? `, ${unbroken(formatDv(f.brokenSince.cause.dv, "bg"))}` : ""}`;
   })();
   return (
     <Compare
@@ -82,7 +81,7 @@ export async function ProblemCompare({ f, view, srcAct, tgtAct }: { f: Finding; 
                 {gone ? <Strike text={shown} /> : shown}
               </LawQuote>
             ) : (
-              <p className="text-ink-2">{never ? t("never", { such: noun.such }) : t("noText")}</p>
+              <p className="text-ink-2">{never ? t("never", { such: noun.such }) : t(gone ? "noLastText" : "noText")}</p>
             )}
             {text ? <Whole text={text} more={t("whole")} /> : null}
             {never && target.href ? <p className="text-small"><TextLink look="action" href={target.href}>{t("nearest")}</TextLink></p> : null}

@@ -6,8 +6,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayScope } from "@/components/day";
 import { JsonLd } from "@/components/marks";
-import { MissingPage, missingMeta } from "@/components/missing-page";
+import { missingMeta } from "@/components/missing-page";
 import { Evidence } from "@/components/problem/evidence";
+import { MissingProblem } from "@/components/problem/missing-problem";
 import { ProblemCompare } from "@/components/problem/problem-compare";
 import { ProblemDay } from "@/components/problem/problem-day";
 import { ProblemRows } from "@/components/problem/problem-rows";
@@ -18,7 +19,6 @@ import { Icon } from "@/components/ui/icon";
 import { InForceStrip } from "@/components/ui/in-force-strip";
 import { Meta, PageHead, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
-import { TierMark } from "@/components/ui/marks";
 import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
 import { TrustBoundary } from "@/components/ui/notice";
 import { Table } from "@/components/ui/table";
@@ -92,11 +92,12 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
   const { locale, id } = await params;
   setRequestLocale(locale);
   const f = getFinding(id);
-  if (!f) return <MissingPage />;
+  if (!f) return <MissingProblem id={id} />;
   const lang = locale as Lang;
   const index = getIndex();
   const t = await getTranslations("finding");
   const tk = await getTranslations("kind");
+  const tt = await getTranslations("tier");
   const tl = await getTranslations("lawyers");
   const act = getAct(f.act)!;
   const tgtAct = f.tgt.act === f.act ? act : getAct(f.tgt.act);
@@ -158,11 +159,11 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
         <ProblemDay finding={{ kind: f.kind, brokenSince: f.brokenSince }} reference={ref ? { live: ref.live } : undefined} target={targetsFor([f])[`${f.tgt.act}/${f.tgt.slug}`]} knownFrom={knownFrom(f.act)} />
         <PageHead
           trail={<Breadcrumb items={[{ href: ACTS_CRUMB[1], label: ACTS_CRUMB[0] }, { href: `/akt/${slug}`, label: actShort }]} />}
-          title={<Words short={what} full={sentenceStart(citeWords(what))} />}
-          deck={<Words short={unbroken(why)} full={citeWords(why)} />}
+          title={<Words short={<span className="whitespace-normal">{what}</span>} full={sentenceStart(citeWords(what))} />}
+          deck={<Words short={<span className="whitespace-normal">{unbroken(why)}</span>} full={citeWords(why)} />}
         >
           <Meta>
-            <GlossaryTerm id={TIER_TERM[f.tier]}><TierMark tier={f.tier} /></GlossaryTerm>
+            <span className="k-tier"><Icon name={`t-${f.tier}`} /><GlossaryTerm id={TIER_TERM[f.tier]}>{tt(f.tier)}</GlossaryTerm></span>
             {KIND_TERM[f.kind] ? <GlossaryTerm id={KIND_TERM[f.kind]!}>{kind}</GlossaryTerm> : kind}
             {since ? (
               <span>
@@ -173,7 +174,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
           </Meta>
         </PageHead>
 
-        <div className="mt-6 grid grid-cols-1 gap-x-9 gap-y-8 lg:grid-cols-[minmax(0,2.095fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="mt-6 grid grid-cols-1 gap-x-9 gap-y-8 lg:grid-cols-[minmax(0,2.095fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_24.5rem]">
           <div>
             <ProblemCompare f={f} view={view} srcAct={act.summary} tgtAct={tgtAct?.summary} />
           </div>
@@ -234,11 +235,11 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
                 </Disclosure>
               ) : null}
             </div>
+            {range.length ? <Section id="diapazon" title={t("rangeTitle")}><p className="mb-2 text-ink-2">{t("rangeText")}</p>{list(range, short)}</Section> : null}
+            {sameTarget.length ? <Section id="sashtata" title={t("sameTitle", { label: unbroken(f.tgt.label) })}>{list(sameTarget)}</Section> : null}
           </div>
         </div>
 
-        {range.length ? <Section id="diapazon" title={t("rangeTitle")}><p className="mb-2 text-ink-2">{t("rangeText")}</p>{list(range, short)}</Section> : null}
-        {sameTarget.length ? <Section id="sashtata" title={t("sameTitle", { label: unbroken(f.tgt.label) })}>{list(sameTarget)}</Section> : null}
 
         {place && place.of > 1 ? (
           <nav aria-label={t("placeLabel", { act: actShort })} className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-5 print:hidden">
@@ -247,7 +248,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
             </p>
             <div className="flex flex-wrap gap-2.5">
               {place.prev ? <ButtonLink href={`/nahodka/${place.prev.id}`} icon="left" rel="prev">{t("prev")}</ButtonLink> : null}
-              {place.next ? <ButtonLink href={`/nahodka/${place.next.id}`} icon="right" rel="next">{t("next")}</ButtonLink> : null}
+              {place.next ? <ButtonLink href={`/nahodka/${place.next.id}`} icon="right" rel="next" className="flex-row-reverse">{t("next")}</ButtonLink> : null}
             </div>
           </nav>
         ) : null}

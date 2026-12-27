@@ -52,7 +52,8 @@ function clean(sentence: string, id: string) {
   expect(sentence, id).toMatch(/^[А-Я§„]/u);
   expect(sentence, id).toMatch(/[^.]\.$/);
   expect(sentence, id).not.toMatch(/\.\.|—| {2}|undefined|null|\{|\}/);
-  expect(sentence.replace(/Lean/g, ""), id).not.toMatch(/[A-Za-z]{2,}/);
+  // „раздел III“ is a number
+  expect(sentence.replace(/Lean|(?<![A-Za-z])[IVXLC]+(?![A-Za-z])/g, ""), id).not.toMatch(/[A-Za-z]{2,}/);
 }
 
 const all = getActsLight().flatMap((a) => a.findings);
