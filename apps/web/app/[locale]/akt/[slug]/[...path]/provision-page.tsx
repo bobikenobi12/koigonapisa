@@ -5,7 +5,6 @@ import type { Unit } from "@murtvi/schema";
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CiteBox } from "@/components/cite-box";
 import { DayScope } from "@/components/day";
 import { JsonLd } from "@/components/marks";
 import { MissingPage, missingMeta } from "@/components/missing-page";
@@ -38,7 +37,7 @@ import { refMarkAt } from "@/lib/legal/ref-mark";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { struckOn } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
-import { historyOf, neighbours } from "@/lib/provision-history";
+import { axisStart, historyOf, neighbours } from "@/lib/provision-history";
 import { isDivision, lastTextBy, plainTextOn } from "@/lib/provision-text";
 import { readerHrefOf } from "@/lib/reader-html";
 import { slugAlias } from "@/lib/slug-alias";
@@ -112,7 +111,6 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const { asOf, demo } = getIndex();
   const on = day ?? asOf;
   const date = (d: string) => formatDate(d, lang);
-  const start = knownFrom(slug) ?? firstDay(act) ?? asOf;
   const gap = dayGap(on, { asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
   const dayQuery = on === asOf ? "" : `?den=${on}`;
   const page = `/akt/${slug}/${unitSlug}`;
@@ -210,6 +208,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
     .join(", ");
   const stops = events.filter((e) => e.day <= asOf).map((e) => ({ day: e.day, label: e.cause.dv ? shortIssue(e.cause.dv) : t("cause.seed"), changed: e.parts.length }));
   const byDay = [...new Map(stops.map((s) => [s.day, s])).values()];
+  const axis = axisStart(byDay[0]?.day ?? asOf, on, asOf);
   const children = act.units.filter((u) => u.parent === unitSlug && versionAt(u, on));
   // the rows of a printed table are read in the table
   const named = children.filter((c) => !["row", "col"].includes(c.path.at(-1)!.t));
@@ -316,7 +315,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
         {byDay.length > 1 ? (
           <Band className="mt-10">
             <div id="vreme" className="scroll-mt-24">
-              <TimelineScrubber stops={byDay} from={start} asOf={asOf} path={page} day={on} />
+              <TimelineScrubber title={t("otherDay")} stops={byDay} from={byDay[0]!.day} axis={axis} asOf={asOf} path={page} day={on} />
             </div>
           </Band>
         ) : null}
@@ -340,7 +339,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
 
               <Section id="promeni" title={t("history")}>
                 {events.length > 1 ? (
-                  <History act={{ slug, short: names.short }} units={units} events={events} day={on} asOf={asOf} from={start} />
+                  <History act={{ slug, short: names.short }} units={units} events={events} day={on} asOf={asOf} from={axis} />
                 ) : (
                   <p className="py-4 text-ink-2">{events[0] ? t("neverChanged", { date: date(events[0].day), issue: events[0].cause.dv ? formatDv(events[0].cause.dv, lang) : t("cause.seed") }) : t("noText")}</p>
                 )}
@@ -348,8 +347,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
             </>
           )}
 
-          <Section id="cite" title={version || division ? t("citeTitle") : t("formats")}>
-            {version || division ? <CiteBox bare copy={false} lines={[{ label: t("citeAs"), value: citation }]} text={citation} /> : null}
+          <Section id="formati" title={t("formats")}>
             <Meta className="mt-4">
               <TextLink href={localePath(lang, `${page}.md${dayQuery}`)}>Markdown</TextLink>
               <TextLink href={`/api/v1/acts/${slug}.json`}>{t("json")}</TextLink>

@@ -359,8 +359,6 @@
     "changedParts": "Променя {count, plural, one {# място} other {# места}}.",
     "whatChanged": "Вижте какво промени броят",
     "olderChanges": "Още {count, plural, one {# по-стара промяна} other {# по-стари промени}}",
-    "citeTitle": "Цитирайте",
-    "citeAs": "Цитат",
     "citeEdition": "редакция {issue}",
     "citeState": {
       "repealed": "отменен с {issue}",
@@ -402,8 +400,10 @@
     "textOn": "Текстът към {date}",
     "otherDay": "Вижте друг ден",
     "otherActs": "Други актове",
-    "moreParts": "И още {count, plural, one {# промяна} other {# промени}}.",
-    "formats": "Други формати"
+    "moreParts": "И още {count, plural, one {# промяна} other {# промени}}",
+    "formats": "Други формати",
+    "new": "нов",
+    "seeText": "Вижте текста"
   },
   "compareVersions": {
     "from": "Сравнете текста от",
@@ -1846,7 +1846,8 @@
       "show": "Покажете",
       "back": "Върнете днес",
       "range": "Към кой ден да се покаже текстът",
-      "legend": "Всяка черта е брой на „Държавен вестник“, по-високата е променила повече."
+      "legend": "Всяка черта е брой на „Държавен вестник“, по-високата е променила повече.",
+      "since": "от {day}"
     },
     "table": {
       "sort": "Подредете"

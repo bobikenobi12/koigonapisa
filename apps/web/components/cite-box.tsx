@@ -14,19 +14,16 @@ export interface CiteLine {
 
 /**
  * „Цитирайте“ (docs/DESIGN.md „Cite box“): what a lawyer, a journalist or an AI needs to cite a
- * problem or a provision, one fact per line, and the whole as plain text to copy. `bare`: under a
- * heading of the page's own, so without a second one.
+ * problem, one fact per line, and the whole as plain text to copy.
  */
-export async function CiteBox({ lines, text, id = "cite", copy = true, bare }: { lines: CiteLine[]; text: string; id?: string; /** Off where the page already has „Копирайте цитата“. */ copy?: boolean; bare?: boolean }) {
+export async function CiteBox({ lines, text, id = "cite", copy = true }: { lines: CiteLine[]; text: string; id?: string; /** Off where the page already has „Копирайте цитата“. */ copy?: boolean }) {
   const t = await getTranslations("finding");
   const body = (
     <Card>
-      {bare && !copy ? null : (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          {bare ? null : <h2 id={`${id}-h`} className="text-item">{t("citeTitle")}</h2>}
-          {copy ? <CopyButton text={text} size="sm">{t("copyCitation")}</CopyButton> : null}
-        </div>
-      )}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 id={`${id}-h`} className="text-item">{t("citeTitle")}</h2>
+        {copy ? <CopyButton text={text} size="sm">{t("copyCitation")}</CopyButton> : null}
+      </div>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
         {lines.map((l) => (
           <div key={l.label} className="contents">
@@ -37,5 +34,5 @@ export async function CiteBox({ lines, text, id = "cite", copy = true, bare }: {
       </dl>
     </Card>
   );
-  return bare ? body : <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-20">{body}</section>;
+  return <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-20">{body}</section>;
 }
