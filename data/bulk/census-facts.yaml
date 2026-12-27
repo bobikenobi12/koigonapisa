@@ -466,9 +466,5 @@ laws:
     evidence: >-
       the issue PDF of ДВ бр. 48/1998 (28.04.1998); § 3 of its ПЗР added by ДВ бр. 91/2002, § 14;
       no repeal found
-  - title: Закон за финансово оздравяване на държавни предприятия
-    promulgated: {number: 68, year: 1996}
-    amendedBy: [{number: 155, year: 1998}]
-    evidence: >-
-      the issue PDF of ДВ бр. 68/1996 (9.08.1996); amended by ДВ бр. 155/1998, § 43; its time
-      limits are long past, but no repeal was found
+  # Not here: the Закон за финансово оздравяване на държавни предприятия (ДВ бр. 68/1996), never
+  # repealed, was in force to 30.06.1999 by its own ПЗР § 4 (ДВ бр. 155/1998, § 43).
