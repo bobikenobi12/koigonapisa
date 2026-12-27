@@ -3,15 +3,19 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { IssueRow } from "@/components/act/issue-row";
+import { RangeForm } from "@/components/act/range-form";
 import { MissingPage, missingMeta } from "@/components/missing-page";
-import { Container } from "@/components/marks";
-import { Link } from "@/i18n/navigation";
-import { getAct } from "@/lib/data";
-import { formatDate, formatDv } from "@/lib/format";
-import { issueCounts, issueKey } from "@/lib/legal/changes";
-import type { Lang } from "@/lib/trust";
-import { RangeForm } from "./range-form";
+import { ActName } from "@/components/ui/cite";
+import { PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
+import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
+import { EmptyState } from "@/components/ui/states";
+import { getAct, getAllFindings, getIndex, knownFrom } from "@/lib/data";
+import { formatDate } from "@/lib/format";
+import { issueKey, issueStats, type IssueStat } from "@/lib/legal/changes";
+import { firstDay } from "@/lib/legal/day-scope";
 import { cardImage, pageMeta } from "@/lib/meta";
+import { effectiveDays } from "@/lib/slim";
 
 export function generateStaticParams() {
   return [];
@@ -30,35 +34,62 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMeta({ title: t("listTitle", { act: act.summary.short }), description: ts("changes", { short: act.summary.short }), path: `/akt/${slug}/izmenenia`, image: cardImage(`/akt/${slug}`) });
 }
 
-/** Every ДВ issue that changed the act, newest first, each linking to its word-level diff. */
+/** This many of the newest years stand open. */
+const OPEN = 3;
+
+/** How many references, in any act, stopped working with each issue of this one. Signals are not counted: they may work. */
+function brokenBy(slug: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const f of getAllFindings()) {
+    const dv = f.brokenSince?.cause?.dv;
+    if (f.tgt.act !== slug || f.tier === "signal" || !dv) continue;
+    out.set(issueKey(dv), (out.get(issueKey(dv)) ?? 0) + 1);
+  }
+  return out;
+}
+
+/** Every ДВ issue that changed the act, newest first, by year; and any two days compared. */
 export default async function ChangesList({ params }: { params: Params }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const act = getAct(slug);
   if (!act) return <MissingPage />;
-  const lang = locale as Lang;
   const t = await getTranslations("changes");
-  const rows = issueCounts(act);
+  const { asOf } = getIndex();
+  const { short } = act.summary;
+  const stats = [...issueStats(act)].reverse();
+  const effective = effectiveDays(act);
+  const broke = brokenBy(slug);
+  const years = new Map<number, IssueStat[]>();
+  for (const s of stats) years.set(s.dv.year, [...(years.get(s.dv.year) ?? []), s]);
+  const row = (s: IssueStat) => {
+    const key = issueKey(s.dv);
+    return <IssueRow key={key} slug={slug} stat={s} from={effective[key] ?? s.dv.date} asOf={asOf} broke={broke.get(key)} />;
+  };
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <nav aria-label={t("eyebrow")} className="t-label text-text-secondary">
-        <Link href={`/akt/${slug}`} className="hover:text-text-primary">{act.summary.short}</Link> <span aria-hidden="true">/</span> {t("eyebrow")}
-      </nav>
-      <h1 className="mt-1 t-title">{t("listTitle", { act: act.summary.short })}</h1>
-      <h2 className="mt-6 t-heading">{t("betweenHeading")}</h2>
-      <RangeForm lang={lang} slug={slug} />
-      <ol className="mt-8 max-w-4xl divide-y divide-border-faint border-y border-border">
-        {rows.map((r) => (
-          <li key={issueKey(r.dv)} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr_auto] sm:items-baseline sm:gap-4">
-            <span>
-              <Link href={`/akt/${slug}/izmenenia/${issueKey(r.dv)}`} className="mc-link font-mono text-[13px] tabular font-medium">{formatDv(r.dv, lang)}</Link>
-              <span className="block font-mono text-[11px] text-text-tertiary">{formatDate(r.dv.date, lang)}</span>
-            </span>
-            <span className="text-[13.5px] text-text-secondary">{r.change}</span>
-            <span className="font-mono text-[12px] tabular text-text-tertiary">{t("count", { count: r.count })}</span>
-          </li>
-        ))}
-      </ol>
-    </Container>
+    <Wrap>
+      <PageHead
+        trail={<Breadcrumb items={[{ href: `/akt/${slug}`, label: <ActName act={act.summary} /> }]} />}
+        title={t("listTitle", { act: short })}
+        deck={stats.length ? t("listLede", { count: stats.length }) : undefined}
+      />
+      <div className="grid grid-cols-1 gap-x-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Section id="broeve" title={t("eyebrow")}>
+          {stats.length ? (
+            [...years].map(([year, list], i) => (
+              <Disclosure key={year} row open={i < OPEN} summary={year} note={t("years", { count: list.length })}>
+                <Rows tight>{list.map(row)}</Rows>
+              </Disclosure>
+            ))
+          ) : (
+            <EmptyState title={t("noIssues", { act: short })} />
+          )}
+        </Section>
+        <Section id="sravnete" title={t("betweenHeading")} className="max-lg:order-first">
+          <RangeForm action={`/akt/${slug}/izmenenia/mezhdu`} min={knownFrom(slug) ?? firstDay(act) ?? asOf} max={asOf} to={asOf} />
+          <p className="mt-3 text-small text-ink-2">{t("knownDays", { from: formatDate(knownFrom(slug) ?? firstDay(act) ?? asOf, "bg"), to: formatDate(asOf, "bg") })}</p>
+        </Section>
+      </div>
+    </Wrap>
   );
 }

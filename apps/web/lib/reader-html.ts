@@ -10,6 +10,7 @@ import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { refMarkAt } from "@/lib/legal/ref-mark";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { groupProblems, shortLabel } from "@/lib/problem";
+import { isDivision, markerOf } from "@/lib/provision-text";
 import { toneOf, type UiState } from "@/lib/ui/state";
 import { targetHrefs, targetsFor } from "@/lib/view";
 
@@ -27,8 +28,9 @@ import { targetHrefs, targetsFor } from "@/lib/view";
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;" };
 export const esc = (s: string) => s.replace(/[&<>']/g, (c) => ESC[c]!);
 
-const STRUCTURE = new Set(["part", "division", "chapter", "section"]);
 const key = (r: { act: string; slug: string }) => `${r.act}/${r.slug}`;
+
+const DIVISIONS = new Set(["part", "division", "chapter", "section"]);
 
 export type Zone = "dr" | "pr" | "zr" | "pzr" | "pdr" | "dzr" | "annex";
 
@@ -64,7 +66,7 @@ export function shownUnits(act: Pick<Act, "units">, day: string): Shown[] {
   const shown: Shown[] = [];
   for (const u of inOrder(act)) {
     const v = versionAt(u, day);
-    const structure = STRUCTURE.has(u.path.at(-1)!.t);
+    const structure = isDivision(u);
     if (structure ? !v && !u.heading : !v || v.status === "pending") continue;
     shown.push({ unit: u, structure });
   }
@@ -130,13 +132,12 @@ export function partName(p: ReaderPage, i: number): string {
   return p.heading ?? String(i + 1);
 }
 
-/** The number as the law prints it: „Чл. 5.“, „(2)“, „1.“, „а)“. Anything else keeps its label. */
-export function numberOf(u: Unit): string {
+/** The number as the law prints it: „Чл. 5.“, „(2)“, „1.“, „а)“ (lib/provision-text.ts markerOf). Anything else keeps its label. */
+export function numberOf(u: Pick<Unit, "label" | "path">): string {
+  const marker = markerOf(u.path);
+  if (marker) return marker;
   const last = bareNumber(u.label.split(", ").at(-1)!);
-  const m = /^(чл\.|§|ал\.|т\.|б\.) (.+)$/u.exec(last);
-  if (!m) return last;
-  const n = m[2]!;
-  return m[1] === "чл." ? `Чл. ${n}.` : m[1] === "§" ? `§ ${n}.` : m[1] === "ал." ? `(${n})` : m[1] === "т." ? `${n}.` : `${n.replace(/[„“]/g, "")})`;
+  return /^чл\. /u.test(last) ? `Ч${last.slice(1)}.` : /^§ /u.test(last) ? `${last}.` : last;
 }
 
 /** The diamonds of components/ui/icon.tsx (`t-*`): how sure we are of a problem. */
@@ -203,7 +204,7 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
   for (const f of act.findings) findings.set(f.reference, [...(findings.get(f.reference) ?? []), f]);
   const problems = problemsOn(act, day);
   const age = agesOf(act);
-  const depthOf = (u: Unit) => u.path.filter((s) => !STRUCTURE.has(s.t)).length - 1;
+  const depthOf = (u: Unit) => (zoneOf(u) === "annex" ? u.path.length : u.path.filter((s) => !DIVISIONS.has(s.t)).length) - 1;
   // an annex that is a table: a cell (`pril/t-5/kol-6`) is labelled by its column's name, the
   // column's own unit (`pril/kol-6`), and keeps its lines (paragraphs, values of sub-rows)
   const bySlug = new Map(act.units.map((u) => [u.slug, u]));

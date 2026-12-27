@@ -13,7 +13,7 @@ import { isIsoDate } from "./legal/timeline";
  * izmenenia, the share images, Markdown twins) read the day themselves.
  */
 const PAGE = /^\/akt\/([^/.]+)((?:\/[^/.]+)*)$/;
-const OWN = /^\/(tekst|izmenenia|den|opengraph-image|twitter-image)(\/|$)/;
+const OWN = /^\/(tekst|izmenenia|den|chast|opengraph-image|twitter-image)(\/|$)/;
 const DAY_ROUTE = /^\/akt\/([^/.]+)\/den\/([^/]+)((?:\/[^/]+)*)$/;
 
 /** The day of the day route when `?den=` is not a calendar date. */

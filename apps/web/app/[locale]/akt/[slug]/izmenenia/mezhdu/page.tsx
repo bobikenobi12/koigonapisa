@@ -4,22 +4,34 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Container } from "@/components/marks";
-import { WordDiff } from "@/components/word-diff";
-import { Link } from "@/i18n/navigation";
+import { ChangeContents } from "@/components/act/change-contents";
+import { ChangeItem } from "@/components/act/change-item";
+import { HashPage } from "@/components/act/hash-page";
+import { LawChip, LawLink } from "@/components/act/law-link";
+import { RangeForm } from "@/components/act/range-form";
+import { ActName } from "@/components/ui/cite";
+import { PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
+import { Breadcrumb, Pagination } from "@/components/ui/navigation";
+import { Notice } from "@/components/ui/notice";
+import { EmptyState } from "@/components/ui/states";
+import { DiffLegend } from "@/components/ui/word-diff";
+import { pageParam } from "@/lib/act-part";
 import { getAct, getIndex, knownFrom } from "@/lib/data";
-import { formatDate, formatDv, localePath } from "@/lib/format";
+import { formatDate, localePath } from "@/lib/format";
 import { changesBetween, issueKey, rangeOf } from "@/lib/legal/changes";
+import { firstDay } from "@/lib/legal/day-scope";
+import { isIsoDate } from "@/lib/legal/timeline";
+import { paginate } from "@/lib/list-query";
 import type { Lang } from "@/lib/trust";
-import { RangeForm } from "../range-form";
 
 /** Rendered per request: the two days come from `?ot=` and `?do=`. */
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ locale: string; slug: string }>;
-type Search = Promise<{ ot?: string | string[]; do?: string | string[] }>;
+type Search = Promise<{ ot?: string | string[]; do?: string | string[]; str?: string | string[] }>;
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+const PER_PAGE = 50;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -33,6 +45,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+const yearsBefore = (day: string, n: number) => `${Number(day.slice(0, 4)) - n}${day.slice(4).replace(/^-02-29$/, "-02-28")}`;
+
 /** What changed in an act between any two days: provision by provision, word by word. */
 export default async function ChangesBetween({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { locale, slug } = await params;
@@ -42,45 +56,80 @@ export default async function ChangesBetween({ params, searchParams }: { params:
   const lang = locale as Lang;
   const t = await getTranslations("changes");
   const q = await searchParams;
-  const [from, to] = rangeOf(one(q.ot), one(q.do), getIndex().asOf, knownFrom(slug));
-  const changes = changesBetween(act, from, to);
+  const { asOf } = getIndex();
+  const { short } = act.summary;
+  const first = knownFrom(slug) ?? firstDay(act) ?? asOf;
+  const base = `/akt/${slug}/izmenenia/mezhdu`;
+  const date = (d: string) => formatDate(d, lang);
+
+  const ot = one(q.ot);
+  const to_ = one(q.do);
+  const badFrom = ot !== undefined && !isIsoDate(ot);
+  const badTo = to_ !== undefined && !isIsoDate(to_);
+  const bad = badFrom || badTo;
+  const [from, to] = rangeOf(ot, to_, asOf, first);
+  // both days before what we know, or both after it: there is nothing to compare
+  const outside = !bad && ot && to_ && ((ot < first && to_ < first) || (ot > asOf && to_ > asOf));
+  const same = !bad && !outside && from === to;
+  const changes = bad || outside || same ? [] : changesBetween(act, from, to, false);
+  const paged = paginate(changes, pageParam(one(q.str)) ?? 1, PER_PAGE);
+  const href = (n: number) => `${base}?ot=${from}&do=${to}${n > 1 ? `&str=${n}` : ""}`;
+
+  const known = { from: date(first), to: date(asOf) };
+  const notice = bad ? undefined
+    : outside ? t("outside", known)
+    : same ? t("sameDay")
+    : (ot && ot !== from && ot !== to) || (to_ && to_ !== to && to_ !== from) ? t("clamped", known)
+    : ot && to_ && ot > to_ ? t("swapped")
+    : !ot && !to_ ? t("defaultRange")
+    : undefined;
+  const presets = [
+    { label: t("lastYear"), from: yearsBefore(asOf, 1) },
+    { label: t("last5"), from: yearsBefore(asOf, 5) },
+    { label: t("all"), from: first },
+  ].filter((p, i, all) => p.from >= first && all.findIndex((x) => x.from === p.from) === i);
+
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <nav aria-label={t("eyebrow")} className="t-label text-text-secondary">
-        <Link href={`/akt/${slug}`} className="hover:text-text-primary">{act.summary.short}</Link> <span aria-hidden="true">/</span>{" "}
-        <Link href={`/akt/${slug}/izmenenia`} className="hover:text-text-primary">{t("eyebrow")}</Link>
-      </nav>
-      <h1 className="mt-1 t-title">
-        {t("betweenTitle", { act: act.summary.short, from: formatDate(from, lang), to: formatDate(to, lang) })}
-      </h1>
-      <RangeForm lang={lang} slug={slug} from={from} to={to} />
-      <p className="mt-4 text-[13px] text-text-secondary">{t("count", { count: changes.length })}</p>
-      <p className="mt-2 max-w-3xl text-[12.5px] text-text-tertiary">{t("legend")}</p>
-      <ol className="mt-8 max-w-4xl divide-y divide-border border-y border-border">
-        {changes.map((c) => (
-          <li key={c.unit.slug} className="py-5">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <Link href={`/akt/${slug}/${c.unit.slug}?den=${to}`} className="mc-link font-medium">{c.unit.label}</Link>
-              <span className="t-meta text-text-tertiary">{t(`kind.${c.kind}`)}</span>
-            </div>
-            {c.by.length > 0 ? (
-              <p className="mt-1 text-[12.5px] text-text-secondary">
-                {c.by.map((dv, i) => (
-                  <span key={issueKey(dv)}>
-                    {i > 0 ? ", " : ""}
-                    <Link href={`/akt/${slug}/izmenenia/${issueKey(dv)}`} className="mc-link">{formatDv(dv, lang)}</Link>
-                  </span>
-                ))}
-              </p>
-            ) : null}
-            {c.kind === "repealed" || c.kind === "voided" ? (
-              c.before ? <p className="mc-text mt-2 text-[14px] text-text-tertiary line-through">{c.before}</p> : null
-            ) : (
-              <WordDiff diff={c.diff} />
-            )}
-          </li>
-        ))}
-      </ol>
-    </Container>
+    <Wrap>
+      <PageHead
+        trail={<Breadcrumb items={[{ href: `/akt/${slug}`, label: <ActName act={act.summary} /> }, { href: `/akt/${slug}/izmenenia`, label: t("eyebrow") }]} />}
+        title={bad || outside || same ? t("betweenHeading") : t("betweenTitle", { act: short, from: date(from), to: date(to) })}
+        deck={changes.length ? t("changed", { count: changes.length }) : undefined}
+      >
+        <RangeForm key={`${from}${to}${bad}`} action={base} min={first} max={asOf} from={badFrom ? undefined : (ot && !badTo && !outside && !same ? from : (ot ?? from))} to={badTo ? undefined : (to_ && !badFrom && !outside && !same ? to : (to_ ?? to))} errorFrom={badFrom ? t("badDate") : undefined} errorTo={badTo ? t("badDate") : undefined} />
+        <nav aria-label={t("presets")} className="mt-4 flex flex-wrap gap-2 print:hidden">
+          {presets.map((p) => <LawChip key={p.from} href={`${base}?ot=${p.from}&do=${asOf}`} current={!bad && from === p.from && to === asOf}>{p.label}</LawChip>)}
+        </nav>
+        {notice ? <Notice testId="notice" className="mt-5 max-w-[46rem]">{notice}</Notice> : null}
+      </PageHead>
+
+      {changes.length ? (
+        <Section id="promeni" title={t("contents")}>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <DiffLegend />
+            <p className="text-small text-ink-2">{t("legend")}</p>
+          </div>
+          <ChangeContents changes={changes} perPage={PER_PAGE} page={paged.page} href={href} label={t("contents")} />
+          <HashPage />
+          <Rows className="mt-4" testId="changes">
+            {paged.rows.map((c) => (
+              <ChangeItem
+                key={c.unit.slug}
+                label={c.unit.label}
+                slug={c.unit.slug}
+                href={`/akt/${slug}/${c.unit.slug}${to === asOf ? "" : `?den=${to}`}`}
+                kind={c.kind}
+                before={c.before}
+                after={c.after}
+                meta={c.by.map((dv) => <LawLink key={issueKey(dv)} href={`/akt/${slug}/izmenenia/${issueKey(dv)}#${c.unit.slug}`}>{`ДВ, бр. ${dv.number}/${dv.year}`}</LawLink>)}
+              />
+            ))}
+          </Rows>
+          <Pagination paged={paged} href={href} label={t("pagesLabel")} />
+        </Section>
+      ) : !bad && !outside && !same ? (
+        <div className="mt-8 max-w-[46rem]"><EmptyState icon="calendar" title={t("noChange", { from: date(from), to: date(to), act: short })} /></div>
+      ) : null}
+    </Wrap>
   );
 }

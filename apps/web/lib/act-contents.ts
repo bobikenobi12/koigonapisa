@@ -23,8 +23,6 @@ export interface ContentsNode {
   problems: Finding[];
 }
 
-const STRUCTURE = new Set(["part", "division", "chapter", "section"]);
-
 /** Problems as the headline counts them: each signal range once. */
 export const countProblems = (fs: Finding[]): number => fs.filter((f) => f.tier !== "signal").length + signalRanges(fs);
 

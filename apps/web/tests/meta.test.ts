@@ -17,7 +17,7 @@ describe("every page shares its own card (docs/DESIGN.md „Shareability“)", (
     const site = pageMeta({ title: "Т", description: "О", path: "/danni" });
     expect(site.openGraph?.images).toEqual([expect.objectContaining({ url: "/bg/opengraph-image", width: 1200, height: 630 })]);
     expect(site.twitter?.images).toEqual([expect.objectContaining({ url: "/bg/twitter-image" })]);
-    const act = pageMeta({ title: "Т", description: "О", path: "/akt/zzd/tekst", image: cardImage("/akt/zzd") });
+    const act = pageMeta({ title: "Т", description: "О", path: "/akt/zzd/izmenenia", image: cardImage("/akt/zzd") });
     expect(act.openGraph?.images).toEqual([expect.objectContaining({ url: "/bg/akt/zzd/opengraph-image" })]);
   });
 

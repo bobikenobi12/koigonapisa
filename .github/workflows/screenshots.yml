@@ -30,7 +30,7 @@ jobs:
             ["home", "/"],
             ["act", "/akt/zsv"],
             ["ranking", "/aktove"],
-            ["reader", "/akt/gpk/tekst"],
+            ["reader", "/akt/gpk"],
             ["decree-check", "/proveri/np"],
             ["committees", "/komisii"],
             ["coverage", "/pokritie"],

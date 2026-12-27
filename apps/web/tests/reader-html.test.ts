@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { actSlugs, getAct, getIndex } from "@/lib/data";
 import { inOrder } from "@/lib/legal/doc-order";
 import { versionAt } from "@/lib/legal/timeline";
+import { isDivision } from "@/lib/provision-text";
 import { esc, numberOf, PAGE_UNITS, readerHrefOf, readerHtml, readerPages, shownUnits, zoneOf, type ReaderLabels } from "@/lib/reader-html";
 
 const labels: ReaderLabels = {
@@ -34,7 +35,7 @@ describe("reader html", () => {
       const html = readerHtml(act, { day: asOf, prefix: "", slug, labels }, asOf);
       const shown = inOrder(act).filter((u) => {
         const v = versionAt(u, asOf);
-        if (["part", "division", "chapter", "section"].includes(u.path.at(-1)!.t)) return Boolean(v || u.heading);
+        if (isDivision(u)) return Boolean(v || u.heading);
         return Boolean(v && v.status !== "pending");
       });
       const ids = [...html.matchAll(/<(?:div|h3|h4) id='([^']+)'/g)].map((m) => m[1]!);
@@ -57,8 +58,13 @@ describe("reader html", () => {
   }
 
   it("prints a number as the law does", () => {
-    const u = (label: string) => ({ label }) as Parameters<typeof numberOf>[0];
-    expect(["чл. 189з", "чл. 5, ал. 2", "чл. 5, ал. 2, т. 10", "чл. 5, б. „а“", "§ 6 от ПЗР", "§ 1, т. 3 от ДР", "Приложение № 1"].map((l) => numberOf(u(l)))).toEqual(["Чл. 189з.", "(2)", "10.", "а)", "§ 6.", "3.", "Приложение № 1"]);
+    const u = (label: string, t: string, n: number, s = 0) => ({ label, path: [{ t, n, s }] }) as Parameters<typeof numberOf>[0];
+    expect(numberOf(u("чл. 189з", "art", 189, 8))).toBe("Чл. 189з.");
+    expect(numberOf(u("чл. 5, ал. 2", "para", 2))).toBe("(2)");
+    expect(numberOf(u("чл. 5, ал. 2, т. 10", "item", 10))).toBe("10.");
+    expect(numberOf(u("чл. 5, б. „а“", "letter", 1))).toBe("а)");
+    expect(numberOf(u("§ 6 от ПЗР", "sec", 6))).toBe("§ 6.");
+    expect(numberOf(u("Приложение № 1", "annex", 1))).toBe("Приложение № 1");
   });
 
   it("says once who wrote lines one after another, and again in the next article", () => {

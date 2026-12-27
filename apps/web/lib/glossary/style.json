@@ -1270,9 +1270,7 @@
         "decree.copy",
         "decree.homeCta",
         "decree.copyLink",
-        "changes.compare",
         "search.submit",
-        "reader.show",
         "committees.copy",
         "seo.proveri.title",
         "seo.proveriNp.title"
@@ -1281,10 +1279,10 @@
     },
     {
       "id": "karta-za-spodelyane",
-      "pattern": "карт\\S* за споделяне",
+      "pattern": "карт(?:а|и|ата|ите) за споделяне",
       "use": "картинка за споделяне",
       "why": "„карта“ е друго",
-      "pending": ["act.card", "pages.about.pressCards"]
+      "pending": ["pages.about.pressCards"]
     },
     {
       "id": "nespolucheno",

@@ -68,6 +68,14 @@ only with a deploy, which starts a new container).
   (`lib/act-day.ts`); the address bar keeps `?den=`, and the route asked for directly redirects
   to it. Without `?den=` the page is the export's day. Each exact day is its own entry: the page
   shows the day chosen, so days are not merged into the version that applies.
+- **The text is part of the act's page, in parts.** The page and the full-text reader are one. A
+  long act's text comes 400 provisions at a time, cut at its headings (`lib/reader-html.ts`
+  `readerPages`): `/akt/{slug}?chast=2` is rewritten to the cached route `/akt/{slug}/chast/2`
+  (`lib/act-part.ts`), `?chast=vsichki` is all of it, for „find in page“ and for printing.
+  A part is 60–300 KB of HTML (8–50 KB compressed), whatever the size of the act: ЗДвП has 5,
+  КСО 10. The text and the contents are one HTML string each, so React hydrates two nodes, not
+  thousands. `/akt/{slug}/tekst` answers 308. A long list of changes in one ДВ issue is cut the
+  same way (`?str=2` → `/izmenenia/{issue}/str/2`).
 - **Memory only, bounded.** `cacheMaxMemorySize` is `MURTVI_PAGE_CACHE_MB` (default 160 MB,
   counted as HTML characters plus RSC bytes, so up to about twice that in RSS) and
   `experimental.isrFlushToDisk` is off: nothing is written to the container's disk, where

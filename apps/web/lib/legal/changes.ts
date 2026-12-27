@@ -178,6 +178,13 @@ function findDv(act: Act, dv: { year: number; number: number }): DvIssue | undef
   return undefined;
 }
 
+/** The article a changed provision is in: „чл. 5, ал. 2“ → „чл. 5“, „§ 1, т. 3 от ДР“ → „§ 1 от ДР“. */
+export function articleOf(unit: Pick<Unit, "label">): string {
+  const [first, ...rest] = unit.label.split(", ");
+  const zone = rest.length ? / от (?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР)$/u.exec(unit.label)?.[0] : undefined;
+  return `${first}${zone ?? ""}`;
+}
+
 export interface RangeChange extends Omit<UnitChange, "by" | "from"> {
   /** The ДВ issues whose versions took effect in (from, to], oldest first. */
   by: DvIssue[];
