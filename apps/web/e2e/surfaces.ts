@@ -112,6 +112,8 @@ const approval = (ref: string) => sealed({ id: "L-00000000d1", route: "advocate"
 
 const forum = (d: SiteData) => d.features.forum;
 const support = (d: SiteData) => d.features.support;
+/** The runner's keys are not real: its server gets no answer from Stripe, and the browser asks the stand-in. */
+const RETURN = "/podkrepa/blagodarim?payment_intent=pi_e2e&payment_intent_client_secret=pi_e2e_secret_e2e";
 const thread = `/forum/t/${THREAD}`;
 
 export const SURFACES: Surface[] = [
@@ -232,6 +234,9 @@ export const SURFACES: Surface[] = [
   { id: "support-unknown", page: "podkrepa", what: "a payment nobody knows about yet", when: support, reach: async (page) => { await donate(page, { confirm: "lost", retrieve: "lost" }); await expect(page.getByTestId("payment-unknown")).toBeVisible({ timeout: 15_000 }); } },
   { id: "support-done", page: "podkrepa", what: "thanks for a monthly donation", when: support, reach: async (page) => { await donate(page, {}, true); await expect(page.getByTestId("donate-done")).toBeVisible(); } },
   { id: "support-nojs", page: "podkrepa", what: "the donation page without JavaScript", nojs: true, when: support, reach: go("/podkrepa") },
+  { id: "support-return-done", page: "podkrepa/blagodarim", what: "back from the bank: paid", local: true, when: support, reach: async (page) => { await stubStripe(page, { retrieve: "succeeded" }); await open(page, RETURN); await expect(page.getByTestId("donate-done")).toBeVisible(); } },
+  { id: "support-return-processing", page: "podkrepa/blagodarim", what: "back from the bank: the bank is not ready", local: true, when: support, reach: async (page) => { await stubStripe(page, { retrieve: "processing" }); await open(page, RETURN); await expect(page.getByTestId("donate-done")).toBeVisible(); } },
+  { id: "support-return-failed", page: "podkrepa/blagodarim", what: "back from the bank: not paid", local: true, when: support, reach: async (page) => { await stubStripe(page, { retrieve: "requires_payment_method" }); await open(page, RETURN); await expect(page.getByTestId("donate-failed")).toBeVisible(); } },
   { id: "support-stop-confirm", page: "podkrepa/sprete", what: "stopping a monthly donation", local: true, when: (d) => d.features.stop, reach: (page) => open(page, `/podkrepa/sprete?t=${stopToken()}`) },
   { id: "support-stop-sent", page: "podkrepa/sprete", what: "the letter that stops a donation is sent", when: (d) => d.features.stop, reach: async (page) => { await page.route("**/api/donate/cancel", (route) => route.fulfill({ json: { ok: true } })); await open(page, "/podkrepa/sprete"); await email(page).fill("proba@example.invalid"); await send(page).click(); await expect(page.getByTestId("stop-sent")).toBeVisible(); } },
   // --- reading ---

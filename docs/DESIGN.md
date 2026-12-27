@@ -478,7 +478,7 @@ The card form is the site's own, not a Stripe page: no redirect to Stripe Checko
 3. „Имейл за разписката“.
 4. „Карта“: Stripe's Payment Element (card, Apple Pay, Google Pay; never Link: card only on both
    sides, `allowed_payment_method_types` and the subscription's `payment_method_types`,
-   `lib/donate-elements.ts`), themed from the site's tokens and again when the reader switches between
+   `lib/donate-elements.ts`), themed from the site's tokens (`cardAppearance`: the same border, ring, label and error as `Field`) and again when the reader switches between
    light and dark; Sofia Sans served from `/api/donate/font/sofia-sans.woff2` (Stripe's frame cannot
    see the page's fonts).
 5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“), and under it who gets the
@@ -493,7 +493,7 @@ the form taken down.
 | They did not come in 10 s | The error, what may block them, „Опитайте отново“, GitHub |
 | Amount or e-mail refused | The words under that field, which takes the focus |
 | Offline, 429, 5xx before the payment | The error with „Картата не е таксувана“; 429 counts the seconds |
-| Card declined | The bank's words under the card; the form and the same payment stay |
+| Card declined | Why, beside the field (Stripe's frame) or under the card, once, and „Картата не е таксувана“; the form and the same payment stay |
 | Outcome unknown | Only „Проверете плащането“, never a second payment; a reload comes back here (`lib/donate-draft.ts`) |
 | Bank still processing | „Банката още обработва плащането“, no thanks yet |
 | Paid | Thanks with the amount, the plan and the e-mail; monthly: how to stop |
@@ -503,10 +503,12 @@ freely. On submit Stripe checks the fields, then `POST /api/donate/intent` creat
 (once) or a Customer and an incomplete Subscription priced inline against the product
 `koigonapisa-donation-monthly` (monthly), and the browser confirms it with `redirect: "if_required"`.
 Success shows inline; 3-D Secure or a redirect-based method returns to
-`/podkrepa/blagodarim?redirect_status=…`, which asks Stripe itself and drops the secret from the address; opened by hand
-it leads to `/podkrepa`. Card data never reaches our server (PCI SAQ-A). The API
+`/podkrepa/blagodarim`, where the server asks Stripe about the payment in the address (never trusting
+`redirect_status`) and the secret is dropped from the address; without a payment it leads to `/podkrepa`. Card data never reaches our server (PCI SAQ-A). The API
 checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
 logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
+The receipt: a one-off payment and the first monthly one carry `receipt_email`, so Stripe mails it in live
+mode; for the next months „Successful payments“ must be on in the Stripe account's customer e-mails.
 „Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
 
 Stopping a monthly donation is on the site too, never Stripe's hosted portal (`lib/donate-cancel.ts`):
@@ -516,7 +518,7 @@ address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, o
 some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
 sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
 subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
-at the end of the paid month. The page first shows the amount, since when and until when it is paid. It
+at the end of the paid month (at once when the last payment failed, and its open invoice is voided, so Stripe cannot charge it later). The page first shows the amount, since when and until when it is paid. It
 needs Stripe's secret key, SES and a sealing secret, not the card form.
 
 ## Decisions

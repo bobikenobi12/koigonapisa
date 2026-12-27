@@ -8,7 +8,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { DonateForm } from "@/components/support/donate-form";
 import { DONATE_KEYS, STOP_KEYS, pick } from "@/components/support/labels";
 import { parseDraft } from "@/lib/donate-draft";
-import { PAYMENT_ELEMENT_OPTIONS, elementsOptions, mountPaymentElement } from "@/lib/donate-elements";
+import { PAYMENT_ELEMENT_OPTIONS, cardAppearance, elementsOptions, mountPaymentElement } from "@/lib/donate-elements";
 import bg from "@/messages/bg.json";
 
 // next-intl's links need Next's router
@@ -47,6 +47,14 @@ describe("the Payment Element's set-up", () => {
     expect(o).toMatchObject({ mode: "payment", currency: "eur", locale: "bg" });
     expect(PAYMENT_ELEMENT_OPTIONS.wallets).toEqual({ applePay: "auto", googlePay: "auto", link: "never" });
     expect(PAYMENT_ELEMENT_OPTIONS.fields).toEqual({ billingDetails: { email: "never" } });
+  });
+
+  it("draws the fields as the site does, in colours Stripe's frame can read", () => {
+    const a = cardAppearance((t) => (t === "--focus" ? "#1b4cae" : t === "--red" ? "#c0141b" : "#14171c"));
+    expect(a.rules![".Input:focus"]).toEqual({ border: "1px solid #1b4cae", boxShadow: "0 0 0 3px rgba(27, 76, 174, 0.45)" });
+    expect(a.rules![".Input:hover:focus"]).toEqual(a.rules![".Input:focus"]);
+    expect(a.rules![".Input--invalid:hover"]).toEqual(a.rules![".Input--invalid"]);
+    expect(JSON.stringify(a)).not.toMatch(/var\(|color-mix/);
   });
 
   it("mounts a fresh element on every round, so „Дарете отново“ gets a working card field", () => {

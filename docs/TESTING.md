@@ -35,6 +35,11 @@ Every page, address and state, with its test ids: [SITE-MAP.md](SITE-MAP.md), ge
 | `accounts` | passkey, profile, forum thread (only on the runner's own site: it writes) |
 | `visual` | pictures of every page, light and dark, 1440 and 390 px |
 
+Everywhere here Stripe is a stand-in (`e2e/mocks.ts`). The real card fields are walked by `stripe-e2e.yml`
+(`stripe-live-sandbox.spec.ts`, projects `stripe-desktop` and `stripe-phone`): Stripe's sandbox, its test
+cards, 3-D Secure, a lost answer, the monthly donation and its stop, each checked in Stripe's API. It runs
+when the donation's code changes on a `redesign*` branch; the artifact `stripe-shots` has the pictures.
+
 ## Pictures while building
 
 `preview.yml` builds a branch and photographs the pages of `e2e/routes.ts` and the states of `e2e/surfaces.ts`

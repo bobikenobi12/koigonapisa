@@ -88,6 +88,14 @@ build is told as an argument (default `1`). If GitHub Sponsors is taken down on 
 `gh variable set SUPPORT_GITHUB_SPONSORS --body 0`; neither the variable nor the date needs a new build,
 the server corrects its pages by itself.
 
+### In the live Stripe account, before 1 January (the owner)
+
+- [ ] When `STRIPE_SECRET_KEY` on production is a restricted key (`rk_live_…`): it also needs **Invoices: write**,
+      besides PaymentIntents, Customers, Subscriptions, Products and Prices.
+- [ ] Settings → Customer emails: turn on „Successful payments“, so that whoever gives gets a receipt.
+- [ ] Settings → Payment method domains: add `koigonapisa.bg`.
+- [ ] After the form opens: one small real donation from `/podkrepa`, see it in the dashboard, then refund it.
+
 ## Old addresses
 
 `scripts/check-old-urls.mjs` asks a build for the addresses in the live sitemap: 200, or one 308 to a
