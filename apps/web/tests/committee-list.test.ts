@@ -3,8 +3,9 @@
 
 import { describe, expect, it } from "vitest";
 import { COMMITTEES } from "@/lib/committees";
-import { committeeLists, committeeMarkdown } from "@/lib/committee-list";
+import { committeeLists, committeeMarkdown, committeeRows, rowsByAct } from "@/lib/committee-list";
 import { getActsLight } from "@/lib/data";
+import { digestEntries } from "@/lib/digest";
 
 describe("committee cleanup lists (#70)", () => {
   const acts = getActsLight();
@@ -39,5 +40,29 @@ describe("committee cleanup lists (#70)", () => {
     expect(md.split("\n").filter((s) => s.startsWith("- "))).toHaveLength(l.total);
     expect(md.match(/\/nahodka\//g)).toHaveLength(l.total);
     expect(md).toContain("не правен съвет");
+    expect(md).not.toContain("—");
+    expect(committeeMarkdown(l, "bg", "2026-12-14", (k) => k, "ot=2015")).toContain(`?komisia=${l.id}&ot=2015`);
+  });
+
+  it("says „поне от“ where our history of the cited text starts later", () => {
+    const l = lists.find((x) => x.total > 0)!;
+    const f = l.acts.find((a) => a.breaks.length)!.breaks[0]!;
+    const of = (timing: unknown) => committeeMarkdown({ ...l, acts: [{ ...l.acts[0]!, breaks: [{ ...f, timing } as typeof f] }] }, "bg", "2026-12-14", (k) => k);
+    expect(of({ case: "before-coverage" })).toContain("не работи поне от");
+    expect(of(undefined)).toContain("не работи от");
+  });
+
+  it("the digest of a committee holds every problem of its list, however many ДВ issues there are", () => {
+    for (const l of lists) {
+      const e = digestEntries(acts as never, "bg", { only: new Set(l.acts.map((a) => a.slug)), limit: 5, keepProblems: true });
+      expect(e.filter((x) => x.kind === "finding"), l.name).toHaveLength(l.total);
+    }
+  });
+
+  it("groups the rows by act without losing one", () => {
+    const rows = committeeRows(lists);
+    const groups = rowsByAct(rows);
+    expect(groups.flatMap((g) => g.rows)).toHaveLength(rows.length);
+    expect(groups.map((g) => g.rows.length)).toEqual([...groups.map((g) => g.rows.length)].sort((a, b) => b - a));
   });
 });

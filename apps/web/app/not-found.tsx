@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteMark } from "@/components/site-mark";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 
 export const metadata: Metadata = { title: "Тази страница не води никъде · Кой го написа?", robots: { index: false } };
@@ -16,7 +17,7 @@ export default function GlobalNotFound() {
       </head>
       <body>
         <main>
-          <Link className="b" href="/">Кой го написа<i>?</i></Link>
+          <Link className="b" href="/"><SiteMark className="" /><span>Кой го написа?</span></Link>
           <h1>Тази страница не води никъде</h1>
           <p>
             Проверете адреса или <Link href="/tarsene">потърсете закона</Link>.

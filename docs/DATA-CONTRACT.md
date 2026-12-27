@@ -242,7 +242,8 @@ The lead committee of the National Assembly for an act, from parliament.bg
 (`data/registry/committees.json`). `/api/v1/digest?committees` →
 `{assembly: "52-ро Народно събрание", committees: {<id>: {name, url, assembly, current}}, acts:
 {<slug>: {committee: <id>, evidence: string[]}}}`. In lists: `committee` on act items and the
-`komisia=<id>` filter. Page: `/komisii`.
+`komisia=<id>` filter. Page: `/komisii`. A committee's digest (`digest?committee=<id>`) holds every
+problem of its acts; the cap of 500 entries cuts only the oldest ДВ issues.
 
 ### Coverage
 
