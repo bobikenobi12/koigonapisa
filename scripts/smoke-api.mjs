@@ -124,6 +124,10 @@ ok(past.status === 200 && past.text.includes('/akt/zdvp/tekst?den=2010-01-01') &
 const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "");
 const voidedPage = visible((await get("/akt/zdvp/chl-189/al-13")).text);
 ok(voidedPage.includes('data-struck="voided"') && voidedPage.includes("обявен е за противоконституционен") && !/Не открихме проблем/.test(voidedPage), "чл. 189, ал. 13 ЗДвП: the page says the text is void, not that it has no problem");
+const farPage = visible((await get(`/tarsene?q=${q("срок за обжалване")}&page=9999`)).text);
+ok(/aria-current="page"/.test(farPage) && !/199961|9999 от/.test(farPage), "/tarsene?page=9999 shows the last page");
+const kinds = visible((await get(`/proveri?q=${q("чл. 45 ЗЗД")}&den=2024-01-01`)).text);
+ok(kinds.includes("Приложена редакция") && !kinds.includes("decree.version"), "/proveri: no raw message key");
 const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
 const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
 ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >= 2, "POST /api/v1/check-decree: every citation checked", decree.text);
