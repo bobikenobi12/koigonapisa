@@ -53,13 +53,14 @@ jobs:
           for (const dpr of [1, 2]) for (const scheme of ["light", "dark"]) {
             const c = await b.newContext({ viewport: { width: 760, height: 92 }, colorScheme: scheme, deviceScaleFactor: dpr });
             const p = await c.newPage(); const d = scheme === "dark";
-            await p.route(B + "/__tab", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: `<style>body{margin:0;background:${d ? "#202124" : "#dee1e6"};font:12px system-ui,sans-serif;color:${d ? "#e8eaed" : "#202124"}}.s{display:flex;height:42px;align-items:end;padding-left:12px}.t{width:200px;height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box;white-space:nowrap;overflow:hidden}.on{background:${d ? "#35363a" : "#fff"};border-radius:8px 8px 0 0}.o{height:50px;background:${d ? "#35363a" : "#fff"};display:flex;align-items:center;gap:24px;padding-left:24px}i{width:16px;height:16px;border-radius:4px;background:#5f8dee;flex:none}</style><div class=s><div class=t><i></i>Поща</div><div class="t on"><img src="/icon.svg" width=16 height=16>ЗДвП · Кой го написа?</div><div class=t><img src="/icon.svg" width=16 height=16>Кой го написа?</div></div><div class=o><img src="/icon.svg" width=16 height=16><img src="/icon.svg" width=32 height=32><img src="/favicon.ico" width=16 height=16><img src="/favicon.ico" width=32 height=32></div>` }));
-            await p.goto(B + "/__tab", { waitUntil: "networkidle" });
+            await p.route(B + "/__tab", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: `<style>body{margin:0;background:${d ? "#202124" : "#dee1e6"};font:12px system-ui,sans-serif;color:${d ? "#e8eaed" : "#202124"}}.s{display:flex;height:42px;align-items:end;padding-left:12px}.t{width:200px;height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box;white-space:nowrap;overflow:hidden}.on{background:${d ? "#35363a" : "#fff"};border-radius:8px 8px 0 0}.o{height:50px;background:${d ? "#35363a" : "#fff"};display:flex;align-items:center;gap:24px;padding-left:24px}i{width:16px;height:16px;border-radius:4px;background:#5f8dee;flex:none}</style><div class=s><div class=t><i></i>Поща</div><div class="t on"><img src="/icon.svg" width=16 height=16>ЗДвП · Кой го написа?</div><div class=t><img src="/icon.svg" width=16 height=16>Кой го написа?</div></div><div class=o><img src="/icon.svg" width=16 height=16><img src="/icon.svg" width=32 height=32><img src="/ico" width=16 height=16><img src="/ico" width=32 height=32></div>` }));
+            await p.route(B + "/ico", async (r) => r.fulfill({ contentType: "image/x-icon", body: Buffer.from(await (await fetch(B + "/favicon.ico")).arrayBuffer()) })); await p.goto(B + "/__tab", { waitUntil: "networkidle" });
             await p.screenshot({ path: `${out}/tab-${scheme}-${dpr}x.png` });
             await c.close();
           }
           await b.close();
           JS
+          curl -s http://localhost:3020/favicon.ico | cmp - apps/web/app/favicon.ico && echo "ICO same bytes"
           cd apps/web && node shots.mjs
       - uses: actions/upload-artifact@v4
         if: always()
