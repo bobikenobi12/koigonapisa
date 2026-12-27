@@ -698,7 +698,8 @@ class ActState:
                 path=u.path,
                 # a cell of an annex's table keeps its lines (paragraphs, the values of its
                 # sub-rows) apart
-                text="\n".join(u.text_lines) if u.path and u.path[-1].t == "col"
+                text="\n".join(u.text_lines)
+                if u.path and u.path[-1].t == "col"
                 else join_lines(u.text_lines),
                 heading=u.heading,
                 lineage=st._fresh(),
