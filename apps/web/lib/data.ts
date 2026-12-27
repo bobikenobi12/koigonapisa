@@ -34,7 +34,6 @@ import { Lru } from "./lru";
 import type { SearchIndex } from "./search";
 import { searchAll, type EngineOptions, type EngineResult } from "./search-engine";
 import { openSearchIndex, SearchIndexWriter } from "./search-disk";
-import { pickLatest } from "./latest";
 import {
   Act as ActSchema,
   Graph as GraphSchema,
@@ -475,11 +474,6 @@ export function automaticActs(): Set<string> {
 export function curatedFindings(): Finding[] {
   const auto = automaticActs();
   return getAllFindings().filter((f) => !auto.has(f.act));
-}
-
-/** The latest breaks in curated acts, „Вероятно“ first, at most two per act (lib/latest.ts). */
-export function latestBreaks(limit = 5): Finding[] {
-  return pickLatest(curatedFindings(), limit, 2);
 }
 
 export function actShort(slug: string): string {

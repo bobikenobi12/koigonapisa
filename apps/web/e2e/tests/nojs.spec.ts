@@ -180,6 +180,14 @@ test("nojs/search: the home search opens the results, page by page", async ({ pa
   await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
 });
 
+test("nojs/not-found: the page that does not exist still searches", async ({ page }) => {
+  expect((await page.goto("/nyama-takava-stranitsa"))?.status()).toBe(404);
+  await hooks.searchForm(page).locator("[name=q]").fill(WORDS);
+  await hooks.searchForm(page).locator('[type="submit"]').click();
+  await expect(page).toHaveURL(/\/tarsene\?q=/);
+  await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
+});
+
 test("nojs/search-citation: a citation in the search opens the provision", async ({ page, site }) => {
   await page.goto("/tarsene");
   await hooks.searchForm(page).locator("[name=q]").fill(citation(site));

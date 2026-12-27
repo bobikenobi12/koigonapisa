@@ -223,16 +223,19 @@ describe("share card content", async () => {
   const { cardContent } = await import("@/lib/og-card");
   const findings = ds.acts.flatMap((a) => a.findings);
 
-  it("carries the Bulgarian claim, tier, kind, blame and permalink; demo cards say demo", () => {
+  it("carries the Bulgarian claim, tier, kind, day and permalink; demo cards say demo", () => {
     for (const f of findings) {
       const c = cardContent(f, true);
-      expect(c.claim.replace(/\u00a0/g, " ")).toBe(plainFinding(f, "bg").what);
-      expect(c.claim).not.toMatch(/(чл|ал)\. \d/);
+      expect(c.claim).toMatch(/\p{L}$/u);
+      // „чл. 5“ never breaks over two lines
+      expect(c.from + c.to).not.toMatch(/(чл|ал)\. \d/);
+      expect(c.from.replace(/\u00a0/g, " ")).toBe(f.src.label);
       expect(c.tierLabel).toMatch(/Потвърдено от юрист|Вероятно|За проверка/);
       expect(c.kind).toBeTruthy();
       expect(c.permalink).toMatch(new RegExp(`/nahodka/${f.id}$`));
       expect(c.demo).toBe(true);
-      if (f.brokenSince?.cause?.dv) expect(c.blame).toMatch(/^Не работи от ДВ, бр\. \d+ от \d{4} г\.$/);
+      // a day, not an issue of ДВ, and „поне“ where only the start of our history is known
+      if (f.brokenSince) expect(c.blame).toMatch(f.timing?.case === "before-coverage" ? /^Не работи поне от \d\d\.\d\d\.\d{4}$/ : /^Не работи от \d\d\.\d\d\.\d{4}$/);
     }
     expect(cardContent(findings[0]!, false).demo).toBe(false);
   });
