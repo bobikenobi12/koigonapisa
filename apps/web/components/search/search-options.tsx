@@ -3,161 +3,172 @@
 
 "use client";
 
-import { AlertCircle, Clock, CornerDownLeft, FileText, Hash, Search, SquareArrowOutUpRight, TextSearch } from "lucide-react";
-import type { ReactNode } from "react";
-import type { InstantResult } from "./use-search";
+import type { MouseEvent, ReactNode } from "react";
+import { cx } from "@/components/ui/cx";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { Badge, StateMark, TierMark } from "@/components/ui/marks";
+import { formatDate } from "@/lib/format";
+import { UI_STATES, type UiState } from "@/lib/ui/state";
+import { issueHref, lawHref } from "./address";
+import { HitName, Marked } from "./marked";
+import { plainClick } from "./search-frame";
+import type { Hit, InstantResult } from "./use-search";
+import type { Say } from "./use-search-box";
 
-/** A message lookup: next-intl's `t` for nav.palette. */
-export type Say = (key: string, values?: Record<string, string>) => string;
-
-export type OptionGroup = "recent" | "provisions" | "acts" | "findings" | "texts" | "pages" | "all";
+export type OptionGroup = "recent" | "jump" | "near" | "which" | "issue" | "acts" | "findings" | "texts" | "also" | "pages" | "all";
 
 export interface SearchOption {
   id: string;
   group: OptionGroup;
-  label: string;
+  icon: IconName;
+  /** A name, or a citation (its long form is shown with „Без съкращения“). */
+  title: string | { label: string; short: string };
+  /** After the name, on its line. */
+  heading?: string;
+  /** Under the name: the text. */
   detail?: string;
-  /** `[start, end)` of matched words in `detail`. */
+  /** `[start, end)` of the searched words in `detail`. */
   marks?: [number, number][];
+  /** Drawn large: the one thing the query names. */
+  lead?: boolean;
+  state?: UiState;
+  tier?: "proven" | "probable" | "signal";
   badge?: string;
+  /** „В текста към 01.02.2012“: the words are only in an old text. */
+  note?: string;
+  /** The name is what was typed. */
+  exact?: boolean;
   /** Where choosing it goes; without one, choosing it puts `fill` into the field. */
   href?: string;
   fill?: string;
 }
 
-/** Text with its matched words marked (a grayscale highlight: weight and a sunken fill). */
-export function Marked({ text, marks }: { text: string; marks?: [number, number][] }): ReactNode {
-  if (!marks?.length) return text;
-  const out: ReactNode[] = [];
-  let at = 0;
-  for (const [a, b] of marks) {
-    if (a < at) continue;
-    if (a > at) out.push(text.slice(at, a));
-    out.push(
-      <mark key={a} className="rounded-[2px] bg-surface-sunken px-px font-medium text-text-primary">
-        {text.slice(a, b)}
-      </mark>,
-    );
-    at = b;
-  }
-  out.push(text.slice(at));
-  return out;
-}
+/** The state of a provision that is not in force today; a word nobody knows is not shown. */
+export const hitState = (status?: string): UiState | undefined => UI_STATES.find((s) => s === status && s !== "live");
 
-export const searchHref = (q: string) => `/tarsene?${new URLSearchParams({ q: q.trim() })}`;
-
-/** The options for an instant result, grouped and in the order they are shown. */
-export function optionsOf(r: InstantResult | null, q: string, t: Say, tier: (k: string) => string): SearchOption[] {
+/** The options for an answer, exact things first (docs/SEARCH.md „Interface“). */
+export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
+  if (!r) return [];
   const out: SearchOption[] = [];
-  if (!r) return out;
-  // the day the query names („чл. 5 здвп към 2015“)
-  const den = r.day ? `?den=${r.day}` : "";
-  for (const p of r.provisions) {
-    const isJump = r.jump && p.slug === r.jump.slug && p.act === r.jump.act;
-    out.push({ id: `p:${p.act}/${p.slug}`, group: "provisions", label: isJump ? r.jump!.label : `${p.short}, ${p.label}`, detail: p.heading ?? p.text, href: `/akt/${p.act}/${p.slug}${den}` });
-  }
-  if (r.jump && !r.provisions.length) out.push({ id: "jump", group: "provisions", label: r.jump.label, detail: r.jump.heading, href: `/akt/${r.jump.act}/${r.jump.slug}${den}` });
-  for (const a of r.acts) out.push({ id: `a:${a.slug}`, group: "acts", label: a.short, detail: a.title, href: `/akt/${a.slug}${den}`, ...(a.automatic ? { badge: t("automatic") } : {}) });
-  for (const f of r.findings) out.push({ id: `f:${f.id}`, group: "findings", label: f.label, badge: tier(f.tier), href: `/nahodka/${f.id}` });
-  for (const h of r.hits) out.push({ id: `h:${h.act}/${h.slug}`, group: "texts", label: `${h.short}, ${h.label}`, detail: h.snippet, marks: h.marks, href: `/akt/${h.act}/${h.slug}${h.day ? `?den=${h.day}` : ""}`, ...(h.historic ? { badge: t("historic") } : {}) });
-  if (q.trim()) out.push({ id: "all", group: "all", label: t("text", { q: q.trim() }), detail: r.total ? String(r.total) : undefined, href: searchHref(q) });
+  const { jump, day } = r;
+  const provision = (p: InstantResult["provisions"][number], group: OptionGroup): SearchOption => {
+    // the status is today's: on another day it would mislead
+    const state = day ? undefined : hitState(p.status);
+    return { id: `p:${p.act}/${p.slug}`, group, icon: "doc", title: { label: p.label, short: p.short }, href: lawHref(p.act, p.slug, day), ...(p.heading ? { heading: p.heading } : {}), ...(p.text ? { detail: p.text } : {}), ...(state ? { state } : {}) };
+  };
+  if (jump) {
+    const at = r.provisions.find((p) => p.act === jump.act && p.slug === jump.slug);
+    if (at) out.push({ ...provision(at, "jump"), lead: true, ...(day || at.status ? {} : { state: "live" as const }) });
+    // the act has nothing close to it: only the act can be opened
+    else if (!jump.exact) out.push({ id: `a:${jump.act}`, group: "jump", icon: "book", title: t("openAct"), detail: t("missing", { label: jump.label }), href: lawHref(jump.act, undefined, day) });
+    else out.push({ id: `p:${jump.act}/${jump.slug}`, group: "jump", icon: "doc", title: jump.label, lead: true, href: lawHref(jump.act, jump.slug, day), ...(jump.heading ? { heading: jump.heading } : {}) });
+    out.push(...r.provisions.filter((p) => p !== at).slice(0, 4).map((p) => provision(p, "near")));
+  } else out.push(...r.provisions.slice(0, 5).map((p) => provision(p, "which")));
+  if (r.issue) for (const a of r.issue.acts.slice(0, 5)) out.push({ id: `i:${a.slug}`, group: "issue", icon: "calendar", title: a.short, heading: a.title, href: issueHref(a.slug, r.issue) });
+  r.acts.slice(0, 5).forEach((a, i) => out.push({ id: `a:${a.slug}`, group: "acts", icon: "book", title: a.short, heading: a.title, href: lawHref(a.slug, undefined, day), ...(i === 0 && r.top === "act" ? { lead: true } : {}), ...(a.automatic ? { badge: t("automatic") } : {}) }));
+  for (const f of r.findings.slice(0, 3)) out.push({ id: `f:${f.id}`, group: "findings", icon: "warn", title: f.label, tier: f.tier, href: `/nahodka/${f.id}` });
+  const hit = (h: Hit, group: OptionGroup): SearchOption => {
+    const state = day ? undefined : hitState(h.status);
+    return {
+      id: `${group}:${h.act}/${h.slug}`,
+      group,
+      icon: "quote",
+      title: { label: h.label, short: h.short },
+      href: lawHref(h.act, h.slug, h.day ?? day),
+      ...(h.heading ? { heading: h.heading } : {}),
+      ...(h.snippet ? { detail: h.snippet, marks: h.marks } : {}),
+      ...(state ? { state } : {}),
+      ...(h.historic && h.day ? { note: t("oldText", { day: formatDate(h.day, "bg") }) } : {}),
+    };
+  };
+  const also = (r.alsoHits ?? []).slice(0, 3);
+  const apart = new Set(also.map((h) => `${h.act}/${h.slug}`));
+  out.push(...r.hits.filter((h) => !apart.has(`${h.act}/${h.slug}`)).slice(0, 5).map((h) => hit(h, "texts")), ...also.map((h) => hit(h, "also")));
   return out;
 }
 
-const ICON: Record<OptionGroup, typeof FileText> = {
-  recent: Clock,
-  provisions: Hash,
-  acts: FileText,
-  findings: AlertCircle,
-  texts: TextSearch,
-  pages: SquareArrowOutUpRight,
-  all: Search,
-};
+const ORDER: OptionGroup[] = ["recent", "jump", "near", "which", "issue", "acts", "findings", "texts", "also", "pages", "all"];
 
-const ORDER: OptionGroup[] = ["recent", "provisions", "acts", "findings", "texts", "pages", "all"];
-
-/**
- * The listbox of options under a search field (the palette, the home search). Rows are
- * `role="option"` with ids `${idPrefix}-${i}`; the field owns focus and points at the active row
- * with aria-activedescendant.
- */
-export function OptionList({
-  id,
-  items,
-  active,
-  onPick,
-  onHover,
-  heading,
-  action,
-}: {
-  id: string;
-  items: SearchOption[];
-  active: number;
-  onPick: (item: SearchOption) => void;
-  onHover: (i: number) => void;
-  heading: (g: OptionGroup) => string;
-  /** Something at the right of a group's heading (the recent searches' „Изчистете“). */
-  action?: (g: OptionGroup) => ReactNode;
-}) {
+function Row({ item, active }: { item: SearchOption; active: boolean }): ReactNode {
+  const marks = item.state || item.tier || item.badge || item.note;
   return (
     <>
+      <Icon name={item.icon} className={cx("mt-1 !size-4.5 text-ink-3", item.lead && "!mt-1.5")} />
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-baseline gap-x-2.5">
+          <span className={item.lead ? "font-serif text-item" : item.group === "all" || item.group === "recent" ? "break-words" : "font-semibold"}>
+            {typeof item.title === "string" ? item.title : <HitName {...item.title} />}
+          </span>
+          {item.heading ? <span className="line-clamp-1 min-w-0 text-small text-ink-2">{item.heading}</span> : null}
+        </span>
+        {item.detail ? (
+          <span className="mt-0.5 line-clamp-2 font-serif text-small text-ink-2">
+            <Marked text={item.detail} {...(item.marks ? { marks: item.marks } : {})} />
+          </span>
+        ) : null}
+        {marks ? (
+          <span className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-small text-ink-2">
+            {item.tier ? <TierMark tier={item.tier} /> : null}
+            {item.state ? <StateMark state={item.state} /> : null}
+            {item.badge ? <Badge>{item.badge}</Badge> : null}
+            {item.note ? <span>{item.note}</span> : null}
+          </span>
+        ) : null}
+      </span>
+      {active ? <Icon name="arrow" className="mt-1 !size-4.5 shrink-0 text-blue max-sm:hidden" /> : null}
+    </>
+  );
+}
+
+/**
+ * The listbox under a search field (the palette, the page's own box). Rows are links with
+ * `role="option"` and ids `${id}-${i}`, so that ⌘ + click opens one in a new tab; the field keeps
+ * the focus and points at the chosen row with aria-activedescendant.
+ */
+export function OptionList({ id, label, items, active, onPick, onHover, heading, className }: { id: string; label: string; items: SearchOption[]; active: number; onPick: (item: SearchOption) => void; onHover: (i: number | null) => void; /** The name of a group; "" for none. */ heading: (g: OptionGroup) => string; className?: string }) {
+  return (
+    <div id={id} role="listbox" aria-label={label} className={className} onMouseLeave={() => onHover(null)}>
       {ORDER.map((g) => {
         const mine = items.map((it, i) => [it, i] as const).filter(([it]) => it.group === g);
         if (!mine.length) return null;
         const title = heading(g);
         return (
-          <li key={g} role="presentation">
-            {title ? (
-              <div className="flex items-center justify-between px-2 pt-2 pb-1">
-                <p className="t-meta text-text-tertiary">{title}</p>
-                {action?.(g)}
-              </div>
-            ) : (
-              <div className="my-1 border-t border-border-faint" />
-            )}
-            <ul role="group" aria-label={title || undefined}>
-              {mine.map(([it, i]) => {
-                const Icon = ICON[g];
-                const long = g === "texts" || (g === "provisions" && !!it.detail && it.detail.length > 60);
-                return (
-                  <li
-                    key={it.id}
-                    id={`${id}-${i}`}
-                    role="option"
-                    aria-selected={i === active}
-                    onMouseMove={() => onHover(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => onPick(it)}
-                    className={`flex cursor-pointer gap-2.5 rounded-[3px] px-2 text-[14px] ${long ? "items-start py-1.5" : "h-9 items-center"} ${i === active ? "bg-surface-muted" : ""}`}
-                  >
-                    <Icon className={`size-3.5 shrink-0 text-text-tertiary ${long ? "mt-[3px]" : ""}`} aria-hidden="true" />
-                    {long ? (
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline gap-2">
-                          <span className="font-medium">{it.label}</span>
-                          {it.badge ? <span className="ui-badge">{it.badge}</span> : null}
-                        </span>
-                        {it.detail ? (
-                          <span className="mt-0.5 line-clamp-2 t-label text-text-secondary">
-                            <Marked text={it.detail} marks={it.marks} />
-                          </span>
-                        ) : null}
-                      </span>
-                    ) : (
-                      <>
-                        <span className={`shrink-0 ${g === "all" || g === "recent" ? "" : "font-medium"} ${g === "findings" ? "truncate" : ""}`}>{it.label}</span>
-                        {it.detail ? <span className={`truncate ${g === "all" ? "font-mono text-[12px] tabular text-text-tertiary" : "text-text-secondary"}`}>{it.detail}</span> : null}
-                        {it.badge ? <span className="ui-badge ml-auto shrink-0">{it.badge}</span> : null}
-                        {i === active ? <CornerDownLeft className={`size-3.5 shrink-0 text-text-tertiary ${it.badge ? "" : "ml-auto"}`} aria-hidden="true" /> : null}
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
+          <div key={g} role="group" aria-label={title || label} className="border-t border-rule py-1.5 first:border-t-0">
+            {title ? <div aria-hidden="true" className="px-4 pt-1.5 pb-1 text-small text-ink-2 sm:px-5">{title}</div> : null}
+            {mine.map(([it, i]) => {
+              const props = {
+                id: `${id}-${i}`,
+                role: "option",
+                "aria-selected": i === active,
+                tabIndex: -1,
+                onMouseMove: () => {
+                  if (i !== active) onHover(i);
+                },
+                // the field keeps the focus
+                onMouseDown: (e: MouseEvent) => e.preventDefault(),
+                className: cx("flex min-h-11 cursor-pointer items-start gap-3 border-l-[3px] px-[calc(1rem-3px)] py-2.5 sm:px-[calc(1.25rem-3px)]", i === active ? "border-blue bg-news" : "border-transparent"),
+              };
+              const row = <Row item={it} active={i === active} />;
+              return it.href ? (
+                <a
+                  key={it.id}
+                  {...props}
+                  href={it.href}
+                  onClick={(e) => {
+                    if (!plainClick(e)) return;
+                    e.preventDefault();
+                    onPick(it);
+                  }}
+                >
+                  {row}
+                </a>
+              ) : (
+                <div key={it.id} {...props} onClick={() => onPick(it)}>{row}</div>
+              );
+            })}
+          </div>
         );
       })}
-    </>
+    </div>
   );
 }

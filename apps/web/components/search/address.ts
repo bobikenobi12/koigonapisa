@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/**
+ * The address of a search (/tarsene): the words, the filters and the page. The names are those of
+ * /api/v1/search, so an address and an API call differ only in their beginning. Pure, and small: the
+ * search box sends it to every reader (reading an address back is in parse.ts, on the server).
+ */
+
+import type { ActSummary } from "@murtvi/schema";
+
+export const RESULTS = "/tarsene";
+/** Longest query searched (lib/search-query.ts QUERY_MAX). */
+export const QUERY_LENGTH = 200;
+
+type ActKind = ActSummary["kind"];
+
+export const STATUSES = ["in-force", "historic"] as const;
+
+export interface SearchFilters {
+  /** Slugs of acts. */
+  act: string[];
+  kind: ActKind[];
+  status?: (typeof STATUSES)[number];
+  /** Only articles with a problem in them or pointing at them. */
+  problems: boolean;
+  /** Search the texts in force on this day. */
+  den?: string;
+}
+
+export const NO_FILTERS: SearchFilters = { act: [], kind: [], problems: false };
+
+/** How many filters are on. */
+export const countFilters = (f: SearchFilters) => f.act.length + f.kind.length + (f.status ? 1 : 0) + (f.problems ? 1 : 0) + (f.den ? 1 : 0);
+
+/** The filters as form fields and address parts, those that are on. */
+export function filterPairs(f: SearchFilters): [string, string][] {
+  return [
+    ...(f.act.length ? [["act", f.act.join(",")] as [string, string]] : []),
+    ...(f.kind.length ? [["kind", f.kind.join(",")] as [string, string]] : []),
+    ...(f.status ? [["status", f.status] as [string, string]] : []),
+    ...(f.problems ? [["problems", "1"] as [string, string]] : []),
+    ...(f.den ? [["den", f.den] as [string, string]] : []),
+  ];
+}
+
+/** The results page for a query; page 1 is not written. */
+export function searchHref(q: string, filters: SearchFilters = NO_FILTERS, page = 1): string {
+  const s = new URLSearchParams([["q", q.trim()], ...filterPairs(filters), ...(page > 1 ? [["page", String(page)]] : [])]);
+  return `${RESULTS}?${s.toString().replace(/%2C/g, ",")}`;
+}
+
+/** The query without the act's abbreviation it was limited to, or undefined when it was not named that way. */
+export function withoutAct(q: string, short: string): string | undefined {
+  const words = q.trim().split(/\s+/);
+  const low = short.toLocaleLowerCase("bg");
+  const rest = words.filter((w) => w.toLocaleLowerCase("bg") !== low);
+  if (rest.length === words.length || !rest.length) return undefined;
+  // „давност в ЗЗД“: the preposition goes with the name
+  if (/^(?:в|във|от|на|по)$/iu.test(rest.at(-1)!)) rest.pop();
+  return rest.join(" ") || undefined;
+}
+
+const onDay = (href: string, day?: string) => (day ? `${href}?den=${day}` : href);
+/** An act, or a provision of it, on the day the query names. */
+export const lawHref = (act: string, slug?: string, day?: string): string => onDay(`/akt/${act}${slug ? `/${slug}` : ""}`, day);
+/** What an issue of ДВ changed in an act. */
+export const issueHref = (act: string, issue: { year: number; number: number }): string => `/akt/${act}/izmenenia/${issue.year}-${issue.number}`;
+/** The article a provision is in: „chl-5/al-2“ → „chl-5“, „pzr/par-3/al-1“ → „pzr/par-3“. */
+export const articleSlug = (slug: string): string => /^(?:[a-z]+\/)?(?:chl|par)-[^/]+/.exec(slug)?.[0] ?? slug;
