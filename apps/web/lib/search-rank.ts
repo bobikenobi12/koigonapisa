@@ -62,7 +62,7 @@ const TOPIC_ARTICLES = 6;
  * The weights, set by hand. Tuning them on the evaluation set's open queries raised those and
  * lowered the holdout, so the tuned ones were not kept: check the holdout's rate after any change.
  */
-export const T = { doc: 0.3, art: 1, cites: 0.1, act: 0.04, first: 1.3, need: 0.62, titled: 0.6, core: 1.12, lead: 0.5, head: 0.3, lex: 1.45, typical: 0.35, wholeAct: 0.25, near: 1.45, sib: 0.45, alt: 0.95, auto: 0.88, cover: 0.85, only: 0.2, defines: 1.5, topic: 2, order: 0.3, number: 2, told: 0.8 };
+export const T = { doc: 0.3, art: 1, cites: 0.1, act: 0.04, first: 1.3, need: 0.62, titled: 0.6, core: 1.12, lead: 0.5, head: 0.3, lex: 1.45, typical: 0.35, wholeAct: 0.25, near: 1.45, sib: 0.45, alt: 0.95, auto: 0.88, cover: 0.85, only: 0.2, defines: 1.5, topic: 2, order: 0.3, number: 2, told: 0.8, early: 1.15 };
 const PREFIX_TERMS = 12;
 const FAMILY_TERMS = 10;
 const FUZZY_TERMS = 4;
@@ -923,6 +923,7 @@ function reread(index: SearchIndex, head: Ranked["list"], concepts: Concept[], w
     }));
     if (found.size) {
       if (at[0]![0] < 4) f *= /^[^/]+(?:\/[^/]+)?\/al-1$|^[^/]+$/.test(d.slug) ? T.first : 1.1;
+      else if (at[0]![0] < 8) f *= T.early;
       if (found.size === concepts.length && concepts.length > 1) {
         let best = Infinity;
         const count = new Map<number, number>();

@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import "server-only";
+import { getSearchIndex } from "./data";
 import type { EngineResult } from "./search-engine";
 import { addTo, emptyDay, entryOf, maskQuery, merge, type DayLog } from "./search-log-mask";
+import { stem } from "./search-text";
 import { _dirStore, _githubStore, update, type Store } from "./store";
 
 /**
@@ -61,6 +63,9 @@ export function logSearch(query: string, r: EngineResult, known: (word: string) 
     // the log is never a reason for a search to fail
   }
 }
+
+/** {@link logSearch} with the words of the site's own index. */
+export const logSearched = (q: string, r: EngineResult): void => logSearch(q, r, (w) => getSearchIndex().df(stem(w)) > 0);
 
 function later() {
   const t = setTimeout(() => void flushSearchLog(), EVERY);

@@ -7,6 +7,9 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
 import type { EngineResult } from "@/lib/search-engine";
 import { flushSearchLog, logSearch, logStore, resetSearchLog } from "@/lib/search-log";
 import { addTo, emptyDay, entryOf, LOG_CHARS, LOG_QUERIES, maskQuery, merge } from "@/lib/search-log-mask";

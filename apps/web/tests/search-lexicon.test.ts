@@ -8,7 +8,7 @@ import { getIndex, getSearchIndex } from "@/lib/data";
 import { CORE_ACTS, LEXICON, lexiconMatches, lexKey } from "@/lib/search-lexicon";
 import { LIVE } from "@/lib/search-meta";
 import { phraseAt } from "@/lib/search-rank";
-import { fold, stem, terms, WORD } from "@/lib/search-text";
+import { fold, stem, WORD } from "@/lib/search-text";
 
 const keys = (q: string) => q.split(" ").map(lexKey);
 

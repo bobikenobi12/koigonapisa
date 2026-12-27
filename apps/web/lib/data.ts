@@ -31,10 +31,9 @@ import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Sk
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
 import { Lru } from "./lru";
-import { stem, type SearchIndex } from "./search";
+import type { SearchIndex } from "./search";
 import { searchAll, type EngineOptions, type EngineResult } from "./search-engine";
 import { openSearchIndex, SearchIndexWriter } from "./search-disk";
-import { logSearch } from "./search-log";
 import { pickLatest } from "./latest";
 import {
   Act as ActSchema,
@@ -419,14 +418,6 @@ function allFindingsCached(): Finding[] {
 export function searchEverything(q: string, opts?: EngineOptions): EngineResult {
   const { index } = load();
   return searchAll({ index: getSearchIndex(), findings: allFindingsCached, issues: issuesCached, heldBack: () => index.heldBack ?? [] }, q, opts);
-}
-
-/**
- * Count a finished search in the log (lib/search-log.ts; off unless configured): the first page of
- * /tarsene and of the API's full searches, never a query still being typed.
- */
-export function logSearched(q: string, r: EngineResult): void {
-  logSearch(q, r, (w) => getSearchIndex().df(stem(w)) > 0);
 }
 
 /** Which acts each ДВ issue changed, by `year-number` (the search engine answers „ДВ бр. 55/2026“). */

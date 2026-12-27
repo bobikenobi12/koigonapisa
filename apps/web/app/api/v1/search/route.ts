@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { getIndex, logSearched, searchEverything } from "@/lib/data";
+import { getIndex, searchEverything } from "@/lib/data";
 import { isIsoDate } from "@/lib/legal/timeline";
 import { SITE_URL } from "@/lib/format";
 import { QUERY_MAX } from "@/lib/search-query";
 import { LIMITS, limited } from "@/lib/rate-limit";
 import { hitHref } from "@/lib/search";
+import { logSearched } from "@/lib/search-log";
 
 export const dynamic = "force-dynamic";
 
