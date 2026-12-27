@@ -98,10 +98,19 @@ describe("the map", () => {
     expect([on("2020-01-01"), on("2026-12-19"), on("2027-01-01"), on("2020-01-01", "2026-12-19"), on("2020-01-01", "2027-01-01")]).toEqual([true, true, false, false, true]);
   });
 
-  it("never lays a square over a name, and keeps the problems in the order of the text", () => {
+  it("never lays a square over a name or outside the picture, whatever the sizes", () => {
     const dense = ["КСО", "ЗПФИ", "АПК", "ЗООС"].map((s, i) => act(s, 900 + i * 700, Array.from({ length: 30 }, (_, k) => k * 25)));
-    for (const [acts, ratio] of [[dense, 0.36], [dense, 1.15], [curatedMap(), 0.36], [curatedMap(), 1.15]] as const) {
-      const m = layoutMap([...acts], ratio);
+    // other sizes and places every time, the same on every run
+    let seed = 7;
+    const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const some = Array.from({ length: 25 }, () =>
+      Array.from({ length: 12 + rnd(30) }, (_, i) => {
+        const refs = 40 + rnd(rnd(3) ? 900 : 4000);
+        return act("ЗАКОНИТЕ".slice(0, 2 + rnd(6)) + i, refs, Array.from({ length: rnd(14) }, () => rnd(refs)));
+      }),
+    );
+    for (const [acts, ratio] of [dense, curatedMap(), ...some].flatMap((a) => [[a, 0.36], [a, 1.15]] as const)) {
+      const m = layoutMap(acts, ratio);
       expect(m.hits).toHaveLength(acts.reduce((n, a) => n + a.problems.length, 0));
       for (const p of m.patches) if (p.name) for (const h of m.hits) expect(onName({ ...p.name, letters: p.act.short.length }, h.x, h.y, m.side * 0.8), `${h.id} on ${p.act.short}`).toBe(false);
       for (const h of m.hits) expect(h.x + 0.5 - m.side / 2 >= -1e-9 && h.x + 0.5 + m.side / 2 <= m.w + 1e-9 && h.y + 0.5 - m.side / 2 >= -1e-9 && h.y + 0.5 + m.side / 2 <= m.h + 1e-9).toBe(true);

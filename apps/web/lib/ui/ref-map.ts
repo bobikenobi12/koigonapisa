@@ -190,7 +190,13 @@ export function layoutMap(acts: MapAct[], ratio: number): MapLayout {
     parts.push({ act, cells, path: outline(cells, own, n, w, h), shade: ([1, 2, 0] as const)[n % 3]!, ...(name && name.size >= (ratio > 1 ? w / 34 : w / 85) ? { name: { ...name, letters: act.short.length } } : {}) });
   });
 
-  const clear = (c: number) => !parts.some((p) => p.name && onName(p.name, c % w, Math.floor(c / w), side));
+  // the whole square inside the picture
+  const inside = (v: number, end: number) => Math.min(Math.max(v, side / 2 - 0.5), end - side / 2 - 0.5);
+  const spot = (c: number) => ({ x: inside(c % w, w), y: inside(Math.floor(c / w), h) });
+  const clear = (c: number) => {
+    const { x, y } = spot(c);
+    return !parts.some((p) => p.name && onName(p.name, x, y, side));
+  };
   // an act all under its name keeps the squares and loses the name
   for (const p of parts) if (p.name && p.act.problems.length && !p.cells.some(clear)) delete p.name;
 
@@ -205,9 +211,7 @@ export function layoutMap(acts: MapAct[], ratio: number): MapLayout {
           break;
         }
       }
-      // the whole square inside the picture
-      const inside = (v: number, end: number) => Math.min(Math.max(v, side / 2 - 0.5), end - side / 2 - 0.5);
-      return { id: p.id, act: act.slug, x: inside(cells[to]! % w, w), y: inside(Math.floor(cells[to]! / w), h), tier: p.tier, label: p.label };
+      return { id: p.id, act: act.slug, ...spot(cells[to]!), tier: p.tier, label: p.label };
     }),
   );
   const patches = parts.map(({ act, path, shade, name }): MapPatch => ({ act, path, shade, ...(name ? { name: { x: name.x, y: name.y, size: name.size } } : {}) }));
