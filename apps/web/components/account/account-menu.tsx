@@ -3,7 +3,7 @@
 
 "use client";
 
-import { UserRound, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { believe, loadWho, runOp, type Note, type Who } from "@/lib/account-client";
 import type { AccountOp } from "@/lib/account-ops";
 import { avatarLetter, bgDate, opensAccount } from "@/lib/account-view";
+import { Icon } from "@/components/ui/icon";
 import { PasskeyButton } from "./passkey-button";
 
 /**
@@ -119,9 +120,11 @@ export function AccountMenu() {
         aria-haspopup="dialog"
         aria-label={label}
         title={label}
-        className={`inline-flex size-8 flex-none items-center justify-center rounded-full border text-[13px] font-medium transition-colors ${signedIn ? "border-text-primary bg-text-primary text-background hover:opacity-85" : "border-border text-text-secondary hover:bg-surface-muted hover:text-text-primary"}`}
+        data-testid="account-open"
+        data-in={signedIn}
+        className="k-avatar"
       >
-        {letter ?? <UserRound className="size-4" aria-hidden="true" />}
+        <span>{letter ?? <Icon name="user" />}</span>
       </button>
       {open ? (
         <dialog

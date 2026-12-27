@@ -1,21 +1,29 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { DemoBanner } from "@/components/demo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Toaster } from "@/components/ui/toast";
 import { routing } from "@/i18n/routing";
 import { getIndex } from "@/lib/data";
 import { CLIENT_NAMESPACES } from "@/lib/client-messages";
 import { fontVariables } from "@/lib/fonts";
 import { SITE_URL } from "@/lib/format";
+import { PREFS_SCRIPT } from "@/lib/ui/prefs";
 
+/** The browser's own bar in the colour of the paper (globals.css --paper). */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#121417" },
+  ],
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -45,15 +53,18 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const messages = Object.fromEntries(CLIENT_NAMESPACES.map((k) => [k, all[k]]));
   return (
     <html lang={locale} suppressHydrationWarning className={fontVariables}>
+      <head>
+        {/* the reader's theme and „Без съкращения“, before the first paint; the page itself is the same for all */}
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
-        <ThemeProvider attribute="class" forcedTheme="light" enableSystem={false} disableTransitionOnChange>
-          <NextIntlClientProvider messages={messages}>
-            {index.demo ? <DemoBanner /> : null}
-            <SiteHeader />
-            <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
-            <SiteFooter />
-          </NextIntlClientProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider messages={messages}>
+          {index.demo ? <DemoBanner /> : null}
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
+          <SiteFooter />
+          <Toaster />
+        </NextIntlClientProvider>
       </body>
     </html>
   );
