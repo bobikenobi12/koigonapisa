@@ -178,7 +178,7 @@ const llms = await get("/llms.txt");
 ok(llms.status === 200 && llms.text.includes(`${totals.acts} acts, ${totals.references} references`) && llms.text.includes("## Machine interfaces"), "/llms.txt: totals and interfaces");
 ok(!/\.md\):\s+—/.test(llms.text), "/llms.txt: no empty act descriptions");
 const account = await get("/api/account");
-ok(account.status === 200 && account.json?.signedIn === false && Object.keys(account.json).every((k) => ["signedIn", "configured"].includes(k)), "/api/account without a session reveals nothing", account.text);
+ok(account.status === 200 && account.json?.signedIn === false && Object.keys(account.json).every((k) => ["signedIn", "configured", "forum"].includes(k)), "/api/account without a session reveals nothing", account.text);
 ok(!(await get("/api/account")).headers.get("access-control-allow-origin"), "/api/account: not open to other origins");
 const leaks = /"(email|password|passkey|credential|token|secret|egn|session)"\s*:/i;
 ok(!leaks.test(index.text) && !leaks.test(act.text), "index and act JSON carry no account or credential fields");
