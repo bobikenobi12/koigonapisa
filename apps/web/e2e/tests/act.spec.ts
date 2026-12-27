@@ -65,3 +65,14 @@ for (const [id, q, invalid] of [
     await expect(page.locator("main form [type=submit]").first()).toBeEnabled();
   });
 }
+
+for (const width of [320, 768]) {
+  test(`act/width-${width}: nothing scrolls sideways at ${width} px`, async ({ page, site }) => {
+    test.slow();
+    await page.setViewportSize({ width, height: 900 });
+    for (const p of ["", `?den=${site.actDay}`, "?den=1960-01-01", "/izmenenia", `/izmenenia/${site.issue}`, `/izmenenia/mezhdu?ot=${site.actDay}&do=${site.asOf}`]) {
+      await page.goto(`/akt/${site.act.slug}${p}`);
+      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth), p).toBeLessThanOrEqual(width);
+    }
+  });
+}
