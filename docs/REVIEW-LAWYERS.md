@@ -224,9 +224,9 @@ A lawyer gives a register and the number it lists them under:
   | to | when | subject |
   |---|---|---|
   | the team | a КЕП the register did not confirm | „Юрист с КЕП за проверка: L-… (KN-…)“ |
-  | the lawyer | right after that | „Получихме заявката ви – KN-…“ |
-  | the lawyer | approved | „Одобрихме ви – вече можете да потвърждавате проблеми“ |
-  | the lawyer | not approved | „Не успяхме да потвърдим номера ви – KN-…“ |
+  | the lawyer | right after that | „Получихме заявката ви (KN-…)“ |
+  | the lawyer | approved | „Одобрихме ви. Вече можете да потвърждавате проблеми“ |
+  | the lawyer | not approved | „Не успяхме да потвърдим номера ви (KN-…)“ |
   | the lawyer | they ask for the day's list of answers | „Отговорите ви от <дата> г.“ |
 
   Only to an address typed in this flow. It is in the team's letter and, sealed, in its approval link;
