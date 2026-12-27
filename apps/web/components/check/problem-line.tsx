@@ -21,13 +21,18 @@ export function ProblemLine({ problems, href }: { problems: ProvisionProblem[]; 
     <div data-testid="provision-problems" className="mt-2.5 border-l-2 border-red pl-3 text-small">
       <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>{problemLine(problems, t)}</span>
-        <TierMark tier={first!.tier} />
+        {problems.length === 1 ? <TierMark tier={first!.tier} /> : null}
       </span>
       <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
         {problems.length === 1 ? (
           <TextLink look="action" href={`/nahodka/${first!.id}`}>{t("openFinding")}</TextLink>
         ) : (
-          problems.slice(0, SHOWN).map((p) => <TextLink key={p.id} look="action" href={`/nahodka/${p.id}`}>{p.tgt}</TextLink>)
+          problems.slice(0, SHOWN).map((p) => (
+            <span key={p.id} className="flex basis-full flex-wrap items-center gap-x-3">
+              <TextLink look="action" href={`/nahodka/${p.id}`}>{p.tgt}</TextLink>
+              <TierMark tier={p.tier} />
+            </span>
+          ))
         )}
         {problems.length > SHOWN ? <TextLink look="action" href={href}>{t("problemMore", { count: problems.length - SHOWN })}</TextLink> : null}
       </span>

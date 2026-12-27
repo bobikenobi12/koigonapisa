@@ -123,7 +123,7 @@ jobs:
           let n = 0;
           const context = (o) => browser.newContext({ locale: "bg-BG", reducedMotion: "reduce", extraHTTPHeaders: { "x-forwarded-for": `10.1.${n >> 8}.${n++ & 255}` }, ...o });
           for (const [name, run] of Object.entries(states)) {
-            if (!/^(a00-m|a00-e|a03|a04|b02|c01)/.test(name)) continue;
+            if (!/^(a00-m|a04|c01)/.test(name)) continue;
             for (const [size, width, theme] of [["d", 1440, "light"], ["d", 1440, "dark"], ["p", 390, "light"], ["p", 390, "dark"], ["x", 320, "light"], ["t", 768, "light"]]) {
               const ctx = await context({ viewport: { width, height: size === "p" ? 844 : 900 }, colorScheme: theme, isMobile: width < 700, hasTouch: width < 700 });
               const page = await ctx.newPage();
@@ -143,7 +143,14 @@ jobs:
                   for (const v of axe.violations) console.log("AXE", name, size, theme, v.id, v.nodes.slice(0, 3).map((x) => x.target.join(" ") + " :: " + (x.any[0]?.message ?? "")).join(" || ").slice(0, 500));
                 }
                 if (size === "d" && theme === "light") console.log("TEXT", name, (await page.locator("main").innerText()).replace(/\n+/g, " | ").slice(0, 1800));
-                if (name === "c01-report" && size === "d") await page.pdf({ path: `print-${size}-${theme}.pdf`, preferCSSPageSize: true, printBackground: false });
+                if (name === "c01-report" && size === "d") {
+                  await page.emulateMedia({ media: "print" });
+                  const width = () => page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".np-report header p")); return [r.getBoundingClientRect().width, getComputedStyle(document.querySelector(".np-report header p")).textRendering, document.fonts.status]; });
+                  console.log("WIDTH now", await width());
+                  await page.pdf({ path: `print-${theme}.pdf`, preferCSSPageSize: true, printBackground: false });
+                  await page.addStyleTag({ content: "html, body, body * { text-rendering: auto !important }" });
+                  console.log("WIDTH auto", await width());
+                }
               } catch (e) { console.log("FAILED", name, size, theme, e.message.split("\n").slice(0, 3).join(" ")); }
               if (errors.length) console.log("ERRORS", name, size, theme, errors.join(" | "));
               await ctx.close();
@@ -159,7 +166,7 @@ jobs:
           await browser.close();
           JS
           node shoot.mjs | tee log.txt
-          for f in print-*.pdf; do pdffonts "$f" | tee -a log.txt; pdftoppm -r 150 -png "$f" "${f%.pdf}"; done
+          for f in print-*.pdf; do pdffonts "$f" | tee -a log.txt; pdftoppm -r 600 -png "$f" "${f%.pdf}"; done; for f in print-*.png; do convert "$f" -resize 25% "$f"; done
           for s in a b c z; do
             montage $s*-p-*.jpg -tile 5x1 -geometry 390x+14+14 -gravity north -background '#888' "sheet-$s-p-%02d.jpg" || true
             montage $s*-d-*.jpg -tile 2x1 -geometry 960x+10+10 -gravity north -background '#888' "sheet-$s-d-%02d.jpg" || true
@@ -172,5 +179,6 @@ jobs:
           path: |
             shots/sheet-*
             shots/print-*.png
+            shots/print-*.pdf
             shots/log.txt
           retention-days: 5

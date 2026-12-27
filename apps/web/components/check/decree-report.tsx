@@ -209,11 +209,11 @@ function Text({ row: r, numbers, lang }: { row: ReportRow; numbers: number[]; la
   return (
     <span className="text-small">
       {r.version ? `${versionLine({ from: r.version.from, to: r.version.to }, tc, lang)}${r.source?.role === "version" ? ", " : ". "}` : null}
-      {r.source ? `${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang)}` : null}
+      {r.source ? `${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang).replace(/ (?=г\.)/u, "\u00a0")}` : null}
       {/* not links: the address after # is the check itself */}
       {numbers.map((n, i) => (
         <sup key={n} className="text-tiny">
-          {i ? ", " : " "}
+          {i ? ", " : null}
           <span className="sr-only">{t("sourceNo", { n })}</span>
           <span aria-hidden="true">{n}</span>
         </sup>
