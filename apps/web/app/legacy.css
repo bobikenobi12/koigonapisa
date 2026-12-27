@@ -1,0 +1,329 @@
+/* SPDX-FileCopyrightText: 2026 Borislav Borisov
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * The class names of the design before „Вестник“ (vx-*, mc-*, ui-*, t-*, rd-*), drawn with the new
+ * tokens so that a page nobody has rebuilt yet still reads. Nothing new uses them. When a page is
+ * rebuilt its classes go; when `grep -rE "(vx|mc|ui|t|rd)-"` over app/ and components/ is empty, delete this file
+ * and the „old names“ block of globals.css.
+ */
+
+.vx-wrap { width: 100%; max-width: 79.5rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.25rem); }
+.vx-prose {
+  line-height: 1.7;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.vx-prose > * + * { margin-top: 1.1rem; }
+.vx-prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.vx-prose h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.vx-prose a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vx-prose a:hover { opacity: 0.8; }
+.vx-prose ul, .vx-prose ol { padding-left: 1.25rem; margin-block: 0.75rem; }
+.vx-prose ul { list-style: disc; }
+.vx-prose ol { list-style: decimal; }
+.vx-prose li + li { margin-top: 0.5rem; }
+.vx-prose strong { color: var(--text-primary); font-weight: 500; }
+.vx-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--text-primary);
+}
+.vx-prose pre {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.8rem;
+}
+.vx-prose pre code { background: transparent; border: 0; padding: 0; }
+.vx-prose blockquote {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 1rem;
+  color: var(--text-tertiary);
+}
+.vx-prose mark {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Status by shape, never by hue ───────────────────────────────────────────
+   Доказано = solid dot · Вероятно = haloed dot · Сигнал = ring · defect = hollow centre. */
+.mc-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex: none;
+}
+.mc-dot--proven {
+  background: var(--text-primary);
+}
+.mc-dot--probable {
+  background: var(--text-secondary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--text-secondary) 22%, transparent);
+}
+.mc-dot--signal {
+  border: 1.5px solid var(--text-tertiary);
+}
+.mc-dot--defect {
+  border: 2.5px solid var(--text-primary);
+  background: transparent;
+}
+.mc-dot--ok {
+  background: var(--text-tertiary);
+  width: 6px;
+  height: 6px;
+}
+
+/* ── References in running text ──────────────────────────────────────────────
+   solid = ok, dashed = defective, dotted = signal. */
+.mc-ref {
+  text-decoration-line: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--text-primary);
+  color: inherit;
+}
+.mc-ref--ok {
+  text-decoration-style: solid;
+  text-decoration-color: var(--text-tertiary);
+}
+.mc-ref--defect {
+  text-decoration-style: dashed;
+  text-decoration-thickness: 2px;
+}
+.mc-ref--signal {
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+}
+/* out of scope: judged by nothing, so drawn apart from "ok" */
+.mc-ref--scope {
+  text-decoration-style: solid;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--border-strong);
+}
+.mc-ref:hover,
+.mc-ref:focus-visible {
+  background: var(--surface-muted);
+}
+
+/* ── Reader (/akt/<act>/tekst): short class names, the page holds thousands of provisions. */
+.rd-h { margin-top: 2.5rem; text-align: center; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; scroll-margin-top: 5rem; }
+.rd-h > span { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-tertiary); }
+.rd-u { margin-top: 0.375rem; font-size: 15px; line-height: 1.65; scroll-margin-top: 5rem; content-visibility: auto; contain-intrinsic-size: auto 3lh; }
+.rd-a { margin-top: 1.25rem; }
+.rd-x { font-size: 13px; color: var(--text-tertiary); }
+.rd-1 { padding-left: 20px; } .rd-2 { padding-left: 40px; } .rd-3 { padding-left: 60px; } .rd-4 { padding-left: 80px; }
+.rd-u > a:first-child { font-weight: 500; color: inherit; text-decoration: none; }
+.rd-u > a:first-child:hover { text-decoration: underline; }
+.rd-u > b { margin-left: 0.5rem; font-weight: 500; }
+
+/* Hairline panel. */
+.mc-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The provision text block. */
+.mc-text {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+
+/* Timeline strip ticks. */
+.mc-tick {
+  width: 1px;
+  background: var(--border-strong);
+}
+
+/* Link style for running prose. */
+.mc-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--border-strong);
+}
+.mc-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Lean source. */
+.mc-code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+
+
+/* Small labels in plain sentence case (#132). The brand's tracked mono capitals read as
+ * decoration over Bulgarian; here a label is just quieter text. */
+.vx-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-secondary, inherit);
+}
+
+/* Status and tier labels: sentence case, sans (#132). */
+.vx-status {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+
+/* ══ Site redo (docs/DESIGN.md): Geist's scale and behaviour in Alethia's grayscale ══════════ */
+
+@layer components {
+/* Type, named after Geist's scale. */
+.t-title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.t-heading { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.t-copy { font-size: 15px; line-height: 24px; }
+.t-body { font-size: 14px; line-height: 20px; }
+.t-label { font-size: 13px; line-height: 18px; }
+.t-meta { font-size: 12px; line-height: 16px; }
+.t-figure { font-family: var(--font-mono); font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.t-figure-lg { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) { .t-figure-lg { font-size: 40px; line-height: 44px; } }
+
+
+/* Controls: 32 px (Geist small/medium), squared (brand radius). */
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 10px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
+  font-size: 13px; line-height: 1; font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.ui-btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+.ui-btn:active { translate: 0 0.5px; }
+.ui-btn--primary { background: var(--ink); border-color: var(--ink); color: var(--ink-foreground); }
+.ui-btn--primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
+.ui-btn--ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+.ui-btn--ghost:hover { color: var(--text-primary); background: var(--surface-muted); border-color: transparent; }
+.ui-btn--lg { height: 40px; padding: 0 14px; font-size: 14px; }
+.ui-btn[aria-disabled="true"], .ui-btn:disabled { color: var(--text-disabled); pointer-events: none; }
+
+/* A page number in the pager: square, mono; the current one is framed, not filled. */
+.ui-page { min-width: 32px; padding: 0 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ui-page[aria-current="page"] { border-color: var(--border-strong); background: var(--surface); color: var(--text-primary); font-weight: 500; cursor: default; }
+.ui-page[aria-current="page"]:hover { background: var(--surface); }
+
+/* A field the form refused: a heavier frame and the message under it, in text, never in hue. */
+.ui-invalid, :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--red); }
+.ui-field-error { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--text-primary); }
+.ui-field-group[data-invalid="true"] { border-left: 2px solid var(--text-primary); padding-left: 12px; margin-left: -14px; }
+
+.ui-input {
+  height: 32px; padding: 0 10px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
+  font-size: 13px; transition: border-color var(--dur-1) var(--ease);
+}
+.ui-input::placeholder { color: var(--text-tertiary); }
+.ui-input:hover { border-color: var(--border-strong); }
+.ui-input:focus { border-color: var(--text-secondary); outline: none; }
+.ui-input--lg { height: 44px; font-size: 15px; padding: 0 14px; }
+
+/* A chip: a chosen filter value, removed by its ×. */
+.ui-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 8px;
+  border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; line-height: 1; color: var(--text-primary); white-space: nowrap;
+}
+.ui-chip > span:first-child { color: var(--text-secondary); }
+.ui-chip a { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 2px; color: var(--text-tertiary); }
+.ui-chip a:hover { background: var(--surface-muted); color: var(--text-primary); }
+
+/* A badge: a static label (automatic, repealed …): mono, hairline, no fill. */
+.ui-badge {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 2px;
+  border: 1px solid var(--border); font-family: var(--font-mono);
+  font-size: 10.5px; line-height: 1; color: var(--text-secondary); white-space: nowrap; vertical-align: 1px;
+}
+
+.ui-kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 2px; border: 1px solid var(--border); background: var(--surface);
+  font-size: 11px; line-height: 1; color: var(--text-tertiary);
+}
+
+/* Popover (multi-select panel, menus): raised surface, hairline, a whisper of shadow. */
+.ui-pop {
+  background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md); z-index: var(--z-overlay);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-pop { animation: ui-fade var(--dur-1) var(--ease); }
+}
+@keyframes ui-fade { from { opacity: 0; translate: 0 -2px; } }
+
+/* The multi-select is a <details>: hide the native marker. */
+details.ui-ms > summary { list-style: none; }
+details.ui-ms > summary::-webkit-details-marker { display: none; }
+details.ui-ms[open] > summary { border-color: var(--border-strong); background: var(--surface-muted); }
+
+/* Tables (Geist density). */
+.ui-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.ui-table th { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text-secondary); text-align: left; white-space: nowrap; }
+.ui-table th, .ui-table td { padding: 10px 12px; }
+.ui-table th:first-child, .ui-table td:first-child { padding-left: 0; }
+.ui-table th:last-child, .ui-table td:last-child { padding-right: 0; }
+.ui-table thead tr { border-bottom: 1px solid var(--border); }
+.ui-table tbody tr { border-bottom: 1px solid var(--border-faint); }
+.ui-table tbody tr:hover { background: var(--surface-muted); }
+.ui-table .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ui-table .zero { color: var(--text-tertiary); }
+
+/* Tabs: links, the current one underlined. */
+/* Tabs wrap instead of scrolling sideways: every tab is visible at any width from 320 px. */
+.ui-tabs { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 2px; border-bottom: 1px solid var(--border); font-size: 13px; }
+@media (max-width: 380px) { .ui-tabs { column-gap: 14px; } }
+.ui-tabs a { margin-bottom: -1px; padding: 6px 0 9px; border-bottom: 1px solid transparent; color: var(--text-secondary); white-space: nowrap; }
+.ui-tabs a:hover { color: var(--text-primary); }
+.ui-tabs a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+
+/* Cite box. */
+.ui-cite {
+  background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6;
+}
+}
