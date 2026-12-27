@@ -16,7 +16,6 @@ export interface Gap {
 }
 
 export const GAPS: Record<string, Gap> = {
-  "home/map-references": { page: "Home", reason: "the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)" },
   "states/account.429": { page: "Profile dialog", reason: "a failed request looks like „not signed in“" },
   "states/account-sign-in.429": { page: "Profile dialog", reason: "says whole minutes, not the seconds of Retry-After" },
   "states/account-sign-out.429": { page: "Profile dialog", reason: "says whole minutes, not the seconds of Retry-After" },

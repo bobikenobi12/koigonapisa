@@ -34,8 +34,19 @@ export interface MapLayout {
   w: number;
   h: number;
   patches: MapPatch[];
-  hits: { id: string; x: number; y: number; tier: Tier; label: string }[];
+  /** `x`, `y`: the cell's corner; the square is drawn round the cell's middle. */
+  hits: { id: string; act: string; x: number; y: number; tier: Tier; label: string }[];
+  /** The side of a problem's square, in cells. */
+  side: number;
 }
+
+/** Whether a square of this side round the cell (x, y) touches the letters of a name. */
+export function onName(name: { x: number; y: number; size: number; letters: number }, x: number, y: number, side: number): boolean {
+  return Math.abs(x + 0.5 - name.x) < (name.letters * LETTER * name.size) / 2 + side * 0.6 && Math.abs(y + 0.5 - name.y) < name.size * 0.42 + side * 0.6;
+}
+
+/** The width of a bold capital, in sizes of the type. */
+const LETTER = 0.68;
 
 /** The outline of the cells `own` says belong to `a`: unit edges with the act on one side, joined into loops. */
 function outline(cells: Int32Array, own: Int32Array, a: number, w: number, h: number): string {
@@ -104,7 +115,7 @@ function nameBox(cells: Int32Array, own: Int32Array, a: number, w: number, lette
     const have = runs.get(y);
     if (!have || e - x > have[1] - have[0]) runs.set(y, [x, e]);
   }
-  const wide = letters * 0.68;
+  const wide = letters * LETTER;
   let best: { x: number; y: number; size: number } | undefined;
   let score = -Infinity;
   for (const y of runs.keys()) {
@@ -148,7 +159,11 @@ function sides(total: number, ratio: number): [number, number] {
   return best;
 }
 
-/** Lays the acts out in a picture `ratio` times as high as wide. */
+/**
+ * Lays the acts out in a picture `ratio` times as high as wide. A problem stands in the cell of its
+ * reference; one that would cover a name goes along the act's own cells to the nearest one that is clear, so
+ * the order in the text stays. A name with no room, or whose act has no clear cell, is left out.
+ */
 export function layoutMap(acts: MapAct[], ratio: number): MapLayout {
   const total = acts.reduce((n, a) => n + a.refs, 0);
   const [w, h] = sides(total, ratio);
@@ -158,21 +173,50 @@ export function layoutMap(acts: MapAct[], ratio: number): MapLayout {
   acts.forEach((a, n) => {
     for (let k = 0; k < a.refs; k++) own[walk[i++]!] = n;
   });
-  const patches: MapPatch[] = [];
-  const hits: MapLayout["hits"] = [];
+  // wide enough to be seen and pressed
+  const side = ((ratio > 1 ? 15 : 8) * w) / 1000;
+  const parts: { act: MapAct; cells: Int32Array; path: string; shade: MapPatch["shade"]; name?: { x: number; y: number; size: number; letters: number } }[] = [];
   let from = 0;
   acts.forEach((act, n) => {
     if (!act.refs) return;
     const cells = walk.slice(from, from + act.refs);
+    from += act.refs;
     const here = act.problems.map((p) => {
-      const c = cells[Math.min(Math.max(0, p.at), cells.length - 1)]!;
-      return { id: p.id, x: c % w, y: Math.floor(c / w), tier: p.tier, label: p.label };
+      const c = cells[at(p.at, cells)]!;
+      return { x: c % w, y: Math.floor(c / w) };
     });
-    hits.push(...here);
     // a label, not a headline; too small to read is left out (the table has every act)
     const name = nameBox(cells, own, n, w, act.short.length, ratio > 1 ? w / 25 : w / 36, here);
-    patches.push({ act, path: outline(cells, own, n, w, h), shade: ([1, 2, 0] as const)[n % 3]!, ...(name && name.size >= (ratio > 1 ? w / 42 : w / 100) ? { name } : {}) });
-    from += act.refs;
+    parts.push({ act, cells, path: outline(cells, own, n, w, h), shade: ([1, 2, 0] as const)[n % 3]!, ...(name && name.size >= (ratio > 1 ? w / 34 : w / 85) ? { name: { ...name, letters: act.short.length } } : {}) });
   });
-  return { w, h, patches, hits };
+
+  // the whole square inside the picture
+  const inside = (v: number, end: number) => Math.min(Math.max(v, side / 2 - 0.5), end - side / 2 - 0.5);
+  const spot = (c: number) => ({ x: inside(c % w, w), y: inside(Math.floor(c / w), h) });
+  const clear = (c: number) => {
+    const { x, y } = spot(c);
+    return !parts.some((p) => p.name && onName(p.name, x, y, side));
+  };
+  // an act all under its name keeps the squares and loses the name
+  for (const p of parts) if (p.name && p.act.problems.length && !p.cells.some(clear)) delete p.name;
+
+  const hits: MapLayout["hits"] = parts.flatMap(({ act, cells }) =>
+    act.problems.map((p) => {
+      const k = at(p.at, cells);
+      let to = k;
+      for (let d = 0; d < cells.length; d++) {
+        const next = [k + d, k - d].find((i) => i >= 0 && i < cells.length && clear(cells[i]!));
+        if (next !== undefined) {
+          to = next;
+          break;
+        }
+      }
+      return { id: p.id, act: act.slug, ...spot(cells[to]!), tier: p.tier, label: p.label };
+    }),
+  );
+  const patches = parts.map(({ act, path, shade, name }): MapPatch => ({ act, path, shade, ...(name ? { name: { x: name.x, y: name.y, size: name.size } } : {}) }));
+  return { w, h, patches, hits, side };
 }
+
+/** The index of a problem's cell: never past the act's last one. */
+const at = (n: number, cells: Int32Array) => Math.min(Math.max(0, n), cells.length - 1);

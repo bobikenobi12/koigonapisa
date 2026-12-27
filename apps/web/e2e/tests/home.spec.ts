@@ -68,6 +68,17 @@ test("home/map: every curated act and every problem of the headline is on the ma
   expect(sums.problems).toBe(site.totals.proven + site.totals.probable + (site.totals.signalRanges ?? site.totals.signal));
 });
 
+test("home/map-keyboard: the map is one stop of the Tab key, and its table leads on", async ({ page }) => {
+  await open(page, "/");
+  const map = page.locator("main section#karta");
+  const stops = () => map.locator("a[href], button, summary, [tabindex]").evaluateAll((els) => els.filter((e) => (e as HTMLElement).tabIndex >= 0 && e.checkVisibility()).map((e) => e.tagName));
+  expect(await stops()).toEqual(["SUMMARY"]);
+  await map.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toMatch(/^\/akt\//);
+});
+
 test("home/map-references: the map draws the references the page says were checked", async ({ page, site }) => {
   await open(page, "/");
   expect((await mapSums(page)).refs).toBe(site.totals.references);

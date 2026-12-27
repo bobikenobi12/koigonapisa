@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**25 open.**
+**24 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -20,7 +20,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Data | 1 |
 | Every page | 1 |
 | Forum | 3 |
-| Home | 1 |
 | Problem | 3 |
 | Profile dialog | 4 |
 | Provision | 2 |
@@ -50,10 +49,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `accounts/reply.shown`: the new answer is missing for a while after posting: the server action and the page keep separate caches (lib/forum-store.ts)
 - [ ] `accounts/thread.double`: no pending state: a double click posts twice
 - [ ] `accounts/reply.double`: no pending state: a double click posts twice
-
-## Home
-
-- [ ] `home/map-references`: the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)
 
 ## Problem
 
