@@ -16,7 +16,12 @@ for (const [id, g] of Object.entries(GAPS)) pages.set(g.page, [...(pages.get(g.p
 const sorted = [...pages].sort(([a], [b]) => a.localeCompare(b));
 const total = Object.keys(GAPS).length;
 
-let md = `# Gaps: what the redesign still has to bring
+let md = `<!--
+SPDX-FileCopyrightText: 2026 Borislav Borisov
+SPDX-License-Identifier: CC0-1.0
+-->
+
+# Gaps: what the redesign still has to bring
 
 Generated from [\`gaps.ts\`](gaps.ts) by \`pnpm --filter web e2e:gaps\`; do not edit by hand.
 

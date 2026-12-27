@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Borislav Borisov
+SPDX-License-Identifier: CC0-1.0
+-->
+
 # Gaps: what the redesign still has to bring
 
 Generated from [`gaps.ts`](gaps.ts) by `pnpm --filter web e2e:gaps`; do not edit by hand.

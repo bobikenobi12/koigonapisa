@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Borislav Borisov
+SPDX-License-Identifier: CC0-1.0
+-->
+
 # Stable names for the tests
 
 The suite finds things by role, label, address and form field name, so a redesign can move and restyle
