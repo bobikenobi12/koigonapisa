@@ -8,7 +8,8 @@ import { citeState } from "@/lib/legal/cite-state";
 import type { RefMark } from "@/lib/legal/ref-mark";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { num } from "@/lib/ui/num";
-import { ActName, CiteLink, CiteText } from "../ui/cite";
+import { ActName, CiteLink } from "../ui/cite";
+import { Label } from "./label";
 import { Rows } from "../ui/layout";
 import { TextLink } from "../ui/link";
 import { StateMark, TierMark } from "../ui/marks";
@@ -43,7 +44,7 @@ function End({ end, act }: { end: RefEnd; act: RefGroup["act"] }) {
   const t = useTranslations("provision");
   const state = citeState(end.mark, end.finding);
   const label = act.short ? bareLabel(end.label, act.short) : end.label;
-  const name = <CiteText label={label === act.short || !label ? t("wholeAct") : label} />;
+  const name = <Label label={label === act.short || !label ? t("wholeAct") : label} />;
   return (
     <li className={end.finding ? "flex w-full flex-wrap items-center gap-x-3 gap-y-0.5" : undefined}>
       <CiteLink href={end.href ?? (end.finding ? `/nahodka/${end.finding.id}` : undefined)} state={state === "live" ? undefined : state} inspect={end.inspect}>{name}</CiteLink>
