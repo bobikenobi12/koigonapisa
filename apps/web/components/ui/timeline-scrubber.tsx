@@ -40,7 +40,14 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
   const [drag, setDrag] = useState<string>();
   const [playing, setPlaying] = useState(false);
   const held = useRef(false);
-  const at = drag ?? day;
+  // the day asked for, until the page shows it: quick steps count from here, not from the old text
+  const [aim, setAim] = useState<string>();
+  const [seen, setSeen] = useState(day);
+  if (seen !== day) {
+    setSeen(day);
+    if (day === aim || !pending) setAim(undefined);
+  }
+  const at = drag ?? aim ?? day;
 
   const days = useMemo(() => [...new Set([from, ...stops.map((s) => s.day), asOf])].filter((d) => d >= from && d <= asOf).sort(), [stops, from, asOf]);
   const byDay = useMemo(() => new Map(stops.map((s) => [s.day, s])), [stops]);
@@ -49,7 +56,8 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
   const href = (d: string) => (d === asOf ? path : `${path}?den=${d}`);
 
   const go = (d: string) => {
-    if (d === day) return;
+    if (d === (aim ?? day)) return;
+    setAim(d === day ? undefined : d);
     start(() => {
       if (ctx.asOf) ctx.setDay(d);
       else router.replace(href(d), { scroll: false });
@@ -58,7 +66,7 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
 
   // from issue to issue; the next step waits until the text of this one is here
   useEffect(() => {
-    if (!playing || pending) return;
+    if (!playing || pending || aim) return;
     const id = window.setTimeout(() => (next ? go(next) : setPlaying(false)), next ? 1100 : 0);
     return () => window.clearTimeout(id);
   });
@@ -74,7 +82,7 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
   const years = axisYears(from, asOf, 8);
 
   return (
-    <div className="k-time" aria-busy={pending || undefined}>
+    <div className="k-time" aria-busy={pending || aim !== undefined || undefined}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="text-item font-serif" aria-live="polite">
           {at === asOf ? t("today", { day: formatDate(at, "bg") }) : t("on", { day: formatDate(at, "bg") })}

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { num } from "@/lib/ui/num";
 import { formQuery } from "@/lib/ui/form-query";
+import { VisuallyHidden } from "./a11y";
 import { Button } from "./button";
 import { Icon } from "./icon";
 
@@ -120,9 +121,10 @@ export function MultiSelect({ name, label, options, selected }: { name: string; 
         close(true);
       }}
     >
-      <summary className="k-input sm:!w-auto" aria-label={names.length ? `${label}: ${names.join(", ")}` : label}>
+      <summary className="k-input sm:!w-auto">
         <span className="min-w-0 truncate">{names.length === 1 ? names[0] : label}</span>
         {names.length > 1 ? <span className="k-badge k-badge--count">{names.length}</span> : null}
+        {names.length ? <VisuallyHidden>{names.length === 1 ? ` (${label})` : `: ${names.join(", ")}`}</VisuallyHidden> : null}
         <Icon name="down" />
       </summary>
       <div className="k-ms__panel" role="group" aria-label={label}>

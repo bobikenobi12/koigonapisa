@@ -260,7 +260,9 @@
 }
 .ui-input::placeholder { color: var(--text-tertiary); }
 .ui-input:hover { border-color: var(--border-strong); }
-.ui-input:focus { border-color: var(--text-secondary); outline: none; }
+.ui-input:focus { border-color: var(--focus); }
+/* a bare field in a drawn box: the box shows the focus */
+:has(> :is(input, select)[class*="outline-none"]:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }
 .ui-input--lg { height: 44px; font-size: 15px; padding: 0 14px; }
 
 /* A chip: a chosen filter value, removed by its ×. */
