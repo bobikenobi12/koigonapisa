@@ -84,6 +84,17 @@ def _ascii_quotes(text: str) -> str:
     return _ASCII_QUOTE_RE.sub(repl, text)
 
 
+#: The pronoun „ѝ“ is not in windows-1251: ДВ's typesetters used the code of the Ukrainian „є“
+#: for it, a letter Bulgarian does not have ("възложените є функции"). Only the word by itself:
+#: "§ 7є" (ДВ бр. 77/2021) is another slip.
+_PRONOUN_RE = re.compile(r"(?<![\w])є(?!\w)")
+
+
+def pronoun(text: str) -> str:
+    """The word „є“ read as the „ѝ“ it stands for."""
+    return _PRONOUN_RE.sub("ѝ", text)
+
+
 def normalize_text(text: str) -> str:
     """Normalize one line (or paragraph) of official text. Idempotent."""
     t = unicodedata.normalize("NFC", text).translate(_DROP)
@@ -93,7 +104,7 @@ def normalize_text(text: str) -> str:
     t = re.sub(r"(^|[\s(]),,(?=\w)", "\\1\u201e", t)
     t = _ascii_quotes(t)
     t = _OPEN_CURLY_RE.sub("\\1„", t)
-    t = _WORD_RE.sub(_fix_word, t)
+    t = _WORD_RE.sub(_fix_word, pronoun(t))
     t = _LATIN_SUFFIX_RE.sub(
         lambda m: (m.group(1) or m.group(3)) + (m.group(2) or m.group(4)).translate(_HOMOGLYPHS), t
     )

@@ -254,10 +254,23 @@
   "idFileAtt": 232567,
   "sha256": "b3d9cc7596b469180e606c64b32f70082154c548377ca90a54cf9e6fa5b365bc",
   "pages": [
-   9
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
   ],
   "title": "Законът за авторското право и сродните му права",
-  "from": "the cut its OCR gave (dvpdf/auto/1993-056-4.txt, OCR not checked by a person), with чл. 57 read from the page image of p. 9: „т. 1, 2 и 3 от чл. 56“, which the OCR read „т. 1, 2 иЗ от чл. 50“ (AI review round 10: the misread digit sent the provision to чл. 50); every other line as the OCR read it"
+  "from": "the cut its OCR gave (dvpdf/auto/1993-056-6.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
  },
  "2001-061-pms169-ppzvv.txt": {
   "issue": "бр. 61/2001",
@@ -564,5 +577,97 @@
   "title": "Поправка в Закона за амнистия и връщане на отнети имущества (ДВ, бр. 1 от 1991 г.)",
   "kind": "correction",
   "from": "read from the page images of the scan"
+ },
+ "1990-021-zukts.txt": {
+  "issue": "бр. 21/1990",
+  "idFileAtt": 315982,
+  "sha256": "06bad140ab8ec868ef2c27317b0f1bd74e0899b025c74c482f5057106f4a1c4e",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "title": "Законът за уреждане на колективните трудови спорове",
+  "from": "the cut its OCR gave (dvpdf/auto/1990-021-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1991-067-zks.txt": {
+  "issue": "бр. 67/1991",
+  "idFileAtt": 271030,
+  "sha256": "4824d98d3d2d1cad04735fcbdb50a21975bf35da968a6c7a99fb8487461bfea6",
+  "pages": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "title": "Законът за Конституционен съд",
+  "from": "the cut its OCR gave (dvpdf/auto/1991-067-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1993-027-zp.txt": {
+  "issue": "бр. 27/1993",
+  "idFileAtt": 222139,
+  "sha256": "c380669d20acc890c2a46338883d51f9ac307fd6d11c9721eea34e2f8692db9f",
+  "pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "title": "Законът за патентите",
+  "from": "the cut its OCR gave (dvpdf/auto/1993-027-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "2001-034-zsn.txt": {
+  "issue": "бр. 34/2001",
+  "idFileAtt": 136106,
+  "sha256": "234881f67291f2c5363b4ac6040730704fa8977b6cd675c5457afc1ef86e13d0",
+  "pages": [
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27
+  ],
+  "title": "Законът за сдружения за напояване",
+  "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-034-2-2.txt)"
+ },
+ "2001-041-zra.txt": {
+  "issue": "бр. 41/2001",
+  "idFileAtt": 136117,
+  "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
+  "pages": [
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "title": "Законът за рибарството и аквакултурите",
+  "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-041-15.txt)"
  }
 }

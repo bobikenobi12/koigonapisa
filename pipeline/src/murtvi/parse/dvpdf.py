@@ -6,7 +6,9 @@ dv.parliament.bg has Word-HTML materials from 2003 on. Older issues (from 1990) 
 offered only as the PDF of the whole issue ("Изтегли броя", ``fileUploadShowing.jsp?
 idFileAtt=…``). Those PDFs were typeset in PageMaker with a Cyrillic font whose
 cmap maps windows-1251 bytes to Latin-1 code points, so ``pdftotext`` prints
-"ÇÀÊÎÍ" for "ЗАКОН"; :func:`fix_cp1251` undoes that.
+"ÇÀÊÎÍ" for "ЗАКОН"; :func:`fix_cp1251` undoes that. The issues of 2001 number the
+letters of each font anew and only name them by their code; :func:`glyphs_by_name` reads
+those.
 
 :func:`pdf_material_lines` cuts one act out of the issue's text and rebuilds the
 paragraph structure of a Word-HTML material (one provision per line): page
@@ -20,13 +22,19 @@ are both pinned by sha256 in ``data/registry/consolidation.yaml``.
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import subprocess
+import tempfile
 from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
+
+from pypdf import PdfWriter
+from pypdf.errors import PyPdfError
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject
 
 from murtvi.legal.paths import unspaced_ordinal
 from murtvi.parse.normalize import normalize_text
@@ -152,11 +160,74 @@ def tsv_text_columns(tsv: str) -> str:
 def issue_text(pdf: Path, pdftotext: str = "pdftotext", *, columns: bool = False) -> str:
     """Text of a whole pre-2003 issue PDF, one physical line per line, in Cyrillic; with
     ``columns`` in column order (:func:`tsv_text_columns`) instead of pdftotext's."""
-    proc = subprocess.run(
-        [pdftotext, *PDFTOTEXT_ARGS, str(pdf), "-"], capture_output=True, check=True
-    )
-    tsv = proc.stdout.decode("utf-8")
-    return fix_cp1251(tsv_text_columns(tsv) if columns else tsv_text(tsv))
+
+    def read(file: Path) -> str:
+        proc = subprocess.run(
+            [pdftotext, *PDFTOTEXT_ARGS, str(file), "-"], capture_output=True, check=True
+        )
+        tsv = proc.stdout.decode("utf-8")
+        return fix_cp1251(tsv_text_columns(tsv) if columns else tsv_text(tsv))
+
+    text = read(pdf)
+    if _mostly_cyrillic(text):
+        return text
+    named = glyphs_by_name(pdf)
+    if named is None:
+        return text
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "named.pdf"
+        copy.write_bytes(named)
+        again = read(copy)
+    return again if _mostly_cyrillic(again) else text
+
+
+def _mostly_cyrillic(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return sum("\u0400" <= c <= "\u04ff" for c in letters) > len(letters) / 2
+
+
+#: a glyph named by its windows-1251 code ("/c224" is „а“), as PageMaker named them
+_GLYPH_CODE_RE = re.compile(r"/c(\d{2,3})")
+
+
+def glyphs_by_name(pdf: Path) -> bytes | None:
+    """The PDF with every glyph named by its windows-1251 code named by its Unicode letter
+    instead, or None when it has no such glyph. The issues of 2001 and early 2002 number the
+    letters of each font anew and name them "/c224": ``pdftotext`` knows no such name and
+    prints the bare numbers, so these issues passed for scans and were read by OCR, although
+    the gazette's own characters are in the file."""
+    try:
+        w = PdfWriter(clone_from=str(pdf))
+    except (PyPdfError, ValueError, KeyError, TypeError, RecursionError):
+        return None  # a damaged file: what pdftotext made of it stands
+    found = False
+    for ref in w._objects:
+        font = ref.get_object() if ref is not None else None
+        if not isinstance(font, DictionaryObject) or font.get("/Type") != "/Font":
+            continue
+        enc = font.get("/Encoding")
+        enc = enc.get_object() if enc is not None else None
+        if not isinstance(enc, DictionaryObject) or "/Differences" not in enc:
+            continue
+        names = ArrayObject()
+        hit = False
+        for x in cast(ArrayObject, enc["/Differences"]):
+            m = _GLYPH_CODE_RE.fullmatch(x) if isinstance(x, NameObject) else None
+            if m is not None and int(m[1]) < 256:
+                letter = bytes([int(m[1])]).decode("cp1251", errors="replace")
+                names.append(NameObject(f"/uni{ord(letter):04X}"))
+                hit = True
+            else:
+                names.append(x)
+        if hit:
+            enc[NameObject("/Differences")] = names
+            font.pop("/ToUnicode", None)  # it repeats the bare numbers
+            found = True
+    if not found:
+        return None
+    out = io.BytesIO()
+    w.write(out)
+    return out.getvalue()
 
 
 def fix_cp1251(text: str) -> str:
@@ -582,6 +653,7 @@ __all__ = [
     "PDFTOTEXT_ARGS",
     "denominate_leva",
     "fix_cp1251",
+    "glyphs_by_name",
     "issue_text",
     "lines_between",
     "pdf_material_lines",
