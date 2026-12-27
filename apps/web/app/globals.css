@@ -7,12 +7,6 @@
 
 @import "tailwindcss";
 @import "../components/ui/ui.css" layer(components);
-@import "./legacy.css";
-
-/* The three form parts pages not yet rebuilt still take from @alethialabs/ui. */
-@source "../node_modules/@alethialabs/ui/src/input.tsx";
-@source "../node_modules/@alethialabs/ui/src/label.tsx";
-@source "../node_modules/@alethialabs/ui/src/textarea.tsx";
 
 /* A rule for one theme only. Almost never needed: the tokens change by themselves. */
 @custom-variant dark {
@@ -124,27 +118,6 @@
   --del-soft: var(--red-soft);
   --focus: var(--blue);
 
-  /* Old names, for app/legacy.css and the pages not rebuilt yet. Delete them with it. */
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --surface: var(--sheet);
-  --surface-raised: var(--sheet);
-  --surface-sunken: var(--news);
-  --surface-muted: var(--news);
-  --card: var(--sheet);
-  --text-primary: var(--ink);
-  --text-secondary: var(--ink-2);
-  --text-tertiary: var(--ink-3);
-  --text-disabled: var(--ink-3);
-  --ink-foreground: var(--on-ink);
-  --border: var(--rule);
-  --border-strong: var(--line);
-  --border-faint: var(--rule);
-  --input: var(--line);
-  --ring: var(--blue);
-  --scrim: var(--veil);
-  --shadow-sm: none;
-  --shadow-md: var(--float);
 }
 
 :root {
@@ -201,30 +174,6 @@
   --color-void: var(--void);
   --color-soon: var(--soon);
   --color-check: var(--check);
-
-  /* Old names (see above). */
-  --color-background: var(--paper);
-  --color-foreground: var(--ink);
-  --color-surface: var(--sheet);
-  --color-surface-raised: var(--sheet);
-  --color-surface-sunken: var(--news);
-  --color-surface-muted: var(--news);
-  --color-text-primary: var(--ink);
-  --color-text-secondary: var(--ink-2);
-  --color-text-tertiary: var(--ink-3);
-  --color-text-disabled: var(--ink-3);
-  --color-ink-foreground: var(--on-ink);
-  --color-muted-foreground: var(--ink-3);
-  --color-border: var(--rule);
-  --color-border-strong: var(--line);
-  --color-border-faint: var(--rule);
-  --color-input: var(--line);
-  --color-input-fill: var(--sheet);
-  --color-ring: var(--blue);
-  --color-ring-invalid: var(--red-soft);
-  --color-destructive: var(--red);
-  --color-primary: var(--ink);
-  --color-primary-foreground: var(--on-ink);
 
 }
 

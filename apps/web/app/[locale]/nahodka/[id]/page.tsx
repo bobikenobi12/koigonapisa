@@ -5,7 +5,7 @@ import type { Finding } from "@murtvi/schema";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayScope } from "@/components/day";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { missingMeta } from "@/components/missing-page";
 import { Evidence } from "@/components/problem/evidence";
 import { MissingProblem } from "@/components/problem/missing-problem";

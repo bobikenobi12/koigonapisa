@@ -10,8 +10,6 @@
 import type { ActSummary } from "@murtvi/schema";
 
 export const RESULTS = "/tarsene";
-/** Longest query searched (lib/search-query.ts QUERY_MAX). */
-export const QUERY_LENGTH = 200;
 
 type ActKind = ActSummary["kind"];
 

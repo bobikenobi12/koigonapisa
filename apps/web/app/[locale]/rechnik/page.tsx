@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { GlossaryList, groupAnchor } from "@/components/reading/glossary-list";
 import { GlossarySearch } from "@/components/reading/glossary-search";
 import { ScopedMessages } from "@/components/scoped-messages";

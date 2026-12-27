@@ -4,7 +4,7 @@
 import type { Act, Finding, Reference, Unit } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
 import bg from "@/messages/bg.json";
-import { refMarkAt, refMarkClass, refMarkWord } from "@/lib/legal/ref-mark";
+import { refMarkAt } from "@/lib/legal/ref-mark";
 import { readerHtml } from "@/lib/reader-html";
 
 const ASOF = "2026-12-19";
@@ -37,13 +37,6 @@ describe("a reference is marked as working only when something says so", () => {
   it("a finding on the day comes first", () => {
     const f = { reference: "a-chl-1--r1", kind: "repealed", tier: "probable", brokenSince: { date: "2010-01-01" } } as unknown as Finding;
     expect(refMarkAt(checked("defect:repealed"), [f], target, ASOF, ASOF)).toEqual({ mark: "defect", finding: f });
-  });
-
-  it("every mark has a word and a known class", () => {
-    for (const m of ["ok", "defect", "signal", "scope", "unchecked", "deliberate"] as const) {
-      expect(bg.status[refMarkWord(m)]).toBeTruthy();
-      expect(refMarkClass(m)).toMatch(/^mc-ref mc-ref--(ok|defect|signal|scope)$/);
-    }
   });
 
   it("the reader draws an out-of-scope or unchecked reference as such, not as working", () => {

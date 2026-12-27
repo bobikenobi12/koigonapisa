@@ -15,7 +15,7 @@ import { formatDate } from "@/lib/format";
 import { issueKey, issueStats, type IssueStat } from "@/lib/legal/changes";
 import { firstDay } from "@/lib/legal/day-scope";
 import { cardImage, pageMeta } from "@/lib/meta";
-import { effectiveDays } from "@/lib/slim";
+import { effectiveDays } from "@/lib/effective-days";
 
 export function generateStaticParams() {
   return [];

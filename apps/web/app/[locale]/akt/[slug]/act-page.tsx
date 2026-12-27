@@ -9,7 +9,7 @@ import "@/components/act/act-text.css";
 import { IssueRow } from "@/components/act/issue-row";
 import { DayScope } from "@/components/day";
 import { DayGapNotice } from "@/components/day-gap";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { MissingPage, missingMeta } from "@/components/missing-page";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CiteText } from "@/components/ui/cite";
@@ -33,7 +33,7 @@ import { dayGap, firstDay, type DayGap } from "@/lib/legal/day-scope";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { shortLabel } from "@/lib/problem";
 import { problemsOn, readerLayout } from "@/lib/reader-html";
-import { effectiveDays } from "@/lib/slim";
+import { effectiveDays } from "@/lib/effective-days";
 import type { Lang } from "@/lib/trust";
 import { actTitle } from "@/lib/view";
 

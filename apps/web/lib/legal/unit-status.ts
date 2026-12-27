@@ -11,13 +11,6 @@
 import type { Unit, Version } from "@murtvi/schema";
 import { versionAt } from "./timeline";
 
-export type VersionWords = "inForce" | "repealed" | "voided" | "pending";
-
-/** Which words name a version (`reader.version.*`, `finding.citeOn.*`): only a live one is „в сила“. */
-export function versionWords(v: Pick<Version, "status">): VersionWords {
-  return v.status === "live" ? "inForce" : v.status;
-}
-
 export type StruckStatus = "repealed" | "voided";
 export interface Struck {
   unit: Unit;
