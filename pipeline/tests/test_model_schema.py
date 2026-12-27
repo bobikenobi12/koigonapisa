@@ -121,6 +121,7 @@ SAMPLES: dict[str, Any] = {
     "DvIssue": DV,
     "Interval": m.Interval(**{"from": "2026-01-01", "to": "2027-01-01"}),
     "Cause": CAUSE,
+    "TextTable": m.TextTable(line=1, rows=8, columns=5, header=1),
     "Version": UNIT.versions[0],
     "Unit": UNIT,
     "Anchor": FINDING.anchors[0],

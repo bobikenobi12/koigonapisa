@@ -6,16 +6,18 @@ headings set in capitals."""
 from __future__ import annotations
 
 import yaml
+from lxml import html as lhtml
 
+from murtvi import config
 from murtvi.bulk.scan import name_key
 from murtvi.config import data_dir
 from murtvi.export.build import apply_reads
 from murtvi.legal.paths import format_path, parse_path
-from murtvi.parse.normalize import is_table_row, normalize_text
+from murtvi.parse.normalize import is_table_row, normalize_text, row_cells, text_tables
 from murtvi.parse.structure import Annex, annex_units, join_lines
 from murtvi.refs.extract import UNRESOLVED, extract_refs
 from murtvi.refs.registry import Registry, RegistryAct
-from murtvi.sources.dv import parse_material
+from murtvi.sources.dv import _grid_rows, parse_material
 
 from .test_engine_round3 import _apply, _state
 from .test_heldback_round1 import _live, _ok
@@ -188,3 +190,66 @@ def test_an_empty_cell_and_two_tables_one_after_another() -> None:
     assert _live(st)["chl-1/al-1"] == "Скоростта е:\n" + "\n".join(rows)
     # two columns with an empty cell
     assert is_table_row("| 50") and is_table_row("А |") and not is_table_row("а|б и „|“")
+
+
+def _table(html: str) -> list[str] | None:
+    return _grid_rows(lhtml.fromstring(f"<table>{html}</table>"))
+
+
+def test_a_merged_cell_leaves_empty_cells_beside_and_below() -> None:
+    rows = _table(
+        "<tr><td rowspan=2>Категория</td><td colspan=2>Скорост</td><td rowspan=2>Точки</td></tr>"
+        "<tr><td>в града</td><td>извън града</td></tr>"
+        "<tr><td>А</td><td>50</td><td>80</td><td>2</td></tr>"
+        "<tr><td>Б</td><td colspan=2>40</td><td>3</td></tr>"
+        "<tr><td>В</td><td>50</td><td>90</td><td>4</td></tr>"
+        "<tr><td>Г</td><td>50</td><td>90</td><td>4</td></tr>"
+    )
+    assert rows == [
+        "Категория | Скорост | | Точки",
+        "| в града | извън града |",
+        "А | 50 | 80 | 2",
+        "Б | 40 | | 3",
+        "В | 50 | 90 | 4",
+        "Г | 50 | 90 | 4",
+    ]
+    assert text_tables("\n".join(["Скоростите са:", *rows])) == [
+        {"line": 1, "rows": 6, "columns": 4, "header": 2}
+    ]
+
+
+def test_a_table_says_whether_its_first_row_names_the_columns() -> None:
+    def header(*rows: str) -> list[int]:
+        return [t["header"] for t in text_tables("\n".join(rows))]
+
+    # ЗКПО чл. 260я17; ППЗЛОД приложение 2, т. 1
+    assert header("2023 | 10,0 на сто", "2024 | 9,8 на сто") == [0]
+    assert header("– мъжки | – от 1 септември до 31 януари", "– женски | – целогодишно") == [0]
+    assert header("Категория | Скорост", "А | 50") == [1]
+    assert header("| Максимум три оси | Минимум четири оси", "ЕВРО 0 | 1 407 | 2 359") == [1]
+    assert header("Резултати | Извършил", "........ | ........") == [1]
+    # ППЗЗКИ приложение 20: a heading over two columns, then the columns' numbers
+    assert header("№ | Ниво | | Вид", "1 | 2 | 3 | 4", "1. | тайно | само за … |") == [1]
+    # two tables, and a bar by itself
+    assert header("А | Б", "1 | 2", "", "3 | 4", "5 | 6") == [1, 0]
+    assert text_tables("в сила от | януари 2002 г.") == []
+
+
+def test_a_number_alone_in_its_cell_is_a_row_not_a_point() -> None:
+    rows = ["№ по ред | Име | Подпис", "1 | 2 | 3", "1. | Иван Петров |"]
+    a = Annex(title="Приложение № 20 към чл. 159, ал. 6", lines=["РЕГИСТЪР", *rows])
+    units = annex_units(a)
+    assert [u.slug for u in units] == ["pril-20"]
+    assert join_lines(units[0].text_lines).endswith("\n".join(rows))
+
+
+def test_the_tables_of_the_texts_read_by_hand_are_even() -> None:
+    root = config.data_dir() / "dvpdf"
+    for f in sorted([*(root / "hand").glob("*.txt"), *(root / "regs").glob("*.txt")]):
+        lines = f.read_text(encoding="utf-8").splitlines()
+        tables = text_tables("\n".join(lines))
+        rows = {t["line"] + k for t in tables for k in range(t["rows"])}
+        assert [x for i, x in enumerate(lines) if is_table_row(x) and i not in rows] == [], f.name
+        for t in tables:
+            widths = {len(row_cells(x)) for x in lines[t["line"] : t["line"] + t["rows"]]}
+            assert widths == {t["columns"]}, (f.name, lines[t["line"]])

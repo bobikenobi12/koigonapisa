@@ -114,7 +114,7 @@ from murtvi.parse.dvpdf import denominate_leva, ocr_glue, repair_words, sections
 from murtvi.parse.ks import _OPERATIVE_RE as KS_OPERATIVE_RE
 from murtvi.parse.ks import _VOIDS_RE as KS_VOIDS_RE
 from murtvi.parse.ks import is_vas_ruling, ks_ops
-from murtvi.parse.normalize import normalize_inline, pronoun
+from murtvi.parse.normalize import normalize_inline, pronoun, text_tables
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
 from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
 from murtvi.refs.extract import (
@@ -2066,6 +2066,7 @@ def _version(rec: VersionRec, short_of: dict[str, str]) -> Version:
             "status": rec.status,
             "cause": dump(_cause(rec, short_of)),
             **({"text": text, "textSha256": text_sha256(text)} if text else {}),
+            "tables": text_tables(text or "") or None,
             "consolidation": n.consolidation,
             "lineage": n.lineage,
         }
@@ -4438,7 +4439,7 @@ def complete_seeded(prepared: list[Prepared]) -> None:
                 if v.status not in ("repealed", "voided"):
                     break
                 versions.append(v.model_copy(update={"text": None, "textSha256": None,
-                                                     "lineage": None}))  # fmt: skip
+                                                     "tables": None, "lineage": None}))  # fmt: skip
             t.units.append(Unit(slug=r.tgt.slug, path=path, label=format_path(tuple(path)),
                                 parent=anc.slug, versions=versions))  # fmt: skip
 

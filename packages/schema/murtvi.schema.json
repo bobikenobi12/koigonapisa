@@ -193,6 +193,27 @@
         }
       }
     },
+    "TextTable": {
+      "type": "object",
+      "description": "A table inside a version's text (docs/DATA-CONTRACT.md): rows are lines of the text, cells stand between bars.",
+      "required": ["line", "rows", "columns", "header"],
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Its first row's place among the lines of the text, from 0."
+        },
+        "rows": { "type": "integer", "minimum": 2 },
+        "columns": { "type": "integer", "minimum": 2 },
+        "header": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "How many of its first rows name the columns; 0: the columns have no names."
+        }
+      }
+    },
     "Version": {
       "type": "object",
       "required": [
@@ -224,6 +245,11 @@
         },
         "textSha256": {
           "$ref": "#/$defs/Sha256"
+        },
+        "tables": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/TextTable" }
         },
         "consolidation": {
           "enum": [

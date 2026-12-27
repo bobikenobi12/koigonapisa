@@ -107,16 +107,31 @@ whole history.
 | `parallel?` | `Version[]` | A second unit under the same number while a ДВ numbering clash lasts |
 
 A version's `text` may hold a table (the speed limits of чл. 21, ал. 1 ЗДвП): each row is a line of its
-own (`\n`), its cells separated by ` | `, the first such line the column names. Every row of a table has
-as many cells as the first.
+own (`\n`), its cells separated by ` | `. Two or more such lines, one right after another, are a table;
+a line with a bar by itself is prose. Every row of a table has a cell for every column. The version's
+`tables` lists them, so nothing about them has to be guessed:
+
+| Field of `tables[]` | Notes |
+| --- | --- |
+| `line` | The first row's place among the lines of `text`, from 0 (`text.split("\n")[line]`) |
+| `rows`, `columns` | How many. Rows are the lines `line` … `line + rows - 1` |
+| `header` | How many of the first rows name the columns: `0` (ЗКПО чл. 260я17 begins with `2023 \| 10,0 на сто`: the columns have no names and none are made up), `1`, or `2` when a merged name has its parts under it |
+
+`tables` is absent when the text has none, and in exports made before 28.12.2026.
 
 - **An empty cell** is nothing between its bars, with one space: `А | | 90`. At the edge of the line the
   bar stands first or last: `| 50 | 80`, `А | 50 |`. So a bar counts when it has a space or the line's
   edge on both sides; a line with no such bar is prose. No line starts or ends with a space.
+- **A merged cell** has its words in the first of the places it covers (the leftmost, the topmost); the
+  others are empty cells. A heading over two columns is `Ниво | Допуск | | Вид`, a row merged over the
+  whole width `Раздел I | | |`. So a merged row never ends the table, and an empty cell may be either
+  empty in ДВ or part of the merged cell beside it; the text does not say which.
+- **A number alone in its cell** (`1. | Иван Петров`) numbers the row; it does not begin a point.
 - **Two tables one after another** have an empty line between them (`\n\n`), so rows are of one table
   only when nothing stands between them.
 
-`murtvi.parse.normalize.table_row` writes a row and `is_table_row` tells one.
+`murtvi.parse.normalize.table_row` writes a row, `is_table_row` tells one and `text_tables` lists the
+tables.
 
 `Version`: `span` (`{from, to?}`, half-open, open-ended when `to` is absent), `status`
 (`live | repealed | voided | pending`, labels `status.*`), `cause` (`{type, dv?, by?, ruling?, from?}`

@@ -126,7 +126,7 @@
      "date": "2002-12-10",
      "idObj": 3986,
      "text": "dvpdf/regs/2002-115-pms276.txt",
-     "textSha256": "dffd29d50ae978588170cfc6a46859f4f6072c95053e17864feb2ca486564185",
+     "textSha256": "0aeae8985e2c22f9c78597006222b965bef61f45150e1f7a82dc6f5b73e9c449",
      "order": "columns"
     }
    },
@@ -149,7 +149,7 @@
      "date": "2001-06-29",
      "idObj": 3787,
      "text": "dvpdf/regs/2001-058-pms151.txt",
-     "textSha256": "5b25a5f1ec134d6bf4077b114c5a699b65602a385455cf62090d20ff90bb7aef",
+     "textSha256": "4d37ee901d2f65e9d40f1b8e963520f415c500af2dd72d72ee5942cfbd1412b2",
      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },

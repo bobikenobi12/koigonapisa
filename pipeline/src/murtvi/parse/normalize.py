@@ -133,4 +133,57 @@ def is_table_row(line: str) -> bool:
     return _BAR_RE.search(line) is not None
 
 
-__all__ = ["CELL_BAR", "is_table_row", "normalize_inline", "normalize_text", "table_row"]
+#: A cell that is a value, not the name of a column: „50“, „– от 1 май“, „10,0 на сто“, blanks
+#: to fill in („.......“)
+_VALUE_CELL_RE = re.compile(r"[\d–—-]|[.…_]{3}")
+
+
+def row_cells(line: str) -> list[str]:
+    return [c.strip() for c in _BAR_RE.split(line)]
+
+
+def _header_rows(rows: list[list[str]]) -> int:
+    """How many rows at the top name the columns: none when a later cell of the first is a value
+    ("2023 | 10,0 на сто", ЗКПО чл. 260я17) or all are empty; two when the first has a merged
+    name, whose parts the second gives with its own first cell empty."""
+
+    def names(row: list[str]) -> bool:
+        said = [c for c in row[1:] if c]
+        return bool(said) and not any(_VALUE_CELL_RE.match(c) for c in said)
+
+    if not names(rows[0]):
+        return 0
+    two = len(rows) > 2 and "" in rows[0][1:] and not rows[1][0] and names(rows[1])
+    return 2 if two else 1
+
+
+def text_tables(text: str) -> list[dict[str, int]]:
+    """The tables in a provision's text: two or more rows one right after another. ``line`` is the
+    first row's place among the text's lines. A line with a bar by itself is prose."""
+    if "|" not in text:
+        return []
+    lines = text.split("\n")
+    out: list[dict[str, int]] = []
+    i = 0
+    while i < len(lines):
+        j = i
+        while j < len(lines) and is_table_row(lines[j]):
+            j += 1
+        if j - i > 1:
+            rows = [row_cells(x) for x in lines[i:j]]
+            out.append({"line": i, "rows": j - i, "columns": max(map(len, rows)),
+                        "header": _header_rows(rows)})  # fmt: skip
+        i = max(j, i + 1)
+    return out
+
+
+__all__ = [
+    "CELL_BAR",
+    "is_table_row",
+    "normalize_inline",
+    "normalize_text",
+    "pronoun",
+    "row_cells",
+    "table_row",
+    "text_tables",
+]

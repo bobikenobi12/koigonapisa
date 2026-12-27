@@ -225,24 +225,47 @@ _UNIT_START_RE = re.compile(r"(?:Чл\.|§|\(\d+[а-я]?\)|[а-я]\))\s*\S")
 _ANCHOR_RE = re.compile(r"^„?(?:Чл\.|§|\d+\.|Приложени|ПРИЛОЖЕНИ)")
 
 
+def _cells(table: lhtml.HtmlElement) -> list[list[str]]:
+    """The cells of a table, row by row. A merged cell has its words in the first of the places it
+    covers, and the others are empty: every row has a cell in every column."""
+    rows: list[list[str]] = []
+    taken: set[tuple[int, int]] = set()  # places a cell of a row above, or to the left, covers
+
+    def span(td: lhtml.HtmlElement, name: str) -> int:
+        v = str(td.get(name) or "1").strip()
+        return min(max(int(v), 1), 60) if v.isdigit() else 1
+
+    for y, tr in enumerate(table.iter("tr")):
+        row: list[str] = []
+        for td in tr:
+            if td.tag not in ("td", "th"):
+                continue
+            while (y, len(row)) in taken:
+                row.append("")
+            words = " ".join(_WS_RE.sub(" ", str(t)) for t in td.itertext())
+            across, down = span(td, "colspan"), span(td, "rowspan")
+            taken |= {(y + dy, len(row) + dx) for dy in range(1, down) for dx in range(across)}
+            row += [normalize_text(" ".join(words.split())), *[""] * (across - 1)]
+        while (y, len(row)) in taken:
+            row.append("")
+        rows.append(row)
+    return rows
+
+
 def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
     """The rows of a table of values (чл. 21, ал. 1 ЗДвП: the speed limits), a line each,
     its cells between bars; None for a table that only sets text out in columns: read cell
     by cell as before."""
     if table.xpath(".//table"):
         return None
-    rows: list[list[str]] = []
-    for tr in table.iter("tr"):
-        cells = [" ".join(" ".join(_WS_RE.sub(" ", str(t)) for t in td.itertext()).split())
-                 for td in tr if td.tag in ("td", "th")]  # fmt: skip
-        if any(cells):
-            rows.append([normalize_text(c) for c in cells])
+    rows = [r for r in _cells(table) if any(r)]
     if len(rows) < 3 or len({len(r) for r in rows}) != 1 or len(rows[0]) < 2:
         return None
     if any(len(c) > 90 or _UNIT_START_RE.match(c) for r in rows for c in r):
         return None
-    values = [c for r in rows[1:] for c in r[1:]]
-    if sum(bool(_CELL_VALUE_RE.fullmatch(c)) for c in values) < 0.8 * len(values):
+    merged = bool(table.xpath(".//*[@colspan > 1 or @rowspan > 1]"))
+    values = [c for r in rows[1:] for c in r[1:] if c or not merged]
+    if not values or sum(bool(_CELL_VALUE_RE.fullmatch(c)) for c in values) < 0.8 * len(values):
         return None
     return [table_row(r) for r in rows]
 

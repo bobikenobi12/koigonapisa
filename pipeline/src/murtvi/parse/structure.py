@@ -46,11 +46,12 @@ from murtvi.model import (
     Interval,
     Path,
     Segment,
+    TextTable,
     Unit,
     Version,
     Zone,
 )
-from murtvi.parse.normalize import is_table_row
+from murtvi.parse.normalize import is_table_row, text_tables
 
 _QUOTED_ART_RE = re.compile(r"^„?Чл\.\s*(\d+)([а-я]*)\.")
 
@@ -185,7 +186,8 @@ _SEC_SOLE_RE = re.compile(r"^Параграф\s+единствен\.\s*(.*)$")
 _SEC_RE = re.compile(r"^§\s*(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
 _PARA_RE = re.compile(r"^\(\s*(\d+)([а-я])?\s*\)\s*(.*)$")  # "(4 )" with a space (ДВ, ЗПУО чл. 283)
 # The space after "1." / "а)" is sometimes missing in ДВ HTML ("1.пълнотата …").
-_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)\s*(\S.*)$")
+#: (a number alone in its cell, "1. | Иван Петров", is a table's row, not a point)
+_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)(?!\s*\|)\s*(\S.*)$")
 _LETTER_RE = re.compile(r"^([а-я])\)\s*(\S.*)$")
 #: A подбуква of a буква: "аа) за Федерална република Германия: …" (ЗДДС, § 1, т. 2 ДР)
 SUBLETTER_RE = re.compile(r"^([а-я])\1\)\s*(\S.*)$")
@@ -1393,6 +1395,7 @@ def to_schema_units(
             cause=Cause(type="enacted", dv=dv),
             text=text or None,
             textSha256=text_sha256(text) if text else None,
+            tables=[TextTable(**t) for t in text_tables(text)] or None,
             consolidation="verbatim",
         )
         out.append(
