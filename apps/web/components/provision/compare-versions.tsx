@@ -11,6 +11,7 @@ import { CiteText } from "../ui/cite";
 import { ErrorState, reasonOf } from "../ui/error-state";
 import { Field, Select } from "../ui/field";
 import { SkeletonBlock } from "../ui/states";
+import { under } from "./words";
 import { WordDiff } from "../ui/word-diff";
 
 type Answer = ReturnType<typeof compareOn>;
@@ -67,7 +68,7 @@ export function CompareVersions({ act, slug, options, self }: { act: string; slu
     void ask(from, to);
   };
   const choice = (o: (typeof options)[number]) => <option key={o.day} value={o.day}>{o.label}</option>;
-  const part = (label: string) => <CiteText label={label.startsWith(`${self}, `) ? label.slice(self.length + 2) : label} />;
+  const part = (label: string) => <CiteText label={under(label, self)} />;
 
   return (
     <div className="mt-6" data-testid="compare">
@@ -85,7 +86,7 @@ export function CompareVersions({ act, slug, options, self }: { act: string; slu
               shown.answer.changed.map((c) => (
                 <div key={c.slug}>
                   {c.label === self ? null : <p className="text-small font-semibold">{part(c.label)}</p>}
-                  <WordDiff runs={c.runs} small />
+                  <WordDiff runs={c.runs} small className="max-w-[46em]" />
                 </div>
               ))
             ) : (

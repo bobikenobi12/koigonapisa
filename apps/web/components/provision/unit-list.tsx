@@ -9,6 +9,7 @@ import { isDivision, plainTextOn } from "@/lib/provision-text";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { stateOfVersion } from "@/lib/ui/state";
 import { byRange } from "./problems";
+import { under } from "./words";
 import { CiteText } from "../ui/cite";
 import { Meta, Rows } from "../ui/layout";
 import { TextLink } from "../ui/link";
@@ -30,9 +31,9 @@ export function UnitList({ act, units, parent, day, dayQuery, level = 0 }: { act
         const text = inner || u.heading ? undefined : plainTextOn([u, ...units.filter((x) => x.slug.startsWith(`${u.slug}/`))], day)?.replace(/\n/g, " ");
         const bad = inner ? [] : byRange(act.findings.filter((f) => (f.src.slug === u.slug || f.src.slug.startsWith(`${u.slug}/`)) && findingActiveAt(f, act.references.find((r) => r.id === f.reference), undefined, day)));
         return (
-          <li key={u.slug}>
+          <li key={u.slug} className="min-w-0 [overflow-wrap:anywhere]">
             <div className={inner ? "text-item font-serif" : undefined}>
-              <TextLink href={`/akt/${slug}/${u.slug}${dayQuery}`}><CiteText label={bareLabel(u.label, short)} /></TextLink>
+              <TextLink href={`/akt/${slug}/${u.slug}${dayQuery}`}><CiteText label={under(bareLabel(u.label, short), bareLabel(units.find((x) => x.slug === parent)?.label ?? "", short))} /></TextLink>
               {u.heading || text ? <span className="ml-2">{u.heading ?? (text!.length > WORDS ? `${text!.slice(0, text!.lastIndexOf(" ", WORDS))}…` : text)}</span> : null}
             </div>
             {v.status !== "live" || bad.length ? (

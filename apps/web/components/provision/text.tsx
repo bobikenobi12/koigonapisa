@@ -81,7 +81,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
   if (dead) {
     return (
       <div data-testid="provision-text">
-        <LawQuote><Strike text={dead.text} /></LawQuote>
+        <LawQuote className="max-w-[38em]"><Strike text={dead.text} /></LawQuote>
       </div>
     );
   }
@@ -89,7 +89,10 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
   const table = tableOn(units, day);
   const inTable = new Set(table ? units.filter((u) => u.path.some((s) => s.t === "col")).flatMap((u) => [u.slug, u.slug.slice(0, u.slug.lastIndexOf("/"))]) : []);
   const parts = partsOn(units, day).filter((p, i) => i === 0 || !inTable.has(p.unit.slug));
-  const shown = parts.filter((p, i) => wordsOf(p.version) || (i > 0 && (p.version!.status === "repealed" || p.version!.status === "voided")));
+  const gone = (p: Part) => p.version?.status === "repealed" || p.version?.status === "voided";
+  // a repealed алинея stands for its точки
+  const under = (p: Part) => parts.some((x) => x !== p && x.depth > 0 && gone(x) && p.unit.slug.startsWith(`${x.unit.slug}/`));
+  const shown = parts.filter((p, i) => wordsOf(p.version) || (i > 0 && !table && gone(p) && !under(p)));
   const days = shown.map((p) => p.version!.span.from);
   const byUnit = new Map<string, MarkedRef[]>();
   for (const r of refs) byUnit.set(r.ref.src.slug, [...(byUnit.get(r.ref.src.slug) ?? []), r]);
@@ -196,7 +199,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
       {withNotes.length ? <ProvisionText rows={withNotes} /> : null}
       {table ? (
         <div className="mt-4" data-testid={withNotes.length ? undefined : "provision-text"}>
-          <Table caption={units[0]!.label} columns={table.columns.map((label, i) => ({ key: String(i), label }))} rows={table.rows} mobile={table.columns.length > 5 ? "scroll" : "stack"} />
+          <Table caption={units[0]!.label} columns={table.columns.map((label, i) => ({ key: String(i), label }))} rows={table.rows.map((r) => ({ ...r, cells: r.cells.map((c) => c || "–") }))} />
         </div>
       ) : null}
     </>

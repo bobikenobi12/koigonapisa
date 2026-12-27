@@ -16,25 +16,27 @@ import { Badge } from "../ui/marks";
 import { Disclosure } from "../ui/navigation";
 import { DiffLegend, WordDiff } from "../ui/word-diff";
 import { CompareVersions } from "./compare-versions";
-import { byOf, shortIssue } from "./words";
+import { byOf, shortIssue, under } from "./words";
 
 /** At most so many lines of parts in the picture; past that it says nothing at a glance. */
 const LINES = 10;
 /** The changes shown open in the list; older ones are behind one line. */
-const OPEN = 5;
+const OPEN = 3;
+/** Of one change, so many parts with their words; the page of its issue has them all. */
+const PARTS = 6;
 /** So many letters of before and after travel with the page; the rest is on the page of its issue. */
 const DIFFS = 60_000;
 
 const STATE: Record<string, SpanState> = { live: "live", repealed: "dead", voided: "dead", pending: "soon" };
 
-function stripRows(units: Unit[], day: string, name: (u: Unit) => string): StripRow[] {
+function stripRows(units: Unit[], day: string, asOf: string, name: (u: Unit) => string): StripRow[] {
   const own = units.filter((u) => u.versions.some((v) => v.text));
   const parts = own.length > LINES ? own.filter((u) => u.path.length <= units[0]!.path.length + 1) : own;
   if (parts.length > LINES) return [];
   return parts.map((u) => ({
     key: u.slug,
     label: name(u),
-    spans: u.versions.map((v) => {
+    spans: u.versions.filter((v) => v.span.from <= asOf).map((v) => {
       const now = v.span.from <= day && (!v.span.to || day < v.span.to);
       return { from: v.span.from, ...(v.span.to ? { to: v.span.to } : {}), state: v.status === "live" && !now ? "other" : STATE[v.status]! };
     }),
@@ -45,22 +47,24 @@ function stripRows(units: Unit[], day: string, name: (u: Unit) => string): Strip
 function newestFirst(events: HistoryEvent[]): { e: HistoryEvent; diff: boolean }[] {
   let left = DIFFS;
   return [...events].reverse().map((e) => {
-    const size = e.parts.reduce((n, p) => n + (p.before?.length ?? 0) + (p.after?.length ?? 0), 0);
+    const size = e.parts.slice(0, PARTS).reduce((n, p) => n + (p.before?.length ?? 0) + (p.after?.length ?? 0), 0);
     const diff = !e.first && size <= left;
     if (diff) left -= size;
     return { e, diff };
   });
 }
 
-function Change({ part, self, diff }: { part: PartChange; self: string; diff: boolean }) {
+function Change({ part, self }: { part: PartChange; self: string }) {
   const t = useTranslations("provision");
   return (
     <li className="py-3">
-      <p className="text-small text-ink-2">
-        {part.label === self ? null : <b className="font-semibold text-ink"><CiteText label={part.label.startsWith(`${self}, `) ? part.label.slice(self.length + 2) : part.label} /> </b>}
-        {t(`change.${part.kind}`)}
-      </p>
-      {part.kind === "renumbered" ? null : diff ? <WordDiff before={part.before ?? ""} after={part.after ?? ""} small className="mt-1.5" /> : null}
+      {part.label === self && part.kind === "amended" ? null : (
+        <p className="mb-1.5 text-small text-ink-2">
+          {part.label === self ? null : <b className="font-semibold text-ink"><CiteText label={under(part.label, self)} /> </b>}
+          {t(`change.${part.kind}`)}
+        </p>
+      )}
+      {part.kind === "renumbered" ? null : <WordDiff before={part.before ?? ""} after={part.after ?? ""} small className="max-w-[46em]" />}
     </li>
   );
 }
@@ -72,7 +76,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
   const page = `/akt/${act.slug}/${self.slug}`;
   const at = (d: string) => (d === asOf ? page : `${page}?den=${d}`);
   const label = bareLabel(self.label, act.short);
-  const rows = events.length > 1 ? stripRows(units, day, (u) => (u === self ? t("ownText") : u.label.replace(`${self.label}, `, ""))) : [];
+  const rows = events.length > 1 ? stripRows(units, day, asOf, (u) => (u === self ? t("ownText") : u.label.replace(`${self.label}, `, ""))) : [];
   const list = newestFirst(events);
   const past = events.filter((e) => e.day <= asOf);
   const options = [...new Map(past.map((e) => [e.day, e])).values()].map((e) => ({ day: e.day, label: `${formatDate(e.day, "bg")}${e.cause.dv ? ` (${shortIssue(e.cause.dv)})` : ""}` }));
@@ -94,7 +98,10 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
           {e.cause.ruling ? <span>{e.cause.ruling}</span> : null}
         </Meta>
         {e.first ? null : diff ? (
-          <ul className="mt-1 divide-y divide-rule">{e.parts.map((p) => <Change key={p.slug} part={p} self={label} diff />)}</ul>
+          <>
+            <ul className="mt-1 divide-y divide-rule">{e.parts.slice(0, PARTS).map((p) => <Change key={p.slug} part={p} self={label} />)}</ul>
+            {e.parts.length > PARTS ? <p className="text-small text-ink-2">{t("moreParts", { count: e.parts.length - PARTS })} {issue ? <TextLink href={issue}>{t("whatChanged")}</TextLink> : null}</p> : null}
+          </>
         ) : (
           <p className="mt-2 text-small text-ink-2">
             {t("changedParts", { count: e.parts.length })} {issue ? <TextLink href={issue}>{t("whatChanged")}</TextLink> : null}
@@ -106,7 +113,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
 
   return (
     <div className="pt-4">
-      {rows.length ? <InForceStrip rows={rows} from={from} to={asOf} /> : null}
+      {rows.length > 1 ? <InForceStrip rows={rows} from={from} to={asOf} /> : null}
       {options.length > 2 ? <ScopedMessages namespaces={["compareVersions"]}><CompareVersions act={act.slug} slug={self.slug} options={options} self={label} /></ScopedMessages> : null}
       {events.length > 1 ? <div className="mt-6"><DiffLegend /></div> : null}
       <Rows ordered testId="versions" className="mt-2">{list.slice(0, OPEN).map(row)}</Rows>

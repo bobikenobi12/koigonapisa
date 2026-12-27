@@ -10,10 +10,10 @@ import { JsonLd } from "@/components/marks";
 import { MissingPage, missingMeta } from "@/components/missing-page";
 import { History } from "@/components/provision/history";
 import { ProblemList, byRange } from "@/components/provision/problems";
-import { ReferenceList, type RefGroup } from "@/components/provision/references";
+import { OTHER_ACTS, ReferenceList, type RefGroup } from "@/components/provision/references";
 import { TextOnDay, type MarkedRef } from "@/components/provision/text";
 import { UnitList } from "@/components/provision/unit-list";
-import { provisionName, provisionTitle, shortIssue } from "@/components/provision/words";
+import { provisionName, provisionTitle, shortIssue, under } from "@/components/provision/words";
 import { ActName, CiteText, Words } from "@/components/ui/cite";
 import { ButtonLink } from "@/components/ui/button";
 import { CopyButton, ShareButton } from "@/components/ui/copy-button";
@@ -26,7 +26,7 @@ import { Breadcrumb, Code, Disclosure } from "@/components/ui/navigation";
 import { Notice } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
 import { TimelineScrubber } from "@/components/ui/timeline-scrubber";
-import { actShort, findingOfReference, findingsForUnit, getAct, getActLight, getIndex, incomingRefs, knownFrom } from "@/lib/data";
+import { findingOfReference, findingsForUnit, getAct, getActLight, getIndex, incomingRefs, knownFrom } from "@/lib/data";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { ACTS_CRUMB, breadcrumbLd, legislationObjectLd } from "@/lib/jsonld";
 import { dvIssueUrl } from "@/lib/legal/check";
@@ -73,11 +73,11 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
 function grouped(ends: { act: string; end: RefGroup["ends"][number] }[], self: string, dayQuery: string): RefGroup[] {
   const by = new Map<string, RefGroup>();
   for (const { act, end } of ends) {
-    let g = by.get(act);
-    if (!g) {
-      const light = getActLight(act);
-      by.set(act, (g = { act: { slug: act, short: actShort(act), title: light?.summary.title ?? actShort(act) }, ...(light ? { href: `/akt/${act}${dayQuery}` } : {}), ends: [] }));
-    }
+    const light = getActLight(act);
+    // acts we do not publish have no name in the data beyond the citation itself
+    const k = light ? act : OTHER_ACTS;
+    let g = by.get(k);
+    if (!g) by.set(k, (g = { act: { slug: k, short: light?.summary.short ?? "", title: light?.summary.title ?? "" }, ...(light ? { href: `/akt/${act}${dayQuery}` } : {}), ends: [] }));
     // two places of one provision, or two references to one, are one line; the problem wins
     const seen = g.ends.find((e) => e.key === end.key);
     if (!seen) g.ends.push(end);
@@ -85,7 +85,7 @@ function grouped(ends: { act: string; end: RefGroup["ends"][number] }[], self: s
   }
   const auto = (slug: string) => getActLight(slug)?.summary.curation === "automatic";
   return [...by.values()].sort(
-    (a, b) => Number(b.act.slug === self) - Number(a.act.slug === self) || Number(auto(a.act.slug)) - Number(auto(b.act.slug)) || b.ends.length - a.ends.length || a.act.short.localeCompare(b.act.short, "bg"),
+    (a, b) => Number(a.act.slug === OTHER_ACTS) - Number(b.act.slug === OTHER_ACTS) || Number(b.act.slug === self) - Number(a.act.slug === self) || Number(auto(a.act.slug)) - Number(auto(b.act.slug)) || b.ends.length - a.ends.length || a.act.short.localeCompare(b.act.short, "bg"),
   );
 }
 
@@ -130,7 +130,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
       items={[
         { href: "/aktove", label: t("acts") },
         { href: `/akt/${slug}${dayQuery}`, label: <ActName act={names} /> },
-        ...chain.map((u) => ({ href: `/akt/${slug}/${u.slug}${dayQuery}`, label: <CiteText label={local(u)} /> })),
+        ...chain.map((u, i) => ({ href: `/akt/${slug}/${u.slug}${dayQuery}`, label: <CiteText label={under(local(u), i ? local(chain[i - 1]!) : "")} /> })),
       ]}
     />
   );
@@ -170,7 +170,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
     return { ref, ...refMarkAt(ref, f ? [f] : [], targets[key], on, asOf), ...(hrefs[key] ? { href: `${hrefs[key]}${dayQuery}` } : {}) };
   });
   const out = grouped(
-    refs.map(({ ref, mark, finding, href }) => ({ act: ref.tgt.act, end: { key: ref.tgt.slug || "-", label: ref.tgt.label, mark, ...(finding ? { finding } : {}), ...(href ? { href } : {}), ...(href || finding ? { inspect: ref.id } : {}) } })),
+    // „този закон“ is a way of speaking, not a place to go
+    refs.filter(({ ref }) => ref.tgt.slug || ref.tgt.act !== slug).map(({ ref, mark, finding, href }) => ({ act: ref.tgt.act, end: { key: `${ref.tgt.act}/${ref.tgt.slug || ref.tgt.label}`, label: ref.tgt.label, mark, ...(finding ? { finding } : {}), ...(href ? { href } : {}), ...(href || finding ? { inspect: ref.id } : {}) } })),
     slug,
     dayQuery,
   );
@@ -200,7 +201,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   // the citation as a lawyer writes it, on one line, for the day shown
   const edition = own?.version.cause.dv ?? events.findLast((e) => e.day <= on)?.cause.dv ?? version?.cause.dv;
   const name = provisionName(unit, names);
-  const citation = [`${bareLabel(unit.label, summary.short)} ${unit.path[0]?.zone ? "на" : "от"} ${summary.title} (${summary.short})`, edition ? t(own ? `citeState.${own.version.status}` : "citeEdition", { issue: formatDv(edition, lang) }) : "", t("citeDay", { date: date(on) }), url]
+  const citation = [name.long, edition ? t(own ? `citeState.${own.version.status}` : "citeEdition", { issue: formatDv(edition, lang) }) : "", t("citeDay", { date: date(on) }), url]
     .filter(Boolean)
     .join(", ");
   const stops = events.filter((e) => e.day <= asOf).map((e) => ({ day: e.day, label: e.cause.dv ? shortIssue(e.cause.dv) : t("cause.seed"), changed: e.parts.length }));
@@ -229,7 +230,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
               <Stamp>{t(`stamp.${own.version.status}`)}{own.version.cause.dv ? <>, {shortIssue(own.version.cause.dv)}</> : null}</Stamp>
               <p className="max-w-[38em] text-deck">
                 {t(`struck.${own.version.status}`, { date: date(own.version.span.from) })}
-                {own.version.cause.ruling ? ` ${own.version.cause.ruling}.` : ""}
+                {own.version.cause.ruling ? ` ${own.version.cause.ruling.replace(/\.$/, "")}.` : ""}
               </p>
             </div>
           ) : version?.status === "pending" ? (
@@ -248,15 +249,15 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
         </PageHead>
       </Wrap>
 
-      {byDay.length > 1 ? (
-        <Band className="mt-8">
-          <TimelineScrubber stops={byDay} from={start} asOf={asOf} path={page} day={on} />
-        </Band>
-      ) : null}
-
       <Inspect src={`/api/inspect?akt=${slug}&ref={id}${on === asOf ? "" : `&den=${on}`}`}>
-        <Wrap className="pb-16">
+        <Wrap>
           <div className="mt-6">
+            {division || !version ? null : (
+              <p className="mb-2 flex flex-wrap items-baseline gap-x-4 text-small text-ink-2">
+                <span>{on === asOf ? t("textToday", { date: date(on) }) : t("textOn", { date: date(on) })}</span>
+                {byDay.length > 1 ? <a href="#vreme" className="k-link">{t("otherDay")}</a> : null}
+              </p>
+            )}
             {division ? (
               <UnitList act={act} units={act.units} parent={unitSlug} day={on} dayQuery={dayQuery} />
             ) : !version ? (
@@ -293,22 +294,34 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 {children.length > 1 ? (
                   <nav aria-label={t("partsLabel")} className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-small">
                     <span className="text-ink-2">{t("parts")}</span>
-                    {children.map((c) => <TextLink key={c.slug} href={`/akt/${slug}/${c.slug}${dayQuery}`}><CiteText label={c.label.startsWith(`${unit.label}, `) ? c.label.slice(unit.label.length + 2) : local(c)} /></TextLink>)}
+                    {children.map((c) => <TextLink key={c.slug} href={`/akt/${slug}/${c.slug}${dayQuery}`}><CiteText label={under(local(c), local(unit))} /></TextLink>)}
                   </nav>
                 ) : null}
               </>
             )}
           </div>
 
+          {division || problems.length ? null : (
+            <p id="problemi" className="mt-4 max-w-[42em] text-small text-ink-2">
+              {summary.partial ? t("noProblemUnchecked") : on === asOf ? (own ? t("noProblemStruck") : t("noProblem")) : t("noProblemPast", { date: date(on), asOf: date(asOf) })}
+            </p>
+          )}
+        </Wrap>
+        {byDay.length > 1 ? (
+          <Band className="mt-10">
+            <div id="vreme" className="scroll-mt-24">
+              <TimelineScrubber stops={byDay} from={start} asOf={asOf} path={page} day={on} />
+            </div>
+          </Band>
+        ) : null}
+        <Wrap className="pb-16">
           {division ? null : (
             <>
-              <Section id="problemi" title={t("problems")}>
-                {problems.length ? (
+              {problems.length ? (
+                <Section id="problemi" title={t("problems")}>
                   <ProblemList findings={[...mine, ...theirs]} />
-                ) : (
-                  <p className="py-4 text-ink-2">{summary.partial ? t("noProblemUnchecked") : on === asOf ? (own ? t("noProblemStruck") : t("noProblem")) : t("noProblemPast", { date: date(on), asOf: date(asOf) })}</p>
-                )}
-              </Section>
+                </Section>
+              ) : null}
 
               <Columns split="half" className="mt-12">
                 <Section id="kam-tozi-tekst" title={into.length ? t("into", { count: count(into) }) : t("intoNone")} className="!mt-0">
@@ -330,7 +343,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
           )}
 
           <Section id="cite" title={t("citeTitle")}>
-            <CiteBox bare lines={[{ label: t("citeAs"), value: citation }]} text={citation} />
+            <CiteBox bare copy={false} lines={[{ label: t("citeAs"), value: citation }]} text={citation} />
             <Meta className="mt-4">
               <TextLink href={localePath(lang, `${page}.md${dayQuery}`)}>Markdown</TextLink>
               <TextLink href={`/api/v1/acts/${slug}.json`}>{t("json")}</TextLink>

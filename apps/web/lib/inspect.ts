@@ -35,7 +35,8 @@ function cut(s: string): string {
 
 const cite = (label: string, act: string) => {
   const short = getActLight(act)?.summary.short;
-  return short ? `${bareLabel(label, short)} ${short}` : label;
+  if (!short || label === short || !label) return short ?? label;
+  return `${bareLabel(label, short)} ${short}`;
 };
 
 /** The panel for the citation `id` in `act`; undefined when there is no such reference or it leads outside the site. */

@@ -33,13 +33,16 @@ export interface RefGroup {
   ends: RefEnd[];
 }
 
+/** The group of the acts we do not publish. */
+export const OTHER_ACTS = "-";
+
 /** So many provisions stand open; past them the rest of the acts are one click away. */
 const OPEN = 24;
 
 function End({ end, act }: { end: RefEnd; act: RefGroup["act"] }) {
   const t = useTranslations("provision");
   const state = citeState(end.mark, end.finding);
-  const label = bareLabel(end.label, act.short);
+  const label = act.short ? bareLabel(end.label, act.short) : end.label;
   const name = <CiteText label={label === act.short || !label ? t("wholeAct") : label} />;
   return (
     <li className={end.finding ? "flex w-full flex-wrap items-center gap-x-3 gap-y-0.5" : undefined}>
@@ -58,7 +61,7 @@ function Group({ group }: { group: RefGroup }) {
   return (
     <li>
       <h3 className="flex flex-wrap items-baseline justify-between gap-x-4 text-ui font-semibold">
-        {group.href ? <TextLink href={group.href} look="quiet"><ActName act={group.act} /></TextLink> : <ActName act={group.act} />}
+        {group.act.slug === OTHER_ACTS ? t("otherActs") : group.href ? <TextLink href={group.href} look="quiet"><ActName act={group.act} /></TextLink> : <ActName act={group.act} />}
         <small className="text-small font-normal text-ink-3">{num(group.ends.length)}</small>
       </h3>
       <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">

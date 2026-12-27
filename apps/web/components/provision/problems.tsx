@@ -13,12 +13,13 @@ import { TrustBoundary } from "../ui/notice";
 import { Disclosure } from "../ui/navigation";
 
 const OPEN = 5;
+const up = (s: string) => s.charAt(0).toLocaleUpperCase("bg") + s.slice(1);
 
 function Problem({ f, more }: { f: Finding; more: number }) {
   const t = useTranslations("provision");
   return (
     <li>
-      <TextLink href={`/nahodka/${f.id}`} look="quiet" className="font-serif text-item">{plainFinding(f, "bg").what}</TextLink>
+      <TextLink href={`/nahodka/${f.id}`} look="quiet" className="font-serif text-item">{up(plainFinding(f, "bg").what)}</TextLink>
       <Meta className="mt-1.5">
         <TierMark tier={f.tier} />
         {f.brokenSince ? <span>{t("since", { date: formatDate(f.brokenSince.date, "bg") })}</span> : null}
