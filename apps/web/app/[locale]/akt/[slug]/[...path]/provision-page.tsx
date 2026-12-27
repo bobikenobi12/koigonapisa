@@ -15,7 +15,8 @@ import { OTHER_ACTS, ReferenceList, type RefGroup } from "@/components/provision
 import { TextOnDay, type MarkedRef } from "@/components/provision/text";
 import { UnitList } from "@/components/provision/unit-list";
 import { provisionName, provisionTitle, shortIssue, under } from "@/components/provision/words";
-import { ActName, CiteText, Words } from "@/components/ui/cite";
+import { ActName, Words } from "@/components/ui/cite";
+import { Label } from "@/components/provision/label";
 import { ButtonLink } from "@/components/ui/button";
 import { CopyButton, ShareButton } from "@/components/ui/copy-button";
 import { Inspect } from "@/components/ui/inspector";
@@ -133,7 +134,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
       items={[
         { href: "/aktove", label: t("acts") },
         { href: `/akt/${slug}${dayQuery}`, label: <ActName act={names} /> },
-        ...chain.map((u, i) => ({ href: `/akt/${slug}/${u.slug}${dayQuery}`, label: <CiteText label={under(local(u), i ? local(chain[i - 1]!) : "")} /> })),
+        ...chain.map((u, i) => ({ href: `/akt/${slug}/${u.slug}${dayQuery}`, label: <Label label={under(local(u), i ? local(chain[i - 1]!) : "")} /> })),
       ]}
     />
   );
@@ -210,6 +211,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const stops = events.filter((e) => e.day <= asOf).map((e) => ({ day: e.day, label: e.cause.dv ? shortIssue(e.cause.dv) : t("cause.seed"), changed: e.parts.length }));
   const byDay = [...new Map(stops.map((s) => [s.day, s])).values()];
   const children = act.units.filter((u) => u.parent === unitSlug && versionAt(u, on));
+  // the rows of a printed table are read in the table
+  const named = children.filter((c) => !["row", "col"].includes(c.path.at(-1)!.t));
   const ai = units.some((u) => versionAt(u, on)?.consolidation === "ai");
   const partial = units.some((u) => versionAt(u, on)?.consolidation === "partial");
   const checked = refs.map(({ ref }) => refKernel(ref, asOf)).filter((k) => k.kind === "checked");
@@ -217,8 +220,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
 
   const around = prev || next ? (
     <nav aria-label={t("around")} className="flex flex-wrap gap-x-5 gap-y-1 text-ui">
-      {prev ? <TextLink look="action" rel="prev" href={`/akt/${slug}/${prev.slug}${dayQuery}`}>← <CiteText label={local(prev)} /></TextLink> : null}
-      {next ? <TextLink look="action" rel="next" href={`/akt/${slug}/${next.slug}${dayQuery}`}><CiteText label={local(next)} /> →</TextLink> : null}
+      {prev ? <TextLink look="action" rel="prev" href={`/akt/${slug}/${prev.slug}${dayQuery}`}>← <Label label={local(prev)} /></TextLink> : null}
+      {next ? <TextLink look="action" rel="next" href={`/akt/${slug}/${next.slug}${dayQuery}`}><Label label={local(next)} /> →</TextLink> : null}
     </nav>
   ) : null;
 
@@ -294,10 +297,10 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                   <span>{t("unofficial")}</span>
                   {edition && dvIssueUrl(edition) ? <TextLink href={dvIssueUrl(edition)!}>{t("openDv", { issue: shortIssue(edition) })}</TextLink> : null}
                 </Meta>
-                {children.length > 1 ? (
+                {named.length > 1 ? (
                   <nav aria-label={t("partsLabel")} className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-small">
                     <span className="text-ink-2">{t("parts")}</span>
-                    {children.map((c) => <TextLink key={c.slug} href={`/akt/${slug}/${c.slug}${dayQuery}`}><CiteText label={under(local(c), local(unit))} /></TextLink>)}
+                    {named.map((c) => <TextLink key={c.slug} href={`/akt/${slug}/${c.slug}${dayQuery}`}><Label label={under(local(c), local(unit))} /></TextLink>)}
                   </nav>
                 ) : null}
               </>

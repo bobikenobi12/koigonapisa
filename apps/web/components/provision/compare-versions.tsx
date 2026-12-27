@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { compareOn } from "@/lib/provision-history";
 import { Button } from "../ui/button";
-import { CiteText } from "../ui/cite";
+import { Label } from "./label";
 import { ErrorState, reasonOf } from "../ui/error-state";
 import { Field, Select } from "../ui/field";
 import { SkeletonBlock } from "../ui/states";
@@ -68,7 +68,7 @@ export function CompareVersions({ act, slug, options, self }: { act: string; slu
     void ask(from, to);
   };
   const choice = (o: (typeof options)[number]) => <option key={o.day} value={o.day}>{o.label}</option>;
-  const part = (label: string) => <CiteText label={under(label, self)} />;
+  const part = (label: string) => <Label label={under(label, self)} />;
 
   return (
     <div className="mt-6" data-testid="compare">

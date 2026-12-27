@@ -8,7 +8,7 @@ import { issueKey } from "@/lib/legal/changes";
 import type { HistoryEvent, PartChange } from "@/lib/provision-history";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { ScopedMessages } from "../scoped-messages";
-import { CiteText } from "../ui/cite";
+import { Label } from "./label";
 import { InForceStrip, type SpanState, type StripRow } from "../ui/in-force-strip";
 import { Meta, Rows } from "../ui/layout";
 import { TextLink } from "../ui/link";
@@ -60,7 +60,7 @@ function Change({ part, self }: { part: PartChange; self: string }) {
     <li className="py-3">
       {part.label === self && part.kind === "amended" ? null : (
         <p className="mb-1.5 text-small text-ink-2">
-          {part.label === self ? null : <b className="font-semibold text-ink"><CiteText label={under(part.label, self)} /> </b>}
+          {part.label === self ? null : <b className="font-semibold text-ink"><Label label={under(part.label, self)} /> </b>}
           {t(`change.${part.kind}`)}
         </p>
       )}

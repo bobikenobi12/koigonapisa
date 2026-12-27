@@ -16,12 +16,13 @@ for (const f of readdirSync(dir)) {
   const x = !ai && a.units.find((u) => u.versions.at(-1)?.consolidation === "ai" && u.path.at(-1)?.t !== "chapter");
   if (x) ai = `/akt/${a.summary.slug}/${x.slug}`;
 }
+const row = JSON.parse(readFileSync(dir + "zuzso.json", "utf8")).units.filter((u) => u.path.at(-1).t === "row").sort((a, b) => b.label.length - a.label.length)[0];
 console.log("table", table, "ai", ai);
 const pages = [
   ["189z", "/akt/zdvp/chl-189z"], ["voided", "/akt/zdvp/chl-189/al-13"], ["speed", "/akt/zdvp/chl-21"], ["hollow", "/akt/zann/chl-58g"],
   ["bad", "/akt/zdvp/chl-189e/al-13"], ["many", "/akt/zdds/chl-156"], ["future", "/akt/zkpo/chl-5"], ["then", "/akt/zdvp/chl-189z?den=2021-01-01"], ["notyet", "/akt/zdvp/chl-189z?den=2015-01-01"],
   ["badday", "/akt/zdvp/chl-189z?den=2026-02-31"], ["gap", "/akt/zdvp/chl-189z?den=1950-01-01"], ["chapter", "/akt/zdvp/glava-2"], ["items", "/akt/zdvp/chl-183"], ["annex", "/akt/zop/pril-5"],
-  ...(table ? [["table", table]] : []), ...(ai ? [["ai", ai]] : []),
+  ["row", `/akt/zuzso/${row.slug}`], ...(table ? [["table", table]] : []), ...(ai ? [["ai", ai]] : []),
 ];
 const browser = await chromium.launch();
 for (const [size, viewport] of [["d", { width: 1440, height: 900 }], ["p", { width: 390, height: 844 }]]) {
