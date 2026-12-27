@@ -15,15 +15,12 @@ on:
       old:
         description: "The site whose sitemap is read"
         default: https://koigonapisa.bg
-  push:
-    branches: [redesign-launch]
-    paths: [scripts/check-old-urls.mjs, .github/workflows/old-urls.yml]
 permissions:
   contents: read
   packages: read
 env:
-  IMAGE: ghcr.io/bobikenobi12/koigonapisa:${{ inputs.image || '2c2b9bdce0a1a7cfd9a84e75b6c7d5e2279667d5' }}
-  OLD: ${{ inputs.old || 'https://koigonapisa.bg' }}
+  IMAGE: ghcr.io/bobikenobi12/koigonapisa:${{ inputs.image }}
+  OLD: ${{ inputs.old }}
   STAGING: https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io
 jobs:
   all:
@@ -42,7 +39,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Start the image
         run: |
-          docker run -d --name site -p 3000:3000 "$IMAGE"
+          # as on production: /podkrepa is there
+          docker run -d --name site -p 3000:3000 -e SUPPORT_GITHUB_SPONSORS=1 "$IMAGE"
           for _ in $(seq 120); do curl -sf -o /dev/null http://localhost:3000/api/v1/index.json && exit 0; sleep 1; done
           docker logs site | tail -50; exit 1
       - name: Ask for the addresses
