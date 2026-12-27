@@ -1,0 +1,124 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# TEMPORARY, branch redesign-ds only: builds the site and takes pictures of /dizain and a few pages
+# in both themes. Removed before the branch is merged.
+name: ds-shots
+on:
+  push:
+    branches: [redesign-ds]
+permissions:
+  contents: read
+concurrency:
+  group: ds-shots
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+      - name: Start
+        run: |
+          (cd apps/web && nohup pnpm start > ../../server.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://localhost:3020/ >/dev/null && break; sleep 2; done
+      - name: Capture
+        run: |
+          mkdir -p shots && cd shots
+          npm init -y >/dev/null && npm i -s playwright@1 @axe-core/playwright@4 >/dev/null && npx -y playwright install --with-deps chromium >/dev/null
+          cat > shoot.mjs <<'JS'
+          import { chromium } from "playwright";
+          import { AxeBuilder } from "@axe-core/playwright";
+          const site = "http://localhost:3020";
+          const pages = [["home", "/"], ["dizain", "/dizain"], ["missing", "/nyama-takava-stranitsa"], ["act", "/akt/zdvp"], ["problem", "/nahodka/zdvp-chl-189e-al-13--r4"], ["acts", "/aktove"]];
+          const browser = await chromium.launch();
+          let bad = 0;
+          for (const [size, viewport] of [["d", { width: 1440, height: 900 }], ["p", { width: 390, height: 844 }]]) {
+            for (const theme of ["light", "dark"]) {
+              const ctx = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: "reduce", hasTouch: size === "p", isMobile: size === "p" });
+              const page = await ctx.newPage();
+              const errors = [];
+              page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
+              page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 300)));
+              const shot = (n, o = {}) => page.screenshot({ path: `${n}-${size}-${theme}.jpg`, type: "jpeg", quality: 82, ...o });
+              for (const [n, p] of pages) {
+                const r = await page.goto(site + p, { waitUntil: "networkidle" });
+                const m = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, document.documentElement.dataset.theme]);
+                console.log(r.status(), n, size, theme, m.join(" "), m[0] > m[1] ? "OVERFLOW" : "", errors.splice(0).join(" | "));
+                if (n === "dizain") {
+                  const h = size === "d" ? 2200 : 2600;
+                  for (let y = 0, i = 0; y < m[2]; y += h, i++) await shot(`dizain-${i}`, { fullPage: true, clip: { x: 0, y, width: viewport.width, height: Math.min(h, m[2] - y) } });
+                  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+                  for (const v of axe.violations) console.log("AXE", v.id, v.impact, v.nodes.length, v.nodes.slice(0, 4).map((x) => x.target.join(" ") + " :: " + (x.any[0]?.message ?? "")).join(" || ").slice(0, 700));
+                } else await shot(n, { fullPage: true, clip: { x: 0, y: 0, width: viewport.width, height: Math.min(m[2], 2600) } });
+              }
+              const step = async (n, f) => { try { await f(); console.log("ok", n, size, theme, errors.splice(0).join(" | ")); } catch (e) { bad++; console.log("FAILED", n, size, theme, e.message.split("\n").slice(0, 3).join(" ")); } };
+              await page.goto(site + "/dizain", { waitUntil: "networkidle" });
+              await step("inspect", async () => {
+                await page.locator('[data-inspect="189-13"]').click();
+                await page.locator(".k-insp[open]").waitFor({ timeout: 3000 });
+                await page.waitForTimeout(300); await shot("i-inspect");
+                await page.keyboard.press("Escape");
+                await page.locator(".k-insp[open]").waitFor({ state: "detached", timeout: 3000 });
+                if (!(await page.evaluate(() => document.activeElement?.dataset.inspect === "189-13"))) throw new Error("focus not given back");
+              });
+              await step("term", async () => { await page.locator("#rechnik .k-term").first().click(); await page.locator(".k-pop:popover-open").waitFor(); await shot("i-term"); await page.keyboard.press("Escape"); });
+              await step("dialog", async () => { await page.getByRole("button", { name: "Изтрийте профила" }).click(); await page.locator("dialog[open]").waitFor(); await page.waitForTimeout(200); await shot("i-dialog"); await page.keyboard.press("Escape"); await page.locator("dialog[open]").waitFor({ state: "detached" }); });
+              await step("toast", async () => { await page.getByRole("button", { name: "Покажете съобщение" }).click(); await page.locator(".k-toast").waitFor(); await shot("i-toast"); });
+              await step("time", async () => {
+                await page.getByRole("link", { name: "Предишна промяна" }).click();
+                await page.waitForURL(/den=2025-08-05/, { timeout: 3000 });
+                await page.locator(".k-time input[type=range]").focus();
+                await page.keyboard.press("ArrowLeft");
+                await page.waitForURL(/den=2025-05-09/, { timeout: 3000 });
+                await page.getByRole("button", { name: "Пуснете промените" }).click();
+                await page.waitForURL(/den=2025-08-05/, { timeout: 5000 });
+                await page.locator(".k-time").scrollIntoViewIfNeeded(); await shot("i-time");
+              });
+              await step("multi", async () => {
+                await page.goto(site + "/dizain", { waitUntil: "networkidle" });
+                if (size === "p") await page.getByTestId("filters-open").click();
+                await page.locator(".k-ms > summary").first().click();
+                await page.waitForTimeout(200); await shot("i-multi");
+                await page.locator(".k-ms[open] input").first().uncheck();
+                await page.keyboard.press("Escape");
+                await page.waitForURL(/tip=kodeks/, { timeout: 4000 });
+              });
+              await step("menu", async () => {
+                if (size === "d") return;
+                await page.goto(site + "/", { waitUntil: "networkidle" });
+                await page.getByTestId("menu-open").click();
+                await page.waitForTimeout(200); await shot("i-menu");
+                await page.getByRole("switch").first().click();
+                await page.waitForTimeout(100);
+              });
+              await step("words and theme", async () => {
+                await page.evaluate(() => { localStorage.setItem("words", "full"); });
+                await page.goto(site + "/dizain", { waitUntil: "networkidle" });
+                await page.locator("#problem").scrollIntoViewIfNeeded(); await shot("i-words");
+                await page.locator("main").getByRole("button", { name: /тема$/ }).click();
+                const t = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme")]);
+                if (t[0] === theme || t[1] !== t[0]) throw new Error(t.join());
+              });
+              await step("search", async () => { await page.goto(site + "/", { waitUntil: "networkidle" }); await page.getByTestId("search-open").click(); await page.waitForTimeout(1200); await shot("i-search"); });
+              await ctx.close();
+            }
+          }
+          await browser.close();
+          console.log("failed steps:", bad);
+          JS
+          node shoot.mjs | tee log.txt
+          rm -rf node_modules
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/*
+          retention-days: 5
