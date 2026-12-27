@@ -310,4 +310,4 @@ def test_a_unit_never_in_the_seed_cited_before_the_seed_is_a_signal(year: int, t
     act = finish_act(p_zpp, "2026-12-14", corpus=corpus, targets=targets)
     (f,) = [f for f in act.findings if f.tgt.slug == "chl-1/al-5"]
     assert (f.kind, f.tier) == ("dangling", tier)
-    assert ("може да е съществувала" in f.explanation.bg) == (tier == "signal")
+    assert ("да е съществувала по-рано" in f.explanation.bg) == (tier == "signal")
