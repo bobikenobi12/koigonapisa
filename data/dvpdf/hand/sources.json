@@ -465,5 +465,16 @@
   ],
   "title": "Законът за българските документи за самоличност",
   "from": "the PDF's text layer as the cut reads it; only p. 25 is set by hand, in the order of its two columns, checked against the page image: the end of чл. 58 („месеца, удостоверява своята самоличност …“) had been read into the heading of глава четвърта, раздел II, and the heading of глава пета, раздел II before the chapter's own"
+ },
+ "1991-001-zavoi.txt": {
+  "issue": "бр. 1/1991",
+  "idFileAtt": 249896,
+  "sha256": "a9167c9f18fae8a1c86dbebeedeec4a09504dcf5b33a3e54716f888dd2f9a0d7",
+  "pages": [
+   1,
+   2
+  ],
+  "title": "Законът за амнистия и връщане на отнети имущества",
+  "from": "read from the page images of the scan and checked word by word against them (its OCR lost чл. 6 and the chair's line)"
  }
 }
