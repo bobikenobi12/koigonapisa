@@ -162,7 +162,7 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
           <span>{t("linkHolds")}</span>
         </div>
         {/* on paper the link has to be readable; on a screen it is twenty lines of noise */}
-        <p className="hidden font-mono text-code break-all print:block">{bare(rep.permalink)}</p>
+        <p className="np-keep hidden font-mono text-code break-all print:block">{bare(rep.permalink)}</p>
       </footer>
     </article>
   );
