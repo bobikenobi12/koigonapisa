@@ -23,7 +23,7 @@ export const KEP_MAX_BYTES = 5 * 1024 * 1024;
 export const ROUTES = ["advocate", "magistrate", "notary", "academic"] as const;
 export type Route = (typeof ROUTES)[number];
 
-/** вярно / невярно / не мога да преценя. */
+/** „Да, не работи“ / „Не, работи“ / „Не мога да преценя“: whether the site's claim holds. */
 export const LAWYER_VERDICTS = ["confirm", "dispute", "unclear"] as const;
 export type LawyerVerdict = (typeof LAWYER_VERDICTS)[number];
 
@@ -38,6 +38,27 @@ export const CLASSIFICATIONS = [
   "other",
 ] as const;
 export type Classification = (typeof CLASSIFICATIONS)[number];
+
+/** „Какво сме сбъркали?“: the quick reasons of „Не, работи“, in the form's order. */
+export const REASONS = ["reading", "in-force", "other-act", "deliberate", "redirect", "other"] as const;
+export type Reason = (typeof REASONS)[number];
+
+/**
+ * What a quick reason is in the public record, whose readings are fixed (CLASSIFICATIONS): the
+ * nearest reading, and the reason's own words in the note where the reading does not say them.
+ */
+export const REASON_STORED: Record<Reason, { classification: Classification; note?: string }> = {
+  reading: { classification: "reading-error" },
+  "in-force": { classification: "other", note: "Разпоредбата е в сила." },
+  "other-act": { classification: "reading-error", note: "Препратката е към друг акт." },
+  deliberate: { classification: "deliberate" },
+  redirect: { classification: "redirect-clause" },
+  other: { classification: "other" },
+};
+
+/** Why a maintainer did not confirm a lawyer's number (za-yuristi/odobri). */
+export const DECLINE_REASONS = ["not-found", "other-name", "inactive", "other"] as const;
+export type DeclineReason = (typeof DECLINE_REASONS)[number];
 
 /** How many independent lawyers' confirmations make a finding „Потвърдено от юрист“. */
 export const NEEDED = 2;
@@ -79,19 +100,43 @@ export const KepIdentityInput = z.object({
 export const IdentityInput = KepIdentityInput;
 export type IdentityInput = z.infer<typeof KepIdentityInput>;
 
-export const VerdictInput = z.object({
-  finding: text(200).min(1).regex(/^[a-z0-9][a-z0-9_\-/]*$/, "finding"),
-  verdict: z.enum(LAWYER_VERDICTS),
-  classification: z
-    .enum(CLASSIFICATIONS)
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  note: optionalText(LAWYER_LIMITS.note),
-  conflict: z.boolean(),
-});
-export type VerdictInput = z.infer<typeof VerdictInput>;
+/** An answer as the record keeps it. */
+export interface VerdictInput {
+  finding: string;
+  verdict: LawyerVerdict;
+  classification?: Classification;
+  note?: string;
+  conflict: boolean;
+  /** The page showed both sides of a dispute: only then may the answer settle it (lawyer-flow.ts). */
+  seen?: boolean;
+}
 
-export type LawyerErrors = Partial<Record<keyof IdentityInput | keyof VerdictInput, string>>;
+/**
+ * An answer as the form gives it. „Не, работи“ needs a reason: one of REASONS, or words; „Друго“
+ * needs the words. A reason sent with another answer is left over from a changed mind: dropped.
+ */
+const AnswerInput = z
+  .object({
+    finding: text(200).min(1).regex(/^[a-z0-9][a-z0-9_\-/]*$/, "finding"),
+    verdict: z.enum(LAWYER_VERDICTS),
+    reason: z.enum(REASONS).optional().or(z.literal("").transform(() => undefined)),
+    note: optionalText(LAWYER_LIMITS.note),
+    conflict: z.boolean(),
+    seen: z.boolean(),
+  })
+  .superRefine((a, ctx) => {
+    if (a.verdict !== "dispute" || a.note) return;
+    if (!a.reason) ctx.addIssue({ code: "custom", path: ["reason"], message: "too_small" });
+    else if (a.reason === "other") ctx.addIssue({ code: "custom", path: ["note"], message: "too_small" });
+  })
+  .transform(({ reason, seen, ...a }): VerdictInput => {
+    const kept: VerdictInput = { ...a, ...(seen ? { seen } : {}) };
+    if (a.verdict !== "dispute") return kept;
+    const stored = REASON_STORED[reason ?? "other"];
+    return { ...kept, classification: stored.classification, note: [stored.note, a.note].filter(Boolean).join(" ") || undefined };
+  });
+
+export type LawyerErrors = Partial<Record<keyof IdentityInput | "finding" | "verdict" | "reason" | "note" | "conflict", string>>;
 
 function fields(form: FormData) {
   const get = (k: string) => {
@@ -122,7 +167,7 @@ export function emailNeeded(route: string | undefined): boolean {
 }
 
 /** The form's fields in the order a reader meets them: the first one with an error gets the focus. */
-export const FIELD_ORDER = ["verdict", "classification", "note", "conflict", "name", "route", "number", "email", "publicName", "consent", "finding"] as const satisfies readonly (keyof LawyerErrors)[];
+export const FIELD_ORDER = ["verdict", "reason", "note", "conflict", "name", "route", "number", "email", "publicName", "consent", "finding"] as const satisfies readonly (keyof LawyerErrors)[];
 
 /** The first field, in the form's order, that has an error; undefined when none has. */
 export function firstInvalid(errors: LawyerErrors): keyof LawyerErrors | undefined {
@@ -155,12 +200,13 @@ export function parseLawyerForm(
   identity: boolean,
 ): { ok: true; verdict: VerdictInput; identity?: IdentityInput; how: Proof } | { ok: false; errors: LawyerErrors } {
   const { get, on } = fields(form);
-  const v = VerdictInput.safeParse({
+  const v = AnswerInput.safeParse({
     finding: get("finding"),
     verdict: get("verdict"),
-    classification: get("classification") ?? "",
+    reason: get("reason") ?? "",
     note: get("note"),
     conflict: on("conflict"),
+    seen: on("seen"),
   });
   const how: Proof = get("how") === "card" ? "card" : "kep";
   const id = identity ? parseIdentityForm(form) : undefined;
@@ -255,7 +301,7 @@ function fence(s: string): string {
   return s.replace(/@/g, "@\u200b").replace(/```/g, "ˋˋˋ");
 }
 
-export const VERDICT_BG: Record<LawyerVerdict, string> = { confirm: "вярно", dispute: "невярно", unclear: "не мога да преценя" };
+export const VERDICT_BG: Record<LawyerVerdict, string> = { confirm: "да, не работи", dispute: "не, работи", unclear: "не мога да преценя" };
 
 export const CLASSIFICATION_BG: Record<Classification, string> = {
   "obsolete-harmless": "остаряла препратка, но безвредна",
@@ -405,6 +451,15 @@ export function adjudicating(d: Decision, reviewer: string | undefined): boolean
   return d.status === "contested" && d.confirm.length > 0 && !d.counted.some((v) => v.reviewer === reviewer);
 }
 
+/** What a problem still needs, to say after an answer: never that its tier has changed. */
+export type Standing = "none" | "one-left" | "enough" | "third" | "disputed";
+export function standingOf(d: Decision): Standing {
+  if (d.status === "confirmed") return "enough";
+  if (d.status === "contested") return "third";
+  if (d.status === "disputed") return "disputed";
+  return d.confirm.length === NEEDED - 1 ? "one-left" : "none";
+}
+
 // --------------------------------------------------------------------------- the queue
 
 export interface LawyerQueueItem {
@@ -413,9 +468,9 @@ export interface LawyerQueueItem {
 }
 
 /**
- * The order a lawyer meets the findings in: a dissent waiting for a third lawyer first, then
- * findings one confirmation short, then curated acts before automatic ones, then by the year the
- * reference stopped working (oldest first), then by how often the citing act is cited (most
+ * The order a lawyer meets the findings in: curated acts before automatic ones; within them a
+ * dissent waiting for a third lawyer first, then findings one confirmation short, then by the year
+ * the reference stopped working (oldest first), then by how often the citing act is cited (most
  * first), then by id. Findings already confirmed or disputed are not in it.
  */
 export function lawyerQueue(
@@ -431,8 +486,8 @@ export function lawyerQueue(
     .filter((q) => q.decision.status !== "confirmed" && q.decision.status !== "disputed")
     .sort(
       (a, b) =>
-        stage(a.decision) - stage(b.decision) ||
         Number(opts.automatic.has(a.finding.act)) - Number(opts.automatic.has(b.finding.act)) ||
+        stage(a.decision) - stage(b.decision) ||
         year(a.finding) - year(b.finding) ||
         (opts.citedBy.get(b.finding.act) ?? 0) - (opts.citedBy.get(a.finding.act) ?? 0) ||
         a.finding.id.localeCompare(b.finding.id),

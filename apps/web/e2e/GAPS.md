@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**50 open.**
+**48 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -23,7 +23,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Every page | 1 |
 | Forum | 3 |
 | Home | 5 |
-| Lawyer: check a problem | 2 |
 | Lists: filters | 9 |
 | Problem | 3 |
 | Profile dialog | 4 |
@@ -75,11 +74,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/search-home.429`: does not say when to search again (Retry-After)
 - [ ] `states/search-home.slow`: nothing visible while the answer is on its way
 - [ ] `states/search-submit.double`: the search button opens the results twice on a double click
-
-## Lawyer: check a problem
-
-- [ ] `smoke/lawyers-verify`: the page has no h1
-- [ ] `a11y/lawyers-verify` (mobile): a preformatted text (<pre>) scrolls sideways but cannot be reached with the keyboard
 
 ## Lists: filters
 

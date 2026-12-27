@@ -29,6 +29,8 @@ export interface SearchMeta {
   articles: Record<string, number[]>;
   /** References to each act from the others. */
   actCites: Record<string, number>;
+  /** The first day each act has a text for. */
+  since: Record<string, string>;
 }
 
 type MetaUnit = Pick<Unit, "slug" | "path" | "parent" | "versions">;
@@ -46,6 +48,7 @@ export class MetaBuilder {
   private readonly cited = new Map<string, number>();
   private readonly actCites: Record<string, number> = {};
   private readonly articles: Record<string, number[]> = {};
+  private readonly since: Record<string, string> = {};
 
   constructor(private readonly asOf: string) {}
 
@@ -55,6 +58,9 @@ export class MetaBuilder {
     const units = act.units.filter(searchable);
     const first = this.parent.length;
     units.forEach((u, i) => ids.set(u.slug, first + i));
+    let since = "9999-12-31";
+    for (const u of units) for (const v of u.versions) if (v.text && v.span.from < since) since = v.span.from;
+    this.since[act.summary.slug] = since;
     for (const u of units) {
       const id = this.parent.length;
       const up = u.slug.includes("/") ? u.slug.slice(0, u.slug.lastIndexOf("/")) : undefined;
@@ -104,6 +110,7 @@ export class MetaBuilder {
       flags: Uint8Array.from(this.flags),
       articles: this.articles,
       actCites: this.actCites,
+      since: this.since,
     };
   }
 }

@@ -55,6 +55,8 @@ const schemas = {
             required: ["@type", "name", "url", "publisher", "potentialAction"],
             properties: {
               "@type": { const: "WebSite" },
+              name: { const: "Кой го написа?" },
+              alternateName: { const: "koigonapisa.bg" },
               url: site,
               publisher: personRef,
               author: personRef,

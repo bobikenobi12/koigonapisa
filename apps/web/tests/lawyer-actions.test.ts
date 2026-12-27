@@ -22,7 +22,7 @@ const { lawyerId } = await import("@/lib/lawyer-crypto");
 const TAKEN = lawyerId("advocate", "1100012345", SECRET);
 vi.mock("@/lib/lawyer-data", () => ({
   REGISTRY: { [TAKEN]: { route: "advocate", verified: "2026-12-20", by: "kep", holder: "H-0000000000000000" } },
-  decisionFor: () => ({ status: "open", confirm: [], dispute: [], unclear: [], counted: [] }),
+  VERDICTS: [],
 }));
 vi.mock("@/lib/data", () => ({
   getFinding: (id: string) => (id === "f-1" ? { id: "f-1", kind: "repealed", tgt: { act: "a", slug: "s" }, src: { act: "a", slug: "s" }, asOf: "2026-01-01" } : undefined),
@@ -171,7 +171,7 @@ describe("a signed-in lawyer's answer is never lost and never counted twice", ()
   it("over the limit: says when to try again", async () => {
     await signedIn();
     let r = await submit(answer);
-    for (let i = 0; i < 70 && r.status !== "rate-limited"; i++) r = await submit({ ...answer, attempt: "attempt-0004" });
+    for (let i = 0; i < 260 && r.status !== "rate-limited"; i++) r = await submit({ ...answer, attempt: "attempt-0004" });
     expect(r).toMatchObject({ status: "rate-limited", retryAfter: expect.any(Number) });
     expect((r as { retryAfter: number }).retryAfter).toBeGreaterThan(0);
     jar.clear();

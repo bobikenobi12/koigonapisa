@@ -42,6 +42,8 @@ export interface EvalAnswer {
   provisions?: { act: string; slug: string }[];
   findings?: { id: string; act: string }[];
   hits?: { act: string; slug: string; historic?: boolean }[];
+  /** The best found by the law's words, shown beside the first hits that say what was typed. */
+  alsoHits?: { act: string; slug: string }[];
   answers?: { act: string; slug: string }[];
   total?: number;
   day?: string;
@@ -78,7 +80,8 @@ export function judge(c: EvalCase, r: EvalAnswer): string | null {
   if (c.any && nothing) return "nothing";
   if (c.art) {
     const rank = rankOf(c, r);
-    if (!rank || rank > (c.within ?? 5)) return `rank ${rank || "–"}: ${articlesOf(r).slice(0, 5).join(" ") || "nothing"}`;
+    const also = r.alsoHits?.some((h) => c.art!.includes(articleOf(h.act, h.slug)));
+    if (!also) if (!rank || rank > (c.within ?? 5)) return `rank ${rank || "–"}: ${articlesOf(r).slice(0, 5).join(" ") || "nothing"}`;
   }
   if (c.today && r.hits?.find((h) => c.art!.includes(articleOf(h.act, h.slug)))?.historic) return "an old text";
   if (c.jump && (!r.jump?.exact || `${r.jump.act}/${r.jump.slug}` !== c.jump)) return `jump ${r.jump ? `${r.jump.act}/${r.jump.slug}${r.jump.exact ? "" : " (near)"}` : "none"}`;

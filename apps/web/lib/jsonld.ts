@@ -14,7 +14,7 @@ import bg from "../messages/bg.json";
 import { SITE_URL, formatDv } from "./format";
 import { dvIssueUrl } from "./legal/check";
 import { versionAt } from "./legal/timeline";
-import { SITE_NAME } from "./meta";
+import { SITE_HOST, SITE_NAME } from "./meta";
 
 type Ld = Record<string, unknown>;
 
@@ -48,7 +48,7 @@ export function websiteLd(): Ld {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         name: SITE_NAME,
-        alternateName: bg.meta.tagline,
+        alternateName: SITE_HOST,
         url: abs("/"),
         inLanguage: "bg",
         description: bg.meta.description,
