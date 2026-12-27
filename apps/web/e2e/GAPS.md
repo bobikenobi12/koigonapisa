@@ -11,14 +11,12 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**55 open.**
+**50 open.**
 
 | Page or part | Open |
 | --- | --- |
-| About | 1 |
 | Act | 3 |
 | Citation check | 3 |
-| Data | 1 |
 | Decree check | 2 |
 | Decree report | 5 |
 | Every page | 1 |
@@ -31,11 +29,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Provision | 2 |
 | Review queue | 3 |
 | Search dialog | 5 |
-| Support | 3 |
-
-## About
-
-- [ ] `a11y/about`: the partner's mark: contrast 4.23, and a link name that differs from its text
 
 ## Act
 
@@ -48,10 +41,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/check.429`: says it is too many, not when to try again (Retry-After)
 - [ ] `states/check.slow`: aria-busy is on an empty box: nothing visible while waiting, the button stays active
 - [ ] `states/check.double`: the button asks again although the same check is under way
-
-## Data
-
-- [ ] `a11y/data` (mobile): the MCP example scrolls sideways but cannot be reached with the keyboard
 
 ## Decree check
 
@@ -132,9 +121,3 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/search-dialog.429`: does not say when to search again (Retry-After)
 - [ ] `states/search-dialog.slow`: nothing visible while the answer is on its way
 - [ ] `a11y/search-dialog`: the „Esc“ and shortcut keys are labelled with other words than they show
-
-## Support
-
-- [ ] `states/donate.429`: does not say when to try again (Retry-After)
-- [ ] `states/donate-stop.429`: does not say when to try again (Retry-After)
-- [ ] `seo/sitemap.support`: indexable, but not in the sitemap

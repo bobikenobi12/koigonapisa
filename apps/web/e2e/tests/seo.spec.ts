@@ -43,7 +43,7 @@ test("seo/sitemap: lists every indexable page and problem once, and nothing else
     const p = r.path(site);
     // the forum is indexable but its lists change by the hour: not in the sitemap by design
     if (r.canonical === "noindex") expect(all.has(p.split("?")[0]!) && !here.some((x) => x.path(site) === p.split("?")[0] && x.canonical !== "noindex"), `${p} is noindex`).toBe(false);
-    else if (!p.includes("?") && !r.page.startsWith("forum") && r.id !== "support") expect(all.has(p), p).toBe(true);
+    else if (!p.includes("?") && !r.page.startsWith("forum")) expect(all.has(p), p).toBe(true);
   }
   const { total } = (await (await request.get("/api/v1/findings?limit=1")).json()) as { total: number };
   expect(urls.filter((u) => u.startsWith("/nahodka/")).length).toBe(total);
