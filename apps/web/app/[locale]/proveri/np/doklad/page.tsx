@@ -28,14 +28,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 const PRINT_CSS = `
 @page { size: A4; margin: 16mm 15mm 18mm; }
 @media print {
-  html, html[data-theme] { color-scheme: light; --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #333; --ink-3: #333; --red: #000; --blue: #000; --amber: #000; --line: #777; --rule: #aaa; font-size: 12px; }
+  html, html[data-theme] { color-scheme: light; --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #333; --ink-3: #333; --red: #000; --blue: #000; --amber: #000; --line: #777; --rule: #aaa; font-size: 13px; }
   main .wrap { max-width: none; padding: 0; }
   main header { padding-top: 0; }
   main h1 { font-size: 20px; }
   .np-report h2 { font-size: 17px; }
-  .np-report table { display: table; font-size: 12px; }
+  .np-report table { display: table; }
   .np-report thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
-  .np-report .font-mono { font-size: 8.5px; }
+  .np-report footer .font-mono { font-size: 8.5px; }
   .np-report tr { display: table-row !important; break-inside: avoid; }
   .np-report :is(td, th) { display: table-cell !important; padding: 6px 10px 6px 0 !important; border-bottom: 1px solid var(--rule) !important; }
   .np-report tbody :is(td, th)::before { content: none !important; }

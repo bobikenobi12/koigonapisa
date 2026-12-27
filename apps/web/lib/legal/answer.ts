@@ -3,7 +3,8 @@
 
 import type { Lang } from "../trust";
 import { formatDate } from "../format";
-import type { CheckVerdict, CheckVerdictResult } from "./check";
+import type { CheckVerdict, CheckVerdictResult, ProvisionProblem } from "./check";
+import type { Words } from "./version-line";
 import { pathLabel } from "./path";
 import { stateOfKind, type UiState } from "../ui/state";
 
@@ -52,3 +53,18 @@ export function provisionText(r: Pick<CheckVerdictResult, "text" | "parts">): st
 
 /** Whether the version the check found is a text in force. After a repeal it is only the day of the repeal, and no text. */
 export const isText = (v: CheckVerdict): boolean => v === "ok" || v === "ambiguous";
+
+/** The problems to tell of: those in the checked text or, when it has none, those elsewhere in its article. */
+export function problemsToTell(all: ProvisionProblem[] | undefined): ProvisionProblem[] {
+  const own = (all ?? []).filter((p) => p.own);
+  return own.length ? own : (all ?? []);
+}
+
+const NOT_A_REFERENCE = new Set<string>(["orphan-delegation", "expired-deadline", "cycle"]);
+
+/** „В този текст има препратка, която не работи.“ What only waits for a check is said to wait for it. */
+export function problemLine(told: ProvisionProblem[], tc: Words): string {
+  const what = told.some((p) => NOT_A_REFERENCE.has(p.kind)) ? "other" : told.every((p) => p.tier === "signal") ? "signal" : told.some((p) => p.tier === "signal") ? "other" : "broken";
+  const where = told[0]!.own ? "text" : /^§/u.test(told[0]!.src) ? "section" : "article";
+  return tc(`problem.${what}`, { where: tc(`problemIn.${where}`), count: told.length });
+}
