@@ -438,3 +438,9 @@ laws:
     amendedBy: [{number: 46, year: 1989}, {number: 21, year: 1990}, {number: 60, year: 1992}, {number: 104, year: 1996}]
     evidence: >-
       ЗМДТ ПЗР § 6 and ЗННД ЗР § 15 amend it, with „обн., ДВ, бр. 55 от 1978 г.“; no repeal found
+  - title: Закон за уреждане на стари задължения по банкови кредити
+    promulgated: {number: 21, year: 1991}
+    short: ЗУСЗБК
+    evidence: >-
+      the issue PDF of ДВ бр. 21/1991 (15.03.1991), чл. 1 – 3 and ПЗР § 1 – 6; no act of the index
+      amends or repeals it

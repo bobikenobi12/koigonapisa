@@ -532,5 +532,37 @@
   "title": "Решение № 18 от 14 декември 1992 г. по конституционно дело № 24 от 1992 г.",
   "kind": "ks",
   "from": "read from the page images of the scan: the title, operative part and signature; the reasons left out"
+ },
+ "1991-021-zid-zldtdpdv.txt": {
+  "issue": "бр. 21/1991",
+  "idFileAtt": 254415,
+  "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+  "pages": [
+   1
+  ],
+  "title": "Законът за изменение и допълнение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
+  "from": "read from the page images of the scan"
+ },
+ "1991-021-zuszbk.txt": {
+  "issue": "бр. 21/1991",
+  "idFileAtt": 254415,
+  "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+  "pages": [
+   1,
+   2
+  ],
+  "title": "Законът за уреждане на стари задължения по банкови кредити",
+  "from": "read from the page images of the scan; in чл. 3, ал. 1 the closing quotation mark of „в“ is not printed"
+ },
+ "1991-021-popr-zavoi.txt": {
+  "issue": "бр. 21/1991",
+  "idFileAtt": 254415,
+  "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+  "pages": [
+   32
+  ],
+  "title": "Поправка в Закона за амнистия и връщане на отнети имущества (ДВ, бр. 1 от 1991 г.)",
+  "kind": "correction",
+  "from": "read from the page images of the scan"
  }
 }
