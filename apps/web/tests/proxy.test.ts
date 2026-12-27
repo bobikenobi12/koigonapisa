@@ -28,6 +28,7 @@ describe("cdnCacheable", () => {
     expect(cdnCacheable("/akt/zpp.md")).toBe(true);
     expect(cdnCacheable("/akt/gpk/izmenenia/12225")).toBe(false);
     expect(cdnCacheable("/akt/gpk")).toBe(true);
+    expect(cdnCacheable("/problemi")).toBe(true);
     expect(cdnCacheable("/")).toBe(false);
   });
   it("covers the list pages, whose every filtered view changes only with a deploy", () => {

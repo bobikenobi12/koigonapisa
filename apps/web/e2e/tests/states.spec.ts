@@ -186,6 +186,7 @@ test("states/donate.invalid: a wrong e-mail is named and sends nothing", async (
 
 const LAST: [string, string, RegExp][] = [
   ["acts", "/aktove?vid=kurirani,avtomatichni&str=9999", /^\/akt\//],
+  ["problems", "/problemi?str=9999", /^\/nahodka\//],
   ["committees", `/komisii?komisia=${COMMITTEE}&str=9999`, /^\/nahodka\//],
   ["coverage", "/pokritie?str=9999", /^\/akt\//],
   ["lawyers", "/za-yuristi?str=9999", /^\/za-yuristi\/proverka\//],
@@ -231,6 +232,34 @@ test("states/filters.chips: the fields follow the address when a filter is taken
   await expect(form.locator("[name=ot]")).toHaveValue("1990");
   await page.goBack();
   await expect(form.locator("[name=q]")).toHaveValue("данък");
+});
+
+test("states/problems.unknown: an unknown filter value of the problems is as if it were not there", async ({ page }) => {
+  const res = await page.goto("/problemi?akt=nyama&defekt=nyama&problemi=nyama&vid=nyama&ot=dve&podredba=nyama&str=minus");
+  expect(res?.status()).toBe(200);
+  await expect(hooks.results(page).locator('a[href^="/nahodka/"]').first()).toBeVisible();
+});
+
+test("states/problems.empty: no problem matches, said with a way back", async ({ page }) => {
+  await page.goto("/problemi?ot=1880&do=1881");
+  await expect(hooks.empty(page)).toBeVisible();
+  await expect(hooks.empty(page).locator('a[href="/problemi"]')).toBeVisible();
+  await expect(page.locator('main a[href^="/nahodka/"]')).toHaveCount(0);
+});
+
+test("states/problem.day: a problem asked about on another day says how it was then", async ({ page, site }) => {
+  await open(page, `/nahodka/${site.probable[0]!.id}?den=1995-01-01`);
+  await expect(hooks.notice(page)).toContainText("01.01.1995");
+  await open(page, `/nahodka/${site.probable[0]!.id}`);
+  await expect(hooks.notice(page)).toBeHidden();
+});
+
+test("states/problem.gone: a problem no longer listed leads to its act", async ({ page, site }) => {
+  // in the browser too: the site's general 404 does not take its place
+  await page.goto(`/nahodka/${site.act.slug}-chl-99999--r1`);
+  await expect(page.locator(`main a[href="/problemi?akt=${site.act.slug}"]`)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(`main a[href="/problemi?akt=${site.act.slug}"]`)).toBeVisible();
 });
 
 test("states/filters.empty: no match says so and offers the way back", async ({ page }) => {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * URL state for the list pages (/aktove, /komisii, /pokritie; docs/DESIGN.md „Filters and query
+ * URL state for the list pages (/aktove, /problemi, /komisii, /pokritie; docs/DESIGN.md „Filters and query
  * parameters“): parse the query once, filter acts with it, page any list, and write links that keep
  * the rest of the query. A filter may hold several values: written comma-separated, read
  * comma-separated or repeated, and an old single-value URL is a one-value list. Pure, so the pages

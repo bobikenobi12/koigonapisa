@@ -15,8 +15,4 @@ export interface Gap {
   projects?: string[];
 }
 
-export const GAPS: Record<string, Gap> = {
-  "data/problem-probable-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
-  "data/problem-signal-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
-  "data/problem-proven-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
-};
+export const GAPS: Record<string, Gap> = {};

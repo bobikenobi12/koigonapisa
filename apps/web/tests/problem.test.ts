@@ -88,6 +88,12 @@ describe("problemView", () => {
     expect(p.target).toEqual({ label: "чл. 9, ал. 7 от ППЗПП (2019)", state: "never", href: "/akt/ppzpp2019/chl-9" });
   });
 
+  it("absent: it was there, and no version is left: the last text, not „never“", () => {
+    const gone = { units: [...units, unit("chl-8", "чл. 8", [v("2020-05-05", "Отпаднал текст.", 8, { span: { from: "2020-05-05", to: "2024-01-01" } })])] };
+    const f = { src: ref("чл. 37, ал. 5", "chl-37/al-5"), tgt: ref("чл. 8", "chl-8"), kind: "absent" as const, asOf: "2026-12-19" };
+    expect(problemView(f, undefined, gone, gone).target).toMatchObject({ state: "absent", text: "Отпаднал текст.", href: "/akt/ppzpp2019/chl-8" });
+  });
+
   it("an act we do not hold leaves the target without text or link", () => {
     const f = { src: ref("чл. 37, ал. 5", "chl-37/al-5"), tgt: { ...ref("чл. 6", "chl-6"), act: "zonpi" }, kind: "repealed" as const, asOf: "2026-12-19" };
     expect(problemView(f, undefined, act, undefined).target).toEqual({ label: "чл. 6 от ППЗПП (2019)", state: "never" });

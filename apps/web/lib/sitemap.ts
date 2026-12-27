@@ -15,7 +15,7 @@ import { supportEnabled } from "./support";
 export const SITEMAP_PART = 40_000;
 
 /** Indexable pages without data in their path. /tarsene (results, noindex) stays out. */
-const STATIC = ["/", "/aktove", "/metodologia", "/rechnik", "/danni", "/pokritie", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/za-yuristi"];
+const STATIC = ["/", "/aktove", "/problemi", "/metodologia", "/rechnik", "/danni", "/pokritie", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/za-yuristi"];
 
 /** A page and the day its content last changed (YYYY-MM-DD). */
 export interface SitemapEntry {

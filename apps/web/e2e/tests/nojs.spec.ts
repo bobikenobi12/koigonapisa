@@ -104,6 +104,50 @@ test("nojs/acts-sort: the order is in the address", async ({ page, request }) =>
   expect(got).toEqual(want.slice(0, got.length));
 });
 
+// The problems' filters, against the same filters of /api/v1/findings. „За проверка“ is left out: a range is one row.
+for (const [id, query] of [
+  ["problemi", "problemi=yurist,veroyatno&vid=kurirani,avtomatichni"],
+  ["vid", "problemi=veroyatno&vid=kurirani"],
+  ["defekt", "problemi=veroyatno&vid=kurirani,avtomatichni&defekt=misdirected,dangling"],
+  ["godini", "problemi=veroyatno&vid=kurirani,avtomatichni&ot=2015&do=2020"],
+] as const) {
+  test(`nojs/problems-filter.${id}: the list and the API agree`, async ({ page, request }) => {
+    const findings: { id: string }[] = [];
+    // the API answers at most 500 at a time
+    for (let total = 1; findings.length < total; ) {
+      const part = (await (await request.get(`/api/v1/findings?${query}&limit=500&offset=${findings.length}`)).json()) as { total: number; findings: { id: string }[] };
+      expect(part.findings.length).toBeGreaterThan(0);
+      findings.push(...part.findings);
+      total = part.total;
+    }
+    await page.goto(`/problemi?${query}`);
+    expect((await walk(page, PROBLEM, 15)).sort()).toEqual(findings.map((f) => f.id).sort());
+  });
+}
+
+test("nojs/problems-default: without a choice the list is the curated acts', the newest first", async ({ page, request }) => {
+  const { findings } = (await (await request.get("/api/v1/findings?vid=kurirani&podredba=novi&limit=50")).json()) as { findings: { id: string }[] };
+  await page.goto("/problemi");
+  const got = await linked(hooks.results(page), PROBLEM);
+  expect(got[0]).toBe(findings[0]!.id);
+  await expect(hooks.results(page)).not.toContainText("автоматичен акт");
+});
+
+test("nojs/problems-form: the filter form sends its choices", async ({ page, site }) => {
+  await page.goto("/problemi");
+  const form = hooks.filterForm(page, "/problemi");
+  await form.locator('[name="podredba"]').selectOption("stari");
+  const box = page.locator(`[name="akt"][value="${site.act.slug}"]`);
+  const panel = form.locator("details", { has: box }).locator("summary");
+  await panel.click();
+  await form.locator(box).check({ force: true });
+  await panel.click();
+  await form.locator('[type="submit"]').first().click();
+  await expect(page).toHaveURL(new RegExp(`akt=${site.act.slug}`));
+  await expect(page).toHaveURL(/podredba=stari/);
+  for (const id of await linked(hooks.results(page), PROBLEM)) expect(id.startsWith(`${site.act.slug}-`), id).toBe(true);
+});
+
 test("nojs/committees: the list is every curated problem above „За проверка“", async ({ page, request }) => {
   const { acts } = (await (await request.get("/api/v1/acts?limit=500")).json()) as { acts: { committee: string | null }[] };
   const id = acts.find((a) => a.committee)!.committee!;
@@ -233,7 +277,7 @@ test("nojs/act-day: an act's day can be chosen without JavaScript", async ({ pag
 
 test("nojs/places: every place of the site is a link in the bar, the menu or the footer", async ({ page }) => {
   await page.goto("/");
-  for (const href of ["/aktove", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/rechnik"]) {
+  for (const href of ["/aktove", "/problemi", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/rechnik"]) {
     await expect(page.locator(`a[href="${href}"]`).first(), href).toBeAttached();
   }
 });

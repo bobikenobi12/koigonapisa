@@ -62,6 +62,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             { name: "defekt", in: "query", schema: { type: "string" }, description: "Kind of problem" },
             { name: "ot", in: "query", schema: { type: "integer" }, description: "Broke in or after this year" },
             { name: "do", in: "query", schema: { type: "integer" }, description: "Broke in or before this year" },
+            { name: "podredba", in: "query", schema: { enum: ["stari", "novi", "akt"], default: "stari" }, description: "Order: oldest break first, newest break first, by act" },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 500, default: 100 } },
             { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
           ],

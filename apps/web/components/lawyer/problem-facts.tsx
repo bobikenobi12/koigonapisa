@@ -15,12 +15,12 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
   const t = await getTranslations("lawyers");
   const { citing, target, intended } = facts.view;
   const e = citing.excerpt;
-  const gone = target.state === "repealed" || target.state === "voided";
+  const gone = target.state === "repealed" || target.state === "voided" || target.state === "absent";
   const none = target.state === "never";
   // „никога“ only when we know it: a provision that was there and is not any more is „вече няма“
   const stamp =
     kind === "ambiguous" ? t("stamp.two")
-    : none ? t(kind === "dangling" ? "stamp.none" : "stamp.gone")
+    : none || target.state === "absent" ? t(kind === "dangling" ? "stamp.none" : "stamp.gone")
     : kind === "misdirected" && target.state === "live" ? t("stamp.other")
     : t(`stamp.${target.state}`);
   const by = facts.since ? `, ${facts.since.dv ? facts.since.dv.label : facts.since.date}` : "";

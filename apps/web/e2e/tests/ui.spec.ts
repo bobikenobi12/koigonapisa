@@ -42,7 +42,7 @@ test("ui/hash: a malformed address after # breaks nothing", async ({ page, troub
 });
 
 test("ui/list-head: a list opens with its filters, and its name stands beside the count", async ({ page }) => {
-  for (const path of ["/aktove", "/komisii", "/pokritie"]) {
+  for (const path of ["/aktove", "/problemi", "/komisii", "/pokritie"]) {
     await page.goto(path);
     const h1 = page.locator("h1");
     expect(Number.parseFloat(await h1.evaluate((e) => getComputedStyle(e).fontSize)), path).toBeLessThan(26);

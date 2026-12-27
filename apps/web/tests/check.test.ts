@@ -115,7 +115,7 @@ describe("trust boundary", () => {
     expect(`${tb.proves} ${tb.doesNotProve}`).toBe(trustSentence({ kind: "repealed", tier: "proven" }, "bg"));
     const ok = verdict(check("чл. 7 от ЗПП", "2021-01-01"));
     const bg = checkTrustBoundary(ok, "bg");
-    expect(bg.proves).toMatch(/^Машинно доказано: нищо/);
+    expect(bg.proves).toMatch(/^Няма машинно доказателство/);
     expect(bg.doesNotProve).toMatch(/^Не е доказано, че разпоредбата е в сила/);
     expect(checkTrustBoundary(ok, "en").proves).toMatch(/^Lean proves: nothing/);
   });
@@ -123,8 +123,8 @@ describe("trust boundary", () => {
   it("a kernel-backed verdict names its theorem; a disagreeing kernel is not quoted", () => {
     const ok = verdict(check("чл. 7 от ЗПП", "2021-01-01"));
     const kernel = { theorem: "Corpus.ZppTl0.t1", agrees: true };
-    expect(checkTrustBoundary({ ...ok, kernel }, "bg").proves).toContain("теорема Corpus.ZppTl0.t1");
-    expect(checkTrustBoundary({ ...ok, kernel }, "en").proves).toMatch(/^Lean proves: given the corpus facts, the rule returns “in force”/);
+    expect(checkTrustBoundary({ ...ok, kernel }, "bg").proves).toContain("Теорема: Corpus.ZppTl0.t1");
+    expect(checkTrustBoundary({ ...ok, kernel }, "en").proves).toMatch(/^Lean proves: given the corpus facts, on this day the provision the reference points to is in force/);
     expect(checkTrustBoundary({ ...ok, kernel: { ...kernel, agrees: false } }, "en").proves).toMatch(/^Lean proves: nothing/);
   });
 });
@@ -210,7 +210,7 @@ describe("plain-language findings", () => {
     for (const kind of Object.keys(VERDICT) as DefectKind[]) {
       for (const lang of ["bg", "en"] as const) {
         const p = plainFinding({ kind, src: { act: "a", path: [], slug: "", label: "чл. 1 от А" }, tgt: { act: "a", path: [], slug: "", label: "чл. 2 от А" } }, lang);
-        expect(p.what).toContain("чл. 1 от А");
+        expect(p.what).toMatch(/^Чл\. 1 от А /);
         expect(p.what.endsWith(".")).toBe(true);
         expect(p.why.endsWith(".")).toBe(true);
         expect(p.what + p.why).not.toMatch(/undefined/);

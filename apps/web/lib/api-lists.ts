@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ActSummary, Finding } from "@murtvi/schema";
+import type { ActSummary } from "@murtvi/schema";
 import { actFacts } from "./act-facets";
-import { COMMITTEES } from "./committees";
 import { getActsLight, getIndex } from "./data";
 import { actColumns, sortActs, type ActCol } from "./leaderboard";
-import { CURATION, DEFECT_KINDS, committeeOf, filterActsBy, many, one, parseActFilter, yearRange, type RawQuery } from "./list-query";
+import { committeeOf, filterActsBy, one, parseActFilter, type RawQuery } from "./list-query";
+import { TIER_PARAM, allProblems, filterProblems, parseOrder, parseProblemFilter, sortProblems } from "./problem-list";
 
 /**
  * The lists behind /api/v1/acts and /api/v1/findings: the site's own filters (docs/DESIGN.md
@@ -73,40 +73,16 @@ export function listActs(raw: RawQuery) {
   };
 }
 
-const TIERS = { yurist: "proven", veroyatno: "probable", "za-proverka": "signal" } as const;
-
 export function listFindings(raw: RawQuery) {
   const index = getIndex();
   const acts = getActsLight();
-  const slugs = new Set(acts.map((a) => a.summary.slug));
-  const akt = many(raw.akt, (s) => slugs.has(s));
-  const komisia = many(raw.komisia, Object.keys(COMMITTEES.committees));
-  const vid = many(raw.vid, Object.keys(CURATION) as (keyof typeof CURATION)[]);
-  const tiers = many(raw.problemi, Object.keys(TIERS) as (keyof typeof TIERS)[]).map((p) => TIERS[p]);
-  const defekt = many(raw.defekt, DEFECT_KINDS);
-  const years = yearRange(raw);
-  const rows: Finding[] = [];
-  for (const a of acts) {
-    const s = a.summary;
-    if (akt.length && !akt.includes(s.slug)) continue;
-    if (komisia.length && !komisia.includes(committeeOf(s.slug) ?? "")) continue;
-    if (vid.length && !vid.some((v) => (s.curation ?? "curated") === CURATION[v])) continue;
-    for (const f of a.findings) {
-      if (tiers.length && !tiers.includes(f.tier)) continue;
-      if (defekt.length && !defekt.includes(f.kind)) continue;
-      if (years.ot !== undefined || years.do !== undefined) {
-        const y = Number(f.brokenSince?.date.slice(0, 4));
-        if (!y || (years.ot !== undefined && y < years.ot) || (years.do !== undefined && y > years.do)) continue;
-      }
-      rows.push(f);
-    }
-  }
-  rows.sort((x, y) => (x.brokenSince?.date ?? "9999").localeCompare(y.brokenSince?.date ?? "9999") || x.id.localeCompare(y.id));
+  const { akt, komisia, vid, problemi, defekt, ...years } = parseProblemFilter(raw, acts);
+  const rows = sortProblems(filterProblems(allProblems(acts), { akt, komisia, vid, problemi, defekt, ...years }), parseOrder(raw, "stari")).map((r) => r.finding);
   const { limit, offset } = paging(raw);
   return {
     demo: index.demo,
     asOf: index.asOf,
-    filter: { akt, komisia, vid, problemi: tiers, defekt, ...years },
+    filter: { akt, komisia, vid, problemi: problemi.map((p) => TIER_PARAM[p]), defekt, ...years },
     total: rows.length,
     limit,
     offset,

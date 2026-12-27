@@ -311,7 +311,7 @@
       "concept": "trust boundary",
       "use": "Какво е доказано и какво не",
       "never": ["граница на доверие"],
-      "why": "Превод на trust boundary. Като термин остава само в речника.",
+      "why": "Превод на trust boundary.",
       "source": ["reshenie"],
       "term": "dokazano-i-nedokazano"
     },
@@ -1267,7 +1267,7 @@
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-      "pending": ["finding.copyFailed"]
+      "pending": []
     },
     {
       "id": "saglasen",

@@ -13,13 +13,15 @@ import { sourceWords } from "./legal/source-words";
 import { dayGap } from "./legal/day-scope";
 import { actHeadline, indexHeadline, timingText } from "./buckets";
 import { refKernel } from "./legal/ref-kernel";
+import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
+import { plainFinding } from "./plain";
 import { historyOf } from "./provision-history";
 import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
 
 const DEMO_NOTE: Record<Lang, string> = {
-  bg: "> **Демонстрационни данни — измислени актове.** Нищо тук не е твърдение за действащото българско право.",
+  bg: "> **Демонстрационни данни: измислени актове.** Нищо тук не е твърдение за действащото българско право.",
   en: "> **Demo data — fictional acts.** Nothing here is a claim about real Bulgarian law.",
 };
 
@@ -36,22 +38,26 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
   lines.push(`${h} ${f.src.label} → ${f.tgt.label}`);
   lines.push("");
   if (opts.demo) lines.push(DEMO_NOTE[lang], "");
-  lines.push(sourceWords(f.explanation[lang], lang));
+  const plain = plainFinding(f, lang);
+  lines.push(`${plain.what} ${plain.why}`, "");
+  lines.push(sentenceStart(sourceWords(f.explanation[lang], lang)));
   lines.push("");
   lines.push(`- ${L ? "Проблем" : "Finding"}: \`${f.id}\``);
-  lines.push(`- ${L ? "Вид" : "Kind"}: ${VERDICT[f.kind][lang]} (\`${f.kind}\`)`);
-  lines.push(`- ${L ? "Надеждност" : "Tier"}: **${TIER_LABEL[f.tier][lang]}**: ${TIER_DEFINITION[f.tier][lang]}`);
-  lines.push(`- ${L ? "Към" : "As of"}: ${f.asOf}`);
+  lines.push(`- ${L ? "Вид" : "Kind"}: ${VERDICT[f.kind][lang]}${L ? "" : ` (\`${f.kind}\`)`}`);
+  lines.push(`- ${L ? "Сигурност" : "Tier"}: **${TIER_LABEL[f.tier][lang]}**. ${TIER_DEFINITION[f.tier][lang]}`);
+  lines.push(`- ${L ? "Данни към" : "As of"}: ${L ? formatDate(f.asOf, lang) : f.asOf}`);
   if (f.brokenSince) {
     const cause = f.brokenSince.cause ? ` (${formatCause(f.brokenSince.cause, lang)})` : "";
-    lines.push(`- ${L ? "Не работи от" : "Broken since"}: ${f.brokenSince.date}${cause}`);
+    lines.push(`- ${L ? (f.timing?.case === "before-coverage" ? "Не работи поне от" : "Не работи от") : "Broken since"}: ${L ? formatDate(f.brokenSince.date, lang) : f.brokenSince.date}${cause}`);
   }
   const when = timingText(f, lang);
-  if (when) lines.push(`- ${L ? "Кога" : "Timing"} (${f.timing!.case}): ${when}`);
-  if (f.basis || f.lexifinaKind) lines.push(`- ${L ? "Основание / вид (Lexifina)" : "Basis / kind (Lexifina)"}: ${f.basis ?? "–"} / ${f.lexifinaKind ?? "–"}`);
+  if (when) lines.push(L ? `- Кога: ${when}` : `- Timing (${f.timing!.case}): ${when}`);
+  if (!L && (f.basis || f.lexifinaKind)) lines.push(`- Basis / kind (Lexifina): ${f.basis ?? "none"} / ${f.lexifinaKind ?? "none"}`);
+  if (f.review?.verdict === "holds")
+    lines.push(L ? `- Проверено от ИИ на ${formatDate(f.review.date, lang)} по текста в „Държавен вестник“, не от юрист` : `- Checked against the State Gazette by an AI, not a lawyer, on ${f.review.date}`);
   lines.push(`- ${L ? "Постоянен адрес" : "Permalink"}: ${findingUrl(lang, f.id)}`);
   lines.push("");
-  lines.push(`**${L ? "Надеждност" : "Trust boundary"}.** ${tb.proves} ${tb.doesNotProve}`);
+  lines.push(`**${L ? "Какво е доказано и какво не" : "Trust boundary"}.** ${tb.proves} ${tb.doesNotProve}`);
   if (f.proof) {
     lines.push("");
     lines.push(`**${L ? "Доказателство" : "Proof"}** (\`${f.proof.theorem}\`${f.proof.leanVersion ? `, Lean ${f.proof.leanVersion}` : ""}):`);
@@ -63,7 +69,7 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
     lines.push("", `**${L ? "Източници" : "Sources"}:**`, "");
     for (const a of f.anchors) {
       const quote = a.quote ? `: „${a.quote}“` : "";
-      lines.push(`- [${a.fact ? sourceWords(a.fact, lang) : a.url}](${a.url}) (${a.source})${quote}`);
+      lines.push(`- [${a.fact ? sourceWords(a.fact, lang) : a.url}](${a.url})${L ? "" : ` (${a.source})`}${quote}`);
     }
   }
   return lines.join("\n");

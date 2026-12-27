@@ -76,6 +76,28 @@ for (const tier of ["proven", "probable", "signal"] as const) {
   });
 }
 
+test("data/problem-honest: says openly that an AI, not a lawyer, compared it with ДВ, and names no field of the data", async ({ page, site, request }) => {
+  for (const f of site.probable.slice(0, 3)) {
+    const { finding } = (await (await request.get(`/api/v1/findings/${f.id}.json`)).json()) as { finding: Finding };
+    await page.goto(`/nahodka/${f.id}`);
+    const seen = await hooks.main(page).innerText();
+    if (finding.review?.verdict === "holds") expect(seen).toMatch(/Проверено от ИИ на \d\d\.\d\d\.\d{4}/);
+    expect(seen).toContain("Още не е потвърдено от юрист");
+    expect(seen).not.toMatch(/(?<![\w-])(repealed|amended|inserted|renumbered|misdirected|dangling|derived|ended-after-source|born-broken|before-coverage)(?![\w-])/);
+  }
+});
+
+test("data/problem-next: the problems of an act follow one another", async ({ page, site }) => {
+  const first = site.probable.find((x) => x.act === site.act.slug) ?? site.probable[0]!;
+  await page.goto(`/nahodka/${first.id}`);
+  const step = page.locator('main a[rel="next"], main a[rel="prev"]').first();
+  test.skip(!(await step.count()), "the only problem of its act");
+  await step.click();
+  await expect(page).toHaveURL(/\/nahodka\//);
+  await expect(page).not.toHaveURL(new RegExp(`${first.id}$`));
+  await expect(page.locator("h1")).toBeVisible();
+});
+
 test("data/never-proved: no page calls a tier „доказано“ or a reference „мъртва“", async ({ page, site }) => {
   for (const p of ["/", `/nahodka/${site.probable[0]!.id}`, "/metodologia", "/aktove"]) {
     await page.goto(p);
