@@ -4416,6 +4416,14 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
         why = "an amount of old leva, denominated (ДВ бр. 20/1999)"
         out += [(f" {old_d}{lv}", f" {new_d}{lv}", why) for lv in (" лв.", " лева")]
         out.append((f"от {old_d} до ", f"от {new_d} до ", why))
+    # "думите „двадесет хиляди до двеста хиляди“ се заменят с „двеста хиляди до два милиона“"
+    # (ДВ бр. 10/1998, § 2 on ЗАПСМП чл. 97, ал. 4): a range of them
+    if op.kind == "replace-words" and op.new:
+        ends = [[denominated_number(x) for x in w.split(" до ")] for w in (needle, op.new)]
+        if all(len(e) == 2 and all(e) for e in ends):
+            why = "amounts of old leva, denominated (ДВ бр. 20/1999)"
+            a, b = (" до ".join(x or "" for x in e) for e in ends)
+            out += [(f"{a}{lv}", f"{b}{lv}", why) for lv in (" лв.", " лева")]
     # "думите „16 членове - представители на: …“ се заменят с …" (ДВ бр. 81/2005, § 11, ЗС чл.
     # 14, ал. 2) in "16 членове – представители на: …" (ДВ бр. 57/1999): a dash the quote
     # types as a hyphen
