@@ -9,7 +9,9 @@ import yaml
 
 from murtvi.config import data_dir
 from murtvi.export.build import apply_reads
+from murtvi.legal.paths import format_path, parse_path
 from murtvi.parse.structure import Annex, annex_units
+from murtvi.refs.extract import extract_refs
 from murtvi.refs.registry import Registry, RegistryAct
 from murtvi.sources.dv import parse_material
 
@@ -114,3 +116,21 @@ def test_a_list_run_into_the_heading_of_an_annexs_section_is_its_text() -> None:
     a = Annex(title="Приложение № 2 към чл. 8, ал. 1", lines=[f"I. РЕЗЕРВАТИ {body}".strip()])
     sec = annex_units(a)[1]
     assert sec.heading == "РЕЗЕРВАТИ" and sec.text_lines == [body.strip()]
+
+
+def test_names_and_amounts_the_new_acts_brought_out() -> None:
+    zs = RegistryAct(slug="zs1951", kind="zakon", title="Закон за собствеността", short="ЗС")
+    zspzz = RegistryAct(
+        slug="zspzz",
+        kind="zakon",
+        short="ЗСПЗЗ",
+        title="Закон за собствеността и ползването на земеделските земи",
+    )
+    reg = Registry([zs, zspzz])
+    old = "по чл. 36, ал. 1 от Закона за собствеността и ползуването на земеделски земи"
+    assert [m.slug for m in reg.find_all(old)] == ["zspzz"]
+    assert [m.slug for m in reg.find_all("чл. 16 от Закона за собствеността.")] == ["zs1951"]
+    text = "от сумата по т. 1 и 420 специални права на тираж за всеки бруто тон"
+    src = parse_path("чл. 346в, ал. 1, т. 2")
+    got = extract_refs(text, registry=reg, src=src, act="ktk")
+    assert [format_path(r.path) for r in got] == ["чл. 346в, ал. 1, т. 1"]

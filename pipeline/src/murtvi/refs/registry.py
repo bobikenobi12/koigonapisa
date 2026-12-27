@@ -93,6 +93,13 @@ class Registry:
             if mt is not None:
                 for art in ("а", "ът"):
                     self._surface.setdefault(mt[1] + art + mt[2], a.slug)
+        # "по чл. 36, ал. 1 от Закона за собствеността и ползуването на земеделски земи" (ЗСКИ
+        # чл. 5, ал. 1): the old spelling and the noun without its article; left out, the
+        # words before them are read as the Закон за собствеността
+        for name, slug in list(self._surface.items()):
+            for v in (name.replace("ползването", "ползуването"), name):
+                for w in (v, v.replace("земеделските земи", "земеделски земи")):
+                    self._surface.setdefault(w, slug)
         alts = sorted(self._surface, key=len, reverse=True)
         self._rx = re.compile(r"(?<![\w-])(?:" + "|".join(map(re.escape, alts)) + r")(?![\w-])")
         out = sorted({n for n in self.outside if n not in self._surface}, key=len, reverse=True)

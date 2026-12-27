@@ -235,6 +235,9 @@ _RATE_AFTER_DASH_RE = re.compile(
     # "на сто" as words: "по ал. 5, т. 1 – 3 на стока" (ЗДДС чл. 14а, ал. 6) is a range
     r"(?:на\s+сто(?![а-я])|%|процент|лв\.|лева(?![а-я])|евро(?![а-я])))"
 )
+#: "от сумата по т. 1 и 420 специални права на тираж за всеки бруто тон" (КТК чл. 346в, ал.
+#: 1, т. 2): an amount in units of account, no точка 420
+_SDR_RE = re.compile(r"(?<=\sи )\d+(?=\s+специални\s+права\s+на\s+тираж)")
 #: An annex of another act named a few words after the citation, the words between being
 #: the annex's own parts and titles ("…, раздел I, буква „б“ – „анюитети“, от приложение № 1
 #: към Кодекса за застраховането"): no other article is cited in between
@@ -894,6 +897,7 @@ def extract_refs(
     # "за лицата по чл. 69а – 15,8 на сто" (КСО чл. 6, ал. 1, т. 2, б. „а“): a rate after a
     # dash is no range end; masked, offsets kept
     text = _RATE_AFTER_DASH_RE.sub(lambda m: "#" * len(m.group(0)), text)
+    text = _SDR_RE.sub(lambda m: "#" * len(m.group(0)), text)
     # "по чл. 154 и/или 156 и/или 157а от закона" (ППЗДДС чл. 113, ал. 19): a list
     text = _AND_OR_RE.sub(lambda m: m.group(0).replace("и/или", "и    "), text)
     # "по чл. 69, ал. 2, т. 1, съответно ал. 3, т. 1 и 6" (КЗ чл. 31, ал. 3, т. 4): the
