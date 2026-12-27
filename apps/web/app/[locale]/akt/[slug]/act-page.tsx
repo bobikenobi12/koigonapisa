@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MissingPage, missingMeta } from "@/components/missing-page";
 import { ActFindings, ActTree, TimelineStrip } from "@/components/act-server";
 import { DayLink, DayScope } from "@/components/day";
 import { DayGapNotice } from "@/components/day-gap";
@@ -29,7 +29,7 @@ import { actTitle, stopsForAct, targetsFor } from "@/lib/view";
  */
 export async function actMetadata(locale: string, slug: string): Promise<Metadata> {
   const act = getAct(slug);
-  if (!act) return {};
+  if (!act) return missingMeta(locale);
   const lang = locale as Lang;
   const s = act.summary;
   const head = actHeadline(s);
@@ -49,7 +49,7 @@ export async function actMetadata(locale: string, slug: string): Promise<Metadat
 export async function ActPage({ locale, slug, day: chosen }: { locale: string; slug: string; /** Unset: the export's day. */ day?: string }) {
   setRequestLocale(locale);
   const act = getAct(slug);
-  if (!act) notFound();
+  if (!act) return <MissingPage />;
   const slim = slimAct(act);
   const lang = locale as Lang;
   const t = await getTranslations("act");

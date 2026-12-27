@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MissingPage, missingMeta } from "@/components/missing-page";
 import { CiteBox } from "@/components/cite-box";
 import { CopyButton } from "@/components/copy-button";
 import { DayScope } from "@/components/day";
@@ -40,7 +40,7 @@ export const dynamicParams = true;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
   const f = getFinding(id);
-  if (!f) return {};
+  if (!f) return missingMeta(locale);
   const lang = locale as Lang;
   const plain = plainFinding(f, lang);
   const title = `${f.src.label} → ${f.tgt.label} – ${TIER_LABEL[f.tier].bg}`;
@@ -65,7 +65,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
   const { locale, id } = await params;
   setRequestLocale(locale);
   const f = getFinding(id);
-  if (!f) notFound();
+  if (!f) return <MissingPage />;
   const lang = locale as Lang;
   const index = getIndex();
   const t = await getTranslations("finding");

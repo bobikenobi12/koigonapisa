@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MissingPage, missingMeta } from "@/components/missing-page";
 import { CiteBox } from "@/components/cite-box";
 import { DayScope } from "@/components/day";
 import { DayGapNotice } from "@/components/day-gap";
@@ -32,7 +33,7 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
   const act = getAct(slug);
   const unitSlug = path.join("/");
   const unit = act?.units.find((u) => u.slug === unitSlug);
-  if (!act || !unit) return {};
+  if (!act || !unit) return missingMeta(locale);
   const lang = locale as Lang;
   const text = versionAt(unit, day ?? getIndex().asOf)?.text;
   const t = await getTranslations({ locale, namespace: "seo" });
@@ -57,7 +58,7 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
     const alias = slugAlias(new Set(act.units.map((u) => u.slug)), unitSlug);
     if (alias) permanentRedirect(localePath(locale as Lang, `/akt/${slug}/${alias}${day ? `?den=${day}` : ""}`));
   }
-  if (!act || !unit) notFound();
+  if (!act || !unit) return <MissingPage />;
   const lang = locale as Lang;
   const index = getIndex();
   const on = day ?? index.asOf;
