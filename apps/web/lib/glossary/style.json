@@ -1259,9 +1259,6 @@
       "use": "учтива повелителна форма: „Проверете“, „Копирайте“",
       "why": "бутоните не говорят на „ти“",
       "pending": [
-        "review.submit",
-        "review.successLink",
-        "review.openIssue",
         "check.title",
         "check.submit",
         "decree.title",

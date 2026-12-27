@@ -95,8 +95,7 @@ Set up on 25.12.2026, when the site moved to koigonapisa.bg.
   `p=reject`. The container app's `LAWYER_MAIL_FROM` is `koigonapisa.bg <noreply@koigonapisa.bg>`.
   SES's account-level suppression list keeps bounce and complaint addresses.
 - **What is sent.** Only transactional mail. To the team (`REVIEW_NOTIFY_TO`): a lawyer's details
-  when a maintainer must check them (with the approval link), forum reports, and the /pregled
-  reviewer's private details. To a lawyer who typed an address in the КЕП form: that their request
+  when a maintainer must check them (with the approval link), and forum reports. To a lawyer who typed an address in the КЕП form: that their request
   is received, and that it was approved or not (docs/REVIEW-LAWYERS.md §3 „Letters“); and the day's
   list of answers, only when they ask for it. Nothing goes to other visitors, and there is no
   newsletter. The three kinds to lawyers reply to `inquiry@koigonapisa.bg`.

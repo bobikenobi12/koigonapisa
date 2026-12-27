@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lawyers' opinions from /pregled arrive as public issues labelled legal-review. Once a day
+# Lawyers' opinions from /pregled (the open form, closed 27.12.2026) arrived as public issues labelled legal-review. Once a day
 # collect them into review/rounds/public/answers.jsonl and data/reviews/opinions.json, so each
 # finding page shows its opinions after the next deploy. The lawyers' verdicts from /za-yuristi
 # (labels lawyer-verdict, lawyer-registry; docs/REVIEW-LAWYERS.md) go to data/reviews and

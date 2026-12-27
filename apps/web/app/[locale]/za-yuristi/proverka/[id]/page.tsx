@@ -79,7 +79,8 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
           {inScope(f.act, scope, areaOfAct) ? <Progress done={work.done} total={work.total} known={[...answers.keys()].slice(-100)} finding={f.id} scope={chosen} /> : null}
         </div>
         <h1 id="problem" tabIndex={-1} className="max-w-[22em] text-display focus:outline-none">
-          <Words short={facts.claim} full={citeWords(facts.claim)} />
+          {/* a sentence, not a citation: it wraps in both spellings */}
+          <Words short={<span className="whitespace-normal">{facts.claim}</span>} full={citeWords(facts.claim)} />
         </h1>
         <Meta className="mt-3">
           <TierMark tier={f.tier} />

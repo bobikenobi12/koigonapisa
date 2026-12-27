@@ -344,12 +344,12 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 | `/akt/<act>/<provision>`, `…/izmenenia…` | Reading template |
 | `/nahodka/<id>` | Detail template |
 | `/proveri`, `/proveri/np`, `/tarsene` | Tool template |
-| `/za-yuristi` | Takes in `/pregled` (308); the automatic acts are in the lawyers' queue |
+| `/za-yuristi` | Takes in `/pregled` (308: `?target=<problem>` → its question, `?target=<provision>` → its page, `?akt=` kept); the automatic acts are in the lawyers' queue |
 | `/metodologia` | Takes in `/popravki` as a section (308) |
 | `/pokritie` | One table |
 | `/komisii`, `/danni`, `/za-proekta` | Kept, in the footer |
 | `/podkrepa…` | Off (404) unless the card form or `SUPPORT_GITHUB_SPONSORS=1` is on |
-| `/forum` | Off at launch; lawyers' profiles stay |
+| `/forum` | Off at launch; lawyers' profiles stay. `/forum/novi` → `/forum?podredba=novi` (308) |
 | `/dizain` | This system; noindex, linked from nowhere |
 
 ## Time machine

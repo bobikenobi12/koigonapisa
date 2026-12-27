@@ -103,7 +103,7 @@ Every act's summary (`coverage` in `index.json` and in the act file) publishes t
 That is the **reading**, and it is checked by:
 1. **Source anchors.** Every fact links to the official ДВ material (URL, sha256 and quoted span), so anyone can verify it in one click.
 2. **Consolidation discipline.** Each amendment step checks that the text it changes is actually there. If it is not, the version is marked `partial`, and every finding that depends on it is capped at Вероятно.
-3. **Human legal review.** Lawyers confirm or dispute findings through `/pregled`. Reviews are public GitHub issues. We report precision and inter-reviewer agreement (κ) per defect kind.
+3. **Human legal review.** Lawyers confirm or dispute findings through `/za-yuristi`, signed in with a КЕП. Reviews are public GitHub issues. We report precision and inter-reviewer agreement (κ) per defect kind.
 
 > **Lean доказва:** при тези факти правилото дава този резултат.
 > **Lean не доказва:** че фактите са прочетени вярно. Тях проверяват източниците и човешкият преглед.
@@ -170,4 +170,4 @@ Labyrinth metrics (reach, depth, rot exposure) are defined in `docs/BLUEPRINT.md
 
 ## 7. Corrections
 
-Found an error? Use **„Оспори / потвърди“** on any finding, or `/pregled`. Every review is a public, permanent record. A confirmed error in the reading produces a correction, and also a regression test so the same mistake cannot recur.
+Found an error? Lawyers answer on `/za-yuristi`; anyone can write to `inquiry@koigonapisa.bg`. Every review is a public, permanent record. A confirmed error in the reading produces a correction, and also a regression test so the same mistake cannot recur.

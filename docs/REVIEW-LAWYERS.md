@@ -304,7 +304,7 @@ Nothing new on Azure beyond settings on the existing container app. Three things
    go to `inquiry@koigonapisa.bg`. The full mail setup (SES production access, DKIM, DMARC, the forwarded addresses) is
    in docs/ACCOUNTS.md „Mail“.
 3. **Repository variable `REVIEW_BOT_LOGIN`**: the GitHub login that owns
-   `GITHUB_REVIEW_TOKEN` (today the issues of /pregled come from `bobikenobi12`, which is the
+   `GITHUB_REVIEW_TOKEN` (today `bobikenobi12`, which is the
    default). The token needs Issues: read and write on this repository, as now.
 
 Until 1 is set (and the GitHub token), the form says „Проверката от юристи не работи в момента“
