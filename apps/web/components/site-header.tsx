@@ -24,9 +24,10 @@ export async function SiteHeader() {
     placeholder: t("palette.placeholder"),
     acts: t("palette.acts"),
     pages: t("palette.pages"),
-    text: t("palette.text"),
-    finding: t("palette.finding"),
-    empty: t("palette.empty"),
+    // raw: the palette puts {q} and {id} in itself
+    text: t.raw("palette.text") as string,
+    finding: t.raw("palette.finding") as string,
+    empty: t.raw("palette.empty") as string,
     loading: t("palette.loading"),
     hint: t("palette.hint"),
     close: t("palette.close"),

@@ -50,12 +50,14 @@ export const searchHref = (q: string) => `/tarsene?${new URLSearchParams({ q: q.
 export function optionsOf(r: InstantResult | null, q: string, t: Say, tier: (k: string) => string): SearchOption[] {
   const out: SearchOption[] = [];
   if (!r) return out;
+  // the day the query names („чл. 5 здвп към 2015“)
+  const den = r.day ? `?den=${r.day}` : "";
   for (const p of r.provisions) {
     const isJump = r.jump && p.slug === r.jump.slug && p.act === r.jump.act;
-    out.push({ id: `p:${p.act}/${p.slug}`, group: "provisions", label: isJump ? r.jump!.label : `${p.short}, ${p.label}`, detail: p.heading ?? p.text, href: `/akt/${p.act}/${p.slug}` });
+    out.push({ id: `p:${p.act}/${p.slug}`, group: "provisions", label: isJump ? r.jump!.label : `${p.short}, ${p.label}`, detail: p.heading ?? p.text, href: `/akt/${p.act}/${p.slug}${den}` });
   }
-  if (r.jump && !r.provisions.length) out.push({ id: "jump", group: "provisions", label: r.jump.label, detail: r.jump.heading, href: `/akt/${r.jump.act}/${r.jump.slug}` });
-  for (const a of r.acts) out.push({ id: `a:${a.slug}`, group: "acts", label: a.short, detail: a.title, href: `/akt/${a.slug}`, ...(a.automatic ? { badge: t("automatic") } : {}) });
+  if (r.jump && !r.provisions.length) out.push({ id: "jump", group: "provisions", label: r.jump.label, detail: r.jump.heading, href: `/akt/${r.jump.act}/${r.jump.slug}${den}` });
+  for (const a of r.acts) out.push({ id: `a:${a.slug}`, group: "acts", label: a.short, detail: a.title, href: `/akt/${a.slug}${den}`, ...(a.automatic ? { badge: t("automatic") } : {}) });
   for (const f of r.findings) out.push({ id: `f:${f.id}`, group: "findings", label: f.label, badge: tier(f.tier), href: `/nahodka/${f.id}` });
   for (const h of r.hits) out.push({ id: `h:${h.act}/${h.slug}`, group: "texts", label: `${h.short}, ${h.label}`, detail: h.snippet, marks: h.marks, href: `/akt/${h.act}/${h.slug}${h.day ? `?den=${h.day}` : ""}`, ...(h.historic ? { badge: t("historic") } : {}) });
   if (q.trim()) out.push({ id: "all", group: "all", label: t("text", { q: q.trim() }), detail: r.total ? String(r.total) : undefined, href: searchHref(q) });

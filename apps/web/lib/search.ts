@@ -86,8 +86,11 @@ export interface SearchIndex {
   meta: SearchMeta;
 }
 
+/** An address on the day the query names („чл. 5 здвп към 2015“), when it names one. */
+export const onDay = (href: string, day?: string): string => (day ? `${href}?den=${day}` : href);
+
 /** Where a hit opens: the provision, on the day that has the matched words when they are not in force now. */
-export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => `/akt/${h.act}/${h.slug}${h.day ? `?den=${h.day}` : ""}`;
+export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => onDay(`/akt/${h.act}/${h.slug}`, h.day);
 
 /** A provision's document and its term weights (heading words count three times). */
 export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc: SearchDoc; weights: Map<string, number>; surfaces: Map<string, Set<string>> } {

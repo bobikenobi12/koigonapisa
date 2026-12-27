@@ -12,7 +12,7 @@ import { searchEverything } from "@/lib/data";
 import { localePath } from "@/lib/format";
 import { clampPage } from "@/lib/list-query";
 import { pageMeta } from "@/lib/meta";
-import { hitHref } from "@/lib/search";
+import { hitHref, onDay } from "@/lib/search";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
@@ -47,7 +47,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   // a page past the last is the last, as in every other list
   const page = clampPage(asked, pages);
   if (r && page !== asked) r = searchEverything(q, { limit: PAGE, offset: (page - 1) * PAGE });
-  if (r?.jump?.exact && page === 1) redirect(localePath(lang, `/akt/${r.jump.act}/${r.jump.slug}`));
+  if (r?.jump?.exact && page === 1) redirect(localePath(lang, onDay(`/akt/${r.jump.act}/${r.jump.slug}`, r.day)));
   const href = (query: string, n = 1) => `/tarsene?${new URLSearchParams({ q: query, ...(n > 1 ? { page: String(n) } : {}) })}`;
   const nothing = r && !r.total && !r.acts.length && !r.jump && !r.findings.length;
   const from = (page - 1) * PAGE + 1;
@@ -105,7 +105,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
               <ul className="mt-1 divide-y divide-border-faint border-y border-border">
                 {(r.provisions.length ? r.provisions : [{ act: r.jump!.act, slug: r.jump!.slug, label: r.jump!.label, short: "", heading: r.jump!.heading, text: undefined }]).map((p, i) => (
                   <li key={`${p.act}/${p.slug}`} className="py-2.5">
-                    <Link prefetch={false} href={`/akt/${p.act}/${p.slug}`} className="font-medium hover:underline">{i === 0 && r.jump ? r.jump.label : `${p.short}, ${p.label}`}</Link>
+                    <Link prefetch={false} href={onDay(`/akt/${p.act}/${p.slug}`, r.day)} className="font-medium hover:underline">{i === 0 && r.jump ? r.jump.label : `${p.short}, ${p.label}`}</Link>
                     {p.heading ? <span className="ml-3 t-label text-text-secondary">{p.heading}</span> : null}
                     {p.text ? <p className="mt-1 t-label text-text-secondary">{p.text}</p> : null}
                   </li>
@@ -123,7 +123,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
               <ul className="mt-1 flex flex-wrap gap-1.5">
                 {r.acts.map((a) => (
                   <li key={a.slug}>
-                    <Link prefetch={false} href={`/akt/${a.slug}`} className="ui-btn max-w-[24rem] font-normal" title={a.title}>
+                    <Link prefetch={false} href={onDay(`/akt/${a.slug}`, r.day)} className="ui-btn max-w-[24rem] font-normal" title={a.title}>
                       <span className="font-medium">{a.short}</span>
                       <span className="truncate text-text-secondary">{a.title}</span>
                     </Link>
