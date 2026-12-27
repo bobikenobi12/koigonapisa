@@ -160,7 +160,8 @@ export default async function SearchPage({ params, searchParams }: { params: Par
           <option value="in-force">{t("in-force")}</option>
           <option value="historic">{t("historic")}</option>
         </Select>
-        <DayField key={`d-${filters.den}`} label={t("asOfDay")} day={filters.den} min={FIRST_DAY} max={index.asOf} />
+        {/* a day in the words is the day; a second one would argue with it */}
+        {day && !filters.den ? null : <DayField key={`d-${filters.den}`} label={t("asOfDay")} day={filters.den} min={FIRST_DAY} max={index.asOf} />}
         <Checkbox key={`p-${filters.problems}`} name="problems" value="1" defaultChecked={filters.problems}>{t("withProblems")}</Checkbox>
       </FilterBar>
       <ActiveFilters items={active} clearHref={searchHref(q)} />
@@ -196,7 +197,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
           ) : null}
           {r.later?.length ? (
             <Notice testId="notice" className="mt-4">
-              {t("later", { day: formatDate(day!, lang), acts: r.later.slice(0, 6).map((l) => t("laterAct", { short: l.short, from: formatDate(l.from, lang) })).join(", ") })}
+              {t("later", { day: formatDate(day!, lang), acts: r.later.slice(0, 6).map((l) => t("laterAct", { short: l.short, from: formatDate(l.from, lang) })).join(", ") })}{r.later.length > 6 ? ` ${t("laterMore", { count: r.later.length - 6 })}` : ""}
             </Notice>
           ) : null}
 
@@ -262,7 +263,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                 </Section>
               ) : null}
               {texts ? (
-                <Section id="teksti" title={t("texts")} action={<p aria-live="polite" className="text-small text-ink-2">{t("total", { count: r.total })}</p>} className="!mt-8">
+                <Section id="teksti" title={t("texts")} action={<p aria-live="polite" className="text-small text-ink-2">{t("total", { count: r.total, n: num(r.total) })}</p>} className="!mt-8">
                   {filterBar}
                   {r.partial ? <p className="mt-4 text-ink-2">{t("partial")}</p> : null}
                   {r.total ? (

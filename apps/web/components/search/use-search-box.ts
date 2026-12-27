@@ -92,8 +92,10 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
   };
 
   const setQ = (v: string) => {
-    setQRaw(v);
-    setTooLong(false);
+    // dropped or put in by the keyboard, without a paste event
+    const document = v.trim().length > QUERY_LENGTH && v.length - q.length > QUERY_LENGTH / 2;
+    if (!document) setQRaw(v);
+    setTooLong(document);
     setOffline(false);
   };
 

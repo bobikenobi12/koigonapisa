@@ -94,9 +94,9 @@ function Trail({ hit }: { hit: Hit }) {
       {above.map((s, i) => {
         const last = i === above.length - 1;
         return (
-          // on a phone only the nearest part: the others are on the page itself
-          <span key={s.slug} className={last ? undefined : "max-sm:hidden"}>
-            {s.label}
+          <span key={s.slug}>
+            {/* „глава трета, раздел II“ after „глава трета“ is „раздел II“ */}
+            {i && s.label.startsWith(`${above[i - 1]!.label}, `) ? s.label.slice(above[i - 1]!.label.length + 2) : s.label}
             {last ? (s.heading ? ` ${s.heading}` : "") : <Icon name="right" className="ml-1.5 !size-3" />}
           </span>
         );
