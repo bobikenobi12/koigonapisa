@@ -13,7 +13,7 @@
 import type { Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { letterOf, segmentLabel, superscript, type Seg } from "./legal/path";
-import { joinTexts } from "./legal/text-table";
+import { joinTexts, plainBars, versionText } from "./legal/text-table";
 import { versionAt } from "./legal/timeline";
 
 /** The number as it stands before the words: „(3)“, „12а.“, „б)“. Empty for an article or a §. */
@@ -56,7 +56,7 @@ export function partsOn(units: readonly Unit[], day: string): Part[] {
 }
 
 /** Words that applied or will apply: repealed and voided ones are not the text of the day. */
-export const wordsOf = (v: Version | undefined): string | undefined => (v?.text && (v.status === "live" || v.status === "pending") ? latinLookalikes(v.text) : undefined);
+export const wordsOf = (v: Version | undefined): string | undefined => (v?.text && (v.status === "live" || v.status === "pending") ? latinLookalikes(versionText(v)!) : undefined);
 
 /** The text of the day in plain lines, each part with its number; undefined when there is none. */
 export function plainTextOn(units: readonly Unit[], day: string): string | undefined {
@@ -92,7 +92,7 @@ export function tableOn(units: readonly Unit[], day: string): TextTable | undefi
   const deep = self.path.length;
   const cells = units.filter((u) => u.path.at(-1)?.t === "col" && u.path.length === deep + 2);
   if (!cells.length) return undefined;
-  const text = (u: Unit | undefined) => (u && wordsOf(versionAt(u, day))) || "";
+  const text = (u: Unit | undefined) => plainBars((u && wordsOf(versionAt(u, day))) || "");
   const no = (u: Unit) => u.path.at(-1)!.n;
   const heads = new Map(units.filter((u) => u.path.at(-1)?.t === "col" && u.path.length === deep + 1).map((u) => [no(u), u]));
   const cols = [...new Set([...heads.keys(), ...cells.map(no)])].sort((a, b) => a - b);

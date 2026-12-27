@@ -13,7 +13,7 @@
  * Pure: the dataset and "today" are passed in. Tested in tests/check.test.ts.
  */
 
-import type { Act, DefectKind, DvIssue, Finding, Index, Tier, Unit, Version } from "@murtvi/schema";
+import type { Act, DefectKind, DvIssue, Finding, Index, TextTable, Tier, Unit, Version } from "@murtvi/schema";
 import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
 import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
@@ -95,8 +95,10 @@ export interface CheckVerdictResult {
   finding?: { id: string; tier: Tier; kind: DefectKind };
   /** The text in force on the day, when the provision has one. */
   text?: string;
+  /** The tables in it (docs/DATA-CONTRACT.md). */
+  tables?: TextTable[];
   /** The parts under it in force on the day (алинеи, точки, букви), in the act's order, each with the law's own marker. */
-  parts?: { marker: string; text: string }[];
+  parts?: { marker: string; text: string; tables?: TextTable[] }[];
   /**
    * Published problems on that day in the provision's own article or §, those in the checked text
    * first (`own`). Beside the verdict, never instead of it: a provision in force can refer to one
@@ -306,7 +308,7 @@ function partsOf(act: Act, path: Seg[], day: string): Pick<CheckVerdictResult, "
   const parts = act.units.flatMap((u) => {
     if (u.path.length <= path.length || !isPrefix(path, u.path)) return [];
     const v = u.versions.find((x) => inSpan(x.span, day) && x.status === "live");
-    return v?.text ? [{ marker: partMarker(u.path.at(-1)!), text: v.text }] : [];
+    return v?.text ? [{ marker: partMarker(u.path.at(-1)!), text: v.text, ...(v.tables ? { tables: v.tables } : {}) }] : [];
   });
   return parts.length ? { parts } : {};
 }
@@ -408,7 +410,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     tier: finding?.tier ?? "signal",
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
     ...(problems.length ? { problems } : {}),
-    ...(shown?.text ? { text: shown.text } : {}),
+    ...(shown?.text ? { text: shown.text, ...(shown.tables ? { tables: shown.tables } : {}) } : {}),
     ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}) } } : {}),
     source: sourceFor(act, verdict, version),
     href,

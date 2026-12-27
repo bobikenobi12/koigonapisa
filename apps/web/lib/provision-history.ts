@@ -13,6 +13,7 @@ import type { Cause, Unit } from "@murtvi/schema";
 import { issueKey, type ChangeKind } from "./legal/changes";
 import type { DiffRun } from "./legal/diff";
 import { textDiff, type DiffBlock } from "./legal/text-diff";
+import { sameText } from "./legal/text-table";
 import { versionAt } from "./legal/timeline";
 import { wordsOf } from "./provision-text";
 
@@ -52,9 +53,10 @@ export function historyOf(units: readonly Unit[]): HistoryEvent[] {
       prev = v;
       // an article made of алинеи has no words of its own: its parts tell the change
       if (!before && !after && (!was || was.status === v.status)) return;
-      if (before === after && was?.status === v.status && v.cause.type !== "renumbered") return;
+      const same = sameText(before, after);
+      if (same && was?.status === v.status && v.cause.type !== "renumbered") return;
       const kind: PartChange["kind"] =
-        v.status === "repealed" ? "repealed" : v.status === "voided" ? "voided" : before === after ? "renumbered" : !before ? "inserted" : after ? "amended" : "other";
+        v.status === "repealed" ? "repealed" : v.status === "voided" ? "voided" : same ? "renumbered" : !before ? "inserted" : after ? "amended" : "other";
       const k = keyOf(v.span.from, v.cause);
       const e = events.get(k) ?? { day: v.span.from, cause: v.cause, first: v.span.from === first, parts: [] };
       e.parts.push({ slug: u.slug, label: u.label, kind, ...(before ? { before } : {}), ...(after ? { after } : {}) });
@@ -91,7 +93,7 @@ export function compareOn(units: readonly Unit[], from: string, to: string): { c
   for (const u of units) {
     const a = wordsOf(versionAt(u, from));
     const b = wordsOf(versionAt(u, to));
-    if (a === b) {
+    if (sameText(a, b)) {
       if (a) same.push(u.label);
     } else changed.push({ slug: u.slug, label: u.label, ...compared(textDiff(a ?? "", b ?? "")) });
   }

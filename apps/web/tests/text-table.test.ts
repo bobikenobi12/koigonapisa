@@ -15,7 +15,7 @@ import { RingedText, Strike } from "@/components/ui/marks";
 import { WordDiff } from "@/components/ui/word-diff";
 import { parsePathSlug } from "@/lib/legal/path";
 import { textDiff } from "@/lib/legal/text-diff";
-import { cutText, hasTable, inWords, joinTexts, rowWith, sliceRuns, tableMarkdown, textBlocks, withTabs } from "@/lib/legal/text-table";
+import { cutText, hasTable, inWords, joinTexts, rowWith, sliceRuns, plainBars, tableMarkdown, textBlocks, versionText, withTabs } from "@/lib/legal/text-table";
 import { clipped } from "@/lib/problem-page";
 import { excerptAround } from "@/lib/problem";
 import { plainTextOn } from "@/lib/provision-text";
@@ -33,7 +33,7 @@ const TEXT = [LEAD, HEAD, ...ROWS].join("\n");
 const SMALL = "Превозно средство | Населено място\nКатегория А | 50\nМотокари | –";
 
 const cells = (text: string) => textBlocks(text).map((b) => (b.kind === "prose" ? text.slice(b.start, b.end) : b.rows.map((r) => r.map((c) => text.slice(c.start, c.end)))));
-const draw = (node: ReactNode) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "bg", messages: bg } as never, node));
+const draw = (node: ReactNode) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "bg", messages: bg } as never, node)).replace(/ (?:col|row)Span=/g, (a) => a.toLowerCase());
 const quote = (text: string, label?: string) => draw(createElement(LawQuote, { label } as never, text));
 const plain = (html: string) => html.replace(/<span class="sr-only">[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "¦").replace(/¦+/g, "¦");
 
@@ -71,20 +71,20 @@ const shape = (s: string) => tables(s).map((t) => [t.rows.length, t.rows[0]!.len
 describe("the tables the laws have", () => {
   it("rows, columns, and whether the first row names them", () => {
     expect(Object.fromEntries(Object.entries(real).map(([k, t]) => [k.split("@")[0], shape(t)]))).toEqual({
-      "ppzlod/pril-2/t-1": [[2, 2, false]],
+      "ppzlod/pril-2/t-1": [[2, 2, 0]],
       "ppzlod/pril-2/t-10": [],
       "ppzlod/pril-2/t-11": [],
-      "ppzlod/pril-3": [[11, 4, true], [11, 4, true]],
-      "ppzzki/pril-20": [[2, 8, false]],
-      "ppzrasrb/pril/red-1/t-21": [[7, 7, true]],
-      "zdpnzrb/pril-2": [[4, 5, true], [4, 2, true], [4, 8, true], [4, 7, true]],
-      "zmdt/pril-2/chl-19/al-4": [[10, 4, true]],
-      "zp/pril-1/t-1": [[6, 3, true]],
-      "zkpo/chl-260ya17/al-1": [[10, 2, false]],
-      "ppzdvp/chl-73/al-1": [[7, 4, true]],
+      "ppzlod/pril-3": [[11, 4, 1], [11, 4, 1]],
+      "ppzzki/pril-20": [[2, 8, 0]],
+      "ppzrasrb/pril/red-1/t-21": [[7, 7, 1]],
+      "zdpnzrb/pril-2": [[4, 5, 1], [4, 2, 1], [4, 8, 1], [4, 7, 1]],
+      "zmdt/pril-2/chl-19/al-4": [[10, 4, 1]],
+      "zp/pril-1/t-1": [[6, 3, 1]],
+      "zkpo/chl-260ya17/al-1": [[10, 2, 0]],
+      "ppzdvp/chl-73/al-1": [[7, 4, 1]],
       "zpgrrl/chl-3/al-1": [],
       "zapsmp/chl-39/al-2": [],
-      "zdvp/chl-21/al-1": [[11, 5, true]],
+      "zdvp/chl-21/al-1": [[11, 5, 1]],
     });
   });
   it("no word is lost, moved or made up", () => {
@@ -112,8 +112,8 @@ describe("the tables the laws have", () => {
     expect(tableMarkdown(t)).toContain("\n\n|  |  |\n| --- | --- |\n| 2023 | 10,0 на сто |");
     expect(inWords(t).text).toContain("години: 2023: 10,0 на сто; 2024: 9,8 на сто;");
     expect(rowWith(t, [[t.indexOf("2027"), t.indexOf("2027") + 4]])!.text).toBe("… | …\n2027 | 9,2 на сто\n… | …");
-    const d = textDiff(t, t.replace("9,2", "9,0")).find((b) => "rows" in b) as { rows: { op: string }[][][]; head: boolean };
-    expect(d.head).toBe(false);
+    const d = textDiff(t, t.replace("9,2", "9,0")).find((b) => "rows" in b) as { rows: { op: string }[][][]; head: number };
+    expect(d.head).toBe(0);
     expect(d.rows.map((r) => r.flat().some((x) => x.op !== "same"))).toEqual([false, false, false, false, true, false, false, false, false, false]);
   });
   it("cut anywhere, a table keeps or lacks its names as before", () => {
@@ -284,5 +284,67 @@ describe("drawn", () => {
       expect(all(own.replaceAll("'", '"').replaceAll("&#39;", "&#x27;")), k).toEqual(all(quote(t, "чл. 21, ал. 1")));
       expect(all(quote(t)), k).toHaveLength(tables(t).length);
     }
+    // a version with `tables`: two rows of names, a full row
+    const v = { text: "Ниво | Допуск | | Вид\n| от | до |\nРаздел I | | |\nА | 1 | 2 | х", tables: [{ line: 0, rows: 4, columns: 4, header: 2 }] };
+    const u = unit("chl-21/al-1", v.text);
+    const own = readerHtml({ ...act, units: [{ ...u, versions: u.versions.map((x) => ({ ...x, ...v })) }], references: [], findings: [] } as Act, { day: "2026-01-01", prefix: "", slug: "a", labels }, "2026-01-01");
+    const got = all(own.replaceAll("'", '"').replaceAll("&#39;", "&#x27;"));
+    expect(got).toEqual(all(quote(versionText(v)!, "чл. 21, ал. 1")));
+    expect(got[0]).toContain('colspan="4"');
+    expect(own).not.toMatch(/[\uE000\uE001]/);
+  });
+});
+
+describe("the tables a version lists", () => {
+  const T = [LEAD, "Ниво | Допуск | | Вид", "| от | до |", "Раздел I | | |", "А | 1 | 2 | х", "Б | 3 | | у", "След таблицата."].join("\n");
+  const listed = (header: number, t = T, line = 1, rows = 5) => versionText({ text: t, tables: [{ line, rows, columns: 4, header }] })!;
+
+  it("the list decides what names the columns, not the guess", () => {
+    for (const n of [0, 1, 2]) expect(tables(listed(n)).map((t) => [t.rows.length, t.rows[0]!.length, t.head])).toEqual([[5, 4, n]]);
+    expect(cells(listed(2))).toEqual(cells(T));
+    const values = "2023 | 10,0 на сто\n2024 | 9,8 на сто";
+    expect(tables(versionText({ text: values, tables: [{ line: 0, rows: 2, columns: 2, header: 1 }] })!)[0]!.head).toBe(1);
+    expect(tables(versionText({ text: SMALL, tables: [{ line: 0, rows: 3, columns: 2, header: 0 }] })!)[0]!.head).toBe(0);
+  });
+  it("without a list, or with one that does not fit, the text is as it was", () => {
+    expect(versionText(undefined)).toBeUndefined();
+    expect(versionText({ text: T })).toBe(T);
+    expect(listed(1, T, 0)).toBe(T);
+    expect(listed(1, T, 5)).toBe(T);
+    expect(plainBars(listed(2))).toBe(T);
+    expect(listed(2)).toHaveLength(T.length);
+  });
+  it("two rows of names, a merged name over its parts, a full row as one cell", () => {
+    const html = quote(listed(2));
+    expect(html).toContain('<thead><tr><th scope="col" rowspan="2">Ниво</th><th scope="colgroup" colspan="2">Допуск</th><th scope="col" rowspan="2">Вид</th></tr><tr><th scope="col">от</th><th scope="col">до</th></tr></thead>');
+    expect(html).toContain('<tbody><tr><th scope="row" colspan="4">Раздел I</th></tr><tr><th scope="row">А</th>');
+    expect(html).toContain('<tr><th scope="row">Б</th><td>3</td><td></td><td>у</td></tr>');
+    expect(html).toContain("След таблицата.");
+    // not known to be merged when the version does not say so
+    expect(quote("а | б | в\nРаздел | |\nг | д | е")).not.toContain("colspan");
+  });
+  it("a cut and a search row keep both rows of names", () => {
+    const t = listed(2);
+    const at = t.indexOf("Б ");
+    const c = cutText(t, at, at + 1).text;
+    expect(tables(c)[0]!.head).toBe(2);
+    expect(plainBars(c)).toContain("Ниво | Допуск | | Вид\n| от | до |\n");
+    expect(plainBars(rowWith(t, [[at, at + 1]])!.text)).toBe("Ниво | Допуск | | Вид\n| от | до |\nБ | 3 | | у");
+    for (let n = 0; n < t.length; n += 3) expect(tables(cutText(t, n, n + 20).text).every((x) => x.head === 2), String(n)).toBe(true);
+  });
+  it("in one line and in Markdown a column has its whole name; no mark is left", () => {
+    const t = listed(2);
+    expect(inWords(t).text).toContain("А: Допуск от 1, Допуск до 2, Вид х");
+    expect(tableMarkdown(t)).toContain("| Ниво | Допуск от | Допуск до | Вид |\n| --- | --- | --- | --- |\n| Раздел I |  |  |  |");
+    for (const s of [inWords(t).text, tableMarkdown(t), withTabs(t), quote(t)]) expect(s).not.toMatch(/[\uE000\uE001]/);
+  });
+  it("compared: the rows of names stay on top, a full row stays one cell", () => {
+    const d = textDiff(listed(2), listed(2).replace("| 3 |", "| 4 |").replace("\uE001 3 \uE001", "\uE001 4 \uE001"));
+    const b = d.find((x) => "rows" in x) as { rows: { op: string }[][][]; head: number; full?: number[] };
+    expect([b.head, b.full]).toEqual([2, [2]]);
+    expect(b.rows.map((r) => r.flat().some((x) => x.op !== "same"))).toEqual([false, false, false, false, true]);
+    // a version from before the lists against one with them: the same words are no change
+    expect(textDiff(T, listed(2)).flatMap((x) => ("runs" in x ? x.runs : x.rows.flat(2))).every((r) => r.op === "same")).toBe(true);
+    expect(draw(createElement(WordDiff, { blocks: d } as never))).toContain('colspan="4"');
   });
 });

@@ -11,6 +11,7 @@ import type { Act, DvIssue, Unit, Version } from "@murtvi/schema";
 import { wordDiff, type DiffRun } from "./diff";
 import { inOrder } from "./doc-order";
 import { latinLookalikes } from "./homoglyph";
+import { plainBars, sameText, versionText } from "./text-table";
 import { isIsoDate, versionAt } from "./timeline";
 
 export type ChangeKind = "inserted" | "amended" | "repealed" | "voided" | "other";
@@ -80,8 +81,8 @@ function stepOf(versions: Version[], mine: Version[]): Step | undefined {
   // A change that starts "pending" shows the text that later applies.
   const version = mine.find((x) => x.status !== "pending") ?? first;
   const written = version.status === "live" || version.status === "pending";
-  const beforeText = before?.status === "repealed" ? undefined : before?.text;
-  const afterText = written ? version.text : undefined;
+  const beforeText = before?.status === "repealed" ? undefined : versionText(before);
+  const afterText = written ? versionText(version) : undefined;
   // A heading-only container (an article whose text is in its paragraphs) changes through them.
   if (!beforeText && !afterText && written) return undefined;
   return { kind: kindOf(version, before), version, ...(beforeText ? { before: beforeText } : {}), ...(afterText ? { after: afterText } : {}) };
@@ -106,7 +107,7 @@ export function changesInIssue(act: Act, dv: { year: number; number: number }, c
       from: step.version.span.from,
       ...(before ? { before } : {}),
       ...(after ? { after } : {}),
-      diff: compare ? wordDiff(before ?? "", after ?? "") : [],
+      diff: compare ? wordDiff(plainBars(before ?? ""), plainBars(after ?? "")) : [],
       ...(step.version.cause.by?.label ? { by: step.version.cause.by.label } : {}),
     });
   }
@@ -220,7 +221,7 @@ export interface RangeChange extends Omit<UnitChange, "by" | "from"> {
 }
 
 /** The text a version gives the reader on its day: nothing once repealed or voided. */
-const shown = (v: Version | undefined) => display(v && (v.status === "live" || v.status === "pending") ? v.text : undefined);
+const shown = (v: Version | undefined) => display(v && (v.status === "live" || v.status === "pending") ? versionText(v) : undefined);
 
 /** Latin words un-mixed for display (#117). */
 function display(t: string | undefined): string | undefined {
@@ -239,9 +240,10 @@ export function changesBetween(act: Act, from: string, to: string, compare = tru
     if (a === b) continue;
     const before = shown(a);
     const after = shown(b);
-    if (before === after && (a?.status ?? "none") === (b?.status ?? "none")) continue;
+    const same = sameText(before, after);
+    if (same && (a?.status ?? "none") === (b?.status ?? "none")) continue;
     if (!before && !after && (!b || b.status === "live" || b.status === "pending")) continue;
-    const kind: ChangeKind = !after ? (b?.status === "voided" ? "voided" : b?.status === "repealed" ? "repealed" : "other") : !before ? "inserted" : before === after ? "other" : "amended";
+    const kind: ChangeKind = !after ? (b?.status === "voided" ? "voided" : b?.status === "repealed" ? "repealed" : "other") : !before ? "inserted" : same ? "other" : "amended";
     const seen = new Set<string>();
     const by: DvIssue[] = [];
     for (const v of [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from))) {
@@ -257,7 +259,7 @@ export function changesBetween(act: Act, from: string, to: string, compare = tru
       kind,
       ...(before ? { before } : {}),
       ...(after ? { after } : {}),
-      diff: compare ? wordDiff(before ?? "", after ?? "") : [],
+      diff: compare ? wordDiff(plainBars(before ?? ""), plainBars(after ?? "")) : [],
       by,
     });
   }

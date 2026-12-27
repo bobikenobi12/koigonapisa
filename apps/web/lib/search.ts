@@ -23,7 +23,7 @@ import { latinLookalikes } from "./legal/homoglyph";
 import { versionAt } from "./legal/timeline";
 import { parseLooseCitation } from "./search-cite";
 import { MetaBuilder, searchable, type SearchMeta } from "./search-meta";
-import { cutText, hasTable, rowWith, textBlocks } from "./legal/text-table";
+import { cutText, hasTable, rowWith, textBlocks, versionText } from "./legal/text-table";
 import { phraseAt, rank, type Filter } from "./search-rank";
 import { fold, stem, terms, WORD } from "./search-text";
 
@@ -103,19 +103,19 @@ export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => o
 
 /** A provision's document and its term weights (heading words count three times). */
 export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc: SearchDoc; weights: Map<string, number>; surfaces: Map<string, Set<string>> } {
-  const texts = [...new Set(u.versions.map((v) => v.text).filter((t): t is string => !!t).map(latinLookalikes))];
+  const texts = [...new Set(u.versions.map(versionText).filter((t): t is string => !!t).map(latinLookalikes))];
   const days = texts.map((t) => {
-    const from = u.versions.filter((v) => v.text && v.status === "live" && v.span.from <= asOf && latinLookalikes(v.text) === t).map((v) => v.span.from);
+    const from = u.versions.filter((v) => v.text && v.status === "live" && v.span.from <= asOf && latinLookalikes(versionText(v)!) === t).map((v) => v.span.from);
     return from.sort().at(-1) ?? null;
   });
   const spans: SearchDoc["spans"] = [];
   for (const v of u.versions) {
     if (!v.text || v.status !== "live") continue;
-    const i = texts.indexOf(latinLookalikes(v.text));
+    const i = texts.indexOf(latinLookalikes(versionText(v)!));
     spans.push(v.span.to === undefined ? [i, v.span.from] : [i, v.span.from, v.span.to]);
   }
   const version = versionAt(u, asOf);
-  const now = version?.text;
+  const now = versionText(version);
   const current = now ? latinLookalikes(now) : undefined;
   const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts, days, spans, ...(version?.status === "live" ? {} : { status: version?.status ?? "absent" }) };
   const weights = new Map<string, number>();

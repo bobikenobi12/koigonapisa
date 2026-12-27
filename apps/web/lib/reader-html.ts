@@ -8,7 +8,7 @@ import { inOrder } from "@/lib/legal/doc-order";
 import { splitRuns } from "@/lib/legal/highlight";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { refMarkAt } from "@/lib/legal/ref-mark";
-import { sliceRuns, textBlocks, WIDE, type Cell, type LawTable } from "@/lib/legal/text-table";
+import { headLayout, isFullRow, sliceRuns, textBlocks, versionText, WIDE, type Cell, type LawTable } from "@/lib/legal/text-table";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { groupProblems, shortLabel } from "@/lib/problem";
 import { isDivision, markerOf } from "@/lib/provision-text";
@@ -59,7 +59,8 @@ export interface ReaderLabels {
 
 /** The markup of components/ui/law-text.tsx LawTable, as a string. */
 function tableHtml(table: LawTable, draw: (from: number, to: number) => string, label: string, labels: ReaderLabels): string {
-  const rows = table.head ? table.rows.slice(1) : table.rows;
+  const { head } = table;
+  const filled = table.rows.map((r) => r.map((c) => c.start < c.end));
   const cols = table.rows[0]!.length;
   const caption = esc(labels.table(label));
   const wide = cols >= WIDE;
@@ -67,8 +68,23 @@ function tableHtml(table: LawTable, draw: (from: number, to: number) => string, 
   return (
     `<div class='k-lawt'${wide ? ` data-cols='${Math.min(cols, 6)}'` : ""}>${wide ? `<p class='k-lawt__hint' aria-hidden='true'>${esc(labels.tableHint)}</p>` : ""}` +
     `<div class='k-lawt__box'${wide ? ` role='group' aria-label='${caption}' tabindex='0'` : ""}><table class='k-table'><caption class='sr-only'>${caption}</caption>` +
-    (table.head ? `<thead><tr>${table.rows[0]!.map((c) => cell("th scope='col'", c)).join("")}</tr></thead>` : "") +
-    `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => cell(i ? "td" : "th scope='row'", c)).join("")}</tr>`).join("")}</tbody></table></div></div>`
+    (head
+      ? `<thead>${headLayout(filled.slice(0, head))
+          .map(
+            (row, i) =>
+              `<tr>${row
+                .map((x) => {
+                  const span = `${x.cols > 1 ? ` colspan='${x.cols}'` : ""}${x.rows > 1 ? ` rowspan='${x.rows}'` : ""}`;
+                  return filled[i]![x.col] ? cell(`th scope='${x.cols > 1 ? "colgroup" : "col"}'${span}`, table.rows[i]![x.col]!) : `<td${span}></td>`;
+                })
+                .join("")}</tr>`,
+          )
+          .join("")}</thead>`
+      : "") +
+    `<tbody>${table.rows
+      .slice(head)
+      .map((r, k) => `<tr>${isFullRow(table, k + head) ? cell(`th scope='row' colspan='${cols}'`, r[0]!) : r.map((c, i) => cell(i ? "td" : "th scope='row'", c)).join("")}</tr>`)
+      .join("")}</tbody></table></div></div>`
   );
 }
 
@@ -319,8 +335,9 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
     }
     const txt = kind === "col" ? (s: string) => esc(s).replace(/\n/g, "<br>") : esc;
     const refs = refsBySrc.get(u.slug) ?? [];
+    const text = versionText(v) ?? "";
     const runs = splitRuns(
-      v.text ?? "",
+      text,
       worstFirst(refs.map((r) => ({ ref: r, ...refMarkAt(r, findings.get(r.id) ?? [], targets[key(r.tgt)], day, asOf) }))).map((m) => ({
         quote: m.ref.quote,
         hint: m.ref.start !== undefined && m.ref.end !== undefined ? { start: m.ref.start, end: m.ref.end } : undefined,
@@ -349,7 +366,7 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
       }
       return html;
     };
-    const blocks = textBlocks(v.text ?? "");
+    const blocks = textBlocks(text);
     body += blocks.map((b) => (b.kind === "prose" ? draw(b.start, b.end) : tableHtml(b, draw, u.label, labels))).join("");
     // a table cannot stand in a paragraph
     const box = blocks.some((b) => b.kind === "table") ? "div" : "p";

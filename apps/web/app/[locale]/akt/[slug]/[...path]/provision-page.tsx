@@ -38,7 +38,7 @@ import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timelin
 import { struckOn } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { axisStart, historyOf, neighbours } from "@/lib/provision-history";
-import { inWords, withTabs } from "@/lib/legal/text-table";
+import { inWords, versionText, withTabs } from "@/lib/legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "@/lib/provision-text";
 import { readerHrefOf } from "@/lib/reader-html";
 import { slugAlias } from "@/lib/slug-alias";
@@ -58,7 +58,7 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
   if (!act || !unit) return missingMeta(locale);
   const lang = locale as Lang;
   const on = day ?? getIndex().asOf;
-  const text = inWords(versionAt(unit, on)?.text || (isDivision(unit) ? undefined : plainTextOn(unitsUnder(act, unitSlug), on)) || "").text;
+  const text = inWords(versionText(versionAt(unit, on)) || (isDivision(unit) ? undefined : plainTextOn(unitsUnder(act, unitSlug), on)) || "").text;
   const t = await getTranslations({ locale, namespace: "seo" });
   return pageMeta({
     title: `${act.summary.short}, ${unit.label}${unit.heading ? ` – ${unit.heading}` : ""}`,
@@ -286,7 +286,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 {unit.parallel?.length ? (
                   <div className="mt-6">
                     <Notice tone="warning" title={t("parallel")}>
-                      {unit.parallel.filter((v) => v.span.from <= on && (!v.span.to || on < v.span.to) && v.text).map((v) => <LawQuote key={v.span.from} small className="mt-2">{v.text}</LawQuote>)}
+                      {unit.parallel.filter((v) => v.span.from <= on && (!v.span.to || on < v.span.to) && v.text).map((v) => <LawQuote key={v.span.from} small className="mt-2">{versionText(v)!}</LawQuote>)}
                     </Notice>
                   </div>
                 ) : null}

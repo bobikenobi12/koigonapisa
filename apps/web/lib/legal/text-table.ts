@@ -6,9 +6,15 @@
  * row is a line of its own, its cells between bars. A bar has a space or the line's edge on both
  * sides; an empty cell is nothing between its bars („А | | 90“, „| 50 | 80“, „А | 50 |“).
  *
- * Two or more lines with a bar, one right after another, are one table; anything between them, an
- * empty line too, ends it. A lone line with a bar stays words: in an old scan it is mostly a „1“
- * read wrong. What the contract promises and the texts do not always keep:
+ * A version lists its tables (`tables`): which lines, and how many of them name the columns. A text
+ * is joined, cut and sent to the browser many times before it is drawn, so `versionText` writes what
+ * the list says into the text itself: the bars of a listed table become two private marks, one for
+ * the rows that name the columns and one for the rest, a letter for a letter. Every function here
+ * reads them; none reaches the reader, and `plainBars` takes them out of what leaves the site.
+ *
+ * An export made before 28.12.2026 has no lists, and there the tables are guessed: two or more lines
+ * with a bar, one right after another, are one table; anything between them, an empty line too, ends
+ * it. A lone line with a bar stays words: in an old scan it is mostly a „1“ read wrong. And:
  * - rows with fewer cells than the widest get empty ones at the end (ППЗЛОД, приложение № 3);
  * - the first row names the columns only when it can: not when it is shorter than another row
  *   (ППЗЗКИ, приложение № 20), and not when it holds values („2023 | 10,0 на сто“, ЗКПО). Such a
@@ -18,7 +24,14 @@
  * Pure. Tested in tests/text-table.test.ts.
  */
 
+import type { Version } from "@murtvi/schema";
+
 export const CELL_BAR = " | ";
+
+/** The bars of a listed table (private use, in no font and no text): of the rows that name the columns, and of the rest. */
+const HEAD_BAR = "\uE000";
+const BODY_BAR = "\uE001";
+const LISTED = /[\uE000\uE001]/g;
 
 /** From so many columns on a table keeps a readable width and is moved sideways where it does not fit (components/ui/ui.css `.k-lawt`). */
 export const WIDE = 4;
@@ -34,15 +47,36 @@ export interface LawTable extends Cell {
   kind: "table";
   /** All of one length. */
   rows: Cell[][];
-  /** The first row names the columns. */
-  head: boolean;
+  /** How many of the first rows name the columns; two when a name has its parts under it. */
+  head: 0 | 1 | 2;
+  /** Listed by the version, not guessed. */
+  listed: boolean;
   /** The rows as they are written, without the cells added. */
   lines: Cell[];
 }
 export type TextBlock = Prose | LawTable;
 
 /** A bar with a space, or the line's edge, on both sides. */
-const BAR = /(?<=^| )\|(?= |$)/g;
+const BAR = /(?<=^| )[|\uE000\uE001](?= |$)/g;
+const anyBar = (text: string): boolean => text.includes("|") || text.search(LISTED) >= 0;
+
+/** A version's text with what its `tables` say written into it (see above). Without a list, or with one that does not fit the text, the text as it is. */
+export function versionText(v: Pick<Version, "text" | "tables"> | undefined): string | undefined {
+  if (!v?.text || !v.tables?.length) return v?.text;
+  const lines = v.text.split("\n");
+  for (const t of v.tables) {
+    const mine = lines.slice(t.line, t.line + t.rows);
+    if (mine.length < t.rows || mine.some((l) => l.search(BAR) < 0)) return v.text;
+    mine.forEach((l, i) => (lines[t.line + i] = l.replace(BAR, i < t.header ? HEAD_BAR : BODY_BAR)));
+  }
+  return lines.join("\n");
+}
+
+/** The text as the export has it. */
+export const plainBars = (text: string): string => text.replace(LISTED, "|");
+
+/** The same words, whatever is known of their tables. */
+export const sameText = (a: string | undefined, b: string | undefined): boolean => a === b || (a !== undefined && b !== undefined && plainBars(a) === plainBars(b));
 
 function cellsOf(line: string, at: number): Cell[] {
   const cells: Cell[] = [];
@@ -59,6 +93,9 @@ function cellsOf(line: string, at: number): Cell[] {
 /** A cell that is a value, not a name: „50“, „– от 1 май“; „…“ is a row that cutText left out. */
 const VALUE = /^(?:\d|[–-]|…$)/u;
 
+type Kind = "head" | "body" | "guess" | undefined;
+const kindOf = (line: string): Kind => (line.includes(HEAD_BAR) ? "head" : line.includes(BODY_BAR) ? "body" : line.search(BAR) >= 0 ? "guess" : undefined);
+
 function namesColumns(text: string, rows: Cell[][]): boolean {
   const [first, ...rest] = rows;
   if (rest.some((r) => r.length > first!.length)) return false;
@@ -70,20 +107,24 @@ function namesColumns(text: string, rows: Cell[][]): boolean {
 export function textBlocks(text: string): TextBlock[] {
   if (!text) return [];
   const whole: TextBlock[] = [{ kind: "prose", start: 0, end: text.length }];
-  if (!text.includes("|")) return whole;
-  const lines: { start: number; end: number; cells: Cell[] }[] = [];
+  if (!anyBar(text)) return whole;
+  const lines: { start: number; end: number; cells: Cell[]; kind: Kind }[] = [];
   let at = 0;
   for (const line of text.split("\n")) {
-    lines.push({ start: at, end: at + line.length, cells: cellsOf(line, at) });
+    lines.push({ start: at, end: at + line.length, cells: cellsOf(line, at), kind: kindOf(line) });
     at += line.length + 1;
   }
   const out: TextBlock[] = [];
   for (let i = 0; i < lines.length; ) {
     const l = lines[i]!;
     let j = i + 1;
-    if (l.cells.length > 1) while (j < lines.length && lines[j]!.cells.length > 1) j++;
+    // listed: the rows of names, then the others; guessed: as long as there are bars
+    if (l.kind === "head") while (lines[j]?.kind === "head") j++;
+    const named = l.kind === "head" ? j - i : 0;
+    if (l.kind) while (j < lines.length && lines[j]!.kind === (l.kind === "guess" ? "guess" : "body")) j++;
+    const listed = l.kind === "head" || l.kind === "body";
     const last = out.at(-1);
-    if (j - i > 1) {
+    if (listed || j - i > 1) {
       const mine = lines.slice(i, j);
       const width = Math.max(...mine.map((x) => x.cells.length));
       out.push({
@@ -91,7 +132,8 @@ export function textBlocks(text: string): TextBlock[] {
         start: l.start,
         end: mine.at(-1)!.end,
         rows: mine.map((x) => [...x.cells, ...Array.from({ length: width - x.cells.length }, () => ({ start: x.end, end: x.end }))]),
-        head: namesColumns(text, mine.map((x) => x.cells)),
+        head: listed ? (Math.min(2, named) as 0 | 1 | 2) : namesColumns(text, mine.map((x) => x.cells)) ? 1 : 0,
+        listed,
         lines: mine.map(({ start, end }) => ({ start, end })),
       });
     } else if (l.start < l.end) {
@@ -104,7 +146,38 @@ export function textBlocks(text: string): TextBlock[] {
   return out.some((b) => b.kind === "table") ? out : whole;
 }
 
-export const hasTable = (text: string): boolean => text.includes("|") && textBlocks(text).some((b) => b.kind === "table");
+export const hasTable = (text: string): boolean => anyBar(text) && textBlocks(text).some((b) => b.kind === "table");
+
+/** How the rows of names stand: a name with nothing beside it over parts that have names covers them, one with nothing under it reaches down. `filled`: which cells have words. */
+export function headLayout(filled: readonly (readonly boolean[])[]): { col: number; cols: number; rows: number }[][] {
+  const [top, under] = filled;
+  if (!top) return [];
+  if (!under) return [top.map((_, col) => ({ col, cols: 1, rows: 1 }))];
+  const above: { col: number; cols: number; rows: number }[] = [];
+  const below: { col: number; cols: number; rows: number }[] = [];
+  for (let col = 0; col < top.length; ) {
+    let end = col + 1;
+    if (top[col]) while (end < top.length && !top[end] && under[end]) end++;
+    const alone = end === col + 1 && !under[col];
+    above.push({ col, cols: end - col, rows: alone ? 2 : 1 });
+    if (!alone) for (let k = col; k < end; k++) below.push({ col: k, cols: 1, rows: 1 });
+    col = end;
+  }
+  return [above, below];
+}
+
+/** What each column is called, in pieces: „Допуск“ and „до“. */
+export function columnNames(b: LawTable): Cell[][] {
+  const names: Cell[][] = b.rows[0]!.map(() => []);
+  const filled = b.rows.slice(0, b.head).map((r) => r.map((c) => c.start < c.end));
+  headLayout(filled).forEach((row, i) => {
+    for (const { col, cols } of row) if (filled[i]![col]) for (let k = col; k < col + cols; k++) names[k]!.push(b.rows[i]![col]!);
+  });
+  return names;
+}
+
+/** A row of a listed table that has only its first cell: it is merged over the whole width („Раздел I | | |“). */
+export const isFullRow = (b: LawTable, row: number): boolean => b.listed && row >= b.head && b.rows[row]!.every((c, i) => c.start < c.end === !i);
 
 const barred = (line: string): boolean => line.search(BAR) >= 0;
 
@@ -155,14 +228,19 @@ class Built {
   }
 }
 
+/** The rows that name the columns, each with its line break. */
+function putNames(out: Built, b: LawTable) {
+  b.lines.slice(0, b.head).forEach((l, i) => {
+    out.put(l.start, l.end);
+    if (i < b.lines.length - 1) out.add("\n");
+  });
+}
+
 /** Some rows of a table as lines: the column names over them, a row of „…“ for those left out. */
 function putRows(out: Built, b: LawTable, first: number, last: number) {
-  const gap = b.rows[0]!.map(() => "…").join(CELL_BAR);
-  const top = b.head ? 1 : 0;
-  if (b.head) {
-    out.put(b.lines[0]!.start, b.lines[0]!.end);
-    out.add("\n");
-  }
+  const gap = b.rows[0]!.map(() => "…").join(b.listed ? ` ${BODY_BAR} ` : CELL_BAR);
+  const top = b.head;
+  putNames(out, b);
   if (first > top) out.add(`${gap}\n`);
   for (let i = first; i <= last; i++) {
     if (i > first) out.add("\n");
@@ -209,8 +287,8 @@ export function cutText(text: string, from: number, to: number): { text: string;
       if (z < b.end) out.add("…");
     } else {
       if (skipped && !open) out.add("…\n");
-      const near = b.lines.map((_, i) => i).filter((i) => (i || !b.head) && b.lines[i]!.end > from && b.lines[i]!.start < to);
-      putRows(out, b, near[0] ?? 1, near.at(-1) ?? 1);
+      const near = b.lines.map((_, i) => i).filter((i) => i >= b.head && b.lines[i]!.end > from && b.lines[i]!.start < to);
+      putRows(out, b, near[0] ?? b.head, near.at(-1) ?? Math.min(b.head, b.rows.length - 1));
     }
     open = b.kind;
   }
@@ -224,16 +302,16 @@ export function rowWith(text: string, marks: Marks): { text: string; marks: Mark
     if (b.kind !== "table") continue;
     b.lines.forEach((r, row) => {
       const n = marks.filter(([a, z]) => a >= r.start && z <= r.end).length;
-      if (n && (!best || n > best.n || (b.head && best.row === 0 && n === best.n && b === best.b))) best = { b, row, n };
+      if (n && (!best || n > best.n || (best.row < b.head && n === best.n && b === best.b))) best = { b, row, n };
     });
   }
   if (!best) return undefined;
   const out = new Built(text);
   const { b, row } = best;
   if (b.head) {
-    out.put(b.lines[0]!.start, b.lines[0]!.end);
-    out.add("\n");
-    out.put(b.lines[row || 1]!.start, b.lines[row || 1]!.end);
+    putNames(out, b);
+    const l = b.lines[Math.max(row, b.head)];
+    if (l) out.put(l.start, l.end);
   } else putRows(out, b, row, row);
   return { text: out.text, marks: out.marks(marks) };
 }
@@ -248,15 +326,14 @@ export function inWords(text: string, marks: Marks = []): { text: string; marks:
   textBlocks(text).forEach((b, k) => {
     if (k) out.add(" ");
     if (b.kind === "prose") return out.put(b.start, b.end);
-    const head = b.head ? b.rows[0] : undefined;
-    (head ? b.rows.slice(1) : b.rows).forEach((r, i) => {
+    const names = columnNames(b);
+    b.rows.slice(b.head).forEach((r, i) => {
       if (i) out.add("; ");
       let said = 0;
       r.forEach((c, j) => {
         if (c.start === c.end) return;
         if (j) out.add(said === 0 ? "" : said === 1 && r[0]!.start < r[0]!.end ? ": " : ", ");
-        const h = head?.[j];
-        if (j && h && h.start < h.end) {
+        for (const h of j ? names[j]! : []) {
           out.put(h.start, h.end);
           out.add(" ");
         }
@@ -281,9 +358,10 @@ export function tableMarkdown(text: string, prose: (s: string) => string = (s) =
   return textBlocks(text)
     .map((b) => {
       if (b.kind === "prose") return prose(text.slice(b.start, b.end));
-      const rows = b.rows.map((r) => `| ${r.map((c) => text.slice(c.start, c.end).replaceAll("|", "\\|")).join(" | ")} |`);
+      const said = (c: Cell) => text.slice(c.start, c.end).replaceAll("|", "\\|");
+      const rows = b.rows.slice(b.head).map((r) => `| ${r.map(said).join(" | ")} |`);
       const width = b.rows[0]!.length;
-      return [b.head ? rows.shift() : `|${"  |".repeat(width)}`, `|${" --- |".repeat(width)}`, ...rows].join("\n");
+      return [b.head ? `| ${columnNames(b).map((n) => n.map(said).join(" ")).join(" | ")} |` : `|${"  |".repeat(width)}`, `|${" --- |".repeat(width)}`, ...rows].join("\n");
     })
     .join("\n\n");
 }

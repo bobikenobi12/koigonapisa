@@ -76,7 +76,7 @@ export function useInstantSearch(q: string): Instant {
           setState((s) => ({ key, result: s.result, failure: { reason: "limited", retryAfter: quiet } }));
           return;
         }
-        fetch(`/api/v1/search?${new URLSearchParams({ q: key, mode: "instant", group: "article" })}`, { signal: ctl.signal })
+        fetch(`/api/v1/search?${new URLSearchParams({ q: key, mode: "instant", group: "article", tables: "1" })}`, { signal: ctl.signal })
           .then(async (r) => {
             if (!r.ok) return fail(r);
             const result = (await r.json()) as InstantResult;

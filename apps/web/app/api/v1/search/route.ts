@@ -3,6 +3,7 @@
 
 import { getIndex, searchEverything } from "@/lib/data";
 import { isIsoDate } from "@/lib/legal/timeline";
+import { plainBars } from "@/lib/legal/text-table";
 import { SITE_URL } from "@/lib/format";
 import { QUERY_MAX } from "@/lib/search-query";
 import { LIMITS, limited } from "@/lib/rate-limit";
@@ -86,5 +87,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     hits: r.hits.map((h) => ({ ...h, url: at(hitHref(h)) })),
   };
   const ms = performance.now() - t0;
-  return Response.json(body, { headers: { "Cache-Control": "public, max-age=300", "Server-Timing": `search;dur=${ms.toFixed(1)}` } });
+  // A table's bars go out as the export has them; the site's own box asks for those that tell the column names (versionText).
+  const json = JSON.stringify(body);
+  return new Response(url.searchParams.get("tables") === "1" ? json : plainBars(json), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "Server-Timing": `search;dur=${ms.toFixed(1)}` } });
 });
