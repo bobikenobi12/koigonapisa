@@ -304,7 +304,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
           <div className="mt-7 grid gap-3.5 md:grid-cols-3">
             <EntryTile href="/proveri/np" icon="doc" title="Получихте ли глоба?">Проверете наказателното постановление</EntryTile>
             <EntryTile href="/proveri" icon="quote" title="Цитирате ли закон?">Проверете препратката</EntryTile>
-            <EntryTile href="/aktove" icon="clock" title="Какъв е бил текстът тогава?">Изберете ден</EntryTile>
+            <EntryTile href="/aktove" icon="clock" title="Какъв е бил текстът?">Изберете ден</EntryTile>
           </div>
           <Columns split="half" className="mt-7">
             <BarList items={[{ key: "1", label: "Сочи към отменена разпоредба", value: 141, href: "/aktove" }, { key: "2", label: "Няма такава разпоредба", value: 88, href: "/aktove" }, { key: "3", label: "Обявена за противоконституционна", value: 9, href: "/aktove" }]} />

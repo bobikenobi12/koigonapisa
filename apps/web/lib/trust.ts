@@ -52,7 +52,7 @@ export const TIER_LABEL: Record<Tier, Record<Lang, string>> = {
 
 export const TIER_DEFINITION: Record<Tier, Record<Lang, string>> = {
   proven: {
-    bg: "Проверено е машинно. Двама юристи, проверени в публичен регистър, са сверили проблема с „Държавен вестник“ и го потвърждават. Никой юрист не го оспорва.",
+    bg: "Проверено е машинно. Двама юристи с проверено вписване в публичен регистър са сверили проблема с „Държавен вестник“ и го потвърждават. Никой юрист не го оспорва.",
     en: "Kernel-checked in Lean, and two independent lawyers, each checked against a public register, confirmed this finding against the State Gazette, with no dissent left unsettled.",
   },
   probable: {

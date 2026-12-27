@@ -45,11 +45,11 @@ export function totalsHeadline(t: Index["totals"]): { defects: number; signals: 
 /** True for every kind: „работила“ says nothing about why, so it fits a renumbered and a doubled number too. */
 const TIMING: Record<TimingCase, { bg: string; en: string }> = {
   "ended-after-source": {
-    bg: "Препратката е работила, когато текстът е приет{since}. Спряла е по-късно.",
+    bg: "Препратката е работила при приемането на текста{since}. Спряла е по-късно.",
     en: "Broke after the citing text was enacted{since}: when the words were written, the reference worked.",
   },
   "born-broken": {
-    bg: "Препратката не е работила още когато текстът е приет или изменен{since}. Често това е пропуск при изготвянето.",
+    bg: "Препратката не е работила още при приемането или изменението на текста{since}. Често това е пропуск при изготвянето.",
     en: "Born broken: the reference did not work when the citing text was enacted or restated{since}. Often a drafting slip, but still a defect.",
   },
   "before-coverage": {

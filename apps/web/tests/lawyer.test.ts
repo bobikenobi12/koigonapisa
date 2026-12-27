@@ -315,7 +315,7 @@ describe("messages", () => {
 
   it("name Борислав Борисов as the data controller, with only the privacy@ address", () => {
     const privacy = (bg.lawyers.privacy as string[]).join("\n");
-    expect(privacy).toContain("Администратор на данните е Борислав Борисов");
+    expect(privacy).toContain("Администратор на личните данни е Борислав Борисов");
     expect(privacy).toContain("privacy@koigonapisa.bg");
     expect(privacy).not.toMatch(/Alethia/);
     const emails = privacy.match(/[\w.+-]+@[\w.-]+\.\w+/g) ?? [];
