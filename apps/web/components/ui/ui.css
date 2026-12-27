@@ -102,7 +102,7 @@ select.k-input { appearance: none; padding-right: 2.25rem; text-overflow: ellips
 /* no anchor positioning in the browser: a card at the foot of the screen */
 .k-pop:popover-open { left: 50%; bottom: 0.75rem; translate: -50% 0; }
 @supports (position-area: bottom) {
-  .k-pop:popover-open { left: auto; bottom: auto; translate: none; position-area: bottom span-right; margin-block: 0.5rem; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+  .k-pop:popover-open { left: auto; bottom: auto; translate: none; position-area: bottom span-right; margin: 0.5rem 0.75rem 0.5rem 0; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 }
 .k-pop > b, .k-pop__title { display: block; margin-bottom: 0.1875rem; font: 640 1.125rem / 1.25 var(--font-serif); }
 .k-pop__more { display: block; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--text-tiny); }
