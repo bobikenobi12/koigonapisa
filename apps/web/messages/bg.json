@@ -986,7 +986,7 @@
     "prev": "Предишна",
     "next": "Следваща",
     "page": "стр. {page} от {pages}",
-    "range": "{from}–{to} от {total}",
+    "range": "{from} – {to} от {total}",
     "empty": "Нищо не съвпада с филтрите.",
     "searchText": "Търсете „{q}“ в текстовете на законите",
     "sortBy": "Подредете по {col}",
@@ -1506,7 +1506,7 @@
       "next": "Следваща",
       "page": "Страница {n}",
       "of": "{page} от {pages}",
-      "range": "{from}–{to} от {total}"
+      "range": "{from} – {to} от {total}"
     },
     "filters": {
       "title": "Филтри",
