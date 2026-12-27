@@ -479,7 +479,7 @@ The card form is the site's own, not a Stripe page: no redirect to Stripe Checko
 3. „Имейл за разписката“.
 4. „Карта“: Stripe's Payment Element (card, Apple Pay, Google Pay; never Link: card only on both
    sides, `allowed_payment_method_types` and the subscription's `payment_method_types`,
-   `lib/donate-elements.ts`), themed from the site's tokens and again when the reader switches between
+   `lib/donate-elements.ts`), themed from the site's tokens (`cardAppearance`: the same border, ring, label and error as `Field`) and again when the reader switches between
    light and dark; Sofia Sans served from `/api/donate/font/sofia-sans.woff2` (Stripe's frame cannot
    see the page's fonts).
 5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“), and under it who gets the

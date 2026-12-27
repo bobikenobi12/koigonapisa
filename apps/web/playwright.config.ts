@@ -35,12 +35,14 @@ export default defineConfig({
     contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
-    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /shots\.spec/, /responsive\.spec/] },
+    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /shots\.spec/, /responsive\.spec/, /stripe-live-sandbox\.spec/] },
     { name: "mobile", use: mobile, testMatch: [/smoke\.spec/, /a11y\.spec/, /responsive\.spec/, /keyboard\.spec/] },
     { name: "nojs", use: { ...desktop, javaScriptEnabled: false }, testMatch: [/nojs\.spec/] },
     { name: "visual", use: desktop, testMatch: [/visual\.spec/], retries: 0 },
     // preview.yml, never part of the suite
     // The browser itself in Bulgarian: `locale` alone leaves a date field as MM/DD/YYYY.
     { name: "shots", use: { ...desktop, launchOptions: { args: ["--lang=bg-BG"], env: { ...process.env, LANGUAGE: "bg", LANG: "bg_BG.UTF-8" } } }, testMatch: [/shots\.spec/], retries: 1 },
+    // stripe-e2e.yml, never part of the suite: Stripe's own fields and sandbox. No traces: they would keep the payments' secrets.
+    ...([["stripe-desktop", desktop], ["stripe-phone", mobile]] as const).map(([name, use]) => ({ name, use: { ...use, trace: "off" as const, screenshot: "off" as const }, testMatch: [/stripe-live-sandbox\.spec/], timeout: 150_000 })),
   ],
 });

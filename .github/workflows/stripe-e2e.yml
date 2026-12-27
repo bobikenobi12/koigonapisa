@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# The donation form against Stripe's sandbox (apps/web/e2e/tests/stripe-live-sandbox.spec.ts): Stripe's
+# real card fields and test cards on a site built and started on the runner. Test keys only, from the
+# repository's secrets; they go to the site and the tests and are never printed. e2e.yml walks the same
+# pages with a stand-in for Stripe.
+#   gh workflow run stripe-e2e.yml --ref redesign
+# Artifact: stripe-shots (the form and every end state, light and dark, desktop and phone).
+name: stripe-e2e
+on:
+  push:
+    branches: ["redesign*"]
+    paths:
+      - "apps/web/app/**/podkrepa/**"
+      - "apps/web/app/api/donate/**"
+      - "apps/web/components/**donat**"
+      - "apps/web/components/support/**"
+      - "apps/web/lib/support.ts"
+      - "apps/web/lib/donat*.ts"
+      - "apps/web/lib/stripe-donate.ts"
+      - "apps/web/e2e/scripts/serve.sh"
+      - "apps/web/e2e/tests/stripe-live-sandbox.spec.ts"
+      - ".github/workflows/stripe-e2e.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stripe-e2e-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: The certified export (a release asset named by data/export.json)
+        run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web check-types
+      - name: Build, with the forum on
+        env:
+          NEXT_PUBLIC_FORUM: "on"
+          MURTVI_CACHE_DIR: ${{ github.workspace }}/.store-cache
+        run: pnpm --filter web build
+      - run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+      - name: Start the site on :3020 with the sandbox's keys
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }}
+          SUPPORT_STRIPE_FROM: "2026-12-01"
+        run: |
+          [ -n "$STRIPE_SECRET_KEY" ] && [ -n "$STRIPE_PUBLISHABLE_KEY" ] || { echo "::error::the sandbox's keys are not set"; exit 1; }
+          apps/web/e2e/scripts/serve.sh
+      - name: Walk the donation
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+        run: pnpm --filter web exec playwright test --project=stripe-desktop --project=stripe-phone --reporter=list,github
+      - name: What the site itself logged about donations
+        if: ${{ failure() }}
+        run: grep -E "^donate|Error" apps/web/e2e/.out/server.log | tail -40 || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: stripe-shots
+          path: apps/web/e2e/.out/stripe
+          include-hidden-files: true
+          retention-days: 14
