@@ -119,7 +119,7 @@ function LogoRules() {
       <dl className="grid content-start gap-3">
         <div><dt className="font-semibold">Какво е</dt><dd>Параграф, чиято долна извивка е паднала: препратка, която не води до нищо.</dd></div>
         <div><dt className="font-semibold">Въздух</dt><dd>Една ширина на знака от всички страни.</dd></div>
-        <div><dt className="font-semibold">Най-малко</dt><dd>Знакът: 20 px височина. Иконата има своя рисунка и стига до 16 px. Името: 21 px.</dd></div>
+        <div><dt className="font-semibold">Най-малко</dt><dd>Знакът: 20 px височина. Иконата има своя рисунка и стига до 16 px. Името: 19 px.</dd></div>
         <div><dt className="font-semibold">Цветове</dt><dd>Знакът и името са в цвета на текста (ink), само извивката е червена (red). На един цвят всичко е ink.</dd></div>
       </dl>
       <div className="grid content-start gap-3">
