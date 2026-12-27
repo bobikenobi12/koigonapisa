@@ -164,7 +164,25 @@ A third of the queries are a holdout: tune on the others, look only at the holdo
 `node bench/search-eval.ts <site> <cache dir>` (through jiti) asks a running site instead.
 
 
-The queries were written by the author of the engine, not taken from what visitors type.
+On the certified export (380 acts, run
+[52093489020](https://github.com/bobikenobi12/koigonapisa/actions/runs/52093489020)) against the
+engine before it (production, 27 December 2026, the same queries and export):
+
+| Kind | Queries | Before | Now |
+|---|---|---|---|
+| topic („срок за обжалване …“) | 174 | 39% | 78% |
+| question | 20 | 20% | 65% |
+| everyday words | 78 | 19% | 79% |
+| typo, inflection, transliteration | 60 | 40% | 87% |
+| wrong keyboard layout | 21 | 0% | 95% |
+| citation, with and without an act | 65 | 52% | 98% |
+| act by name | 72 | 85% | 97% |
+| all | 583 | 44% | 87% |
+| the holdout alone | 203 | 40% | 84% |
+
+The golden set passes, p50 12 ms and p95 58 ms on the runner. The queries were written by the author of the engine, not taken from what visitors type. Still weak: broad
+topics where the main article does not say the topic („данъчен кредит“, „предварителен договор за
+имот“), and long questions.
 
 ## API
 
