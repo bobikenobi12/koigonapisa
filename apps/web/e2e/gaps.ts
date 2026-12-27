@@ -16,12 +16,7 @@ export interface Gap {
 }
 
 export const GAPS: Record<string, Gap> = {
-  "states/donate.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
-  "states/donate-stop.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
-  "seo/sitemap.support": { page: "Support", reason: "indexable, but not in the sitemap" },
   "states/navigation.slow": { page: "Every page", reason: "a link to a slow page shows nothing until it is there" },
-  "a11y/data": { page: "Data", reason: "the MCP example scrolls sideways but cannot be reached with the keyboard", projects: ["mobile"] },
-  "a11y/about": { page: "About", reason: "the partner's mark: contrast 4.23, and a link name that differs from its text" },
   "data/problem-probable-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "data/problem-signal-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "data/problem-proven-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },

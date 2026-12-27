@@ -44,6 +44,16 @@ export function stripeKeys(): StripeKeys | null {
   return { secret, publishable, live: p[1] === "live" };
 }
 
+/**
+ * The secret key alone. Whoever already gives every month must be able to stop also after the form
+ * is taken down (no publishable key, or a SUPPORT_STRIPE_FROM in the future), so the stop flow
+ * (lib/donate-cancel.ts) asks for this and not for `cardEnabled`.
+ */
+export function stripeSecret(): string | null {
+  const secret = (process.env.STRIPE_SECRET_KEY ?? "").trim();
+  return /^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(secret) ? secret : null;
+}
+
 /** Whether the card form shows and the donate API answers: both keys, and the day has come. */
 export function cardEnabled(now: Date = new Date()): boolean {
   return stripeKeys() !== null && stripeOpen(now);

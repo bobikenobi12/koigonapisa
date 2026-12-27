@@ -18,16 +18,17 @@ export async function SiteFooter() {
   const m = await getTranslations("meta");
   const u = await getTranslations("ui.footer");
   const all = places();
-  const placed = new Set<string>();
+  // the review queue is part of /za-yuristi; the forum is off at the launch and has links where it is on
+  const placed = new Set(["review", "forum"]);
   const pick = (keys: string[]) =>
     all.filter((p) => keys.includes(p.key)).map((p) => {
       placed.add(p.key);
       return { href: p.href, label: nav(p.key) };
     });
   const groups = [
-    { key: "read", links: pick(["acts", "problems", "committees", "coverage", "corrections"]) },
-    { key: "use", links: [...pick(["check", "lawyers", "data"]), { href: "/danni#api", label: "API" }, { href: "/danni#ai", label: nav("ai") }] },
-    { key: "about", links: [...pick(["about", "method", "support", "forum"]), { href: "/za-proekta#kontakt", label: t("contact") }] },
+    { key: "read", links: pick(["acts", "problems", "committees", "coverage", "glossary"]) },
+    { key: "use", links: [...pick(["check", "lawyers", "data"]), { href: "/danni#api", label: "API" }, { href: "/danni#mcp", label: "MCP" }] },
+    { key: "about", links: [...pick(["about", "method", "support"]), { href: "/za-proekta#kontakt", label: t("contact") }] },
   ];
   // a place nobody sorted is still reachable
   groups[2]!.links.push(...all.filter((p) => !placed.has(p.key)).map((p) => ({ href: p.href, label: nav(p.key) })));

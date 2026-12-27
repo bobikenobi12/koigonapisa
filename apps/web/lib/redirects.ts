@@ -12,13 +12,14 @@ const UNIT = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9.-]*)+$/;
 
 /**
  * Pages merged into another (docs/DESIGN.md „Redirects“): in the site redo, then in the 26.12
- * navigation cut (fewer pages to travel). The profile is a dialog in the top bar now: its old
+ * navigation cut (fewer pages to travel), then in the redesign. The profile is a dialog in the top bar now: its old
  * URLs land on the home page with `#profil`, which opens it (lib/account-view.ts).
  */
 export const MERGED: Record<string, string> = {
   "/prinos": "/za-proekta#zadachi",
   "/vklyuchete-se": "/za-proekta#zadachi",
   "/za-ai": "/danni#ai",
+  "/popravki": "/metodologia#popravki",
   "/profil": "/#profil",
   "/vhod": "/#profil",
   "/forum/novi": "/forum?podredba=novi",

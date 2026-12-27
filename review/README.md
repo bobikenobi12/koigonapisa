@@ -68,7 +68,7 @@ The first round (#62) uses 400 items.
   reasons, and decides. The third reviewer's decision is final for the round. All three answers are
   kept.
 - A reviewer's `dispute` that the adjudicator upholds is a **correction**. It gets an entry in
-  `/popravki`, a fix and a regression test, as for any reported error (docs/METHODOLOGY.md §7).
+  `/metodologia#popravki`, a fix and a regression test, as for any reported error (docs/METHODOLOGY.md §7).
 
 ## 6. What we compute and publish
 

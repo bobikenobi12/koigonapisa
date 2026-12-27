@@ -11,30 +11,19 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**12 open.**
+**7 open.**
 
 | Page or part | Open |
 | --- | --- |
-| About | 1 |
 | Act | 3 |
-| Data | 1 |
 | Every page | 1 |
 | Problem | 3 |
-| Support | 3 |
-
-## About
-
-- [ ] `a11y/about`: the partner's mark: contrast 4.23, and a link name that differs from its text
 
 ## Act
 
 - [ ] `states/day-malformed.act`: a day that is not a date silently shows another day (`notice`)
 - [ ] `states/day-impossible.act`: 31 February silently shows another day (`notice`)
 - [ ] `nojs/act-day`: the day control needs JavaScript: no form with `den`
-
-## Data
-
-- [ ] `a11y/data` (mobile): the MCP example scrolls sideways but cannot be reached with the keyboard
 
 ## Every page
 
@@ -45,9 +34,3 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `data/problem-probable-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-signal-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-proven-trust`: what Lean proved and what it did not is folded away
-
-## Support
-
-- [ ] `states/donate.429`: does not say when to try again (Retry-After)
-- [ ] `states/donate-stop.429`: does not say when to try again (Retry-After)
-- [ ] `seo/sitemap.support`: indexable, but not in the sitemap

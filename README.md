@@ -45,7 +45,7 @@ Method, eval set and raw answers: [`apps/web/bench/`](apps/web/bench/results.md)
 | **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (no key). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
 | **Working with data** | Versioned releases (JSON, SQLite, SHA256SUMS) under [Releases](../../releases), CC0. Dataset card: [`docs/DATASET.md`](docs/DATASET.md). |
 | **Tracking a bill** | `murtvi blast <bill id> --slug <act>`: which references a draft bill on parliament.bg would break. See [`docs/BLAST-RADIUS.md`](docs/BLAST-RADIUS.md). |
-| **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md). Found a wrong finding? [Report it](../../issues/new?template=wrong-finding.yml): every correction is logged publicly at [`/popravki`](https://koigonapisa.bg/popravki). |
+| **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md). Found a wrong finding? [Report it](../../issues/new?template=wrong-finding.yml): every correction is logged publicly at [`/metodologia#popravki`](https://koigonapisa.bg/metodologia#popravki). |
 
 ## How it works
 

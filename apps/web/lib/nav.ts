@@ -34,13 +34,14 @@ export const PLACES: Place[] = [
   { key: "check", href: "/proveri", primary: true },
   // The lawyer-verification flow (lib/lawyer.ts): after „Проверка“ in the bar, the menu and the palette.
   { key: "lawyers", href: "/za-yuristi", primary: true },
+  // takes in the corrections (#popravki) and the deliberate references (#umishleni)
   { key: "method", href: "/metodologia" },
+  { key: "glossary", href: "/rechnik" },
   { key: "committees", href: "/komisii" },
   { key: "coverage", href: "/pokritie" },
   { key: "data", href: "/danni" },
   // takes in „Включете се“ (#zadachi) since 26.12
   { key: "about", href: "/za-proekta" },
-  { key: "corrections", href: "/popravki" },
   // donations: only when the card form or GitHub Sponsors is configured (lib/support.ts)
   { key: "support", href: "/podkrepa", when: supportEnabled },
   // accounts (lib/accounts.ts): no place; the avatar in the bar opens a dialog (components/account/account-menu.tsx)

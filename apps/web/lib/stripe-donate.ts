@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import Stripe from "stripe";
 import { PAYMENT_METHOD_TYPES } from "./donate-elements";
 import type { DonationInput } from "./donation";
-import { stripeKeys } from "./support";
+import { stripeSecret } from "./support";
 
 /**
  * The server half of the card form (docs/DESIGN.md „Support“): it creates what the payer's browser
@@ -21,12 +21,12 @@ const DESCRIPTION = "Дарение за koigonapisa.bg";
 
 let cached: { key: string; client: Stripe } | undefined;
 
-/** A Stripe client for the configured secret key, or null when the form is off. */
+/** A Stripe client for the configured secret key, or null without one. New payments are also behind `cardEnabled`. */
 export function stripeClient(): Stripe | null {
-  const keys = stripeKeys();
-  if (!keys) return null;
-  if (cached?.key !== keys.secret) {
-    cached = { key: keys.secret, client: new Stripe(keys.secret, { maxNetworkRetries: 2, timeout: 20_000, appInfo: { name: "koigonapisa.bg" } }) };
+  const secret = stripeSecret();
+  if (!secret) return null;
+  if (cached?.key !== secret) {
+    cached = { key: secret, client: new Stripe(secret, { maxNetworkRetries: 2, timeout: 20_000, appInfo: { name: "koigonapisa.bg" } }) };
   }
   return cached.client;
 }
