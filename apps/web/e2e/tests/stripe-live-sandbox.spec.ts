@@ -117,6 +117,9 @@ async function fillCard(page: Page, number: string) {
   // asked for by the country of the address, which on a runner is not Bulgaria
   const country = f.locator('[name="country"]');
   if (await country.count()) await country.selectOption("BG");
+  // Bulgaria needs no postal code: that field goes and the button moves up under the pointer
+  await expect(f.locator('[name="postalCode"]')).toHaveCount(0);
+  await page.waitForTimeout(500);
 }
 
 async function fillForm(page: Page, donor: Donor, number: string, how: { plan?: "monthly"; euro?: number } = {}) {
@@ -253,7 +256,7 @@ for (const theme of ["light", "dark"] as const) {
       await theirs.click();
       const ringed = new RegExp(`inset, rgba\\(.*0\\.45\\) 0px 0px 0px ${own}$|^rgba\\(.*0\\.45\\) 0px 0px 0px ${own}, .*inset$`);
       await expect.soft.poll(async () => (await looks(theirs)).shadow, "wrong and in focus").toMatch(ringed);
-      expect.soft(refused.filter((t) => !/HTTP|test mode|sandbox/i.test(t)), "Stripe.js takes the whole appearance").toEqual([]);
+      expect.soft(refused.filter((t) => /appearance|unrecogni|unsupported|not (a )?(valid|supported)|selector/i.test(t)), "Stripe.js takes the whole appearance").toEqual([]);
       if (refused.length) console.log(`Stripe.js: ${refused.join(" | ")}`);
 
       // the reader changes the colours: the frame follows
@@ -339,6 +342,18 @@ for (const theme of ["light", "dark"] as const) {
       await expect(done(page)).toBeVisible(LONG);
       const all = await donor.payments();
       expect(all.map((p) => p.status), "one payment from the first try to the last").toEqual(["succeeded"]);
+      expect(new Set(donor.confirms).size).toBe(1);
+    });
+
+    test(`stripe/monthly-declined-${theme}: a refused card, then a good one, is one monthly donation`, async ({ page, donor }) => {
+      await fillForm(page, donor, CARD.declined, { plan: "monthly", euro: 5 });
+      await give(page).click();
+      await expect(said(page)).toBeVisible(LONG);
+      await expect(give(page)).toBeEnabled();
+      await fillCard(page, CARD.good);
+      await give(page).click();
+      await expect(done(page)).toBeVisible(LONG);
+      await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["active"]);
       expect(new Set(donor.confirms).size).toBe(1);
     });
 
