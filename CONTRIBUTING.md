@@ -9,7 +9,7 @@ Thank you. The most valuable contributions, in order:
 
 1. **A wrong finding or a wrong text.** [Report it](../../issues/new?template=wrong-finding.yml)
    with the ДВ issue that shows the error. Every confirmed error gets a public entry in
-   [`data/registry/corrections.json`](data/registry/corrections.json) (shown on `/popravki`) and
+   [`data/registry/corrections.json`](data/registry/corrections.json) (shown on `/metodologia#popravki`; each entry has a `title` and a `bg` in plain Bulgarian) and
    a regression test.
 2. **Legal review.** If you are a lawyer, read a finding and say whether you agree; see the
    `needs-lawyer` label.

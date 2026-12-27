@@ -23,19 +23,22 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 /**
  * A4, black on white whatever the theme: the tokens are set again for paper, the table keeps its
  * columns (a sheet is narrower than the width at which it stacks on a screen), its header is on
- * every page and no row is split.
+ * every page and no row is split. geometricPrecision: without it Chrome on Linux (and on a screen of
+ * 1x) lays the paper out with letters of whole pixels, and small text comes out spaced.
  */
 const PRINT_CSS = `
 @page { size: A4; margin: 16mm 15mm 18mm; }
 @media print {
-  html, html[data-theme] { color-scheme: light; --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #333; --ink-3: #333; --red: #000; --blue: #000; --amber: #000; --line: #777; --rule: #aaa; font-size: 12px; }
+  html, html[data-theme] { color-scheme: light; --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #222; --ink-3: #222; --red: #000; --blue: #000; --amber: #000; --line: #777; --rule: #aaa; font-size: 13px; text-rendering: geometricPrecision; }
+  body, body * { text-rendering: inherit; }
   main .wrap { max-width: none; padding: 0; }
   main header { padding-top: 0; }
   main h1 { font-size: 20px; }
   .np-report h2 { font-size: 17px; }
-  .np-report table { display: table; font-size: 12px; }
+  .np-report { padding-right: 1px; }
+  .np-report table { display: table; }
   .np-report thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
-  .np-report .font-mono { font-size: 8.5px; }
+  .np-report footer .font-mono { font-size: 8.5px; }
   .np-report tr { display: table-row !important; break-inside: avoid; }
   .np-report :is(td, th) { display: table-cell !important; padding: 6px 10px 6px 0 !important; border-bottom: 1px solid var(--rule) !important; }
   .np-report tbody :is(td, th)::before { content: none !important; }

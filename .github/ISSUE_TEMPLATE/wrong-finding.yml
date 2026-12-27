@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you. Every confirmed error is logged publicly on /popravki, with its fix and a regression test.
+        Thank you. Every confirmed error is logged publicly on /metodologia#popravki, with its fix and a regression test.
         Please do not paste personal data (names, ЕГН, addresses from a penalty decree).
   - type: input
     id: url

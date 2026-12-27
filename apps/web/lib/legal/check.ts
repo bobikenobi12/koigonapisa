@@ -67,6 +67,17 @@ export interface CheckSource {
   role: "version" | "act";
 }
 
+export interface ProvisionProblem {
+  id: string;
+  tier: Tier;
+  kind: DefectKind;
+  /** In the checked text itself; false: elsewhere in its article or §. */
+  own: boolean;
+  /** Where it is, and what it refers to. */
+  src: string;
+  tgt: string;
+}
+
 export interface CheckVerdictResult {
   type: "verdict";
   input: string;
@@ -86,6 +97,12 @@ export interface CheckVerdictResult {
   text?: string;
   /** The parts under it in force on the day (алинеи, точки, букви), in the act's order, each with the law's own marker. */
   parts?: { marker: string; text: string }[];
+  /**
+   * Published problems on that day in the provision's own article or §, those in the checked text
+   * first (`own`). Beside the verdict, never instead of it: a provision in force can refer to one
+   * that is not.
+   */
+  problems?: ProvisionProblem[];
   /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). */
   version?: { from: string; to?: string; partial?: boolean };
   source?: CheckSource;
@@ -207,6 +224,25 @@ export function checkUnit(act: Act, path: Seg[], day: string): { verdict: CheckV
 }
 
 const TIER_RANK: Record<Tier, number> = { proven: 0, probable: 1, signal: 2 };
+
+/** What is wrong inside a provision that itself is in force. */
+function problemsIn(ds: CheckDataset, act: Act, path: Seg[], day: string): ProvisionProblem[] {
+  const article = path.slice(0, 1);
+  if (!article.length) return [];
+  const entry = ds.acts.find((a) => a.summary.slug === act.summary.slug);
+  const refs = new Map(entry?.references.map((r) => [r.id, r]));
+  return (entry?.findings ?? [])
+    .filter((f) => {
+      if (!isPrefix(article, f.src.path)) return false;
+      // on the data's own day every published problem stands; an earlier one asks its target
+      const target = day === ds.index.asOf ? undefined : fullActOf(ds, f.tgt.act)?.units.find((u) => samePath(u.path, f.tgt.path));
+      return findingActiveAt(f, refs.get(f.reference), target, day);
+    })
+    .map((f) => ({ id: f.id, tier: f.tier, kind: f.kind, own: isPrefix(path, f.src.path), src: f.src.label, tgt: f.tgt.label }))
+    .sort((x, y) => Number(y.own) - Number(x.own) || TIER_RANK[x.tier] - TIER_RANK[y.tier]);
+}
+
+const fullActOf = (ds: CheckDataset, slug: string): Act | undefined => (ds.acts.some((a) => a.summary.slug === slug) ? fullAct(ds, slug) : undefined);
 
 /** A certified finding with the same target, the same defect, active on the day. */
 function backingFinding(ds: CheckDataset, act: Act, path: Seg[], verdict: CheckVerdict, unit: Unit | undefined, day: string): Finding | undefined {
@@ -349,6 +385,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
 
   const { verdict, unit, version } = checkUnit(act, path, d);
   const finding = backingFinding(ds, act, path, verdict, unit, d);
+  const problems = (verdict === "ok" || verdict === "ambiguous") ? problemsIn(ds, act, path, d) : [];
   const slug = pathSlug(path);
   const dayQuery = d === ds.index.asOf ? "" : `?den=${d}`;
   const href = finding ? `/nahodka/${finding.id}` : unit ? `/akt/${act.summary.slug}/${unit.slug}${dayQuery}` : `/akt/${act.summary.slug}${dayQuery}`;
@@ -370,6 +407,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     verdict,
     tier: finding?.tier ?? "signal",
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
+    ...(problems.length ? { problems } : {}),
     ...(shown?.text ? { text: shown.text } : {}),
     ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}) } } : {}),
     source: sourceFor(act, verdict, version),

@@ -22,7 +22,9 @@ import { getIndex, searchEverything } from "@/lib/data";
 import { formatDate, localePath } from "@/lib/format";
 import { ACT_KINDS, clampPage, one, pageParam, type RawQuery } from "@/lib/list-query";
 import { pageMeta } from "@/lib/meta";
+import { places } from "@/lib/nav";
 import type { EngineResult } from "@/lib/search-engine";
+import { failOnRequest } from "@/lib/e2e-fault";
 import { logSearched } from "@/lib/search-log";
 import { QUERY_MAX, siteLink } from "@/lib/search-query";
 import type { Lang } from "@/lib/trust";
@@ -50,6 +52,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const t = await getTranslations({ locale, namespace: "search" });
   return { ...pageMeta({ title: t("title"), description: t("lede"), path: "/tarsene" }), robots: { index: false } };
 }
+
+/**
+ * All the problems of an act: the list of problems filtered by it. That list has no filter by words or by
+ * article, so the link promises the act's and not the query's.
+ */
+const problemsOf = (act: string) => (places().some((p) => p.href === "/problemi") ? `/problemi?akt=${act}` : lawHref(act));
 
 const ask = (q: string, f: SearchFilters, page: number): EngineResult =>
   searchEverything(q, {
@@ -101,6 +109,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
       </SearchFrame>
     );
 
+  await failOnRequest();
   const index = getIndex();
   const acts = new Map(index.acts.map((a) => [a.slug, a]));
   const titleOf = (act: string) => acts.get(act)?.title;
@@ -291,7 +300,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                     <FindingRows rows={r.findings} />
                     {r.findingsTotal ? (
                       <p className="mt-2 text-small text-ink-2">
-                        {t("findingsSome", { shown: r.findings.length, total: num(r.findingsTotal) })} {oneAct ? <TextLink look="action" href={lawHref(oneAct.slug)} {...STILL}>{t("findingsAll", { short: oneAct.short })}</TextLink> : null}
+                        {t("findingsSome", { shown: r.findings.length, total: num(r.findingsTotal) })} {oneAct ? <TextLink look="action" href={problemsOf(oneAct.slug)} {...STILL}>{t("findingsAll", { short: oneAct.short })}</TextLink> : null}
                       </p>
                     ) : null}
                   </Section>
