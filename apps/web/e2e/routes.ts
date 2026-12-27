@@ -36,6 +36,12 @@ export const TYPO = "наказателно постановлние";
 
 export const citation = (d: SiteData) => `${d.provision.label} ${d.provision.short}`;
 
+/** „ДВ, бр. 64 от 2025 г.“ for an issue that changed the example act. */
+export const issueQuery = (d: SiteData) => {
+  const [year, number] = d.issue.split("-");
+  return `ДВ, бр. ${number} от ${year} г.`;
+};
+
 export const ROUTES: Route[] = [
   { id: "home", page: "", ...same("/") },
   { id: "acts", page: "aktove", ...same("/aktove") },
@@ -66,6 +72,10 @@ export const ROUTES: Route[] = [
   { id: "search-page-2", page: "tarsene", path: () => `/tarsene?q=${q(WORDS)}&page=2`, canonical: "noindex" },
   { id: "search-typo", page: "tarsene", path: () => `/tarsene?q=${q(TYPO)}`, canonical: "noindex" },
   { id: "search-empty", page: "tarsene", path: () => `/tarsene?q=${q("ксилофонщъх")}`, canonical: "noindex" },
+  { id: "search-closest", page: "tarsene", path: (d) => `/tarsene?q=${q(`чл. 99999 ${d.provision.short}`)}`, canonical: "noindex" },
+  { id: "search-issue", page: "tarsene", path: (d) => `/tarsene?q=${q(issueQuery(d))}`, canonical: "noindex" },
+  { id: "search-filtered", page: "tarsene", path: () => `/tarsene?q=${q(WORDS)}&kind=zakon&status=in-force`, canonical: "noindex" },
+  { id: "search-day", page: "tarsene", path: () => `/tarsene?q=${q(WORDS)}&den=2015-01-01`, canonical: "noindex" },
   { id: "check", page: "proveri", ...same("/proveri") },
   { id: "check-answer", page: "proveri", path: (d) => `/proveri?q=${q(citation(d))}&den=${d.provision.then.day}`, canonical: "noindex" },
   { id: "check-unparsed", page: "proveri", path: () => `/proveri?q=${q("няма препратка тук")}`, canonical: "noindex" },
