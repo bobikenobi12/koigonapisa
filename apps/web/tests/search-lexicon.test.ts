@@ -81,10 +81,9 @@ describe.runIf(!getIndex().demo)("on the certified export", () => {
   it("an abbreviation is made of the letters of its phrase", () => {
     // „Регламент (ЕС) 2016/679“ is known by the first letters of its subject.
     const bad = LEXICON.filter((e) => e.basis === "abbreviation" && !e.from.includes("gdpr")).filter((e) => {
-      const [a] = e.from;
-      const text = fold(e.to[0]!).replace(/[^а-я]/gu, "");
-      let at = -1;
-      return [...a!].some((c) => (at = text.indexOf(c, at + 1)) < 0);
+      // In any order: „ООД“ is „дружество с ограничена отговорност“.
+      const left = [...fold(e.to[0]!)];
+      return [...e.from[0]!].some((c) => left.indexOf(c) < 0 || !left.splice(left.indexOf(c), 1).length);
     });
     expect(bad.map((e) => e.from[0])).toEqual([]);
   });

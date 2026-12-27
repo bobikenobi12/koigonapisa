@@ -198,9 +198,10 @@ function groupOf(index: SearchIndex, word: string, complete: boolean): Group {
     for (const [v] of variants) {
       const s = stem(v);
       const made = derivedFrom(s);
-      const root = made.find((t) => index.df(t) > 2) ?? made.find((t) => index.df(t));
-      if (root) {
-        put(root, 0.75);
+      const roots = made.filter((t) => index.df(t) > 2).slice(0, 3);
+      if (!roots.length) roots.push(...made.filter((t) => index.df(t)).slice(0, 1));
+      if (roots.length) {
+        for (const root of roots) put(root, 0.75);
         df = Math.max(df, 3); // a word of the law, not a misspelling
       } else for (let k = s.length - 1; k >= 6 && k >= s.length - 3; k--) if (index.df(s.slice(0, k)) > 2) put(s.slice(0, k), 0.6);
     }

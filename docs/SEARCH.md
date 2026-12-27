@@ -74,7 +74,7 @@ ended with the act's abbreviation), `top` (`jump`, `act`, `issue` or `finding`: 
 - **As you type** (`mode=instant`): the last word also matches every term it starts (the 12
   commonest).
 - **The dictionary** (`data/search-lexicon.json`, read by `lib/search-lexicon.ts`): the words lawyers and
-  people use → the words of the law, 163 entries. See „The dictionary“ below.
+  people use → the words of the law, 170 entries. See „The dictionary“ below.
 - **Ranking** (`lib/search-rank.ts`): an article is read as a whole. A query becomes concepts (a word
   with its forms and typos, or a dictionary entry with its alternatives); an article must cover
   enough of them together with its chapter's headings and its act's title, so „глоба“ in ал. 1 and
