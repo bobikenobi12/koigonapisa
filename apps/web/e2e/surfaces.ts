@@ -36,6 +36,14 @@ export interface Surface {
 }
 
 const go = (path: string | ((d: SiteData) => string)) => (page: Page, d: SiteData) => page.goto(typeof path === "string" ? path : path(d));
+/** Only that part of the page: the whole of it is longer than a picture. */
+const lawTable = async (page: Page) => {
+  await open(page, "/dizain");
+  await page.locator("#tablitsa-v-teksta").evaluate((part) => {
+    for (let e: Element = part; e.parentElement && e.tagName !== "MAIN"; e = e.parentElement) for (const s of e.parentElement.children) if (s !== e) (s as HTMLElement).style.display = "none";
+  });
+  await expect(page.locator("#tablitsa-v-teksta table").first()).toBeVisible();
+};
 const error = (page: Page | Locator) => expect(hooks.error(page)).toBeVisible();
 const fullWords = (path: (d: SiteData) => string) => async (page: Page, d: SiteData) => {
   await page.addInitScript(() => localStorage.setItem("words", "full"));
@@ -234,5 +242,7 @@ export const SURFACES: Surface[] = [
   { id: "home-nojs", page: "", what: "the home page without JavaScript", nojs: true, reach: go("/") },
   // --- the design system ---
   { id: "window", page: "dizain", what: "a window that asks", reach: async (page) => { await open(page, "/dizain"); await page.locator("#prozortsi button").nth(1).click(); await expect(hooks.dialog(page)).toBeVisible(); } },
+  { id: "law-table", page: "dizain", what: "a table in the law's text", narrow: true, reach: lawTable },
+  { id: "law-table-print", page: "dizain", what: "a table in the law's text", print: true, reach: lawTable },
   { id: "toast", page: "dizain", what: "a short message", reach: async (page) => { await open(page, "/dizain"); await page.locator("#prozortsi button").last().click(); await expect(page.locator(".k-toast")).toBeVisible(); } },
 ];

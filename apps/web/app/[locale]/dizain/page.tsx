@@ -244,7 +244,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
           </Inspect>
         </Section>
 
-        <Section id="tablitsa" title="Таблица в текста на закона">
+        <Section id="tablitsa-v-teksta" title="Таблица в текста на закона">
           <div className="grid grid-cols-1 gap-8">
             <ProvisionText rows={[{ marker: "(1)", block: true, text: <LawText text={SPEEDS} label="чл. 21, ал. 1 от ЗДвП" draw={(a, b) => { const cite = "чл. 22"; const at = SPEEDS.indexOf(cite); return at < a || at >= b ? SPEEDS.slice(a, b) : <>{SPEEDS.slice(a, at)}<CiteLink href="/dizain" state="repealed">{cite}</CiteLink>{SPEEDS.slice(at + cite.length, b)}</>; }} /> }]} />
             <div><DiffLegend /><WordDiff small before={SPEEDS} after={SPEEDS_NEW} label="чл. 21, ал. 1 от ЗДвП" className="mt-3 max-w-[46em]" /></div>
