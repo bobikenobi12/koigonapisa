@@ -40,7 +40,7 @@ const go = (path: string | ((d: SiteData) => string)) => (page: Page, d: SiteDat
 const lawTable = async (page: Page) => {
   await open(page, "/dizain");
   await page.locator("#tablitsa-v-teksta").evaluate((part) => {
-    for (let e: Element = part; e.parentElement && e.tagName !== "MAIN"; e = e.parentElement) for (const s of e.parentElement.children) if (s !== e) (s as HTMLElement).style.display = "none";
+    for (let e: Element = part; e.parentElement && e.tagName !== "MAIN"; e = e.parentElement) for (const s of e.parentElement.children) if (s !== e && !s.querySelector("h1")) (s as HTMLElement).style.display = "none";
   });
   await expect(page.locator("#tablitsa-v-teksta table").first()).toBeVisible();
 };
