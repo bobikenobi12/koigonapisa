@@ -85,8 +85,8 @@ test("search/filters-keep: the search field and the pages keep the filters", asy
 });
 
 test("search/last-page: a page past the last shows the last and says so", async ({ page }) => {
-  await page.goto(results(WORDS, { page: "9999" }));
-  await expect(hooks.notice(page)).toContainText("9999");
+  await page.goto(results(WORDS, { page: "999" }));
+  await expect(hooks.notice(page)).toContainText("999");
   await expect(hooks.results(page).locator('a[href^="/akt/"]').first()).toBeVisible();
 });
 

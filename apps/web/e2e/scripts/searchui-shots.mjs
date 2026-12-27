@@ -35,10 +35,18 @@ for (const [theme, size, viewport] of [["light", "1440", { width: 1440, height: 
   const page = await ctx.newPage();
   page.on("console", (m) => m.type() === "error" && console.log(theme, size, "console:", m.text().slice(0, 300)));
   page.on("pageerror", (e) => console.log(theme, size, "uncaught:", e.message.slice(0, 300)));
+  const open = new Map();
+  page.on("request", (q) => open.set(q, q.url()));
+  page.on("requestfinished", (q) => open.delete(q));
+  page.on("requestfailed", (q) => open.delete(q));
   const tag = `${size}-${theme}`;
   for (const [id, path] of Object.entries(PAGES)) {
     if ((theme === "dark" || size === "320" || size === "768") && !FEW.includes(id)) continue;
-    const r = await page.goto(site + path, { waitUntil: "networkidle" });
+    const t0 = Date.now();
+    const r = await page.goto(site + path, { waitUntil: "load", timeout: 60000 });
+    const t1 = Date.now();
+    await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => console.log("NOT IDLE", id, [...open.values()].join(" ")));
+    if (Date.now() - t0 > 2500) console.log("SLOW", id, tag, "load", t1 - t0, "idle", Date.now() - t0);
     const wide = await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth);
     console.log(r.status(), id, tag, wide > 0 ? `WIDE ${wide}` : "", (await page.locator("h1").allTextContents()).join("|"));
     await shot(page, `p-${id}-${tag}`, true);
