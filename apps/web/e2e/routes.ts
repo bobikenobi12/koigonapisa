@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LOCAL } from "./env.ts";
 import type { SiteData } from "./site-data.ts";
 
 /**
@@ -102,9 +103,8 @@ export const ROUTES: Route[] = [
   { id: "forum-new", page: "forum", path: () => "/forum?podredba=novi", canonical: () => "/forum", when: (d) => d.features.forum },
   { id: "forum-problem", page: "forum/problem/[...id]", path: (d) => `/forum/problem/${d.probable[0]!.id}`, canonical: "noindex", when: (d) => d.features.forum },
   { id: "support", page: "podkrepa", ...same("/podkrepa"), when: (d) => d.features.support },
-  { id: "support-thanks", page: "podkrepa/blagodarim", path: () => "/podkrepa/blagodarim?redirect_status=succeeded", canonical: "noindex", when: (d) => d.features.support },
-  { id: "support-failed", page: "podkrepa/blagodarim", path: () => "/podkrepa/blagodarim?redirect_status=failed", canonical: "noindex", when: (d) => d.features.support },
-  { id: "support-processing", page: "podkrepa/blagodarim", path: () => "/podkrepa/blagodarim?redirect_status=processing", canonical: "noindex", when: (d) => d.features.support },
+  // a payment Stripe does not tell about; only on the runner, where the keys are not real (elsewhere there is no such payment)
+  { id: "support-return", page: "podkrepa/blagodarim", path: () => "/podkrepa/blagodarim?payment_intent=pi_e2e&payment_intent_client_secret=pi_e2e_secret_e2e", canonical: "noindex", when: (d) => LOCAL && d.features.support },
   { id: "support-stop-expired", page: "podkrepa/sprete", path: () => "/podkrepa/sprete?t=star", canonical: "noindex", when: (d) => d.features.stop },
   { id: "support-stop", page: "podkrepa/sprete", path: () => "/podkrepa/sprete", canonical: "noindex", when: (d) => d.features.stop },
   { id: "not-found", page: "[...rest]", path: () => "/nyama-takava-stranitsa", status: 404, canonical: "noindex" },
@@ -147,6 +147,7 @@ export const REDIRECTS: { id: string; from: (d: SiteData) => string; to: (d: Sit
   { id: "za-ai", from: () => "/za-ai", to: () => "/danni#ai" },
   { id: "popravki", from: () => "/popravki", to: () => "/metodologia#popravki" },
   // nobody to thank: the address was opened by hand
+  { id: "support-thanks-claimed", from: () => "/podkrepa/blagodarim?redirect_status=succeeded", to: () => "/podkrepa", status: 307, when: (d) => d.features.support },
   { id: "support-thanks-bare", from: () => "/podkrepa/blagodarim", to: () => "/podkrepa", status: 307, when: (d) => d.features.support },
   { id: "profil", from: () => "/profil", to: () => "/#profil" },
   { id: "vhod", from: () => "/vhod", to: () => "/#profil" },

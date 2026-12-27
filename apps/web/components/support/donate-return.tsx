@@ -14,17 +14,16 @@ import { Panel } from "./panel";
 import { UnknownPayment } from "./unknown-payment";
 
 /**
- * Where the bank's page sends the donor back (3-D Secure). The address says how it went, but an
- * address can be old or typed: where Stripe gave the payment's own secret, Stripe is asked too, and
- * its answer wins. No answer changes nothing on the page.
+ * Where the bank's page sends the donor back (3-D Secure). `said` is what Stripe told the server
+ * about this payment, never what the address says. Where the server got no answer, the browser asks.
  */
-export function DonateReturn({ said, secret, publishableKey, labels }: { said: Outcome; secret: string | null; publishableKey: string | null; labels: DonateLabels }) {
+export function DonateReturn({ said, secret, publishableKey, labels }: { said: Outcome; secret: string; publishableKey: string | null; labels: DonateLabels }) {
   const [outcome, setOutcome] = useState(said);
 
   useEffect(() => {
     // the secret does not stay in the address bar and the history
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}?redirect_status=${said}`);
-    if (!secret || !publishableKey) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (said !== "unknown" || !publishableKey) return;
     let gone = false;
     (async () => {
       const stripe = await loadStripe(publishableKey, { locale: "bg" }).catch(() => null);
@@ -43,8 +42,14 @@ export function DonateReturn({ said, secret, publishableKey, labels }: { said: O
     else if (d && outcome !== "unknown") saveDraft({ ...d, secret: undefined });
   }, [outcome]);
 
-  if (outcome === "unknown" && secret && publishableKey)
+  if (outcome === "unknown") {
+    if (!publishableKey) {
+      // the card form is off, and Stripe.js with it: the server is asked again
+      const again = `/podkrepa/blagodarim?${new URLSearchParams({ payment_intent: secret.split("_secret_")[0]!, payment_intent_client_secret: secret })}`;
+      return <Panel level={1} focus={false} testId="payment-unknown" icon="warn" title={labels.unknownTitle} actions={<ButtonLink variant="primary" size="lg" href={again} prefetch={false}>{labels.check}</ButtonLink>}><p>{labels.unknownText}</p></Panel>;
+    }
     return <UnknownPayment level={1} publishableKey={publishableKey} secret={secret} labels={labels} onSettled={(s) => setOutcome(s.outcome)} />;
+  }
 
   const after = (
     <>

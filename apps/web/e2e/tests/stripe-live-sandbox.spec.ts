@@ -157,6 +157,21 @@ async function comeBack(page: Page, status: string, secret: string) {
   await page.waitForURL((u) => u.pathname === "/podkrepa/blagodarim" && !u.search.includes("secret"), LONG);
 }
 
+/** On /podkrepa/sprete: asks for the link and opens the one in the mail. */
+async function openStopLink(page: Page, email: string) {
+  await page.locator('main [name="email"]').fill(email);
+  await page.locator('main form button[type="submit"]').click();
+  await expect(page.getByTestId("stop-sent")).toBeVisible();
+  let link = "";
+  await expect(() => {
+    const mails = existsSync(DRY) ? readdirSync(DRY).filter((f) => f.endsWith("-mail.json")).map((f) => JSON.parse(readFileSync(path.join(DRY, f), "utf8")) as { to: string[]; text: string }) : [];
+    link = /\/podkrepa\/sprete\?t=\S+/.exec(mails.find((m) => m.to.includes(email))?.text ?? "")?.[0] ?? "";
+    expect(link, "the mail with the link").toBeTruthy();
+  }).toPass({ timeout: 30_000 });
+  await page.goto(link);
+  await hydrated(page);
+}
+
 const looks = (l: Locator) =>
   l.evaluate((el) => {
     const c = getComputedStyle(el);
@@ -297,17 +312,7 @@ for (const theme of ["light", "dark"] as const) {
 
       await done(page).locator('a[href="/podkrepa/sprete"]').click();
       await page.waitForURL("**/podkrepa/sprete");
-      await page.locator('main [name="email"]').fill(donor.email);
-      await page.locator('main form button[type="submit"]').click();
-      await expect(page.getByTestId("stop-sent")).toBeVisible();
-      let link = "";
-      await expect(() => {
-        const mails = existsSync(DRY) ? readdirSync(DRY).filter((f) => f.endsWith("-mail.json")).map((f) => JSON.parse(readFileSync(path.join(DRY, f), "utf8")) as { to: string[]; text: string }) : [];
-        link = /\/podkrepa\/sprete\?t=\S+/.exec(mails.find((m) => m.to.includes(donor.email))?.text ?? "")?.[0] ?? "";
-        expect(link, "the mail with the link").toBeTruthy();
-      }).toPass({ timeout: 30_000 });
-      await page.goto(link);
-      await hydrated(page);
+      await openStopLink(page, donor.email);
       await expect(page.locator("main")).toContainText(/5\s€ всеки месец/);
       await shot(page, "stop-ask", theme);
       expect((await donor.subscriptions())[0]!.cancel_at_period_end, "opening the link stops nothing").toBe(false);
@@ -498,4 +503,57 @@ test("stripe/monthly-secure: a card that asks for confirmation, every month", as
   await answerBank(page, "authorize");
   await expect(done(page)).toBeVisible(LONG);
   await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["active"]);
+});
+
+test("stripe/stop-mixed-case: an address typed with capitals is found in small letters", async ({ page, donor }) => {
+  const typed = donor.email.replace("proba", "Proba").replace("example", "Example");
+  await fillForm(page, { ...donor, email: typed }, CARD.good, { plan: "monthly", euro: 5 });
+  await give(page).click();
+  await expect(done(page)).toBeVisible(LONG);
+  await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["active"]);
+  await page.goto("/podkrepa/sprete");
+  await hydrated(page);
+  await openStopLink(page, donor.email);
+  await page.locator("main button").first().click();
+  await expect(page.getByTestId("stop-done")).toBeVisible(LONG);
+  expect((await donor.subscriptions()).map((s) => s.cancel_at_period_end)).toEqual([true]);
+});
+
+test("stripe/stop-past-due: a monthly donation whose payment failed ends at once", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.good, { plan: "monthly", euro: 5 });
+  await give(page).click();
+  await expect(done(page)).toBeVisible(LONG);
+  await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["active"]);
+  const [sub] = await donor.subscriptions();
+  // the next month comes now, with a card that is refused
+  const bad = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: sub!.customer as string });
+  await api().subscriptions.update(sub!.id, { default_payment_method: bad.id });
+  await api().subscriptions.update(sub!.id, { billing_cycle_anchor: "now", proration_behavior: "none", payment_behavior: "allow_incomplete" });
+  await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["past_due"]);
+
+  await page.goto("/podkrepa/sprete");
+  await hydrated(page);
+  await openStopLink(page, donor.email);
+  await expect(page.locator("main")).toContainText(/5\s€ всеки месец/);
+  await expect(page.locator("main"), "this month is not paid").not.toContainText("Платено до");
+  await shot(page, "stop-ask-past-due", "light");
+  await page.locator("main button").first().click();
+  await expect(page.getByTestId("stop-done")).toBeVisible(LONG);
+  await expect(page.getByTestId("stop-done")).not.toContainText(/\d{2}\.\d{2}\.\d{4}/);
+  await shot(page, "stop-done-past-due", "light");
+  expect((await donor.subscriptions()).map((s) => s.status)).toEqual(["canceled"]);
+  const { data } = await api().invoices.list({ subscription: sub!.id });
+  console.log(`invoices after stopping: ${data.map((i) => `${i.status} auto_advance=${i.auto_advance} next=${i.next_payment_attempt}`).join("; ")}`);
+  for (const i of data) if (i.status === "open") expect([i.auto_advance, i.next_payment_attempt], "Stripe does not try again").toEqual([false, null]);
+});
+
+test("stripe/return-claimed: an address that only says „paid“ thanks nobody", async ({ page, donor }) => {
+  await page.goto("/podkrepa/blagodarim?redirect_status=succeeded");
+  await expect(page).toHaveURL(/\/podkrepa$/);
+  const made = await api().paymentIntents.create({ amount: 1000, currency: "eur", payment_method_types: ["card"], receipt_email: donor.email });
+  await page.goto(`/podkrepa/blagodarim?redirect_status=succeeded&payment_intent=${made.id}&payment_intent_client_secret=${made.id}_secret_nope`);
+  await expect(page, "not that payment's secret").toHaveURL(/\/podkrepa$/);
+  await expect(done(page)).toHaveCount(0);
+  await comeBack(page, "succeeded", made.client_secret!);
+  await expect(page.getByTestId("donate-failed"), "never paid, whatever the address says").toBeVisible(LONG);
 });

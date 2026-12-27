@@ -5,6 +5,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import Stripe from "stripe";
 import { PAYMENT_METHOD_TYPES } from "./donate-elements";
+import { outcomeOf, type Outcome } from "./donate-outcome";
 import type { DonationInput } from "./donation";
 import { stripeSecret } from "./support";
 
@@ -76,7 +77,8 @@ export async function createDonation(stripe: Stripe, d: DonationInput): Promise<
     return { kind: "payment", clientSecret: pi.client_secret };
   }
   const product = await monthlyProduct(stripe);
-  const customer = await stripe.customers.create({ email: d.email, metadata: { purpose: PURPOSE } }, { idempotencyKey: idem(d, "cus") });
+  // Lower case: Stripe finds customers by the exact address, and „stop“ looks it up as typed and in lower case.
+  const customer = await stripe.customers.create({ email: d.email.toLowerCase(), metadata: { purpose: PURPOSE } }, { idempotencyKey: idem(d, "cus") });
   const sub = await stripe.subscriptions.create(
     {
       customer: customer.id,
@@ -100,6 +102,27 @@ export async function createDonation(stripe: Stripe, d: DonationInput): Promise<
     console.error(`donate: monthly receipt address not set: ${errorTag(e)}`);
   }
   return { kind: "subscription", clientSecret: secret };
+}
+
+/**
+ * The payment a return address (/podkrepa/blagodarim) names, as Stripe reports it. The address is
+ * only a claim, so its redirect_status is not read, and the payment's client secret, known to the
+ * payer alone, must match. null when it names no payment of ours; "unknown" when Stripe did not
+ * answer in a few seconds (the page is waiting).
+ */
+export async function returnedPayment(stripe: Stripe, query: Record<string, string | string[] | undefined>): Promise<Outcome | null> {
+  const id = query.payment_intent;
+  const secret = query.payment_intent_client_secret;
+  if (typeof id !== "string" || typeof secret !== "string") return null;
+  if (!/^pi_[A-Za-z0-9]{1,100}$/.test(id) || !/^\w{1,300}$/.test(secret) || !secret.startsWith(`${id}_secret_`)) return null;
+  try {
+    const pi = await stripe.paymentIntents.retrieve(id, {}, { timeout: 5_000, maxNetworkRetries: 1 });
+    return pi.client_secret === secret ? outcomeOf(pi.status) : null;
+  } catch (e) {
+    if (e instanceof Stripe.errors.StripeError && e.statusCode === 404) return null;
+    console.error(`donate: return not checked: ${errorTag(e)}`);
+    return "unknown";
+  }
 }
 
 /** What may be logged about a failed Stripe call: never the message (it can quote input). */

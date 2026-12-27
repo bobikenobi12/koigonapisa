@@ -182,6 +182,11 @@ describe("POST /api/donate/intent", () => {
     expect(keys[2]).not.toBe(keys[0]);
   });
 
+  it("keeps the monthly donor's address in lower case, so the stop link finds it", async () => {
+    await post({ ...ok, plan: "monthly", email: "Ivan@Example.bg" });
+    expect(h.calls.find((c) => c.op === "cus")!.params).toMatchObject({ email: "ivan@example.bg" });
+  });
+
   it("creates the product once, then a customer and an incomplete monthly subscription", async () => {
     const r = await post({ ...ok, plan: "monthly", amount: "10" });
     expect(await r.json()).toEqual({ kind: "subscription", clientSecret: "pi_2_secret_b" });
@@ -243,6 +248,12 @@ describe("POST /api/donate/webhook", () => {
   it("is off without a webhook secret", async () => {
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", "");
     expect((await hook(event, "ok:whsec_placeholder")).status).toBe(404);
+  });
+
+  it("still reads events after the card form is taken down", async () => {
+    vi.stubEnv("STRIPE_PUBLISHABLE_KEY", "");
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    expect((await hook(event, "ok:whsec_placeholder")).status).toBe(200);
   });
 
   it("reads only signed events, and logs ids only", async () => {

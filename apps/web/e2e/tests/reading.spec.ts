@@ -208,7 +208,7 @@ test.describe("the donation", () => {
 
   test("reading/donate-return-unknown: an unfinished confirmation can only be asked about", async ({ page }) => {
     await stubStripe(page, { retrieve: "processing" });
-    await page.goto(`/podkrepa/blagodarim?redirect_status=pending&payment_intent_client_secret=${SECRET}`);
+    await page.goto(`/podkrepa/blagodarim?redirect_status=succeeded&payment_intent=pi_e2e&payment_intent_client_secret=${SECRET}`);
     await expect(page.getByTestId("payment-unknown").or(page.getByTestId("donate-done"))).toBeVisible();
   });
 });
