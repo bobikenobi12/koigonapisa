@@ -29,6 +29,7 @@ const CARD = {
 };
 /** The runner's site under an https address that exists only in the test. */
 const HTTPS = "https://koigonapisa.test";
+const LONG = { timeout: 45_000 };
 const CONFIRM = /\/v1\/payment_intents\/(pi_\w+)\/confirm/;
 
 let client: Stripe | undefined;
@@ -126,20 +127,23 @@ async function fillForm(page: Page, donor: Donor, number: string, how: { plan?: 
   await fillCard(page, number);
 }
 
-/** The bank's page of the 3-D Secure test: two frames deep. */
-async function challenge(page: Page, answer: "authorize" | "fail") {
+const bankFrame = async (page: Page, id: string): Promise<Frame | undefined> => {
+  for (const f of page.frames()) if (await f.locator(id).isVisible().catch(() => false)) return f;
+  return undefined;
+};
+/** Answers on the bank's page of the 3-D Secure test, two frames deep. It slides in, and may miss the first click. */
+async function answerBank(page: Page, answer: "authorize" | "fail", before?: () => Promise<void>) {
   const id = `#test-source-${answer}-3ds`;
-  let frame: Frame | undefined;
+  await expect.poll(async () => Boolean(await bankFrame(page, id)), { ...LONG, message: "the bank's page" }).toBe(true);
+  await before?.();
   await expect(async () => {
-    frame = undefined;
-    for (const f of page.frames()) if (await f.locator(id).isVisible().catch(() => false)) frame = f;
-    expect(frame, "the bank's page").toBeTruthy();
-  }).toPass({ timeout: 45_000 });
-  return frame!.locator(id);
+    await (await bankFrame(page, id))?.locator(id).click({ timeout: 3000 }).catch(() => undefined);
+    await page.waitForTimeout(1500);
+    expect(await bankFrame(page, id), "the bank's page is gone").toBeUndefined();
+  }).toPass(LONG);
 }
 
 const done = (page: Page) => page.getByTestId("donate-done");
-const LONG = { timeout: 45_000 };
 const secretOf = async (donor: Donor) => {
   const [pi] = await donor.payments();
   return pi!.client_secret!;
@@ -195,8 +199,10 @@ for (const theme of ["light", "dark"] as const) {
         const url = req.url().replace(HTTPS, BASE_URL);
         await route.fulfill({ response: await route.fetch({ url, maxRedirects: 0 }) });
       });
+      const refused: string[] = [];
       page.on("console", (m) => {
-        if (/font/i.test(m.text())) console.log(`browser: ${m.text().slice(0, 300)}`);
+        // what Stripe.js does not take from our appearance; the word about `type` is its own, not ours
+        if (/\[Stripe\.js\]|appearance/i.test(m.text()) && !m.text().includes("font property: type")) refused.push(m.text().slice(0, 300));
       });
       await openForm(page, HTTPS);
       const ours = page.locator('main [name="email"]');
@@ -243,6 +249,12 @@ for (const theme of ["light", "dark"] as const) {
       await theirs.hover();
       await compare("wrong field under the pointer", ours, theirs, ["color", "border", "radius"]);
       await shot(page, "form-wrong", theme);
+
+      await theirs.click();
+      const ringed = new RegExp(`inset, rgba\\(.*0\\.45\\) 0px 0px 0px ${own}$|^rgba\\(.*0\\.45\\) 0px 0px 0px ${own}, .*inset$`);
+      await expect.soft.poll(async () => (await looks(theirs)).shadow, "wrong and in focus").toMatch(ringed);
+      expect.soft(refused.filter((t) => !/HTTP|test mode|sandbox/i.test(t)), "Stripe.js takes the whole appearance").toEqual([]);
+      if (refused.length) console.log(`Stripe.js: ${refused.join(" | ")}`);
 
       // the reader changes the colours: the frame follows
       const before = (await looks(theirs)).background;
@@ -333,9 +345,7 @@ for (const theme of ["light", "dark"] as const) {
     test(`stripe/secure-${theme}: the bank's confirmation, given`, async ({ page, donor }) => {
       await fillForm(page, donor, CARD.secure);
       await give(page).click();
-      const yes = await challenge(page, "authorize");
-      await shot(page, "bank", theme);
-      await yes.click();
+      await answerBank(page, "authorize", () => shot(page, "bank", theme));
       await expect(done(page)).toBeVisible(LONG);
       expect((await donor.payments()).map((p) => p.status)).toEqual(["succeeded"]);
     });
@@ -343,7 +353,7 @@ for (const theme of ["light", "dark"] as const) {
     test(`stripe/secure-no-${theme}: the bank's confirmation, refused`, async ({ page, donor }) => {
       await fillForm(page, donor, CARD.secure);
       await give(page).click();
-      await (await challenge(page, "fail")).click();
+      await answerBank(page, "fail");
       await expect(said(page)).toBeVisible(LONG);
       console.log(`confirmation refused: ${await said(page).textContent()}`);
       await expect(said(page)).toContainText(/[а-я]/i);
