@@ -97,8 +97,14 @@ for (const [id, query] of [
   ["godini", "problemi=veroyatno&vid=kurirani,avtomatichni&ot=2015&do=2020"],
 ] as const) {
   test(`nojs/problems-filter.${id}: the list and the API agree`, async ({ page, request }) => {
-    const { findings } = (await (await request.get(`/api/v1/findings?${query}&limit=500`)).json()) as { findings: { id: string }[] };
-    expect(findings.length).toBeGreaterThan(0);
+    const findings: { id: string }[] = [];
+    // the API answers at most 500 at a time
+    for (let total = 1; findings.length < total; ) {
+      const part = (await (await request.get(`/api/v1/findings?${query}&limit=500&offset=${findings.length}`)).json()) as { total: number; findings: { id: string }[] };
+      expect(part.findings.length).toBeGreaterThan(0);
+      findings.push(...part.findings);
+      total = part.total;
+    }
     await page.goto(`/problemi?${query}`);
     expect((await walk(page, PROBLEM, 15)).sort()).toEqual(findings.map((f) => f.id).sort());
   });
@@ -116,10 +122,10 @@ test("nojs/problems-form: the filter form sends its choices", async ({ page, sit
   await page.goto("/problemi");
   const form = hooks.filterForm(page, "/problemi");
   await form.locator('[name="podredba"]').selectOption("stari");
-  const box = form.locator(`[name="akt"][value="${site.act.slug}"]`);
+  const box = page.locator(`[name="akt"][value="${site.act.slug}"]`);
   const panel = form.locator("details", { has: box }).locator("summary");
   await panel.click();
-  await box.check({ force: true });
+  await form.locator(box).check({ force: true });
   await panel.click();
   await form.locator('[type="submit"]').first().click();
   await expect(page).toHaveURL(new RegExp(`akt=${site.act.slug}`));

@@ -278,7 +278,10 @@ Optional parameters: `act`, `kind` (each may repeat, or commas), `status=in-forc
 `problems=1`, `group=article`. Added fields: `page`, `pages`, `day`, `issue {year, number, date, acts}`,
 `layout`, `outside [{short, title, reason: held-back|not-covered}]`, `also`, `inActs [{act, short,
 count}]`, `findingsTotal`; on a hit `day`, `status`, `trail [{slug, label, heading}]`, `more`,
-`problems`; on a provision `status`. `top` may also be `issue` or `finding`. The `url` of a historic
+`problems`, `via` (the law's phrase that found it, when it does not say what was typed); on a provision
+`status`. `alsoHits` (at most three hits with `via`, when the first hits all say what was typed) and
+`later [{act, short, from}]` (with a day: acts whose texts here start after it). `den=YYYY-MM-DD`
+searches the texts in force on that day. `top` may also be `issue` or `finding`. The `url` of a historic
 hit, and of everything when the query names a day, carries `?den=`.
 
 ## Public surfaces

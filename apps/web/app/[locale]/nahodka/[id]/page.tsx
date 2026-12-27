@@ -33,7 +33,7 @@ import { sourceWords } from "@/lib/legal/source-words";
 import { sentenceStart, unbroken } from "@/lib/legal/unit-noun";
 import { committeeOf } from "@/lib/list-query";
 import { findingMarkdown, findingUrl } from "@/lib/markdown";
-import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { SITE_HOST, SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { opinionsFor } from "@/lib/opinions";
 import { plainFinding } from "@/lib/plain";
 import { problemView, shortLabel } from "@/lib/problem";
@@ -125,7 +125,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     since ? `${t("citeBroken")} ${date(since)}${cause ? `, ${formatDv(cause, "bg")}` : ""}.` : null,
     dvAnchor ? `${t("citeDv")}: ${dvAnchor.url}` : null,
     theorem ? `${t("citeLean")}: ${theorem}` : null,
-    `${SITE_NAME}, ${t("citeAsOf")} ${date(f.asOf)}: ${findingUrl(lang, f.id)}`,
+    `${SITE_HOST}, ${t("citeAsOf")} ${date(f.asOf)}: ${findingUrl(lang, f.id)}`,
   ]
     .filter(Boolean)
     .join("\n");

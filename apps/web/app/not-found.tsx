@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 
-export const metadata: Metadata = { title: "Тази страница не води никъде · koigonapisa.bg", robots: { index: false } };
+export const metadata: Metadata = { title: "Тази страница не води никъде · Кой го написа?", robots: { index: false } };
 
 /** Fallback for paths outside any locale (the localized one is app/[locale]/not-found.tsx). */
 export default function GlobalNotFound() {

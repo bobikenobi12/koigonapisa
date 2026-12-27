@@ -42,6 +42,8 @@ export interface SearchDoc {
   texts: string[];
   /** Per text, the last day up to the dataset's date it came into force; null when it never did by then. */
   days: (string | null)[];
+  /** When each text was in force: `[index in texts, from, to?]`, `to` not included. */
+  spans: [number, string, string?][];
   /** Its status on the dataset's date, when it is not in force: `repealed`, `pending`, … or `absent`. */
   status?: string;
 }
@@ -89,6 +91,12 @@ export interface SearchIndex {
 /** An address on the day the query names („чл. 5 здвп към 2015“), when it names one. */
 export const onDay = (href: string, day?: string): string => (day ? `${href}?den=${day}` : href);
 
+/** The text a provision had on a day, if it was in force. */
+export const textOn = (d: Pick<SearchDoc, "texts" | "spans">, day: string): string | undefined => {
+  const s = d.spans.find(([, from, to]) => from <= day && (to === undefined || day < to));
+  return s && d.texts[s[0]];
+};
+
 /** Where a hit opens: the provision, on the day that has the matched words when they are not in force now. */
 export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => onDay(`/akt/${h.act}/${h.slug}`, h.day);
 
@@ -99,10 +107,16 @@ export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc
     const from = u.versions.filter((v) => v.text && v.status === "live" && v.span.from <= asOf && latinLookalikes(v.text) === t).map((v) => v.span.from);
     return from.sort().at(-1) ?? null;
   });
+  const spans: SearchDoc["spans"] = [];
+  for (const v of u.versions) {
+    if (!v.text || v.status !== "live") continue;
+    const i = texts.indexOf(latinLookalikes(v.text));
+    spans.push(v.span.to === undefined ? [i, v.span.from] : [i, v.span.from, v.span.to]);
+  }
   const version = versionAt(u, asOf);
   const now = version?.text;
   const current = now ? latinLookalikes(now) : undefined;
-  const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts, days, ...(version?.status === "live" ? {} : { status: version?.status ?? "absent" }) };
+  const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts, days, spans, ...(version?.status === "live" ? {} : { status: version?.status ?? "absent" }) };
   const weights = new Map<string, number>();
   // The written forms of each term (one count per document for „did you mean“).
   const surfaces = new Map<string, Set<string>>();
@@ -228,6 +242,11 @@ export interface SearchHit {
   trail: { slug: string; label: string; heading?: string }[];
   /** With `group: "article"`: how many more provisions of the same article match. */
   more?: number;
+  /**
+   * The law's phrase that found it, when the provision does not say what was typed: „трудово
+   * възнаграждение“ for „заплата“. A hit without it says every word of the query.
+   */
+  via?: string;
   score: number;
 }
 
@@ -254,8 +273,12 @@ export interface SearchResult {
   suggestion?: string;
   /** The law's words also searched for an everyday one („свидетелство за управление“). */
   also?: string[];
+  /** The best hits found only by the words of `also`, when the first of `hits` all say what was typed. */
+  alsoHits?: SearchHit[];
   /** The acts with most matches, for a filter: before `within`, with their counts. */
   inActs: { act: string; short: string; count: number }[];
+  /** With `day`: the acts of `inActs` whose texts start after it, and when. */
+  later?: { act: string; short: string; from: string }[];
 }
 
 export interface SearchOptions {
@@ -267,6 +290,8 @@ export interface SearchOptions {
   filter?: Filter;
   /** One hit per article, its best provision, with `more` for the others. */
   group?: "article";
+  /** Only what was in force on this day, with the text it had then. */
+  day?: string;
 }
 
 /** The citation jump for a query, if it reads as one: the provision, or the closest one above it. */
@@ -289,6 +314,12 @@ export function citationJump(index: SearchIndex, query: string): SearchJump | un
   while (!hit && p.length > 1) {
     p = p.slice(0, -1);
     hit = find(p);
+    exact = false;
+  }
+  if (!hit && path[0]?.t === "art") {
+    // „чл. 29б“ where there is none: чл. 29, or the first article with its number.
+    const same = new RegExp(`^chl-${/\d+/.exec(pathSlug(path))![0]}[a-z]*\\d*$`);
+    hit = units.list.find(([slug]) => same.test(slug));
     exact = false;
   }
   if (!hit) return { act: act.slug, slug: pathSlug(path), label: pathLabel(path, act.short), exact: false };
@@ -373,11 +404,16 @@ export function search(index: SearchIndex, query: string, limit = 20, offset = 0
   if (r.suggestion) out.suggestion = r.suggestion;
   if (r.also.length) out.also = r.also;
   out.inActs = r.inActs;
+  if (opts.day) {
+    const later = r.inActs.flatMap(({ act, short }) => (index.meta.since[act]! > opts.day! ? [{ act, short, from: index.meta.since[act]! }] : []));
+    if (later.length) out.later = later;
+  }
   out.total = r.list.length;
-  out.hits = r.list.slice(offset, offset + limit).map(([id, score, more]) => {
+  const show = ([id, score, more]: (typeof r.list)[number]): SearchHit => {
     const d = index.doc(id);
     const { text, day, historic } = r.textOf(id, d);
-    const at = r.phrase ? phraseAt(text, r.phrase) : undefined;
+    const at = r.phrases?.map((p) => phraseAt(text, p)).find((x) => x);
+    const via = r.via.get(id);
     const { snippet, marks } = at ? snippetAt(text, at) : snippetOf(text, r.want);
     return {
       act: d.act,
@@ -388,12 +424,15 @@ export function search(index: SearchIndex, query: string, limit = 20, offset = 0
       snippet,
       marks,
       historic,
-      ...(historic && day ? { day } : {}),
+      ...((historic || opts.day) && day ? { day } : {}),
       ...(d.status ? { status: d.status } : {}),
       trail: trailOf(index, id, index.units(d.act)),
       ...(more ? { more } : {}),
+      ...(via ? { via } : {}),
       score: Math.round(score * 100) / 100,
     };
-  });
+  };
+  out.hits = r.list.slice(offset, offset + limit).map(show);
+  if (!offset && r.alsoTop.length) out.alsoHits = r.alsoTop.map(show);
   return out;
 }

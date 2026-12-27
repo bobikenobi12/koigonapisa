@@ -16,6 +16,8 @@ import path from "node:path";
  *
  * ACCOUNTS_DIR=<dir> (tests, previews, local runs; never production) keeps the files in a folder.
  *
+ * The search log (lib/search-log.ts) uses the same code with a repository of its own.
+ *
  * What is kept is not secret (passkeys' public keys, pseudonyms, keyed hashes) but it is personal
  * data, so it never goes to the public repository.
  */
@@ -42,7 +44,7 @@ export interface Store {
 
 /** Keys are a few fixed folders and safe ids: nothing a client can steer outside them. */
 export function safeKey(key: string): boolean {
-  return /^(accounts|holders|forum)\/[A-Za-z0-9_-]{1,80}\.json$/.test(key);
+  return /^(accounts|holders|forum|searchlog|lawyers)\/[A-Za-z0-9_-]{1,80}\.json$/.test(key);
 }
 
 function dirStore(dir: string): Store {

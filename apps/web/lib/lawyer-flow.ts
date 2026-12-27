@@ -3,35 +3,40 @@
 
 import "server-only";
 import { headers } from "next/headers";
-import type { Unit } from "@murtvi/schema";
 import trustedList from "@/data/kep-trusted-list.json";
-import { getAct, getFinding } from "./data";
+import { getFinding } from "./data";
 import { SITE_URL } from "./format";
 import {
-  ROUTE_REGISTER_BG,
-  ROUTE_REGISTER_URL,
   adjudicating,
   kepSignIn,
+  parseLawyerForm,
   registryIssue,
+  standingOf,
   verdictIssue,
   type IdentityInput,
   type RegistryRecord,
   type Route,
+  type Standing,
   type VerdictInput,
   type VerdictRecord,
 } from "./lawyer";
 import { randomBytes } from "node:crypto";
-import { accountOfHolder, accountSession, signInLawyer } from "./accounts";
-import { findingFingerprint, lawyerId, personKey, lawyerSecret, same, seal, unseal } from "./lawyer-crypto";
+import { accountOfHolder, accountSession, endSession, revoked, signInLawyer } from "./accounts";
+import { findingFingerprint, lawyerId, personKey, requestRef, lawyerSecret, same, seal, unseal } from "./lawyer-crypto";
 import { TLS_REQUEST_TTL, gatewayOrigin, gatewaySecret, gatewayUrl, isToken, readAssertion } from "./kep-tls";
-import { REGISTRY, decisionFor } from "./lawyer-data";
 import { dropGrant, readGrant, saveGrant, type KepGrant } from "./kep-grant";
 import { KEP_MAX_BYTES, NonceLedger, verifyKep, type TrustedList } from "./lawyer-kep";
 import { namesMatch } from "./lawyer-names";
 import { lookupRoute, registerLookup, type RegisterAnswer } from "./lawyer-register";
+import { changeLive, lawyersNow, liveConfigured, readLive } from "./lawyer-live";
+import { sendOnce, type Mailed } from "./lawyer-mailer";
+import { receivedLetter, teamLetter } from "./lawyer-mails";
+import { requestOf, type LiveFile, type LiveLawyer, type LiveVerdict } from "./lawyer-overlay";
+import { decisionNow, unitsOf } from "./lawyer-queue";
 import type { LawyerState } from "./lawyer-outcome";
-import { bindKep, boundKep, unbindKep, type ApproveToken, type KepToken } from "./lawyer-session";
-import { fileIssue, issuesConfigured, sendMail, teamAddresses, teamReachable } from "./lawyer-transport";
+import { bindKep, boundKep, currentSession, unbindKep, type ApproveToken, type KepToken, type Session } from "./lawyer-session";
+import { fileIssue, issuesConfigured, teamAddresses, teamReachable } from "./lawyer-transport";
+import { todayInSofia } from "./legal/check";
 import { Once } from "./once";
 import { ingressClient } from "./rate-limit";
 import { createRateLimiter } from "./review";
@@ -43,6 +48,9 @@ import { createRateLimiter } from "./review";
  */
 
 export const APPROVE_TTL = 30 * 24 * 60 * 60 * 1000;
+
+/** Answers of one lawyer: more than anyone reads in an hour, less than a script would send. */
+export const verdictLimiter = createRateLimiter({ limit: 200, windowMs: 60 * 60 * 1000 });
 
 /** КЕП statements per address: as many as the email path allows mails. */
 export const kepLimiter = createRateLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
@@ -86,13 +94,12 @@ export function attemptOf(form: FormData): string | undefined {
   return typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : undefined;
 }
 
-function unitsOf(act: string): Map<string, Unit> | undefined {
-  const a = getAct(act);
-  return a ? new Map(a.units.map((u) => [u.slug, u])) : undefined;
-}
-
-/** The public record of a verdict; the third lawyer's flag is decided here, not by the form. */
-function record(v: VerdictInput, reviewer: string): VerdictRecord | undefined {
+/**
+ * The public record of a verdict. The third lawyer's flag is decided here, on the answers of this
+ * moment, and only for a form that showed both sides (`seen`): a dispute that began while the page
+ * was open is not settled by someone who has not read it.
+ */
+function record(v: VerdictInput, reviewer: string, live: LiveFile): VerdictRecord | undefined {
   const f = getFinding(v.finding);
   if (!f) return undefined;
   return {
@@ -106,14 +113,98 @@ function record(v: VerdictInput, reviewer: string): VerdictRecord | undefined {
     classification: v.classification ?? null,
     note: v.note ?? "",
     conflict: v.conflict,
-    adjudicates: adjudicating(decisionFor(f.id), reviewer),
+    adjudicates: Boolean(v.seen) && adjudicating(decisionNow(live, f), reviewer),
   };
 }
 
-export async function fileVerdict(v: VerdictInput, reviewer: string, token: string | undefined, attempt?: string): Promise<{ url: string; number: number } | undefined> {
-  const rec = record(v, reviewer);
-  if (!rec) return undefined;
-  return sent.run(attempt && `verdict:${reviewer}:${v.finding}:${attempt}`, rec, () => fileIssue(verdictIssue(rec, getFinding(v.finding), SITE_URL), token));
+export interface Filed {
+  url: string;
+  number: number;
+  standing: Standing;
+}
+
+/** What failed after the public record was made: the site shows it after the next collection instead. */
+function lateOnly(what: string, e: unknown): void {
+  console.error(JSON.stringify({ event: "lawyer-live-failed", at: new Date().toISOString(), what, error: (e as Error).name }));
+}
+
+const sameAnswer = (s: LiveVerdict, r: VerdictRecord) =>
+  s.finding === r.finding && s.reviewer === r.reviewer && s.verdict === r.verdict && (s.classification ?? null) === r.classification && (s.note ?? "") === r.note && Boolean(s.conflict) === r.conflict;
+
+/**
+ * Files an answer: first the public issue, which is the record, then the live state, so that the
+ * queue, the dispute and the next lawyer see it at once. The same sending again (`attempt`) is the
+ * same answer, on this server instance (once.ts) or another (the live state).
+ */
+export async function fileVerdict(v: VerdictInput, reviewer: string, token: string | undefined, attempt?: string): Promise<Filed | undefined> {
+  const f = getFinding(v.finding);
+  if (!f) return undefined;
+  return sent.run(attempt && `verdict:${reviewer}:${v.finding}:${attempt}`, v, async () => {
+    const before = await readLive({ fresh: true });
+    const rec = record(v, reviewer, before)!;
+    const had = attempt ? before.verdicts.find((x) => x.attempt === attempt && sameAnswer(x, rec)) : undefined;
+    if (had?.url) return { url: had.url, number: had.issue, standing: standingOf(decisionNow(before, f)) };
+    const issue = await fileIssue(verdictIssue(rec, f, SITE_URL), token);
+    const at = Date.now();
+    const { v: _v, ...stored } = rec;
+    void _v;
+    const line: LiveVerdict = { ...stored, issue: issue.number, url: issue.url, date: todayInSofia(new Date(at)), at, ...(attempt ? { attempt } : {}) };
+    const add = (l: LiveFile): LiveFile => ({ ...l, verdicts: [...l.verdicts.filter((x) => x.issue !== line.issue), line] });
+    const after = liveConfigured()
+      ? await changeLive(add, "lawyer: answer").catch((e: unknown) => (lateOnly("answer", e), add(before)))
+      : add(before);
+    return { ...issue, standing: standingOf(decisionNow(after, f)) };
+  });
+}
+
+/**
+ * One answer of a signed-in lawyer, from the form's action or from the outbox (app/api/lawyer/answer).
+ * `by` is who the browser believed was signed in when the answer was given: an answer kept on a
+ * shared computer is never filed under the next lawyer's name.
+ */
+export async function answerAs(session: Session, form: FormData): Promise<LawyerState> {
+  const by = form.get("by");
+  if (typeof by === "string" && by !== session.id) return { status: "other-lawyer" };
+  const parsed = parseLawyerForm(form, false);
+  if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
+  if (!getFinding(parsed.verdict.finding)) return { status: "invalid", errors: { finding: "finding" } };
+  if (!verdictLimiter.check(session.id)) return limited(verdictLimiter, session.id);
+  const issue = await fileVerdict(parsed.verdict, session.id, process.env.GITHUB_REVIEW_TOKEN, attemptOf(form));
+  return issue ? { status: "filed", ...issue } : { status: "upstream-error" };
+}
+
+/** An answer that needs a session: without one it says so, and nothing else is asked for. */
+export async function answerSignedIn(form: FormData): Promise<LawyerState> {
+  if (!lawyerSecret() || !issuesConfigured()) return { status: "not-configured" };
+  const session = await currentSession({ fresh: true });
+  if (session) return answerAs(session, form);
+  await dropStaleSession();
+  return { status: "session-expired", was: "lawyer" };
+}
+
+/** A session of an older generation still names the lawyer: end it, or the page goes on believing it. */
+export async function dropStaleSession(): Promise<void> {
+  const stale = await accountSession();
+  if (stale?.l && !revoked(stale.l)) await endSession();
+}
+
+/** Puts a checked lawyer in the public registry, once, and in force on the site. */
+export async function fileLawyer(rec: RegistryRecord, token: string | undefined): Promise<{ url: string; number: number; now: boolean }> {
+  const issue = await sent.run(`registry:${rec.id}:${rec.by}`, rec, () => fileIssue(registryIssue(rec, SITE_URL), token));
+  if (!liveConfigured()) return { ...issue, now: false };
+  const at = Date.now();
+  const line: LiveLawyer = {
+    route: rec.route,
+    verified: todayInSofia(new Date(at)),
+    by: rec.by,
+    ...(rec.holder ? { holder: rec.holder } : {}),
+    ...(rec.name ? { name: rec.name } : {}),
+    at,
+    issue: issue.number,
+    url: issue.url,
+  };
+  await changeLive((l) => ({ ...l, lawyers: { ...l.lawyers, [rec.id]: line } }), "lawyer: checked");
+  return { ...issue, now: true };
 }
 
 const REGISTER_ANSWER_BG: Record<RegisterAnswer, string> = {
@@ -123,31 +214,24 @@ const REGISTER_ANSWER_BG: Record<RegisterAnswer, string> = {
 };
 
 /**
- * The team's private notice with the approval link. The link carries what waits for the
- * approval (the answer, the КЕП holder's key), sealed; the typed email is in the notice only.
- * Throws when it can't be sent: the answer waits nowhere else, so the lawyer must be told.
+ * Asks the team to look a lawyer up: their private notice with the approval link, which carries what
+ * waits for it (the answer, the КЕП holder's key, the typed email), sealed. Throws when it can't be
+ * sent: the answer waits nowhere else, so the lawyer must be told. Then the request is noted and
+ * the lawyer gets a letter, if they gave an address; neither can undo what the team already has.
  */
 export async function askMaintainer(
-  c: {
-    id: string;
-    identity: IdentityInput;
-    verdict?: VerdictInput;
-    holder?: string;
-    certName?: string;
-    tsp?: string;
-    answer?: RegisterAnswer;
-    taken?: boolean;
-  },
+  c: { id: string; identity: IdentityInput; verdict?: VerdictInput; holder?: string; certName: string; tsp: string; answer: RegisterAnswer; taken: boolean; ref: string },
   secret: string,
-): Promise<void> {
+): Promise<Mailed> {
   if (!teamReachable()) throw new Error("team mail not configured");
-  const team = teamAddresses();
-  const { id, identity } = c;
-  const approve = `${SITE_URL}/za-yuristi/odobri?t=${seal(
+  const { id, identity, ref } = c;
+  const url = `${SITE_URL}/za-yuristi/odobri?t=${seal(
     {
       id,
       route: identity.route,
+      ref,
       ...(identity.publicName ? { name: identity.name } : {}),
+      ...(identity.email ? { email: identity.email } : {}),
       ...(c.holder ? { holder: c.holder } : {}),
       ...(c.verdict ? { verdict: c.verdict } : {}),
     } satisfies ApproveToken,
@@ -155,34 +239,24 @@ export async function askMaintainer(
     secret,
     APPROVE_TTL,
   )}`;
-  const kep = c.certName !== undefined;
-  await sendMail({
-    to: team,
-    ...(identity.email ? { replyTo: identity.email } : {}),
-    subject: `${c.taken ? "[ЗАЕТ НОМЕР] " : ""}${kep ? "Юрист с КЕП" : "Юрист"} за проверка: ${id}`,
-    text: [
-      "Лични данни, само за екипа. Не ги публикувайте.",
-      "",
-      `Име (въведено): ${identity.name}`,
-      ...(kep ? [`Име в КЕП: ${c.certName} (${c.tsp})`] : []),
-      `Регистър: ${ROUTE_REGISTER_BG[identity.route]}`,
-      `Номер: ${identity.number}`,
-      ...(c.answer ? [`Автоматична справка: ${REGISTER_ANSWER_BG[c.answer]}`] : []),
-      ...(c.taken ? ["", "!!! ВНИМАНИЕ: ТОЗИ НОМЕР ВЕЧЕ Е ОДОБРЕН ЗА ДРУГ ЧОВЕК. Одобрете само ако сте сигурни, че е същият.", ""] : []),
-      `Имейл: ${identity.email ?? "не е посочен"}`,
-      `Да бъде посочен публично: ${identity.publicName ? "да" : "не"}`,
-      `Псевдоним: ${id}`,
-      "",
-      kep
-        ? "Самоличността е доказана с КЕП. Проверете в регистъра, че човекът с това пълно име е вписан под номера."
-        : "Имейлът доказва само достъп до пощата. Проверете в регистъра, че номерът е на това име, и потвърдете с юриста през данните за контакт от регистъра, не през този имейл.",
-      ...(ROUTE_REGISTER_URL[identity.route] ? [ROUTE_REGISTER_URL[identity.route]!] : []),
-      "",
-      "Одобрете едва след това (отговорът му се публикува тогава). На страницата за одобрение",
-      "впишете имейла, потвърден през регистъра: само там отива връзката за вход.",
-      approve,
-    ].join("\n"),
-  });
+  const told = await sendOnce(
+    `team:${ref}`,
+    teamAddresses(),
+    () => teamLetter({ ref, id, identity, certName: c.certName, tsp: c.tsp, register: REGISTER_ANSWER_BG[c.answer], taken: c.taken, url }),
+    identity.email ? { replyTo: identity.email } : {},
+  );
+  if (told !== "sent") throw new Error("team not told");
+  const at = Date.now();
+  await changeLive(
+    (l) => ({ ...l, requests: { ...l.requests, [ref]: l.requests[ref] ?? { id, route: identity.route, ...(c.holder ? { holder: c.holder } : {}), at, state: "waiting" } } }),
+    "lawyer: request",
+  ).catch((e: unknown) => lateOnly("request", e));
+  return sendOnce(`received:${ref}`, identity.email, () => receivedLetter({ ref, lookup: lookupRoute(identity.route), answer: answerLabel(c.verdict), url: `${SITE_URL}/za-yuristi` }));
+}
+
+/** „чл. 5 от ЗЗП“: the problem of a waiting answer, for the letters. */
+export function answerLabel(v: VerdictInput | undefined): string | undefined {
+  return v && getFinding(v.finding)?.src.label;
 }
 
 /** Whether a КЕП sign-in under this route can end at all: a register to look in, or a team to ask. */
@@ -258,22 +332,22 @@ export async function finishKep(grant: KepGrant, identity: IdentityInput, verdic
   const id = lawyerId(identity.route, identity.number, secret);
   // the person (certificate's personal number and name, keyed): undefined if it has none
   const holder = grant.person;
-  const stored = REGISTRY[id];
   try {
+    const stored = lawyersNow(await readLive({ fresh: true }))[id];
     const answer: RegisterAnswer =
       stored || !lookupRoute(identity.route) ? "unavailable" : await registerLookup(identity.route, identity.number, kepName);
     const outcome = kepSignIn(stored, holder, answer);
     if (outcome === "pending") {
       // no session under this number: a maintainer checks, and the answer waits in their link
       if (!teamReachable()) return { status: "no-team", kepName };
-      const notice = { id, holder, identity, verdict, certName: kepName, tsp: grant.tsp, answer, taken: Boolean(stored) };
-      await sent.run(attempt && `notice:${id}:${attempt}`, notice, () => askMaintainer(notice, secret));
+      const ref = requestRef(id, attempt ?? grant.nonce, secret);
+      const mail = await askMaintainer({ id, holder, identity, verdict, certName: kepName, tsp: grant.tsp, answer, taken: Boolean(stored), ref }, secret);
       await dropGrant();
-      return { status: "pending", email: Boolean(identity.email) };
+      return { status: "pending", mail, ref };
     }
     if (outcome === "listed") {
       const rec: RegistryRecord = { v: 1, id, route: identity.route, by: "kep", ...(holder ? { holder } : {}), ...(identity.publicName ? { name: identity.name } : {}) };
-      await sent.run(`registry:${id}`, rec, () => fileIssue(registryIssue(rec, SITE_URL), token));
+      await fileLawyer(rec, token);
     }
     await signInLawyer({ id, route: identity.route, ...(holder ? { holder } : {}) }, secret, startedBy);
     await dropGrant();
@@ -283,7 +357,7 @@ export async function finishKep(grant: KepGrant, identity: IdentityInput, verdic
   if (!verdict) return { status: "filed", id, verified: true };
   try {
     const issue = await fileVerdict(verdict, id, token, attempt);
-    if (issue) return { status: "filed", id, verified: true, url: issue.url, number: issue.number };
+    if (issue) return { status: "filed", id, verified: true, ...issue };
   } catch {
     // told below: signed in, the answer not yet recorded
   }
@@ -292,18 +366,25 @@ export async function finishKep(grant: KepGrant, identity: IdentityInput, verdic
 
 /**
  * A КЕП with no form: signs in the lawyer who holds it, an account this КЕП linked or a holder the
- * registry knows. Unknown: the grant stays, so the register and number are asked for next.
+ * registry knows. Its request still waits for a maintainer: say so, with its number. Unknown (or
+ * declined): the grant stays, so the register and number are asked for next.
  */
 export async function signInKnown(grant: KepGrant, secret: string, by?: string): Promise<LawyerState> {
   const { person, name: kepName } = grant;
   if (!person) return { status: "unknown", kepName };
   try {
+    const live = await readLive({ fresh: true });
+    const registry = lawyersNow(live);
     const linked = (await accountOfHolder(person))?.lawyer;
     const found: [string, { route: Route }] | undefined =
-      linked?.holder !== undefined && same(linked.holder, person) && !REGISTRY[linked.id]?.revoked
+      linked?.holder !== undefined && same(linked.holder, person) && !registry[linked.id]?.revoked
         ? [linked.id, linked]
-        : Object.entries(REGISTRY).find(([, l]) => !l.revoked && l.holder !== undefined && same(l.holder, person));
-    if (!found) return { status: "unknown", kepName };
+        : Object.entries(registry).find(([, l]) => !l.revoked && l.holder !== undefined && same(l.holder, person));
+    if (!found) {
+      const asked = requestOf(live, person);
+      if (asked?.request.state === "waiting") return { status: "waiting", ref: asked.ref };
+      return { status: "unknown", kepName, ...(asked?.request.reason ? { declined: asked.request.reason } : {}) };
+    }
     await signInLawyer({ id: found[0], route: found[1].route, holder: person }, secret, by);
     await dropGrant();
     return { status: "filed", id: found[0], verified: true };
