@@ -26,7 +26,8 @@ The normative definitions are machine-readable, and this document follows them:
   the recipe) or `automatic` (generated, unchecked, findings capped at probable). **Headline counts
   are over curated acts only** (`index.totals`); automatic acts are counted in `totalsAutomatic`
   and must be labelled wherever they appear. On 19.12.2026: **49** curated acts, **62 545**
-  references, **190** „Вероятно“, 106 „За проверка“, 0 „Потвърдено от юрист“. The index lists 378
+  references, **190** „Вероятно“, 106 „За проверка“ (`signal`; each range once they are **56**, `signalRanges`,
+  the number the site shows), 0 „Потвърдено от юрист“. The index lists 378
   acts in all.
 - **Tiers.** Every finding has exactly one tier, and the tier is shown with it every time.
 
@@ -194,6 +195,8 @@ Two separate things. Neither is private.
 Accounts, passkeys, lawyer sessions, КЕП certificates, register numbers and forum identities are
 private. They are not in the export, the API or MCP. `/api/account`, `/api/account/passkey` and
 `/api/lawyer/*` serve the site's own forms and are not part of this contract (no CORS).
+The same holds for `/api/inspect` (the panel beside a citation) and `/api/versii` (two texts of a
+provision compared): their form follows the page and may change any day.
 
 ### ДВ issue (`DvIssue`) and act timeline
 

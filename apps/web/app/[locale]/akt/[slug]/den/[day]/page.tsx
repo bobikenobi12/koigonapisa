@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isIsoDate } from "@/lib/legal/timeline";
+import { routeDay } from "@/lib/act-day";
 import { ActPage, actMetadata } from "../../act-page";
 
 /**
@@ -26,6 +26,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ActDayPage({ params }: { params: Params }) {
   const { locale, slug, day } = await params;
-  if (!isIsoDate(day)) notFound();
-  return <ActPage locale={locale} slug={slug} day={day} />;
+  const asked = routeDay(day);
+  if (!asked) notFound();
+  // TODO(act lane): `asked.bad` is „?den=“ that is not a day: say so (`notice`)
+  return <ActPage locale={locale} slug={slug} day={asked.day} />;
 }

@@ -34,6 +34,14 @@ export interface SiteData {
   largest: string;
   /** A provision whose text changed, and one day in each of two versions. */
   provision: { act: string; short: string; slug: string; label: string; now: { day: string; text: string }; then: { day: string; text: string } };
+  /** A provision with a problem in it: its citation opens the panel. */
+  citing: { act: string; slug: string; finding: string };
+  /** A provision with at least three texts, so any two can be compared. */
+  versions: { act: string; slug: string } | null;
+  /** A repealed or voided provision, and the day it was. */
+  struck: { act: string; slug: string; status: "repealed" | "voided" } | null;
+  /** An article without words of its own whose алинеи have them, and some of those words. */
+  hollow: { act: string; slug: string; text: string } | null;
   probable: FindingItem[];
   signal: FindingItem[];
   proven: FindingItem[];
@@ -98,6 +106,30 @@ function changedProvision(act: Act, asOf: string): SiteData["provision"] | null 
   return null;
 }
 
+/** Provisions of `act` for the tests of the provision's page. */
+function shapes(act: Act, asOf: string): Pick<SiteData, "versions" | "struck" | "hollow"> {
+  const slug = act.summary.slug;
+  const on = (u: Unit) => u.versions.find((v) => v.span.from <= asOf && (!v.span.to || asOf < v.span.to));
+  const top = act.units.filter((u) => u.path.length === 1 && u.path[0]!.t === "art");
+  const many = top.find((u) => new Set(u.versions.filter((v) => live(v) && v.span.from <= asOf).map((v) => v.span.from)).size >= 3);
+  const gone = act.units.find((u) => u.path[0]?.t === "art" && ["repealed", "voided"].includes(on(u)?.status ?? ""));
+  let hollow: SiteData["hollow"] = null;
+  for (const u of top) {
+    if (on(u)?.status !== "live" || on(u)?.text) continue;
+    const part = act.units.find((x) => x.parent === u.slug && on(x)?.status === "live" && (on(x)!.text ?? "").length > 40);
+    const text = part && /^[а-я0-9]{12,}/i.exec(squash(on(part)!.text!))?.[0].slice(0, 30);
+    if (text) {
+      hollow = { act: slug, slug: u.slug, text };
+      break;
+    }
+  }
+  return {
+    versions: many ? { act: slug, slug: many.slug } : null,
+    struck: gone ? { act: slug, slug: gone.slug, status: on(gone)!.status as "repealed" | "voided" } : null,
+    hollow,
+  };
+}
+
 export async function collect(): Promise<SiteData> {
   const index = await json<Index>("/api/v1/index.json");
   const list = async (tier: string) => (await json<{ findings: FindingItem[] }>(`/api/v1/findings?vid=kurirani&problemi=${tier}&limit=500`)).findings;
@@ -118,6 +150,7 @@ export async function collect(): Promise<SiteData> {
     }
   }
   if (!act || !provision) throw new Error("no curated act with a problem and a changed provision: the site has no usable data");
+  const problem = act.findings.find((f) => f.tier === "probable")!;
   const issues = act.timeline.filter((e) => e.dv.number && e.dv.date <= index.asOf);
   const issue = issues.at(-1)!.dv;
   const automatic = index.acts.filter((a) => a.curation === "automatic").sort((a, b) => b.health.findings.probable - a.health.findings.probable)[0];
@@ -136,6 +169,8 @@ export async function collect(): Promise<SiteData> {
     automatic: (automatic ?? curated[0]!).slug,
     largest: [...curated].sort((a, b) => size(b) - size(a))[0]!.slug,
     provision,
+    citing: { act: act.summary.slug, slug: problem.src.slug, finding: problem.id },
+    ...shapes(act, index.asOf),
     probable,
     signal,
     proven,

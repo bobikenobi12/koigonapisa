@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getTranslations } from "next-intl/server";
-import { CopyButton } from "./copy-button";
+import { Card } from "./ui/card";
+import { CopyButton } from "./ui/copy-button";
+import { TextLink } from "./ui/link";
 
 export interface CiteLine {
   label: string;
@@ -12,30 +14,28 @@ export interface CiteLine {
 
 /**
  * „Цитирайте“ (docs/DESIGN.md „Cite box“): what a lawyer, a journalist or an AI needs to cite a
- * finding or a provision, one fact per line, and the whole as plain text to copy.
+ * problem or a provision, one fact per line, and the whole as plain text to copy. `bare`: under a
+ * heading of the page's own, so without a second one.
  */
-export async function CiteBox({ lines, text, id = "cite", copy = true }: { lines: CiteLine[]; text: string; id?: string; /** Off where the page already has „Копирайте цитата“. */ copy?: boolean }) {
+export async function CiteBox({ lines, text, id = "cite", copy = true, bare }: { lines: CiteLine[]; text: string; id?: string; /** Off where the page already has „Копирайте цитата“. */ copy?: boolean; bare?: boolean }) {
   const t = await getTranslations("finding");
-  return (
-    <section id={id} aria-labelledby={`${id}-h`} className="ui-cite scroll-mt-20 p-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id={`${id}-h`} className="font-sans t-label font-medium text-text-primary">{t("citeTitle")}</h2>
-        {copy ? <CopyButton text={text} label={t("copyCitation")} done={t("copied")} failed={t("copyFailed")} /> : null}
-      </div>
-      <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[9rem_1fr]">
+  const body = (
+    <Card>
+      {bare && !copy ? null : (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          {bare ? null : <h2 id={`${id}-h`} className="text-item">{t("citeTitle")}</h2>}
+          {copy ? <CopyButton text={text} size="sm">{t("copyCitation")}</CopyButton> : null}
+        </div>
+      )}
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
         {lines.map((l) => (
           <div key={l.label} className="contents">
-            <dt className="font-sans t-meta text-text-tertiary sm:pt-[3px]">{l.label}</dt>
-            <dd className="min-w-0 break-words text-text-primary">
-              {l.href ? (
-                <a href={l.href} className="mc-link" rel="noopener">{l.value}</a>
-              ) : (
-                l.value
-              )}
-            </dd>
+            <dt className="text-small text-ink-2 max-sm:-mb-2">{l.label}</dt>
+            <dd className="min-w-0 break-words">{l.href ? <TextLink href={l.href}>{l.value}</TextLink> : l.value}</dd>
           </div>
         ))}
       </dl>
-    </section>
+    </Card>
   );
+  return bare ? body : <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-20">{body}</section>;
 }

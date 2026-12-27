@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { isIsoDate } from "@/lib/legal/timeline";
+import { MissingPage, missingMeta } from "@/components/missing-page";
+import { routeDay } from "@/lib/act-day";
 import { ProvisionPage, provisionMetadata } from "../../../[...path]/provision-page";
 
 /**
@@ -20,11 +20,13 @@ type Params = Promise<{ locale: string; slug: string; day: string; path: string[
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug, day, path } = await params;
-  return provisionMetadata(locale, slug, path, day);
+  const asked = routeDay(day);
+  return asked ? provisionMetadata(locale, slug, path, asked.day) : missingMeta(locale);
 }
 
 export default async function ProvisionDayPage({ params }: { params: Params }) {
   const { locale, slug, day, path } = await params;
-  if (!isIsoDate(day)) notFound();
-  return <ProvisionPage locale={locale} slug={slug} path={path} day={day} />;
+  const asked = routeDay(day);
+  if (!asked) return <MissingPage />;
+  return <ProvisionPage locale={locale} slug={slug} path={path} day={asked.day} badDay={asked.bad} />;
 }
