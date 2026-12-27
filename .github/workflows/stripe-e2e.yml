@@ -73,3 +73,20 @@ jobs:
           path: apps/web/e2e/.out/stripe
           include-hidden-files: true
           retention-days: 14
+      - name: The same pictures on a few small sheets
+        if: ${{ !cancelled() }}
+        run: |
+          command -v montage >/dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq imagemagick >/dev/null; }
+          cd apps/web/e2e/.out/stripe && mkdir -p /tmp/sheets
+          for s in desktop phone; do
+            tile=$([ $s = phone ] && echo 6x || echo 4x)
+            width=$([ $s = phone ] && echo 300 || echo 560)
+            ls *-$s.jpg >/dev/null 2>&1 && montage -label '%t' *-$s.jpg -tile $tile -geometry ${width}x+6+6 -quality 70 /tmp/sheets/$s.jpg
+          done
+          ls -lh /tmp/sheets
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: stripe-sheets
+          path: /tmp/sheets
+          retention-days: 14

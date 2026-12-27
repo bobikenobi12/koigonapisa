@@ -92,6 +92,13 @@ export async function createDonation(stripe: Stripe, d: DonationInput): Promise<
   const invoice = sub.latest_invoice;
   const secret = invoice && typeof invoice !== "string" ? invoice.confirmation_secret?.client_secret : undefined;
   if (!secret) throw new Error("subscription without a first invoice to pay");
+  // The form promises a receipt. Stripe sends one for a payment that names its address; without this
+  // the first month depends on a switch in the account (the next months still do: docs/DESIGN.md).
+  try {
+    await stripe.paymentIntents.update(secret.split("_secret_")[0]!, { receipt_email: d.email });
+  } catch (e) {
+    console.error(`donate: monthly receipt address not set: ${errorTag(e)}`);
+  }
   return { kind: "subscription", clientSecret: secret };
 }
 

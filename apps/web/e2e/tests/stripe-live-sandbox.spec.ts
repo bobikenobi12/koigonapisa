@@ -82,7 +82,7 @@ const test = base.extend<{ donor: Donor }>({
     }
     // leave nothing that charges again or waits to be paid
     for (const s of await donor.subscriptions()) if (s.status !== "canceled" && s.status !== "incomplete_expired") await api().subscriptions.cancel(s.id);
-    for (const pi of await donor.payments()) if (/^requires_/.test(pi.status)) await api().paymentIntents.cancel(pi.id);
+    for (const pi of await donor.payments()) if (/^requires_/.test(pi.status)) await api().paymentIntents.cancel(pi.id).catch(() => undefined); // an invoice's went with its subscription
   },
 });
 
@@ -293,6 +293,8 @@ for (const theme of ["light", "dark"] as const) {
       expect(sub!.items.data[0]!.price).toMatchObject({ unit_amount: 500, currency: "eur", recurring: { interval: "month" } });
       expect(sub!.default_payment_method, "the card is kept for next month").toBeTruthy();
 
+      expect((await donor.payments()).map((p) => [p.status, p.amount]), "the receipt has an address").toEqual([["succeeded", 500]]);
+
       await done(page).locator('a[href="/podkrepa/sprete"]').click();
       await page.waitForURL("**/podkrepa/sprete");
       await page.locator('main [name="email"]').fill(donor.email);
@@ -418,3 +420,82 @@ for (const theme of ["light", "dark"] as const) {
     });
   });
 }
+
+// how it goes on, whatever the colours
+
+test("stripe/again: a second donation is a new payment, in new card fields", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.good);
+  await give(page).click();
+  await expect(done(page)).toBeVisible(LONG);
+  await done(page).getByRole("button", { name: "Дарете отново" }).click();
+  await expect(fields(page).locator('[name="number"]')).toHaveValue("", LONG);
+  await expect(give(page)).toBeEnabled(LONG);
+  await page.locator('main [name="picked"][value="25"]').check();
+  await page.locator('main [name="email"]').fill(donor.email);
+  await fillCard(page, CARD.good);
+  await give(page).click();
+  await expect(done(page)).toContainText(/25\s€/, LONG);
+  expect((await donor.payments()).map((p) => [p.status, p.amount]).sort()).toEqual([["succeeded", 1000], ["succeeded", 2500]]);
+});
+
+test("stripe/other-amount: 12,50 € typed, after a reload", async ({ page, donor }) => {
+  await openForm(page);
+  await page.reload();
+  await fillForm(page, donor, CARD.good);
+  await page.locator('main [name="amount"]').fill("12,50");
+  await expect(give(page)).toHaveText(/12,50\s€/);
+  await give(page).click();
+  await expect(done(page)).toContainText(/12,50\s€/, LONG);
+  expect((await donor.payments()).map((p) => [p.status, p.amount])).toEqual([["succeeded", 1250]]);
+});
+
+test("stripe/lost: the confirmation never reached Stripe, and the same payment can be tried again", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.good);
+  await page.context().route(CONFIRM, (route) => route.abort("connectionreset"));
+  await give(page).click();
+  await expect(said(page)).toBeVisible(LONG);
+  console.log(`never reached: ${await said(page).textContent()}`);
+  await expect(give(page)).toBeEnabled();
+  await page.context().unroute(CONFIRM);
+  await give(page).click();
+  await expect(done(page)).toBeVisible(LONG);
+  expect((await donor.payments()).map((p) => p.status)).toEqual(["succeeded"]);
+});
+
+test("stripe/interrupted: a reload while the bank waits asks about that payment, not for a new one", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.secure);
+  await give(page).click();
+  await expect.poll(async () => Boolean(await bankFrame(page, "#test-source-authorize-3ds")), LONG).toBe(true);
+  await page.reload();
+  await hydrated(page);
+  const unknown = page.getByTestId("payment-unknown");
+  await expect(unknown).toBeVisible();
+  await expect(page.getByTestId("donate-form")).toHaveCount(0);
+  await unknown.getByRole("button").click();
+  await answerBank(page, "authorize");
+  await expect(done(page)).toBeVisible(LONG);
+  expect((await donor.payments()).map((p) => p.status)).toEqual(["succeeded"]);
+});
+
+test("stripe/secure-closed: the bank's page closed without an answer charges nothing", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.secure);
+  await give(page).click();
+  await expect.poll(async () => Boolean(await bankFrame(page, "#test-source-authorize-3ds")), LONG).toBe(true);
+  await page.waitForTimeout(1500);
+  const close = page.frames().map((f) => f.getByText(/^\s*отмяна\s*$/i));
+  for (const c of close) if (await c.first().isVisible().catch(() => false)) await c.first().click();
+  const end = said(page).or(page.getByTestId("payment-unknown"));
+  await expect(end).toBeVisible(LONG);
+  console.log(`closed: ${await end.textContent()}`);
+  await shot(page, "bank-closed", "light");
+  await expect(said(page), "nothing was paid, so the form is there to try again").toBeVisible();
+  expect((await donor.payments()).map((p) => p.amount_received)).toEqual([0]);
+});
+
+test("stripe/monthly-secure: a card that asks for confirmation, every month", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.secure, { plan: "monthly", euro: 5 });
+  await give(page).click();
+  await answerBank(page, "authorize");
+  await expect(done(page)).toBeVisible(LONG);
+  await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["active"]);
+});

@@ -31,7 +31,7 @@ vi.mock("stripe", () => {
   };
   class Stripe {
     static errors = { StripeError };
-    paymentIntents = { create: rec("pi", () => ({ id: "pi_1", client_secret: "pi_1_secret_a" })) };
+    paymentIntents = { create: rec("pi", () => ({ id: "pi_1", client_secret: "pi_1_secret_a" })), update: async (id: string, params: Record<string, unknown>) => void h.calls.push({ op: "pi.update", params: { id, ...params } }) };
     customers = { create: rec("cus", () => ({ id: "cus_1" })) };
     subscriptions = {
       create: rec("sub", () => ({ id: "sub_1", latest_invoice: { id: "in_1", confirmation_secret: { client_secret: "pi_2_secret_b", type: "payment_intent" } } })),
@@ -185,7 +185,9 @@ describe("POST /api/donate/intent", () => {
   it("creates the product once, then a customer and an incomplete monthly subscription", async () => {
     const r = await post({ ...ok, plan: "monthly", amount: "10" });
     expect(await r.json()).toEqual({ kind: "subscription", clientSecret: "pi_2_secret_b" });
-    expect(h.calls.map((c) => c.op)).toEqual(["product.get", "product.create", "cus", "sub"]);
+    expect(h.calls.map((c) => c.op)).toEqual(["product.get", "product.create", "cus", "sub", "pi.update"]);
+    // the first month's receipt goes to the donor whatever the account's e-mail switches say
+    expect(h.calls[4]!.params).toEqual({ id: "pi_2", receipt_email: "ivan@example.bg" });
     expect(h.calls[1]!.params).toMatchObject({ id: "koigonapisa-donation-monthly" });
     expect(h.calls[2]!.params).toMatchObject({ email: "ivan@example.bg" });
     expect(h.calls[3]!.params).toMatchObject({
@@ -197,7 +199,7 @@ describe("POST /api/donate/intent", () => {
     });
     h.calls.length = 0;
     await post({ ...ok, plan: "monthly", amount: "10" });
-    expect(h.calls.map((c) => c.op)).toEqual(["product.get", "cus", "sub"]);
+    expect(h.calls.map((c) => c.op)).toEqual(["product.get", "cus", "sub", "pi.update"]);
   });
 
   it("answers 502 when Stripe fails, and logs neither the e-mail nor Stripe's message", async () => {

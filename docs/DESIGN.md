@@ -508,6 +508,8 @@ Success shows inline; 3-D Secure or a redirect-based method returns to
 it leads to `/podkrepa`. Card data never reaches our server (PCI SAQ-A). The API
 checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
 logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
+The receipt: a one-off payment and the first monthly one carry `receipt_email`, so Stripe mails it in live
+mode; for the next months „Successful payments“ must be on in the Stripe account's customer e-mails.
 „Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
 
 Stopping a monthly donation is on the site too, never Stripe's hosted portal (`lib/donate-cancel.ts`):
