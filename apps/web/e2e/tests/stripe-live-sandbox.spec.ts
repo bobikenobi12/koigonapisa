@@ -27,6 +27,8 @@ const CARD = {
   secure: "4000002500003155",
   mistyped: "4242424242424241",
 };
+/** The runner's site under an https address that exists only in the test. */
+const HTTPS = "https://koigonapisa.test";
 const CONFIRM = /\/v1\/payment_intents\/(pi_\w+)\/confirm/;
 
 let client: Stripe | undefined;
@@ -73,6 +75,10 @@ const test = base.extend<{ donor: Donor }>({
       },
     };
     await provide(donor);
+    if (test.info().status !== test.info().expectedStatus) {
+      console.log(`stopped at ${new URL(page.url()).pathname}`);
+      await shot(page, `failed-${test.info().title.replace(/^stripe\/([\w-]+):.*/, "$1")}-${test.info().retry}`, "at-the-end").catch(() => undefined);
+    }
     // leave nothing that charges again or waits to be paid
     for (const s of await donor.subscriptions()) if (s.status !== "canceled" && s.status !== "incomplete_expired") await api().subscriptions.cancel(s.id);
     for (const pi of await donor.payments()) if (/^requires_/.test(pi.status)) await api().paymentIntents.cancel(pi.id);
@@ -81,8 +87,10 @@ const test = base.extend<{ donor: Donor }>({
 
 const size = () => test.info().project.name.replace("stripe-", "");
 async function shot(page: Page, name: string, theme: string) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400); // Stripe's frame takes its height a moment later
   mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: path.join(SHOTS, `${name}-${theme}-${size()}.jpg`), type: "jpeg", quality: 80, scale: "css", fullPage: true });
+  await page.screenshot({ path: path.join(SHOTS, `${name}-${theme}-${size()}.jpg`), type: "jpeg", quality: 85, animations: "disabled" });
 }
 
 const fields = (page: Page) => page.getByTestId("card-fields").locator("iframe").first().contentFrame();
@@ -90,8 +98,8 @@ const give = (page: Page) => page.getByTestId("donate-form").locator('button[typ
 /** The error in the form itself; what is wrong inside Stripe's fields is said in its frame. */
 const said = (page: Page) => page.getByTestId("donate-form").locator(".k-err");
 
-async function openForm(page: Page) {
-  await page.goto("/podkrepa");
+async function openForm(page: Page, site = "") {
+  await page.goto(`${site}/podkrepa`);
   await hydrated(page);
   await expect(fields(page).locator('[name="number"]')).toBeVisible({ timeout: 30_000 });
   await expect(give(page)).toBeEnabled({ timeout: 30_000 });
@@ -150,7 +158,6 @@ const looks = (l: Locator) =>
       background: c.backgroundColor,
       border: `${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`,
       radius: c.borderTopLeftRadius,
-      font: c.fontFamily.split(",")[0]!.replaceAll('"', ""),
       size: c.fontSize,
       weight: c.fontWeight,
       shadow: c.boxShadow,
@@ -183,28 +190,46 @@ for (const theme of ["light", "dark"] as const) {
     });
 
     test(`stripe/looks-${theme}: the card fields look like the site's own`, async ({ page }) => {
-      await openForm(page);
+      // Stripe's frame takes fonts from https only: the same site under such an address
+      await page.route(`${HTTPS}/**`, async (route, req) => {
+        const url = req.url().replace(HTTPS, BASE_URL);
+        await route.fulfill({ response: await route.fetch({ url, maxRedirects: 0 }) });
+      });
+      page.on("console", (m) => {
+        if (/font/i.test(m.text())) console.log(`browser: ${m.text().slice(0, 300)}`);
+      });
+      await openForm(page, HTTPS);
       const ours = page.locator('main [name="email"]');
       const theirs = fields(page).locator('[name="number"]');
       await shot(page, "form", theme);
       const compare = async (what: string, a: Locator, b: Locator, keys: (keyof Awaited<ReturnType<typeof looks>>)[]) => {
-        const [x, y] = [await looks(a), await looks(b)];
-        console.log(`${what} ${theme} ${size()}\n  ours   ${JSON.stringify(x)}\n  theirs ${JSON.stringify(y)}`);
-        for (const k of keys) expect.soft(y[k], `${what}: ${k}`).toBe(x[k]);
+        const pickOf = async (l: Locator) => {
+          const all = await looks(l);
+          return Object.fromEntries(keys.map((k) => [k, all[k]]));
+        };
+        // both fade from one state to the next
+        await page.waitForTimeout(400);
+        const want = await pickOf(a);
+        await expect.soft.poll(() => pickOf(b), what).toEqual(want);
       };
-      await compare("field", ours, theirs, ["color", "background", "border", "radius", "font", "size", "weight", "height"]);
-      await compare("label", page.locator('label.k-label', { hasText: "Имейл" }), fields(page).locator("label").first(), ["color", "font", "size", "weight"]);
-      expect.soft(await theirs.evaluate(() => document.fonts.check('600 15px "Sofia Sans"', "Жщ")), "Sofia Sans has come").toBe(true);
-
-      await theirs.click();
-      const ring = await looks(theirs);
-      await ours.focus();
-      const own = await ours.evaluate((el) => {
-        const c = getComputedStyle(el);
-        return { border: c.borderTopColor, width: c.outlineWidth };
+      await compare("field", ours, theirs, ["color", "background", "border", "radius", "size", "weight", "height"]);
+      await compare("label", page.locator("label.k-label", { hasText: "Имейл" }), fields(page).locator("label").first(), ["color", "size", "weight"]);
+      const faces = await theirs.evaluate(async (el) => {
+        await document.fonts.ready;
+        return { family: getComputedStyle(el).fontFamily, faces: [...document.fonts].map((f) => `${f.family} ${f.weight} ${f.status}`) };
       });
-      expect.soft(ring.border).toContain(own.border);
-      expect.soft(ring.shadow).toMatch(new RegExp(`0\\.45\\).* 0px 0px 0px ${own.width}`));
+      console.log(`fonts in the frame: ${JSON.stringify(faces)}`);
+      expect.soft(faces.family).toMatch(/^"?Sofia Sans/);
+      expect.soft(faces.faces.filter((f) => /Sofia Sans.* loaded$/.test(f)).length, "Sofia Sans has come").toBeGreaterThan(0);
+
+      await ours.focus();
+      const own = await ours.evaluate((el) => getComputedStyle(el).outlineWidth);
+      await expect.poll(async () => (await looks(ours)).border).not.toBe((await looks(theirs)).border);
+      const border = (await looks(ours)).border;
+      await theirs.click();
+      await expect.soft.poll(async () => (await looks(theirs)).border, "focus: border").toBe(border);
+      await expect.soft.poll(async () => (await looks(theirs)).shadow, "focus: ring").toMatch(new RegExp(`^rgba\\(.*0\\.45\\) 0px 0px 0px ${own}$`));
+      await shot(page, "form-focus", theme);
 
       await fillCard(page, CARD.mistyped);
       await ours.fill("не е адрес");
@@ -213,8 +238,10 @@ for (const theme of ["light", "dark"] as const) {
       await expect(error).toBeVisible();
       console.log(`mistyped number: ${await error.textContent()}`);
       await expect(said(page).first()).toBeVisible();
-      await compare("error", said(page).first(), error, ["color", "font", "size", "weight"]);
+      await compare("error", said(page).first(), error, ["color", "size", "weight"]);
       await compare("wrong field", ours, theirs, ["color", "border", "radius"]);
+      await theirs.hover();
+      await compare("wrong field under the pointer", ours, theirs, ["color", "border", "radius"]);
       await shot(page, "form-wrong", theme);
 
       // the reader changes the colours: the frame follows

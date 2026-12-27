@@ -43,6 +43,7 @@ export default defineConfig({
     // The browser itself in Bulgarian: `locale` alone leaves a date field as MM/DD/YYYY.
     { name: "shots", use: { ...desktop, launchOptions: { args: ["--lang=bg-BG"], env: { ...process.env, LANGUAGE: "bg", LANG: "bg_BG.UTF-8" } } }, testMatch: [/shots\.spec/], retries: 1 },
     // stripe-e2e.yml, never part of the suite: Stripe's own fields and sandbox. No traces: they would keep the payments' secrets.
-    ...([["stripe-desktop", desktop], ["stripe-phone", mobile]] as const).map(([name, use]) => ({ name, use: { ...use, trace: "off" as const, screenshot: "off" as const }, testMatch: [/stripe-live-sandbox\.spec/], timeout: 150_000 })),
+    // The windows hold the whole form, and the phone has one pixel per point: with more, Chromium misplaces clicks and pictures in frames of other sites.
+    ...([["stripe-desktop", { ...desktop, viewport: { width: 1440, height: 1300 } }], ["stripe-phone", { ...mobile, viewport: { width: 390, height: 1500 }, deviceScaleFactor: 1 }]] as const).map(([name, use]) => ({ name, use: { ...use, trace: "off" as const, screenshot: "off" as const }, testMatch: [/stripe-live-sandbox\.spec/], timeout: 150_000 })),
   ],
 });

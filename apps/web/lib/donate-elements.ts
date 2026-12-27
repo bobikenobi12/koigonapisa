@@ -34,6 +34,8 @@ export function alpha(hex: string, a: number): string {
  */
 export function cardAppearance(v: (token: string) => string): Appearance {
   const focus = v("--focus") || v("--blue");
+  const ring = `0 0 0 3px ${alpha(focus, 0.45)}`;
+  const wrong = { color: v("--ink"), border: `1px solid ${v("--red")}`, boxShadow: `inset 0 0 0 1px ${v("--red")}` };
   return {
     theme: "flat",
     disableAnimations: true,
@@ -49,16 +51,21 @@ export function cardAppearance(v: (token: string) => string): Appearance {
       colorDanger: v("--red"),
       borderRadius: "3px",
       spacingUnit: "4px",
+      gridRowSpacing: "16px",
+      gridColumnSpacing: "16px",
     },
     rules: {
       ".Input": { border: `1px solid ${v("--line")}`, boxShadow: "none", padding: "11px 12px" },
       ".Input:hover": { border: `1px solid ${v("--ink")}` },
-      ".Input:focus": { border: `1px solid ${focus}`, boxShadow: `0 0 0 3px ${alpha(focus, 0.45)}` },
-      ".Input--invalid": { color: v("--ink"), border: `1px solid ${v("--red")}`, boxShadow: `inset 0 0 0 1px ${v("--red")}` },
+      ".Input:focus": { border: `1px solid ${focus}`, boxShadow: ring },
+      ".Input--invalid": wrong,
+      // a tap leaves the pointer over the field: red stays red
+      ".Input--invalid:hover": wrong,
+      ".Input--invalid:focus": { ...wrong, boxShadow: `${wrong.boxShadow}, ${ring}` },
       ".Tab": { border: `1px solid ${v("--line")}`, boxShadow: "none" },
       ".Tab--selected": { border: `1px solid ${v("--ink")}`, boxShadow: `inset 0 0 0 1px ${v("--ink")}` },
-      ".Label": { fontSize: "15px", fontWeight: "600", color: v("--ink") },
-      ".Error": { fontSize: "15px", fontWeight: "550", color: v("--red") },
+      ".Label": { fontSize: "15px", lineHeight: "1.42", marginBottom: "6px", fontWeight: "600", color: v("--ink") },
+      ".Error": { fontSize: "15px", lineHeight: "1.35", marginTop: "6px", fontWeight: "550", color: v("--red") },
     },
   };
 }
