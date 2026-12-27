@@ -6,13 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import { reasonOf, type ErrorReason } from "@/components/ui/error-state";
 import type { EngineResult } from "@/lib/search-engine";
-import type { SearchHit } from "@/lib/search";
 
-/** A hit; `via` is the law's phrase that found it when it does not say what was typed. */
-export type Hit = SearchHit & { problems?: number; via?: string };
-
-/** What /api/v1/search?mode=instant answers (lib/search-engine.ts). The last two are not sent by every version. */
-export type InstantResult = Omit<EngineResult, "hits"> & { hits: Hit[]; alsoHits?: Hit[]; later?: { act: string; short: string; from: string }[] };
+/** What /api/v1/search?mode=instant answers (lib/search-engine.ts). */
+export type InstantResult = EngineResult;
 
 export interface Failure {
   reason: ErrorReason;

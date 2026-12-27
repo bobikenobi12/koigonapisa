@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { fold } from "@/lib/search-text";
-import type { SearchOption } from "./search/search-options";
+import type { SearchOption } from "./search/options";
 import { SearchPanel, hasNews } from "./search/search-panel";
 import { useSearchBox } from "./search/use-search-box";
 import { IconButton } from "./ui/button";

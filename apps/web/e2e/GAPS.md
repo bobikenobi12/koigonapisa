@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**55 open.**
+**45 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -23,14 +23,12 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Decree report | 5 |
 | Every page | 1 |
 | Forum | 3 |
-| Home | 5 |
 | Lawyer: check a problem | 2 |
 | Lists: filters | 9 |
 | Problem | 3 |
 | Profile dialog | 4 |
 | Provision | 2 |
 | Review queue | 3 |
-| Search dialog | 5 |
 | Support | 3 |
 
 ## About
@@ -76,14 +74,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `accounts/thread.double`: no pending state: a double click posts twice
 - [ ] `accounts/reply.double`: no pending state: a double click posts twice
 
-## Home
-
-- [ ] `states/search-home.500`: a failed search looks like no results: no message
-- [ ] `states/search-home.offline`: a failed search looks like no results: no message
-- [ ] `states/search-home.429`: does not say when to search again (Retry-After)
-- [ ] `states/search-home.slow`: nothing visible while the answer is on its way
-- [ ] `states/search-submit.double`: the search button opens the results twice on a double click
-
 ## Lawyer: check a problem
 
 - [ ] `smoke/lawyers-verify`: the page has no h1
@@ -124,14 +114,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/review.500`: a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)
 - [ ] `states/review.offline`: a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)
 - [ ] `a11y/review-one`: dt/dd two divs deep in a dl; aria-controls names an element that is not there
-
-## Search dialog
-
-- [ ] `states/search-dialog.500`: a failed search looks like no results: no message
-- [ ] `states/search-dialog.offline`: a failed search looks like no results: no message
-- [ ] `states/search-dialog.429`: does not say when to search again (Retry-After)
-- [ ] `states/search-dialog.slow`: nothing visible while the answer is on its way
-- [ ] `a11y/search-dialog`: the „Esc“ and shortcut keys are labelled with other words than they show
 
 ## Support
 

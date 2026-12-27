@@ -24,7 +24,7 @@ export function Marked({ text, marks }: { text: string; marks?: [number, number]
  * „чл. 45 ЗЗД“ in a result. Where the act's title is not at hand (the answers to the search box do
  * not carry it) the words are spelled out and the act stays „ЗЗД“.
  */
-export function HitName({ label, short, title }: { label: string; short: string; title?: string }) {
+export function HitName({ label, short, title }: { label: string; short: string; title?: string | undefined }) {
   const bare = bareLabel(label, short);
   return <Words short={`${bare} ${short}`} full={title ? fullCitation(label, { short, title }) : `${citeWords(bare)} от ${short}`} />;
 }

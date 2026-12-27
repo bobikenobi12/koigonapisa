@@ -50,15 +50,20 @@ export function searchHref(q: string, filters: SearchFilters = NO_FILTERS, page 
   return `${RESULTS}?${s.toString().replace(/%2C/g, ",")}`;
 }
 
-/** The query without the act's abbreviation it was limited to, or undefined when it was not named that way. */
-export function withoutAct(q: string, short: string): string | undefined {
-  const words = q.trim().split(/\s+/);
-  const low = short.toLocaleLowerCase("bg");
-  const rest = words.filter((w) => w.toLocaleLowerCase("bg") !== low);
-  if (rest.length === words.length || !rest.length) return undefined;
-  // „давност в ЗЗД“: the preposition goes with the name
-  if (/^(?:в|във|от|на|по)$/iu.test(rest.at(-1)!)) rest.pop();
-  return rest.join(" ") || undefined;
+/**
+ * The query without the act it was limited to („ЗДвП глоба“, „неустойка Търговски закон“); undefined
+ * when the act was named in a way that cannot be cut out.
+ */
+export function withoutAct(q: string, act: { short: string; title: string }): string | undefined {
+  const low = q.toLocaleLowerCase("bg");
+  for (const name of [act.title, act.short].map((s) => s.toLocaleLowerCase("bg"))) {
+    const start = low.startsWith(`${name} `);
+    if (!start && !low.endsWith(` ${name}`)) continue;
+    const rest = (start ? q.slice(name.length) : q.slice(0, -name.length)).trim();
+    // „давност в ЗЗД“: the preposition goes with the name
+    return rest.replace(/[\s,]+(?:в|във|от|на|по|съгласно|според)$/iu, "") || undefined;
+  }
+  return undefined;
 }
 
 const onDay = (href: string, day?: string) => (day ? `${href}?den=${day}` : href);

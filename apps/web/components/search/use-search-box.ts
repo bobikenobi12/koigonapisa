@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { NO_FILTERS, QUERY_LENGTH, searchHref, type SearchFilters } from "./address";
-import { optionsOf, type SearchOption } from "./search-options";
+import { optionsOf, type SearchOption } from "./options";
 import { useGoing } from "./search-frame";
 import { clearRecentSearches, recentSearches, rememberSearch, useInstantSearch, type Instant } from "./use-search";
 

@@ -9,7 +9,8 @@ import { ErrorState } from "@/components/ui/error-state";
 import { TextLink } from "@/components/ui/link";
 import { Busy, SkeletonBlock } from "@/components/ui/states";
 import { formatDate } from "@/lib/format";
-import { OptionList, type OptionGroup } from "./search-options";
+import type { OptionGroup } from "./options";
+import { OptionList } from "./search-options";
 import type { SearchBox } from "./use-search-box";
 
 /** Whether the panel has anything to say now; until then it stays closed. */

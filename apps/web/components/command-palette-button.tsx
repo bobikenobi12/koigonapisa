@@ -28,6 +28,8 @@ export function PaletteButton({ places, labels }: { places: { href: string; labe
   const load = () => import("./command-palette").then((m) => setPalette(() => m.CommandPalette));
   const show = () => {
     setOpen(true);
+    // a whole load: the code is missing because the site has a newer version, or the network has gone
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     if (!Palette) load().catch(() => window.location.assign("/tarsene"));
   };
   const early = () => {
