@@ -582,6 +582,33 @@ def pre2003(
                f"{rd.fx.client.requests_sent} requests, {time.monotonic() - t0:.0f} s")  # fmt: skip
 
 
+@app.command("pdf-sweep")
+def pdf_sweep(
+    *,
+    issues_file: Annotated[Path, typer.Option("--issues")],
+    out: Annotated[Path, typer.Option()],
+    texts: Annotated[Path, typer.Option()],
+    data: Data = Path("data"),
+    manifest: Annotated[Path, typer.Option()] = Path("../data/bulk/pre2003.json"),
+    interval: Annotated[float, typer.Option()] = 2.5,
+    budget_min: Annotated[float, typer.Option()] = 300,
+) -> None:
+    """Every law promulgated from 1989 to 2002, off the issue PDFs (bulk.sweep): the
+    candidates the census cannot see."""
+    from murtvi.bulk import pre2003 as pre  # noqa: PLC0415
+    from murtvi.bulk import sweep as sweep_mod  # noqa: PLC0415
+    from murtvi.parse.dvpdf import issue_text  # noqa: PLC0415
+
+    issues = issues_mod.load(issues_file)
+    fx = _fetcher(data, interval)
+    fx.refetch_missing = True
+    rd = pre.Reader(fx, issues, text_of=issue_text, log=typer.echo,
+                    known=pre.known_files(manifest))  # fmt: skip
+    stats = sweep_mod.sweep(rd, sorted(issues, key=lambda i: i.date), out, texts,
+                            text_of=issue_text, budget_s=budget_min * 60, log=typer.echo)  # fmt: skip
+    typer.echo(f"{stats}; {fx.client.requests_sent} requests")
+
+
 @app.command("regs-pre2003")
 def regs_pre2003(
     *,

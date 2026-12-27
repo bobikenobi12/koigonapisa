@@ -25,6 +25,11 @@
 #            the подзаконови актове it names with a history note. Continue with regs_run.
 #   gh workflow run bulk.yml -f ref=regs-wave1 -f job=regs-index -f from_run=<crawl> -f regs_run=<regs run>
 #
+# pdf-sweep — every issue PDF of 1989 – 2002 read once (bulk.sweep): the laws promulgated, named
+#            and repealed then, the candidates the census cannot see. Continue a sweep that ran
+#            out of <budget> with regs_run=<its run id>.
+#   gh workflow run bulk.yml -f ref=<branch> -f job=pdf-sweep -f from_run=<crawl run id>
+#
 # workflow_dispatch needs the file on the default branch. Until it is merged, a run on the
 # bulk-ingest branch is requested by committing .github/bulk-request.json there, with the
 # same keys as the inputs ({"job": "crawl", "from_run": "", …}), plus "fresh": true to index
@@ -44,7 +49,7 @@ on:
         description: What to run
         required: true
         type: choice
-        options: [crawl, analyse, dryrun, regs, regs-index]
+        options: [crawl, analyse, dryrun, regs, regs-index, pdf-sweep]
       from_run:
         description: "Run id whose bulk-index and bulk-raw artifacts to start from"
         required: false
@@ -260,6 +265,65 @@ jobs:
         with:
           name: bulk-regs-raw
           path: bulkwork/data
+          retention-days: 30
+
+  pdf-sweep:
+    needs: params
+    if: needs.params.outputs.job == 'pdf-sweep'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency:
+      group: bulk-crawl
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.params.outputs.ref }}
+          sparse-checkout: |
+            pipeline
+            data/registry
+            data/bulk
+            packages/schema
+      - uses: astral-sh/setup-uv@v5
+      - name: poppler (pdftotext), tesseract (OCR of scans), qpdf
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils qpdf tesseract-ocr tesseract-ocr-bul > /dev/null
+      - name: The crawl's index (issue list)
+        uses: actions/download-artifact@v4
+        with:
+          name: bulk-index
+          path: bulkwork/index
+          run-id: ${{ needs.params.outputs.from_run }}
+          github-token: ${{ github.token }}
+      - name: An earlier sweep
+        if: needs.params.outputs.regs_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: pdf-sweep
+          path: bulkwork/sweep
+          run-id: ${{ needs.params.outputs.regs_run }}
+          github-token: ${{ github.token }}
+      - name: Read every issue PDF of 1989 – 2002
+        working-directory: pipeline
+        run: |
+          set -o pipefail
+          mkdir -p "$W/sweep" "$W/data"
+          uv run python -m murtvi.bulk pdf-sweep --issues "$W/index/issues.jsonl" --out "$W/sweep/issues.jsonl" \
+            --texts "$W/texts" --data "$W/data" --budget-min "${{ needs.params.outputs.budget }}" \
+            --interval "${{ needs.params.outputs.interval }}" 2>&1 | grep -v '^cached' | tee "$W/sweep/sweep.log"
+          { echo '```'; tail -5 "$W/sweep/sweep.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-sweep
+          path: bulkwork/sweep
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-sweep-texts
+          path: bulkwork/texts
           retention-days: 30
 
   analyse:
