@@ -20,7 +20,7 @@ import { prerenderedFindings } from "@/lib/render-budget";
 import { findReference, getAct, getAllFindings, getFinding, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
 import { findingMarkdown, findingUrl } from "@/lib/markdown";
-import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { SITE_HOST, SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, claimLd } from "@/lib/jsonld";
 import { buildDossier } from "@/lib/lawyer-dossier";
 import { opinionsFor } from "@/lib/opinions";
@@ -101,7 +101,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     f.brokenSince ? `${t("citeBroken")}: ${formatDate(f.brokenSince.date, lang)}${f.brokenSince.cause?.dv ? `, ${formatDv(f.brokenSince.cause.dv, lang)}` : ""}.` : null,
     dvAnchor ? `${t("citeDv")}: ${dvAnchor.url}` : null,
     theorem ? `${t("citeLean")}: ${theorem}` : null,
-    `${SITE_NAME}, ${t("citeAsOf").toLowerCase()} ${formatDate(f.asOf, lang)}: ${findingUrl(lang, f.id)}`,
+    `${SITE_HOST}, ${t("citeAsOf").toLowerCase()} ${formatDate(f.asOf, lang)}: ${findingUrl(lang, f.id)}`,
   ]
     .filter(Boolean)
     .join("\n");
