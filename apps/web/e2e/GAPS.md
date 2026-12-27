@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**54 open.**
+**53 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -23,7 +23,7 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Decree report | 5 |
 | Every page | 1 |
 | Forum | 3 |
-| Home | 6 |
+| Home | 5 |
 | Lists: filters | 9 |
 | Problem | 3 |
 | Profile dialog | 4 |
@@ -81,7 +81,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/search-home.offline`: a failed search looks like no results: no message
 - [ ] `states/search-home.429`: does not say when to search again (Retry-After)
 - [ ] `states/search-home.slow`: nothing visible while the answer is on its way
-- [ ] `home/map-references`: the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)
 - [ ] `states/search-submit.double`: the search button opens the results twice on a double click
 
 ## Lists: filters

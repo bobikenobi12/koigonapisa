@@ -20,7 +20,6 @@ export const GAPS: Record<string, Gap> = {
   "states/search-home.offline": { page: "Home", reason: "a failed search looks like no results: no message" },
   "states/search-home.429": { page: "Home", reason: "does not say when to search again (Retry-After)" },
   "states/search-home.slow": { page: "Home", reason: "nothing visible while the answer is on its way" },
-  "home/map-references": { page: "Home", reason: "the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)" },
   "states/search-dialog.500": { page: "Search dialog", reason: "a failed search looks like no results: no message" },
   "states/search-dialog.offline": { page: "Search dialog", reason: "a failed search looks like no results: no message" },
   "states/search-dialog.429": { page: "Search dialog", reason: "does not say when to search again (Retry-After)" },
