@@ -19,7 +19,7 @@ vi.mock("next/headers", () => ({
   }),
   headers: async () => new Headers({ "x-forwarded-for": ip ?? `10.3.${Math.floor(++n / 250)}.${n % 250}` }),
 }));
-vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: {}, decisionFor: () => ({ status: "open", confirm: [], dispute: [], unclear: [], counted: [] }) }));
+vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: {}, VERDICTS: [] }));
 vi.mock("@/lib/data", () => ({
   getFinding: (id: string) => (id === "f-1" ? { id: "f-1", kind: "repealed", tgt: { act: "a", slug: "s" }, src: { act: "a", slug: "s" }, asOf: "2026-01-01" } : undefined),
   getAct: () => undefined,

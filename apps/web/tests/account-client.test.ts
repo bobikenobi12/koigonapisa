@@ -16,7 +16,7 @@ const jar = new Map<string, string>();
 let n = 0;
 let ip: string | undefined;
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: {} }));
+vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: {}, VERDICTS: [] }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (k: string) => (jar.has(k) ? { value: jar.get(k)! } : undefined),

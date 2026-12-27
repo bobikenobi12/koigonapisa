@@ -25,12 +25,26 @@ What else a query says (`lib/search-query.ts`, read before anything is searched)
 
 | Field | What | Examples |
 |---|---|---|
-| `day` | a day beside an act or a citation: the links open the text of that day. A year or a month alone is its last day; next to plain words it stays a word | „здвп към 2015“, „чл. 5 здвп 01.02.2015“ |
+| `day` | a day beside an act or a citation: the links open the text of that day. A year or a month alone is its last day. Beside plain words only „към“, „в сила“ and „в редакция“ make it a day: then the texts in force on it are searched, and `later` names the acts whose texts here start after it | „здвп към 2015“, „чл. 5 здвп 01.02.2015“, „данъчен кредит към 1.1.2012“ |
 | `issue` | an issue of Държавен вестник, with the acts it changed | „ДВ бр. 55 от 2026“, „дв 55/2026“ |
 | `layout` + `understood` | typed with the other keyboard layout on (BDS, phonetic, both ways). Taken only when the query as typed has few words of the corpus and the other reading nearly only such | „kewijfxud“ → „неустойка“ |
 | `outside` | an act asked for that the corpus does not have (`not-covered`), or has held back (`held-back`, from `index.heldBack`). No other act with the same letters is opened for it | „чл. 79 ЗС“ |
 | `provisions` without `jump` | an article with no act: in the acts that have it, the codes first | „чл. 45“ |
-| `also` | the law's words searched besides an everyday one | „шофьорска книжка“ → „свидетелство за управление“ |
+| `also` | the law's words searched besides a standard or professional one | „шофьорска книжка“ → „свидетелство за управление“, „цесия“ → „прехвърли своето вземане“ |
+| `via` on a hit, `alsoHits` | the hit was found only by the law's words; the best three of those, when the first hits all say what was typed | „заплата“ → КТ чл. 270, by „трудово възнаграждение“ |
+| `within` | one act, by its abbreviation or its full name, at the start or the end | „давност в ЗЗД“, „неустойка Търговски закон“ |
+
+Quotes and operators (`readSyntax`):
+
+| Typed | Means |
+|---|---|
+| „добри нрави“, "добри нрави" | these words side by side (in any inflection); several pairs, all of them. Every provision with the words is read, not only the best ranked |
+| "неустойка" | this word: no synonym, no completion, no spelling |
+| наем ИЛИ аренда, OR, \| | either |
+| кражба -взлом, НЕ взлом, NOT взлом | articles without the word |
+| цесия И длъжник, AND, + | both, which is what a query means anyway |
+
+The operators are capitals, so that „или“ and „не“ in a sentence stay words.
 
 An address of this site or a problem's id opens it.
 
@@ -42,25 +56,25 @@ ended with the act's abbreviation), `top` (`jump`, `act`, `issue` or `finding`: 
   (`lib/legal/citation.ts`) reads, then checked against the act's units: when the act has no such
   provision the jump goes to the closest one above it, with `exact: false`. A § without its zone
   finds the one § the act has under that number. The act words go through the act matcher, so
-  nicknames and typos work in citations too. `/tarsene` redirects an exact citation to the
+  nicknames and typos work in citations too. Of „т. 1 и 3“, „ал. 1 – 3“, „чл. 45 и сл.“ the first is
+  opened; „изр.“, „предл.“ and „пр. 1“ are read over; „78/3 ГПК“ is ал. 3; „чл. 29б“ where there is
+  none goes to чл. 29. `/tarsene` redirects an exact citation to the
   provision.
 - **Normalisation** (`lib/search-text.ts`): lower case, accents off („ѝ“ → „и“; „й“ stays), the
   Cyrillic look-alikes the ДВ prints inside Latin words, and Latin → Cyrillic by the streamlined
   system read backwards plus the usual informal spellings („j“ ж, „4“ ч, „w“ в, „y“ ъ or й).
   A Latin word is searched both as written (Latin terms in the texts: „IBAN“) and transliterated.
 - **Stemming**: Savoy's light stemmer for Bulgarian (articles, plurals, final vowels, the mobile
-  ъ/е), unchanged from #43, applied to the texts and to the query.
+  ъ/е), applied to the texts and to the query; „търговец“ and „търговци“, „лице“ and „лица“, „съдебен“
+  and „съдебния“ meet. A word the texts do not have is searched by the word it is made of
+  (`derivedFrom`: „клеветник“ → „клевета“).
 - **Typos**: a word with no exact term gets the terms within its edit distance (Damerau, one typo
   up to 7 letters, two above; transliteration pairs а/ъ, у/ъ, ж/й, и/й cost nothing), searched
   in buckets by first and by second letter, so a typo in either is found.
 - **As you type** (`mode=instant`): the last word also matches every term it starts (the 12
   commonest).
-- **The dictionary** (`data/search-lexicon.json`, read by `lib/search-lexicon.ts`): what people say →
-  what the law says, 179 entries. `from` (matched by stem, the longest first), `to` (phrases of the
-  law searched besides it), `acts` (ranked higher), `pin` (provisions put first although their text
-  does not have the words, for short queries only). `core` lists the codes and laws most asked for, `outside`
-  the acts the corpus does not have. Edited by hand; `tests/search-lexicon.test.ts` checks
-  that every act and pin exists and is in force and that the corpus uses the words of every `to`.
+- **The dictionary** (`data/search-lexicon.json`, read by `lib/search-lexicon.ts`): the words lawyers and
+  people use → the words of the law, 170 entries. See „The dictionary“ below.
 - **Ranking** (`lib/search-rank.ts`): an article is read as a whole. A query becomes concepts (a word
   with its forms and typos, or a dictionary entry with its alternatives); an article must cover
   enough of them together with its chapter's headings and its act's title, so „глоба“ in ал. 1 and
@@ -70,11 +84,38 @@ ended with the act's abbreviation), `top` (`jump`, `act`, `issue` or `finding`: 
   transitional provisions, annexes and headings. „Закон“, „кодекс“ and the like are not searched
   beside other words. Of a provision's versions, the one that says a word
   most counts, so ten amendments do not make it ten times more relevant. The first 80 are re-read
-  for words side by side and for headings that say the query. Quotation marks ask for the words side
-  by side. When nothing covers the whole query the closest come, marked `partial`. The weights (`T`)
+  for words side by side and for headings that say the query. A chapter whose heading
+  is the question („Подкуп“) puts its first articles forward even where they do not repeat its words,
+  the first the most; so does an act whose title is the question. A text that starts by defining the
+  words asked for („Данъчен кредит е …“) and a number with its unit („20 на сто“) count more. When nothing covers the whole query the closest come, marked `partial`. The weights (`T`)
   are set by hand: tuning them on the open queries of the evaluation set raised those and lowered
   the holdout. Acts are ranked as before: abbreviation exactly
   (100), slug, abbreviation prefix, one typo (88), among a few words (86), title or nickname (50–80).
+
+## The dictionary
+
+The readers are mostly lawyers, and nobody reviews the list by hand, so it holds only what the acts
+themselves can prove. An entry has `from` (matched by stem, the longest first), `to` (phrases of the
+law searched besides it), `source` (the provisions, `act/slug`, where a phrase of `to` stands word for
+word; their acts rank higher) and `basis`: `law` (the act has both words), `abbreviation` (НП, АУАН, УПИ,
+ОВОС), `usage` (the standard word, „шофьорска книжка“, or the professional one, „цесия“, „Павлов иск“)
+or `pin`. `tests/search-lexicon.test.ts` reads every source in the certified export: it must exist, be in
+force and say the phrase. An amendment that changes the law's words fails the test, and the entry is
+then brought in line. No slang, no regional words, no guesses, and no word that has another meaning in
+the law.
+
+**What was typed comes first.** A hit that says every word of the query is always before one found
+through the dictionary, however well that one scores. A dictionary hit carries `via`, the phrase that
+found it.
+
+**Three pins** remain, provisions put first because the data keeps them from being found: ЗАНН чл. 82
+and чл. 34 (давност; their text is missing in the export) and чл. 59 (обжалване на наказателно
+постановление; it says „актовете по чл. 58д“ and the export has it under no chapter). Remove each when
+the data has it.
+
+`core` lists the codes and laws most cited, `outside` acts people ask for that the corpus may not have;
+one that it has by now is skipped. Abbreviations in use that are not the corpus's own („ЗДС“, „ЗАПСП“,
+„ЗКНВП“) are in `ABBREVIATIONS` (`lib/search-acts.ts`), the act usually meant first.
 
 ## The index
 
@@ -83,7 +124,7 @@ cache (`lib/data.ts`, docs/RENDERING.md): `next build` writes it into `MURTVI_CA
 Dockerfile ships that directory in the image, so a new container answers its first query without
 reading an act. Files (`lib/search-disk.ts`): `terms.json` (the sorted vocabulary, each term's
 postings range, document count and commonest written form), `postings.bin` (doc id, weight
-pairs), `lengths.bin`, `docs.bin` + `offsets.bin` (what a hit shows, every text it had) `meta.bin` + `meta.json` (each
+pairs), `lengths.bin`, `docs.bin` + `offsets.bin` (what a hit shows, every text it had and when), `meta.bin` + `meta.json` (each
 provision's parent, article, whether it is in force and how often it is cited) and
 `units/<act>.json` (each act's units in document order, for citations).
 
@@ -156,39 +197,101 @@ On the site's one vCPU expect about twice that.
 ## Quality: the evaluation set
 
 The golden set says what must never break; `apps/web/tests/fixtures/search-eval.json` says how good
-the search is: 583 queries of 18 kinds, each with the article, act or answer it should find and why
+the search is: 854 queries of 22 kinds, each with the article, act or answer it should find and why
 (checked against the corpus). A topic query passes when an expected article is among the first five
-different articles. `tests/search-eval.test.ts` runs them on the certified export and fails when a
-kind falls under its floor (`FLOOR`); a floor is raised when the engine improves and never lowered.
+different articles, or in `alsoHits`, which is shown beside them. `tests/search-eval.test.ts` runs them on the certified export and fails when a
+kind falls under its floor (`FLOOR`); a floor is raised when the engine improves and lowered only knowingly, with the reason beside it.
 A third of the queries are a holdout: tune on the others, look only at the holdout's rate.
 `node bench/search-eval.ts <site> <cache dir>` (through jiti) asks a running site instead.
 
-
-On the certified export (380 acts, run
-[52093489020](https://github.com/bobikenobi12/koigonapisa/actions/runs/52093489020)) against the
-engine before it (production, 27 December 2026, the same queries and export):
+On the certified export (380 acts), the same 854 queries against the engine before the lawyer-first
+work ([52100323657](https://github.com/bobikenobi12/koigonapisa/actions/runs/52100323657)) and now
+([52101681353](https://github.com/bobikenobi12/koigonapisa/actions/runs/52101681353)):
 
 | Kind | Queries | Before | Now |
 |---|---|---|---|
-| topic („срок за обжалване …“) | 174 | 39% | 78% |
-| question | 20 | 20% | 65% |
-| everyday words | 78 | 19% | 79% |
-| typo, inflection, transliteration | 60 | 40% | 87% |
-| wrong keyboard layout | 21 | 0% | 95% |
-| citation, with and without an act | 65 | 52% | 98% |
-| act by name | 72 | 85% | 97% |
-| all | 583 | 44% | 87% |
-| the holdout alone | 203 | 40% | 84% |
+| citation | 150 | 86% | 99% |
+| citation without an act | 8 | 100% | 100% |
+| act by name or abbreviation | 90 | 84% | 100% |
+| phrase in quotes | 17 | 100% | 100% |
+| ДВ issue | 13 | 85% | 100% |
+| professional term | 117 | 62% | 69% |
+| quotes with operators | 10 | 50% | 90% |
+| inside one act | 15 | 93% | 100% |
+| words in force on a day | 5 | 0% | 80% |
+| number with its unit | 10 | 80% | 90% |
+| topic („срок за обжалване …“) | 174 | 78% | 78% |
+| question | 20 | 65% | 70% |
+| everyday words | 78 | 80% | 71% |
+| typo | 16 | 81% | 81% |
+| inflection | 11 | 91% | 100% |
+| transliteration | 33 | 88% | 91% |
+| wrong keyboard layout | 21 | 95% | 86% |
+| all | 854 | 81% | 86% |
+| the holdout alone | 299 | 77% | 83% |
 
-The golden set passes, p50 12 ms and p95 58 ms on the runner. The queries were written by the author of the engine, not taken from what visitors type. Still weak: broad
-topics where the main article does not say the topic („данъчен кредит“, „предварителен договор за
-имот“), and long questions.
+Everyday words and the wrong layout (whose queries use such words) lost on purpose: the slang and the
+entries no act proves are out of the dictionary. Their floors were lowered that once. A topic query now
+also passes through `alsoHits`, which the engine before did not have.
+
+The golden set passes, p50 15 ms and p95 63 ms on the runner. The queries were written by the author
+of the engine, not taken from what visitors type; the log below is to change that. Still weak: topics
+whose main article does not say the topic („предварителен договор за имот“, „регистрация на марка“),
+long questions („кога трябва да ми платят заплатата“), and terms of doctrine the codes do not use
+(„установителен иск“, „солидарна отговорност“).
+
+The same test prints the articles in force without a word of text in any version (90 on that export:
+КТК 33, ЗАНН 20, ЗОСИ 17 and others). No search can find those.
+
+## The log
+
+What people search and do not find is the best list of what to improve. The log is off unless
+`SEARCH_LOG=on` and a place for it are set.
+
+**What is counted** (`lib/search-log.ts`): a finished search, the first page of `/tarsene` or of
+`/api/v1/search` without `mode=instant`. Never the box while someone types, and never the text of a
+checked decree or citation (`/api/v1/check*`): those pages promise that nothing is kept, and their code
+does not call the log.
+
+**What is kept**: one JSON file a day with the number of searches that found something, found only some
+of the words, or found nothing; which act or article came first; and the words of the last two kinds,
+with how many times each. No address, browser, cookie, session, account or hour: a count is
+only of a day. The words are kept folded, at most 80 characters (a longer text is only counted), after
+`maskQuery` (`lib/search-log-mask.ts`) replaces e-mail and web addresses, streets, dates, number plates,
+numbers of five digits or more (ЕГН, ЛНЧ, ЕИК, telephones, accounts), names after „г-н“, „г-жа“, „адв.“
+and the like, and names by their capitals or surname ending when the acts do not have the word. A query that is only
+such things is not kept. A mask is not a proof: a surname that is also a word of the law can pass, which
+is why the file is private and short-lived.
+
+**Where**: a private GitHub repository used for nothing else, written through the same code as the
+accounts (`lib/store.ts`): counts are kept in memory and added to `searchlog/YYYY-MM-DD.json` every 15
+minutes; several replicas add up, and a write that meets another is repeated. A restart loses at most
+the last 15 minutes. At most 2000 different queries a day. The accounts repository is refused.
+
+**Retention**: 90 days. `.github/workflows/search-log.yml` (Mondays) deletes older days and replaces the
+repository's history with one commit, so they are gone from it too.
+
+**What it gives**: the same workflow runs `scripts/search-log-report.py`, which writes `report.md` (what
+found nothing, what found only some words) and `eval-candidates.json` (cases for the evaluation set,
+asked at least twice; a person adds the expected article) into the private repository. Nothing of a query
+is printed in the public workflow log.
+
+| Setting | Where | Value |
+|---|---|---|
+| `SEARCH_LOG` | container app | `on`; anything else is off |
+| `SEARCH_LOG_REPO` | container app; repository variable of the same name | `owner/name` of the private repository |
+| `SEARCH_LOG_TOKEN` | container app secret; Actions secret of the same name | fine-grained token, Contents read and write on that repository alone |
+| `SEARCH_LOG_DIR` | tests, local runs | a folder instead of the repository |
+
+The privacy notice („Личните ви данни“, `messages/bg.json`) says all this in three sentences. Change both
+together.
 
 ## API
 
 `GET /api/v1/search?q=…&limit=20&offset=0` (or `&page=`), `&mode=instant` for as-you-type. Rate
 limit 120 a minute per client. Filters of the hits: `act` and `kind` (repeat or commas),
-`status=in-force|historic`, `problems=1`; `group=article` gives one hit per article with `more`, and
+`status=in-force|historic`, `problems=1`; `den=YYYY-MM-DD` (the texts in force on that day);
+`group=article` gives one hit per article with `more`, and
 `inActs` the acts with most hits. A `page` past the last is the last (`page`, `pages` in the answer).
 A hit whose words are not in today's text links to a day they were in force (`?den=`). Every item carries a `url`. Described in `/api/openapi.json` and
 `/llms.txt`. Example: `/api/v1/search?q=189з+здвп`.
@@ -204,3 +307,6 @@ A hit whose words are not in today's text links to a day they were in force (`?d
 - `/tarsene?q=&page=`: the groups, then the text hits with highlighted words, 20 a page; an
   empty result says so, offers the suggestion and a few examples. `str` (the old page parameter)
   is still read.
+- Hits with `via` belong under „Търсихме и: „…““, after the others; `alsoHits` are the best of them, to be
+  shown there when the first page has none near the top. `later` is one line: „Текстът на КТ при нас
+  започва от 3.11.2026 г.“

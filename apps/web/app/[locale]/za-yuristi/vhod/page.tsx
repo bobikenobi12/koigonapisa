@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { KepForms } from "@/components/lawyer/kep-forms";
 import { PendingButton } from "@/components/lawyer/once-form";
+import { PendingNote } from "@/components/lawyer/pending-note";
 import { RegisterForm } from "@/components/lawyer/register-form";
 import { SettleDraft } from "@/components/lawyer/settle-draft";
 import { Container } from "@/components/marks";
@@ -90,17 +91,19 @@ export default async function CardOutcomePage({
   switch (state.status) {
     case "filed":
       text = t("kep.signedIn", { id: state.id ?? "" });
-      sub = answered ? t("kep.doneVerified") : problem && told?.status === "filed" ? t("answerWaits") : undefined;
+      sub = answered ? [t("kep.doneVerified"), state.standing && state.standing !== "none" ? t(`standing.${state.standing}`) : ""].join(" ").trim() : problem && told?.status === "filed" ? t("answerWaits") : undefined;
       break;
     case "pending":
       text = t("kep.pending");
-      sub = state.email ? t("kep.pendingEmail") : t("kep.pendingNoEmail");
+      break;
+    case "waiting":
+      text = t("kep.waiting", { ref: state.ref });
       break;
     case "refused":
       text = state.reason === "name-mismatch" && state.kepName ? t("notice.nameMismatch", { kep: state.kepName, typed: state.typedName ?? "" }) : t(`kep.refused.${state.reason}`);
       break;
     case "unknown":
-      text = t(grant ? "notice.unknown" : "notice.provenExpired");
+      text = grant && state.declined ? t(`notice.declined.${state.declined}`) : t(grant ? "notice.unknown" : "notice.provenExpired");
       break;
     case "no-team":
       text = t(state.kepName ? "notice.noTeamProven" : "notice.noTeam");
@@ -130,7 +133,7 @@ export default async function CardOutcomePage({
       <Container className="pt-4 pb-16 md:pt-6">
         <h1 className="t-title tracking-tight">{t("kep.cardTitle")}</h1>
         <div className="mt-8 max-w-2xl">
-          <RegisterForm action={registerLawyer} who={who} card={card} account={session ? undefined : (await accountSession())?.a} />
+          <RegisterForm action={registerLawyer} who={who} card={card} account={session ? undefined : (await accountSession())?.a} declined={told?.status === "unknown" ? told.declined : undefined} />
         </div>
         <KepForms />
       </Container>
@@ -143,6 +146,7 @@ export default async function CardOutcomePage({
       {settledHere ? <SettleDraft finding={finding} /> : null}
       <div role="status" className="mc-panel mt-8 max-w-2xl p-6">
         <p>{text}</p>
+        {state.status === "pending" ? <PendingNote mail={state.mail} number={state.ref} /> : null}
         {sub ? <p className="mt-2 text-[14px] text-text-secondary">{sub}</p> : null}
         <div className="mt-4 flex flex-wrap items-center gap-4">
           {problem && !settledHere ? <Link href={problem} className={BUTTON}>{back}</Link> : null}

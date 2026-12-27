@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Everyday words and the law's words for them (data/search-lexicon.json, docs/SEARCH.md):
- * „шофьорска книжка“ also searches „свидетелство за управление“. Matched on the stems of the
- * query, the longest entry first. Pure.
+ * Standard Bulgarian and professional words for which the law has its own
+ * (data/search-lexicon.json, docs/SEARCH.md): „шофьорска книжка“ also searches „свидетелство за
+ * управление“, „цесия“ also „прехвърли своето вземане“. Every entry names the provisions that say
+ * the law's phrase (`source`), and a test reads them. Matched on the stems of the query, the
+ * longest entry first. Pure.
  */
 
 import data from "../data/search-lexicon.json";
@@ -13,7 +15,14 @@ import { family, fold, stem } from "./search-text";
 export interface LexiconEntry {
   from: string[];
   to: string[];
-  acts?: string[];
+  /** The provisions, `act/slug`, that have a phrase of `to` word for word. Their acts rank higher. */
+  source: string[];
+  /**
+   * Why the two mean the same: `law`, a source uses or defines both; `abbreviation`, the first
+   * letters of the phrase; `usage`, the standard or professional word for it; `pin`, see `pin`.
+   */
+  basis: "law" | "abbreviation" | "usage" | "pin";
+  /** The provision shown first, where its text in the data is missing. */
   pin?: string[];
 }
 

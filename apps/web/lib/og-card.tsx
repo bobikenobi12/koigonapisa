@@ -19,6 +19,7 @@ import { ImageResponse } from "next/og";
 import bg from "../messages/bg.json";
 import { findRepoRoot, getFinding, getIndex } from "./data";
 import { SITE_URL, formatDate, formatDv } from "./format";
+import { SITE_NAME } from "./meta";
 import { plainFinding } from "./plain";
 import { TIER_LABEL } from "./trust";
 
@@ -89,7 +90,7 @@ export async function findingCard(id: string): Promise<Response> {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ ...mono, fontSize: 18, color: C.textTertiary }}>Къде води законът?</div>
-            <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 6 }}>koigonapisa.bg</div>
+            <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 6 }}>{SITE_NAME}</div>
           </div>
           {c.demo ? (
             <div style={{ ...mono, fontSize: 20, color: C.textPrimary, border: `2px solid ${C.textPrimary}`, padding: "10px 16px", display: "flex" }}>
@@ -185,7 +186,7 @@ export async function siteCard(c: { eyebrow: string; title: string; text: string
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
           <img width={40} height={40} src={`data:image/svg+xml;utf8,${encodeURIComponent(MARK)}`} />
-          <div style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em" }}>koigonapisa.bg</div>
+          <div style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em" }}>{SITE_NAME}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
           <div style={{ ...mono, color: C.textTertiary }}>{c.eyebrow}</div>
