@@ -4,25 +4,45 @@
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { MissingPage, missingMeta } from "@/components/missing-page";
 import { CiteBox } from "@/components/cite-box";
 import { DayScope } from "@/components/day";
-import { DayGapNotice } from "@/components/day-gap";
-import { DayPicker } from "@/components/day-picker";
-import { Inspector } from "@/components/inspector";
-import { Container, JsonLd } from "@/components/marks";
-import { Link } from "@/i18n/navigation";
-import { getAct, getIndex, knownFrom } from "@/lib/data";
-import { readerHrefOf } from "@/lib/reader-html";
+import { JsonLd } from "@/components/marks";
+import { MissingPage, missingMeta } from "@/components/missing-page";
+import { History } from "@/components/provision/history";
+import { ProblemList, byRange } from "@/components/provision/problems";
+import { ReferenceList, type RefGroup } from "@/components/provision/references";
+import { TextOnDay, type MarkedRef } from "@/components/provision/text";
+import { UnitList } from "@/components/provision/unit-list";
+import { provisionName, provisionTitle, shortIssue } from "@/components/provision/words";
+import { ActName, CiteText, Words } from "@/components/ui/cite";
+import { ButtonLink } from "@/components/ui/button";
+import { CopyButton, ShareButton } from "@/components/ui/copy-button";
+import { Inspect } from "@/components/ui/inspector";
+import { LawQuote } from "@/components/ui/law";
+import { Band, Columns, Meta, PageHead, Section, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { Stamp } from "@/components/ui/marks";
+import { Breadcrumb, Code, Disclosure } from "@/components/ui/navigation";
+import { Notice } from "@/components/ui/notice";
+import { EmptyState } from "@/components/ui/states";
+import { TimelineScrubber } from "@/components/ui/timeline-scrubber";
+import { actShort, findingOfReference, findingsForUnit, getAct, getActLight, getIndex, incomingRefs, knownFrom } from "@/lib/data";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
-import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, legislationObjectLd } from "@/lib/jsonld";
+import { dvIssueUrl } from "@/lib/legal/check";
 import { dayGap, firstDay } from "@/lib/legal/day-scope";
-import { versionAt } from "@/lib/legal/timeline";
-import { versionWords } from "@/lib/legal/unit-status";
+import { kernelOkOn, refKernel, theoremRef } from "@/lib/legal/ref-kernel";
+import { refMarkAt } from "@/lib/legal/ref-mark";
+import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
+import { struckOn } from "@/lib/legal/unit-status";
+import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { historyOf, neighbours } from "@/lib/provision-history";
+import { isDivision, lastTextBy, plainTextOn } from "@/lib/provision-text";
+import { readerHrefOf } from "@/lib/reader-html";
 import { slugAlias } from "@/lib/slug-alias";
 import type { Lang } from "@/lib/trust";
-import { actTitle, findingsUnder, refsUnder, stopsForAct, targetHrefs, targetsFor, unitsUnder } from "@/lib/view";
+import { bareLabel } from "@/lib/ui/cite-words";
+import { actTitle, refsUnder, targetHrefs, targetsFor, unitsUnder } from "@/lib/view";
 
 /**
  * A provision's page for one day, drawn on the server. Two routes draw it, both kept in Next's page
@@ -35,7 +55,8 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
   const unit = act?.units.find((u) => u.slug === unitSlug);
   if (!act || !unit) return missingMeta(locale);
   const lang = locale as Lang;
-  const text = versionAt(unit, day ?? getIndex().asOf)?.text;
+  const on = day ?? getIndex().asOf;
+  const text = versionAt(unit, on)?.text || (isDivision(unit) ? undefined : plainTextOn(unitsUnder(act, unitSlug), on)?.replace(/\n/g, " "));
   const t = await getTranslations({ locale, namespace: "seo" });
   return pageMeta({
     title: `${act.summary.short}, ${unit.label}${unit.heading ? ` – ${unit.heading}` : ""}`,
@@ -48,7 +69,27 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
   });
 }
 
-export async function ProvisionPage({ locale, slug, path, day }: { locale: string; slug: string; path: string[]; /** Unset: the export's day. */ day?: string }) {
+/** The provisions at the other end, by act: this act first, then the acts with most of them. */
+function grouped(ends: { act: string; end: RefGroup["ends"][number] }[], self: string, dayQuery: string): RefGroup[] {
+  const by = new Map<string, RefGroup>();
+  for (const { act, end } of ends) {
+    let g = by.get(act);
+    if (!g) {
+      const light = getActLight(act);
+      by.set(act, (g = { act: { slug: act, short: actShort(act), title: light?.summary.title ?? actShort(act) }, ...(light ? { href: `/akt/${act}${dayQuery}` } : {}), ends: [] }));
+    }
+    // two places of one provision, or two references to one, are one line; the problem wins
+    const seen = g.ends.find((e) => e.key === end.key);
+    if (!seen) g.ends.push(end);
+    else if (end.finding && !seen.finding) Object.assign(seen, end);
+  }
+  const auto = (slug: string) => getActLight(slug)?.summary.curation === "automatic";
+  return [...by.values()].sort(
+    (a, b) => Number(b.act.slug === self) - Number(a.act.slug === self) || Number(auto(a.act.slug)) - Number(auto(b.act.slug)) || b.ends.length - a.ends.length || a.act.short.localeCompare(b.act.short, "bg"),
+  );
+}
+
+export async function ProvisionPage({ locale, slug, path, day, badDay }: { locale: string; slug: string; path: string[]; /** Unset: the export's day. */ day?: string; /** `?den=` was not a day: the page shows the export's and says so. */ badDay?: boolean }) {
   setRequestLocale(locale);
   const act = getAct(slug);
   const unitSlug = path.join("/");
@@ -60,101 +101,252 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
   }
   if (!act || !unit) return <MissingPage />;
   const lang = locale as Lang;
-  const index = getIndex();
-  const on = day ?? index.asOf;
-  const gap = dayGap(on, { asOf: index.asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
-  const tf = await getTranslations("finding");
-  const tr = await getTranslations("review");
-  const tread = await getTranslations("reader");
-  const references = refsUnder(act, units);
-  const findings = findingsUnder(act, units);
-  const cited = [...references, ...findings];
-  // the version of the chosen day: the subtitle, the citation and the reader link all speak of it
-  const current = gap ? undefined : versionAt(unit, on);
-  const inForce = current?.cause.dv ? versionWords(current) : undefined;
-  const dayQuery = on === index.asOf ? "" : `?den=${on}`;
-  const pageUrl = `${SITE_URL}${localePath(lang, `/akt/${slug}/${unitSlug}`)}${dayQuery}`;
+  const t = await getTranslations("provision");
+  const ta = await getTranslations("act");
+  const { summary } = act;
+  const names = { short: summary.short, title: summary.title };
+  const { asOf, demo } = getIndex();
+  const on = day ?? asOf;
+  const date = (d: string) => formatDate(d, lang);
+  const start = knownFrom(slug) ?? firstDay(act) ?? asOf;
+  const gap = dayGap(on, { asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
+  const dayQuery = on === asOf ? "" : `?den=${on}`;
+  const page = `/akt/${slug}/${unitSlug}`;
+  const url = `${SITE_URL}${localePath(lang, page)}${dayQuery}`;
+  const at = (d: string) => (d === asOf ? page : `${page}?den=${d}`);
+  const title = provisionTitle(unit, names);
   const parent = unit.parent ? act.units.find((u) => u.slug === unit.parent) : undefined;
-  const stops = stopsForAct(act);
+  const chain = [];
+  for (let p = parent; p; p = p.parent ? act.units.find((u) => u.slug === p!.parent) : undefined) chain.unshift(p);
+  const division = isDivision(unit);
+  const local = (u: { label: string }) => bareLabel(u.label, summary.short);
 
   const jsonLd = [
-    legislationObjectLd(act, unit, index.asOf, { demo: index.demo }),
-    breadcrumbLd([
-      ACTS_CRUMB,
-      [act.summary.short, `/akt/${slug}`],
-      ...(parent ? [[parent.label, `/akt/${slug}/${parent.slug}`] as [string, string]] : []),
-      [unit.label, `/akt/${slug}/${unitSlug}`],
-    ]),
+    legislationObjectLd(act, unit, asOf, { demo }),
+    breadcrumbLd([ACTS_CRUMB, [summary.short, `/akt/${slug}`], ...(parent ? [[parent.label, `/akt/${slug}/${parent.slug}`] as [string, string]] : []), [unit.label, page]]),
   ];
+  const trail = (
+    <Breadcrumb
+      items={[
+        { href: "/aktove", label: t("acts") },
+        { href: `/akt/${slug}${dayQuery}`, label: <ActName act={names} /> },
+        ...chain.map((u) => ({ href: `/akt/${slug}/${u.slug}${dayQuery}`, label: <CiteText label={local(u)} /> })),
+      ]}
+    />
+  );
+  const heading = <Words short={title.short} full={title.full} />;
+  const bad = badDay ? <Notice testId="notice" className="mt-5">{t("badDay", { date: date(asOf) })}</Notice> : null;
+
+  if (gap) {
+    const say = { date: date(on), nearest: date(gap.nearest), act: summary.short };
+    return (
+      <Wrap className="pb-16">
+        <JsonLd data={jsonLd} />
+        <PageHead trail={trail} title={heading} deck={unit.heading} />
+        <div data-testid="notice" data-day-gap={gap.kind} className="mt-6">
+          <EmptyState icon="calendar" title={ta(`gap.${gap.kind}.title`, say)} actions={<ButtonLink variant="primary" href={at(gap.nearest)}>{t("seeOn", { date: date(gap.nearest) })}</ButtonLink>}>
+            {ta(`gap.${gap.kind}.text`, say)}
+          </EmptyState>
+        </div>
+      </Wrap>
+    );
+  }
+
+  const version = versionAt(unit, on);
+  const { own } = struckOn(units, on);
+  const plain = division ? undefined : plainTextOn(units, on);
+  const last = own ? lastTextBy(units, on) : undefined;
+  const events = division ? [] : historyOf(units);
+  const coming = events.find((e) => e.day > asOf);
+  const { prev, next } = neighbours(act.units, unit, on);
+
+  // the references written here, on the day
+  const written = division ? [] : refsUnder(act, units).filter((r) => referenceLiveAt(r, on));
+  const targets = targetsFor(written);
+  const hrefs = targetHrefs(written);
+  const refs: MarkedRef[] = written.map((ref) => {
+    const f = findingOfReference(ref.id);
+    const key = `${ref.tgt.act}/${ref.tgt.slug}`;
+    return { ref, ...refMarkAt(ref, f ? [f] : [], targets[key], on, asOf), ...(hrefs[key] ? { href: `${hrefs[key]}${dayQuery}` } : {}) };
+  });
+  const out = grouped(
+    refs.map(({ ref, mark, finding, href }) => ({ act: ref.tgt.act, end: { key: ref.tgt.slug || "-", label: ref.tgt.label, mark, ...(finding ? { finding } : {}), ...(href ? { href } : {}), ...(href || finding ? { inspect: ref.id } : {}) } })),
+    slug,
+    dayQuery,
+  );
+  // the references of every act that lead here
+  const incoming = division ? [] : incomingRefs(slug, unitSlug).filter((r) => referenceLiveAt(r, on));
+  const bySlug = new Map(units.map((u) => [u.slug, u]));
+  const into = grouped(
+    incoming.map((r) => {
+      const f = findingOfReference(r.id);
+      const m = refMarkAt({ ...r, kind: "explicit", quote: "" }, f ? [f] : [], bySlug.get(r.tgt.slug), on, asOf);
+      return { act: r.src.act, end: { key: r.src.slug, label: r.src.label, href: `/akt/${r.src.act}/${r.src.slug}${dayQuery}`, inspect: `${r.src.act}/${r.id}`, ...m } };
+    }),
+    slug,
+    dayQuery,
+  );
+  const count = (groups: RefGroup[]) => groups.reduce((n, g) => n + g.ends.length, 0);
+
+  // the problems of this text and of the texts that cite it, on the day
+  const inside = new Set(units.map((u) => u.slug));
+  const refOf = new Map([...written, ...incoming].map((r) => [r.id, r]));
+  const problems = division
+    ? []
+    : findingsForUnit(slug, unitSlug).filter((f) => refOf.has(f.reference) && findingActiveAt(f, refOf.get(f.reference), f.tgt.act === slug && inside.has(f.tgt.slug) ? bySlug.get(f.tgt.slug) : targets[`${f.tgt.act}/${f.tgt.slug}`], on));
+  const mine = problems.filter((f) => f.src.act === slug && inside.has(f.src.slug));
+  const theirs = problems.filter((f) => !mine.includes(f));
+
+  // the citation as a lawyer writes it, on one line, for the day shown
+  const edition = own?.version.cause.dv ?? events.findLast((e) => e.day <= on)?.cause.dv ?? version?.cause.dv;
+  const name = provisionName(unit, names);
+  const citation = [`${bareLabel(unit.label, summary.short)} ${unit.path[0]?.zone ? "на" : "от"} ${summary.title} (${summary.short})`, edition ? t(own ? `citeState.${own.version.status}` : "citeEdition", { issue: formatDv(edition, lang) }) : "", t("citeDay", { date: date(on) }), url]
+    .filter(Boolean)
+    .join(", ");
+  const stops = events.filter((e) => e.day <= asOf).map((e) => ({ day: e.day, label: e.cause.dv ? shortIssue(e.cause.dv) : t("cause.seed"), changed: e.parts.length }));
+  const byDay = [...new Map(stops.map((s) => [s.day, s])).values()];
+  const children = act.units.filter((u) => u.parent === unitSlug && versionAt(u, on));
+  const ai = units.some((u) => versionAt(u, on)?.consolidation === "ai");
+  const partial = units.some((u) => versionAt(u, on)?.consolidation === "partial");
+  const checked = refs.map(({ ref }) => refKernel(ref, asOf)).filter((k) => k.kind === "checked");
+  const firstLive = unit.versions.find((v) => v.span.from > on);
+
+  const around = prev || next ? (
+    <nav aria-label={t("around")} className="flex flex-wrap gap-x-5 gap-y-1 text-ui">
+      {prev ? <TextLink look="action" rel="prev" href={`/akt/${slug}/${prev.slug}${dayQuery}`}>← <CiteText label={local(prev)} /></TextLink> : null}
+      {next ? <TextLink look="action" rel="next" href={`/akt/${slug}/${next.slug}${dayQuery}`}><CiteText label={local(next)} /> →</TextLink> : null}
+    </nav>
+  ) : null;
 
   return (
-    <DayScope asOf={index.asOf} day={on}>
+    <DayScope asOf={asOf} day={on}>
       <JsonLd data={jsonLd} />
-      <Container className="pt-4 pb-16 md:pt-6">
-        <nav aria-label={tf("breadcrumb")} className="t-label text-text-secondary">
-          <Link href={`/akt/${slug}${dayQuery}`} className="hover:text-text-primary">{act.summary.short}</Link>
-          {parent ? (
-            <>
-              {" / "}
-              <Link href={`/akt/${slug}/${parent.slug}${dayQuery}`} className="hover:text-text-primary">{parent.label}</Link>
-            </>
+      <Wrap>
+        <PageHead trail={trail} title={heading} deck={unit.heading} aside={around}>
+          {bad}
+          {own ? (
+            <div data-struck={own.version.status} className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Stamp>{t(`stamp.${own.version.status}`)}{own.version.cause.dv ? <>, {shortIssue(own.version.cause.dv)}</> : null}</Stamp>
+              <p className="max-w-[38em] text-deck">
+                {t(`struck.${own.version.status}`, { date: date(own.version.span.from) })}
+                {own.version.cause.ruling ? ` ${own.version.cause.ruling}.` : ""}
+              </p>
+            </div>
+          ) : version?.status === "pending" ? (
+            <Notice className="mb-5">{firstLive ? t("pendingUntil", { date: date(firstLive.span.from) }) : t("pending")}</Notice>
           ) : null}
-          {" / "}
-          <span aria-current="page">{unit.label}</span>
-        </nav>
-        <h1 className="mt-1 t-title text-balance">
-          {act.summary.short}, {unit.label}
-          {unit.heading ? <span className="text-text-tertiary"> – {unit.heading}</span> : null}
-        </h1>
-        <p className="mt-1 t-label text-text-secondary">
-          {actTitle(act, lang)}
-          {inForce && current?.cause.dv ? ` · ${tread(`version.${inForce}`, { issue: formatDv(current.cause.dv, lang), date: formatDate(current.span.from, lang) })}` : ""}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Link className="ui-btn" href={readerHrefOf(act, gap ? gap.nearest : on, unit.slug, index.asOf)}>{tread("inText")}</Link>
-          <DayPicker stops={stops} lang={lang} />
-        </div>
-        <div className="mt-6">
-          {gap ? (
-            <DayGapNotice gap={gap} day={on} asOf={index.asOf} act={act.summary.short} href={`/akt/${slug}/${unitSlug}`} lang={lang} />
-          ) : (
-            <Inspector
-              lang={lang}
-              actSlug={slug}
-              units={units}
-              references={references}
-              findings={findings}
-              targets={targetsFor(on === index.asOf && references.every((r) => r.kernel) ? findings : cited)}
-              targetHref={targetHrefs(cited)}
-              unchecked={act.summary.partial}
-            />
+          {coming && !own ? <Notice tone="info" className="mb-5">{t("comingChange", { date: date(coming.day) })} <a href="#promeni" className="k-link">{t("comingLink")}</a></Notice> : null}
+          {problems.length ? (
+            <p className="mb-5"><a href="#problemi" className="k-link">{t("problemsLead", { count: byRange(problems).length })}</a></p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+            <CopyButton text={citation} variant="primary">{t("copyCite")}</CopyButton>
+            {plain ? <CopyButton text={`${title.short}\n${plain}`}>{t("copyText")}</CopyButton> : null}
+            <ShareButton url={`${localePath(lang, page)}${dayQuery}`} title={`${name.short} · ${SITE_NAME}`} />
+            <ButtonLink variant="quiet" icon="book" href={readerHrefOf(act, on, unitSlug, asOf)}>{t("inText")}</ButtonLink>
+          </div>
+        </PageHead>
+      </Wrap>
+
+      {byDay.length > 1 ? (
+        <Band className="mt-8">
+          <TimelineScrubber stops={byDay} from={start} asOf={asOf} path={page} day={on} />
+        </Band>
+      ) : null}
+
+      <Inspect src={`/api/inspect?akt=${slug}&ref={id}${on === asOf ? "" : `&den=${on}`}`}>
+        <Wrap className="pb-16">
+          <div className="mt-6">
+            {division ? (
+              <UnitList act={act} units={act.units} parent={unitSlug} day={on} dayQuery={dayQuery} />
+            ) : !version ? (
+              <div data-testid="provision-text">
+                <EmptyState
+                  icon="calendar"
+                  title={firstLive ? t("notYet.title", { date: date(on) }) : t("gone.title", { date: date(on) })}
+                  actions={<ButtonLink variant="primary" href={at(firstLive && firstLive.span.from <= asOf ? firstLive.span.from : unit.versions.at(-1)?.span.from ?? asOf)}>{t("seeOn", { date: date(firstLive && firstLive.span.from <= asOf ? firstLive.span.from : unit.versions.at(-1)?.span.from ?? asOf) })}</ButtonLink>}
+                >
+                  {firstLive ? t("notYet.text", { date: date(firstLive.span.from) }) : t("gone.text")}
+                </EmptyState>
+              </div>
+            ) : (
+              <>
+                {last ? <p className="mb-2 text-small text-ink-2">{t("lastText", { date: date(last.until) })}</p> : null}
+                {plain || last || units.some((u, i) => i > 0 && versionAt(u, on)) ? (
+                  <TextOnDay act={act} units={units} day={on} refs={refs} dead={last} />
+                ) : (
+                  <p data-testid="provision-text" className="py-4 text-ink-2">{own ? t("noLastText") : t("noText")}</p>
+                )}
+                {unit.parallel?.length ? (
+                  <div className="mt-6">
+                    <Notice tone="warning" title={t("parallel")}>
+                      {unit.parallel.filter((v) => v.span.from <= on && (!v.span.to || on < v.span.to) && v.text).map((v) => <LawQuote key={v.span.from} small className="mt-2">{v.text}</LawQuote>)}
+                    </Notice>
+                  </div>
+                ) : null}
+                {summary.partial ? <Notice tone="warning" className="mt-6">{t("partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
+                {ai ? <Notice className="mt-6">{t("aiText")}</Notice> : null}
+                <Meta className="mt-5">
+                  <span>{t("unofficial")}</span>
+                  {edition && dvIssueUrl(edition) ? <TextLink href={dvIssueUrl(edition)!}>{t("openDv", { issue: shortIssue(edition) })}</TextLink> : null}
+                </Meta>
+                {children.length > 1 ? (
+                  <nav aria-label={t("partsLabel")} className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-small">
+                    <span className="text-ink-2">{t("parts")}</span>
+                    {children.map((c) => <TextLink key={c.slug} href={`/akt/${slug}/${c.slug}${dayQuery}`}><CiteText label={c.label.startsWith(`${unit.label}, `) ? c.label.slice(unit.label.length + 2) : local(c)} /></TextLink>)}
+                  </nav>
+                ) : null}
+              </>
+            )}
+          </div>
+
+          {division ? null : (
+            <>
+              <Section id="problemi" title={t("problems")}>
+                {problems.length ? (
+                  <ProblemList findings={[...mine, ...theirs]} />
+                ) : (
+                  <p className="py-4 text-ink-2">{summary.partial ? t("noProblemUnchecked") : on === asOf ? (own ? t("noProblemStruck") : t("noProblem")) : t("noProblemPast", { date: date(on), asOf: date(asOf) })}</p>
+                )}
+              </Section>
+
+              <Columns split="half" className="mt-12">
+                <Section id="kam-tozi-tekst" title={into.length ? t("into", { count: count(into) }) : t("intoNone")} className="!mt-0">
+                  <ReferenceList groups={into} testId="refs-in" empty={t("noInto")} />
+                </Section>
+                <Section id="prepratki" title={out.length ? t("out", { count: count(out) }) : t("outNone")} className="!mt-0">
+                  <ReferenceList groups={out} testId="refs-out" empty={t("noOut")} />
+                </Section>
+              </Columns>
+
+              <Section id="promeni" title={t("history")}>
+                {events.length > 1 ? (
+                  <History act={{ slug, short: names.short }} units={units} events={events} day={on} asOf={asOf} from={start} />
+                ) : (
+                  <p className="py-4 text-ink-2">{events[0] ? t("neverChanged", { date: date(events[0].day), issue: events[0].cause.dv ? formatDv(events[0].cause.dv, lang) : t("cause.seed") }) : t("noText")}</p>
+                )}
+              </Section>
+            </>
           )}
-        </div>
-        <div className="mt-10 max-w-3xl">
-          <CiteBox
-            id="cite"
-            lines={[
-              { label: tf("citeProvision"), value: `${act.summary.short}, ${unit.label}` },
-              { label: tf("citeAct"), value: act.summary.title },
-              ...(inForce && current?.cause.dv ? [{ label: tf("citeVersion"), value: `${formatDv(current.cause.dv, lang)}, ${tf(`citeOn.${inForce}`, { date: formatDate(current.span.from, lang) })}` }] : []),
-              ...(dayQuery && !gap ? [{ label: tf("asOf"), value: formatDate(on, lang) }] : []),
-              { label: tf("citeUrl"), value: pageUrl },
-            ]}
-            text={[
-              `${act.summary.short}, ${unit.label}${unit.heading ? ` (${unit.heading})` : ""}`,
-              inForce && current?.cause.dv ? `${tf("citeVersion")}: ${formatDv(current.cause.dv, lang)}, ${tf(`citeOn.${inForce}`, { date: formatDate(current.span.from, lang) })}` : null,
-              dayQuery && !gap ? `${tf("asOf")}: ${formatDate(on, lang)}` : null,
-              pageUrl,
-            ]
-              .filter(Boolean)
-              .join("\n")}
-          />
-        </div>
-        <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 t-meta text-text-secondary">
-          <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={localePath(lang, `/akt/${slug}/${unitSlug}.md`)}>Markdown</a>
-          <Link className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/pregled?target=${encodeURIComponent(`${slug}/${unitSlug}`)}`}>{tr("action")}</Link>
-        </p>
-      </Container>
+
+          <Section id="cite" title={t("citeTitle")}>
+            <CiteBox bare lines={[{ label: t("citeAs"), value: citation }]} text={citation} />
+            <Meta className="mt-4">
+              <TextLink href={localePath(lang, `${page}.md${dayQuery}`)}>Markdown</TextLink>
+              <TextLink href={`/api/v1/acts/${slug}.json`}>{t("json")}</TextLink>
+            </Meta>
+          </Section>
+
+          {checked.length ? (
+            <div className="mt-6">
+              <Disclosure summary={t("howChecked")}>
+                <p className="max-w-[42em]">{t("howCheckedText", { checked: checked.length, all: refs.length, ok: checked.filter((k) => kernelOkOn(k, asOf)).length, date: date(asOf) })}</p>
+                <div className="mt-3"><Code label={t("theorems")}>{checked.map((k) => (k.kind === "checked" ? `${theoremRef(k)} = ${k.verdict}` : "")).join("\n")}</Code></div>
+              </Disclosure>
+            </div>
+          ) : null}
+        </Wrap>
+      </Inspect>
     </DayScope>
   );
 }

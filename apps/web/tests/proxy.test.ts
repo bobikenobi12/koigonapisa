@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { actDayRedirect, actDayRewrite } from "@/lib/act-day";
+import { actDayRedirect, actDayRewrite, routeDay } from "@/lib/act-day";
 import { cdnCacheable } from "@/lib/cdn-cache";
 import { isLocaleImage } from "@/lib/locale-image";
 import { noindex, ROBOTS_DISALLOW_ALL } from "@/lib/noindex";
@@ -58,10 +58,16 @@ describe("an act on a chosen day is served by its cached day route", () => {
     expect(actDayRewrite("/akt/zsv/chl-201", q("den=2015-01-01"))).toBe("/akt/zsv/den/2015-01-01/chl-201");
     expect(actDayRewrite("/akt/gpk/chl-47/al-7", q("den=2015-01-01"))).toBe("/akt/gpk/den/2015-01-01/chl-47/al-7");
   });
-  it("leaves the export's day, a non-date and other pages alone", () => {
+  it("sends every day that is not one to a single route, so that nobody can fill the cache", () => {
+    for (const bad of ["2026-02-31", "../x", "вчера", "01.01.2015"]) expect(actDayRewrite("/akt/zsv", q(`den=${bad}`)), bad).toBe("/akt/zsv/den/nevaliden");
+    expect(actDayRewrite("/akt/zsv/chl-201", q("den=2026-02-31"))).toBe("/akt/zsv/den/nevaliden/chl-201");
+    expect(routeDay("nevaliden")).toEqual({ bad: true });
+    expect(routeDay("2015-01-01")).toEqual({ day: "2015-01-01" });
+    expect(routeDay("2026-02-31")).toBeNull();
+  });
+  it("leaves the export's day and other pages alone", () => {
     expect(actDayRewrite("/akt/zsv", q(""))).toBeNull();
-    expect(actDayRewrite("/akt/zsv", q("den=2026-02-31"))).toBeNull();
-    expect(actDayRewrite("/akt/zsv", q("den=../x"))).toBeNull();
+    expect(actDayRewrite("/akt/zsv", q("den="))).toBeNull();
     expect(actDayRewrite("/akt/zsv/tekst", q("den=2015-01-01"))).toBeNull();
     expect(actDayRewrite("/akt/zpp.md", q("den=2015-01-01"))).toBeNull();
     expect(actDayRewrite("/akt/zpp/chl-1.md", q("den=2015-01-01"))).toBeNull();

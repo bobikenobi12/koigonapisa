@@ -36,6 +36,8 @@ knows the markup from before the redesign, so nothing breaks until a page is red
 | --- | --- |
 | `results` | the list of rows on a list page: only the rows, no „start here“ links or facets |
 | `provision-text` | on `/akt/x/chl-y`: the text in force on the chosen day, and only that version |
+| `refs-in`, `refs-out` | on a provision: the provisions that cite it, and those it cites |
+| `compare`, `compare-answer` | on a provision with three texts or more: the form that compares two, and its answer |
 | `problem-count` | on an act: the number of its problems, every tier, each range once |
 | `trust-boundary` | on a problem: what Lean proved and what it did not; visible without a click |
 | `dynamic` | whatever differs between two runs on the same data (relative times, forum lists): masked in pictures |
