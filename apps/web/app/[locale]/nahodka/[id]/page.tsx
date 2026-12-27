@@ -42,6 +42,7 @@ import { prerenderedFindings } from "@/lib/render-budget";
 import { TIER_LABEL, trustBoundary, type Lang } from "@/lib/trust";
 import { citeWords } from "@/lib/ui/cite-words";
 import { num } from "@/lib/ui/num";
+import { place as dayPlace } from "@/lib/ui/strip";
 import { targetsFor } from "@/lib/view";
 
 /** The dictionary entry behind each word of the page's first line (lib/glossary/terms.json). */
@@ -131,6 +132,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     .join("\n");
 
   const strip = problemStrip(f, ref, act.units.find((u) => u.slug === f.src.slug), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
+  const markAt = strip?.day ? dayPlace(strip.day, strip.from, strip.to) : 0;
   const place = placeInAct(act.findings, act.units, f.id);
   const { range, sameTarget } = relatives(f, getAllFindings());
   const committeeId = committeeOf(slug);
@@ -159,7 +161,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
         <ProblemDay finding={{ kind: f.kind, brokenSince: f.brokenSince }} reference={ref ? { live: ref.live } : undefined} target={targetsFor([f])[`${f.tgt.act}/${f.tgt.slug}`]} knownFrom={knownFrom(f.act)} />
         <PageHead
           trail={<Breadcrumb items={[{ href: ACTS_CRUMB[1], label: ACTS_CRUMB[0] }, { href: `/akt/${slug}`, label: actShort }]} />}
-          title={<Words short={<span className="whitespace-normal">{what}</span>} full={sentenceStart(citeWords(what))} />}
+          title={<span className="max-[22.5rem]:text-title"><Words short={<span className="whitespace-normal">{what}</span>} full={sentenceStart(citeWords(what))} /></span>}
           deck={<Words short={<span className="whitespace-normal">{unbroken(why)}</span>} full={citeWords(why)} />}
         >
           <Meta>
@@ -193,15 +195,18 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
 
           <div>
             {strip ? (
-              <InForceStrip
-                from={strip.from}
-                to={strip.to}
-                mark={strip.day ? { day: strip.day, label: t(atLeast ? "markAtLeast" : "mark", { date: date(strip.day) }) } : undefined}
-                rows={[
-                  { key: "src", label: <CiteText label={unbroken(short(f.src.label))} />, small: t("stripFrom"), spans: strip.citing },
-                  { key: "tgt", label: <CiteText label={unbroken(short(f.tgt.label))} />, small: t("stripTo"), spans: strip.cited },
-                ]}
-              />
+              // the day's label is wider than half a phone: near the middle it is centred
+              <div className={markAt > 30 && markAt < 70 ? "max-sm:[&>div>div:last-child>b]:!left-1/2 max-sm:[&>div>div:last-child>b]:!right-auto max-sm:[&>div>div:last-child>b]:-translate-x-1/2" : undefined}>
+                <InForceStrip
+                  from={strip.from}
+                  to={strip.to}
+                  mark={strip.day ? { day: strip.day, label: t(atLeast ? "markAtLeast" : "mark", { date: date(strip.day) }) } : undefined}
+                  rows={[
+                    { key: "src", label: <CiteText label={unbroken(short(f.src.label))} />, small: t("stripFrom"), spans: strip.citing },
+                    { key: "tgt", label: <CiteText label={unbroken(short(f.tgt.label))} />, small: t("stripTo"), spans: strip.cited },
+                  ]}
+                />
+              </div>
             ) : null}
             {timing ? <p className="mt-4 max-w-[42em]" data-timing={f.timing?.case}>{timing}</p> : null}
             <div className="mt-4 grid grid-cols-1 gap-1">
@@ -227,7 +232,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
                         <span key="c">
                           {r.cause}
                           {r.dv ? <>, <TextLink href={r.dv.url}>{unbroken(r.dv.label)}</TextLink></> : null}
-                          {r.by ? `, ${unbroken(r.by)}` : ""}
+                          {r.by ? `, ${unbroken(r.dv ? r.by.replace(` (${r.dv.label})`, "") : r.by)}` : ""}
                         </span>,
                       ],
                     }))}

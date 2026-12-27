@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { MissingPage } from "@/components/missing-page";
+import { Keep404 } from "@/components/problem/keep-404";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/field";
 import { PageHead, Wrap } from "@/components/ui/layout";
@@ -53,8 +54,10 @@ export function MissingProblem({ id }: { id: string }) {
   const act = actOf(id);
   if (!act) return <MissingPage />;
   return (
-    <Suspense fallback={<Gone act={act} />}>
-      <Throw404 />
-    </Suspense>
+    <Keep404 page={<Gone act={act} />}>
+      <Suspense fallback={<Gone act={act} />}>
+        <Throw404 />
+      </Suspense>
+    </Keep404>
   );
 }

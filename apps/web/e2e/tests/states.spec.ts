@@ -227,6 +227,14 @@ test("states/problem.day: a problem asked about on another day says how it was t
   await expect(hooks.notice(page)).toBeHidden();
 });
 
+test("states/problem.gone: a problem no longer listed leads to its act", async ({ page, site }) => {
+  // in the browser too: the site's general 404 does not take its place
+  await page.goto(`/nahodka/${site.act.slug}-chl-99999--r1`);
+  await expect(page.locator(`main a[href="/problemi?akt=${site.act.slug}"]`)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(`main a[href="/problemi?akt=${site.act.slug}"]`)).toBeVisible();
+});
+
 test("states/filters.empty: no match says so and offers the way back", async ({ page }) => {
   await page.goto("/aktove?q=нямаматакъв");
   await expect(page.locator('main a[href="/aktove"]').first()).toBeVisible();
