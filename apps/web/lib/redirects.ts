@@ -23,13 +23,24 @@ export const MERGED: Record<string, string> = {
   "/vhod": "/#profil",
 };
 
+/** Views of „Какво проверяваме“ that moved to the pages they belong to (27.12.2026). */
+const COVERAGE_VIEWS: Record<string, string> = {
+  znamenateli: "/danni#broene",
+  umishleni: "/metodologia#umishleni",
+};
+
 /**
  * `/labirint?from=…` → the act (`zzd`), the provision (`zzd/chl-45`) or the finding
  * (`zzd-chl-45--r1`) it started from; anything else → /aktove. Null for other paths.
  */
 export function removedPageRedirect(pathname: string, search: URLSearchParams): string | null {
-  const merged = MERGED[pathname.replace(/\/+$/, "")];
+  const path = pathname.replace(/\/+$/, "");
+  const merged = MERGED[path];
   if (merged) return merged;
+  if (path === "/pokritie") {
+    const view = search.get("izgled") ?? "";
+    return Object.hasOwn(COVERAGE_VIEWS, view) ? COVERAGE_VIEWS[view]! : null;
+  }
   if (pathname !== "/labirint" && pathname !== "/labirint/") return null;
   const from = (search.get("from") ?? "").trim().replace(/^\/+|\/+$/g, "");
   const target =
