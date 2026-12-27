@@ -44,6 +44,7 @@ export async function CommitteeSheet({ list, ...view }: CommitteeView & { list: 
   const facets = await committeeFacets(view);
   const chips = await committeeChips(view, facets);
   const rest = queryString({ ...query, komisia: undefined });
+  const withProblems = list.acts.filter((a) => a.breaks.length).length;
   const signals = list.acts.reduce((n, a) => n + a.signals, 0);
   const age = brokenAge(mine.map((r) => r.finding), asOf);
   const years = [...new Set(mine.map((r) => Number(r.finding.brokenSince?.date.slice(0, 4))).filter(Boolean))].sort((a, b) => b - a);
@@ -54,7 +55,7 @@ export async function CommitteeSheet({ list, ...view }: CommitteeView & { list: 
       <PageHead
         trail={<Breadcrumb items={[{ href: "/komisii", label: t("title") }]} />}
         title={about.name}
-        deck={list.total ? <>{t("summary", { breaks: list.total, acts: list.acts.filter((a) => a.breaks.length).length, all: list.acts.length })}{age && age.count >= ENOUGH && age.median >= 2 ? ` ${t("median", { years: Math.floor(age.median) })}` : ""}</> : undefined}
+        deck={list.total ? <>{t(withProblems === list.acts.length ? "summaryAll" : "summary", { breaks: list.total, acts: withProblems, all: list.acts.length })}{age && age.count >= ENOUGH && age.median >= 2 ? ` ${t("median", { years: Math.floor(age.median) })}` : ""}</> : undefined}
       >
         {list.total ? (
           <div className="flex flex-wrap items-start gap-2.5">

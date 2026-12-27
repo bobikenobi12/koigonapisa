@@ -19,7 +19,7 @@ import { FilterSync } from "./filter-sync";
 export async function NameField({ value }: { value: string }) {
   const t = await getTranslations("list");
   return (
-    <SearchInput name="q" label={t("name")} placeholder={t("namePlaceholder")} defaultValue={value} className="sm:max-w-[36rem]">
+    <SearchInput name="q" label={t("name")} placeholder={t("namePlaceholder")} defaultValue={value} className="min-w-0 sm:max-w-[36rem]">
       <Button type="submit" variant="primary" size="sm">{t("search")}</Button>
     </SearchInput>
   );

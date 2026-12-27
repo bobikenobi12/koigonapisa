@@ -22,16 +22,17 @@ export async function CoverageTable({ rows, lang }: { rows: Drawn[]; lang: Lang 
 
   /** The words of the source, then what follows from it for the problems of this act. */
   const source = (r: CoveredRow): ReactNode => {
-    if (r.source === "unknown") return <>{t("fromAmendments", { issue: dv(r.unknownFrom) })} <Small>{t("unknownCap")}</Small></>;
+    if (r.source === "unknown") return <div>{t("fromAmendments", { issue: dv(r.unknownFrom) })} <Small>{t("unknownCap")}</Small></div>;
     if (r.source === "dv") return t("fromDv", { issue: dv(r.promulgated) });
     const from = t("fromSeed", { publisher: r.seed?.publisher ?? "", issue: dv(r.seed?.through) });
-    return <>{r.seed?.url ? <TextLink href={r.seed.url}>{from}</TextLink> : from} <Small>{t("seedCap")}</Small></>;
+    return <div>{r.seed?.url ? <TextLink href={r.seed.url}>{from}</TextLink> : from} <Small>{t("seedCap")}</Small></div>;
   };
+  // one box per cell: on a phone a cell is a grid of its label and its value
   const text = (r: CoveredRow): ReactNode => (
-    <>
+    <div>
       {r.failedSteps ? t("textMissing", { failed: num(r.failedSteps), steps: num(r.steps) }) : r.completeThrough ? t("textCompleteTo", { date: formatDate(r.completeThrough, lang) }) : r.complete ? t("textComplete") : t("textPartial")}
       {r.annexesNotModelled ? <> <Small>{t("annexesNotModelled")}</Small></> : null}
-    </>
+    </div>
   );
 
   return (

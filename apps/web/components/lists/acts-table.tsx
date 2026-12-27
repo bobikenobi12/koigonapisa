@@ -4,8 +4,10 @@
 import type { ActSummary } from "@murtvi/schema";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/link";
 import { Badge } from "@/components/ui/marks";
+import { ChipLink, Disclosure } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
 import { actHeadline } from "@/lib/buckets";
 import { formatDate } from "@/lib/format";
@@ -47,17 +49,28 @@ export async function ActsTable({ rows, matched, cols, sort, sortHref, lang }: {
   };
   const total = (c: ActCol): ReactNode => (c === "act" ? t(mixed ? "totalMixed" : "total") : c === "lastDv" ? "" : num(sum[c as "references" | "proven" | "probable" | "signal"]));
 
+  const next = (c: ActCol): 1 | -1 => (sort.col === c ? (sort.dir === 1 ? -1 : 1) : c === "act" ? 1 : -1);
+
   return (
+    <>
+    {/* a phone shows no table head, so the same links stand above the rows */}
+    <div className="mb-2 md:hidden">
+      <Disclosure summary={t("sortedBy", { col: label(sort.col) })}>
+        <div className="flex flex-wrap gap-2">
+          {cols.map((c) => <ChipLink key={c} href={sortHref(c, next(c))} current={sort.col === c}>{label(c)}{sort.col === c ? <Icon name={sort.dir === 1 ? "sort-up" : "sort-down"} /> : null}</ChipLink>)}
+        </div>
+      </Disclosure>
+    </div>
     <Table
       caption={t("caption")}
       testId="results"
       columns={cols.map((c) => {
         const on = sort.col === c;
-        const next: 1 | -1 = on ? (sort.dir === 1 ? -1 : 1) : c === "act" ? 1 : -1;
-        return { key: c, label: label(c), num: c !== "act" && c !== "lastDv", className: c === "lastDv" ? "whitespace-nowrap" : undefined, sort: { href: sortHref(c, next), ...(on ? { dir: sort.dir === 1 ? ("asc" as const) : ("desc" as const) } : {}) } };
+        return { key: c, label: label(c), num: c !== "act" && c !== "lastDv", sort: { href: sortHref(c, next(c)), ...(on ? { dir: sort.dir === 1 ? ("asc" as const) : ("desc" as const) } : {}) } };
       })}
       rows={rows.map((a) => ({ key: a.slug, cells: cols.map((c) => cell(a, c)) }))}
       foot={matched.length > 1 ? cols.map(total) : undefined}
     />
+    </>
   );
 }

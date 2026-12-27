@@ -117,7 +117,7 @@ export default async function ActsPage({ params, searchParams }: { params: Param
           actions={
             <>
               {isFiltered(query, ["vid", "podredba", "red"]) ? <ButtonLink href={clearHref} variant="primary" scroll={false}>{tl("clearFilters")}</ButtonLink> : null}
-              {elsewhere ? <TextLink look="action" href={hrefWith("/aktove", query, { vid: ALL_ACTS })}>{t("elsewhere", { count: elsewhere, n: num(elsewhere) })}</TextLink> : null}
+              {elsewhere ? <TextLink look="action" href={hrefWith("/aktove", query, { vid: ALL_ACTS })}>{t(scope === "kurirani" ? "elsewhereAutomatic" : "elsewhereCurated", { n: num(elsewhere) })}</TextLink> : null}
               {search}
             </>
           }

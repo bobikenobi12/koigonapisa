@@ -97,7 +97,10 @@ export default async function CoveragePage({ params, searchParams }: { params: P
       {entries.length ? (
         <>
           <CoverageTable rows={paged.rows.map((e) => ("act" in e ? { ...e, row: coveredRow(e.act, getConsolidation(e.act.slug)) } : e))} lang={lang} />
-          <div className="mt-6"><Pagination paged={paged} href={(p) => hrefWith("/pokritie", query, { str: p })} /></div>
+          <div className="mt-6 grid grid-cols-1 gap-6">
+            <Pagination paged={paged} href={(p) => hrefWith("/pokritie", query, { str: p })} />
+            <p className="max-w-[46em] text-small text-ink-2">{t("completeNote")}</p>
+          </div>
         </>
       ) : (
         <EmptyState
@@ -112,9 +115,12 @@ export default async function CoveragePage({ params, searchParams }: { params: P
           {nowhere ? t("outsideText") : null}
         </EmptyState>
       )}
-      <Section title={t("outside")} id="izvan">
-        <p className="max-w-[46em] text-ink-2">{t("outsideText")} {t("completeNote")}</p>
-      </Section>
+      {nowhere ? null : (
+        <Section title={t("outside")} id="izvan">
+          <p className="max-w-[46em] text-ink-2">{t("outsideText")}</p>
+          <p className="mt-2.5"><TextLink look="action" href={CONTACT}>{t("suggest")}</TextLink></p>
+        </Section>
+      )}
     </Wrap>
   );
 }

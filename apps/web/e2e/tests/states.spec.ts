@@ -212,7 +212,7 @@ for (const [id, path] of [["acts", "/aktove?vid=kurirani,avtomatichni&str=9999"]
   test(`states/address.${id}: the page says that it shows something other than asked`, async ({ page }) => {
     expect((await page.goto(path))?.status()).toBe(200);
     await expect(hooks.notice(page)).toBeVisible();
-    await expect(hooks.results(page).locator("a").first()).toBeVisible();
+    await expect(page.getByTestId("results").locator("a").first()).toBeVisible();
   });
 }
 

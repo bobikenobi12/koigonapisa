@@ -58,7 +58,7 @@ jobs:
                 await page.screenshot({ path: `${n}-${size}-${theme}.jpg`, type: "jpeg", quality: 80, fullPage: true, clip: { x: 0, y: 0, width: viewport.width, height: Math.min(m[2], size === "d" ? 1900 : 2600) } });
               }
               await page.goto(site + "/aktove", { waitUntil: "networkidle" });
-              if (size !== "d") await page.getByTestId("filters-open").click().catch((e) => console.log("FAILED open", size, e.message.split("\n")[0]));
+              if (size === "p" || size === "s") await page.getByTestId("filters-open").click().catch((e) => console.log("FAILED open", size, e.message.split("\n")[0]));
               await page.locator(".k-ms > summary").first().click().catch((e) => console.log("FAILED multi", size, e.message.split("\n")[0]));
               await page.waitForTimeout(200);
               await page.screenshot({ path: `open-${size}-${theme}.jpg`, type: "jpeg", quality: 80 });

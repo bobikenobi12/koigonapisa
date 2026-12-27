@@ -30,11 +30,11 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const raw = await searchParams;
   const id = only(raw);
   if (!id) return staticPageMeta("komisii", listCanonical("/komisii", raw));
-  // one committee's list is a page of its own: sent to somebody, it must arrive as that committee's
+  // sent to somebody, the list arrives under the committee's name; the canonical stays the page's (docs/SEO.md)
   const t = await getTranslations("committees");
   const list = committeeLists(getActsLight()).find((l) => l.id === id)!;
   const acts = list.acts.filter((a) => a.breaks.length).length;
-  return pageMeta({ title: list.name, description: t("sheetDescription", { problems: list.total, acts }), path: `/komisii?komisia=${id}` });
+  return pageMeta({ title: list.name, description: t("sheetDescription", { problems: list.total, acts }), path: "/komisii" });
 }
 
 /**

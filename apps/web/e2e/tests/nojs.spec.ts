@@ -134,8 +134,8 @@ test("nojs/coverage-held: the laws we do not show are rows with a reason", async
   const { heldBack } = (await (await request.get("/api/v1/index.json")).json()) as { heldBack?: { short: string }[] };
   test.skip(!heldBack?.length, "nothing held back");
   await page.goto("/pokritie?vid=zadarzhani");
-  await expect(hooks.results(page).locator("tr")).toHaveCount(Math.min(50, heldBack!.length));
-  await expect(hooks.results(page)).toContainText(heldBack!.map((h) => h.short).sort((a, b) => a.localeCompare(b, "bg"))[0]!);
+  await expect(page.getByTestId("results").locator("tr")).toHaveCount(Math.min(50, heldBack!.length));
+  await expect(page.getByTestId("results")).toContainText(heldBack!.map((h) => h.short).sort((a, b) => a.localeCompare(b, "bg"))[0]!);
 });
 
 test("nojs/coverage-pages: the pages of coverage are links", async ({ page }) => {
