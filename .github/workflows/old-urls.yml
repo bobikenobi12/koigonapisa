@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# Every address of the live site's sitemap on another build (docs/runbook-launch.md, „Old addresses“):
+# each must answer 200, or one 308 to a 200. `all` starts the image on eight runners and asks for all of
+# them there; `staging` asks the deployed staging for a sample. Reads only, deploys nothing. By hand:
+#   gh workflow run old-urls.yml -f image=<commit whose image deploy-azure pushed>
+name: old-urls
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image tag: a commit that deploy-azure has built, or latest"
+        default: latest
+      old:
+        description: "The site whose sitemap is read"
+        default: https://koigonapisa.bg
+  push:
+    branches: [redesign-launch]
+    paths: [scripts/check-old-urls.mjs, .github/workflows/old-urls.yml]
+permissions:
+  contents: read
+  packages: read
+env:
+  IMAGE: ghcr.io/bobikenobi12/koigonapisa:${{ inputs.image || '2c2b9bdce0a1a7cfd9a84e75b6c7d5e2279667d5' }}
+  OLD: ${{ inputs.old || 'https://koigonapisa.bg' }}
+  STAGING: https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Start the image
+        run: |
+          docker run -d --name site -p 3000:3000 "$IMAGE"
+          for _ in $(seq 120); do curl -sf -o /dev/null http://localhost:3000/api/v1/index.json && exit 0; sleep 1; done
+          docker logs site | tail -50; exit 1
+      - name: Ask for the addresses
+        run: |
+          set -o pipefail
+          node scripts/check-old-urls.mjs "$OLD" http://localhost:3000 --shard ${{ matrix.shard }}/8 --at-once 12 | tee out.txt || { docker logs site 2>&1 | grep request-error | tail -20; bad=1; }
+          grep -E '^(asked|old sitemap|WRONG)' out.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
+          exit ${bad:-0}
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask staging for a sample
+        run: |
+          set -o pipefail
+          curl -s -o /dev/null --retry 10 --retry-all-errors --max-time 60 "$STAGING/"
+          node scripts/check-old-urls.mjs "$OLD" "$STAGING" --sample 1500 --at-once 4 | tee out.txt || bad=1
+          grep -E '^(asked|old sitemap|WRONG)' out.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
+          exit ${bad:-0}

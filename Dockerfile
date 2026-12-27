@@ -41,6 +41,9 @@ COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
 COPY --from=build --chown=node:node /repo/data/export ./data/export
 COPY --from=build --chown=node:node /repo/.store-cache ./.store-cache
 COPY --from=build --chown=node:node /repo/pdfjs ./node_modules/pdfjs-dist
+# The commit the image is built from, for /api/version (docs/runbook-launch.md). Last: it changes every time.
+ARG SOURCE_REV=
+ENV SOURCE_REV=$SOURCE_REV
 USER node
 WORKDIR /app/apps/web
 EXPOSE 3000
