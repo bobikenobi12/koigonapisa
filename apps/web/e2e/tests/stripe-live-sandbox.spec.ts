@@ -541,23 +541,20 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
   await expect(done(page)).toBeVisible(LONG);
   await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["active"]);
   const [sub] = await donor.subscriptions();
-  // the next month comes now, with a card that is refused
+  // A renewal cannot be hurried without a test clock, whose customers Stripe hides from the search by
+  // address. Twice the amount is charged at once instead, to a card that is refused: the same open
+  // invoice on the same past_due donation.
   const bad = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: sub!.customer as string });
   await api().subscriptions.update(sub!.id, { default_payment_method: bad.id });
-  await api().subscriptions.update(sub!.id, { billing_cycle_anchor: { type: "now" }, proration_behavior: "none", payment_behavior: "allow_incomplete" });
-  const list = async () => (await api().invoices.list({ subscription: sub!.id })).data;
-  await expect.poll(async () => (await list()).length, { ...LONG, message: "the next month's invoice" }).toBe(2);
-  const next = (await list()).find((i) => i.status === "draft" || i.status === "open");
-  console.log(`next month: ${(await list()).map((i) => `${i.billing_reason} ${i.status} due=${i.amount_due} attempts=${i.attempt_count}`).join("; ")}`);
-  // Stripe leaves a renewal's invoice as a draft for an hour before it charges: not here
-  if (next?.status === "draft") await api().invoices.finalizeInvoice(next.id!, { auto_advance: true });
-  if (next && !next.attempt_count) await api().invoices.pay(next.id!).catch((e: { code?: string }) => console.log(`next month refused: ${e.code}`));
+  await api().subscriptions.update(sub!.id, { items: [{ id: sub!.items.data[0]!.id, quantity: 2 }], proration_behavior: "always_invoice", payment_behavior: "allow_incomplete" });
+  const invoices = async () => (await api().invoices.list({ subscription: sub!.id })).data.map((i) => `${i.status} due=${i.amount_due} attempts=${i.attempt_count} auto_advance=${i.auto_advance} next=${i.next_payment_attempt ? "yes" : "no"}`).join("; ");
+  console.log(`invoices before stopping: ${await invoices()}`);
   await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["past_due"]);
 
   await page.goto("/podkrepa/sprete");
   await hydrated(page);
   await openStopLink(page, donor.email);
-  await expect(page.locator("main")).toContainText(/5\s€ всеки месец/);
+  await expect(page.locator("main")).toContainText(/10\s€ всеки месец/);
   await expect(page.locator("main"), "this month is not paid").not.toContainText("Платено до");
   await shot(page, "stop-ask-past-due", "light");
   await page.locator("main button").first().click();
@@ -566,7 +563,7 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
   await shot(page, "stop-done-past-due", "light");
   expect((await donor.subscriptions()).map((s) => s.status)).toEqual(["canceled"]);
   const { data } = await api().invoices.list({ subscription: sub!.id });
-  console.log(`invoices after stopping: ${data.map((i) => `${i.status} auto_advance=${i.auto_advance} next=${i.next_payment_attempt}`).join("; ")}`);
+  console.log(`invoices after stopping: ${await invoices()}`);
   for (const i of data) if (i.status === "open") expect([i.auto_advance, i.next_payment_attempt], "Stripe does not try again").toEqual([false, null]);
 });
 
