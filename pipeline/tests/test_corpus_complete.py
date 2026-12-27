@@ -12,6 +12,7 @@ import yaml
 from murtvi.bulk import coverage
 from murtvi.bulk.census import InForce, build, in_force
 from murtvi.bulk.dryrun import add_regs, unaccounted
+from murtvi.bulk.scan import dated_title, mentions
 from murtvi.config import repo_root
 from murtvi.parse.seed import read_seed, sha256_text
 from murtvi.parse.structure import parse_structure
@@ -198,3 +199,17 @@ def test_the_regs_in_force_name_the_published_ones() -> None:
         ("правилник за прилагане", "ppzdvp"),
         ("наредба", None),
     ]
+
+
+def test_a_title_that_ends_in_a_date_is_read_whole() -> None:
+    zunk = "Закона за уреждане на необслужваните кредити, договорени до 31 декември 1990 г."
+    turks = (
+        "Закона за възстановяване собствеността върху недвижими имоти на български граждани от "
+        "турски произход, направили постъпки за заминаване в Република Турция и други страни "
+        "през периода май – септември 1989 г."
+    )
+    for name, note in ((zunk, "(обн., ДВ, бр. 110 от 1993 г.)"),
+                       (turks, "(обн., ДВ, бр. 66 от 1992 г.)")):  # fmt: skip
+        got = mentions([f"§ 5. В {name} {note} се правят следните изменения:"])
+        assert [m.name for m in got] == [name]
+        assert dated_title(got[0].name)

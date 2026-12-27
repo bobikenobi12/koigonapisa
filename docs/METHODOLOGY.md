@@ -50,7 +50,7 @@ Each finding records *when* its target broke (`brokenSince`) against the day the
 | `before-coverage` | преди покритието | The cited act starts from a seed that already shows the target gone, and the citing words are older than the seed: the break lies before the history we rebuild |
 | `undetermined` | неопределено | One of the two days is unknown |
 
-A born-broken finding is often a drafting slip: the drafter copied or restated a citation without checking it. It is still a defect and keeps its tier. `timing.enacted` gives the day used.
+A born-broken finding is often a drafting slip: the drafter copied or restated a citation without checking it. It is still a defect and keeps its tier. `timing.enacted` gives the day used. A provision that never existed (kind `dangling`) cannot have ended after the source: such a finding is `born-broken`, or `undetermined` when the words are older than the cited act's own history.
 
 ## 3. What is proved, and what is not
 

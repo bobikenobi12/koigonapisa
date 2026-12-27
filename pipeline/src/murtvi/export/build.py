@@ -3354,7 +3354,13 @@ def build_findings(
                 }
             )
         )
-    return _range_members_as_signals(out, refs, kept)
+    got = _range_members_as_signals(out, refs, kept)
+    return [
+        f.model_copy(update={"timing": _never_worked(f.timing, targets[f.tgt.act][0])})
+        if f.kind == "dangling" and f.timing is not None
+        else f
+        for f in got
+    ]
 
 
 #: Lexifina's reference fault kinds (STANDARDS §2), from the kernel's defect kind.
@@ -3479,6 +3485,18 @@ def timing(
         return Timing(case="before-coverage", enacted=enacted)
     case: TimingCase = "ended-after-source" if broken > enacted else "born-broken"
     return Timing(case=case, enacted=enacted)
+
+
+def _never_worked(t: Timing, tc: Consolidated) -> Timing:
+    """The timing of a citation of a provision that never existed: it cannot have broken after
+    its words were written, though the day it is judged from (``brokenSince``) may be later (ТЗ
+    чл. 262р, ал. 2; ЗППЦК чл. 221, ал. 1, т. 3). It was born broken, unless the words are
+    older than the cited act's own history, when no one can tell."""
+    if t.case != "ended-after-source" or t.enacted is None:
+        return t
+    prom = (tc.promulgated or tc.base.dv).date
+    start = max(prom, tc.history.base_in_force) if tc.seed is not None else prom
+    return Timing(case="undetermined" if t.enacted < start else "born-broken", enacted=t.enacted)
 
 
 def _never_meets(r: Reference, unit: Unit | None) -> bool:

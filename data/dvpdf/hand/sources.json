@@ -455,5 +455,15 @@
   "title": "Решение № 3722 от 15 април 2002 г. по административно дело № 10265 от 2001 г.",
   "kind": "ks",
   "from": "the Върховен административен съд's ruling on the ППЗЛОД (5-членен състав): its title, operative part and signature, from the PDF's text layer (cp1251 read as Latin-1; its „є“ is the font's „ѝ“) checked word by word against the page image of p. 43 (regs wave 4); the print's “…” as „…“; the reasons left out; the issue's other materials are not cut from this PDF"
+ },
+ "1998-093-zbds.txt": {
+  "issue": "бр. 93/1998",
+  "idFileAtt": 202111,
+  "sha256": "37cc62176c22818dea3dae31bc19520976bd4d8a0137c12f6583a7f4a105ab4f",
+  "pages": [
+   25
+  ],
+  "title": "Законът за българските документи за самоличност",
+  "from": "the PDF's text layer as the cut reads it; only p. 25 is set by hand, in the order of its two columns, checked against the page image: the end of чл. 58 („месеца, удостоверява своята самоличност …“) had been read into the heading of глава четвърта, раздел II, and the heading of глава пета, раздел II before the chapter's own"
  }
 }
