@@ -462,6 +462,7 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
 /* The logo: 1.25 of the name's size. The ink § stands on the line of the name, the loop falls below it. */
 .k-mark { flex: none; width: auto; height: 1.25em; }
 .k-brand .k-mark { position: relative; top: 0.15em; }
+@media (max-width: 22.49rem) { .k-bar-top .k-mark { display: none; } }
 .k-bar-top { position: sticky; top: 0; z-index: var(--z-header); background: var(--paper); border-bottom: 1px solid var(--ink); }
 .k-bar-top__in { display: flex; align-items: center; gap: 0.25rem; height: calc(var(--bar-h) - 1px); }
 .k-nav { display: flex; gap: 0.25rem; margin-inline: 1.25rem auto; }

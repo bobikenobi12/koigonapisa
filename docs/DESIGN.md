@@ -108,7 +108,7 @@ picture that has two versions.) `data-theme` on any element makes that part ligh
 
 A § whose lower loop has come off: a reference that leads nowhere. The body is `ink`, the loop is `red`.
 
-- **In code**: `SiteMark` (`components/site-mark.tsx`, S) draws it from `lib/logo.ts`; `logoSvg(ink, red)` gives a file for a share card. In the bar it stands before the name (`.k-brand`): 1.25 of the name's size, the body on the line of the name, the loop below it.
+- **In code**: `SiteMark` (`components/site-mark.tsx`, S) draws it from `lib/logo.ts`; `logoSvg(ink, red)` gives a file for a share card. In the bar it stands before the name (`.k-brand`): 1.25 of the name's size, the body on the line of the name, the loop below it. On a screen under 360 px the bar shows the name alone.
 - **One red.** The „?“ of the name is ink. Red at both ends of the name pulls the eye from one to the other.
 - **Clear space**: the width of the mark (half its height) on every side. **Smallest**: 20 px high; below that the 16 px cut (`symbol-16.svg`). The name: 21 px.
 - **One colour** (stamp, fax, engraving): all of it ink. The gap still shows the break.
