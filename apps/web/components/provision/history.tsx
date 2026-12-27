@@ -6,10 +6,12 @@ import { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import type { HistoryEvent, PartChange } from "@/lib/provision-history";
+import { plainTextOn } from "@/lib/provision-text";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { ScopedMessages } from "../scoped-messages";
 import { Label } from "./label";
 import { InForceStrip, type SpanState, type StripRow } from "../ui/in-force-strip";
+import { LawQuote } from "../ui/law";
 import { Meta, Rows } from "../ui/layout";
 import { TextLink } from "../ui/link";
 import { Badge } from "../ui/marks";
@@ -22,7 +24,7 @@ import { byOf, shortIssue, under } from "./words";
 const LINES = 10;
 /** The changes shown open in the list; older ones are behind one line. */
 const OPEN = 3;
-/** Of one change, so many parts with their words; the page of its issue has them all. */
+/** Of one change, so many parts stand open; the rest are behind one line. */
 const PARTS = 6;
 /** So many letters of before and after travel with the page; the rest is on the page of its issue. */
 const DIFFS = 60_000;
@@ -44,10 +46,11 @@ function stripRows(units: Unit[], day: string, asOf: string, name: (u: Unit) => 
 }
 
 /** The changes, newest first, and which of them travel with their words. */
-function newestFirst(events: HistoryEvent[]): { e: HistoryEvent; diff: boolean }[] {
-  let left = DIFFS;
+function newestFirst(events: HistoryEvent[], firstSize: number): { e: HistoryEvent; diff: boolean }[] {
+  // the first text has its place kept: every later one is read against it
+  let left = DIFFS - firstSize;
   return [...events].reverse().map((e) => {
-    const size = e.parts.slice(0, PARTS).reduce((n, p) => n + (p.before?.length ?? 0) + (p.after?.length ?? 0), 0);
+    const size = e.parts.reduce((n, p) => n + (p.before?.length ?? 0) + (p.after?.length ?? 0), 0);
     const diff = !e.first && size <= left;
     if (diff) left -= size;
     return { e, diff };
@@ -77,7 +80,9 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
   const at = (d: string) => (d === asOf ? page : `${page}?den=${d}`);
   const label = bareLabel(self.label, act.short);
   const rows = events.length > 1 ? stripRows(units, day, asOf, (u) => (u === self ? t("ownText") : u.label.replace(`${self.label}, `, ""))) : [];
-  const list = newestFirst(events);
+  const whole = plainTextOn(units, events[0]!.day) ?? "";
+  const original = whole.length <= DIFFS ? whole : "";
+  const list = newestFirst(events, original.length);
   const past = events.filter((e) => e.day <= asOf);
   const options = [...new Map(past.map((e) => [e.day, e])).values()].map((e) => ({ day: e.day, label: `${formatDate(e.day, "bg")}${e.cause.dv ? ` (${shortIssue(e.cause.dv)})` : ""}` }));
 
@@ -90,6 +95,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
           <h3 className="font-serif text-item">
             {e.day <= asOf ? <TextLink href={at(e.day)} look="quiet">{t("fromDay", { date: formatDate(e.day, "bg") })}</TextLink> : t("fromDay", { date: formatDate(e.day, "bg") })}
           </h3>
+          {e === events[0] ? <Badge>{t("new")}</Badge> : null}
           {e.day > asOf ? <Badge>{t("coming")}</Badge> : null}
         </div>
         <Meta className="mt-1">
@@ -97,10 +103,16 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
           <span>{byOf(e.cause, t)}</span>
           {e.cause.ruling ? <span>{e.cause.ruling}</span> : null}
         </Meta>
-        {e.first ? null : diff ? (
+        {e === events[0] ? (
+          original ? <LawQuote small className="mt-3 max-w-[46em] [overflow-wrap:anywhere]">{original}</LawQuote> : <p className="mt-2 text-small">{e.day <= asOf ? <TextLink href={at(e.day)}>{t("seeText")}</TextLink> : null}</p>
+        ) : e.first ? null : diff ? (
           <>
             <ul className="mt-1 divide-y divide-rule">{e.parts.slice(0, PARTS).map((p) => <Change key={p.slug} part={p} self={label} />)}</ul>
-            {e.parts.length > PARTS ? <p className="text-small text-ink-2">{t("moreParts", { count: e.parts.length - PARTS })} {issue ? <TextLink href={issue}>{t("whatChanged")}</TextLink> : null}</p> : null}
+            {e.parts.length > PARTS ? (
+              <Disclosure summary={t("moreParts", { count: e.parts.length - PARTS })}>
+                <ul className="divide-y divide-rule">{e.parts.slice(PARTS).map((p) => <Change key={p.slug} part={p} self={label} />)}</ul>
+              </Disclosure>
+            ) : null}
           </>
         ) : (
           <p className="mt-2 text-small text-ink-2">

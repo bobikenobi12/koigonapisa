@@ -63,6 +63,15 @@ export function historyOf(units: readonly Unit[]): HistoryEvent[] {
   return [...events.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
+/**
+ * Where the axis of a provision's own time begins: the year of its first text, so that the years
+ * before it do not take the picture. Never shorter than three years, never after the day shown.
+ */
+export function axisStart(first: string, day: string, asOf: string): string {
+  const year = (d: string) => Number(d.slice(0, 4));
+  return `${Math.min(year(first), year(day), year(asOf) - 3)}-01-01`;
+}
+
 export interface ComparedPart {
   slug: string;
   label: string;
