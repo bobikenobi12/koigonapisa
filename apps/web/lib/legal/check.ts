@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * „Провери препратка“: check one pasted citation on one day. The verdict uses the certified
+ * „Проверка на препратка“: check one pasted citation on one day. The verdict uses the certified
  * checker's semantics, line for line with `kernel/Murtvi/Defects/Check.lean` (and its Python
  * mirror `pipeline/src/murtvi/certify/semantics.py`): act repealed → out of scope → dangling →
  * repealed / voided / pending → absent → ambiguous → ok. A citation has no `intended` lineage, so

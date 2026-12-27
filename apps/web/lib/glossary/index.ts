@@ -10,8 +10,6 @@ import data from "./terms.json";
 export interface Basis {
   cite: string;
   href?: string;
-  /** false when the provision's text could not be read from an open source; true or absent otherwise. */
-  checked?: boolean;
 }
 
 export interface Term {

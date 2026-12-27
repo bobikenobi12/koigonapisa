@@ -15,8 +15,7 @@ const upper = (s: string) => s.charAt(0).toLocaleUpperCase("bg") + s.slice(1);
 
 function Entry({ term: t }: { term: Term }) {
   const m = useTranslations("glossary");
-  // a basis nobody could check against an open source is not cited (lib/glossary: `checked`)
-  const basis = (t.basis ?? []).filter((b) => b.checked !== false);
+  const basis = t.basis ?? [];
   const related = t.related.map((id) => getTerm(id)).filter((r): r is Term => Boolean(r));
   const more = t.legal || basis.length || t.example;
   return (

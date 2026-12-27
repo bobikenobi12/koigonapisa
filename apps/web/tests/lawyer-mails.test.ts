@@ -13,7 +13,7 @@ const ALL: Record<string, Letter> = {
   approved: approvedLetter({ now: true, answer: "чл. 5 от ЗЗП", url }),
   later: approvedLetter({ now: false, url }),
   ...Object.fromEntries(DECLINE_REASONS.map((reason) => [`declined-${reason}`, declinedLetter({ ref: "KN-ABCDEF", reason, note: "Вижте „А“", url })])),
-  receipt: receiptLetter({ date: "10.01.2027", answers: [{ label: "чл. 5 от ЗЗП → чл. 6", answer: "да, не работи" }, { label: "чл. 7", answer: "не, работи" }], url }),
+  receipt: receiptLetter({ date: "10.01.2027", answers: [{ label: "чл. 5 от ЗЗП → чл. 6", answer: "препратката не работи" }, { label: "чл. 7", answer: "препратката работи" }], url }),
   team: teamLetter({ ref: "KN-ABCDEF", id: "L-0123456789", identity, certName: "Anna Ivanova", tsp: "B-Trust", register: "не е намерено", taken: true, url }),
 };
 
@@ -36,7 +36,7 @@ describe("the lawyer channel's letters", () => {
   });
 
   it("the team's letter warns about a taken number, and typed text can't become HTML", () => {
-    expect(ALL.team!.subject).toBe("[ЗАЕТ НОМЕР] Юрист с КЕП за проверка: L-0123456789 (KN-ABCDEF)");
+    expect(ALL.team!.subject).toBe("[ЗАЕТ НОМЕР] Проверка на вписване: L-0123456789 (KN-ABCDEF)");
     expect(ALL.team!.text).toContain("ВНИМАНИЕ");
     expect(ALL.team!.html).toContain("Анна &lt;b&gt;Иванова&lt;/b&gt;");
   });

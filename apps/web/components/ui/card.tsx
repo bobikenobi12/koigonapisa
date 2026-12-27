@@ -11,7 +11,7 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <div className={cx("k-card", className)}>{children}</div>;
 }
 
-/** A way in, asked as the reader would ask it („Получихте глоба?“), and where it leads. */
+/** A way in, asked as the reader would ask it („Получихте ли глоба?“), and where it leads. */
 export function EntryTile({ href, icon, title, children }: { href: string; icon: IconName; title: ReactNode; children: ReactNode }) {
   return (
     <Link href={href} className="k-tile">

@@ -40,8 +40,8 @@ export function digestEntries(acts: Pick<Act, "summary" | "timeline" | "findings
         kind: "issue",
         id: `issue:${act.summary.slug}:${issueKey(e.dv)}`,
         date: e.dv.date,
-        title: L ? `${formatDv(e.dv, lang)} промени ${short}` : `${formatDv(e.dv, lang)} changed ${short}`,
-        summary: [e.change, n ? (L ? `${n} разпоредби` : `${n} provisions`) : ""].filter(Boolean).join(" · "),
+        title: L ? `Изменения в ${short}: ${formatDv(e.dv, lang)}` : `${formatDv(e.dv, lang)} changed ${short}`,
+        summary: [e.change, n ? (L ? `${n} ${n === 1 ? "разпоредба" : "разпоредби"}` : `${n} provisions`) : ""].filter(Boolean).join(" · "),
         url: `${SITE_URL}${localePath(lang, `/akt/${act.summary.slug}/izmenenia/${issueKey(e.dv)}`)}`,
       });
     }
@@ -117,19 +117,19 @@ export function digestMarkdown(entries: DigestEntry[], lang: Lang, since: string
     );
   }
   out.push(`## ${L ? "Неработещи препратки" : "Broken references"} (${findings.length})`, "");
-  if (findings.length === 0) out.push(L ? "Няма нови." : "None new.", "");
+  if (findings.length === 0) out.push(L ? "Няма неработещи препратки." : "None new.", "");
   for (const e of findings) out.push(`- **${e.title}** – ${e.summary} ${e.url}`);
   if (signals.length) {
     out.push("", `## ${L ? "За проверка, всеки диапазон веднъж" : "Signals, each range once"} (${signals.length})`, "");
-    out.push(L ? "Разпоредба в диапазон, чиито други разпоредби действат. Не се броят към неработещите препратки." : "A provision inside a range whose other members work: a reader still has somewhere to go. Not counted among the broken references.", "");
+    out.push(L ? "Разпоредба в диапазон, чиито други разпоредби действат. Не ги броим за неработещи препратки." : "A provision inside a range whose other members work: a reader still has somewhere to go. Not counted among the broken references.", "");
     for (const e of signals) out.push(`- ${e.title} – ${e.url}`);
   }
   out.push("", `## ${L ? "Изменения" : "Amendments"} (${issues.length})`, "");
-  if (issues.length === 0) out.push(L ? "Няма." : "None.", "");
+  if (issues.length === 0) out.push(L ? "Няма изменения." : "None.", "");
   for (const e of issues) out.push(`- [${e.title}](${e.url})${e.summary ? ` – ${e.summary}` : ""}`);
   if (findings.length) {
     out.push("", `## ${L ? "За социални мрежи" : "For social posts"}`, "");
-    for (const e of findings) out.push(`> ${e.title}. ${L ? "Машинно проверено, със сверка в ДВ" : "Checked with Lean, verified against the ДВ"}: ${e.url}`, "");
+    for (const e of findings) out.push(`> ${e.title}. ${L ? "Проверено машинно" : "Checked with Lean, verified against the ДВ"}: ${e.url}`, "");
   }
   return out.join("\n").trimEnd() + "\n";
 }

@@ -54,7 +54,7 @@ describe("headline counts (docs/PEERS.md C)", () => {
 describe("timing in plain words (docs/PEERS.md B)", () => {
   it("says when the target broke against the citing words", () => {
     const born = { ...f("x", "probable"), timing: { case: "born-broken" as const, enacted: "2011-08-05" } };
-    expect(timingText(born, "bg")).toContain("не е работила още когато текстът е приет или изменен");
+    expect(timingText(born, "bg")).toContain("не е работила още при приемането или изменението на текста");
     expect(timingText(born, "bg")).toContain("05.08.2011");
     expect(timingText(born, "en")).toContain("drafting slip");
     expect(timingText({ ...f("y", "probable"), timing: { case: "undetermined" } }, "bg")).not.toContain("{since}");

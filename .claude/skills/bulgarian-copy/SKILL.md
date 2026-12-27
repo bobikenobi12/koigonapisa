@@ -37,7 +37,7 @@ Source: Microsoft, Bulgarian Style Guide (bul-bgr-StyleGuide.pdf, via https://ak
 
 ## 3. Form
 
-- Buttons: the polite imperative ("Проверете", "Търсете", "Копирайте", "Изпратете", "Затворете"). The owner decided this on 27.12.2026; do not turn buttons into verbal nouns ("Проверка", "Копиране"). A short verbal noun is only for progress ("Зареждане…", "Изпращане…"). Set labels stay nouns: "Отказ", "Назад", "Вход", "Изход", "Печат". Links to places: a noun ("Актове", "Към проблема"). Never "ти" ("Провери", "Копирай").
+- Buttons: the polite imperative ("Проверете", "Търсете", "Копирайте", "Изпратете", "Затворете"). The owner decided this on 27.12.2026; do not turn buttons into verbal nouns ("Проверка", "Копиране"). A short verbal noun is only for progress ("Зареждане…", "Изпращане…"). Set labels stay nouns: "Отказ", "Назад", "Вход", "Изход". Links to places: a noun ("Актове", "Към проблема"). Never "ти" ("Провери", "Копирай").
 - Questions take "ли": "Юрист ли сте?", never "Юрист сте?".
 - No gender for the reader: "Съгласявам се", not "Съгласен съм".
 - After a number, masculine things take the counting form: "2 акта", "5 проблема", "50 члена"; people do not: "двама юристи", "5 юристи". In ICU always `one` and `other`, even when today's number is large.
@@ -63,6 +63,17 @@ Use these and nothing else for the same idea. If a new term is needed, add it he
 | kind: target not yet in force | още не е в сила | |
 | kind: struck down by the Constitutional Court | обявена за противоконституционна (КС) | |
 | kind: number held by two provisions | двусмислен номер | |
+| a provision refers to another | препраща към (разпоредбата препраща, препратката сочи към) | праща към |
+| the scale of tiers | степен на сигурност; as a label: Сигурност | ниво на сигурност |
+| struck out by an amending law | заличено | махнато |
+| a lawyer whose register entry was checked | юрист с проверено вписване | проверен юрист |
+| an answer that counts | отговорът се зачита | брои се |
+| the lawyer's three answers | Препратката не работи / Препратката работи / Не мога да преценя | Да, не работи / Не, работи |
+| cloud КЕП | облачен КЕП | КЕП в облака |
+| an email message | имейл | писмо |
+| an act assembled by the program | автоматично (label); акт, сглобен автоматично | автоматичен акт (in a sentence) |
+| needs JavaScript | нужен е JavaScript | иска JavaScript |
+| an article of an EU regulation | чл. 6, пар. 1, б. „а“ от Регламент (ЕС) … | ал. |
 | tier proven | потвърдено от юрист | доказано |
 | tier probable | вероятно | |
 | tier signal | за проверка | сигнал |
@@ -89,6 +100,12 @@ Use these and nothing else for the same idea. If a new term is needed, add it he
 
 1. Write the English meaning first in one line, then write Bulgarian from that meaning.
 2. Read the Bulgarian aloud. Anything you would not say, rewrite.
-3. Look the idea up in `style.json`; add a row there if it is new. Then run `npx vitest run tests/glossary.test.ts tests/copy-terms.test.ts` in apps/web. When you fix a string listed under `pending` of a banned form, take its key out; never add one.
+3. Look the idea up in `style.json`; add a row there if it is new. Then run `npx vitest run tests/glossary.test.ts tests/copy-terms.test.ts` in apps/web. The test reads the messages, the glossary and the sentences written in lib/*.ts. When you decide that a form is wrong, ban it there; there are no exceptions lists.
 4. Count: a page's strings should fit on one screen of bg.json. If not, cut.
 5. A native speaker (the project owner) reviews every changed string before it ships; list changed keys with old → new in the PR or issue.
+
+## 7. What a lawyer signs under
+
+A lawyer answers with their name on it, so every button and consent on /za-yuristi says in full what it
+asserts: read it alone, without the question above it. "Препратката не работи", never "Да". Legal
+consequences (consent, publication, what is stored) are stated once, exactly, with the article.

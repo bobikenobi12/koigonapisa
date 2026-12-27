@@ -431,8 +431,7 @@
       "limitsTable": "Limits"
     },
     "notFound": {
-      "title": "This page leads nowhere",
-      "text": "Like a broken reference. Check the address."
+      "title": "No such page"
     },
     "contribute": {
       "eyebrow": "Принос",

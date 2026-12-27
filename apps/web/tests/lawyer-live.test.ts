@@ -157,7 +157,7 @@ describe("a lawyer the register does not confirm", () => {
     expect(await declineLawyer(form({ t: a.t, reason: "not-found" }))).toEqual({ status: "already-approved" });
     const letters = mailsTo("anna@example.invalid");
     expect(letters).toHaveLength(2);
-    expect(letters[1].text).toContain("вече се броят");
+    expect(letters[1].text).toContain("вече се зачитат");
 
     // public and auditable: one registry issue and the answer that waited; and it counts now
     const id = (done as { id: string }).id;

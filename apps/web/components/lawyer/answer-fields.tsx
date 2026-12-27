@@ -16,7 +16,7 @@ import { LawyerField, useFieldMessage } from "./form-parts";
 /** Digits are shown only where there is a keyboard: a mouse or a trackpad. */
 export const KEY_HINT = "hidden [@media(hover:hover)_and_(pointer:fine)]:inline-block";
 
-/** „Какво сме сбъркали?“: one reason, asked only after „Не, работи“. `keys`: the digits that choose. */
+/** „Къде е грешката ни?“: one reason, asked only after „Препратката работи“. `keys`: the digits that choose. */
 export function ReasonFields({ values, errors, keys = false }: { values: LawyerValues; errors: LawyerErrors; keys?: boolean }) {
   const t = useTranslations("lawyers");
   const message = useFieldMessage();

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SiteMark } from "@/components/site-mark";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 
-export const metadata: Metadata = { title: "Тази страница не води никъде · Кой го написа?", robots: { index: false } };
+export const metadata: Metadata = { title: "Няма такава страница · Кой го написа?", robots: { index: false } };
 
 /** Fallback for paths outside any locale (the localized one is app/[locale]/not-found.tsx). */
 export default function GlobalNotFound() {
@@ -18,7 +18,7 @@ export default function GlobalNotFound() {
       <body>
         <main>
           <Link className="b" href="/"><SiteMark className="" /><span>Кой го написа?</span></Link>
-          <h1>Тази страница не води никъде</h1>
+          <h1>Няма такава страница</h1>
           <p>
             Проверете адреса или <Link href="/tarsene" prefetch={false}>потърсете закона</Link>.
           </p>

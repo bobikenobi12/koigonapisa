@@ -79,7 +79,7 @@ describe("the sentences of every problem in the export", () => {
       const { what } = plainFinding(f, "bg");
       // what never was did not stop; what is still in force did not end
       if (f.kind === "dangling") expect(when, f.id).not.toMatch(/Спряла|не е действала/);
-      if (/действа|в сила/.test(what) === false && f.timing!.case === "born-broken") expect(when, f.id).toMatch(/не е работила още когато/);
+      if (/действа|в сила/.test(what) === false && f.timing!.case === "born-broken") expect(when, f.id).toMatch(/не е работила още при/);
       if (f.timing!.case === "before-coverage") expect(when, f.id).toMatch(/Не знаем/);
     }
   });

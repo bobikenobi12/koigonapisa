@@ -72,7 +72,7 @@ function Change({ part, self }: { part: PartChange; self: string }) {
   );
 }
 
-/** „Как се е променял“: when each part had which words, every change with its words, and any two days side by side. */
+/** „История на измененията“: when each part had which words, every change with its words, and any two days side by side. */
 export function History({ act, units, events, day, asOf, from }: { act: { slug: string; short: string }; units: Unit[]; events: HistoryEvent[]; day: string; asOf: string; from: string }) {
   const t = useTranslations("provision");
   const self = units[0]!;

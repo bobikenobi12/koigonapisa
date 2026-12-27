@@ -119,7 +119,7 @@ export function scrubberLabels(t: ((k: string) => string) & { raw: (k: string) =
   };
 }
 
-/** A citation to offer as the „Провери препратка“ example: a finding's target, else an article. */
+/** A citation to offer as the „Проверка на препратка“ example: a finding's target, else an article. */
 export function checkExample(): string | undefined {
   const f = curatedFindings().find((x) => hasAct(x.tgt.act) && x.tgt.path.length > 0);
   if (f) return f.tgt.label;
