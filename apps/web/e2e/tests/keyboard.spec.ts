@@ -25,6 +25,8 @@ const focusShows = (page: Page) =>
     // the browser draws the focus inside its own player and frames
     if (!el || el === document.body || el.matches("video, audio, iframe")) return null;
     const look = () => {
+      // under reduced motion a transition lasts 0.01 ms, yet a colour read at once is still the old one
+      for (const t of document.getAnimations()) if (t instanceof CSSTransition) t.finish();
       const out: string[] = [];
       // a link inside a drawing has no box: its shape changes colour
       if (el instanceof SVGElement) {
