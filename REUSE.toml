@@ -42,6 +42,12 @@ SPDX-FileCopyrightText = "Public certificates from the EU List of Trusted Lists 
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
+path = ["apps/web/data/search-lexicon.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Borislav Borisov"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
 path = ["apps/web/tests/fixtures/kep/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Borislav Borisov (test keys and certificates, made by make.py)"
