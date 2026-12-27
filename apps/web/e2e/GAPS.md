@@ -1,0 +1,13 @@
+# Gaps: what the redesign still has to bring
+
+Generated from [`gaps.ts`](gaps.ts) by `pnpm --filter web e2e:gaps`; do not edit by hand.
+
+Each line is a test that exists and is switched off (`test.fixme`) because the site does not do it yet.
+Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
+(docs/TESTING.md).
+
+**0 open.**
+
+| Page or part | Open |
+| --- | --- |
+

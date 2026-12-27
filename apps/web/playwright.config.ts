@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { defineConfig, devices } from "@playwright/test";
+import { BASE_URL, CI, LOCAL } from "./e2e/env.ts";
+
+/**
+ * Browser end-to-end tests (docs/TESTING.md). They run on GitHub Actions (.github/workflows/e2e.yml),
+ * never on a laptop. E2E_BASE_URL names the site; without it, the one started on the runner.
+ */
+const desktop = { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } };
+const mobile = { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } };
+
+export default defineConfig({
+  testDir: "./e2e/tests",
+  outputDir: "./e2e/.out/results",
+  snapshotPathTemplate: "e2e/baseline/{arg}{ext}",
+  globalSetup: "./e2e/global-setup.ts",
+  fullyParallel: true,
+  forbidOnly: CI,
+  // One retry separates a flake from a failure; the report names both.
+  retries: CI ? 1 : 0,
+  // The site runs on the same four cores as the browsers. A deployed site is read gently.
+  workers: LOCAL ? 3 : 2,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  reporter: CI ? [["blob", { outputDir: "e2e/.out/blob" }], ["github"], ["list"]] : [["list"]],
+  use: {
+    baseURL: BASE_URL,
+    locale: "bg-BG",
+    timezoneId: "Europe/Sofia",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    navigationTimeout: 45_000,
+    contextOptions: { reducedMotion: "reduce" },
+  },
+  projects: [
+    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /responsive\.spec/] },
+    { name: "mobile", use: mobile, testMatch: [/smoke\.spec/, /a11y\.spec/, /responsive\.spec/, /keyboard\.spec/] },
+    { name: "nojs", use: { ...desktop, javaScriptEnabled: false }, testMatch: [/nojs\.spec/] },
+    { name: "visual", use: desktop, testMatch: [/visual\.spec/], retries: 0 },
+  ],
+});
