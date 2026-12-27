@@ -17,6 +17,8 @@ export LAWYER_SECRET=e2e-only-not-a-secret-0000000000000000
 export LAWYER_DRY_RUN=$out/dry
 export ACCOUNTS_DIR=$out/accounts
 export WEBAUTHN_ORIGIN=http://localhost:$PORT
+# a page fails when the browser asks (lib/e2e-fault.ts)
+export E2E_FAULTS=on
 export STRIPE_SECRET_KEY=sk_test_e2e
 export STRIPE_PUBLISHABLE_KEY=pk_test_e2e
 cd "$repo/apps/web"

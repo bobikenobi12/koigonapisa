@@ -261,3 +261,25 @@ test("check/submit-focus: Enter takes the reader to the answer and writes the ad
   await expect(page.locator("main article h2").first()).toBeFocused();
   await expect(page).toHaveURL(/\/proveri\?q=/);
 });
+
+/** The site's best-known problem: in force, and it refers to an алинея the Constitutional Court voided. */
+const KNOWN = { cite: "чл. 189е, ал. 13 от ЗДвП", link: 'main a[href="/nahodka/zdvp-chl-189e-al-13--r4"]' };
+
+test("check/problem-inside: a provision in force says that its text refers to one that is not", async ({ page }) => {
+  await page.goto(`/proveri?${new URLSearchParams({ q: KNOWN.cite })}`);
+  await expect(page.locator("main article[data-verdict=ok]")).toBeVisible();
+  await expect(page.getByTestId("provision-problems")).toContainText("В този текст има");
+  await expect(page.locator(KNOWN.link)).toBeVisible();
+});
+
+test("check/problem-inside-decree: the decree's check and its report say it too", async ({ page }) => {
+  await open(page, "/proveri/np");
+  await field(page).fill(`На 12.02.2023 г. е нарушил ${KNOWN.cite}.`);
+  await press(page);
+  await expect(rows(page).first()).toHaveAttribute("data-status", "ok");
+  await expect(rows(page).first().getByTestId("provision-problems")).toContainText("В този текст има");
+  await expect(page.locator(KNOWN.link)).toBeVisible();
+  await report(page).click();
+  await expect(page.getByTestId("provision-problems").first()).toBeVisible();
+  await expect(page.getByTestId("report-sources").locator('a[href="/nahodka/zdvp-chl-189e-al-13--r4"]')).toBeVisible();
+});

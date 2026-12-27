@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import bg from "../../messages/bg.json" with { type: "json" };
+import { LOCAL } from "../env.ts";
 import { expect, hydrated, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
-import { api, count, fault } from "../mocks.ts";
+import { api, fault } from "../mocks.ts";
 import { TYPO, WORDS, citation, issueQuery } from "../routes.ts";
 
 /** What the search answers with, and where it leads (docs/SEARCH.md). The faults are in states.spec.ts. */
@@ -110,20 +111,46 @@ test("search/operators: quotes and operators stay as typed", async ({ page }) =>
   }
 });
 
-test("search/paste: a pasted decree is sent nowhere", async ({ page }) => {
-  await open(page, "/tarsene");
-  const asked = await count(page, api("/api/v1/search"));
-  const text = "На 12.03.2024 г. лицето управлява автомобил и не спира на знак. ".repeat(8);
-  await field(page).focus();
-  await field(page).evaluate((el, t) => {
+const paste = (el: Locator, text: string) =>
+  el.evaluate((node, t) => {
     const data = new DataTransfer();
     data.setData("text/plain", t);
-    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    node.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
   }, text);
-  await expect(page.locator('main a[href="/proveri/np"]').first()).toBeVisible();
-  await page.waitForTimeout(500);
-  expect(asked()).toBe(0);
+const DECREE = "Наказателно постановление № 23-4332-001234\nИван Петров, ЕГН 8001014509\nна основание чл. 183, ал. 1 от ЗДвП";
+
+for (const [where, path] of [["results", "/tarsene"], ["home", "/"], ["palette", "/aktove"]] as const)
+  test(`search/paste-${where}: a pasted decree is sent nowhere and moves to its own tool`, async ({ page }) => {
+    const sent: string[] = [];
+    page.on("request", (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() ?? "")));
+    await open(page, path);
+    if (where === "palette") await page.keyboard.press("Control+k");
+    const scope = where === "palette" ? hooks.dialog(page) : hooks.main(page);
+    const input = where === "palette" ? scope.locator("input").first() : field(page);
+    await input.focus();
+    await paste(input, DECREE);
+    const link = scope.locator('a[href="/proveri/np"]', { hasText: bg.nav.palette.tooLongLink });
+    await expect(link).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await link.click();
+    await expect(page).toHaveURL(/\/proveri\/np$/);
+    await expect(hooks.main(page).locator('textarea[name="text"]')).toHaveValue(DECREE);
+    expect(sent.filter((s) => /8001014509|Иван/.test(s))).toEqual([]);
+    expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).not.toMatch(/8001014509|Иван/);
+  });
+
+test("search/typed-document: an ЕГН typed asks nothing, the words alone do", async ({ page }) => {
+  await open(page, "/tarsene");
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(decodeURIComponent(r.url())));
+  await field(page).fill("ЕГН 8001014509");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
   await expect(page).toHaveURL(/\/tarsene$/);
+  expect(sent.filter((u) => u.includes("800"))).toEqual([]);
+  await field(page).fill("наказателно постановление");
+  await expect(page.getByRole("option").first()).toBeVisible();
 });
 
 test("search/recent: past searches are offered on an empty field and can be cleared", async ({ page }) => {
@@ -194,4 +221,24 @@ test("search/again: „Опитайте отново“ asks again, the words st
   await hooks.retry(hooks.main(page)).click();
   await expect(page.getByRole("option").first()).toBeVisible();
   await expect(field(page)).toHaveValue(WORDS);
+});
+
+test("search/broken: a page that broke keeps the words and recovers", async ({ page, context, baseURL }) => {
+  test.skip(!LOCAL, "only the runner's own server fails on request");
+  await context.addCookies([{ name: "e2e-fault", value: "1", url: baseURL! }]);
+  await page.goto(results(WORDS));
+  await expect(hooks.error(hooks.main(page))).toBeVisible();
+  await expect(field(page)).toHaveValue(WORDS);
+  await context.clearCookies({ name: "e2e-fault" });
+  await hooks.retry(hooks.main(page)).click();
+  await expect(hooks.results(page).locator('a[href^="/akt/"]').first()).toBeVisible();
+  await expect(hooks.error(hooks.main(page))).toBeHidden();
+});
+
+test("search/part: an article whose text is in its paragraphs shows one of them", async ({ page, request }) => {
+  const a = (await (await request.get(`/api/v1/search?${new URLSearchParams({ q: "заплата", group: "article" })}`)).json()) as { hits: { label: string; short: string; snippet: string; part?: string }[] };
+  const h = a.hits.find((x) => x.part);
+  test.skip(!h, "no such article among the first");
+  await page.goto(results("заплата"));
+  await expect(page.getByTestId("results").locator("li", { hasText: `${h!.label} ${h!.short}` }).first()).toContainText(h!.part!);
 });

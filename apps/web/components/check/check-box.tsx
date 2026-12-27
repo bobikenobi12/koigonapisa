@@ -14,6 +14,7 @@ import { Busy, SkeletonBlock } from "@/components/ui/states";
 import { formatDate, localePath } from "@/lib/format";
 import type { CheckResult } from "@/lib/legal/check";
 import { looksLikeDocument, MAX_CITATION_CHARS } from "@/lib/legal/document-guard";
+import { isIsoDate } from "@/lib/legal/timeline";
 import type { Lang } from "@/lib/trust";
 import { CheckResultView, checkHref, useAnswerText } from "./check-result";
 import { decreeDraft } from "./decree-draft";
@@ -186,7 +187,7 @@ export function CheckBox({ lang, demo, asOf, initialQuery = "", initialDate = ""
         />
         {missing ? <FieldError id="check-missing">{t("required")}</FieldError> : null}
         <div className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-4">
-          <Field label={t("dateLabel")} hint={t("dateHint", { date: formatDate(asOf, lang) })} error={wrongDay ? t("badDate") : undefined} className="w-[17rem] max-w-full">
+          <Field label={t("dateLabel")} hint={isIsoDate(date) ? t("dateSet", { date: formatDate(date, lang) }) : t("dateHint", { date: formatDate(asOf, lang) })} error={wrongDay ? t("badDate") : undefined} className="w-[17rem] max-w-full">
             {(ids) => <DateInput {...ids} name="den" value={date} max={asOf} onChange={(e) => setDate(e.target.value)} />}
           </Field>
           <Button type="submit" variant="primary" state={pending && !failure ? "pending" : "idle"} stateLabel={slow ? t("slow") : t("checking")} className="min-w-[11rem] max-sm:w-full sm:mt-[1.75rem]">

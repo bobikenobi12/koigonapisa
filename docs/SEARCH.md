@@ -186,7 +186,8 @@ So we kept the lightest engine that meets the bar: ours, on disk, no dependency.
 (9), typos (6), transliteration (6), nicknames (7), full text (11), as you type (3) — each with what
 must come first (the jump, the first act, an act among the first hits, the suggestion).
 `tests/search-golden.test.ts` runs them on the certified export in CI (`web.yml`, every push), with
-the warm-path latency: p95 under 100 ms. A case is skipped only when an act it names is not in the
+the warm-path latency: p95 of the best of three rounds, within 75 ms on
+the usual runner (scaled by a calibration loop, never over 112 ms). A case is skipped only when an act it names is not in the
 export.
 
 On the certified export (356 acts, run [51487257482](https://github.com/bobikenobi12/koigonapisa/actions/runs/51487257482)):
@@ -293,7 +294,9 @@ limit 120 a minute per client. Filters of the hits: `act` and `kind` (repeat or 
 `status=in-force|historic`, `problems=1`; `den=YYYY-MM-DD` (the texts in force on that day);
 `group=article` gives one hit per article with `more`, and
 `inActs` the acts with most hits. A `page` past the last is the last (`page`, `pages` in the answer).
-A hit whose words are not in today's text links to a day they were in force (`?den=`). Every item carries a `url`. Described in `/api/openapi.json` and
+A hit whose words are not in today's text links to a day they were in force (`?den=`). Every item carries a `url`. An article whose text is
+in its paragraphs shows the text of one of them, named in `part` („ал. 2“): in a hit the one that says most of
+the words, for a citation the first. Described in `/api/openapi.json` and
 `/llms.txt`. Example: `/api/v1/search?q=189з+здвп`.
 
 ## Interface

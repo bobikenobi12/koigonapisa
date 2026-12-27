@@ -21,6 +21,8 @@ export interface SearchOption {
   heading?: string;
   /** Under the name: the text. */
   detail?: string;
+  /** „ал. 2“: whose text `detail` is, when it is not the row's own. */
+  part?: string;
   /** `[start, end)` of the searched words in `detail`. */
   marks?: [number, number][];
   /** Drawn large: the one thing the query names. */
@@ -45,7 +47,7 @@ export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
   const provision = (p: InstantResult["provisions"][number], group: OptionGroup): SearchOption => {
     // the status is today's: on another day it would mislead
     const state = day ? undefined : hitState(p.status);
-    return { id: `p:${p.act}/${p.slug}`, group, icon: "doc", title: { label: p.label, short: p.short }, href: lawHref(p.act, p.slug, day), ...(p.heading ? { heading: p.heading } : {}), ...(p.text ? { detail: p.text } : {}), ...(state ? { state } : {}) };
+    return { id: `p:${p.act}/${p.slug}`, group, icon: "doc", title: { label: p.label, short: p.short }, href: lawHref(p.act, p.slug, day), ...(p.heading ? { heading: p.heading } : {}), ...(p.text ? { detail: p.text } : {}), ...(p.part ? { part: p.part } : {}), ...(state ? { state } : {}) };
   };
   if (jump) {
     const at = r.provisions.find((p) => p.act === jump.act && p.slug === jump.slug);
@@ -68,6 +70,7 @@ export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
       href: lawHref(h.act, h.slug, h.day ?? day),
       ...(h.heading ? { heading: h.heading } : {}),
       ...(h.snippet ? { detail: h.snippet, marks: h.marks } : {}),
+      ...(h.part ? { part: h.part } : {}),
       ...(state ? { state } : {}),
       ...(h.historic && h.day && !day ? { note: t("oldText", { day: formatDate(h.day, "bg") }) } : h.via && group === "texts" ? { note: t("via", { words: h.via }) } : {}),
     };
