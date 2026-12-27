@@ -8,12 +8,18 @@ import { LawyerDossier } from "@/components/lawyer/dossier";
 import { KepForms } from "@/components/lawyer/kep-forms";
 import { PendingButton } from "@/components/lawyer/once-form";
 import { LawyerVerifyForm } from "@/components/lawyer/verify-form";
-import { Container, TierMark } from "@/components/marks";
+import { ProblemFacts } from "@/components/lawyer/problem-facts";
+import { Progress } from "@/components/lawyer/quick-answer";
+import { Container } from "@/components/marks";
 import { Link } from "@/i18n/navigation";
-import { getFinding } from "@/lib/data";
+import { automaticActs, getFinding } from "@/lib/data";
+import { formatDate } from "@/lib/format";
 import { adjudicating } from "@/lib/lawyer";
-import { buildDossier } from "@/lib/lawyer-dossier";
-import { REGISTRY, decisionFor, queue, verdictsFor } from "@/lib/lawyer-data";
+import { buildDossier, buildFacts } from "@/lib/lawyer-dossier";
+import { lawyersNow, readLive } from "@/lib/lawyer-live";
+import { answeredBy, areaOfAct, queueNow, scopeLabel, workNow } from "@/lib/lawyer-queue";
+import { inScope, problemHref, scopeOf, scopeQuery, upcoming } from "@/lib/lawyer-scope";
+import { hrefWith, type RawQuery } from "@/lib/list-query";
 import { currentSession } from "@/lib/lawyer-session";
 import { accountSession } from "@/lib/accounts";
 import { gatewayOrigin, gatewaySecret } from "@/lib/kep-tls";
@@ -32,50 +38,44 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: f ? `${t("action")}: ${f.src.label} → ${f.tgt.label}` : t("title"), robots: { index: false } };
 }
 
-export default async function VerifyPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function VerifyPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<RawQuery> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const f = getFinding(id);
   if (!f) notFound();
+  const scope = scopeOf(await searchParams);
   const t = await getTranslations("lawyers");
-  const tt = await getTranslations("tier");
-  const tk = await getTranslations("kind");
-  const session = await currentSession();
+  const [session, live] = await Promise.all([currentSession(), readLive()]);
   const account = session ? undefined : (await accountSession())?.a;
   // a КЕП accepted a moment ago whose sign-in did not end: only the details are asked for
   const grant = session ? undefined : await readGrant(lawyerSecret());
-  const who: Who = session ? { as: "lawyer", id: session.id, verified: Boolean(REGISTRY[session.id]) } : grant ? { as: "proven", name: grant.name } : { as: "new" };
+  const who: Who = session ? { as: "lawyer", id: session.id, verified: Boolean(lawyersNow(live)[session.id]) } : grant ? { as: "proven", name: grant.name } : { as: "new" };
   const card = Boolean(gatewayOrigin() && gatewaySecret());
-  const d = decisionFor(f.id);
-  const q = queue();
-  const pos = q.findIndex((x) => x.finding.id === f.id);
-  const next = pos >= 0 ? q[pos + 1] : q[0];
+  const now = queueNow(live);
+  const d = now.decisionOf(f.id);
+  const work = workNow(now, scope, session?.id);
+  const answers = answeredBy(now, session?.id);
+  const mine = answers.get(f.id);
+  const next = upcoming(work.left, work.items, f.id, 12).map((x) => ({ id: x, href: problemHref(x, scope) }));
   // a dissent waiting for a third lawyer: show both sides to anyone new to the finding
   const third = adjudicating(d, session?.id);
   const others = third ? d.counted : [];
-  const lines = verdictsFor(f.id);
+  const facts = buildFacts(f);
+  const label = `${f.src.label} → ${f.tgt.label}`;
+  const chosen = scopeLabel(scope, (a) => t(`areas.${a}`));
   return (
     <Container className="pt-4 pb-16 md:pt-6">
-      <p className="text-[13px] text-text-secondary">
-        <Link href="/za-yuristi" className="mc-link">{t("back")}</Link>
-        {pos >= 0 ? <span className="ml-2 font-mono tabular">{t("position", { n: pos + 1, total: q.length })}</span> : null}
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-text-secondary">
+        <Link href={hrefWith("/za-yuristi", scopeQuery(scope), {})} className="mc-link">{t("back")}</Link>
+        {inScope(f.act, scope, areaOfAct) ? <Progress done={work.done} total={work.total} known={[...answers.keys()].slice(-100)} finding={f.id} scope={chosen} /> : null}
+        <span>{t(automaticActs().has(f.act) ? "automatic" : "curated")}</span>
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]">
-        <TierMark tier={f.tier} label={tt(f.tier)} />
-        <span className="text-text-secondary">{tk(f.kind)}</span>
-        <Link href={`/nahodka/${f.id}`} className="mc-link">{t("openFinding")}</Link>
-        <span className="font-mono text-[11.5px] text-text-tertiary">{f.id}</span>
-      </div>
 
-      <div className="mt-8">
-        <LawyerDossier d={buildDossier(f)} />
-      </div>
+      <h1 id="problem" tabIndex={-1} className="mt-4 max-w-3xl scroll-mt-20 t-title tracking-tight focus:outline-none">{facts.claim}</h1>
 
-      {lines.length ? (
-        <p className="mt-10 text-[13px] text-text-secondary">
-          {t("statusLine", { confirm: d.confirm.length, dispute: d.dispute.length, unclear: d.unclear.length })}
-        </p>
-      ) : null}
+      <div className="mt-6 max-w-5xl">
+        <ProblemFacts facts={facts} />
+      </div>
 
       {others.length ? (
         <section aria-labelledby="dissent" className="mt-8 max-w-3xl border-l-2 border-text-primary pl-5">
@@ -96,23 +96,45 @@ export default async function VerifyPage({ params }: { params: Promise<{ locale:
         </section>
       ) : null}
 
-      <section aria-labelledby="answer" className="mt-10 max-w-3xl border-t border-border pt-8">
-        <h2 id="answer" className="sr-only">{t("answerTitle")}</h2>
+      <section aria-labelledby="answer" className="mt-8 max-w-3xl border-t border-border pt-6">
+        <h2 id="answer" className="mb-4 text-[20px] font-medium tracking-tight">{t("question")}</h2>
         <LawyerVerifyForm
           action={submitVerdict}
           finding={f.id}
           who={who}
-          nextHref={next && next.finding.id !== f.id ? `/za-yuristi/proverka/${next.finding.id}` : undefined}
+          nextHref={next[0]?.href}
           card={card}
           account={account}
+          quick={{
+            finding: f.id,
+            label,
+            href: problemHref(f.id, scope),
+            upcoming: next,
+            endHref: hrefWith("/za-yuristi", scopeQuery(scope), { gotovo: "1" }),
+            seen: others.length > 0,
+            ...(mine ? { mine: { verdict: mine.verdict, ...(mine.date ? { date: formatDate(mine.date, "bg") } : {}) } } : {}),
+          }}
         />
         <KepForms finding={f.id} />
-        {session ? (
-          <form action={signOut} className="mt-4">
-            <PendingButton pending={t("signingOut")} className="mc-link text-[13px]">{t("signOut")}</PendingButton>
-          </form>
-        ) : null}
       </section>
+
+      <details className="mt-10 max-w-3xl border-y border-border">
+        <summary className="flex min-h-11 cursor-pointer items-center t-body font-medium">{t("allTitle")}</summary>
+        <div className="py-4">
+          <p className="mb-6 text-[14px]">
+            <Link href={`/nahodka/${f.id}`} className="mc-link">{t("openFinding")}</Link>
+            <span className="ml-3 font-mono text-[11.5px] text-text-tertiary">{f.id}</span>
+          </p>
+          <LawyerDossier d={buildDossier(f)} />
+        </div>
+      </details>
+
+      {session ? (
+        <form action={signOut} className="mt-6 flex flex-wrap items-center gap-3 text-[13px] text-text-secondary">
+          <span>{t("signedIn", { id: session.id })}{who.as === "lawyer" && !who.verified ? ` ${t("notVerified")}` : ""}</span>
+          <PendingButton pending={t("signingOut")} className="mc-link">{t("signOut")}</PendingButton>
+        </form>
+      ) : null}
     </Container>
   );
 }

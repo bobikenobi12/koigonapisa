@@ -30,9 +30,9 @@ export interface LawyerForm {
 /**
  * The lawyer's form in the browser: lib/lawyer-form-state.ts says what each reply means,
  * lib/lawyer-draft.ts keeps what was typed until the server confirms it. `finding` is the problem
- * answered; without it the form only registers the lawyer. `who` is what the server drew the page for.
+ * answered; without it the form only registers the lawyer. `seen`: both sides of a dispute are on the page. `who` is what the server drew the page for.
  */
-export function useLawyerForm({ action, finding, who }: { action: LawyerAction; finding?: string; who: Who }): LawyerForm {
+export function useLawyerForm({ action, finding, who, seen = false }: { action: LawyerAction; finding?: string; who: Who; seen?: boolean }): LawyerForm {
   const router = useRouter();
   // the id is made when something is first sent or typed, so the server's HTML and ours agree
   const [state, dispatch] = useReducer(reduceForm, who, (w) => initialForm(w, ""));
@@ -96,12 +96,12 @@ export function useLawyerForm({ action, finding, who }: { action: LawyerAction; 
       sending.current = true;
       saveDraft(finding, { values, attempt: attemptId() }, browserStores());
       dispatch({ type: "sent", values });
-      const r = await callAction(() => action(toForm(values, as !== "lawyer", { finding, as, attempt: attemptId() })));
+      const r = await callAction(() => action(toForm(values, as !== "lawyer", { finding, as, attempt: attemptId(), seen: seen ? "on" : undefined })));
       sending.current = false;
       if (r.ok) take(r.data, values);
       else dispatch({ type: "failed", reason: r.reason, retryAfter: r.retryAfter });
     },
-    [action, attemptId, finding, take],
+    [action, attemptId, finding, seen, take],
   );
 
   return {

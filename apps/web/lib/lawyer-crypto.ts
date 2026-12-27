@@ -32,6 +32,17 @@ export function lawyerId(route: Route, number: string, secret: string): string {
   return `L-${mac.slice(0, 10)}`;
 }
 
+/**
+ * The number of a request to the team, for the lawyer to quote: from the pseudonym and the
+ * sending, so that asking again after a lost reply gives the same one. Says nothing about either.
+ */
+export function requestRef(id: string, sending: string, secret: string): string {
+  const mac = createHmac("sha256", sealKey(secret, "id")).update(`ref:${id}:${sending}`).digest();
+  // no letters or digits that are read one for another
+  const letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  return `KN-${[...mac.subarray(0, 6)].map((b) => letters[b % letters.length]).join("")}`;
+}
+
 const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
 
 type Version = Unit["versions"][number];
