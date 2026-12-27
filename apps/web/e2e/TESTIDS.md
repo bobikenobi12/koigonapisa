@@ -17,6 +17,7 @@ knows the markup from before the redesign, so nothing breaks until a page is red
 | `search-open` | the control in the bar that opens the search dialog | `header a[href="/tarsene"][aria-haspopup="dialog"]` |
 | `account-open` | the control that opens the profile dialog | `header button[aria-haspopup="dialog"]` |
 | `menu-open` | the phone menu's button | `header details > summary` |
+| `filters-open` | „Филтри“ of a `FilterBar`, on a phone: a list page's filters are folded under it | |
 | `passkey-create`, `passkey-login`, `sign-out` | the three buttons of the profile dialog | their labels in `messages/bg.json` (`account.*`) |
 
 ## States (any page or dialog)

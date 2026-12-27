@@ -28,7 +28,7 @@ export interface DigestEntry {
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Every entry dated on or after `since` (all when omitted), newest first, at most `limit`. */
-export function digestEntries(acts: Pick<Act, "summary" | "timeline" | "findings">[], lang: Lang, opts: { since?: string; limit?: number; only?: Set<string> } = {}): DigestEntry[] {
+export function digestEntries(acts: Pick<Act, "summary" | "timeline" | "findings">[], lang: Lang, opts: { since?: string; limit?: number; only?: Set<string>; /** Every problem stays; `limit` cuts only the ДВ issues (a committee's list: its oldest problems are the point). */ keepProblems?: boolean } = {}): DigestEntry[] {
   const L = lang === "bg";
   const out: DigestEntry[] = [];
   for (const act of acts) {
@@ -48,10 +48,11 @@ export function digestEntries(acts: Pick<Act, "summary" | "timeline" | "findings
     for (const f of act.findings) if (f.tier !== "signal") out.push(findingEntry(f, lang));
     for (const f of onePerRange(act.findings)) out.push({ ...findingEntry(f, lang), kind: "signal", id: `signal:${f.range ?? f.id}` });
   }
-  return out
-    .filter((e) => !opts.since || e.date >= opts.since)
-    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
-    .slice(0, opts.limit ?? 100);
+  const all = out.filter((e) => !opts.since || e.date >= opts.since).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  const limit = opts.limit ?? 100;
+  if (!opts.keepProblems) return all.slice(0, limit);
+  let issues = Math.max(0, limit - all.filter((e) => e.kind !== "issue").length);
+  return all.filter((e) => e.kind !== "issue" || issues-- > 0);
 }
 
 function findingEntry(f: Finding, lang: Lang): DigestEntry {
@@ -117,15 +118,15 @@ export function digestMarkdown(entries: DigestEntry[], lang: Lang, since: string
   }
   out.push(`## ${L ? "Неработещи препратки" : "Broken references"} (${findings.length})`, "");
   if (findings.length === 0) out.push(L ? "Няма нови." : "None new.", "");
-  for (const e of findings) out.push(`- **${e.title}** — ${e.summary} ${e.url}`);
+  for (const e of findings) out.push(`- **${e.title}** – ${e.summary} ${e.url}`);
   if (signals.length) {
     out.push("", `## ${L ? "За проверка, всеки диапазон веднъж" : "Signals, each range once"} (${signals.length})`, "");
     out.push(L ? "Разпоредба в диапазон, чиито други разпоредби действат. Не се броят към неработещите препратки." : "A provision inside a range whose other members work: a reader still has somewhere to go. Not counted among the broken references.", "");
-    for (const e of signals) out.push(`- ${e.title} — ${e.url}`);
+    for (const e of signals) out.push(`- ${e.title} – ${e.url}`);
   }
   out.push("", `## ${L ? "Изменения" : "Amendments"} (${issues.length})`, "");
   if (issues.length === 0) out.push(L ? "Няма." : "None.", "");
-  for (const e of issues) out.push(`- [${e.title}](${e.url})${e.summary ? ` — ${e.summary}` : ""}`);
+  for (const e of issues) out.push(`- [${e.title}](${e.url})${e.summary ? ` – ${e.summary}` : ""}`);
   if (findings.length) {
     out.push("", `## ${L ? "За социални мрежи" : "For social posts"}`, "");
     for (const e of findings) out.push(`> ${e.title}. ${L ? "Машинно проверено, със сверка в ДВ" : "Checked with Lean, verified against the ДВ"}: ${e.url}`, "");

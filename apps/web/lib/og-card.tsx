@@ -2,35 +2,40 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Legal Bug Cards: the share image of a finding (opengraph-image / twitter-image and the
- * „Свали карта“ download). Grayscale Alethia brand, Bulgarian claim, tier mark, ДВ blame,
- * permalink, credit. Demo findings always carry the demo label.
+ * The share images („Вестник“, docs/DESIGN.md „Shareability“): the site's, an act's and a problem's
+ * (opengraph-image, twitter-image). Paper, a serif headline, red only for what does not work. Demo data
+ * always say so.
  *
- * Satori needs TTF/OTF and the brand package ships only Latin woff2, so Geist and Geist Mono
- * with Cyrillic are committed under assets/og (SIL OFL 1.1, see assets/og/OFL.txt).
+ * Satori needs TTF and does not read `locl`, so the faces under assets/fonts/card have the Bulgarian
+ * letterforms built in. The colours are those of globals.css, light: a picture has one theme.
  */
 
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { RAMP_THEME } from "@alethialabs/brand/ramp-srgb";
 import type { Finding, Tier } from "@murtvi/schema";
 import { ImageResponse } from "next/og";
+import type { ReactNode } from "react";
 import bg from "../messages/bg.json";
 import { findRepoRoot, getFinding, getIndex } from "./data";
-import { SITE_URL, formatDate, formatDv } from "./format";
+import { SITE_URL, formatDate } from "./format";
 import { SITE_NAME } from "./meta";
-import { plainFinding } from "./plain";
+import { headline } from "./striking";
 import { TIER_LABEL } from "./trust";
+import { num } from "./ui/num";
+import { layoutMap } from "./ui/ref-map";
+import { curatedMap } from "./ui/ref-map-data";
 
 export const CARD_SIZE = { width: 1200, height: 630 };
 
-const C = RAMP_THEME.dark;
+const C = { paper: "#fafaf8", ink: "#14171c", ink2: "#474d56", ink3: "#5a6069", rule: "#d3d6cf", red: "#c0141b", map: ["#dfe2db", "#d3d7ce", "#c7ccc2"] } as const;
+const SERIF = "Vestnik Serif";
+const PAD = 60;
 
 function fontDir(): string {
-  const local = path.join(/* turbopackIgnore: true */ process.cwd(), "assets", "og");
-  if (existsSync(path.join(local, "Geist-Regular.ttf"))) return local;
-  return path.join(/* turbopackIgnore: true */ findRepoRoot(), "apps", "web", "assets", "og");
+  const local = path.join(/* turbopackIgnore: true */ process.cwd(), "assets", "fonts", "card");
+  if (existsSync(path.join(local, "vestnik-serif-640.ttf"))) return local;
+  return path.join(/* turbopackIgnore: true */ findRepoRoot(), "apps", "web", "assets", "fonts", "card");
 }
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 600; style: "normal" }[]> | undefined;
@@ -38,87 +43,53 @@ let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 600; style: "norm
 function loadFonts() {
   fonts ??= (async () => {
     const dir = fontDir();
-    const [regular, semibold, mono] = await Promise.all(
-      ["Geist-Regular.ttf", "Geist-SemiBold.ttf", "GeistMono-Regular.ttf"].map((f) => readFile(path.join(/* turbopackIgnore: true */ dir, f))),
+    const [serif, regular, semibold] = await Promise.all(
+      ["vestnik-serif-640.ttf", "sofia-sans-400.ttf", "sofia-sans-650.ttf"].map((f) => readFile(path.join(/* turbopackIgnore: true */ dir, f))),
     );
     return [
-      { name: "Geist", data: regular!, weight: 400 as const, style: "normal" as const },
-      { name: "Geist", data: semibold!, weight: 600 as const, style: "normal" as const },
-      { name: "Geist Mono", data: mono!, weight: 400 as const, style: "normal" as const },
+      { name: SERIF, data: serif!, weight: 600 as const, style: "normal" as const },
+      { name: "Sofia Sans", data: regular!, weight: 400 as const, style: "normal" as const },
+      { name: "Sofia Sans", data: semibold!, weight: 600 as const, style: "normal" as const },
     ];
   })();
   return fonts;
 }
 
-const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><path d="M11 6 H6.5 V26 H11" stroke="${C.textPrimary}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6 H25.5 V26 H21" stroke="${C.textPrimary}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.9" fill="${C.textPrimary}"/></svg>`;
+const svg = (body: string, box: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`)}`;
 
-/** The tier dot, drawn as on the site: proven solid, probable haloed, signal a ring. */
-function TierDot({ tier }: { tier: Tier }) {
-  const base = { width: 16, height: 16, borderRadius: 9999, display: "flex" } as const;
-  if (tier === "proven") return <div style={{ ...base, background: C.textPrimary }} />;
-  if (tier === "probable") return <div style={{ ...base, background: C.textSecondary, boxShadow: `0 0 0 6px ${C.borderStrong}` }} />;
-  return <div style={{ ...base, border: `3px solid ${C.textTertiary}` }} />;
+function Picture({ src, width, height, style }: { src: string; width: number; height: number; style?: Record<string, string | number> }) {
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  return <img src={src} width={width} height={height} style={style} />;
 }
 
-/** Everything the card says, computed apart from the drawing so it can be tested. */
-export function cardContent(f: Finding, demo: boolean) {
-  // Keep „чл. 19“, „ал. 1“, „§ 9“ on one line.
-  const claim = plainFinding(f, "bg").what.replace(/(^|\s)(чл\.|ал\.|т\.|б\.|§) /g, "$1$2\u00a0");
-  const dv = f.brokenSince?.cause?.dv;
-  const blame = dv ? `Не работи от ${formatDv(dv, "bg")}` : f.brokenSince ? `Не работи от ${formatDate(f.brokenSince.date, "bg")}` : undefined;
-  const kind = bg.kind[f.kind];
-  const permalink = `${SITE_URL.replace(/^https?:\/\//, "")}/nahodka/${f.id}`;
-  return { claim, blame, kind, tier: f.tier, tierLabel: TIER_LABEL[f.tier].bg, permalink, demo };
-}
+const DIAMOND = "M12 2.500 21.500 12 12 21.500 2.500 12z";
+/** The tier's diamond, as components/ui/icon.tsx draws it: full, half, dotted. */
+const TIER_ICON: Record<Tier, string> = {
+  proven: `<path d="${DIAMOND}" fill="${C.ink}"/><path d="m8.300 12.200 2.600 2.500 4.700-5" stroke="${C.paper}" stroke-width="2"/>`,
+  probable: `<path d="${DIAMOND}" stroke="${C.ink}" stroke-width="1.75"/><path d="M12 2.500v19L2.500 12z" fill="${C.ink}"/>`,
+  signal: `<path d="${DIAMOND}" stroke="${C.ink}" stroke-width="1.75" stroke-dasharray="3.200 2.600"/>`,
+};
 
+/** The link that leads nowhere, crossed out by hand (components/ui/compare.tsx). */
+const BROKEN = `<g stroke="${C.red}" stroke-width="2.4"><path d="M1 15.500C5 14.300 9 14.600 13.500 15M30.500 15c4-.300 7.500-.200 12 .200"/><path d="m37 9.500 6 5.700-6.300 5.300"/><path d="M15.500 7.500c4 4.300 8.500 9.500 13 15M28.800 7c-4.300 5-8.800 10-13.600 15.500"/></g>`;
 
-function claimSize(text: string): number {
-  if (text.length <= 70) return 60;
-  if (text.length <= 110) return 52;
-  if (text.length <= 160) return 44;
-  return 38;
-}
+type Lang = "bg" | "en";
 
-export async function findingCard(id: string): Promise<Response> {
-  const f = getFinding(id);
-  if (!f) return new Response("Not found", { status: 404 });
-  const c = cardContent(f, getIndex().demo);
-  const mono = { fontFamily: "Geist Mono", fontSize: 22, letterSpacing: "0.06em", textTransform: "uppercase" as const, color: C.textSecondary };
+/** The sheet every card is written on: the name of the paper over a thick rule, the address and the makers at the foot. */
+async function sheet(children: ReactNode, { address, corner, lang = "bg" }: { address: string; corner?: ReactNode; lang?: Lang }): Promise<Response> {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.background, color: C.textPrimary, fontFamily: "Geist", padding: "56px 64px" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ ...mono, fontSize: 18, color: C.textTertiary }}>Къде води законът?</div>
-            <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 6 }}>{SITE_NAME}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.paper, color: C.ink, fontFamily: "Sofia Sans", padding: `38px ${PAD}px 34px` }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `4px solid ${C.ink}`, paddingBottom: 18 }}>
+          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: 40, letterSpacing: "-0.02em" }}>
+            {SITE_NAME.replace("?", "")}<span style={{ color: C.red }}>?</span>
           </div>
-          {c.demo ? (
-            <div style={{ ...mono, fontSize: 20, color: C.textPrimary, border: `2px solid ${C.textPrimary}`, padding: "10px 16px", display: "flex" }}>
-              Демо · измислени данни
-            </div>
-          ) : null}
+          {corner ?? <div style={{ display: "flex" }} />}
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <TierDot tier={c.tier} />
-            <div style={{ ...mono, color: C.textPrimary }}>{c.tierLabel}</div>
-            <div style={{ ...mono, color: C.textTertiary }}>·</div>
-            <div style={mono}>{c.kind}</div>
-          </div>
-          <div style={{ display: "flex", fontSize: claimSize(c.claim), fontWeight: 600, lineHeight: 1.12, letterSpacing: "-0.025em", marginTop: 26, maxWidth: 1072 }}>
-            {c.claim}
-          </div>
-          {c.blame ? <div style={{ display: "flex", fontSize: 28, color: C.textSecondary, marginTop: 26 }}>{c.blame}</div> : null}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${C.borderStrong}`, paddingTop: 24 }}>
-          <div style={{ fontFamily: "Geist Mono", fontSize: 22, color: C.textSecondary }}>{c.permalink}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-            <img width={34} height={34} src={`data:image/svg+xml;utf8,${encodeURIComponent(MARK)}`} />
-            <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: "-0.02em" }}>Борислав Борисов · Alethia Labs</div>
-          </div>
+        <div style={{ display: "flex", flexDirection: "column", flexGrow: 1 }}>{children}</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `2px solid ${C.rule}`, paddingTop: 18, fontSize: 24 }}>
+          <div style={{ display: "flex", fontWeight: 600 }}>{address}</div>
+          <div style={{ display: "flex", color: C.ink2 }}>{lang === "en" ? "Borislav Borisov, in partnership with Alethia Labs" : "Борислав Борисов в партньорство с Alethia Labs"}</div>
         </div>
       </div>
     ),
@@ -126,81 +97,164 @@ export async function findingCard(id: string): Promise<Response> {
   );
 }
 
+/** The headline's size by its length: it is read as a thumbnail in a feed. */
+function size(text: string, steps: [number, number][]): number {
+  return steps.find(([max]) => text.length <= max)?.[1] ?? 36;
+}
+
+const HOST = SITE_URL.replace(/^https?:\/\//, "");
+
+/** Everything a problem's card says, computed apart from the drawing so it can be tested. */
+export function cardContent(f: Finding, demo: boolean) {
+  // Keep „чл. 19“, „ал. 1“, „§ 9“ on one line.
+  const glue = (s: string) => s.replace(/(^|\s)(чл\.|ал\.|т\.|б\.|§) /g, "$1$2\u00a0");
+  // the names of the acts in words; the citations stand under them
+  const claim = headline(f, new Map(getIndex().acts.map((a) => [a.slug, a])));
+  // a day, not an issue; where our history begins later than the problem, only „at least“ is known
+  const blame = f.brokenSince ? `Не работи ${f.timing?.case === "before-coverage" ? "поне " : ""}от ${formatDate(f.brokenSince.date, "bg")}` : undefined;
+  return { claim, from: glue(f.src.label), to: glue(f.tgt.label), blame, kind: bg.kind[f.kind], tier: f.tier, tierLabel: TIER_LABEL[f.tier].bg, permalink: `${HOST}/nahodka/${f.id}`, demo };
+}
+
+export async function findingCard(id: string): Promise<Response> {
+  const f = getFinding(id);
+  if (!f) return new Response("Not found", { status: 404 });
+  const c = cardContent(f, getIndex().demo);
+  // two long citations take a smaller type
+  const cite = { display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: c.from.length + c.to.length > 58 ? 26 : 32 } as const;
+  return sheet(
+    <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
+      <div style={{ display: "flex", alignItems: "center", fontSize: 27 }}>
+        <Picture src={svg(TIER_ICON[c.tier], "0 0 24 24")} width={32} height={32} />
+        <div style={{ display: "flex", fontWeight: 600, marginLeft: 12 }}>{c.tierLabel}</div>
+        <div style={{ display: "flex", color: C.ink2, marginLeft: 28 }}>{c.kind}</div>
+      </div>
+      <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: size(c.claim, [[95, 56], [140, 46], [190, 40]]), lineHeight: 1.14, letterSpacing: "-0.015em", marginTop: 20 }}>{c.claim}</div>
+      <div style={{ display: "flex", alignItems: "center", marginTop: 30 }}>
+        <div style={cite}>{c.from}</div>
+        <Picture src={svg(BROKEN, "0 0 44 30")} width={84} height={57} style={{ margin: "0 22px" }} />
+        <div style={{ ...cite, color: C.red, textDecoration: "line-through" }}>{c.to}</div>
+      </div>
+      {c.blame ? <div style={{ display: "flex", fontSize: 27, color: C.ink2, marginTop: 16 }}>{c.blame}</div> : null}
+    </div>,
+    { address: c.permalink.length > 46 ? HOST : c.permalink, corner: c.demo ? <Demo /> : undefined },
+  );
+}
+
+function Demo() {
+  return <div style={{ display: "flex", border: `3px solid ${C.ink}`, borderRadius: 4, padding: "6px 14px", fontSize: 24, fontWeight: 600 }}>{bg.demo.card}</div>;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Site cards: the share image of the home page and of every act page
 // ---------------------------------------------------------------------------------------------
 
-type Lang = "bg" | "en";
-
-const n = (x: number, lang: Lang) => x.toLocaleString(lang === "bg" ? "bg-BG" : "en-GB").replace(/ | /g, " ");
+const n = (x: number, lang: Lang) => (lang === "bg" ? num(x) : x.toLocaleString("en-GB"));
 
 export function deadRefs(count: number, lang: Lang): string {
   if (lang === "en") return `${n(count, lang)} dead ${count === 1 ? "reference" : "references"}`;
   return `${n(count, lang)} ${count === 1 ? "неработеща препратка" : "неработещи препратки"}`;
 }
 
+/** A number and what it counts, large at the foot of a card. */
+export interface CardFigure {
+  value: string;
+  label: string;
+  dead?: boolean;
+}
+
+export interface SiteCard {
+  eyebrow: string;
+  title: string;
+  text: string;
+  path: string;
+  figures: CardFigure[];
+}
+
 /** What the home card says (tested apart from the drawing). */
-export function homeCardContent(lang: Lang) {
+export function homeCardContent(lang: Lang): SiteCard {
   const t = getIndex().totals;
   const dead = t.proven + t.probable;
   const acts = lang === "en" ? `in ${t.acts} ${t.acts === 1 ? "act" : "acts"}` : `в ${t.acts} ${t.acts === 1 ? "акт" : "акта"}`;
   return {
-    eyebrow: lang === "en" ? "Where does the law lead?" : "Къде води законът?",
+    eyebrow: lang === "en" ? "Where does the law lead?" : bg.meta.tagline,
     title: `${deadRefs(dead, lang)} ${acts}`,
-    text:
-      lang === "en"
-        ? `${n(t.references, lang)} cross-references in Bulgarian law, each checked against the State Gazette. Every dead one has a Lean 4 proof.`
-        : `${n(t.references, lang)} препратки в българските закони, проверени срещу Държавен вестник. Всяка неработеща има доказателство в Lean 4.`,
+    text: lang === "en" ? `${n(t.references, lang)} cross-references in Bulgarian law, compared with the State Gazette.` : `Проверихме ${n(t.references, lang)} препратки по текстовете от „Държавен вестник“.`,
     path: "",
+    figures: [],
   };
 }
 
 /** What an act's card says; undefined for an unknown act. */
-export function actCardContent(slug: string, lang: Lang) {
+export function actCardContent(slug: string, lang: Lang): SiteCard | undefined {
   const a = getIndex().acts.find((x) => x.slug === slug);
   if (!a) return undefined;
   const h = a.health;
   const dead = h.findings.proven + h.findings.probable;
-  const refs = lang === "en" ? `${n(h.references, lang)} references checked` : `${n(h.references, lang)} проверени препратки`;
+  const refs = lang === "en" ? `${n(h.references, lang)} references checked` : `${n(h.references, lang)} ${h.references === 1 ? "проверена препратка" : "проверени препратки"}`;
+  const split = (s: string): [string, string] => [s.slice(0, s.search(/\s\p{L}/u)), s.slice(s.search(/\s\p{L}/u) + 1)];
+  const [deadN, deadLabel] = split(deadRefs(dead, lang));
+  const [refsN, refsLabel] = split(refs);
   return {
     eyebrow: a.curation === "automatic" ? `${a.short} · ${lang === "en" ? "automatic" : "автоматично"}` : a.short,
     title: lang === "en" ? (a.titleEn ?? a.title) : a.title,
     text: [deadRefs(dead, lang), refs].join(" · "),
     path: `/akt/${slug}`,
+    figures: [
+      { value: deadN, label: deadLabel, dead: dead > 0 },
+      { value: refsN, label: refsLabel },
+    ],
   };
 }
 
-function titleSize(text: string): number {
-  if (text.length <= 40) return 72;
-  if (text.length <= 70) return 60;
-  if (text.length <= 110) return 50;
-  return 42;
+/** The map of the home page as a band across the card: patches and red squares, no names. */
+function mapPicture(ratio: number): { src: string; w: number; h: number } | undefined {
+  const acts = curatedMap();
+  if (!acts.length) return undefined;
+  // the layout keeps to whole rows, so it may come out taller than asked
+  let m = layoutMap(acts, ratio);
+  for (let r = ratio; m.h / m.w > ratio * 1.05 && r > ratio / 3; ) m = layoutMap(acts, (r -= 0.01));
+  const u = m.w / 1000;
+  const side = 9 * u;
+  const patches = m.patches.map((p) => `<path d="${p.path}" fill="${C.map[p.shade]}" stroke="${C.paper}" stroke-width="${2 * u}"/>`).join("");
+  const hits = m.hits
+    .filter((h) => h.tier !== "signal")
+    .map((h) => `<rect x="${h.x + 0.5 - side / 2}" y="${h.y + 0.5 - side / 2}" width="${side}" height="${side}" fill="${C.red}" stroke="${C.paper}" stroke-width="${1.4 * u}"/>`)
+    .join("");
+  return { src: svg(patches + hits, `0 0 ${m.w} ${m.h}`), w: m.w, h: m.h };
 }
 
-export async function siteCard(c: { eyebrow: string; title: string; text: string; path: string }, lang: Lang): Promise<Response> {
-  const mono = { fontFamily: "Geist Mono", fontSize: 22, letterSpacing: "0.06em", textTransform: "uppercase" as const, color: C.textSecondary };
-  const url = `${SITE_URL.replace(/^https?:\/\//, "")}${lang === "en" ? "/en" : ""}${c.path}`;
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.background, color: C.textPrimary, fontFamily: "Geist", padding: "56px 64px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-          <img width={40} height={40} src={`data:image/svg+xml;utf8,${encodeURIComponent(MARK)}`} />
-          <div style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em" }}>{SITE_NAME}</div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
-          <div style={{ ...mono, color: C.textTertiary }}>{c.eyebrow}</div>
-          <div style={{ display: "flex", fontSize: titleSize(c.title), fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.03em", marginTop: 18, maxWidth: 1072 }}>
-            {c.title}
-          </div>
-          <div style={{ display: "flex", fontSize: 28, lineHeight: 1.35, color: C.textSecondary, marginTop: 24, maxWidth: 1000 }}>{c.text}</div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${C.borderStrong}`, paddingTop: 24 }}>
-          <div style={{ fontFamily: "Geist Mono", fontSize: 22, color: C.textSecondary }}>{url}</div>
-          <div style={{ fontSize: 22, color: C.textSecondary }}>{lang === "en" ? "Borislav Borisov, in partnership with Alethia Labs" : "Борислав Борисов в партньорство с Alethia Labs"}</div>
-        </div>
+export async function homeCard(lang: Lang): Promise<Response> {
+  const c = homeCardContent(lang);
+  const map = mapPicture(0.205);
+  const width = CARD_SIZE.width - 2 * PAD;
+  return sheet(
+    <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-between", padding: "26px 0" }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, whiteSpace: "nowrap", fontSize: size(c.title, [[38, 58], [60, 50]]), lineHeight: 1.08, letterSpacing: "-0.02em" }}>{c.title}</div>
+        <div style={{ display: "flex", fontSize: 29, color: C.ink2, marginTop: 14 }}>{c.text}</div>
       </div>
-    ),
-    { ...CARD_SIZE, fonts: await loadFonts(), headers: { "Cache-Control": "public, max-age=3600" } },
+      {map ? <Picture src={map.src} width={width} height={Math.round((width * map.h) / map.w)} /> : null}
+    </div>,
+    { address: HOST, corner: getIndex().demo ? <Demo /> : undefined, lang },
+  );
+}
+
+export async function siteCard(c: SiteCard, lang: Lang): Promise<Response> {
+  return sheet(
+    <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-between", padding: "34px 0 30px" }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", fontSize: 30, fontWeight: 600, color: C.ink2 }}>{c.eyebrow}</div>
+        <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: size(c.title, [[34, 76], [64, 62], [110, 50], [170, 40]]), lineHeight: 1.1, letterSpacing: "-0.02em", marginTop: 10 }}>{c.title}</div>
+      </div>
+      <div style={{ display: "flex" }}>
+        {c.figures.map((f) => (
+          <div key={f.label} style={{ display: "flex", alignItems: "baseline", marginRight: 64 }}>
+            <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: 64, lineHeight: 1, color: f.dead ? C.red : C.ink }}>{f.value}</div>
+            <div style={{ display: "flex", fontSize: 28, color: C.ink2, marginLeft: 14 }}>{f.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>,
+    { address: `${HOST}${lang === "en" ? "/en" : ""}${c.path}`, corner: getIndex().demo ? <Demo /> : undefined, lang },
   );
 }

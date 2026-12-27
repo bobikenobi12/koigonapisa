@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { coveredRow, FINE_QUEUE, heldBackRows, notBuilt } from "@/lib/coverage";
+import { coveredRow, heldBackRows, lawsCovered } from "@/lib/coverage";
 import { demoDataset } from "./helpers";
 
 const ds = demoDataset();
@@ -16,32 +16,34 @@ describe("coverage", () => {
     expect(seeded).toMatchObject({ source: "seed", seed: { publisher: "НАП", through: { year: 2020, number: 105 }, url: "https://nra.bg/x" }, steps: 0 });
   });
 
-  it("held-back laws: the share of amendments not applied, or why the text did not build; laws never built only counted", () => {
-    const held = [
-      { slug: "zdkisdpki", short: "ЗДКИСДПКИ", title: "Закон за дейността на колективните инвестиционни схеми", reason: "failed-steps" as const, steps: 560, failedSteps: 312 },
-      { slug: "zm", short: "ЗМ", title: "Закон за меридиана", reason: "build-error" as const, detail: "2 units under a § outside any zone (ДР, ПР, ЗР, ПЗР, ПДР)" },
-      { short: "ЗС", title: "Закон за собствеността", reason: "no-html-base" as const },
-      { short: "ЗХ", title: "Закон за х", reason: "no-base" as const },
-    ];
-    const rows = heldBackRows(held);
-    expect(rows.map((r) => [r.short, r.reason.bg])).toEqual([
-      ["ЗДКИСДПКИ", "неприложени изменения: 55,7 %"],
-      ["ЗМ", "параграфи извън ДР, ПР и ЗР"],
+  it("says how many amendments are missing, and which acts a program put together", () => {
+    const s = { ...ds.index.acts[0]!, curation: "automatic" as const, consolidation: "partial" as const, coverage: { extracted: 1, inScope: 1, outside: 0, wholeAct: 0, steps: 40, failedSteps: 3, failedAnnexSteps: 0, signalRanges: 0, deliberate: 0 } };
+    expect(coveredRow(s, undefined)).toMatchObject({ automatic: true, complete: false, steps: 40, failedSteps: 3 });
+  });
+
+  it("every held-back law is a row with a reason in words, a reason we do not know yet too", () => {
+    const rows = heldBackRows([
+      { slug: "zpk", short: "ЗПК", title: "Закон за потребителския кредит", reason: "failed-steps", steps: 560, failedSteps: 312 },
+      { slug: "zm", short: "ЗМ", title: "Закон за меридиана", reason: "build-error", detail: "2 units under a § outside any zone" },
+      { short: "ЗС", title: "Закон за собствеността", reason: "no-html-base", detail: "no PDF" },
+      { short: "ЗХ", title: "Закон за х", reason: "no-base" },
+      { short: "ЗЯ", title: "Закон за я", reason: "a-new-word" as never },
     ]);
-    expect(notBuilt(held)).toEqual({ beforeHtml: 1, noBase: 1 });
+    expect(rows.map((r) => r.short)).toEqual(["ЗМ", "ЗПК", "ЗС", "ЗХ", "ЗЯ"]);
+    expect(rows.find((r) => r.short === "ЗПК")!.reason).toContain("55,7 %");
+    // the pipeline's own notes are in English and never reach the page
+    for (const r of rows) expect(r.reason).toMatch(/^[^A-Za-z]+\.$/);
     expect(heldBackRows(undefined)).toEqual([]);
   });
 
-  it("held-back laws: superseded failures and AI-applied steps are named apart (docs/AI-STEPS.md)", () => {
-    const [row] = heldBackRows([
-      { slug: "zpk", short: "ЗПК", title: "Закон за потребителския кредит", reason: "failed-steps" as const, steps: 94, failedSteps: 11, supersededSteps: 2, aiSteps: 3 },
-    ]);
-    expect(row!.reason.bg).toBe("неприложени изменения: 11,7 % (още 2 заменени изцяло по-късно; 3 приложени с ИИ)");
-    expect(row!.reason.en).toBe("amendments not applied: 11.7 % (2 more superseded later; 3 applied with AI)");
-  });
-
-  it("the fine queue has no duplicates", () => {
-    const shorts = FINE_QUEUE.map((q) => q.title);
-    expect(new Set(shorts).size).toBe(shorts.length);
+  it("counts the laws shown out of the laws known, other acts apart", () => {
+    const act = ds.index.acts[0]!;
+    const acts = [
+      { ...act, kind: "zakon" as const, status: "in-force" as const },
+      { ...act, kind: "kodeks" as const, status: "in-force" as const },
+      { ...act, kind: "zakon" as const, status: "repealed" as const },
+      { ...act, kind: "pravilnik" as const, status: "in-force" as const },
+    ];
+    expect(lawsCovered({ acts, heldBack: [{ short: "ЗС", title: "Закон за собствеността", reason: "no-base" }] })).toEqual({ shown: 2, known: 3, other: 1 });
   });
 });
