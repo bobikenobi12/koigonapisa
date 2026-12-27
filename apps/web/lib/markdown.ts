@@ -16,6 +16,8 @@ import { refKernel } from "./legal/ref-kernel";
 import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
 import { plainFinding } from "./plain";
+import { historyOf } from "./provision-history";
+import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
 
 const DEMO_NOTE: Record<Lang, string> = {
@@ -124,30 +126,55 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
   return out.join("\n") + "\n";
 }
 
-/** Markdown twin of a provision page: every version, references, and the findings in full. */
+const STATUS: Record<Unit["versions"][number]["status"], Record<Lang, string>> = {
+  live: { bg: "в сила", en: "in force" },
+  pending: { bg: "още не е в сила", en: "not yet in force" },
+  repealed: { bg: "отменен", en: "repealed" },
+  voided: { bg: "обявен за противоконституционен", en: "declared unconstitutional" },
+};
+
+/**
+ * Markdown twin of a provision page: the text of the day with every алинея, точка and буква, each
+ * change, the references, and the findings in full.
+ */
 export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo: boolean; asOf: string; /** The day asked for (default asOf). */ day?: string; knownFrom?: string }): string {
   const day = opts.day ?? opts.asOf;
   const gap = dayGap(day, opts);
   const L = lang === "bg";
   const s = act.summary;
-  const out: string[] = [`# ${unit.label} ${L ? "от" : "of"} ${s.short}${unit.heading ? ` — ${unit.heading}` : ""}`, ""];
+  const units = [unit, ...act.units.filter((u) => u !== unit && u.slug.startsWith(`${unit.slug}/`))];
+  const out: string[] = [`# ${unit.label} ${L ? "от" : "of"} ${s.short}${unit.heading ? `: ${unit.heading}` : ""}`, ""];
   if (opts.demo) out.push(DEMO_NOTE[lang], "");
   out.push(`${L ? s.title : (s.titleEn ?? s.title)} · ${unitUrl(lang, s.slug, unit.slug)}`, "");
   const current = gap ? undefined : versionAt(unit, day);
+  if (current && current.status !== "live") {
+    const since = `${current.span.from} (${formatCause(current.cause, lang)})`;
+    out.push(L ? `**Този текст не се прилага: ${STATUS[current.status].bg}, от ${since}.**` : `**This text does not apply: ${STATUS[current.status].en}, since ${since}.**`, "");
+  }
   out.push(`## ${L ? "Текст към" : "Text as of"} ${day}`, "");
   if (gap) {
     const known = gap.kind === "after-data" ? (L ? `Данните са към ${gap.nearest}.` : `The data ends on ${gap.nearest}.`) : L ? `Текстът на ${s.short} е известен от ${gap.nearest}.` : `The text of ${s.short} is known from ${gap.nearest}.`;
     out.push(L ? `_Не знаем текста към тази дата. ${known}_` : `_The text on this day is not known. ${known}_`, "");
-  } else out.push(current?.text ? current.text : L ? "_Няма текст към тази дата._" : "_No version on this day._", "");
-  out.push(`## ${L ? "Редакции" : "Versions"}`, "");
-  for (const v of unit.versions) {
-    const span = `${v.span.from} – ${v.span.to ?? "…"}`;
-    out.push(`- ${span} · \`${v.status}\` · ${formatCause(v.cause, lang)}${v.text ? `\n  > ${v.text}` : ""}`);
+  } else if (isDivision(unit)) {
+    for (const u of act.units.filter((x) => x.parent === unit.slug && versionAt(x, day))) out.push(`- [${u.label}](${unitUrl(lang, s.slug, u.slug)}.md)${u.heading ? ` ${u.heading}` : ""}`);
+    out.push("");
+  } else {
+    const text = plainTextOn(units, day);
+    // a paragraph per part, so that „1.“ is not read as a list that renumbers itself
+    out.push(text ? text.split("\n").map((l) => l.replace(/^(\d+[а-я]?)\. /, "$1\\. ")).join("\n\n") : L ? "_Няма текст към тази дата._" : "_No text on this day._", "");
+  }
+  const events = isDivision(unit) ? [] : historyOf(units);
+  if (events.length) {
+    out.push(`## ${L ? "Редакции" : "Versions"}`, "");
+    for (const e of events) {
+      out.push(`- ${e.day} · ${formatCause(e.cause, lang)}`);
+      if (!e.first) for (const p of e.parts) out.push(`  - ${p.label}: ${p.after ? p.after : L ? "без текст" : "no text"}`);
+    }
   }
   const refs = act.references.filter((r) => r.src.slug === unit.slug || r.src.slug.startsWith(`${unit.slug}/`));
   if (refs.length) {
     out.push("", `## ${L ? "Препратки" : "References"}`, "");
-    for (const r of refs) out.push(`- „${r.quote}“ → ${r.tgt.label} (${r.kind}; ${r.live.from} – ${r.live.to ?? "…"})${refKernelNote(r, lang, opts.asOf)}`);
+    for (const r of refs) out.push(`- „${r.quote}“ → ${r.tgt.label} (${r.live.from} – ${r.live.to ?? "…"})${refKernelNote(r, lang, opts.asOf)}`);
   }
   const findings = act.findings.filter((f) => f.src.slug === unit.slug || f.src.slug.startsWith(`${unit.slug}/`));
   for (const f of findings) out.push("", findingMarkdown(f, lang, { heading: 2 }));

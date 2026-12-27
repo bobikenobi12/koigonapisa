@@ -1,0 +1,99 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/**
+ * How a provision changed: one entry per day and issue of ДВ, with what it did to the provision and
+ * its parts, in the act's own order. A version that only waits for its day („pending“) is not a
+ * change of its own: the text changes when it takes effect.
+ *
+ * Pure. Tested in tests/provision-history.test.ts.
+ */
+
+import type { Cause, Unit } from "@murtvi/schema";
+import { issueKey, type ChangeKind } from "./legal/changes";
+import { wordDiff, type DiffRun } from "./legal/diff";
+import { versionAt } from "./legal/timeline";
+import { wordsOf } from "./provision-text";
+
+export interface PartChange {
+  slug: string;
+  label: string;
+  kind: ChangeKind | "renumbered";
+  before?: string;
+  after?: string;
+}
+
+export interface HistoryEvent {
+  /** The day the change took (or takes) effect. */
+  day: string;
+  cause: Cause;
+  /** The provision came into being with it: the whole text, nothing before. */
+  first: boolean;
+  /** What changed, in the order of the text. */
+  parts: PartChange[];
+}
+
+const keyOf = (day: string, c: Cause) => `${day}|${c.dv ? issueKey(c.dv) : c.type}`;
+
+/** Oldest first. `units`: the provision and its parts (lib/view.ts unitsUnder). */
+export function historyOf(units: readonly Unit[]): HistoryEvent[] {
+  const events = new Map<string, HistoryEvent>();
+  const first = units.flatMap((u) => u.versions.filter((v) => v.status !== "pending").map((v) => v.span.from)).sort()[0];
+  for (const u of units) {
+    const versions = [...u.versions].sort((a, b) => a.span.from.localeCompare(b.span.from));
+    let prev: (typeof versions)[number] | undefined;
+    versions.forEach((v, i) => {
+      // still waiting on the last day we know: its text will apply, but we do not know from when
+      if (v.status === "pending" && i < versions.length - 1) return;
+      const before = wordsOf(prev);
+      const after = wordsOf(v);
+      const was = prev;
+      prev = v;
+      // an article made of алинеи has no words of its own: its parts tell the change
+      if (!before && !after && (!was || was.status === v.status)) return;
+      if (before === after && was?.status === v.status && v.cause.type !== "renumbered") return;
+      const kind: PartChange["kind"] =
+        v.status === "repealed" ? "repealed" : v.status === "voided" ? "voided" : before === after ? "renumbered" : !before ? "inserted" : after ? "amended" : "other";
+      const k = keyOf(v.span.from, v.cause);
+      const e = events.get(k) ?? { day: v.span.from, cause: v.cause, first: v.span.from === first, parts: [] };
+      e.parts.push({ slug: u.slug, label: u.label, kind, ...(before ? { before } : {}), ...(after ? { after } : {}) });
+      events.set(k, e);
+    });
+  }
+  return [...events.values()].sort((a, b) => a.day.localeCompare(b.day));
+}
+
+export interface ComparedPart {
+  slug: string;
+  label: string;
+  runs: DiffRun[];
+}
+
+/** The provision on two days, part by part; the parts that read the same are only named. */
+export function compareOn(units: readonly Unit[], from: string, to: string): { changed: ComparedPart[]; same: string[] } {
+  const changed: ComparedPart[] = [];
+  const same: string[] = [];
+  for (const u of units) {
+    const a = wordsOf(versionAt(u, from));
+    const b = wordsOf(versionAt(u, to));
+    if (a === b) {
+      if (a) same.push(u.label);
+    } else changed.push({ slug: u.slug, label: u.label, runs: wordDiff(a ?? "", b ?? "") });
+  }
+  return { changed, same };
+}
+
+/** The provisions before and after this one in the text, of its own kind, that exist on the day. */
+export function neighbours(all: readonly Unit[], unit: Unit, day: string): { prev?: Unit; next?: Unit } {
+  const seg = unit.path.at(-1);
+  if (!seg) return {};
+  const wide = seg.t === "art" || seg.t === "annex";
+  const row = all.filter((u) => {
+    const s = u.path.at(-1);
+    if (s?.t !== seg.t) return false;
+    if (!wide && (seg.t === "sec" ? s.zone !== seg.zone || u.path.length !== unit.path.length : u.parent !== unit.parent)) return false;
+    return u === unit || versionAt(u, day) !== undefined;
+  });
+  const at = row.indexOf(unit);
+  return { ...(at > 0 ? { prev: row[at - 1]! } : {}), ...(at >= 0 && at < row.length - 1 ? { next: row[at + 1]! } : {}) };
+}

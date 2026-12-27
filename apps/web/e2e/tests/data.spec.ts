@@ -106,17 +106,27 @@ test("data/never-proved: no page calls a tier „доказано“ or a refere
   }
 });
 
+/** The law's own words: without what is only read aloud beside a citation („отменена“). */
+const words = async (page: Page) =>
+  squash(
+    await hooks.provisionText(page).evaluate((el) => {
+      const copy = el.cloneNode(true) as HTMLElement;
+      for (const x of copy.querySelectorAll(".sr-only, .k-blame, .k-prov__note")) x.remove();
+      return copy.textContent ?? "";
+    }),
+  );
+
 test("data/provision-now: a provision shows the text in force on the day of the data", async ({ page, site }) => {
   const p = site.provision;
   await page.goto(`/akt/${p.act}/${p.slug}`);
-  await expect.poll(async () => squash((await hooks.provisionText(page).textContent()) ?? "")).toContain(p.now.text);
+  await expect.poll(() => words(page)).toContain(p.now.text);
 });
 
 test("data/provision-day: ?den= shows the version in force on that day", async ({ page, site }) => {
   const p = site.provision;
   await page.goto(`/akt/${p.act}/${p.slug}?den=${p.then.day}`);
-  await expect.poll(async () => squash((await hooks.provisionText(page).textContent()) ?? "")).toContain(p.then.text);
-  expect(squash((await hooks.provisionText(page).textContent()) ?? "")).not.toContain(p.now.text);
+  await expect.poll(() => words(page)).toContain(p.then.text);
+  expect(await words(page)).not.toContain(p.now.text);
 });
 
 test("data/text-day: the full text on a day has that day's version", async ({ page, site }) => {
