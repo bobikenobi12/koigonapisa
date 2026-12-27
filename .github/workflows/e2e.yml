@@ -6,8 +6,8 @@
 # mail, issue, account or payment behind it) and run the suite. By hand it can read a deployed site
 # instead, and then nothing is built and the tests that write are skipped:
 #   gh workflow run e2e.yml --ref redesign -f base_url=https://koigonapisa.bg
-# Artifacts: e2e-report (HTML, with traces of failures), e2e-shots (every page, light and dark, desktop
-# and phone). The pictures are compared once the release `e2e-baseline` exists (recorded at the freeze).
+# Artifacts: e2e-report (HTML, with traces of failures), e2e-shots-* (every page, light and dark,
+# desktop and phone). The pictures are compared once the release `e2e-baseline` exists (recorded at the freeze).
 name: e2e
 on:
   push:
@@ -140,11 +140,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && startsWith(matrix.part, 'pictures') }}
         with:
-          name: shots-${{ matrix.part }}
-          path: |
-            apps/web/e2e/.out/shots
-            apps/web/e2e/baseline
-          retention-days: 7
+          name: e2e-shots-${{ matrix.part }}
+          path: apps/web/e2e/.out/shots
+          include-hidden-files: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ startsWith(matrix.part, 'pictures') && inputs.baseline == 'record' }}
+        with:
+          name: e2e-baseline-${{ matrix.part }}
+          path: apps/web/e2e/baseline
+          if-no-files-found: error
+          retention-days: 14
       - if: ${{ failure() && !inputs.base_url }}
         run: tail -100 apps/web/e2e/.out/server.log
 
@@ -181,13 +187,4 @@ jobs:
         with:
           name: e2e-report
           path: /tmp/report
-          retention-days: 14
-      - name: All pictures in one artifact
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact/merge@v4
-        continue-on-error: true
-        with:
-          name: e2e-shots
-          pattern: shots-*
-          delete-merged: true
           retention-days: 14

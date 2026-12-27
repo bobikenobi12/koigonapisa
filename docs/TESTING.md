@@ -66,7 +66,7 @@ skeleton with status 200 before the page can say 404. Search engines then keep t
 
 On a push to `redesign*`, `e2e.yml` builds the site once and runs four shards. On `redesign` it also takes
 the pictures and lists the gaps that already pass. The run's summary has the counts and failures; the
-artifact `e2e-report` is Playwright's report with a trace for each failure, `e2e-shots` the pictures.
+artifact `e2e-report` is Playwright's report with a trace for each failure, `e2e-shots-*` the pictures.
 
 Against a deployed site, reading only (tests that write, or need a feature that is off there, are skipped):
 
@@ -87,10 +87,11 @@ A 429 there means two runs at once, not a bug.
 ## Pictures
 
 Not compared until a baseline exists. At the freeze, dispatch `e2e.yml` with `baseline=record`, look through
-`e2e-shots`, then publish them for later runs (the names come from the artifact's `baseline` folders):
+the pictures, then publish them for later runs:
 
 ```sh
-tar -czf baseline.tar.gz -C <folder with the recorded .png files> .
+gh run download <run> -p 'e2e-baseline-*' -D parts && mkdir all && mv parts/*/*.png all/
+tar -czf baseline.tar.gz -C all .
 gh release create e2e-baseline baseline.tar.gz --prerelease --title "Pictures at the freeze" --notes "docs/TESTING.md"
 ```
 
