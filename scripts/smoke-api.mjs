@@ -118,6 +118,16 @@ const search = await get(`/api/v1/search?q=${q("189з здвп")}`);
 ok(search.json?.jump?.act === "zdvp" && search.json.jump.slug === "chl-189z" && search.json.jump.url, "/api/v1/search: citation jump to чл. 189з ЗДвП", search.text);
 const words = await get(`/api/v1/search?q=${q("данък")}&limit=2&page=2`);
 ok(words.json?.offset === 2 && words.json?.hits?.length === 2 && words.json.total > 2, "/api/v1/search: page=2 is offset 2", words.text);
+const last = await get(`/api/v1/search?q=${q("данък")}&limit=2&page=99999`);
+ok(last.json?.page === last.json?.pages && last.json?.hits?.length > 0, "/api/v1/search: a page past the last one is the last one", last.text);
+const grouped = await get(`/api/v1/search?q=${q("данък")}&group=article&status=in-force`);
+ok(grouped.json?.hits?.length && grouped.json.hits.every((h) => !h.status) && new Set(grouped.json.hits.map((h) => `${h.act}/${/^(?:[a-z]+\/)?(?:chl|par)-[^/]+/.exec(h.slug)?.[0] ?? h.slug}`)).size === grouped.json.hits.length, "/api/v1/search: one hit per article, in force", grouped.text);
+const onDay = await get(`/api/v1/search?q=${q("189з здвп към 2024")}`);
+ok(onDay.json?.day === "2024-12-31" && onDay.json.jump?.url?.endsWith("?den=2024-12-31"), "/api/v1/search: a day in the query is in the links", onDay.text);
+for (const odd of ["%00%00", "%F0%9F%98%80", "((((", "%22", "%25", "a".repeat(5000), "%D0%BD%D0%B5".repeat(300)]) {
+  const r = await get(`/api/v1/search?q=${odd}`);
+  ok(r.status === 200, `/api/v1/search: „${odd.slice(0, 12)}“ is not an error`, r.status);
+}
 
 // --- CORS preflights ---------------------------------------------------------------------------
 const pre = async (p, headers) =>
