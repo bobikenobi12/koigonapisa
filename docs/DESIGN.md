@@ -132,6 +132,7 @@ The switch sets `html[data-words=full]` (localStorage `words`). Both forms are i
 one, so pages stay cached.
 
 - Every citation and act name **the site writes** goes through `CiteText`, `ActName` or, for any other pair, `Words`.
+- „§ 1 от ДР **на** ЗПП“, „Приложение № 1 **към** ЗОП“, everything else **от** (`partOf` in `lib/ui/cite-words.ts`).
 - `CiteText label="чл. 45" act={{ short, title }}` → „чл. 45 ЗЗД“ / „член 45 от Закона за задълженията и договорите“. A label from the data with „от ЗЗД“ at its end is fine.
 - `ActName definite` after „от“, „на“, „в“, „към“.
 - Not in `<title>`, `aria-label`, share texts, or what „Копирайте цитата“ copies: those keep the short form.
@@ -148,6 +149,7 @@ pull client code into every page). **S** = server or client, no JavaScript of it
 | Component | Props | Rules |
 |---|---|---|
 | `Wrap`, `Band` | `className` | Every direct part of a page is one of them. `Band` (grey stripe) for tools: a timeline, a filter. Never for text to read. |
+| `ListHead` | `title`, `count`, `active` = `ActiveFilters`, `aside?`, children = `FilterBar`, `TabLinks` | The head of a list page: the filters right under the bar, then one line with the small `h1` and the number of rows. No opening words; what needs explaining stands in small type under the list. |
 | `PageHead` | `title`, `deck?`, `trail?`, `aside?`, children = actions | The only `h1`. `deck` is one sentence that answers, or nothing. |
 | `Section` | `title`, `id`, `action?`, `level?` | `id` gives the anchor and the label. `action`: one link to all of it. |
 | `Columns` | `split` `main` \| `half` | One column below 1024. |
@@ -164,17 +166,18 @@ pull client code into every page). **S** = server or client, no JavaScript of it
 | `SubmitButton` C | `pendingLabel` | In a form with a server action. |
 | `ButtonLink` S | `href` + the look | Goes somewhere. A `Button` never navigates, a `ButtonLink` never changes data. |
 | `IconButton`, `IconLink` S | `icon`, `label` (required), `framed?`, `tipEnd?` | `label` is the name and the hover text. Only for ✕, arrows, play, copy, print. |
-| `TextLink` S | `look` text · action · quiet | In a sentence; on its own line; a headline that is a link. ↗ comes by itself for other sites. |
-| `CopyButton`, `ShareButton`, `PrintButton` C (`copy-button.tsx`) | `text`; `url`, `title` | Copy says „Копирано“ on itself; refused, it shows the text to copy by hand. |
+| `TextLink` S | `look` text · action · quiet, `mono?`, `download?` | In a sentence; on its own line; a headline that is a link. ↗ comes by itself for other sites and stays with the last word. A file, an address of the API and `#place` come out as a plain `<a>`; `mono` for paths and file names. |
+| `CopyButton`, `ShareButton`, `PrintButton` C (`copy-button.tsx`) | `text`; `url`, `title`; `disabled?` | Copy says „Копирано“ on itself; refused, it shows the text to copy by hand. |
 
 ### Fields (`field.tsx` S, `textarea.tsx` C, `filter-bar.tsx` C, `switch.tsx` C)
 
 | Component | Props | Rules |
 |---|---|---|
 | `Field` | `label`, `hint?`, `error?`, `optional?`, children `(ids) => control` | Spread the ids on the control: they tie label, hint and error. The error replaces the hint and says what to do. A placeholder is an example, never the label. |
-| `Input`, `Select`, `DateInput` | as the element | `DateInput` with `min`/`max` = the days we have. |
+| `Input`, `Select` | as the element | |
+| `DateField` C (`date-field.tsx`) | `label`, `name`, `day` or `defaultDay`, `min`, `max`, `onDay`, `error?`, `hint?`, `inline?`, `hideLabel?` | Every day on the site; never `<input type="date">`, which follows the browser's language. Shows дд.мм.гггг, reads also „12.5.2020“, „12052020“, „12 май 2020“; gives and takes `ГГГГ-ММ-ДД`. Says itself what is wrong with a day and stops the form. Without JavaScript the written day is sent and `proxy.ts` puts it right (`lib/ui/day-text.ts`). |
 | `SearchInput` | `label`, `big?`, children = a button inside | `big`: home, /tarsene, 404. |
-| `Textarea` | `maxLength`, `defaultValue` | Not controlled: read it from the form. Counts when a fifth is left. |
+| `Textarea` | `maxLength`, `defaultValue` | Not controlled: read it from the form. Counts when a fifth is left. Never cuts what is pasted: past the limit it says by how much and the form is not sent. |
 | `Checkbox`, `Radio`, `ChoiceGroup` | `hint?`, `box?`; `legend`, `error?`, `row?` | `box` for the main question of a form. |
 | `Switch` | `checked`, `onChange` | Acts at once. In a form use `Checkbox`. |
 | `FilterBar` | `action`, `label`, `lead`, `count` | GET form; a choice applies at once, words on Enter; folds on a phone, `lead` stays. |
@@ -199,7 +202,7 @@ What was typed is never lost: on an error the form comes back filled in, the fir
 |---|---|---|
 | `GlossaryTerm` | `id`, children = the form in the sentence | Tap for the plain explanation. |
 | `Explained` | `text`, `seen` | Finds the terms itself, each once; pass one `new Set()` for the whole page. In our sentences only: not in headings, buttons, links or the law. |
-| `CiteText`, `ActName`, `Words` | see „Без съкращения“ | |
+| `CiteText`, `ActName`, `Words` | see „Без съкращения“ | They wrap like any text; only „чл. 5“, „ал. 1“, „§ 9“ stay whole. |
 | `CiteLink` | `href`, `state?`, `inspect?` | The law's own citing words. Solid blue works, wavy red does not, dashed amber not yet, dotted grey unknown, thin grey unchecked. |
 | `CiteChip` | the same | A citation as an object: in a list, above a text. |
 | `Popover` | `trigger`, `title?` | Any small explanation. Nothing the reader must know. |
@@ -224,7 +227,7 @@ What was typed is never lost: on an error the form comes back filled in, the fir
 | `Figures`, `Figure` S (`figure.tsx`) | `value`, `href?`, `tone="dead"?` | Two to four. A figure links to what it counts. |
 | `BarList` S | `items`, `tone` | Counts compared; the number is always written. |
 | `Facts` S | `items` | Name and value. |
-| `Table` S | `caption`, `columns` (`num`, `sort`), `rows`, `foot?`, `mobile` stack · scroll | The first cell names the row. Sort headers are links. `scroll` only where comparing across is the point. `testId="results"` on list pages. |
+| `Table` S | `caption`, `columns` (`num`, `sort`), `rows`, `foot?`, `mobile` stack · scroll | The first cell names the row. Sort headers are links; stacked on a phone, the same links stand above it under „Подредени по“. On paper it always keeps its columns. `scroll` only where comparing across is the point. `testId="results"` on list pages. |
 | `Pagination` S (`navigation.tsx`) | `paged` from `paginate`, `href` | Under every list over one page. |
 | `ActiveFilters` S | `items`, `clearHref` | What is chosen, each with ×. |
 | `TabLinks` S, `Segmented` S | `items`, `current`, `label` | Views with an address. Five at most, one or two words; they wrap, they never scroll. |
@@ -271,8 +274,8 @@ a page that is prerendered or cached.
 
 ## Page templates
 
-**List** (/aktove, /problemi, /komisii, /pokritie): `Wrap` › `PageHead` (short title, the count as `deck`) ›
-`FilterBar` (`lead` = `SearchInput`) › `ActiveFilters` › `Table` or `Rows` with `results` › `Pagination`.
+**List** (/aktove, /problemi, /komisii, /pokritie): `Wrap` › `ListHead` (`FilterBar` with `lead` = `SearchInput`, then the
+small title, the count and `ActiveFilters` on one line) › `Table` or `Rows` with `results` › `Pagination` › notes.
 Nothing found: `EmptyState` with „Изчистете“ in place of the list, filters stay.
 
 **Detail** (act, problem): `PageHead` with `trail` › the answer (for an act `Figures`, for a problem `Compare` and
@@ -291,13 +294,13 @@ what happens next in one line. Leaving and coming back keeps what was typed.
 
 | Case | Do |
 |---|---|
-| Navigation between pages | Nothing: links prefetch, cached pages answer at once. |
+| Navigation between pages | Nothing to do: links prefetch, and after 0.3 s `Going` (`going.tsx`, in the bar) draws a line under the bar and says „Зарежда се…“. |
 | New filter, page, day | `Busy` (or the `FilterBar`'s own line): the old rows stay. |
 | A part that loads in the browser | `SkeletonBlock` within 100 ms, its shape = the answer's. |
 | A button that asks the server | `state="pending"`, then `success`, or `ErrorState inline` beside it. |
 | Fetch failed, offline, timeout, 429, 503 | `ErrorState` + `reasonOf`. Every fetch has a timeout. What was typed stays. |
 | The page itself broke | `app/[locale]/error.tsx` does it. The shell broke: `app/global-error.tsx`. |
-| No such act, provision, problem | On a **cached** route `return <MissingPage />` and `missingMeta()` (`components/missing-page.tsx`), never `notFound()`. |
+| No such act, provision, problem | On a **cached** route `return <MissingPage />` and `missingMeta()` (`components/missing-page.tsx`), never `notFound()`. A page with its own words: `<MissingPage>…</MissingPage>`; they stay when the browser takes over. |
 | The day is outside what we have | The nearest day we have, and `Notice testId="notice"`. |
 | Nothing found | `EmptyState`. |
 
@@ -397,7 +400,7 @@ link from before the redo keeps working.
 | `godina` | one year (before the redo) | `ГГГГ` | read as `ot=do=` | all three |
 | `podredba`, `red` | sort column, direction | column id; `asc`, `desc` | – | /aktove |
 | `str` | page | 2… | – | lists |
-| `den` | the day the law is shown at | `ГГГГ-ММ-ДД` | – | act, provision, finding |
+| `den` | the day the law is shown at | `ГГГГ-ММ-ДД`; `12.05.2020` is sent on to it | – | act, provision, finding |
 
 ## Redirects
 
@@ -451,12 +454,22 @@ carried along.
   the drawn broken link and the day. Always light. 1200 × 630.
 - Every page sets its own `og:title`, `og:description` and `og:url` (and `twitter:`), with
   `og:locale` `bg_BG`; nothing inherits the site's.
-- Titles: „<what> · Кой го написа?“; act „ЗЗД – Закон за задълженията и договорите“; finding
+- Titles: the home page „Кой го написа?“ alone; „<what> · Кой го написа?“; act „ЗЗД – Закон за задълженията и договорите“; finding
   „ЗЗД, чл. 45 → чл. 12 – вероятно неработеща“. Descriptions are one plain sentence built from
   the data, never the site's tagline.
 - Sitemap: an index of parts (web-launch lane, `app/sitemap.xml`).
 
+## Print
+
+One stylesheet for every page: the end of `app/globals.css` (A4, black on white whatever the theme; the dark tokens
+are inside `@media screen`) and of `components/ui/ui.css` (no bar, footer, buttons or forms; tables keep their columns
+and repeat their head; rows and cards are not split). A page adds only what is its own.
+
 ## Support (`/podkrepa`)
+
+The link in the footer is decided in one place, `supportInFooter()` in `lib/support.ts`: a page written by the build,
+which does not know the running server's switches, is written once more by the server on its first visits. No page
+needs a `revalidate` for it.
 
 The card form is the site's own, not a Stripe page: no redirect to Stripe Checkout or a Payment Link
 (owner's decision, 26.12). `components/support/donate-form.tsx`, top to bottom, in one card:

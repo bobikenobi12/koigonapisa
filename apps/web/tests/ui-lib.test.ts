@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ageOf } from "@/lib/ui/blame";
-import { bareLabel, citeWords, definiteTitle, fullCitation } from "@/lib/ui/cite-words";
+import { bareLabel, citeWords, definiteTitle, fullCitation, joined, shortCitation } from "@/lib/ui/cite-words";
 import { gilbert } from "@/lib/ui/gilbert";
 import { num, percent } from "@/lib/ui/num";
 import { indexHeadline } from "@/lib/buckets";
@@ -42,6 +42,31 @@ describe("„Без съкращения“", () => {
     const act = { short: "ЗЗД", title: "Закон за задълженията и договорите" };
     expect(bareLabel("чл. 45 от ЗЗД", "ЗЗД")).toBe("чл. 45");
     for (const l of ["чл. 45", "чл. 45 ЗЗД", "чл. 45 от ЗЗД"]) expect(fullCitation(l, act)).toBe("член 45 от Закона за задълженията и договорите");
+  });
+});
+
+describe("a part and its act", () => {
+  const act = { short: "ЗПП", title: "Закон за правната помощ" };
+  it("joins every kind of part with its own word", () => {
+    for (const [label, short, full] of [
+      ["чл. 45, ал. 2", "чл. 45, ал. 2 ЗПП", "член 45, алинея 2 от Закона за правната помощ"],
+      ["§ 5", "§ 5 ЗПП", "параграф 5 от Закона за правната помощ"],
+      ["§ 5 от ЗПП", "§ 5 ЗПП", "параграф 5 от Закона за правната помощ"],
+      ["§ 1, т. 1 от ДР", "§ 1, т. 1 от ДР на ЗПП", "параграф 1, точка 1 от допълнителните разпоредби на Закона за правната помощ"],
+      ["§ 1 от ДР на ЗПП", "§ 1 от ДР на ЗПП", "параграф 1 от допълнителните разпоредби на Закона за правната помощ"],
+      ["§ 28, ал. 2 от ПЗР на ЗПП", "§ 28, ал. 2 от ПЗР на ЗПП", "параграф 28, алинея 2 от преходните и заключителните разпоредби на Закона за правната помощ"],
+      ["§ 2 от ДЗР", "§ 2 от ДЗР на ЗПП", "параграф 2 от допълнителните и заключителните разпоредби на Закона за правната помощ"],
+      ["Приложение № 1", "Приложение № 1 към ЗПП", "Приложение № 1 към Закона за правната помощ"],
+      ["глава втора, раздел I", "глава втора, раздел I от ЗПП", "глава втора, раздел I от Закона за правната помощ"],
+      ["ЗПП", "ЗПП", "Закон за правната помощ"],
+    ] as const) {
+      expect(shortCitation(label, act.short), label).toBe(short);
+      expect(fullCitation(label, act), label).toBe(full);
+    }
+  });
+  it("ties a number to its word and nothing else", () => {
+    expect(joined("чл. 5, ал. 2, б. „а“ от Закона")).toBe("чл.\u00a05, ал.\u00a02, б.\u00a0„а“ от Закона");
+    expect(joined("§ 9 от ПЗР на ЗПП")).toBe("§\u00a09 от ПЗР на ЗПП");
   });
 });
 

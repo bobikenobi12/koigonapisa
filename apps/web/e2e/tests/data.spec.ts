@@ -120,7 +120,8 @@ test("data/day-kept: links from an act on a day keep the day", async ({ page, si
   await open(page, `/akt/${site.act.slug}?den=${site.actDay}`);
   const link = page.locator(`main a[href^="/akt/${site.act.slug}/chl-"]`).first();
   await expect(link).toHaveAttribute("href", new RegExp(`den=${site.actDay}`));
-  await expect(page.locator('main input[type="date"]').first()).toHaveValue(site.actDay);
+  const [y, m, d] = site.actDay.split("-");
+  await expect(page.locator('main :is([name="den"], input[type="date"]:not([aria-hidden]))').first()).toHaveValue(new RegExp(`^(${site.actDay}|${d}\\.${m}\\.${y})$`));
 });
 
 test("data/check: the check page and the API give one answer", async ({ page, site, request }) => {

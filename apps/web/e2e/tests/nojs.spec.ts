@@ -204,10 +204,12 @@ test("nojs/check: the citation check answers on the server", async ({ page, site
   await page.goto("/proveri");
   const form = hooks.checkForm(page);
   await form.locator("[name=q]").fill(citation(site));
-  await form.locator("[name=den]").fill(site.provision.then.day);
+  const written = site.provision.then.day.split("-").reverse().join(".");
+  await form.locator("[name=den]").fill(written);
   await form.locator('[type="submit"]').click();
-  await expect(page).toHaveURL(/\/proveri\?q=/);
-  await expect(hooks.checkForm(page).locator("[name=den]")).toHaveValue(site.provision.then.day);
+  // „12.05.2020“ is sent on to the one address of the day
+  await expect(page).toHaveURL(new RegExp(`/proveri\\?q=.*den=${site.provision.then.day}`));
+  await expect(hooks.checkForm(page).locator("[name=den]")).toHaveValue(written);
   await expect(page.locator(`main a[href^="/akt/${site.provision.act}/${site.provision.slug}?den=${site.provision.then.day}"]`).first()).toBeVisible();
 });
 

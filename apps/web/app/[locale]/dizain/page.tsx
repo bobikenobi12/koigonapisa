@@ -12,14 +12,15 @@ import { Card, EntryTile } from "@/components/ui/card";
 import { ActName, CiteChip, CiteLink, CiteText } from "@/components/ui/cite";
 import { Compare } from "@/components/ui/compare";
 import { CopyButton, PrintButton, ShareButton } from "@/components/ui/copy-button";
-import { Checkbox, ChoiceGroup, DateInput, Field, Input, Radio, SearchInput, Select } from "@/components/ui/field";
+import { DateField } from "@/components/ui/date-field";
+import { Checkbox, ChoiceGroup, Field, Input, Radio, SearchInput, Select } from "@/components/ui/field";
 import { BarList, Facts, Figure, Figures } from "@/components/ui/figure";
 import { FilterBar, MultiSelect } from "@/components/ui/filter-bar";
 import { Icon, ICON_NAMES } from "@/components/ui/icon";
 import { InForceStrip } from "@/components/ui/in-force-strip";
 import { Inspect, type InspectItem } from "@/components/ui/inspector";
 import { LawQuote, ProvisionText } from "@/components/ui/law";
-import { Band, Columns, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
+import { Band, Columns, ListHead, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { Badge, RedRing, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
 import { ActiveFilters, Breadcrumb, ChipLink, Code, Disclosure, Pagination, Segmented, TabLinks } from "@/components/ui/navigation";
@@ -205,7 +206,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
               <Field label="Препратка" hint="Както е в документа.">{(f) => <Input {...f} placeholder="чл. 189з ЗДвП" />}</Field>
               <Field label="Имейл" error="Проверете това поле.">{(f) => <Input {...f} type="email" defaultValue="ivanova@" />}</Field>
               <div className="flex flex-wrap gap-4">
-                <Field label="Към дата" optional="по желание">{(f) => <DateInput {...f} defaultValue="2014-05-12" />}</Field>
+                <DateField label="Към дата" optional="по желание" name="den" defaultDay="2014-05-12" min="1991-07-13" max="2026-12-19" />
                 <Field label="Вид">{(f) => <Select {...f}><option>Всички</option><option>Закон</option><option>Кодекс</option></Select>}</Field>
                 <Field label="Изключено">{(f) => <Input {...f} disabled defaultValue="не се променя" />}</Field>
               </div>
@@ -262,6 +263,10 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
         <Section id="razliki" title="Разлики дума по дума" action={<DiffLegend />}><WordDiff before={OLD} after={NEW} className="max-w-[42em]" /></Section>
 
         <Section id="karta" title="Карта на препратките"><RefMap acts={map} /></Section>
+
+        <Section id="spisak" title="Начало на списък" action={<TextLink look="action" href="/aktove">Всички актове</TextLink>}>
+          <ListHead as="p" title="Актове" count="588 акта" />
+        </Section>
 
         <Section id="tablitsa" title="Таблица" action={<TextLink look="action" href="/aktove">Всички актове</TextLink>}>
           <Table

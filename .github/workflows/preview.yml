@@ -6,7 +6,7 @@
 # light and dark. Nothing is clicked, compared or deployed; the JPEGs are the artifact `shots`
 # (<route>-<theme>-<size>.jpg the whole page, …-top.jpg the first screen).
 #
-# On a redesign-p-* branch: push with [shots] in the head commit's message. What to photograph goes in the
+# On a redesign-* branch: push with [shots] in the head commit's message. What to photograph goes in the
 # brackets: route ids of the manifest and addresses, by spaces; nothing means every page.
 #   git commit --allow-empty -m "look [shots]"
 #   git commit --allow-empty -m "look [shots home not-found /komisii?str=2]"
@@ -15,7 +15,7 @@
 name: preview
 on:
   push:
-    branches: ["redesign-p-*"]
+    branches: ["redesign-*"]
   workflow_dispatch:
     inputs:
       ref:

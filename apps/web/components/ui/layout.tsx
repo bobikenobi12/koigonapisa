@@ -40,12 +40,12 @@ export function PageHead({ title, deck, trail, aside, children }: { title: React
  * list, small, how many rows there are (read aloud when it changes), what is chosen and at most one
  * link. No opening words: what the list needs explained stands under it, in small type.
  */
-export function ListHead({ title, count, active, aside, children }: { title: ReactNode; count?: ReactNode; /** <ActiveFilters>. */ active?: ReactNode; aside?: ReactNode; /** <FilterBar>, <TabLinks>. */ children?: ReactNode }) {
+export function ListHead({ title, count, active, aside, as: Title = "h1", children }: { title: ReactNode; count?: ReactNode; /** <ActiveFilters>. */ active?: ReactNode; aside?: ReactNode; /** `p` only where the page has another h1 (/dizain). */ as?: "h1" | "p"; /** <FilterBar>, <TabLinks>. */ children?: ReactNode }) {
   return (
     <header data-testid="list-head" className="mb-3 grid grid-cols-1 gap-3 pt-4 lg:pt-5">
       {children}
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-        <h1 className="text-item">{title}</h1>
+        <Title className="text-item font-serif">{title}</Title>
         {count ? <p aria-live="polite" className="text-small text-ink-2">{count}</p> : null}
         {active}
         {aside}
