@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { searchEverything } from "@/lib/data";
 import { localePath } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
+import { hitHref } from "@/lib/search";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
@@ -159,7 +160,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                 {r.hits.map((h) => (
                   <li key={`${h.act}/${h.slug}`} className="py-3">
                     <div className="flex flex-wrap items-baseline gap-x-3">
-                      <Link prefetch={false} href={`/akt/${h.act}/${h.slug}`} className="font-medium hover:underline">{`${h.short}, ${h.label}`}</Link>
+                      <Link prefetch={false} href={hitHref(h)} className="font-medium hover:underline">{`${h.short}, ${h.label}`}</Link>
                       {h.heading ? <span className="t-label text-text-secondary">{h.heading}</span> : null}
                       {h.historic ? <span className="ui-badge">{t("historic")}</span> : null}
                     </div>

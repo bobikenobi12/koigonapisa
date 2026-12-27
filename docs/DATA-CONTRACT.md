@@ -268,7 +268,8 @@ to every citation in a penalty decree: `result {type: decree, date, dateSource, 
 
 `/api/v1/search?q=&limit=&offset=|page=&mode=instant` (docs/SEARCH.md): `jump` (a citation →
 `{act, slug, label, exact, url}`), `acts`, `findings` (first page only), `hits` (`{act, short,
-slug, label, snippet, marks: [[start, end]], historic, url}`), `total`, `understood`,
+slug, label, snippet, marks: [[start, end]], historic, day?, url}`;
+a `historic` hit's `url` opens the provision on `day`, when its words were in force), `total`, `understood`,
 `suggestion`, `within`. Every item has an absolute `url`.
 
 ## Public surfaces

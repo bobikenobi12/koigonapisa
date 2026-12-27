@@ -57,7 +57,7 @@ export function optionsOf(r: InstantResult | null, q: string, t: Say, tier: (k: 
   if (r.jump && !r.provisions.length) out.push({ id: "jump", group: "provisions", label: r.jump.label, detail: r.jump.heading, href: `/akt/${r.jump.act}/${r.jump.slug}` });
   for (const a of r.acts) out.push({ id: `a:${a.slug}`, group: "acts", label: a.short, detail: a.title, href: `/akt/${a.slug}`, ...(a.automatic ? { badge: t("automatic") } : {}) });
   for (const f of r.findings) out.push({ id: `f:${f.id}`, group: "findings", label: f.label, badge: tier(f.tier), href: `/nahodka/${f.id}` });
-  for (const h of r.hits) out.push({ id: `h:${h.act}/${h.slug}`, group: "texts", label: `${h.short}, ${h.label}`, detail: h.snippet, marks: h.marks, href: `/akt/${h.act}/${h.slug}`, ...(h.historic ? { badge: t("historic") } : {}) });
+  for (const h of r.hits) out.push({ id: `h:${h.act}/${h.slug}`, group: "texts", label: `${h.short}, ${h.label}`, detail: h.snippet, marks: h.marks, href: `/akt/${h.act}/${h.slug}${h.day ? `?den=${h.day}` : ""}`, ...(h.historic ? { badge: t("historic") } : {}) });
   if (q.trim()) out.push({ id: "all", group: "all", label: t("text", { q: q.trim() }), detail: r.total ? String(r.total) : undefined, href: searchHref(q) });
   return out;
 }

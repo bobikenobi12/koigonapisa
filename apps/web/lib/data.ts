@@ -73,7 +73,7 @@ function readJson(file: string): unknown {
 }
 
 /** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 3;
+const CACHE_FORMAT = 4;
 
 interface CatalogFile {
   format: number;

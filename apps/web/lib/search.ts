@@ -58,6 +58,8 @@ export interface SearchDoc {
   current?: string;
   /** Every distinct text the provision ever had. */
   texts: string[];
+  /** Per text, the last day up to the dataset's date it came into force; null when it never did by then. */
+  days?: (string | null)[];
 }
 
 /** A term's postings: document ids ascending, and the term's weight in each. */
@@ -96,12 +98,19 @@ export interface SearchIndex {
   units(act: string): ActUnits | undefined;
 }
 
+/** Where a hit opens: the provision, on the day that has the matched words when they are not in force now. */
+export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => `/akt/${h.act}/${h.slug}${h.day ? `?den=${h.day}` : ""}`;
+
 /** A provision's document and its term weights (heading words count three times). */
 export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc: SearchDoc; weights: Map<string, number>; surfaces: Map<string, Set<string>> } {
   const texts = [...new Set(u.versions.map((v) => v.text).filter((t): t is string => !!t).map(latinLookalikes))];
+  const days = texts.map((t) => {
+    const from = u.versions.filter((v) => v.text && v.status === "live" && v.span.from <= asOf && latinLookalikes(v.text) === t).map((v) => v.span.from);
+    return from.sort().at(-1) ?? null;
+  });
   const now = versionAt(u, asOf)?.text;
   const current = now ? latinLookalikes(now) : undefined;
-  const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts };
+  const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts, days };
   const weights = new Map<string, number>();
   // The written forms of each term (one count per document for „did you mean“).
   const surfaces = new Map<string, Set<string>>();
@@ -214,6 +223,8 @@ export interface SearchHit {
   marks: [number, number][];
   /** True when the words occur only in an earlier (or later) version, not the current one. */
   historic: boolean;
+  /** For a historic hit, a day on which its words were the text in force: open the provision there. */
+  day?: string;
   score: number;
 }
 
@@ -594,7 +605,8 @@ export function search(index: SearchIndex, query: string, limit = 20, offset = 0
       h = { text: inCurrent ? d.current! : (d.texts.find((x) => [...r.want].some((t) => new Set(terms(x)).has(t))) ?? d.current ?? ""), historic: !inCurrent };
     }
     const { snippet, marks } = snippetOf(h.text, r.want);
-    out.hits.push({ act: d.act, short: d.short, slug: d.slug, label: d.label, ...(d.heading ? { heading: d.heading } : {}), snippet, marks, historic: h.historic, score: Math.round(score * 100) / 100 });
+    const day = h.historic && h.text !== d.current ? d.days?.[d.texts.indexOf(h.text)] : undefined;
+    out.hits.push({ act: d.act, short: d.short, slug: d.slug, label: d.label, ...(d.heading ? { heading: d.heading } : {}), snippet, marks, historic: h.historic, ...(day ? { day } : {}), score: Math.round(score * 100) / 100 });
   }
   return out;
 }

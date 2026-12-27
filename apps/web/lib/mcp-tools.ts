@@ -170,7 +170,7 @@ export function toolSearch(ds: Dataset, query: string, limit = 10) {
     results.unshift({ type: "provision", id: `${found.jump.act}/${found.jump.slug}`, title: found.jump.label, url: unitUrl("bg", found.jump.act, found.jump.slug) });
   }
   for (const h of found.hits) {
-    results.push({ type: "provision", id: `${h.act}/${h.slug}`, title: `${h.label} от ${h.short}${h.historic ? " (earlier version)" : ""}`, snippet: h.snippet, url: unitUrl("bg", h.act, h.slug) });
+    results.push({ type: "provision", id: `${h.act}/${h.slug}`, title: `${h.label} от ${h.short}${h.historic ? " (earlier version)" : ""}`, snippet: h.snippet, url: `${unitUrl("bg", h.act, h.slug)}${h.day ? `?den=${h.day}` : ""}` });
   }
   return envelope(ds, { query, results: results.slice(0, limit), total: results.length - found.hits.length + found.total });
 }

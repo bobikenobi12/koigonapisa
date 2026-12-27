@@ -4,6 +4,7 @@
 import { getIndex, searchEverything } from "@/lib/data";
 import { SITE_URL } from "@/lib/format";
 import { LIMITS, limited } from "@/lib/rate-limit";
+import { hitHref } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     offset,
     ...(r.partial ? { partial: true } : {}),
     ...(r.suggestion ? { suggestion: r.suggestion } : {}),
-    hits: r.hits.map((h) => ({ ...h, url: at(`/akt/${h.act}/${h.slug}`) })),
+    hits: r.hits.map((h) => ({ ...h, url: at(hitHref(h)) })),
   };
   const ms = performance.now() - t0;
   return Response.json(body, { headers: { "Cache-Control": "public, max-age=300", "Server-Timing": `search;dur=${ms.toFixed(1)}` } });
