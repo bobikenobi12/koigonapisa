@@ -14,6 +14,11 @@ import { TextLink } from "@/components/ui/link";
 const later = { prefetch: false } as object;
 
 export const LawLink = (p: ComponentProps<typeof TextLink>) => <TextLink {...later} {...p} />;
+/**
+ * The same link as plain HTML, for lists that can be long and mostly stand folded: a component for
+ * each would cost a phone a third of a second when the page wakes up.
+ */
+export const PlainLink = ({ look, ...p }: ComponentProps<"a"> & { look?: "quiet" }) => <a {...p} className={look ? `k-link k-link--${look}` : "k-link"} />;
 export const LawButton = (p: ComponentProps<typeof ButtonLink>) => <ButtonLink {...later} {...p} />;
 /** ChipLink, without fetching ahead. */
 export const LawChip = ({ href, current, children }: { href: string; current?: boolean; children: string }) => (

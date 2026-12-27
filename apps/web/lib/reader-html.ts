@@ -84,7 +84,7 @@ export interface ReaderPage {
 }
 
 /** Provisions per page; an act at most 1.5 times this is one page. */
-export const PAGE_UNITS = 400;
+export const PAGE_UNITS = 300;
 
 /** Which of the act's last parts a unit is in: „ДР“, „ПЗР“ …, an annex, or none. */
 export const zoneOf = (u: Unit): Zone | "" => (u.path[0]!.t === "annex" ? "annex" : ((u.path[0]!.zone as Zone | undefined) ?? ""));
@@ -249,10 +249,12 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
   const out: string[] = [];
   /** Rows since the last heading, for the height the browser reserves before it draws them. */
   let rows: string[] = [];
+  let chars = 0;
   let title = "";
   const close = () => {
-    if (title || rows.length) out.push(`<section class='at-s' style='--n:${rows.length}'>${title}${rows.join("")}</section>`);
+    if (title || rows.length) out.push(`<section class='at-s' style='--n:${rows.length};--c:${Math.ceil(chars / 100)}'>${title}${rows.join("")}</section>`);
     rows = [];
+    chars = 0;
     title = "";
   };
   let zone: Zone | "" = "";
@@ -308,6 +310,7 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
     let body = number;
     if (u.heading && isArticle(u)) body += ` <b>${esc(u.heading)}</b>`;
     if (v.text) body += " ";
+    chars += v.text?.length ?? 0;
     for (const run of runs) {
       if (!run.mark) {
         body += txt(run.text);

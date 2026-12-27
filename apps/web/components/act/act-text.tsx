@@ -37,7 +37,7 @@ async function readerLabels() {
 
 /**
  * The text of the act on the day: who wrote each line on the left, its problems on the right, every
- * citation a link drawn by where it leads. A long act comes in parts of about 400 provisions, each a
+ * citation a link drawn by where it leads. A long act comes in parts of about 300 provisions, each a
  * cached page of its own (lib/act-part.ts), so that a phone never lays out a whole code.
  */
 export async function ActText({ act, layout, part, day, asOf, lang }: { act: Act; layout: ReaderLayout; part: number | "vsichki"; day: string; asOf: string; lang: Lang }) {

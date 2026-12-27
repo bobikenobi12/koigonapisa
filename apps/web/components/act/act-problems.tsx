@@ -3,9 +3,8 @@
 
 import type { Act, Finding } from "@murtvi/schema";
 import { getTranslations } from "next-intl/server";
-import { CiteText } from "@/components/ui/cite";
 import { Rows, Section } from "@/components/ui/layout";
-import { LawLink } from "@/components/act/law-link";
+import { PlainLink } from "@/components/act/law-link";
 import { TextLink } from "@/components/ui/link";
 import { TierMark } from "@/components/ui/marks";
 import { Disclosure } from "@/components/ui/navigation";
@@ -33,13 +32,12 @@ export async function ActProblems({ act, findings, day, asOf }: { act: Pick<Act,
   const count = countProblems(findings);
   const q = past ? `?den=${day}` : "";
   const own = (label: string) => shortLabel(label, s.short);
-  const cited = (f: Finding) => <CiteText label={own(f.tgt.label)} />;
 
   const row = ({ key, first: f, items }: ProblemGroup<Finding>) => (
     <li key={key}>
-      <LawLink href={`/nahodka/${f.id}${q}`} look="quiet">
+      <PlainLink href={`/nahodka/${f.id}${q}`} look="quiet">
         {plainFinding({ kind: f.kind, src: { ...f.src, label: own(f.src.label) }, tgt: { ...f.tgt, label: own(f.tgt.label) } }, "bg").what}
-      </LawLink>
+      </PlainLink>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-2">
         <TierMark tier={f.tier} />
         {f.review?.verdict === "holds" ? <span>{t("aiChecked")}</span> : null}
@@ -47,7 +45,7 @@ export async function ActProblems({ act, findings, day, asOf }: { act: Pick<Act,
       {items.length > 1 ? (
         <Disclosure summary={t("groupAll", { count: items.length })}>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small">
-            {items.map((x) => <li key={x.id}><LawLink href={`/nahodka/${x.id}${q}`}>{cited(x)}</LawLink></li>)}
+            {items.map((x) => <li key={x.id}><PlainLink href={`/nahodka/${x.id}${q}`}>{own(x.tgt.label)}</PlainLink></li>)}
           </ul>
         </Disclosure>
       ) : null}

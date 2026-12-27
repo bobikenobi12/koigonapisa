@@ -16,7 +16,7 @@ import { CiteText } from "@/components/ui/cite";
 import { CopyButton } from "@/components/ui/copy-button";
 import { SearchInput } from "@/components/ui/field";
 import { Band, Columns, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
-import { LawLink } from "@/components/act/law-link";
+import { LawLink, PlainLink } from "@/components/act/law-link";
 import { TextLink } from "@/components/ui/link";
 import { Badge, StateMark } from "@/components/ui/marks";
 import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
@@ -196,7 +196,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
                 {deliberate.map((d) => (
                   <li key={d.reference} data-rule={d.rule}>
                     <p>
-                      <LawLink href={`/akt/${d.src.act}/${d.src.slug}${day === asOf ? "" : `?den=${day}`}`}><CiteText label={shortLabel(d.src.label, s.short)} /></LawLink>: <q>{d.quote}</q>
+                      <PlainLink href={`/akt/${d.src.act}/${d.src.slug}${day === asOf ? "" : `?den=${day}`}`}><CiteText label={shortLabel(d.src.label, s.short)} /></PlainLink>: <q>{d.quote}</q>
                     </p>
                     <p className="text-small text-ink-2">{DELIBERATE_RULE[d.rule][lang]}. {d.reason[lang]}</p>
                   </li>
