@@ -39,7 +39,7 @@ Read this whole file before you start. Follow it in order.
 ## Steps
 1. Pick one item of work:
    - add an act:      ${workUrl(WORK[0].query)}
-   - legal review:    ${workUrl(WORK[1].query)} (lawyers; or the form at ${site}/pregled)
+   - legal review:    ${workUrl(WORK[1].query)} (lawyers; or the form at ${site}/za-yuristi)
    - pipeline work:   ${workUrl(WORK[2].query)}
    - good first:      ${workUrl(WORK[3].query)}
 2. Check it is free. Read the issue's comments: an item is taken if someone commented

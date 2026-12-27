@@ -258,4 +258,4 @@ export function ago(created: number, now: number): { key: "now" | "minutes" | "h
 }
 
 /** A return path a form may name: only the forum's own pages. */
-export const safeBack = (s: unknown) => (typeof s === "string" && /^\/forum(\/[A-Za-z0-9_\-/]*)?(\?str=\d{1,6})?(#c-[0-9a-f]{12})?$/.test(s) ? s : "/forum");
+export const safeBack = (s: unknown) => (typeof s === "string" && /^\/forum(\/[A-Za-z0-9_\-/]*)?(\?(podredba=novi)?(&?str=\d{1,6})?)?(#c-[0-9a-f]{12})?$/.test(s) ? s : "/forum");

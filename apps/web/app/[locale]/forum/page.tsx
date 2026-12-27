@@ -21,5 +21,5 @@ export default async function ForumPage({ params, searchParams }: { params: Prom
   const { locale } = await params;
   setRequestLocale(locale);
   const sp = await searchParams;
-  return <ForumList mode="top" page={pageParam(sp)} error={one(sp.e, 30) || undefined} />;
+  return <ForumList mode={one(sp.podredba) === "novi" ? "new" : "top"} page={pageParam(sp)} error={one(sp.e, 30) || undefined} />;
 }

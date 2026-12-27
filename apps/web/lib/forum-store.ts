@@ -53,7 +53,12 @@ const limits = {
   report: createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 }),
 };
 
-const cache = new Map<string, { at: number; value: unknown }>();
+/**
+ * On globalThis: Next builds a page and its server actions into separate bundles, each with its own
+ * copy of this module. With a cache per copy, an answer's own page kept the list from before it.
+ */
+const shared = globalThis as unknown as { knForumCache?: Map<string, { at: number; value: unknown }> };
+const cache = (shared.knForumCache ??= new Map());
 async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;

@@ -4,7 +4,7 @@ A small, text-first board in the manner of Hacker News, built on accounts (docs/
 **Off** unless the repository variable `FORUM` is `on` (a build argument, `NEXT_PUBLIC_FORUM`:
 the problem pages that link to it are prerendered).
 
-- `/forum` ranks threads by Hacker News's gravity, `(points − 1) / (hours + 2)^1.8`; `/forum/novi`
+- `/forum` ranks threads by Hacker News's gravity, `(points − 1) / (hours + 2)^1.8`; `/forum?podredba=novi`
   is newest first. 30 a page, `?str=N`. One line per thread: title (and the link's domain),
   points, author, age, comments.
 - `/forum/t/<id>`: the thread and its replies as a tree (best first), each foldable (`<details>`,

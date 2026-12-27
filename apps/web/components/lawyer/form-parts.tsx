@@ -3,22 +3,17 @@
 
 "use client";
 
-import { Input } from "@alethialabs/ui/input";
-import { Label } from "@alethialabs/ui/label";
-import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { Link } from "@/i18n/navigation";
+import { useEffect, type ReactNode } from "react";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Checkbox, FieldError, Input, Select, type FieldIds } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
+import { TextLink } from "@/components/ui/link";
 import { FIELD_ORDER, LAWYER_LIMITS, ROUTES, emailNeeded, firstInvalid, type LawyerErrors } from "@/lib/lawyer";
 import type { LawyerValues } from "@/lib/lawyer-draft";
 import { CARD_SIGN_IN, FORGET_KEP } from "@/lib/lawyer-form-ids";
 import { needsNewFile, type FormState, type Notice, type Who } from "@/lib/lawyer-form-state";
 import type { LawyerForm } from "./use-lawyer-form";
-
-export const BUTTON = "ui-btn ui-btn--primary ui-btn--lg disabled:opacity-50";
-export const SECONDARY = "ui-btn ui-btn--secondary disabled:opacity-50";
-export const hint = "mt-1 text-[12.5px] text-text-tertiary";
-const BOX = "rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-4 text-[14px]";
 
 const FIELD_ID: Partial<Record<keyof LawyerErrors, string>> = { verdict: "verdict-confirm", reason: "reason-reading" };
 const fieldId = (k: keyof LawyerErrors) => FIELD_ID[k] ?? k;
@@ -44,14 +39,20 @@ export function useFieldMessage() {
   };
 }
 
-export function FieldError({ k, errors }: { k: keyof LawyerErrors; errors: LawyerErrors }) {
+/**
+ * One field: label, control, hint, and the error in place of the hint. The ids are the field's own
+ * name, because the list of errors and the focus after a refusal go to them (`focusField`).
+ */
+export function LawyerField({ k, errors, label, hint, children }: { k: keyof LawyerErrors; errors: LawyerErrors; label: ReactNode; hint?: ReactNode; children: (ids: FieldIds) => ReactNode }) {
   const message = useFieldMessage();
-  if (!errors[k]) return null;
+  const wrong = errors[k];
+  const described = wrong ? `${k}-err` : hint ? `${k}-hint` : undefined;
   return (
-    <p id={`${k}-err`} className="ui-field-error">
-      <AlertCircle className="size-3.5 flex-none" aria-hidden="true" />
-      {message(k, errors[k])}
-    </p>
+    <div>
+      <label htmlFor={k} className="mb-1.5 block text-small font-semibold">{label}</label>
+      {children({ id: k, ...(described ? { "aria-describedby": described } : {}), ...(wrong ? { "aria-invalid": true as const } : {}) })}
+      {wrong ? <FieldError id={`${k}-err`}>{message(k, wrong)}</FieldError> : hint ? <p id={`${k}-hint`} className="mt-1.5 text-small text-ink-2">{hint}</p> : null}
+    </div>
   );
 }
 
@@ -65,6 +66,16 @@ export function useNoticeText() {
     if (n.key === "nameMismatch") return t("notice.nameMismatch", { kep: n.kep, typed: n.typed });
     return t(`notice.${n.key}`);
   };
+}
+
+/** A message above the form: `error` when something has to be put right. */
+export function AlertBox({ tone = "error", icon = "warn", role = "alert", children }: { tone?: "error" | "plain"; icon?: "warn" | "info"; role?: "alert" | "status"; children: ReactNode }) {
+  return (
+    <div role={role} className={`flex items-start gap-2.5 rounded-md border px-3.5 py-3 ${tone === "error" ? "border-red bg-red-soft" : "border-line bg-sheet"}`}>
+      <Icon name={icon} className={`mt-0.5 !size-5 ${tone === "error" ? "text-red" : ""}`} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
 }
 
 /** What went wrong and the next step, one box: a notice, or the list of fields to put right. */
@@ -83,49 +94,50 @@ export function FormAlert({ state, form, card }: { state: FormState; form: Lawye
   const wrong = FIELD_ORDER.filter((k) => errors[k]);
   if (notice)
     return (
-      <div role="alert" className={BOX}>
+      <AlertBox>
         <p>{text(notice)}</p>
         {notice.key === "sessionExpired" || needsNewFile(notice) ? (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            {notice.key === "sessionExpired" ? <a href="#profil" className={SECONDARY}>{t("loginPasskey")}</a> : null}
-            {notice.key === "sessionExpired" && card ? (
-              <button type="submit" form={CARD_SIGN_IN} className={SECONDARY}>{t("signIn")}</button>
-            ) : null}
-            {needsNewFile(notice) ? (
-              <button type="button" disabled={state.busy} onClick={form.newFile} className={SECONDARY}>{t("kep.newFile")}</button>
-            ) : null}
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            {notice.key === "sessionExpired" ? <ButtonLink href="#profil">{t("loginPasskey")}</ButtonLink> : null}
+            {notice.key === "sessionExpired" && card ? <Button type="submit" form={CARD_SIGN_IN}>{t("signIn")}</Button> : null}
+            {needsNewFile(notice) ? <Button icon="refresh" disabled={state.busy} onClick={form.newFile}>{t("kep.newFile")}</Button> : null}
           </div>
         ) : null}
-      </div>
+      </AlertBox>
     );
   if (!wrong.length) return null;
   return (
-    <div role="alert" className="rounded-[var(--radius-md)] border-2 border-text-primary bg-surface p-4 text-[14px]">
-      <p className="flex items-center gap-2 font-medium">
-        <AlertCircle className="size-4 flex-none" aria-hidden="true" />
-        {t("errorInvalid")}
-      </p>
-      <ul className="mt-2 list-disc space-y-1 pl-6">
+    <AlertBox>
+      <p className="font-semibold">{t("errorInvalid")}</p>
+      <ul className="mt-1.5 list-disc space-y-1 pl-5">
         {wrong.map((k) => (
           <li key={k}>
             {k === "finding" ? (
               t("notice.gone")
             ) : (
-              <a
+              <TextLink
                 href={`#${fieldId(k)}`}
-                className="mc-link"
                 onClick={(e) => {
                   e.preventDefault();
                   focusField(k);
                 }}
               >
                 {message(k, errors[k])}
-              </a>
+              </TextLink>
             )}
           </li>
         ))}
       </ul>
-    </div>
+    </AlertBox>
+  );
+}
+
+/** A button that reads as a link inside a sentence. */
+export function WordButton({ children, ...rest }: { children: ReactNode; type?: "button" | "submit"; form?: string; disabled?: boolean; onClick?: () => void }) {
+  return (
+    <button type="button" className="cursor-pointer text-left underline decoration-line underline-offset-[0.18em] hover:text-blue disabled:cursor-default disabled:text-ink-3" {...rest}>
+      {children}
+    </button>
   );
 }
 
@@ -133,9 +145,8 @@ export function FormAlert({ state, form, card }: { state: FormState; form: Lawye
 export function ProvenLine({ who }: { who: Extract<Who, { as: "proven" }> }) {
   const t = useTranslations("lawyers");
   return (
-    <p className="text-[14px]">
-      {t("provenAs", { name: who.name })}{" "}
-      <button type="submit" form={FORGET_KEP} className="mc-link">{t("provenOther")}</button>
+    <p>
+      {t("provenAs", { name: who.name })} <WordButton type="submit" form={FORGET_KEP}>{t("provenOther")}</WordButton>
     </p>
   );
 }
@@ -143,66 +154,38 @@ export function ProvenLine({ who }: { who: Extract<Who, { as: "proven" }> }) {
 /** Name, register, number, email (needed only where no register can be asked), consent. `values` seeds the fields. */
 export function IdentityFields({ values, errors }: { values: LawyerValues; errors: LawyerErrors }) {
   const t = useTranslations("lawyers");
+  const message = useFieldMessage();
   const needed = emailNeeded(values.route);
-  const err = (k: keyof LawyerErrors) => <FieldError k={k} errors={errors} />;
   return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="name">{t("name")}</Label>
-          <Input id="name" name="name" defaultValue={values.name} maxLength={LAWYER_LIMITS.name} autoComplete="name" required aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "name-err" : undefined} className="mt-1.5" />
-          {err("name")}
-        </div>
-        <div>
-          <Label htmlFor="route">{t("route")}</Label>
-          <select
-            id="route"
-            name="route"
-                defaultValue={values.route ?? ""}
-                required
-            aria-invalid={errors.route ? true : undefined}
-            aria-describedby={errors.route ? "route-err" : undefined}
-            className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-3 text-[14px]"
-          >
+    <div className="grid grid-cols-1 gap-4">
+      <LawyerField k="name" errors={errors} label={t("name")}>
+        {(ids) => <Input {...ids} name="name" defaultValue={values.name} maxLength={LAWYER_LIMITS.name} autoComplete="name" required />}
+      </LawyerField>
+      <LawyerField k="route" errors={errors} label={t("route")}>
+        {(ids) => (
+          <Select {...ids} name="route" defaultValue={values.route ?? ""} required>
             <option value="" disabled>{t("routeChoose")}</option>
             {ROUTES.map((r) => (
               <option key={r} value={r}>{t(`routes.${r}`)}</option>
             ))}
-          </select>
-          {err("route")}
-        </div>
-        <div>
-          <Label htmlFor="number">{t("number")}</Label>
-          <Input id="number" name="number" defaultValue={values.number} maxLength={LAWYER_LIMITS.number} required aria-invalid={errors.number ? true : undefined} aria-describedby={`number-hint${errors.number ? " number-err" : ""}`} className="mt-1.5 font-mono" />
-          <p id="number-hint" className={hint}>{t("numberHint")}</p>
-          {err("number")}
-        </div>
-        {values.route ? (
-          <div>
-            <Label htmlFor="email">{t(needed ? "email" : "emailOptional")}</Label>
-            <Input id="email" name="email" type="email" defaultValue={values.email} maxLength={LAWYER_LIMITS.email} autoComplete="email" required={needed} aria-invalid={errors.email ? true : undefined} aria-describedby={`email-hint${errors.email ? " email-err" : ""}`} className="mt-1.5" />
-            <p id="email-hint" className={hint}>{t(needed ? "emailHint" : "emailOptionalHint")}</p>
-            {err("email")}
-          </div>
-        ) : null}
+          </Select>
+        )}
+      </LawyerField>
+      <LawyerField k="number" errors={errors} label={t("number")} hint={t("numberHint")}>
+        {(ids) => <Input {...ids} name="number" defaultValue={values.number} maxLength={LAWYER_LIMITS.number} autoComplete="off" required />}
+      </LawyerField>
+      {values.route ? (
+        <LawyerField k="email" errors={errors} label={t(needed ? "email" : "emailOptional")} hint={t(needed ? "emailHint" : "emailOptionalHint")}>
+          {(ids) => <Input {...ids} name="email" type="email" defaultValue={values.email} maxLength={LAWYER_LIMITS.email} autoComplete="email" required={needed} />}
+        </LawyerField>
+      ) : null}
+      <div>
+        <Checkbox name="publicName" defaultChecked={values.publicName === "on"} hint={t("publicNameHint")}>{t("publicName")}</Checkbox>
+        <Checkbox id="consent" name="consent" defaultChecked={values.consent === "on"} required aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? "consent-err" : undefined}>
+          {t.rich("consent", { link: (c) => <TextLink href="/za-yuristi#danni" target="_blank">{c}</TextLink> })}
+        </Checkbox>
+        {errors.consent ? <FieldError id="consent-err">{message("consent", errors.consent)}</FieldError> : null}
       </div>
-      <label className="flex cursor-pointer items-start gap-2 text-[14px]">
-        <input type="checkbox" name="publicName" defaultChecked={values.publicName === "on"} className="mt-1 accent-[var(--ink)]" />
-        <span>
-          {t("publicName")}
-          <span className="block text-[12.5px] text-text-tertiary">{t("publicNameHint")}</span>
-        </span>
-      </label>
-      <div className="ui-field-group" data-invalid={Boolean(errors.consent)}>
-        <label className="flex cursor-pointer items-start gap-2 text-[14px]">
-          <input id="consent" type="checkbox" name="consent" defaultChecked={values.consent === "on"} required aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? "consent-err" : undefined} className="mt-1 accent-[var(--ink)]" />
-          <span>
-            {t("consent")}{" "}
-            <Link href="/za-yuristi#danni" className="mc-link">{t("privacyLink")}</Link>
-          </span>
-        </label>
-        {err("consent")}
-      </div>
-    </>
+    </div>
   );
 }

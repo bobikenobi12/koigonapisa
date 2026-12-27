@@ -352,7 +352,7 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/aktove` | Acts with the list filters |
 | `/tarsene?q=` | Search |
 | `/proveri?q=&den=`, `/proveri/np` | Check a citation, check a penalty decree |
-| `/komisii`, `/pokritie`, `/pregled`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
+| `/komisii`, `/pokritie`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
 | `*.md`, `/api/v1/*`, `/mcp`, `/llms*.txt`, `/feed*.xml` | Machine surfaces above |
 
 English pages were removed. `/en/...` answers 308 to the Bulgarian URL (`lib/single-locale.ts`).
@@ -376,13 +376,12 @@ each page's data.
 | `/proveri/np`, `/proveri/np/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
 | `/komisii` | `getActsLight`, `committees` | `/api/v1/digest?committees`; `acts?komisia=` |
 | `/pokritie` | `getActsLight`, `getConsolidation`, `index.heldBack`, `totals` (`lib/coverage`) | `index.json`; `acts?izvor=` (`source`) |
-| `/pregled` | `getAllFindings`, `review-queue`, `opinionsFor` | `findings` list; `findings/<id>.json` (`opinions`) |
 | `/metodologia` | one real problem as the example (`lib/method`), deliberate references, `data/registry/corrections.json` (`lib/corrections`) | `findings?vid=kurirani`; `acts/<slug>.json` (`deliberate`); the corrections: the file in the repository and the data release |
 | `/danni` | `getIndex()` totals and coverage, `data/export.json`, `lib/rate-limit` | `index.json` |
 | `/rechnik` | `lib/glossary/terms.json` | none: the file in the repository |
 | `/za-proekta`, `/podkrepa[/blagodarim\|/sprete]` | static, `lib/support`, `lib/donate-cancel` | none |
 | `/za-yuristi`, `/za-yuristi/vhod`, `/za-yuristi/odobri`, `/za-yuristi/proverka/<id>` | lawyer sign-in and review (private: `lib/lawyer*`, `accounts`); the public part is `getAllFindings`/`getFinding` | none (private) |
-| `/forum`, `/forum/novi`, `/forum/novo`, `/forum/t/<id>`, `/forum/problem/<id>` | forum store (accounts), `getFinding` for the problem thread | none (private, `NEXT_PUBLIC_FORUM`) |
+| `/forum`, `/forum/novo`, `/forum/t/<id>`, `/forum/problem/<id>` | forum store (accounts), `getFinding` for the problem thread | none (private, `NEXT_PUBLIC_FORUM`) |
 | `/opengraph-image` and per-page images | totals, act and finding summaries | none |
 
 ## Changing the contract

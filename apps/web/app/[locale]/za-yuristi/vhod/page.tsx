@@ -5,12 +5,15 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { KepForms } from "@/components/lawyer/kep-forms";
-import { PendingButton } from "@/components/lawyer/once-form";
 import { PendingNote } from "@/components/lawyer/pending-note";
 import { RegisterForm } from "@/components/lawyer/register-form";
 import { SettleDraft } from "@/components/lawyer/settle-draft";
-import { Container } from "@/components/marks";
-import { Link } from "@/i18n/navigation";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
+import { PageHead, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { accountSession } from "@/lib/accounts";
 import { waitMinutes } from "@/lib/api-client";
 import { getFinding } from "@/lib/data";
@@ -30,8 +33,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("cardTitle"), robots: { index: false } };
 }
 
-const BUTTON = "ui-btn ui-btn--primary ui-btn--lg";
-const SECONDARY = "ui-btn ui-btn--secondary ui-btn--lg";
+/** The heading for each outcome (`lawyers.kep.outcome.<key>`): what happened, before the sentence that says what to do. */
+const HEADING = {
+  filed: "in",
+  pending: "pending",
+  waiting: "pending",
+  unknown: "register",
+  refused: "refused",
+  expired: "expired",
+  "rate-limited": "limited",
+  "no-team": "later",
+  "not-configured": "later",
+  "upstream-error": "failed",
+  forbidden: "failed",
+} as const;
+const headingOf = (s: LawyerState) => (s.status === "refused" && s.reason === "name-mismatch" ? "name" : s.status in HEADING ? HEADING[s.status as keyof typeof HEADING] : "failed");
 
 /** A start or a return that failed before there was an outcome to seal: only these, never free text. */
 function plainState(e: unknown, after: unknown): LawyerState | undefined {
@@ -130,37 +146,48 @@ export default async function CardOutcomePage({
   if (register) {
     const who: Who = session ? { as: "lawyer", id: session.id, verified: true } : grant ? { as: "proven", name: grant.name } : { as: "new" };
     return (
-      <Container className="pt-4 pb-16 md:pt-6">
-        <h1 className="t-title tracking-tight">{t("kep.cardTitle")}</h1>
-        <div className="mt-8 max-w-2xl">
+      <Wrap className="pb-16">
+        <PageHead title={t(session ? "kep.outcome.in" : grant ? "kep.outcome.register" : "kep.outcome.expired")} />
+        <div className="mt-6 max-w-[36rem]">
           <RegisterForm action={registerLawyer} who={who} card={card} account={session ? undefined : (await accountSession())?.a} declined={told?.status === "unknown" ? told.declined : undefined} />
         </div>
         <KepForms />
-      </Container>
+      </Wrap>
     );
   }
 
+  const heading = headingOf(state);
+  const good = heading === "in";
+  const wait = heading === "pending";
+  const other = (problem && !settledHere) || resume || kepAgain;
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <h1 className="t-title tracking-tight">{t("kep.cardTitle")}</h1>
+    <Wrap className="pb-16">
+      <PageHead title={t(`kep.outcome.${heading}`)} />
       {settledHere ? <SettleDraft finding={finding} /> : null}
-      <div role="status" className="mc-panel mt-8 max-w-2xl p-6">
-        <p>{text}</p>
-        {state.status === "pending" ? <PendingNote mail={state.mail} number={state.ref} /> : null}
-        {sub ? <p className="mt-2 text-[14px] text-text-secondary">{sub}</p> : null}
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          {problem && !settledHere ? <Link href={problem} className={BUTTON}>{back}</Link> : null}
-          {resume ? (
-            <form action={resumeSignIn}>
-              <PendingButton pending={t("submitting")} className={BUTTON}>{t("tryAgain")}</PendingButton>
-            </form>
-          ) : null}
-          {kepAgain ? <button type="submit" form={CARD_SIGN_IN} className={BUTTON}>{t("signIn")}</button> : null}
-          <Link href="/za-yuristi#queue" className={(problem && !settledHere) || resume || kepAgain ? SECONDARY : BUTTON}>{t("kep.toQueue")}</Link>
-          {answered && state.status === "filed" ? <a href={state.url} className="mc-link">{t("filedLink")}</a> : null}
-        </div>
+      <div className="mt-6 max-w-[42rem]">
+        <Card>
+          <div role="status" className="flex items-start gap-3">
+            <Icon name={good ? "check" : wait ? "clock" : "warn"} className={`mt-0.5 !size-6 ${good || wait ? "text-blue" : "text-red"}`} />
+            <div className="min-w-0 flex-1">
+              <p>{text}</p>
+              {state.status === "pending" ? <PendingNote mail={state.mail} number={state.ref} /> : null}
+              {sub ? <p className="mt-1.5 text-ink-2">{sub}</p> : null}
+            </div>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+            {problem && !settledHere ? <ButtonLink variant="primary" size="lg" href={problem}>{back}</ButtonLink> : null}
+            {resume ? (
+              <form action={resumeSignIn}>
+                <SubmitButton size="lg" pendingLabel={t("submitting")}>{t("tryAgain")}</SubmitButton>
+              </form>
+            ) : null}
+            {kepAgain ? <Button type="submit" form={CARD_SIGN_IN} variant="primary" size="lg" icon="seal">{t("signIn")}</Button> : null}
+            <ButtonLink size="lg" variant={other ? "secondary" : "primary"} href="/za-yuristi#queue">{t("kep.toQueue")}</ButtonLink>
+            {answered && state.status === "filed" ? <TextLink href={state.url!}>{t("filedLink")}</TextLink> : null}
+          </div>
+        </Card>
       </div>
       <KepForms finding={finding} />
-    </Container>
+    </Wrap>
   );
 }

@@ -72,7 +72,7 @@ test("accounts/thread: a reader opens a thread and answers in it", async ({ page
   await expect(async () => {
     await page.goto(thread);
     await expect(page.locator("main")).toContainText("Това е пробен отговор.", { timeout: 1000 });
-    await page.goto("/forum/novi");
+    await page.goto("/forum?podredba=novi");
     await expect(page.locator("main")).toContainText(title, { timeout: 1000 });
   }).toPass({ timeout: 90_000, intervals: [3000] });
 });

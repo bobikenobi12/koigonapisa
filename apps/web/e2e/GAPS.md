@@ -11,41 +11,19 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**14 open.**
+**4 open.**
 
 | Page or part | Open |
 | --- | --- |
 | Every page | 1 |
-| Forum | 3 |
 | Problem | 3 |
-| Profile dialog | 4 |
-| Review queue | 3 |
 
 ## Every page
 
 - [ ] `states/navigation.slow`: a link to a slow page shows nothing until it is there
-
-## Forum
-
-- [ ] `accounts/reply.shown`: the new answer is missing for a while after posting: the server action and the page keep separate caches (lib/forum-store.ts)
-- [ ] `accounts/thread.double`: no pending state: a double click posts twice
-- [ ] `accounts/reply.double`: no pending state: a double click posts twice
 
 ## Problem
 
 - [ ] `data/problem-probable-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-signal-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-proven-trust`: what Lean proved and what it did not is folded away
-
-## Profile dialog
-
-- [ ] `states/account.429`: a failed request looks like „not signed in“
-- [ ] `states/account-sign-in.429`: says whole minutes, not the seconds of Retry-After
-- [ ] `states/account-sign-out.429`: says whole minutes, not the seconds of Retry-After
-- [ ] `nojs/account-note`: the avatar does nothing without JavaScript and does not say so (`nojs-note`)
-
-## Review queue
-
-- [ ] `states/review.500`: a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)
-- [ ] `states/review.offline`: a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)
-- [ ] `a11y/review-one`: dt/dd two divs deep in a dl; aria-controls names an element that is not there

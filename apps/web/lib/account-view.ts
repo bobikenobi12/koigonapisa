@@ -16,7 +16,7 @@ export const ACCOUNT_HASH = "#profil";
 export const opensAccount = (hash: string) => hash === ACCOUNT_HASH || hash === "#vhod";
 
 export type AccountView =
-  | { signedIn: false; configured: boolean }
+  | { signedIn: false; configured: boolean; /** Readers make profiles only for the forum: without it a profile starts with a КЕП. */ forum?: true }
   | {
       signedIn: true;
       configured: boolean;
@@ -32,7 +32,7 @@ export type AccountView =
 
 /** What the dialog may show of a session and its record: never a public key, a holder or a generation. */
 export function accountView(session: AccountSession | undefined, account: Account | undefined, opts: { configured: boolean; forum: boolean }): AccountView {
-  if (!session) return { signedIn: false, configured: opts.configured };
+  if (!session) return { signedIn: false, configured: opts.configured, ...(opts.forum ? { forum: true as const } : {}) };
   return {
     signedIn: true,
     configured: opts.configured,
