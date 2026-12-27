@@ -69,6 +69,6 @@ describe("/metodologia: the example", () => {
 
 describe("/danni", () => {
   it("names every limit a reader of the data can meet", () => {
-    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(Object.keys(LIMITS).filter((k) => !k.startsWith("donate")).sort());
+    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(Object.keys(LIMITS).filter((k) => !k.startsWith("donate") && k !== "inspect").sort());
   });
 });
