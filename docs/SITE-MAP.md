@@ -485,6 +485,7 @@ Drawn under another address; asked for directly they redirect.
 | `/api/openapi.json` | OpenAPI description | scripts/smoke-api.mjs |
 | `/api/inspect` | What a citation's panel shows (the site's own) | provision, act, states |
 | `/api/versii` | Two texts of a provision compared (the site's own) | provision, states |
+| `/api/version` | The commit the server runs, for deploys | scripts/smoke-pages.mjs |
 | `/api/account` | Who is signed in; sign out, name, delete | accounts, states |
 | `/api/account/passkey` | Passkey ceremonies | accounts |
 | `/api/lawyer/answer` | A signed-in lawyer's answer | lawyers |

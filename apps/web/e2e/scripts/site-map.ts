@@ -89,6 +89,7 @@ const HANDLERS: Record<string, [address: string, purpose: string, test: string]>
   "api/openapi.json/route.ts": ["/api/openapi.json", "OpenAPI description", "scripts/smoke-api.mjs"],
   "api/inspect/route.ts": ["/api/inspect", "What a citation's panel shows (the site's own)", "provision, act, states"],
   "api/versii/route.ts": ["/api/versii", "Two texts of a provision compared (the site's own)", "provision, states"],
+  "api/version/route.ts": ["/api/version", "The commit the server runs, for deploys", "scripts/smoke-pages.mjs"],
   "api/account/route.ts": ["/api/account", "Who is signed in; sign out, name, delete", "accounts, states"],
   "api/account/passkey/route.ts": ["/api/account/passkey", "Passkey ceremonies", "accounts"],
   "api/lawyer/answer/route.ts": ["/api/lawyer/answer", "A signed-in lawyer's answer", "lawyers"],

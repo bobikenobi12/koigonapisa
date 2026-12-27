@@ -21,6 +21,10 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 # The forum (docs/FORUM.md) is off unless the build says `on` (repository variable FORUM).
 ARG NEXT_PUBLIC_FORUM=off
 ENV NEXT_PUBLIC_FORUM=$NEXT_PUBLIC_FORUM
+# Whether the pages written by the build link to /podkrepa (lib/support.ts supportInFooter): production's
+# answer, `1` or empty. In this stage only: the running server is asked again. Never a Stripe key here.
+ARG SUPPORT_GITHUB_SPONSORS=
+ENV SUPPORT_GITHUB_SPONSORS=$SUPPORT_GITHUB_SPONSORS
 RUN pnpm --filter web build
 # PDF.js for the КЕП sign-in (lib/lawyer-kep.ts runs it in a worker thread, resolved from the
 # server's working directory): only the two files it loads, dereferenced from pnpm's store.

@@ -80,9 +80,11 @@ function untilOpen(now: Date): number | undefined {
 
 /**
  * Called by the footer, which is on every page, so that „Подкрепа“ is decided in one place for all.
- * The switches belong to the running server and the build does not know them (one image serves staging
- * and production): a page written by the build is written once more by the server on its first visits,
- * and then kept like any other. So is a page written before the day the form opens. A cached value with
+ * The switches belong to the running server, and one image serves staging and production. The build is
+ * told what production answers (SUPPORT_GITHUB_SPONSORS as a build argument: Dockerfile,
+ * deploy-azure.yml), so its pages are right from the first visit there; anywhere else a page written by
+ * the build is written once more by the server on its first visits, and then kept like any other. So is
+ * a page written before the day the form opens: that day needs no new build. A cached value with
  * an age gives the page that age (Next.js has no other way to say it from a component).
  */
 export async function supportInFooter(now: Date = new Date()): Promise<void> {

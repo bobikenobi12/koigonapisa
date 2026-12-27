@@ -25,14 +25,14 @@ export interface FieldIds {
  * Label above, control, then a hint or, when the server or the check refused it, the error with
  * what to do. `children` gets the ids: `<Field label="Имейл" error={e}>{(f) => <Input {...f} name="email" />}</Field>`.
  */
-export function Field({ label, hint, error, optional, className, children }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; /** „по желание“, after the label. */ optional?: ReactNode; className?: string; children: (ids: FieldIds) => ReactNode }) {
+export function Field({ label, hint, error, optional, className, children }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; /** „по желание“: shown after the label in brackets. */ optional?: ReactNode; className?: string; children: (ids: FieldIds) => ReactNode }) {
   const id = useId();
   const described = error ? `${id}-e` : hint ? `${id}-h` : undefined;
   return (
     <div className={className}>
       <label htmlFor={id} className="k-label">
         {label}
-        {optional ? <span className="font-normal text-ink-3"> – {optional}</span> : null}
+        {optional ? <span className="font-normal text-ink-3"> ({optional})</span> : null}
       </label>
       {children({ id, ...(described ? { "aria-describedby": described } : {}), ...(error ? { "aria-invalid": true as const } : {}) })}
       {error ? <FieldError id={`${id}-e`}>{error}</FieldError> : hint ? <p id={`${id}-h`} className="k-hint">{hint}</p> : null}

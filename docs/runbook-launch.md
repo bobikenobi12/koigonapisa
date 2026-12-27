@@ -83,6 +83,11 @@ before that day and shown after. When the day changes, or the form is taken down
 variable to the new day or to `off`, or the next deploy ends red:
 `gh variable set SMOKE_CARD_FROM --body off`.
 
+The footer's „Подкрепа“ on pages written by the build follows production's `SUPPORT_GITHUB_SPONSORS`, which the
+build is told as an argument (default `1`). If GitHub Sponsors is taken down on production, also run
+`gh variable set SUPPORT_GITHUB_SPONSORS --body 0`; neither the variable nor the date needs a new build,
+the server corrects its pages by itself.
+
 ## Old addresses
 
 `scripts/check-old-urls.mjs` asks a build for the addresses in the live sitemap: 200, or one 308 to a

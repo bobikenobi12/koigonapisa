@@ -38,6 +38,8 @@ jobs:
     env:
       # the day the card form opens on production; `off` once it is taken down (docs/runbook-launch.md)
       SMOKE_CARD_FROM: ${{ vars.SMOKE_CARD_FROM || '2027-01-01' }}
+      # as on production (GitHub Sponsors on /podkrepa): the build's pages link to it from the first visit
+      SPONSORS: ${{ vars.SUPPORT_GITHUB_SPONSORS || '1' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,11 +67,12 @@ jobs:
             NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://koigonapisa.bg' }}
             NEXT_PUBLIC_FORUM=${{ vars.FORUM || 'off' }}
             SOURCE_REV=${{ steps.rev.outputs.sha }}
+            SUPPORT_GITHUB_SPONSORS=${{ env.SPONSORS }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke-test the image
         run: |
-          docker run -d --name site -p 3000:3000 "$IMAGE:${{ steps.rev.outputs.sha }}"
+          docker run -d --name site -p 3000:3000 -e SUPPORT_GITHUB_SPONSORS="$SPONSORS" "$IMAGE:${{ steps.rev.outputs.sha }}"
           SMOKE_REV=${{ steps.rev.outputs.sha }} scripts/smoke-site.sh http://localhost:3000 || { docker logs site | tail -50; exit 1; }
           # The image ships the store's cache (Dockerfile): serving pages must not have built another.
           caches=$(docker exec site sh -c 'ls /app/.store-cache' | grep -cE '^[0-9a-f]{64}$')

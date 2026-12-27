@@ -139,6 +139,18 @@ ok((await get("/", { headers: { Cookie: "e2e-fault=1" } })).status === 200, "the
 // --- the card form and its API say the same; on production, from its day ------------------------------------
 const support = await html("/podkrepa");
 const form = support.status === 200 && support.text.includes('data-testid="donate-form"');
+// The footer of a page written by the build (lib/support.ts supportInFooter). Where the build was told what
+// this server answers (deploy-azure.yml, which also sets SMOKE_REV) the first answer is right; elsewhere
+// the server corrects the page after its first visits.
+for (const p of ["/", "/metodologia"]) {
+  let linked;
+  for (let i = 0; i < (want ? 1 : 10); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 3000));
+    linked = (await html(p)).text.includes('href="/podkrepa"');
+    if (linked === (support.status === 200)) break;
+  }
+  ok(linked === (support.status === 200), `${p}: the footer ${support.status === 200 ? "links to /podkrepa" : "does not link to /podkrepa, which is off"}`, `linked=${linked} /podkrepa=${support.status}`);
+}
 const intent = await get("/api/donate/intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
 const on = intent.status === 403 && intent.text.includes('"origin"');
 const off = intent.status === 503 && intent.text.includes('"not-configured"');

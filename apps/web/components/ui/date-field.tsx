@@ -112,7 +112,7 @@ export function DateField({
     <div className={cx("k-date", inline && "k-date--inline", className)}>
       <label htmlFor={id} className={hideLabel ? "sr-only" : inline ? undefined : "k-label"}>
         {label}
-        {optional ? <span className="font-normal text-ink-3"> – {optional}</span> : null}
+        {optional ? <span className="font-normal text-ink-3"> ({optional})</span> : null}
       </label>
       <div className="k-date__box">
         <input
