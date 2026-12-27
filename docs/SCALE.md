@@ -2490,12 +2490,16 @@ Each law added by hand is in `data/bulk/census-facts.yaml` under `laws`, with it
 |---|---|---|
 | ДВ's issue PDF exists, the census had not seen the law | `bulk pre2003` cut, hand-read pages where the two columns or the scan defeat it (`data/dvpdf/hand`) | ЗГРБ, ЗОКРБП, ЗУНК, ЗВСБГТП, ЗВСОИ, ЗВСМРСА, ЗАВОИ, ЗУСЗБК |
 | Promulgated before ДВ's PDFs begin | the consolidated text its authority publishes, as a seed (Decisions, 18.12.2026) | ЗС, КТК, ЗА (1988), ЗОСИ, ЗБСППМН; ППЗСПЗЗ, ППЗДвП, ППЗУПГМЖСВ |
-| No official text found | published from its amendments alone, partial | ЗДТ, ЗЛДТДПДВ, ЗЖСК |
+| No official text found, amendments enough to show some articles | published partial | ЗДТ |
+| No official text found | held back, until the ДВ issue or its authority's text arrives | ЗЛДТДПДВ (91/1957), ЗЖСК (55/1978) |
 | ДВ has no PDF of the issue | held back | ЗДЛ (#183) |
 
 `data/bulk/coverage.jsonl` (`bulk coverage`) is a row a law: status, what its text rests on,
 why not. `data/bulk/regs-in-force.jsonl` (`bulk regs-coverage`) does it for the правилници and
 наредби. The index's `heldBack` carries the laws only: 2,500 наредби there would drown them.
+
+Batch 8 (scale run 52162960931, certified) has 347 of the 350 laws the census then counted.
+The end of the issue sweep raised the count: `data/bulk/census-facts.yaml`.
 
 **Left out by definition**, so that the count can be argued with: budget laws of one year,
 ratifications, amnesties and other one-off laws, laws that only amend. Decrees with the force of
