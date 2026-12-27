@@ -62,6 +62,18 @@ export const Cause = z
 
 export const VersionStatus = z.enum(["live", "repealed", "voided", "pending"]);
 
+/** A table inside a version's text (docs/DATA-CONTRACT.md). */
+export const TextTable = z
+  .object({
+    /** Its first row's place among the lines of the text, from 0. */
+    line: z.number().int().min(0),
+    rows: z.number().int().min(2),
+    columns: z.number().int().min(2),
+    /** How many of its first rows name the columns; 0: the columns have no names. */
+    header: z.number().int().min(0).max(2),
+  })
+  .strict();
+
 export const Version = z
   .object({
     span: Interval,
@@ -70,6 +82,7 @@ export const Version = z
     cause: Cause,
     text: z.string().optional(),
     textSha256: Sha256.optional(),
+    tables: z.array(TextTable).min(1).optional(),
     /** "ai": applied from a model's proposal the deterministic gate accepted (docs/AI-STEPS.md). */
     consolidation: z.enum(["verbatim", "derived", "partial", "ai"]).optional(),
     /** Content identity across renumbering; renumbering moves the lineage to the new path. */
@@ -475,6 +488,7 @@ export type UnitRef = z.infer<typeof UnitRef>;
 export type DvIssue = z.infer<typeof DvIssue>;
 export type Interval = z.infer<typeof Interval>;
 export type Cause = z.infer<typeof Cause>;
+export type TextTable = z.infer<typeof TextTable>;
 export type Version = z.infer<typeof Version>;
 export type VersionStatus = z.infer<typeof VersionStatus>;
 export type Unit = z.infer<typeof Unit>;
