@@ -67,8 +67,6 @@ export const GAPS: Record<string, Gap> = {
   "data/problem-signal-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "data/problem-proven-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "states/day-malformed.act": { page: "Act", reason: "a day that is not a date silently shows another day (`notice`)" },
-  "states/day-malformed.provision": { page: "Provision", reason: "a day that is not a date silently shows another day (`notice`)" },
   "states/day-impossible.act": { page: "Act", reason: "31 February silently shows another day (`notice`)" },
-  "states/day-impossible.provision": { page: "Provision", reason: "31 February silently shows another day (`notice`)" },
   "nojs/act-day": { page: "Act", reason: "the day control needs JavaScript: no form with `den`" },
 };

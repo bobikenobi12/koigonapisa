@@ -1223,7 +1223,7 @@
       "pattern": "границ\\S* на довери",
       "use": "Какво е доказано и какво не",
       "why": "превод на „trust boundary“",
-      "pending": ["inspector.trust", "pages.method.s4", "pages.ai.lede", "check.trust"]
+      "pending": ["pages.method.s4", "pages.ai.lede", "check.trust"]
     },
     {
       "id": "znamenateli",

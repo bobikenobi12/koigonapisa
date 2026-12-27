@@ -13,7 +13,8 @@
  *   start (lib/catalog.ts);
  * - a full act is parsed when a page or a check asks for it, and kept in a small LRU cache
  *   (MURTVI_ACT_CACHE_MB of JSON, default 64; the newest act always stays);
- * - an act's unit list (slugs, spans, statuses) and the full-text index live on disk.
+ * - an act's unit list (slugs, spans, statuses), the references that lead to it (lib/incoming.ts)
+ *   and the full-text index live on disk.
  *
  * The light layer, the unit lists and the search index come from one pass over the acts, one
  * act in memory at a time, and are kept in a cache directory (MURTVI_CACHE_DIR, default
@@ -24,10 +25,11 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Skeleton } from "./catalog";
+import { incomingLines, incomingRef, incomingTo, type IncomingLine, type IncomingRef } from "./incoming";
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
 import { Lru } from "./lru";
@@ -74,7 +76,7 @@ function readJson(file: string): unknown {
 }
 
 /** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 7;
+const CACHE_FORMAT = 8;
 
 interface CatalogFile {
   format: number;
@@ -103,6 +105,8 @@ export interface Store {
   /** A full act, parsed on first use and kept in the LRU cache. */
   act(slug: string): Act | undefined;
   skeleton(slug: string): Skeleton | undefined;
+  /** The references of every act that lead to a provision of this one. */
+  incoming(act: string): IncomingLine[];
   targets: Record<string, Pick<Unit, "versions">>;
   findings: Map<string, Finding>;
   /** References named by findings, by id. */
@@ -144,15 +148,34 @@ function buildCache(dir: string, index: Index, out: string): void {
   mkdirSync(path.join(/* turbopackIgnore: true */ out, "skeleton"), { recursive: true });
   mkdirSync(path.join(/* turbopackIgnore: true */ out, "search"), { recursive: true });
   const writer = new SearchIndexWriter(path.join(/* turbopackIgnore: true */ out, "search"), index.asOf);
+  mkdirSync(path.join(/* turbopackIgnore: true */ out, "incoming"), { recursive: true });
+  const known = new Set(index.acts.map((a) => a.slug));
+  // written out every so often, so that only a part of the corpus' references is in memory
+  const incoming = new Map<string, string[]>();
+  let held = 0;
+  const flush = () => {
+    for (const [slug, lines] of incoming) appendFileSync(path.join(/* turbopackIgnore: true */ out, "incoming", `${slug}.jsonl`), `${lines.join("\n")}\n`);
+    incoming.clear();
+    held = 0;
+  };
   const acts: ActLight[] = [];
   for (const s of index.acts) {
     const file = actFile(dir, s.slug);
     if (!existsSync(file)) continue;
     const act = readAct(file);
+    for (const [slug, lines] of incomingLines(act)) {
+      if (!known.has(slug)) continue;
+      let list = incoming.get(slug);
+      if (!list) incoming.set(slug, (list = []));
+      for (const l of lines) list.push(JSON.stringify(l));
+      held += lines.length;
+    }
+    if (held > 20_000) flush();
     acts.push(lightOf(act));
     writeFileSync(path.join(/* turbopackIgnore: true */ out, "skeleton", `${s.slug}.json`), JSON.stringify(skeletonOf(act)));
     writer.add(act);
   }
+  flush();
   writer.finish();
   const have = new Set(acts.map((a) => a.summary.slug));
   const targets: CatalogFile["targets"] = {};
@@ -257,6 +280,7 @@ export function createStore(opts: StoreOptions): Store {
   }
   const acts = new Lru<string, Act>(opts.actBudget ?? 64 * 2 ** 20);
   const skeletons = new Lru<string, Skeleton>(16);
+  const incoming = new Lru<string, IncomingLine[]>(8 * 2 ** 20);
   const timelines = new Lru<string, KernelIndex | undefined>(32 * 2 ** 20);
   let actLoads = 0;
   let search: SearchIndex | undefined;
@@ -286,6 +310,17 @@ export function createStore(opts: StoreOptions): Store {
       let s = skeletons.get(slug);
       if (!s) skeletons.set(slug, (s = readJson(path.join(/* turbopackIgnore: true */ cache, "skeleton", `${slug}.json`)) as Skeleton));
       return s;
+    },
+    incoming(act) {
+      if (!have.has(act)) return [];
+      let l = incoming.get(act);
+      if (!l) {
+        const file = path.join(/* turbopackIgnore: true */ cache, "incoming", `${act}.jsonl`);
+        const raw = existsSync(file) ? readFileSync(file, "utf8") : "";
+        l = raw.split("\n").filter(Boolean).map((x) => JSON.parse(x) as IncomingLine);
+        incoming.set(act, l, raw.length);
+      }
+      return l;
     },
     search() {
       search ??= openSearchIndex(
@@ -454,6 +489,20 @@ export function findReference(id: string): Reference | undefined {
 /** Child units of `slug` (by `parent`), in document order. */
 export function childUnits(act: Act, slug: string): Unit[] {
   return act.units.filter((u) => u.parent === slug);
+}
+
+/** The references of all acts that lead to a provision or to a part of it, the citing act's order kept. */
+export function incomingRefs(act: string, slug: string): IncomingRef[] {
+  return incomingTo(load().incoming(act), slug).map((l) => incomingRef(act, l));
+}
+
+/** The problem recorded against a reference, by the reference's id. */
+const byReference = new WeakMap<Store, Map<string, Finding>>();
+export function findingOfReference(id: string): Finding | undefined {
+  const s = load();
+  let m = byReference.get(s);
+  if (!m) byReference.set(s, (m = new Map([...s.findings.values()].map((f) => [f.reference, f]))));
+  return m.get(id);
 }
 
 /** Findings that involve a unit as source or target (including its descendants). */
