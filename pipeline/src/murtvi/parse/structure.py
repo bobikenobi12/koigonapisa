@@ -901,6 +901,22 @@ def article_units(root: ParsedUnit, annex: Annex) -> list[ParsedUnit]:
     return out
 
 
+#: "към чл. 44, ал. 1", "към чл. 6, ал. 1, т. 2 и 3": what an annex belongs to
+_ANNEX_TO_RE = re.compile(
+    r"(?:към|по)\s+(?:(?:чл|ал|т|б)\.\s*|§\s*|\d+[а-я]?(?![\w.])|„[а-я]“|[,–-]|и(?=\s)|\s)+"
+)
+
+
+def _annex_heading(rest: str) -> tuple[str | None, str]:
+    """An annex's heading and the words the page runs into it: a scan's cut may put the
+    whole annex on the line of its title (ДВ бр. 77/2002, ЗБР, приложения № 1 and 5), which
+    left an annex without a text and with a heading of 2,000 letters."""
+    if len(rest) <= 250 or (m := _ANNEX_TO_RE.match(rest)) is None:
+        return rest or None, ""
+    k = len(re.sub(r"(?:[\s,–-]|\sи)+$", "", m.group(0)))
+    return rest[:k], rest[k:].strip(" ,")
+
+
 def annex_units(annex: Annex) -> list[ParsedUnit]:
     """An annex as units: the annex itself, then its части and раздели (headings, each
     with the lines under it as its text), точки "1." and букви "а)", nested by path
@@ -913,7 +929,9 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
     if ma is None:
         return []
     root = ParsedUnit(path=(annex_segment(ma),), line=annex.line)
-    root.heading = annex.title[ma.end() :].strip() or None
+    root.heading, run_on = _annex_heading(annex.title[ma.end() :].strip())
+    if run_on:
+        root.text_lines.append(run_on)
     if TABLE_OPEN in annex.lines:
         return table_units(root, annex)
     if _ANNEX_ARTS_RE.match("\n".join(annex.lines)) is not None:
