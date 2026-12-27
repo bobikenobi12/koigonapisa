@@ -147,7 +147,8 @@ _NOMINATIVE_RE = re.compile(r"^(?:Законът|Кодексът|[А-Я][\w-]*�
 def name_key(name: str) -> str:
     """A title in any case form → its nominative, lowercased: „Закона за X“ → „закон за x“,
     „Гражданския процесуален кодекс“ → „граждански процесуален кодекс“."""
-    words = normalize_inline(name).replace("„", "").replace("“", "").split()
+    # „май - септември“, „май – септември“: one title
+    words = normalize_inline(name).replace("„", "").replace("“", "").replace(" - ", " – ").split()
     out: list[str] = []
     head_done = False
     for w in words:

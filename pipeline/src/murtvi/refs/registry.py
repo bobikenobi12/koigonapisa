@@ -46,8 +46,12 @@ class RegistryAct:
     @property
     def genitive(self) -> str:
         """The title as amending acts cite it ("В Данъчно-осигурителния процесуален
-        кодекс (обн., …)"): the first hand-written inflected form, else the title."""
-        return self.forms[0] if self.forms else self.title
+        кодекс (обн., …)"): the first hand-written inflected form, else the title's own.
+        An act no title of the index names in the genitive has no forms (ЗВСБГТП, a law found
+        by hand): its amendments in other laws („В чл. 1 от Закона за …“) went unread."""
+        if self.forms:
+            return self.forms[0]
+        return re.sub(r"^(Закон|Кодекс)(?=\s)", r"\1а", self.title)
 
     def names(self) -> list[str]:
         """Every surface form that cites *this* act (not its predecessors)."""

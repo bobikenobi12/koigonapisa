@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import yaml
 
+from murtvi.bulk.scan import name_key
 from murtvi.config import data_dir
 from murtvi.export.build import apply_reads
 from murtvi.legal.paths import format_path, parse_path
 from murtvi.parse.structure import Annex, annex_units
-from murtvi.refs.extract import extract_refs
+from murtvi.refs.extract import UNRESOLVED, extract_refs
 from murtvi.refs.registry import Registry, RegistryAct
 from murtvi.sources.dv import parse_material
 
@@ -134,3 +135,31 @@ def test_names_and_amounts_the_new_acts_brought_out() -> None:
     src = parse_path("чл. 346в, ал. 1, т. 2")
     got = extract_refs(text, registry=reg, src=src, act="ktk")
     assert [format_path(r.path) for r in got] == ["чл. 346в, ал. 1, т. 1"]
+
+
+def test_an_act_without_forms_is_amended_by_its_genitive() -> None:
+    """ЗВСБГТП: named by no title of the index, so without forms; ДВ бр. 44/1996, § 16."""
+    act = RegistryAct(slug="x", kind="zakon", title="Закон за общинските гори", short="X")
+    assert act.genitive == "Закона за общинските гори"
+    assert name_key("Закон за срока май - юни") == name_key("Закона за срока май – юни")
+
+
+def test_words_added_from_the_line_below() -> None:
+    """ДВ бр. 107/1997, § 3 on ЗВСОИ: „… се добавя текстът:“ and the words on their own line."""
+    st = _state(["Чл. 1. (1) Имоти, отчуждени по Закона за пътя, се връщат.", "(2) Друго."])
+    zid = ["§ 3. В чл. 1, ал. 1 след думите „по Закона за пътя“ се добавя текстът:",
+           "„и по Указа (обн., ДВ, бр. 1 от 1950 г.)“."]  # fmt: skip
+    _ok(_apply(st, zid))
+    want = "Имоти, отчуждени по Закона за пътя и по Указа (обн., ДВ, бр. 1 от 1950 г.), се връщат."
+    assert _live(st)["chl-1/al-1"] == want
+
+
+def test_articles_after_an_act_named_before_a_colon_are_its_own() -> None:
+    """ЗАВОИ (ДВ бр. 1/1991), чл. 1, т. 2: the crimes of a criminal law no longer in force."""
+    reg = Registry([RegistryAct(slug="nk", kind="kodeks", title="Наказателен кодекс", short="НК")])
+    text = "по Наказателния закон в сила до 13 март 1951 г.: чл. 98, ал. 3, чл. 99, 102, ал. 1;"
+    got = extract_refs(text, registry=reg, src=parse_path("чл. 1, т. 2"), act="zavoi")
+    assert got and {r.act for r in got} == {UNRESOLVED}
+    text = "по реда на Закона за пътя: чл. 5"
+    got = extract_refs(text, registry=reg, src=parse_path("чл. 1, т. 2"), act="zavoi")
+    assert [r.act for r in got] == ["zavoi"]

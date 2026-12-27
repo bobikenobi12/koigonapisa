@@ -1575,7 +1575,7 @@ def consolidate_sources(
     ]
     groups: list[Group] = []
     target_gen = genitive or act_genitive(title)
-    names = sorted({target_gen, *(ks_names or [])}, key=len, reverse=True)
+    names = sorted({target_gen, act_genitive(title), *(ks_names or [])}, key=len, reverse=True)
     amendments, rewritten = apply_zid_rewrites(amendments, names)
     moved = postponements([(src, ls) for src, ls in amendments if not src.ks], names)
     seen: dict[tuple[int, int], list[Located]] = {}

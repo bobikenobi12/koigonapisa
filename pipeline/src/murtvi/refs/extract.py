@@ -238,6 +238,12 @@ _RATE_AFTER_DASH_RE = re.compile(
 #: "от сумата по т. 1 и 420 специални права на тираж за всеки бруто тон" (КТК чл. 346в, ал.
 #: 1, т. 2): an amount in units of account, no точка 420
 _SDR_RE = re.compile(r"(?<=\sи )\d+(?=\s+специални\s+права\s+на\s+тираж)")
+#: "2. по Наказателния закон в сила до 13 март 1951 г.: чл. 98, ал. 3, чл. 99, …" (ЗАВОИ чл. 1
+#: and 2): the act is named once, before the colon, and the articles after it are its own
+_LED_BY_ACT_RE = re.compile(
+    r"^(?:по|от)\s+(?P<act>(?:Закона|Наказателния\s+(?:закон|кодекс))(?![а-я])"
+    r"[^:;„]{0,160}):\s*чл\."
+)
 #: An annex of another act named a few words after the citation, the words between being
 #: the annex's own parts and titles ("…, раздел I, буква „б“ – „анюитети“, от приложение № 1
 #: към Кодекса за застраховането"): no other article is cited in between
@@ -1829,6 +1835,15 @@ def extract_refs(
     out.sort(key=lambda r: (r.start, r.end))
     if text != original:  # quotes are the act's own words, not the masked ones
         out = [replace(r, quote=original[r.start : r.end]) for r in out]
+    if (led := _LED_BY_ACT_RE.match(original)) is not None:
+        name = led["act"].strip()
+        led_act = registry.resolve(name) or UNRESOLVED
+        out = [
+            replace(m, act=led_act, act_text=name)
+            if m.act == act and m.start > led.end("act") and m.path and m.path[0].t == "art"
+            else m
+            for m in out
+        ]
     return out
 
 

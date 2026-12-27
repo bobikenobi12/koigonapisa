@@ -2099,6 +2099,17 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         r"В \1 текстът става ал. 1",
         text,
     )
+    # "В чл. 1, ал. 1 … след думите „…“ се добавя текстът:" and the words on the line below (ДВ
+    # бр. 107/1997, § 3 on ЗВСОИ)
+    if (
+        payload
+        and len(payload) == 1
+        and payload[0].lstrip().startswith("„")
+        and regex.search(
+            r"(?:думите|думата)\s+„[^„“]+“\s+се\s+добавят?\s+(?:текстът|думите):$", text
+        )
+    ):
+        text, payload = f"{text[:-1]} {payload[0].strip()}", []
     # "Алинея 1 на чл. 18 се изменя, както следва:" (ДВ бр. 27/1991, ЗУКТС): "се изменя така:"
     text = regex.sub(r"\bсе\s+изменя(т?),?\s+както\s+следва\s*:", r"се изменя\1 така:", text)
     # "дд) точка14 се отменя;" (ДВ бр. 67/2003, § 121, ЗКФН чл. 17, ал. 1): the word and the
