@@ -17,16 +17,6 @@ export interface Gap {
 
 export const GAPS: Record<string, Gap> = {
   "home/map-references": { page: "Home", reason: "the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)" },
-  "states/check.429": { page: "Citation check", reason: "says it is too many, not when to try again (Retry-After)" },
-  "states/check.slow": { page: "Citation check", reason: "aria-busy is on an empty box: nothing visible while waiting, the button stays active" },
-  "states/check.double": { page: "Citation check", reason: "the button asks again although the same check is under way" },
-  "states/decree.429": { page: "Decree check", reason: "says it is too many, not when to try again (Retry-After)" },
-  "nojs/decree-note": { page: "Decree check", reason: "does not say that it needs JavaScript (`nojs-note`)" },
-  "states/decree-report.500": { page: "Decree report", reason: "the failure is a quiet role=status line, not an error" },
-  "states/decree-report.offline": { page: "Decree report", reason: "the failure is a quiet role=status line, not an error" },
-  "states/decree-report.429": { page: "Decree report", reason: "does not say when to try again (Retry-After)" },
-  "states/decree-report.slow": { page: "Decree report", reason: "„зарежда се“ is plain text: no busy region or skeleton" },
-  "smoke/decree-report": { page: "Decree report", reason: "without a check in the address the page has no h1" },
   "states/account.429": { page: "Profile dialog", reason: "a failed request looks like „not signed in“" },
   "states/account-sign-in.429": { page: "Profile dialog", reason: "says whole minutes, not the seconds of Retry-After" },
   "states/account-sign-out.429": { page: "Profile dialog", reason: "says whole minutes, not the seconds of Retry-After" },

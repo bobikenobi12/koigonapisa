@@ -253,6 +253,12 @@ export function samePath(a: Seg[], b: Seg[]): boolean {
   return a.length === b.length && a.every((s, i) => sameSegment(s, b[i]!));
 }
 
+/** How the law's own text marks a part of a provision: „(2)“ for ал. 2, „3.“ for т. 3, „б)“ for б. „б“. */
+export function partMarker(seg: Seg): string {
+  const name = segmentLabel(seg).replace(/^\S+\s+/u, "").replace(/[„“]/gu, "");
+  return seg.t === "para" ? `(${name})` : seg.t === "letter" ? `${name})` : `${name}.`;
+}
+
 /** True when `prefix` is an ancestor-or-self of `path`. */
 export function isPrefix(prefix: Seg[], path: Seg[]): boolean {
   return prefix.length <= path.length && prefix.every((s, i) => sameSegment(s, path[i]!));
