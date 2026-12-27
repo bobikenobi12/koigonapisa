@@ -3,11 +3,12 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DecreeReportView } from "@/components/decree-report";
-import { Container } from "@/components/marks";
+import { DecreeReportView } from "@/components/check/decree-report";
 import { ScopedMessages } from "@/components/scoped-messages";
-import { getActsLight, getIndex, knownFrom } from "@/lib/data";
-import { actNames } from "@/lib/legal/check";
+import { PageHead, Wrap } from "@/components/ui/layout";
+import { Breadcrumb } from "@/components/ui/navigation";
+import { NoJs } from "@/components/ui/notice";
+import { getIndex } from "@/lib/data";
 import type { Lang } from "@/lib/trust";
 
 type Params = Promise<{ locale: string }>;
@@ -20,49 +21,51 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /**
- * A4 paper whatever the theme: black on white, the table header on every page, no row split
- * across pages. Printing from the browser („Запазете като PDF“) gives the court-ready report (#50).
+ * A4, black on white whatever the theme: the tokens are set again for paper, the table keeps its
+ * columns (a sheet is narrower than the width at which it stacks on a screen), its header is on
+ * every page and no row is split.
  */
 const PRINT_CSS = `
 @page { size: A4; margin: 16mm 15mm 18mm; }
 @media print {
-  html, body { background: #fff !important; }
-  body { padding: 0 !important; }
-  main > .vx-wrap { max-width: none !important; padding: 0 !important; }
-  .np-report { font-size: 10pt; line-height: 1.4; }
-  .np-report, .np-report * { color: #000 !important; border-color: #9a9a9a !important; }
-  .np-report .np-muted, .np-report .np-muted * { color: #3a3a3a !important; }
-  .np-report .np-box { background: #f2f2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .np-report .mc-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .np-report .mc-dot--ok { background: #666 !important; }
-  .np-report .mc-dot--defect { border-color: #000 !important; background: transparent !important; }
-  .np-report .mc-dot--signal { border-color: #666 !important; }
-  .np-report a { text-decoration: none; }
-  .np-report thead { display: table-header-group; }
-  .np-report tr, .np-report .np-keep { break-inside: avoid; page-break-inside: avoid; }
-  .np-report h1 { font-size: 15pt; }
+  html, html[data-theme] { color-scheme: light; --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #333; --ink-3: #333; --red: #000; --blue: #000; --amber: #000; --line: #777; --rule: #aaa; font-size: 12px; }
+  main .wrap { max-width: none; padding: 0; }
+  main header { padding-top: 0; }
+  main h1 { font-size: 20px; }
+  .np-report h2 { font-size: 17px; }
+  .np-report table { display: table; font-size: 12px; }
+  .np-report thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
+  .np-report .font-mono { font-size: 8.5px; }
+  .np-report tr { display: table-row !important; break-inside: avoid; }
+  .np-report :is(td, th) { display: table-cell !important; padding: 6px 10px 6px 0 !important; border-bottom: 1px solid var(--rule) !important; }
+  .np-report tbody :is(td, th)::before { content: none !important; }
+  .np-report tbody :is(td, th):nth-child(1) { width: 25%; }
+  .np-report tbody :is(td, th):nth-child(2) { width: 25%; }
+  .np-keep { break-inside: avoid; }
 }
 `;
 
-/** „Справка за препратките в наказателно постановление“, ready to print or save as PDF. */
+/** The check of a decree as a sheet of paper, for a lawyer or a court file. */
 export default async function DecreeReportPage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("decree");
+  const tc = await getTranslations("check");
   return (
-    <Container className="pt-6 pb-16 print:py-0">
+    <Wrap className="pb-16 print:pb-0">
       <style>{PRINT_CSS}</style>
-      <ScopedMessages namespaces={["check", "decree"]}>
-        <DecreeReportView
-          lang={locale as Lang}
-          acts={actNames({ index: getIndex(), acts: getActsLight() })}
-          seeds={Object.fromEntries(
-            getActsLight().flatMap((a) => {
-              const k = knownFrom(a.summary.slug);
-              return k ? [[a.summary.slug, k]] : [];
-            }),
-          )}
-        />
-      </ScopedMessages>
-    </Container>
+      <PageHead title={t("reportTitle")} trail={<div className="print:hidden"><Breadcrumb items={[{ href: "/proveri/np", label: tc("tabDecree") }]} /></div>} />
+      <div className="mt-6 print:mt-3">
+        <NoJs>
+          <p>{t("reportNoJs")}</p>
+          <style>{"#np-report{display:none}"}</style>
+        </NoJs>
+        <ScopedMessages namespaces={["check", "decree"]}>
+          <div id="np-report">
+            <DecreeReportView lang={locale as Lang} covered={getIndex().acts.length} />
+          </div>
+        </ScopedMessages>
+      </div>
+    </Wrap>
   );
 }

@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import bg from "../messages/bg.json";
 import { findRepoRoot, getFinding, getIndex } from "./data";
 import { SITE_URL, formatDate } from "./format";
+import { logoSvg } from "./logo";
 import { SITE_NAME } from "./meta";
 import { headline } from "./striking";
 import { TIER_LABEL } from "./trust";
@@ -81,8 +82,10 @@ async function sheet(children: ReactNode, { address, corner, lang = "bg" }: { ad
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.paper, color: C.ink, fontFamily: "Sofia Sans", padding: `38px ${PAD}px 34px` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `4px solid ${C.ink}`, paddingBottom: 18 }}>
-          <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: 40, letterSpacing: "-0.02em" }}>
-            {SITE_NAME.replace("?", "")}<span style={{ color: C.red }}>?</span>
+          <div style={{ display: "flex", alignItems: "center", fontFamily: SERIF, fontWeight: 600, fontSize: 40, letterSpacing: "-0.02em" }}>
+            {/* the lockup of the bar (.k-brand): 1.25 of the name, the loop below its line; the file is empty a quarter on each side */}
+            <Picture src={`data:image/svg+xml;utf8,${encodeURIComponent(logoSvg(C.ink, C.red))}`} width={50} height={50} style={{ margin: "0 3px 0 -14px", position: "relative", top: 6 }} />
+            {SITE_NAME}
           </div>
           {corner ?? <div style={{ display: "flex" }} />}
         </div>

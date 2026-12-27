@@ -6,7 +6,10 @@ import { ageOf } from "@/lib/ui/blame";
 import { bareLabel, citeWords, definiteTitle, fullCitation } from "@/lib/ui/cite-words";
 import { gilbert } from "@/lib/ui/gilbert";
 import { num, percent } from "@/lib/ui/num";
-import { layoutMap, type MapAct } from "@/lib/ui/ref-map";
+import { indexHeadline } from "@/lib/buckets";
+import { getIndex } from "@/lib/data";
+import { layoutMap, onName, type MapAct } from "@/lib/ui/ref-map";
+import { curatedMap, inText } from "@/lib/ui/ref-map-data";
 import { axisYears, place } from "@/lib/ui/strip";
 
 describe("„Без съкращения“", () => {
@@ -78,6 +81,40 @@ describe("the map", () => {
     expect(m.hits).toHaveLength(3);
     for (const h of m.hits) expect(h.x < m.w && h.y < m.h).toBe(true);
     expect(m.w * m.h - 1300).toBeLessThan(60);
+  });
+
+  // the invented demo acts declare other counts than they hold; CI has the certified export
+  it.skipIf(getIndex().demo)("adds up to the headline: the references in the text today, and every problem once", () => {
+    const { totals } = getIndex();
+    const acts = curatedMap();
+    expect(acts.reduce((n, a) => n + a.refs, 0)).toBe(totals.references);
+    const tiers = acts.flatMap((a) => a.problems).filter((p) => p.tier === "signal").length;
+    const head = indexHeadline(getIndex());
+    expect([acts.reduce((n, a) => n + a.problems.length, 0) - tiers, tiers]).toEqual([head.defects, head.signals]);
+  });
+
+  it("counts a reference from its first day to the day before its last", () => {
+    const on = (from: string, to?: string) => inText({ live: { from, ...(to ? { to } : {}) } }, "2026-12-19");
+    expect([on("2020-01-01"), on("2026-12-19"), on("2027-01-01"), on("2020-01-01", "2026-12-19"), on("2020-01-01", "2027-01-01")]).toEqual([true, true, false, false, true]);
+  });
+
+  it("never lays a square over a name or outside the picture, whatever the sizes", () => {
+    const dense = ["КСО", "ЗПФИ", "АПК", "ЗООС"].map((s, i) => act(s, 900 + i * 700, Array.from({ length: 30 }, (_, k) => k * 25)));
+    // other sizes and places every time, the same on every run
+    let seed = 7;
+    const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const some = Array.from({ length: 8 }, () =>
+      Array.from({ length: 12 + rnd(30) }, (_, i) => {
+        const refs = 40 + rnd(900);
+        return act("ЗАКОНИТЕ".slice(0, 2 + rnd(6)) + i, refs, Array.from({ length: rnd(60) }, () => rnd(refs)));
+      }),
+    );
+    for (const [acts, ratio] of [dense, curatedMap(), ...some].flatMap((a) => [[a, 0.36], [a, 1.15]] as const)) {
+      const m = layoutMap(acts, ratio);
+      expect(m.hits).toHaveLength(acts.reduce((n, a) => n + a.problems.length, 0));
+      for (const p of m.patches) if (p.name) for (const h of m.hits) expect(onName({ ...p.name, letters: p.act.short.length }, h.x, h.y, m.side * 0.8), `${h.id} on ${p.act.short}`).toBe(false);
+      for (const h of m.hits) expect(h.x + 0.5 - m.side / 2 >= -1e-9 && h.x + 0.5 + m.side / 2 <= m.w + 1e-9 && h.y + 0.5 - m.side / 2 >= -1e-9 && h.y + 0.5 + m.side / 2 <= m.h + 1e-9).toBe(true);
+    }
   });
 });
 
