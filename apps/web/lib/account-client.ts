@@ -3,20 +3,21 @@
 
 import type { AccountOp } from "./account-ops";
 import type { AccountView } from "./account-view";
-import { call, waitMinutes, type CallOptions } from "./api-client";
+import { call, type CallOptions } from "./api-client";
 
 /**
  * The profile dialog's logic, without its looks (components/account/account-menu.tsx draws it).
  * Three states, never two: „we could not ask“ is not „signed out“. Someone signed in who is shown
  * the sign-in screen by mistake makes a second account there.
  */
-export type Who = { at: "loading" } | { at: "unknown" } | { at: "known"; view: AccountView };
+export type Who = { at: "loading" } | { at: "unknown"; /** Asked too often: the seconds to wait. */ retryAfter?: number } | { at: "known"; view: AccountView };
 
 /** What to say after an action; the text is `account.note.<key>`. `good`: it is done. */
 export interface Note {
   key: "offline" | "failed" | "rate" | "signedOut" | "name" | "lastPasskey" | "notDeleted" | "deleteUnsure" | "deleted" | "saved" | "passkeyRemoved";
   good?: boolean;
-  minutes?: number;
+  /** Too many requests: the seconds to wait. */
+  retryAfter?: number;
 }
 
 export interface Outcome {
@@ -26,10 +27,15 @@ export interface Outcome {
   confirmPasskey?: string;
 }
 
+/** The server's own window (app/api/account/route.ts), when a 429 does not say how long. */
+export const RATE_WINDOW = 10 * 60;
+
 /** Who is signed in (GET /api/account). */
 export async function loadWho(opts?: CallOptions): Promise<Who> {
   const r = await call<AccountView>("/api/account", { cache: "no-store" }, opts);
-  return r.ok && r.status === 200 && typeof r.data?.signedIn === "boolean" ? { at: "known", view: r.data } : { at: "unknown" };
+  if (r.ok && r.status === 200 && typeof r.data?.signedIn === "boolean") return { at: "known", view: r.data };
+  const limited = r.ok ? r.status === 429 : r.reason === "rate-limited";
+  return { at: "unknown", ...(limited ? { retryAfter: r.retryAfter ?? RATE_WINDOW } : {}) };
 }
 
 /**
@@ -37,8 +43,6 @@ export async function loadWho(opts?: CallOptions): Promise<Who> {
  * changed (a sign-in finished): then the old answer is wrong for certain.
  */
 export const believe = (before: Who, now: Who, changed: boolean): Who => (now.at === "unknown" && before.at === "known" && !changed ? before : now);
-
-const RATE_WINDOW_MINUTES = 10;
 
 /** Does one thing in the profile and says truthfully what came of it. */
 export async function runOp(op: AccountOp, opts?: CallOptions): Promise<Outcome> {
@@ -53,13 +57,13 @@ export async function runOp(op: AccountOp, opts?: CallOptions): Promise<Outcome>
     // done, but without a view to show: ask for it
     return { who: r.data.view ? { at: "known", view: r.data.view } : await loadWho(opts), ...(note ? { note } : {}) };
   }
-  const reason = r.ok ? r.data.reason : r.reason;
+  const reason = r.ok ? (r.data.reason ?? (r.status === 429 ? "rate-limited" : undefined)) : r.reason;
   const view = r.ok && r.data.view ? ({ who: { at: "known", view: r.data.view } } as const) : {};
   switch (reason) {
     case "offline":
       return { note: { key: "offline" } };
     case "rate-limited":
-      return { note: { key: "rate", minutes: waitMinutes(r.retryAfter, RATE_WINDOW_MINUTES) } };
+      return { note: { key: "rate", retryAfter: r.retryAfter ?? RATE_WINDOW } };
     case "name":
       return { ...view, note: { key: "name" } };
     case "last-passkey":

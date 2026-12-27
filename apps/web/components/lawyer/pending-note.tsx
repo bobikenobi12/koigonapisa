@@ -8,9 +8,9 @@ import type { Mailed } from "@/lib/lawyer-mailer";
 export function PendingNote({ mail, number }: { mail: Mailed; number: string }) {
   const t = useTranslations("lawyers.kep");
   return (
-    <div className="mt-2 space-y-1 text-[14px] text-text-secondary">
+    <div className="mt-2 grid gap-1 text-ink-2">
       <p>
-        {t("ref")} <strong className="font-mono font-medium text-text-primary">{number}</strong>
+        {t("ref")} <strong className="font-semibold text-ink">{number}</strong>
       </p>
       <p>{t(`pendingMail.${mail}`)}</p>
     </div>

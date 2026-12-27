@@ -61,13 +61,6 @@ export async function fillVerdict(page: Page, d: SiteData) {
   await page.locator('main [name="consent"]').check({ force: true });
 }
 
-async function fillReview(page: Page, d: SiteData) {
-  await open(page, `/pregled?target=${encodeURIComponent(d.probable[0]!.id)}`);
-  for (const name of ["reading", "facts", "verdict"]) await page.locator(`main [name="${name}"]`).first().check({ force: true });
-  await page.locator('main [name="reasoning"]').fill("Проверих текста в Държавен вестник и препратката е прочетена вярно.");
-  await page.locator('main [name="role"]').selectOption({ index: 1 });
-}
-
 const DECREE = 'main [name="text"]';
 
 export const WIDGETS: Widget[] = [
@@ -242,17 +235,6 @@ export const WIDGETS: Widget[] = [
     button: submitOf("verdict"),
     scope: (page) => page,
     done: (page) => page.locator('main input[type="file"], main [role="status"]').first(),
-    serverAction: true,
-    local: true,
-  },
-  {
-    id: "review",
-    what: "the public review of a problem",
-    match: action,
-    start: fillReview,
-    act: (page) => submitOf("verdict")(page).click(),
-    button: submitOf("verdict"),
-    scope: (page) => page,
     serverAction: true,
     local: true,
   },

@@ -21,7 +21,7 @@ const html = (el: ReactElement) =>
       {
         locale: "bg",
         timeZone: "Europe/Sofia",
-        messages: { lawyers: bg.lawyers, account: bg.account },
+        messages: { lawyers: bg.lawyers, account: bg.account, ui: bg.ui },
         onError: (e: Error) => {
           throw e;
         },

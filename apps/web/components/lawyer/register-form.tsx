@@ -4,11 +4,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { CARD_SIGN_IN } from "@/lib/lawyer-form-ids";
 import type { DeclineReason } from "@/lib/lawyer";
 import type { Who } from "@/lib/lawyer-form-state";
-import { BUTTON, FormAlert, IdentityFields, ProvenLine } from "./form-parts";
+import { FormAlert, IdentityFields, ProvenLine } from "./form-parts";
 import { PendingNote } from "./pending-note";
 import { useLawyerForm, type LawyerAction } from "./use-lawyer-form";
 import { Result } from "./verify-form";
@@ -24,11 +24,11 @@ export function RegisterForm({ action, who, card, account, declined }: { action:
   const { phase, busy, values, errors } = state;
   if (phase.at === "filed" || phase.at === "pending") {
     return (
-      <Result>
+      <Result icon={phase.at === "filed" ? "check" : "clock"}>
         <p>{phase.at === "filed" ? t("kep.done", { id: phase.id ?? "" }) : t("registerPending")}</p>
         {phase.at === "pending" ? <PendingNote mail={phase.mail} number={phase.ref} /> : null}
         <div className="mt-4">
-          <Link href="/za-yuristi#queue" className={BUTTON}>{t("kep.toQueue")}</Link>
+          <ButtonLink variant="primary" size="lg" href="/za-yuristi#queue">{t("kep.toQueue")}</ButtonLink>
         </div>
       </Result>
     );
@@ -37,11 +37,11 @@ export function RegisterForm({ action, who, card, account, declined }: { action:
   if (state.who.as !== "proven") {
     const lawyer = state.who.as === "lawyer" ? state.who.id : undefined;
     return (
-      <div role="status" className="mc-panel p-6">
+      <div role="status">
         <p>{lawyer ? t("kep.signedIn", { id: lawyer }) : t("notice.provenExpired")}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          {!lawyer && card ? <button type="submit" form={CARD_SIGN_IN} className={BUTTON}>{t("signIn")}</button> : null}
-          <Link href="/za-yuristi#queue" className={lawyer || !card ? BUTTON : "mc-link"}>{t("kep.toQueue")}</Link>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          {!lawyer && card ? <Button type="submit" form={CARD_SIGN_IN} variant="primary" size="lg">{t("signIn")}</Button> : null}
+          <ButtonLink href="/za-yuristi#queue" size="lg" variant={lawyer || !card ? "primary" : "secondary"}>{t("kep.toQueue")}</ButtonLink>
         </div>
       </div>
     );
@@ -55,17 +55,17 @@ export function RegisterForm({ action, who, card, account, declined }: { action:
         form.submit(e.currentTarget);
       }}
       onChange={(e) => form.edit(e.currentTarget, (e.target as unknown as HTMLInputElement).name)}
-      className="space-y-5"
+      className="grid grid-cols-1 gap-4"
       noValidate
     >
       <p>{declined ? t(`notice.declined.${declined}`) : t("notice.unknown")}</p>
       <FormAlert state={state} form={form} card={card} />
       <ProvenLine who={state.who} />
-      {account ? <p className="text-[13px]">{t("joinAccount", { id: account })}</p> : null}
+      {account ? <p className="text-small">{t("joinAccount", { id: account })}</p> : null}
       <IdentityFields values={values} errors={errors} />
-      <button type="submit" disabled={busy} className={BUTTON}>
-        {busy ? t("submitting") : t("register")}
-      </button>
+      <div>
+        <Button type="submit" variant="primary" size="lg" state={busy ? "pending" : "idle"} stateLabel={t("submitting")}>{t("register")}</Button>
+      </div>
     </form>
   );
 }

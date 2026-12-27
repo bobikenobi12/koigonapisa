@@ -172,6 +172,13 @@ describe("the profile dialog (lib/account-client.ts)", () => {
     expect(await loadWho({ online, fetcher: async () => Response.json({ ok: false, reason: "upstream-error" }, { status: 503 }) })).toEqual({ at: "unknown" });
   });
 
+  it("asked too often: „unknown“ with the seconds to wait, not „signed out“", async () => {
+    const busy: typeof fetch = async () => Response.json({ ok: false }, { status: 429, headers: { "Retry-After": "30" } });
+    expect(await loadWho({ online, fetcher: busy })).toEqual({ at: "unknown", retryAfter: 30 });
+    expect((await runOp({ op: "sign-out" }, { online, fetcher: busy })).note).toEqual({ key: "rate", retryAfter: 30 });
+    expect(await ceremony("login", { ...with_(device()), fetcher: busy })).toEqual({ ok: false, reason: "rate-limited", retryAfter: 30 });
+  });
+
   it("keeps what it knew when a look fails, but not after a change", () => {
     expect(believe(known(true), { at: "unknown" }, false)).toEqual(known(true));
     expect(believe(known(false), { at: "unknown" }, true)).toEqual({ at: "unknown" });

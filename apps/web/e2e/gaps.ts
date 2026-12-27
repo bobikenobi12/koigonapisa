@@ -16,16 +16,6 @@ export interface Gap {
 }
 
 export const GAPS: Record<string, Gap> = {
-  "states/account.429": { page: "Profile dialog", reason: "a failed request looks like „not signed in“" },
-  "states/account-sign-in.429": { page: "Profile dialog", reason: "says whole minutes, not the seconds of Retry-After" },
-  "states/account-sign-out.429": { page: "Profile dialog", reason: "says whole minutes, not the seconds of Retry-After" },
-  "nojs/account-note": { page: "Profile dialog", reason: "the avatar does nothing without JavaScript and does not say so (`nojs-note`)" },
-  "states/review.500": { page: "Review queue", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },
-  "states/review.offline": { page: "Review queue", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },
-  "a11y/review-one": { page: "Review queue", reason: "dt/dd two divs deep in a dl; aria-controls names an element that is not there" },
-  "accounts/reply.shown": { page: "Forum", reason: "the new answer is missing for a while after posting: the server action and the page keep separate caches (lib/forum-store.ts)" },
-  "accounts/thread.double": { page: "Forum", reason: "no pending state: a double click posts twice" },
-  "accounts/reply.double": { page: "Forum", reason: "no pending state: a double click posts twice" },
   "states/navigation.slow": { page: "Every page", reason: "a link to a slow page shows nothing until it is there" },
   "states/day-malformed.act": { page: "Act", reason: "a day that is not a date silently shows another day (`notice`)" },
   "states/day-impossible.act": { page: "Act", reason: "31 February silently shows another day (`notice`)" },

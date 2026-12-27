@@ -191,7 +191,6 @@ test("nojs/coverage-pages: the pages of coverage are links", async ({ page }) =>
 });
 
 for (const [id, path, row] of [
-  ["review", "/pregled", /^\/pregled\?target=([^&]+)/],
   ["lawyers", "/za-yuristi", /^\/za-yuristi\/proverka\/([^/?#]+)/],
 ] as const) {
   test(`nojs/${id}-pages: the queue's pages are links`, async ({ page }) => {

@@ -1237,7 +1237,7 @@
       "pattern": "на този сървър",
       "use": "в момента",
       "why": "читателят не знае какъв сървър",
-      "pending": ["review.errorNotConfigured"]
+      "pending": []
     },
     {
       "id": "na-ti",
@@ -1245,9 +1245,6 @@
       "use": "учтива повелителна форма: „Проверете“, „Копирайте“",
       "why": "бутоните не говорят на „ти“",
       "pending": [
-        "review.submit",
-        "review.successLink",
-        "review.openIssue",
         "changes.compare",
         "reader.show",
         "seo.proveri.title",
@@ -1274,7 +1271,7 @@
       "pattern": "Съгласен съм|Участвал съм",
       "use": "Съгласявам се; Участвах",
       "why": "не предполагаме пол",
-      "pending": ["review.conflictHint"]
+      "pending": []
     }
   ]
 }

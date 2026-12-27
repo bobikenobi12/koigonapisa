@@ -3,12 +3,13 @@
 
 "use client";
 
-import { Label } from "@alethialabs/ui/label";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
+import { TextLink } from "@/components/ui/link";
 import type { KepFile } from "@/lib/lawyer-draft";
-import { BUTTON, FormAlert, SECONDARY, focusOn } from "./form-parts";
+import { FormAlert, WordButton, focusOn } from "./form-parts";
 import type { LawyerForm } from "./use-lawyer-form";
 
 function download(name: string, type: string, bytes: Uint8Array | string) {
@@ -46,37 +47,35 @@ export function KepStep({ kep, form }: { kep: KepFile; form: LawyerForm }) {
   const { state } = form;
   const { pdf, statement, code, expires } = kep;
   const passed = usePassed(expires);
+  const noFile = state.notice?.key === "refused" && state.notice.reason === "no-file";
   // the step replaces the form further down the page: bring it into view and say where we are
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => focusOn(title.current, "start"), []);
 
   return (
-    <div className="mc-panel scroll-mt-20 space-y-6 p-6">
+    <div className="grid grid-cols-1 gap-5">
       <div>
-        <h3 ref={title} tabIndex={-1} className="scroll-mt-20 text-[17px] font-medium focus:outline-none">{t("title")}</h3>
-        <p className="mt-1 text-[14px] text-text-secondary">{t("lede")}</p>
-        <p className="mt-1 text-[14px] font-medium">{t("until", { time: clock(expires) })}</p>
-        <p className="mt-2 font-mono text-[13px]">{t("code", { code })}</p>
+        <h3 ref={title} tabIndex={-1} className="text-item focus:outline-none">{t("title")}</h3>
+        <p className="mt-1 text-ink-2">{t("lede")}</p>
+        <p className="mt-2 text-small">
+          <strong className="font-semibold">{t("until", { time: clock(expires) })}</strong> {t("code", { code })}
+        </p>
       </div>
 
-      <FormAlert state={passed && !state.busy && !state.notice ? { ...state, notice: { key: "kepExpired" } } : state} form={form} card={false} />
+      {noFile ? null : <FormAlert state={passed && !state.busy && !state.notice ? { ...state, notice: { key: "kepExpired" } } : state} form={form} card={false} />}
 
-      <ol className="list-decimal space-y-5 pl-5 text-[15px]">
+      <ol className="grid list-decimal grid-cols-1 gap-5 pl-5">
         <li>
           <p>{t("step1")}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className={SECONDARY} onClick={() => download("koigonapisa-vhod.pdf", "application/pdf", fromBase64(pdf))}>
-              {t("downloadPdf")}
-            </button>
-            <button type="button" className={SECONDARY} onClick={() => download("koigonapisa-vhod.txt", "text/plain;charset=utf-8", statement)}>
-              {t("downloadTxt")}
-            </button>
+          <div className="mt-2 flex flex-wrap gap-2.5">
+            <Button icon="download" onClick={() => download("koigonapisa-vhod.pdf", "application/pdf", fromBase64(pdf))}>{t("downloadPdf")}</Button>
+            <Button icon="download" onClick={() => download("koigonapisa-vhod.txt", "text/plain;charset=utf-8", statement)}>{t("downloadTxt")}</Button>
           </div>
-          <p className="mt-1 text-[12.5px] text-text-tertiary">{t("formats")}</p>
+          <p className="mt-1.5 text-small text-ink-2">{t("formats")}</p>
         </li>
         <li>
           <p>{t("step2")}</p>
-          <Link href="/za-yuristi#podpis" target="_blank" rel="noopener" className="mc-link text-[13px]">{t("howLink")}</Link>
+          <p className="mt-1 text-small"><TextLink href="/za-yuristi#podpis" target="_blank">{t("howLink")}</TextLink></p>
         </li>
         <li>
           <form
@@ -87,19 +86,26 @@ export function KepStep({ kep, form }: { kep: KepFile; form: LawyerForm }) {
               const file = new FormData(e.currentTarget).get("file");
               form.upload(file instanceof File ? file : undefined);
             }}
-            className="space-y-3"
             noValidate
           >
-            <Label htmlFor="kep-file">{t("step3")}</Label>
-            <input id="kep-file" name="file" type="file" required accept=".pdf,.p7s,.p7m,.txt,application/pdf,application/pkcs7-signature" className="block text-[14px]" />
-            <button type="submit" disabled={state.busy} className={BUTTON}>
-              {state.busy ? t("checking") : t("submit")}
-            </button>
+            <label htmlFor="kep-file">{t("step3")}</label>
+            <input
+              id="kep-file"
+              name="file"
+              type="file"
+              required
+              accept=".pdf,.p7s,.p7m,.txt,application/pdf,application/pkcs7-signature"
+              aria-invalid={noFile || undefined}
+              aria-describedby={noFile ? "kep-file-err" : undefined}
+              className="mt-2 block w-full rounded-md border border-line bg-sheet p-2 text-small file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-news file:px-3 file:font-semibold file:text-ink"
+            />
+            {noFile ? <div role="alert"><FieldError id="kep-file-err">{t("refused.no-file")}</FieldError></div> : null}
+            <Button type="submit" variant="primary" size="lg" className="mt-3" state={state.busy ? "pending" : "idle"} stateLabel={t("checking")}>{t("submit")}</Button>
           </form>
         </li>
       </ol>
-      <p className="text-[12.5px] text-text-tertiary">{t("privacy")}</p>
-      <button type="button" disabled={state.busy} onClick={() => form.back()} className="mc-link text-[13px]">{tl("backToAnswer")}</button>
+      <p className="text-small text-ink-2">{t("privacy")}</p>
+      <p><WordButton disabled={state.busy} onClick={() => form.back()}>{tl("backToAnswer")}</WordButton></p>
     </div>
   );
 }

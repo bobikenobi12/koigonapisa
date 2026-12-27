@@ -170,4 +170,4 @@ Labyrinth metrics (reach, depth, rot exposure) are defined in `docs/BLUEPRINT.md
 
 ## 7. Corrections
 
-Found an error? Use **„Оспори / потвърди“** on any finding, or `/za-yuristi`. Every review is a public, permanent record. A confirmed error in the reading produces a correction (`/metodologia#popravki`), and also a regression test so the same mistake cannot recur.
+Found an error? Lawyers answer on `/za-yuristi`; anyone can write to `inquiry@koigonapisa.bg`. Every review is a public, permanent record. A confirmed error in the reading produces a correction (`/metodologia#popravki`), and also a regression test so the same mistake cannot recur.
