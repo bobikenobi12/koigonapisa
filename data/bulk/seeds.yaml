@@ -209,3 +209,27 @@
   through: {year: 2010, number: 50}
   # бр. 50/2010 of 2.07.2010: three days after it (Конституция, чл. 5, ал. 5)
   inForce: "2010-07-05"
+
+# A правилник за прилагане whose base (ДВ бр. 34/1991) and 25 amending issues of 1991 – 2001
+# are scans without a text layer (docs/research-regulations.md, wave 4): bulk.dryrun.add_regs.
+"1991-34:правилник за прилагане на закона за собствеността и ползването на земеделските земи":
+  url: "https://www.mzh.government.bg/media/filer_public/2018/10/08/pravilnik_za_prilagane_na_zakona_za_sobstvenostta_i_polzvaneto_na_zemedelskite_zemi.pdf"
+  original: "https://www.mzh.government.bg/media/filer_public/2018/10/08/pravilnik_za_prilagane_na_zakona_za_sobstvenostta_i_polzvaneto_na_zemedelskite_zemi.pdf"
+  publisher: "Министерство на земеделието и храните"
+  origin: >-
+    Consolidated text the Министерство на земеделието (the ministry under the act) publishes on
+    mzh.government.bg, an APIS print of 105 pages made on 2.10.2018, current through ДВ бр.
+    70/2018; the ДВ amendments after it (бр. 93/2018, 100/2019, 9/2024, 58/2024, 115/2025) are
+    applied from ДВ. Its history line has every issue ДВ's own notes give the act up to 2018 but
+    бр. 92/1992, 30/1993 and 15/2015. Converted by murtvi.parse.seed.apis_decree_pdf_text; the
+    provisions of the amending decrees printed after it are left out.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: 37c275ff4c22f3b58f7b7f352a1e7055c596f15022e59d55923215226570719f
+  format: "application/pdf"
+  converter: "pdftotext (poppler 26.09.0) + murtvi.parse.seed.apis_decree_pdf_text"
+  text: seeds/ppzspzz.txt
+  textSha256: 9135374f592ea1ccc1ccef7c60970eebbe066ee7fdf7fbf5751b22a1c7bd57a1
+  through: {year: 2018, number: 70}
+  # бр. 70/2018 of 24.08.2018: three days after it (Конституция, чл. 5, ал. 5)
+  inForce: "2018-08-27"

@@ -369,13 +369,16 @@ def add_regs(
     law_slugs: dict[str, str],
     as_of: str | None = None,
     pdf: dict[str, dict[str, Any]] | None = None,
+    seeds: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Registry entries (``kind: pravilnik``, ``basis`` its law, ``curation: automatic``) and
     recipes for the правилници за прилагане of the regs index (data/bulk/regs-wave1.jsonl,
     wave 0b), after the laws in the work copy; ``law_slugs``: each law's slug by its census
     id; ``pdf``: those promulgated before 2003, cut from the issue PDFs by the decree cutter
-    (data/bulk/regs-pre2003.json, :mod:`murtvi.bulk.decrees`), by id. Returns those added and
-    those not built, each with the reason."""
+    (data/bulk/regs-pre2003.json, :mod:`murtvi.bulk.decrees`), by id; ``seeds``: the starting
+    texts of data/bulk/seeds.yaml, by id, for one whose issues before 2003 are not readable
+    (ППЗСПЗЗ: a scan of 1991 and 25 amending issues). Returns those added and those not built,
+    each with the reason."""
     reg_path = work / "registry" / "acts.yaml"
     rec_path = work / "registry" / "consolidation.yaml"
     reg = yaml.safe_load(reg_path.read_text(encoding="utf-8"))
@@ -387,13 +390,20 @@ def add_regs(
     for e in entries:
         row = {"id": e["id"], "title": e["title"], "short": e["short"]}
         law = law_slugs.get(e["basis"])
+        old = not e["base"].get("html")
+        cut_ok = old and (pdf or {}).get(e["id"], {}).get("status") == "ok"
+        seed = (seeds or {}).get(e["id"]) if old and not cut_ok else None
+        since = (seed["through"]["year"], seed["through"]["number"]) if seed else (0, 0)
+        # an issue of its history notes no material explains, after the starting text's last
+        unread = [x for x in e.get("unresolved") or []
+                  if tuple(int(n) for n in reversed(x.split("/"))) > since]  # fmt: skip
         why = None
         if e.get("curated"):
             why = f"curated ({e['curated']})"
         elif e.get("hold"):
             # held back after review against ДВ (data/bulk/regs-holds.yaml)
             why = f"held back after review: {e['hold']}"
-        elif not e["base"].get("html") and (pdf or {}).get(e["id"], {}).get("status") != "ok":
+        elif old and not cut_ok and seed is None:
             row_pdf = (pdf or {}).get(e["id"])
             held = row_pdf["reason"] if row_pdf else "needs the issue PDF"
             why = (f"promulgated in ДВ бр. {e['base']['number']}/{e['base']['year']}, before ДВ "
@@ -404,8 +414,8 @@ def add_regs(
             why = "a repeal named in a ДВ text: " + ", ".join(
                 f"idMat={x['idMat']}" for x in e["repeals"]
             )
-        elif e.get("unresolved"):
-            why = "issues of its history notes no material explains: " + ", ".join(e["unresolved"])
+        elif unread:
+            why = "issues of its history notes no material explains: " + ", ".join(unread)
         if why:
             passed.append({**row, "reason": why})
             continue
@@ -420,14 +430,21 @@ def add_regs(
         short = "ПП" + by_slug[law]["short"]
         b = e["base"]
         ams = [a for a in e["amendments"] if not as_of or a["date"] <= as_of]
-        cut = (pdf or {}).get(e["id"]) if not b.get("html") else None
-        if cut is not None:
+        cut = (pdf or {}).get(e["id"]) if cut_ok else None
+        base_spec: dict[str, Any]
+        if seed is not None:
+            # the ДВ amendments after the starting text's last issue apply on it
+            ams = [a for a in ams if (a["year"], a["number"]) > since]
+            b = {**b, "date": seed["inForce"]}
+            where = f"starting text of {seed['publisher']} ({seed['url']}), data/bulk/seeds.yaml"
+            base_spec, pre_ams = {}, []
+        elif cut is not None:
             # before 2003: the base and the amending decrees before 2003 cut from the issue
             # PDFs (bulk.decrees); the amendments since, from ДВ HTML
             bp = cut["base"]["pdf"]
             b = {**b, "date": bp["date"]}
             where = f"ДВ issue PDF idFileAtt={bp['idFileAtt']}"
-            base_spec: dict[str, Any] = {"pdf": bp}
+            base_spec = {"pdf": bp}
             pre_ams = [{"short": a["short"], "act": a["act"],
                         **({"ks": True} if a.get("ks") else {}), "pdf": a["pdf"]}
                        for a in cut["amendments"]]  # fmt: skip
@@ -473,7 +490,9 @@ def add_regs(
                     "ruling read for its history notes), not checked by a person. Issues of "
                     "its history notes: "
                     + (", ".join(f"бр. {n}/{y}" for n, y in e.get("noteIssues") or []) or "none")
-                    + "; each explained by a material above or its base."
+                    + ("; those after its starting text's last issue, each explained by a "
+                       "material above." if seed is not None
+                       else "; each explained by a material above or its base.")
                     + (" Its base and its amending decrees before 2003 are cut from the issue "
                        "PDFs by the decree cutter (data/bulk/regs-pre2003.json)."
                        if cut is not None else "")
@@ -483,6 +502,8 @@ def add_regs(
                 ),
             },
         }  # fmt: skip
+        if seed is not None:
+            rec["acts"][slug]["seed"] = dict(seed)
         added.append({"slug": slug, "id": e["id"], "title": title, "short": short,
                       "basis": law, "amendments": len(ams),
                       "ks": sum(1 for a in ams if a.get("ks"))})  # fmt: skip

@@ -5,11 +5,12 @@ slugs of published acts, no law of the census dropped in silence."""
 
 import json
 import re
+from pathlib import Path
 
 import yaml
 
 from murtvi.bulk.census import InForce, build, in_force
-from murtvi.bulk.dryrun import unaccounted
+from murtvi.bulk.dryrun import add_regs, unaccounted
 from murtvi.config import repo_root
 from murtvi.parse.seed import read_seed, sha256_text
 from murtvi.parse.structure import parse_structure
@@ -121,3 +122,26 @@ def test_laws_the_index_never_shows_are_in_the_census() -> None:
            "issuer": "", "title": "x", "kind": "other", "mentions": [note]}  # fmt: skip
     (law,) = [a for a in build([rec], None) if a.base == (50, 1999)]
     assert law.current == "Закон за закрила и развитие на културата"
+
+
+def test_a_pravilnik_whose_base_is_a_scan_starts_from_its_ministrys_text(tmp_path: Path) -> None:
+    """ППЗСПЗЗ: only the decrees after the starting text's last issue apply on it, and an
+    issue before it that no material explains (бр. 15/2015) holds nothing."""
+    (tmp_path / "registry").mkdir()
+    acts = {"acts": [{"slug": "zspzz", "kind": "zakon", "title": "Закон", "short": "ЗСПЗЗ"}]}
+    (tmp_path / "registry/acts.yaml").write_text(
+        yaml.safe_dump(acts, allow_unicode=True), encoding="utf-8"
+    )
+    (tmp_path / "registry/consolidation.yaml").write_text("acts: {}\n", encoding="utf-8")
+    rows = (DATA / "bulk/regs-wave1.jsonl").read_text("utf-8").splitlines()
+    (entry,) = [e for x in rows if (e := json.loads(x))["short"] == "ППЗСПЗЗ"]
+    seeds = yaml.safe_load((DATA / "bulk/seeds.yaml").read_text("utf-8"))
+    slugs = {entry["basis"]: "zspzz"}
+    _, held = add_regs(tmp_path, [entry], law_slugs=slugs, pdf={})
+    assert len(held) == 1
+    added, held = add_regs(tmp_path, [entry], law_slugs=slugs, pdf={}, seeds=seeds)
+    assert [a["slug"] for a in added] == ["ppzspzz"] and not held
+    rec = yaml.safe_load((tmp_path / "registry/consolidation.yaml").read_text("utf-8"))
+    recipe = rec["acts"]["ppzspzz"]
+    assert recipe["seed"]["through"] == {"year": 2018, "number": 70} and not recipe["base"]
+    assert recipe["amendments"][0]["idMat"] == 131668  # ПМС № 238/2018, ДВ бр. 93/2018

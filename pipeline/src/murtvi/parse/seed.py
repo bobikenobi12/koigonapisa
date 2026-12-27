@@ -1071,6 +1071,23 @@ def word_doc_text(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def apis_decree_pdf_text(text: str) -> str:
+    """One provision per line from ``pdftotext`` output of an APIS print of an act of the
+    Council of Ministers (the ППЗСПЗЗ of the Министерство на земеделието, mzh.government.bg):
+    as :func:`unwrap_apis_pdf_text`, without the list of APIS's own collections („Сборник закони
+    - АПИС, кн. …“, „Библиотека закони - АПИС, …“), and with the history line opening on
+    „Обн.“ („Приет с ПМС № 74 от 24.04.1991 г., обн., ДВ, бр. 34 …“)."""
+    text = re.sub(r"(?ms)^(?:Сборник|Библиотека) закони - АПИС.*?\n[ \t]*\n", "\n", text)
+    text = re.sub(r"(?m)^Приет[аио]? с ПМС № \d+ от [\d.]+ г\.,\s*обн\.", "Обн.", text, count=1)
+    # after a rule of dashes come the decrees that amended the act, not the act
+    text = re.split(r"\n\s*[—―_-]{20,}", text)[0]
+    lines = unwrap_apis_pdf_text(text).splitlines()
+    # "6. … удостоверение за наследници; (т. 6, предишна т. 5 - ДВ, …, отм., …)": the
+    # consolidator's note of another point 6, repealed
+    return "\n".join(re.sub(r"\s*\(т\. \d+, предишна т\. \d+ - ДВ[^()]*\)$", "", x)
+                     for x in lines) + "\n"  # fmt: skip
+
+
 #: The chapters of an act that numbers them „I.“, „II.“ (ЗБСППМН, 1958).
 _ROMAN_CHAPTERS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
 _CHAPTER_WORDS = (
@@ -1161,6 +1178,7 @@ __all__ = [
     "REPEALED_MARK",
     "SeedDoc",
     "SeedNote",
+    "apis_decree_pdf_text",
     "apis_html_text",
     "apis_pdf_bbox_text",
     "apis_word_text",

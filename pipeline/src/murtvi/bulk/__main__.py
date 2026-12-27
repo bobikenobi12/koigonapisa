@@ -437,7 +437,7 @@ def batch(
 
         regs_pdf = dc.load(repo_data / "bulk" / "regs-pre2003.json")
         regs_added, regs_passed = dr.add_regs(work, entries, law_slugs=law_slugs, as_of=as_of,
-                                              pdf=regs_pdf)  # fmt: skip
+                                              pdf=regs_pdf, seeds=seeds)  # fmt: skip
     order.write_text(
         "\n".join([*curated, *(a["slug"] for a in added), *(a["slug"] for a in regs_added)]) + "\n",
         "utf-8",
