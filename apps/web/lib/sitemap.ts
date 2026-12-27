@@ -13,7 +13,7 @@ import { supportEnabled } from "./support";
 export const SITEMAP_PART = 40_000;
 
 /** Indexable pages without data in their path. /pregled (a form, noindex) and /tarsene (results, noindex) stay out. */
-const STATIC = ["/", "/aktove", "/metodologia", "/danni", "/pokritie", "/popravki", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/za-yuristi"];
+const STATIC = ["/", "/aktove", "/problemi", "/metodologia", "/danni", "/pokritie", "/popravki", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/za-yuristi"];
 
 /** A page and the day its content last changed (YYYY-MM-DD). */
 export interface SitemapEntry {

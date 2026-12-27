@@ -1291,7 +1291,7 @@
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed", "decree.copyFailed", "committees.copyFailed"]
+      "pending": ["pages.about.pressCopyFailed", "pages.contribute.copyFailed", "decree.copyFailed", "committees.copyFailed"]
     },
     {
       "id": "saglasen",

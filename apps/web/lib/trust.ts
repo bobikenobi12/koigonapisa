@@ -7,6 +7,7 @@
  */
 
 import type { DefectKind, Finding, Tier } from "@murtvi/schema";
+import { formatDate } from "./format";
 import type { RefKernelState } from "./legal/ref-kernel";
 
 export type Lang = "bg" | "en";
@@ -14,15 +15,15 @@ export type Lang = "bg" | "en";
 /** The verdict word the rule returns for each defect kind, as quoted in the trust boundary. */
 export const VERDICT: Record<DefectKind, Record<Lang, string>> = {
   dangling: { bg: "няма такава разпоредба", en: "nonexistent target" },
-  absent: { bg: "липсва към датата", en: "absent target" },
+  absent: { bg: "вече няма такава разпоредба", en: "absent target" },
   repealed: { bg: "отменена разпоредба", en: "repealed" },
   "act-repealed": { bg: "отменен акт", en: "act repealed" },
-  pending: { bg: "още не е в сила", en: "not yet in force" },
-  "ks-voided": { bg: "противоконституционна (КС)", en: "declared unconstitutional" },
-  "ks-partial": { bg: "отчасти противоконституционна (КС)", en: "partly declared unconstitutional" },
-  misdirected: { bg: "друга разпоредба след преномериране", en: "misdirected" },
+  pending: { bg: "разпоредба, която още не е в сила", en: "not yet in force" },
+  "ks-voided": { bg: "разпоредба, обявена за противоконституционна", en: "declared unconstitutional" },
+  "ks-partial": { bg: "разпоредба, отчасти обявена за противоконституционна", en: "partly declared unconstitutional" },
+  misdirected: { bg: "друга разпоредба под този номер", en: "misdirected" },
   ambiguous: { bg: "двусмислен номер", en: "ambiguous" },
-  "orphan-delegation": { bg: "делегиране без основание", en: "orphaned delegation" },
+  "orphan-delegation": { bg: "подзаконов акт без основание", en: "orphaned delegation" },
   "expired-deadline": { bg: "изтекъл срок", en: "expired deadline" },
   cycle: { bg: "препратки в кръг", en: "cycle" },
 };
@@ -35,15 +36,15 @@ export const TIER_LABEL: Record<Tier, Record<Lang, string>> = {
 
 export const TIER_DEFINITION: Record<Tier, Record<Lang, string>> = {
   proven: {
-    bg: "Машинно проверено. Двама юристи, проверени в публичен регистър, са сверили проблема с Държавен вестник и го потвърждават. Никой юрист не го оспорва.",
+    bg: "Проверено е машинно. Двама юристи, проверени в публичен регистър, са сверили проблема с „Държавен вестник“ и го потвърждават. Никой юрист не го оспорва.",
     en: "Kernel-checked in Lean, and two independent lawyers, each checked against a public register, confirmed this finding against the State Gazette, with no dissent left unsettled.",
   },
   probable: {
-    bg: "Машинно проверено, но поне един факт идва от нашия консолидиран текст, а не дословно от ДВ, или юристите още не са потвърдили достатъчно проблеми от този вид.",
+    bg: "Проверено е машинно и източникът е посочен. Двама юристи още не са го потвърдили.",
     en: "Kernel-checked in Lean, but at least one fact is derived from our consolidation rather than read verbatim, or the class precision is below the threshold.",
   },
   signal: {
-    bg: "Автоматично открито, но без пълно доказателство. Проверете източника, преди да разчитате на това.",
+    bg: "Възможен проблем. Вижте източника, преди да разчитате на него.",
     en: "Heuristic only, not checked in Lean: implicit references, likely misdirected text, suspected cycles awaiting a certificate.",
   },
 };
@@ -64,7 +65,7 @@ export function trustBoundary(kind: DefectKind, tier: Tier, lang: Lang, proved =
     // the tier says the range as a whole still works.
     return lang === "bg"
       ? {
-          proves: `Машинно доказано: при тези факти тази разпоредба от диапазона е „${v}“.`,
+          proves: `Машинно доказано: при тези факти резултатът за тази разпоредба от диапазона е „${v}“.`,
           doesNotProve: "Не е доказано, че фактите са прочетени вярно, нито че цялата препратка не работи: диапазонът води и до действащи разпоредби. Затова е „За проверка“.",
         }
       : {
@@ -75,8 +76,8 @@ export function trustBoundary(kind: DefectKind, tier: Tier, lang: Lang, proved =
   if (tier === "signal") {
     return lang === "bg"
       ? {
-          proves: "Машинно доказано: нищо. Открито е автоматично, без доказателство.",
-          doesNotProve: "Не е доказано, че препратката не работи. Проверете източника в ДВ, преди да разчитате на това.",
+          proves: "Няма машинно доказателство. Проблемът е открит автоматично.",
+          doesNotProve: "Не е доказано, че препратката не работи. Вижте източника в „Държавен вестник“, преди да разчитате на това.",
         }
       : {
           proves: "Lean proves: nothing. This is a heuristic signal with no proof.",
@@ -85,8 +86,8 @@ export function trustBoundary(kind: DefectKind, tier: Tier, lang: Lang, proved =
   }
   return lang === "bg"
     ? {
-        proves: `Машинно доказано: при тези факти препратката е „${v}“.`,
-        doesNotProve: "Не е доказано, че фактите са прочетени вярно. Това проверяват източникът в ДВ и юристите.",
+        proves: `Машинно доказано: при тези факти резултатът за препратката е „${v}“.`,
+        doesNotProve: "Не е доказано, че фактите са прочетени вярно. Това се проверява по „Държавен вестник“ и от юристи.",
       }
     : {
         proves: `Lean proves: given these facts, the rule returns "${v}".`,
@@ -108,7 +109,7 @@ const LEAN_KIND: Record<string, DefectKind> = {
 
 /** A kernel verdict ("ok", "inactive", "defect:<kind>") in words. */
 export function kernelVerdictWord(verdict: string, lang: Lang): string {
-  if (verdict === "ok") return lang === "bg" ? "наред" : "in order";
+  if (verdict === "ok") return lang === "bg" ? "работи" : "in order";
   if (verdict === "inactive") return lang === "bg" ? "текстът с препратката не е в сила" : "the citing text is not in force";
   const kind = LEAN_KIND[verdict.replace(/^defect:/, "")];
   return kind ? VERDICT[kind][lang] : verdict;
@@ -131,8 +132,8 @@ export function refTrustBoundary(state: RefKernelState, lang: Lang): TrustBounda
           : lang === "bg" ? "препратката е към целия акт" : "it cites the act as a whole";
     return lang === "bg"
       ? {
-          proves: `Машинно доказано: нищо, защото ${why}.`,
-          doesNotProve: "Не е доказано, че препратката е наред. Не сме проверили накъде води. Проверете източника.",
+          proves: `Няма машинно доказателство, защото ${why}.`,
+          doesNotProve: "Не е доказано, че препратката работи. Не сме проверили накъде води. Вижте източника.",
         }
       : {
           proves: `Lean proves: nothing. The reference is out of scope: ${why}.`,
@@ -142,8 +143,8 @@ export function refTrustBoundary(state: RefKernelState, lang: Lang): TrustBounda
   if (state.kind === "unchecked") {
     return lang === "bg"
       ? {
-          proves: "Машинно доказано: нищо за тази препратка. Резултатът е по същото правило, но без доказателство.",
-          doesNotProve: "Не е доказано, че препратката е наред. Проверете източника в ДВ.",
+          proves: "Няма машинно доказателство за тази препратка. Резултатът е по същото правило.",
+          doesNotProve: "Не е доказано, че препратката работи. Вижте източника в „Държавен вестник“.",
         }
       : {
           proves: "Lean proves: nothing about this reference. It was computed by the same rule, but no theorem was checked.",
@@ -160,8 +161,8 @@ export function refTrustBoundary(state: RefKernelState, lang: Lang): TrustBounda
       : "";
   return lang === "bg"
     ? {
-        proves: `Машинно доказано: при записаните факти на ${state.asOf} препратката е „${v}“${meaning}. Теорема ${thm}.`,
-        doesNotProve: "Не е доказано, че фактите са прочетени вярно от ДВ, нито че сме разчели препратката вярно. Това проверяват източникът и юристите.",
+        proves: `Машинно доказано: при записаните факти към ${formatDate(state.asOf, "bg")} резултатът за препратката е „${v}“${meaning}. Теорема ${thm}.`,
+        doesNotProve: "Не е доказано, че фактите са прочетени вярно, нито че сме разчели препратката вярно. Това се проверява по „Държавен вестник“ и от юристи.",
       }
     : {
         proves: `Lean proves: given the recorded facts, the rule returns “${v}” for this reference on ${state.asOf}${meaning}. Theorem ${thm}.`,
@@ -190,8 +191,8 @@ export function checkTrustBoundary(
     const v = check.verdict === "ok" ? (lang === "bg" ? "в сила" : "in force") : VERDICT[check.verdict][lang];
     return lang === "bg"
       ? {
-          proves: `Машинно доказано: при нашите факти на тази дата разпоредбата е „${v}“ (теорема ${check.kernel.theorem}).`,
-          doesNotProve: "Не е доказано, че фактите са прочетени вярно от ДВ. Проверете източника.",
+          proves: `Машинно доказано: при нашите факти към тази дата резултатът за разпоредбата е „${v}“ (теорема ${check.kernel.theorem}).`,
+          doesNotProve: "Не е доказано, че фактите са прочетени вярно. Вижте източника в „Държавен вестник“.",
         }
       : {
           proves: `Lean proves: given the corpus facts, the rule returns “${v}” for this provision on this day (theorem ${check.kernel.theorem}).`,
@@ -200,10 +201,10 @@ export function checkTrustBoundary(
   }
   return lang === "bg"
     ? {
-        proves: `Машинно доказано: нищо за тази заявка. Отговорът е по същото правило, но без доказателство за тази препратка.`,
+        proves: "Няма машинно доказателство за тази заявка. Отговорът е по същото правило.",
         doesNotProve: ok
-          ? "Не е доказано, че разпоредбата е в сила, нито че фактите са прочетени вярно. Проверете източника в ДВ."
-          : "Не е доказано, че препратката не работи, нито че фактите са прочетени вярно. Проверете източника в ДВ.",
+          ? "Не е доказано, че разпоредбата е в сила, нито че фактите са прочетени вярно. Вижте източника в „Държавен вестник“."
+          : "Не е доказано, че препратката не работи, нито че фактите са прочетени вярно. Вижте източника в „Държавен вестник“.",
       }
     : {
         proves: "Lean proves: nothing about this query. The answer is computed with the same rule as the certified findings, but no theorem was checked for this citation.",

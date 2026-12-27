@@ -1,34 +1,61 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Finding } from "@murtvi/schema";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { MissingPage, missingMeta } from "@/components/missing-page";
-import { CiteBox } from "@/components/cite-box";
-import { CopyButton } from "@/components/copy-button";
 import { DayScope } from "@/components/day";
-import { FindingDayNote } from "@/components/finding-day";
-import { FindingOpinionsSection } from "@/components/finding-opinions";
-import { ProblemCompare } from "@/components/problem-compare";
-import { FindingLawyers } from "@/components/lawyer/finding-lawyers";
-import { forumOn } from "@/lib/forum";
-import { Container, JsonLd, TierMark } from "@/components/marks";
-import { Scrubber } from "@/components/scrubber";
-import { Link } from "@/i18n/navigation";
+import { JsonLd } from "@/components/marks";
+import { MissingPage, missingMeta } from "@/components/missing-page";
+import { Evidence } from "@/components/problem/evidence";
+import { ProblemCompare } from "@/components/problem/problem-compare";
+import { ProblemDay } from "@/components/problem/problem-day";
+import { ProblemRows } from "@/components/problem/problem-rows";
+import { ButtonLink } from "@/components/ui/button";
+import { CiteText, Words } from "@/components/ui/cite";
+import { CopyButton, PrintButton, ShareButton } from "@/components/ui/copy-button";
+import { Icon } from "@/components/ui/icon";
+import { InForceStrip } from "@/components/ui/in-force-strip";
+import { Meta, PageHead, Section, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { TierMark } from "@/components/ui/marks";
+import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
+import { TrustBoundary } from "@/components/ui/notice";
+import { Table } from "@/components/ui/table";
+import { GlossaryTerm } from "@/components/ui/term";
 import { timingText } from "@/lib/buckets";
-import { prerenderedFindings } from "@/lib/render-budget";
+import { COMMITTEES, committeeLabel } from "@/lib/committees";
 import { findReference, getAct, getAllFindings, getFinding, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
-import { findingMarkdown, findingUrl } from "@/lib/markdown";
-import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, claimLd } from "@/lib/jsonld";
 import { buildDossier } from "@/lib/lawyer-dossier";
-import { opinionsFor } from "@/lib/opinions";
-import { problemView, shortLabel } from "@/lib/problem";
 import { sourceWords } from "@/lib/legal/source-words";
+import { sentenceStart, unbroken } from "@/lib/legal/unit-noun";
+import { committeeOf } from "@/lib/list-query";
+import { findingMarkdown, findingUrl } from "@/lib/markdown";
+import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
+import { opinionsFor } from "@/lib/opinions";
 import { plainFinding } from "@/lib/plain";
-import { TIER_LABEL, kernelVerdictWord, trustBoundary, type Lang } from "@/lib/trust";
-import { scrubberLabels, stopsForAct, targetsFor } from "@/lib/view";
+import { problemView, shortLabel } from "@/lib/problem";
+import { placeInAct, problemStrip, relatives, yearsBetween } from "@/lib/problem-page";
+import { prerenderedFindings } from "@/lib/render-budget";
+import { TIER_LABEL, trustBoundary, type Lang } from "@/lib/trust";
+import { citeWords } from "@/lib/ui/cite-words";
+import { num } from "@/lib/ui/num";
+import { targetsFor } from "@/lib/view";
+
+/** The dictionary entry behind each word of the page's first line (lib/glossary/terms.json). */
+const TIER_TERM = { proven: "potvardeno", probable: "veroyatno", signal: "za-proverka" } as const;
+const KIND_TERM: Partial<Record<Finding["kind"], string>> = {
+  dangling: "nyama-takava",
+  absent: "lipsva",
+  repealed: "kam-otmenena",
+  "ks-voided": "kam-protivokonstitutsionna",
+  misdirected: "druga-razporedba",
+  ambiguous: "dvusmislen-nomer",
+};
+/** Rows of a list of related problems before the rest folds. */
+const SHOWN = 5;
 
 export function generateStaticParams() {
   return prerenderedFindings(getAllFindings()).map((f) => ({ id: f.id }));
@@ -69,216 +96,176 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
   const lang = locale as Lang;
   const index = getIndex();
   const t = await getTranslations("finding");
-  const tt = await getTranslations("tier");
   const tk = await getTranslations("kind");
-  const ts = await getTranslations("scrubber");
-  const tforum = await getTranslations("forum");
-  const tr = await getTranslations("review");
-  const ref = findReference(f.reference);
+  const tl = await getTranslations("lawyers");
   const act = getAct(f.act)!;
-  const tKey = `${f.tgt.act}/${f.tgt.slug}`;
-  const target = targetsFor([f])[tKey];
-  const md = findingMarkdown(f, lang, { demo: index.demo });
-  const opinions = opinionsFor(f.id);
-  const reviewHref = `/pregled?target=${encodeURIComponent(f.id)}`;
+  const tgtAct = f.tgt.act === f.act ? act : getAct(f.tgt.act);
+  const { slug, short: actShort } = act.summary;
+  const ref = findReference(f.reference);
+  const dossier = buildDossier(f);
+  const view = problemView(f, ref, act, tgtAct);
+  const short = (label: string) => shortLabel(label, actShort);
+  const date = (d: string) => formatDate(d, "bg");
+
+  // „Чл. 5 от ЗЗД препраща към чл. 7, но …“: the act is named once when both are in it
+  const what = unbroken(plainFinding({ ...f, tgt: { ...f.tgt, label: short(f.tgt.label) } }, lang).what);
+  const { why } = plainFinding({ ...f, src: { ...f.src, label: short(f.src.label) } }, lang);
+  const timing = timingText(f, lang);
+  const tb = trustBoundary(f.kind, f.tier, lang, Boolean(f.proof));
+  const cause = f.brokenSince?.cause?.dv;
+  const since = f.brokenSince?.date;
+  const years = since ? yearsBetween(since, f.asOf) : 0;
+  const atLeast = f.timing?.case === "before-coverage";
+
   const dvAnchor = f.anchors.find((a) => a.source === "dv");
-  const rawTheorem = f.proof?.theorem ?? ref?.kernel?.theorem;
-  // The theorem's name, qualified once by its module.
-  const theorem = rawTheorem && f.proof?.module && !rawTheorem.startsWith(`${f.proof.module}.`) ? `${f.proof.module}.${rawTheorem}` : rawTheorem;
-  const citeLines = [
-    { label: t("citeReference"), value: `${f.src.label} → ${f.tgt.label}` },
-    { label: t("citeTier"), value: `${TIER_LABEL[f.tier].bg} · ${tk(f.kind)}` },
-    ...(f.brokenSince
-      ? [{ label: t("citeBroken"), value: `${formatDate(f.brokenSince.date, lang)}${f.brokenSince.cause?.dv ? `, ${formatDv(f.brokenSince.cause.dv, lang)}` : ""}` }]
-      : []),
-    ...(dvAnchor ? [{ label: t("citeDv"), value: dvAnchor.url, href: dvAnchor.url }] : []),
-    ...(theorem ? [{ label: t("citeLean"), value: theorem }] : []),
-    { label: t("citeAsOf"), value: formatDate(f.asOf, lang) },
-    { label: t("citeUrl"), value: findingUrl(lang, f.id) },
-  ];
+  const theorem = f.proof?.theorem ?? ref?.kernel?.theorem;
   const citation = [
-    `„${f.src.label} → ${f.tgt.label}“ – ${TIER_LABEL[f.tier].bg}: ${tk(f.kind).toLowerCase()}.`,
-    f.brokenSince ? `${t("citeBroken")}: ${formatDate(f.brokenSince.date, lang)}${f.brokenSince.cause?.dv ? `, ${formatDv(f.brokenSince.cause.dv, lang)}` : ""}.` : null,
+    `„${f.src.label} → ${f.tgt.label}“ – ${TIER_LABEL[f.tier].bg}: ${tk(f.kind).toLocaleLowerCase("bg")}.`,
+    since ? `${t("citeBroken")} ${date(since)}${cause ? `, ${formatDv(cause, "bg")}` : ""}.` : null,
     dvAnchor ? `${t("citeDv")}: ${dvAnchor.url}` : null,
     theorem ? `${t("citeLean")}: ${theorem}` : null,
-    `${SITE_NAME}, ${t("citeAsOf").toLowerCase()} ${formatDate(f.asOf, lang)}: ${findingUrl(lang, f.id)}`,
+    `${SITE_NAME}, ${t("citeAsOf")} ${date(f.asOf)}: ${findingUrl(lang, f.id)}`,
   ]
     .filter(Boolean)
     .join("\n");
+
+  const strip = problemStrip(f, ref, act.units.find((u) => u.slug === f.src.slug), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
+  const place = placeInAct(act.findings, act.units, f.id);
+  const { range, sameTarget } = relatives(f, getAllFindings());
+  const committeeId = committeeOf(slug);
+  const committee = committeeId ? COMMITTEES.committees[committeeId] : undefined;
+
   const jsonLd = [
     claimLd(f, act, { demo: index.demo }),
-    breadcrumbLd([ACTS_CRUMB, [act.summary.short, `/akt/${act.summary.slug}`], [`${f.src.label} → ${f.tgt.label}`, `/nahodka/${f.id}`]]),
+    breadcrumbLd([ACTS_CRUMB, [actShort, `/akt/${slug}`], [`${f.src.label} → ${f.tgt.label}`, `/nahodka/${f.id}`]]),
   ];
-
-
-  const dossier = buildDossier(f);
-  const view = problemView(f, ref, act, f.tgt.act === f.act ? act : getAct(f.tgt.act));
-  const short = (label: string) => shortLabel(label, act.summary.short);
-  const what = plainFinding({ ...f, src: { ...f.src, label: short(f.src.label) }, tgt: { ...f.tgt, label: short(f.tgt.label) } }, lang).what;
-  const tl = await getTranslations("lawyers");
-  const timing = timingText(f, lang);
-  const tb = trustBoundary(f.kind, f.tier, lang, Boolean(f.proof));
-  // one primary action: a lawyer's check while the problem waits for one; else the open review
-  const primary =
-    f.tier !== "proven"
-      ? { href: `/za-yuristi/proverka/${f.id}`, label: tl("action") }
-      : { href: reviewHref, label: tr("action") };
+  const kind = <span>{tk(f.kind)}</span>;
+  const list = (items: Finding[], label?: (l: string) => string) => (
+    <>
+      <ProblemRows tight short={label} items={items.slice(0, SHOWN).map((finding) => ({ finding }))} />
+      {items.length > SHOWN ? (
+        <Disclosure summary={t("restOf", { count: items.length - SHOWN })}>
+          <ProblemRows tight short={label} items={items.slice(SHOWN).map((finding) => ({ finding }))} />
+        </Disclosure>
+      ) : null}
+    </>
+  );
 
   return (
     <DayScope asOf={index.asOf}>
       <JsonLd data={jsonLd} />
-      <Container className="pt-4 pb-16 md:pt-6">
-        <nav aria-label={t("breadcrumb")} className="t-label text-text-secondary">
-          <Link href={`/akt/${act.summary.slug}`} className="hover:text-text-primary">{act.summary.short}</Link> <span aria-hidden="true">/</span> {short(f.src.label)}
-        </nav>
-        <h1 className="mt-1 max-w-4xl t-title text-balance">{what}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 t-label text-text-secondary">
-          <TierMark tier={f.tier} label={<span className="font-medium text-text-primary">{tt(f.tier)}</span>} />
-          {f.review?.verdict === "holds" ? <span className="ui-badge">{tt("aiChecked")}</span> : null}
-          <span>{tk(f.kind)}</span>
-          {f.brokenSince ? (
-            <span>
-              · {f.brokenSince.cause?.dv ? t("blame", { dv: formatDv(f.brokenSince.cause.dv, lang) }) : `${t("brokenSince")} ${formatDate(f.brokenSince.date, lang)}`}
-            </span>
-          ) : null}
-        </div>
-
-        <ProblemCompare view={view} lang={lang} actShort={short} />
-        <FindingDayNote finding={f} reference={ref} target={target} knownFrom={knownFrom(f.act)} lang={lang} />
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Link href={primary.href} className="ui-btn ui-btn--primary ui-btn--lg">{primary.label}</Link>
-          <CopyButton text={citation} label={t("copyCitation")} done={t("copied")} failed={t("copyFailed")} />
-          {forumOn() ? <Link href={`/forum/problem/${f.id}`} className="ui-btn ui-btn--ghost">{tforum("problemLink")}</Link> : null}
-          <FindingLawyers f={f} line />
-        </div>
-
-        <details id="evidence" className="group mt-8 max-w-4xl border-t border-border pt-3">
-          <summary className="flex min-h-8 cursor-pointer items-center gap-2 t-heading">
-            <span aria-hidden="true" className="text-text-tertiary transition-transform group-open:rotate-90">›</span>
-            {t("howWeKnow")}
-          </summary>
-          <div className="mt-3 space-y-6">
-            <p className="max-w-3xl t-copy text-text-secondary">{sourceWords(f.explanation[lang], lang)}</p>
-            {timing ? <p className="max-w-3xl t-label text-text-secondary" data-timing={f.timing?.case}>{timing}</p> : null}
-
-            {dossier.target.rows.length ? (
-              <section aria-labelledby="ev-history">
-                <h3 id="ev-history" className="t-label font-medium">{tl("historyTitle", { label: short(f.tgt.label) })}</h3>
-                {!dossier.target.exact ? <p className="mt-1 t-meta text-text-secondary">{tl("historyAncestor", { label: dossier.target.label })}</p> : null}
-                <div className="mt-2 overflow-x-auto">
-                  <table className="w-full min-w-[520px] t-body">
-                    <thead>
-                      <tr className="border-b border-border text-left t-meta text-text-tertiary">
-                        <th className="px-3 py-2 font-normal">{tl("historyFrom")}</th>
-                        <th className="px-3 py-2 font-normal">{tl("historyTo")}</th>
-                        <th className="px-3 py-2 font-normal">{tl("historyState")}</th>
-                        <th className="px-3 py-2 font-normal">{tl("historyCause")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dossier.target.rows.map((r, i) => (
-                        <tr key={i} className="border-b border-border-faint align-top">
-                          <td className="px-3 py-2 font-mono tabular text-[13px]">{r.from}</td>
-                          <td className="px-3 py-2 font-mono tabular text-[13px]">{r.to ?? "–"}</td>
-                          <td className="px-3 py-2">{tl(`versionStatus.${r.status}`)}</td>
-                          <td className="px-3 py-2">
-                            {r.cause}
-                            {r.dv ? (
-                              <>
-                                {" · "}
-                                <a href={r.dv.url} className="mc-link" rel="noopener">{r.dv.label}</a>
-                              </>
-                            ) : null}
-                            {r.by ? <span className="text-text-secondary"> · {r.by}</span> : null}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
+      <Wrap className="pb-16">
+        <ProblemDay finding={{ kind: f.kind, brokenSince: f.brokenSince }} reference={ref ? { live: ref.live } : undefined} target={targetsFor([f])[`${f.tgt.act}/${f.tgt.slug}`]} knownFrom={knownFrom(f.act)} />
+        <PageHead
+          trail={<Breadcrumb items={[{ href: ACTS_CRUMB[1], label: ACTS_CRUMB[0] }, { href: `/akt/${slug}`, label: actShort }]} />}
+          title={<Words short={what} full={sentenceStart(citeWords(what))} />}
+          deck={<Words short={unbroken(why)} full={citeWords(why)} />}
+        >
+          <Meta>
+            <GlossaryTerm id={TIER_TERM[f.tier]}><TierMark tier={f.tier} /></GlossaryTerm>
+            {KIND_TERM[f.kind] ? <GlossaryTerm id={KIND_TERM[f.kind]!}>{kind}</GlossaryTerm> : kind}
+            {since ? (
+              <span>
+                {t(atLeast ? "sinceAtLeast" : "since", { date: date(since) })}
+                {years > 0 ? ` (${t("years", { years })})` : ""}
+              </span>
             ) : null}
+          </Meta>
+        </PageHead>
 
-            {f.anchors.length ? (
-              <section aria-labelledby="ev-sources">
-                <h3 id="ev-sources" className="t-label font-medium">{tl("sourcesTitle")}</h3>
-                <ul className="mt-2 space-y-2 t-body">
-                  {f.anchors.map((a, i) => (
-                    <li key={i}>
-                      <a href={a.url} className="mc-link" rel="noopener nofollow">{a.fact ? sourceWords(a.fact, lang) : a.url}</a>
-                      {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-text-secondary">„{a.quote}“</blockquote> : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            <section aria-labelledby="ev-kernel">
-              <h3 id="ev-kernel" className="t-label font-medium">{tl("kernelTitle")}</h3>
-              <p className="mt-1 max-w-3xl t-label text-text-secondary">
-                {tb.proves} {tb.doesNotProve}
-              </p>
-              {f.proof || ref?.kernel?.theorem ? (
-                <details className="mt-2">
-                  <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{t("showTheorem")}</summary>
-                  {f.proof ? (
-                    <>
-                      <pre className="mc-code mt-2"><code>{f.proof.statement}</code></pre>
-                      <p className="mt-1 font-mono text-[11px] text-text-tertiary">
-                        {theorem}
-                        {f.proof.leanVersion ? ` · Lean ${f.proof.leanVersion}` : ""}
-                        {f.proof.checked ? ` · ${f.proof.checked}` : ""}
-                      </p>
-                      {f.proof.source ? <pre className="mc-code mt-2"><code>{f.proof.source}</code></pre> : null}
-                      <pre className="mc-code mt-2">
-                        <code>
-                          {f.proof.axioms?.length
-                            ? `'${f.proof.theorem}' depends on axioms: [${f.proof.axioms.join(", ")}]`
-                            : `'${f.proof.theorem}' does not depend on any axioms`}
-                        </code>
-                      </pre>
-                    </>
-                  ) : ref?.kernel?.theorem ? (
-                    <p className="mt-2 t-label text-text-secondary">
-                      {kernelVerdictWord(ref.kernel.verdict ?? "", lang)}{" "}
-                      <code className="font-mono text-[11.5px]">{ref.kernel.theorem} [{ref.kernel.index}]</code>
-                    </p>
-                  ) : null}
-                </details>
-              ) : null}
-            </section>
-
-            <CiteBox lines={citeLines} text={citation} copy={false} />
+        <div className="mt-6 grid grid-cols-1 gap-x-9 gap-y-8 lg:grid-cols-[minmax(0,2.095fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+          <div>
+            <ProblemCompare f={f} view={view} srcAct={act.summary} tgtAct={tgtAct?.summary} />
           </div>
-        </details>
 
-        <FindingOpinionsSection
-          data={opinions}
-          reviewHref={reviewHref}
-          Link={Link}
-          labels={{
-            title: tr("opinions.title"),
-            counts: tr("opinions.counts", opinions.counts),
-            none: tr("opinions.none"),
-            give: tr("opinions.give"),
-            note: tr("opinions.note"),
-            method: tr("opinions.method"),
-            conflict: tr("opinions.conflict"),
-            issue: (number) => tr("opinions.issue", { number }),
-            verdict: (v) => tr(v),
-            role: (r) => tr(`roles.${r}` as "roles.other"),
-          }}
-        />
-        <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 t-meta text-text-secondary">
-          <CopyButton text={md} label={t("copyAi")} done={t("copied")} failed={t("copyFailed")} />
-          <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/api/v1/findings/${f.id}.json`}>JSON</a>
-          <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={localePath(lang, `/nahodka/${f.id}.md`)}>Markdown</a>
-          <a className="inline-flex min-h-6 items-center hover:text-text-primary" href={`/nahodka/${f.id}/opengraph-image`} download={`koigonapisa-${f.id}.png`}>{t("downloadCard")}</a>
-          <span className="ml-auto break-all font-mono text-text-tertiary">{f.id}</span>
-        </p>
-      </Container>
-      <Scrubber stops={stopsForAct(act)} lang={lang} labels={scrubberLabels(ts)} />
+          <aside className="grid grid-cols-1 content-start gap-6 lg:row-span-2">
+            <div className="flex flex-wrap items-start gap-2.5 print:hidden">
+              <CopyButton text={citation} variant="primary">{t("copyCitation")}</CopyButton>
+              <ShareButton url={`/nahodka/${f.id}`} title={what} text={why} />
+            </div>
+            <TrustBoundary title={t("trust")}>
+              <p>{tb.proves}</p>
+              <p className="mt-1.5">{tb.doesNotProve}</p>
+            </TrustBoundary>
+            <Evidence f={f} reference={ref} opinions={opinionsFor(f.id)} />
+          </aside>
+
+          <div>
+            {strip ? (
+              <InForceStrip
+                from={strip.from}
+                to={strip.to}
+                mark={strip.day ? { day: strip.day, label: t(atLeast ? "markAtLeast" : "mark", { date: date(strip.day) }) } : undefined}
+                rows={[
+                  { key: "src", label: <CiteText label={unbroken(short(f.src.label))} />, small: t("stripFrom"), spans: strip.citing },
+                  { key: "tgt", label: <CiteText label={unbroken(short(f.tgt.label))} />, small: t("stripTo"), spans: strip.cited },
+                ]}
+              />
+            ) : null}
+            {timing ? <p className="mt-4 max-w-[42em]" data-timing={f.timing?.case}>{timing}</p> : null}
+            <div className="mt-4 grid grid-cols-1 gap-1">
+              <Disclosure summary={t("details")}>
+                <p className="max-w-[42em]">{unbroken(sentenceStart(sourceWords(f.explanation[lang], lang)))}</p>
+              </Disclosure>
+              {dossier.target.rows.length ? (
+                <Disclosure summary={t("history", { label: unbroken(short(dossier.target.label)) })}>
+                  <Table
+                    caption={t("history", { label: short(dossier.target.label) })}
+                    columns={[
+                      { key: "from", label: tl("historyFrom") },
+                      { key: "to", label: tl("historyTo") },
+                      { key: "state", label: tl("historyState") },
+                      { key: "cause", label: tl("historyCause") },
+                    ]}
+                    rows={dossier.target.rows.map((r, i) => ({
+                      key: String(i),
+                      cells: [
+                        r.from,
+                        r.to ?? t("now"),
+                        tl(`versionStatus.${r.status}`),
+                        <span key="c">
+                          {r.cause}
+                          {r.dv ? <>, <TextLink href={r.dv.url}>{unbroken(r.dv.label)}</TextLink></> : null}
+                          {r.by ? `, ${unbroken(r.by)}` : ""}
+                        </span>,
+                      ],
+                    }))}
+                  />
+                </Disclosure>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        {range.length ? <Section id="diapazon" title={t("rangeTitle")}><p className="mb-2 text-ink-2">{t("rangeText")}</p>{list(range, short)}</Section> : null}
+        {sameTarget.length ? <Section id="sashtata" title={t("sameTitle", { label: unbroken(f.tgt.label) })}>{list(sameTarget)}</Section> : null}
+
+        {place && place.of > 1 ? (
+          <nav aria-label={t("placeLabel", { act: actShort })} className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-5 print:hidden">
+            <p>
+              {t.rich("place", { n: num(place.n), of: num(place.of), act: actShort, a: (c) => <TextLink href={`/problemi?akt=${slug}`}>{c}</TextLink> })}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {place.prev ? <ButtonLink href={`/nahodka/${place.prev.id}`} icon="left" rel="prev">{t("prev")}</ButtonLink> : null}
+              {place.next ? <ButtonLink href={`/nahodka/${place.next.id}`} icon="right" rel="next">{t("next")}</ButtonLink> : null}
+            </div>
+          </nav>
+        ) : null}
+
+        <Meta className="mt-8 border-t border-rule pt-4">
+          {committee && committeeId ? <span>{t("committee")} <TextLink href={`/komisii?komisia=${committeeId}`}>{committeeLabel(committee)}</TextLink></span> : null}
+          <span>{t("dataOf", { date: date(f.asOf) })}</span>
+          <span className="break-all">{t("number", { id: f.id })}</span>
+        </Meta>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5 print:hidden">
+          <CopyButton text={findingMarkdown(f, lang, { demo: index.demo })} variant="quiet" size="sm">{t("copyAi")}</CopyButton>
+          <PrintButton variant="quiet" size="sm">{t("print")}</PrintButton>
+          {/* a file, not a page: nothing for the router to fetch */}
+          <a className="k-btn k-btn--quiet k-btn--sm" href={`/nahodka/${f.id}/opengraph-image`} download={`koigonapisa-${f.id}.png`}><Icon name="download" /><span>{t("downloadCard")}</span></a>
+          <ButtonLink variant="quiet" size="sm" href={`/api/v1/findings/${f.id}.json`}>JSON</ButtonLink>
+          <ButtonLink variant="quiet" size="sm" href={localePath(lang, `/nahodka/${f.id}.md`)}>Markdown</ButtonLink>
+        </div>
+      </Wrap>
     </DayScope>
   );
 }

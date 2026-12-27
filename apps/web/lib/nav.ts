@@ -29,8 +29,7 @@ export interface Place {
 
 export const PLACES: Place[] = [
   { key: "acts", href: "/aktove", also: ["/akt"], primary: true },
-  // the list of all problems: hidden until its page is there (app/[locale]/problemi), then drop `enabled`
-  { key: "problems", href: "/problemi", also: ["/nahodka"], primary: true, enabled: false },
+  { key: "problems", href: "/problemi", also: ["/nahodka"], primary: true },
   { key: "check", href: "/proveri", primary: true },
   // The lawyer-verification flow (lib/lawyer.ts): after „Проверка“ in the bar, the menu and the palette.
   { key: "lawyers", href: "/za-yuristi", primary: true },

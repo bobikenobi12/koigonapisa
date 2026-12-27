@@ -47,7 +47,7 @@ describe("a reference's kernel state", () => {
 describe("the trust boundary of a reference", () => {
   it("names the theorem and the boundary when Lean checked it in order", () => {
     const tb = refTrustBoundary(refKernel(checked("ok"), ASOF), "bg");
-    expect(tb.proves).toContain("„наред“");
+    expect(tb.proves).toContain("„работи“");
     expect(tb.proves).toContain("Corpus.ZzdRefs0.v1_2_0 [3]");
     expect(tb.proves).toContain("Murtvi.ok_of_map");
     expect(tb.doesNotProve).toContain("разчели препратката вярно");
@@ -55,17 +55,17 @@ describe("the trust boundary of a reference", () => {
   });
   it("says Lean proves nothing about a reference out of scope", () => {
     const tb = refTrustBoundary({ kind: "out-of-scope", scope: "outside" }, "bg");
-    expect(tb.proves).toContain("нищо");
+    expect(tb.proves).toContain("Няма машинно доказателство");
     expect(tb.proves).toContain("не е сред проверените");
-    expect(tb.doesNotProve).toContain("препратката е наред");
+    expect(tb.doesNotProve).toContain("препратката работи");
   });
   it("words kernel verdicts", () => {
-    expect(kernelVerdictWord("defect:voided", "bg")).toBe("противоконституционна (КС)");
+    expect(kernelVerdictWord("defect:voided", "bg")).toBe("разпоредба, обявена за противоконституционна");
     expect(kernelVerdictWord("defect:actRepealed", "en")).toBe("act repealed");
     expect(kernelVerdictWord("inactive", "en")).toContain("not in force");
   });
   it("is carried into the Markdown twin", () => {
-    expect(refKernelNote(checked("ok"), "bg", ASOF)).toBe(" · Lean 2026-12-14: наред (`Corpus.ZzdRefs0.v1_2_0` [3])");
+    expect(refKernelNote(checked("ok"), "bg", ASOF)).toBe(" · Lean 2026-12-14: работи (`Corpus.ZzdRefs0.v1_2_0` [3])");
     expect(refKernelNote({ ...base, kernel: { scope: "act" } }, "en", ASOF)).toBe(" · out of scope, not checked");
     expect(refKernelNote(base, "bg", ASOF)).toBe("");
   });

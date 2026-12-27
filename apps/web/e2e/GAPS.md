@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**55 open.**
+**52 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -26,7 +26,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Home | 5 |
 | Lawyer: check a problem | 2 |
 | Lists: filters | 9 |
-| Problem | 3 |
 | Profile dialog | 4 |
 | Provision | 2 |
 | Review queue | 3 |
@@ -100,12 +99,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `a11y/coverage-figures` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
 - [ ] `a11y/acts-filtered` (desktop): as above, and a chosen filter's name („Вид: курирани“) differs from its text
 - [ ] `a11y/committees-filtered` (desktop): as above, and a chosen filter's name („Вид: курирани“) differs from its text
-
-## Problem
-
-- [ ] `data/problem-probable-trust`: what Lean proved and what it did not is folded away
-- [ ] `data/problem-signal-trust`: what Lean proved and what it did not is folded away
-- [ ] `data/problem-proven-trust`: what Lean proved and what it did not is folded away
 
 ## Profile dialog
 

@@ -115,7 +115,7 @@ describe("trust boundary", () => {
     expect(`${tb.proves} ${tb.doesNotProve}`).toBe(trustSentence({ kind: "repealed", tier: "proven" }, "bg"));
     const ok = verdict(check("чл. 7 от ЗПП", "2021-01-01"));
     const bg = checkTrustBoundary(ok, "bg");
-    expect(bg.proves).toMatch(/^Машинно доказано: нищо/);
+    expect(bg.proves).toMatch(/^Няма машинно доказателство/);
     expect(bg.doesNotProve).toMatch(/^Не е доказано, че разпоредбата е в сила/);
     expect(checkTrustBoundary(ok, "en").proves).toMatch(/^Lean proves: nothing/);
   });
@@ -210,7 +210,7 @@ describe("plain-language findings", () => {
     for (const kind of Object.keys(VERDICT) as DefectKind[]) {
       for (const lang of ["bg", "en"] as const) {
         const p = plainFinding({ kind, src: { act: "a", path: [], slug: "", label: "чл. 1 от А" }, tgt: { act: "a", path: [], slug: "", label: "чл. 2 от А" } }, lang);
-        expect(p.what).toContain("чл. 1 от А");
+        expect(p.what).toMatch(/^Чл\. 1 от А /);
         expect(p.what.endsWith(".")).toBe(true);
         expect(p.why.endsWith(".")).toBe(true);
         expect(p.what + p.why).not.toMatch(/undefined/);

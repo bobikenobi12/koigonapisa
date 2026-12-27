@@ -59,6 +59,7 @@ export const STATIC_SEO = {
   danni: "/danni",
   pokritie: "/pokritie",
   popravki: "/popravki",
+  problemi: "/problemi",
   komisii: "/komisii",
   proveri: "/proveri",
   proveriNp: "/proveri/np",

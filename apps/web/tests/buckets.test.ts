@@ -54,7 +54,7 @@ describe("headline counts (docs/PEERS.md C)", () => {
 describe("timing in plain words (docs/PEERS.md B)", () => {
   it("says when the target broke against the citing words", () => {
     const born = { ...f("x", "probable"), timing: { case: "born-broken" as const, enacted: "2011-08-05" } };
-    expect(timingText(born, "bg")).toContain("когато разпоредбата, към която води, вече не е действала");
+    expect(timingText(born, "bg")).toContain("не е работила още когато текстът е приет или изменен");
     expect(timingText(born, "bg")).toContain("05.08.2011");
     expect(timingText(born, "en")).toContain("drafting slip");
     expect(timingText({ ...f("y", "probable"), timing: { case: "undetermined" } }, "bg")).not.toContain("{since}");
@@ -64,11 +64,11 @@ describe("timing in plain words (docs/PEERS.md B)", () => {
   it("never says that a provision which never existed once applied", () => {
     for (const c of ["born-broken", "ended-after-source", "before-coverage"] as const) {
       const s = timingText({ ...f("x", "probable"), kind: "dangling", timing: { case: c, enacted: "2011-08-05" } }, "bg")!;
-      expect(s, c).not.toMatch(/вече не е действала|е действала|е отпаднала/);
+      expect(s, c).not.toMatch(/не е действала|е отпаднала|Спряла е/);
       expect(s, c).toContain("05.08.2011");
     }
     // still the general sentence where it is true
-    expect(timingText({ ...f("x", "probable"), kind: "repealed", timing: { case: "ended-after-source" } }, "bg")).toContain("е действала");
+    expect(timingText({ ...f("x", "probable"), kind: "repealed", timing: { case: "ended-after-source" } }, "bg")).toContain("Спряла е по-късно");
   });
 
   it("gives every finding of a certified export a timing case, a basis and a Lexifina kind", () => {

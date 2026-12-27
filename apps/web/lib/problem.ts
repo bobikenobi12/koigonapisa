@@ -79,6 +79,17 @@ export function textOn(units: readonly Unit[], unit: Unit, day: string): string 
   return parts.length ? parts.join(" ") : undefined;
 }
 
+/** „Министърът на правосъдието:“ before „3. утвърждава …“: a точка alone does not say who or what. */
+function stemOf(units: readonly Unit[], unit: Unit, text: string): string | undefined {
+  const t = unit.path[unit.path.length - 1]?.t;
+  if (t !== "item" && t !== "letter") return undefined;
+  const from = [...unit.versions].reverse().find((v) => v.text === text)?.span.from;
+  const parent = units.find((u) => u.slug === unit.parent);
+  if (!from || !parent) return undefined;
+  const stem = parent.versions.find((v) => inSpan(v.span, from))?.text?.trim();
+  return stem && stem.length <= 240 && stem.endsWith(":") ? stem : undefined;
+}
+
 /**
  * The cited provision on the day: `live` (with its text), `repealed`, `voided` or `pending`
  * (with the day it changed, the cause and the last text it had), or `never` (no version of the
@@ -94,6 +105,8 @@ export interface ProblemView {
     state: TargetState;
     /** On the day when live; else the last text it had. */
     text?: string;
+    /** The words the точка or the буква hangs on, when it has them. */
+    stem?: string;
     /** When it stopped (or will start) being in force. */
     since?: string;
     cause?: Cause;
@@ -136,11 +149,13 @@ export function problemView(
     const v = tgtUnit.versions.find((x) => inSpan(x.span, day));
     const lastText = [...tgtUnit.versions].reverse().find((x) => x.text && x.span.from <= day)?.text;
     const text = v?.text ?? (tgtAct ? textOn(tgtAct.units, tgtUnit, day) : undefined) ?? lastText;
+    const stem = tgtAct && text ? stemOf(tgtAct.units, tgtUnit, text) : undefined;
     target = {
       label: f.tgt.label,
       href: unitHref(f.tgt.act, f.tgt.slug),
       state: v?.status ?? "never",
       ...(text ? { text } : {}),
+      ...(stem ? { stem } : {}),
       ...(v && v.status !== "live" ? { since: v.span.from, cause: v.cause } : {}),
     };
   }

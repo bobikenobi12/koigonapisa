@@ -186,6 +186,7 @@ test("states/donate.invalid: a wrong e-mail is named and sends nothing", async (
 
 const LAST: [string, string, RegExp][] = [
   ["acts", "/aktove?str=9999", /^\/akt\//],
+  ["problems", "/problemi?str=9999", /^\/nahodka\//],
   ["committees", "/komisii?str=9999", /^\/nahodka\//],
   ["review", "/pregled?str=9999", /^\/pregled\?target=/],
   ["lawyers", "/za-yuristi?str=9999", /^\/za-yuristi\/proverka\//],
@@ -204,6 +205,26 @@ test("states/filters.unknown: an unknown filter value is as if it were not there
   const res = await page.goto("/aktove?tip=nyama&problemi=nyama&ot=dve&str=minus");
   expect(res?.status()).toBe(200);
   await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
+});
+
+test("states/problems.unknown: an unknown filter value of the problems is as if it were not there", async ({ page }) => {
+  const res = await page.goto("/problemi?akt=nyama&defekt=nyama&problemi=nyama&vid=nyama&ot=dve&podredba=nyama&str=minus");
+  expect(res?.status()).toBe(200);
+  await expect(hooks.results(page).locator('a[href^="/nahodka/"]').first()).toBeVisible();
+});
+
+test("states/problems.empty: no problem matches, said with a way back", async ({ page }) => {
+  await page.goto("/problemi?ot=1880&do=1881");
+  await expect(hooks.empty(page)).toBeVisible();
+  await expect(hooks.empty(page).locator('a[href="/problemi"]')).toBeVisible();
+  await expect(page.locator('main a[href^="/nahodka/"]')).toHaveCount(0);
+});
+
+test("states/problem.day: a problem asked about on another day says how it was then", async ({ page, site }) => {
+  await open(page, `/nahodka/${site.probable[0]!.id}?den=1995-01-01`);
+  await expect(hooks.notice(page)).toContainText("01.01.1995");
+  await open(page, `/nahodka/${site.probable[0]!.id}`);
+  await expect(hooks.notice(page)).toBeHidden();
 });
 
 test("states/filters.empty: no match says so and offers the way back", async ({ page }) => {
