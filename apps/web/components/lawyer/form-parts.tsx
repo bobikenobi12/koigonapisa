@@ -109,7 +109,7 @@ export function FormAlert({ state, form, card }: { state: FormState; form: Lawye
   return (
     <AlertBox>
       <p className="font-semibold">{t("errorInvalid")}</p>
-      <ul className="mt-1.5 list-disc space-y-1 pl-5">
+      <ul className="mt-1.5 list-disc pl-5 [&_a]:inline-block [&_a]:py-1">
         {wrong.map((k) => (
           <li key={k}>
             {k === "finding" ? (

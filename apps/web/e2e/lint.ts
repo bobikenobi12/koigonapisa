@@ -82,6 +82,8 @@ export function lint(page: Page, opts: { phone: boolean }): Promise<string[]> {
 
 /** Where the page is wider than its window: the window's width and what sticks out. */
 export async function tooWide(page: Page, width: number): Promise<string[]> {
+  // a frame, for the breakpoints to follow the new width
+  await page.waitForTimeout(100);
   return page.evaluate((vw) => {
     const wide = document.scrollingElement!.scrollWidth;
     if (wide <= vw) return [];

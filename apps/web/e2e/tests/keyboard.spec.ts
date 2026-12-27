@@ -204,6 +204,7 @@ test("keyboard/walk: from the search to a lawyer's answer without a mouse", asyn
   await open(page, "/");
   await tabTo(page, 'main input[name="q"]');
   await page.keyboard.type(WORDS);
+  await expect(page.getByRole("option").first()).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/tarsene\?/);

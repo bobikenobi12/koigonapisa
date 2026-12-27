@@ -147,7 +147,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
         <Section id="logo" title="Лого">
           <BothThemes>
             <div className="grid gap-6">
-              <Logo size="text-[2.5rem]" />
+              <Logo size="text-[2rem] sm:text-[2.5rem]" />
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4"><Logo size="" /><Logo size="" mono /></div>
               <div className="flex items-end gap-6"><SiteMark className="h-24 w-auto" /><SiteMark className="h-12 w-auto" /><SiteMark className="h-8 w-auto" /><SiteMark className="h-5 w-auto" /></div>
               <div className="flex items-end gap-6"><SiteMark icon className="h-24 w-auto" /><SiteMark icon className="h-12 w-auto" /><SiteMark icon className="h-8 w-auto" /><SiteMark icon className="h-4 w-auto" /><span className="text-small text-ink-2">иконата: раздел на браузъра, начален екран</span></div>
