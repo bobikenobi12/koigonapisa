@@ -431,7 +431,7 @@ carried along.
   name. 1200 × 630.
 - Every page sets its own `og:title`, `og:description` and `og:url` (and `twitter:`), with
   `og:locale` `bg_BG`; nothing inherits the site's.
-- Titles: „<what> · koigonapisa.bg“; act „ЗЗД – Закон за задълженията и договорите“; finding
+- Titles: „<what> · Кой го написа?“; act „ЗЗД – Закон за задълженията и договорите“; finding
   „ЗЗД, чл. 45 → чл. 12 – вероятно неработеща“. Descriptions are one plain sentence built from
   the data, never the site's tagline.
 - Sitemap: an index of parts (web-launch lane, `app/sitemap.xml`).

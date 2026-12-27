@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { waitMinutes, type CallFailure } from "./api-client";
-import type { LawyerErrors, Proof } from "./lawyer";
+import type { DeclineReason, LawyerErrors, Proof, Standing } from "./lawyer";
 import type { KepFile, LawyerDraft, LawyerValues } from "./lawyer-draft";
+import type { Mailed } from "./lawyer-mailer";
 import type { LawyerState } from "./lawyer-outcome";
 
 /**
@@ -19,17 +20,20 @@ export type Phase =
   | { at: "sign"; kep: KepFile }
   /** On the way to the card gateway, or just back from it with the Back button. */
   | { at: "card"; url: string }
-  | { at: "filed"; id?: string; url?: string; number?: number }
-  | { at: "pending"; email: boolean };
+  | { at: "filed"; id?: string; url?: string; number?: number; standing?: Standing }
+  | { at: "pending"; mail: Mailed; ref: string }
+  /** This КЕП has already asked, and nobody has checked it yet. */
+  | { at: "waiting"; ref: string };
 
 /** `new`: asked for a register and a КЕП. `proven`: КЕП accepted, only the details. `lawyer`: signed in. */
 export type Who = { as: "new" } | { as: "proven"; name: string } | { as: "lawyer"; id: string; verified: boolean };
 
 /** What to say above the form; the text is `lawyers.notice.<key>`, or `lawyers.kep.refused.<reason>`. */
 export type Notice =
-  | { key: "offline" | "unsure" | "notConfigured" | "upstream" | "sessionExpired" | "provenExpired" | "provenNotFiled" | "signedInNotFiled" | "noTeam" | "noTeamProven" | "forbidden" | "kepExpired" | "unknown" }
+  | { key: "offline" | "unsure" | "notConfigured" | "upstream" | "sessionExpired" | "provenExpired" | "provenNotFiled" | "signedInNotFiled" | "noTeam" | "noTeamProven" | "forbidden" | "kepExpired" | "unknown" | "otherLawyer" }
   | { key: "rate"; minutes: number }
   | { key: "nameMismatch"; kep: string; typed: string }
+  | { key: "declined"; reason: DeclineReason }
   | { key: "refused"; reason: Extract<LawyerState, { status: "refused" }>["reason"] };
 
 export interface FormState {
@@ -77,9 +81,11 @@ function answered(s: FormState, a: LawyerState): FormState {
     case "idle":
       return base;
     case "filed":
-      return { ...base, phase: { at: "filed", id: a.id, url: a.url || undefined, number: a.number || undefined } };
+      return { ...base, phase: { at: "filed", id: a.id, url: a.url || undefined, number: a.number || undefined, ...(a.standing ? { standing: a.standing } : {}) } };
     case "pending":
-      return { ...base, phase: { at: "pending", email: a.email } };
+      return { ...base, phase: { at: "pending", mail: a.mail, ref: a.ref } };
+    case "waiting":
+      return { ...base, phase: { at: "waiting", ref: a.ref } };
     case "card":
       return { ...base, phase: { at: "card", url: a.url } };
     case "kep": {
@@ -91,13 +97,17 @@ function answered(s: FormState, a: LawyerState): FormState {
       return { ...form, errors: a.errors, refusals: s.refusals + 1 };
     case "session-expired":
       return { ...form, who: { as: "new" }, notice: { key: a.was === "lawyer" ? "sessionExpired" : "provenExpired" } };
+    case "other-lawyer":
+      return { ...form, notice: { key: "otherLawyer" } };
     case "refused":
       // the КЕП is accepted, only the name typed is not its name: correct it in the form
       if (a.reason === "name-mismatch" && a.kepName)
         return { ...form, who: proven(a.kepName), errors: { name: "mismatch" }, refusals: s.refusals + 1, notice: { key: "nameMismatch", kep: a.kepName, typed: a.typedName ?? "" } };
       return { ...base, notice: { key: "refused", reason: a.reason } };
-    case "unknown":
-      return a.kepName ? { ...form, who: proven(a.kepName), notice: { key: "unknown" } } : { ...form, notice: { key: "unknown" } };
+    case "unknown": {
+      const notice: Notice = a.declined ? { key: "declined", reason: a.declined } : { key: "unknown" };
+      return a.kepName ? { ...form, who: proven(a.kepName), notice } : { ...form, notice };
+    }
     case "no-team":
       return a.kepName ? { ...form, who: proven(a.kepName), notice: { key: "noTeamProven" } } : { ...form, notice: { key: "noTeam" } };
     case "upstream-error":
@@ -150,7 +160,7 @@ export function reduceForm(s: FormState, e: FormEvent): FormState {
       };
     case "who": {
       const solved = e.who.as !== "new" && (s.notice?.key === "sessionExpired" || s.notice?.key === "provenExpired");
-      const done = s.phase.at === "filed" || s.phase.at === "pending";
+      const done = s.phase.at === "filed" || s.phase.at === "pending" || s.phase.at === "waiting";
       return { ...s, who: e.who, notice: solved ? undefined : s.notice, phase: !done && e.who.as !== "new" ? { at: "answer" } : s.phase };
     }
     case "returned":

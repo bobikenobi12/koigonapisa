@@ -6,12 +6,12 @@
  * button, a phone that drops the page while the signing app is open, an expired session: the
  * answer is still there. Pure over the two storages, so it is tested without a browser.
  *
- * The answer (verdict, reading, note) goes to localStorage, per problem, for a week. Who the lawyer
+ * The answer (verdict, reason, note) goes to localStorage, per problem, for a week. Who the lawyer
  * is and the file they are signing go to sessionStorage: they end with the tab, so a shared
  * computer does not keep a name and a register number.
  */
 
-export const ANSWER_FIELDS = ["verdict", "classification", "note", "conflict"] as const;
+export const ANSWER_FIELDS = ["verdict", "reason", "note", "conflict"] as const;
 export const IDENTITY_FIELDS = ["how", "name", "route", "number", "email", "publicName", "consent"] as const;
 const FIELDS = [...ANSWER_FIELDS, ...IDENTITY_FIELDS] as const;
 export type LawyerValues = Partial<Record<(typeof FIELDS)[number], string>>;

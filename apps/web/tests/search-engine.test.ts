@@ -60,6 +60,15 @@ describe("what a query says besides its words", () => {
     expect(ask("чл. 5 здвп към 2015")).toMatchObject({ day: "2015-12-31", jump: { act: "zdvp", slug: "chl-5", exact: true } });
     expect(ask("здвп към 01.02.2015")).toMatchObject({ day: "2015-02-01", acts: [{ slug: "zdvp" }] });
     expect(ask("скорост 2015").day).toBeUndefined();
+    expect(ask("скорост през 2015").day).toBeUndefined();
+  });
+  it("a day beside words, when it can only be the day of the text", () => {
+    const then = ask("фотоапаратите към 1.1.2005");
+    expect(then).toMatchObject({ day: "2005-01-01", hits: [{ slug: "chl-190", day: "2005-01-01", historic: true }] });
+    expect(ask("фотоапаратите към 1.1.2015").hits).toEqual([]);
+    expect(ask("фотоапаратите", { day: "2005-01-01" }).hits).toHaveLength(1);
+    // The texts of the acts start later: said, not left out in silence.
+    expect(ask("скорост към 1.1.1990")).toMatchObject({ hits: [], later: [{ act: "zdvp", from: "2000-01-01" }, { act: "nk", from: "2000-01-01" }] });
   });
   it("an issue of ДВ and the acts it changed", () => {
     expect(ask("ДВ бр. 10 от 2020")).toMatchObject({ top: "issue", issue: { year: 2020, number: 10, date: "2020-02-04", acts: [{ slug: "zdvp" }] } });
@@ -99,6 +108,35 @@ describe("the hits", () => {
     const r = ask("шофьорска книжка");
     expect(r.hits[0]).toMatchObject({ act: "zdvp", slug: "chl-150" });
     expect(r.also).toContain("свидетелство за управление");
+    expect(r.hits[0]!.via).toBe("свидетелство за управление");
+  });
+  it("what was typed comes before what only the law's words find, and that is said", () => {
+    const zaplata = searchIndex(
+      [
+        act("kt", "КТ", "Кодекс на труда", "kodeks", {
+          "chl-1": [["Трудовото възнаграждение се изплаща всеки месец. Трудовото възнаграждение е лично.", "2000-01-01"]],
+          "chl-2": [["Други правила, които споменават накрая и минималната работна заплата за страната.", "2000-01-01"]],
+          ...Object.fromEntries([3, 4, 5, 6].map((n) => [`chl-${n}`, [["Работникът получава заплата.", "2000-01-01"]] as V[]])),
+        }),
+      ],
+      "2026-01-01",
+    );
+    const r = searchAll({ index: zaplata, findings: () => [] }, "заплата");
+    expect(r.hits.map((h) => !!h.via)).toEqual([false, false, false, false, false, true]);
+    expect(r.alsoHits).toMatchObject([{ slug: "chl-1", via: "трудово възнаграждение" }]);
+    // The law's own words need no dictionary.
+    expect(searchAll({ index: zaplata, findings: () => [] }, "трудово възнаграждение").hits[0]).not.toHaveProperty("via");
+  });
+  it("quotes, ИЛИ and a minus", () => {
+    expect(hits("„превиши разрешената скорост“").sort()).toEqual(["zdvp/chl-182/al-1", "zdvp/chl-182/al-2"]);
+    expect(hits("скорост -глоба")).toEqual(["nk/chl-343"]);
+    expect(hits("статистиката ИЛИ свидетелство").sort()).toEqual(["zdvp/chl-150", "zst/chl-1"]);
+    expect(ask("„разрешената глоба“").partial).toBe(true);
+  });
+  it("one act, named in full", () => {
+    expect(ask("скорост Наказателен кодекс")).toMatchObject({ within: { act: "nk" }, total: 1 });
+    expect(ask("скорост от Закона за движението по пътищата").within?.act).toBe("zdvp");
+    expect(ask("закон за движението по пътищата").within).toBeUndefined();
   });
   it("group by article and say how many more match", () => {
     expect(hits("превиши скорост").filter((h) => h.startsWith("zdvp/chl-182"))).toHaveLength(2);
