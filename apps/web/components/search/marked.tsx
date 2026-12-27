@@ -3,6 +3,8 @@
 
 import type { ReactNode } from "react";
 import { Words } from "@/components/ui/cite";
+import { LawText } from "@/components/ui/law-text";
+import { hasTable, type Marks } from "@/lib/legal/text-table";
 import { bareLabel, citeWords, fullCitation, partOf, shortCitation } from "@/lib/ui/cite-words";
 
 /** A text with the words that were searched marked: a yellow ground and a heavier letter. */
@@ -18,6 +20,13 @@ export function Marked({ text, marks }: { text: string; marks?: [number, number]
   }
   out.push(text.slice(at));
   return out;
+}
+
+/** The words of the law under a result; a row of a table stands under its column names. */
+export function Found({ text, marks, part, label }: { text: string; marks?: Marks; /** „ал. 2“ before a text that is of a part of what is named. */ part?: ReactNode; /** The provision, for the name of the table. */ label: string }) {
+  const draw = (a: number, b: number) => <Marked text={text.slice(a, b)} marks={(marks ?? []).filter(([x, y]) => x >= a && y <= b).map(([x, y]) => [x - a, y - a])} />;
+  const P = hasTable(text) ? "div" : "p";
+  return <P className="mt-1 max-w-[42em] font-serif text-law-sm">{part}<LawText text={text} draw={draw} label={label} /></P>;
 }
 
 /**

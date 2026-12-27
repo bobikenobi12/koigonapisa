@@ -4,10 +4,12 @@
 import type { Tier } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { textBlocks } from "@/lib/legal/text-table";
 import { joined } from "@/lib/ui/cite-words";
 import { toneOf, type UiState } from "@/lib/ui/state";
 import { cx } from "./cx";
 import { Icon } from "./icon";
+import { LawText } from "./law-text";
 
 /** How sure we are: a diamond (full, half, dotted) and the word. Never a colour, never without the word. */
 export function TierMark({ tier, className }: { tier: Tier; className?: string }) {
@@ -57,6 +59,25 @@ function ringPath(seed: number): string {
 /** Up to this many letters the words are ringed; longer ones break over lines and get a wavy line. */
 const RING_MAX = 26;
 
+/** Words of the law with the citing ones ringed (lib/problem.ts excerptAround), in their cell when they are in a table. */
+export function RingedText({ before, match, after, label }: { before: string; match: string; after: string; label?: string }) {
+  const text = before + match + after;
+  const from = before.length;
+  const to = from + match.length;
+  return (
+    <LawText
+      text={text}
+      label={label}
+      draw={(a, b) => {
+        const x = Math.max(a, from);
+        const y = Math.min(b, to);
+        if (x >= y) return text.slice(a, b);
+        return <>{text.slice(a, x)}<RedRing text={text.slice(x, y)} />{text.slice(y, b)}</>;
+      }}
+    />
+  );
+}
+
 /** The red pencil round the words of the law that send the reader wrong. `text` is the exact citing text. */
 export function RedRing({ text }: { text: string }) {
   if (text.length > RING_MAX) return <mark className="k-ring k-ring--long bg-transparent">{text}</mark>;
@@ -74,8 +95,17 @@ export function RedRing({ text }: { text: string }) {
 const STRIKE_MAX = 220;
 
 /** Text that is no longer law. Always with a Stamp or a StateMark that says why. */
-export function Strike({ text }: { text: string }) {
+export function Strike({ text, label }: { text: string; /** The provision, for the name of a table in the text. */ label?: string }) {
   const t = useTranslations("ui.law");
+  const blocks = textBlocks(text);
+  // each cell is struck by its own length, so that a long table is not a page of grey
+  if (blocks.some((b) => b.kind === "table"))
+    return (
+      <>
+        <span className="sr-only">{t("struck")} </span>
+        <LawText text={text} label={label} draw={(a, b) => (a < b ? <s className={cx("k-strike", b - a > STRIKE_MAX && "k-strike--long")}>{text.slice(a, b)}</s> : null)} />
+      </>
+    );
   return (
     <s className={cx("k-strike", text.length > STRIKE_MAX && "k-strike--long")}>
       <span className="sr-only">{t("struck")} </span>

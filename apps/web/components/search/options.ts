@@ -3,11 +3,18 @@
 
 import type { IconName } from "@/components/ui/icon";
 import { formatDate } from "@/lib/format";
+import { inWords } from "@/lib/legal/text-table";
 import type { UiState } from "@/lib/ui/state";
 import { issueHref, lawHref } from "./address";
 import { hitState } from "./state";
 import type { InstantResult } from "./use-search";
 import type { Say } from "./use-search-box";
+
+/** Two lines of a row have no place for a table: it is told in words. */
+function oneLine(text: string, marks?: [number, number][]): Pick<SearchOption, "detail" | "marks"> {
+  const said = inWords(text, marks);
+  return { detail: said.text, ...(marks ? { marks: said.marks } : {}) };
+}
 
 export type OptionGroup = "recent" | "jump" | "near" | "which" | "issue" | "acts" | "findings" | "texts" | "also" | "pages" | "all";
 
@@ -47,7 +54,7 @@ export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
   const provision = (p: InstantResult["provisions"][number], group: OptionGroup): SearchOption => {
     // the status is today's: on another day it would mislead
     const state = day ? undefined : hitState(p.status);
-    return { id: `p:${p.act}/${p.slug}`, group, icon: "doc", title: { label: p.label, short: p.short }, href: lawHref(p.act, p.slug, day), ...(p.heading ? { heading: p.heading } : {}), ...(p.text ? { detail: p.text } : {}), ...(p.part ? { part: p.part } : {}), ...(state ? { state } : {}) };
+    return { id: `p:${p.act}/${p.slug}`, group, icon: "doc", title: { label: p.label, short: p.short }, href: lawHref(p.act, p.slug, day), ...(p.heading ? { heading: p.heading } : {}), ...(p.text ? oneLine(p.text) : {}), ...(p.part ? { part: p.part } : {}), ...(state ? { state } : {}) };
   };
   if (jump) {
     const at = r.provisions.find((p) => p.act === jump.act && p.slug === jump.slug);
@@ -69,7 +76,7 @@ export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
       title: { label: h.label, short: h.short },
       href: lawHref(h.act, h.slug, h.day ?? day),
       ...(h.heading ? { heading: h.heading } : {}),
-      ...(h.snippet ? { detail: h.snippet, marks: h.marks } : {}),
+      ...(h.snippet ? oneLine(h.snippet, h.marks) : {}),
       ...(h.part ? { part: h.part } : {}),
       ...(state ? { state } : {}),
       ...(h.historic && h.day && !day ? { note: t("oldText", { day: formatDate(h.day, "bg") }) } : h.via && group === "texts" ? { note: t("via", { words: h.via }) } : {}),

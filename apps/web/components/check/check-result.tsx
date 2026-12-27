@@ -20,6 +20,7 @@ import { answerOf, dayHref, isText, problemsToTell, provisionText, stateOfVerdic
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { ZONE_LABEL } from "@/lib/legal/path";
+import { cutText, hasTable } from "@/lib/legal/text-table";
 import { versionLine } from "@/lib/legal/version-line";
 import { checkTrustBoundary, type Lang } from "@/lib/trust";
 import { ProblemLine } from "./problem-line";
@@ -32,6 +33,7 @@ const TEXT_MAX = 900;
 
 function cut(text: string): { text: string; whole: boolean } {
   if (text.length <= TEXT_MAX) return { text, whole: true };
+  if (hasTable(text)) return { text: cutText(text, 0, TEXT_MAX).text, whole: false };
   return { text: `${text.slice(0, TEXT_MAX).replace(/\s+\S*$/u, "")}…`, whole: false };
 }
 
@@ -150,7 +152,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
           {text ? (
             <Card>
               <h3 className="mb-2 font-sans text-small text-ink-2">{t("textOn", { date: a.values.date })}</h3>
-              <LawQuote small>{text.text}</LawQuote>
+              <LawQuote small label={a.values.label}>{text.text}</LawQuote>
               {text.whole ? null : <p className="mt-3"><TextLink look="action" href={place}>{t("whole")}</TextLink></p>}
             </Card>
           ) : null}

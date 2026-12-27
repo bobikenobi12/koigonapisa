@@ -78,3 +78,22 @@ test("ui/support-link: the footer names the support page on every page, also on 
       .toBe(1);
   }
 });
+
+test("ui/law-table: a table in the law's text scrolls in its own box on a phone, says so, and is whole on paper", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/dizain");
+  const table = page.locator("#tablitsa-v-teksta .k-lawt").first();
+  const box = table.locator(".k-lawt__box");
+  await expect(table.locator(".k-lawt__hint")).toBeVisible();
+  expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(100);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await box.evaluate((e) => e.scrollTo(e.scrollWidth, 0));
+  // the row's name stays in sight
+  expect(await box.evaluate((e) => Math.round(e.querySelector("tbody th")!.getBoundingClientRect().left - e.getBoundingClientRect().left))).toBe(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(table.locator(".k-lawt__hint")).toBeHidden();
+  await page.setViewportSize({ width: 680, height: 960 });
+  await page.emulateMedia({ media: "print" });
+  await expect(table.locator(".k-lawt__hint")).toBeHidden();
+  expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});

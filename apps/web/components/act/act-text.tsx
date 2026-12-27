@@ -22,6 +22,7 @@ const MANY = 8;
 /** What the string of the text needs in words; the function's other half is lib/reader-html.ts. */
 async function readerLabels() {
   const t = await getTranslations("act");
+  const law = await getTranslations("ui.law");
   const state = await getTranslations("ui.state");
   const tier = await getTranslations("tier");
   const kind = await getTranslations("kind");
@@ -30,6 +31,8 @@ async function readerLabels() {
     voided: t("voidedText"),
     wrote: t("wrote"),
     original: t("original"),
+    table: (label: string) => law("tableIn", { label }),
+    tableHint: law("tableHint"),
     seed: t("seed"),
     state: (s: Parameters<typeof state>[0]) => state(s),
     tier: (x: Finding["tier"]) => tier(x),

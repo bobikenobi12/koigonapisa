@@ -10,8 +10,9 @@ import { CiteText } from "@/components/ui/cite";
 import { InForceStrip } from "@/components/ui/in-force-strip";
 import { LawQuote } from "@/components/ui/law";
 import { Meta } from "@/components/ui/layout";
+import { LawText } from "@/components/ui/law-text";
 import { TextLink } from "@/components/ui/link";
-import { Badge, RedRing, StateMark, Strike, TierMark } from "@/components/ui/marks";
+import { Badge, RingedText, StateMark, Strike, TierMark } from "@/components/ui/marks";
 import { Code, Disclosure } from "@/components/ui/navigation";
 import { GlossaryTerm } from "@/components/ui/term";
 import { formatDate, formatDv } from "@/lib/format";
@@ -65,9 +66,7 @@ export function MethodSteps({ finding: f, reference, act, target, asOf }: { find
         <Card>
           <p className="mb-2 font-semibold"><TextLink look="quiet" href={view.citing.href}><CiteText label={f.src.label} act={act.summary} /></TextLink></p>
           <LawQuote small>
-            {excerpt?.before}
-            {excerpt?.match ? <RedRing text={excerpt.match} /> : null}
-            {excerpt?.after.replace(/[\s,;:]+…$/, "…")}
+            {excerpt ? <RingedText {...excerpt} after={excerpt.after.replace(/[ ,;:]+…$/, "…")} label={f.src.label} /> : null}
           </LawQuote>
         </Card>
       </Step>
@@ -80,7 +79,7 @@ export function MethodSteps({ finding: f, reference, act, target, asOf }: { find
             </span>
             <StateMark state={state} />
           </p>
-          {view.target.text ? <LawQuote small>{view.target.state === "live" ? view.target.text : <Strike text={view.target.text} />}</LawQuote> : null}
+          {view.target.text ? <LawQuote small>{view.target.state === "live" ? <LawText text={view.target.text} label={f.tgt.label} /> : <Strike text={view.target.text} label={f.tgt.label} />}</LawQuote> : null}
         </Card>
       </Step>
 

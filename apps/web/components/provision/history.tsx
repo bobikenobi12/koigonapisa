@@ -67,7 +67,7 @@ function Change({ part, self }: { part: PartChange; self: string }) {
           {t(`change.${part.kind}`)}
         </p>
       )}
-      {part.kind === "renumbered" ? null : <WordDiff before={part.before ?? ""} after={part.after ?? ""} small className="max-w-[46em] [overflow-wrap:anywhere]" />}
+      {part.kind === "renumbered" ? null : <WordDiff before={part.before ?? ""} after={part.after ?? ""} label={part.label} small className="max-w-[46em] [overflow-wrap:anywhere]" />}
     </li>
   );
 }
@@ -104,7 +104,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
           {e.cause.ruling ? <span>{e.cause.ruling}</span> : null}
         </Meta>
         {e === events[0] ? (
-          original ? <LawQuote small className="mt-3 max-w-[46em] [overflow-wrap:anywhere]">{original}</LawQuote> : <p className="mt-2 text-small">{e.day <= asOf ? <TextLink href={at(e.day)}>{t("seeText")}</TextLink> : null}</p>
+          original ? <LawQuote small label={self.label} className="mt-3 max-w-[46em] [overflow-wrap:anywhere]">{original}</LawQuote> : <p className="mt-2 text-small">{e.day <= asOf ? <TextLink href={at(e.day)}>{t("seeText")}</TextLink> : null}</p>
         ) : e.first ? null : diff ? (
           <>
             <ul className="mt-1 divide-y divide-rule">{e.parts.slice(0, PARTS).map((p) => <Change key={p.slug} part={p} self={label} />)}</ul>

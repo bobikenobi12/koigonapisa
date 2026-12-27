@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-37 pages, 65 addresses and 116 states. Every address is opened by `smoke`, `a11y`, `design`,
+37 pages, 65 addresses and 118 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -419,6 +419,8 @@ The design system, live; not linked, not indexed. Also in: `ui`.
 | --- | --- | --- |
 | `style-guide` | `/dizain` | not indexed |
 | `state-window` | a window that asks |  |
+| `state-law-table` | a table in the law's text |  |
+| `state-law-table-print` | a table in the law's text | paper |
 | `state-toast` | a short message |  |
 
 ### /[...rest]

@@ -5,6 +5,7 @@ import type { Act, Unit } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { findingActiveAt, versionAt } from "@/lib/legal/timeline";
+import { inWords } from "@/lib/legal/text-table";
 import { isDivision, plainTextOn } from "@/lib/provision-text";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { stateOfVersion } from "@/lib/ui/state";
@@ -28,7 +29,7 @@ export function UnitList({ act, units, parent, day, dayQuery, level = 0 }: { act
       {children.map((u) => {
         const v = versionAt(u, day)!;
         const inner = isDivision(u);
-        const text = inner || u.heading ? undefined : plainTextOn([u, ...units.filter((x) => x.slug.startsWith(`${u.slug}/`))], day)?.replace(/\n/g, " ");
+        const text = inner || u.heading ? undefined : inWords(plainTextOn([u, ...units.filter((x) => x.slug.startsWith(`${u.slug}/`))], day) ?? "").text;
         const bad = inner ? [] : byRange(act.findings.filter((f) => (f.src.slug === u.slug || f.src.slug.startsWith(`${u.slug}/`)) && findingActiveAt(f, act.references.find((r) => r.id === f.reference), undefined, day)));
         return (
           <li key={u.slug} className="min-w-0 [overflow-wrap:anywhere]">

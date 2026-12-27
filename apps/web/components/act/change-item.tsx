@@ -5,11 +5,11 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { CiteText } from "@/components/ui/cite";
 import { LawQuote } from "@/components/ui/law";
+import { LawText } from "@/components/ui/law-text";
 import { Meta } from "@/components/ui/layout";
 import { Badge, StateMark, Strike } from "@/components/ui/marks";
 import { WordDiff } from "@/components/ui/word-diff";
 import { articleSlug, type ChangeKind, type Gathered } from "@/lib/legal/changes";
-import { wordDiff } from "@/lib/legal/diff";
 import { markerOf } from "@/lib/provision-text";
 import type { Unit } from "@murtvi/schema";
 import { LawLink } from "./law-link";
@@ -40,14 +40,14 @@ export async function ChangeItem({ change: c, href, first, meta }: { change: Gat
       </Meta>
       <div className="mt-2 max-w-[42em]">
         {c.before && c.after ? (
-          <WordDiff runs={wordDiff(c.before, c.after)} small />
+          <WordDiff before={c.before} after={c.after} label={unit.label} small />
         ) : c.before || c.after || own.length ? (
           <LawQuote small>
             {c.whole ? null : words(c)}
             {own.map((u) => (
-              <span key={u.unit.slug} id={u.unit.slug} className="mt-1.5 block scroll-mt-24">
+              <div key={u.unit.slug} id={u.unit.slug} className="mt-1.5 scroll-mt-24">
                 <span className="text-ink-3">{markerOf(u.unit.path)}</span> {words(u)}
-              </span>
+              </div>
             ))}
           </LawQuote>
         ) : null}
@@ -56,4 +56,4 @@ export async function ChangeItem({ change: c, href, first, meta }: { change: Gat
   );
 }
 
-const words = (c: Change) => c.after ?? (c.before ? <Strike text={c.before} /> : null);
+const words = (c: Change) => (c.after ? <LawText text={c.after} label={c.unit.label} /> : c.before ? <Strike text={c.before} label={c.unit.label} /> : null);

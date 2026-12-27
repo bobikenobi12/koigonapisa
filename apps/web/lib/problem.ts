@@ -11,6 +11,7 @@
 import type { Act, Cause, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { locate, type Span } from "./legal/highlight";
+import { cutText, hasTable } from "./legal/text-table";
 import { inSpan } from "./legal/timeline";
 
 export interface Excerpt {
@@ -34,9 +35,18 @@ function clip(s: string, n: number, tail: boolean): string {
 
 /**
  * The words around `quote` in `text`, about `radius` characters each side, cut at word
- * boundaries with „…“. Without the quote in the text: the text's start, as one `before`.
+ * boundaries with „…“. Without the quote in the text: the text's start, as one `before`. A text with
+ * a table keeps its lines, so that the three together are still a text with a table.
  */
 export function excerptAround(text: string, quote: string | undefined, radius = 140, hint?: Span): Excerpt {
+  if (hasTable(text)) {
+    const own = latinLookalikes(text);
+    const at = quote ? locate(own, latinLookalikes(quote), hint) : null;
+    if (!at) return { before: cutText(own, 0, radius * 2).text, match: "", after: "" };
+    const cut = cutText(own, at.start - radius, at.end + radius);
+    const [a, b] = cut.at(at.start, at.end) ?? [cut.text.length, cut.text.length];
+    return { before: cut.text.slice(0, a), match: cut.text.slice(a, b), after: cut.text.slice(b) };
+  }
   const clean = latinLookalikes(text).replace(/\s+/g, " ").trim();
   const q = quote ? latinLookalikes(quote) : "";
   const span = q ? locate(clean, q, hint && clean.slice(hint.start, hint.end) === q ? hint : undefined) : null;
@@ -76,7 +86,8 @@ export function textOn(units: readonly Unit[], unit: Unit, day: string): string 
       return t ? `${c.label}. ${t}` : undefined;
     })
     .filter(Boolean);
-  return parts.length ? parts.join(" ") : undefined;
+  // a table needs its lines
+  return parts.length ? parts.join(parts.some((p) => hasTable(p!)) ? "\n" : " ") : undefined;
 }
 
 /** „Министърът на правосъдието:“ before „3. утвърждава …“: a точка alone does not say who or what. */

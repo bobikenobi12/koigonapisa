@@ -38,6 +38,7 @@ import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timelin
 import { struckOn } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { axisStart, historyOf, neighbours } from "@/lib/provision-history";
+import { inWords, withTabs } from "@/lib/legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "@/lib/provision-text";
 import { readerHrefOf } from "@/lib/reader-html";
 import { slugAlias } from "@/lib/slug-alias";
@@ -57,7 +58,7 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
   if (!act || !unit) return missingMeta(locale);
   const lang = locale as Lang;
   const on = day ?? getIndex().asOf;
-  const text = versionAt(unit, on)?.text || (isDivision(unit) ? undefined : plainTextOn(unitsUnder(act, unitSlug), on)?.replace(/\n/g, " "));
+  const text = inWords(versionAt(unit, on)?.text || (isDivision(unit) ? undefined : plainTextOn(unitsUnder(act, unitSlug), on)) || "").text;
   const t = await getTranslations({ locale, namespace: "seo" });
   return pageMeta({
     title: `${act.summary.short}, ${unit.label}${unit.heading ? ` – ${unit.heading}` : ""}`,
@@ -291,7 +292,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 ) : null}
                 {summary.partial ? <Notice tone="warning" className="mt-6">{t("partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
                 {ai ? <Notice className="mt-6">{t("aiText")}</Notice> : null}
-                {plain ? <div className="mt-5"><CopyButton text={`${title.short}\n${plain}`} size="sm">{t("copyText")}</CopyButton></div> : null}
+                {plain ? <div className="mt-5"><CopyButton text={`${title.short}\n${withTabs(plain)}`} size="sm">{t("copyText")}</CopyButton></div> : null}
                 <Meta className="mt-5">
                   <span>{t("unofficial")}</span>
                   {edition && dvIssueUrl(edition) ? <TextLink href={dvIssueUrl(edition)!}>{t("openDv", { issue: shortIssue(edition) })}</TextLink> : null}

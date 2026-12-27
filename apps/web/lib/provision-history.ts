@@ -11,7 +11,8 @@
 
 import type { Cause, Unit } from "@murtvi/schema";
 import { issueKey, type ChangeKind } from "./legal/changes";
-import { wordDiff, type DiffRun } from "./legal/diff";
+import type { DiffRun } from "./legal/diff";
+import { textDiff, type DiffBlock } from "./legal/text-diff";
 import { versionAt } from "./legal/timeline";
 import { wordsOf } from "./provision-text";
 
@@ -75,8 +76,13 @@ export function axisStart(first: string, day: string, asOf: string): string {
 export interface ComparedPart {
   slug: string;
   label: string;
-  runs: DiffRun[];
+  /** The difference of a text without tables. */
+  runs?: DiffRun[];
+  /** With a table in either text: the words and the tables in order. */
+  blocks?: DiffBlock[];
 }
+
+const compared = (blocks: DiffBlock[]): Pick<ComparedPart, "runs" | "blocks"> => (blocks.length === 1 && "runs" in blocks[0]! ? { runs: blocks[0].runs } : { blocks });
 
 /** The provision on two days, part by part; the parts that read the same are only named. */
 export function compareOn(units: readonly Unit[], from: string, to: string): { changed: ComparedPart[]; same: string[] } {
@@ -87,7 +93,7 @@ export function compareOn(units: readonly Unit[], from: string, to: string): { c
     const b = wordsOf(versionAt(u, to));
     if (a === b) {
       if (a) same.push(u.label);
-    } else changed.push({ slug: u.slug, label: u.label, runs: wordDiff(a ?? "", b ?? "") });
+    } else changed.push({ slug: u.slug, label: u.label, ...compared(textDiff(a ?? "", b ?? "")) });
   }
   return { changed, same };
 }

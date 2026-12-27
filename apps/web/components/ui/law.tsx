@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cx } from "./cx";
+import { LawText } from "./law-text";
 
 /** Who wrote a line: the issue of ДВ and the act that changed it. */
 export interface Blame {
@@ -29,6 +30,8 @@ export interface ProvisionRow {
   marker?: string;
   /** The words of the law, with CiteLink, RedRing or Strike inside. */
   text: ReactNode;
+  /** The text holds a table (./law-text.tsx). */
+  block?: boolean;
   /** The точки: marker „1.“ and text. */
   items?: { marker: string; text: ReactNode }[];
   blame?: Blame;
@@ -67,14 +70,14 @@ export function ProvisionText({ rows, small, className }: { rows: ProvisionRow[]
         <div key={r.id ?? i} id={r.id} className="k-prov__row" data-target={r.target || undefined}>
           {blame ? r.blame ? <BlameCell {...r.blame} /> : <div /> : null}
           <div className={cx("k-prov__text k-law", small && "k-law--sm")}>
-            <p>
+            <RowText block={r.block}>
               {r.marker ? <span className="k-prov__mark">{r.marker}</span> : null}
               {r.text}
-            </p>
+            </RowText>
             {r.items?.map((it) => (
               <div key={it.marker} className="k-prov__item">
                 <span className="k-prov__mark">{it.marker}</span>
-                <span>{it.text}</span>
+                <div>{it.text}</div>
               </div>
             ))}
           </div>
@@ -85,7 +88,10 @@ export function ProvisionText({ rows, small, className }: { rows: ProvisionRow[]
   );
 }
 
-/** A quoted piece of the law on its own, on the page or in a card. */
-export function LawQuote({ children, small, className }: { children: ReactNode; small?: boolean; className?: string }) {
-  return <div className={cx("k-law whitespace-pre-line", small && "k-law--sm", className)}>{children}</div>;
+/** A table cannot stand in a paragraph. */
+const RowText = ({ block, children }: { block?: boolean; children: ReactNode }) => (block ? <div>{children}</div> : <p>{children}</p>);
+
+/** A quoted piece of the law on its own, on the page or in a card. A plain text shows the tables in it, named by `label`. */
+export function LawQuote({ children, small, label, className }: { children: ReactNode; small?: boolean; label?: string; className?: string }) {
+  return <div className={cx("k-law whitespace-pre-line", small && "k-law--sm", className)}>{typeof children === "string" ? <LawText text={children} label={label} /> : children}</div>;
 }

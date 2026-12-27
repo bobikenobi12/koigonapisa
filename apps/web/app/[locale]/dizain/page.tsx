@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DayScope } from "@/components/day";
+import { Found } from "@/components/search/marked";
 import { SiteMark } from "@/components/site-mark";
 import { Kbd } from "@/components/ui/a11y";
 import { Button, ButtonLink, IconButton } from "@/components/ui/button";
@@ -20,9 +21,10 @@ import { Icon, ICON_NAMES } from "@/components/ui/icon";
 import { InForceStrip } from "@/components/ui/in-force-strip";
 import { Inspect, type InspectItem } from "@/components/ui/inspector";
 import { LawQuote, ProvisionText } from "@/components/ui/law";
+import { LawText } from "@/components/ui/law-text";
 import { Band, Columns, ListHead, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
-import { Badge, RedRing, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
+import { Badge, RedRing, RingedText, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
 import { ActiveFilters, Breadcrumb, ChipLink, Code, Disclosure, Pagination, Segmented, TabLinks } from "@/components/ui/navigation";
 import { NoJs, Notice, TrustBoundary } from "@/components/ui/notice";
 import { Popover } from "@/components/ui/popover";
@@ -59,6 +61,15 @@ const TYPE = [
 
 const ZDVP = { short: "ЗДвП", title: "Закон за движението по пътищата" };
 const ZANN = { short: "ЗАНН", title: "Закон за административните нарушения и наказания" };
+/** A text with a table, as the export writes it (docs/DATA-CONTRACT.md); the numbers are only an example. */
+const SPEEDS = [
+  "При избиране скоростта на движение на водача на пътно превозно средство е забранено да превишава следните стойности на скоростта в km/h:",
+  "Пътно превозно средство | Населено място | Извън населено място | Скоростен път | Автомагистрала",
+  "Категория А | 50 | 80 | 90 | 100",
+  "Категория В | 50 | 90 | 120 | 140",
+  "Самоходни машини по чл. 22 | 40 | 40 | – | –",
+].join("\n");
+const SPEEDS_NEW = SPEEDS.replace("| 100", "| 130").replace("Самоходни", "Мотокари | – | – | – | –\nСамоходни");
 const DEAD = "Не подлежат на обжалване наказателни постановления и електронни фишове, с които е наложена глоба до 50 лв. включително.";
 const OLD = "За нарушенията по този закон не се прилагат чл. 28 и 58г от Закона за административните нарушения и наказания.";
 const NEW = "За нарушенията по този закон не се прилагат чл. 58г от Закона за административните нарушения и наказания.";
@@ -231,6 +242,18 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
               ]}
             />
           </Inspect>
+        </Section>
+
+        <Section id="tablitsa-v-teksta" title="Таблица в текста на закона">
+          <div className="grid grid-cols-1 gap-8">
+            <ProvisionText rows={[{ marker: "(1)", block: true, text: <LawText text={SPEEDS} label="чл. 21, ал. 1 от ЗДвП" draw={(a, b) => { const cite = "чл. 22"; const at = SPEEDS.indexOf(cite); return at < a || at >= b ? SPEEDS.slice(a, b) : <>{SPEEDS.slice(a, at)}<CiteLink href="/dizain" state="repealed">{cite}</CiteLink>{SPEEDS.slice(at + cite.length, b)}</>; }} /> }]} />
+            <div><DiffLegend /><WordDiff small before={SPEEDS} after={SPEEDS_NEW} label="чл. 21, ал. 1 от ЗДвП" className="mt-3 max-w-[46em]" /></div>
+            <Compare
+              from={{ title: "чл. 182, ал. 1 ЗДвП", children: <LawQuote small><RingedText before={`${SPEEDS.slice(0, SPEEDS.indexOf("\n"))}\nПревозно средство | Населено място\n… | …\nСамоходни машини | 40, освен по `} match="чл. 22" after="" /></LawQuote> }}
+              to={{ title: "чл. 21, ал. 1 ЗДвП", children: <LawQuote small><Strike text={SPEEDS} label="чл. 21, ал. 1 от ЗДвП" /></LawQuote>, foot: <Stamp>отменена, ДВ, бр. 1 от 2026 г.</Stamp> }}
+            />
+            <Rows tight><li><Found label="чл. 21, ал. 1" text={"Превозно средство | Населено място | Извън населено място\nКатегория А | 50 | 80"} marks={[[58, 67]]} /></li></Rows>
+          </div>
         </Section>
 
         <Section id="problem" title="Проблем: двата текста и връзката между тях">

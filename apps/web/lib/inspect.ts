@@ -14,6 +14,7 @@ import { citeState } from "./legal/cite-state";
 import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
 import { referenceLiveAt, versionAt } from "./legal/timeline";
+import { cutText, hasTable } from "./legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "./provision-text";
 import { excerptAround } from "./problem";
 import { trustBoundary } from "./trust";
@@ -29,6 +30,7 @@ export type InspectWords = (key: string, values?: Record<string, string>) => str
 const TEXT_MAX = 1400;
 function cut(s: string): string {
   if (s.length <= TEXT_MAX) return s;
+  if (hasTable(s)) return cutText(s, 0, TEXT_MAX).text;
   const head = s.slice(0, TEXT_MAX);
   return `${head.slice(0, Math.max(head.lastIndexOf(" "), TEXT_MAX - 80))}…`;
 }

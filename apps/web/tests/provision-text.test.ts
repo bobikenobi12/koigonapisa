@@ -89,7 +89,7 @@ describe("how a provision changed", () => {
   it("compares two days part by part and names what is the same", () => {
     const c = compareOn(article, "2010-06-01", "2021-01-01");
     expect(c.changed.map((x) => x.slug)).toEqual(["chl-58g/al-1", "chl-58g/al-1/t-1/b-a", "chl-58g/al-2"]);
-    expect(c.changed[0]!.runs.some((r) => r.op === "ins" && r.text.startsWith("нова"))).toBe(true);
+    expect(c.changed[0]!.runs!.some((r) => r.op === "ins" && r.text.startsWith("нова"))).toBe(true);
     expect(c.same).toEqual(["chl-58g/al-1/t-1"]);
   });
 
