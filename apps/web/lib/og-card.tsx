@@ -209,7 +209,9 @@ export function actCardContent(slug: string, lang: Lang): SiteCard | undefined {
 function mapPicture(ratio: number): { src: string; w: number; h: number } | undefined {
   const acts = curatedMap();
   if (!acts.length) return undefined;
-  const m = layoutMap(acts, ratio);
+  // the layout keeps to whole rows, so it may come out taller than asked
+  let m = layoutMap(acts, ratio);
+  for (let r = ratio; m.h / m.w > ratio * 1.05 && r > ratio / 3; ) m = layoutMap(acts, (r -= 0.01));
   const u = m.w / 1000;
   const side = 9 * u;
   const patches = m.patches.map((p) => `<path d="${p.path}" fill="${C.map[p.shade]}" stroke="${C.paper}" stroke-width="${2 * u}"/>`).join("");
@@ -222,7 +224,7 @@ function mapPicture(ratio: number): { src: string; w: number; h: number } | unde
 
 export async function homeCard(lang: Lang): Promise<Response> {
   const c = homeCardContent(lang);
-  const map = mapPicture(0.23);
+  const map = mapPicture(0.205);
   const width = CARD_SIZE.width - 2 * PAD;
   return sheet(
     <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-between", padding: "26px 0" }}>

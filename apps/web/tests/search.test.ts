@@ -7,7 +7,7 @@ import { pathSlug } from "@/lib/legal/path";
 import { hitHref, search, searchIndex, snippetOf, stem } from "@/lib/search";
 import { matchActs } from "@/lib/search-acts";
 import { parseLooseCitation } from "@/lib/search-cite";
-import { editDistance, fold, toCyrillic } from "@/lib/search-text";
+import { derivedFrom, editDistance, fold, toCyrillic } from "@/lib/search-text";
 import { demoDataset } from "./helpers";
 
 describe("stem", () => {
@@ -19,6 +19,20 @@ describe("stem", () => {
     same("задължение", "задължения", "задълженията", "задължението");
     same("наказание", "наказания", "наказанието");
     same("съд", "съдът", "съда");
+    same("търговец", "търговци", "търговеца", "търговците");
+    same("чужденец", "чужденци", "чужденците");
+    same("месец", "месеци", "месеца");
+    same("лице", "лица", "лицето", "лицата");
+    same("дете", "деца", "детето", "децата");
+  });
+  it("meets an adjective with its short article", () => {
+    same("съдебен", "съдебния", "съдебният", "съдебната", "съдебни");
+    same("търговски", "търговския", "търговския");
+  });
+  it("knows what a word may be made of", () => {
+    expect(derivedFrom(stem("клеветник"))).toContain(stem("клевета"));
+    expect(derivedFrom(stem("измамник"))).toContain(stem("измама"));
+    expect(derivedFrom("иск")).toEqual([]);
   });
   it("leaves short words and numbers alone", () => {
     expect(stem("чл")).toBe("чл");

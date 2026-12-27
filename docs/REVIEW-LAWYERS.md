@@ -10,29 +10,48 @@ top-10 report needs two lawyer confirmations per item).
 ## 1. What the lawyer does
 
 1. On any finding page, **„Проверете като юрист“** opens `/za-yuristi/proverka/<finding id>`.
-   The queue on `/za-yuristi` leads to the same pages.
-2. One page holds everything needed:
-   - the finding in plain Bulgarian and the question „Вярно ли е това към <дата>?“;
-   - the citing provision's text **as it stood on that day**, with the citation marked;
-   - the cited provision's **history**: every version, its status, and the ДВ issue that
-     enacted, amended, renumbered, repealed or voided it, linked to dv.parliament.bg;
-   - the **machine check**: the kernel theorem's statement and name;
-   - the sources (ДВ, КС) behind each fact.
-3. The answer is one of **вярно**, **невярно**, **не мога да преценя**. Optional: a note (public)
-   and a sharper legal reading:
+   `/za-yuristi` leads to the same pages: the lawyer may choose an act (`?akt=zdvp`) or an area of law
+   (`?oblast=trud`, `lib/practice-areas.ts`); the choice stays in the URL from problem to problem.
+2. The page is one claim and one question. The h1 is the finding in plain Bulgarian; under it, side by
+   side, the citing words with the citation marked, and what stands where they point: its state, since
+   when, the ДВ issue, its text (and, after a renumbering, where the old text went). Folded below: the
+   whole citing text **as it stood on that day**, the cited provision's history with its ДВ issues,
+   the machine check and the sources.
+3. **„Така ли е?“** has three answers. They say whether *the site's claim* holds, so they can't be read
+   as „is the provision right“, and they are the three stored verdicts they always were:
 
-   | key | „Правна оценка“ |
+   | button | stored verdict |
    |---|---|
-   | `obsolete-harmless` | Остаряла препратка, но безвредна |
-   | `implicit-amendment` | Има мълчаливо изменение |
-   | `redirect-clause` | Спасява я разпоредба за пренасочване |
-   | `deliberate` | Препратката е умишлена |
-   | `drafting-error` | Грешка при изписването, лесна за поправка |
-   | `reading-error` | Препратката е прочетена грешно |
-   | `other` | Друго (в бележката) |
+   | „Да, не работи“ | `confirm` |
+   | „Не, работи“ | `dispute` |
+   | „Не мога да преценя“ | `unclear` |
 
+   For a signed-in lawyer the first and the third are the whole answer: **one tap** (or the key 1 or 3)
+   and the next problem opens. „Не, работи“ asks one more thing, „Какво сме сбъркали?“. The reason is
+   kept in the fields the record already has (`REASON_STORED` in `lib/lawyer.ts`):
+
+   | reason | `classification` | put before the note |
+   |---|---|---|
+   | Грешно прочетен текст | `reading-error` | |
+   | Разпоредбата е в сила | `other` | „Разпоредбата е в сила.“ |
+   | Сочи към друг акт | `reading-error` | „Препратката е към друг акт.“ |
+   | Препратката е умишлена | `deliberate` | |
+   | Друга разпоредба я урежда | `redirect-clause` | |
+   | Друго (the note is required) | `other` | |
+
+   The other readings (`obsolete-harmless`, `implicit-amendment`, `drafting-error`) are no longer asked
+   for: they changed no outcome. They stay valid in older records. A public note is optional, folded.
    A lawyer with a conflict of interest (drafted the provision, litigates under it now, or advises
-   the body that proposed it) ticks the box; the answer is kept and never counted.
+   the body that proposed it) ticks the box, folded too; the answer is kept and never counted. The rule
+   needs only a conflict to be declared, so the page says once per browser session that an answer
+   states there is none, and does not ask again.
+
+   **The outbox** (`lib/lawyer-outbox.ts`). The answer is held 6 seconds with „Отменете“ (or Ctrl+Z),
+   then sent to `POST /api/lawyer/answer`; the next answer sends the one before it sooner. It is in the
+   browser's localStorage until the server confirms it: a lost connection, a closed tab or an ended
+   session delays it and does not lose it. It carries the lawyer's pseudonym and is refused under
+   any other (`other-lawyer`). Problems already answered on their present reading are skipped and
+   counted („3 от 12 в ЗДвП“); the list marks them, and the answer can be changed.
 4. **First time only:** name, register, register number, consent to the privacy note, and, if
    they like, „Покажете името ми на сайта“. Then one of two proofs:
    - **КЕП (default).** The site shows a short statement with a fresh code (as PDF and as text).
@@ -48,7 +67,7 @@ top-10 report needs two lawyer confirmations per item).
      returning lawyer uses „Вход с КЕП“ on /za-yuristi. Shown only when the gateway is set up
      (docs/runbook-kep-gateway.md).
    There is no email route (docs/ACCOUNTS.md): a lawyer is verified only with a КЕП.
-5. From then on an answer is one click: it is filed at once. The КЕП sign-in also makes (or
+5. From then on an answer is one tap: it is filed at once. The КЕП sign-in also makes (or
    joins) an account, to which the lawyer can add a passkey (docs/ACCOUNTS.md).
 
 ## 2. When a finding is „Потвърдено от юрист“
@@ -58,16 +77,21 @@ the export still has (§4). Each lawyer's **latest** verdict counts once; „н�
 counts for neither side.
 
 - **No dispute:** two confirmations → **confirmed**. Fewer → open.
-- **A dispute** (a „невярно“ while someone said „вярно“): the finding is **contested** and goes to
+- **A dispute** (a „Не, работи“ while someone said „Да, не работи“): the finding is **contested** and goes to
   a **third lawyer**, as in review/README.md §5. The site shows the next lawyer who has not
   answered that finding both sides, with their notes, and marks their answer as an
   adjudication. It decides:
-  - the third lawyer says „вярно“ → confirmed (there are two confirmations now);
-  - says „невярно“ → **disputed**: the dispute is upheld. A maintainer handles it as a
+  - the third lawyer says „Да, не работи“ → confirmed (there are two confirmations now);
+  - says „Не, работи“ → **disputed**: the dispute is upheld. A maintainer handles it as a
     correction (entry in /popravki, fix, regression test; METHODOLOGY §7).
   - A dispute filed after an adjudication reopens it: it waits for another third lawyer.
 - Two disputes and no confirmation → disputed.
-- An adjudication counts only from a lawyer whose first answer on the finding it is.
+- An adjudication counts only from a lawyer whose first answer on the finding it is, and only from a
+  page that showed both sides (the form's `seen`): a dispute that began while the page was open is
+  not settled by someone who has not read it.
+- The queue: curated acts strictly before automatic ones; within each, disputes waiting for a third
+  lawyer, then findings one confirmation short, then oldest, then most cited. Each item says which
+  it is („акт с проверена история“ or „автоматично“).
 
 A **confirmed** finding becomes „Потвърдено от юрист“ (`tier: proven`) in the next export when the
 kernel checks it (every finding of a kind the kernel models), it is not a member inside a range
@@ -186,10 +210,29 @@ A lawyer gives a register and the number it lists them under:
   the team gets a private email with the details and an approval link; a number already
   verified for someone else is flagged in the subject and the text. The maintainer looks the
   person up in the public register and confirms with the lawyer through the contact details the
-  register lists, then opens the link and presses „Да, вписан е“. The site files the public
+  register lists, then opens the link and presses „Да, одобрете“. The site files the public
   `lawyer-registry` issue (`by: maintainer`, the pseudonym, the route, `holder` for a КЕП, the
-  name if opted in) and files the answer that waited. Nothing is mailed to the lawyer: they sign
-  in again with the same КЕП, which the holder key now recognises.
+  name if opted in), puts the lawyer **in force at once** (§4 „The live state“) and files the answer that
+  waited. The lawyer signs in once more with the same КЕП, which the holder key now recognises. Or the
+  maintainer presses „Не, откажете“ with a reason: nothing becomes public, the lawyer reads the reason
+  in a letter (if they gave an address) and at their next КЕП, and may ask again. An approval of a
+  number verified for someone else moves it to the new holder: the later maintainer record's `holder`
+  wins, in the site and in `collect-reviews`.
+- **Letters** (`lib/lawyer-mails.ts`, sent by `lib/lawyer-mailer.ts`): plain text and the same words in
+  HTML, one link each, each sent once for its key however often the request is repeated:
+
+  | to | when | subject |
+  |---|---|---|
+  | the team | a КЕП the register did not confirm | „Юрист с КЕП за проверка: L-… (KN-…)“ |
+  | the lawyer | right after that | „Получихме заявката ви – KN-…“ |
+  | the lawyer | approved | „Одобрихме ви – вече можете да потвърждавате проблеми“ |
+  | the lawyer | not approved | „Не успяхме да потвърдим номера ви – KN-…“ |
+  | the lawyer | they ask for the day's list of answers | „Отговорите ви от <дата> г.“ |
+
+  Only to an address typed in this flow. It is in the team's letter and, sealed, in its approval link;
+  the site's store never has it. The page says „Изпратихме ви писмо“ only when SES took it. If the
+  team's letter can't be sent, nothing was asked and the lawyer is told so; if only the lawyer's
+  can't, the request stands and the page says to keep the number.
 - **No CI check counts.** `by: register` (a typed name and number that CI found in the register)
   proves nobody's identity: the site no longer files it, and `collect-reviews` counts only
   `by: maintainer` and `by: kep`. A verdict counts only for an id in that registry.
@@ -201,6 +244,18 @@ an answer given before that is filed only on approval.
 
 ## 4. Storage
 
+**The live state** (`lib/lawyer-live.ts`, rules in `lib/lawyer-overlay.ts`). The public issue is always
+filed first and stays the record; the daily collection still writes `data/reviews/*.json`, and only
+the export changes a tier. What happened since the last collection is also written to one file in the
+private store of the accounts (`lawyers/live.json`): checked lawyers, answers, the requests' numbers
+and states, and which letters were sent. The site lays it over the collected files, so an approval or
+an answer counts at once in sign-in, the queue, disputes and „остава още едно потвърждение“. The
+collected files win, a revocation above all; an entry is dropped once collected, and stops counting
+after 7 days if the collection never confirms it (an issue closed as not planned). Requests and
+letter keys go after 60 days. No name (unless opted in to be public), number or address is in it.
+Another server instance sees a change within 10 seconds. Without a store (`ACCOUNTS_REPO`) approvals
+and answers take effect after the daily collection, as before, and the pages say so.
+
 There is no database. Everything public goes through GitHub issues filed by the site's own
 token (`GITHUB_REVIEW_TOKEN`, as the open review form does), and the daily
 `collect-reviews` job turns them into files in git:
@@ -211,6 +266,7 @@ token (`GITHUB_REVIEW_TOKEN`, as the open review form does), and the daily
 | Verified lawyer: pseudonym, route, date, how checked, name if opted in | issue labelled `lawyer-registry` → `data/reviews/lawyers.json` | yes, CC0 |
 | κ, per-kind precision (Wilson 95%), statuses, legal readings | `review/rounds/lawyers/score.json` (`murtvi review lawyers`) | yes, CC0 |
 | Name, register, number, email, the opt-in | the team's mailbox only (`REVIEW_NOTIFY_TO`), and only when a maintainer must check | no |
+| What happened since the last collection (above) | `lawyers/live.json` in the private accounts repository | no |
 | The signed file, the certificate, the ЕГН in it | nowhere: read in memory during the check | no |
 | Session | a sealed cookie holding the pseudonym, 180 days | no |
 
@@ -239,13 +295,13 @@ Nothing new on Azure beyond settings on the existing container app. Three things
    az containerapp secret set -g koigonapisa -n koigonapisa --secrets lawyer-secret="$(openssl rand -hex 32)"
    az containerapp update -g koigonapisa -n koigonapisa --set-env-vars LAWYER_SECRET=secretref:lawyer-secret
    ```
-2. **Email** (for the team's notices only) through Amazon SES (the SDK the review form already uses): verify the sending
+2. **Email** (to the team, and to a lawyer who gave an address) through Amazon SES (the SDK the review form already uses): verify the sending
    domain or address in SES (eu-central-1), create an IAM user limited to `ses:SendEmail`, and
    set on the container app:
    `SES_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (as secrets), `LAWYER_MAIL_FROM`
    (`koigonapisa.bg <noreply@koigonapisa.bg>` since 25.12.2026), `REVIEW_NOTIFY_TO` (the team
-   mailbox that receives the private details and the approval links). The КЕП sign-in emails only
-   the team. The full mail setup (SES production access, DKIM, DMARC, the forwarded addresses) is
+   mailbox that receives the private details and the approval links). Replies to the lawyers' letters
+   go to `inquiry@koigonapisa.bg`. The full mail setup (SES production access, DKIM, DMARC, the forwarded addresses) is
    in docs/ACCOUNTS.md „Mail“.
 3. **Repository variable `REVIEW_BOT_LOGIN`**: the GitHub login that owns
    `GITHUB_REVIEW_TOKEN` (today the issues of /pregled come from `bobikenobi12`, which is the
@@ -275,7 +331,7 @@ certificates and PDFs re-saved like a signing tool would (`tests/fixtures/kep/ma
 with each vendor's tool and a real КЕП. The register parsers are tested on the markup the two
 registers served for one real search each (`tests/fixtures/registers`, people replaced).
 `LAWYER_DRY_RUN=<dir>` (preview and local only, never production) writes mails and issues as
-files instead of sending them; the preview workflow walks the whole flow that way.
+files instead of sending them; the preview workflow takes the first answer up to the КЕП step that way.
 
 ## 6. Privacy note (shown on /za-yuristi)
 
@@ -285,6 +341,8 @@ register, by hand or by one automatic search for that lawyer. With a КЕП, the
 checked and only the name is taken from it; the signed file, the certificate and the ЕГН in it
 are not kept. To recognise the same person next time we keep only a keyed hash of the personal
 number in the certificate (and the name), never the number itself. Public: the answer, the note and the pseudonym; the name only with consent. The
-CC0 data has no personal data. The cookie holds only the sealed pseudonym. Deletion: reply to
-our email; the answers stay under the pseudonym. Controller: Borislav Borisov
+CC0 data has no personal data. The cookie holds only the sealed pseudonym. We write to a
+lawyer only if they give an address: that we got the request, and what we decided; the list of the
+day's answers only when asked. The address is not in the site's store. For 60 days we keep the
+request's number, pseudonym, register, КЕП hash and decision. Deletion: from the profile; the answers stay under the pseudonym. Controller: Borislav Borisov
 personally (privacy@koigonapisa.bg); basis: consent (GDPR Art. 6(1)(a)).

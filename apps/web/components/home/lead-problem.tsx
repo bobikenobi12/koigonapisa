@@ -63,7 +63,7 @@ export function LeadProblem({ finding: f, view, acts }: { finding: Finding; view
             label: t("points"),
             title: <CiteText label={target.label} act={acts.get(f.tgt.act)} />,
             children: target.text ? <LawQuote small>{gone ? <Strike text={target.text} /> : target.text}</LawQuote> : null,
-            foot: gone && cause ? <Stamp>{`${ts(state)}, ДВ, бр. ${cause.number}/${cause.year}`}</Stamp> : <StateMark state={state} />,
+            foot: gone && cause ? <Stamp>{`${ts(state)}, ДВ, бр.\u00a0${cause.number}/${cause.year}`}</Stamp> : <StateMark state={state} />,
           }}
           broken
         />
