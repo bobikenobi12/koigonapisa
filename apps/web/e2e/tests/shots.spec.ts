@@ -12,7 +12,7 @@ import { hydrated, test } from "../fixtures.ts";
  * by spaces, nothing for every page. Nothing is clicked and nothing compared: that is visual.spec.ts.
  */
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.out/shots");
-const SIZES = [["1440", { width: 1440, height: 900 }], ["390", { width: 390, height: 844 }], ["320", { width: 320, height: 700 }]] as const;
+const SIZES = [["1440", { width: 1440, height: 900 }], ["390", { width: 390, height: 844 }]] as const;
 const MAX_HEIGHT = 8000;
 
 const asked = (process.env.E2E_SHOTS ?? "").split(/\s+/).filter(Boolean);
