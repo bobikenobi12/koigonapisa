@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { KepFailure } from "./kep-cert";
-import type { LawyerErrors } from "./lawyer";
+import type { DeclineReason, LawyerErrors, Standing } from "./lawyer";
+import type { Mailed } from "./lawyer-mailer";
 
 /**
  * Every outcome the lawyer's form, the КЕП upload and the card's return can have: one type, so one
@@ -15,8 +16,8 @@ export type RefusedReason = KepFailure | "replay" | "name-mismatch" | "no-file" 
 
 export type LawyerState =
   | { status: "idle" }
-  /** Done. `id` after a КЕП; `url` and `number` when an answer was filed too. */
-  | { status: "filed"; url?: string; number?: number; id?: string; verified?: boolean }
+  /** Done. `id` after a КЕП; `url` and `number` when an answer was filed too, `standing` what the problem still needs. */
+  | { status: "filed"; url?: string; number?: number; id?: string; verified?: boolean; standing?: Standing }
   /** The card route: the browser goes to the КЕП gateway (lib/kep-tls.ts). */
   | { status: "card"; url: string }
   /** The file route: sign this statement and upload it. */
@@ -24,11 +25,15 @@ export type LawyerState =
   | { status: "invalid"; errors: LawyerErrors }
   /** The form was filled in as a signed-in lawyer, or with an accepted КЕП, and that has ended. */
   | { status: "session-expired"; was: "lawyer" | "proven" }
-  /** Signed, but not yet allowed to act under the number: a maintainer checks first. */
-  | { status: "pending"; email: boolean }
+  /** Another lawyer is signed in now than the one who gave the answer. */
+  | { status: "other-lawyer" }
+  /** Signed, but not yet allowed to act under the number: a maintainer checks first. `mail`: what became of our letter. */
+  | { status: "pending"; mail: Mailed; ref: string }
+  /** The same КЕП again, before a maintainer has checked its request. */
+  | { status: "waiting"; ref: string }
   | { status: "refused"; reason: RefusedReason; kepName?: string; typedName?: string }
-  /** The card route without a register number: no verified lawyer holds this КЕП yet. */
-  | { status: "unknown"; kepName?: string }
+  /** The card route without a register number: no verified lawyer holds this КЕП yet. `declined`: a maintainer could not confirm the last request. */
+  | { status: "unknown"; kepName?: string; declined?: DeclineReason }
   /** The register did not confirm the number and the team cannot be reached: nothing was sent. */
   | { status: "no-team"; kepName?: string }
   | { status: "expired" }

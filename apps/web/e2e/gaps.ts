@@ -43,8 +43,6 @@ export const GAPS: Record<string, Gap> = {
   "states/donate.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
   "states/donate-stop.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
   "seo/sitemap.support": { page: "Support", reason: "indexable, but not in the sitemap" },
-  "smoke/lawyers-verify": { page: "Lawyer: check a problem", reason: "the page has no h1" },
-  "a11y/lawyers-verify": { page: "Lawyer: check a problem", reason: "a preformatted text (<pre>) scrolls sideways but cannot be reached with the keyboard", projects: ["mobile"] },
   "states/review.500": { page: "Review queue", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },
   "states/review.offline": { page: "Review queue", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },
   "a11y/review-one": { page: "Review queue", reason: "dt/dd two divs deep in a dl; aria-controls names an element that is not there" },

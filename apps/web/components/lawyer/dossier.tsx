@@ -6,8 +6,8 @@ import { getTranslations } from "next-intl/server";
 import type { Dossier } from "@/lib/lawyer-dossier";
 
 /**
- * What a lawyer judges, on one page (docs/REVIEW-LAWYERS.md §1): the claim and the question,
- * the citing text on the day, the cited provision's history with its ДВ issues, the machine
+ * Everything behind a problem, for a lawyer who wants more than the page's own words (problem-facts.tsx):
+ * the whole citing text on the day, the cited provision's history with its ДВ issues, the machine
  * check and the sources. Self-contained: takes a prepared `Dossier`, renders sections with
  * hairline rules and no page chrome, so any page layout can hold it.
  */
@@ -19,12 +19,6 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
   const at = quote && text ? text.indexOf(quote) : -1;
   return (
     <div className="space-y-10 text-[15px]">
-      <section aria-labelledby="ld-q">
-        <h2 id="ld-q" className="text-[22px] font-medium tracking-tight">{t("questionTitle")}</h2>
-        <p className="mt-3 max-w-3xl text-[17px]">{d.claim}</p>
-        <p className="mt-2 text-text-secondary">{t("question", { date: d.date })}</p>
-      </section>
-
       <section aria-labelledby="ld-citing">
         <h3 id="ld-citing" className="text-[13px] font-medium text-text-secondary">
           {t("citingTitle", { date: d.date })} · {d.citing.label}
@@ -71,7 +65,7 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
                 {d.target.rows.map((r, i) => (
                   <tr key={i} className="border-b border-border-faint align-top">
                     <td className="px-3 py-2.5 font-mono tabular text-[13px]">{r.from}</td>
-                    <td className="px-3 py-2.5 font-mono tabular text-[13px]">{r.to ?? "—"}</td>
+                    <td className="px-3 py-2.5 font-mono tabular text-[13px]">{r.to ?? "–"}</td>
                     <td className="px-3 py-2.5">{t(`versionStatus.${r.status}`)}</td>
                     <td className="px-3 py-2.5">
                       {r.cause}
@@ -99,7 +93,7 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
         <h3 id="ld-kernel" className="text-[13px] font-medium text-text-secondary">{t("kernelTitle")}</h3>
         {d.kernel ? (
           <>
-            <pre className="mc-code mt-3">
+            <pre tabIndex={0} className="mc-code mt-3">
               <code>{d.kernel.statement}</code>
             </pre>
             <p className="mt-1 font-mono text-[11.5px] text-text-tertiary">{d.kernel.theorem}</p>

@@ -83,6 +83,49 @@ export const NICKNAMES: Record<string, string[]> = {
   ztrryulnts: ["закон за търговския регистър"],
 };
 
+/**
+ * Abbreviations in use that are not the ones of this corpus, or that several acts share, by the
+ * act meant first. ДВ gives acts no abbreviations and the corpus tells two of the same letters
+ * apart by year („ЗДС (1996)“); a lawyer who types „ЗДС“ means the state property act.
+ */
+export const ABBREVIATIONS: Record<string, string[]> = {
+  зпп: ["zpp2005", "zpp", "zpp2019"],
+  здс: ["zds1996", "zds"],
+  зм: ["zm1998", "zm", "zm2012", "zm2005"],
+  зх: ["zh2020", "zh"],
+  зхаз: ["zh"],
+  зк: ["zk1999", "zk", "zk2018"],
+  зкооп: ["zk1999"],
+  зконц: ["zk"],
+  зкс: ["zks1991", "zks"],
+  зт: ["zt2013", "zt"],
+  зв: ["zv", "zv2002"],
+  зз: ["zz", "zz2001"],
+  зос: ["zobs"],
+  за: ["za", "za1998", "za1988"],
+  задв: ["za"],
+  задм: ["za1998"],
+  запсп: ["zapsmp"],
+  зкнвп: ["zkvnvp"],
+  зпконпи: ["zonpi"],
+  зппокл: ["zpkslzpd"],
+  зусесиф: ["zusefsu"],
+  зусефсу: ["zusefsu"],
+  ззд: ["zzd", "zzd2003"],
+  ззддискр: ["zzd2003"],
+  зздискр: ["zzd2003"],
+  зтр: ["ztrryulnts"],
+  збппмн: ["zbsppmn"],
+  зедеп: ["zedeuu"],
+  зедеуу: ["zedeuu"],
+  змфт: ["zmsftromu"],
+  зчрб: ["zchrb"],
+  крб: ["konstitutsiya"],
+  закс: ["zks1991"],
+};
+const usedFor = new Map<string, string[]>();
+for (const [k, slugs] of Object.entries(ABBREVIATIONS)) for (const s of slugs) usedFor.set(s, [...(usedFor.get(s) ?? []), k]);
+
 /** Words a name may contain that a person need not type. */
 const FILLER = new Set(["за", "на", "и", "в", "по", "от", "с", "със", "към", "при", "до", "чрез", "срещу"]);
 
@@ -174,7 +217,10 @@ export function matchActs(acts: readonly ActEntry[], q: string, limit = 8): ActM
   const out: ActMatch[] = [];
   for (const a of prepare(acts)) {
     let m: ActMatch | undefined;
-    if (a.key === key) m = { act: a, score: 100, by: "short" };
+    const shared = usedFor.get(a.slug)?.includes(key) ? ABBREVIATIONS[key]! : undefined;
+    // The first act of this corpus that the letters stand for; the others follow it.
+    if (shared) m = { act: a, score: a.slug === shared.find((s) => acts.some((x) => x.slug === s)) ? 100 : 97, by: "short" };
+    else if (a.key === key) m = { act: a, score: 100, by: "short" };
     else if (a.slug === slugKey) m = { act: a, score: 99, by: "slug" };
     else if (key.length >= 2 && a.key.startsWith(key) && typed.length === 1) m = { act: a, score: 90 - (a.key.length - key.length), by: "short-prefix" };
     else if (key.length >= 4 && typed.length === 1 && editDistance(key, a.key, 1, latin) <= 1) m = { act: a, score: 88, by: "short-typo" };

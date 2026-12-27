@@ -8,7 +8,7 @@
  * keyboard on the wrong layout („h.f/d“ is „глоба“). Pure.
  */
 
-import { toCyrillic } from "./search-text";
+import { fold, toCyrillic, WORD } from "./search-text";
 
 /** Longest query searched. */
 export const QUERY_MAX = 200;
@@ -24,6 +24,10 @@ export function cleanQuery(raw: string): string {
     .normalize("NFC")
     .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\ufff9-\uffff]/g, "")
     .replace(/<\/?[a-z][^<>]{0,200}>/gi, " ")
+    // As the acts write them.
+    .replace(/\s*%(?=\s|$|[,.;)“"])/g, " на сто")
+    .replace(/\s*‰/g, " на хиляда")
+    .replace(/(?<![\d./-])(\d{2,3})(000)(?![\d./-])/g, "$1 $2")
      
     .replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, " ")
     .replace(/^ /, "")
@@ -65,9 +69,10 @@ const lastOf = (y: number, m: number) => `${y}-${pad(m)}-${pad(new Date(Date.UTC
 /**
  * The day a query names and the query without it. A month or a year alone means its last day, so
  * „към 2015“ has everything that changed in 2015. A bare year needs „към“, „през“ or „на“ before
- * it, or to stand at the very end; the caller keeps it only when the rest names an act.
+ * it, or to stand at the very end; the caller keeps it only when the rest names an act. `asOf`:
+ * said so that it can only be the day of the text („към“, „в сила към“, „в редакция от“).
  */
-export function takeDay(q: string): { day: string; rest: string; explicit: boolean } | undefined {
+export function takeDay(q: string): { day: string; rest: string; explicit: boolean; asOf: boolean } | undefined {
   const forms: [RegExp, (m: RegExpExecArray) => string | undefined, boolean][] = [
     [new RegExp(`${LEAD}?(?<![\\d./-])(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})${TAIL}`, "iu"), (m) => iso(+m[3]!, +m[2]!, +m[1]!), true],
     [new RegExp(`${LEAD}?(?<![\\d./-])(\\d{4})-(\\d{2})-(\\d{2})(?!\\d)`, "iu"), (m) => iso(+m[1]!, +m[2]!, +m[3]!), true],
@@ -79,7 +84,7 @@ export function takeDay(q: string): { day: string; rest: string; explicit: boole
   for (const [re, day, explicit] of forms) {
     const m = re.exec(q);
     const d = m && day(m);
-    if (m && d && d >= "1879-01-01") return { day: d, rest: `${q.slice(0, m.index)} ${q.slice(m.index + m[0].length)}`.replace(/\s+/g, " ").replace(/^[\s,]+|[\s,]+$/g, ""), explicit };
+    if (m && d && d >= "1879-01-01") return { day: d, rest: `${q.slice(0, m.index)} ${q.slice(m.index + m[0].length)}`.replace(/\s+/g, " ").replace(/^[\s,]+|[\s,]+$/g, ""), explicit, asOf: /^\s*(?:към|в\s+сила|(?:в\s+)?редакц)/iu.test(m[0]) };
   }
   return undefined;
 }
@@ -90,6 +95,7 @@ const DV = "(?:държавен\\s+вестник|д\\.?\\s?в\\.?)";
 const YEAR = "((?:18|19|20)\\d{2})";
 const ISSUE = [
   new RegExp(`(?:(?:обн|изм|доп|попр)\\.?[\\s,]*)*(?<!\\p{L})${DV}?[\\s,.]*(?:бр\\.?|брой)\\s*(\\d{1,3})\\s*(?:/|,|от)?\\s*(?:(?:от\\s+)?\\d{1,2}\\s+\\p{L}+\\s+)?(?:от\\s+)?${YEAR}${TAIL}`, "iu"),
+  new RegExp(`(?<!\\p{L})${DV}?[\\s,.]*(?:бр\\.?|брой)\\s*(\\d{1,3})\\s*(?:/|,|от)?\\s*(?:от\\s+)?\\d{1,2}[./]\\d{1,2}[./]${YEAR}${TAIL}`, "iu"),
   new RegExp(`(?<!\\p{L})${DV}[\\s,.]*(\\d{1,3})\\s*(?:/|,|от|\\s)\\s*${YEAR}${TAIL}`, "iu"),
 ];
 
@@ -101,6 +107,81 @@ export function takeIssue(q: string): { year: number; number: number; rest: stri
     if (m) return { number: Number(m[1]), year: Number(m[2]), rest: `${c.slice(0, m.index)} ${c.slice(m.index + m[0].length)}`.replace(/\s+/g, " ").replace(/^[\s,.]+|[\s,]+$/g, "") };
   }
   return undefined;
+}
+
+// --- quotes and operators -----------------------------------------------------------------------
+
+export interface Syntax {
+  /** The words to rank on, without operators and without what is excluded. */
+  text: string;
+  /** Each must be in a provision word for word; of the ways of one, any. Words, folded. */
+  phrases: string[][][];
+  /** Words from quotes: only themselves, no synonym, completion or spelling. */
+  exact: Set<string>;
+  /** Words joined by ИЛИ: any of a group will do. */
+  either: string[][];
+  /** Words an article must not have. */
+  not: string[];
+}
+
+const wordsOf = (s: string) => fold(s).match(WORD) ?? [];
+
+/**
+ * What a query says with quotes and operators: „"неустойка" -аванс“, „наем ИЛИ аренда“,
+ * „кражба NOT взлом“, „цесия AND длъжник“. The operators are capitals, so that „или“, „не“ and „и“
+ * in a sentence stay words; „-“ counts only before a word and after a space.
+ */
+export function readSyntax(q: string): Syntax {
+  const out: Syntax = { text: q, phrases: [], exact: new Set(), either: [], not: [] };
+  // A text all in capitals has no operators in it.
+  const shouted = q === q.toUpperCase() && !/(?:^|\s)(?:AND|OR|NOT)(?:\s|$)|["„“«|]/.test(q);
+  const tokens = [...q.matchAll(/[„“"”«]([^„“"”«»]+)[“"”»]|[^\s„“"”«»|&]+|\|/gu)].map((m) => ({ raw: m[0], quoted: m[1], at: m.index! }));
+  const rows: { words: string[]; quoted: boolean; not: boolean; or: boolean }[] = [];
+  let or = false;
+  let not = false;
+  let and = false;
+  for (const t of tokens) {
+    if (t.quoted === undefined && !shouted) {
+      if (/^(?:ИЛИ|OR|\|)$/u.test(t.raw)) {
+        or = rows.length > 0;
+        continue;
+      }
+      if (/^(?:И|AND|\+)$/u.test(t.raw)) {
+        and = true;
+        continue;
+      }
+      if (/^(?:НЕ|NOT)$/u.test(t.raw)) {
+        not = true;
+        continue;
+      }
+      if (/^[-−–]$/u.test(t.raw) && tokens.some((x) => x.quoted !== undefined && x.at === t.at + 1)) {
+        not = t.at > 0;
+        continue;
+      }
+    }
+    const minus = t.quoted === undefined && t.at > 0 && /^[-−]\p{L}{2}/u.test(t.raw);
+    const words = wordsOf(t.quoted ?? t.raw);
+    if (!words.length) continue;
+    rows.push({ words, quoted: t.quoted !== undefined, not: (not || minus) && rows.length > 0, or });
+    or = not = false;
+  }
+  if (!and && !rows.some((r) => r.quoted || r.not || r.or)) return out;
+  const kept: string[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!;
+    if (r.not) {
+      out.not.push(...r.words.filter((w) => w.length > 1));
+      continue;
+    }
+    const group = [r];
+    while (rows[i + 1]?.or && !rows[i + 1]!.not) group.push(rows[++i]!);
+    for (const g of group) kept.push(...g.words);
+    if (group.length > 1) out.either.push([...new Set(group.flatMap((g) => g.words))]);
+    if (group.some((g) => g.quoted)) out.phrases.push(group.map((g) => g.words));
+    for (const g of group) if (g.quoted) for (const w of g.words) out.exact.add(w);
+  }
+  out.text = kept.join(" ");
+  return out;
 }
 
 // --- what is asked for --------------------------------------------------------------------------
