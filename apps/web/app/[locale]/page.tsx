@@ -57,7 +57,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const all = places((p) => p.key === "problems")[0]?.href ?? "/komisii";
 
   return (
-    <Wrap className="pb-16">
+    <Wrap>
       <JsonLd data={websiteLd()} />
       <PageHead title={t("title")} deck={<Explained text={t("deck")} />}>
         <HomeSearch label={ts("title")} placeholder={t("searchPlaceholder")} submit={ts("submit")} />

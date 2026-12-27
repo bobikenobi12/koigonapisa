@@ -9,7 +9,7 @@ import { LawQuote } from "@/components/ui/law";
 import { Meta, Section } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { RedRing, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
-import { formatDate, formatDv } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import type { ProblemView } from "@/lib/problem";
 import { headline, narrow } from "@/lib/striking";
 import { trustSentence } from "@/lib/trust";
@@ -45,7 +45,7 @@ export function LeadProblem({ finding: f, view, acts }: { finding: Finding; view
         <TierMark tier={f.tier} />
         {f.review?.verdict === "holds" ? <span>{t("ai")}</span> : null}
       </Meta>
-      {story ? <p className="mt-2 max-w-[46em] text-ink-2">{story}</p> : null}
+      {story ? <p className="mt-2 max-w-[46em] text-pretty text-ink-2">{story}</p> : null}
       <div className="mt-5">
         <Compare
           from={{
@@ -63,7 +63,7 @@ export function LeadProblem({ finding: f, view, acts }: { finding: Finding; view
             label: t("points"),
             title: <CiteText label={target.label} act={acts.get(f.tgt.act)} />,
             children: target.text ? <LawQuote small>{gone ? <Strike text={target.text} /> : target.text}</LawQuote> : null,
-            foot: gone && cause ? <Stamp>{`${ts(state)}, ${formatDv(cause, "bg")}`}</Stamp> : <StateMark state={state} />,
+            foot: gone && cause ? <Stamp>{`${ts(state)}, ДВ, бр. ${cause.number}/${cause.year}`}</Stamp> : <StateMark state={state} />,
           }}
           broken
         />

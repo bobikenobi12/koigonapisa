@@ -120,7 +120,8 @@ const FORMS: Record<Gender, { repealed: string; gone: string; none: string; void
 /** The problem as a headline: „Семейният кодекс препраща към отменена алинея“. No full stop. */
 export function headline(f: Pick<Finding, "kind" | "src" | "tgt">, acts: ReadonlyMap<string, Named>): string {
   const src = acts.get(f.src.act);
-  const who = src ? subjectTitle(src.title) : f.src.label;
+  // a title that ends inside a participle clause closes it: „… за лицата, подаващи сигнали, препраща“
+  const who = src ? subjectTitle(src.title) + (/, \p{L}+щи(?=\s)[^,]*$/u.test(src.title) ? "," : "") : f.src.label;
   const [unit, g] = unitOf(f.tgt.slug);
   const w = FORMS[g];
   const tgt = f.tgt.act === f.src.act ? undefined : acts.get(f.tgt.act);

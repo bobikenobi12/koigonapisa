@@ -56,6 +56,8 @@ describe("the home page's problems", () => {
     expect(headline(f("sk", "repealed", { to: "chl-6/al-4" }), acts)).toBe("Семейният кодекс препраща към отменена алинея");
     expect(headline(f("tz", "dangling", { into: "gpk", to: "chl-488a" }), acts)).toBe("Търговският закон препраща към несъществуващ член от Гражданския процесуален кодекс");
     expect(headline(f("zdvp", "ks-voided", { to: "chl-189/al-13" }), acts)).toBe("Законът за движението по пътищата препраща към алинея, обявена за противоконституционна");
+    const long = new Map([["z", { short: "З", title: "Закон за защита на лицата, подаващи сигнали за нарушения" }]]);
+    expect(headline(f("z", "repealed"), long)).toBe("Законът за защита на лицата, подаващи сигнали за нарушения, препраща към отменена алинея");
     for (const k of ["misdirected", "absent", "act-repealed", "ambiguous", "pending", "ks-partial", "orphan-delegation", "expired-deadline", "cycle"] as const)
       for (const to of ["chl-2", "chl-2/al-1/t-3/b-v", "par-4", "pril-2", "glava-3"]) {
         const h = headline(f("sk", k, { to }), acts);
