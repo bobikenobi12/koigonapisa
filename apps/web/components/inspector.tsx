@@ -9,6 +9,7 @@ import { formatCause, formatDate } from "@/lib/format";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { splitRuns } from "@/lib/legal/highlight";
 import { findingActiveAt, referenceStateAt, versionAt, type RefState } from "@/lib/legal/timeline";
+import { struckOn } from "@/lib/legal/unit-status";
 import { kernelOkOn, refKernel } from "@/lib/legal/ref-kernel";
 import { kernelVerdictWord, refTrustBoundary, trustBoundary, type Lang } from "@/lib/trust";
 import { DayLink, useDay } from "./day";
@@ -51,7 +52,7 @@ function ProvisionText({ unit, props, day }: { unit: Unit; props: InspectorProps
     })),
   );
   return (
-    <div className="border-l border-border pl-4">
+    <div id={`v-${unit.slug}`} className="scroll-mt-24 border-l border-border pl-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="font-mono text-[12px] text-text-secondary">{unit.label}</span>
         {unit.heading ? <span className="text-[13px] text-text-secondary">{unit.heading}</span> : null}
@@ -196,6 +197,34 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
   );
 }
 
+/** The provision's own state, before anything about its references: a struck text does not apply. */
+function StruckNote({ units, day, lang }: { units: Unit[]; day: string; lang: Lang }) {
+  const t = useTranslations("inspector");
+  const { own, parts } = struckOn(units, day);
+  if (!own && !parts.length) return null;
+  return (
+    <div className="mc-panel p-5 lg:col-span-2" role="note" data-struck={own?.version.status ?? "parts"}>
+      {own ? (
+        <>
+          <p className="text-[16px] font-medium tracking-tight">{t(`struck.${own.version.status}`, { date: formatDate(own.version.span.from, lang) })}</p>
+          <p className="mt-1 text-[13.5px] text-text-secondary">{formatCause(own.version.cause, lang)}</p>
+        </>
+      ) : (
+        <>
+          <p className="font-medium">{t("struckParts")}</p>
+          <ul className="mt-1 text-[13.5px] text-text-secondary">
+            {parts.map((p) => (
+              <li key={p.unit.slug}>
+                <a href={`#v-${p.unit.slug}`} className="mc-link">{p.unit.label}</a>: {t(`struckPart.${p.version.status}`, { date: formatDate(p.version.span.from, lang) })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Proof Inspector: provision text on the selected day (left), proofs and trust boundary (right). */
 export function Inspector(props: InspectorProps) {
   const { day, asOf } = useDay();
@@ -207,8 +236,10 @@ export function Inspector(props: InspectorProps) {
   const active = props.findings.filter((f) => findingActiveAt(f, refsById.get(f.reference), props.targets[key(f.tgt)], day));
   const inactive = props.findings.filter((f) => !active.includes(f));
   if (!unit) return null;
+  const struck = Boolean(struckOn([unit], day).own);
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <StruckNote units={props.units} day={day} lang={lang} />
       <section aria-labelledby="text-h">
         <p className="vx-eyebrow" id="text-h">
           {t("textAsOf", { date: formatDate(day, lang) })}
@@ -318,7 +349,7 @@ export function Inspector(props: InspectorProps) {
       <section aria-label={t("proof")} className="space-y-6">
         {active.length ? (
           active.map((f) => <FindingPanel key={f.id} f={f} lang={lang} />)
-        ) : (
+        ) : struck ? null : (
           <p className="mc-panel p-5 text-[14px] text-text-secondary">
             {props.unchecked ? t("noFindingUnchecked") : day === asOf ? t("noActiveFinding") : t("noFindingPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}
           </p>

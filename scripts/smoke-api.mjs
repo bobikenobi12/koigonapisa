@@ -120,6 +120,10 @@ for (const [p, gap] of [["/akt/zzd?den=1960-01-01", "before-coverage"], ["/akt/z
 // the page of a past day speaks of that day's version: its reader link and its address keep the day
 const past = await get("/akt/zdvp/chl-5?den=2010-01-01");
 ok(past.status === 200 && past.text.includes('/akt/zdvp/tekst?den=2010-01-01') && past.text.includes("/akt/zdvp/chl-5?den=2010-01-01"), "provision on a past day: reader link and citation keep ?den=", past.status);
+// a voided text says so first, and is never called free of problems
+const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "");
+const voidedPage = visible((await get("/akt/zdvp/chl-189/al-13")).text);
+ok(voidedPage.includes('data-struck="voided"') && voidedPage.includes("обявен е за противоконституционен") && !/Не открихме проблем/.test(voidedPage), "чл. 189, ал. 13 ЗДвП: the page says the text is void, not that it has no problem");
 const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
 const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
 ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >= 2, "POST /api/v1/check-decree: every citation checked", decree.text);
