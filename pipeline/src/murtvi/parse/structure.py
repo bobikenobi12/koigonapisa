@@ -50,6 +50,7 @@ from murtvi.model import (
     Version,
     Zone,
 )
+from murtvi.parse.normalize import is_table_row
 
 _QUOTED_ART_RE = re.compile(r"^„?Чл\.\s*(\d+)([а-я]*)\.")
 
@@ -70,10 +71,10 @@ def _spills(owner: ParsedUnit, line: str, act: ParsedAct) -> bool:
 
 def add_line(text: str, line: str) -> str:
     """``text`` with ``line`` after it: a space between them, a line break beside a row of a
-    table ("Категория А | 50 | 80", :data:`murtvi.sources.dv.CELL_BAR`)."""
+    table ("Категория А | 50 | 80", :data:`murtvi.parse.normalize.CELL_BAR`)."""
     if not text or not line:
         return text or line
-    row = " | " in line or " | " in text.rsplit("\n", 1)[-1]
+    row = is_table_row(line) or is_table_row(text.rsplit("\n", 1)[-1])
     return f"{text}\n{line}" if row else f"{text} {line}"
 
 

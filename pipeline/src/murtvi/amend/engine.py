@@ -39,6 +39,7 @@ from murtvi.legal.paths import (
 from murtvi.model import DvIssue, Path, Segment, Zone
 from murtvi.parse.amending import EXCEPTED_NOTE, NAMED_ROW, AmendOp
 from murtvi.parse.dvpdf import denominate_leva
+from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
     _SUBSECTION_RE,
     SUBLETTER_RE,
@@ -512,7 +513,7 @@ def _before_table(text: str) -> str:
     """The words of a unit before its table: the lines before its first row, or, where the
     table runs on in the text, up to the colon that announces it."""
     lines = text.split("\n")
-    k = next((i for i, x in enumerate(lines) if " | " in x), None)
+    k = next((i for i, x in enumerate(lines) if is_table_row(x)), None)
     if k is not None:
         return "\n".join(lines[:k])
     return text[: text.index(":") + 1] if ":" in text else ""
@@ -2727,7 +2728,7 @@ class ActState:
             new = join_lines(p.text for p in pnodes)
             if (
                 _TABLE_ANEW_RE.search(op.raw)
-                and " | " in new.split("\n", 1)[0]
+                and is_table_row(new.split("\n", 1)[0])
                 and (cur := self.live(op.targets[0])) is not None
             ):
                 # "1. В ал. 1 таблицата се изменя така:" (ДВ бр. 64/2025, § 6 on ЗДвП чл. 21):

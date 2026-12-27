@@ -11,7 +11,8 @@ from murtvi.bulk.scan import name_key
 from murtvi.config import data_dir
 from murtvi.export.build import apply_reads
 from murtvi.legal.paths import format_path, parse_path
-from murtvi.parse.structure import Annex, annex_units
+from murtvi.parse.normalize import is_table_row, normalize_text
+from murtvi.parse.structure import Annex, annex_units, join_lines
 from murtvi.refs.extract import UNRESOLVED, extract_refs
 from murtvi.refs.registry import Registry, RegistryAct
 from murtvi.sources.dv import parse_material
@@ -163,3 +164,27 @@ def test_articles_after_an_act_named_before_a_colon_are_its_own() -> None:
     text = "по реда на Закона за пътя: чл. 5"
     got = extract_refs(text, registry=reg, src=parse_path("чл. 1, т. 2"), act="zavoi")
     assert [r.act for r in got] == ["zavoi"]
+
+
+def test_an_empty_cell_and_two_tables_one_after_another() -> None:
+    """docs/DATA-CONTRACT.md: „А | | 90“, bars at the edge of a line, an empty line between two
+    tables; the same after the text is normalized again."""
+
+    def tr(*cells: str) -> str:
+        return "<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
+
+    one = tr("", "Град", "Път") + tr("А", "", "90") + tr("Б", "50", "") + tr("В", "40", "80")
+    one += tr("Е", "40", "80") + tr("Ж", "40", "80") + tr("З", "40", "80") + tr("И", "40", "80")
+    two = tr("Вид", "Лято", "Зима") + tr("Г", "1", "2") + tr("Д", "3", "4")
+    page = PAGE.format(lead="Чл. 1. Скоростта е:", rows=f"{one}</table><table>{two}")
+    rows = parse_material(page).lines[1:-1]
+    assert rows == ["| Град | Път", "А | | 90", "Б | 50 |", "В | 40 | 80",
+                    "Е | 40 | 80", "Ж | 40 | 80", "З | 40 | 80", "И | 40 | 80",
+                    "\nВид | Лято | Зима", "Г | 1 | 2", "Д | 3 | 4"]  # fmt: skip
+    assert all(normalize_text(r) == r.strip() and is_table_row(r) for r in rows)
+    text = join_lines(["Скоростта е:", *rows, "Край."])
+    assert text == "Скоростта е:\n" + "\n".join(rows) + "\nКрай."
+    st = _state(["Чл. 1. (1) Скоростта е:", *rows, "(2) Знак."])
+    assert _live(st)["chl-1/al-1"] == "Скоростта е:\n" + "\n".join(rows)
+    # two columns with an empty cell
+    assert is_table_row("| 50") and is_table_row("А |") and not is_table_row("а|б и „|“")

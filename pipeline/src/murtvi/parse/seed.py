@@ -38,7 +38,7 @@ from lxml import html as lhtml
 
 from murtvi.legal.paths import parse_zone
 from murtvi.model import DvIssue
-from murtvi.parse.normalize import normalize_text
+from murtvi.parse.normalize import normalize_text, table_row
 
 _MONTHS = {
     "януари": 1, "февруари": 2, "март": 3, "април": 4, "май": 5, "юни": 6, "юли": 7,
@@ -623,7 +623,7 @@ def _speed_table(m: re.Match[str]) -> str:
     for ln in [*m[0].splitlines()[4:], "Край 0 0 0"]:
         if (r := re.match(r"^ *([А-Я][а-я]+) +(\d+) +(\d+) +(\S.*)$", ln)) or ln == "Край 0 0 0":
             if name:
-                out.append(" | ".join([name, *cells]))
+                out.append(table_row([name, *cells]))
             if r:
                 name, cells = r[1], [r[2], r[3], r[4].strip()]
         elif ln[:12].strip():  # the rest of the vehicle's name, then perhaps of the last cell

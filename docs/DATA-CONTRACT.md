@@ -107,7 +107,16 @@ whole history.
 | `parallel?` | `Version[]` | A second unit under the same number while a ДВ numbering clash lasts |
 
 A version's `text` may hold a table (the speed limits of чл. 21, ал. 1 ЗДвП): each row is a line of its
-own (`\n`), its cells between ` | `, the first such line the column names. Lines without ` | ` are prose.
+own (`\n`), its cells separated by ` | `, the first such line the column names. Every row of a table has
+as many cells as the first.
+
+- **An empty cell** is nothing between its bars, with one space: `А | | 90`. At the edge of the line the
+  bar stands first or last: `| 50 | 80`, `А | 50 |`. So a bar counts when it has a space or the line's
+  edge on both sides; a line with no such bar is prose. No line starts or ends with a space.
+- **Two tables one after another** have an empty line between them (`\n\n`), so rows are of one table
+  only when nothing stands between them.
+
+`murtvi.parse.normalize.table_row` writes a row and `is_table_row` tells one.
 
 `Version`: `span` (`{from, to?}`, half-open, open-ended when `to` is absent), `status`
 (`live | repealed | voided | pending`, labels `status.*`), `cause` (`{type, dv?, by?, ruling?, from?}`

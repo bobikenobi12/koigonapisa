@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable
 
 _SPACE_RE = re.compile("[ \\t\\u00a0\\u2007\\u202f\\u2009\\u200a\\u3000]+")
 _DROP = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\ufeff\u2060"), None)
@@ -106,4 +107,19 @@ def normalize_inline(text: str) -> str:
     return " ".join(normalize_text(text).split())
 
 
-__all__ = ["normalize_inline", "normalize_text"]
+#: Between the cells of a row of a table inside a text ("Категория А | 50 | 80"). An empty cell
+#: is nothing between its bars: "А | | 80", at the line's edge "| 50 | 80" and "А | 50 |".
+CELL_BAR = " | "
+_BAR_RE = re.compile(r"(?:^| )\|(?= |$)")
+
+
+def table_row(cells: Iterable[str]) -> str:
+    """The cells as a line; it is the same after :func:`normalize_text`."""
+    return " ".join(CELL_BAR.join(cells).split())
+
+
+def is_table_row(line: str) -> bool:
+    return _BAR_RE.search(line) is not None
+
+
+__all__ = ["CELL_BAR", "is_table_row", "normalize_inline", "normalize_text", "table_row"]

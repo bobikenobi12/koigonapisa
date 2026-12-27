@@ -34,7 +34,7 @@ import httpx
 from lxml import etree
 from lxml import html as lhtml
 
-from murtvi.parse.normalize import normalize_inline, normalize_text
+from murtvi.parse.normalize import is_table_row, normalize_inline, normalize_text, table_row
 from murtvi.sources.fetcher import Fetched, Fetcher
 from murtvi.sources.xml import elems, first
 
@@ -217,8 +217,6 @@ def _element_lines(el: lhtml.HtmlElement) -> list[str]:
     return [t for piece in "".join(buf).split(_BR) if (t := normalize_text(piece))]
 
 
-#: Between the cells of a row of a table inside an article's text ("Категория А | 50 | 80").
-CELL_BAR = " | "
 #: a value of a table: a number, a rate, a dash, a word that stands for one
 _CELL_VALUE_RE = re.compile(
     r"(?:[\d\s.,/%–-]+|забранено|не|да)(?:\s*(?:лв\.|евро|на сто|km/h|км/ч))?"
@@ -246,7 +244,7 @@ def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
     values = [c for r in rows[1:] for c in r[1:]]
     if sum(bool(_CELL_VALUE_RE.fullmatch(c)) for c in values) < 0.8 * len(values):
         return None
-    return [CELL_BAR.join(r) for r in rows]
+    return [table_row(r) for r in rows]
 
 
 def material_lines(body: lhtml.HtmlElement) -> list[str]:
@@ -260,6 +258,8 @@ def material_lines(body: lhtml.HtmlElement) -> list[str]:
             at = next((x for x in reversed(lines) if _ANCHOR_RE.match(x)), "")
             if "риложени" in at or "РИЛОЖЕНИ" in at or (rows := _grid_rows(el)) is None:
                 continue
+            if lines and is_table_row(lines[-1]):
+                rows[0] = f"\n{rows[0]}"  # an empty line keeps two tables apart
             lines.extend(rows)
             done.update(el.iter())
         elif el.tag.lower() in _BLOCK_TAGS:
