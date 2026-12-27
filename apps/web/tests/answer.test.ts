@@ -6,7 +6,7 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import bg from "@/messages/bg.json";
-import { answerOf, dayHref, provisionText } from "@/lib/legal/answer";
+import { answerOf, dayHref, isText, provisionText } from "@/lib/legal/answer";
 import { checkCitation, type CheckVerdict, type CheckVerdictResult } from "@/lib/legal/check";
 import { resolveActName } from "@/lib/legal/citation";
 import { partMarker } from "@/lib/legal/path";
@@ -73,6 +73,10 @@ describe("the answer in a sentence", () => {
 });
 
 describe("the text of the answer", () => {
+  it("is only of a provision in force: a repeal has a day, not a text", () => {
+    expect((["ok", "ambiguous", "repealed", "ks-voided", "pending", "dangling", "absent", "act-repealed"] as const).filter(isText)).toEqual(["ok", "ambiguous"]);
+  });
+
   it("is the whole provision, its parts too, with the law's own markers", () => {
     const act = ds.acts.find((a) => a.units.some((u) => u.slug === "chl-5/al-2"))!;
     const r = checkCitation(ds, `чл. 5 от ${act.summary.short}`, "2024-01-01", ds.index.asOf);

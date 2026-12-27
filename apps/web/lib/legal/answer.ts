@@ -49,3 +49,6 @@ export const stateOfVerdict = (v: CheckVerdict): UiState => (v === "ok" ? "live"
 export function provisionText(r: Pick<CheckVerdictResult, "text" | "parts">): string {
   return [r.text, ...(r.parts ?? []).map((p) => `${p.marker} ${p.text}`)].filter(Boolean).join("\n");
 }
+
+/** Whether the version the check found is a text in force. After a repeal it is only the day of the repeal, and no text. */
+export const isText = (v: CheckVerdict): boolean => v === "ok" || v === "ambiguous";

@@ -131,7 +131,7 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
     // two texts under one number: we cannot say which one the decree means
     status: r.verdict === "ok" ? "ok" : r.verdict === "ambiguous" ? "unchecked" : r.finding && r.tier !== "signal" ? "defect" : "signal",
     outcome: { type: "verdict", verdict: r.verdict },
-    ...(r.version ? { version: r.version } : {}),
+    ...(r.version && isText(r.verdict) ? { version: r.version } : {}),
     ...(r.source ? { source: { role: r.source.role, dv: r.source.dv, ...(r.source.url ? { url: r.source.url } : {}) } } : {}),
     ...(theorem ? { theorem } : {}),
     certified: Boolean(theorem || r.finding),
@@ -224,7 +224,7 @@ export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, d
     let line = `• ${r.label}: ${outcomeLine(r.outcome, t, tc, lang)}`;
     if (r.outcome.type === "verdict") {
       if (r.version) line += `. ${versionLine(r.version, tc, lang)}`;
-      if (r.source) line += ` (${r.source.role === "version" ? t("versionSource") : t("actSource")} ${formatDv(r.source.dv, lang)}${r.source.url ? `, ${r.source.url}` : ""})`;
+      if (r.source) line += ` (${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang)}${r.source.url ? `, ${r.source.url}` : ""})`;
       if (r.theorem) line += ` [Lean: ${r.theorem.id}]`;
       if (r.findingUrl) line += ` ${r.findingUrl}`;
       for (const x of r.later) line += `; ${laterLine(x, t, tc, lang)}`;

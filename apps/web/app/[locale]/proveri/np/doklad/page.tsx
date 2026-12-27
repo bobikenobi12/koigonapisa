@@ -35,12 +35,12 @@ const PRINT_CSS = `
   .np-report h2 { font-size: 17px; }
   .np-report table { display: table; font-size: 12px; }
   .np-report thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
-  .np-report .font-mono { font-size: 9.5px; }
+  .np-report .font-mono { font-size: 8.5px; }
   .np-report tr { display: table-row !important; break-inside: avoid; }
   .np-report :is(td, th) { display: table-cell !important; padding: 6px 10px 6px 0 !important; border-bottom: 1px solid var(--rule) !important; }
   .np-report tbody :is(td, th)::before { content: none !important; }
-  .np-report tbody :is(td, th):nth-child(1) { width: 30%; }
-  .np-report tbody :is(td, th):nth-child(2) { width: 26%; }
+  .np-report tbody :is(td, th):nth-child(1) { width: 25%; }
+  .np-report tbody :is(td, th):nth-child(2) { width: 25%; }
   .np-keep { break-inside: avoid; }
 }
 `;

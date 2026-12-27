@@ -46,7 +46,7 @@ export function RowSource({ row: r, lang }: { row: ReportRow; lang: Lang }) {
       {r.version ? `${versionLine({ from: r.version.from, to: r.version.to }, tc, lang)}${r.source?.role === "version" ? ", " : ". "}` : null}
       {r.source ? (
         <>
-          {r.source.role === "version" ? t("versionSource") : t("actSource")}{" "}
+          {r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")}{" "}
           {r.source.url ? <TextLink href={r.source.url}>{formatDv(r.source.dv, lang)}</TextLink> : formatDv(r.source.dv, lang)}
         </>
       ) : null}

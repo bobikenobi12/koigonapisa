@@ -36,6 +36,7 @@ jobs:
           npm init -y >/dev/null && npm i -s playwright@1 @axe-core/playwright@4 >/dev/null && npx -y playwright install --with-deps chromium >/dev/null
           cat > shoot.mjs <<'JS'
           import { chromium } from "playwright";
+          import { existsSync, readFileSync } from "node:fs";
           import { AxeBuilder } from "@axe-core/playwright";
           const site = "http://localhost:3020";
           const at = (q, den) => `/proveri?${new URLSearchParams({ q, ...(den ? { den } : {}) })}`;
@@ -49,7 +50,24 @@ jobs:
           const typed = (t, api) => async (p) => { await p.goto(site + "/proveri", { waitUntil: "networkidle" }); if (api) await p.route("**/api/v1/check?*", api); await p.locator(q).fill(t); await p.keyboard.press("Enter"); await p.waitForTimeout(1200); };
           const link = async (p) => { await decree(mixed)(p); return p.url().split("#")[1]; };
           const never = () => {};
+          const data = "../data/export";
+          const acts = JSON.parse(readFileSync(`${data}/index.json`)).acts;
+          const say = (path) => path.map((s) => `${{ art: "чл.", para: "ал.", item: "т." }[s.t]} ${s.n}${s.s ? "абвгдежзийклмнопрстуфхцчшщъьюя"[s.s - 1] : ""}`).join(", ");
+          const found = {};
+          for (const a of acts) {
+            const file = `${data}/acts/${a.slug}.json`;
+            if (!existsSync(file)) continue;
+            const act = JSON.parse(readFileSync(file));
+            const zones = new Map();
+            for (const u of act.units ?? []) if (u.path.length === 1 && u.path[0].t === "sec" && u.path[0].zone) { const k = u.path[0].n + ":" + (u.path[0].s ?? 0); zones.set(k, [...(zones.get(k) ?? []), u.path[0].zone]); }
+            const two = [...zones].find(([k, z]) => k.endsWith(":0") && new Set(z).size > 1);
+            if (two && !found.ambiguous) found.ambiguous = `§ ${two[0].split(":")[0]} от ${a.short}`;
+            const f = (act.findings ?? []).find((f) => f.tgt.act === a.slug && f.tgt.path.length && f.tgt.path.every((s) => ["art", "para", "item"].includes(s.t)) && ["repealed", "dangling", "absent"].includes(f.kind));
+            if (f && !found[f.kind]) found[f.kind] = `${say(f.tgt.path)} от ${a.short}`;
+          }
+          console.log("FOUND", JSON.stringify(found));
           const states = {
+            ...Object.fromEntries(Object.entries(found).map(([k, v]) => [`a00-${k}`, open(at(v))])),
             "a01-start": open("/proveri"),
             "a02-ok": open(at("чл. 45 от ЗЗД")),
             "a03-ok-old": open(at("чл. 183, ал. 1 от ЗДвП", "2019-05-05")),
@@ -96,6 +114,7 @@ jobs:
           let n = 0;
           const context = (o) => browser.newContext({ locale: "bg-BG", reducedMotion: "reduce", extraHTTPHeaders: { "x-forwarded-for": `10.1.${n >> 8}.${n++ & 255}` }, ...o });
           for (const [name, run] of Object.entries(states)) {
+            if (!/^(a00|a06|a02|b02|b07|b14|c01)/.test(name)) continue;
             for (const [size, width, theme] of [["d", 1440, "light"], ["d", 1440, "dark"], ["p", 390, "light"], ["p", 390, "dark"], ["x", 320, "light"], ["t", 768, "light"]]) {
               const ctx = await context({ viewport: { width, height: size === "p" ? 844 : 900 }, colorScheme: theme, isMobile: width < 700, hasTouch: width < 700 });
               const page = await ctx.newPage();
@@ -108,8 +127,8 @@ jobs:
                 const w = await page.evaluate(() => document.documentElement.scrollWidth);
                 if (w > width) console.log("OVERFLOW", name, width, w);
                 if (size === "d" || size === "p") {
-                  const box = await page.locator("main").boundingBox();
                   await page.evaluate(() => scrollTo(0, 0));
+                  const box = await page.locator("main").boundingBox();
                   await page.screenshot({ path: `${name}-${size}-${theme}.jpg`, type: "jpeg", quality: 85, fullPage: true, clip: { x: 0, y: 0, width, height: Math.min(3600, Math.ceil(box.y + box.height)) } });
                   const axe = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
                   for (const v of axe.violations) console.log("AXE", name, size, theme, v.id, v.nodes.slice(0, 3).map((x) => x.target.join(" ") + " :: " + (x.any[0]?.message ?? "")).join(" || ").slice(0, 500));

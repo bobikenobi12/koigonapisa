@@ -178,7 +178,7 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
         </Field>
         <p className="mt-1 text-tiny text-ink-3">{t("limit", { count: text.length, max: MAX_DECREE_CHARS })}</p>
         <div role="status">{over ? <Notice tone="warning" className="mt-3">{t("tooLong", { count: text.length, max: MAX_DECREE_CHARS })}</Notice> : null}</div>
-        <div className="mt-5 grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,24rem)_auto] sm:gap-x-4">
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,24rem)_max-content] sm:gap-x-4">
           <Field label={t("dateLabel")} hint={!date && seen ? t("dateSeen", { date: formatDate(seen, lang) }) : t("dateHint")} error={wrongDay ? t("badDate") : undefined}>
             {(ids) => <DateInput {...ids} ref={day} name="date" value={date} onChange={(e) => setDate(e.target.value)} autoComplete="off" />}
           </Field>
