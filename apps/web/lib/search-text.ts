@@ -22,7 +22,7 @@ const LAT = /[a-z]/i;
 // Longest first: the Bulgarian streamlined system (2009) read backwards, plus the usual informal
 // spellings („dvijenie“, „4“ for ч, „6“ for ш, „w“ for в, „q“ for я).
 const DIGRAPHS: [string, string][] = [
-  ["sht", "щ"], ["sh", "ш"], ["ch", "ч"], ["zh", "ж"], ["ts", "ц"], ["tz", "ц"], ["yu", "ю"], ["ju", "ю"], ["iu", "ю"],
+  ["sht", "щ"], ["6t", "щ"], ["sh", "ш"], ["ch", "ч"], ["zh", "ж"], ["ts", "ц"], ["tz", "ц"], ["yu", "ю"], ["ju", "ю"], ["iu", "ю"],
   ["ya", "я"], ["ja", "я"], ["ia", "я"], ["yo", "йо"], ["kh", "х"],
 ];
 const SINGLE: Record<string, string> = {
@@ -42,7 +42,10 @@ function translitWord(w: string): string {
     }
     const c = w[i]!;
     // „y“ before a vowel or at the start is й („yordan“), otherwise ъ („pytya“).
-    if (c === "y") out += i === 0 || /[aeiou]/.test(w[i + 1] ?? "") ? "й" : "ъ";
+    if (c === "y") out += i === 0 || /[aeiou]/.test(w[i + 1] ?? "") || /[aeou]/.test(w[i - 1] ?? "") ? "й" : "ъ";
+    // „4“ and „6“ inside a word are ч and ш („samora4no zave6tanie“).
+    else if (c === "4") out += "ч";
+    else if (c === "6") out += "ш";
     else out += SINGLE[c] ?? c;
     i++;
   }
@@ -61,7 +64,7 @@ export function toCyrillic(q: string): string {
     if (!LAT.test(lower)) return w;
     const num = /^(\d+)([a-z]{1,3})(\d*)$/.exec(lower);
     if (num) return num[1] + translitWord(num[2]!) + num[3];
-    if (/\d/.test(lower)) return w;
+    if (/\d/.test(lower) && !/^[a-z46]*(?:[a-z][46]|[46][a-z])[a-z46]*[a-z]$/.test(lower)) return w;
     return translitWord(lower);
   });
 }
@@ -127,4 +130,24 @@ export function stem(word: string): string {
   if (w.length > 4 && ends("ен")) w = w.slice(0, -2) + "н";
   if (w.length > 5 && w[w.length - 2] === "ъ") w = w.slice(0, -2) + w[w.length - 1];
   return w;
+}
+
+const FAMILY = /(?:аван|яван|ават|яват|ван|ват|ени|ани|яни|ав|яв|ат|ят|ан|ян|ал|ял|ил|ащ|ящ|ещ|ам|ям|им|ем|и|н|в)$/u;
+
+/**
+ * What a verb, its participles and its nouns share, from their stems: „превиши“, „превишава“,
+ * „превишена“, „превишаване“ → „превиш“. Coarser than {@link stem}: used at a lower weight.
+ */
+export function family(stemmed: string): string {
+  const m = FAMILY.exec(stemmed);
+  if (!m) return stemmed;
+  const left = stemmed.length - m[0].length;
+  return left >= 5 || (left === 4 && m[0].length >= 2) ? stemmed.slice(0, left) : stemmed;
+}
+
+export const WORD = /[\p{L}\d]+/gu;
+
+/** The terms of a text: its words, folded and stemmed (single letters dropped). */
+export function terms(text: string): string[] {
+  return (fold(text).match(WORD) ?? []).filter((t) => t.length > 1 || /\d/.test(t)).map(stem);
 }
