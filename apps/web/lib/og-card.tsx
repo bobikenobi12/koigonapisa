@@ -19,6 +19,7 @@ import { ImageResponse } from "next/og";
 import bg from "../messages/bg.json";
 import { findRepoRoot, getFinding, getIndex } from "./data";
 import { SITE_URL, formatDate, formatDv } from "./format";
+import { logoSvg } from "./logo";
 import { SITE_NAME } from "./meta";
 import { plainFinding } from "./plain";
 import { TIER_LABEL } from "./trust";
@@ -50,7 +51,7 @@ function loadFonts() {
   return fonts;
 }
 
-const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><path d="M11 6 H6.5 V26 H11" stroke="${C.textPrimary}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6 H25.5 V26 H21" stroke="${C.textPrimary}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.9" fill="${C.textPrimary}"/></svg>`;
+const MARK = logoSvg(C.textPrimary, "#ff7a6e");
 
 /** The tier dot, drawn as on the site: proven solid, probable haloed, signal a ring. */
 function TierDot({ tier }: { tier: Tier }) {
