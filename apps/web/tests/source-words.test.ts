@@ -14,6 +14,7 @@ describe("the export's Bulgarian sentences on a page", () => {
   it("one full stop after „г.“, no „seed“, dates as people write them", () => {
     expect(sourceWords("отменена с ДВ, бр. 84 от 2023 г.. Препратката е неработеща.", "bg")).toBe("отменена с ДВ, бр. 84 от 2023 г. Препратката е неработеща.");
     expect(sourceWords("консолидиран текст (Министерство на правосъдието, seed), не от ДВ", "bg")).toBe("консолидиран текст (Министерство на правосъдието), не от ДВ");
+    expect(sourceWords("(по бележка в seed текста)", "bg")).toBe("(по бележка в консолидирания текст)");
     expect(sourceWords("в сила от 2016-01-01: „схеми…“", "bg")).toBe("в сила от 01.01.2016: „схеми…“");
   });
 

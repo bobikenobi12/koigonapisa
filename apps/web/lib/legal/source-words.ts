@@ -20,6 +20,7 @@ export function sourceWords(text: string, lang: Lang): string {
   return text
     .replace(CHANGE, (_m, _colon: string, type: string) => `: ${causeLabel(type as Parameters<typeof causeLabel>[0], "bg")}, `)
     .replace(/, seed\)/g, ")")
+    .replace(/в seed текста/g, "в консолидирания текст")
     .replace(/(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-])/g, (d) => formatDate(d, "bg"))
     .replace(/(?<=\sг)\.\.(?!\.)/g, ".");
 }
