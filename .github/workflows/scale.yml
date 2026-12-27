@@ -92,6 +92,19 @@ on:
         description: "sample: probable | finer | signal; dossiers: all | automatic | curated | unreviewed"
         required: false
         default: ""
+      only:
+        description: "pre2003: census ids or short names, comma-separated (default: every law before 2003)"
+        required: false
+        default: ""
+      ocr:
+        description: "pre2003: read scans with OCR"
+        required: false
+        type: boolean
+        default: false
+      show:
+        description: "pre2003: YEAR-NUMBER[:REGEX] …: print an issue's acts and lines, nothing else"
+        required: false
+        default: ""
       publish:
         description: "Publish the certified export as a release asset and push data/export.json to <ref>"
         required: false
