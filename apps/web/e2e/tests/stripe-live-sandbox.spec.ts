@@ -545,6 +545,13 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
   const bad = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: sub!.customer as string });
   await api().subscriptions.update(sub!.id, { default_payment_method: bad.id });
   await api().subscriptions.update(sub!.id, { billing_cycle_anchor: { type: "now" }, proration_behavior: "none", payment_behavior: "allow_incomplete" });
+  const list = async () => (await api().invoices.list({ subscription: sub!.id })).data;
+  await expect.poll(async () => (await list()).length, { ...LONG, message: "the next month's invoice" }).toBe(2);
+  const next = (await list()).find((i) => i.status === "draft" || i.status === "open");
+  console.log(`next month: ${(await list()).map((i) => `${i.billing_reason} ${i.status} due=${i.amount_due} attempts=${i.attempt_count}`).join("; ")}`);
+  // Stripe leaves a renewal's invoice as a draft for an hour before it charges: not here
+  if (next?.status === "draft") await api().invoices.finalizeInvoice(next.id!, { auto_advance: true });
+  if (next && !next.attempt_count) await api().invoices.pay(next.id!).catch((e: { code?: string }) => console.log(`next month refused: ${e.code}`));
   await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["past_due"]);
 
   await page.goto("/podkrepa/sprete");
