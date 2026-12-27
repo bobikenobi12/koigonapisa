@@ -56,11 +56,13 @@ jobs:
             "a04-problem": open(at("чл. 189е, ал. 13 от ЗДвП")),
             "a05-dangling": open(at("чл. 999 от ЗДвП", "2023-02-12")),
             "a06-repealed": open(at("чл. 157, ал. 8 от ЗДвП")),
-            "a07-long": open(at("чл. 26 от Наказателния кодекс")),
+            "a07-long": open(at("чл. 116 от Наказателния кодекс")),
             "a08-unparsed": open(at("глоба за скорост")),
             "a09-no-act": open(at("чл. 45")),
             "a10-uncovered": open(at("чл. 5 от Измисления закон")),
-            "a11-ambiguous": open(at("§ 1 от ЗДвП")),
+            "a11-ambiguous": open(at("§ 4 от ЗДвП")),
+            "a11b-ambiguous": open(at("§ 1 от ДОПК")),
+            "a11c-zone": open(at("§ 1 от ЗДвП")),
             "a12-before": open(at("чл. 45 от ЗЗД", "1950-01-01")),
             "a13-after": open(at("чл. 45 от ЗЗД", "2100-01-01")),
             "a14-bad-date": open(at("чл. 45 от ЗЗД", "2026-02-31")),
@@ -68,7 +70,7 @@ jobs:
             "a16-document": typed("Иван Измислен, ЕГН 8001010000, НП № 21-0906"),
             "a17-429": typed("чл. 45 от ЗЗД", fail(429, { "retry-after": "30" })),
             "a18-500": typed("чл. 45 от ЗЗД", fail(500)),
-            "a19-offline": typed("чл. 45 от ЗЗД", fail(0)),
+            "a19-offline": async (p) => { await open("/proveri")(p); await p.context().setOffline(true); await p.locator(q).fill("чл. 45 от ЗЗД"); await p.keyboard.press("Enter"); await p.waitForTimeout(1200); },
             "a20-pending": typed("чл. 45 от ЗЗД", never),
             "b01-start": open("/proveri/np"),
             "b02-mixed": decree(mixed),
@@ -76,10 +78,10 @@ jobs:
             "b04-stale": async (p) => { await decree(mixed)(p); await p.locator(text).fill(mixed + " Край."); await p.waitForTimeout(300); },
             "b05-today": decree("Нарушен е чл. 21, ал. 1 от ЗДвП."),
             "b06-long": decree(D().padEnd(25000, " а")),
-            "b07-none": decree("Тук няма нищо за проверка."),
+            "b07-none": async (p) => { await open("/proveri/np")(p); await p.locator(text).fill("Тук няма нищо за проверка."); await p.locator(go).click(); await p.waitForTimeout(1200); },
             "b08-empty": async (p) => { await open("/proveri/np")(p); await p.locator(go).click(); },
             "b09-429": async (p) => { await open("/proveri/np")(p); await p.route("**/api/v1/check-decree", fail(429, { "retry-after": "40" })); await p.locator(text).fill(mixed); await p.locator(go).click(); await p.waitForTimeout(700); },
-            "b10-offline": async (p) => { await open("/proveri/np")(p); await p.route("**/api/v1/check-decree", fail(0)); await p.locator(text).fill(mixed); await p.locator(go).click(); await p.waitForTimeout(700); },
+            "b10-offline": async (p) => { await open("/proveri/np")(p); await p.context().setOffline(true); await p.locator(text).fill(mixed); await p.locator(go).click(); await p.waitForTimeout(700); },
             "b11-pending": async (p) => { await open("/proveri/np")(p); await p.route("**/api/v1/check-decree", never); await p.locator(text).fill(mixed); await p.locator(go).click(); await p.waitForTimeout(700); },
             "b12-link": async (p) => { const h = await link(p); await p.goto(site + "/aktove"); await p.goto(`${site}/proveri/np#${h}`); await p.locator(row).first().waitFor(); },
             "b13-broken": open("/proveri/np#np=povredena"),
@@ -92,7 +94,7 @@ jobs:
           const browser = await chromium.launch();
           // each picture is a new visitor: the check's limit is per address
           let n = 0;
-          const context = (o) => browser.newContext({ reducedMotion: "reduce", extraHTTPHeaders: { "x-forwarded-for": `10.1.${n >> 8}.${n++ & 255}` }, ...o });
+          const context = (o) => browser.newContext({ locale: "bg-BG", reducedMotion: "reduce", extraHTTPHeaders: { "x-forwarded-for": `10.1.${n >> 8}.${n++ & 255}` }, ...o });
           for (const [name, run] of Object.entries(states)) {
             for (const [size, width, theme] of [["d", 1440, "light"], ["d", 1440, "dark"], ["p", 390, "light"], ["p", 390, "dark"], ["x", 320, "light"], ["t", 768, "light"]]) {
               const ctx = await context({ viewport: { width, height: size === "p" ? 844 : 900 }, colorScheme: theme, isMobile: width < 700, hasTouch: width < 700 });
@@ -139,5 +141,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: shots
-          path: shots/*
+          path: |
+            shots/sheet-*
+            shots/print-*.png
+            shots/log.txt
           retention-days: 5

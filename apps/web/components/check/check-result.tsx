@@ -16,7 +16,7 @@ import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
 import { ActName } from "@/components/ui/cite";
 import { formatDate, formatDv } from "@/lib/format";
-import { answerOf, dayHref, stateOfVerdict } from "@/lib/legal/answer";
+import { answerOf, dayHref, provisionText, stateOfVerdict } from "@/lib/legal/answer";
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { ZONE_LABEL } from "@/lib/legal/path";
@@ -28,7 +28,7 @@ import { Cite } from "./cite";
 export const checkHref = (q: string, day?: string) => `/proveri?${new URLSearchParams({ q, ...(day ? { den: day } : {}) })}`;
 
 /** Longer texts are cut here and end in a link to all of it: the answer stays on the first screen. */
-const TEXT_MAX = 700;
+const TEXT_MAX = 900;
 
 function cut(text: string): { text: string; whole: boolean } {
   if (text.length <= TEXT_MAX) return { text, whole: true };
@@ -104,7 +104,7 @@ export function CheckResultView({ result: r, lang, demo, acts, examples, day }: 
       const unknown = r.reason === "unknown-unit";
       const values = { act: r.act.short, label: r.label, from: formatDate(r.knownFrom, lang) };
       return (
-        <EmptyState icon="calendar" title={title} actions={<>{unknown ? null : <ButtonLink href={checkHref(r.label, r.knownFrom)}>{t("checkOn", { date: values.from })}</ButtonLink>}<TextLink look="action" href={r.href}>{t(unknown ? "openAct" : "openProvision")}</TextLink></>}>
+        <EmptyState icon="calendar" title={title} actions={<>{unknown ? null : <ButtonLink href={checkHref(r.label, r.knownFrom)}>{t("checkOn", { date: values.from })}</ButtonLink>}<TextLink look="action" href={r.href}>{t(unknown ? "openAct" : "openProvisionPlain")}</TextLink></>}>
           {t(unknown ? "unknownUnitDetail" : "beforeSeedDetail", values)}
         </EmptyState>
       );
@@ -125,7 +125,8 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
   const tb = checkTrustBoundary(r, lang);
   const place = dayHref(r);
   const placeWord = place.split("?")[0]!.split("/").length > 3 ? t("openProvision") : t("openAct");
-  const text = r.text ? cut(latinLookalikes(r.text)) : undefined;
+  const full = provisionText(r);
+  const text = full ? cut(latinLookalikes(full)) : undefined;
   const detail = r.verdict === "dangling" || r.verdict === "absent" || r.verdict === "ambiguous" ? t(`detail.${r.verdict}`, { date: a.values.date }) : null;
   return (
     <article data-verdict={r.verdict}>

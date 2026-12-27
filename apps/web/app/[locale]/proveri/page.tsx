@@ -31,8 +31,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 const COMMON = ["zdvp", "zzd", "gpk", "nk", "kt", "dopk", "apk", "zann"];
 const EXAMPLES: [act: string, unit: string][] = [["zzd", "чл. 45"], ["zdvp", "чл. 183, ал. 1"]];
 
-/** The list of every act we check stays on the server: the page offers a few and links to all. */
-const slim = (r: CheckResult): CheckResult => ("covered" in r ? { ...r, covered: r.covered.slice(0, 1) } : r);
+/** What the page does not show stays on the server: the list of every act, the end of a very long article. */
+function slim(r: CheckResult): CheckResult {
+  if ("covered" in r) return { ...r, covered: r.covered.slice(0, 1) };
+  if (r.type !== "verdict" || !r.parts) return r;
+  let length = r.text?.length ?? 0;
+  return { ...r, parts: r.parts.filter((p) => length < 1500 && (length += p.text.length)) };
+}
 
 /** One citation on one day. The answer to the address is drawn here, so it works without JavaScript and as a link. */
 export default async function CheckPage({ params, searchParams }: { params: Params; searchParams: Search }) {

@@ -44,3 +44,8 @@ export function dayHref(r: Pick<CheckVerdictResult, "verdict" | "finding" | "hre
 }
 
 export const stateOfVerdict = (v: CheckVerdict): UiState => (v === "ok" ? "live" : stateOfKind(v));
+
+/** The provision's text as the law sets it out: its own words, then each part on its own line. */
+export function provisionText(r: Pick<CheckVerdictResult, "text" | "parts">): string {
+  return [r.text, ...(r.parts ?? []).map((p) => `${p.marker} ${p.text}`)].filter(Boolean).join("\n");
+}

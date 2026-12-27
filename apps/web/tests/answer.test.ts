@@ -6,8 +6,10 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import bg from "@/messages/bg.json";
-import { answerOf, dayHref } from "@/lib/legal/answer";
+import { answerOf, dayHref, provisionText } from "@/lib/legal/answer";
 import { checkCitation, type CheckVerdict, type CheckVerdictResult } from "@/lib/legal/check";
+import { resolveActName } from "@/lib/legal/citation";
+import { partMarker } from "@/lib/legal/path";
 import { looksLikeDocument, MAX_CITATION_CHARS } from "@/lib/legal/document-guard";
 import { decreeQuestion } from "@/components/check/decree-question";
 import { readDecree } from "@/lib/legal/decree";
@@ -67,6 +69,25 @@ describe("the answer in a sentence", () => {
         for (const l of labels) expect(checkCitation(ds, l, undefined, ds.index.asOf).type, l).toBe("verdict");
       }
     }
+  });
+});
+
+describe("the text of the answer", () => {
+  it("is the whole provision, its parts too, with the law's own markers", () => {
+    const act = ds.acts.find((a) => a.units.some((u) => u.slug === "chl-5/al-2"))!;
+    const r = checkCitation(ds, `чл. 5 от ${act.summary.short}`, "2024-01-01", ds.index.asOf);
+    if (r.type !== "verdict") throw new Error(r.type);
+    expect(r.parts?.map((p) => p.marker).slice(0, 2)).toEqual(["(1)", "(2)"]);
+    expect(provisionText(r).split("\n").length).toBeGreaterThanOrEqual(2);
+    expect(provisionText({ text: "Наказва се водач, който:", parts: [{ marker: "1.", text: "спре;" }] })).toBe("Наказва се водач, който:\n1. спре;");
+    expect([partMarker({ t: "para", n: 2, s: 1 }), partMarker({ t: "item", n: 3 }), partMarker({ t: "letter", n: 2 })]).toEqual(["(2а)", "3.", "б)"]);
+  });
+});
+
+describe("an act named with the article", () => {
+  const acts = ["Наказателен кодекс", "Наказателно-процесуален кодекс", "Граждански процесуален кодекс", "Семеен кодекс", "Търговски закон", "Кодекс на труда", "Изборен кодекс", "Закон за задълженията и договорите"].map((title, i) => ({ slug: `a${i}`, short: `А${i}`, title }));
+  it("is the same act", () => {
+    for (const [said, slug] of [["Наказателния кодекс", "a0"], ["наказателният кодекс", "a0"], ["Наказателен кодекс", "a0"], ["Наказателно-процесуалния кодекс", "a1"], ["Гражданския процесуален кодекс", "a2"], ["Семейния кодекс", "a3"], ["Търговския закон", "a4"], ["Кодекса на труда", "a5"], ["Изборния кодекс", "a6"], ["Закона за задълженията и договорите", "a7"], ["Измисления закон", undefined]]) expect(resolveActName(said!, acts), said).toBe(slug);
   });
 });
 

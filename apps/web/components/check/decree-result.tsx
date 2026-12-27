@@ -43,7 +43,7 @@ export function RowSource({ row: r, lang }: { row: ReportRow; lang: Lang }) {
   if (!r.version && !r.source) return null;
   return (
     <>
-      {r.version ? `${versionLine({ from: r.version.from, to: r.version.to }, tc, lang)} ` : null}
+      {r.version ? `${versionLine({ from: r.version.from, to: r.version.to }, tc, lang)}${r.source?.role === "version" ? ", " : ". "}` : null}
       {r.source ? (
         <>
           {r.source.role === "version" ? t("versionSource") : t("actSource")}{" "}
@@ -63,7 +63,7 @@ export function UnreadList({ unread }: { unread: string[] }) {
       <h3 className="font-sans text-small">{t("unread", { count: unread.length })}</h3>
       <p className="mt-0.5 text-ink-2">{t("unreadDetail")}</p>
       <ul className="mt-1.5 grid grid-cols-1 gap-1 text-ink-2">
-        {unread.map((u, i) => <li key={`${i}-${u}`} className="break-words">„{u}“</li>)}
+        {unread.map((u, i) => <li key={`${i}-${u}`} className="break-words">„{u.replace(/[\s.,…]+$/u, "")}…“</li>)}
       </ul>
     </div>
   );

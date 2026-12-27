@@ -6,6 +6,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Field, Input } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/link";
@@ -156,9 +157,12 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
         <p>
           {t("coverage", { count: rep.covered })} <TextLink href={rep.coverageUrl.replace(/^https?:\/\/[^/]+/, "")}>{bare(rep.coverageUrl)}</TextLink>
         </p>
-        <p>{t("linkHolds")}</p>
-        <p className="font-mono text-code break-all">{bare(rep.permalink)}</p>
-        <p>{t("reportFooter")}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
+          <CopyButton text={rep.permalink}>{t("copyLink")}</CopyButton>
+          <span>{t("linkHolds")}</span>
+        </div>
+        {/* on paper the link has to be readable; on a screen it is twenty lines of noise */}
+        <p className="hidden font-mono text-code break-all print:block">{bare(rep.permalink)}</p>
       </footer>
     </article>
   );
