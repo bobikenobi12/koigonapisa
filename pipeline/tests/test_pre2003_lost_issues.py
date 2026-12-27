@@ -160,3 +160,12 @@ def test_a_form_title_after_an_annex_basis_is_no_act(registry: Registry) -> None
     (ref,) = extract_refs("съгласно чл. 346 ДФЕС", act="zop", src=parse_slug("chl-1"),
                           registry=registry)  # fmt: skip
     assert ref.act == "unresolved"
+
+
+def test_everywhere_reads_a_slash_with_and_without_its_space() -> None:
+    """ДВ бр. 41/2003, § 81 on ППЗЛОД, приложение № 3."""
+    got = _amended(
+        ["Чл. 7. Preis DM/Цени в ГМ за дивеч и Preis DM/ Цени в ГМ за услуга."],
+        "В чл. 7 навсякъде думите „Preis DM/ Цени в ГМ“ се заменят с „Preis EUR/Цени в евро“.",
+    )
+    assert got["chl-7"] == "Preis EUR/Цени в евро за дивеч и Preis EUR/Цени в евро за услуга."

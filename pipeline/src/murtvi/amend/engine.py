@@ -2013,6 +2013,13 @@ class ActState:
             self._delete_sentence(op, change, step)
             return
         assert needle is not None
+        if op.everywhere and op.kind == "replace-words" and re.search(r"\w\s*/\s*\w", needle):
+            # "Навсякъде в образеца думите „Preis DM/ Цени в ГМ“ се заменят с …" (ДВ бр.
+            # 41/2003, § 81 on ППЗЛОД, приложение № 3): one of its two tables has
+            # „Preis DM/Цени в ГМ“; the space beside a slash tells no two wordings apart
+            loose = re.compile(r"\s*/\s*".join(re.escape(x) for x in re.split(r"\s*/\s*", needle)))
+            for n in scope:
+                n.text = loose.sub(lambda _m, w=needle: w, n.text)  # type: ignore[misc]
         # one occurrence once, though two targets reach it (ЗВЕРБ § 37, т. 16 named ЗДДС чл.
         # 152, ал. 5, т. 1 twice: its lead-in and the point)
         hits = list({(n.slug, i): (n, i) for n, i in self._occurrences(scope, needle, op)}.values())
