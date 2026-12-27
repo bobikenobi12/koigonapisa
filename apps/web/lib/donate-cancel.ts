@@ -8,7 +8,7 @@ import { SITE_URL } from "./format";
 import { mailConfigured, sendMail } from "./lawyer-transport";
 import { lawyerSecret, seal, unseal } from "./seal";
 import { PURPOSE } from "./stripe-donate";
-import { cardEnabled } from "./support";
+import { stripeSecret } from "./support";
 
 /**
  * Stopping a monthly donation on the site itself, without Stripe's hosted portal (owner's
@@ -39,9 +39,12 @@ export function cancelSecret(env: NodeJS.ProcessEnv = process.env): string | und
   return own.length >= 32 ? own : lawyerSecret(env);
 }
 
-/** Whether the „stop“ link and its API exist: the card form is on, mail is set up, a secret is set. */
-export function cancelEnabled(now: Date = new Date()): boolean {
-  return cardEnabled(now) && mailConfigured() && Boolean(cancelSecret());
+/**
+ * Whether the „stop“ link and its API exist: Stripe's secret key, mail and a secret are set. Not
+ * whether the card form is on: Stripe keeps charging monthly donors after the form is taken down.
+ */
+export function cancelEnabled(): boolean {
+  return stripeSecret() !== null && mailConfigured() && Boolean(cancelSecret());
 }
 
 type Token = { s: string[] };
@@ -103,7 +106,13 @@ export async function sendCancelLink(stripe: Stripe, email: string, now = Date.n
   if (sentAt.size > 10_000) sentAt.clear();
   sentAt.set(key, now);
   const token = seal({ s: ids } satisfies Token, "donate-cancel", secret, CANCEL_TTL_MS, now);
-  await sendMail(cancelMail(email, cancelUrl(token)));
+  try {
+    await sendMail(cancelMail(email, cancelUrl(token)));
+  } catch (e) {
+    // Nothing went out: asking again must not wait.
+    sentAt.delete(key);
+    throw e;
+  }
   return "sent";
 }
 
@@ -118,8 +127,10 @@ export function readCancelToken(token: unknown, now = Date.now()): string[] | nu
 
 /**
  * Cancels, at the end of the paid month, each subscription named in the token that is still one
- * of ours and still live. "token" when the link is not ours or has expired; "done" otherwise
- * (also when there was nothing left to stop: the link was used before).
+ * of ours and still live. One with a failed payment ends at once: there is no paid month, and only
+ * that makes Stripe stop retrying the open invoice (docs.stripe.com/billing/subscriptions/cancel).
+ * "token" when the link is not ours or has expired; "done" otherwise (also when there was nothing
+ * left to stop: the link was used before).
  */
 export async function cancelByToken(stripe: Stripe, token: unknown, now = Date.now()): Promise<"done" | "token"> {
   const ids = readCancelToken(token, now);
@@ -127,6 +138,10 @@ export async function cancelByToken(stripe: Stripe, token: unknown, now = Date.n
   for (const id of ids) {
     const sub = await stripe.subscriptions.retrieve(id);
     if (!live(sub)) continue;
+    if (sub.status === "past_due" || sub.status === "unpaid") {
+      await stripe.subscriptions.cancel(id);
+      continue;
+    }
     await stripe.subscriptions.update(id, { cancel_at_period_end: true, metadata: { purpose: PURPOSE, stopped: "on-site" } });
   }
   return "done";

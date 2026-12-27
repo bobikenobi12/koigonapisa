@@ -345,7 +345,10 @@ freely. On submit Stripe checks the fields, then `POST /api/donate/intent` creat
 (once) or a Customer and an incomplete Subscription priced inline against the product
 `koigonapisa-donation-monthly` (monthly), and the browser confirms it with `redirect: "if_required"`.
 Success shows inline („Благодарим ви.“); 3-D Secure or a redirect-based method returns to
-`/podkrepa/blagodarim?redirect_status=…`. Card data never reaches our server (PCI SAQ-A). The API
+`/podkrepa/blagodarim`, which asks Stripe about the payment in its address (never trusting
+`redirect_status`) and without one goes back to `/podkrepa`. When the outcome is unknown (connection lost,
+3-D Secure interrupted) the form asks Stripe, and if it still cannot tell says so; the button then
+only checks that payment and starts no new one (`lib/donate-outcome.ts`). Card data never reaches our server (PCI SAQ-A). The API
 checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
 logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
 „Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
@@ -357,7 +360,8 @@ address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, o
 some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
 sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
 subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
-at the end of the paid month. Shown only with the card form on, SES set up and a secret.
+at the end of the paid month (at once when the last payment failed, so Stripe stops retrying it).
+Needs the Stripe secret key, SES and a secret, not the card form: it keeps working after the form is taken down.
 
 ## Redirects
 

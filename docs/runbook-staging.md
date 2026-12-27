@@ -43,6 +43,8 @@ and Prices. Optional webhook: in the Stripe dashboard, an endpoint
 4242 4242 4242 4242 (any future date, any CVC); 4000 0027 6000 3184 asks for 3-D Secure.
 
 To take the form down: `az containerapp update -g koigonapisa -n <app> --remove-env-vars STRIPE_PUBLISHABLE_KEY`.
+Keep `STRIPE_SECRET_KEY`, the mail settings and the cancel secret: monthly donors stop their donations
+with them on `/podkrepa/sprete`, which works without the form. Stripe charges them until they do.
 
 ## The deploy (`.github/workflows/deploy-azure.yml`)
 

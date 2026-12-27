@@ -34,13 +34,21 @@ interface StripeKeys {
   live: boolean;
 }
 
+/**
+ * The secret key alone, when set and well-formed. Enough to stop a monthly donation and to read the
+ * webhook: both must keep working after the card form is taken down (its publishable key removed).
+ */
+export function stripeSecret(): string | null {
+  const secret = (process.env.STRIPE_SECRET_KEY ?? "").trim();
+  return /^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(secret) ? secret : null;
+}
+
 /** Both Stripe keys, when set, well-formed and of the same mode; otherwise null. Never logged. */
 export function stripeKeys(): StripeKeys | null {
-  const secret = (process.env.STRIPE_SECRET_KEY ?? "").trim();
+  const secret = stripeSecret();
   const publishable = (process.env.STRIPE_PUBLISHABLE_KEY ?? "").trim();
-  const s = /^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.exec(secret);
   const p = /^pk_(test|live)_[A-Za-z0-9]+$/.exec(publishable);
-  if (!s || !p || s[2] !== p[1]) return null;
+  if (!secret || !p || secret.split("_")[1] !== p[1]) return null;
   return { secret, publishable, live: p[1] === "live" };
 }
 

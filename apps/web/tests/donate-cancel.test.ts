@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
   mail: true,
   pending: [] as Promise<unknown>[],
   fail: false,
+  mailFail: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -21,7 +22,10 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: (fn: () => unknown) => void h.pending.push(Promise.resolve().then(fn)) }));
 vi.mock("@/lib/lawyer-transport", () => ({
   mailConfigured: () => h.mail,
-  sendMail: async (m: { to: string[]; subject: string; text: string }) => void h.mails.push(m),
+  sendMail: async (m: { to: string[]; subject: string; text: string }) => {
+    if (h.mailFail) throw new Error("ses");
+    h.mails.push(m);
+  },
 }));
 vi.mock("stripe", () => {
   class StripeError extends Error {
@@ -49,6 +53,11 @@ vi.mock("stripe", () => {
       update: async (id: string, params: { cancel_at_period_end?: boolean }) => {
         h.calls.push({ op: "subs.update", arg: id, params });
         Object.assign(h.subs[id]!, params);
+        return h.subs[id];
+      },
+      cancel: async (id: string) => {
+        h.calls.push({ op: "subs.cancel", arg: id });
+        h.subs[id]!.status = "canceled";
         return h.subs[id];
       },
     };
@@ -91,6 +100,7 @@ beforeEach(async () => {
   h.mails.length = 0;
   h.mail = true;
   h.fail = false;
+  h.mailFail = false;
   h.customers = {
     "ivan@example.bg": [
       { id: "cus_a", metadata: ours },
@@ -116,12 +126,11 @@ afterEach(() => {
 });
 
 describe("stopping a monthly donation: asking for the link", () => {
-  it("is off without the card form, mail or a secret, and calls nobody", async () => {
+  it("is off without the Stripe secret key, mail or a secret, and calls nobody", async () => {
     const { cancelEnabled } = await import("@/lib/donate-cancel");
     expect(cancelEnabled()).toBe(true);
     for (const off of [
       () => vi.stubEnv("STRIPE_SECRET_KEY", ""),
-      () => vi.stubEnv("SUPPORT_STRIPE_FROM", "2999-01-01"),
       () => vi.stubEnv("DONATE_CANCEL_SECRET", "short"),
       () => (h.mail = false),
     ]) {
@@ -130,7 +139,6 @@ describe("stopping a monthly donation: asking for the link", () => {
       expect((await ask({ email: "ivan@example.bg" })).status).toBe(404);
       expect((await confirm("x")).status).toBe(404);
       vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_placeholder");
-      vi.stubEnv("SUPPORT_STRIPE_FROM", "");
       vi.stubEnv("DONATE_CANCEL_SECRET", SECRET);
       h.mail = true;
     }
@@ -139,6 +147,37 @@ describe("stopping a monthly donation: asking for the link", () => {
     vi.stubEnv("DONATE_CANCEL_SECRET", "");
     vi.stubEnv("LAWYER_SECRET", "l".repeat(40));
     expect(cancelEnabled()).toBe(true);
+  });
+
+  it("keeps working after the card form is taken down, whichever way", async () => {
+    const { cardEnabled } = await import("@/lib/support");
+    const { resetCancelThrottle } = await import("@/lib/donate-cancel");
+    for (const takeDown of [
+      () => vi.stubEnv("STRIPE_PUBLISHABLE_KEY", ""), // what docs/runbook-staging.md does
+      () => vi.stubEnv("SUPPORT_STRIPE_FROM", "2999-01-01"),
+    ]) {
+      takeDown();
+      expect(cardEnabled()).toBe(false);
+      h.mails.length = 0;
+      h.calls.length = 0;
+      h.subs.sub_live!.cancel_at_period_end = false;
+      resetCancelThrottle();
+      expect((await ask({ email: "ivan@example.bg" })).status).toBe(202);
+      expect(h.mails).toHaveLength(1);
+      expect((await confirm(tokenOf(h.mails[0]!.text))).status).toBe(200);
+      expect(h.subs.sub_live!.cancel_at_period_end).toBe(true);
+      vi.stubEnv("STRIPE_PUBLISHABLE_KEY", "pk_test_placeholder");
+    }
+  });
+
+  it("lets the address ask again at once when the mail did not go out", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    h.mailFail = true;
+    await ask({ email: "ivan@example.bg" });
+    expect(h.mails).toEqual([]);
+    h.mailFail = false;
+    await ask({ email: "ivan@example.bg" });
+    expect(h.mails).toHaveLength(1);
   });
 
   it("refuses other origins and bad addresses", async () => {
@@ -219,6 +258,13 @@ describe("stopping a monthly donation: using the link", () => {
     h.calls.length = 0;
     expect((await confirm(token)).status).toBe(200);
     expect(h.calls.filter((c) => c.op === "subs.update")).toEqual([]);
+  });
+
+  it("ends a donation with a failed payment at once, so its open invoice is not retried", async () => {
+    h.subs.sub_live!.status = "past_due";
+    const token = seal({ s: ["sub_live"] }, "donate-cancel", SECRET, 60_000);
+    expect((await confirm(token)).status).toBe(200);
+    expect(h.calls.map((c) => c.op)).toEqual(["subs.get", "subs.cancel"]);
   });
 
   it("never touches a subscription that is not a donation of ours, even when a valid token names it", async () => {
