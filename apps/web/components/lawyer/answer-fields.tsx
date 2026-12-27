@@ -14,7 +14,7 @@ import type { LawyerValues } from "@/lib/lawyer-draft";
 import { LawyerField, useFieldMessage } from "./form-parts";
 
 /** Digits are shown only where there is a keyboard: a mouse or a trackpad. */
-export const KEY_HINT = "hidden [@media(hover:hover)_and_(pointer:fine)]:inline-block";
+export const KEY_HINT = "hidden sm:[@media(hover:hover)_and_(pointer:fine)]:inline-block";
 
 /** „Къде е грешката ни?“: one reason, asked only after „Препратката работи“. `keys`: the digits that choose. */
 export function ReasonFields({ values, errors, keys = false }: { values: LawyerValues; errors: LawyerErrors; keys?: boolean }) {

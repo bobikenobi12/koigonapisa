@@ -46,21 +46,24 @@ test.describe("a signed-in lawyer", () => {
     await expect(page).toHaveURL(first);
   });
 
-  test("lawyers/phone: the undo bar never covers the three answers", async ({ page, context }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await signIn(context, "00000000e3");
-    await page.route("**/api/lawyer/answer", (r) => r.fulfill({ json: { status: "filed", id: "L-00000000e3" } }));
-    await firstProblem(page);
-    const first = page.url();
-    await page.locator("#verdict-unclear").click();
-    await expect(page).not.toHaveURL(first);
-    await expect(page.getByTestId("outbox")).toBeVisible();
-    const bar = (await page.getByTestId("outbox").boundingBox())!;
-    for (const id of ["confirm", "dispute", "unclear"]) {
-      const b = (await page.locator(`#verdict-${id}`).boundingBox())!;
-      expect(b.y >= bar.y + bar.height || b.y + b.height <= bar.y, id).toBe(true);
-    }
-  });
+  for (const [width, height, who] of [[390, 844, "00000000e3"], [320, 568, "00000000e4"]] as const)
+    test(`lawyers/phone-${width}: the undo bar never covers the three answers, and their words fit`, async ({ page, context }) => {
+      await page.setViewportSize({ width, height });
+      await signIn(context, who);
+      await page.route("**/api/lawyer/answer", (r) => r.fulfill({ json: { status: "filed", id: `L-${who}` } }));
+      await firstProblem(page);
+      const first = page.url();
+      await page.locator("#verdict-unclear").click();
+      await expect(page).not.toHaveURL(first);
+      await expect(page.getByTestId("outbox")).toBeVisible();
+      const bar = (await page.getByTestId("outbox").boundingBox())!;
+      for (const id of ["confirm", "dispute", "unclear"]) {
+        const b = (await page.locator(`#verdict-${id}`).boundingBox())!;
+        expect(b.y >= bar.y + bar.height || b.y + b.height <= bar.y, id).toBe(true);
+        expect(b.y + b.height, id).toBeLessThanOrEqual(height);
+        expect(await page.locator(`#verdict-${id}`).evaluate((e) => [e, ...e.children].every((x) => x.scrollWidth <= x.clientWidth || getComputedStyle(x).display === "inline")), id).toBe(true);
+      }
+    });
 });
 
 test("lawyers/account-reader: without the forum a reader is offered no profile, only the lawyers' way in", async ({ page }) => {

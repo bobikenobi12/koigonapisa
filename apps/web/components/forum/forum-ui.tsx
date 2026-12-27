@@ -18,9 +18,10 @@ export async function Byline({ author, created, now }: { author: Author; created
   const t = await getTranslations("forum");
   const age = ago(created, now);
   return (
-    <span>
+    <span className="inline-flex flex-wrap items-center gap-x-1.5">
       <span className="font-semibold text-ink">{author.id === "koigonapisa" ? t("site") : authorName(author)}</span>
-      {author.lawyer ? <> <Badge>{t("lawyer")}</Badge></> : null}, {t(`ago.${age.key}`, { n: age.n })}
+      {author.lawyer ? <Badge>{t("lawyer")}</Badge> : null}
+      <span>{t(`ago.${age.key}`, { n: age.n })}</span>
     </span>
   );
 }
@@ -64,7 +65,7 @@ export async function ThreadLine({ t: th, now, back, signedIn }: { t: ThreadSumm
     // an address we cannot read has no domain to show
   }
   return (
-    <li className="flex items-start justify-between gap-4">
+    <li className="flex items-start justify-between gap-x-4 gap-y-1 max-sm:flex-col">
       <div className="min-w-0">
         <p className="font-semibold break-words">
           {th.url ? <a href={th.url} rel="nofollow ugc noopener noreferrer" className="hover:underline">{th.title}</a> : <TextLink look="quiet" href={href}>{th.title}</TextLink>}
@@ -77,7 +78,7 @@ export async function ThreadLine({ t: th, now, back, signedIn }: { t: ThreadSumm
         </Meta>
       </div>
       {signedIn ? (
-        <ForumForm action={upvote} className="shrink-0" variant="quiet" size="sm" icon="up" label={t("upvote")} name={`${t("upvote")}: ${th.title}`} busy={t("posting")}><Of thread={th.id} back={back} /></ForumForm>
+        <ForumForm action={upvote} className="shrink-0 max-sm:-ml-2.5" variant="quiet" size="sm" icon="up" label={t("upvote")} name={`${t("upvote")}: ${th.title}`} busy={t("posting")}><Of thread={th.id} back={back} /></ForumForm>
       ) : null}
     </li>
   );
@@ -87,7 +88,7 @@ export async function ReplyForm({ thread, problem, parent }: { thread: string; p
   const t = await getTranslations("forum");
   const id = `body-${parent ?? "new"}`;
   return (
-    <ForumForm action={submitReply} label={t(parent ? "reply" : "post")} busy={t("posting")} className="max-w-[42em]">
+    <ForumForm action={submitReply} label={t(parent ? "reply" : "post")} busy={t("posting")} className={parent ? "max-w-[42em] pb-3" : "max-w-[42em]"}>
       <input type="hidden" name="thread" value={thread} />
       {problem ? <input type="hidden" name="problem" value={problem} /> : null}
       {parent ? <input type="hidden" name="parent" value={parent} /> : null}
@@ -132,7 +133,7 @@ export async function PostTree({ nodes, thread, problem, now, back, viewer }: { 
         {gone ? <p className="text-ink-3">{p.deleted ? t("deleted") : t("hidden")}</p> : <Text body={p.body} />}
         {viewer && !p.deleted ? (
           <div className="mt-1 grid grid-cols-1 gap-1">
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="-ml-2.5 flex flex-wrap items-center gap-1">
               {gone || own ? null : (
                 <>
                   <ForumForm action={upvote} variant="quiet" size="sm" icon="up" label={t("upvote")} busy={t("posting")}><Of thread={thread.id} post={p.id} back={`${back}#${p.id}`} /></ForumForm>

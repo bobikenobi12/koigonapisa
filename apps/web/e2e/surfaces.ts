@@ -26,6 +26,8 @@ export interface Surface {
   local?: boolean;
   /** Only where the site is this narrow. */
   phone?: boolean;
+  /** Also photographed on the narrowest phone. */
+  narrow?: boolean;
   /** As printed. */
   print?: boolean;
   /** Without JavaScript. */
@@ -92,6 +94,11 @@ async function asLawyer(page: Page, d: SiteData, id: string) {
   await open(page, verify(d));
   await page.waitForTimeout(700);
 }
+/** „чл. 11, ал. 5 ЗДДФЛ“ of a provision that is no longer law. */
+const struck = (d: SiteData) => {
+  const [, art, al] = /^chl-([^/]+)(?:\/al-([^/]+))?/.exec(d.struck!.slug)!;
+  return `чл. ${art}${al ? `, ал. ${al}` : ""} ${d.act.short}`;
+};
 const outcome = (o: object) => async (page: Page) => page.goto(`/za-yuristi/vhod?k=${encodeURIComponent(sealed(o, "kep-result"))}`);
 const approval = (ref: string) => sealed({ id: "L-00000000d1", route: "advocate", name: "Анна Иванова Петрова", email: "anna@example.invalid", ref }, "approve");
 
@@ -165,7 +172,7 @@ export const SURFACES: Surface[] = [
   // --- the checks ---
   { id: "check-in-force", page: "proveri", what: "a citation in force today", reach: async (page, d) => { await open(page, "/proveri"); await check(page, citation(d)); await expect(page.locator(`main a[href^="${provision(d)}"]`).first()).toBeVisible(); } },
   { id: "check-absent", page: "proveri", what: "a citation of a provision there is not", reach: go((d) => `/proveri?q=${encodeURIComponent(`чл. 99999 ${d.provision.short}`)}`) },
-  { id: "check-struck", page: "proveri", what: "a citation of a repealed provision", when: (d) => d.struck !== null, reach: go((d) => `/proveri?q=${encodeURIComponent(`чл. ${/chl-(\d+)/.exec(d.struck!.slug)?.[1]} ${d.act.short}`)}`) },
+  { id: "check-struck", page: "proveri", what: "a citation of a repealed provision", when: (d) => d.struck !== null, reach: go((d) => `/proveri?q=${encodeURIComponent(`${struck(d)}`)}`) },
   { id: "check-waiting", page: "proveri", what: "a citation being checked", reach: async (page, d) => { await open(page, "/proveri"); await fault(page, api("/api/v1/check"), "slow"); await check(page, citation(d)); await page.waitForTimeout(300); } },
   { id: "check-failed", page: "proveri", what: "a citation the server failed to check", reach: async (page, d) => { await open(page, "/proveri"); await fault(page, api("/api/v1/check"), "500"); await check(page, citation(d)); await error(page); } },
   { id: "check-bad-day", page: "proveri", what: "a day that is not one", reach: async (page) => { await open(page, "/proveri"); await page.locator('main [name="den"]').fill("31.02.2020"); await page.locator('main [name="q"]').fill("чл. 5 ГПК"); await page.keyboard.press("Tab"); } },
@@ -175,7 +182,7 @@ export const SURFACES: Surface[] = [
   { id: "decree-empty", page: "proveri/np", what: "nothing pasted", reach: async (page) => { await open(page, "/proveri/np"); await page.locator('main form:has([name="text"]) button[type="submit"]').click(); } },
   { id: "decree-failed", page: "proveri/np", what: "a decree the server failed to check", reach: async (page, d) => { await fault(page, api("/api/v1/check-decree"), "500"); await decree(page, d); await error(page); } },
   { id: "decree-waiting", page: "proveri/np", what: "a decree being checked", reach: async (page, d) => { await fault(page, api("/api/v1/check-decree"), "slow"); await decree(page, d); await page.waitForTimeout(300); } },
-  { id: "decree-broken-link", page: "proveri/np", what: "a damaged link to a check", reach: (page) => open(page, "/proveri/np#d=nyama") },
+  { id: "decree-broken-link", page: "proveri/np", what: "a damaged link to a check", reach: (page) => open(page, "/proveri/np#np=nyama") },
   { id: "decree-nojs", page: "proveri/np", what: "the decree check without JavaScript", nojs: true, reach: go("/proveri/np") },
   { id: "report-full", page: "proveri/np/doklad", what: "the report of a check", reach: report },
   { id: "report-print", page: "proveri/np/doklad", what: "the report on paper", print: true, reach: report },
@@ -186,10 +193,10 @@ export const SURFACES: Surface[] = [
   { id: "verify-invalid", page: "za-yuristi/proverka/[id]", what: "a form with fields to put right", reach: async (page, d) => { await open(page, verify(d)); await page.locator('main [name="verdict"]').first().check({ force: true }); await page.locator('main form:has([name="verdict"]) button[type="submit"]').first().click(); await error(page); } },
   { id: "verify-sign", page: "za-yuristi/proverka/[id]", what: "the statement to sign", local: true, reach: async (page, d) => { await fillVerdict(page, d); await page.locator('main form:has([name="verdict"]) button[type="submit"]').first().click(); await expect(page.locator('main input[type="file"]')).toBeVisible(); } },
   { id: "verify-no-file", page: "za-yuristi/proverka/[id]", what: "the statement, sent without a file", local: true, reach: async (page, d) => { await fillVerdict(page, d); await page.locator('main form:has([name="verdict"]) button[type="submit"]').first().click(); await page.locator('main form:has(input[type="file"]) button[type="submit"]').click(); await page.waitForTimeout(500); } },
-  { id: "verify-quick", page: "za-yuristi/proverka/[id]", what: "a signed-in lawyer's three buttons", local: true, reach: (page, d) => asLawyer(page, d, "00000000c2") },
+  { id: "verify-quick", page: "za-yuristi/proverka/[id]", what: "a signed-in lawyer's three buttons", local: true, narrow: true, reach: (page, d) => asLawyer(page, d, "00000000c2") },
   { id: "verify-quick-no", page: "za-yuristi/proverka/[id]", what: "a signed-in lawyer's „no“, without a reason", local: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c3"); await page.locator("#verdict-dispute").click(); await page.locator('main form:has([name="reason"]) button[type="submit"]').click(); } },
-  { id: "verify-outbox", page: "za-yuristi/proverka/[id]", what: "the next problem, with the last answer still to be undone", local: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c4"); await page.route("**/api/lawyer/answer", (r) => r.fulfill({ json: { status: "filed", id: "L-00000000c4" } })); await page.locator("#verdict-confirm").click(); await expect(page.getByTestId("outbox").getByRole("button").first()).toBeVisible(); } },
-  { id: "verify-outbox-failed", page: "za-yuristi/proverka/[id]", what: "an answer that did not go out", local: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c5"); await page.route("**/api/lawyer/answer", (r) => r.fulfill({ status: 500, json: {} })); await page.locator("#verdict-confirm").click(); await expect(page.getByTestId("outbox").locator('[role="alert"]')).toBeVisible({ timeout: 30_000 }); } },
+  { id: "verify-outbox", page: "za-yuristi/proverka/[id]", what: "the next problem, with the last answer still to be undone", local: true, narrow: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c4"); await page.route("**/api/lawyer/answer", (r) => r.fulfill({ json: { status: "filed", id: "L-00000000c4" } })); await page.locator("#verdict-confirm").click(); await expect(page.getByTestId("outbox").getByRole("button").first()).toBeVisible(); } },
+  { id: "verify-outbox-failed", page: "za-yuristi/proverka/[id]", what: "an answer that did not go out", local: true, narrow: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c5"); await page.route("**/api/lawyer/answer", (r) => r.fulfill({ status: 500, json: {} })); await page.locator("#verdict-confirm").click(); await expect(page.getByTestId("outbox").locator('[role="alert"]')).toBeVisible({ timeout: 30_000 }); } },
   { id: "verify-nojs", page: "za-yuristi/proverka/[id]", what: "a problem to judge without JavaScript", nojs: true, reach: go(verify) },
   { id: "card-in", page: "za-yuristi/vhod", what: "a card accepted", local: true, reach: outcome({ status: "filed", id: "L-00000000d0" }) },
   { id: "card-pending", page: "za-yuristi/vhod", what: "a lawyer who waits for approval", local: true, reach: outcome({ status: "pending", mail: "sent", ref: "K-7F3A" }) },

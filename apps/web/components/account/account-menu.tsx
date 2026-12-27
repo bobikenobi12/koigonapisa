@@ -128,9 +128,8 @@ export function AccountMenu() {
       >
         <span>{letter ?? <Icon name="user" />}</span>
       </button>
-      <noscript>
-        <span role="note" data-testid="nojs-note" className="absolute right-4 top-full mt-0.5 bg-paper px-1 text-tiny text-ink-2">{t("nojs")}</span>
-      </noscript>
+      {/* a button that cannot open anything; the footer says why */}
+      <noscript><style>{".k-avatar{display:none}"}</style></noscript>
       <Dialog
         open={open}
         sheet
@@ -237,7 +236,7 @@ export function AccountMenu() {
                       </div>
                     )}
                   </Field>
-                  {view.name ? <div><Button size="sm" variant="quiet" stateLabel={t("waiting")} {...button("unname")} onClick={() => void act({ op: "name", name: "" }, "unname")}>{t("nameRemove")}</Button></div> : null}
+                  {view.name ? <div className="-ml-2.5"><Button size="sm" variant="quiet" stateLabel={t("waiting")} {...button("unname")} onClick={() => void act({ op: "name", name: "" }, "unname")}>{t("nameRemove")}</Button></div> : null}
                 </form>
               ) : null}
 

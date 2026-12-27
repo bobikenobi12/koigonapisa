@@ -142,8 +142,8 @@ select.k-input { appearance: none; padding-right: 2.25rem; text-overflow: ellips
 /* ── The red pencil ── */
 .k-stamp { display: inline-block; max-width: 100%; padding: 0.3125rem 0.625rem; border: 2px solid var(--red); border-radius: var(--radius-md); color: var(--red); font: 650 var(--text-small) / 1.25 var(--font-sans); rotate: -1.2deg; }
 .k-stamp--grey { border-color: var(--ink-2); color: var(--ink-2); }
-.k-ring { position: relative; display: inline-block; padding: 0.02em 0.28em; margin-inline: 0.22em; font-weight: 600; color: var(--red); white-space: nowrap; }
-.k-ring > svg { position: absolute; inset: -0.3em -0.3em -0.34em; width: calc(100% + 0.6em); height: calc(100% + 0.64em); overflow: visible; pointer-events: none; }
+.k-ring { position: relative; padding: 0.02em 0.28em; margin-inline: 0.22em; font-weight: 600; color: var(--red); white-space: nowrap; }
+.k-ring > svg { position: absolute; inset: -0.42em -0.3em -0.46em; width: calc(100% + 0.6em); height: calc(100% + 0.88em); overflow: visible; pointer-events: none; }
 .k-ring path { fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .k-ring--long { display: inline; padding: 0; margin: 0; white-space: normal; text-decoration: underline wavy var(--red) 1.6px; text-underline-offset: 0.26em; }
 .k-strike { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
@@ -217,6 +217,7 @@ a.k-bar:hover > span:first-child { text-decoration: underline; text-underline-of
 
 /* ── Notices ── */
 .k-note { display: flex; gap: 0.625rem; align-items: flex-start; padding: 0.75rem 0.875rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--sheet); }
+noscript > .k-note { margin-bottom: 1.25rem; }
 .k-note > .k-i { margin-top: 0.1875rem; width: 1.25rem; height: 1.25rem; }
 /* one line and a button: the sign and the first line of the text stand at the middle of the button */
 .k-note--act > .k-i { margin-top: 0.5rem; }
@@ -550,11 +551,14 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
   .k-foot li a, :is(.k-blank, .k-sec__head) .k-link--action { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .k-toast { padding-block: 0.25rem; }
   .k-toast button { min-height: 2.75rem; padding-inline: 0.5rem; }
+  /* a field's own button fills its end */
+  .k-field:not(.k-field--big):has(> .k-btn) { padding-right: 0; }
+  .k-field:not(.k-field--big) > .k-btn { margin: -1px -1px -1px 0; border-start-start-radius: 0; border-end-start-radius: 0; }
   .k-chip--value > a { width: 2.75rem; height: 2.75rem; margin-block: -1px; }
 }
 
 @media print {
-  .k-bar-top, .k-foot, .k-toasts, .k-pages, .k-insp, .k-going, .k-btn, .k-icon-btn, main form { display: none; }
+  .k-bar-top, .k-foot, .k-toasts, .k-pages, .k-insp, .k-going, .k-btn, .k-icon-btn, .k-tabs, .k-seg, main form { display: none !important; }
   .wrap { max-width: none; padding-inline: 0; }
   h1 { font-size: 1.625rem; }
   h1, h2, h3, .k-sec__head { break-after: avoid; }

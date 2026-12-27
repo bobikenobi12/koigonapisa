@@ -200,9 +200,9 @@ export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, min
         ref={dock}
         role="group"
         aria-labelledby="answer"
-        className={picking ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-bar max-sm:grid-cols-3 max-sm:border-t max-sm:border-ink max-sm:bg-paper max-sm:px-3 max-sm:pt-2.5 max-sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]"}
+        className={picking ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-bar max-sm:grid-cols-3 max-[23.75rem]:grid-cols-2 max-[23.75rem]:[&>:last-child]:col-span-2 max-sm:border-t max-sm:border-ink max-sm:bg-paper max-sm:px-3 max-sm:pt-2.5 max-sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]"}
       >
-        {picking ? null : <p aria-hidden="true" className="col-span-3 text-center text-small text-ink-2 sm:hidden">{t("question")}</p>}
+        {picking ? null : <p aria-hidden="true" className="col-span-full text-center text-small text-ink-2 sm:hidden">{t("question")}</p>}
         {LAWYER_VERDICTS.map((v, i) => (
           <Button
             key={v}
@@ -231,7 +231,7 @@ export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, min
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-rule pt-2">
         {/* fetched ahead, so the next problem is there at the tap */}
         <Link href={next} prefetch className="inline-flex min-h-11 items-center font-semibold text-blue hover:underline">{t("skip")}</Link>
-        <div className="hidden text-small [@media(hover:hover)_and_(pointer:fine)]:block">
+        <div className="hidden text-small sm:[@media(hover:hover)_and_(pointer:fine)]:block">
           <Checkbox
             checked={!keysOff}
             onChange={(e) => {

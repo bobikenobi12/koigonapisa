@@ -22,6 +22,8 @@ eachSurface(
   async ({ page, site }, s) => {
     test.skip(Boolean(s.phone) && !test.info().project.use.isMobile, "only on a phone");
     await s.reach(page, site);
+    // a link half under the bar at the top is not a small one: read the page from its beginning
+    await page.evaluate(() => document.querySelector("dialog[open]") ?? scrollTo(0, 0));
     expect([...(await violations(page)), ...(await darkViolations(page))]).toEqual([]);
   },
   // axe is a script itself: the same markup is read above with JavaScript on

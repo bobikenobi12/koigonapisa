@@ -13,7 +13,7 @@ import { SURFACES } from "../surfaces.ts";
  * Pictures to look at while a page is being built (.github/workflows/preview.yml): JPEG, 1440 px light and
  * 390 px dark, the whole page. E2E_SHOTS says of what: ids of routes.ts and surfaces.ts and addresses, by
  * spaces, nothing for everything; `swap` turns the themes round, `press` also takes the pictures of
- * public/press. Nothing is compared: that is visual.spec.ts.
+ * public/press (alone, or with `swap` beside everything). Nothing is compared: that is visual.spec.ts.
  */
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.out/shots");
 const MAX_HEIGHT = 8000;
@@ -22,11 +22,12 @@ const words = (process.env.E2E_SHOTS ?? "").split(/\s+/).filter(Boolean);
 const swap = words.includes("swap");
 const press = words.includes("press");
 const asked = words.filter((w) => w !== "swap" && w !== "press");
-const all = !asked.length && !press;
+const all = !asked.length && (!press || swap);
 const LOOKS = [
   ["1440", { width: 1440, height: 900 }, swap ? "dark" : "light"],
   ["390", { width: 390, height: 844 }, swap ? "light" : "dark"],
 ] as const;
+const NARROW = ["320", { width: 320, height: 568 }, swap ? "light" : "dark"] as const;
 const unknown = asked.filter((a) => !a.startsWith("/") && !ROUTES.some((r) => r.id === a) && !SURFACES.some((s) => s.id === a));
 /** „/komisii?str=2“ → „komisii-str-2“ */
 const nameOf = (address: string) => encodeURI(address).replace(/%[\dA-F]{2}/g, "").replace(/[^a-z\d]+/gi, "-").replace(/^-|-$/g, "").slice(0, 80) || "home";
@@ -66,18 +67,18 @@ for (const p of pages)
       await photograph(page, `${size}-${p.id}`);
     });
 
-for (const [size, viewport, theme] of LOOKS)
+for (const [size, viewport, theme] of [...LOOKS, NARROW])
   eachSurface(
     (s) => `shots/state-${s.id}-${theme}-${size}: photograph`,
     async ({ page, site }, s) => {
-      test.skip(Boolean(s.phone) && size !== "390", "only on a phone");
+      test.skip(Boolean(s.phone) && size === "1440", "only on a phone");
       await look(page, s.print && size === "1440" ? { width: 680, height: 960 } : viewport, theme);
       await s.reach(page, site);
       if (s.print) await page.emulateMedia({ media: "print", colorScheme: theme });
       // a page that waits is photographed waiting
       await photograph(page, `${size}-state-${s.id}`, false);
     },
-    SURFACES.filter((s) => all || asked.includes(s.id)),
+    SURFACES.filter((s) => (all || asked.includes(s.id)) && (size !== "320" || s.narrow)),
   );
 
 /** The pictures za-proekta offers to the press: the first screen as a reader has it, twice as sharp. */

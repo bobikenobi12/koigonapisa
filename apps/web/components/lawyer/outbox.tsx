@@ -161,7 +161,7 @@ function OutboxBar({ box, lawyer, card, undo, retry, drop }: { box: Outbox; lawy
     <div data-testid="outbox" className="wrap pointer-events-none sticky bottom-[calc(0.75rem+var(--dock-h))] z-float grid grid-cols-1 gap-2 pb-2 print:hidden">
       <div role="status">
         {last ? (
-          <p className="pointer-events-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-ink px-4 py-2 text-on-ink shadow-float">
+          <p className="pointer-events-auto flex w-fit max-w-full items-center gap-x-3 rounded-md bg-ink px-4 py-2 text-on-ink shadow-float">
             <Icon name={last.state === "sent" ? "check" : "clock"} />
             <span className="min-w-0">
               {last.state === "sent"
@@ -169,7 +169,7 @@ function OutboxBar({ box, lawyer, card, undo, retry, drop }: { box: Outbox; lawy
                 : t("outbox.answered", { answer: t(`verdict.${last.values.verdict}`), label: last.label })}
             </span>
             {last.state === "held" ? (
-              <button type="button" onClick={() => undo(last)} className="-my-2 min-h-11 cursor-pointer font-semibold underline underline-offset-[0.18em]">{t("outbox.undo")}</button>
+              <button type="button" onClick={() => undo(last)} className="-my-2 min-h-11 shrink-0 cursor-pointer font-semibold underline underline-offset-[0.18em]">{t("outbox.undo")}</button>
             ) : null}
           </p>
         ) : null}
