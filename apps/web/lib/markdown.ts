@@ -9,6 +9,7 @@
 
 import type { Act, Finding, Index, Reference, Unit } from "@murtvi/schema";
 import { SITE_URL, formatCause, formatDate, formatDv, localePath } from "./format";
+import { sourceWords } from "./legal/source-words";
 import { dayGap } from "./legal/day-scope";
 import { actHeadline, indexHeadline, timingText } from "./buckets";
 import { refKernel } from "./legal/ref-kernel";
@@ -33,7 +34,7 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
   lines.push(`${h} ${f.src.label} → ${f.tgt.label}`);
   lines.push("");
   if (opts.demo) lines.push(DEMO_NOTE[lang], "");
-  lines.push(f.explanation[lang]);
+  lines.push(sourceWords(f.explanation[lang], lang));
   lines.push("");
   lines.push(`- ${L ? "Проблем" : "Finding"}: \`${f.id}\``);
   lines.push(`- ${L ? "Вид" : "Kind"}: ${VERDICT[f.kind][lang]} (\`${f.kind}\`)`);
@@ -60,7 +61,7 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
     lines.push("", `**${L ? "Източници" : "Sources"}:**`, "");
     for (const a of f.anchors) {
       const quote = a.quote ? ` — „${a.quote}“` : "";
-      lines.push(`- [${a.fact ?? a.url}](${a.url}) (${a.source})${quote}`);
+      lines.push(`- [${a.fact ? sourceWords(a.fact, lang) : a.url}](${a.url}) (${a.source})${quote}`);
     }
   }
   return lines.join("\n");

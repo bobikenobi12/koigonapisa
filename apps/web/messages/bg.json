@@ -277,6 +277,12 @@
     "struckPart": {
       "voided": "обявена за противоконституционна от {date}",
       "repealed": "отменена от {date}"
+    },
+    "anchorSource": {
+      "dv": "ДВ",
+      "parliament": "Народно събрание",
+      "constcourt": "Конституционен съд",
+      "derived": "изведено от източниците"
     }
   },
   "scrubber": {

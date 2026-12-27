@@ -25,6 +25,7 @@ import { ACTS_CRUMB, breadcrumbLd, claimLd } from "@/lib/jsonld";
 import { buildDossier } from "@/lib/lawyer-dossier";
 import { opinionsFor } from "@/lib/opinions";
 import { problemView, shortLabel } from "@/lib/problem";
+import { sourceWords } from "@/lib/legal/source-words";
 import { plainFinding } from "@/lib/plain";
 import { TIER_LABEL, kernelVerdictWord, trustBoundary, type Lang } from "@/lib/trust";
 import { scrubberLabels, stopsForAct, targetsFor } from "@/lib/view";
@@ -158,7 +159,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
             {t("howWeKnow")}
           </summary>
           <div className="mt-3 space-y-6">
-            <p className="max-w-3xl t-copy text-text-secondary">{f.explanation[lang]}</p>
+            <p className="max-w-3xl t-copy text-text-secondary">{sourceWords(f.explanation[lang], lang)}</p>
             {timing ? <p className="max-w-3xl t-label text-text-secondary" data-timing={f.timing?.case}>{timing}</p> : null}
 
             {dossier.target.rows.length ? (
@@ -205,7 +206,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
                 <ul className="mt-2 space-y-2 t-body">
                   {f.anchors.map((a, i) => (
                     <li key={i}>
-                      <a href={a.url} className="mc-link" rel="noopener nofollow">{a.fact ?? a.url}</a>
+                      <a href={a.url} className="mc-link" rel="noopener nofollow">{a.fact ? sourceWords(a.fact, lang) : a.url}</a>
                       {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-text-secondary">„{a.quote}“</blockquote> : null}
                     </li>
                   ))}

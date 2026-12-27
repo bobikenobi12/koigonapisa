@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { formatCause, formatDate } from "@/lib/format";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { splitRuns } from "@/lib/legal/highlight";
+import { sourceWords } from "@/lib/legal/source-words";
 import { refMarkAt, refMarkClass, refMarkWord } from "@/lib/legal/ref-mark";
 import { findingActiveAt, versionAt, type RefState } from "@/lib/legal/timeline";
 import { struckOn } from "@/lib/legal/unit-status";
@@ -100,7 +101,7 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
       <h3 id={`f-${f.id}`} className="mt-3 text-[17px] tracking-tight">
         {tk(f.kind)}: {f.src.label} → {f.tgt.label}
       </h3>
-      <p className="mt-2 text-[14px] text-text-secondary">{f.explanation[lang]}</p>
+      <p className="mt-2 text-[14px] text-text-secondary">{sourceWords(f.explanation[lang], lang)}</p>
       {f.brokenSince ? (
         <p className="mt-2 font-mono text-[12px] text-text-secondary">
           {t("since", { date: formatDate(f.brokenSince.date, lang) })}
@@ -149,9 +150,9 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
             {f.anchors.map((a, i) => (
               <li key={i} className="text-[13px]">
                 <a href={a.url} className="mc-link" rel="noopener nofollow">
-                  {a.fact ?? a.url}
+                  {a.fact ? sourceWords(a.fact, lang) : a.url}
                 </a>
-                <span className="ui-badge ml-2">{a.source}</span>
+                <span className="ui-badge ml-2">{t(`anchorSource.${a.source}`)}</span>
                 {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-text-secondary">„{a.quote}“</blockquote> : null}
               </li>
             ))}

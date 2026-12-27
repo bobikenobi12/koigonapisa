@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { sourceWords } from "@/lib/legal/source-words";
 import { getTranslations } from "next-intl/server";
 import type { Dossier } from "@/lib/lawyer-dossier";
 
@@ -116,7 +117,7 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
             {d.anchors.map((a, i) => (
               <li key={i}>
                 <a href={a.url} className="mc-link" rel="noopener nofollow">
-                  {a.fact ?? a.url}
+                  {a.fact ? sourceWords(a.fact, "bg") : a.url}
                 </a>
                 {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-[13.5px] text-text-secondary">„{a.quote}“</blockquote> : null}
               </li>

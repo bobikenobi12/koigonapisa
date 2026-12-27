@@ -16,7 +16,7 @@ import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
 import { dayGap, firstDay } from "@/lib/legal/day-scope";
-import type { Lang } from "@/lib/trust";
+import { kernelVerdictWord, type Lang } from "@/lib/trust";
 import { effectiveDays, slimAct } from "@/lib/slim";
 import { actTitle, stopsForAct, targetsFor } from "@/lib/view";
 
@@ -194,7 +194,7 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
                       </p>
                       <p className="mt-1 text-[12.5px] text-text-secondary">
                         {tk(d.kind)} · {DELIBERATE_RULE[d.rule][lang]}
-                        {verdict ? <span className="ml-2 font-mono text-[11px] text-text-tertiary">{t("verdict")}: {verdict}</span> : null}
+                        {verdict ? <span className="ml-2 font-mono text-[11px] text-text-tertiary">{t("verdict")}: {kernelVerdictWord(verdict, lang)}</span> : null}
                       </p>
                       <p className="mt-1 text-[12.5px] text-text-secondary">{d.reason[lang]}</p>
                     </li>

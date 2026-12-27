@@ -8,6 +8,7 @@
  * Alethia Labs: Alethia is named as a contributor, never as owner or publisher.
  */
 
+import { sourceWords } from "./legal/source-words";
 import type { Act, Finding, Index, Unit } from "@murtvi/schema";
 import bg from "../messages/bg.json";
 import { SITE_URL, formatDv } from "./format";
@@ -154,7 +155,7 @@ export function claimLd(f: Finding, act: Pick<Act, "summary">, opts: { demo?: bo
     "@context": CONTEXT,
     "@type": "Claim",
     name: `${f.src.label} → ${f.tgt.label}`,
-    text: f.explanation.bg,
+    text: sourceWords(f.explanation.bg, "bg"),
     datePublished: f.asOf,
     url: abs(`/nahodka/${f.id}`),
     inLanguage: "bg",
