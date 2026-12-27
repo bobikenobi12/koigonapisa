@@ -6,12 +6,13 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { call } from "@/lib/api-client";
 import { browserStores, newAttempt, saveDraft } from "@/lib/lawyer-draft";
 import { CARD_SIGN_IN } from "@/lib/lawyer-form-ids";
 import { bodyOf, due, given, loadOutbox, nextAt, reduceOutbox, saveOutbox, type OutItem, type Outbox } from "@/lib/lawyer-outbox";
 import type { LawyerState } from "@/lib/lawyer-outcome";
-import { SECONDARY } from "./form-parts";
 import { useStanding } from "./standing";
 
 interface OutboxApi {
@@ -157,30 +158,36 @@ function OutboxBar({ box, lawyer, card, undo, retry, drop }: { box: Outbox; lawy
   const failed = mine.filter((i) => i.state === "failed");
   const bad = failed[0];
   return (
-    <div data-testid="outbox" className="sticky bottom-4 z-10 mx-auto max-w-3xl space-y-2 px-4 text-[14px]">
+    <div data-testid="outbox" className="wrap pointer-events-none sticky bottom-[calc(0.75rem+var(--dock-h))] z-float grid grid-cols-1 gap-2 pb-2 print:hidden">
       <div role="status">
         {last ? (
-          <p className="mc-panel flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface p-3">
-            <span>
+          <p className="pointer-events-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-ink px-4 py-2 text-on-ink shadow-float">
+            <Icon name={last.state === "sent" ? "check" : "clock"} />
+            <span className="min-w-0">
               {last.state === "sent"
                 ? `${t("outbox.sent", { label: last.label })} ${standing(last.standing)}`.trim()
                 : t("outbox.answered", { answer: t(`verdict.${last.values.verdict}`), label: last.label })}
             </span>
-            {last.state === "held" ? <button type="button" onClick={() => undo(last)} className="mc-link">{t("outbox.undo")}</button> : null}
+            {last.state === "held" ? (
+              <button type="button" onClick={() => undo(last)} className="-my-2 min-h-11 cursor-pointer font-semibold underline underline-offset-[0.18em]">{t("outbox.undo")}</button>
+            ) : null}
           </p>
         ) : null}
       </div>
       {bad?.trouble ? (
-        <div role="alert" className="mc-panel bg-surface p-3">
-          <p>
-            {t("outbox.waiting", { count: failed.length, label: bad.label })}{" "}
-            {bad.trouble.key === "rate" ? t("notice.rate", { minutes: bad.trouble.minutes }) : t(`outbox.trouble.${bad.trouble.key}`)}
+        <div role="alert" className="pointer-events-auto w-fit max-w-full rounded-md border border-red bg-sheet px-4 py-3 shadow-float">
+          <p className="flex items-start gap-2.5">
+            <Icon name={bad.trouble.key === "offline" ? "offline" : "warn"} className="mt-0.5 !size-5 text-red" />
+            <span className="min-w-0">
+              {t("outbox.waiting", { count: failed.length, label: bad.label })}{" "}
+              {bad.trouble.key === "rate" ? t("notice.rate", { minutes: bad.trouble.minutes }) : t(`outbox.trouble.${bad.trouble.key}`)}
+            </span>
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {bad.trouble.kind === "drop" ? <button type="button" onClick={() => drop(bad.finding)} className={SECONDARY}>{t("outbox.drop")}</button> : null}
-            {bad.trouble.kind === "wait" || bad.trouble.kind === "ask" ? <button type="button" onClick={retry} className={SECONDARY}>{t("tryAgain")}</button> : null}
-            {bad.trouble.kind === "lawyer" ? <a href="#profil" className={SECONDARY}>{t("loginPasskey")}</a> : null}
-            {bad.trouble.kind === "lawyer" && card ? <button type="submit" form={CARD_SIGN_IN} className={SECONDARY}>{t("signIn")}</button> : null}
+          <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
+            {bad.trouble.kind === "drop" ? <Button size="sm" onClick={() => drop(bad.finding)}>{t("outbox.drop")}</Button> : null}
+            {bad.trouble.kind === "wait" || bad.trouble.kind === "ask" ? <Button size="sm" icon="refresh" onClick={retry}>{t("tryAgain")}</Button> : null}
+            {bad.trouble.kind === "lawyer" ? <ButtonLink size="sm" href="#profil">{t("loginPasskey")}</ButtonLink> : null}
+            {bad.trouble.kind === "lawyer" && card ? <Button size="sm" type="submit" form={CARD_SIGN_IN}>{t("signIn")}</Button> : null}
           </div>
         </div>
       ) : null}

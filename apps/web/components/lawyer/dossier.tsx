@@ -1,15 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { sourceWords } from "@/lib/legal/source-words";
 import { getTranslations } from "next-intl/server";
+import { LawQuote } from "@/components/ui/law";
+import { Rows } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { Code } from "@/components/ui/navigation";
+import { Table } from "@/components/ui/table";
 import type { Dossier } from "@/lib/lawyer-dossier";
+import { sourceWords } from "@/lib/legal/source-words";
+
+const H = "mb-2 font-sans text-ui font-semibold tracking-normal";
 
 /**
  * Everything behind a problem, for a lawyer who wants more than the page's own words (problem-facts.tsx):
  * the whole citing text on the day, the cited provision's history with its ДВ issues, the machine
- * check and the sources. Self-contained: takes a prepared `Dossier`, renders sections with
- * hairline rules and no page chrome, so any page layout can hold it.
+ * check and the sources.
  */
 export async function LawyerDossier({ d }: { d: Dossier }) {
   const t = await getTranslations("lawyers");
@@ -18,107 +24,78 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
   // the quoted words, set off in the citing text when they are in it
   const at = quote && text ? text.indexOf(quote) : -1;
   return (
-    <div className="space-y-10 text-[15px]">
+    <div className="grid grid-cols-1 gap-8">
       <section aria-labelledby="ld-citing">
-        <h3 id="ld-citing" className="text-[13px] font-medium text-text-secondary">
-          {t("citingTitle", { date: d.date })} · {d.citing.label}
-        </h3>
+        <h3 id="ld-citing" className={H}>{d.citing.label}, {t("citingTitle", { date: d.date })}</h3>
         {text ? (
-          <blockquote className="mt-3 max-w-3xl whitespace-pre-line border-l border-border pl-4 leading-relaxed">
+          <LawQuote small className="max-w-[42em]">
             {at >= 0 ? (
               <>
                 {text.slice(0, at)}
-                <mark className="bg-surface-muted px-0.5 font-medium text-text-primary underline decoration-dashed underline-offset-4">
-                  {quote}
-                </mark>
+                <mark>{quote}</mark>
                 {text.slice(at + quote!.length)}
               </>
             ) : (
               text
             )}
-          </blockquote>
+          </LawQuote>
         ) : (
-          <p className="mt-3 text-text-secondary">{t("citingNone")}</p>
+          <p className="text-ink-2">{t("citingNone")}</p>
         )}
-        {quote && at < 0 ? <p className="mt-2 text-[13px] text-text-secondary">„{quote}“</p> : null}
+        {quote && at < 0 ? <p className="mt-2 text-small text-ink-2">„{quote}“</p> : null}
       </section>
 
       <section aria-labelledby="ld-history">
-        <h3 id="ld-history" className="text-[13px] font-medium text-text-secondary">
-          {t("historyTitle", { label: d.finding.tgt.label })}
-        </h3>
-        {!d.target.exact && d.target.rows.length ? (
-          <p className="mt-2 text-[13px] text-text-secondary">{t("historyAncestor", { label: d.target.label })}</p>
-        ) : null}
+        <h3 id="ld-history" className={H}>{t("historyTitle", { label: d.finding.tgt.label })}</h3>
+        {!d.target.exact && d.target.rows.length ? <p className="mb-2 text-ink-2">{t("historyAncestor", { label: d.target.label })}</p> : null}
         {d.target.rows.length ? (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-[14px]">
-              <thead>
-                <tr className="border-b border-border text-left text-[12.5px] text-text-tertiary">
-                  <th className="px-3 py-2 font-normal">{t("historyFrom")}</th>
-                  <th className="px-3 py-2 font-normal">{t("historyTo")}</th>
-                  <th className="px-3 py-2 font-normal">{t("historyState")}</th>
-                  <th className="px-3 py-2 font-normal">{t("historyCause")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.target.rows.map((r, i) => (
-                  <tr key={i} className="border-b border-border-faint align-top">
-                    <td className="px-3 py-2.5 font-mono tabular text-[13px]">{r.from}</td>
-                    <td className="px-3 py-2.5 font-mono tabular text-[13px]">{r.to ?? "–"}</td>
-                    <td className="px-3 py-2.5">{t(`versionStatus.${r.status}`)}</td>
-                    <td className="px-3 py-2.5">
-                      {r.cause}
-                      {r.dv ? (
-                        <>
-                          {" · "}
-                          <a href={r.dv.url} className="mc-link" rel="noopener">
-                            {r.dv.label}
-                          </a>
-                        </>
-                      ) : null}
-                      {r.by ? <span className="text-text-secondary"> · {r.by}</span> : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            caption={t("historyTitle", { label: d.finding.tgt.label })}
+            columns={[
+              { key: "from", label: t("historyFrom") },
+              { key: "to", label: t("historyTo") },
+              { key: "state", label: t("historyState") },
+              { key: "cause", label: t("historyCause") },
+            ]}
+            rows={d.target.rows.map((r, i) => ({
+              key: String(i),
+              cells: [
+                r.from,
+                r.to ?? t("historyNow"),
+                t(`versionStatus.${r.status}`),
+                <span key="c">
+                  {r.cause}
+                  {r.dv ? <>, <TextLink href={r.dv.url}>{r.dv.label}</TextLink></> : null}
+                  {r.by ? `, ${r.by}` : ""}
+                </span>,
+              ],
+            }))}
+          />
         ) : (
-          <p className="mt-3 text-text-secondary">{t("historyNone")}</p>
-        )}
-      </section>
-
-      <section aria-labelledby="ld-kernel">
-        <h3 id="ld-kernel" className="text-[13px] font-medium text-text-secondary">{t("kernelTitle")}</h3>
-        {d.kernel ? (
-          <>
-            <pre tabIndex={0} className="mc-code mt-3">
-              <code>{d.kernel.statement}</code>
-            </pre>
-            <p className="mt-1 font-mono text-[11.5px] text-text-tertiary">{d.kernel.theorem}</p>
-            <p className="mt-2 max-w-3xl text-[13.5px] text-text-secondary">{t("kernelNote")}</p>
-          </>
-        ) : (
-          <p className="mt-3 text-text-secondary">{t("kernelNone")}</p>
+          <p className="text-ink-2">{t("historyNone")}</p>
         )}
       </section>
 
       {d.anchors.length ? (
         <section aria-labelledby="ld-sources">
-          <h3 id="ld-sources" className="text-[13px] font-medium text-text-secondary">{t("sourcesTitle")}</h3>
-          <ul className="mt-3 space-y-2 text-[14px]">
+          <h3 id="ld-sources" className={H}>{t("sourcesTitle")}</h3>
+          <Rows tight>
             {d.anchors.map((a, i) => (
               <li key={i}>
-                <a href={a.url} className="mc-link" rel="noopener nofollow">
-                  {a.fact ? sourceWords(a.fact, "bg") : a.url}
-                </a>
-                {a.quote ? <blockquote className="mt-1 border-l border-border pl-3 text-[13.5px] text-text-secondary">„{a.quote}“</blockquote> : null}
+                <TextLink href={a.url} className="break-words">{a.fact ? sourceWords(a.fact, "bg") : a.url}</TextLink>
+                {a.quote ? <p className="mt-1 text-small text-ink-2">„{a.quote}“</p> : null}
               </li>
             ))}
-          </ul>
+          </Rows>
         </section>
       ) : null}
+
+      <section aria-labelledby="ld-kernel">
+        <h3 id="ld-kernel" className={H}>{t("kernelTitle")}</h3>
+        <p className="mb-2 max-w-[42em] text-ink-2">{t(d.kernel ? "kernelNote" : "kernelNone")}</p>
+        {d.kernel ? <Code label={d.kernel.theorem}>{d.kernel.statement}</Code> : null}
+        {d.kernel ? <p className="mt-1 break-all text-small text-ink-3">{d.kernel.theorem}</p> : null}
+      </section>
     </div>
   );
 }

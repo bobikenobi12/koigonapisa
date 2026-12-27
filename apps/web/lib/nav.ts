@@ -42,7 +42,6 @@ export const PLACES: Place[] = [
   { key: "data", href: "/danni" },
   // takes in „Включете се“ (#zadachi) since 26.12
   { key: "about", href: "/za-proekta" },
-  { key: "review", href: "/pregled" },
   // donations: only when the card form or GitHub Sponsors is configured (lib/support.ts)
   { key: "support", href: "/podkrepa", when: supportEnabled },
   // accounts (lib/accounts.ts): no place; the avatar in the bar opens a dialog (components/account/account-menu.tsx)

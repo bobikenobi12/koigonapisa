@@ -40,7 +40,7 @@ describe("the profile dialog (components/account/account-menu.tsx)", () => {
   });
 
   it("signed out: only whether accounts are on", () => {
-    expect(accountView(undefined, undefined, { configured: true, forum: true })).toEqual({ signedIn: false, configured: true });
+    expect(accountView(undefined, undefined, { configured: true, forum: true })).toEqual({ signedIn: false, configured: true, forum: true });
     expect(accountView(undefined, account, { configured: false, forum: false })).toEqual({ signedIn: false, configured: false });
   });
 

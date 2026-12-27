@@ -188,7 +188,6 @@ const LAST: [string, string, RegExp][] = [
   ["acts", "/aktove?vid=kurirani,avtomatichni&str=9999", /^\/akt\//],
   ["committees", `/komisii?komisia=${COMMITTEE}&str=9999`, /^\/nahodka\//],
   ["coverage", "/pokritie?str=9999", /^\/akt\//],
-  ["review", "/pregled?str=9999", /^\/pregled\?target=/],
   ["lawyers", "/za-yuristi?str=9999", /^\/za-yuristi\/proverka\//],
   ["search", `/tarsene?q=${encodeURIComponent(WORDS)}&page=9999`, /^\/akt\//],
 ];

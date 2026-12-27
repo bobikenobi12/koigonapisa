@@ -9,15 +9,15 @@ import { gatewayOrigin, gatewaySecret } from "@/lib/kep-tls";
 import { currentSession } from "@/lib/lawyer-session";
 
 /**
- * The lawyers' pages add their own namespace for the client forms, so the root layout does not ship
- * it to every page, and the outbox, which sends an answer while the next problem is already open.
+ * The lawyers' pages add their own namespace for the client forms (with `ui`, for the design system's
+ * own words), so the root layout does not ship it to every page, and the outbox, which sends an answer while the next problem is already open.
  */
 export default async function LawyersLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const [all, session] = await Promise.all([getMessages(), currentSession()]);
   return (
-    <NextIntlClientProvider locale={locale} messages={{ lawyers: all.lawyers }}>
+    <NextIntlClientProvider locale={locale} messages={{ lawyers: all.lawyers, ui: all.ui }}>
       <OutboxProvider lawyer={session?.id} card={Boolean(gatewayOrigin() && gatewaySecret())}>{children}</OutboxProvider>
     </NextIntlClientProvider>
   );

@@ -3,15 +3,18 @@
 
 "use client";
 
-import { Label } from "@alethialabs/ui/label";
-import { Textarea } from "@alethialabs/ui/textarea";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ChoiceGroup, Radio } from "@/components/ui/field";
+import { TextLink } from "@/components/ui/link";
+import { Disclosure } from "@/components/ui/navigation";
+import { Textarea } from "@/components/ui/textarea";
 import type { ApproveState } from "@/app/[locale]/za-yuristi/actions";
 import { callAction } from "@/lib/api-client";
 import { DECLINE_REASONS, LAWYER_LIMITS } from "@/lib/lawyer";
-import { choice } from "./answer-fields";
-import { BUTTON, SECONDARY } from "./form-parts";
+import { AlertBox } from "./form-parts";
+import { Result } from "./verify-form";
 
 type Action = (form: FormData) => Promise<ApproveState>;
 
@@ -24,29 +27,29 @@ export function DecideForm({ approve, decline, token, hasEmail }: { approve: Act
   const t = useTranslations("lawyers.approve");
   const tl = useTranslations("lawyers");
   const [state, setState] = useState<ApproveState | { status: "unsure" }>({ status: "idle" });
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"yes" | "no">();
   const [reason, setReason] = useState<string>();
   const sending = useRef(false);
 
   if (state.status === "approved" || state.status === "declined") {
     return (
-      <div role="status" className="mc-panel space-y-2 p-6">
+      <Result icon={state.status === "approved" ? "check" : "close"}>
         <p>{state.status === "declined" ? t("declined", { id: state.id }) : t(state.now ? "doneNow" : "doneLater", { id: state.id })}</p>
-        <p className="text-[14px] text-text-secondary">{t(`mail.${state.mail}`)}</p>
-        {state.status === "approved" ? <a className="mc-link inline-block" href={state.url}>{tl("filedLink")}</a> : null}
-      </div>
+        <p className="mt-1.5 text-ink-2">{t(`mail.${state.mail}`)}</p>
+        {state.status === "approved" ? <p className="mt-3"><TextLink href={state.url}>{tl("filedLink")}</TextLink></p> : null}
+      </Result>
     );
   }
 
-  const send = async (action: Action, extra?: HTMLFormElement) => {
+  const send = async (which: "yes" | "no", action: Action, extra?: HTMLFormElement) => {
     if (sending.current) return;
     sending.current = true;
-    setBusy(true);
+    setBusy(which);
     const form = extra ? new FormData(extra) : new FormData();
     form.set("t", token);
     const r = await callAction(() => action(form));
     sending.current = false;
-    setBusy(false);
+    setBusy(undefined);
     setState(r.ok ? r.data : { status: "unsure" });
   };
   const problem =
@@ -58,40 +61,35 @@ export function DecideForm({ approve, decline, token, hasEmail }: { approve: Act
     : t("failed");
 
   return (
-    <div className="space-y-6">
-      {problem ? <p role="alert">{problem}</p> : null}
-      <button type="button" disabled={busy} onClick={() => void send(approve)} className={BUTTON}>
-        {busy ? tl("submitting") : t("yes")}
-      </button>
-      <details>
-        <summary className="flex min-h-11 w-fit cursor-pointer items-center">{t("no")}</summary>
+    <div className="grid grid-cols-1 gap-5">
+      {problem ? <AlertBox>{problem}</AlertBox> : null}
+      <div>
+        <Button variant="primary" size="lg" icon="check" disabled={busy === "no"} state={busy === "yes" ? "pending" : "idle"} stateLabel={tl("submitting")} onClick={() => void send("yes", approve)}>{t("yes")}</Button>
+      </div>
+      <Disclosure summary={t("no")} open={state.status === "no-reason" || undefined}>
         <form
           action={() => {}}
           onSubmit={(e) => {
             e.preventDefault();
-            void send(decline, e.currentTarget);
+            void send("no", decline, e.currentTarget);
           }}
-          className="mt-3 space-y-4"
+          className="grid grid-cols-1 gap-4"
         >
-          <fieldset>
-            <legend className="text-[15px] font-medium">{t("why")}</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {DECLINE_REASONS.map((r) => (
-                <label key={r} className={choice}>
-                  <input type="radio" name="reason" value={r} required onChange={() => setReason(r)} className="accent-[var(--ink)]" />
-                  {t(`reasons.${r}`)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <ChoiceGroup legend={t("why")}>
+            {DECLINE_REASONS.map((r) => (
+              <Radio key={r} name="reason" value={r} required onChange={() => setReason(r)}>{t(`reasons.${r}`)}</Radio>
+            ))}
+          </ChoiceGroup>
           <div>
-            <Label htmlFor="decline-note">{t(reason === "other" ? "noteAsked" : "note")}</Label>
-            <Textarea id="decline-note" name="note" rows={3} maxLength={LAWYER_LIMITS.note} required={reason === "other"} className="mt-1.5" />
+            <label htmlFor="decline-note" className="mb-1.5 block text-small font-semibold">{t(reason === "other" ? "noteAsked" : "note")}</label>
+            <Textarea id="decline-note" name="note" rows={3} maxLength={LAWYER_LIMITS.note} required={reason === "other"} />
           </div>
-          <p className="text-[13px] text-text-secondary">{t(hasEmail ? "willMail" : "noMail")}</p>
-          <button type="submit" disabled={busy} className={SECONDARY}>{busy ? tl("submitting") : t("decline")}</button>
+          <p className="text-small text-ink-2">{t(hasEmail ? "willMail" : "noMail")}</p>
+          <div>
+            <Button type="submit" variant="danger" size="lg" disabled={busy === "yes"} state={busy === "no" ? "pending" : "idle"} stateLabel={tl("submitting")}>{t("decline")}</Button>
+          </div>
         </form>
-      </details>
+      </Disclosure>
     </div>
   );
 }

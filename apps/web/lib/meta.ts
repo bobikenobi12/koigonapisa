@@ -67,7 +67,6 @@ export const STATIC_SEO = {
   proveriNp: "/proveri/np",
   zaProekta: "/za-proekta",
   zaYuristi: "/za-yuristi",
-  pregled: "/pregled",
   podkrepa: "/podkrepa",
 } as const;
 

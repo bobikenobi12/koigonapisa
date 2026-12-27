@@ -71,7 +71,7 @@ export async function ceremony(
   if (!start.ok) return { ok: false, reason: start.reason, retryAfter: start.retryAfter };
   // adding a key to an account nobody is signed in to any more
   if (kind === "add" && start.data.reason === "unknown") return { ok: false, reason: "signed-out" };
-  if (!start.data.ok || !start.data.options) return { ok: false, reason: start.data.reason ?? "failed", retryAfter: start.retryAfter };
+  if (!start.data.ok || !start.data.options) return { ok: false, reason: start.data.reason ?? (start.status === 429 ? "rate-limited" : "failed"), retryAfter: start.retryAfter };
   const o = start.data.options;
 
   let credential: Record<string, unknown>;
@@ -93,7 +93,7 @@ export async function ceremony(
 
   const end = await post(kind === "login" ? { step: "login", credential } : { step: "create", kind, credential });
   if (end.ok && end.data.ok) return { ok: true };
-  const reason = end.ok ? (end.data.reason ?? "failed") : end.reason;
+  const reason = end.ok ? (end.data.reason ?? (end.status === 429 ? "rate-limited" : "failed")) : end.reason;
   // the key is on the device and the account may exist: creating again would make a second one
   if (kind === "create" && ["offline", "network", "timeout", "server", "upstream-error"].includes(reason)) return { ok: false, reason: "create-unsure" };
   return { ok: false, reason, retryAfter: end.retryAfter };

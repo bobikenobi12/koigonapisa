@@ -4,7 +4,6 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { useFormStatus } from "react-dom";
 
 /** A form whose server action leaves the page (a redirect to the КЕП gateway): the second click waits. */
 export function OnceForm({ action, id, hidden, children }: { action: (form: FormData) => Promise<void>; id?: string; hidden?: boolean; children?: ReactNode }) {
@@ -33,15 +32,5 @@ export function OnceForm({ action, id, hidden, children }: { action: (form: Form
     >
       {children}
     </form>
-  );
-}
-
-/** A form's button, off while its action runs. */
-export function PendingButton({ className, pending, children }: { className?: string; pending: string; children: ReactNode }) {
-  const { pending: busy } = useFormStatus();
-  return (
-    <button type="submit" disabled={busy} className={className}>
-      {busy ? pending : children}
-    </button>
   );
 }
