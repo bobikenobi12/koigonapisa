@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { amenderOf, bareAmender, changesBetween, changesInIssue, issueKey, issueStats, parseIssueKey, rangeOf } from "@/lib/legal/changes";
+import type { Act } from "@murtvi/schema";
+import { amenderOf, articleSlug, bareAmender, changesBetween, changesInIssue, gather, issueKey, issueStats, parseIssueKey, rangeOf } from "@/lib/legal/changes";
 import { tokens, wordDiff } from "@/lib/legal/diff";
 import { demoDataset } from "./helpers";
 
@@ -130,5 +131,21 @@ describe("rangeOf", () => {
     expect(rangeOf("2025-01-01", "2030-01-01", "2026-06-01")).toEqual(["2025-01-01", "2026-06-01"]);
     expect(rangeOf("1960-01-01", "2024-05-01", "2026-06-01", "2021-06-02")).toEqual(["2021-06-02", "2024-05-01"]);
     expect(rangeOf("1960-01-01", "1970-01-01", "2026-06-01", "2021-06-02")).toEqual(["2021-06-02", "2021-06-02"]);
+  });
+});
+
+describe("gather", () => {
+  const seg = (t: string, n: number) => ({ t, n, s: 0 });
+  const unit = (slug: string, path: ReturnType<typeof seg>[], from: string) => ({ slug, label: slug, path, versions: [{ span: { from } }] });
+  const units = [unit("chl-5", [seg("art", 5)], "2020-01-01"), unit("chl-5/al-1", [seg("art", 5), seg("para", 1)], "2020-01-01"), unit("chl-5/al-1/t-1", [seg("art", 5), seg("para", 1), seg("item", 1)], "2020-01-01"), unit("chl-6", [seg("art", 6)], "2000-01-01"), unit("chl-6/al-2", [seg("art", 6), seg("para", 2)], "2020-01-01")];
+  const act = { units } as unknown as Act;
+  const change = (slug: string) => ({ unit: units.find((u) => u.slug === slug)! as unknown as Act["units"][number], kind: "inserted" as const, by: "§ 1" });
+  it("makes a new article one entry, and leaves a new алинея of an old one to itself", () => {
+    const got = gather(act, [change("chl-5/al-1"), change("chl-5/al-1/t-1"), change("chl-6/al-2")], (a) => a.versions[0]!.span.from >= "2020-01-01");
+    expect(got.map((g) => [(g.whole ?? g.unit).slug, g.under.length])).toEqual([["chl-5", 1], ["chl-6/al-2", 0]]);
+  });
+  it("knows the article of a provision", () => {
+    expect(articleSlug(units[2] as never)).toBe("chl-5");
+    expect(articleSlug({ slug: "dr/par-1/t-3", path: [seg("sec", 1), seg("item", 3)] as never })).toBe("dr/par-1");
   });
 });

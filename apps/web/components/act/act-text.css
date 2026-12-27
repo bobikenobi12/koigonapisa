@@ -17,10 +17,11 @@ h4.at-h { font-size: var(--text-law-sm); }
 .at-a { border-top: 1px solid var(--rule); }
 .at-r > * { grid-column: 2; }
 .at-r > div:empty { grid-column: 1; grid-row: 1; padding: 0; }
+.at-r > .k-blame { align-content: flex-start; }
 .at-r > .k-blame:not([data-same]) { grid-column: 1 / -1; padding-top: 0.5rem; }
 .at-t { max-width: 38em; padding-block: 0.4375rem; font: 400 var(--text-law-sm) / 1.55 var(--font-serif); overflow-wrap: anywhere; }
 .at-a > .at-t { padding-top: 0.75rem; }
-.at-n { margin-right: 0.2em; padding-block: 0.25rem; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.at-n { display: inline-block; margin-right: 0.2em; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .at-a > .at-t > .at-n { font-weight: 640; color: var(--ink); }
 .at-n:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 0.18em; }
 .at-1 > .at-t { padding-left: 0.75rem; }

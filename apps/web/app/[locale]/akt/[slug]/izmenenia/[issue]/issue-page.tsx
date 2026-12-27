@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/ui/states";
 import { DiffLegend } from "@/components/ui/word-diff";
 import { getAct, getIndex } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
-import { bareAmender, changesInIssue, issueStats, parseIssueKey } from "@/lib/legal/changes";
+import { articleSlug, bareAmender, changesInIssue, gather, issueStats, parseIssueKey } from "@/lib/legal/changes";
 import { dvIssueUrl } from "@/lib/legal/check";
 import { paginate } from "@/lib/list-query";
 import { cardImage, pageMeta } from "@/lib/meta";
@@ -70,7 +70,7 @@ export async function IssuePage({ locale, slug, issue, page: asked = 1 }: { loca
   const base = `/akt/${slug}/izmenenia/${issue}`;
   const href = (n: number) => (n > 1 ? `${base}?str=${n}` : base);
   // the act's first text: there is nothing older to compare it with
-  const listed = stat?.start ? [] : changes;
+  const listed = stat?.start ? [] : gather(act, changes, (article, c) => article.versions.every((v) => v.span.from >= c.from));
   const paged = paginate(listed, asked, PER_PAGE);
   const actions = (
     <div className="flex flex-wrap gap-2.5">
@@ -96,15 +96,12 @@ export async function IssuePage({ locale, slug, issue, page: asked = 1 }: { loca
           <ChangeContents changes={listed} perPage={PER_PAGE} page={paged.page} href={href} label={t("contents")} />
           <HashPage />
           <Rows className="mt-4" testId="changes">
-            {paged.rows.map((c) => (
+            {paged.rows.map((c, i) => (
               <ChangeItem
                 key={c.unit.slug}
-                label={c.unit.label}
-                slug={c.unit.slug}
-                href={`/akt/${slug}/${c.unit.slug}${c.from >= asOf ? "" : `?den=${c.from}`}`}
-                kind={c.kind}
-                before={c.before}
-                after={c.after}
+                change={c}
+                first={!i || articleSlug(paged.rows[i - 1]!.unit) !== articleSlug(c.unit)}
+                href={(u) => `/akt/${slug}/${u}${c.from >= asOf ? "" : `?den=${c.from}`}`}
                 meta={<span>{[t(c.from > asOf ? "soon" : "from", { date: formatDate(c.from, lang) }), c.by ? bareAmender(c.by) : null].filter(Boolean).join(", ")}</span>}
               />
             ))}

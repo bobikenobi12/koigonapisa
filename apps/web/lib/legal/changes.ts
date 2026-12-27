@@ -185,6 +185,35 @@ export function articleOf(unit: Pick<Unit, "label">): string {
   return `${first}${zone ?? ""}`;
 }
 
+/** The slug of that article: the anchor its first change answers to. */
+export function articleSlug(unit: Pick<Unit, "slug" | "path">): string {
+  const at = unit.path.findLastIndex((s) => s.t === "art" || s.t === "sec" || s.t === "annex");
+  return at < 0 ? unit.slug : unit.slug.split("/").slice(0, unit.slug.split("/").length - (unit.path.length - 1 - at)).join("/");
+}
+
+/** A changed provision with those under it that were written, or struck out, together with it. */
+export type Gathered<C> = C & { /** The change is to the whole of an article that has no words of its own. */ whole?: Pick<Unit, "slug" | "label" | "path">; under: C[] };
+
+/**
+ * A new article reads as one text, not as eighteen: what is new under a new provision is gathered
+ * with it, and what is repealed under a repealed one. `isNew` says whether the article itself is.
+ */
+export function gather<C extends { unit: Pick<Unit, "slug" | "label" | "path">; kind: ChangeKind; by?: unknown; from?: string }>(act: Act, changes: C[], isNew: (article: Unit, c: C) => boolean): Gathered<C>[] {
+  const units = new Map(act.units.map((u) => [u.slug, u]));
+  const out: Gathered<C>[] = [];
+  for (const c of changes) {
+    const last = out.at(-1);
+    const head = (last?.whole ?? last?.unit)?.slug;
+    if (last && (c.kind === "inserted" || c.kind === "repealed") && c.kind === last.kind && c.unit.slug.startsWith(`${head}/`) && c.from === last.from && JSON.stringify(c.by) === JSON.stringify(last.by)) {
+      last.under.push(c);
+      continue;
+    }
+    const root = c.kind === "inserted" ? units.get(articleSlug(c.unit)) : undefined;
+    out.push({ ...c, ...(root && root.slug !== c.unit.slug && isNew(root, c) ? { whole: { slug: root.slug, label: root.label, path: root.path } } : {}), under: [] });
+  }
+  return out;
+}
+
 export interface RangeChange extends Omit<UnitChange, "by" | "from"> {
   /** The ДВ issues whose versions took effect in (from, to], oldest first. */
   by: DvIssue[];

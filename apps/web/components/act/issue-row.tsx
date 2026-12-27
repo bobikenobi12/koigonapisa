@@ -21,7 +21,7 @@ export async function issueWords(s: Pick<IssueStat, "by" | "kinds" | "total" | "
  * One issue of ДВ in a list of what changed an act: the issue, what it did, and the two ways on
  * (the change word by word, the text on the day it took effect).
  */
-export async function IssueRow({ slug, stat, from, asOf, broke = 0, current }: { slug: string; stat: IssueStat; /** The first day its changes apply. */ from: string; asOf: string; /** References anywhere that stopped working with it. */ broke?: number; /** The act is shown as this issue left it. */ current?: boolean }) {
+export async function IssueRow({ slug, stat, from, asOf, known, broke = 0, current }: { slug: string; stat: IssueStat; /** The first day its changes apply. */ from: string; asOf: string; /** The first day whose text we know, when it is later than the act: an older issue has no text to show. */ known?: string; /** References anywhere that stopped working with it. */ broke?: number; /** The act is shown as this issue left it. */ current?: boolean }) {
   const t = await getTranslations("changes");
   const { dv } = stat;
   const soon = from > asOf;
@@ -33,9 +33,9 @@ export async function IssueRow({ slug, stat, from, asOf, broke = 0, current }: {
       </p>
       <p className="text-small text-ink-2">{await issueWords(stat)}</p>
       {broke ? <p className="mt-1 text-small"><StateMark state="repealed">{t("broke", { count: broke })}</StateMark></p> : null}
-      <p className="mt-0.5 text-small">
+      {known && dv.date < known && !stat.start ? null : <p className="mt-0.5 text-small">
         {soon ? <StateMark state="pending">{t("soon", { date: formatDate(from, "bg") })}</StateMark> : <LawLink href={from === asOf ? `/akt/${slug}` : `/akt/${slug}?den=${from}`} look="action">{t("textOn", { date: formatDate(from, "bg") })}</LawLink>}
-      </p>
+      </p>}
     </li>
   );
 }

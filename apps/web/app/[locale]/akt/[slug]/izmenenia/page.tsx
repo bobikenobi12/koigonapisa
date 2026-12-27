@@ -64,7 +64,7 @@ export default async function ChangesList({ params }: { params: Params }) {
   for (const s of stats) years.set(s.dv.year, [...(years.get(s.dv.year) ?? []), s]);
   const row = (s: IssueStat) => {
     const key = issueKey(s.dv);
-    return <IssueRow key={key} slug={slug} stat={s} from={effective[key] ?? s.dv.date} asOf={asOf} broke={broke.get(key)} />;
+    return <IssueRow key={key} slug={slug} stat={s} from={effective[key] ?? s.dv.date} asOf={asOf} known={knownFrom(slug)} broke={broke.get(key)} />;
   };
   return (
     <Wrap>

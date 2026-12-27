@@ -18,7 +18,7 @@ import { DiffLegend } from "@/components/ui/word-diff";
 import { pageParam } from "@/lib/act-part";
 import { getAct, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, localePath } from "@/lib/format";
-import { changesBetween, issueKey, rangeOf } from "@/lib/legal/changes";
+import { articleSlug, changesBetween, gather, issueKey, rangeOf } from "@/lib/legal/changes";
 import { firstDay } from "@/lib/legal/day-scope";
 import { isIsoDate } from "@/lib/legal/timeline";
 import { paginate } from "@/lib/list-query";
@@ -72,7 +72,8 @@ export default async function ChangesBetween({ params, searchParams }: { params:
   const outside = !bad && ot && to_ && ((ot < first && to_ < first) || (ot > asOf && to_ > asOf));
   const same = !bad && !outside && from === to;
   const changes = bad || outside || same ? [] : changesBetween(act, from, to, false);
-  const paged = paginate(changes, pageParam(one(q.str)) ?? 1, PER_PAGE);
+  const listed = gather(act, changes, (article) => article.versions.every((v) => v.span.from > from));
+  const paged = paginate(listed, pageParam(one(q.str)) ?? 1, PER_PAGE);
   const href = (n: number) => `${base}?ot=${from}&do=${to}${n > 1 ? `&str=${n}` : ""}`;
 
   const known = { from: date(first), to: date(asOf) };
@@ -109,18 +110,15 @@ export default async function ChangesBetween({ params, searchParams }: { params:
             <DiffLegend />
             <p className="text-small text-ink-2">{t("legend")}</p>
           </div>
-          <ChangeContents changes={changes} perPage={PER_PAGE} page={paged.page} href={href} label={t("contents")} />
+          <ChangeContents changes={listed} perPage={PER_PAGE} page={paged.page} href={href} label={t("contents")} />
           <HashPage />
           <Rows className="mt-4" testId="changes">
-            {paged.rows.map((c) => (
+            {paged.rows.map((c, i) => (
               <ChangeItem
                 key={c.unit.slug}
-                label={c.unit.label}
-                slug={c.unit.slug}
-                href={`/akt/${slug}/${c.unit.slug}${to === asOf ? "" : `?den=${to}`}`}
-                kind={c.kind}
-                before={c.before}
-                after={c.after}
+                change={c}
+                first={!i || articleSlug(paged.rows[i - 1]!.unit) !== articleSlug(c.unit)}
+                href={(u) => `/akt/${slug}/${u}${to === asOf ? "" : `?den=${to}`}`}
                 meta={c.by.map((dv) => <LawLink key={issueKey(dv)} href={`/akt/${slug}/izmenenia/${issueKey(dv)}#${c.unit.slug}`}>{`ДВ, бр. ${dv.number}/${dv.year}`}</LawLink>)}
               />
             ))}

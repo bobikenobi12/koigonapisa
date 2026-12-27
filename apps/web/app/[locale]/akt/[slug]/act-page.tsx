@@ -99,7 +99,8 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
 
   const stats = issueStats(act);
   const effective = effectiveDays(act);
-  const changes = stats.filter((x) => !x.start);
+  // the text we start from is the last change we know of; the act's first publication is none
+  const changes = stats.filter((x) => x.start !== "enacted");
   const from = known ?? firstLive ?? asOf;
   const stops = timeStops(stats, effective, from, asOf);
   const startOf = (x: IssueStat) => effective[issueKey(x.dv)] ?? x.dv.date;
@@ -142,7 +143,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
               </Meta>
               <form action="/tarsene" method="get" role="search" className="mt-5 max-w-[34rem] print:hidden">
                 <input type="hidden" name="act" value={slug} />
-                <SearchInput name="q" required label={t("searchLabel", { act: s.short })} placeholder={`${t("searchLabel", { act: s.short })}: ${t("searchHint")}`}>
+                <SearchInput name="q" required label={t("searchLabel", { act: s.short })} placeholder={t("searchLabel", { act: s.short })}>
                   <Button type="submit" size="sm">{t("searchButton")}</Button>
                 </SearchInput>
               </form>
@@ -180,7 +181,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
           )}
           {changes.length ? (
             <Section id="izmenenia" title={t("timeline")} action={changes.length > ISSUES_FIRST ? <LawLink href={`/akt/${slug}/izmenenia`} look="action">{t("allChanges", { count: changes.length })}</LawLink> : undefined}>
-              <Rows tight>{changes.slice(-ISSUES_FIRST).reverse().map((x) => <IssueRow key={issueKey(x.dv)} slug={slug} stat={x} from={startOf(x)} asOf={asOf} current={day !== asOf && x.dv === last} />)}</Rows>
+              <Rows tight>{changes.slice(-ISSUES_FIRST).reverse().map((x) => <IssueRow key={issueKey(x.dv)} slug={slug} stat={x} from={startOf(x)} asOf={asOf} known={known} current={day !== asOf && x.dv === last} />)}</Rows>
             </Section>
           ) : null}
         </Columns>

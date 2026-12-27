@@ -3,7 +3,7 @@
 
 import type { Act, Finding, Unit, Version } from "@murtvi/schema";
 import { bareAmender, issueKey } from "@/lib/legal/changes";
-import { citeState } from "@/lib/legal/cite-state";
+import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { inOrder } from "@/lib/legal/doc-order";
 import { splitRuns } from "@/lib/legal/highlight";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
@@ -299,10 +299,10 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
     const refs = refsBySrc.get(u.slug) ?? [];
     const runs = splitRuns(
       v.text ?? "",
-      refs.map((r) => ({
-        quote: r.quote,
-        hint: r.start !== undefined && r.end !== undefined ? { start: r.start, end: r.end } : undefined,
-        mark: { ref: r, ...refMarkAt(r, findings.get(r.id) ?? [], targets[key(r.tgt)], day, asOf) },
+      worstFirst(refs.map((r) => ({ ref: r, ...refMarkAt(r, findings.get(r.id) ?? [], targets[key(r.tgt)], day, asOf) }))).map((m) => ({
+        quote: m.ref.quote,
+        hint: m.ref.start !== undefined && m.ref.end !== undefined ? { start: m.ref.start, end: m.ref.end } : undefined,
+        mark: m,
       })),
     );
     let body = number;
