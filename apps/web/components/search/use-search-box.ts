@@ -5,7 +5,9 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { NO_FILTERS, QUERY_LENGTH, searchHref, type SearchFilters } from "./address";
+import { documentInSearch } from "@/lib/search-guard";
+import { decreeDraft } from "../check/decree-draft";
+import { NO_FILTERS, searchHref, type SearchFilters } from "./address";
 import { isNothing, optionsOf, type SearchOption } from "./options";
 import { useGoing } from "./search-frame";
 import { clearRecentSearches, recentSearches, rememberSearch, useInstantSearch, type Instant } from "./use-search";
@@ -26,7 +28,7 @@ export interface SearchBox extends Instant {
   submit: () => void;
   onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
   onPaste: (e: ClipboardEvent<HTMLInputElement>) => void;
-  /** A whole document was pasted: nothing was sent, and the reader is shown where it belongs. */
+  /** A document was pasted or is being typed: nothing is sent, and the reader is shown where it belongs. */
   tooLong: boolean;
   /** The answer is in and has nothing: not even an act we lack or an issue to speak of. */
   nothing: boolean;
@@ -52,25 +54,28 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
   const [q, setQRaw] = useState(initial);
   const [seen, setSeen] = useState(initial);
   const [recent, setRecent] = useState<string[]>([]);
-  const [tooLong, setTooLong] = useState(false);
+  const [pasted, setPasted] = useState(false);
   const [offline, setOffline] = useState(false);
   // the address changed (Back, a suggestion): the field follows it
   if (seen !== initial) {
     setSeen(initial);
     setQRaw(initial);
   }
-  const search = useInstantSearch(on ? q : "");
+  const typing = useMemo(() => documentInSearch(q), [q]);
+  const tooLong = pasted || typing;
+  const search = useInstantSearch(on && !typing ? q : "");
   const { result, fresh } = search;
   const typed = q.trim();
   const nothing = fresh && isNothing(result);
 
   const items = useMemo<SearchOption[]>(() => {
+    if (typing) return [];
     if (!typed) return [...recent.map((r): SearchOption => ({ id: `r:${r}`, group: "recent", icon: "clock", title: r, fill: r })), ...(places?.("") ?? [])];
     const found = [...optionsOf(result, t), ...(places?.(typed) ?? [])];
     // „all results“ of nothing would be a promise
     if (nothing && !found.length) return [];
     return [...found, { id: "all", group: "all", icon: "search", title: t("text", { q: typed }), href: searchHref(typed, filters) }];
-  }, [typed, result, nothing, recent, places, filters, t]);
+  }, [typed, typing, result, nothing, recent, places, filters, t]);
 
   // The chosen option belongs to one answer: a new answer starts from the default again.
   const answer = `${typed}\u0000${fresh ? "1" : "0"}`;
@@ -88,7 +93,7 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
   }, [offline]);
 
   const go = (href: string) => {
-    if (going) return;
+    if (going || typing) return;
     if (!navigator.onLine) {
       setOffline(true);
       return;
@@ -98,11 +103,10 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
   };
 
   const setQ = (v: string) => {
-    // dropped or put in by the keyboard, without a paste event
-    const document = v.trim().length > QUERY_LENGTH && v.length - q.length > QUERY_LENGTH / 2;
-    if (!document) setQRaw(v);
-    setTooLong(document);
+    setQRaw(v);
+    setPasted(false);
     setOffline(false);
+    if (documentInSearch(v)) decreeDraft.put(v);
   };
 
   const pick = (item: SearchOption) => {
@@ -124,10 +128,13 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
   };
 
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    // a decree or a letter has names in it: it must not reach a request or an address (/proveri/np keeps it here)
-    if (e.clipboardData.getData("text").trim().length <= QUERY_LENGTH) return;
+    // before the browser joins the lines and cuts the text: a decree or a letter has names in it, so it must
+    // not reach a request or an address. /proveri/np finds it in this tab's memory.
+    const text = e.clipboardData.getData("text");
+    if (!documentInSearch(text)) return;
     e.preventDefault();
-    setTooLong(true);
+    decreeDraft.put(text);
+    setPasted(true);
   };
 
   return {

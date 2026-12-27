@@ -9,10 +9,14 @@ import { describe, expect, it } from "vitest";
 import type { Index } from "@murtvi/schema";
 import { checkDecree, type DecreeCheck } from "@/lib/legal/decree";
 import { readDecreeFragment } from "@/lib/legal/permalink";
-import { decreeReport, headline, reportText, type Words } from "@/lib/legal/report";
+import { decreeReport, headline, reportSources, reportText, type Words } from "@/lib/legal/report";
+import { createTranslator } from "next-intl";
+import bg from "@/messages/bg.json";
+import { problemLine } from "@/lib/legal/answer";
 import { demoDataset, REPO, readJson } from "./helpers";
 
 const ds = demoDataset();
+const bgCheck = createTranslator({ locale: "bg", messages: bg, namespace: "check" }) as unknown as Words;
 const asOf = ds.index.asOf;
 const decree = (s: string, date?: string) => checkDecree(ds, s, date, asOf) as DecreeCheck;
 /** A message stub: the key, and its values when there are any. */
@@ -117,6 +121,24 @@ describe("the report on real decrees", () => {
   const index = readJson(path.join(REPO, "data/export/index.json")) as Index;
   const real = { index, acts: index.acts.map((a) => readJson(path.join(REPO, "data/export/acts", `${a.slug}.json`))) } as Parameters<typeof checkDecree>[0];
   const ids = readdirSync(DIR).filter((f) => f.endsWith(".txt")).map((f) => f.slice(0, -4)).sort();
+
+  it("чл. 189е, ал. 13 от ЗДвП is in force and refers to an алинея the Constitutional Court voided", () => {
+    const at = (s: string, day?: string) => checkDecree(real, `Нарушен е ${s} от ЗДвП.`, day, index.asOf) as DecreeCheck;
+    const problem = "zdvp-chl-189e-al-13--r4";
+    const rep = decreeReport(at("чл. 189е, ал. 13"), { lang: "bg" });
+    const [row] = rep.rows;
+    expect(row).toMatchObject({ status: "ok", outcome: { type: "verdict", verdict: "ok" } });
+    expect(row!.problems).toContainEqual(expect.objectContaining({ id: problem, own: true, kind: "ks-voided" }));
+    expect(problemLine(row!.problems, bgCheck)).toMatch(/^В този текст има .*(?:препратка, която не работи|проблема)/);
+    expect(reportText(rep, w, bgCheck, "bg")).toContain(`/nahodka/${problem}`);
+    const { list, numbers } = reportSources(rep, "bg");
+    expect(list.map((s) => s.kind)).toEqual(expect.arrayContaining(["dv", "problem"]));
+    expect(numbers[0]).toEqual(list.map((_, i) => i + 1));
+    // elsewhere in the article: said as such; before the article was there: nothing
+    const other = decreeReport(at("чл. 189е, ал. 1"), { lang: "bg" }).rows[0]!;
+    if (other.problems.every((p) => !p.own)) expect(problemLine(other.problems, bgCheck)).toMatch(/^Другаде в този член/);
+    expect(decreeReport(at("чл. 189е, ал. 13", "2018-06-01"), { lang: "bg" }).rows[0]!.problems).toEqual([]);
+  });
 
   for (const id of ids) {
     it(`${id}: every row is a verdict with its source, or says why it is not checked`, () => {

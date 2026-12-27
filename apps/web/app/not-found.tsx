@@ -20,7 +20,7 @@ export default function GlobalNotFound() {
           <Link className="b" href="/"><SiteMark className="" /><span>Кой го написа?</span></Link>
           <h1>Тази страница не води никъде</h1>
           <p>
-            Проверете адреса или <Link href="/tarsene">потърсете закона</Link>.
+            Проверете адреса или <Link href="/tarsene" prefetch={false}>потърсете закона</Link>.
           </p>
         </main>
       </body>

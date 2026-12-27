@@ -24,7 +24,7 @@ import type { DvIssue, Finding } from "@murtvi/schema";
 import { matchActs, resolveAct, type ActEntry } from "./search-acts";
 import { AMENDING, parseBarePath } from "./search-cite";
 import { pathSlug } from "./legal/path";
-import { citationJump, search, stem, terms, type SearchHit, type SearchIndex, type SearchJump, type SearchResult } from "./search";
+import { citationJump, search, stem, terms, type SearchHit, type SearchIndex, type SearchJump, type SearchResult, textBelow, textOn, type SearchDoc } from "./search";
 import { LIVE } from "./search-meta";
 import { CORE_ACTS, OUTSIDE } from "./search-lexicon";
 import { cleanQuery, layoutReadings, siteLink, takeDay, takeIssue, takeProblems } from "./search-query";
@@ -45,8 +45,10 @@ export interface EngineProvision {
   slug: string;
   label: string;
   heading?: string;
-  /** The start of its text in force, if it has one. */
+  /** The start of its text in force today, or on the day the query names. */
   text?: string;
+  /** „ал. 1“: `text` is of this part, because the article itself has none. */
+  part?: string;
   /** Its status today, when it is not in force: `repealed`, `ks-voided`, `pending`, `absent` … */
   status?: string;
 }
@@ -205,8 +207,17 @@ function articlesWithProblems(index: SearchIndex, list: readonly Finding[]): Set
   return ids;
 }
 
+const NOTHING: ReadonlySet<string> = new Set();
+
+/** The start of a provision's text: its own, or its first paragraph's. */
+function startOf(index: SearchIndex, id: number, d: SearchDoc, day?: string): Pick<EngineProvision, "text" | "part"> {
+  const own = day ? textOn(d, day) : d.current;
+  const { text, part } = own ? { text: own, part: undefined } : (day || !d.status ? textBelow(index, id, d, NOTHING, day) : undefined) ?? { text: undefined, part: undefined };
+  return text ? { text: text.length > 200 ? `${text.slice(0, 200)}…` : text, ...(part ? { part } : {}) } : {};
+}
+
 /** The cited provision and the ones around it: its own parts, or the articles that share its number. */
-function provisionsFor(index: SearchIndex, jump: SearchJump, limit: number): EngineProvision[] {
+function provisionsFor(index: SearchIndex, jump: SearchJump, limit: number, day?: string): EngineProvision[] {
   const units = index.units(jump.act);
   if (!units) return [];
   const short = index.acts.find((a) => a.slug === jump.act)?.short ?? jump.act;
@@ -227,13 +238,12 @@ function provisionsFor(index: SearchIndex, jump: SearchJump, limit: number): Eng
     const [slug, label, heading] = units.list[i]!;
     const id = units.first + i;
     const d = k === 0 || !(index.meta.flags[id]! & LIVE) ? index.doc(id) : undefined;
-    const text = k === 0 ? d?.current : undefined;
-    return { act: jump.act, short, slug, label, ...(heading ? { heading } : {}), ...(text ? { text: text.length > 200 ? `${text.slice(0, 200)}…` : text } : {}), ...(d?.status ? { status: d.status } : {}) };
+    return { act: jump.act, short, slug, label, ...(heading ? { heading } : {}), ...(k === 0 ? startOf(index, id, d!, day) : {}), ...(d?.status ? { status: d.status } : {}) };
   });
 }
 
 /** „чл. 189з“ with no act: the article in the acts that have it, the most cited first. */
-function anywhere(index: SearchIndex, q: string, limit: number): EngineProvision[] {
+function anywhere(index: SearchIndex, q: string, limit: number, day?: string): EngineProvision[] {
   const path = parseBarePath(q);
   if (!path) return [];
   const { articles, cites, flags } = index.meta;
@@ -256,7 +266,7 @@ function anywhere(index: SearchIndex, q: string, limit: number): EngineProvision
     .slice(0, limit)
     .map((id) => {
       const d = index.doc(id);
-      return { act: d.act, short: d.short, slug: d.slug, label: d.label, ...(d.heading ? { heading: d.heading } : {}), ...(d.current ? { text: d.current.length > 200 ? `${d.current.slice(0, 200)}…` : d.current } : {}), ...(d.status ? { status: d.status } : {}) };
+      return { act: d.act, short: d.short, slug: d.slug, label: d.label, ...(d.heading ? { heading: d.heading } : {}), ...startOf(index, id, d, day), ...(d.status ? { status: d.status } : {}) };
     });
 }
 
@@ -381,7 +391,7 @@ export function searchAll(ctx: EngineContext, query: string, opts: EngineOptions
     const unit = link!.slug ? index.units(linked.slug)?.list.find(([s]) => s === link!.slug) : undefined;
     if (unit) {
       out.jump = { act: linked.slug, slug: unit[0], label: `${unit[1]} от ${linked.short}`, ...(unit[2] ? { heading: unit[2] } : {}), exact: true };
-      out.provisions = provisionsFor(index, out.jump, few);
+      out.provisions = provisionsFor(index, out.jump, few, out.day);
       show(findingsFor(ctx.findings(), "", out.jump, undefined), prefix ? 3 : 5);
     } else out.acts = [asAct(linked)];
     out.top = unit ? "jump" : "act";
@@ -458,7 +468,7 @@ export function searchAll(ctx: EngineContext, query: string, opts: EngineOptions
   let jump = citationJump(index, q);
   // „чл. 79 ЗС“: not the act of the corpus that happens to have the same letters.
   if (jump && !jump.exact && out.outside?.some((o) => fold(o.short) === fold(index.acts.find((a) => a.slug === jump!.act)?.short ?? ""))) jump = undefined;
-  const bare = jump || !first ? [] : anywhere(index, q, few);
+  const bare = jump || !first ? [] : anywhere(index, q, few, out.day);
   // An amending act's §: not in the corpus; what it amends is.
   const amended = AMENDING.test(q) && /\d/.test(q) ? matchActs(index.acts, q.replace(/^.*(?:изменение(?:\s+и\s+допълнение)?|(?<![а-я])зи?д)(?:\s+на)?/iu, ""), 1)[0] : undefined;
 
@@ -490,7 +500,7 @@ export function searchAll(ctx: EngineContext, query: string, opts: EngineOptions
   // A query that is an act's name or abbreviation and nothing else.
   const named = acts[0] && (acts[0].score >= 88 || (about && acts[0].score >= 60)) ? acts[0].act : undefined;
   if (r.suggestion && !named && !(acts[0] && acts[0].score >= 60)) out.suggestion = r.suggestion;
-  if (jump) out.provisions = [...provisionsFor(index, jump, prefix ? 4 : 8), ...(prefix ? longerActs(index, q, jump) : [])];
+  if (jump) out.provisions = [...provisionsFor(index, jump, prefix ? 4 : 8, out.day), ...(prefix ? longerActs(index, q, jump) : [])];
   else if (bare.length) out.provisions = bare;
   if (jump?.exact) out.top = "jump";
   else if (acts[0] && (acts[0].by === "short" || acts[0].by === "slug") && !amended) out.top = "act";
