@@ -6,23 +6,23 @@ import { Link } from "@/i18n/navigation";
 import { places, type Place } from "@/lib/nav";
 import { AccountMenu } from "./account/account-menu";
 import { PaletteButton } from "./command-palette-button";
+import { SiteMark } from "./site-mark";
 import { BarLinks, BarMenu } from "./site-nav";
 import { SkipLink } from "./ui/a11y";
 import { ThemeButton, WordsSwitch } from "./ui/prefs";
 
-/** The name of the site, a question; the red mark is the editor's pencil. */
+/** The logo: the broken § and the name. The red is only in the loop that came off, so the „?“ is ink. */
 function Brand({ name }: { name: string }) {
-  const text = name.replace(/\?$/, "");
   return (
     <Link href="/" className="k-brand">
-      {text}
-      {text !== name ? <b>?</b> : null}
+      <SiteMark />
+      <span>{name}</span>
     </Link>
   );
 }
 
 /**
- * The bar (docs/DESIGN.md „The shell“): the name, the four places, search (⌘K), „Без съкращения“,
+ * The bar (docs/DESIGN.md „The shell“): the logo, the four places, search (⌘K), „Без съкращения“,
  * the theme and the profile. Narrower: the places, the switch and the theme move into the menu.
  */
 export async function SiteHeader() {

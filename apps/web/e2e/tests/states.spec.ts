@@ -6,7 +6,7 @@ import { LOCAL } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { RETRY_AFTER, count, fault, pageData } from "../mocks.ts";
-import { WORDS } from "../routes.ts";
+import { COMMITTEE, WORDS } from "../routes.ts";
 import { WIDGETS, fillVerdict, type Widget } from "../widgets.ts";
 
 const ready = (w: Widget, site: Parameters<Widget["act"]>[1]) => {
@@ -185,8 +185,9 @@ test("states/donate.invalid: a wrong e-mail is named and sends nothing", async (
 // --- addresses that ask for something the site does not have ------------------------------------
 
 const LAST: [string, string, RegExp][] = [
-  ["acts", "/aktove?str=9999", /^\/akt\//],
-  ["committees", "/komisii?str=9999", /^\/nahodka\//],
+  ["acts", "/aktove?vid=kurirani,avtomatichni&str=9999", /^\/akt\//],
+  ["committees", `/komisii?komisia=${COMMITTEE}&str=9999`, /^\/nahodka\//],
+  ["coverage", "/pokritie?str=9999", /^\/akt\//],
   ["review", "/pregled?str=9999", /^\/pregled\?target=/],
   ["lawyers", "/za-yuristi?str=9999", /^\/za-yuristi\/proverka\//],
   ["search", `/tarsene?q=${encodeURIComponent(WORDS)}&page=9999`, /^\/akt\//],
@@ -204,6 +205,33 @@ test("states/filters.unknown: an unknown filter value is as if it were not there
   const res = await page.goto("/aktove?tip=nyama&problemi=nyama&ot=dve&str=minus");
   expect(res?.status()).toBe(200);
   await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
+  await expect(hooks.notice(page)).toBeVisible();
+});
+
+for (const [id, path] of [["acts", "/aktove?vid=kurirani,avtomatichni&str=9999"], ["committees", `/komisii?komisia=${COMMITTEE}&str=9999`], ["coverage", "/pokritie?str=9999"], ["no-committee", "/komisii?komisia=9999"]] as const) {
+  test(`states/address.${id}: the page says that it shows something other than asked`, async ({ page }) => {
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(hooks.notice(page)).toBeVisible();
+    await expect(page.getByTestId("results").locator("a").first()).toBeVisible();
+  });
+}
+
+test("states/coverage.missing: an act we do not check is said to be so, with a way to tell us", async ({ page }) => {
+  await page.goto("/pokritie?q=нямаматакъв");
+  await expect(hooks.empty(page)).toBeVisible();
+  await expect(hooks.empty(page).locator('a[href^="mailto:"]')).toBeVisible();
+  await expect(hooks.empty(page).locator('a[href="/pokritie"]')).toBeVisible();
+});
+
+test("states/filters.chips: the fields follow the address when a filter is taken out or Back is pressed", async ({ page }) => {
+  await open(page, "/aktove?q=данък&ot=1990");
+  const form = hooks.filterForm(page, "/aktove");
+  await page.locator('main li a[href="/aktove?ot=1990"]').click();
+  await expect(page).toHaveURL(/\/aktove\?ot=1990$/);
+  await expect(form.locator("[name=q]")).toHaveValue("");
+  await expect(form.locator("[name=ot]")).toHaveValue("1990");
+  await page.goBack();
+  await expect(form.locator("[name=q]")).toHaveValue("данък");
 });
 
 test("states/filters.empty: no match says so and offers the way back", async ({ page }) => {
