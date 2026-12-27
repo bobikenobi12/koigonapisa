@@ -3,10 +3,12 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
-import { Container } from "@/components/marks";
-import { Link } from "@/i18n/navigation";
-import { supportEnabled } from "@/lib/support";
+import { notFound, redirect } from "next/navigation";
+import { DonateReturn } from "@/components/support/donate-return";
+import { DONATE_KEYS, pick } from "@/components/support/labels";
+import { Wrap } from "@/components/ui/layout";
+import { outcomeOf } from "@/lib/donate-outcome";
+import { publishableKey, supportEnabled } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
 
@@ -14,13 +16,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!supportEnabled()) return {};
   const t = await getTranslations({ locale, namespace: "pages.support" });
-  return { title: t("doneTitle"), robots: { index: false } };
+  // the address carries the payment's client secret: no index, and no Referer to anyone
+  return { title: t("title"), robots: { index: false }, referrer: "no-referrer" };
 }
 
+const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+
 /**
- * Where Stripe sends the payer back after 3-D Secure or a redirect-based method (the card form's
- * return_url), with ?redirect_status=succeeded|processing|failed. Card payments without a
- * redirect show the same thanks inline on /podkrepa.
+ * Only a return address: Stripe sends the payer here after 3-D Secure (the card form's return_url),
+ * with ?redirect_status=succeeded|processing|failed and the payment's client secret. A payment
+ * without a redirect ends on /podkrepa itself. Opened by hand, without either, there is nobody to
+ * thank: back to /podkrepa.
  */
 export default async function Thanks({
   params,
@@ -31,27 +37,17 @@ export default async function Thanks({
 }) {
   const { locale } = await params;
   if (!supportEnabled()) notFound();
+  const sp = await searchParams;
+  const status = one(sp.redirect_status);
+  const said = status === "failed" || status === "unpaid" ? "unpaid" : outcomeOf(status);
+  const given = one(sp.payment_intent_client_secret);
+  const secret = given && /^pi_\w+_secret_\w+$/.test(given) ? given : null;
+  if (said === "unknown" && !secret) redirect("/podkrepa");
   setRequestLocale(locale);
   const t = await getTranslations("pages.support");
-  const status = (await searchParams).redirect_status;
-  if (status === "failed") {
-    return (
-      <Container className="pt-4 pb-16 md:pt-6">
-        <h1 className="t-title">{t("failedTitle")}</h1>
-        <p className="mt-8 text-[14px]">
-          <Link href="/podkrepa" className="ui-btn ui-btn--primary ui-btn--lg">{t("failedRetry")}</Link>
-        </p>
-      </Container>
-    );
-  }
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <h1 className="t-title">{t("doneTitle")}</h1>
-      <p className="mt-3 max-w-2xl text-[17px] text-text-secondary">{status === "processing" ? t("processing") : t("doneText")}</p>
-      <p className="mt-8 flex gap-6 text-[14px]">
-        <Link href="/aktove" className="mc-link">{t("doneActs")}</Link>
-        <Link href="/za-proekta#zadachi" className="mc-link">{t("doneJoin")}</Link>
-      </p>
-    </Container>
+    <Wrap className="pt-8 pb-16">
+      <DonateReturn said={said} secret={secret} publishableKey={publishableKey()} labels={{ ...pick(DONATE_KEYS, (k) => t.raw(k)), stopLink: t("stop.link") }} />
+    </Wrap>
   );
 }

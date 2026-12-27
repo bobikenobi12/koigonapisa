@@ -1197,8 +1197,7 @@
       "id": "konveyer",
       "pattern": "конвейер",
       "use": "програмата, която чете ДВ",
-      "why": "жаргон",
-      "pending": ["pages.method.lede", "pages.about.license", "pages.contribute.kind_pipeline"]
+      "why": "жаргон"
     },
     {
       "id": "korpus",
@@ -1206,9 +1205,6 @@
       "use": "актовете, които проверяваме",
       "why": "жаргон",
       "pending": [
-        "pages.method.p4",
-        "pages.data.releases",
-        "pages.ai.validateText",
         "check.uncovered",
         "decree.summary",
         "decree.uncovered",
@@ -1223,7 +1219,7 @@
       "pattern": "границ\\S* на довери",
       "use": "Какво е доказано и какво не",
       "why": "превод на „trust boundary“",
-      "pending": ["inspector.trust", "pages.method.s4", "pages.ai.lede", "check.trust"]
+      "pending": ["inspector.trust", "check.trust"]
     },
     {
       "id": "znamenateli",
@@ -1243,8 +1239,7 @@
       "id": "bliznatsi",
       "pattern": "близнац",
       "use": "страниците като Markdown",
-      "why": "превод на „twins“",
-      "pending": ["pages.ai.md"]
+      "why": "превод на „twins“"
     },
     {
       "id": "sarvar",
@@ -1281,17 +1276,17 @@
     },
     {
       "id": "karta-za-spodelyane",
-      "pattern": "карт\\S* за споделяне",
+      "pattern": "карт(?!инк)\\S* за споделяне",
       "use": "картинка за споделяне",
       "why": "„карта“ е друго",
-      "pending": ["act.card", "pages.about.pressCards"]
+      "pending": ["act.card"]
     },
     {
       "id": "nespolucheno",
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed", "decree.copyFailed", "committees.copyFailed"]
+      "pending": ["finding.copyFailed", "decree.copyFailed", "committees.copyFailed"]
     },
     {
       "id": "saglasen",

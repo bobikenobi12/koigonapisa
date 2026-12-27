@@ -30,10 +30,8 @@ export function elementsOptions(origin: string, appearance: Appearance): StripeE
     locale: "bg",
     allowedPaymentMethodTypes: [...PAYMENT_METHOD_TYPES],
     appearance,
-    fonts: [
-      { family: "Geist", src: `url(${origin}/api/donate/font/geist-400.ttf)`, weight: "400" },
-      { family: "Geist", src: `url(${origin}/api/donate/font/geist-600.ttf)`, weight: "600" },
-    ],
+    // one variable file, named once for each weight the frame uses
+    fonts: ["400", "600"].map((weight) => ({ family: "Sofia Sans", src: `url(${origin}/api/donate/font/sofia-sans.woff2)`, weight })),
   };
 }
 

@@ -56,9 +56,9 @@ export function pageMeta({
 /** The static pages whose title and description live in messages/bg.json `seo`, apart from the page copy. */
 export const STATIC_SEO = {
   metodologia: "/metodologia",
+  rechnik: "/rechnik",
   danni: "/danni",
   pokritie: "/pokritie",
-  popravki: "/popravki",
   komisii: "/komisii",
   proveri: "/proveri",
   proveriNp: "/proveri/np",

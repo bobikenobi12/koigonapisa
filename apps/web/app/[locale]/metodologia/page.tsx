@@ -1,85 +1,149 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Tier } from "@murtvi/schema";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { REPO_URL } from "@/lib/format";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Container, TierMark } from "@/components/marks";
 import { OpenOnHash } from "@/components/open-on-hash";
-import { Link } from "@/i18n/navigation";
-import { getIndex } from "@/lib/data";
-import { TIER_DEFINITION, trustBoundary, type Lang } from "@/lib/trust";
+import { Corrections } from "@/components/reading/corrections";
+import { DeliberateList } from "@/components/reading/deliberate";
+import { MethodSteps } from "@/components/reading/method-steps";
+import { ButtonLink } from "@/components/ui/button";
+import { Columns, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { StateMark, TierMark } from "@/components/ui/marks";
+import { Disclosure } from "@/components/ui/navigation";
+import { EmptyState } from "@/components/ui/states";
+import { onePerRange } from "@/lib/buckets";
+import { CORRECTIONS } from "@/lib/corrections";
+import { automaticActs, curatedFindings, findReference, getAct, getActLight, getActsLight, getIndex } from "@/lib/data";
+import { REPO_URL } from "@/lib/format";
+import { getTerm } from "@/lib/glossary";
 import { staticPageMeta } from "@/lib/meta";
+import { KIND_TERM, exampleOf, kindsOf } from "@/lib/method";
+import { num } from "@/lib/ui/num";
+import { stateOfKind } from "@/lib/ui/state";
 
 export function generateMetadata(): Metadata {
   return staticPageMeta("metodologia");
 }
 
+const TIERS: Tier[] = ["proven", "probable", "signal"];
+
+/** „Как проверяваме“: the method on one real problem, what it does and does not prove, and our own errors. */
 export default async function Methodology({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const lang = locale as Lang;
   const t = await getTranslations("pages.method");
-  const tt = await getTranslations("tier");
-  const tb = trustBoundary("repealed", "proven", lang);
-  const deliberate = getIndex().totals.deliberate;
-  return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <h1 className="sr-only">{t("title")}</h1>
-      <div className="vx-prose max-w-3xl">
-        <h2 id="s1" className="scroll-mt-20">{t("s1")}</h2>
-        <p>{t("p1")}</p>
-        <h2 id="s3" className="scroll-mt-20">{t("s3")}</h2>
-      </div>
-      <ul className="mt-4 grid max-w-4xl gap-4 md:grid-cols-3">
-        {(["proven", "probable", "signal"] as const).map((tier) => (
-          <li key={tier} className="rounded-lg border border-border bg-surface p-4">
-            <TierMark tier={tier} label={tt(tier)} />
-            <p className="mt-3 text-[14px] text-text-secondary">{TIER_DEFINITION[tier][lang]}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 max-w-3xl text-[14.5px] text-text-secondary">{t("automatic")}</p>
+  const tk = await getTranslations("kind");
+  const tc = await getTranslations("corrections");
 
-      {/* The detail, folded: each section opens on its own (and on a link to its id). */}
+  const findings = curatedFindings();
+  const example = exampleOf(findings);
+  const count: Record<Tier, number> = {
+    proven: findings.filter((f) => f.tier === "proven").length,
+    probable: findings.filter((f) => f.tier === "probable").length,
+    // a range once, as in every other count of the site
+    signal: onePerRange(findings).length,
+  };
+  const byAi = findings.filter((f) => f.review?.by === "ai" && f.review.verdict === "holds").length;
+  const automatic = automaticActs();
+  const deliberate = getActsLight().filter((a) => !automatic.has(a.summary.slug)).flatMap((a) => a.deliberate ?? []);
+  const summary = (slug: string) => getActLight(slug)?.summary;
+
+  return (
+    <Wrap className="pb-16">
       <OpenOnHash />
-      <div className="mt-10 max-w-3xl border-t border-border">
-        <Fold id="s2" title={t("s2")}><p>{t("p2")}</p></Fold>
-        <Fold id="s4" title={t("s4")}>
-          <p>{t("p4")}</p>
-          <blockquote className="mt-3 rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-4">
-            <p>{tb.proves}</p>
-            <p className="mt-1">{tb.doesNotProve}</p>
-          </blockquote>
-        </Fold>
-        <Fold id="s6" title={t("s6")}><p>{t("p6")}</p></Fold>
-        <Fold id="s8" title={t("s8")}><p>{t("p8")}</p></Fold>
-        <Fold id="s9" title={t("s9")}><p>{t("p9")}</p></Fold>
-        <Fold id="deliberate" title={t("s7")}>
-          <p>
-            {t("p7")}{" "}
-            <Link href="/pokritie?izgled=umishleni" className="mc-link">{t("deliberateLink")}</Link>
-            {deliberate !== undefined ? ` (${deliberate}).` : "."}
-          </p>
-        </Fold>
+      <PageHead title={t("title")} deck={t("deck")} />
+
+      <div className="mt-8" id="stapki">
+        <h2 className="sr-only">{t("steps")}</h2>
+        <MethodSteps
+          finding={example}
+          reference={example && findReference(example.reference)}
+          act={example && getAct(example.src.act)}
+          target={example && getAct(example.tgt.act)}
+          asOf={getIndex().asOf}
+        />
       </div>
 
-      <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 t-label">
-        <li><Link href="/pokritie" className="mc-link">{t("moreSources")}</Link></li>
-        <li><Link href="/popravki" className="mc-link">{t("moreCorrections")}</Link></li>
-        <li><a href={`${REPO_URL}/blob/main/docs/METHODOLOGY.md`} className="mc-link">{t("moreFull")}</a></li>
-      </ul>
-    </Container>
-  );
-}
+      <Section id="niva" title={t("sure")}>
+        <Rows>
+          {TIERS.map((tier) => (
+            <li key={tier} className="grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-[14rem_minmax(0,1fr)]">
+              <div>
+                <TierMark tier={tier} />
+                <p className="mt-0.5 text-small text-ink-2">{t("now", { count: count[tier] })}</p>
+              </div>
+              <p className="max-w-[42em]">{t(tier)}</p>
+            </li>
+          ))}
+          {byAi ? (
+            <li id="ii" className="grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-[14rem_minmax(0,1fr)]">
+              <p className="font-semibold">{t("ai")}</p>
+              <p className="max-w-[42em]">{t("aiText", { count: byAi })}</p>
+            </li>
+          ) : null}
+        </Rows>
+        {automatic.size ? <p className="mt-3 max-w-[46em] text-ink-2">{t("automatic")}</p> : null}
+      </Section>
 
-/** One folded section of the methodology. */
-function Fold({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <details id={id} className="scroll-mt-20 border-b border-border">
-      <summary className="flex min-h-11 cursor-pointer items-center t-body font-medium hover:text-text-primary">{title}</summary>
-      <div className="space-y-2 pb-4 text-[14.5px] text-text-secondary">{children}</div>
-    </details>
+      <Section id="dokazano" title={t("boundary")}>
+        <Columns split="half">
+          {(["machine", "notMachine"] as const).map((k) => (
+            <div key={k}>
+              <h3 className="text-item">{t(k)}</h3>
+              <Rows tight className="mt-1.5">
+                {([1, 2, 3] as const).map((n) => <li key={n}>{t(`${k}${n}`)}</li>)}
+              </Rows>
+            </div>
+          ))}
+        </Columns>
+        <p className="mt-5 max-w-[46em] text-ink-2">{t("boundaryNote")}</p>
+      </Section>
+
+      <Section id="yuristi" title={t("lawyers")}>
+        <p className="font-semibold">{t("lawyersNow", { count: count.proven })}</p>
+        <p className="mt-1.5 max-w-[46em]">{t("lawyersText")}</p>
+        <div className="mt-4"><ButtonLink href="/za-yuristi">{t("lawyersLink")}</ButtonLink></div>
+      </Section>
+
+      <Section id="vidove" title={t("kinds")}>
+        <p className="max-w-[46em] text-ink-2">{t("kindsText")}</p>
+        <Rows className="mt-2">
+          {kindsOf(findings).map(({ kind, count: n, example: f }) => (
+            <li key={kind} className="grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-[22rem_minmax(0,1fr)]">
+              <div>
+                <StateMark state={stateOfKind(kind)}>{tk(kind)}</StateMark>
+                <p className="mt-0.5 text-small text-ink-2">{t("now", { count: n })}</p>
+              </div>
+              <div>
+                <p className="max-w-[42em]">{getTerm(KIND_TERM[kind])?.short}</p>
+                <Meta className="mt-1"><TextLink href={`/nahodka/${f.id}`}>{t("example", { label: `${f.src.label} → ${f.tgt.label}` })}</TextLink></Meta>
+              </div>
+            </li>
+          ))}
+        </Rows>
+      </Section>
+
+      <Section id="umishleni" title={t("deliberate")} action={<span className="text-small text-ink-2">{num(deliberate.length)}</span>}>
+        <p className="mb-3 max-w-[46em] text-ink-2">{t("deliberateText")}</p>
+        {deliberate.length ? <DeliberateList items={deliberate} act={summary} /> : <EmptyState good title={t("deliberateNone")} />}
+      </Section>
+
+      <Section id="popravki" title={tc("title")} action={<span className="text-small text-ink-2">{num(CORRECTIONS.length)}</span>}>
+        <p className="text-ink-2">{tc("lede")}</p>
+        <Corrections items={CORRECTIONS} short={(slug) => summary(slug)?.short} />
+        <p className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          <b>{tc("report")}</b>
+          <TextLink look="action" href="mailto:inquiry@koigonapisa.bg">{tc("write")}</TextLink>
+          <TextLink look="action" href={`${REPO_URL}/issues/new?template=wrong-finding.yml`}>{tc("github")}</TextLink>
+        </p>
+      </Section>
+
+      <p className="mt-10 border-t border-rule pt-5">
+        <TextLink look="action" href={`${REPO_URL}/blob/main/docs/METHODOLOGY.md`}>{t("full")}</TextLink>
+      </p>
+    </Wrap>
   );
 }

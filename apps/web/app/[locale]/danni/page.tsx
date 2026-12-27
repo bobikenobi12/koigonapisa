@@ -3,143 +3,170 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Container, JsonLd } from "@/components/marks";
-import { getIndex } from "@/lib/data";
-import { REPO_URL, SITE_URL, exampleHref } from "@/lib/format";
+import release from "../../../../../data/export.json";
+import { JsonLd } from "@/components/marks";
+import { OpenOnHash } from "@/components/open-on-hash";
+import { Copyable } from "@/components/reading/api-example";
+import { FileLink } from "@/components/reading/file-link";
+import { Numbers } from "@/components/reading/numbers";
+import { Columns, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { Code } from "@/components/ui/navigation";
+import { Table } from "@/components/ui/table";
+import { curatedFindings, getDataset, getIndex } from "@/lib/data";
+import { REPO_URL, SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
 import { datasetLd } from "@/lib/jsonld";
+import { checkCitation } from "@/lib/legal/check";
 import { staticPageMeta } from "@/lib/meta";
+import { exampleOf } from "@/lib/method";
+import { plainFinding } from "@/lib/plain";
+import { LIMITS } from "@/lib/rate-limit";
+import { num } from "@/lib/ui/num";
 
 export function generateMetadata(): Metadata {
   return staticPageMeta("danni");
 }
 
+/** The limits a reader of the data can meet; the forms' own are not theirs to know. */
+const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "mcp"] as const;
+
 export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pages.data");
-  const index = getIndex();
-  const files: { href: string; label: string; pattern?: string }[] = [
-    { href: "/api/v1/index.json", label: t("index") },
-    { href: `/api/v1/acts/${index.acts[0]?.slug ?? "zzd"}.json`, label: t("act"), pattern: "/api/v1/acts/{slug}.json" },
-    { href: "/api/v1/graph.json", label: t("graph") },
-    { href: "/api/v1/schema.json", label: t("schema") },
-    { href: "/api/openapi.json", label: t("openapi") },
-  ];
   const ta = await getTranslations("pages.ai");
-  const example = index.acts[0]?.slug ?? "zzd";
+  const tn = await getTranslations("pages.numbers");
+  const tt = await getTranslations("tier");
+  const index = getIndex();
+  const asOf = formatDate(index.asOf, "bg");
+  const act = index.acts[0]?.slug ?? "zzd";
+  const f = exampleOf(curatedFindings());
+
+  // the command and its real answer, on the day of the data so that both stay true
+  const asked = f?.tgt.label ?? "чл. 45 от ЗЗД";
+  const curl = `curl -G ${SITE_URL}/api/v1/check \\\n  --data-urlencode "q=${asked}" \\\n  --data-urlencode "den=${index.asOf}"`;
+  const r = checkCitation(getDataset(), asked, index.asOf, index.asOf);
+  const answer = r.type === "verdict"
+    ? JSON.stringify({ result: { label: r.label, date: r.date, verdict: r.verdict, tier: r.tier, ...(r.source?.dv ? { source: { dv: { year: r.source.dv.year, number: r.source.dv.number, date: r.source.dv.date } } } : {}), href: r.href } }, null, 2)
+    : null;
+
   const endpoints: [string, string, string][] = [
-    ["GET", "/api/v1/acts?problemi=veroyatno&tip=kodeks,zakon", t("ep.acts")],
-    ["GET", `/api/v1/acts/${example}.json`, t("ep.act")],
-    ["GET", "/api/v1/findings?problemi=veroyatno&defekt=repealed&ot=2015", t("ep.findings")],
-    ["GET", "/api/v1/findings/{id}.json", t("ep.finding")],
-    ["GET", "/api/v1/search?q=срок за обжалване", t("ep.search")],
-    ["GET", "/api/v1/check?q=чл. 45 ЗЗД&den=2020-01-01", t("ep.check")],
+    ["GET", `/api/v1/check?q=${asked}`, t("ep.check")],
     ["POST", "/api/v1/check-decree", t("ep.decree")],
+    ["GET", "/api/v1/search?q=срок за обжалване", t("ep.search")],
+    ["GET", "/api/v1/acts?problemi=veroyatno&tip=kodeks,zakon", t("ep.acts")],
+    ["GET", `/api/v1/acts/${act}.json`, t("ep.act")],
+    ["GET", "/api/v1/findings?problemi=veroyatno&ot=2015", t("ep.findings")],
+    ["GET", f ? `/api/v1/findings/${f.id}.json` : "/api/v1/findings/{id}.json", t("ep.finding")],
     ["GET", "/api/v1/digest?committee={id}", t("ep.digest")],
-    ["GET", "/api/v1/index.json", t("ep.index")],
-    ["GET", "/api/v1/graph.json", t("ep.graph")],
   ];
-  const blocks = {
-    mcp: JSON.stringify({ mcpServers: { koigonapisa: { url: `${SITE_URL}/mcp` } } }, null, 2),
-    validate: JSON.stringify({ method: "tools/call", params: { name: "validate_citations", arguments: { text: "… съгласно чл. 78а от ГПК …", date: "2025-01-15" } } }, null, 2),
-    limits: "check         60 / min\ncheck-decree  20 / min\nsearch       120 / min\nacts, findings 120 / min\n/mcp          60 / min\n\nHTTP 429 + Retry-After",
-  };
-  const dataset = datasetLd(index);
+  const address = (method: string, path: string) =>
+    method === "GET" && !path.includes("{") ? <FileLink mono href={exampleHref(path)}>{path}</FileLink> : <span className="font-mono text-code [overflow-wrap:anywhere]">{path}</span>;
+
+  const cite = f
+    ? t("citeLine", {
+        claim: `${plainFinding(f, "bg").what}${f.brokenSince?.cause?.dv ? ` ${formatDv(f.brokenSince.cause.dv, "bg")}.` : ""}`,
+        tier: tt(f.tier),
+        url: `${SITE_URL}/nahodka/${f.id}`,
+        date: asOf,
+      })
+    : null;
+
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <JsonLd data={dataset} />
-      <h1 className="sr-only">{t("title")}</h1>
-      <div>
-        <div className="min-w-0 max-w-4xl">
-          <p className="t-label text-text-secondary">{t("lede")}</p>
+    <Wrap className="pb-16">
+      <JsonLd data={datasetLd(index)} />
+      <OpenOnHash />
+      <PageHead title={t("title")} deck={t("deck")} />
 
-          <section id="izteglyane" aria-labelledby="files-h" className="mt-8 scroll-mt-20">
-            <h2 id="files-h" className="t-heading">{t("toc.files")}</h2>
-            <table className="ui-table mt-2">
-              <tbody>
-                {files.map((f) => (
-                  <tr key={f.href}>
-                    <td>{f.label}</td>
-                    <td className="text-right"><a href={f.href} className="mc-link font-mono text-[12.5px]">{f.pattern ?? f.href}</a></td>
-                  </tr>
-                ))}
-                <tr>
-                  <td>{t("releases")}</td>
-                  <td className="text-right"><a href={`${REPO_URL}/releases`} className="mc-link font-mono text-[12.5px]">GitHub Releases</a></td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-
-          <section id="api" aria-labelledby="api-h" className="mt-10 scroll-mt-20">
-            <h2 id="api-h" className="t-heading">API</h2>
-            <p className="mt-1 t-label text-text-secondary">
-              {t("apiText")} <a href="/api/openapi.json" className="mc-link">OpenAPI 3.1</a>
-            </p>
-            <details className="mt-2">
-              <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{t("endpoints", { count: endpoints.length })}</summary>
-            <div className="mt-2 overflow-x-auto">
-              <table className="ui-table min-w-[640px]">
-                <tbody>
-                  {endpoints.map(([method, path, what]) => (
-                    <tr key={path}>
-                      <td className="w-14 font-mono text-[11.5px] text-text-tertiary">{method}</td>
-                      <td className="font-mono text-[12.5px]">
-                        {method === "GET" && !path.includes("{") ? <a href={exampleHref(path)} className="hover:underline">{path}</a> : path}
-                      </td>
-                      <td className="t-label text-text-secondary">{what}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <Section id="opitayte" title={t("try")} className="!mt-8">
+        <p className="mb-3 text-ink-2">{t("tryText")}</p>
+        <Columns split="half">
+          <div>
+            <h3 className="mb-2 text-item">{t("command")}</h3>
+            <Copyable label={t("command")} copy={t("copyCommand")}>{curl}</Copyable>
+          </div>
+          {answer ? (
+            <div>
+              <h3 className="mb-2 text-item">{t("answer")}</h3>
+              <Code label={t("answer")}>{answer}</Code>
+              <p className="mt-2.5 text-small text-ink-2">{t("answerNote")}</p>
             </div>
-            <p className="mt-2 t-meta text-text-tertiary">{t("apiFilters")}</p>
-            </details>
-          </section>
+          ) : null}
+        </Columns>
+      </Section>
 
-          <section id="mcp" aria-labelledby="mcp-h" className="mt-10 scroll-mt-20">
-            <h2 id="mcp-h" className="t-heading">{ta("mcp")}</h2>
-            <p className="mt-1 t-label text-text-secondary">{ta("mcpText")}</p>
-            <pre className="mc-code mt-3"><code>{blocks.mcp}</code></pre>
-            <details className="mt-3">
-              <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{ta("validate")}</summary>
-              <p className="mt-2 t-label text-text-secondary">{ta("validateText")}</p>
-              <pre className="mc-code mt-3"><code>{blocks.validate}</code></pre>
-            </details>
-          </section>
+      <Section id="izteglyane" title={t("files")}>
+        <Table
+          caption={t("files")}
+          columns={[{ key: "file", label: t("file") }, { key: "what", label: t("what") }, { key: "size", label: t("size"), num: true }]}
+          rows={[
+            { key: "all", cells: [<FileLink key="a" href={release.url}>{t("all")}</FileLink>, t("allText", { date: formatDate(release.asOf, "bg") }), t("mb", { size: num(Math.round(release.bytes / 1e6)) })] },
+            { key: "releases", cells: [<TextLink key="a" href={`${REPO_URL}/releases/latest`}>{t("releases")}</TextLink>, t("releasesText"), ""] },
+            { key: "index", cells: [<FileLink key="a" href="/api/v1/index.json">index.json</FileLink>, t("index"), ""] },
+            { key: "graph", cells: [<FileLink key="a" href="/api/v1/graph.json">graph.json</FileLink>, t("graph"), ""] },
+            { key: "schema", cells: [<FileLink key="a" href="/api/v1/schema.json">schema.json</FileLink>, t("schema"), ""] },
+          ]}
+        />
+      </Section>
 
-          <section id="ai" aria-labelledby="ai-h" className="mt-10 scroll-mt-20">
-            <h2 id="ai-h" className="t-heading">{t("toc.ai")}</h2>
-            <dl className="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-[10rem_1fr]">
-              <dt className="t-label font-medium">{ta("llms")}</dt>
-              <dd className="t-label text-text-secondary">
-                {ta("llmsText")}{" "}
-                <a href="/llms.txt" className="mc-link font-mono">/llms.txt</a> · <a href="/llms-full.txt" className="mc-link font-mono">/llms-full.txt</a>
-              </dd>
-              <dt className="t-label font-medium">{ta("md")}</dt>
-              <dd className="t-label text-text-secondary">
-                {ta("mdText")} <a href={`/akt/${example}.md`} className="mc-link font-mono">/akt/{example}.md</a>
-              </dd>
-              <dt className="t-label font-medium">JSON-LD</dt>
-              <dd className="t-label text-text-secondary">{t("jsonld")}</dd>
-            </dl>
-          </section>
+      <Section id="api" title={t("api")} action={<FileLink href="/api/openapi.json">{t("openapi")}</FileLink>}>
+        <p className="mb-3 max-w-[46em] text-ink-2">{t("apiText")}</p>
+        <Table
+          caption={t("endpoints")}
+          columns={[{ key: "what", label: t("what") }, { key: "address", label: t("address") }]}
+          rows={endpoints.map(([method, path, what]) => ({
+            key: path,
+            cells: [what, <span key="p"><span className="mr-2 text-small text-ink-3">{method}</span>{address(method, path)}</span>],
+          }))}
+        />
+        <h3 id="limiti" className="mt-8 text-item">{t("limits")}</h3>
+        <p className="mt-1.5 mb-2 max-w-[46em] text-ink-2">{t("limitsText")}</p>
+        <Table
+          testId="limits"
+          caption={t("limits")}
+          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }]}
+          rows={PUBLIC_LIMITS.map((k) => ({ key: k, cells: [t(`limit.${k}`), num(LIMITS[k].perMinute)] }))}
+        />
+      </Section>
 
-          <section id="tsitirane" aria-labelledby="cite-h" className="mt-10 scroll-mt-20">
-            <h2 id="cite-h" className="t-heading">{t("toc.cite")}</h2>
-            <p className="mt-1 t-label text-text-secondary">{ta("ruleText")}</p>
-          </section>
+      <Section id="mcp" title={ta("mcp")}>
+        <p className="mb-3 max-w-[46em] text-ink-2">{ta("mcpText")}</p>
+        <Columns split="half">
+          <div>
+            <h3 className="mb-2 text-item">{ta("mcpClaude")}</h3>
+            <Copyable label={ta("mcpClaude")} copy={t("copyCommand")}>{`claude mcp add --transport http koigonapisa ${SITE_URL}/mcp`}</Copyable>
+          </div>
+          <div>
+            <h3 className="mb-2 text-item">{ta("mcpConfig")}</h3>
+            <Copyable label={ta("mcpConfig")} copy={t("copyAddress")}>{`${SITE_URL}/mcp`}</Copyable>
+          </div>
+        </Columns>
+        <p className="mt-5 max-w-[46em]"><b>{ta("mcpAsk")}</b> „{ta("mcpQuestion")}“</p>
+      </Section>
 
-          <section id="limiti" aria-labelledby="limits-h" className="mt-10 scroll-mt-20">
-            <h2 id="limits-h" className="t-heading">{ta("limits")}</h2>
-            <p className="mt-1 t-label text-text-secondary">{ta("limitsText")}</p>
-            <details className="mt-2">
-              <summary className="cursor-pointer t-label text-text-secondary hover:text-text-primary">{ta("limitsTable")}</summary>
-              <pre className="mc-code mt-3"><code>{blocks.limits}</code></pre>
-            </details>
-          </section>
-        </div>
-      </div>
-    </Container>
+      <Section id="ai" title={ta("title")}>
+        <Rows tight>
+          <li>
+            <p className="font-semibold">{ta("md")}</p>
+            <p className="text-ink-2">{ta("mdText")} <FileLink href={`/akt/${act}.md`}>/akt/{act}.md</FileLink></p>
+          </li>
+          <li><p><FileLink href="/llms.txt">llms.txt</FileLink> <span className="text-ink-2">{ta("llms")}</span></p></li>
+          <li><p><FileLink href="/llms-full.txt">llms-full.txt</FileLink> <span className="text-ink-2">{ta("llmsFull")}</span></p></li>
+          <li className="text-ink-2">{ta("jsonld")}</li>
+        </Rows>
+      </Section>
+
+      {cite ? (
+        <Section id="tsitirane" title={t("cite")}>
+          <p className="mb-3 max-w-[46em] text-ink-2">{t("citeText")}</p>
+          <Copyable label={t("cite")} copy={t("copyText")}>{cite}</Copyable>
+        </Section>
+      ) : null}
+
+      <Section id="broene" title={tn("title")}>
+        <p className="mb-2 max-w-[46em] text-ink-2">{tn("text")}</p>
+        <Numbers index={index} />
+      </Section>
+    </Wrap>
   );
 }

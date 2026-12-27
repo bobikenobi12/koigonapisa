@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     // Plus Geist with Cyrillic for the share cards (lib/og-card.tsx). Route keys are globs, so
     // a key like "/[locale]/…" is a character class and matches nothing: use the catch-all.
-    "/**/*": ["../../data/export/**/*.json", "../../data/demo/export/**/*.json", "./assets/og/*.ttf"],
+    "/**/*": ["../../data/export/**/*.json", "../../data/demo/export/**/*.json", "./assets/og/*.ttf", "./assets/fonts/sofia-sans.woff2"],
   },
   transpilePackages: ["@murtvi/schema"],
   // An act renamed since it was published keeps its old URLs: 308 to the slug it has now
