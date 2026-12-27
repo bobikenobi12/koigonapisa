@@ -59,7 +59,7 @@ export async function CommitteeSheet({ list, ...view }: CommitteeView & { list: 
       >
         {list.total ? (
           <div className="flex flex-wrap items-start gap-2.5">
-            <CopyButton text={copy} variant="primary">{t("copy")}</CopyButton>
+            {matched.length ? <CopyButton text={copy} variant="primary">{t("copy")}</CopyButton> : null}
             <ShareButton url={rest ? `${home}&${rest}` : home} title={list.name} />
             <ButtonLink icon="download" href={`/api/v1/digest?committee=${list.id}&lang=${lang}`} download={`komisia-${list.id}.md`}>{t("digest")}</ButtonLink>
           </div>
