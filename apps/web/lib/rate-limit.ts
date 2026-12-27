@@ -23,6 +23,8 @@ export const LIMITS = {
   search: { name: "search", perMinute: 120 },
   list: { name: "list", perMinute: 120 },
   mcp: { name: "mcp", perMinute: 60 },
+  // the site's own panel beside a text (app/api/inspect): one per citation pressed
+  inspect: { name: "inspect", perMinute: 120 },
   // the card form (app/api/donate/intent): a person needs a few tries at most
   donate: { name: "donate", perMinute: 10 },
   // stopping a monthly donation (app/api/donate/cancel): asking for the link, and using it

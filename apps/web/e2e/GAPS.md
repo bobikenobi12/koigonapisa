@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**24 open.**
+**22 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -22,7 +22,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Forum | 3 |
 | Problem | 3 |
 | Profile dialog | 4 |
-| Provision | 2 |
 | Review queue | 3 |
 | Support | 3 |
 
@@ -62,11 +61,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/account-sign-in.429`: says whole minutes, not the seconds of Retry-After
 - [ ] `states/account-sign-out.429`: says whole minutes, not the seconds of Retry-After
 - [ ] `nojs/account-note`: the avatar does nothing without JavaScript and does not say so (`nojs-note`)
-
-## Provision
-
-- [ ] `states/day-malformed.provision`: a day that is not a date silently shows another day (`notice`)
-- [ ] `states/day-impossible.provision`: 31 February silently shows another day (`notice`)
 
 ## Review queue
 

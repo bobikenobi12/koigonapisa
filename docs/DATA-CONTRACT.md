@@ -195,6 +195,8 @@ Two separate things. Neither is private.
 Accounts, passkeys, lawyer sessions, КЕП certificates, register numbers and forum identities are
 private. They are not in the export, the API or MCP. `/api/account`, `/api/account/passkey` and
 `/api/lawyer/*` serve the site's own forms and are not part of this contract (no CORS).
+The same holds for `/api/inspect` (the panel beside a citation) and `/api/versii` (two texts of a
+provision compared): their form follows the page and may change any day.
 
 ### ДВ issue (`DvIssue`) and act timeline
 
