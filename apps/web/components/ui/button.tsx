@@ -58,7 +58,7 @@ export function Button({
 }
 
 /** Looks like a button, goes to an address: open in a new tab, copy, no JavaScript needed. */
-export function ButtonLink({ href, variant, size, icon, wide, scroll, className, children, ...rest }: Look & { href: string; scroll?: boolean; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "children">) {
+export function ButtonLink({ href, variant, size, icon, wide, scroll, prefetch, className, children, ...rest }: Look & { href: string; scroll?: boolean; /** `false` where many links lead to heavy pages. */ prefetch?: boolean; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "children">) {
   const cls = look({ variant, size, wide }, className);
   const body = (
     <>
@@ -68,7 +68,7 @@ export function ButtonLink({ href, variant, size, icon, wide, scroll, className,
   );
   // files, API answers and other sites: a plain link, nothing for the router to fetch
   if (/^(https?:|mailto:|#|\/api\/)|\.[a-z]+$/.test(href)) return <a href={href} className={cls} {...rest}>{body}</a>;
-  return <Link href={href} scroll={scroll} className={cls} {...rest}>{body}</Link>;
+  return <Link href={href} scroll={scroll} prefetch={prefetch} className={cls} {...rest}>{body}</Link>;
 }
 
 interface IconLook {

@@ -23,7 +23,8 @@ export function WordDiff({ before, after, runs, small, className }: { before?: s
               <span className="sr-only">{t(r.op)} </span>
               {words}
             </T>
-            {end ? r.text.slice(-end) : ""}
+            {/* words put in the place of others stand apart from them */}
+            {end ? r.text.slice(-end) : r.op === "del" && list[i + 1]?.op === "ins" ? " " : ""}
           </span>
         );
       })}

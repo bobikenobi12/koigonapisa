@@ -21,9 +21,6 @@ interface Change {
   after?: string;
 }
 
-/** The runs of a comparison; words put in the place of others stand apart from them. */
-const runsOf = (before: string, after: string) => wordDiff(before, after).map((r, i, all) => (r.op === "del" && all[i + 1]?.op === "ins" && !/\s$/.test(r.text) ? { ...r, text: `${r.text} ` } : r));
-
 /**
  * One changed provision: what happened to it and its words. An amended one word by word, a new one
  * as it reads, a repealed one struck through.
@@ -43,7 +40,7 @@ export async function ChangeItem({ change: c, href, first, meta }: { change: Gat
       </Meta>
       <div className="mt-2 max-w-[42em]">
         {c.before && c.after ? (
-          <WordDiff runs={runsOf(c.before, c.after)} small />
+          <WordDiff runs={wordDiff(c.before, c.after)} small />
         ) : c.before || c.after || own.length ? (
           <LawQuote small>
             {c.whole ? null : words(c)}

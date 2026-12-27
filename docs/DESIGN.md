@@ -166,7 +166,7 @@ pull client code into every page). **S** = server or client, no JavaScript of it
 | `SubmitButton` C | `pendingLabel` | In a form with a server action. |
 | `ButtonLink` S | `href` + the look | Goes somewhere. A `Button` never navigates, a `ButtonLink` never changes data. |
 | `IconButton`, `IconLink` S | `icon`, `label` (required), `framed?`, `tipEnd?` | `label` is the name and the hover text. Only for ✕, arrows, play, copy, print. |
-| `TextLink` S | `look` text · action · quiet, `mono?`, `download?` | In a sentence; on its own line; a headline that is a link. ↗ comes by itself for other sites and stays with the last word. A file, an address of the API and `#place` come out as a plain `<a>`; `mono` for paths and file names. |
+| `TextLink` S | `look` text · action · quiet, `mono?`, `download?`, `prefetch?` | In a sentence; on its own line; a headline that is a link. ↗ comes by itself for other sites and stays with the last word. A file, an address of the API and `#place` come out as a plain `<a>`; `mono` for paths and file names. |
 | `CopyButton`, `ShareButton`, `PrintButton` C (`copy-button.tsx`) | `text`; `url`, `title`; `disabled?` | Copy says „Копирано“ on itself; refused, it shows the text to copy by hand. |
 
 ### Fields (`field.tsx` S, `textarea.tsx` C, `filter-bar.tsx` C, `switch.tsx` C)

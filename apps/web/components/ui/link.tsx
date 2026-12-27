@@ -38,10 +38,11 @@ export function TextLink({
   href,
   look = "text",
   mono,
+  prefetch,
   className,
   children,
   ...rest
-}: { href: string; look?: LinkLook; mono?: boolean; className?: string; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "className" | "children">) {
+}: { href: string; look?: LinkLook; mono?: boolean; /** `false` where many links lead to heavy pages. */ prefetch?: boolean; className?: string; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "className" | "children">) {
   const cls = cx("k-link", look !== "text" && `k-link--${look}`, mono && "k-link--mono", className);
   if (/^(https?:|mailto:)/.test(href))
     return (
@@ -51,7 +52,7 @@ export function TextLink({
     );
   if (PLAIN.test(href)) return <a href={href} className={cls} {...rest}>{children}</a>;
   return (
-    <Link href={href} className={cls} {...rest}>
+    <Link href={href} prefetch={prefetch} className={cls} {...rest}>
       {children}
     </Link>
   );

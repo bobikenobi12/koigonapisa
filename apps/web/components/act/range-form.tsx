@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DateInput, Field } from "@/components/ui/field";
+import { DateField } from "@/components/ui/date-field";
 
 /**
  * Two days to compare: a GET form, so the answer has an address and the form works without
@@ -22,9 +22,9 @@ export function RangeForm({ action, from, to, min, max, errorFrom, errorTo }: { 
     return () => removeEventListener("pageshow", done);
   }, []);
   return (
-    <form method="get" action={action} onSubmit={(e) => (busy ? e.preventDefault() : setBusy(true))} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap print:hidden [&_input]:w-full [&_input]:min-w-0">
-      <Field label={t("fromLabel")} error={errorFrom}>{(f) => <DateInput {...f} name="ot" required defaultValue={from} min={min} max={max} />}</Field>
-      <Field label={t("toLabel")} error={errorTo}>{(f) => <DateInput {...f} name="do" required defaultValue={to} min={min} max={max} />}</Field>
+    <form method="get" action={action} onSubmit={(e) => (busy ? e.preventDefault() : setBusy(true))} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap print:hidden">
+      <DateField label={t("fromLabel")} error={errorFrom} name="ot" required defaultDay={from} min={min} max={max} />
+      <DateField label={t("toLabel")} error={errorTo} name="do" required defaultDay={to} min={min} max={max} />
       <div className="col-span-2 self-end"><Button type="submit" variant="primary" state={busy ? "pending" : "idle"} stateLabel={t("comparing")}>{t("compare")}</Button></div>
     </form>
   );
