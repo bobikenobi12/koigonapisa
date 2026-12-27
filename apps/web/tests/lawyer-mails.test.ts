@@ -28,7 +28,7 @@ describe("the lawyer channel's letters", () => {
     // every paragraph of the text is in the HTML, escaped
     const plain = l.html.replace(/<br>/g, "\n").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     for (const p of l.text.replace(/^-- \n/m, "").split("\n\n")) if (!p.includes(url)) expect(plain).toContain(p);
-    expect(l.html).not.toMatch(/<img|<script|https?:\/\/(?!koigonapisa\.bg)[^"]*"/);
+    expect(l.html).not.toMatch(/<img|<script|(?:src|href)="(?!https:\/\/koigonapisa\.bg)/);
   });
 
   it("the lawyer's letters hold no name, register number or address", () => {

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { isOnline } from "@/lib/api-client";
 import { LAWYER_VERDICTS, REASONS, parseLawyerForm, type LawyerErrors, type LawyerVerdict } from "@/lib/lawyer";
 import { browserStores, clearDraft, loadDraft, saveDraft, toForm, valuesOf, type LawyerValues } from "@/lib/lawyer-draft";
 import { MoreFields, NoteField, ReasonFields } from "./answer-fields";
@@ -116,7 +117,8 @@ export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, min
     outbox.answer({ finding, label, href, values: full, seen });
     clearDraft(finding, browserStores());
     store("session", TOLD_KEY, true);
-    router.push(next);
+    // without a connection the next page would be the browser's own error: stay, the answer is kept
+    if (isOnline()) router.push(next);
   };
 
   // the latest closure for the one listener

@@ -76,6 +76,12 @@ export interface Facts {
 const SHORT = 170;
 const cut = (s: string | undefined) => (s ? excerptAround(s, undefined, SHORT).before : undefined);
 
+/** What a provision that is not in force said while it was: „(Отм. – ДВ, бр. …)“ is not its text. */
+function lastWords(f: Finding): string | undefined {
+  const unit = getAct(f.tgt.act)?.units.find((u) => u.slug === f.tgt.slug);
+  return unit?.versions.findLast((v) => v.status === "live" && v.text && v.span.from <= f.asOf)?.text ?? undefined;
+}
+
 export function buildFacts(f: Finding): Facts {
   const view = problemView(f, findReference(f.reference), getAct(f.src.act), getAct(f.tgt.act));
   const { since, cause, text } = view.target;
@@ -84,7 +90,7 @@ export function buildFacts(f: Finding): Facts {
     claim: claim.charAt(0).toLocaleUpperCase("bg") + claim.slice(1),
     date: formatDate(f.asOf, "bg"),
     view,
-    targetText: cut(text),
+    targetText: cut(view.target.state === "live" ? text : lastWords(f)),
     intendedText: cut(view.intended?.text),
     ...(since && cause
       ? {

@@ -92,7 +92,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
             {t(work.done ? "continue" : "start", { count: work.left.length })}
           </Link>
         ) : (
-          <p>{t(chosen ? "nothingLeft" : "queueEmpty")}</p>
+          <p>{t(!work.items.length ? "queueEmpty" : chosen ? "nothingLeft" : "allAnswered")}</p>
         )}
         {!session && gatewayOrigin() && gatewaySecret() ? (
           <button type="submit" form={CARD_SIGN_IN} className={SECONDARY}>{t("signIn")}</button>
@@ -135,7 +135,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
           {figures.map(([k, n]) => (
             <div key={k}>
               <dd className="font-mono text-[22px] tabular leading-none">{n.toLocaleString("bg-BG")}</dd>
-              <dt className="mt-1 text-[13px] text-text-secondary">{t(`figures.${k}`)}</dt>
+              <dt className="mt-1 text-[13px] text-text-secondary">{t(`figures.${k}`, { count: n })}</dt>
             </div>
           ))}
         </dl>
