@@ -27,6 +27,8 @@ export interface Route {
 const q = encodeURIComponent;
 const same = (path: string) => ({ path: () => path, canonical: () => path });
 const NONE = "нямаматакъв";
+/** The budget committee of the 52nd assembly: the one with the most problems. */
+export const COMMITTEE = "3793";
 
 /** Words of the law that every version of the corpus has. */
 export const WORDS = "наказателно постановление";
@@ -37,7 +39,7 @@ export const citation = (d: SiteData) => `${d.provision.label} ${d.provision.sho
 export const ROUTES: Route[] = [
   { id: "home", page: "", ...same("/") },
   { id: "acts", page: "aktove", ...same("/aktove") },
-  { id: "acts-page-2", page: "aktove", ...same("/aktove?str=2") },
+  { id: "acts-page-2", page: "aktove", path: () => "/aktove?vid=kurirani,avtomatichni&str=2", canonical: () => "/aktove" },
   { id: "acts-filtered", page: "aktove", path: () => "/aktove?problemi=veroyatno,za-proverka&vid=kurirani&ot=1990&do=2010", canonical: () => "/aktove" },
   { id: "acts-sorted", page: "aktove", path: () => "/aktove?podredba=references&red=desc", canonical: () => "/aktove" },
   { id: "acts-empty", page: "aktove", path: () => `/aktove?q=${q(NONE)}`, canonical: () => "/aktove" },
@@ -66,9 +68,11 @@ export const ROUTES: Route[] = [
   { id: "decree", page: "proveri/np", ...same("/proveri/np") },
   { id: "decree-report", page: "proveri/np/doklad", path: () => "/proveri/np/doklad", canonical: "noindex" },
   { id: "committees", page: "komisii", ...same("/komisii") },
-  { id: "committees-filtered", page: "komisii", path: () => "/komisii?problemi=veroyatno&ot=2015", canonical: () => "/komisii" },
+  { id: "committees-one", page: "komisii", path: () => `/komisii?komisia=${COMMITTEE}`, canonical: () => "/komisii" },
+  { id: "committees-filtered", page: "komisii", path: () => `/komisii?komisia=${COMMITTEE}&problemi=veroyatno&ot=2015`, canonical: () => "/komisii" },
   { id: "coverage", page: "pokritie", ...same("/pokritie") },
-  { id: "coverage-figures", page: "pokritie", path: () => "/pokritie?izgled=znamenateli", canonical: () => "/pokritie" },
+  { id: "coverage-held", page: "pokritie", path: () => "/pokritie?vid=zadarzhani", canonical: () => "/pokritie" },
+  { id: "coverage-empty", page: "pokritie", path: () => `/pokritie?q=${q(NONE)}`, canonical: () => "/pokritie" },
   { id: "corrections", page: "popravki", ...same("/popravki") },
   { id: "method", page: "metodologia", ...same("/metodologia") },
   { id: "data", page: "danni", ...same("/danni") },
@@ -126,12 +130,14 @@ export const REDIRECTS: { id: string; from: (d: SiteData) => string; to: (d: Sit
   { id: "pregled", from: () => "/pregled", to: () => "/za-yuristi" },
   { id: "pregled-problem", from: (d) => `/pregled?target=${d.probable[0]!.id}`, to: (d) => `/za-yuristi/proverka/${d.probable[0]!.id}` },
   { id: "pregled-act", from: (d) => `/pregled?akt=${d.act.slug}`, to: (d) => `/za-yuristi?akt=${d.act.slug}` },
-  { id: "pregled-provision", from: (d) => `/pregled?target=${d.provision.act}/${d.provision.slug}`, to: (d) => `/akt/${d.provision.act}/${d.provision.slug}` },
+  { id: "pregled-provision", from: (d) => `/pregled?target=${d.provision.act}/${d.provision.slug}`, to: (d) => `/za-yuristi?akt=${d.provision.act}` },
   { id: "forum-novi", from: () => "/forum/novi", to: () => "/forum?podredba=novi", when: (d) => d.features.forum },
   { id: "labirint", from: () => "/labirint", to: () => "/aktove" },
   { id: "labirint-act", from: (d) => `/labirint?from=${d.act.slug}`, to: (d) => `/akt/${d.act.slug}` },
   { id: "labirint-provision-day", from: (d) => `/labirint?from=${d.provision.act}/${d.provision.slug}&den=${d.provision.then.day}`, to: (d) => `/akt/${d.provision.act}/${d.provision.slug}?den=${d.provision.then.day}` },
   { id: "labirint-problem", from: (d) => `/labirint?from=${d.probable[0]!.id}`, to: (d) => `/nahodka/${d.probable[0]!.id}` },
+  { id: "coverage-figures", from: () => "/pokritie?izgled=znamenateli", to: () => "/danni#broene" },
+  { id: "coverage-deliberate", from: () => "/pokritie?izgled=umishleni", to: () => "/metodologia#umishleni" },
   { id: "english-home", from: () => "/en", to: () => "/" },
   { id: "english-act", from: (d) => `/en/akt/${d.act.slug}`, to: (d) => `/akt/${d.act.slug}` },
   { id: "uppercase", from: (d) => `/akt/${d.act.slug.toUpperCase()}`, to: (d) => `/akt/${d.act.slug}` },

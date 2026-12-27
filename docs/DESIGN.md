@@ -104,9 +104,20 @@ picture that has two versions.) `data-theme` on any element makes that part ligh
 - Layers: `z-bar` (20), `z-float` (40), toasts 60, skip link 99. Popovers and dialogs are in the browser's top layer.
 - Breakpoints: Tailwind's. `sm` 640: a phone ends. `lg` 1024: two columns, blame and margin beside the text, the inspector at the side.
 
+## The logo
+
+A § whose lower loop has come off: a reference that leads nowhere. The body is `ink`, the loop is `red`.
+
+- **In code**: `SiteMark` (`components/site-mark.tsx`, S) draws it from `lib/logo.ts`; `logoSvg(ink, red)` gives a file for a share card. In the bar it stands before the name (`.k-brand`): 1.25 of the name's size, the body on the line of the name, the loop below it. On a screen under 360 px the bar shows the name alone.
+- **One red.** The „?“ of the name is ink. Red at both ends of the name pulls the eye from one to the other.
+- **Clear space**: the width of the mark (half its height) on every side. **Smallest**: 20 px high; below that the 16 px cut (`symbol-16.svg`). The name: 21 px.
+- **One colour** (stamp, fax, engraving): all of it ink. The gap still shows the break.
+- **Not**: another colour, a shadow, a frame, a tilt; the loop put back or used alone; the mark as a sign of a problem in text (that is `StateMark`); the partner's bracketed point as a sign of this site.
+- **Icons**: `app/icon.svg` (the 16 px cut, follows the system's theme, not the site's switch), `app/favicon.ico` (16, 32, 48 on paper), `app/apple-icon.png`, `app/manifest.ts` with `public/icons/`. All come from `assets/logo/src`; its README says how.
+
 ## The shell
 
-- **Bar** (`components/site-header.tsx`): the name „Кой го написа?“, the four places **Актове, Проблеми,
+- **Bar** (`components/site-header.tsx`): the logo with the name „Кой го написа?“, the four places **Актове, Проблеми,
   Проверка, За юристи**, search (⌘K, `/`), „Без съкращения“, the theme, the profile avatar. Below 1280 px
   the switch, below 1024 px the places and the theme move into the menu, a `<details>`.
 - **Footer** (`site-footer.tsx`): not an official site; everything else in three groups; the licence; the maker and the partner's lockup.
@@ -337,14 +348,14 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 
 | Page | What happens to it |
 |---|---|
-| `/` | Search, the map, the three questions, the latest problems |
+| `/` | What the site does, the search, the three questions, four figures; one problem shown whole and four more, chosen by rule (`lib/striking.ts`); the map |
 | `/aktove` | List; the 49 curated acts by default, the automatic ones by a filter |
 | `/problemi` | **New**: the list of all problems, in the bar |
 | `/akt/<act>` | Act page and full-text reader become one page; `/akt/<act>/tekst` → 308 |
 | `/akt/<act>/<provision>`, `…/izmenenia…` | Reading template |
 | `/nahodka/<id>` | Detail template |
 | `/proveri`, `/proveri/np`, `/tarsene` | Tool template |
-| `/za-yuristi` | Takes in `/pregled` (308: `?target=<problem>` → its question, `?target=<provision>` → its page, `?akt=` kept); the automatic acts are in the lawyers' queue |
+| `/za-yuristi` | Takes in `/pregled` (308: `?target=<problem>` → its question, `?target=<act or provision>` and `?akt=` → that act's list); the automatic acts are in the lawyers' queue |
 | `/metodologia` | Takes in `/popravki` as a section (308) |
 | `/pokritie` | One table |
 | `/komisii`, `/danni`, `/za-proekta` | Kept, in the footer |
@@ -367,17 +378,16 @@ link from before the redo keeps working.
 | Parameter | Meaning | Values | Multi | Pages |
 |---|---|---|---|---|
 | `q` | name of the act (lists) or words (search) | text | – | /aktove, /pokritie, /tarsene |
-| `vid` | curation | `kurirani`, `avtomatichni` | yes | /aktove, /pokritie |
+| `vid` | curation | `kurirani`, `avtomatichni`; on /pokritie also `zadarzhani` (held back) | yes | /aktove (without it: the curated acts), /pokritie (without it: all) |
 | `problemi` | problems by tier | `da` (any), `yurist`, `veroyatno`, `za-proverka`, `ne` | yes | /aktove, /pokritie, /komisii (tiers only) |
 | `defekt` | kind of problem | `dangling`, `repealed`, `pending`, `ks-voided`, … (the export's kinds) | yes | /aktove, /komisii |
 | `komisia` | committee of the National Assembly | registry id | yes | /aktove, /pokritie, /komisii |
 | `tip` | kind of act | `konstitutsiya`, `kodeks`, `zakon`, `pravilnik`, `naredba`, … | yes | /aktove, /pokritie |
 | `izvor` | where the base text comes from | `dv`, `seed`, `unknown` | yes | /aktove, /pokritie |
-| `akt` | one or more acts | slug | yes | /komisii |
+| `akt` | one or more acts | slug | yes | /komisii (one committee) |
 | `ot`, `do` | year range (promulgation for acts; the reference stopped working, for problems) | `ГГГГ` | range | /aktove, /pokritie, /komisii |
 | `godina` | one year (before the redo) | `ГГГГ` | read as `ot=do=` | all three |
 | `podredba`, `red` | sort column, direction | column id; `asc`, `desc` | – | /aktove |
-| `izgled` | view | `izvor`, `znamenateli`, `umishleni` | – | /pokritie |
 | `str` | page | 2… | – | lists |
 | `den` | the day the law is shown at | `ГГГГ-ММ-ДД` | – | act, provision, finding |
 
@@ -396,6 +406,8 @@ carried along.
 | `/vklyuchete-se` | `/za-proekta#zadachi` |
 | `/profil`, `/vhod` | `/#profil` (opens the profile dialog) |
 | `/za-ai` | `/danni#ai` |
+| `/pokritie?izgled=znamenateli`, `/pokritie#denominators` | `/danni#broene` |
+| `/pokritie?izgled=umishleni`, `/pokritie#deliberate` | `/metodologia#umishleni` |
 | `/komisii#k-<id>` | `/komisii?komisia=<id>` (in the browser: a fragment never reaches the server) |
 | `/en/…` | `/…` |
 
@@ -425,9 +437,9 @@ carried along.
 
 ## Shareability
 
-- `next/og` cards for the site, every act and every finding (`opengraph-image.tsx`), still in
-  the old grey look (`lib/og-card.tsx`; fonts for the new one are in `assets/fonts/card/`): the figure or the reference large, the tier mark and word, the date, the
-  name. 1200 × 630.
+- `next/og` cards for the site, every act and every problem (`lib/og-card.tsx`, `opengraph-image.tsx`): paper, the
+  name over a thick rule, a serif headline; the site's has the map, an act's its two figures, a problem's the tier mark,
+  the drawn broken link and the day. Always light. 1200 × 630.
 - Every page sets its own `og:title`, `og:description` and `og:url` (and `twitter:`), with
   `og:locale` `bg_BG`; nothing inherits the site's.
 - Titles: „<what> · Кой го написа?“; act „ЗЗД – Закон за задълженията и договорите“; finding

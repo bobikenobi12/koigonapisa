@@ -24,9 +24,9 @@ const nextConfig: NextConfig = {
   // handlers (which read it at request time) ship with it.
   outputFileTracingRoot: path.join(import.meta.dirname, "../../"),
   outputFileTracingIncludes: {
-    // Plus Geist with Cyrillic for the share cards (lib/og-card.tsx). Route keys are globs, so
+    // Plus the faces of the share cards (lib/og-card.tsx) and of Stripe's form (api/donate/font). Route keys are globs, so
     // a key like "/[locale]/…" is a character class and matches nothing: use the catch-all.
-    "/**/*": ["../../data/export/**/*.json", "../../data/demo/export/**/*.json", "./assets/og/*.ttf"],
+    "/**/*": ["../../data/export/**/*.json", "../../data/demo/export/**/*.json", "./assets/og/*.ttf", "./assets/fonts/card/*.ttf"],
   },
   transpilePackages: ["@murtvi/schema"],
   // An act renamed since it was published keeps its old URLs: 308 to the slug it has now

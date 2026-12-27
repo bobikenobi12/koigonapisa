@@ -43,12 +43,19 @@ describe("/labirint is gone (#146): every old link lands on the page that answer
     expect(go("/pregled")).toBe("/za-yuristi");
     expect(go("/pregled/", "str=2")).toBe("/za-yuristi");
     expect(go("/pregled", "target=zki-chl-13a-al-2--r1")).toBe("/za-yuristi/proverka/zki-chl-13a-al-2--r1");
-    expect(go("/pregled", "target=zpp%2Fchl-9")).toBe("/akt/zpp/chl-9");
-    expect(go("/pregled", "target=zpp")).toBe("/akt/zpp");
+    expect(go("/pregled", "target=zpp%2Fchl-9")).toBe("/za-yuristi?akt=zpp");
+    expect(go("/pregled", "target=zpp")).toBe("/za-yuristi?akt=zpp");
     expect(go("/pregled", "akt=zsv")).toBe("/za-yuristi?akt=zsv");
     expect(go("/pregled", "target=//evil.example")).toBe("/za-yuristi");
     expect(go("/pregled", "akt=../x")).toBe("/za-yuristi");
     expect(go("/forum/novi")).toBe("/forum?podredba=novi");
+  });
+  it("sends two views of coverage to the pages they moved to, the rest stay", () => {
+    expect(go("/pokritie", "izgled=znamenateli")).toBe("/danni#broene");
+    expect(go("/pokritie/", "izgled=umishleni&q=зздоговори")).toBe("/metodologia#umishleni");
+    expect(go("/pokritie", "izgled=izvor")).toBeNull();
+    expect(go("/pokritie", "izgled=toString")).toBeNull();
+    expect(go("/pokritie")).toBeNull();
   });
   it("leaves other paths alone", () => {
     expect(go("/aktove")).toBeNull();
