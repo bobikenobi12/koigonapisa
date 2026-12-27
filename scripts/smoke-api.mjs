@@ -117,6 +117,9 @@ for (const [p, gap] of [["/akt/zzd?den=1960-01-01", "before-coverage"], ["/akt/z
   const r = await get(p);
   ok(r.status === 200 && r.text.includes(`data-day-gap="${gap}"`) && !/Не открихме проблем/.test(r.text.replace(/<script[\s\S]*?<\/script>/g, "")), `${p}: says the day is not known (${gap})`, r.status);
 }
+// the page of a past day speaks of that day's version: its reader link and its address keep the day
+const past = await get("/akt/zdvp/chl-5?den=2010-01-01");
+ok(past.status === 200 && past.text.includes('/akt/zdvp/tekst?den=2010-01-01') && past.text.includes("/akt/zdvp/chl-5?den=2010-01-01"), "provision on a past day: reader link and citation keep ?den=", past.status);
 const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
 const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
 ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >= 2, "POST /api/v1/check-decree: every citation checked", decree.text);

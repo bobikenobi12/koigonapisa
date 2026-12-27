@@ -174,7 +174,8 @@ export function readerHtml(
 /** Where a provision sits in the reader on `day`: its page (1 when the act is one page) and anchor. */
 const layouts = new WeakMap<Act, Map<string, { shown: Shown[]; pages: ReaderPage[] }>>();
 
-export function readerHrefOf(act: Act, day: string, slug: string): string {
+/** `asOf`: the data's day; the link carries `?den=` for any other day. */
+export function readerHrefOf(act: Act, day: string, slug: string, asOf = day): string {
   // Thousands of provision pages ask about the same act and day while prerendering.
   let byDay = layouts.get(act);
   if (!byDay) layouts.set(act, (byDay = new Map()));
@@ -192,5 +193,6 @@ export function readerHrefOf(act: Act, day: string, slug: string): string {
   }
   const n = at < 0 ? 1 : pages.findIndex((p) => at >= p.start && at < p.end) + 1;
   const anchor = at < 0 ? "" : `#${shown[at]!.unit.slug}`;
-  return `/akt/${act.summary.slug}/tekst${n > 1 ? `?chast=${n}` : ""}${anchor}`;
+  const q = [...(day === asOf ? [] : [`den=${day}`]), ...(n > 1 ? [`chast=${n}`] : [])].join("&");
+  return `/akt/${act.summary.slug}/tekst${q ? `?${q}` : ""}${anchor}`;
 }

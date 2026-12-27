@@ -19,8 +19,8 @@ export const dynamicParams = true;
 type Params = Promise<{ locale: string; slug: string; day: string; path: string[] }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { locale, slug, path } = await params;
-  return provisionMetadata(locale, slug, path);
+  const { locale, slug, day, path } = await params;
+  return provisionMetadata(locale, slug, path, day);
 }
 
 export default async function ProvisionDayPage({ params }: { params: Params }) {

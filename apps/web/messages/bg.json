@@ -308,7 +308,6 @@
     "citeProvision": "Разпоредба",
     "citeAct": "Акт",
     "citeVersion": "Редакция",
-    "citeInForce": "в сила от {date}",
     "citeUrl": "Адрес",
     "citeReference": "Препратка",
     "citeTier": "Ниво",
@@ -330,7 +329,13 @@
     "nearest": "Вижте най-близката разпоредба",
     "howWeKnow": "Как го знаем",
     "showTheorem": "Покажете подробностите",
-    "unknownOnDay": "За {date} нямаме данни, затова не знаем дали проблемът е съществувал."
+    "unknownOnDay": "За {date} нямаме данни, затова не знаем дали проблемът е съществувал.",
+    "citeOn": {
+      "inForce": "в сила от {date}",
+      "repealed": "отменена от {date}",
+      "voided": "обявена за противоконституционна от {date}",
+      "pending": "още не е в сила"
+    }
   },
   "review": {
     "action": "Оспорете или потвърдете",
@@ -891,7 +896,12 @@
     "pages": "Части на текста",
     "all": "Целият текст",
     "next": "Следва: {name}",
-    "versionFrom": "редакция от {issue}, в сила от {date}"
+    "version": {
+      "inForce": "редакция от {issue}, в сила от {date}",
+      "repealed": "отменена с {issue}, от {date}",
+      "voided": "обявена за противоконституционна с {issue}, от {date}",
+      "pending": "обнародвана с {issue}, още не е в сила"
+    }
   },
   "corrections": {
     "title": "Поправки",

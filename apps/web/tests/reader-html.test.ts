@@ -110,5 +110,8 @@ describe("reader html", () => {
     const second = shown[pages[1]!.start + 5]!.unit.slug;
     expect(readerHrefOf(act, asOf, second)).toBe(`/akt/gpk/tekst?chast=2#${second}`);
     expect(readerHrefOf(getAct("zna")!, asOf, "chl-2")).toBe("/akt/zna/tekst#chl-2");
+    // on another day the link keeps it, so the reader opens the version the page shows
+    const day = "2024-06-01";
+    expect(readerHrefOf(act, day, "chl-1", asOf)).toBe(`/akt/gpk/tekst?den=${day}#chl-1`);
   });
 });
