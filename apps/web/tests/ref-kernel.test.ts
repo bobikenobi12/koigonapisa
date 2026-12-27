@@ -47,11 +47,11 @@ describe("a reference's kernel state", () => {
 describe("the trust boundary of a reference", () => {
   it("names the theorem and the boundary when Lean checked it in order", () => {
     const tb = refTrustBoundary(refKernel(checked("ok"), ASOF), "bg");
-    expect(tb.proves).toContain("„работи“");
+    expect(tb.proves).toContain("разпоредбата, към която сочи препратката, е в сила");
     expect(tb.proves).toContain("Corpus.ZzdRefs0.v1_2_0 [3]");
     expect(tb.proves).toContain("Murtvi.ok_of_map");
     expect(tb.doesNotProve).toContain("разчели препратката вярно");
-    expect(refTrustBoundary(refKernel(checked("ok"), ASOF), "en").proves).toContain("“in order”");
+    expect(refTrustBoundary(refKernel(checked("ok"), ASOF), "en").proves).toContain("the provision the reference points to is in force");
   });
   it("says Lean proves nothing about a reference out of scope", () => {
     const tb = refTrustBoundary({ kind: "out-of-scope", scope: "outside" }, "bg");

@@ -284,7 +284,7 @@ test("nojs/act-day: an act's day can be chosen without JavaScript", async ({ pag
 
 test("nojs/places: every place of the site is a link in the bar, the menu or the footer", async ({ page }) => {
   await page.goto("/");
-  for (const href of ["/aktove", "/problemi", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/popravki", "/pregled"]) {
+  for (const href of ["/aktove", "/problemi", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/rechnik"]) {
     await expect(page.locator(`a[href="${href}"]`).first(), href).toBeAttached();
   }
 });

@@ -9,7 +9,7 @@ import { getActsLight, getIndex } from "@/lib/data";
 import { sentenceStart, unbroken, unitNoun } from "@/lib/legal/unit-noun";
 import { findingMarkdown } from "@/lib/markdown";
 import { plainFinding } from "@/lib/plain";
-import { TIER_DEFINITION, VERDICT, trustSentence } from "@/lib/trust";
+import { TIER_DEFINITION, VERDICT, trustBoundary, trustSentence } from "@/lib/trust";
 
 /** The gender of every unit, written here again on purpose: the test must not trust the table it tests. */
 const MALE = ["член", "дял", "раздел", "параграф", "ред"];
@@ -91,6 +91,22 @@ describe("the sentences of every problem in the export", () => {
       expect(s, f.id).toMatch(/^(Машинно доказано|Няма машинно доказателство)/);
       expect(s, f.id).toContain("Не е доказано");
     }
+  });
+
+  it("the boundary speaks of the provision the reference points to, for every kind and tier: no label in quotes or brackets", () => {
+    for (const kind of Object.keys(VERDICT) as Finding["kind"][])
+      for (const tier of ["proven", "probable", "signal"] as const) {
+        const { proves, doesNotProve } = trustBoundary(kind, tier, "bg", true);
+        for (const s of [proves, doesNotProve]) clean(s, `${kind}/${tier}`);
+        expect(proves, kind).toMatch(/^Машинно доказано: при тези факти [а-я]/);
+        expect(proves, kind).not.toMatch(/[„“()]|резултатът/);
+        // the provision is repealed, void or gone, never the reference
+        expect(proves, kind).not.toMatch(/препратката е /);
+      }
+    const say = (kind: Finding["kind"]) => trustBoundary(kind, "probable", "bg", true).proves;
+    expect(say("ks-voided")).toBe("Машинно доказано: при тези факти препратката сочи към разпоредба, обявена за противоконституционна.");
+    expect(say("repealed")).toBe("Машинно доказано: при тези факти препратката сочи към отменена разпоредба.");
+    expect(say("misdirected")).toBe("Машинно доказано: при тези факти под номера, към който сочи препратката, вече стои друга разпоредба.");
   });
 
   it("read as Bulgarian in the Markdown twin: no name of a field, no long dash", () => {

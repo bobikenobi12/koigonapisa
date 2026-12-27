@@ -89,16 +89,16 @@ export const TIMING_LABEL: Record<TimingCase, { bg: string; en: string }> = {
 
 /** Why a deliberate reference is kept, by its rule, in a few words. */
 export const DELIBERATE_RULE: Record<DeliberateRule, { bg: string; en: string }> = {
-  "named-repealed": { bg: "„по отменения …“", en: "„по отменения …“ (named as repealed)" },
+  "named-repealed": { bg: "текстът сам казва, че разпоредбата е отменена", en: "„по отменения …“ (named as repealed)" },
   "transitional-after-break": { bg: "преходна разпоредба, приета след отмяната", en: "transitional provision enacted after the break" },
-  "repealed-together": { bg: "отменена със същия акт, който изменя или създава текста с препратката", en: "repealed by the act that amends or wrote the citing text" },
-  "recreated-together": { bg: "създадена отново със същия акт", en: "re-created by the same act" },
-  "predecessor-act": { bg: "назовава предшественика на акта", en: "names the act's predecessor" },
+  "repealed-together": { bg: "отменена със същия закон, който пише или променя текста с препратката", en: "repealed by the act that amends or wrote the citing text" },
+  "recreated-together": { bg: "създадена отново със същия закон, който променя текста с препратката", en: "re-created by the same act" },
+  "predecessor-act": { bg: "сочи предишния закон със същото име", en: "names the act's predecessor" },
   "no-overlap": { bg: "текстът с препратката отпада, преди разпоредбата да влезе в сила", en: "the citing text ends before the target starts" },
   "range-gap": { bg: "вътре в диапазон, написан след отпадането ѝ", en: "inside a range written after it ceased" },
-  "deferred-together": { bg: "приета със същия закон, влиза в сила по-късно", en: "same law, in force later" },
-  "moved-within-range": { bg: "преномерирана, но остава в цитирания диапазон", en: "renumbered within the cited range" },
-  "moved-together": { bg: "преместена със същия акт, който изменя текста с препратката", en: "moved by the act that amends the citing text" },
+  "deferred-together": { bg: "приета със същия закон, но влиза в сила по-късно", en: "same law, in force later" },
+  "moved-within-range": { bg: "преномерирана, но остава в същия диапазон", en: "renumbered within the cited range" },
+  "moved-together": { bg: "преместена със същия закон, който променя текста с препратката", en: "moved by the act that amends the citing text" },
 };
 
 /** Every act's deliberate references, with the act they belong to. */

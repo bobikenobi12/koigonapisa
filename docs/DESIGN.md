@@ -365,6 +365,7 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 | `/metodologia` | Takes in `/popravki` as a section (308) |
 | `/pokritie` | One table |
 | `/komisii`, `/danni`, `/za-proekta` | Kept, in the footer |
+| `/rechnik` | **New**: the dictionary, one anchor per word, in the footer |
 | `/podkrepa…` | Off (404) unless the card form or `SUPPORT_GITHUB_SPONSORS=1` is on |
 | `/forum` | Off at launch; lawyers' profiles stay |
 | `/dizain` | This system; noindex, linked from nowhere |
@@ -408,6 +409,7 @@ carried along.
 | `/labirint?from=<act>` | `/akt/<act>` |
 | `/labirint?from=<act>/<provision path>` | `/akt/<act>/<provision path>` |
 | `/labirint?from=<finding id>` | `/nahodka/<finding id>` |
+| `/popravki` | `/metodologia#popravki` |
 | `/prinos` | `/za-proekta#zadachi` |
 | `/vklyuchete-se` | `/za-proekta#zadachi` |
 | `/profil`, `/vhod` | `/#profil` (opens the profile dialog) |
@@ -456,28 +458,41 @@ carried along.
 ## Support (`/podkrepa`)
 
 The card form is the site's own, not a Stripe page: no redirect to Stripe Checkout or a Payment Link
-(owner's decision, 26.12). `components/donate-form.tsx`, top to bottom, in one hairline panel:
+(owner's decision, 26.12). `components/support/donate-form.tsx`, top to bottom, in one card:
 
-1. „Еднократно“ / „Всеки месец“, a two-way switch (the chosen half is ink).
-2. Amount chips 5, 10, 25, 50 € (mono, the chosen one framed) and „Друга“ for any amount from 1
-   to 5000 € (`lib/donation.ts`; the server checks again).
-3. „Имейл за разписката“, a large input.
-4. Stripe's Payment Element (card, Apple Pay, Google Pay; never Link, whose „save my information“
-   block is clutter: card only on both sides, `allowed_payment_method_types` and the subscription's `payment_method_types`, `lib/donate-elements.ts`), themed
-   from the site's tokens at runtime: flat theme, the tokens' colours converted to sRGB, 2 px
-   radius, Geist served from `/api/donate/font/*` (Stripe's frame cannot see the page's fonts).
-   A refused field is marked by a heavier frame and a message, never by red.
-5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“).
+1. „Колко често“: „Еднократно“ / „Всеки месец“, two boxed radios.
+2. „Сума“: 5, 10, 25, 50 € as boxed radios, and „Друга сума в евро“ for any amount from 1 to 5000 €
+   (`lib/donation.ts`; the server checks again).
+3. „Имейл за разписката“.
+4. „Карта“: Stripe's Payment Element (card, Apple Pay, Google Pay; never Link: card only on both
+   sides, `allowed_payment_method_types` and the subscription's `payment_method_types`,
+   `lib/donate-elements.ts`), themed from the site's tokens and again when the reader switches between
+   light and dark; Sofia Sans served from `/api/donate/font/sofia-sans.woff2` (Stripe's frame cannot
+   see the page's fonts).
+5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“), and under it who gets the
+   money and where the card's data go.
 
-Under the panel one line: „Плащането с карта отива при Alethia Labs, партньор на проекта.“ Then
-GitHub Sponsors as the second option with „Отива лично при Борислав Борисов.“
+Beside it GitHub Sponsors, when on, and „Спрете месечното дарение“ whenever stopping works, also with
+the form taken down.
+
+| State | What the reader sees |
+| --- | --- |
+| The card fields are loading | A skeleton in their place; the button is off |
+| They did not come in 10 s | The error, what may block them, „Опитайте отново“, GitHub |
+| Amount or e-mail refused | The words under that field, which takes the focus |
+| Offline, 429, 5xx before the payment | The error with „Картата не е таксувана“; 429 counts the seconds |
+| Card declined | The bank's words under the card; the form and the same payment stay |
+| Outcome unknown | Only „Проверете плащането“, never a second payment; a reload comes back here (`lib/donate-draft.ts`) |
+| Bank still processing | „Банката още обработва плащането“, no thanks yet |
+| Paid | Thanks with the amount, the plan and the e-mail; monthly: how to stop |
 
 Flow: Elements start without a payment (Stripe's deferred intent), so amount and plan change
 freely. On submit Stripe checks the fields, then `POST /api/donate/intent` creates a PaymentIntent
 (once) or a Customer and an incomplete Subscription priced inline against the product
 `koigonapisa-donation-monthly` (monthly), and the browser confirms it with `redirect: "if_required"`.
-Success shows inline („Благодарим ви.“); 3-D Secure or a redirect-based method returns to
-`/podkrepa/blagodarim?redirect_status=…`. Card data never reaches our server (PCI SAQ-A). The API
+Success shows inline; 3-D Secure or a redirect-based method returns to
+`/podkrepa/blagodarim?redirect_status=…`, which asks Stripe itself and drops the secret from the address; opened by hand
+it leads to `/podkrepa`. Card data never reaches our server (PCI SAQ-A). The API
 checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
 logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
 „Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
@@ -489,7 +504,8 @@ address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, o
 some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
 sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
 subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
-at the end of the paid month. Shown only with the card form on, SES set up and a secret.
+at the end of the paid month. The page first shows the amount, since when and until when it is paid. It
+needs Stripe's secret key, SES and a sealing secret, not the card form.
 
 ## Decisions
 

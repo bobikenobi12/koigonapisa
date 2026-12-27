@@ -123,8 +123,8 @@ describe("trust boundary", () => {
   it("a kernel-backed verdict names its theorem; a disagreeing kernel is not quoted", () => {
     const ok = verdict(check("чл. 7 от ЗПП", "2021-01-01"));
     const kernel = { theorem: "Corpus.ZppTl0.t1", agrees: true };
-    expect(checkTrustBoundary({ ...ok, kernel }, "bg").proves).toContain("теорема Corpus.ZppTl0.t1");
-    expect(checkTrustBoundary({ ...ok, kernel }, "en").proves).toMatch(/^Lean proves: given the corpus facts, the rule returns “in force”/);
+    expect(checkTrustBoundary({ ...ok, kernel }, "bg").proves).toContain("Теорема: Corpus.ZppTl0.t1");
+    expect(checkTrustBoundary({ ...ok, kernel }, "en").proves).toMatch(/^Lean proves: given the corpus facts, on this day the provision the reference points to is in force/);
     expect(checkTrustBoundary({ ...ok, kernel: { ...kernel, agrees: false } }, "en").proves).toMatch(/^Lean proves: nothing/);
   });
 });
