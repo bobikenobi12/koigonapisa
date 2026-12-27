@@ -69,6 +69,7 @@ describe("/metodologia: the example", () => {
 
 describe("/danni", () => {
   it("names every limit a reader of the data can meet", () => {
-    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(Object.keys(LIMITS).filter((k) => !k.startsWith("donate")).sort());
+    // „inspect“ is the site's own panel beside a text, not part of the open data
+    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(Object.keys(LIMITS).filter((k) => !k.startsWith("donate") && k !== "inspect").sort());
   });
 });
