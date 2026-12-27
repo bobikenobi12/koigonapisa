@@ -123,7 +123,7 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
               units={units}
               references={references}
               findings={findings}
-              targets={targetsFor(findings)}
+              targets={targetsFor(on === index.asOf && references.every((r) => r.kernel) ? findings : cited)}
               targetHref={targetHrefs(cited)}
               unchecked={act.summary.partial}
             />

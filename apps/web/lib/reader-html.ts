@@ -3,7 +3,8 @@
 
 import type { Act, Unit } from "@murtvi/schema";
 import { splitRuns } from "@/lib/legal/highlight";
-import { referenceLiveAt, referenceStateAt, versionAt } from "@/lib/legal/timeline";
+import { refMarkAt, refMarkClass, refMarkWord } from "@/lib/legal/ref-mark";
+import { referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { targetHrefs, targetsFor } from "@/lib/view";
 
 /**
@@ -108,7 +109,10 @@ export function readerHtml(
     list.push(r);
     refsBySrc.set(r.src.slug, list);
   }
-  const targets = targetsFor(act.findings);
+  // On a past day, or without a certificate, a reference works only if its target was in force: read
+  // the cited units too. On the data's day the certificate has already said it.
+  const judged = day === asOf && act.references.every((r) => r.kernel);
+  const targets = targetsFor(judged ? act.findings : [...act.findings, ...[...refsBySrc.values()].flat()]);
   const hrefs = targetHrefs(act.references);
   const depthOf = (u: Unit) => u.path.filter((s) => !STRUCTURE.has(s.t)).length - 1;
   // an annex that is a table: a cell (`pril/t-5/kol-6`) is labelled by its column's name, the
@@ -149,7 +153,7 @@ export function readerHtml(
       refs.map((r) => ({
         quote: r.quote,
         hint: r.start !== undefined && r.end !== undefined ? { start: r.start, end: r.end } : undefined,
-        mark: { ref: r, ...referenceStateAt(r, act.findings, targets[key(r.tgt)], day) },
+        mark: { ref: r, ...refMarkAt(r, act.findings, targets[key(r.tgt)], day, asOf) },
       })),
     );
     let body = label;
@@ -160,10 +164,10 @@ export function readerHtml(
         body += txt(run.text);
         continue;
       }
-      const { ref, state, finding } = run.mark;
+      const { ref, mark, finding } = run.mark;
       const target = hrefs[key(ref.tgt)];
       const href = finding ? `${prefix}/nahodka/${finding.id}` : target ? `${prefix}${target}${dayQuery}` : undefined;
-      const attrs = `class='mc-ref mc-ref--${state}' title='${esc(`${ref.tgt.label} — ${labels.state(state)}`)}'`;
+      const attrs = `class='${refMarkClass(mark)}' title='${esc(`${ref.tgt.label} — ${labels.state(refMarkWord(mark))}`)}'`;
       body += href ? `<a href='${esc(href)}' ${attrs}>${txt(run.text)}</a>` : `<span ${attrs}>${txt(run.text)}</span>`;
     }
     out.push(`<p id='${id}' class='${cls}'>${body}</p>`);
