@@ -4,7 +4,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/states";
@@ -22,20 +22,22 @@ export function GlossarySearch({ chips, children }: { chips: ReactNode; children
   const list = useRef<HTMLDivElement>(null);
   const on = q.trim() !== "";
 
-  useEffect(() => {
+  const search = useCallback((next: string) => {
+    const any = next.trim() !== "";
     let n = 0;
     for (const g of list.current?.querySelectorAll<HTMLElement>("[data-group]") ?? []) {
       let here = 0;
       for (const e of g.querySelectorAll<HTMLElement>("[data-term]")) {
-        const hit = !on || matches(e.dataset.term!, q);
+        const hit = !any || matches(e.dataset.term!, next);
         e.hidden = !hit;
         if (hit) here++;
       }
       g.hidden = here === 0;
       n += here;
     }
-    setFound(on ? n : null);
-  }, [q, on]);
+    setQ(next);
+    setFound(any ? n : null);
+  }, []);
 
   // a link to a word that the search has hidden shows it again
   useEffect(() => {
@@ -48,17 +50,17 @@ export function GlossarySearch({ chips, children }: { chips: ReactNode; children
       }
       const el = id ? document.getElementById(id) : null;
       if (!el || !list.current?.contains(el)) return;
-      setQ("");
+      search("");
       requestAnimationFrame(() => el.scrollIntoView());
     };
     window.addEventListener("hashchange", show);
     return () => window.removeEventListener("hashchange", show);
-  }, []);
+  }, [search]);
 
   return (
     <>
       <div className="max-w-[34rem]" role="search">
-        <SearchInput label={t("search")} placeholder={t("placeholder")} name="duma" value={q} onChange={(e) => setQ(e.target.value)} />
+        <SearchInput label={t("search")} placeholder={t("placeholder")} name="duma" value={q} onChange={(e) => search(e.target.value)} />
       </div>
       <p role="status" className="mt-2 min-h-6 text-small text-ink-2">{found ? t("count", { count: found }) : ""}</p>
       {on ? null : chips}
@@ -68,7 +70,7 @@ export function GlossarySearch({ chips, children }: { chips: ReactNode; children
           actions={
             <>
               <ButtonLink href={`/tarsene?q=${encodeURIComponent(q.trim())}`} icon="search">{t("searchLaws", { q: q.trim() })}</ButtonLink>
-              <Button variant="quiet" onClick={() => setQ("")}>{t("clear")}</Button>
+              <Button variant="quiet" onClick={() => search("")}>{t("clear")}</Button>
             </>
           }
         >

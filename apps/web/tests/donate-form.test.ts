@@ -73,7 +73,7 @@ describe("the card form's markup", () => {
   const s = bg.pages.support;
   const labels = { ...pick(DONATE_KEYS, (k) => s[k]), stopLink: s.stop.link };
   const form = createElement(DonateForm, { publishableKey: "pk_test_placeholder", labels, stop: "/podkrepa/sprete" });
-  const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "bg", messages: { ui: bg.ui }, children: form }));
+  const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "bg", messages: { ui: bg.ui } } as unknown as Parameters<typeof NextIntlClientProvider>[0], form));
 
   it("has every word: no label is missing", () => {
     for (const k of DONATE_KEYS) expect(typeof s[k], k).toBe("string");
