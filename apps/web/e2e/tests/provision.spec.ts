@@ -31,12 +31,15 @@ test("provision/inspect: a citation shows where it leads; Esc gives the focus ba
 });
 
 test("provision/many-in-one: words that name several provisions are drawn as the one that does not work", async ({ page, request, site }) => {
-  const act = (await (await request.get(`/api/v1/acts/${site.act.slug}.json`)).json()) as Act;
+  // чл. 189е, ал. 13 of ЗДвП cites „чл. 189, ал. 1 – 3 и ал. 13 – 16“, where only ал. 13 is void
+  const answer = await request.get("/api/v1/acts/zdvp.json");
+  test.skip(!answer.ok(), "ЗДвП is not in this data");
+  const act = (await answer.json()) as Act;
   const on = (r: Act["references"][number]) => r.live.from <= site.asOf && (!r.live.to || site.asOf < r.live.to);
   const bad = new Set(act.findings.filter((f) => f.tier === "probable").map((f) => f.reference));
   const many = act.references.find((r) => bad.has(r.id) && on(r) && act.references.some((o) => !bad.has(o.id) && on(o) && o.src.slug === r.src.slug && o.quote === r.quote && o.start === r.start));
   test.skip(!many, "no such citation in the act");
-  await page.goto(`/akt/${site.act.slug}/${many!.src.slug}`);
+  await page.goto(`/akt/zdvp/${many!.src.slug}`);
   await expect(page.locator(`[data-testid="provision-text"] a.k-cite[data-inspect="${many!.id}"]:not([data-tone="live"])`)).toBeVisible();
 });
 
