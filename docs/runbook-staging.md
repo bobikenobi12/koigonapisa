@@ -49,7 +49,7 @@ Keep `STRIPE_SECRET_KEY`: whoever gives every month stops it on `/podkrepa/spret
 
 On a push to main that touches the site or its data, one job:
 
-1. builds the image, smoke-tests it on the runner (`scripts/smoke-site.sh`), pushes it to ghcr.io;
+1. builds the image, smoke-tests it on the runner (`scripts/smoke-site.sh`: pages, API and MCP), pushes it to ghcr.io;
 2. rolls staging to it (`scripts/roll-app.sh`, waits for the new revision) and smoke-tests staging,
    including the noindex checks;
 3. only then rolls production and smoke-tests https://koigonapisa.bg (which must *not* send noindex).
@@ -69,10 +69,7 @@ To re-deploy production, re-run the last push run of deploy-azure.
 
 ## Rolling back
 
-```sh
-az containerapp revision list -g koigonapisa -n koigonapisa -o table   # the previous image tag
-az containerapp update -g koigonapisa -n koigonapisa --image ghcr.io/bobikenobi12/koigonapisa:<sha>
-```
+[runbook-launch.md](runbook-launch.md), „Rolling back“; which commit runs: `curl -s https://koigonapisa.bg/api/version`.
 
 ## Recreating staging
 

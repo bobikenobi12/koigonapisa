@@ -90,13 +90,6 @@ Against a deployed site, reading only (tests that write, or need a feature that 
 gh workflow run e2e.yml --ref redesign -f base_url=https://<staging host>   # docs/runbook-staging.md
 ```
 
-GitHub offers `workflow_dispatch` only once the file is on the default branch. Until then, from a machine
-that has Playwright's Chromium:
-
-```sh
-E2E_BASE_URL=https://<staging host> pnpm --filter web e2e --project=desktop --project=nojs
-```
-
 Production allows 120 list and 60 check requests a minute per address, so a remote run uses two workers.
 A 429 there means two runs at once, not a bug.
 
