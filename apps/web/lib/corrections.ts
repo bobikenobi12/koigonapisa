@@ -3,8 +3,8 @@
 
 import raw from "../../../data/registry/corrections.json";
 
-/** Where a reading error was: a finding, the rebuilt text, or the decree reader. */
-export type CorrectionArea = "findings" | "consolidation" | "decree-reader";
+/** Where a reading error was: a finding, the rebuilt text, a ruling of the Constitutional Court, or the decree reader. */
+export type CorrectionArea = "findings" | "consolidation" | "constitutional-court" | "decree-reader";
 
 /** A confirmed reading error, fixed, with the regression test that keeps it fixed (#63). */
 export interface Correction {
@@ -13,6 +13,10 @@ export interface Correction {
   area: CorrectionArea;
   /** The act whose finding or text was wrong; null for a reading fixed across acts. */
   act: string | null;
+  /** What the reader saw wrong, in one line, and what happened, in plain Bulgarian: /metodologia#popravki. */
+  title: string;
+  bg: string;
+  /** The same for developers, in the words of the code. */
   wrong: string;
   /** Commit(s) with the fix. */
   fix: string;

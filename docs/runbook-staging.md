@@ -43,6 +43,7 @@ and Prices. Optional webhook: in the Stripe dashboard, an endpoint
 4242 4242 4242 4242 (any future date, any CVC); 4000 0027 6000 3184 asks for 3-D Secure.
 
 To take the form down: `az containerapp update -g koigonapisa -n <app> --remove-env-vars STRIPE_PUBLISHABLE_KEY`.
+Keep `STRIPE_SECRET_KEY`: whoever gives every month stops it on `/podkrepa/sprete`, which needs that key.
 
 ## The deploy (`.github/workflows/deploy-azure.yml`)
 
