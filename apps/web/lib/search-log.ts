@@ -4,6 +4,7 @@
 import "server-only";
 import { getSearchIndex } from "./data";
 import type { EngineResult } from "./search-engine";
+import { documentInSearch } from "./search-guard";
 import { addTo, emptyDay, entryOf, maskQuery, merge, type DayLog } from "./search-log-mask";
 import { stem } from "./search-text";
 import { _dirStore, _githubStore, update, type Store } from "./store";
@@ -15,7 +16,7 @@ import { _dirStore, _githubStore, update, type Store } from "./store";
  * write), or SEARCH_LOG_DIR for tests and local runs.
  *
  * A finished search adds one to a count in memory: no address, no browser, no cookie, no account,
- * no hour. The words are kept only when the search found nothing, or nothing with all of them, and
+ * no hour. What looks like a document ({@link documentInSearch}) is not even counted. The words are kept only when the search found nothing, or nothing with all of them, and
  * only after {@link maskQuery}; of the others only which article came first. The counts are added
  * to one file a day (`searchlog/2026-12-27.json`) every quarter of an hour. Only /tarsene and the
  * API's settled searches call this: never the box while someone types, and never the checks of a
@@ -50,7 +51,7 @@ export function logStore(env: NodeJS.ProcessEnv = process.env): Store | undefine
  */
 export function logSearch(query: string, r: EngineResult, known: (word: string) => boolean, now = new Date()): void {
   try {
-    if (process.env.SEARCH_LOG !== "on" || !query.trim()) return;
+    if (process.env.SEARCH_LOG !== "on" || !query.trim() || documentInSearch(query)) return;
     const s = state();
     s.store ??= logStore();
     if (!s.store) return;
