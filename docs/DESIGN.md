@@ -104,9 +104,20 @@ picture that has two versions.) `data-theme` on any element makes that part ligh
 - Layers: `z-bar` (20), `z-float` (40), toasts 60, skip link 99. Popovers and dialogs are in the browser's top layer.
 - Breakpoints: Tailwind's. `sm` 640: a phone ends. `lg` 1024: two columns, blame and margin beside the text, the inspector at the side.
 
+## The logo
+
+A § whose lower loop has come off: a reference that leads nowhere. The body is `ink`, the loop is `red`.
+
+- **In code**: `SiteMark` (`components/site-mark.tsx`, S) draws it from `lib/logo.ts`; `logoSvg(ink, red)` gives a file for a share card. In the bar it stands before the name (`.k-brand`): 1.25 of the name's size, the body on the line of the name, the loop below it. On a screen under 360 px the bar shows the name alone.
+- **One red.** The „?“ of the name is ink. Red at both ends of the name pulls the eye from one to the other.
+- **Clear space**: the width of the mark (half its height) on every side. **Smallest**: 20 px high; below that the 16 px cut (`symbol-16.svg`). The name: 21 px.
+- **One colour** (stamp, fax, engraving): all of it ink. The gap still shows the break.
+- **Not**: another colour, a shadow, a frame, a tilt; the loop put back or used alone; the mark as a sign of a problem in text (that is `StateMark`); the partner's bracketed point as a sign of this site.
+- **Icons**: `app/icon.svg` (the 16 px cut, follows the system's theme, not the site's switch), `app/favicon.ico` (16, 32, 48 on paper), `app/apple-icon.png`, `app/manifest.ts` with `public/icons/`. All come from `assets/logo/src`; its README says how.
+
 ## The shell
 
-- **Bar** (`components/site-header.tsx`): the name „Кой го написа?“, the four places **Актове, Проблеми,
+- **Bar** (`components/site-header.tsx`): the logo with the name „Кой го написа?“, the four places **Актове, Проблеми,
   Проверка, За юристи**, search (⌘K, `/`), „Без съкращения“, the theme, the profile avatar. Below 1280 px
   the switch, below 1024 px the places and the theme move into the menu, a `<details>`.
 - **Footer** (`site-footer.tsx`): not an official site; everything else in three groups; the licence; the maker and the partner's lockup.
