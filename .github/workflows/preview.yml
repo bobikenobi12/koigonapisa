@@ -175,7 +175,7 @@ jobs:
             const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: process.env.THEME, locale: "bg-BG" });
             const page = await ctx.newPage();
             await page.goto(`${site}/za-yuristi/proverka/${f}`, { waitUntil: "networkidle" });
-            await page.getByLabel("Вярно", { exact: true }).check();
+            await page.check("#verdict-confirm");
             await page.fill("#name", "Анна Иванова");
             await page.selectOption("#route", "advocate");
             await page.fill("#number", "1100012345");
@@ -193,61 +193,6 @@ jobs:
             await page.waitForTimeout(800);
             await page.screenshot({ path: "23-lawyer-kep-desktop.png", fullPage: true });
             console.log("lawyer flow", "23-lawyer-kep");
-            await ctx.close();
-          }
-          // The lawyer's path by email, step by step, at desktop size (dry run: nothing is sent)
-          {
-            const fs = await import("node:fs");
-            const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: process.env.THEME, locale: "bg-BG" });
-            const page = await ctx.newPage();
-            const shot = async (name) => { await page.waitForTimeout(800); await page.screenshot({ path: `${name}-desktop.png`, fullPage: true }); console.log("lawyer flow", name); };
-            await page.goto(`${site}/nahodka/${f}`, { waitUntil: "networkidle" });
-            await page.getByRole("link", { name: "Проверете като юрист" }).first().click();
-            await page.waitForURL(/za-yuristi\/proverka/);
-            await page.getByLabel("Невярно").check();
-            await page.selectOption("#classification", "implicit-amendment");
-            await page.fill("#note", "Чл. 9 е отменен, но мълчаливо заменен (примерна бележка от прегледа).");
-            await page.fill("#name", "Анна Иванова");
-            await page.selectOption("#route", "advocate");
-            await page.fill("#number", "1100012345");
-            await page.getByRole("button", { name: "Нямате КЕП?" }).click();
-            await page.fill("#email", "anna@example.invalid");
-            await page.check("input[name=publicName]");
-            await page.check("input[name=consent]");
-            await shot("24-lawyer-filled");
-            await page.getByRole("button", { name: "Изпратете" }).click();
-            await page.getByRole("status").waitFor();
-            await shot("25-lawyer-check-email");
-            const dir = `${process.env.GITHUB_WORKSPACE}/dry`;
-            const mail = fs.readdirSync(dir).filter((x) => x.endsWith("-mail.json")).sort().map((x) => JSON.parse(fs.readFileSync(`${dir}/${x}`, "utf8"))).pop();
-            const link = mail.text.match(/https?:\/\/\S+\/za-yuristi\/potvardi\?t=\S+/)[0].replace(/^https?:\/\/[^/]+/, site);
-            await page.goto(link, { waitUntil: "networkidle" });
-            await shot("26-lawyer-confirm");
-            await page.getByRole("button", { name: "Потвърдете" }).click();
-            await page.getByRole("status").waitFor();
-            await shot("27-lawyer-confirmed");
-            // nothing counts yet: a maintainer approves, then the lawyer gets a sign-in link
-            const mails = () => fs.readdirSync(dir).filter((x) => x.endsWith("-mail.json")).sort().map((x) => JSON.parse(fs.readFileSync(`${dir}/${x}`, "utf8")));
-            const team = mails().find((m) => m.subject.startsWith("Юрист за проверка"));
-            const approve = team.text.match(/https?:\/\/\S+\/za-yuristi\/odobri\?t=\S+/)[0].replace(/^https?:\/\/[^/]+/, site);
-            await page.goto(approve, { waitUntil: "networkidle" });
-            // the sign-in link goes only to an address the maintainer confirmed through the register
-            await page.fill("#approve-email", "anna@example.invalid");
-            await shot("28-maintainer-approve");
-            await page.getByRole("button", { name: "Да, вписан е" }).click();
-            await page.getByRole("status").waitFor();
-            await shot("29-maintainer-approved");
-            const grant = mails().find((m) => m.subject.startsWith("Проверени сте"));
-            const signin = grant.text.match(/https?:\/\/\S+\/za-yuristi\/potvardi\?g=\S+/)[0].replace(/^https?:\/\/[^/]+/, site);
-            await page.goto(signin, { waitUntil: "networkidle" });
-            await page.getByRole("button", { name: "Влезте" }).click();
-            await page.getByRole("status").waitFor();
-            await shot("30-lawyer-signed-in");
-            await page.goto(`${site}/za-yuristi/proverka/${f}`, { waitUntil: "networkidle" });
-            await page.getByLabel("Вярно", { exact: true }).check();
-            await page.getByRole("button", { name: "Изпратете" }).click();
-            await page.getByRole("status").waitFor();
-            await shot("31-lawyer-filed");
             await ctx.close();
           }
           await browser.close();

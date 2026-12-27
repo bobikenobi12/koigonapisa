@@ -3,9 +3,10 @@
 
 import { prerenderedFindings } from "@/lib/render-budget";
 import { getAllFindings } from "@/lib/data";
+import { SITE_NAME } from "@/lib/meta";
 import { findingCard } from "@/lib/og-card";
 
-export const alt = "koigonapisa.bg · проблем";
+export const alt = `${SITE_NAME} · проблем`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**45 open.**
+**43 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -23,7 +23,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Decree report | 5 |
 | Every page | 1 |
 | Forum | 3 |
-| Lawyer: check a problem | 2 |
 | Lists: filters | 9 |
 | Problem | 3 |
 | Profile dialog | 4 |
@@ -73,11 +72,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `accounts/reply.shown`: the new answer is missing for a while after posting: the server action and the page keep separate caches (lib/forum-store.ts)
 - [ ] `accounts/thread.double`: no pending state: a double click posts twice
 - [ ] `accounts/reply.double`: no pending state: a double click posts twice
-
-## Lawyer: check a problem
-
-- [ ] `smoke/lawyers-verify`: the page has no h1
-- [ ] `a11y/lawyers-verify` (mobile): a preformatted text (<pre>) scrolls sideways but cannot be reached with the keyboard
 
 ## Lists: filters
 

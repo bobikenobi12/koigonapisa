@@ -43,6 +43,7 @@ export interface Mail {
   to: string[];
   subject: string;
   text: string;
+  html?: string;
   replyTo?: string;
 }
 
@@ -64,7 +65,7 @@ export async function sendMail(mail: Mail): Promise<void> {
       Content: {
         Simple: {
           Subject: { Data: mail.subject, Charset: "UTF-8" },
-          Body: { Text: { Data: mail.text, Charset: "UTF-8" } },
+          Body: { Text: { Data: mail.text, Charset: "UTF-8" }, ...(mail.html ? { Html: { Data: mail.html, Charset: "UTF-8" } } : {}) },
         },
       },
     }),

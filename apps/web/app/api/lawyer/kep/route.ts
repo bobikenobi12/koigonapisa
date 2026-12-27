@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { SITE_URL } from "@/lib/format";
 import { submitKep, type KepState } from "@/lib/lawyer-flow";
 import { KEP_MAX_BYTES } from "@/lib/lawyer-kep";
 import { readCapped } from "@/lib/safe-fetch";
+import { sameOrigin } from "@/lib/same-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -16,19 +16,6 @@ const answer = (state: KepState, status = 200) =>
     status,
     headers: { "Cache-Control": "no-store", ...(state.status === "rate-limited" && state.retryAfter ? { "Retry-After": String(state.retryAfter) } : {}) },
   });
-
-function sameOrigin(req: Request): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  let from: string;
-  try {
-    from = new URL(origin).host;
-  } catch {
-    return false;
-  }
-  const hosts = [req.headers.get("x-forwarded-host"), req.headers.get("host"), new URL(SITE_URL).host].filter(Boolean);
-  return hosts.includes(from);
-}
 
 /**
  * POST multipart {t, file}: the КЕП-signed statement (docs/REVIEW-LAWYERS.md §3). A route, not a

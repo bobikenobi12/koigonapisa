@@ -6,16 +6,18 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CARD_SIGN_IN } from "@/lib/lawyer-form-ids";
+import type { DeclineReason } from "@/lib/lawyer";
 import type { Who } from "@/lib/lawyer-form-state";
 import { BUTTON, FormAlert, IdentityFields, ProvenLine } from "./form-parts";
+import { PendingNote } from "./pending-note";
 import { useLawyerForm, type LawyerAction } from "./use-lawyer-form";
 import { Result } from "./verify-form";
 
 /**
  * The register and the number of a lawyer whose КЕП was accepted but not known yet, on the page the
- * card route lands on: the same КЕП is enough, nothing is signed again (lib/kep-grant.ts).
+ * card route lands on, or whose last request a maintainer could not confirm (`declined`): the same КЕП is enough, nothing is signed again (lib/kep-grant.ts).
  */
-export function RegisterForm({ action, who, card, account }: { action: LawyerAction; who: Who; card: boolean; account?: string }) {
+export function RegisterForm({ action, who, card, account, declined }: { action: LawyerAction; who: Who; card: boolean; account?: string; declined?: DeclineReason }) {
   const t = useTranslations("lawyers");
   const form = useLawyerForm({ action, who });
   const { state } = form;
@@ -24,7 +26,7 @@ export function RegisterForm({ action, who, card, account }: { action: LawyerAct
     return (
       <Result>
         <p>{phase.at === "filed" ? t("kep.done", { id: phase.id ?? "" }) : t("registerPending")}</p>
-        {phase.at === "pending" ? <p className="mt-2 text-[14px] text-text-secondary">{phase.email ? t("kep.pendingEmail") : t("kep.pendingNoEmail")}</p> : null}
+        {phase.at === "pending" ? <PendingNote mail={phase.mail} number={phase.ref} /> : null}
         <div className="mt-4">
           <Link href="/za-yuristi#queue" className={BUTTON}>{t("kep.toQueue")}</Link>
         </div>
@@ -56,7 +58,7 @@ export function RegisterForm({ action, who, card, account }: { action: LawyerAct
       className="space-y-5"
       noValidate
     >
-      <p>{t("notice.unknown")}</p>
+      <p>{declined ? t(`notice.declined.${declined}`) : t("notice.unknown")}</p>
       <FormAlert state={state} form={form} card={card} />
       <ProvenLine who={state.who} />
       {account ? <p className="text-[13px]">{t("joinAccount", { id: account })}</p> : null}
