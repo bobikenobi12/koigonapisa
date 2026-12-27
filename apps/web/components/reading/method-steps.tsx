@@ -67,7 +67,7 @@ export function MethodSteps({ finding: f, reference, act, target, asOf }: { find
           <LawQuote small>
             {excerpt?.before}
             {excerpt?.match ? <RedRing text={excerpt.match} /> : null}
-            {excerpt?.after}
+            {excerpt?.after.replace(/[\s,;:]+…$/, "…")}
           </LawQuote>
         </Card>
       </Step>

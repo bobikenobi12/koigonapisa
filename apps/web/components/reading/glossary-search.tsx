@@ -33,6 +33,9 @@ export function GlossarySearch({ chips, children }: { chips: ReactNode; children
         if (hit) here++;
       }
       g.hidden = here === 0;
+      const count = g.querySelector<HTMLElement>("[data-count]");
+      // „13“ beside the two words that were found would be wrong
+      if (count) count.hidden = any;
       n += here;
     }
     setQ(next);

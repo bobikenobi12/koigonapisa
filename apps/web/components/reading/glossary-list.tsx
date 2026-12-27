@@ -55,7 +55,7 @@ export function GlossaryList() {
     const terms = glossary.terms.filter((t) => t.group === g.id);
     return (
       <div key={g.id} data-group>
-        <Section id={groupAnchor(g.id)} title={g.title} action={<span className="text-small text-ink-2">{num(terms.length)}</span>}>
+        <Section id={groupAnchor(g.id)} title={g.title} action={<span data-count className="text-small text-ink-2">{num(terms.length)}</span>}>
           <dl>{terms.map((t) => <Entry key={t.id} term={t} />)}</dl>
         </Section>
       </div>

@@ -9,10 +9,13 @@ import { OpenOnHash } from "@/components/open-on-hash";
 import { Copyable } from "@/components/reading/api-example";
 import { FileLink } from "@/components/reading/file-link";
 import { Numbers } from "@/components/reading/numbers";
+import { Card } from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Columns, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { Code } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
+import { COMMITTEES, actsOfCommittee } from "@/lib/committees";
 import { curatedFindings, getDataset, getIndex } from "@/lib/data";
 import { REPO_URL, SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
 import { datasetLd } from "@/lib/jsonld";
@@ -22,6 +25,9 @@ import { exampleOf } from "@/lib/method";
 import { plainFinding } from "@/lib/plain";
 import { LIMITS } from "@/lib/rate-limit";
 import { num } from "@/lib/ui/num";
+
+/** Written again once an hour: the footer names /podkrepa only where the running server has it switched on, which the build does not know. */
+export const revalidate = 3600;
 
 export function generateMetadata(): Metadata {
   return staticPageMeta("danni");
@@ -41,6 +47,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
   const asOf = formatDate(index.asOf, "bg");
   const act = index.acts[0]?.slug ?? "zzd";
   const f = exampleOf(curatedFindings());
+  const committee = Object.entries(COMMITTEES.committees).find(([id, c]) => c.current && actsOfCommittee(id).size > 0)?.[0] ?? "{id}";
 
   // the command and its real answer, on the day of the data so that both stay true
   const asked = f?.tgt.label ?? "чл. 45 от ЗЗД";
@@ -58,14 +65,14 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
     ["GET", `/api/v1/acts/${act}.json`, t("ep.act")],
     ["GET", "/api/v1/findings?problemi=veroyatno&ot=2015", t("ep.findings")],
     ["GET", f ? `/api/v1/findings/${f.id}.json` : "/api/v1/findings/{id}.json", t("ep.finding")],
-    ["GET", "/api/v1/digest?committee={id}", t("ep.digest")],
+    ["GET", `/api/v1/digest?committee=${committee}`, t("ep.digest")],
   ];
   const address = (method: string, path: string) =>
     method === "GET" && !path.includes("{") ? <FileLink mono href={exampleHref(path)}>{path}</FileLink> : <span className="font-mono text-code [overflow-wrap:anywhere]">{path}</span>;
 
   const cite = f
     ? t("citeLine", {
-        claim: `${plainFinding(f, "bg").what}${f.brokenSince?.cause?.dv ? ` ${formatDv(f.brokenSince.cause.dv, "bg")}.` : ""}`,
+        claim: `${plainFinding(f, "bg").what}${f.brokenSince?.cause?.dv ? ` ${formatDv(f.brokenSince.cause.dv, "bg").replace(/\.$/, "")}.` : ""}`,
         tier: tt(f.tier),
         url: `${SITE_URL}/nahodka/${f.id}`,
         date: asOf,
@@ -159,7 +166,8 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
       {cite ? (
         <Section id="tsitirane" title={t("cite")}>
           <p className="mb-3 max-w-[46em] text-ink-2">{t("citeText")}</p>
-          <Copyable label={t("cite")} copy={t("copyText")}>{cite}</Copyable>
+          <Card className="max-w-[46em]"><p className="[overflow-wrap:anywhere]">{cite}</p></Card>
+          <div className="mt-2.5"><CopyButton text={cite} size="sm">{t("copyText")}</CopyButton></div>
         </Section>
       ) : null}
 

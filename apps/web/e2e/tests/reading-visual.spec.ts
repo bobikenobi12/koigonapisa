@@ -94,6 +94,7 @@ for (const [id, reach] of Object.entries(STATES)) {
       await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
       await reach(page);
       await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: path.join(SHOTS, `state-${id}-${theme}-${size}.png`), fullPage: true, animations: "disabled" });
     });
   }

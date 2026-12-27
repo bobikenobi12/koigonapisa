@@ -23,6 +23,9 @@ import { KIND_TERM, exampleOf, kindsOf } from "@/lib/method";
 import { num } from "@/lib/ui/num";
 import { stateOfKind } from "@/lib/ui/state";
 
+/** Written again once an hour: the footer names /podkrepa only where the running server has it switched on, which the build does not know. */
+export const revalidate = 3600;
+
 export function generateMetadata(): Metadata {
   return staticPageMeta("metodologia");
 }

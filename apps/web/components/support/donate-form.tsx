@@ -293,7 +293,7 @@ function CardForm({ publishableKey, labels, github, draft, refused, onSettled }:
             </div>
           </ChoiceGroup>
 
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-4">
             <ChoiceGroup legend={labels.amount}>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {SUGGESTED_EUR.map((a) => (
