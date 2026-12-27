@@ -448,6 +448,15 @@ _ANOTHER_ACT_RE = re.compile(
 )
 
 
+#: "Приложение № 20 към чл. 159, ал. 6 РЕГИСТЪР (електронен) за отчет …" (ППЗЗКИ): the
+#: capitals after an annex's basis are the form's title, not an act's short name
+_FORM_TITLE_RE = re.compile(
+    r"РЕГИСТЪР|СПИСЪК|ДЕКЛАРАЦИЯ|ЗАЯВЛЕНИЕ|ПРОТОКОЛ|УДОСТОВЕРЕНИЕ|СПРАВКА|МЕТОДИКА|ОБРАЗЕЦ|"
+    r"ТАБЛИЦА|КАРТА|АКТ|ДОГОВОР|РАЗРЕШЕНИЕ|ПЕРЕЧЕН|ТАРИФА|ИСКАНЕ|УВЕДОМЛЕНИЕ|СЕРТИФИКАТ|"
+    r"ОТЧЕТ|ДНЕВНИК|ФОРМУЛЯР|КРИТЕРИИ|ИЗИСКВАНИЯ|НОМЕНКЛАТУРА|РАЗЧЕТ|ИНФОРМАЦИЯ|ПРОГРАМА"
+)
+
+
 def _act_tail(
     text: str, pos: int, registry: Registry, self_slug: str
 ) -> tuple[str, str | None, int, bool] | None:
@@ -486,6 +495,8 @@ def _act_tail(
             return nm.slug, nm.text, nm.end, False
         mu = re.match(r"[А-Я]{2,}[а-я]?[А-Я]*", text[at:])
         assert mu is not None
+        if _FORM_TITLE_RE.fullmatch(mu.group(0)):
+            return None
         return UNRESOLVED, mu.group(0), at + mu.end(), False
     at = m.end()
     if ms := _SELF_RE.match(text, at):

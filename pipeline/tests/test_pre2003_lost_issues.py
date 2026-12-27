@@ -150,3 +150,13 @@ def test_a_range_of_old_leva_in_words() -> None:
         "милиона“.",
     )
     assert got["chl-97"].endswith("от двеста до две хиляди лева.")
+
+
+def test_a_form_title_after_an_annex_basis_is_no_act(registry: Registry) -> None:
+    """ППЗЗКИ, приложение № 20."""
+    text = "към чл. 159, ал. 6 РЕГИСТЪР (електронен) за отчет на проведено обучение"
+    (ref,) = extract_refs(text, act="ppzzki", src=parse_slug("pril-20"), registry=registry)
+    assert ref.act == "ppzzki"
+    (ref,) = extract_refs("съгласно чл. 346 ДФЕС", act="zop", src=parse_slug("chl-1"),
+                          registry=registry)  # fmt: skip
+    assert ref.act == "unresolved"
