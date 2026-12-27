@@ -243,7 +243,7 @@ Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), day
 |---|---|---|
 | `Notice` S (`notice.tsx`) | `tone` plain · info · warning, `title?`, `testId?` | `testId="notice"` when the page shows something other than the address asked for. |
 | `TrustBoundary` S | `title` | What is proved and what is not. Beside every problem and every check, open, in full. Sets `trust-boundary`. |
-| `NoJs` S | | Where a part cannot work without JavaScript. |
+| `NoJs` S | | Where a part cannot work without JavaScript. Put a `<style>` in it that hides the part itself; a button of the header gets `data-js` and disappears. |
 | `SkeletonBlock`, `Skeleton` S (`states.tsx`) | `shape` text · rows · table · figures, `count` | In the shape of what comes. |
 | `Busy` S | `on` | Old content stays, dimmed, while the new loads. |
 | `EmptyState` S | `title`, `good?`, `actions` | Always a way on. `good` for „Няма открити проблеми.“ |

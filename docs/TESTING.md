@@ -55,7 +55,7 @@ An address may be a picture (`/opengraph-image`). Once the file is on `main`:
 A new state of a page gets a line in `e2e/surfaces.ts`; then `a11y`, `design` and the pictures all see it.
 
 `[shots press]` takes the pictures „За проекта“ offers to the press (`koigonapisa-<name>-<size>.png` in `shots`);
-make them smaller (`pngquant`, under 400 KB) and commit them to `apps/web/public/press`.
+`[shots swap press]` takes them beside everything else. Make them smaller if one is over 400 KB (`pngquant`) and commit them to `apps/web/public/press`.
 
 ## The freeze
 
