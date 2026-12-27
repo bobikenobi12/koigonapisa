@@ -652,6 +652,7 @@ _LAW_HEAD = re.compile(r"^(Закона|Кодекса)\b")
 
 def _law_key(name: str) -> str:
     s = re.sub(r"[„“\"”]", "", normalize_inline(name).lower()).strip(" .,")
+    s = s.replace("жилищно-спестовни", "жилищноспестовни")  # the one title ДВ writes both ways
     return re.sub(r"^(закона|кодекса)\b", lambda m: m.group(1)[:-1], s)
 
 
@@ -748,7 +749,8 @@ def wave1(
         )
     # one правилник a law: an act seen only through an amendment title that names no decree
     # („… на Правилника за прилагане на Закона за X“) is the law's правилник with a base;
-    # a правилник older than its law applied the law that law replaced
+    # a правилник older than its law applied the law that law replaced, unless the Council
+    # still amends it by name after that (ППЗДвП of 1996 under the ЗДвП of 1999)
     law_year = {law["id"]: (law.get("base") or {}).get("year") or 0 for law in laws}
     merged: dict[str, dict[str, Any]] = {}
 
@@ -756,7 +758,10 @@ def wave1(
         return (e["base"]["year"] or 0, e["adoptedBy"] is not None or e["base"]["html"])
 
     for e in sorted(out, key=rank, reverse=True):
-        if (e["base"]["year"] or 9999) < law_year.get(e["basis"], 0):
+        ly = law_year.get(e["basis"], 0)
+        if (e["base"]["year"] or 9999) < ly and not (
+            e["adoptedBy"] and any(a["year"] > ly and a["number"] for a in e["amendments"])
+        ):
             continue
         keep = merged.get(e["basis"])
         if keep is None:
@@ -965,7 +970,13 @@ def index_entry(
                 add(r, "text" if m["role"] == "amend" else "title")
                 if r["id_mat"] in found:
                     _name_used(found[r["id_mat"]], m["name"])
-            elif m["role"] == "repeal" and r["id_mat"] != base.get("idMat"):
+            elif (
+                m["role"] == "repeal"
+                and r["id_mat"] != base.get("idMat")
+                # „знак за отменяне на въведена забрана - група „В“ от Правилника …“ names a
+                # part of the act, repeals nothing (Наредба № 4 of 2004, ППЗДвП)
+                and not re.search(r"група\s+[„\"]\w[“\"]\s+от\s+Правилника", m["text"])
+            ):
                 repeals.append({"idMat": r["id_mat"], "date": r["date"], "title": r["title"],
                                 "text": m["text"]})  # fmt: skip
     # corrections of the act or of a material that amends it, read by the issue they correct

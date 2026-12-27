@@ -34,7 +34,7 @@ import httpx
 from lxml import etree
 from lxml import html as lhtml
 
-from murtvi.parse.normalize import normalize_inline, normalize_text
+from murtvi.parse.normalize import is_table_row, normalize_inline, normalize_text, table_row
 from murtvi.sources.fetcher import Fetched, Fetcher
 from murtvi.sources.xml import elems, first
 
@@ -217,10 +217,75 @@ def _element_lines(el: lhtml.HtmlElement) -> list[str]:
     return [t for piece in "".join(buf).split(_BR) if (t := normalize_text(piece))]
 
 
+#: a value of a table: a number, a rate, a dash, a word that stands for one
+_CELL_VALUE_RE = re.compile(
+    r"(?:[\d\s.,/%–-]+|забранено|не|да)(?:\s*(?:лв\.|евро|на сто|km/h|км/ч))?"
+)
+_UNIT_START_RE = re.compile(r"(?:Чл\.|§|\(\d+[а-я]?\)|[а-я]\))\s*\S")
+_ANCHOR_RE = re.compile(r"^„?(?:Чл\.|§|\d+\.|Приложени|ПРИЛОЖЕНИ)")
+
+
+def _cells(table: lhtml.HtmlElement) -> list[list[str]]:
+    """The cells of a table, row by row. A merged cell has its words in the first of the places it
+    covers, and the others are empty: every row has a cell in every column."""
+    rows: list[list[str]] = []
+    taken: set[tuple[int, int]] = set()  # places a cell of a row above, or to the left, covers
+
+    def span(td: lhtml.HtmlElement, name: str) -> int:
+        v = str(td.get(name) or "1").strip()
+        return min(max(int(v), 1), 60) if v.isdigit() else 1
+
+    for y, tr in enumerate(table.iter("tr")):
+        row: list[str] = []
+        for td in tr:
+            if td.tag not in ("td", "th"):
+                continue
+            while (y, len(row)) in taken:
+                row.append("")
+            words = " ".join(_WS_RE.sub(" ", str(t)) for t in td.itertext())
+            across, down = span(td, "colspan"), span(td, "rowspan")
+            taken |= {(y + dy, len(row) + dx) for dy in range(1, down) for dx in range(across)}
+            row += [normalize_text(" ".join(words.split())), *[""] * (across - 1)]
+        while (y, len(row)) in taken:
+            row.append("")
+        rows.append(row)
+    return rows
+
+
+def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
+    """The rows of a table of values (чл. 21, ал. 1 ЗДвП: the speed limits), a line each,
+    its cells between bars; None for a table that only sets text out in columns: read cell
+    by cell as before."""
+    if table.xpath(".//table"):
+        return None
+    rows = [r for r in _cells(table) if any(r)]
+    if len(rows) < 3 or len({len(r) for r in rows}) != 1 or len(rows[0]) < 2:
+        return None
+    if any(len(c) > 90 or _UNIT_START_RE.match(c) for r in rows for c in r):
+        return None
+    merged = bool(table.xpath(".//*[@colspan > 1 or @rowspan > 1]"))
+    values = [c for r in rows[1:] for c in r[1:] if c or not merged]
+    if not values or sum(bool(_CELL_VALUE_RE.fullmatch(c)) for c in values) < 0.8 * len(values):
+        return None
+    return [table_row(r) for r in rows]
+
+
 def material_lines(body: lhtml.HtmlElement) -> list[str]:
     lines: list[str] = []
+    done: set[lhtml.HtmlElement] = set()
     for el in body.iter():
-        if isinstance(el.tag, str) and el.tag.lower() in _BLOCK_TAGS:
+        if not isinstance(el.tag, str) or el in done:
+            continue
+        if el.tag.lower() == "table":
+            # an annex's tables are read in their own markup, or as lines (docs/dvpdf)
+            at = next((x for x in reversed(lines) if _ANCHOR_RE.match(x)), "")
+            if "риложени" in at or "РИЛОЖЕНИ" in at or (rows := _grid_rows(el)) is None:
+                continue
+            if lines and is_table_row(lines[-1]):
+                rows[0] = f"\n{rows[0]}"  # an empty line keeps two tables apart
+            lines.extend(rows)
+            done.update(el.iter())
+        elif el.tag.lower() in _BLOCK_TAGS:
             lines.extend(_element_lines(el))
     return lines
 

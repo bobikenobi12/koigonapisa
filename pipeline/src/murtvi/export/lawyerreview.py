@@ -21,21 +21,16 @@ from typing import Any
 from murtvi import config, lawyers
 from murtvi.amend.ai import provenance
 from murtvi.certify.lean import KIND_TO_LEAN
+from murtvi.export import wording
 from murtvi.export.aireview import finding_fingerprint
 from murtvi.model import Act, LawyerReview
 
-CONFIRMED_BG = "Двама юристи провериха този проблем спрямо Държавен вестник и го потвърдиха."
+CONFIRMED_BG = wording.CONFIRMED
 CONFIRMED_EN = "Two lawyers checked this finding against the State Gazette and confirmed it."
 
 
 #: the cap's sentence on a probable finding (export.build); a confirmed finding drops it
-UNREVIEWED_BG = (
-    "Непрегледано от юрист: до първия кръг човешки преглед проблемът е най-много „Вероятно“."
-)
-#: the same sentence as exports before 12.2026 wrote it („находката“), still swapped if met
-UNREVIEWED_BG_BEFORE = (
-    "Непрегледано от юрист: до първия кръг човешки преглед находката е най-много „Вероятно“."
-)
+UNREVIEWED_BG = wording.UNREVIEWED
 UNREVIEWED_EN = (
     "Not yet reviewed by a lawyer: capped at Probable until the first human review round."
 )
@@ -102,8 +97,9 @@ def apply(a: Act, store: Store, units_of: Callable[[str], Mapping[str, Any] | No
         )
         if d.status == "confirmed" and f.tier != "proven" and liftable(f):
             f.tier = "proven"
-            bg = f.explanation.bg.replace(UNREVIEWED_BG_BEFORE, UNREVIEWED_BG)
-            f.explanation.bg = _swap(bg, UNREVIEWED_BG, CONFIRMED_BG)
+            f.explanation.bg = wording.lift(
+                f.explanation.bg, (UNREVIEWED_BG, *wording.UNREVIEWED_BEFORE), CONFIRMED_BG
+            )
             f.explanation.en = _swap(f.explanation.en, UNREVIEWED_EN, CONFIRMED_EN)
             lifted += 1
     return lifted

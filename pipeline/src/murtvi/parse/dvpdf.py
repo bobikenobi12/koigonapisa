@@ -6,7 +6,9 @@ dv.parliament.bg has Word-HTML materials from 2003 on. Older issues (from 1990) 
 offered only as the PDF of the whole issue ("Изтегли броя", ``fileUploadShowing.jsp?
 idFileAtt=…``). Those PDFs were typeset in PageMaker with a Cyrillic font whose
 cmap maps windows-1251 bytes to Latin-1 code points, so ``pdftotext`` prints
-"ÇÀÊÎÍ" for "ЗАКОН"; :func:`fix_cp1251` undoes that.
+"ÇÀÊÎÍ" for "ЗАКОН"; :func:`fix_cp1251` undoes that. The issues of 2001 number the
+letters of each font anew and only name them by their code; :func:`glyphs_by_name` reads
+those.
 
 :func:`pdf_material_lines` cuts one act out of the issue's text and rebuilds the
 paragraph structure of a Word-HTML material (one provision per line): page
@@ -20,11 +22,19 @@ are both pinned by sha256 in ``data/registry/consolidation.yaml``.
 
 from __future__ import annotations
 
+import io
+import json
 import re
 import subprocess
+import tempfile
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
+
+from pypdf import PdfWriter
+from pypdf.errors import PyPdfError
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject
 
 from murtvi.legal.paths import unspaced_ordinal
 from murtvi.parse.normalize import normalize_text
@@ -150,11 +160,74 @@ def tsv_text_columns(tsv: str) -> str:
 def issue_text(pdf: Path, pdftotext: str = "pdftotext", *, columns: bool = False) -> str:
     """Text of a whole pre-2003 issue PDF, one physical line per line, in Cyrillic; with
     ``columns`` in column order (:func:`tsv_text_columns`) instead of pdftotext's."""
-    proc = subprocess.run(
-        [pdftotext, *PDFTOTEXT_ARGS, str(pdf), "-"], capture_output=True, check=True
-    )
-    tsv = proc.stdout.decode("utf-8")
-    return fix_cp1251(tsv_text_columns(tsv) if columns else tsv_text(tsv))
+
+    def read(file: Path) -> str:
+        proc = subprocess.run(
+            [pdftotext, *PDFTOTEXT_ARGS, str(file), "-"], capture_output=True, check=True
+        )
+        tsv = proc.stdout.decode("utf-8")
+        return fix_cp1251(tsv_text_columns(tsv) if columns else tsv_text(tsv))
+
+    text = read(pdf)
+    if _mostly_cyrillic(text):
+        return text
+    named = glyphs_by_name(pdf)
+    if named is None:
+        return text
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "named.pdf"
+        copy.write_bytes(named)
+        again = read(copy)
+    return again if _mostly_cyrillic(again) else text
+
+
+def _mostly_cyrillic(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return sum("\u0400" <= c <= "\u04ff" for c in letters) > len(letters) / 2
+
+
+#: a glyph named by its windows-1251 code ("/c224" is „а“), as PageMaker named them
+_GLYPH_CODE_RE = re.compile(r"/c(\d{2,3})")
+
+
+def glyphs_by_name(pdf: Path) -> bytes | None:
+    """The PDF with every glyph named by its windows-1251 code named by its Unicode letter
+    instead, or None when it has no such glyph. The issues of 2001 and early 2002 number the
+    letters of each font anew and name them "/c224": ``pdftotext`` knows no such name and
+    prints the bare numbers, so these issues passed for scans and were read by OCR, although
+    the gazette's own characters are in the file."""
+    try:
+        w = PdfWriter(clone_from=str(pdf))
+    except (PyPdfError, ValueError, KeyError, TypeError, RecursionError):
+        return None  # a damaged file: what pdftotext made of it stands
+    found = False
+    for ref in w._objects:
+        font = ref.get_object() if ref is not None else None
+        if not isinstance(font, DictionaryObject) or font.get("/Type") != "/Font":
+            continue
+        enc = font.get("/Encoding")
+        enc = enc.get_object() if enc is not None else None
+        if not isinstance(enc, DictionaryObject) or "/Differences" not in enc:
+            continue
+        names = ArrayObject()
+        hit = False
+        for x in cast(ArrayObject, enc["/Differences"]):
+            m = _GLYPH_CODE_RE.fullmatch(x) if isinstance(x, NameObject) else None
+            if m is not None and int(m[1]) < 256:
+                letter = bytes([int(m[1])]).decode("cp1251", errors="replace")
+                names.append(NameObject(f"/uni{ord(letter):04X}"))
+                hit = True
+            else:
+                names.append(x)
+        if hit:
+            enc[NameObject("/Differences")] = names
+            font.pop("/ToUnicode", None)  # it repeats the bare numbers
+            found = True
+    if not found:
+        return None
+    out = io.BytesIO()
+    w.write(out)
+    return out.getvalue()
 
 
 def fix_cp1251(text: str) -> str:
@@ -392,6 +465,24 @@ _SEC_RUN_IN_RE = re.compile(r"(?<=[.;:“])\s+[56Ss§]\s?(\d{1,3}[а-я]?)\.\s+(
 _OCR_ONE_RE = re.compile(r"(\b(?:ал|т|чл)\.\s*)([|ГЗ])(?=[\s,;.]|и|$)")
 
 
+@cache
+def _repairs(path: Path) -> tuple[list[tuple[str, str]], dict[str, str], re.Pattern[str]]:
+    d = json.loads(path.read_text(encoding="utf-8"))
+    words: dict[str, str] = d["words"]
+    alt = "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+    return ([(a, b) for a, b in d["phrases"]], words, re.compile(rf"(?<![\w-])(?:{alt})(?![\w-])"))
+
+
+def repair_words(line: str, path: Path) -> str:
+    """The slips of ДВ's text layer and of the OCR that cannot be anything else, put right from
+    the list in ``path`` (data/dvpdf/repairs.json): „иразпоредителни“, „по-раждат“,
+    „06щинския“. The committed cut stays as it was made."""
+    phrases, words, rx = _repairs(path)
+    for a, b in phrases:
+        line = line.replace(a, b)
+    return rx.sub(lambda m: words[m.group()], line)
+
+
 def ocr_glue(line: str) -> str:
     """What the OCR of a pre-2003 issue glues or misreads in a citation: „Вчл. 60“, „вт. 1“
     (the preposition run into the designator), „чл. 18, ал. |ичл. 21“, „ал. Ге длъжен“, „ал.
@@ -538,6 +629,51 @@ def _thousandth(num: str) -> str:
     return str(whole) if rest == 0 else f"{whole},{rest:05d}".rstrip("0")
 
 
+#: An amount in words: „от двадесет хиляди до двеста хиляди лева“ (ДВ бр. 56/1993, ЗАПСМП чл.
+#: 97), „до един милион лева“ (бр. 95/1997). ``w``: the number before „хиляди“ or „милиона“
+_W = (
+    r"(?:(?:четири|пет|шест|седем|осем|девет)стотин|сто|двеста|триста|"
+    r"(?:еди|два|три|четири|пет|шест|седем|осем|девет)н?надесет|"
+    r"(?:два|три|четири|пет|шест|седем|осем|девет)десет|"
+    r"две|три|четири|пет|шест|седем|осем|девет|десет|два)"
+)
+_WORDS_AMOUNT = (
+    rf"(?:един\s+мили(?:он|ард)|{_W}(?:\s+(?:и\s+)?{_W})*\s+(?:хиляди|милиона|милиарда))"
+)
+_WORDS_LEVA_RE = re.compile(
+    rf"(?<!\w)(?:(?P<a>{_WORDS_AMOUNT})(?P<mid>\s+до\s+))?(?P<b>{_WORDS_AMOUNT})"
+    r"(?P<tail>\s+лв\.|\s+лева)",
+    re.IGNORECASE,
+)
+
+
+def _thousandth_in_words(amount: str) -> str:
+    """„двеста хиляди“ → „двеста“, „един милион“ → „хиляда“, „два милиона“ → „две хиляди“."""
+    *head, unit = amount.split()
+    n = " ".join(head)
+    match unit.lower():
+        case "хиляди":
+            return re.sub(r"\bдве$", "два", n)
+        case "милион":
+            return "хиляда"
+        case "милиона":
+            return re.sub(r"\bдва$", "две", n) + " хиляди"
+        case "милиард":
+            return "един милион"
+        case _:
+            return n + " милиона"
+
+
+def denominated_number(amount: str) -> str | None:
+    """A bare amount of old leva, in figures („20 000“) or in words („пет хиляди“), in new
+    leva; None when it is no amount."""
+    if re.fullmatch(r"\d{1,3}(?:\s\d{3})+|\d+", amount):
+        return _thousandth(amount)
+    if re.fullmatch(_WORDS_AMOUNT, amount, re.IGNORECASE):
+        return _thousandth_in_words(amount)
+    return None
+
+
 def denominate_leva(line: str, *, small: bool = False) -> str:
     """Amounts in old leva as the denominated amounts: "глоба от 50 000 до 150 000 лв."
     → "глоба от 50 до 150 лв." (Закон за деноминация на лева, ДВ бр. 20/1999, чл. 1–2:
@@ -548,6 +684,10 @@ def denominate_leva(line: str, *, small: bool = False) -> str:
         a = f"{_thousandth(m['a'])}{m['mid']}" if m["a"] else ""
         return f"{a}{_thousandth(m['b'])}{m['tail']}"
 
+    def in_words(m: re.Match[str]) -> str:
+        a = f"{_thousandth_in_words(m['a'])}{m['mid']}" if m["a"] else ""
+        return f"{a}{_thousandth_in_words(m['b'])}{m['tail']}"
+
     # "не повече от 300 млн. лв." → "300 хил. лв." (ЗЛЗ чл. 111, ал. 4, ДВ бр. 62/1999, as
     # the ЗИД of бр. 108/2000 quotes it), after the plain amounts: "5 хил. лв." → "5 лв."
     # ``small``: amounts under 1000 old leva too ("от 50 до 150 лв. на 1 куб. м" → "от 0,05 до
@@ -555,13 +695,16 @@ def denominate_leva(line: str, *, small: bool = False) -> str:
     # 153/1998 put there: „от 0,1 до 0,2 лв.“). For texts promulgated before 1999 only: laws of
     # the first half of 1999 may already state amounts in new leva
     line = (_LEVA_SMALL_RE if small else _LEVA_RE).sub(one, line)
+    line = _WORDS_LEVA_RE.sub(in_words, line)
     return _SCALED_LEVA_RE.sub(lambda m: f"{m['n']}{m['sp']}{_SCALE_DOWN[m['unit']]}лв.", line)
 
 
 __all__ = [
     "PDFTOTEXT_ARGS",
     "denominate_leva",
+    "denominated_number",
     "fix_cp1251",
+    "glyphs_by_name",
     "issue_text",
     "lines_between",
     "pdf_material_lines",

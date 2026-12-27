@@ -205,7 +205,11 @@ def names_date(text: str, date: str) -> bool:
 def names_issue(text: str, number: int) -> bool:
     """Whether the issue's own text names its number („БРОЙ 92“, letter-spaced or not)."""
     head = "\n".join(raw_lines(text)[:400])
-    return re.search(_ISSUE_HEAD_RE.format(n=number), head) is not None
+    # „ДЪРЖАВЕН ВЕСТНИК 111“ / „БРОЙ“: the text layer gives the number first (ДВ бр. 111/1999)
+    return (
+        re.search(_ISSUE_HEAD_RE.format(n=number), head) is not None
+        or re.search(rf"ДЪРЖАВЕН\s+ВЕСТНИК\s+{number}\s+Б\s*Р\s*О\s*Й\b", head) is not None
+    )
 
 
 # --------------------------------------------------------------------------- the cut
@@ -870,6 +874,13 @@ def keys_of(a: InForce) -> set[str]:
     return {name_key(n) for n in [a.title, *a.names] if n}
 
 
+def short_key(a: InForce, n: int, y: int) -> set[str]:
+    """How a ruling's operative part may name the law: by its abbreviation, told from another
+    law's by its promulgation („§ 6 ПЗР на ЗДС (обн., ДВ, бр. 44 от 1996 г.; …)“, КС Решение №
+    7/2001, ДВ бр. 38/2001)."""
+    return {f"{acronym(a.title)} (обн., ДВ, бр. {n} от {y}".lower()}
+
+
 def text_path(issue: tuple[int, int], block: int, annexed: bool = False) -> str:
     """The committed text of a cut; a law's own cut with its annexes has a file of its own,
     since the same block read as another law's amending act is cut without them (ДВ бр.
@@ -944,6 +955,8 @@ class Reader:
         self._path: dict[tuple[int, int], Path] = {}
         #: an OCR'd issue's text in column order (:func:`murtvi.bulk.ocr.ocr_texts`)
         self._ocr_columns: dict[tuple[int, int], str] = {}
+        #: an issue's hand-checked materials, for its column reading (:meth:`_get`)
+        self._hand: dict[tuple[int, int], list[HandText]] = {}
         self._variants: dict[tuple[int, int], list[tuple[list[str], set[str], list[Block]]]] = {}
         self._list: tuple[httpx.Cookies, str, str] | None = None
         self.texts: dict[str, str] = {}
@@ -1032,6 +1045,7 @@ class Reader:
                 ip.ocr, ip.hand = not layer, True
                 base = self._variant(text) if layer else self._ocr_base(path, ip)
                 self._variants[key] = [hand_variant(hand, base)]
+                self._hand[key] = hand
                 ip.blocks = [b.title for b in self._variants[key][0][2]]
                 return
             if not layer and self.ocr is not None:
@@ -1075,7 +1089,7 @@ class Reader:
         """How many readings of the issue there are: pdftotext's order, and for an issue
         with a text layer the column order too (:func:`murtvi.parse.dvpdf.tsv_text_columns`),
         read only when the first gives a cut that fails its checks."""
-        if ip.hand:
+        if ip.hand and not ip.text_layer:
             return 1
         if ip.ocr:  # tesseract's reading order, then its word boxes' column order
             return 2 if (ip.number, ip.year) in self._ocr_columns else 1
@@ -1088,7 +1102,11 @@ class Reader:
             vs.append(self._variant(self._ocr_columns[key]))
             self._variants[key] = vs
         elif v >= len(vs) and self.text_columns is not None and key in self._path:
-            vs.append(self._variant(self.text_columns(self._path[key])))
+            got = self._variant(self.text_columns(self._path[key]))
+            # an issue with materials read by hand: its other acts in column order beside
+            # them (ДВ бр. 93/1998: ЗБДС by hand, the Закон за далекосъобщенията, whose §§ 4
+            # and 5 amend ЗДС and ЗОС, only passes in column order)
+            vs.append(hand_variant(self._hand[key], got) if key in self._hand else got)
             self._variants[key] = vs
         return vs[min(v, len(vs) - 1)]
 
@@ -1197,6 +1215,7 @@ def build_one(a: InForce, act: Act, rd: Reader) -> Result:
     # the laws that amended it before 2003 name it as it was promulgated (a law renamed since:
     # „Закона за нотариусите“ until 2005)
     keys = keys | {name_key(base.title)}
+    keys = keys | short_key(a, int(n), int(y))
     after = _amendments(res, act.note_issues, keys, rd, after=(y, n))
     if after and len(res.unresolved) > MAX_UNRESOLVED * len(after):
         res.reason = (

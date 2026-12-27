@@ -38,13 +38,16 @@ from murtvi.legal.paths import (
 )
 from murtvi.model import DvIssue, Path, Segment, Zone
 from murtvi.parse.amending import EXCEPTED_NOTE, NAMED_ROW, AmendOp
-from murtvi.parse.dvpdf import denominate_leva
+from murtvi.parse.dvpdf import denominate_leva, denominated_number
+from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
     _SUBSECTION_RE,
     SUBLETTER_RE,
     ParsedAct,
+    add_line,
     bare_title,
     cyrillic_letter,
+    join_lines,
 )
 
 Status = Literal["live", "repealed", "voided"]
@@ -497,10 +500,23 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
         elif _ART_RE.match(nxt) and not line.endswith((".", ";", ":", ",")):
             pending = line  # article heading ("Временни мерки")
         elif nodes:
-            nodes[-1].text = f"{nodes[-1].text} {line}".strip()
+            nodes[-1].text = add_line(nodes[-1].text, line).strip()
         else:
             nodes.append(PNode((), line))
     return nodes
+
+
+_TABLE_ANEW_RE = re.compile(r"\bтаблицата\s+се\s+изменя", re.I)
+
+
+def _before_table(text: str) -> str:
+    """The words of a unit before its table: the lines before its first row, or, where the
+    table runs on in the text, up to the colon that announces it."""
+    lines = text.split("\n")
+    k = next((i for i, x in enumerate(lines) if is_table_row(x)), None)
+    if k is not None:
+        return "\n".join(lines[:k])
+    return text[: text.index(":") + 1] if ":" in text else ""
 
 
 #: The words an instruction replaces or deletes: "думите „X“ се заменят …", "думата „X“ се
@@ -683,7 +699,9 @@ class ActState:
                 path=u.path,
                 # a cell of an annex's table keeps its lines (paragraphs, the values of its
                 # sub-rows) apart
-                text=("\n" if u.path and u.path[-1].t == "col" else " ").join(u.text_lines),
+                text="\n".join(u.text_lines)
+                if u.path and u.path[-1].t == "col"
+                else join_lines(u.text_lines),
                 heading=u.heading,
                 lineage=st._fresh(),
                 change=Change("enacted", source),
@@ -2067,6 +2085,19 @@ class ActState:
                     elif op.kind in ("replace-words", "delete-words"):
                         op = replace(op, old=alt, new=new_text)
                     break
+        listed = None if hits else _in_article_list([n.text for n in scope], needle)
+        if listed and (op.kind == "insert-words" or (op.new or "").startswith("чл. ")):
+            # "след думите „чл. 34“ съюзът „и“ се заменя със запетая, а след думите „чл. 26“ се
+            # добавя „и чл. 58“" in "чл. 32 до 34 и чл. 37", "чл. 25, 26" (ДВ бр. 28/2000, §§
+            # 32 and 34 on ЗАПСМП): an article a list names by its number alone
+            step.warnings.append(f"„{needle}“ read as „{listed}“ (in a list of articles)")
+            hits = self._occurrences(scope, listed, op)
+            if op.kind == "insert-words":
+                op = replace(op, anchor=listed)
+            else:
+                head = listed[: len(listed) - len(needle) + len("чл. ")]
+                op = replace(op, old=listed, new=head + (op.new or "").removeprefix("чл. "))
+            needle = listed
         if not hits and op.kind == "replace-words" and op.new and "“" not in needle:
             # "след думата „полицай“ запетаята се заменя с „и“" in "„разследващ полицай“,
             # …" (ДВ бр. 16/2026, § 40): a quotation closes after the word; the quote stays
@@ -2445,6 +2476,10 @@ class ActState:
             # „сигурност“ се добавя „или на Министерството …“" in "Агенция „Национална
             # сигурност“" (ДВ бр. 14/2015, § 107)
             j += 1
+        if new.endswith(".") and text[j : j + 1] == "." and text[j + 1 : j + 2] != ".":
+            # "се добавя „освен ако със закон не е установено друго.“" before the unit's own
+            # full stop (ДВ бр. 93/1998, § 4, ЗДС ПЗР § 6а): one dot
+            return text[:j] + sep + new + text[j + 1 :]
         return text[:j] + sep + new + text[j:]
 
     def _edge_words(self, op: AmendOp, change: Change, step: Step, scope: list[Node]) -> None:
@@ -2506,7 +2541,10 @@ class ActState:
                 m = re.search(r"[.;:,]$", seg)
                 trail = m.group(0) if m else ""
                 core = seg[: -len(trail)] if trail else seg
-                sep = ", " if re.search(r"поставя\s+запетая", op.raw) else " "
+                sep = ", " if re.search(
+                    # "… точката се заменя със запетая и се добавя …" (ДВ бр. 111/1999, § 17)
+                    r"поставя\s+запетая|точката\s+се\s+заменя\s+със?\s+запетая", op.raw
+                ) else " "  # fmt: skip
                 if sep == ", " and re.fullmatch(r"и|или|както\s+и", new):
                     # "В т. 3 накрая се поставя запетая и се добавя съюзът „или“" (ДВ бр.
                     # 105/2014 on ЗКПО чл. 182, ал. 1): the list goes on after the
@@ -2707,7 +2745,16 @@ class ActState:
         pnodes = parse_payload(payload, anchor, zone)
         if len(pnodes) >= 1 and pnodes[0].path == () and len(op.targets) == 1:
             # bare wording: the whole text of the target, its children dropped
-            pnodes = [PNode(op.targets[0], " ".join(p.text for p in pnodes), None)]
+            new = join_lines(p.text for p in pnodes)
+            if (
+                _TABLE_ANEW_RE.search(op.raw)
+                and is_table_row(new.split("\n", 1)[0])
+                and (cur := self.live(op.targets[0])) is not None
+            ):
+                # "1. В ал. 1 таблицата се изменя така:" (ДВ бр. 64/2025, § 6 on ЗДвП чл. 21):
+                # the words before the table stay
+                new = add_line(_before_table(cur.text), new)
+            pnodes = [PNode(op.targets[0], new, None)]
         pnodes = _drop_bare_parent(pnodes, anchor, op.targets)
         if (
             len(op.targets) == 1
@@ -2838,7 +2885,7 @@ class ActState:
             prev = before.get(u.slug)
             node = Node(
                 path=u.path,
-                text=" ".join(u.text_lines),
+                text=join_lines(u.text_lines),
                 heading=u.heading,
                 lineage=prev.lineage if prev else self._fresh(),
                 consolidation="derived",
@@ -2942,7 +2989,7 @@ class ActState:
         label = f"Приложение № {annex.n}{index_letter(annex.s) if annex.s else ''}"
         lines = [x.strip() for x in strip_outer_quotes(payload) if x.strip()]
         units = annex_units(Annex(title=label, lines=lines))[1:]
-        out = [PNode(u.path, " ".join(u.text_lines), u.heading) for u in units]
+        out = [PNode(u.path, join_lines(u.text_lines), u.heading) for u in units]
         if (
             want is not None
             and want.t == "section"
@@ -3453,6 +3500,8 @@ class ActState:
                     raise StepError(f"{path_slug(pnodes[0].path)} already exists")
         aside: dict[Path, list[Node]] = {r: [] for r in clash}
         for p in pnodes:
+            if len(p.path) == 1 and RANK[p.path[0].t] < 0 and p.path[0].t != "annex":
+                prev_parent = self._heading_parent(p.path, prev_parent)
             node = Node(
                 path=p.path,
                 text=p.text,
@@ -3574,6 +3623,24 @@ class ActState:
             if empty:
                 return min(empty, key=lambda h: order_key(h.path)).slug
         return parent
+
+    def _heading_parent(self, path: Path, near: str | None) -> str | None:
+        """What a new heading is under: „глава тридесет и четвърта „б““ after глава 34а of
+        част пета „а“ (ДВ бр. 106/2023 on ЗКПО) is that part's, a sibling of глава 34а, not
+        inside it: up from the heading before it to the first of a higher rank; with none
+        before it in the new text, where the last heading of its kind before it stands."""
+        rank = RANK[path[0].t]
+        while near is not None:
+            n = self.nodes.get(near)
+            if n is None or not _is_heading(n):
+                break
+            if RANK[n.path[-1].t] < rank:
+                return near
+            near = n.parent
+        before = [n for n in self.nodes.values()
+                  if n.status == "live" and len(n.path) == 1 and n.path[0].t == path[0].t
+                  and order_key(n.path) < order_key(path)]  # fmt: skip
+        return max(before, key=lambda n: order_key(n.path)).parent if before else None
 
     def _shift_down(self, at: Path, change: Change, step: Step) -> None:
         """The units of ``at``'s kind beside it from ``at`` on move down one number: an
@@ -4274,6 +4341,24 @@ _HANDLERS = {
 }
 
 
+_FIRST_ART_RE = re.compile(r"чл\. (\d+[а-я]?)(?![а-я\d])")
+
+
+def _in_article_list(texts: list[str], needle: str) -> str | None:
+    """„чл. 34 и“ as a list of articles has it, „чл. 32 до 34 и“: from the list's „чл.“ to
+    the quoted words' end, when just one list of the texts, with nothing but articles in it,
+    names the article by its number alone."""
+    m = _FIRST_ART_RE.match(needle)
+    if m is None or not re.fullmatch(r"(?: и|,)?", needle[m.end() :]):
+        return None
+    rx = re.compile(
+        rf"чл\. \d+[а-я]?(?:(?:, | и | до | – )\d+[а-я]?)*?(?:, | и | до | – ){m[1]}"
+        rf"(?![а-я\d]){re.escape(needle[m.end() :])}"
+    )
+    found = [x[0] for t in texts for x in rx.finditer(t)]
+    return found[0] if len(found) == 1 else None
+
+
 def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     """Other spellings of quoted words the text does not have as written, each with the
     new words that go with it and why: ДВ types a space wrong, the text does not."""
@@ -4317,19 +4402,20 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     # "числото „50 000“ се заменя със „100 000“" (ДВ бр. 153/1998, § 32 on ЗМДТ чл. 56, ал.
     # 3: "данък 50 000 лв.", read in new leva as "данък 50 лв."): a bare number of old leva
     # in a text read as denominated is the amount in new leva, and so is the new number
-    num = r"[1-9]\d{0,2}(?: \d{3})+|[1-9]\d{3,}"
+    # „думите „пет хиляди“ и „петдесет хиляди“ се заменят съответно със „100 000“ и „1 000
+    # 000““ (ДВ бр. 11/1998, § 11 on ЗПРПМ чл. 84), „числата „1500“ и „8000“ … съответно със
+    # „150 000“ и „800 000““ (the ЗИД of the ЗАНН, which raised the fines of some forty laws)
     if (
         op.kind == "replace-words"
         and op.new
-        and re.fullmatch(num, needle)
-        and re.fullmatch(num, op.new)
-        and (old_n := int(needle.replace(" ", ""))) % 1000 == 0
-        and (new_n := int(op.new.replace(" ", ""))) % 1000 == 0
+        and re.fullmatch(r"[1-9]\d{0,2}(?: \d{3})+|[1-9]\d{3,}", op.new)
+        and int(op.new.replace(" ", "")) % 1000 == 0
+        and (old_d := denominated_number(needle)) is not None
     ):
-        d, nd = old_n // 1000, new_n // 1000
+        new_d = denominated_number(op.new)
         why = "an amount of old leva, denominated (ДВ бр. 20/1999)"
-        out.append((f" {d} лв.", f" {nd} лв.", why))
-        out.append((f"от {d} до ", f"от {nd} до ", why))
+        out += [(f" {old_d}{lv}", f" {new_d}{lv}", why) for lv in (" лв.", " лева")]
+        out.append((f"от {old_d} до ", f"от {new_d} до ", why))
     # "думите „16 членове - представители на: …“ се заменят с …" (ДВ бр. 81/2005, § 11, ЗС чл.
     # 14, ал. 2) in "16 членове – представители на: …" (ДВ бр. 57/1999): a dash the quote
     # types as a hyphen
@@ -4371,7 +4457,12 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     ):
         if (alt := re.sub(rx, repl, needle)) != needle:
             out.append((alt, op.new, "thousands written in words or in figures"))
-    cents = re.sub(r"(?<=\d,\d)0(?=\s+лв\.)", "", needle)
+    # "думите „от 100 до 1000 лв.“ се заменят …" in "от 100 до 1000 лева" (ДВ бр. 45/2002, § 34
+    # on ЗПРПМ чл. 84, a text of 1993), and the other way round
+    for a, b in (("лв.", "лева"), ("лева", "лв.")):
+        if (cur := re.sub(rf"(?<=\d ){re.escape(a)}$", b, needle)) != needle:
+            out.append((cur, op.new, "„лв.“ and „лева“"))
+    cents = re.sub(r"(?<=\d,\d)0(?=\s+(?:лв\.|до\s+\d))", "", needle)
     if cents != needle:
         out.append((cents, op.new, "стотинки written without the trailing zero"))
     area = re.sub(r"\b(кв|куб)\. (?=м\b)", r"\1.", needle)

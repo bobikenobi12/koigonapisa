@@ -13,6 +13,10 @@
 # repealed: a law the index cannot see repealed (its title misspelt in the only note that
 #   names it), with the repealing provision.
 # promulgations: a law whose notes give no „обн.“, with the issue that promulgated it.
+# titles: the title of a law whose promulgation the index does not hold, where its only
+#   shorter form is one citation's misprint („… накултурата“) or an inflected form.
+# laws: a law in force the index never shows promulgated or amended, read in its ДВ issue,
+#   with its amendments (`amendedBy`: the issues) and why it is in force.
 # notLaws: an act of the census that is not a law, and what it is.
 
 renames:
@@ -342,3 +346,101 @@ notLaws:
       Министерството на вътрешните работи и по Указ № 904 за борба с дребното хулиганство
       (обн., ДВ, бр. 102 от 1963 г.; …)“ (ДВ бр. 21/2014, idMat 83184, чл. 14д), whose note is
       the decree's.
+
+titles:
+  - title: Закон за закрила и развитие на културата
+    promulgated: {number: 50, year: 1999}
+    evidence: "the issue PDF of ДВ бр. 50/1999: „ЗАКОН за закрила и развитие на културата“"
+  - title: Валутен закон
+    promulgated: {number: 83, year: 1999}
+    printed: Валутния закон
+    evidence: "the issue PDF of ДВ бр. 83/1999: „ВАЛУТЕН ЗАКОН“"
+  - title: Закон за опазване на земеделските земи
+    promulgated: {number: 35, year: 1996}
+    evidence: "the issue PDF of ДВ бр. 35/1996: „ЗАКОН за опазване на земеделските земи“"
+  - title: Закон за възстановяване на собствеността върху горите и земите от горския фонд
+    promulgated: {number: 110, year: 1997}
+    evidence: >-
+      the issue PDF of ДВ бр. 110/1997: „ЗАКОН за възстановяване на собствеността върху горите
+      и земите от горския фонд“
+  - title: Кодекс на търговското корабоплаване
+    promulgated: {number: 55, year: 1970}
+    evidence: >-
+      „Кодекса на търговското корабоплаване“ in 36 of 38 history notes since 2004 and the
+      Изпълнителна агенция „Морска администрация“'s text („Загл. изм. – ДВ, бр. 113 от 2002 г.“)
+
+laws:
+  - title: Закон за герб на Република България
+    promulgated: {number: 62, year: 1997}
+    evidence: >-
+      the issue PDF of ДВ бр. 62/1997 (5.08.1997), „Да се обнародва в „Държавен вестник“ Законът
+      за герб на Република България“, чл. 1 – 3; no later act of the index amends or repeals it
+  - title: Закон за обявяване на комунистическия режим в България за престъпен
+    promulgated: {number: 37, year: 2000}
+    evidence: >-
+      the issue PDF of ДВ бр. 37/2000 (5.05.2000), чл. 1 – 4; cited as „(ДВ, бр. 37 от 5 май 2000
+      г.)“ until 2018 (idMat 131939); no act of the index amends or repeals it
+  # Laws no contents list of ДВ since 2003 names in a way the census reads: found through the
+  # citations in the corpus's own texts (27.12.2026).
+  - title: Закон за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.
+    promulgated: {number: 110, year: 1993}
+    short: ЗУНК
+    amendedBy: [{number: 112, year: 1995}, {number: 55, year: 1997}, {number: 12, year: 1999}, {number: 90, year: 1999}, {number: 103, year: 1999}, {number: 111, year: 1999}, {number: 1, year: 2000}, {number: 92, year: 2000}, {number: 28, year: 2002}, {number: 46, year: 2002}, {number: 115, year: 2004}, {number: 33, year: 2006}, {number: 12, year: 2009}, {number: 32, year: 2009}, {number: 18, year: 2010}]
+    evidence: >-
+      cited as in force by ЗНАП чл. 3, ал. 7, т. 1 and ЗОСОИ чл. 8, ал. 6, т. 2; amended to ДВ бр.
+      18/2010 and by the ЗПП of 2019 (ПЗР § 10, with the whole history note)
+  - title: >-
+      Закон за възстановяване собствеността върху недвижими имоти на български граждани от
+      турски произход, направили постъпки за заминаване в Република Турция и други страни през
+      периода май – септември 1989 г.
+    promulgated: {number: 66, year: 1992}
+    short: ЗВСБГТП
+    amendedBy: [{number: 102, year: 1992}, {number: 44, year: 1996}, {number: 30, year: 2006}]
+    evidence: >-
+      amended by the АПК (ПЗР § 32, ДВ бр. 30/2006), with „обн., ДВ, бр. 66 от 1992 г.“; no
+      repeal found
+  - title: >-
+      Закон за възстановяване собствеността върху някои отчуждени имоти по Закона за
+      териториално и селищно устройство, Закона за плановото изграждане на населените места,
+      Закона за благоустройство на населените места, Закона за държавните имоти и Закона за
+      собствеността
+    promulgated: {number: 15, year: 1992}
+    short: ЗВСОИ
+    amendedBy: [{number: 107, year: 1997}]
+    evidence: "cited as in force by НК чл. 283б, with „ДВ, бр. 15 от 1992 г.“ in ЗОСОИ ПЗР § 2; no repeal found"
+  - title: Закон за възстановяване собствеността върху някои магазини, работилници, складове и ателиета
+    promulgated: {number: 105, year: 1991}
+    short: ЗВСМРСА
+    evidence: "cited as in force by ЗВСВОНИ чл. 10, with „ДВ, бр. 105 от 1991 г.“; no repeal found"
+  - title: Закон за амнистия и връщане на отнети имущества
+    promulgated: {number: 1, year: 1991}
+    short: ЗАВОИ
+    amendedBy: [{number: 21, year: 1991}, {number: 62, year: 1997}]
+    evidence: >-
+      not only an amnesty: its restitution rules are cited by ЗОСОИ (ПЗР § 2, ал. 1) and
+      ЗВСВОНИ (чл. 5, ал. 2); „изм., бр. 62 от 1997 г.“; no repeal found
+  - title: Закон за лихвите върху данъци, такси и други подобни държавни вземания
+    promulgated: {number: 91, year: 1957}
+    short: ЗЛДТДПДВ
+    # the history note of ДВ бр. 103/1999, § 9 (and „бр. 52 от 1965 г.“)
+    amendedBy:
+      - {number: 38, year: 1989}
+      - {number: 21, year: 1991}
+      - {number: 51, year: 1997}
+      - {number: 153, year: 1998}
+      - {number: 103, year: 1999}
+    evidence: >-
+      cited as in force in the current texts of ЗКПО (чл. 9, чл. 89, ал. 5), ЗЕВИ, ЗХ and others;
+      „Известия“ бр. 91/1957, last amended ДВ бр. 103/1999; no repeal found
+  - title: Закон за жилищностроителните кооперации
+    promulgated: {number: 55, year: 1978}
+    short: ЗЖСК
+    amendedBy: [{number: 46, year: 1989}, {number: 21, year: 1990}, {number: 60, year: 1992}, {number: 104, year: 1996}]
+    evidence: >-
+      ЗМДТ ПЗР § 6 and ЗННД ЗР § 15 amend it, with „обн., ДВ, бр. 55 от 1978 г.“; no repeal found
+  - title: Закон за уреждане на стари задължения по банкови кредити
+    promulgated: {number: 21, year: 1991}
+    short: ЗУСЗБК
+    evidence: >-
+      the issue PDF of ДВ бр. 21/1991 (15.03.1991), чл. 1 – 3 and ПЗР § 1 – 6; no act of the index
+      amends or repeals it

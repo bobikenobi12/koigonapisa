@@ -184,6 +184,11 @@ def judge(
             elif why.startswith("promulgation not found"):
                 held.append(HeldBack(title=x["title"], short=x["short"],
                                      reason="no-base", detail=why))  # fmt: skip
+            else:
+                # any other reason: never a law in force missing in silence (the ЗС was left
+                # out as „curated on another branch“ and listed nowhere)
+                held.append(HeldBack(title=x["title"], short=x["short"],
+                                     reason="build-error", detail=why))  # fmt: skip
     failed = {h.slug for h in held if h.reason == "build-error"}
     sys.setrecursionlimit(max(sys.getrecursionlimit(), 100000))
     by: dict[str, Prepared] = {}

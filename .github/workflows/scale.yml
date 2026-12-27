@@ -92,6 +92,19 @@ on:
         description: "sample: probable | finer | signal; dossiers: all | automatic | curated | unreviewed"
         required: false
         default: ""
+      only:
+        description: "pre2003: census ids or short names, comma-separated (default: every law before 2003)"
+        required: false
+        default: ""
+      ocr:
+        description: "pre2003: read scans with OCR"
+        required: false
+        type: boolean
+        default: false
+      show:
+        description: "pre2003: YEAR-NUMBER[:REGEX] …: print an issue's acts and lines, nothing else"
+        required: false
+        default: ""
       publish:
         description: "Publish the certified export as a release asset and push data/export.json to <ref>"
         required: false
@@ -142,7 +155,7 @@ jobs:
           jq -r --arg ref "$REF" '
             {ref: (.ref // $ref), job: .job, acts: (.acts // ""), as_of: (.as_of // ""),
              compare: (.compare // ""), from_run: (.from_run // ""), shards: (.shards // "16"),
-             exclude: (.exclude // "Закон за собствеността,Закон за публичното предлагане на ценни книжа"), limit: (.limit // "0"), publish: ((.publish // false) | tostring),
+             exclude: (.exclude // ""), limit: (.limit // "0"), publish: ((.publish // false) | tostring),
              data_run: ((.data_run // "") as $d | if $d != "" then $d else (.from_run // "") end), seed: (.seed // "20261215" | tostring), n: (.n // "40" | tostring),
              pool: ((.pool // "") as $p | if $p != "" then $p elif .job == "dossiers" then "unreviewed" else "probable" end), n_signal: (.n_signal // "0" | tostring),
              ocr: ((.ocr // false) | tostring), only: (.only // ""), probe: (.probe // "0" | tostring), unit: (.unit // ""), release: (.release // ""), show: (.show // "")}
@@ -159,8 +172,18 @@ jobs:
           ref: ${{ needs.params.outputs.ref }}
           sparse-checkout: scripts
       - uses: actions/download-artifact@v4
+        id: certified
+        continue-on-error: true
         with:
           name: scale-export
+          path: scalework
+          run-id: ${{ needs.params.outputs.from_run }}
+          github-token: ${{ github.token }}
+      # a run still certifying: its findings are already judged (same-certificate then differs)
+      - uses: actions/download-artifact@v4
+        if: steps.certified.outcome == 'failure'
+        with:
+          name: scale-export-uncertified
           path: scalework
           run-id: ${{ needs.params.outputs.from_run }}
           github-token: ${{ github.token }}
@@ -185,6 +208,7 @@ jobs:
           slugs=$(jq -r '.acts[].slug' cmp/data/export/index.json | tr '\n' ' ')
           # shellcheck disable=SC2086
           python3 scripts/finding-diff.py cmp/data/export "$W/export" $slugs || true
+          for e in cmp/data/export "$W/export"; do echo "=== articles without words: $e"; python3 scripts/textless.py "$e" | cut -c1-600; done || true
 
   sample:
     needs: params
@@ -875,6 +899,7 @@ jobs:
             packages/schema
             data/registry
             data/review
+            scripts/textless.py
       - uses: astral-sh/setup-uv@v5
       - uses: actions/download-artifact@v4
         with:
@@ -900,6 +925,9 @@ jobs:
           uv run python -m murtvi.export.shard judge --plan "$W/data/export-plan.json" \
             --prep "$W/prep" --out "$W/export" "${batch[@]}" --index-only 2>&1 | tee -a "$W/judge.log"
           { echo '```'; grep -E "^\w+: |judged|held back|zone|Maximum resident|Elapsed" "$W/judge.log" | tail -120; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Articles in force without words
+        run: |
+          { echo '```'; python3 scripts/textless.py "$W/export" | cut -c1-400; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Step dossiers for the AI step applier (docs/AI-STEPS.md)
         working-directory: pipeline
         run: |

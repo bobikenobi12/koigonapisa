@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from murtvi import lawyers
-from murtvi.export import build, lawyerreview
+from murtvi.export import build, lawyerreview, wording
 from murtvi.export.build import judge_all
 from murtvi.lawyers import Verdict, decide
 from murtvi.refs.registry import Registry
@@ -286,6 +286,5 @@ def test_liftable() -> None:
 
 def test_the_unreviewed_sentence_says_problem_and_the_old_wording_is_still_swapped() -> None:
     assert lawyerreview.UNREVIEWED_BG == build._UNREVIEWED_BG
-    assert "проблемът" in lawyerreview.UNREVIEWED_BG and "находка" not in lawyerreview.UNREVIEWED_BG
-    before = lawyerreview.UNREVIEWED_BG_BEFORE
-    assert before.replace("находката", "проблемът") == lawyerreview.UNREVIEWED_BG
+    for cap in (lawyerreview.UNREVIEWED_BG, *wording.UNREVIEWED_BEFORE):
+        assert wording.lift(f"А. {cap} Б.", (cap,), "В.") == "А. В. Б."

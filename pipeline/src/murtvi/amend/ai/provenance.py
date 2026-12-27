@@ -18,6 +18,7 @@ import re
 from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, Any
 
+from murtvi.export import wording
 from murtvi.legal.paths import path_slug
 
 if TYPE_CHECKING:
@@ -27,10 +28,7 @@ if TYPE_CHECKING:
 
 _WHOLE_NOTES = ("lead text", "main text")
 
-AI_CAP_BG = (
-    " Част от текста на засегнатата разпоредба е приложена по предложение на езиков модел, "
-    "проверено от детерминистичен филтър: находката остава най-много „За проверка“."
-)
+AI_CAP_BG = wording.AI_STEP
 AI_CAP_EN = (
     " Part of the text involved was applied from a language model's proposal checked by a "
     "deterministic gate: the finding stays at most a signal."

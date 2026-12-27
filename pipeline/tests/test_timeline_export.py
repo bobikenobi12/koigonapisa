@@ -521,7 +521,7 @@ def test_points_a_replacement_leaves_out_are_absent_not_repealed(registry: Regis
     assert f.brokenSince is not None and f.brokenSince.date == "2023-07-01"
     assert f.brokenSince.cause is not None and f.brokenSince.cause.by is not None
     assert f.brokenSince.cause.by.act == "zid-zpp-2023-50"
-    assert "Не е отменена изрично" in f.explanation.bg
+    assert "не е отменена изрично" in f.explanation.bg
 
 
 def test_a_reference_into_another_act_of_the_corpus_is_judged(registry: Registry) -> None:

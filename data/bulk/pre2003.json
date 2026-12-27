@@ -17,10 +17,11 @@
       "number": 60,
       "date": "1992-07-24",
       "idObj": 7180,
-      "text": "dvpdf/auto/1992-060-2.txt",
-      "textSha256": "76d1eda1b8cbd4594fd13809e87724aa1f54d5f617485d317909f3bcfb197e5e",
+      "text": "dvpdf/auto/1992-060-7.txt",
+      "textSha256": "535255cefff8366d72fe3d157fecee3a3395e2ad2914885f568023add917066f",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -50,7 +51,7 @@
       "date": "1996-12-06",
       "idObj": 5598,
       "text": "dvpdf/auto/1996-104-0.txt",
-      "textSha256": "ce0061441dd75d4425ed05d5fcac1c60b2ead1c73affe7f643f9d91b9569c3c6",
+      "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
       "denominate": true
      }
     },
@@ -65,7 +66,7 @@
       "date": "1997-12-10",
       "idObj": 5519,
       "text": "dvpdf/auto/1997-117-2.txt",
-      "textSha256": "eda6d18c9df8a3f02078edbdae4ff413217811665b3528dd5e333b365637faea",
+      "textSha256": "2bea8a9de9f2b9ba690b881c48cb6a1e4055dd3728e9c58b97855b252148afc6",
       "denominate": true
      }
     },
@@ -94,7 +95,7 @@
       "date": "2000-04-25",
       "idObj": 4196,
       "text": "dvpdf/auto/2000-034-3.txt",
-      "textSha256": "95e2f9ebca05ada01ebb258299ef8e231a608bf03c2758c0e8dd57691da8c33a"
+      "textSha256": "9a9bedc1f8340d8a8db7ac9c86e4ae6941f662957e589e3435a496de67fceeb6"
      }
     }
    ],
@@ -162,6 +163,21 @@
      }
     },
     {
+     "short": "ЗИД на ЗДТ",
+     "act": "Закон за изменение и допълнение на Закона за държавните такси",
+     "pdf": {
+      "idFileAtt": 205305,
+      "sha256": "a8f68ab5a71c123a6d5c5d39cbf3eebd466ad2ae42626d152259c6bac98775f6",
+      "year": 1996,
+      "number": 100,
+      "date": "1996-11-22",
+      "idObj": 5566,
+      "text": "dvpdf/auto/1996-100-2.txt",
+      "textSha256": "493c2c2572b6dd31c46bbe5e4a79830b65a9794266b9624bfc41227d3cfb5968",
+      "denominate": true
+     }
+    },
+    {
      "short": "ЗН",
      "act": "Закон за нотариусите",
      "pdf": {
@@ -172,7 +188,7 @@
       "date": "1996-12-06",
       "idObj": 5598,
       "text": "dvpdf/auto/1996-104-0.txt",
-      "textSha256": "ce0061441dd75d4425ed05d5fcac1c60b2ead1c73affe7f643f9d91b9569c3c6",
+      "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
       "denominate": true
      }
     },
@@ -202,7 +218,7 @@
       "date": "1997-09-30",
       "idObj": 5294,
       "text": "dvpdf/auto/1997-086-0.txt",
-      "textSha256": "1916264b40acea0e0f3fef266915b54ffd2e180fba499529919c7de2b7385528",
+      "textSha256": "845d385d4a078daafcd8df759705937428144349b85096ba5e2d9b2561dabbdd",
       "denominate": true
      }
     },
@@ -217,7 +233,7 @@
       "date": "1998-11-11",
       "idObj": 5465,
       "text": "dvpdf/auto/1998-133-0.txt",
-      "textSha256": "8331984e9ace564bc2912dc5f7ff7e68b8ee8b14052dbf897cc1c78a5ef6ad17",
+      "textSha256": "c17478e53dce43ac44d7a94d6d9cd628e6222ebe9ef96c02ffea0d08ecbc38b5",
       "denominate": true
      }
     },
@@ -232,7 +248,7 @@
       "date": "1999-09-14",
       "idObj": 5207,
       "text": "dvpdf/auto/1999-081-0.txt",
-      "textSha256": "7d8016f41b3a281a2bef3d5ff10c6bf3c2c72eccff5436f8ba832970bbb1ae23"
+      "textSha256": "4cb49a21080aad1e6ae2b2a3f67083cf494ddb8b309e8bbff210a30adf02acb2"
      }
     },
     {
@@ -246,7 +262,7 @@
       "date": "2000-11-28",
       "idObj": 4431,
       "text": "dvpdf/auto/2000-097-0.txt",
-      "textSha256": "5c4d066a4d9c0d5a9be5f2297800f1dbdb4e0a19fb264d4bd29f9abd70511961"
+      "textSha256": "a82c98ed9d4e791f9b4408b1ef761f69fbc1b7119081d9010eda7ee2ac394d59"
      }
     },
     {
@@ -274,7 +290,7 @@
       "date": "2002-06-28",
       "idObj": 3609,
       "text": "dvpdf/auto/2002-063-0.txt",
-      "textSha256": "a9f5c220a63e70e0a33c49060f9a3e612e604d21385c435583fa52420efc62ea"
+      "textSha256": "9496ea67b352957cc448cd1414123966579d4c2f2c8be5fe66005534de575d48"
      }
     },
     {
@@ -304,24 +320,17 @@
     [
      100,
      1992
-    ],
-    [
-     100,
-     1996
     ]
    ],
    "problems": {
     "1990-21": [
-     "no act amends it; acts: Законът за уреждане на колективните трудовн спорове; Законът за изменение на Кодекса на труда (Обн., ДВ, бр. 26 и 27 от 1986 г.; доп., бр. 6 от 1988 г.); Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36"
+     "no act amends it; acts: Законът за изменение на Кодекса на труда (Обн., ДВ, бр. 26 и 27 от 1986 г.; доп., бр. 6 от 1988 г.); Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36; Законът за уреждане на колективните трудови спорове"
     ],
     "1991-55/1": [
      "no § and no article"
     ],
     "1992-100/1": [
      "no § and no article"
-    ],
-    "1996-100/2": [
-     "§ 7 after § 1"
     ]
    }
   },
@@ -459,12 +468,12 @@
       "date": "2000-02-11",
       "idObj": 4109,
       "text": "dvpdf/auto/2000-012-0.txt",
-      "textSha256": "397441054f72b60c7b0016becdd7ba088c399d1659e75ce4dbfe9cb71bb764ee"
+      "textSha256": "130c3467275951040527c8004f4714eea89008422324156d9642c5a7b7fab859"
      }
     },
     {
-     "short": "ЗИД на ЗГВПХНСМГ",
-     "act": "Закон за изменение и допълнение на Закона за гражданското въздухоплаване, приетот ХХХУШ Народно събрание на 23 март 2001 г",
+     "short": "ЗИД на ЗГВ",
+     "act": "Закон за изменение и допълнение на Закона за гражданското въздухоплаване",
      "pdf": {
       "idFileAtt": 136106,
       "sha256": "234881f67291f2c5363b4ac6040730704fa8977b6cd675c5457afc1ef86e13d0",
@@ -473,8 +482,7 @@
       "date": "2001-04-06",
       "idObj": 3763,
       "text": "dvpdf/auto/2001-034-1.txt",
-      "textSha256": "789cee0410d6073cddd5a34c2d3112f8ea003807e1569a7505779d77e0cab2b2",
-      "ocr": true
+      "textSha256": "39be2121b5a1969a1983e53f0afccf04f1327c002eb8371de634f2e2e1159ab8"
      }
     },
     {
@@ -528,7 +536,7 @@
       "date": "1995-07-21",
       "idObj": 5304,
       "text": "dvpdf/auto/1995-065-0.txt",
-      "textSha256": "5abd395736618427afe728ac35cd2921f5984cfb3a85f7b00e48f7eb9feff4ea",
+      "textSha256": "719ae3bb578d2881c5b371587ea9772ca61196a46470103dbd8137f666e123b2",
       "denominate": true
      }
     },
@@ -543,7 +551,7 @@
       "date": "1996-05-21",
       "idObj": 5055,
       "text": "dvpdf/auto/1996-044-2.txt",
-      "textSha256": "2a38588448622a7362b89137ee859a803363d5cd9e8e731014bcc9a6f4c09fc8",
+      "textSha256": "cf88a374638a271fe8c454b23452b8ed39d8f3b715d5e9332172583823935349",
       "denominate": true
      }
     },
@@ -598,9 +606,10 @@
       "date": "1993-11-02",
       "idObj": 6341,
       "text": "dvpdf/auto/1993-093-0.txt",
-      "textSha256": "19ac1770deaec71f0b96c13dc37ce7d8f000b5014ecd05a54bb26fea2bc1d4a3",
+      "textSha256": "3b7e67f32ab9ead1068ff5c1b3bf1d6d493c425eeeb773756a7d37f18fc7bc13",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -614,8 +623,22 @@
       "date": "1998-05-26",
       "idObj": 4970,
       "text": "dvpdf/auto/1998-059-0.txt",
-      "textSha256": "2b8da9abe37367da58e1ee0d764b0c2f912329000ee9e7afbe9fdc5faa0455d7",
+      "textSha256": "42af6b309bee4e3c1d1ac0b172f105183e8740cf8b812fff46d00e63a642af1c",
       "denominate": true
+     }
+    },
+    {
+     "short": "ЗИД на ЗМТА",
+     "act": "Закон за изменение и допълнение на Закона за международния търговски арбитраж",
+     "pdf": {
+      "idFileAtt": 136114,
+      "sha256": "961e0417039a6f50110c146543fbdd98f624378200034a34ccd3dda48d2ab563",
+      "year": 2001,
+      "number": 38,
+      "date": "2001-04-17",
+      "idObj": 3767,
+      "text": "dvpdf/auto/2001-038-0.txt",
+      "textSha256": "2b0f552ed4eadf7760b1a87f5cba4c07d83e124c61b41b0832086467152e49ec"
      }
     },
     {
@@ -648,17 +671,8 @@
      }
     }
    ],
-   "unresolved": [
-    [
-     38,
-     2001
-    ]
-   ],
-   "problems": {
-    "2001-38/0": [
-     "no § and no article"
-    ]
-   }
+   "unresolved": [],
+   "problems": {}
   },
   "1988-60:закон за отговорността на държавата и общините за вреди": {
    "id": "1988-60:закон за отговорността на държавата и общините за вреди",
@@ -677,9 +691,10 @@
       "date": "1993-07-09",
       "idObj": 6072,
       "text": "dvpdf/auto/1993-059-0.txt",
-      "textSha256": "2c5e849f3ab4560d65c5511dde6a0e2d3026d19acc8277a270a56fd1169e1733",
+      "textSha256": "19238739a59a635e94d3d65a9a3d6488b4779f8ec7851755fff4ab84b3684b9b",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -693,7 +708,7 @@
       "date": "1996-02-09",
       "idObj": 4993,
       "text": "dvpdf/auto/1996-012-0.txt",
-      "textSha256": "29d91463abd741ea5229ed3f41dc8a652ab82f710725f1fd660fe46d60b31c88",
+      "textSha256": "61b6861a68de5ecdf1329a8a70139fed5e9ae28e5bd074972b7126dd8781215e",
       "denominate": true,
       "order": "columns"
      }
@@ -709,7 +724,7 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-4.txt",
-      "textSha256": "dc5207796dffa41d1dcb7accc2a8e00a7bfb78466585c5037073809f679e9848"
+      "textSha256": "8bcf7083c36f563b75cd4dc4f851126f5d4796ceed59f1d84f177588a2e002bc"
      }
     },
     {
@@ -723,7 +738,7 @@
       "date": "2000-11-10",
       "idObj": 4381,
       "text": "dvpdf/auto/2000-092-0.txt",
-      "textSha256": "f7149ff5fae8ba736df2500f914d0fcdbe4e052638404a50ee1d666edc8d6c0b"
+      "textSha256": "67da5df16fd9616c28e0ff7444750d14d43f7301d827b24891e46d101e806304"
      }
     }
    ],
@@ -783,10 +798,11 @@
      "number": 21,
      "date": "1990-03-13",
      "idObj": 8283,
-     "text": "dvpdf/auto/1990-021-0.txt",
-     "textSha256": "b7b0513028dc79475599ecfa822a979204b65889583c219c0cdea7da3588c913",
+     "text": "dvpdf/auto/1990-021-3.txt",
+     "textSha256": "100561ab9aa161235ffef5e747b3c8f6f4a2845515eeb7542ada529303e210e3",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -800,11 +816,11 @@
       "number": 27,
       "date": "1991-04-05",
       "idObj": 6780,
-      "text": "dvpdf/auto/1991-027-1.txt",
-      "textSha256": "34236344fe35f8c4ce06cd4c974ac97f9965e8967fd77b4fbc9fee27b06bf8fe",
+      "text": "dvpdf/auto/1991-027-5.txt",
+      "textSha256": "c813f610049fb89c4f37431d32b0d7123f7a81c298b671b19104ea13d83b3efa",
       "denominate": true,
       "ocr": true,
-      "order": "columns"
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -832,8 +848,7 @@
       "date": "2001-03-16",
       "idObj": 3754,
       "text": "dvpdf/auto/2001-025-1.txt",
-      "textSha256": "8733afd3eba120293b5cbecde7e336bf2e74326bbe77ffc64ed1b6ac6764f2a8",
-      "ocr": true
+      "textSha256": "58a4fe7de9a07811e0c4436986386faf8b0769a67081a3014451e70682331e20"
      }
     }
    ],
@@ -862,8 +877,8 @@
    },
    "amendments": [
     {
-     "short": "Поправка",
-     "act": "Поправка в чл. 14, ал. З от Закона за собствеността и ползуването на земеделските земи (ДВ, бр. 17 от 1991 г.)",
+     "short": "Поправка ЗСПЗЗ",
+     "act": "Поправка в Закона за собствеността и ползуването на земеделските земи (ДВ, бр. 17 от 1991 г.)",
      "pdf": {
       "idFileAtt": 254185,
       "sha256": "93adb987225e8c83fd477954aa936877118f27d14314c619e8dd1e912ec85b19",
@@ -872,14 +887,15 @@
       "date": "1991-03-12",
       "idObj": 6661,
       "text": "dvpdf/auto/1991-020-0.txt",
-      "textSha256": "3b88b5031871d1ef967940b4c1cf987025234a05dcb8a0f83a4d3dcdd9997986",
+      "textSha256": "1121b47510f9a77b9666dedeaaca1da16955c71f3ebe0c56290ad184be3a295c",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
-     "short": "ЗИД на ЗСПКЗЗ",
-     "act": "Закон за изменение и допълнение на Закона за собствеността и ползуването ка земеделските земи",
+     "short": "ЗИД на ЗСПЗЗ",
+     "act": "Закон за изменение и допълнение на Закона за собствеността и ползуването на земеделските земи",
      "pdf": {
       "idFileAtt": 278060,
       "sha256": "f3820eab35589ee0cce7be68a8611b2fe956f3efee88008af565f8d756cdd7d7",
@@ -888,9 +904,10 @@
       "date": "1991-09-10",
       "idObj": 7463,
       "text": "dvpdf/auto/1991-074-1.txt",
-      "textSha256": "afc8b70a629e3d7208e3c63d0da6a39b1da877a00818f5791f6fe5c7f477ec4e",
+      "textSha256": "7b9081b4396de467462a6500413f173eb4482419d52b1c03cdbde140bb76ec7e",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -904,9 +921,10 @@
       "date": "1992-03-02",
       "idObj": 6301,
       "text": "dvpdf/auto/1992-018-2.txt",
-      "textSha256": "450070dfc2f5f00363b0cc60ca42b3262b18eb5e84014775b85ea1c0baa246a1",
+      "textSha256": "0fd532b7673091f1485a900347441dbcec8947978b3e98962f17c640eb1e2984",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -1020,7 +1038,7 @@
       "date": "1995-05-16",
       "idObj": 5269,
       "text": "dvpdf/auto/1995-045-0.txt",
-      "textSha256": "54b5f520047f70889ff1519284cac9822ea0f275281d8fb3b8336f743d6d519d",
+      "textSha256": "708ec5a459eb080c68647ec8008bf84c88ce71afc8a34217132d16acc183f8f4",
       "denominate": true
      }
     },
@@ -1082,7 +1100,7 @@
       "date": "1996-09-17",
       "idObj": 5219,
       "text": "dvpdf/auto/1996-079-1.txt",
-      "textSha256": "e45614bd90fb14ea2002e5edf3eccda560a01f09a7e89deedaad7fe7dee9ba69",
+      "textSha256": "bb17a23837741efcefabcd8cc8a974efa98e2646ee21849eb9212fd6b7f15193",
       "denominate": true
      }
     },
@@ -1113,7 +1131,7 @@
       "date": "1996-12-06",
       "idObj": 5598,
       "text": "dvpdf/auto/1996-104-0.txt",
-      "textSha256": "ce0061441dd75d4425ed05d5fcac1c60b2ead1c73affe7f643f9d91b9569c3c6",
+      "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
       "denominate": true
      }
     },
@@ -1174,7 +1192,7 @@
       "date": "1997-10-28",
       "idObj": 5539,
       "text": "dvpdf/auto/1997-098-0.txt",
-      "textSha256": "cfbcc4b5e9edd74410872732d353ac673df4003d5c87b8fc4d4a21eeee413748",
+      "textSha256": "05cb8ea2dc003da1a082197035073aa67d2905d5fa1954967cb06d5ba4603729",
       "denominate": true
      }
     },
@@ -1204,7 +1222,7 @@
       "date": "1997-12-23",
       "idObj": 5526,
       "text": "dvpdf/auto/1997-124-0.txt",
-      "textSha256": "5051eb3f8129c14679de71fd9550a7fef68ca0b157baccdd5a85e1bf472f2bc8",
+      "textSha256": "35ab4817894c5c817552d9ed76b565ac327387c969c4624a6bdf8789f8a258e4",
       "denominate": true
      }
     },
@@ -1234,7 +1252,7 @@
       "date": "1998-05-26",
       "idObj": 4970,
       "text": "dvpdf/auto/1998-059-0.txt",
-      "textSha256": "2b8da9abe37367da58e1ee0d764b0c2f912329000ee9e7afbe9fdc5faa0455d7",
+      "textSha256": "42af6b309bee4e3c1d1ac0b172f105183e8740cf8b812fff46d00e63a642af1c",
       "denominate": true
      }
     },
@@ -1264,7 +1282,7 @@
       "date": "1998-11-11",
       "idObj": 5465,
       "text": "dvpdf/auto/1998-133-0.txt",
-      "textSha256": "8331984e9ace564bc2912dc5f7ff7e68b8ee8b14052dbf897cc1c78a5ef6ad17",
+      "textSha256": "c17478e53dce43ac44d7a94d6d9cd628e6222ebe9ef96c02ffea0d08ecbc38b5",
       "denominate": true
      }
     },
@@ -1293,7 +1311,7 @@
       "date": "2000-04-25",
       "idObj": 4196,
       "text": "dvpdf/auto/2000-034-3.txt",
-      "textSha256": "95e2f9ebca05ada01ebb258299ef8e231a608bf03c2758c0e8dd57691da8c33a"
+      "textSha256": "9a9bedc1f8340d8a8db7ac9c86e4ae6941f662957e589e3435a496de67fceeb6"
      }
     },
     {
@@ -1321,7 +1339,7 @@
       "date": "2002-03-19",
       "idObj": 3574,
       "text": "dvpdf/auto/2002-028-1.txt",
-      "textSha256": "8a4e76b3ed7e38d3ea0510fc7657ef43ca59ef5b1339b865d2d55be13bece7fe"
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
      }
     },
     {
@@ -1335,7 +1353,7 @@
       "date": "2002-05-10",
       "idObj": 3594,
       "text": "dvpdf/auto/2002-047-5.txt",
-      "textSha256": "64829d2c0417f84e97493d6c3f090b88f5cdcb17182e6ba0d36e3888dc2e5fd2"
+      "textSha256": "5965c634b21cb18abe2271ec4a3ed1489ffda25a2e855c2335a61bc59b1a0b14"
      }
     },
     {
@@ -1378,10 +1396,11 @@
      "number": 50,
      "date": "1991-06-25",
      "idObj": 7121,
-     "text": "dvpdf/auto/1991-050-1.txt",
-     "textSha256": "de85443d1032a2def63592f97b9df0b94284332745fddef35a1376b0f09b2415",
+     "text": "dvpdf/auto/1991-050-3.txt",
+     "textSha256": "b1a7350131560e0102e9b6b5564d1047d7473f55002c1c60944b68f079727385",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -1418,9 +1437,10 @@
      "date": "1991-08-16",
      "idObj": 7279,
      "text": "dvpdf/auto/1991-067-0.txt",
-     "textSha256": "0b5e0e3b24aabaf7e5bdb320fcce99c8a776ce263aca6e8664a8438c0e5eb982",
+     "textSha256": "e930da3ff79187cf4a59ab1b95962fecf33cf5cb1a93d509cb0dc5e2371053c1",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -1435,8 +1455,7 @@
       "date": "2001-03-16",
       "idObj": 3754,
       "text": "dvpdf/auto/2001-025-1.txt",
-      "textSha256": "8733afd3eba120293b5cbecde7e336bf2e74326bbe77ffc64ed1b6ac6764f2a8",
-      "ocr": true
+      "textSha256": "58a4fe7de9a07811e0c4436986386faf8b0769a67081a3014451e70682331e20"
      }
     },
     {
@@ -1450,7 +1469,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     }
    ],
@@ -1471,9 +1490,10 @@
      "date": "1991-09-17",
      "idObj": 7499,
      "text": "dvpdf/auto/1991-077-0.txt",
-     "textSha256": "e78703354ca913a08783c1b307a4ad840eee1682ab3d51945eed5b93a2ea2d39",
+     "textSha256": "a42f6001df2853917c3a8f417f19a18406c90eee18ef6bef6167320d3c81a974",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -1518,7 +1538,7 @@
       "date": "1995-07-21",
       "idObj": 5304,
       "text": "dvpdf/auto/1995-065-0.txt",
-      "textSha256": "5abd395736618427afe728ac35cd2921f5984cfb3a85f7b00e48f7eb9feff4ea",
+      "textSha256": "719ae3bb578d2881c5b371587ea9772ca61196a46470103dbd8137f666e123b2",
       "denominate": true
      }
     },
@@ -1548,7 +1568,7 @@
       "date": "1997-12-19",
       "idObj": 5524,
       "text": "dvpdf/auto/1997-122-0.txt",
-      "textSha256": "b068ece318d3a869208fe898a9a5eca09a3397c7685a2a16430002ca12daf48f",
+      "textSha256": "960ade1da0a82e695785ba46b372ef8667cb50d2f1dff0dab7a82b4de3d05de1",
       "denominate": true
      }
     },
@@ -1563,7 +1583,7 @@
       "date": "1998-03-24",
       "idObj": 4777,
       "text": "dvpdf/auto/1998-033-0.txt",
-      "textSha256": "9bd7e1fb60fa7fb1129596c75d751cde022c7a40bbb900f3a9c7397628bc9690",
+      "textSha256": "d52b08ac15e6a8e63741db026cf6c27de3db0953708381896691332ccb1f4a93",
       "denominate": true
      }
     },
@@ -1578,7 +1598,7 @@
       "date": "1998-11-05",
       "idObj": 5462,
       "text": "dvpdf/auto/1998-130-0.txt",
-      "textSha256": "b690a2c3707b3b96ad5963a8c73ae71983d8375c754112e5358deaf4aa560730",
+      "textSha256": "697dbec5f791eeea2141c673645307ca51d8be0b296908397ec433b47a2abd5b",
       "denominate": true
      }
     },
@@ -1593,7 +1613,7 @@
       "date": "1998-12-28",
       "idObj": 5487,
       "text": "dvpdf/auto/1998-154-0.txt",
-      "textSha256": "961feba145c0e051321a9c122320670ed49c05e045e77bf187b92d60b1fb61ae",
+      "textSha256": "44b9bcbbfb32fe7530aa5249a8923cb0b949a45406904c0ce62f4b48fe33664c",
       "denominate": true
      }
     },
@@ -1664,8 +1684,7 @@
       "date": "2001-01-02",
       "idObj": 3718,
       "text": "dvpdf/auto/2001-001-1.txt",
-      "textSha256": "08a51200cf35e1d53049810c2549012b6a34fdd2e338751f640d6be1ef0a243d",
-      "ocr": true
+      "textSha256": "5e0ebb8c0de3b0d8650f25f33f83413384dcb7112c074d71a4531aca8f47279e"
      }
     },
     {
@@ -1679,7 +1698,7 @@
       "date": "2002-03-19",
       "idObj": 3574,
       "text": "dvpdf/auto/2002-028-1.txt",
-      "textSha256": "8a4e76b3ed7e38d3ea0510fc7657ef43ca59ef5b1339b865d2d55be13bece7fe"
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
      }
     },
     {
@@ -1693,7 +1712,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -1707,7 +1726,7 @@
       "date": "2002-12-27",
       "idObj": 3990,
       "text": "dvpdf/auto/2002-119-0.txt",
-      "textSha256": "2169ba3971a6ed7d530666fb2a63a4e0766c1707a41d4f11aa7b60822383a5c6"
+      "textSha256": "0ec91d1c74f7fcac6569135e801d80ce135fcf03677ba804bdde0c421c05dc35"
      }
     }
    ],
@@ -1727,10 +1746,11 @@
      "number": 82,
      "date": "1991-10-04",
      "idObj": 7639,
-     "text": "dvpdf/auto/1991-082-1.txt",
-     "textSha256": "5ea9ecb65a69b26e6042b4b50bc48d00f2d2887d7d8ec1f587fafb6bad73f23f",
+     "text": "dvpdf/auto/1991-082-5.txt",
+     "textSha256": "5437eb2aa80fe28101d27cd84218a4de272be30bf7d5ccba30255158c8cf9b8e",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -1762,9 +1782,10 @@
       "date": "1992-11-20",
       "idObj": 7578,
       "text": "dvpdf/auto/1992-094-0.txt",
-      "textSha256": "bcb0616e20f9ebb85f2a2d00b9168e371fba357f7185ab0312cf96788af2a18e",
+      "textSha256": "e24f38b7ce19c23c0f4f2fba520c7e5b2e46218c886c04ee930238f89af3f237",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -1778,9 +1799,10 @@
       "date": "1993-02-02",
       "idObj": 5793,
       "text": "dvpdf/auto/1993-009-1.txt",
-      "textSha256": "c73dcafba288b62733f5a8f2e306cba34efe3b21579a27bce6949b59253eb738",
+      "textSha256": "c92ec8892636590a96e3d1addf001a80fcdf3edd8e636f0e763f6ccd9f17ec19",
       "denominate": true,
-      "ocr": true
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
      }
     },
     {
@@ -1794,7 +1816,7 @@
       "date": "1993-10-22",
       "idObj": 6318,
       "text": "dvpdf/auto/1993-090-0.txt",
-      "textSha256": "12d816d400bcbec12050c3b2085803ef0d44886524317940f74029d90b4a9518",
+      "textSha256": "8cacbefb57c4d3ce06ddcf072cac8fa3028c578b72339c27ab4dfabbefe9242d",
       "denominate": true
      }
     },
@@ -1809,7 +1831,7 @@
       "date": "1996-02-23",
       "idObj": 4997,
       "text": "dvpdf/auto/1996-016-0.txt",
-      "textSha256": "6656331f8d71daea7a8dbce9b19609c98186e368de20a616fa25f4e1388c2a43",
+      "textSha256": "f98e259d3ccf3214aaf6f20efc05ddcf34b32c8e8c13d317351499e7a47bdfc0",
       "denominate": true
      }
     },
@@ -1824,7 +1846,7 @@
       "date": "1997-12-22",
       "idObj": 5525,
       "text": "dvpdf/auto/1997-123-0.txt",
-      "textSha256": "0f70a359bf76b39b600a25f4fd246389a98d8ce848a323f7e6934425a49d7294",
+      "textSha256": "16fd18ec2d8a7ef2d4d129b5aa03fd9b121698d7bb8219ba7eb122aa29fccc7d",
       "denominate": true,
       "order": "columns"
      }
@@ -1840,7 +1862,7 @@
       "date": "1998-03-24",
       "idObj": 4777,
       "text": "dvpdf/auto/1998-033-0.txt",
-      "textSha256": "9bd7e1fb60fa7fb1129596c75d751cde022c7a40bbb900f3a9c7397628bc9690",
+      "textSha256": "d52b08ac15e6a8e63741db026cf6c27de3db0953708381896691332ccb1f4a93",
       "denominate": true
      }
     },
@@ -1889,10 +1911,11 @@
      "number": 85,
      "date": "1991-10-15",
      "idObj": 7661,
-     "text": "dvpdf/auto/1991-085-0.txt",
-     "textSha256": "6be6e25115a3e223cea22d0fc4e5e9298dd7a5a5e20c875d20865a0efb3e064c",
+     "text": "dvpdf/auto/1991-085-3.txt",
+     "textSha256": "c85c98f7fa213f612b8986f68767bb75c6f83a1fde474725b3d7aad62e8b9920",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -1907,7 +1930,7 @@
       "date": "1993-10-22",
       "idObj": 6318,
       "text": "dvpdf/auto/1993-090-0.txt",
-      "textSha256": "12d816d400bcbec12050c3b2085803ef0d44886524317940f74029d90b4a9518",
+      "textSha256": "8cacbefb57c4d3ce06ddcf072cac8fa3028c578b72339c27ab4dfabbefe9242d",
       "denominate": true
      }
     },
@@ -1922,7 +1945,7 @@
       "date": "1997-12-22",
       "idObj": 5525,
       "text": "dvpdf/auto/1997-123-0.txt",
-      "textSha256": "0f70a359bf76b39b600a25f4fd246389a98d8ce848a323f7e6934425a49d7294",
+      "textSha256": "16fd18ec2d8a7ef2d4d129b5aa03fd9b121698d7bb8219ba7eb122aa29fccc7d",
       "denominate": true,
       "order": "columns"
      }
@@ -1968,10 +1991,11 @@
      "number": 15,
      "date": "1992-02-21",
      "idObj": 6288,
-     "text": "dvpdf/auto/1992-015-0.txt",
-     "textSha256": "2bce2015c7a00c9afce98394dcf4e65aeadb007760e6b76a81d228c4bf773da2",
+     "text": "dvpdf/auto/1992-015-4.txt",
+     "textSha256": "4e25776ea2f0542a4e901e152a91d1a8921b82940c35aa264a113e0e9e43088c",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -2080,7 +2104,7 @@
       "date": "1996-06-14",
       "idObj": 5065,
       "text": "dvpdf/auto/1996-051-0.txt",
-      "textSha256": "cc72845897e48506c3ae0456ee775046bbdc1c816d827063b100edc224048c94",
+      "textSha256": "4a9196ae9713a5dc9ebf02517676ac655bb2bdad64cc10d8f223df6d8a37bd71",
       "denominate": true
      }
     },
@@ -2194,9 +2218,10 @@
      "date": "1993-04-02",
      "idObj": 5811,
      "text": "dvpdf/auto/1993-027-0.txt",
-     "textSha256": "397979d04deb4fd0ac56bec459e301e04196c57330343c2833457ef48380574f",
+     "textSha256": "4c0ee5df354d07b2fc2be605645b26d38eecb7fc8cb9f12bb821a00907f5fd34",
      "denominate": true,
-     "ocr": true
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [
@@ -2211,7 +2236,7 @@
       "date": "1996-10-01",
       "idObj": 5223,
       "text": "dvpdf/auto/1996-083-4.txt",
-      "textSha256": "90d5f1c11d815600b28239b23e3f96e47ea04810debaf188ad3c938197866ad5",
+      "textSha256": "526659d35ae78918759193bacbbbd137eca9bdd9ce957b00fa89e3fc52a222d6",
       "denominate": true
      }
     },
@@ -2241,7 +2266,7 @@
       "date": "1999-09-14",
       "idObj": 5207,
       "text": "dvpdf/auto/1999-081-1.txt",
-      "textSha256": "060860f16fc56905b5c793469b9e1819769640c8c4a808f0bcdb0a42ad317684"
+      "textSha256": "2a563e40e012cba2ca1cbbc822a54929a2adf5c5ac45f38b80d0fd79009534d0"
      }
     },
     {
@@ -2255,7 +2280,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -2304,7 +2329,7 @@
      "date": "1993-06-29",
      "idObj": 6046,
      "text": "dvpdf/auto/1993-056-6.txt",
-     "textSha256": "a621c6d685fa154278b0f6381e192b52af9542dcc1553aedcac2d7d8b9f51fb1",
+     "textSha256": "37a8bb7e13d55c86291ac74ed0f8142f5c4a1083c8a97afe88a7350fc7c58222",
      "denominate": true,
      "ocr": true,
      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
@@ -2322,7 +2347,7 @@
       "date": "1994-08-05",
       "idObj": 6084,
       "text": "dvpdf/auto/1994-063-0.txt",
-      "textSha256": "8bebdeee9c754691af1c392557fb908cccd55f3e55913d50b67761beb30391e8",
+      "textSha256": "9ded933276a3ab68481d10b0dc0d3b1a26e758c1d90ab8be97fa707617f87f0d",
       "denominate": true,
       "order": "columns"
      }
@@ -2353,7 +2378,7 @@
       "date": "2000-04-04",
       "idObj": 4146,
       "text": "dvpdf/auto/2000-028-0.txt",
-      "textSha256": "5fb8ca6f55ea761bf47d53d8a3cf0c1ff74d8bb91d6cada032e831225ad8952c"
+      "textSha256": "e0d8aa01719b8435a883e491214b918c486cbe6a80d41e930f6e1df2c142b851"
      }
     },
     {
@@ -2381,7 +2406,7 @@
       "date": "2002-08-09",
       "idObj": 3655,
       "text": "dvpdf/auto/2002-077-2.txt",
-      "textSha256": "fc7b4a0498ac94a88b3686f60394fde23e282f86ce40ab456c6388b88688f0bf"
+      "textSha256": "0f0e0bb7bdc0f40fc30c9aaaa5109982111ab21dfc427cbf7b1a911d9486b7fa"
      }
     }
    ],
@@ -2597,7 +2622,7 @@
       "date": "1998-03-24",
       "idObj": 4777,
       "text": "dvpdf/auto/1998-033-0.txt",
-      "textSha256": "9bd7e1fb60fa7fb1129596c75d751cde022c7a40bbb900f3a9c7397628bc9690",
+      "textSha256": "d52b08ac15e6a8e63741db026cf6c27de3db0953708381896691332ccb1f4a93",
       "denominate": true
      }
     },
@@ -2612,7 +2637,7 @@
       "date": "1998-12-28",
       "idObj": 5487,
       "text": "dvpdf/auto/1998-154-0.txt",
-      "textSha256": "961feba145c0e051321a9c122320670ed49c05e045e77bf187b92d60b1fb61ae",
+      "textSha256": "44b9bcbbfb32fe7530aa5249a8923cb0b949a45406904c0ce62f4b48fe33664c",
       "denominate": true
      }
     },
@@ -2761,7 +2786,7 @@
       "date": "2002-05-31",
       "idObj": 3600,
       "text": "dvpdf/auto/2002-054-0.txt",
-      "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+      "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
     }
    ],
@@ -2813,7 +2838,7 @@
       "date": "1997-12-22",
       "idObj": 5525,
       "text": "dvpdf/auto/1997-123-0.txt",
-      "textSha256": "0f70a359bf76b39b600a25f4fd246389a98d8ce848a323f7e6934425a49d7294",
+      "textSha256": "16fd18ec2d8a7ef2d4d129b5aa03fd9b121698d7bb8219ba7eb122aa29fccc7d",
       "denominate": true,
       "order": "columns"
      }
@@ -2829,7 +2854,7 @@
       "date": "1999-06-22",
       "idObj": 4905,
       "text": "dvpdf/auto/1999-056-0.txt",
-      "textSha256": "e875155fe9b36e0113a71a306284ec365347f47e0d531b8cdd681b02cfcab242",
+      "textSha256": "cb0b35cdf75e9016fac210d882b6d544b29a19729dc2f9904e4cd7773901c957",
       "denominate": true
      }
     },
@@ -2858,8 +2883,7 @@
       "date": "2001-11-13",
       "idObj": 3891,
       "text": "dvpdf/auto/2001-097-1.txt",
-      "textSha256": "636cf00ffd5f14bbefbe727055850df1455e4d818a4ee5b72ad61e906396de04",
-      "ocr": true
+      "textSha256": "0bfd8ecc4f491b9ae6e71153a91f6a88f9ebc661f1fefdfe504b011cffefb06e"
      }
     }
    ],
@@ -2965,7 +2989,7 @@
   },
   "1996-35:закон за опазване на земеделските земи": {
    "id": "1996-35:закон за опазване на земеделските земи",
-   "title": "Закон за опазване за земеделските земи",
+   "title": "Закон за опазване на земеделските земи",
    "status": "ok",
    "reason": null,
    "base": {
@@ -2977,7 +3001,7 @@
      "date": "1996-04-24",
      "idObj": 5045,
      "text": "dvpdf/auto/1996-035-0.txt",
-     "textSha256": "1b589353d4da0f485b6d0995de400ea6d0ec405065b942f813a34d5a16bb82e9",
+     "textSha256": "6c57d9e863f586a4e7537d0f88d008306b4aa64815dc1ffa682fd125de85a27d",
      "denominate": true,
      "order": "columns"
     }
@@ -2994,7 +3018,7 @@
       "date": "2000-02-18",
       "idObj": 4111,
       "text": "dvpdf/auto/2000-014-1.txt",
-      "textSha256": "f15e7390e159862f75981e029a447a3ba08b08d711e899ecb6e82e4008b4df6c"
+      "textSha256": "fdc5fba35392e28cf0e2d342bbdeb46d419113038909c818f7dddbde38573114"
      }
     },
     {
@@ -3022,8 +3046,7 @@
       "date": "2001-03-23",
       "idObj": 3757,
       "text": "dvpdf/auto/2001-028-2.txt",
-      "textSha256": "d21bd6d4cd2caf0f4b975f388333e4a511ace822f74b74ff4c97f20beddfa797",
-      "ocr": true
+      "textSha256": "ca9524e1bf4fd92cf582530c418fd248afef962cecc1de5a773b2a942b33b6eb"
      }
     }
    ],
@@ -3060,7 +3083,7 @@
       "date": "1996-12-06",
       "idObj": 5598,
       "text": "dvpdf/auto/1996-104-0.txt",
-      "textSha256": "ce0061441dd75d4425ed05d5fcac1c60b2ead1c73affe7f643f9d91b9569c3c6",
+      "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
       "denominate": true
      }
     },
@@ -3105,7 +3128,7 @@
       "date": "1997-12-10",
       "idObj": 5519,
       "text": "dvpdf/auto/1997-117-2.txt",
-      "textSha256": "eda6d18c9df8a3f02078edbdae4ff413217811665b3528dd5e333b365637faea",
+      "textSha256": "2bea8a9de9f2b9ba690b881c48cb6a1e4055dd3728e9c58b97855b252148afc6",
       "denominate": true
      }
     },
@@ -3120,7 +3143,7 @@
       "date": "1998-08-11",
       "idObj": 5389,
       "text": "dvpdf/auto/1998-093-0.txt",
-      "textSha256": "72a5a624f2004da115968351d2262449e2f633e874d49754c80c56eae7956f5b",
+      "textSha256": "81b6c68840b30f367371bca2dfa96298ce437dbe75702ded828cea4ef250de2a",
       "denominate": true,
       "order": "columns"
      }
@@ -3151,7 +3174,7 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-1.txt",
-      "textSha256": "7ba2c8f7417bf64f5b6cc97d907c1fafbbbd293c307826c4db7dbd6f0375d132"
+      "textSha256": "31cf94cd70b5072ebc4d4b086c5c139cd3f1aff21870fb50ecfb93ca0ea10b44"
      }
     },
     {
@@ -3179,7 +3202,7 @@
       "date": "2000-02-11",
       "idObj": 4109,
       "text": "dvpdf/auto/2000-012-0.txt",
-      "textSha256": "397441054f72b60c7b0016becdd7ba088c399d1659e75ce4dbfe9cb71bb764ee"
+      "textSha256": "130c3467275951040527c8004f4714eea89008422324156d9642c5a7b7fab859"
      }
     },
     {
@@ -3221,8 +3244,22 @@
       "date": "2001-01-02",
       "idObj": 3718,
       "text": "dvpdf/auto/2001-001-1.txt",
-      "textSha256": "08a51200cf35e1d53049810c2549012b6a34fdd2e338751f640d6be1ef0a243d",
-      "ocr": true
+      "textSha256": "5e0ebb8c0de3b0d8650f25f33f83413384dcb7112c074d71a4531aca8f47279e"
+     }
+    },
+    {
+     "short": "Решение № 7 на КС",
+     "act": "Решение № 7 от 10 април 2001 г. по конституционно дело № 1 от 2001 г.",
+     "ks": true,
+     "pdf": {
+      "idFileAtt": 136114,
+      "sha256": "961e0417039a6f50110c146543fbdd98f624378200034a34ccd3dda48d2ab563",
+      "year": 2001,
+      "number": 38,
+      "date": "2001-04-17",
+      "idObj": 3767,
+      "text": "dvpdf/auto/2001-038-3.txt",
+      "textSha256": "cca32601f42e47e6f11f7bf9cbed9ac62837e35d9fd234a1a0d959527321a4d5"
      }
     },
     {
@@ -3236,21 +3273,12 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     }
    ],
-   "unresolved": [
-    [
-     38,
-     2001
-    ]
-   ],
-   "problems": {
-    "2001-38": [
-     "no act amends it; acts: Законът за изменение и допълнение на Закона за международния търговски арбитраж; Законът за ратифициране на Договора за прехвърляне на права и задължения по Договора за заем, финансиране и проекти от 18 ноември 1998 г; Законът за ратифициране на Споразумението между правителството на Република Българияи правителството на Република Македония за предоставяне на оръжие и боеприпаси срещу заплащане и "
-    ]
-   }
+   "unresolved": [],
+   "problems": {}
   },
   "1996-44:закон за общинската собственост": {
    "id": "1996-44:закон за общинската собственост",
@@ -3266,7 +3294,7 @@
      "date": "1996-05-21",
      "idObj": 5055,
      "text": "dvpdf/auto/1996-044-2.txt",
-     "textSha256": "2a38588448622a7362b89137ee859a803363d5cd9e8e731014bcc9a6f4c09fc8",
+     "textSha256": "cf88a374638a271fe8c454b23452b8ed39d8f3b715d5e9332172583823935349",
      "denominate": true
     }
    },
@@ -3282,7 +3310,7 @@
       "date": "1996-12-06",
       "idObj": 5598,
       "text": "dvpdf/auto/1996-104-0.txt",
-      "textSha256": "ce0061441dd75d4425ed05d5fcac1c60b2ead1c73affe7f643f9d91b9569c3c6",
+      "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
       "denominate": true
      }
     },
@@ -3327,7 +3355,7 @@
       "date": "1998-08-11",
       "idObj": 5389,
       "text": "dvpdf/auto/1998-093-0.txt",
-      "textSha256": "72a5a624f2004da115968351d2262449e2f633e874d49754c80c56eae7956f5b",
+      "textSha256": "81b6c68840b30f367371bca2dfa96298ce437dbe75702ded828cea4ef250de2a",
       "denominate": true,
       "order": "columns"
      }
@@ -3343,7 +3371,7 @@
       "date": "1999-03-12",
       "idObj": 4746,
       "text": "dvpdf/auto/1999-023-0.txt",
-      "textSha256": "3a92d5c18fd0a67812bc6cc227cc0d78923bfdec944bf336f064530357740411",
+      "textSha256": "1fd81b0e9a67cb361c433689613f56bfc007ade4f19648dcd3ac4daf5ed667dd",
       "denominate": true
      }
     },
@@ -3358,7 +3386,7 @@
       "date": "1999-06-22",
       "idObj": 4905,
       "text": "dvpdf/auto/1999-056-0.txt",
-      "textSha256": "e875155fe9b36e0113a71a306284ec365347f47e0d531b8cdd681b02cfcab242",
+      "textSha256": "cb0b35cdf75e9016fac210d882b6d544b29a19729dc2f9904e4cd7773901c957",
       "denominate": true
      }
     },
@@ -3373,7 +3401,7 @@
       "date": "1999-07-16",
       "idObj": 5032,
       "text": "dvpdf/auto/1999-064-1.txt",
-      "textSha256": "88a6e49a821afd73de34dc72898910be674d403198fc5a69369e8517ce1aa577"
+      "textSha256": "d493b374ca3b509a7d2bce2486e34d648682d9432815740df9fe702837c78a01"
      }
     },
     {
@@ -3387,7 +3415,7 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-1.txt",
-      "textSha256": "7ba2c8f7417bf64f5b6cc97d907c1fafbbbd293c307826c4db7dbd6f0375d132"
+      "textSha256": "31cf94cd70b5072ebc4d4b086c5c139cd3f1aff21870fb50ecfb93ca0ea10b44"
      }
     },
     {
@@ -3443,8 +3471,8 @@
       "date": "2001-04-06",
       "idObj": 3763,
       "text": "dvpdf/auto/2001-034-2.txt",
-      "textSha256": "083eaa1bc8fe32f4949581bdf415a55bacb9cb1b7f4ddd6b6578de90c807dbd3",
-      "ocr": true
+      "textSha256": "0f0825ffd247b052747af28fd073eca157a6f14c996381ac2ab508f10e85e3f0",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -3458,7 +3486,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-0.txt",
-      "textSha256": "3870de362069da4514a78d5a39a5bb0cbb69fb8bc1dd2f56c0f6433d65b73699"
+      "textSha256": "6e7f5fad9be94acc2c04437ca6f1f96c382bd7c0438b5f3bb91abba7741da63c"
      }
     }
    ],
@@ -3495,7 +3523,7 @@
      "date": "1996-05-28",
      "idObj": 5056,
      "text": "dvpdf/auto/1996-045-2.txt",
-     "textSha256": "ac1066ff47cbacdf0ce8228b3061ad60c751bb7a065b24a420d9f2893bbb9d67",
+     "textSha256": "524bf2b26a7d220bd85463844ca9ab317157686497bdb7ad856c7f0216b03a8c",
      "denominate": true
     }
    },
@@ -3556,8 +3584,7 @@
       "idObj": 3925,
       "text": "dvpdf/auto/2001-102-4.txt",
       "textSha256": "8a652acd65ee8401c600aaff00302a4d22d43ffcb03f52df285936ee5d0e2b84",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -3571,7 +3598,7 @@
       "date": "2002-09-25",
       "idObj": 3863,
       "text": "dvpdf/auto/2002-091-0.txt",
-      "textSha256": "49ec7e224952f930672ba1f10d530682f2ade852b2a45d4d2719624eacc2b890"
+      "textSha256": "abf1a2e57553ed20be1b7e55d9e2e3d1561e2956c2c5a72e69947e14733b15c1"
      }
     }
    ],
@@ -3592,7 +3619,7 @@
      "date": "1996-09-27",
      "idObj": 5222,
      "text": "dvpdf/auto/1996-082-3.txt",
-     "textSha256": "5ea4874db9191c176a46d0bdf86d612cdfc97cc036ba7d81400b5455199d3e2f",
+     "textSha256": "e984fdc0e8ee5d344de640ad3452fa28ee44632dd3237b2a9ffdfb63be1f4083",
      "denominate": true,
      "order": "columns"
     }
@@ -3624,7 +3651,7 @@
       "date": "1999-12-28",
       "idObj": 5492,
       "text": "dvpdf/auto/1999-113-11.txt",
-      "textSha256": "33dbc5a19e2d05aed2132100a03d8c37911dc5d6fe6e269a073d1b39ff4bb5a3"
+      "textSha256": "b57c320694cfef5ca20a8b4fcd58851ec838351895f30beaa62f967eee2f8808"
      }
     },
     {
@@ -3659,7 +3686,7 @@
      "date": "1996-10-04",
      "idObj": 5295,
      "text": "dvpdf/auto/1996-084-0.txt",
-     "textSha256": "a2bda58c471a579eebc4829a10b8de0c60e8a0325ed27e5e8880dc796c50c2d2",
+     "textSha256": "fa3877a70b7bbed9d866b64763ade8845cc70dfe3f27136f4c9588a9652738a2",
      "denominate": true
     }
    },
@@ -3690,7 +3717,7 @@
       "date": "1999-09-14",
       "idObj": 5207,
       "text": "dvpdf/auto/1999-081-0.txt",
-      "textSha256": "7d8016f41b3a281a2bef3d5ff10c6bf3c2c72eccff5436f8ba832970bbb1ae23"
+      "textSha256": "4cb49a21080aad1e6ae2b2a3f67083cf494ddb8b309e8bbff210a30adf02acb2"
      }
     },
     {
@@ -3777,7 +3804,7 @@
      "date": "1996-11-01",
      "idObj": 5394,
      "text": "dvpdf/auto/1996-093-2.txt",
-     "textSha256": "39733ec0f05385d379bb73d920d339b1bae84b4b6fefe8a5816acd088bbd69e2",
+     "textSha256": "b17fcb64285c6e53e5977ec7b4c2cab5aa617b3929f8ce72259282affbb9a551",
      "denominate": true
     }
    },
@@ -3793,7 +3820,7 @@
       "date": "1998-04-10",
       "idObj": 4908,
       "text": "dvpdf/auto/1998-041-0.txt",
-      "textSha256": "91c89ef01da31821863874850a8bd3888049a4b68eb1a84aeb3ba6cf489a8e4a",
+      "textSha256": "d6bab331456cfec393c9fbd016a0310518b6cb226567ad53b9776183bcb8fa21",
       "denominate": true
      }
     },
@@ -3808,7 +3835,7 @@
       "date": "1998-12-23",
       "idObj": 5485,
       "text": "dvpdf/auto/1998-153-2.txt",
-      "textSha256": "4995dcb035922ee48837f30e70b5aedd04d8b15e016eb78c2e4ee6adcc15585f",
+      "textSha256": "1e5a53bd1456fdb1a509d95eac0d36f86807c5dbb8a41f8605fce7d260f21868",
       "denominate": true
      }
     },
@@ -3838,7 +3865,7 @@
       "date": "2000-03-14",
       "idObj": 4138,
       "text": "dvpdf/auto/2000-020-1.txt",
-      "textSha256": "14d88fee87d278804fe43739c5c456669620150f4187be445bfc83cdba95d85e"
+      "textSha256": "c2b45052a038c6bfbdfd8334ef8f66f91060767ad3bee41e617863bb62d34f72"
      }
     },
     {
@@ -3851,9 +3878,9 @@
       "number": 41,
       "date": "2001-04-24",
       "idObj": 3770,
-      "text": "dvpdf/auto/2001-041-15.txt",
-      "textSha256": "3c76106621b69406dd49918afea535504893d09938d60d1380a711457fc4f85a",
-      "ocr": true
+      "text": "dvpdf/auto/2001-041-16.txt",
+      "textSha256": "e9ff6a33bb0442fa84410e5fc4b6710197ef1e31c4b985103407183a7ed10d22",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     }
    ],
@@ -3936,7 +3963,7 @@
      "date": "1996-12-06",
      "idObj": 5598,
      "text": "dvpdf/auto/1996-104-0.txt",
-     "textSha256": "ce0061441dd75d4425ed05d5fcac1c60b2ead1c73affe7f643f9d91b9569c3c6",
+     "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
      "denominate": true
     }
    },
@@ -3952,7 +3979,7 @@
       "date": "1997-12-10",
       "idObj": 5519,
       "text": "dvpdf/auto/1997-117-2.txt",
-      "textSha256": "eda6d18c9df8a3f02078edbdae4ff413217811665b3528dd5e333b365637faea",
+      "textSha256": "2bea8a9de9f2b9ba690b881c48cb6a1e4055dd3728e9c58b97855b252148afc6",
       "denominate": true
      }
     },
@@ -3967,7 +3994,7 @@
       "date": "1997-12-10",
       "idObj": 5520,
       "text": "dvpdf/auto/1997-118-0.txt",
-      "textSha256": "88129211bfccf4322110f851c6d4275c89a80e73f1e08552c72cb58e57f936a9",
+      "textSha256": "acf01657123b44806a4047ab85c4152d118369de0335dc5322e15e54fde8be70",
       "denominate": true
      }
     },
@@ -4071,7 +4098,7 @@
       "date": "1999-08-06",
       "idObj": 5117,
       "text": "dvpdf/auto/1999-070-0.txt",
-      "textSha256": "7825a85e4fe069d461d6edb8d0d9a3f45d4df366d6978943775288dd378f25f7"
+      "textSha256": "c627c4875ee13834e42c844f635d75ddfc513f46fc0ec3db0a660f34751580d6"
      }
     },
     {
@@ -4085,7 +4112,7 @@
       "date": "2000-06-16",
       "idObj": 4269,
       "text": "dvpdf/auto/2000-049-0.txt",
-      "textSha256": "acfcca0d79693c01145ada1bd04e64f3615e9a38e650ab863ac1c9fce29dffe7"
+      "textSha256": "600cf541791eca4298e2fc44a36fe462d6b8950213c6b2b33fae6547ca0109a9"
      }
     }
    ],
@@ -4106,7 +4133,7 @@
      "date": "1997-10-24",
      "idObj": 5538,
      "text": "dvpdf/auto/1997-097-0.txt",
-     "textSha256": "9f88dc4fe927cf7555583bc9ff07a7873c020aee73d876614238060f1e2b28a5",
+     "textSha256": "2b9a30e7d23dd8798929e022f0dbb6758ee31ee8962900a30190362bc64c2c12",
      "denominate": true
     }
    },
@@ -4152,7 +4179,7 @@
       "date": "1998-12-23",
       "idObj": 5485,
       "text": "dvpdf/auto/1998-153-2.txt",
-      "textSha256": "4995dcb035922ee48837f30e70b5aedd04d8b15e016eb78c2e4ee6adcc15585f",
+      "textSha256": "1e5a53bd1456fdb1a509d95eac0d36f86807c5dbb8a41f8605fce7d260f21868",
       "denominate": true
      }
     },
@@ -4183,7 +4210,7 @@
       "date": "1999-12-17",
       "idObj": 5556,
       "text": "dvpdf/auto/1999-110-0.txt",
-      "textSha256": "78d9097421ffdc5adaa3b19b249aea3e8a2c8e54ea2ddcfa7051e3b217a1b7e2"
+      "textSha256": "ccf1dcce760f95e725e5a57fa6efbe203275074573b35741a3709a20e3bb0d30"
      }
     },
     {
@@ -4197,7 +4224,7 @@
       "date": "2002-03-19",
       "idObj": 3574,
       "text": "dvpdf/auto/2002-028-1.txt",
-      "textSha256": "8a4e76b3ed7e38d3ea0510fc7657ef43ca59ef5b1339b865d2d55be13bece7fe"
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
      }
     }
    ],
@@ -4368,8 +4395,7 @@
       "date": "2001-03-16",
       "idObj": 3754,
       "text": "dvpdf/auto/2001-025-0.txt",
-      "textSha256": "340047255def692a8948b7c60ac21e2a05a0c57fae62454e0f5321eddc797ce1",
-      "ocr": true
+      "textSha256": "955ccdd5b37a39cd18b5a1aaa2785def0fd988d2b6a4b4e811957073133f0e24"
      }
     },
     {
@@ -4383,7 +4409,7 @@
       "date": "2002-03-19",
       "idObj": 3574,
       "text": "dvpdf/auto/2002-028-1.txt",
-      "textSha256": "8a4e76b3ed7e38d3ea0510fc7657ef43ca59ef5b1339b865d2d55be13bece7fe"
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
      }
     },
     {
@@ -4397,7 +4423,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-0.txt",
-      "textSha256": "da440fec3bad95140e3c2e027ef5a9e5e5aed3909d64bf49d7d9a284cb86aef9"
+      "textSha256": "517ecde9c8a681bb0e4f79ee7757d52abd7d8fa4530c3d9f4791987cc24c17ff"
      }
     },
     {
@@ -4411,7 +4437,7 @@
       "date": "2002-05-10",
       "idObj": 3594,
       "text": "dvpdf/auto/2002-047-5.txt",
-      "textSha256": "64829d2c0417f84e97493d6c3f090b88f5cdcb17182e6ba0d36e3888dc2e5fd2"
+      "textSha256": "5965c634b21cb18abe2271ec4a3ed1489ffda25a2e855c2335a61bc59b1a0b14"
      }
     }
    ],
@@ -4420,7 +4446,7 @@
   },
   "1997-110:закон за възстановяване на собствеността върху горите и земите от горския фонд": {
    "id": "1997-110:закон за възстановяване на собствеността върху горите и земите от горския фонд",
-   "title": "Закон за възстановяване на собствеността на горите и земите от горския фонд",
+   "title": "Закон за възстановяване на собствеността върху горите и земите от горския фонд",
    "status": "ok",
    "reason": null,
    "base": {
@@ -4432,7 +4458,7 @@
      "date": "1997-11-25",
      "idObj": 5565,
      "text": "dvpdf/auto/1997-110-0.txt",
-     "textSha256": "f84b5b48850a0deee15c55e2e1371c301f541d19453f22ab8fa974e77b069511",
+     "textSha256": "e81537180fd2d33ec8488a8af484610916be11a4e3de6b86431314f100946d07",
      "denominate": true
     }
    },
@@ -4463,7 +4489,7 @@
       "date": "1998-05-26",
       "idObj": 4970,
       "text": "dvpdf/auto/1998-059-0.txt",
-      "textSha256": "2b8da9abe37367da58e1ee0d764b0c2f912329000ee9e7afbe9fdc5faa0455d7",
+      "textSha256": "42af6b309bee4e3c1d1ac0b172f105183e8740cf8b812fff46d00e63a642af1c",
       "denominate": true
      }
     },
@@ -4478,7 +4504,7 @@
       "date": "1998-11-11",
       "idObj": 5465,
       "text": "dvpdf/auto/1998-133-0.txt",
-      "textSha256": "8331984e9ace564bc2912dc5f7ff7e68b8ee8b14052dbf897cc1c78a5ef6ad17",
+      "textSha256": "c17478e53dce43ac44d7a94d6d9cd628e6222ebe9ef96c02ffea0d08ecbc38b5",
       "denominate": true
      }
     },
@@ -4508,7 +4534,7 @@
       "date": "1999-05-28",
       "idObj": 4898,
       "text": "dvpdf/auto/1999-049-0.txt",
-      "textSha256": "fb3396f10640a33f91a01b8c3656d0c21828f45570086b9e8d288f7ab6f41003",
+      "textSha256": "4a850c80a912f685de505067e62cb4963602e58351c0f59a319493491e7e42cb",
       "denominate": true
      }
     },
@@ -4523,8 +4549,7 @@
       "date": "2001-03-20",
       "idObj": 3755,
       "text": "dvpdf/auto/2001-026-3.txt",
-      "textSha256": "3c81067994ee48bf5787717c97663a0b2fa97349aa21407e1a8b762d78247dec",
-      "ocr": true
+      "textSha256": "32da9ea85e067a9a410979642ddbd5bb2c6dedab4e9f8513d41a99b382d02ce9"
      }
     },
     {
@@ -4538,8 +4563,7 @@
       "date": "2001-04-12",
       "idObj": 3765,
       "text": "dvpdf/auto/2001-036-0.txt",
-      "textSha256": "45942df226ff49a536fbe05c2326da9ffe13e57a794ebe81a4773347da4fd304",
-      "ocr": true
+      "textSha256": "62cdc27c4a7f42bc9339581a14c9a95605807475454841864157c7195654690a"
      }
     },
     {
@@ -4553,7 +4577,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -4602,7 +4626,7 @@
      "date": "1997-12-10",
      "idObj": 5519,
      "text": "dvpdf/auto/1997-117-2a.txt",
-     "textSha256": "13f70d85530434a27b9b4f4e8adc5d29b4f2a60246af40fb39162c9f8af5d092",
+     "textSha256": "fc7eff5a1bde1641754aa1ff7fdd278e053374755097a8a4c227b90c0437018e",
      "denominate": true
     }
    },
@@ -4664,7 +4688,7 @@
       "date": "1998-12-23",
       "idObj": 5485,
       "text": "dvpdf/auto/1998-153-2.txt",
-      "textSha256": "4995dcb035922ee48837f30e70b5aedd04d8b15e016eb78c2e4ee6adcc15585f",
+      "textSha256": "1e5a53bd1456fdb1a509d95eac0d36f86807c5dbb8a41f8605fce7d260f21868",
       "denominate": true
      }
     },
@@ -4679,7 +4703,7 @@
       "date": "1999-11-30",
       "idObj": 5606,
       "text": "dvpdf/auto/1999-103-0.txt",
-      "textSha256": "9ad5c218a73bc458feb326a898ef7ade56161fb24d4c4da7cf8e6c5b9660fca2",
+      "textSha256": "5d20e5e902750e7798c3561c75886453d74094d6f343dd6571234f77ea2b35e7",
       "order": "columns"
      }
     },
@@ -4694,7 +4718,7 @@
       "date": "2000-04-25",
       "idObj": 4196,
       "text": "dvpdf/auto/2000-034-3.txt",
-      "textSha256": "95e2f9ebca05ada01ebb258299ef8e231a608bf03c2758c0e8dd57691da8c33a"
+      "textSha256": "9a9bedc1f8340d8a8db7ac9c86e4ae6941f662957e589e3435a496de67fceeb6"
      }
     },
     {
@@ -4708,7 +4732,7 @@
       "date": "2000-12-15",
       "idObj": 4439,
       "text": "dvpdf/auto/2000-102-1.txt",
-      "textSha256": "e9b9c1358f9c2bb982dc4956bc3a05aa82beead059f8da243c7e3700e3b7078a"
+      "textSha256": "019d0c0a0af6f818fd9add602c2160b7c3037024f28a31787dc4d467a094137d"
      }
     },
     {
@@ -4723,8 +4747,7 @@
       "idObj": 3992,
       "text": "dvpdf/auto/2001-109-6.txt",
       "textSha256": "07ba5f94e10d0ccbcb373640ce4ebb41193d34e084757c508b68e8bf7a92aa74",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -4738,7 +4761,7 @@
       "date": "2002-03-19",
       "idObj": 3574,
       "text": "dvpdf/auto/2002-028-1.txt",
-      "textSha256": "8a4e76b3ed7e38d3ea0510fc7657ef43ca59ef5b1339b865d2d55be13bece7fe"
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
      }
     },
     {
@@ -4752,7 +4775,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-0.txt",
-      "textSha256": "da440fec3bad95140e3c2e027ef5a9e5e5aed3909d64bf49d7d9a284cb86aef9"
+      "textSha256": "517ecde9c8a681bb0e4f79ee7757d52abd7d8fa4530c3d9f4791987cc24c17ff"
      }
     },
     {
@@ -4766,7 +4789,7 @@
       "date": "2002-06-07",
       "idObj": 3602,
       "text": "dvpdf/auto/2002-056-0.txt",
-      "textSha256": "d37b52139e76d5e49292ece88d7d751d2a289c9f33030c93ab4ca1933ed42447"
+      "textSha256": "01a43f3ce6ab34460089afe87217cdc6756e97b2cb5817017081ee4ac4aa21e9"
      }
     },
     {
@@ -4780,7 +4803,7 @@
       "date": "2002-12-27",
       "idObj": 3990,
       "text": "dvpdf/auto/2002-119-0.txt",
-      "textSha256": "2169ba3971a6ed7d530666fb2a63a4e0766c1707a41d4f11aa7b60822383a5c6"
+      "textSha256": "0ec91d1c74f7fcac6569135e801d80ce135fcf03677ba804bdde0c421c05dc35"
      }
     }
    ],
@@ -4806,7 +4829,7 @@
      "date": "1997-12-23",
      "idObj": 5526,
      "text": "dvpdf/auto/1997-124-1.txt",
-     "textSha256": "85a035c15d28c302e94a59ce6c2009d4f0f4fa729a6071b70009bc8c30a2dc28",
+     "textSha256": "c4e41c33990d9b1b3ff7b695c6861ac3bf45704ab5ceef5522f6a49c0d2d8759",
      "denominate": true
     }
    },
@@ -4850,7 +4873,7 @@
       "date": "2000-11-10",
       "idObj": 4381,
       "text": "dvpdf/auto/2000-092-0.txt",
-      "textSha256": "f7149ff5fae8ba736df2500f914d0fcdbe4e052638404a50ee1d666edc8d6c0b"
+      "textSha256": "67da5df16fd9616c28e0ff7444750d14d43f7301d827b24891e46d101e806304"
      }
     },
     {
@@ -4864,8 +4887,7 @@
       "date": "2001-03-16",
       "idObj": 3754,
       "text": "dvpdf/auto/2001-025-1.txt",
-      "textSha256": "8733afd3eba120293b5cbecde7e336bf2e74326bbe77ffc64ed1b6ac6764f2a8",
-      "ocr": true
+      "textSha256": "58a4fe7de9a07811e0c4436986386faf8b0769a67081a3014451e70682331e20"
      }
     },
     {
@@ -4900,7 +4922,7 @@
      "date": "1998-02-06",
      "idObj": 4665,
      "text": "dvpdf/auto/1998-015-0.txt",
-     "textSha256": "c9d607f373c50328965b9520b74c85eee0d166bba96b29c6db75e61698f91828",
+     "textSha256": "2b4c763aa9c3fad681dd0eabae07efbc63fbcc1b359b69b59abc76ac2833c053",
      "denominate": true
     }
    },
@@ -4931,7 +4953,7 @@
       "date": "1998-12-23",
       "idObj": 5485,
       "text": "dvpdf/auto/1998-153-1.txt",
-      "textSha256": "5b80d0554811b96dc50a618cefdad13a69f0faa64ef550b265fd7cc245445c15",
+      "textSha256": "58df2093cde3a1ab25ee3a3a8d6a54bb36017083360842e9a0c5aff6be06ffa9",
       "denominate": true
      }
     },
@@ -4946,7 +4968,7 @@
       "date": "1999-04-02",
       "idObj": 4763,
       "text": "dvpdf/auto/1999-030-5.txt",
-      "textSha256": "5715e65c0769d386fe61c00ab4508ed35b96893533351654cd5becd8c461c3e3",
+      "textSha256": "4791538e16aac910d6e314921954db771570cfea8ad68ea241ef2c04d47ba70b",
       "denominate": true
      }
     },
@@ -4975,7 +4997,22 @@
       "date": "2000-08-01",
       "idObj": 4310,
       "text": "dvpdf/auto/2000-063-0.txt",
-      "textSha256": "b9d0c93682ae499617cc8ac60bbe9e5bd88c7404375783859104b52da47e1d2a"
+      "textSha256": "d11b5881e2abe4f8d702e23cd5468476e521cd354dcc58fb50092787d249d3d6"
+     }
+    },
+    {
+     "short": "ЗИД на ЗА",
+     "act": "Закон за изменение и допълнение на Закона за акцизите",
+     "pdf": {
+      "idFileAtt": 142387,
+      "sha256": "b53c937a29ce6cd6837b807eee51dbdd52469594ada20f19bc82cb84aded6592",
+      "year": 2001,
+      "number": 110,
+      "date": "2001-12-21",
+      "idObj": 3993,
+      "text": "dvpdf/auto/2001-110-3.txt",
+      "textSha256": "77b95bd98c7cff45263e80f0fd64a911508e5b2256f0401fd2c8e74d37b7698b",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -4993,17 +5030,8 @@
      }
     }
    ],
-   "unresolved": [
-    [
-     110,
-     2001
-    ]
-   ],
-   "problems": {
-    "2001-110/3": [
-     "no § and no article"
-    ]
-   }
+   "unresolved": [],
+   "problems": {}
   },
   "1998-47:закон за държавния печат и националното знаме на република българия": {
    "id": "1998-47:закон за държавния печат и националното знаме на република българия",
@@ -5088,7 +5116,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -5102,7 +5130,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-4.txt",
-      "textSha256": "6e189e4d82cad5930c92b44ce0a631f1c56d3a24cb436c253c3d3e8bec779ee8"
+      "textSha256": "7277bfa25df3a1e44f530681c58c6108fd1b1699af8a25fdf15b9a2caf11eb10"
      }
     }
    ],
@@ -5123,7 +5151,7 @@
      "date": "1998-05-22",
      "idObj": 4965,
      "text": "dvpdf/auto/1998-058-2.txt",
-     "textSha256": "cf2c22fe06c384978bd03c6a611a36fa7d447c8f906b870effd9b4cc4e4d6862",
+     "textSha256": "29ac6a56ce418c5ee5773da396d39d961cf2b77b68a8e19d22f28603db37e6fc",
      "denominate": true,
      "order": "columns"
     }
@@ -5155,7 +5183,7 @@
       "date": "1998-12-23",
       "idObj": 5485,
       "text": "dvpdf/auto/1998-153-2.txt",
-      "textSha256": "4995dcb035922ee48837f30e70b5aedd04d8b15e016eb78c2e4ee6adcc15585f",
+      "textSha256": "1e5a53bd1456fdb1a509d95eac0d36f86807c5dbb8a41f8605fce7d260f21868",
       "denominate": true
      }
     },
@@ -5200,7 +5228,7 @@
       "date": "1999-10-01",
       "idObj": 5288,
       "text": "dvpdf/auto/1999-086-0.txt",
-      "textSha256": "5cacd4abd7f5f2bf013c1ba9750e1834b1ba452609b7bbe975f8dcb11e07431d"
+      "textSha256": "112e4e61fe162a93ec0e7d6ea2cb0952ebc69912835dacadfec4007126cda8ed"
      }
     },
     {
@@ -5242,8 +5270,8 @@
       "date": "2001-04-06",
       "idObj": 3763,
       "text": "dvpdf/auto/2001-034-2.txt",
-      "textSha256": "083eaa1bc8fe32f4949581bdf415a55bacb9cb1b7f4ddd6b6578de90c807dbd3",
-      "ocr": true
+      "textSha256": "0f0825ffd247b052747af28fd073eca157a6f14c996381ac2ab508f10e85e3f0",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -5256,9 +5284,9 @@
       "number": 41,
       "date": "2001-04-24",
       "idObj": 3770,
-      "text": "dvpdf/auto/2001-041-15.txt",
-      "textSha256": "3c76106621b69406dd49918afea535504893d09938d60d1380a711457fc4f85a",
-      "ocr": true
+      "text": "dvpdf/auto/2001-041-16.txt",
+      "textSha256": "e9ff6a33bb0442fa84410e5fc4b6710197ef1e31c4b985103407183a7ed10d22",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -5387,9 +5415,10 @@
      "number": 93,
      "date": "1998-08-11",
      "idObj": 5389,
-     "text": "dvpdf/auto/1998-093-2.txt",
-     "textSha256": "9021de547176bced2a2d53036322f17fd588dd6e740386f9d607de0155c9bcdf",
-     "denominate": true
+     "text": "dvpdf/auto/1998-093-7.txt",
+     "textSha256": "59a958ac77cf15913551e4d28997aeb73315a5a46e3d205d6b7ecb4180783505",
+     "denominate": true,
+     "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
     }
    },
    "amendments": [
@@ -5404,7 +5433,7 @@
       "date": "1999-06-11",
       "idObj": 4902,
       "text": "dvpdf/auto/1999-053-0.txt",
-      "textSha256": "9d4b8f5d6a7ea69467e47e797e5b29e520b5f3da9583a3a1a15fc5a3bf02e137",
+      "textSha256": "97bc9725e914f67d6ab70fd1315fa033a4bb17839110565073148684dc7f26be",
       "denominate": true
      }
     },
@@ -5433,7 +5462,7 @@
       "date": "1999-08-06",
       "idObj": 5117,
       "text": "dvpdf/auto/1999-070-0.txt",
-      "textSha256": "7825a85e4fe069d461d6edb8d0d9a3f45d4df366d6978943775288dd378f25f7"
+      "textSha256": "c627c4875ee13834e42c844f635d75ddfc513f46fc0ec3db0a660f34751580d6"
      }
     },
     {
@@ -5477,8 +5506,7 @@
       "idObj": 3771,
       "text": "dvpdf/auto/2001-042-10.txt",
       "textSha256": "f1c6ab8c785dd0a8740b03f5b240954f4ca7c69c3e89e9f02220164134efd866",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -5492,7 +5520,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-0.txt",
-      "textSha256": "da440fec3bad95140e3c2e027ef5a9e5e5aed3909d64bf49d7d9a284cb86aef9"
+      "textSha256": "517ecde9c8a681bb0e4f79ee7757d52abd7d8fa4530c3d9f4791987cc24c17ff"
      }
     },
     {
@@ -5506,7 +5534,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -5520,7 +5548,7 @@
       "date": "2002-05-31",
       "idObj": 3600,
       "text": "dvpdf/auto/2002-054-0.txt",
-      "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+      "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
     }
    ],
@@ -5541,7 +5569,7 @@
      "date": "1998-11-05",
      "idObj": 5462,
      "text": "dvpdf/auto/1998-130-0.txt",
-     "textSha256": "b690a2c3707b3b96ad5963a8c73ae71983d8375c754112e5358deaf4aa560730",
+     "textSha256": "697dbec5f791eeea2141c673645307ca51d8be0b296908397ec433b47a2abd5b",
      "denominate": true
     }
    },
@@ -5574,7 +5602,7 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-4.txt",
-      "textSha256": "dc5207796dffa41d1dcb7accc2a8e00a7bfb78466585c5037073809f679e9848"
+      "textSha256": "8bcf7083c36f563b75cd4dc4f851126f5d4796ceed59f1d84f177588a2e002bc"
      }
     },
     {
@@ -5602,7 +5630,7 @@
       "date": "2000-10-06",
       "idObj": 4349,
       "text": "dvpdf/auto/2000-081-1.txt",
-      "textSha256": "426ed00f57b42af939f2f8c611fa6b5662271c26768b02a5921de3531e269bc9"
+      "textSha256": "5d666a9968b363d0ed408736dbf759f61596e18b013c0ac7fc521c3d32b31f78"
      }
     },
     {
@@ -5617,8 +5645,7 @@
       "idObj": 3896,
       "text": "dvpdf/auto/2001-099-2.txt",
       "textSha256": "9749066993e7d4d78438217c34184c4cbc107a1e83d68548dead56e40df81386",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -5633,8 +5660,7 @@
       "idObj": 3924,
       "text": "dvpdf/auto/2001-101-2.txt",
       "textSha256": "aee6fced4130eeb6b12e5112fc4b8f004819f255739ded794d9414b708fb4a26",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     }
    ],
@@ -5655,7 +5681,7 @@
      "date": "1998-11-11",
      "idObj": 5465,
      "text": "dvpdf/auto/1998-133-0a.txt",
-     "textSha256": "80a4d0add41b8c7d8ea733a16458b02384d60e6f15addccf03761b54421837df",
+     "textSha256": "73d6b9ee4348715e2c61fcc2b8b49dab8d63d7196b63fe9b76f466d2884afff3",
      "denominate": true
     }
    },
@@ -5756,7 +5782,7 @@
       "date": "2002-09-25",
       "idObj": 3863,
       "text": "dvpdf/auto/2002-091-0.txt",
-      "textSha256": "49ec7e224952f930672ba1f10d530682f2ade852b2a45d4d2719624eacc2b890"
+      "textSha256": "abf1a2e57553ed20be1b7e55d9e2e3d1561e2956c2c5a72e69947e14733b15c1"
      }
     }
    ],
@@ -5794,8 +5820,7 @@
       "date": "2001-04-24",
       "idObj": 3770,
       "text": "dvpdf/auto/2001-041-1.txt",
-      "textSha256": "7c127dc0b21472c3e06b686d415ac739427995b095a4128342f589f7465d3cf5",
-      "ocr": true
+      "textSha256": "ea5d7337948779203e80c8112683c8ce989d9867ce31ca45a821854b1ef4c3d3"
      }
     },
     {
@@ -5809,7 +5834,7 @@
       "date": "2002-05-31",
       "idObj": 3600,
       "text": "dvpdf/auto/2002-054-0.txt",
-      "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+      "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
     }
    ],
@@ -5830,7 +5855,7 @@
      "date": "1998-11-24",
      "idObj": 5470,
      "text": "dvpdf/auto/1998-138-0.txt",
-     "textSha256": "a8d9449638bc7f0a715847e5d9ae6941617985b654b5aae82d64f557f36a253d",
+     "textSha256": "9c78e1bbd37d1d172d07c5e0db4ad7de26614bc4bd2b0fd888e3147db86b49a5",
      "denominate": true
     }
    },
@@ -5862,7 +5887,7 @@
       "date": "1999-09-14",
       "idObj": 5207,
       "text": "dvpdf/auto/1999-081-0.txt",
-      "textSha256": "7d8016f41b3a281a2bef3d5ff10c6bf3c2c72eccff5436f8ba832970bbb1ae23"
+      "textSha256": "4cb49a21080aad1e6ae2b2a3f67083cf494ddb8b309e8bbff210a30adf02acb2"
      }
     },
     {
@@ -5891,8 +5916,7 @@
       "idObj": 3889,
       "text": "dvpdf/auto/2001-096-2.txt",
       "textSha256": "e2e28e19083cd985c566d5a8f9f9d380828d5e0265523b99313bfc6487b0164d",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -5906,7 +5930,7 @@
       "date": "2001-12-29",
       "idObj": 3995,
       "text": "dvpdf/auto/2001-112-1.txt",
-      "textSha256": "4be8900c49e1fd8c587e2256d0ea7e9fa6fadb55352244f961f1927f341ae2b1"
+      "textSha256": "b7a38dc1a979a10822fd9f5359599c05caf43a14790e82a4b114c5906da2f653"
      }
     },
     {
@@ -5934,7 +5958,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-0.txt",
-      "textSha256": "3870de362069da4514a78d5a39a5bb0cbb69fb8bc1dd2f56c0f6433d65b73699"
+      "textSha256": "6e7f5fad9be94acc2c04437ca6f1f96c382bd7c0438b5f3bb91abba7741da63c"
      }
     }
    ],
@@ -5971,7 +5995,7 @@
       "date": "2000-06-16",
       "idObj": 4269,
       "text": "dvpdf/auto/2000-049-0.txt",
-      "textSha256": "acfcca0d79693c01145ada1bd04e64f3615e9a38e650ab863ac1c9fce29dffe7"
+      "textSha256": "600cf541791eca4298e2fc44a36fe462d6b8950213c6b2b33fae6547ca0109a9"
      }
     }
    ],
@@ -6009,7 +6033,7 @@
       "date": "1999-08-06",
       "idObj": 5117,
       "text": "dvpdf/auto/1999-070-0.txt",
-      "textSha256": "7825a85e4fe069d461d6edb8d0d9a3f45d4df366d6978943775288dd378f25f7"
+      "textSha256": "c627c4875ee13834e42c844f635d75ddfc513f46fc0ec3db0a660f34751580d6"
      }
     },
     {
@@ -6024,8 +6048,7 @@
       "idObj": 3771,
       "text": "dvpdf/auto/2001-042-10.txt",
       "textSha256": "f1c6ab8c785dd0a8740b03f5b240954f4ca7c69c3e89e9f02220164134efd866",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -6039,7 +6062,7 @@
       "date": "2001-12-29",
       "idObj": 3995,
       "text": "dvpdf/auto/2001-112-0.txt",
-      "textSha256": "d309a264c0bb4c514e8ad2f30c72b94663359f1896f51e2fcaac7649576cbfa1"
+      "textSha256": "9c775c1cf22dc69832309757fe5e83e455c64844f955d9a82c5e6e6ca9febf45"
      }
     },
     {
@@ -6053,7 +6076,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-0.txt",
-      "textSha256": "da440fec3bad95140e3c2e027ef5a9e5e5aed3909d64bf49d7d9a284cb86aef9"
+      "textSha256": "517ecde9c8a681bb0e4f79ee7757d52abd7d8fa4530c3d9f4791987cc24c17ff"
      }
     },
     {
@@ -6067,7 +6090,7 @@
       "date": "2002-05-31",
       "idObj": 3600,
       "text": "dvpdf/auto/2002-054-0.txt",
-      "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+      "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
     }
    ],
@@ -6096,7 +6119,7 @@
      "date": "1999-03-12",
      "idObj": 4746,
      "text": "dvpdf/auto/1999-023-0.txt",
-     "textSha256": "3a92d5c18fd0a67812bc6cc227cc0d78923bfdec944bf336f064530357740411",
+     "textSha256": "1fd81b0e9a67cb361c433689613f56bfc007ade4f19648dcd3ac4daf5ed667dd",
      "denominate": true
     }
    },
@@ -6126,8 +6149,7 @@
       "date": "2001-12-14",
       "idObj": 3948,
       "text": "dvpdf/auto/2001-108-0.txt",
-      "textSha256": "53eab3965abc942f01ac192c9ec95d518cb3c99f527cf527240bccb631c88852",
-      "ocr": true
+      "textSha256": "84fdbf4541a8e64179d7c431ad24702690596954709035601b1130a59bf05733"
      }
     },
     {
@@ -6162,7 +6184,7 @@
      "date": "1999-04-02",
      "idObj": 4763,
      "text": "dvpdf/auto/1999-030-5a.txt",
-     "textSha256": "f65f170dfa3025a7d064c88ddc458be8889a0913a6efe92fd833de340a536b03",
+     "textSha256": "f791df60670ecda637610bba249e45876fc0e0b48b18d095b787437d9ed680e0",
      "denominate": true
     }
    },
@@ -6178,7 +6200,7 @@
       "date": "2000-08-01",
       "idObj": 4310,
       "text": "dvpdf/auto/2000-063-0.txt",
-      "textSha256": "b9d0c93682ae499617cc8ac60bbe9e5bd88c7404375783859104b52da47e1d2a"
+      "textSha256": "d11b5881e2abe4f8d702e23cd5468476e521cd354dcc58fb50092787d249d3d6"
      }
     },
     {
@@ -6192,7 +6214,7 @@
       "date": "2002-07-30",
       "idObj": 3652,
       "text": "dvpdf/auto/2002-074-2.txt",
-      "textSha256": "77f2b96eafd168888bdcea7e49b8a9b0562488aa8365a2d459c869c2c0ea4441"
+      "textSha256": "35682e3fe63a2fea9d0a5d1b6805439412ebe5515c7dcc85743e7dcfffe23531"
      }
     },
     {
@@ -6229,7 +6251,7 @@
   },
   "1999-50:закон за закрила и развитие на културата": {
    "id": "1999-50:закон за закрила и развитие на културата",
-   "title": "Закон за закрила и развитие накултурата",
+   "title": "Закон за закрила и развитие на културата",
    "status": "ok",
    "reason": null,
    "base": {
@@ -6262,7 +6284,7 @@
     },
     {
      "short": "Поправка",
-     "act": "Поправка в Закона за закрила и развитие на културата, приет на 19 май 1999 г. (обн., ДВ, бр. 50 от 1999 г.; изм., бр. Гот 2000 г.)",
+     "act": "Поправка в Закона за закрила и развитие на културата, приет на 19 май 1999 г. (обн., ДВ, бр. 50 от 1999 г.; изм., бр. 1 от 2000 г.)",
      "pdf": {
       "idFileAtt": 136106,
       "sha256": "234881f67291f2c5363b4ac6040730704fa8977b6cd675c5457afc1ef86e13d0",
@@ -6270,9 +6292,8 @@
       "number": 34,
       "date": "2001-04-06",
       "idObj": 3763,
-      "text": "dvpdf/auto/2001-034-3.txt",
-      "textSha256": "fa14f4952b326d275927184835f02045d557f191144e97148eee343fa809e4bf",
-      "ocr": true
+      "text": "dvpdf/auto/2001-034-4.txt",
+      "textSha256": "a76b93d4a621fa3d4800d7cbd347565471de84eb70d5406b7db841ba912e004e"
      }
     },
     {
@@ -6316,7 +6337,7 @@
      "date": "1999-06-25",
      "idObj": 4906,
      "text": "dvpdf/auto/1999-057-1.txt",
-     "textSha256": "5dbe31701e4588e782016ec5c7e5f7a95868676c77a67a5ee347cd88973d9ef3",
+     "textSha256": "42edd9fa6e14027a3ac100775388c51180b955b99ed329f6a98d3925c34f1429",
      "denominate": true
     }
    },
@@ -6333,8 +6354,7 @@
       "idObj": 3771,
       "text": "dvpdf/auto/2001-042-11.txt",
       "textSha256": "cc11bb4150b90d2b4ed4a062186c44579654ed933e2bf6fb8ecab9c4f1fc139d",
-      "ocr": true,
-      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -6348,7 +6368,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -6362,7 +6382,7 @@
       "date": "2002-07-30",
       "idObj": 3652,
       "text": "dvpdf/auto/2002-074-2.txt",
-      "textSha256": "77f2b96eafd168888bdcea7e49b8a9b0562488aa8365a2d459c869c2c0ea4441"
+      "textSha256": "35682e3fe63a2fea9d0a5d1b6805439412ebe5515c7dcc85743e7dcfffe23531"
      }
     }
    ],
@@ -6383,7 +6403,7 @@
      "date": "1999-07-27",
      "idObj": 5092,
      "text": "dvpdf/auto/1999-067-1a.txt",
-     "textSha256": "6a6e60b9b59164d45bda8c72cc959281da28836d2cde59c0847af9ab478acc14"
+     "textSha256": "7d08d18a4b5a68ef3c523e957095a13f2a15141b2b53c998417442dad8c3ed7d"
     }
    },
    "amendments": [
@@ -6412,8 +6432,8 @@
       "date": "2001-04-06",
       "idObj": 3763,
       "text": "dvpdf/auto/2001-034-2.txt",
-      "textSha256": "083eaa1bc8fe32f4949581bdf415a55bacb9cb1b7f4ddd6b6578de90c807dbd3",
-      "ocr": true
+      "textSha256": "0f0825ffd247b052747af28fd073eca157a6f14c996381ac2ab508f10e85e3f0",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -6426,9 +6446,9 @@
       "number": 41,
       "date": "2001-04-24",
       "idObj": 3770,
-      "text": "dvpdf/auto/2001-041-15.txt",
-      "textSha256": "3c76106621b69406dd49918afea535504893d09938d60d1380a711457fc4f85a",
-      "ocr": true
+      "text": "dvpdf/auto/2001-041-16.txt",
+      "textSha256": "e9ff6a33bb0442fa84410e5fc4b6710197ef1e31c4b985103407183a7ed10d22",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {
@@ -6442,8 +6462,7 @@
       "date": "2001-12-14",
       "idObj": 3948,
       "text": "dvpdf/auto/2001-108-0.txt",
-      "textSha256": "53eab3965abc942f01ac192c9ec95d518cb3c99f527cf527240bccb631c88852",
-      "ocr": true
+      "textSha256": "84fdbf4541a8e64179d7c431ad24702690596954709035601b1130a59bf05733"
      }
     },
     {
@@ -6457,7 +6476,7 @@
       "date": "2002-05-10",
       "idObj": 3594,
       "text": "dvpdf/auto/2002-047-5.txt",
-      "textSha256": "64829d2c0417f84e97493d6c3f090b88f5cdcb17182e6ba0d36e3888dc2e5fd2"
+      "textSha256": "5965c634b21cb18abe2271ec4a3ed1489ffda25a2e855c2335a61bc59b1a0b14"
      }
     },
     {
@@ -6485,7 +6504,7 @@
       "date": "2002-09-25",
       "idObj": 3863,
       "text": "dvpdf/auto/2002-091-0.txt",
-      "textSha256": "49ec7e224952f930672ba1f10d530682f2ade852b2a45d4d2719624eacc2b890"
+      "textSha256": "abf1a2e57553ed20be1b7e55d9e2e3d1561e2956c2c5a72e69947e14733b15c1"
      }
     }
    ],
@@ -6521,8 +6540,7 @@
       "date": "2001-03-23",
       "idObj": 3757,
       "text": "dvpdf/auto/2001-028-1.txt",
-      "textSha256": "5cce353b8aab37610a70f4b947364db42ad56322114d29a5606192917c25cb86",
-      "ocr": true
+      "textSha256": "2493ecacb8d1153192034b0430f5091772edd36475bca2856fcbe9b201b61df7"
      }
     },
     {
@@ -6536,8 +6554,7 @@
       "date": "2001-04-13",
       "idObj": 3766,
       "text": "dvpdf/auto/2001-037-0.txt",
-      "textSha256": "d7ecbba930027eb21ca9e5b69a49258c0e68e548776d9214403542050697e166",
-      "ocr": true
+      "textSha256": "f0661db512d58005527c75335dfd01976ec1b9ad1ffda63c260ae0cf21e89db3"
      }
     },
     {
@@ -6551,7 +6568,7 @@
       "date": "2002-05-31",
       "idObj": 3600,
       "text": "dvpdf/auto/2002-054-0.txt",
-      "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+      "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
     }
    ],
@@ -6572,7 +6589,7 @@
      "date": "1999-07-30",
      "idObj": 5109,
      "text": "dvpdf/auto/1999-068-0.txt",
-     "textSha256": "30cf15128ef8d0a9fb0776868021878a0b827c495cc33651c136cc61c80b170c"
+     "textSha256": "8ea36c1d5a72c592c7f85022cb00d367159c45fc86ce22e1d01d2c31dd99a197"
     }
    },
    "amendments": [
@@ -6643,7 +6660,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-0.txt",
-      "textSha256": "3870de362069da4514a78d5a39a5bb0cbb69fb8bc1dd2f56c0f6433d65b73699"
+      "textSha256": "6e7f5fad9be94acc2c04437ca6f1f96c382bd7c0438b5f3bb91abba7741da63c"
      }
     }
    ],
@@ -6664,7 +6681,7 @@
      "date": "1999-09-14",
      "idObj": 5207,
      "text": "dvpdf/auto/1999-081-1.txt",
-     "textSha256": "060860f16fc56905b5c793469b9e1819769640c8c4a808f0bcdb0a42ad317684"
+     "textSha256": "2a563e40e012cba2ca1cbbc822a54929a2adf5c5ac45f38b80d0fd79009534d0"
     }
    },
    "amendments": [],
@@ -6706,7 +6723,7 @@
      "date": "1999-09-17",
      "idObj": 5208,
      "text": "dvpdf/auto/1999-082-1.txt",
-     "textSha256": "d1df60e8b3ce1f93a43e4f946775195356efdcd218b0451198b85d2e04847370"
+     "textSha256": "61893e4351a7caf111506d42d733056382b66c560359bef003c728c99d56558f"
     }
    },
    "amendments": [
@@ -6735,7 +6752,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     }
    ],
@@ -6744,7 +6761,7 @@
   },
   "1999-83:валут закон": {
    "id": "1999-83:валут закон",
-   "title": "Валутния закон",
+   "title": "Валутен закон",
    "status": "ok",
    "reason": null,
    "base": {
@@ -6772,7 +6789,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     }
    ],
@@ -6793,7 +6810,7 @@
      "date": "1999-09-24",
      "idObj": 5286,
      "text": "dvpdf/auto/1999-084-0.txt",
-     "textSha256": "9617d9007eff7e82fefbf926986633b4e21478a0ae2c7f79822fc362a5409a32"
+     "textSha256": "b6c034570f64521e32687aa151a66b109fdd3283139903341086ac72c627b860"
     }
    },
    "amendments": [
@@ -6822,7 +6839,7 @@
       "date": "2000-11-10",
       "idObj": 4381,
       "text": "dvpdf/auto/2000-092-0.txt",
-      "textSha256": "f7149ff5fae8ba736df2500f914d0fcdbe4e052638404a50ee1d666edc8d6c0b"
+      "textSha256": "67da5df16fd9616c28e0ff7444750d14d43f7301d827b24891e46d101e806304"
      }
     },
     {
@@ -6836,8 +6853,7 @@
       "date": "2001-04-27",
       "idObj": 3771,
       "text": "dvpdf/auto/2001-042-8.txt",
-      "textSha256": "ab73b73aef67b3ca838719d79dc84d8052625d46b6d41b67b4f7735be0ae5ea2",
-      "ocr": true
+      "textSha256": "c7e60dee53f00eda506ff68aac55ae454f9507bfa1b3dc4b9354e50667027197"
      }
     },
     {
@@ -6851,7 +6867,7 @@
       "date": "2002-03-19",
       "idObj": 3574,
       "text": "dvpdf/auto/2002-028-1.txt",
-      "textSha256": "8a4e76b3ed7e38d3ea0510fc7657ef43ca59ef5b1339b865d2d55be13bece7fe"
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
      }
     }
    ],
@@ -6887,7 +6903,7 @@
       "date": "2002-06-28",
       "idObj": 3609,
       "text": "dvpdf/auto/2002-063-0.txt",
-      "textSha256": "a9f5c220a63e70e0a33c49060f9a3e612e604d21385c435583fa52420efc62ea"
+      "textSha256": "9496ea67b352957cc448cd1414123966579d4c2f2c8be5fe66005534de575d48"
      }
     },
     {
@@ -6955,7 +6971,7 @@
      "date": "1999-12-28",
      "idObj": 5492,
      "text": "dvpdf/auto/1999-113-11.txt",
-     "textSha256": "33dbc5a19e2d05aed2132100a03d8c37911dc5d6fe6e269a073d1b39ff4bb5a3"
+     "textSha256": "b57c320694cfef5ca20a8b4fcd58851ec838351895f30beaa62f967eee2f8808"
     }
    },
    "amendments": [
@@ -6970,7 +6986,7 @@
       "date": "2000-11-10",
       "idObj": 4381,
       "text": "dvpdf/auto/2000-092-0.txt",
-      "textSha256": "f7149ff5fae8ba736df2500f914d0fcdbe4e052638404a50ee1d666edc8d6c0b"
+      "textSha256": "67da5df16fd9616c28e0ff7444750d14d43f7301d827b24891e46d101e806304"
      }
     },
     {
@@ -6984,8 +7000,7 @@
       "date": "2001-11-16",
       "idObj": 3892,
       "text": "dvpdf/auto/2001-098-0.txt",
-      "textSha256": "8fdc4857b95cbb756afad4a698bd29087f597dbce22233408492732c9069b080",
-      "ocr": true
+      "textSha256": "a9778e55ea5065d53d679e5170ea3d377f973c66af5d101b0d6e4f9f6441ddfd"
      }
     }
    ],
@@ -7042,7 +7057,7 @@
      "date": "2000-02-04",
      "idObj": 4106,
      "text": "dvpdf/auto/2000-010-0.txt",
-     "textSha256": "6987ac4369fea5e340e133a486d0dfeb63de75020e9030b13004edc1f76006f1"
+     "textSha256": "72e237b4c8e4eb75a0576b2fb86417996bdb39ad8905c9db20830983bb5476f2"
     }
    },
    "amendments": [
@@ -7057,7 +7072,7 @@
       "date": "2002-09-25",
       "idObj": 3863,
       "text": "dvpdf/auto/2002-091-0.txt",
-      "textSha256": "49ec7e224952f930672ba1f10d530682f2ade852b2a45d4d2719624eacc2b890"
+      "textSha256": "abf1a2e57553ed20be1b7e55d9e2e3d1561e2956c2c5a72e69947e14733b15c1"
      }
     }
    ],
@@ -7078,7 +7093,7 @@
      "date": "2000-02-11",
      "idObj": 4109,
      "text": "dvpdf/auto/2000-012-0.txt",
-     "textSha256": "397441054f72b60c7b0016becdd7ba088c399d1659e75ce4dbfe9cb71bb764ee"
+     "textSha256": "130c3467275951040527c8004f4714eea89008422324156d9642c5a7b7fab859"
     }
    },
    "amendments": [
@@ -7114,7 +7129,7 @@
      "date": "2000-04-07",
      "idObj": 4147,
      "text": "dvpdf/auto/2000-029-1.txt",
-     "textSha256": "7f30cdf3b40779fa6195a1640480afc71ed53f0fe8e02b3b6cec17b629ceb708",
+     "textSha256": "5fbd1dc24e3e315f3015f46b88f818e288766fcbd7ae09115d2bf129dd17358d",
      "order": "columns"
     }
    },
@@ -7144,7 +7159,7 @@
       "date": "2002-09-25",
       "idObj": 3863,
       "text": "dvpdf/auto/2002-091-0.txt",
-      "textSha256": "49ec7e224952f930672ba1f10d530682f2ade852b2a45d4d2719624eacc2b890"
+      "textSha256": "abf1a2e57553ed20be1b7e55d9e2e3d1561e2956c2c5a72e69947e14733b15c1"
      }
     }
    ],
@@ -7208,7 +7223,7 @@
      "date": "2000-04-25",
      "idObj": 4196,
      "text": "dvpdf/auto/2000-034-3.txt",
-     "textSha256": "95e2f9ebca05ada01ebb258299ef8e231a608bf03c2758c0e8dd57691da8c33a"
+     "textSha256": "9a9bedc1f8340d8a8db7ac9c86e4ae6941f662957e589e3435a496de67fceeb6"
     }
    },
    "amendments": [
@@ -7223,7 +7238,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -7258,7 +7273,7 @@
      "date": "2000-07-07",
      "idObj": 4288,
      "text": "dvpdf/auto/2000-055-0.txt",
-     "textSha256": "dffe29fb0a0f484bc22cf0f10b500133f1e4603b9b2cf35392526effbb4a9ce5"
+     "textSha256": "d63ceb922856e145eaebc44ba5efb47ea8e1bbbe23daac7f43a0fcd1b93b331e"
     }
    },
    "amendments": [
@@ -7288,7 +7303,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     }
    ],
@@ -7309,7 +7324,7 @@
      "date": "2000-08-04",
      "idObj": 4311,
      "text": "dvpdf/auto/2000-064-0.txt",
-     "textSha256": "9423126ddace60bcd1c47f43f362f0671116b705ff3303843ae0cbba06ec169c",
+     "textSha256": "1a3699e78f145c698bc4b9f29a821bb05ad507669ffe8fe7442ebafb4ac87016",
      "order": "columns"
     }
    },
@@ -7325,7 +7340,7 @@
       "date": "2001-12-29",
       "idObj": 3995,
       "text": "dvpdf/auto/2001-112-2.txt",
-      "textSha256": "62d7307c7316d5e279715d564143d2bc003b3fbfe5620b63b0a09ef0f1427884"
+      "textSha256": "b2457350a41fdb3da733eec094eec5588ef6b9025db4896fb1730a2f41aa4a65"
      }
     },
     {
@@ -7339,7 +7354,7 @@
       "date": "2002-04-30",
       "idObj": 3591,
       "text": "dvpdf/auto/2002-045-1.txt",
-      "textSha256": "3f03da2503dcefed185a3724d281af7084bfcd6ce4a538865ff813600ea7f3cf"
+      "textSha256": "f91e2987b55497fffe4e5bf7409f6357d44229883984a2afa8d18dd0fc138878"
      }
     },
     {
@@ -7411,8 +7426,7 @@
       "date": "2001-03-20",
       "idObj": 3755,
       "text": "dvpdf/auto/2001-026-3.txt",
-      "textSha256": "3c81067994ee48bf5787717c97663a0b2fa97349aa21407e1a8b762d78247dec",
-      "ocr": true
+      "textSha256": "32da9ea85e067a9a410979642ddbd5bb2c6dedab4e9f8513d41a99b382d02ce9"
      }
     },
     {
@@ -7462,7 +7476,7 @@
      "date": "2000-10-06",
      "idObj": 4349,
      "text": "dvpdf/auto/2000-081-1.txt",
-     "textSha256": "426ed00f57b42af939f2f8c611fa6b5662271c26768b02a5921de3531e269bc9"
+     "textSha256": "5d666a9968b363d0ed408736dbf759f61596e18b013c0ac7fc521c3d32b31f78"
     }
    },
    "amendments": [
@@ -7477,8 +7491,7 @@
       "date": "2001-04-24",
       "idObj": 3770,
       "text": "dvpdf/auto/2001-041-2.txt",
-      "textSha256": "79f3bdcfb78bd52b179cc0fbe6c2cb027973d3bcf25182f1334b3629188e93d2",
-      "ocr": true
+      "textSha256": "41a5f66150bd96475d55c28dc3ddd803a90cda0996c0cfc2fde770eba78be85f"
      }
     },
     {
@@ -7492,8 +7505,7 @@
       "date": "2001-11-16",
       "idObj": 3892,
       "text": "dvpdf/auto/2001-098-0.txt",
-      "textSha256": "8fdc4857b95cbb756afad4a698bd29087f597dbce22233408492732c9069b080",
-      "ocr": true
+      "textSha256": "a9778e55ea5065d53d679e5170ea3d377f973c66af5d101b0d6e4f9f6441ddfd"
      }
     },
     {
@@ -7521,7 +7533,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-2.txt",
-      "textSha256": "e64264ee816584be1befa27c39e1909d8c540593b57ec8ec988280a6d6c56869"
+      "textSha256": "92cdbecdb4768199f63580caed20ff4931999af547c26ec975ac00e97751672d"
      }
     }
    ],
@@ -7542,7 +7554,7 @@
      "date": "2000-11-28",
      "idObj": 4431,
      "text": "dvpdf/auto/2000-097-0.txt",
-     "textSha256": "5c4d066a4d9c0d5a9be5f2297800f1dbdb4e0a19fb264d4bd29f9abd70511961"
+     "textSha256": "a82c98ed9d4e791f9b4408b1ef761f69fbc1b7119081d9010eda7ee2ac394d59"
     }
    },
    "amendments": [
@@ -7614,8 +7626,7 @@
      "date": "2001-02-09",
      "idObj": 3733,
      "text": "dvpdf/auto/2001-012-0.txt",
-     "textSha256": "23d4a72ee9f43b42d3e45ab35e907ec6b7cc239c4c1b31cb9d6f6f537ff8a1da",
-     "ocr": true
+     "textSha256": "0dcc6fe7d2fc4dc5d0750871d6692b86ac92154236035e8647f4b7b7466002e5"
     }
    },
    "amendments": [],
@@ -7636,8 +7647,7 @@
      "date": "2001-04-06",
      "idObj": 3763,
      "text": "dvpdf/auto/2001-034-0.txt",
-     "textSha256": "0d05d3b022e8a6e0bc8b8862b27b302f28db810ee1fc3fa21dda34ad7842f6e4",
-     "ocr": true
+     "textSha256": "2604db4ed38ef4d01699305b233149ce2d1b0c9df97813290e6bc4366c4b4caf"
     }
    },
    "amendments": [
@@ -7652,7 +7662,7 @@
       "date": "2001-12-29",
       "idObj": 3995,
       "text": "dvpdf/auto/2001-112-1.txt",
-      "textSha256": "4be8900c49e1fd8c587e2256d0ea7e9fa6fadb55352244f961f1927f341ae2b1"
+      "textSha256": "b7a38dc1a979a10822fd9f5359599c05caf43a14790e82a4b114c5906da2f653"
      }
     }
    ],
@@ -7672,9 +7682,9 @@
      "number": 34,
      "date": "2001-04-06",
      "idObj": 3763,
-     "text": "dvpdf/auto/2001-034-2-2.txt",
-     "textSha256": "2133d84cdca0f196cda6eb272ddc592af508671f4c8d855c7049fbf31a0c0a06",
-     "ocr": true
+     "text": "dvpdf/auto/2001-034-2.txt",
+     "textSha256": "0f0825ffd247b052747af28fd073eca157a6f14c996381ac2ab508f10e85e3f0",
+     "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
     }
    },
    "amendments": [
@@ -7689,8 +7699,7 @@
       "date": "2001-12-14",
       "idObj": 3948,
       "text": "dvpdf/auto/2001-108-0.txt",
-      "textSha256": "53eab3965abc942f01ac192c9ec95d518cb3c99f527cf527240bccb631c88852",
-      "ocr": true
+      "textSha256": "84fdbf4541a8e64179d7c431ad24702690596954709035601b1130a59bf05733"
      }
     }
    ],
@@ -7710,9 +7719,8 @@
      "number": 41,
      "date": "2001-04-24",
      "idObj": 3770,
-     "text": "dvpdf/auto/2001-041-2-2.txt",
-     "textSha256": "905e9e5a14ce2b07319c6f24909e7dd594edec105a7e9ebcc36ac6973d0d852a",
-     "ocr": true
+     "text": "dvpdf/auto/2001-041-2.txt",
+     "textSha256": "41a5f66150bd96475d55c28dc3ddd803a90cda0996c0cfc2fde770eba78be85f"
     }
    },
    "amendments": [
@@ -7727,7 +7735,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-0.txt",
-      "textSha256": "3870de362069da4514a78d5a39a5bb0cbb69fb8bc1dd2f56c0f6433d65b73699"
+      "textSha256": "6e7f5fad9be94acc2c04437ca6f1f96c382bd7c0438b5f3bb91abba7741da63c"
      }
     }
    ],
@@ -7747,9 +7755,9 @@
      "number": 41,
      "date": "2001-04-24",
      "idObj": 3770,
-     "text": "dvpdf/auto/2001-041-15.txt",
-     "textSha256": "3c76106621b69406dd49918afea535504893d09938d60d1380a711457fc4f85a",
-     "ocr": true
+     "text": "dvpdf/auto/2001-041-16.txt",
+     "textSha256": "e9ff6a33bb0442fa84410e5fc4b6710197ef1e31c4b985103407183a7ed10d22",
+     "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
     }
    },
    "amendments": [],
@@ -7769,9 +7777,8 @@
      "number": 42,
      "date": "2001-04-27",
      "idObj": 3771,
-     "text": "dvpdf/auto/2001-042-8.txt",
-     "textSha256": "ab73b73aef67b3ca838719d79dc84d8052625d46b6d41b67b4f7735be0ae5ea2",
-     "ocr": true
+     "text": "dvpdf/auto/2001-042-8a.txt",
+     "textSha256": "ab4310a5fbc5cf7a9dafc2e958fca202845b5fb8d53ad9c795960cd5009ff359"
     }
    },
    "amendments": [
@@ -7821,7 +7828,7 @@
      "date": "2001-12-29",
      "idObj": 3995,
      "text": "dvpdf/auto/2001-112-0.txt",
-     "textSha256": "d309a264c0bb4c514e8ad2f30c72b94663359f1896f51e2fcaac7649576cbfa1"
+     "textSha256": "9c775c1cf22dc69832309757fe5e83e455c64844f955d9a82c5e6e6ca9febf45"
     }
    },
    "amendments": [
@@ -7836,7 +7843,7 @@
       "date": "2002-05-31",
       "idObj": 3600,
       "text": "dvpdf/auto/2002-054-0.txt",
-      "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+      "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
     },
     {
@@ -7850,7 +7857,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-4.txt",
-      "textSha256": "6e189e4d82cad5930c92b44ce0a631f1c56d3a24cb436c253c3d3e8bec779ee8"
+      "textSha256": "7277bfa25df3a1e44f530681c58c6108fd1b1699af8a25fdf15b9a2caf11eb10"
      }
     }
    ],
@@ -7945,7 +7952,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-4.txt",
-      "textSha256": "6e189e4d82cad5930c92b44ce0a631f1c56d3a24cb436c253c3d3e8bec779ee8"
+      "textSha256": "7277bfa25df3a1e44f530681c58c6108fd1b1699af8a25fdf15b9a2caf11eb10"
      }
     }
    ],
@@ -8008,7 +8015,7 @@
      "date": "2002-05-10",
      "idObj": 3594,
      "text": "dvpdf/auto/2002-047-5.txt",
-     "textSha256": "64829d2c0417f84e97493d6c3f090b88f5cdcb17182e6ba0d36e3888dc2e5fd2"
+     "textSha256": "5965c634b21cb18abe2271ec4a3ed1489ffda25a2e855c2335a61bc59b1a0b14"
     }
    },
    "amendments": [],
@@ -8029,7 +8036,7 @@
      "date": "2002-05-31",
      "idObj": 3600,
      "text": "dvpdf/auto/2002-054-0.txt",
-     "textSha256": "66f1e0f6c80a49190aed836c7320b1fa7d04df7d8f7ec1fa0afe9f5ae81b2203"
+     "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
     }
    },
    "amendments": [],
@@ -8050,7 +8057,7 @@
      "date": "2002-06-28",
      "idObj": 3609,
      "text": "dvpdf/auto/2002-063-0.txt",
-     "textSha256": "a9f5c220a63e70e0a33c49060f9a3e612e604d21385c435583fa52420efc62ea"
+     "textSha256": "9496ea67b352957cc448cd1414123966579d4c2f2c8be5fe66005534de575d48"
     }
    },
    "amendments": [
@@ -8065,7 +8072,7 @@
       "date": "2002-12-29",
       "idObj": 3991,
       "text": "dvpdf/auto/2002-120-0.txt",
-      "textSha256": "3870de362069da4514a78d5a39a5bb0cbb69fb8bc1dd2f56c0f6433d65b73699"
+      "textSha256": "6e7f5fad9be94acc2c04437ca6f1f96c382bd7c0438b5f3bb91abba7741da63c"
      }
     }
    ],
@@ -8151,7 +8158,566 @@
      "date": "2002-12-29",
      "idObj": 3991,
      "text": "dvpdf/auto/2002-120-2.txt",
-     "textSha256": "e64264ee816584be1befa27c39e1909d8c540593b57ec8ec988280a6d6c56869"
+     "textSha256": "92cdbecdb4768199f63580caed20ff4931999af547c26ec975ac00e97751672d"
+    }
+   },
+   "amendments": [],
+   "unresolved": [],
+   "problems": {}
+  },
+  "1997-62:закон за герб на република българия": {
+   "id": "1997-62:закон за герб на република българия",
+   "title": "Закон за герб на Република България",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 191101,
+     "sha256": "f740ad65b6b4f1a30acfecbfc716af419f35cc1d2bccf0c989855bc81761c705",
+     "year": 1997,
+     "number": 62,
+     "date": "1997-08-05",
+     "idObj": 5036,
+     "text": "dvpdf/auto/1997-062-5.txt",
+     "textSha256": "133761a2066848938d5d5a62193b3422b42654aa4f6729db3c9c82afc5d5b009",
+     "denominate": true
+    }
+   },
+   "amendments": [],
+   "unresolved": [],
+   "problems": {}
+  },
+  "2000-37:закон за обявяване на комунистическия режим в българия за престъпен": {
+   "id": "2000-37:закон за обявяване на комунистическия режим в българия за престъпен",
+   "title": "Закон за обявяване на комунистическия режим в България за престъпен",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 151094,
+     "sha256": "9897579236c70b4fa52673b8831789a666de7db0d8755e453f32c002d4079d30",
+     "year": 2000,
+     "number": 37,
+     "date": "2000-05-05",
+     "idObj": 4199,
+     "text": "dvpdf/auto/2000-037-0.txt",
+     "textSha256": "572c14a0da3560dbd0490b4f83e7866d9b1f251d6661b2f5a9b5c4a22d2ae502"
+    }
+   },
+   "amendments": [],
+   "unresolved": [],
+   "problems": {}
+  },
+  "1957-91:закон за лихвите върху данъци, такси и други подобни държавни вземания": {
+   "id": "1957-91:закон за лихвите върху данъци, такси и други подобни държавни вземания",
+   "title": "Закон за лихвите върху данъци, такси и други подобни държавни вземания",
+   "status": "partial",
+   "reason": "promulgated in ДВ бр. 91/1957, before the oldest issue dv.parliament.bg offers (1989)",
+   "amendments": [
+    {
+     "short": "ЗИД на ЗЛВДТДПДВ",
+     "act": "Закон за изменение и допълнение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
+     "pdf": {
+      "idFileAtt": 254415,
+      "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+      "year": 1991,
+      "number": 21,
+      "date": "1991-03-15",
+      "idObj": 6678,
+      "text": "dvpdf/auto/1991-021-2.txt",
+      "textSha256": "7679990620f7371c2688c3638e4bf73d2fb490fe2741621dc67666bf0d38d451",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ЗИД на ЗЛВДТДПДВ",
+     "act": "Закон за изменение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
+     "pdf": {
+      "idFileAtt": 189979,
+      "sha256": "bb9194bb24dcea4899841bf84e96ab1dd427896b106c32eae384b2c02e698bef",
+      "year": 1997,
+      "number": 51,
+      "date": "1997-06-27",
+      "idObj": 4936,
+      "text": "dvpdf/auto/1997-051-3.txt",
+      "textSha256": "4fed374614c717a37c8783013dfdeec8c9106a38767fa9c78aa1ce5a0f8f5588",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ЗИД на ЗКПО",
+     "act": "Закон за изменение и допълнение на Закона за корпоративното подоходно облагане",
+     "pdf": {
+      "idFileAtt": 204243,
+      "sha256": "0910f4f9c42d631740e7b78d7b577092777804bac7a2ddce95edb9f24f61725c",
+      "year": 1998,
+      "number": 153,
+      "date": "1998-12-23",
+      "idObj": 5485,
+      "text": "dvpdf/auto/1998-153-2.txt",
+      "textSha256": "1e5a53bd1456fdb1a509d95eac0d36f86807c5dbb8a41f8605fce7d260f21868",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ДПК",
+     "act": "Данъчният процесуален кодекс",
+     "pdf": {
+      "idFileAtt": 205738,
+      "sha256": "547d881e4b2c6b5be73f8e6c98065cddf22c67b2731e92c9898db0c1f32d3e06",
+      "year": 1999,
+      "number": 103,
+      "date": "1999-11-30",
+      "idObj": 5606,
+      "text": "dvpdf/auto/1999-103-0.txt",
+      "textSha256": "5d20e5e902750e7798c3561c75886453d74094d6f343dd6571234f77ea2b35e7",
+      "order": "columns"
+     }
+    }
+   ],
+   "unresolved": [
+    [
+     38,
+     1989
+    ]
+   ],
+   "problems": {
+    "1989-38": [
+     "no act amends it; acts: Законът за изменение и допълнение на Закона за задграничните паспорти; Законът за събиране на държавните вземания; Законът за изменение и > допълнение на Закона за собствеността; Законът за утвърждаване на нормативните укази, издадени от Държавния съвет на Народна република България за времето от 19 декември 1988 г; Решението за промени в състава на Върховния съд на Народна република България"
+    ]
+   }
+  },
+  "1978-55:закон за жилищностроителните кооперации": {
+   "id": "1978-55:закон за жилищностроителните кооперации",
+   "title": "Закон за жилищностроителните кооперации",
+   "status": "partial",
+   "reason": "promulgated in ДВ бр. 55/1978, before the oldest issue dv.parliament.bg offers (1989)",
+   "amendments": [
+    {
+     "short": "ЗИД на ЗЖК",
+     "act": "Закон за изменение и допълнение на Закона за жилищностроителните кооперации",
+     "pdf": {
+      "idFileAtt": 269473,
+      "sha256": "24fc24643c8daa41fee27dea15d9b2a446fae5ace355ce9744da42aef5f85ea1",
+      "year": 1992,
+      "number": 60,
+      "date": "1992-07-24",
+      "idObj": 7180,
+      "text": "dvpdf/auto/1992-060-6.txt",
+      "textSha256": "81d0db1b84951b56dd972ef53c9974b626f447791bfec1d7ee787a1c4d791856",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ЗН",
+     "act": "Закон за нотариусите",
+     "pdf": {
+      "idFileAtt": 205521,
+      "sha256": "58486bab5904a9900b723780e4c7845deb8b02660358aa8f5f87002f9dd1664b",
+      "year": 1996,
+      "number": 104,
+      "date": "1996-12-06",
+      "idObj": 5598,
+      "text": "dvpdf/auto/1996-104-0.txt",
+      "textSha256": "79a3013a1966e3896cca33a723dd78d7bc8dd0ac90b93bcd056ad5344c372599",
+      "denominate": true
+     }
+    }
+   ],
+   "unresolved": [
+    [
+     46,
+     1989
+    ],
+    [
+     21,
+     1990
+    ]
+   ],
+   "problems": {
+    "1989-46": [
+     "no act amends it; acts: "
+    ],
+    "1990-21": [
+     "no act amends it; acts: Законът за изменение на Кодекса на труда (Обн., ДВ, бр. 26 и 27 от 1986 г.; доп., бр. 6 от 1988 г.); Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36; Законът за уреждане на колективните трудови спорове"
+    ]
+   }
+  },
+  "1991-1:закон за амнистия и връщане на отнети имущества": {
+   "id": "1991-1:закон за амнистия и връщане на отнети имущества",
+   "title": "Закон за амнистия и връщане на отнети имущества",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 249896,
+     "sha256": "a9167c9f18fae8a1c86dbebeedeec4a09504dcf5b33a3e54716f888dd2f9a0d7",
+     "year": 1991,
+     "number": 1,
+     "date": "1991-01-04",
+     "idObj": 6504,
+     "text": "dvpdf/auto/1991-001-4.txt",
+     "textSha256": "e0e90e805a405b7100931460fe9f34a29067fc92fe9f861f9cd32983030aa9af",
+     "denominate": true,
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "Поправка ЗАВОИ",
+     "act": "Поправка в Закона за амнистия и връщане на отнети имущества (ДВ, бр. 1 от 1991 г.)",
+     "pdf": {
+      "idFileAtt": 254415,
+      "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+      "year": 1991,
+      "number": 21,
+      "date": "1991-03-15",
+      "idObj": 6678,
+      "text": "dvpdf/auto/1991-021-4.txt",
+      "textSha256": "8c45f149032ab3e58be111bac3b33cdcc730f42ce21423da127cbfb6cac62a87",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ЗИД на ЗАВОИ",
+     "act": "Закон за изменение на Закона за амнистия и връщане на отнети имущества",
+     "pdf": {
+      "idFileAtt": 191101,
+      "sha256": "f740ad65b6b4f1a30acfecbfc716af419f35cc1d2bccf0c989855bc81761c705",
+      "year": 1997,
+      "number": 62,
+      "date": "1997-08-05",
+      "idObj": 5036,
+      "text": "dvpdf/auto/1997-062-2.txt",
+      "textSha256": "cb35fb36e2932cbec4560b2aed7ffc8d15fda21d07a14fedf16e5b14b3050c8b",
+      "denominate": true
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {
+    "1991-21/1": [
+     "the act runs into the next УКАЗ",
+     "the chair's line not found"
+    ]
+   }
+  },
+  "1991-105:закон за възстановяване собствеността върху някои магазини, работилници, складове и ателиета": {
+   "id": "1991-105:закон за възстановяване собствеността върху някои магазини, работилници, складове и ателиета",
+   "title": "Закон за възстановяване собствеността върху някои магазини, работилници, складове и ателиета",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 288762,
+     "sha256": "bd7351405cfd8118572d243e329f21c537de6a66a7ef0807df2aa409f09ca738",
+     "year": 1991,
+     "number": 105,
+     "date": "1991-12-19",
+     "idObj": 7705,
+     "text": "dvpdf/auto/1991-105-4.txt",
+     "textSha256": "7bd9849a0c8155891b3bcd88c8ab60b67449857e7907a7b359ce5881d9eea4d1",
+     "denominate": true,
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [],
+   "unresolved": [],
+   "problems": {}
+  },
+  "1992-15:закон за възстановяване собствеността върху някои отчуждени имоти по закона за териториално и селищно устройство, закона за плановото изграждане на населените места, закона за благоустройство на населените места, закона за държавните имоти и закона за собствеността": {
+   "id": "1992-15:закон за възстановяване собствеността върху някои отчуждени имоти по закона за териториално и селищно устройство, закона за плановото изграждане на населените места, закона за благоустройство на населените места, закона за държавните имоти и закона за собствеността",
+   "title": "Закон за възстановяване собствеността върху някои отчуждени имоти по Закона за териториално и селищно устройство, Закона за плановото изграждане на населените места, Закона за благоустройство на населените места, Закона за държавните имоти и Закона за собствеността",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 242673,
+     "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
+     "year": 1992,
+     "number": 15,
+     "date": "1992-02-21",
+     "idObj": 6288,
+     "text": "dvpdf/auto/1992-015-3.txt",
+     "textSha256": "f2a7945e868c898a2588cb9124da15bf8d02d352c21bf5001cc7595f33fc5a44",
+     "denominate": true,
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "ЗОСОИ",
+     "act": "Закон за обезщетяване на собственици на одържавени имоти",
+     "pdf": {
+      "idFileAtt": 205374,
+      "sha256": "9877f850771bb65a7f33d3f686749baa03cde3ca8e84fd0ed8eedc253fff19a9",
+      "year": 1997,
+      "number": 107,
+      "date": "1997-11-18",
+      "idObj": 5583,
+      "text": "dvpdf/auto/1997-107-0.txt",
+      "textSha256": "e9fd18e251a48df437d340c5d7bf8ff5a6d1d95cb706aaf4f0292edad59ce8b7",
+      "denominate": true
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {}
+  },
+  "1992-66:закон за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в република турция и други страни през периода май – септември 1989 г.": {
+   "id": "1992-66:закон за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в република турция и други страни през периода май – септември 1989 г.",
+   "title": "Закон за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в Република Турция и други страни през периода май – септември 1989 г.",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 269823,
+     "sha256": "7153b5c39a54ef9da150a104c7bddc73132b346ef8a207be8bf0047817dbdae6",
+     "year": 1992,
+     "number": 66,
+     "date": "1992-08-14",
+     "idObj": 7198,
+     "text": "dvpdf/auto/1992-066-4.txt",
+     "textSha256": "4d8f2db3c1c7fd199b20b36b3ee81b87e3e52e7ee53fcb13d3d27176198581e2",
+     "denominate": true,
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "Решение № 18 на КС",
+     "act": "Решение № 18 от 14 декември 1992 г. по конституционно дело № 24 от 1992 г.",
+     "ks": true,
+     "pdf": {
+      "idFileAtt": 285675,
+      "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+      "year": 1992,
+      "number": 102,
+      "date": "1992-12-18",
+      "idObj": 7684,
+      "text": "dvpdf/auto/1992-102-1.txt",
+      "textSha256": "964e9633bc897c65e156ffe6237cc5835f457ac5c911519fb7146db128929077",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ЗОС",
+     "act": "Закон за общинската собственост",
+     "pdf": {
+      "idFileAtt": 191201,
+      "sha256": "a9dde74f3bb268a435b6d90d8ee4f8e27057da4c84b19548f11112365d8a2edf",
+      "year": 1996,
+      "number": 44,
+      "date": "1996-05-21",
+      "idObj": 5055,
+      "text": "dvpdf/auto/1996-044-2.txt",
+      "textSha256": "cf88a374638a271fe8c454b23452b8ed39d8f3b715d5e9332172583823935349",
+      "denominate": true
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {}
+  },
+  "1993-110:закон за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.": {
+   "id": "1993-110:закон за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
+   "title": "Закон за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 248805,
+     "sha256": "f1ad9eabef52cfeddbc459b18e43a6df9f7998897ad8f260bd8fb59ed9fef6f7",
+     "year": 1993,
+     "number": 110,
+     "date": "1993-12-30",
+     "idObj": 6474,
+     "text": "dvpdf/auto/1993-110-1.txt",
+     "textSha256": "46853aa1aba95be2a15cbf9d0e66db0decb466fce84807ce4796b016d8c28887",
+     "denominate": true,
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "ЗЗРСИИ",
+     "act": "Закон за защита, рехабилитация и социална интеграция на инвалидите",
+     "pdf": {
+      "idFileAtt": 204493,
+      "sha256": "c0a51311391ea3fc643ee63cbac046e3498ce1bb6325955587edc40c980c07bb",
+      "year": 1995,
+      "number": 112,
+      "date": "1995-12-27",
+      "idObj": 5530,
+      "text": "dvpdf/auto/1995-112-2.txt",
+      "textSha256": "3d707066c2326fec767a784bffdd873382254fabbdb7e32b77b9aefef685288e",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ЗИД на ЗУНКДДГ",
+     "act": "Закон за изменение на Закона за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
+     "pdf": {
+      "idFileAtt": 190036,
+      "sha256": "2faccfed851ebae0155423d3c086986f61b69d70d6938ec3df688d464f3e164c",
+      "year": 1997,
+      "number": 55,
+      "date": "1997-07-11",
+      "idObj": 4940,
+      "text": "dvpdf/auto/1997-055-0.txt",
+      "textSha256": "ce0aede7ac559bcdbd94572566371407d4a374d76fc16c35bdbfcd12c971e326",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ЗИД на ЗППДОП",
+     "act": "Закон за изменение и допълнение на Закона за преобразуване и приватизация на държавни и общински предприятия",
+     "pdf": {
+      "idFileAtt": 173560,
+      "sha256": "361f446db55b5184d46e88006931eb7bf1e4dc46f69906eca9d986c0077dd828",
+      "year": 1999,
+      "number": 12,
+      "date": "1999-02-12",
+      "idObj": 4642,
+      "text": "dvpdf/auto/1999-012-0.txt",
+      "textSha256": "6001fc8491b440d4a5f19e765e1a570868038d41ee4aabbb38ba22df522a59b1",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ЗИД на ЗУНКДДГ",
+     "act": "Закон за допълнение на Закона за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
+     "pdf": {
+      "idFileAtt": 201555,
+      "sha256": "955c3f95fb9c99b137bdcbc83c70f4436c3d46c9fbe38301b26b550dd2f8a99c",
+      "year": 1999,
+      "number": 90,
+      "date": "1999-10-15",
+      "idObj": 5372,
+      "text": "dvpdf/auto/1999-090-8.txt",
+      "textSha256": "872e6c55ffd2afab519159a407cb84ed9974f9b649fcfb44c1d01d066a7ef4ac"
+     }
+    },
+    {
+     "short": "ДПК",
+     "act": "Данъчният процесуален кодекс",
+     "pdf": {
+      "idFileAtt": 205738,
+      "sha256": "547d881e4b2c6b5be73f8e6c98065cddf22c67b2731e92c9898db0c1f32d3e06",
+      "year": 1999,
+      "number": 103,
+      "date": "1999-11-30",
+      "idObj": 5606,
+      "text": "dvpdf/auto/1999-103-0.txt",
+      "textSha256": "5d20e5e902750e7798c3561c75886453d74094d6f343dd6571234f77ea2b35e7",
+      "order": "columns"
+     }
+    },
+    {
+     "short": "ЗИД на ЗОДФЛ",
+     "act": "Закон за изменение и допълнение на Закона за облагане доходите на физическите лица",
+     "pdf": {
+      "idFileAtt": 204313,
+      "sha256": "83e8f5141f41aaf0da33de558fcd936d51132467c8375d52427bbb6c0f1923a3",
+      "year": 1999,
+      "number": 111,
+      "date": "1999-12-21",
+      "idObj": 5490,
+      "text": "dvpdf/auto/1999-111-0.txt",
+      "textSha256": "42fce93d5a2d99ca3991e7daba3a8f9bb64e0500f1f1a93aadd8ab76904d8f3b"
+     }
+    },
+    {
+     "short": "ЗДБРБГ",
+     "act": "Закон за държавния бюджет на Република България за 2000 г.",
+     "pdf": {
+      "idFileAtt": 148448,
+      "sha256": "2b09f3a593ddf5d94a42fdedab270ab79ca899187e05224273be7c31b9d21850",
+      "year": 2000,
+      "number": 1,
+      "date": "2000-01-04",
+      "idObj": 4097,
+      "text": "dvpdf/auto/2000-001-0.txt",
+      "textSha256": "dc5a424183bd5454fade75dc450efa76152b27ee5660e629bf462f83b59d2291"
+     }
+    },
+    {
+     "short": "ЗДВФК",
+     "act": "Закон за държавния вътрешен финансов контрол",
+     "pdf": {
+      "idFileAtt": 162431,
+      "sha256": "a9db9642d2827bfd947e5df9be898403af068cb0dfea964a18f9c89ab4ed1d55",
+      "year": 2000,
+      "number": 92,
+      "date": "2000-11-10",
+      "idObj": 4381,
+      "text": "dvpdf/auto/2000-092-0.txt",
+      "textSha256": "67da5df16fd9616c28e0ff7444750d14d43f7301d827b24891e46d101e806304"
+     }
+    },
+    {
+     "short": "ЗПСКП",
+     "act": "Закон за приватизация и следприватизационен контрол, повторно",
+     "pdf": {
+      "idFileAtt": 130977,
+      "sha256": "8009034c418b4f8d147a7e7312290df28c7a0846c08ea34085dd3fc5887eaa87",
+      "year": 2002,
+      "number": 28,
+      "date": "2002-03-19",
+      "idObj": 3574,
+      "text": "dvpdf/auto/2002-028-1.txt",
+      "textSha256": "73aa2cdda7921649fedde2e761dae66f19ffede6176ea6287e6620af69da254d"
+     }
+    },
+    {
+     "short": "ЗИД на ЗСДВ",
+     "act": "Закон за изменение и допълнение на Закона за събиране на държавните вземания",
+     "pdf": {
+      "idFileAtt": 131187,
+      "sha256": "2e11973b1a8dfe97ed01845bf1081ff8caac0c159c6a7cb8b042c3a1b0426466",
+      "year": 2002,
+      "number": 46,
+      "date": "2002-05-07",
+      "idObj": 3592,
+      "text": "dvpdf/auto/2002-046-1.txt",
+      "textSha256": "0a6861efe8385fb4498ca93806d874221b45e4b6944492c51770777e7613ce24"
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {}
+  },
+  "1991-21:закон за уреждане на стари задължения по банкови кредити": {
+   "id": "1991-21:закон за уреждане на стари задължения по банкови кредити",
+   "title": "Закон за уреждане на стари задължения по банкови кредити",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 254415,
+     "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+     "year": 1991,
+     "number": 21,
+     "date": "1991-03-15",
+     "idObj": 6678,
+     "text": "dvpdf/auto/1991-021-3.txt",
+     "textSha256": "bba3de909a5f80754a4290efba36e86a2bcd799052019c2641f7061c92ca6289",
+     "denominate": true,
+     "ocr": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
     }
    },
    "amendments": [],
@@ -8171,15 +8737,15 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за изменение на Закона за статистиката",
-    "Законът за изменение и допълнение на Закона за жилищностроителните кооперации",
-    "Законът за изменение и допълнение на Закона за наследството",
     "Законът за изменение и допълнение на Указ Ж 56 за стопанската дейност",
     "Законът за ратифициране на Договора за предаване между Република България и Италианската република",
-    "Законът за ратифициране на Конвенцията на Организацията на обединените нации за борба срещу незаконния трафик ка упойващи вещества и психотропни субстанции"
+    "Законът за ратифициране на Конвенцията на Организацията на обединените нации за борба срещу незаконния трафик ка упойващи вещества и психотропни субстанции",
+    "Законът за изменение и допълнение на Закона за жилищностроителните кооперации",
+    "Законът за изменение и допълнение на Закона за наследството"
    ]
   },
   "1996-21": {
@@ -8287,12 +8853,12 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
-    "Законът за уреждане на колективните трудовн спорове",
     "Законът за изменение на Кодекса на труда (Обн., ДВ, бр. 26 и 27 от 1986 г.; доп., бр. 6 от 1988 г.)",
-    "Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36"
+    "Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36",
+    "Законът за уреждане на колективните трудови спорове"
    ]
   },
   "1991-55": {
@@ -8674,21 +9240,21 @@
    "id_obj": 3770,
    "id_file_att": 136117,
    "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
-   "letters": 2459,
-   "cyrillic": 0.1,
-   "text_layer": false,
-   "ocr": true,
-   "hand": false,
+   "letters": 623919,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за изменение на Закона за устройство на територията",
     "Законът за изменение и допълнение на Закона за българското гражданство",
     "Законът за икономически и социален съвет",
-    "Законът за ратифициране на Финансовото споразумение между правителството на Репу0лика България и Френската агенция за развитие",
-    "Законът за ратифициране на Финансовия договор между Република България и Европейската инвестиционна банка (проект „България - автомагистрала „Гракия“),приетот ХХХУШ Народно събрание на 10 април 2001 г",
+    "Законът за ратифициране на Финансовото споразумение между правителството на Република България и Френската агенция за развитие",
     "Законът за ратифициране на Заемното споразумение (проект „Реформа за повишаване благосъстоянието на децата“) между Република България и Международната банка за възстановяване и развитие",
-    "Законът за ратифициране на Договора за финансиране между Република България и Европейската инвестиционна банка (България - проект за пречистване на отпадъчни води в басейна на река Марица)",
-    "Законът за ратифициране на Меморандума за разбирателство между правителството на Република България и Върховното главно командване на Въоръжените сили на НАТО в Европа относно осигуряването от странатадомакин във връзка с провеждането на учението „Партньорство за мир“ - „Кооператив Кий 2001“",
+    "Законът за ратифициране на Финансовия договор между Република България и Европейската инвестиционна банка (проект „България—автомагистрала „Тракия“)",
+    "Законът за ратифициране на Договора за финансиране между Република България и Европейската инвестиционна банка (България—проект за пречистване на отпадъчни води в басейна на река Марица)",
+    "Законът за ратифициране на Меморандума за разбирателство между правителството на Република България и Върховното главно командване на Въоръжените сили на НАТО в Европа относно осигуряването от странатадомакин във връзка с провеждането на учението „Партньорство за мир“—“Кооператив Кий 2001“",
     "Законът за изменение и допълнение на Кодекса на търговското мореплаване",
     "Законът за изменение на Кодекса за задължително обществено осигуряване",
     "Законът за изменение и допълнение на Закона за лекарствата и аптеките в хуманната медицина",
@@ -8696,6 +9262,7 @@
     "Законът за изменение и допълнение на Закона за бюджета на държавното обществено осигуряване за 2001 г.",
     "Законът за допълнение на Наказателния кодекс",
     "Законът за ратифициране на Изменението на Споразумението за опазване на прилепите в Европа",
+    "Постановление № 100 от 13 април 2001 г. за приемане на Устройствен правилник на Изпълнителната агенция по почвените ресурси към министъра на земеделието и горите",
     "Законът за рибарството и аквакултурите"
    ]
   },
@@ -8744,15 +9311,15 @@
    "id_obj": 3763,
    "id_file_att": 136106,
    "sha256": "234881f67291f2c5363b4ac6040730704fa8977b6cd675c5457afc1ef86e13d0",
-   "letters": 9567,
-   "cyrillic": 0.266,
-   "text_layer": false,
-   "ocr": true,
-   "hand": false,
+   "letters": 560690,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за електронния документ и електронния подпис",
-    "Законът за изменение и допълнение на Закона за гражданското въздухоплаване, приетот ХХХУШ Народно събрание на 23 март 2001 г",
+    "Законът за изменение и допълнение на Закона за гражданското въздухоплаване",
     "Законът за сдружения за напояване"
    ]
   },
@@ -8858,7 +9425,7 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за изменение и допълнение на Закона за международния търговски арбитраж"
@@ -8891,16 +9458,16 @@
    "id_obj": 3767,
    "id_file_att": 136114,
    "sha256": "961e0417039a6f50110c146543fbdd98f624378200034a34ccd3dda48d2ab563",
-   "letters": 6365,
-   "cyrillic": 0.168,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 460780,
+   "cyrillic": 0.997,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
     "Законът за изменение и допълнение на Закона за международния търговски арбитраж",
-    "Законът за ратифициране на Договора за прехвърляне на права и задължения по Договора за заем, финансиране и проекти от 18 ноември 1998 г",
-    "Законът за ратифициране на Споразумението между правителството на Република Българияи правителството на Република Македония за предоставяне на оръжие и боеприпаси срещу заплащане и на вещево имущество - безвъзмездно"
+    "Законът за ратифициране на Договора за прехвърляне на права и задължения по Договора за заем, финансиране и проекти от 18 ноември 1998 г. между Кредитанщалт фюр Видерауфбау—Франкфурт на Майн, Република България, Българската народна банка и „Насърчителна банка“—АД—София",
+    "Законът за ратифициране на Споразумението между правителството на Република България и правителството на Република Македония за предоставяне на оръжие и боеприпаси срещу заплащане и на вещево имущество—безвъзмездно"
    ]
   },
   "2002-46": {
@@ -8948,7 +9515,7 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за данъчната администрация"
@@ -9049,14 +9616,14 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за изменение и допълнение на Закона за данък върху общия доход",
     "Законът за изменение на Указ Хе 1094 за духовното стимулиране в Народна република България",
-    "Законът за изменение на Закона за уреждане на колективните трудови спорове",
     "Законът за изменение на Кодекса на труда",
-    "Решението за продължаване срока за внасяне законопроект за структурата, съставянето и изпълнението на държавния бюджет, прието от Великото народно събрание на 26 март 1991 г"
+    "Решението за продължаване срока за внасяне законопроект за структурата, съставянето и изпълнението на държавния бюджет, прието от Великото народно събрание на 26 март 1991 г",
+    "Законът за изменение на Закона за уреждане на колективните трудови спорове"
    ]
   },
   "2000-57": {
@@ -9085,10 +9652,10 @@
    "id_obj": 3754,
    "id_file_att": 136081,
    "sha256": "af064ef675f517d5a87ae3bb5ef3471fc364df07b0cdde26aea9cfaf1befacee",
-   "letters": 879,
-   "cyrillic": 0.061,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 620936,
+   "cyrillic": 0.995,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -9132,9 +9699,11 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
-   "blocks": []
+   "blocks": [
+    "Поправка в Закона за собствеността и ползуването на земеделските земи (ДВ, бр. 17 от 1991 г.)"
+   ]
   },
   "1991-74": {
    "number": 74,
@@ -9147,11 +9716,11 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за Висшия съдебен съвет",
-    "Законът за изменение и допълнение на Закона за собствеността и ползуването ка земеделските земи"
+    "Законът за изменение и допълнение на Закона за собствеността и ползуването на земеделските земи"
    ]
   },
   "1992-18": {
@@ -9165,7 +9734,7 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за ратифициране на Договора между Република България и Федерална република Германия за приятелско сътрудничество и партньорство в Европа",
@@ -9638,12 +10207,12 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за Българската народна банка",
-    "Законът за политическа и гражданска реабилитация на репресирани лица",
-    "Решението за ратифициране на спогодба, прието от Великото народно събрание на 9 май 1991 г"
+    "Решението за ратифициране на спогодба, прието от Великото народно събрание на 9 май 1991 г",
+    "Законът за политическа и гражданска реабилитация на репресирани лица"
    ]
   },
   "1994-52": {
@@ -9674,10 +10243,10 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
-    "Закокът за Конституционен съд"
+    "Законът за Конституционен съд"
    ]
   },
   "2002-45": {
@@ -9709,7 +10278,7 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за местното самоуправление и местната администрация"
@@ -9776,7 +10345,7 @@
    "blocks": [
     "Законът за изменение на Закона за народната просвета",
     "Законът за ратифициране на Рамковия договор между Министерския съвет на Република България и „Сименс“—АД, Берлин и Мюнхен",
-    "Законът за изменение на Закона за ратифициране на Хагската спогодба за международна регистрация на промишлените образци от 6 ноември 1925 г. в редакцията є от 28 ноември 1960 г. и на Допълнителния акт от Стокхолм от 14 юли 1967 г.",
+    "Законът за изменение на Закона за ратифициране на Хагската спогодба за международна регистрация на промишлените образци от 6 ноември 1925 г. в редакцията ѝ от 28 ноември 1960 г. и на Допълнителния акт от Стокхолм от 14 юли 1967 г.",
     "Законът за ратифициране на ревизирания Устав на Фонда за социално развитие на Съвета на Европа",
     "Законът за изменение на Закона за местното самоуправление и местната администрация",
     "Законът за изменение и допълнение на Закона за държавна защита на влогове и сметки в търговски банки, за които Българската народна банка е поискала откриване на производство по несъстоятелност"
@@ -9902,10 +10471,10 @@
    "id_obj": 3718,
    "id_file_att": 135827,
    "sha256": "93a0868318344384b1f4e96b368b77bce288ffd3bfca935992f84464e80965c3",
-   "letters": 717,
-   "cyrillic": 0.047,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 546434,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -9945,14 +10514,14 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за избиране на президент и вицепрезидент на републиката",
-    "Законът за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
     "Законът за ратифициране на Кредитно споразумение",
     "Законът за ратифициране на Договор за заем за структурно преустройство",
-    "Законът за изменение и допълнение на Закона за местните данъци и такси"
+    "Законът за изменение и допълнение на Закона за местните данъци и такси",
+    "Законът за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове"
    ]
   },
   "1992-62": {
@@ -9984,7 +10553,7 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за изменение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове"
@@ -10001,10 +10570,11 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
-    "Законът заратифициране на Споразумението между Швейцарския Федерален Съвет и правителството на Република България за средносрочен заем"
+    "Законът заратифициране на Споразумението между Швейцарския Федерален Съвет и правителството на Република България за средносрочен заем",
+    "Поправка в Закона за изменение и допълнение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове (ДВ, бр. 62 от 1992 г.)"
    ]
   },
   "1993-90": {
@@ -10071,12 +10641,12 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
-    "Законът за Българската академия на науките",
     "Законът за отмяна на Закона за държавния арбитраж",
-    "Законът за изменение на Закона за отменяне на укази Ж 4 от 1974 г., Хе 606 от 1977 г. и Ж 3407 от 1984 г."
+    "Законът за изменение на Закона за отменяне на укази Ж 4 от 1974 г., Хе 606 от 1977 г. и Ж 3407 от 1984 г.",
+    "Законът за Българската академия на науките"
    ]
   },
   "1991-105": {
@@ -10093,9 +10663,9 @@
    "hand": true,
    "error": null,
    "blocks": [
-    "Законът за възстановяване собствеността върху някои магазини, работилници, складове и ателиета",
     "Законът за отмяна на Закона за другарските съдилища",
-    "Законът за имуществото на Българската комунистическа партия, Българския земеделски народен съюз, Отечествения фронт, Димитровския комунистически младежки съюз, Съюза на активните борци против фашизма и капитализма и Българските професионални съюзи"
+    "Законът за имуществото на Българската комунистическа партия, Българския земеделски народен съюз, Отечествения фронт, Димитровския комунистически младежки съюз, Съюза на активните борци против фашизма и капитализма и Българските професионални съюзи",
+    "Законът за възстановяване собствеността върху някои магазини, работилници, складове и ателиета"
    ]
   },
   "1992-15": {
@@ -10109,12 +10679,12 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
-    "Законът за възстановяванс собствеността върху одържавени недвижими имоти",
+    "Законът за ратифициране Конвенцията между правителството на Република България и правителството на Румъния за сътрудничество в областта на опазване на околната среда",
     "Законът за възстановяване собствеността върху някои отчуждени имоти по Закона за териториално и селищно устройство, Закона за плановото изграждане на населените места, Закона за благоустройство на населените места, Закона за държавните имоти и Закона за собствеността",
-    "Законът за ратифициране Конвенцията между правителството на Република България и правителството на Румъния за сътрудничество в областта на опазване на околната среда"
+    "Законът за възстановяване собствеността върху одържавени недвижими имоти"
    ]
   },
   "1995-20": {
@@ -10298,7 +10868,7 @@
    "cyrillic": 0.0,
    "text_layer": false,
    "ocr": true,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за патентите"
@@ -10599,14 +11169,14 @@
    "id_obj": 3993,
    "id_file_att": 142387,
    "sha256": "b53c937a29ce6cd6837b807eee51dbdd52469594ada20f19bc82cb84aded6592",
-   "letters": 3518,
-   "cyrillic": 0.078,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 721235,
+   "cyrillic": 0.995,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
-    "Законът за изменение и допълнение на Законаза облагане доходите на физическите лица",
+    "Законът за изменение и допълнение на Закона за облагане доходите на физическите лица",
     "Законът за бюджета на Националната здравноосигурителна каса за 2002 г.",
     "Законът за изменение и допълнение на Закона за корпоративното подоходно облагане",
     "Законът за изменение и допълнение на Закона за акцизите"
@@ -10848,16 +11418,17 @@
    "id_obj": 3891,
    "id_file_att": 139121,
    "sha256": "963f793bafb0e1c2eb8079278c39a529cc1d82b25cf507909857e9ed9510c80f",
-   "letters": 2340,
-   "cyrillic": 0.103,
-   "text_layer": false,
-   "ocr": true,
-   "hand": false,
+   "letters": 639690,
+   "cyrillic": 0.995,
+   "text_layer": true,
+   "ocr": false,
+   "hand": true,
    "error": null,
    "blocks": [
-    "Законът за ратифициране на Факултативния протокол към Конвенцията за правата на детето относно участието на деца във въоръжен конфликт и на факултативния протокол към Конвенцията за правата на детето относно търговията с деца, детска проституция и детска порнография",
+    "Законът за ратифициране на Факултативния протокол към Конвенцията за правата на детето относно участието на деца във въоръжен конфликт и на Факултативния протокол към Конвенцията за правата на детето относно търговията с деца, детска проституция и детска порнография",
     "Законът за международните договори на Република България",
-    "Законът за ратифициране на Договора за фискално и платежно агентство между Република Българияи Чейз Манхатън Банк, Лондон, и Чейз Манхатън Банк, Люксембург, С.А. и на Договора за подписка между Република Българияи Чейз Манхатън Интернешънъл Лимитид, Морган Стенли и Ко. Интернешънъл Лимитиди други"
+    "Законът за ратифициране на Договора за фискално и платежно агентство между Република България и Чейз Манхатън Банк, Лондон, и Чейз Манхатън Банк, Люксембург, С.А. и на Договора за подписка между Република България и Чейз Манхатън Интернешънъл Лимитид, Морган Стенли и Ко. Интернешънъл Лимитид и други",
+    "Постановление № 251 от 5 ноември 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за социално подпомагане, приет с Постановление № 243 на Министерския съвет от 1998 г."
    ]
   },
   "1996-1": {
@@ -11016,10 +11587,10 @@
    "id_obj": 3757,
    "id_file_att": 136092,
    "sha256": "747fb6452349d0ed567941b631c504d1d0b0577d007802eb4c8a423e215249ee",
-   "letters": 2379,
-   "cyrillic": 0.054,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 638339,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -11074,16 +11645,16 @@
    "cyrillic": 0.998,
    "text_layer": true,
    "ocr": false,
-   "hand": false,
+   "hand": true,
    "error": null,
    "blocks": [
     "Законът за далекосъобщенията",
     "Законът за изменение и допълнение на Закона за застраховането",
-    "Законът за българските документи за самоличност",
     "Законът за ратифициране на Конвенцията за забраната на използването, складирането, производството и трансфера на противопехотни мини и за тяхното унищожаване",
     "Законът за съхранение и търговия със зърно",
     "Законът за изменение и допълнение на Закона за народното здраве",
-    "Законът за ратифициране на Финансовия договор между Република България и Европейската инвестиционна банка (Проект България— гранични преходи по Трансевропейската пътна мрежа)"
+    "Законът за ратифициране на Финансовия договор между Република България и Европейската инвестиционна банка (Проект България— гранични преходи по Трансевропейската пътна мрежа)",
+    "Законът за българските документи за самоличност"
    ]
   },
   "1998-124": {
@@ -11290,10 +11861,10 @@
    "id_obj": 3925,
    "id_file_att": 140902,
    "sha256": "51ee388ef9a66c8a2a768a851249e851a3d8cdc386bd71f4a47c327518f6ebb7",
-   "letters": 7952,
-   "cyrillic": 0.316,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 628774,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
@@ -11797,10 +12368,10 @@
    "id_obj": 3755,
    "id_file_att": 136088,
    "sha256": "1be9a8c7cdac6c5ca9d3f95a00a257e2841e05d80b1063bafb059ebff760e207",
-   "letters": 2147,
-   "cyrillic": 0.059,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 528320,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -11817,10 +12388,10 @@
    "id_obj": 3765,
    "id_file_att": 136111,
    "sha256": "9f81885962d6ee711a71d7a7d0b7f937d7a87c2f1b0d7575388b4b65d1a475ce",
-   "letters": 3066,
-   "cyrillic": 0.092,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 498383,
+   "cyrillic": 0.971,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -11937,15 +12508,17 @@
    "year": 1999,
    "date": "1999-12-21",
    "id_obj": 5490,
-   "id_file_att": null,
-   "sha256": null,
-   "letters": 0,
-   "cyrillic": 0.0,
-   "text_layer": false,
+   "id_file_att": 204313,
+   "sha256": "83e8f5141f41aaf0da33de558fcd936d51132467c8375d52427bbb6c0f1923a3",
+   "letters": 560151,
+   "cyrillic": 0.998,
+   "text_layer": true,
    "ocr": false,
    "hand": false,
-   "error": "idFileAtt=204313 does not name бр. 111",
-   "blocks": []
+   "error": null,
+   "blocks": [
+    "Законът за изменение и допълнение на Закона за облагане доходите на физическите лица"
+   ]
   },
   "2000-63": {
    "number": 63,
@@ -12004,10 +12577,10 @@
    "id_obj": 3992,
    "id_file_att": 142386,
    "sha256": "f200ad037f173896c518ffe572eec5f2fae06cb9c08fba80945f413ed011af4f",
-   "letters": 2031,
-   "cyrillic": 0.065,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 782281,
+   "cyrillic": 0.991,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
@@ -12419,23 +12992,24 @@
    "id_obj": 3771,
    "id_file_att": 136120,
    "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
-   "letters": 3836,
-   "cyrillic": 0.092,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 608852,
+   "cyrillic": 0.995,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
     "Законът за ратифициране на Протокола за устойчивите органични замърсители към Конвенцията за трансгранично замърсяване на въздуха на далечни разстояния от 1979 г.",
     "Законът за ратифициране на Наказателната конвенция относно корупцията",
     "Законът за ратифициране на Споразумението между правителството на Република България и правителството на Република Италия относно провеждането на учение на италиански въоръжени сили на територията на Република България",
-    "Законът за ратифициране на Споразумението за заем между Република България и Банката за развитие на Съвета на Европа, приетот ХХХУШ Народно събрание на 12 април 2001 г",
+    "Законът за ратифициране на Споразумението за заем между Република България и Банката за развитие на Съвета на Европа",
     "Законът за ратифициране на Конвенцията на ООН срещу транснационалната организирана престъпност, Протокола срещу незаконния трафик на мигранти по суша, море и въздух и Протокола за предотвратяване, противодействие и наказване на трафика с хора, особено жени и деца, допълващи Конвенцията на ООН срещу транснационалната организирана престъпност",
     "Законът за изменение и допълнение на Наказателно-процесуалния кодекс",
     "Законът за занаятите",
     "Законът за изменение и допълнение на Закона за далекосъобщенията",
     "Законът за изменение и допълнение на Закона за чужденците в Република България",
-    "Законът за изменение и допълнение на Закона за статистиката"
+    "Законът за изменение и допълнение на Закона за статистиката",
+    "Постановление № 101 от 18 април 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за пътищата, приет с Постановление № 245 на Министерския съвет от 2000 г."
    ]
   },
   "1999-8": {
@@ -12480,10 +13054,10 @@
    "id_obj": 3896,
    "id_file_att": 139566,
    "sha256": "f52665065fdca545ad14ef66bda90048658c221d4f0e7ff008d8209211378855",
-   "letters": 6072,
-   "cyrillic": 0.296,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 632088,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
@@ -12499,10 +13073,10 @@
    "id_obj": 3924,
    "id_file_att": 140895,
    "sha256": "c19f1ffe00b4501eadc56804af1275800edabcac97c3e422032b804fc211685a",
-   "letters": 974,
-   "cyrillic": 0.039,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 647362,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
@@ -12641,15 +13215,16 @@
    "id_obj": 3889,
    "id_file_att": 138927,
    "sha256": "6dae8a57c97a915f3635c883b28916d2f05e6c04eef220e8440758f70fd47929",
-   "letters": 2501,
-   "cyrillic": 0.09,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 583400,
+   "cyrillic": 0.99,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null,
    "blocks": [
     "Законът за изменение и допълнение на Закона за защита на растенията",
-    "Законът за изменение и допълнение на Закона за радиото и телевизията"
+    "Законът за изменение и допълнение на Закона за радиото и телевизията",
+    "Постановление № 245 от 31 октомври 2001 г. за изменение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г."
    ]
   },
   "1998-152": {
@@ -12691,10 +13266,10 @@
    "id_obj": 3948,
    "id_file_att": 142068,
    "sha256": "3c7b4978c9bc0e810fa9749b3ea8c6051e9504d45d3bc9f90ead8d5f380889f6",
-   "letters": 3733,
-   "cyrillic": 0.144,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 802346,
+   "cyrillic": 0.997,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -12787,10 +13362,10 @@
    "id_obj": 3766,
    "id_file_att": 136113,
    "sha256": "34b0095709d142aa542fde0ccfcd6ec9d46c9735752cafad8da43cede8f570f4",
-   "letters": 6186,
-   "cyrillic": 0.188,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 411888,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -12902,7 +13477,7 @@
    "hand": false,
    "error": null,
    "blocks": [
-    "Законът за ратифициране на Споразумението за безвъзмездно финансиране (Проект за възстановяване на влажните зони и намаляване на замърсяването) между Република България и Международната банка за възстановяване и развитие в качеството є на изпълнителна агенция на Глобалния екологичен фонд",
+    "Законът за ратифициране на Споразумението за безвъзмездно финансиране (Проект за възстановяване на влажните зони и намаляване на замърсяването) между Република България и Международната банка за възстановяване и развитие в качеството ѝ на изпълнителна агенция на Глобалния екологичен фонд",
     "Законът за ратифициране на Договора между Република България и Кралство Испания за социално осигуряване",
     "Законът за ратифициране на Протокола между правителството на Република България и правителството на Китайската народна република за изменение и допълнение на Спогодбата между правителството на Народна република България и правителството на Китайската народна република за избягване на двойното данъчно облагане и предотвратяване отклонението от облагане с данъци върху дохода и имуществото",
     "Законът за ратифициране на споразумения за удължаване срока на действие на Рамковото споразумение за прилагането на компенсационен механизъм за изплащане на дълга на Минералбанк посредством конвертирането му в участие на инвеститори в приватизацията на български държавни предприятия и на споразумение за удължаване срока на действие на Рамковото споразумение за прилагането на компенсационен механизъм за изплащане на дълга на Стопанската банка и Минералбанк към САЧЕ—Италия, посредством конвертирането му в участие на инвеститори в приватизацията на български държавни предприятия",
@@ -12917,15 +13492,15 @@
    "id_obj": 3892,
    "id_file_att": 139133,
    "sha256": "4f7200d470c380869311fc8454a3281bde66e3a72e8b363aa7e84b155cd45268",
-   "letters": 2447,
-   "cyrillic": 0.135,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 589972,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
     "Законът за счетоводството",
-    "Законът за ратифициране на Споразумението между Република България и Съединените американски щати за прелитането, транзитното преминаване и пребиваването на територията на Република България на сили и личен състав на САЩ и изпълнители по договор със САЩ в подкрепа на операция „Грайна свобода“, съставено от Вербална нота Ж 444 на Посолството на Съединените американски щати от 12 ноември 2001г. и Вербална нота Ф С-93-00-13 на Министерството на външните работи на Република България от 12 ноември 2001 г."
+    "Законът за ратифициране на Споразумението между Република България и Съединените американски щати за прелитането, транзитното преминаване и пребиваването на територията на Република България на сили и личен състав на САЩ и изпълнители по договор със САЩ в подкрепа на операция „Трайна свобода“, съставено от Вербална нота № 444 на Посолството на Съединените американски щати от 12 ноември 2001 г. и Вербална нота № С-93-00-13 на Министерството на външните работи на Република България от 12 ноември 2001 г."
    ]
   },
   "2000-8": {
@@ -13106,10 +13681,10 @@
    "id_obj": 3733,
    "id_file_att": 135908,
    "sha256": "1d3176750fba74602c5749ba4a7c8e1bc1e3799e9914af8a266e189ccf155606",
-   "letters": 1592,
-   "cyrillic": 0.057,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 573585,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": false,
    "error": null,
    "blocks": [
@@ -13166,6 +13741,197 @@
    "error": null,
    "blocks": [
     "Законът за Националната агенция за приходите"
+   ]
+  },
+  "2000-37": {
+   "number": 37,
+   "year": 2000,
+   "date": "2000-05-05",
+   "id_obj": 4199,
+   "id_file_att": 151094,
+   "sha256": "9897579236c70b4fa52673b8831789a666de7db0d8755e453f32c002d4079d30",
+   "letters": 601224,
+   "cyrillic": 0.997,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null,
+   "blocks": [
+    "Законът за обявяване на комунистическия режим в България за престъпен"
+   ]
+  },
+  "1989-46": {
+   "number": 46,
+   "year": 1989,
+   "date": "1989-06-16",
+   "id_obj": 9485,
+   "id_file_att": 347604,
+   "sha256": "23dd8345e6f3a03572ea774dea8a2840f07b47615514f3dc8574a3164c555614",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": false,
+   "error": null,
+   "blocks": []
+  },
+  "1991-1": {
+   "number": 1,
+   "year": 1991,
+   "date": "1991-01-04",
+   "id_obj": 6504,
+   "id_file_att": 249896,
+   "sha256": "a9167c9f18fae8a1c86dbebeedeec4a09504dcf5b33a3e54716f888dd2f9a0d7",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null,
+   "blocks": [
+    "Законът за изменение и допълнение на Наказателния кодекс",
+    "Решението за промени в броя, вида и наименованията на министерствата и за избор на правителство, прието от Великото народно събрание на 20 декември 1990 г",
+    "Реше“ нието на Великото народно събрание за обявяване на ден за всенароден траур, „прието на 20 декември 1990 г",
+    "Законът за амнистия и връщане на отнети имущества"
+   ]
+  },
+  "1992-66": {
+   "number": 66,
+   "year": 1992,
+   "date": "1992-08-14",
+   "id_obj": 7198,
+   "id_file_att": 269823,
+   "sha256": "7153b5c39a54ef9da150a104c7bddc73132b346ef8a207be8bf0047817dbdae6",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null,
+   "blocks": [
+    "Законът за допълнение на Закона за данък върху оборота и акцизите",
+    "Законът за ратифициране на Конвенцията за защита на правата на човека и основните свободи и на Допълнителния протокол към нея от 20 март 1952 г.",
+    "Законът за приемане на декларации по смисъла на чл. 25 и 46 от Конвенцията за защита на правата на човека и основните свободи за признаване на компетенцията на Европейската комисия по правата на човека да разглежда жалби от частни лица, неправителствени организации или групи лица и на задължителната юрисдикция на Европейския съд по правата на човека",
+    "Законът за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в Република Турция и други страни през периода май – септември 1989 г."
+   ]
+  },
+  "1992-102": {
+   "number": 102,
+   "year": 1992,
+   "date": "1992-12-18",
+   "id_obj": 7684,
+   "id_file_att": 285675,
+   "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null,
+   "blocks": [
+    "Закокът за ратифициране на Договора за приятелски отношения и сътрудничество между Република България и Руската федерация",
+    "Решение № 18 от 14 декември 1992 г. по конституционно дело № 24 от 1992 г."
+   ]
+  },
+  "1993-110": {
+   "number": 110,
+   "year": 1993,
+   "date": "1993-12-30",
+   "id_obj": 6474,
+   "id_file_att": 248805,
+   "sha256": "f1ad9eabef52cfeddbc459b18e43a6df9f7998897ad8f260bd8fb59ed9fef6f7",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null,
+   "blocks": [
+    "Законът за изменение и допълнение на Наказателно-процесуалния кодекс",
+    "Законът за уреждане на необслужваните кредити, договорени до 31 декември 1990 г."
+   ]
+  },
+  "1995-112": {
+   "number": 112,
+   "year": 1995,
+   "date": "1995-12-27",
+   "id_obj": 5530,
+   "id_file_att": 204493,
+   "sha256": "c0a51311391ea3fc643ee63cbac046e3498ce1bb6325955587edc40c980c07bb",
+   "letters": 248516,
+   "cyrillic": 0.999,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null,
+   "blocks": [
+    "Законът за висшето образование",
+    "Законът за отбраната и въоръжените сили на Република България",
+    "Законът за защита, рехабилитация и социална интеграция на инвалидите",
+    "Законът за изменение и допълнение на Закона за паметниците на културата и музеите"
+   ]
+  },
+  "1989-38": {
+   "number": 38,
+   "year": 1989,
+   "date": "1989-05-19",
+   "id_obj": 9418,
+   "id_file_att": 344819,
+   "sha256": "b75ba2022037b7789306059eee3ae65ae9ee947d5707ac4a4a9adb56f2522018",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": false,
+   "error": null,
+   "blocks": [
+    "Законът за изменение и допълнение на Закона за задграничните паспорти",
+    "Законът за събиране на държавните вземания",
+    "Законът за изменение и > допълнение на Закона за собствеността",
+    "Законът за утвърждаване на нормативните укази, издадени от Държавния съвет на Народна република България за времето от 19 декември 1988 г",
+    "Решението за промени в състава на Върховния съд на Народна република България"
+   ]
+  },
+  "1991-21": {
+   "number": 21,
+   "year": 1991,
+   "date": "1991-03-15",
+   "id_obj": 6678,
+   "id_file_att": 254415,
+   "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null,
+   "blocks": [
+    "Решеикето на Великото народно събрание за внасяне на законопроект за създаване на финансовокредитна институция за жилищно „строителство, прието на 5 март 1991 г",
+    "Законът за изменение и допълнение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
+    "Законът за уреждане на стари задължения по банкови кредити",
+    "Поправка в Закона за амнистия и връщане на отнети имущества (ДВ, бр. 1 от 1991 г.)"
+   ]
+  },
+  "1997-51": {
+   "number": 51,
+   "year": 1997,
+   "date": "1997-06-27",
+   "id_obj": 4936,
+   "id_file_att": 189979,
+   "sha256": "bb9194bb24dcea4899841bf84e96ab1dd427896b106c32eae384b2c02e698bef",
+   "letters": 277593,
+   "cyrillic": 0.995,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null,
+   "blocks": [
+    "Законът за изменение и допълнение на Закона за акцизите",
+    "Законът за изменение на Закона за данъчното производство",
+    "Законът за изменение на Закона за събиране на държавните вземания",
+    "Законът за изменение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
+    "Законът за изменение на Закона за таксите върху течните горива за фонд „Републиканска пътна мрежа“ и за Националния фонд за опазване на околната среда",
+    "Законът за изменение и допълнение на Закона за данък върху добавената стойност"
    ]
   }
  }

@@ -38,7 +38,7 @@ from lxml import html as lhtml
 
 from murtvi.legal.paths import parse_zone
 from murtvi.model import DvIssue
-from murtvi.parse.normalize import normalize_text
+from murtvi.parse.normalize import normalize_text, table_row
 
 _MONTHS = {
     "януари": 1, "февруари": 2, "март": 3, "април": 4, "май": 5, "юни": 6, "юли": 7,
@@ -53,7 +53,7 @@ _HIST_ITEM_RE = re.compile(
 _HIST_APIS_ITEM_RE = re.compile(r"бр\.\s*(\d+)\s+от\s+(\d{1,2})\.(\d{1,2})\.(\d{4})\s*г")
 #: ЗЗД's history line opens with its correction: "Попр. ДВ. бр.2 от 5 Декември 1950г., обн. …"
 #: … and ГВА's ЗГВ (caa.bg) with a dash: "Обн. - ДВ, бр. 94 от 01.12.1972 г.; изм. …"
-_HIST_LINE_RE = re.compile(r"^(?:Обн\.|обн\.|Попр\.)\s*[,–-]?\s*ДВ")
+_HIST_LINE_RE = re.compile(r"^(?:Обн\.|обн\.|Попр\.)\s*[,–-]?\s*(?:ДВ|Изв\.)")
 #: Start of the transitional provisions of an amending act appended by the consolidator.
 _FOREIGN_ZONE_RE = re.compile(r"разпоредби\s+(?:КЪМ|към)\s+\S", re.I)
 _JUNK_RE = re.compile(r"^(?:PAGE|NUMPAGES)\s+\\\*|^\s*$")
@@ -76,7 +76,9 @@ _NOTE_HEAD = (
     r"раздел\s+\S+\s+„)"
 )
 _NOTE_RE = re.compile(
-    r"\s*\(\s*" + _NOTE_HEAD + r"(?:[^()]|\([^()]*\))*?(?:ДВ|РКС|Решение)(?:[^()]|\([^()]*\))*\)",
+    r"\s*\(\s*"
+    + _NOTE_HEAD
+    + r"(?:[^()]|\([^()]*\))*?(?:ДВ|Изв\.|РКС|Решение)(?:[^()]|\([^()]*\))*\)",
     re.I,
 )
 #: "ДВ, бр. 59 от 1998 г."; APIS drops "ДВ" after the first issue of a note ("(Изм. - ДВ,
@@ -371,6 +373,23 @@ def old_layout(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+_OLD_LETTER_RE = re.compile(r"^([а-я])\)\s")
+#: the letters of a list, without „й“, „ъ“, „ь“ (ЗС чл. 112: „… з), и), к)“)
+_LIST_LETTERS = "абвгдежзиклмнопрстуфхцчшщюя"
+
+
+def _inside_letters(para: list[str], rest: list[str]) -> bool:
+    """A paragraph that stands between two letters of one list belongs to the letter before
+    it, it is not a new алинея: ЗС чл. 114, „а) … исковите молби …“ / „Когато вписването на
+    исковата молба …“ / „б) … исковите молби …“."""
+    last = next((m[1] for x in reversed(para) if (m := _OLD_LETTER_RE.match(x))), None)
+    nxt = next((m[1] for x in rest if (m := _OLD_LETTER_RE.match(x))), None)
+    if last is None or nxt is None:
+        return False
+    i = _LIST_LETTERS.find(last)
+    return 0 <= i < len(_LIST_LETTERS) - 1 and _LIST_LETTERS[i + 1] == nxt
+
+
 def _number_alineas(art: list[str]) -> list[str]:
     head = _OLD_ART_RE.match(art[0])
     assert head is not None
@@ -381,8 +400,12 @@ def _number_alineas(art: list[str]) -> list[str]:
     if numbered.match(rest) or any(numbered.match(x) for x in art[1:]):
         return art  # numbered by a modern law
     paras: list[list[str]] = [[art[0]]]
-    for x in art[1:]:
-        if _OLD_ITEM_RE.match(x) or (_NOTE_RE.fullmatch(x) and not _OLD_AL_NOTE_RE.match(x)):
+    for k, x in enumerate(art[1:], start=1):
+        if (
+            _OLD_ITEM_RE.match(x)
+            or (_NOTE_RE.fullmatch(x) and not _OLD_AL_NOTE_RE.match(x))
+            or _inside_letters(paras[-1], art[k + 1 :])
+        ):
             paras[-1].append(x)
         elif (m := _OLD_AL_NOTE_RE.match(x)) and len(re.findall(r"\d+", m.group(1))) > 1:
             for _ in re.findall(r"\d+", m.group(1)):
@@ -570,6 +593,70 @@ _PROVISION_START_RE = re.compile(
 )
 
 
+def ciela_pdf_layout_text(text: str) -> str:
+    """One provision per line from ``pdftotext -layout`` output of a Ciela text printed from
+    Word (the КТК of the Изпълнителна агенция „Морска администрация“, marad.bg, 2025): the
+    page footer „Източник: Правно-информационни системи …“ goes, each page's left margin is
+    taken off, and the rest is read as an indented print (:func:`indented_pdf_layout_text`)."""
+    pages: list[str] = []
+    for page in text.split("\f"):
+        lines = [x for x in page.splitlines() if not _APIS_FURNITURE_RE.match(x.strip())]
+        margin = min((len(x) - len(x.lstrip()) for x in lines if x.strip()), default=0)
+        pages.append("\n".join(x[margin:] for x in lines))
+    out: list[str] = []
+    for ln in indented_pdf_layout_text("\n".join(pages)).splitlines():
+        # "Раздел V  Управление на трафика и … на" / "корабоплаването": a title set on two
+        # centred lines
+        if out and re.match(r"^Раздел\s", out[-1]) and re.match(r"^[а-я]{3,}", ln):
+            out[-1] = f"{out[-1]} {ln}"
+        else:
+            out.append(ln)
+    return "\n".join(out) + "\n"
+
+
+def _speed_table(m: re.Match[str]) -> str:
+    """The speed table of чл. 73, ал. 1 ППЗДвП, a line a row, its cells between bars: read
+    across, its narrow columns run into one another."""
+    out = ["Пътно превозно средство | В населено място | Извън населено място | По автомагистрала"]
+    name = ""
+    cells: list[str] = []
+    for ln in [*m[0].splitlines()[4:], "Край 0 0 0"]:
+        if (r := re.match(r"^ *([А-Я][а-я]+) +(\d+) +(\d+) +(\S.*)$", ln)) or ln == "Край 0 0 0":
+            if name:
+                out.append(table_row([name, *cells]))
+            if r:
+                name, cells = r[1], [r[2], r[3], r[4].strip()]
+        elif ln[:12].strip():  # the rest of the vehicle's name, then perhaps of the last cell
+            word, _, rest = ln.strip().partition("   ")
+            name = f"{name} {word}"
+            if rest.strip():
+                cells[-1] += f" {rest.strip()}"
+        elif ln.strip() and cells:
+            cells[-1] += f" {ln.strip()}"
+    # blank lines around: each row a paragraph of its own (:func:`indented_pdf_layout_text`)
+    return "\n" + "\n\n".join(" " * 11 + x for x in out) + "\n\n"
+
+
+def ciela_decree_pdf_layout_text(text: str) -> str:
+    """:func:`ciela_pdf_layout_text` for an act of the Council of Ministers whose print ends
+    with an annex after the transitional provisions of the decrees that amended it (the ППЗДвП
+    of МВР, mvr.bg, 2025): the annex goes before those provisions, where the act's own text
+    ends (:func:`read_seed` stops at them), its dotted blanks shortened to „…“."""
+    text = re.sub(
+        r"(?ms)^ *Пътно +В +Извън +По\n.*?^ *Самоходни[^\n]*\n *машини\n", _speed_table, text
+    )
+    lines = ciela_pdf_layout_text(text).splitlines()
+    ann = next((k for k, x in enumerate(lines) if x.startswith("Приложение към чл.")), None)
+    if ann is None:
+        return "\n".join(lines) + "\n"
+    own = next(k for k, x in enumerate(lines) if re.search(r"КЪМ ПОСТАНОВЛЕНИЕ", x))
+    # the specimen of the международно свидетелство за управление, a paragraph per page of it:
+    # its numbered blanks are no points of the act
+    form = " ".join(re.sub(r"\s*\.{5,}", " …", x).strip() for x in lines[ann:])
+    annex = re.split(r"\s+(?=(?i:образец на стр\. ))", form)
+    return "\n".join([*lines[:own], *annex, *lines[own:ann]]) + "\n"
+
+
 def unwrap_pdf_text(text: str) -> str:
     """One provision per line from ``pdftotext`` output of a consolidated text (the
     АОП's ППЗОП PDF): a line that does not start a provision continues the one before."""
@@ -601,7 +688,7 @@ _APIS_START_RE = re.compile(
     r"^(?:(?:ПРЕХОДНИ|ЗАКЛЮЧИТЕЛНИ|ДОПЪЛНИТЕЛН[А-Я]*)\s|Изпълнението\s+на\s+настоящия\s+закон)"
 )
 #: A line that is a consolidator's note and nothing else ("(Нова - ДВ, бр. 79 от 2005 г.)").
-_APIS_NOTE_LINE_RE = re.compile(r"^\([^()]*ДВ[^()]*\)$")
+_APIS_NOTE_LINE_RE = re.compile(r"^\([^()]*(?:ДВ|Изв\.)[^()]*\)$")
 
 
 def unwrap_apis_pdf_text(text: str) -> str:
@@ -621,7 +708,7 @@ def unwrap_apis_pdf_text(text: str) -> str:
     prev_caps = False  # the last line is a title in capitals
     for raw in text.replace("\f", "\n").splitlines():
         line = raw.strip()
-        if not line or _APIS_PAGE_RE.match(line):
+        if not line or _APIS_PAGE_RE.match(line) or _APIS_FURNITURE_RE.match(line):
             continue
         if _APIS_EDITOR_RE.match(line):
             in_editor_note = True
@@ -665,7 +752,9 @@ _BBOX_BOX_RE = re.compile(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax
 _APIS_FURNITURE_RE = re.compile(
     r"^(?:Информационна система АПИС|https?://web\.apis\.bg/?|стр\.\s*\d+\s+от\s+\d+|"
     # a Ciela print (МРРБ's ЗУТ): 'Източник: Правно-информационни системи "Сиела"', the date
-    r"Източник:\s*Правно-информационни системи\s*[\"„]?Сиела[\"“]?|\d{2}\.\d{2}\.\d{4}\s*г\.|"
+    r"Източник:\s*Правно-информационни системи\s*[\"„]?Сиела[\"“]?"
+    r"(?:\s+\d{2}\.\d{2}\.\d{4}\s*г\.)?|"
+    r"\d{2}\.\d{2}\.\d{4}\s*г\.|"
     # the rule Ciela draws before the closing formula ("Законът е приет …")
     r"-{5,})$"
 )
@@ -992,6 +1081,106 @@ def apis_html_text(raw: bytes, *, bare_articles: bool = False) -> str:
 _BARE_ART_RE = re.compile(r"^\d+[а-я]?\.\s")
 
 
+def word_doc_text(text: str) -> str:
+    """One provision per line from ``textutil -convert txt`` output of a Word document of a
+    1950s act (ЗС, mrrb.bg), its алинеи not numbered: the empty lines between articles go (the
+    1950 layout, :func:`old_layout`, counts paragraphs); a zone's heading printed twice
+    („Преходни разпоредби“ / „ПРЕХОДНИ ПРАВИЛА“) stays once; and an
+    article that lost its „Чл.“ („99. Правото на собственост се изгубва …“ between Чл. 98.
+    and Чл. 100.) gets it back; a quoted text of another act whose last mark closes the quote
+    inside it („"При прехвърляне … отдела "Контрола … работи".“, ПР § 2) gets its own closing
+    mark, or every § after it would be read as quoted. Nothing else changes."""
+    lines = [y for x in text.splitlines() if (y := x.replace("\u2028", " ").strip())]
+    lines = [
+        x for k, x in enumerate(lines)
+        if not (x == "ПРЕХОДНИ ПРАВИЛА" and k and lines[k - 1] == "Преходни разпоредби")
+    ]  # fmt: skip
+    lines = [
+        re.sub(r'"(\.?)$', r'""\1', x) if x.startswith('"') and x.count('"') % 2 else x
+        for x in lines
+    ]
+    arts = {k: int(m[1]) for k, x in enumerate(lines) if (m := re.match(r"^Чл\.\s*(\d+)\.", x))}
+    have = set(arts.values())
+    last = 0
+    for k, x in enumerate(lines):
+        if k in arts:
+            last = arts[k]
+        elif (
+            (m := re.match(r"^(\d+)\.\s", x))
+            and int(m[1]) == last + 1
+            and int(m[1]) not in have
+            and next((n for j, n in arts.items() if j > k), None) == last + 2
+        ):
+            lines[k] = f"Чл. {x}"
+            last += 1
+    return "\n".join(lines) + "\n"
+
+
+def apis_decree_pdf_text(text: str) -> str:
+    """One provision per line from ``pdftotext`` output of an APIS print of an act of the
+    Council of Ministers (the ППЗСПЗЗ of the Министерство на земеделието, mzh.government.bg):
+    as :func:`unwrap_apis_pdf_text`, without the list of APIS's own collections („Сборник закони
+    - АПИС, кн. …“, „Библиотека закони - АПИС, …“), and with the history line opening on
+    „Обн.“ („Приет с ПМС № 74 от 24.04.1991 г., обн., ДВ, бр. 34 …“)."""
+    text = re.sub(r"(?ms)^(?:Сборник|Библиотека) закони - АПИС.*?\n[ \t]*\n", "\n", text)
+    text = re.sub(r"(?m)^Приет[аио]? с ПМС № \d+ от [\d.]+ г\.,\s*обн\.", "Обн.", text, count=1)
+    # after a rule of dashes come the decrees that amended the act, not the act
+    text = re.split(r"\n\s*[—―_-]{20,}", text)[0]
+    lines = unwrap_apis_pdf_text(text).splitlines()
+    # "6. … удостоверение за наследници; (т. 6, предишна т. 5 - ДВ, …, отм., …)": the
+    # consolidator's note of another point 6, repealed
+    return "\n".join(re.sub(r"\s*\(т\. \d+, предишна т\. \d+ - ДВ[^()]*\)$", "", x)
+                     for x in lines) + "\n"  # fmt: skip
+
+
+#: The chapters of an act that numbers them „I.“, „II.“ (ЗБСППМН, 1958).
+_ROMAN_CHAPTERS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
+_CHAPTER_WORDS = (
+    "първа", "втора", "трета", "четвърта", "пета", "шеста", "седма", "осма", "девета", "десета",
+)  # fmt: skip
+
+
+def apis_word_text(text: str) -> str:
+    """One provision per line from ``textutil -convert txt`` output of an APIS text saved as
+    RTF (the ЗБСППМН of МВР's Национален съвет …, mvr.bg): the lines that name the APIS
+    collections („Сборник закони - АПИС, кн. …“) and the dotted rules go, a heading's note on
+    its own line and a zone title broken over lines are joined, and the chapters „I. Общи
+    положения“ are named as ДВ names them („Глава първа“)."""
+    out: list[str] = []
+    for raw in text.splitlines():
+        line = re.sub(r"\s+", " ", raw).strip()
+        if not line or re.match(r"^(?:Сборник|Библиотека) закони - АПИС", line):
+            continue
+        if re.fullmatch(r"[. ]+", line):
+            continue
+        prev = out[-1] if out else ""
+        if m := re.match(r"^([IVX]+)\.\s+(\S.*)$", line):
+            word = _CHAPTER_WORDS[_ROMAN_CHAPTERS.index(m[1])]
+            out.append(f"Глава {word} {m[2]}")
+        elif (prev.startswith("Глава ") and _APIS_NOTE_LINE_RE.match(line)) or (
+            re.match(r"^(?:ПРЕХОДНИ|ЗАКЛЮЧИТЕЛНИ|ДОПЪЛНИТЕЛНИ)\s", prev)
+            and not re.match(r"^(?:§|Чл\.)", line)
+        ):
+            out[-1] = f"{prev} {line}"
+        else:
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def apis_decree_word_text(text: str) -> str:
+    """One provision per line from ``textutil -convert txt`` output of an APIS text of an act of
+    the Council of Ministers saved as Word (the ППЗУПГМЖСВ of МРРБ, mrrb.bg): its history line
+    opening on „Обн.“ („Приет с № ПМС 203 от 16.10.1992 г., обн., ДВ, бр. 87 …“), without the
+    APIS collections („кн. 11/92 г., стр. 42“, „т. 7, р. 4, № 631“), and without the decrees
+    printed after the act that amended it („ПОСТАНОВЛЕНИЕ № 135“)."""
+    text = re.sub(r"(?m)^\s*Приет\s+с\s+№\s+ПМС\s+\d+\s+от\s+[\d.]+\s+г\.,\s*обн\.", "Обн.", text)
+    text = re.split(r"(?m)^\s*ПОСТАНОВЛЕНИЕ\s+№", text)[0]
+    lines = [re.sub(r"\s+", " ", x).strip() for x in text.splitlines()]
+    return "\n".join(
+        x for x in lines if x and not re.match(r"^(?:кн\. \d+/|т\. \d+, р\. \d+, №)", x)
+    ) + "\n"  # fmt: skip
+
+
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -1048,8 +1237,11 @@ __all__ = [
     "REPEALED_MARK",
     "SeedDoc",
     "SeedNote",
+    "apis_decree_pdf_text",
     "apis_html_text",
     "apis_pdf_bbox_text",
+    "apis_word_text",
+    "ciela_pdf_layout_text",
     "cyrillic_start",
     "indented_pdf_layout_text",
     "old_layout",
@@ -1060,5 +1252,6 @@ __all__ = [
     "strip_notes",
     "unwrap_apis_pdf_text",
     "unwrap_pdf_text",
+    "word_doc_text",
     "word_pdf_layout_text",
 ]

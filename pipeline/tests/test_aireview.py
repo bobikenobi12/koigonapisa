@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from murtvi.certify.run import certify
-from murtvi.export import aireview, build
+from murtvi.export import aireview, build, wording
 from murtvi.export.build import judge_all
 from murtvi.refs.registry import Registry
 from tests.test_automatic import automatic
@@ -283,9 +283,6 @@ def test_the_dossiers_script_cuts_files_by_count_and_size(
 
 
 def test_the_cap_sentence_is_found_in_the_wording_build_writes_and_in_the_old_one() -> None:
-    new = build._AUTOMATIC_BG
-    assert "проблемът е най-много" in new and "находка" not in new
-    old = new.replace("проблемът", "находката")
-    for text in (f"Нещо. {new}", f"Нещо. {old}"):
-        assert aireview._CAP_RE["bg"].search(text)
-        assert "най-много" not in aireview._swap(text, "bg")
+    for cap in (build._AUTOMATIC_BG, *wording.AUTOMATIC_BEFORE):
+        assert aireview._swap(f"Нещо. {cap}", "bg") == f"Нещо. {aireview.AI_HOLDS_BG}"
+    assert aireview._swap(f"Нещо. {build._AUTOMATIC_EN}", "en") == f"Нещо. {aireview.AI_HOLDS_EN}"

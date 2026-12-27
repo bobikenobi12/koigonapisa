@@ -25,13 +25,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from murtvi import config
 from murtvi.amend.ai import provenance
+from murtvi.export import wording
 from murtvi.model import Act, Finding, Review, Unit
 
 VERDICTS = ("holds", "false", "unsettled")
@@ -40,10 +40,7 @@ MAX_QUOTE = 200
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
-AI_HOLDS_BG = (
-    "Проверено спрямо текста в „Държавен вестник“ от ИИ, не от юрист: затова е „Вероятно“, "
-    "а не „Потвърдено от юрист“."
-)
+AI_HOLDS_BG = wording.AI_HOLDS
 AI_HOLDS_EN = (
     "Checked against the State Gazette text by an AI reviewer, not a lawyer: probable, never "
     "lawyer-confirmed."
@@ -231,20 +228,12 @@ def apply(
     return changed
 
 
-_CAP_RE = {
-    "bg": re.compile(
-        # „проблемът“ as build.py writes it; „находката“ as exports before 12.2026 did
-        r"Препратката засяга автоматично сглобен акт, затова (?:проблемът|находката) "
-        r"е най-много „За проверка“\."
-    ),
-    "en": re.compile(
-        r"The reference involves an automatically assembled act, so this is at most a signal\."
-    ),
-}
+_CAP_EN = "The reference involves an automatically assembled act, so this is at most a signal."
 
 
 def _swap(text: str, lang: str) -> str:
-    new = AI_HOLDS_BG if lang == "bg" else AI_HOLDS_EN
-    if _CAP_RE[lang].search(text):
-        return _CAP_RE[lang].sub(new, text)
-    return f"{text} {new}".strip()
+    if lang == "bg":
+        return wording.lift(text, (wording.AUTOMATIC, *wording.AUTOMATIC_BEFORE), AI_HOLDS_BG)
+    if _CAP_EN in text:
+        return text.replace(_CAP_EN, AI_HOLDS_EN)
+    return f"{text} {AI_HOLDS_EN}".strip()

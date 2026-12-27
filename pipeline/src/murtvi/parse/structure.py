@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from murtvi.legal.alphabet import letter_index
@@ -45,10 +46,12 @@ from murtvi.model import (
     Interval,
     Path,
     Segment,
+    TextTable,
     Unit,
     Version,
     Zone,
 )
+from murtvi.parse.normalize import is_table_row, text_tables
 
 _QUOTED_ART_RE = re.compile(r"^„?Чл\.\s*(\d+)([а-я]*)\.")
 
@@ -65,6 +68,22 @@ def _spills(owner: ParsedUnit, line: str, act: ParsedAct) -> bool:
     n0, l0 = int(arts[-1][1]), arts[-1][2]
     n, l1 = int(m[1]), m[2]
     return (n == n0 and l1 > l0) or (n == n0 + 1 and not l1)
+
+
+def add_line(text: str, line: str) -> str:
+    """``text`` with ``line`` after it: a space between them, a line break beside a row of a
+    table ("Категория А | 50 | 80", :data:`murtvi.parse.normalize.CELL_BAR`)."""
+    if not text or not line:
+        return text or line
+    row = is_table_row(line) or is_table_row(text.rsplit("\n", 1)[-1])
+    return f"{text}\n{line}" if row else f"{text} {line}"
+
+
+def join_lines(lines: Iterable[str]) -> str:
+    out = ""
+    for line in lines:
+        out = add_line(out, line)
+    return out
 
 
 @dataclass
@@ -167,7 +186,8 @@ _SEC_SOLE_RE = re.compile(r"^Параграф\s+единствен\.\s*(.*)$")
 _SEC_RE = re.compile(r"^§\s*(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
 _PARA_RE = re.compile(r"^\(\s*(\d+)([а-я])?\s*\)\s*(.*)$")  # "(4 )" with a space (ДВ, ЗПУО чл. 283)
 # The space after "1." / "а)" is sometimes missing in ДВ HTML ("1.пълнотата …").
-_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)\s*(\S.*)$")
+#: (a number alone in its cell, "1. | Иван Петров", is a table's row, not a point)
+_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)(?!\s*\|)\s*(\S.*)$")
 _LETTER_RE = re.compile(r"^([а-я])\)\s*(\S.*)$")
 #: A подбуква of a буква: "аа) за Федерална република Германия: …" (ЗДДС, § 1, т. 2 ДР)
 SUBLETTER_RE = re.compile(r"^([а-я])\1\)\s*(\S.*)$")
@@ -652,7 +672,7 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             act.closing.append(line)
             i += 1
             continue
-        if _ANNEX_RE.match(line):
+        if _ANNEX_RE.match(line) and not _heads_article(line, lines[i + 1 : i + 2]):
             mode = "annex"
             act.annexes.append(Annex(title=line, line=i))
             i += 1
@@ -798,6 +818,13 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
     return acts
 
 
+def _heads_article(line: str, after: list[str]) -> bool:
+    """„Приложение към специалните видове кораби“ over „Чл. 5.“ (КТК): the heading of an
+    article, not an annex. An annex made of articles starts with „Чл. 1.“."""
+    m = re.match(r"^Чл\.\s*(\d+)", after[0]) if after else None
+    return bool(m and int(m.group(1)) > 1 and line.startswith("Приложение към "))
+
+
 # --------------------------------------------------------------------------- annexes
 
 #: "Б. Член 3, ал. 1, т. 1, буква „б“ – финансови услуги …" (ЗЗЛПСПОИН, приложение, част I):
@@ -877,6 +904,26 @@ def article_units(root: ParsedUnit, annex: Annex) -> list[ParsedUnit]:
     return out
 
 
+#: "към чл. 44, ал. 1", "към чл. 6, ал. 1, т. 2 и 3": what an annex belongs to
+_ANNEX_TO_RE = re.compile(
+    r"(?:към|по)\s+(?:(?:чл|ал|т|б)\.\s*|§\s*|\d+[а-я]?(?![\w.])|„[а-я]“|[,–-]|и(?=\s)|\s)+"
+)
+
+
+#: a heading and the list that runs on after it
+_HEAD_AND_LIST_RE = re.compile(r"(.{3,150}?)\s+(1\.\s.*)$", re.S)
+
+
+def _annex_heading(rest: str) -> tuple[str | None, str]:
+    """An annex's heading and the words the page runs into it: a scan's cut may put the
+    whole annex on the line of its title (ДВ бр. 77/2002, ЗБР, приложения № 1 and 5), which
+    left an annex without a text and with a heading of 2,000 letters."""
+    if len(rest) <= 250 or (m := _ANNEX_TO_RE.match(rest)) is None:
+        return rest or None, ""
+    k = len(re.sub(r"(?:[\s,–-]|\sи)+$", "", m.group(0)))
+    return rest[:k], rest[k:].strip(" ,")
+
+
 def annex_units(annex: Annex) -> list[ParsedUnit]:
     """An annex as units: the annex itself, then its части and раздели (headings, each
     with the lines under it as its text), точки "1." and букви "а)", nested by path
@@ -889,7 +936,9 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
     if ma is None:
         return []
     root = ParsedUnit(path=(annex_segment(ma),), line=annex.line)
-    root.heading = annex.title[ma.end() :].strip() or None
+    root.heading, run_on = _annex_heading(annex.title[ma.end() :].strip())
+    if run_on:
+        root.text_lines.append(run_on)
     if TABLE_OPEN in annex.lines:
         return table_units(root, annex)
     if _ANNEX_ARTS_RE.match("\n".join(annex.lines)) is not None:
@@ -982,7 +1031,13 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
             while heads and seg_rank(heads[-1].path[-1]) >= seg_rank(seg):
                 heads.pop()
             u = add(seg, heads[-1] if heads else root, "", k)
-            u.heading = bare_title(title) or None
+            name = bare_title(title)
+            if len(name) > 250 and (mt := _HEAD_AND_LIST_RE.match(name)) is not None:
+                # „I. РЕЗЕРВАТИ 1. Силкосия с. Кости 389,6 …“, the list on the heading's line
+                # (ДВ бр. 28/2000, § 14 on ЗЗТ, приложение № 2)
+                name = mt[1]
+                u.text_lines.append(mt[2])
+            u.heading = name or None
             heads.append(u)
             item = letter = sub = lead = None
         elif (
@@ -1340,6 +1395,7 @@ def to_schema_units(
             cause=Cause(type="enacted", dv=dv),
             text=text or None,
             textSha256=text_sha256(text) if text else None,
+            tables=[TextTable(**t) for t in text_tables(text)] or None,
             consolidation="verbatim",
         )
         out.append(

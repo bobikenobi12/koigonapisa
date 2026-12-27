@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable
 
 _SPACE_RE = re.compile("[ \\t\\u00a0\\u2007\\u202f\\u2009\\u200a\\u3000]+")
 _DROP = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\ufeff\u2060"), None)
@@ -83,6 +84,17 @@ def _ascii_quotes(text: str) -> str:
     return _ASCII_QUOTE_RE.sub(repl, text)
 
 
+#: The pronoun „ѝ“ is not in windows-1251: ДВ's typesetters used the code of the Ukrainian „є“
+#: for it, a letter Bulgarian does not have ("възложените є функции"). Only the word by itself:
+#: "§ 7є" (ДВ бр. 77/2021) is another slip.
+_PRONOUN_RE = re.compile(r"(?<![\w])є(?!\w)")
+
+
+def pronoun(text: str) -> str:
+    """The word „є“ read as the „ѝ“ it stands for."""
+    return _PRONOUN_RE.sub("ѝ", text)
+
+
 def normalize_text(text: str) -> str:
     """Normalize one line (or paragraph) of official text. Idempotent."""
     t = unicodedata.normalize("NFC", text).translate(_DROP)
@@ -92,7 +104,7 @@ def normalize_text(text: str) -> str:
     t = re.sub(r"(^|[\s(]),,(?=\w)", "\\1\u201e", t)
     t = _ascii_quotes(t)
     t = _OPEN_CURLY_RE.sub("\\1„", t)
-    t = _WORD_RE.sub(_fix_word, t)
+    t = _WORD_RE.sub(_fix_word, pronoun(t))
     t = _LATIN_SUFFIX_RE.sub(
         lambda m: (m.group(1) or m.group(3)) + (m.group(2) or m.group(4)).translate(_HOMOGLYPHS), t
     )
@@ -106,4 +118,72 @@ def normalize_inline(text: str) -> str:
     return " ".join(normalize_text(text).split())
 
 
-__all__ = ["normalize_inline", "normalize_text"]
+#: Between the cells of a row of a table inside a text ("Категория А | 50 | 80"). An empty cell
+#: is nothing between its bars: "А | | 80", at the line's edge "| 50 | 80" and "А | 50 |".
+CELL_BAR = " | "
+_BAR_RE = re.compile(r"(?:^| )\|(?= |$)")
+
+
+def table_row(cells: Iterable[str]) -> str:
+    """The cells as a line; it is the same after :func:`normalize_text`."""
+    return " ".join(CELL_BAR.join(cells).split())
+
+
+def is_table_row(line: str) -> bool:
+    return _BAR_RE.search(line) is not None
+
+
+#: A cell that is a value, not the name of a column: „50“, „– от 1 май“, „10,0 на сто“, blanks
+#: to fill in („.......“)
+_VALUE_CELL_RE = re.compile(r"[\d–—-]|[.…_]{3}")
+
+
+def row_cells(line: str) -> list[str]:
+    return [c.strip() for c in _BAR_RE.split(line)]
+
+
+def _header_rows(rows: list[list[str]]) -> int:
+    """How many rows at the top name the columns: none when a later cell of the first is a value
+    ("2023 | 10,0 на сто", ЗКПО чл. 260я17) or all are empty; two when the first has a merged
+    name, whose parts the second gives with its own first cell empty."""
+
+    def names(row: list[str]) -> bool:
+        said = [c for c in row[1:] if c]
+        return bool(said) and not any(_VALUE_CELL_RE.match(c) for c in said)
+
+    if not names(rows[0]):
+        return 0
+    two = len(rows) > 2 and "" in rows[0][1:] and not rows[1][0] and names(rows[1])
+    return 2 if two else 1
+
+
+def text_tables(text: str) -> list[dict[str, int]]:
+    """The tables in a provision's text: two or more rows one right after another. ``line`` is the
+    first row's place among the text's lines. A line with a bar by itself is prose."""
+    if "|" not in text:
+        return []
+    lines = text.split("\n")
+    out: list[dict[str, int]] = []
+    i = 0
+    while i < len(lines):
+        j = i
+        while j < len(lines) and is_table_row(lines[j]):
+            j += 1
+        if j - i > 1:
+            rows = [row_cells(x) for x in lines[i:j]]
+            out.append({"line": i, "rows": j - i, "columns": max(map(len, rows)),
+                        "header": _header_rows(rows)})  # fmt: skip
+        i = max(j, i + 1)
+    return out
+
+
+__all__ = [
+    "CELL_BAR",
+    "is_table_row",
+    "normalize_inline",
+    "normalize_text",
+    "pronoun",
+    "row_cells",
+    "table_row",
+    "text_tables",
+]

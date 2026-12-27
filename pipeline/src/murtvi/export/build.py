@@ -52,7 +52,7 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, lawyerreview
+from murtvi.export import aireview, lawyerreview, wording
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
@@ -110,11 +110,11 @@ from murtvi.parse.amending import (
     classify_text,
     extract_in_force,
 )
-from murtvi.parse.dvpdf import denominate_leva, ocr_glue, sections_read_as_digits
+from murtvi.parse.dvpdf import denominate_leva, ocr_glue, repair_words, sections_read_as_digits
 from murtvi.parse.ks import _OPERATIVE_RE as KS_OPERATIVE_RE
 from murtvi.parse.ks import _VOIDS_RE as KS_VOIDS_RE
 from murtvi.parse.ks import is_vas_ruling, ks_ops
-from murtvi.parse.normalize import normalize_inline
+from murtvi.parse.normalize import normalize_inline, pronoun, text_tables
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
 from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
 from murtvi.refs.extract import (
@@ -124,6 +124,7 @@ from murtvi.refs.extract import (
     previous_article,
 )
 from murtvi.refs.registry import Registry, load_registry
+from murtvi.sources.discover import acronym
 from murtvi.sources.dv import Material, fetch_material, issue_pdf_url, material_url
 from murtvi.sources.fetcher import Fetcher
 from murtvi.store import RawStore
@@ -216,9 +217,12 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     text: str = path.read_text(encoding="utf-8")
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"ДВ PDF text {path}: sha256 {got} != recorded {spec['textSha256']}")
+    fixes = config.data_dir() / "dvpdf/repairs.json"
     # a § whose sign the OCR read as a digit („61. По смисъла на този закон:“, ДВ бр. 1/2002,
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
-    lines: list[str] = sections_read_as_digits([ocr_glue(x) for x in text.splitlines()])
+    lines: list[str] = sections_read_as_digits(
+        [ocr_glue(repair_words(pronoun(x), fixes)) for x in text.splitlines()]
+    )
     if spec.get("denominate"):
         small = int(spec.get("year") or 9999) < 1999
         lines = [denominate_leva(x, small=small) for x in lines]
@@ -299,17 +303,20 @@ def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
            as: "§ 42. Приложение № 18 към чл. 95, ал. 3 се изменя така:", reason: "…"}]}
 
     (ДВ бр. 59/2022, ППЗДДС: the HTML drops „Приложение №“ and „95, ал.“, which turned an
-    annex's replacement into one of чл. 3). The line must be found exactly, once."""
+    annex's replacement into one of чл. 3). The line must be found exactly, once; ``line``
+    may be several lines in a row (a table's rows and the steps that change them, ЗДвП чл.
+    21, ал. 1)."""
     out = list(lines)
     for r in spec.get("reads") or []:
-        hits = [i for i, x in enumerate(out) if x.strip() == r["line"].strip()]
+        want = [x.strip() for x in (r["line"] if isinstance(r["line"], list) else [r["line"]])]
+        hits = [i for i in range(len(out)) if [x.strip() for x in out[i : i + len(want)]] == want]
         if len(hits) != 1:
             pdf = spec.get("pdf") or {}
             where = f"idMat={spec['idMat']}" if spec.get("idMat") else pdf.get("text")
             raise ValueError(f"{where}: read „{r['line']}“ found {len(hits)}×")
         # "4. Създава се раздел I „…“." (ДВ бр. 62/2006, § 15, ЗВО): a list reads one line as
         # several, the instruction and the new heading it names inline
-        out[hits[0] : hits[0] + 1] = r["as"] if isinstance(r["as"], list) else [r["as"]]
+        out[hits[0] : hits[0] + len(want)] = r["as"] if isinstance(r["as"], list) else [r["as"]]
     return out
 
 
@@ -1572,7 +1579,7 @@ def consolidate_sources(
     ]
     groups: list[Group] = []
     target_gen = genitive or act_genitive(title)
-    names = sorted({target_gen, *(ks_names or [])}, key=len, reverse=True)
+    names = sorted({target_gen, act_genitive(title), *(ks_names or [])}, key=len, reverse=True)
     amendments, rewritten = apply_zid_rewrites(amendments, names)
     moved = postponements([(src, ls) for src, ls in amendments if not src.ks], names)
     seen: dict[tuple[int, int], list[Located]] = {}
@@ -1581,7 +1588,9 @@ def consolidate_sources(
         if src.ks:
             # Конституция чл. 151, ал. 2: in force three days after promulgation (the default)
             ins = Instruction(path=(), text="", line=0)
-            kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, names)]
+            abbr = _named_short(am_lines, title, promulgated) if promulgated else None
+            called = [*names, abbr] if abbr else names
+            kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, called)]
             for reading in corrected.get((src.dv.number, src.dv.year), []):
                 # the ruling as a later ruling of the court corrected it (КС Решение № 16/1996
                 # on № 11/1996, ЗВСВОНИ): what it voids is read in the corrected words
@@ -1916,6 +1925,16 @@ def ks_sentence(lines: list[str], unit: str) -> str:
     return found[k - 1].group(0) if 0 < k <= len(found) else text
 
 
+def _named_short(lines: list[str], title: str, dv: DvIssue) -> str | None:
+    """The abbreviation a ruling's operative part uses for the act, told from another law's by
+    the act's promulgation: „§ 6 ПЗР на ЗДС (обн., ДВ, бр. 44 от 1996 г.; …)“ (КС Решение №
+    7/2001, ДВ бр. 38/2001) is the Закон за държавната собственост."""
+    short = acronym(title)
+    text = normalize_inline(" ".join(lines))
+    note = rf"\s*\(обн\.,\s*ДВ,\s*бр\.\s*{dv.number}\s+от\s+{dv.year}\b"
+    return short if re.search(rf"\b{re.escape(short)}{note}", text) else None
+
+
 def _ks_amending(
     op: AmendOp, lines: list[str], seen: dict[tuple[int, int], list[Located]]
 ) -> AmendOp:
@@ -2060,6 +2079,7 @@ def _version(rec: VersionRec, short_of: dict[str, str]) -> Version:
             "status": rec.status,
             "cause": dump(_cause(rec, short_of)),
             **({"text": text, "textSha256": text_sha256(text)} if text else {}),
+            "tables": text_tables(text or "") or None,
             "consolidation": n.consolidation,
             "lineage": n.lineage,
         }
@@ -2670,6 +2690,9 @@ _COMMENCEMENT_RE = re.compile(
 #: "§ 2. В Закона за горите:" / "§ 3. В Закона за защита на растенията от болести и
 #: неприятели: В чл. 10, ал. 1 …" (НК, ПР of 1968): an act named without "(обн., …)"
 _OTHER_ACT_LEAD_RE = re.compile(
+    # "§ 6. Изменения в други закони: 1. В Закона за собствеността (…) чл. 6 се изменя, както
+    # следва: …" (ЗМСМА ПЗР, ДВ бр. 77/1991): each point amends another act
+    r"^Изменения\s+в\s+други\s+закони\s*:?\s*$|"
     r"^(?:Във|В)\s+(?:Закона|Кодекса|Указа|Наредбата|Правилника)\s+за\s+[^:;.()]{3,200}:"
     # "§ 3. Член 271 от Наказателния кодекс се изменя, както следва: …" (ЗАНН of 1969)
     r"|^(?:Член|Чл\.)\s+\d+[а-я]?\s+от\s+[А-Я][^():;]{3,120}?\s+се\s+(?:изменя|допълва)"
@@ -2694,7 +2717,9 @@ _OTHER_ACT_LEAD_RE = re.compile(
 #: its points name the acts it repealed and their articles, never this act's
 _REPEALS_ACTS_RE = re.compile(
     r"^(?:Законът|Кодексът|Този закон|Настоящият закон|Този кодекс|Настоящият кодекс)"
-    r"\s+влиза\s+в\s+сила\b[^:]{0,200}?\bи\s+отменя(?:ва)?\s*:"
+    # "§ 9. Този закон отменя: … 2. Член 270 до 278 от Закона за задълженията и договорите"
+    # (ЗАПСМП ПЗР, ДВ бр. 56/1993)
+    r"\s+(?:влиза\s+в\s+сила\b[^:]{0,200}?\bи\s+)?отменя(?:ва)?\s*:"
 )
 
 
@@ -2729,33 +2754,26 @@ def _amending_units(c: Consolidated) -> set[str]:
 # --------------------------------------------------------------------------- findings
 
 KIND_BG = {
-    "dangling": "несъществуваща разпоредба",
-    "absent": "липсваща към датата",
+    "dangling": "няма такава разпоредба",
+    "absent": "няма такава разпоредба към датата",
     "repealed": "отменена разпоредба",
-    "pending": "невлязла в сила",
-    "misdirected": "пренасочена",
-    "ambiguous": "двусмислена",
+    "pending": "още не е в сила",
+    "misdirected": "сочи към друга разпоредба след преномериране",
+    "ambiguous": "двусмислен номер",
     "act-repealed": "отменен акт",
-    "ks-voided": "противоконституционна",
-    "orphan-delegation": "осиротял подзаконов акт",
+    "ks-voided": "обявена за противоконституционна",
+    "orphan-delegation": "подзаконов акт без основание",
 }
 
-_UNREVIEWED_BG = (
-    "Непрегледано от юрист: до първия кръг човешки преглед проблемът е най-много „Вероятно“."
-)
+_UNREVIEWED_BG = wording.UNREVIEWED
 _UNREVIEWED_EN = (
     "Not yet reviewed by a lawyer: capped at Probable until the first human review round."
 )
 
 
-def _fmt_date(iso: str) -> str:
-    d = dt.date.fromisoformat(iso)
-    return f"{d.day:02d}.{d.month:02d}.{d.year}"
-
-
 def _dv(src: Source) -> tuple[str, str]:
     return (
-        f"ДВ, бр. {src.dv.number} от {src.dv.year} г.",
+        wording.issue(src.dv.number, src.dv.year),
         f"State Gazette No. {src.dv.number}/{src.dv.year}",
     )
 
@@ -3109,62 +3127,62 @@ def _kept_on_purpose(
 #: METHODOLOGY §3a: why each class of deliberate reference is not a defect (bg, en).
 DELIBERATE_REASON: dict[str, tuple[str, str]] = {
     "named-repealed": (
-        "Текстът сам нарича цитираната разпоредба отменена („по отменения …“): препраща към"
-        " нея умишлено, за да уреди последиците от отмяната.",
+        "Самият текст нарича цитираната разпоредба отменена („по отменения …“). Той препраща"
+        " към нея умишлено, за да уреди последиците от отмяната.",
         "The text itself calls the cited provision repealed („по отменения …“): it cites it on"
         " purpose, to settle what follows from the repeal.",
     ),
     "transitional-after-break": (
-        "Преходна разпоредба, приета след като цитираната разпоредба е отменена или обявена"
-        " за противоконституционна: написана е, за да уреди последиците от това.",
+        "Препратката е в преходна разпоредба, приета, след като цитираната разпоредба е отменена"
+        " или обявена за противоконституционна. Целта ѝ е да уреди последиците от това.",
         "A transitional provision enacted after the cited provision was repealed or declared"
         " unconstitutional: it was written to settle what follows from that.",
     ),
     "repealed-together": (
-        "Актът, който отменя цитираната разпоредба, изменя от същия ден цитиращия текст или"
-        " го създава: законодателят е видял препратката и я е оставил.",
+        "Същият акт отменя цитираната разпоредба и от същия ден изменя или създава цитиращия"
+        " текст. Законодателят е видял препратката и я е оставил.",
         "The act that repeals the cited provision amends the citing text from the same day,"
         " or wrote it: the legislator saw the reference and left it.",
     ),
     "recreated-together": (
         "Цитираната разпоредба е създадена отново под същия номер с акт, който изменя и"
-        " цитиращия член: препратката сочи новия текст умишлено.",
+        " цитиращия член. Препратката умишлено сочи към новия текст.",
         "The cited provision was created again under the same number by an act that also"
         " amends the citing article: the reference means the new text on purpose.",
     ),
     "moved-together": (
-        "Актът, който е преместил на цитирания номер сегашния му текст, изменя от същия ден"
-        " и цитиращия текст: законодателят е написал препратката с новите номера пред себе си.",
+        "Един и същ акт е преместил сегашния текст под цитирания номер и от същия ден е изменил"
+        " цитиращия текст. Препратката е написана според новите номера.",
         "The act that moved the cited number's present text there amends the citing text from"
         " the same day: the legislator wrote the citation with the new numbers in view.",
     ),
     "predecessor-act": (
-        "Цитиращите думи са по-стари от цитирания акт: те назовават акта със същото заглавие,"
-        " действал тогава (предшественика му), който не е в корпуса.",
+        "Препратката е по-стара от цитирания акт. Тя сочи към предишния акт със същото"
+        " заглавие, който тогава е действал и не е сред актовете, които проверяваме.",
         "The citing words are older than the cited act: they name the act of that title then"
         " in force (its predecessor), which is not in the corpus.",
     ),
     "no-overlap": (
-        "Цитиращият текст престава да действа, преди цитираната разпоредба да влезе в сила:"
-        " думите никога не са я имали предвид.",
+        "Цитиращият текст престава да действа, преди цитираната разпоредба да влезе в сила."
+        " Препратката никога не е сочила към нея.",
         "The citing text ceases before the cited provision enters into force: the words never"
         " meant it.",
     ),
     "moved-within-range": (
-        "Цитираният текст е преномериран, но остава в обхвата на диапазона, който го"
-        " цитира: диапазонът продължава да го обхваща.",
+        "Цитираният текст е преномериран, но новият му номер е в същия диапазон и"
+        " препратката продължава да го обхваща.",
         "The cited text was renumbered but stays inside the range that cites it: the range"
         " still covers it.",
     ),
     "deferred-together": (
-        "Цитираната разпоредба още не е влязла в сила, но е приета със същия брой на ДВ като"
-        " цитиращия текст: законът нарочно я пуска по-късно.",
+        "Цитираната разпоредба още не е в сила, но е обнародвана в същия брой на ДВ като"
+        " цитиращия текст. По-късното ѝ влизане в сила е умишлено.",
         "The cited provision is not yet in force, but came with the citing text in the same"
         " ДВ issue: the law puts it in force later on purpose.",
     ),
     "range-gap": (
-        "Разпоредбата е вътре в диапазон, написан, когато тя вече не е действала: диапазонът"
-        " я прескача умишлено, а другите му разпоредби действат.",
+        "Разпоредбата вече не е действала, когато е написан диапазонът, в който попада номерът"
+        " ѝ. Другите разпоредби от диапазона действат.",
         "The provision lies inside a range written when it had already ceased: the range"
         " spans the gap on purpose, and its other members work.",
     ),
@@ -3354,7 +3372,13 @@ def build_findings(
                 }
             )
         )
-    return _range_members_as_signals(out, refs, kept)
+    got = _range_members_as_signals(out, refs, kept)
+    return [
+        f.model_copy(update={"timing": _never_worked(f.timing, targets[f.tgt.act][0])})
+        if f.kind == "dangling" and f.timing is not None
+        else f
+        for f in got
+    ]
 
 
 #: Lexifina's reference fault kinds (STANDARDS §2), from the kernel's defect kind.
@@ -3481,6 +3505,18 @@ def timing(
     return Timing(case=case, enacted=enacted)
 
 
+def _never_worked(t: Timing, tc: Consolidated) -> Timing:
+    """The timing of a citation of a provision that never existed: it cannot have broken after
+    its words were written, though the day it is judged from (``brokenSince``) may be later (ТЗ
+    чл. 262р, ал. 2; ЗППЦК чл. 221, ал. 1, т. 3). It was born broken, unless the words are
+    older than the cited act's own history, when no one can tell."""
+    if t.case != "ended-after-source" or t.enacted is None:
+        return t
+    prom = (tc.promulgated or tc.base.dv).date
+    start = max(prom, tc.history.base_in_force) if tc.seed is not None else prom
+    return Timing(case="undetermined" if t.enacted < start else "born-broken", enacted=t.enacted)
+
+
 def _never_meets(r: Reference, unit: Unit | None) -> bool:
     """A citation that ends before the cited unit ever enters into force: "чл. 177 – 178"
     in КСО чл. 193, ал. 11 (repealed from 1.01.2027) and чл. 193а, ал. 7 (rewritten that
@@ -3536,10 +3572,6 @@ def _rewritten_with(
 
 
 #: METHODOLOGY §4: a defect in one member of a range whose other members still work.
-_RANGE_BG = (
-    " Препратката е част от диапазон („{quote}“), чиито други разпоредби действат: читателят"
-    " може да я следва, затова е сигнал, а не неработеща препратка."
-)
 _RANGE_EN = (
     " The reference is one member of a range („{quote}“) whose other members still work: a"
     " reader can follow it, so this is a signal, not a dead reference."
@@ -3623,7 +3655,7 @@ def _range_members_as_signals(
                     "tier": "signal",
                     "range": f"{key[0]}@{key[1]}-{key[2]}" if key is not None else None,
                     "explanation": Explanation(
-                        bg=f.explanation.bg + _RANGE_BG.format(quote=q),
+                        bg=f.explanation.bg + wording.in_range(q),
                         en=f.explanation.en + _RANGE_EN.format(quote=q),
                     ),
                 }
@@ -3677,158 +3709,134 @@ def _finding(
         )
     src_l, tgt_l = r.src.label, r.tgt.label
     src_e, tgt_e = en_label(tuple(r.src.path), c.short), en_label(tuple(r.tgt.path), tc.short)
-    bg = en = ""
+    cited = r.tgt.path
+    bg, en = wording.start(wording.cites(src_l, tgt_l)), ""
     if kind == "dangling":
-        bg = (
-            f"{src_l} препраща към {tgt_l}, но такава разпоредба няма в нито една "
-            f"редакция на закона, възстановена от Държавен вестник."
-        )
+        bg += " " + wording.dangling(cited)
         en = (
             f"{src_e} cites {tgt_e}, but no such provision exists in any version of the act "
             f"rebuilt from the State Gazette."
         )
     elif kind == "absent":
         now = _where_now(units, r.intended, as_of)
-        bg = f"{src_l} препраща към {tgt_l}, която към {_fmt_date(as_of)} не съществува."
+        bg += " " + wording.absent(cited, as_of)
         en = f"{src_e} cites {tgt_e}, which does not exist on {as_of}."
         if broken and cause_src:
             b, e = _dv(cause_src)
             if gone_with is not None and tgt_v is not None and tgt_v.cause.type == "renumbered":
                 # ЗФ чл. 34б, ал. 8 (ДВ бр. 21/2024 created ал. 6 and 7; ал. 8 became ал. 10):
                 # another алинея took the number, no new text (AI review, sample 7)
-                bg += (
-                    f" Не е отменена изрично: отпаднала е от {_fmt_date(broken)}, когато с {b}"
-                    f" номерът {gone_with.label} е даден на друг, преномериран текст, в който"
-                    " я няма."
-                )
+                bg += f" {wording.not_repealed_but_gone(cited, broken)}"
+                bg += " " + wording.number_given_away(gone_with.label, b)
                 en += (
                     f" It was not repealed as such: it ceased on {broken}, when {e} gave the"
                     f" number {en_label(tuple(gone_with.path), tc.short)} to another,"
                     " renumbered text without it."
                 )
             elif gone_with is not None:
-                bg += (
-                    f" Не е отменена изрично: отпаднала е от {_fmt_date(broken)}, когато {b}"
-                    f" дава нов текст на {gone_with.label}, в който я няма."
-                )
+                bg += f" {wording.not_repealed_but_gone(cited, broken)}"
+                bg += " " + wording.new_text_without(gone_with.label, b)
                 en += (
                     f" It was not repealed as such: it ceased on {broken}, when {e} gave"
                     f" {en_label(tuple(gone_with.path), tc.short)} a new text without it."
                 )
             else:
-                bg += f" Отпаднала е от {_fmt_date(broken)} с {b}."
+                bg += " " + wording.gone(cited, broken, b)
                 en += f" It ceased on {broken} through {e}."
         if now is not None and now.slug != r.tgt.slug:
-            bg += f" Текстът, към който препратката е сочела, сега е {now.label}."
+            bg += " " + wording.text_now(now.label)
             en += (
                 f" The text it originally pointed to is now {en_label(tuple(now.path), tc.short)}."
             )
     elif kind == "repealed":
-        bg = f"{src_l} препраща към {tgt_l}, която е отменена"
+        by_bg: str | None = None
+        noted = False
         en = f"{src_e} cites {tgt_e}, which has been repealed"
         if cause_src:
-            b, e = _dv(cause_src)
-            bg += f" с {b}"
+            by_bg, e = _dv(cause_src)
             en += f" by {e}"
         elif tgt_v is not None and tgt_v.cause.dv is not None:
             d = tgt_v.cause.dv
-            bg += f" с ДВ, бр. {d.number} от {d.year} г. (по бележка в seed текста)"
+            by_bg, noted = wording.issue(d.number, d.year), True
             en += f" by State Gazette No. {d.number}/{d.year} (per a note in the seed text)"
-        bg += ". Препратката не води до действаща разпоредба."
+        bg += f" {wording.repealed(cited, by_bg, noted)} {wording.LEADS_NOWHERE}"
         en += ". The reference leads to no provision in force."
     elif kind == "ks-voided":
-        bg = f"{src_l} препраща към {tgt_l}, която е обявена за противоконституционна"
+        ruling, by_bg = None, None
         en = f"{src_e} cites {tgt_e}, which has been declared unconstitutional"
         if cause_src:
-            b, e = _dv(cause_src)
-            bg += f" ({cause_src.title}, {b})"
+            ruling, (by_bg, e) = cause_src.title, _dv(cause_src)
             en += f" ({cause_src.title}, {e})"
-        bg += " и не се прилага."
+        bg += " " + wording.voided(cited, ruling, by_bg)
         en += " and does not apply."
     elif kind == "pending":
-        bg = f"{src_l} препраща към {tgt_l}, която е обнародвана, но още не е влязла в сила."
+        bg += " " + wording.pending(cited)
         en = f"{src_e} cites {tgt_e}, which is promulgated but not yet in force."
     elif kind == "misdirected":
         now = _where_now(units, r.intended, as_of)
-        bg = f"{src_l} препраща към {tgt_l}. Когато препратката е приета, там е стоял друг текст"
+        bg += " " + wording.ANOTHER_TEXT_THEN
+        since_bg = by_bg = None
         en = f"{src_e} cites {tgt_e}. When the reference was enacted, a different text stood there"
         if now is not None:
-            bg += f"; след преномериране той е {now.label}"
             en += f"; after renumbering it is now {en_label(tuple(now.path), tc.short)}"
         if broken and cause_src:
-            b, e = _dv(cause_src)
-            bg += f" (от {_fmt_date(broken)}, {b})"
+            since_bg, (by_bg, e) = broken, _dv(cause_src)
             en += f" (since {broken}, {e})"
-        bg += ". Препратката вероятно трябва да бъде актуализирана."
+        if now is not None:
+            bg += " " + wording.renumbered_to(now.label, since_bg, by_bg)
+        elif since_bg and by_bg:
+            bg += " " + wording.changed_since(since_bg, by_bg)
+        bg += " " + wording.PROBABLY_NEEDS_UPDATE
         en += ". The reference probably needs updating."
     elif kind == "ambiguous":
         pair = _clash_pair(units, r.tgt.slug, as_of)
-        bg = f"{src_l} препраща към {tgt_l}, но в сила са две разпоредби с този номер"
+        holders = None
         en = f"{src_e} cites {tgt_e}, but two provisions in force hold that number"
         if pair is not None:
             parts_bg, parts_en = [], []
             for v in pair:
                 s = _creator(tc, v)
-                b, e = _dv(s) if s is not None else ("обнародвания текст", "the promulgated text")
+                who, e = _dv(s) if s is not None else (None, "the promulgated text")
                 t = (v.text or "")[:90]
-                parts_bg.append(f"създадената с {b} („{t}…“)")
+                parts_bg.append(wording.Holder(who, t))
                 parts_en.append(f"the one created by {e} (“{t}…”)")
-            bg += ": " + " и ".join(parts_bg)
+            holders = (parts_bg[0], parts_bg[1])
             en += ": " + " and ".join(parts_en)
-        bg += (
-            ". Два закона са дали номера на свои разпоредби (колизия в номерацията в ДВ);"
-            " препратката не казва коя от двете има предвид."
-        )
+        bg += f" {wording.two_hold_it(holders)} {wording.WHICH_OF_TWO}"
         en += (
             ". Two laws gave the number to provisions of their own (a numbering clash in ДВ);"
             " the reference does not say which one it means."
         )
     else:
-        bg = f"{src_l} → {tgt_l}: {KIND_BG.get(kind, kind)}."
+        bg += " " + wording.other(KIND_BG.get(kind, "друг"))
         en = f"{src_e} → {tgt_e}: {kind}."
     # the cited act's seed first: "never existed" and the cited text rest on it
     sc = tc if tc.seed is not None else (c if c.seed is not None else None)
     if sc is not None:
         # Every fact of a seeded act rests on the seed: the citing or cited text, or, for
         # "never existed", the completeness of the seed's history (METHODOLOGY §4).
-        when = _fmt_date(sc.history.base_in_force)
-        bg += (
-            f" Текстът към {when} е взет от официален консолидиран текст ({sc.base.short[5:]},"
-            " seed), не от ДВ; измененията след това са приложени от ДВ."
-        )
+        bg += wording.seed(sc.short, sc.history.base_in_force, sc.base.short[5:])
         en += (
             f" The text as of {sc.history.base_in_force} comes from an official consolidated"
             f" text ({sc.base.short[5:]}, seed), not from ДВ; later amendments were applied"
             " from ДВ."
         )
     if sc is not None and "before-seed" in facts:
-        bg += (
-            f" Цитиращият текст е по-стар от {when}, най-ранния текст на {tc.short}, с който"
-            " разполагаме: цитираната разпоредба може да е съществувала тогава. Проблемът е"
-            " за проверка."
-        )
+        bg += wording.before_seed(tc.short, sc.history.base_in_force)
         en += (
             f" The citing text is older than {sc.history.base_in_force}, the earliest text of"
             f" {tc.short} we hold: the cited provision may have existed then, so this is a"
             " signal."
         )
     if "ambiguous-para" in facts:
-        bg += (
-            " Точката е цитирана без алинея, а в члена повече от една алинея има такава"
-            " точка: не е ясно коя е имана предвид (нееднозначна алинея). Проблемът е за"
-            " проверка."
-        )
+        bg += wording.AMBIGUOUS_PARA
         en += (
             " The point is cited without its алинея, and more than one алинея of the article"
             " has such a point: which one is meant is not clear (ambiguous алинея), so this is"
             " a signal."
         )
     if "lost-dash" in facts:
-        bg += (
-            " Вероятно номерът е диапазон с изгубено тире (като „т. 13“ вместо „т. 1 – 3“):"
-            " разпоредбата няма толкова точки, а списъкът продължава с по-големи номера."
-            " Проблемът е за проверка."
-        )
+        bg += wording.LOST_DASH
         en += (
             " Probably a range with its dash lost (as „т. 13“ for „т. 1 – 3“): the provision has"
             " fewer points and the list goes on with higher numbers, so this is a signal."
@@ -3836,24 +3844,20 @@ def _finding(
     uc = tc if unknown_base(tc) else c if unknown_base(c) else None
     if uc is not None and "unknown" in facts:
         frm = uc.base.dv
-        bg += (
-            f" Текстът на {uc.short} преди ДВ, бр. {frm.number} от {frm.year} г., не е"
-            " публикуван онлайн, затова разпоредбите, които оттогава не са изменяни изцяло,"
-            " са възстановени отчасти. Проблемът е за проверка."
-        )
+        bg += wording.unknown_base(uc.short, wording.issue(frm.number, frm.year))
         en += (
             f" The text of {uc.short} before ДВ бр. {frm.number}/{frm.year} is not online;"
             " provisions not rewritten whole since then are rebuilt only in part, so this"
             " is a signal."
         )
     if "partial" in facts:
-        bg += " Част от фактите са непълни: стъпка от консолидацията не е приложена."
+        bg += wording.PARTIAL
         en += _PARTIAL_EN
     elif "derived" in facts and sc is None:
-        bg += " Фактите са получени чрез прилагане на измененията от ДВ."
+        bg += wording.DERIVED
         en += " The facts were derived by applying the ДВ amendments."
     elif sc is None:
-        bg += " Фактите са прочетени дословно от ДВ."
+        bg += wording.VERBATIM
         en += " The facts were read verbatim from ДВ."
     bg += " " + _UNREVIEWED_BG
     en += " " + _UNREVIEWED_EN
@@ -3877,8 +3881,9 @@ def _finding(
                     url=s.url,
                     sha256=s.sha256,
                     quote=_raw_for(tc, s, r.tgt.slug),
-                    fact=f"{tgt_l}: създадена с {_dv(s)[0]}, в сила от {v.span.from_}: "
-                    f"„{(v.text or '')[:120]}“",
+                    fact=wording.fact_created(
+                        tgt_l, r.tgt.path, _dv(s)[0], v.span.from_, (v.text or "")[:120]
+                    ),
                 )
             )
     elif (
@@ -3892,9 +3897,11 @@ def _finding(
                 sha256=cause_src.sha256,
                 quote=raw,
                 fact=(
-                    f"{tgt_l}: отпада с новия текст на {gone_with.label}, {_dv(cause_src)[0]}"
+                    wording.fact_gone(tgt_l, r.tgt.path, gone_with.label, _dv(cause_src)[0])
                     if gone_with is not None
-                    else f"{tgt_l}: {tgt_v.cause.type}, {_dv(cause_src)[0]}"
+                    else wording.fact_changed(
+                        tgt_l, r.tgt.path, tgt_v.cause.type, _dv(cause_src)[0]
+                    )
                 ),
             )
         )
@@ -3904,7 +3911,7 @@ def _finding(
                 source="derived" if tc.base.seed else "dv",
                 url=tc.base.url,
                 sha256=tc.base.sha256,
-                fact=f"{tgt_l} не е създадена нито в обнародвания текст, нито с изменение",
+                fact=wording.fact_never(tgt_l),
             )
         )
     cause = tgt_v.cause if tgt_v is not None else None
@@ -3989,8 +3996,8 @@ def timeline(c: Consolidated) -> list[TimelineEntry]:
         out.append(
             TimelineEntry(
                 dv=c.base.dv,
-                change=f"Начален текст (seed): {c.base.title}. Не е прочетен от ДВ; "
-                "проблемите са най-много „Вероятно“.",
+                change=f"Начален текст: {c.base.title}. Не е взет от ДВ, затова "
+                "степента на сигурност на проблемите е най-много „Вероятно“.",
             )
         )
     seen: dict[str, list[str]] = {}
@@ -4450,7 +4457,7 @@ def complete_seeded(prepared: list[Prepared]) -> None:
                 if v.status not in ("repealed", "voided"):
                     break
                 versions.append(v.model_copy(update={"text": None, "textSha256": None,
-                                                     "lineage": None}))  # fmt: skip
+                                                     "tables": None, "lineage": None}))  # fmt: skip
             t.units.append(Unit(slug=r.tgt.slug, path=path, label=format_path(tuple(path)),
                                 parent=anc.slug, versions=versions))  # fmt: skip
 
@@ -4594,9 +4601,7 @@ def touched_by_failed_steps(steps: list[dict[str, Any]]) -> tuple[bool, set[str]
 #: finding is „За проверка“ until one does.
 AUTOMATIC_PROBABLE = False
 
-_AUTOMATIC_BG = (
-    "Препратката засяга автоматично сглобен акт, затова проблемът е най-много „За проверка“."
-)
+_AUTOMATIC_BG = wording.AUTOMATIC
 _AUTOMATIC_EN = (
     "The reference involves an automatically assembled act, so this is at most a signal."
 )

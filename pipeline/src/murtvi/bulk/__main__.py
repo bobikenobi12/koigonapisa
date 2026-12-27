@@ -406,9 +406,12 @@ def batch(
     names: dict[str, str] = {}
     if shorts_file:
         names = {k: v["short"] for k, v in json.loads(shorts_file.read_text("utf-8")).items()}
+    pins_path = repo_data / "bulk" / "slugs.json"
+    pins = json.loads(pins_path.read_text("utf-8"))["slugs"] if pins_path.exists() else {}
     added = dr.add_acts(work, chosen, acts_by_id, by, ks, through=through,
                         curation="automatic", shorts=names, pdf=pdf,
-                        seeds=seeds)  # fmt: skip
+                        seeds=seeds, pins=pins)  # fmt: skip
+    passed += dr.unaccounted(keep, added=added, passed=passed, curated_keys=curated_keys)
     curated = curated_order(repo_data, [a["slug"] for a in reg])
     regs_added: list[dict[str, Any]] = []
     regs_passed: list[dict[str, Any]] = []
@@ -434,7 +437,7 @@ def batch(
 
         regs_pdf = dc.load(repo_data / "bulk" / "regs-pre2003.json")
         regs_added, regs_passed = dr.add_regs(work, entries, law_slugs=law_slugs, as_of=as_of,
-                                              pdf=regs_pdf)  # fmt: skip
+                                              pdf=regs_pdf, seeds=seeds)  # fmt: skip
     order.write_text(
         "\n".join([*curated, *(a["slug"] for a in added), *(a["slug"] for a in regs_added)]) + "\n",
         "utf-8",
@@ -580,6 +583,85 @@ def pre2003(
     st = Counter(r.status for r in results)
     typer.echo(f"{len(results)} laws: {dict(st)}; {len(rd.pdfs)} issues; "
                f"{rd.fx.client.requests_sent} requests, {time.monotonic() - t0:.0f} s")  # fmt: skip
+
+
+@app.command()
+def coverage(
+    *,
+    census_file: Annotated[Path, typer.Option("--census")],
+    batch_file: Annotated[Path, typer.Option("--batch", help="bulk batch's batch.json.")],
+    index_file: Annotated[
+        Path | None, typer.Option("--index", help="The export's index.json: what it holds back.")
+    ] = None,
+    repo_data: Annotated[Path, typer.Option()] = Path("data"),
+    out: Annotated[Path, typer.Option()] = Path("data/bulk/coverage.jsonl"),
+) -> None:
+    """Every law in force: published, from which text, or missing and why (bulk.coverage)."""
+    from murtvi.bulk import coverage as cov  # noqa: PLC0415
+
+    keep = [census_mod.InForce(**json.loads(x))
+            for x in census_file.read_text("utf-8").splitlines() if x]  # fmt: skip
+    reg = yaml.safe_load((repo_data / "registry" / "acts.yaml").read_text("utf-8"))["acts"]
+    seeds = yaml.safe_load((repo_data / "bulk" / "seeds.yaml").read_text("utf-8"))
+    batch_doc = json.loads(batch_file.read_text("utf-8"))
+    index = json.loads(index_file.read_text("utf-8")) if index_file else None
+    got = cov.rows(keep, batch_doc, reg, seeds, index)
+    census_mod.write(got, out)
+    typer.echo(cov.summary(got))
+    for r in got:
+        if r.status in ("missing", "partial"):
+            typer.echo(f"  {r.status} {r.short} {r.title}: {r.reason}")
+
+
+@app.command("regs-coverage")
+def regs_coverage(
+    *,
+    census_file: Annotated[Path, typer.Option("--census", help="bulk regs-census's output.")],
+    batch_file: Annotated[Path, typer.Option("--batch", help="bulk batch's batch.json.")],
+    wave1_file: Annotated[Path, typer.Option("--wave1")] = Path("data/bulk/regs-wave1.jsonl"),
+    out: Annotated[Path, typer.Option()] = Path("data/bulk/regs-in-force.jsonl"),
+) -> None:
+    """The подзаконови актове in force: published, or missing (bulk.coverage)."""
+    from murtvi.bulk import coverage as cov  # noqa: PLC0415
+
+    def load(p: Path) -> list[dict[str, Any]]:
+        return [json.loads(x) for x in p.read_text("utf-8").splitlines() if x]
+
+    got = cov.reg_rows(load(census_file), load(wave1_file),
+                       json.loads(batch_file.read_text("utf-8")))  # fmt: skip
+    census_mod.write(got, out)
+    n = Counter((r["kind"], r["slug"] is not None) for r in got)
+    for (kind, have), k in sorted(n.items()):
+        typer.echo(f"{k:5} {kind} {'published' if have else 'missing'}")
+
+
+@app.command("pdf-sweep")
+def pdf_sweep(
+    *,
+    issues_file: Annotated[Path, typer.Option("--issues")],
+    out: Annotated[Path, typer.Option()],
+    texts: Annotated[Path, typer.Option()],
+    data: Data = Path("data"),
+    manifest: Annotated[Path, typer.Option()] = Path("../data/bulk/pre2003.json"),
+    interval: Annotated[float, typer.Option()] = 2.5,
+    budget_min: Annotated[float, typer.Option()] = 300,
+) -> None:
+    """Every law promulgated from 1989 to 2002, off the issue PDFs (bulk.sweep): the
+    candidates the census cannot see."""
+    from murtvi.bulk import pre2003 as pre  # noqa: PLC0415
+    from murtvi.bulk import sweep as sweep_mod  # noqa: PLC0415
+    from murtvi.parse.dvpdf import issue_text  # noqa: PLC0415
+
+    issues = issues_mod.load(issues_file)
+    fx = _fetcher(data, interval)
+    fx.refetch_missing = True
+    rd = pre.Reader(fx, issues, text_of=issue_text, log=typer.echo,
+                    known=pre.known_files(manifest))  # fmt: skip
+    stats = sweep_mod.sweep(
+        rd, sorted(issues, key=lambda i: i.date), out, texts,
+        text_of=issue_text, budget_s=budget_min * 60, log=typer.echo,
+    )  # fmt: skip
+    typer.echo(f"{stats}; {fx.client.requests_sent} requests")
 
 
 @app.command("regs-pre2003")

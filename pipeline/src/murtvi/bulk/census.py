@@ -40,7 +40,7 @@ _ZID_KEY_RE = re.compile(r"^закон (?:за )?(?:изменение|допъ�
 #: declarations, amnesties, censuses, closures, budget bridges
 _ONE_OFF_RE = re.compile(
     r"^(?:закон за (?:ратифициране|денонсиране|присъединяване|приемане на декларация|оттегляне|"
-    r"прекратяване действието|амнистия|преброяване|закриване|събирането на приходи|"
+    r"прекратяване действието|амнистия(?! и връщане)|преброяване|закриване|събирането на приходи|"
     r"прилагане на разпоредби на закона за държавния бюджет|удължаване на срока|потвърждаване|"
     r"одобряване на)|решение )"
 )
@@ -82,6 +82,11 @@ class Act:
     #: the latest issue (number, year) any full history note of it names, citations
     #: included: a law last amended before the index is seen only so (ЗЛС, бр. 120/2002)
     noted_last: tuple[int, int] | None = None
+    #: a short name for a title whose initials nobody would read (census facts, `laws`)
+    given_short: str | None = None
+    #: why it is a law in force though the index never shows it promulgated or amended (census
+    #: facts, `laws`): the ДВ issue read, and the search for a repeal
+    confirmed: str | None = None
 
     @property
     def id(self) -> str:
@@ -241,7 +246,8 @@ FACTS_FILE = "bulk/census-facts.yaml"
 
 def load_facts(path: Path | None = None) -> dict[str, Any]:
     """The census facts read in ДВ (``data/bulk/census-facts.yaml``): renames, misprinted
-    promulgations, repeals the index cannot see, promulgations, acts that are not laws."""
+    promulgations, repeals the index cannot see, promulgations, acts that are not laws, laws
+    in force the index never shows (`laws`), titles a citation misprints (`titles`)."""
     if path is None:
         from murtvi.config import repo_root  # noqa: PLC0415
 
@@ -309,6 +315,23 @@ def apply_facts(acts: list[Act], facts: dict[str, Any]) -> list[Act]:
         for a in acts:
             if a.key == key and a.base in (base, None):
                 a.not_law = " ".join(str(f["what"]).split())
+    for f in facts.get("titles") or []:
+        key, base = name_key(f["title"]), _issue(f["promulgated"])
+        for a in acts:
+            if a.base == base and _matches(a, {key, name_key(f.get("printed", ""))}, base):
+                a.current = normalize_inline(f["title"])
+    for f in facts.get("laws") or []:
+        key, base = name_key(f["title"]), _issue(f["promulgated"])
+        # the index may hold it as „only cited“, with or without its promulgation
+        law = next((a for a in acts if a.key == key and a.base in (base, None)), None)
+        if law is None:
+            law = Act(key, base, names={normalize_inline(f["title"])}, kind=_kind(key))
+            acts.append(law)
+        law.base, law.current = base, normalize_inline(f["title"])
+        law.given_short = f.get("short")
+        law.base_date = law.base_date or str(base[1])
+        law.note_issues |= {_issue(x) for x in f.get("amendedBy") or []}
+        law.confirmed = " ".join(str(f["evidence"]).split())
     for f in facts.get("renames") or []:
         base = _issue(f["promulgated"])
         title = normalize_inline(f["title"])
@@ -473,7 +496,12 @@ def in_force(
             reason = f"misprint: a note's promulgation of {a.misprint_of}"
         elif a.superseded_by:
             reason = f"superseded: a later act of the same title, {a.superseded_by}"
-        elif a.base_mat is None and not a.amended() and not _quiet_since(a, html_from):
+        elif (
+            a.base_mat is None
+            and not a.confirmed
+            and not a.amended()
+            and not _quiet_since(a, html_from)
+        ):
             reason = "only cited, never promulgated or amended in the index"
         if reason:
             out.append({"id": a.id, "title": a.title or next(iter(sorted(a.names)), a.key),
@@ -495,8 +523,11 @@ def in_force(
             ev = f"promulgated in the index ({a.base_date}, idMat={a.base_mat})"
         else:
             ev = "promulgated before the index"
-        ev += f"; last named with a note {a.last_seen()}; no repeal found"
-        if not a.base_mat and a.last_seen() < stale_before:
+        if a.confirmed:
+            ev += f"; census facts: {a.confirmed}"
+        elif a.last_seen():
+            ev += f"; last named with a note {a.last_seen()}; no repeal found"
+        if not a.confirmed and not a.base_mat and a.last_seen() < stale_before:
             ev += f"; not named since {a.last_seen()[:4]}: may have been repealed unseen"
         for r in a.renames:
             ev += f"; renamed from „{r['title']}“ by {_cite(r['renamedBy'])}"
@@ -504,7 +535,7 @@ def in_force(
             InForce(
                 id=a.id,
                 title=title,
-                short=acronym(title),
+                short=a.given_short or acronym(title),
                 kind=a.kind,
                 base={
                     "year": a.base[1] if a.base else None,
@@ -520,7 +551,9 @@ def in_force(
                 amended=a.amended(),
                 evidence=ev,
                 status=(
-                    "in-force" if a.base_mat or a.last_seen() >= stale_before else "unconfirmed"
+                    "in-force"
+                    if a.base_mat or a.confirmed or a.last_seen() >= stale_before
+                    else "unconfirmed"
                 ),
                 former=[dict(r) for r in a.renames],
             )

@@ -15,6 +15,7 @@ import pytest
 from murtvi.certify.run import CertifyError, certify
 from murtvi.export.build import (
     LEXIFINA_KIND,
+    _never_worked,
     consolidate_sources,
     finish_act,
     prepare_act,
@@ -23,7 +24,7 @@ from murtvi.export.build import (
     totals,
 )
 from murtvi.legal.paths import parse_slug
-from murtvi.model import DvIssue, Reference, Unit
+from murtvi.model import DvIssue, Reference, Timing, TimingCase, Unit
 from murtvi.parse.seed import SeedNote
 from murtvi.refs.registry import Registry
 from tests.test_certify import fictional_export
@@ -132,7 +133,7 @@ def test_a_predecessor_citation_is_listed_as_deliberate(registry: Registry) -> N
     kept = [(d.tgt.act, d.tgt.slug, d.kind, d.rule) for d in act.deliberate or []]
     assert kept == [("sk", "chl-9", "dangling", "predecessor-act")]
     d = (act.deliberate or [])[0]
-    assert "предшественика" in d.reason.bg and "predecessor" in d.reason.en
+    assert "предишния акт" in d.reason.bg and "predecessor" in d.reason.en
     cov = act.summary.coverage
     assert cov is not None and cov.deliberate == 1
     assert cov.extracted == cov.inScope + cov.outside + cov.wholeAct + (cov.spent or 0)
@@ -213,3 +214,14 @@ def test_the_citation_dates_from_the_first_text_that_held_its_words() -> None:
     step = SimpleNamespace(ok=True, op=SimpleNamespace(kind="replace"), touched=["chl-5"])
     c.history.steps = [(SimpleNamespace(in_force="2026-03-06"), step)]
     assert text_enacted(c, r, u, "2026-12-14") == "2026-03-06"
+
+
+def test_a_provision_that_never_existed_did_not_end_after_the_source() -> None:
+    c = plain(base_in_force="2001-01-01")
+
+    def case(was: TimingCase, enacted: str) -> str:
+        return _never_worked(Timing(case=was, enacted=enacted), c).case
+
+    assert case("ended-after-source", "2015-06-01") == "born-broken"
+    assert case("ended-after-source", "1999-01-01") == "undetermined"
+    assert case("before-coverage", "2015-06-01") == "before-coverage"

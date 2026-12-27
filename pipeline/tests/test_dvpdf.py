@@ -4,13 +4,25 @@
 
 from __future__ import annotations
 
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from murtvi import config
 from murtvi.parse.dvpdf import (
     denominate_leva,
+    denominated_number,
     fix_cp1251,
+    glyphs_by_name,
+    issue_text,
     pdf_material_lines,
+    repair_words,
     tsv_text,
     tsv_text_columns,
 )
+from murtvi.parse.normalize import normalize_text
 from murtvi.parse.structure import parse_structure
 
 
@@ -118,6 +130,20 @@ def test_pdf_material_lines_amending_act() -> None:
         "3. Досегашният § 12 става § 13.",
     ]
     assert lines[8] == "Заключителна разпоредба"  # a lower-case zone heading stays apart
+
+
+def test_denominate_amounts_in_words_and_quoted_without_their_unit() -> None:
+    d = denominate_leva
+    assert d("с глоба от двадесет хиляди до двеста хиляди лева, ако") == (
+        "с глоба от двадесет до двеста лева, ако"
+    )
+    assert d("от сто хиляди до един милион лева") == "от сто до хиляда лева"
+    assert d("от един милион до десет милиона лева") == "от хиляда до десет хиляди лева"
+    assert d("до два милиона лева") == "до две хиляди лева"
+    assert d("до двадесет и две хиляди лева") == "до двадесет и два лева"
+    assert d("от двеста до две хиляди души") == "от двеста до две хиляди души"
+    assert denominated_number("20 000") == "20" and denominated_number("1500") == "1,5"
+    assert denominated_number("пет хиляди") == "пет" and denominated_number("пет") is None
 
 
 def test_denominate_leva() -> None:
@@ -275,3 +301,69 @@ def test_tsv_text_columns_reads_left_column_first() -> None:
         rows.append(f"5\t1\t{i}\t0\t0\t0\t{x}\t{y}\t200\t10\t95\t{w}")
     got = [x for x in tsv_text_columns("\n".join(rows)).splitlines() if x]
     assert got == ["Чл. 6.", "Чл. 7.", "текст", "Чл. 8.", "текст", "текст"]
+
+
+def test_the_slips_of_the_text_layer_are_put_right_as_a_cut_is_read() -> None:
+    path = config.data_dir() / "dvpdf/repairs.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    # each was in a cut (a recut writes them repaired), and none is undone by another
+    for wrong, right in d["words"].items():
+        assert wrong != right and repair_words(right, path) == right, wrong
+    text = "сделки със земи игори за 06щинска нужда по-раждат; 06-щините иразпоредителни"
+    got = repair_words(text, path)
+    assert got == "сделки със земи и гори за 06щинска нужда пораждат; общините и разпоредителни"
+    assert repair_words("Администраторът по чл. 3, ал. |е длъжен", path).endswith("ал. 1 е длъжен")
+    # part of a longer word or number is no slip
+    assert repair_words("по-раждателен 106-щините", path) == "по-раждателен 106-щините"
+
+
+def _one_glyph_pdf(names: list[str]) -> bytes:
+    """A page that shows bytes 1, 2, 3 … of a font whose glyphs have these names."""
+    diffs = " ".join(["1", *names])
+    show = "".join(f"{i:02x}" for i in range(1, len(names) + 1))
+    stream = f"BT /F1 12 Tf 50 700 Td <{show}> Tj ET"
+    objs = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R"
+        " /Resources << /Font << /F1 5 0 R >> >> >>",
+        f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding"
+        f" << /Type /Encoding /Differences [{diffs}] >> >>",
+    ]
+    out = "%PDF-1.4\n"
+    at = []
+    for i, o in enumerate(objs, 1):
+        at.append(len(out))
+        out += f"{i} 0 obj\n{o}\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n"
+    out += "".join(f"{x:010d} 00000 n \n" for x in at)
+    out += f"trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+    return out.encode("latin-1")
+
+
+def test_glyphs_named_by_their_code_are_read_as_letters(tmp_path: Path) -> None:
+    """ДВ бр. 34/2001 and 41/2001: "/c199 /c224 …" numbered 1, 2, 3 in each font anew."""
+    pdf = tmp_path / "issue.pdf"
+    pdf.write_bytes(_one_glyph_pdf([f"/c{b}" for b in "Закон".encode("cp1251")]))
+    named = glyphs_by_name(pdf)
+    assert named is not None
+    assert b"/uni0417" in named and b"/uni043D" in named and b"/c199" not in named
+    pdf.write_bytes(_one_glyph_pdf(["/A", "/B"]))
+    assert glyphs_by_name(pdf) is None  # nothing to name: the file is read as it is
+    pdf.write_bytes(b"%PDF-1.4 damaged")
+    assert glyphs_by_name(pdf) is None
+
+
+@pytest.mark.skipif(shutil.which("pdftotext") is None, reason="poppler is not installed")
+def test_issue_text_reads_such_a_font(tmp_path: Path) -> None:
+    pdf = tmp_path / "issue.pdf"
+    pdf.write_bytes(_one_glyph_pdf([f"/c{b}" for b in "Законът".encode("cp1251")]))
+    assert issue_text(pdf).split() == ["Законът"]
+
+
+def test_the_ukrainian_letter_is_the_pronoun() -> None:
+    assert normalize_text("възложените є функции") == "възложените ѝ функции"
+    assert normalize_text("представител „є“") == "представител „ѝ“"
+    assert normalize_text("§ 7є") == "§ 7є"

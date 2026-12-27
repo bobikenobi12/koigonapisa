@@ -133,6 +133,17 @@ class Cause(_Model):
     from_: list[Segment] | None = Field(default=None, alias="from")
 
 
+class TextTable(_Model):
+    """A table inside a version's text (docs/DATA-CONTRACT.md)."""
+
+    #: Its first row's place among the lines of the text, from 0
+    line: int = Field(ge=0)
+    rows: int = Field(ge=2)
+    columns: int = Field(ge=2)
+    #: How many of its first rows name the columns; 0: the columns have no names
+    header: int = Field(ge=0, le=2)
+
+
 class Version(_Model):
     span: Interval
     published: Date | None = None
@@ -140,6 +151,7 @@ class Version(_Model):
     cause: Cause
     text: str | None = None
     textSha256: Sha256 | None = None  # noqa: N815
+    tables: list[TextTable] | None = None
     consolidation: Literal["verbatim", "derived", "partial", "ai"] | None = None
     lineage: int | None = Field(default=None, ge=0)
 
@@ -545,6 +557,7 @@ SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "DvIssue": DvIssue,
     "Interval": Interval,
     "Cause": Cause,
+    "TextTable": TextTable,
     "Version": Version,
     "Unit": Unit,
     "Anchor": Anchor,

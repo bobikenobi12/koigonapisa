@@ -123,9 +123,11 @@ _NOTE_RE = re.compile(r"\(\s*(?:обн|ДВ)[^()]*(?:\([^()]*\)[^()]*)*\)")
 _BAD_IN_NAME = re.compile(r"[.;:()\n]|\s—\s")
 #: (not the date of a numbered act: „Закона за медиацията и Наредба № 10 от 30 октомври 2023 г.
 #: …“ names two acts)
+_MONTH = r"(?:януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември)"
+#: „… договорени до 31 декември 1990 г.“ (ЗУНК), „… през периода май – септември 1989 г.“
 _DATE_IN_NAME = re.compile(
-    r"(?<!\d )\bот\s+\d{1,2}\s+(?:януари|февруари|март|април|май|юни|юли|август|септември|октомври|"
-    r"ноември|декември)\s+\d{4}\s*г\.(?=,|\s|$)"
+    rf"(?:(?<!\d )\b(?:от|до)\s+\d{{1,2}}|\b{_MONTH}\s*[-–])\s+{_MONTH}\s+\d{{4}}\s*г\."
+    r"(?=,|\s|$)"
 )
 
 
@@ -145,7 +147,8 @@ _NOMINATIVE_RE = re.compile(r"^(?:Законът|Кодексът|[А-Я][\w-]*�
 def name_key(name: str) -> str:
     """A title in any case form → its nominative, lowercased: „Закона за X“ → „закон за x“,
     „Гражданския процесуален кодекс“ → „граждански процесуален кодекс“."""
-    words = normalize_inline(name).replace("„", "").replace("“", "").split()
+    # „май - септември“, „май – септември“: one title
+    words = normalize_inline(name).replace("„", "").replace("“", "").replace(" - ", " – ").split()
     out: list[str] = []
     head_done = False
     for w in words:

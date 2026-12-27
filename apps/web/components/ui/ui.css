@@ -318,6 +318,11 @@ th:not([aria-sort]) .k-sort:is(:hover, :focus-visible) .k-i { opacity: 0.6; }
 @container (max-width: 35.99rem) { .k-lawt[data-cols] .k-table :is(th, td):first-child { max-width: 9rem; } }
 .k-lawt[data-cols] .k-table :is(th, td):first-child { min-width: 7rem; }
 @container (min-width: 36rem) { .k-lawt[data-cols] .k-table :is(th, td):first-child { min-width: 9.5rem; } }
+/* under a first column named over both rows of names, the second row begins with another column */
+.k-lawt[data-cols] .k-table thead tr:has(> :first-child[rowspan]) + tr > :first-child { position: static; min-width: 0; max-width: none; }
+.k-lawt .k-table thead [colspan] { border-bottom-width: 1px; }
+/* a row merged over the whole width names those under it */
+.k-lawt .k-table tbody th[colspan] { max-width: none; padding-top: 0.75rem; font-weight: 640; }
 .k-card, .k-cmp__side, .k-cmp__then, .k-insp, .k-dialog { --k-lawt-on: var(--sheet); }
 
 .k-prov { display: grid; }

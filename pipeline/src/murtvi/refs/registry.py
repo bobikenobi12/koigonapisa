@@ -46,8 +46,12 @@ class RegistryAct:
     @property
     def genitive(self) -> str:
         """The title as amending acts cite it ("В Данъчно-осигурителния процесуален
-        кодекс (обн., …)"): the first hand-written inflected form, else the title."""
-        return self.forms[0] if self.forms else self.title
+        кодекс (обн., …)"): the first hand-written inflected form, else the title's own.
+        An act no title of the index names in the genitive has no forms (ЗВСБГТП, a law found
+        by hand): its amendments in other laws („В чл. 1 от Закона за …“) went unread."""
+        if self.forms:
+            return self.forms[0]
+        return re.sub(r"^(Закон|Кодекс)(?=\s)", r"\1а", self.title)
 
     def names(self) -> list[str]:
         """Every surface form that cites *this* act (not its predecessors)."""
@@ -93,6 +97,13 @@ class Registry:
             if mt is not None:
                 for art in ("а", "ът"):
                     self._surface.setdefault(mt[1] + art + mt[2], a.slug)
+        # "по чл. 36, ал. 1 от Закона за собствеността и ползуването на земеделски земи" (ЗСКИ
+        # чл. 5, ал. 1): the old spelling and the noun without its article; left out, the
+        # words before them are read as the Закон за собствеността
+        for name, slug in list(self._surface.items()):
+            for v in (name.replace("ползването", "ползуването"), name):
+                for w in (v, v.replace("земеделските земи", "земеделски земи")):
+                    self._surface.setdefault(w, slug)
         alts = sorted(self._surface, key=len, reverse=True)
         self._rx = re.compile(r"(?<![\w-])(?:" + "|".join(map(re.escape, alts)) + r")(?![\w-])")
         out = sorted({n for n in self.outside if n not in self._surface}, key=len, reverse=True)
@@ -110,7 +121,7 @@ class Registry:
 
     def match_at(self, text: str, pos: int) -> NameMatch | None:
         m = self._rx.match(text, pos)
-        if not m:
+        if not m or self._a_word(m, text):
             return None
         return NameMatch(m.start(), m.end(), self._surface[m.group(0)], m.group(0))
 
@@ -127,10 +138,24 @@ class Registry:
             return []
         return [(m.group(0), self.outside_of.get(m.group(0))) for m in self._orx.finditer(text)]
 
+    def _a_word(self, m: re.Match[str], text: str) -> bool:
+        """„ЗА“ in a heading set in capitals („ТАКСИ ЗА ДОСТЪП“, приложението към ЗУЗСО; „ДАННИ
+        ЗА ФИРМАТА“, приложение № 5 към ЗОП) is the preposition, not the Закон за
+        администрацията: read as the act only after a preposition, a conjunction, a comma or
+        a bracket („чл. 5 от ЗА“) and before no other word in capitals."""
+        if m.group(0) != "ЗА":
+            return False
+        before = re.search(r"(\S+)\s*$", text[: m.start()])
+        cited = before is not None and re.fullmatch(
+            r"(?:от|на|по|в|във|с|със|и|или|към|съгласно|.*[,(„])", before[1]
+        )
+        return not cited or re.match(r"\s+[А-Я]{3,}(?![\w])", text[m.end() :]) is not None
+
     def find_all(self, text: str) -> list[NameMatch]:
         return [
             NameMatch(m.start(), m.end(), self._surface[m.group(0)], m.group(0))
             for m in self._rx.finditer(text)
+            if not self._a_word(m, text)
         ]
 
     def resolve(self, name: str) -> str | None:

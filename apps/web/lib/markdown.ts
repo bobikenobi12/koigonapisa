@@ -17,7 +17,7 @@ import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
 import { plainFinding } from "./plain";
 import { historyOf } from "./provision-history";
-import { hasTable, tableMarkdown } from "./legal/text-table";
+import { hasTable, tableMarkdown, versionText } from "./legal/text-table";
 import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
 
@@ -85,7 +85,7 @@ export function refKernelNote(r: Reference, lang: Lang, asOf: string): string {
 }
 
 function unitText(unit: Unit, day: string): string | undefined {
-  return versionAt(unit, day)?.text;
+  return versionText(versionAt(unit, day));
 }
 
 /** Markdown twin of an act page. */
