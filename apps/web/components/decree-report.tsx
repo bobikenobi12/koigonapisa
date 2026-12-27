@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDv } from "@/lib/format";
 import type { ActName } from "@/lib/legal/citation";
-import { strippedReading, type DecreeCheck, type DecreeResult } from "@/lib/legal/decree";
+import { MAX_DECREE_CHARS, strippedReading, type DecreeCheck, type DecreeResult } from "@/lib/legal/decree";
 import { readDecreeFragment } from "@/lib/legal/permalink";
 import { coverageLine, decreeReport, laterLine, outcomeLine, reportText, versionLine, type DecreeReport, type ReportRow } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
@@ -166,7 +166,7 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
           </ul>
         </div>
       ) : null}
-      {rep.truncated ? <p className="np-muted mt-3 text-[12px] text-text-secondary">{t("truncated")}</p> : null}
+      {rep.truncated ? <p className="np-muted mt-3 text-[12px] text-text-secondary">{t("truncated", { max: MAX_DECREE_CHARS })}</p> : null}
       {rep.afterAsOf ? <p className="np-muted mt-3 text-[12px] text-text-secondary">{tc("afterAsOf", { date: formatDate(rep.asOf, lang) })}</p> : null}
 
       <p className="np-keep np-box mt-5 rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-3 text-[12.5px]">{t("disclaimer")}</p>

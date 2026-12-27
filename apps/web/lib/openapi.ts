@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { MAX_DECREE_CHARS } from "./legal/decree";
+
 /** OpenAPI 3.1 description of the static JSON API. Schemas are $refs into the export contract. */
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
@@ -153,7 +155,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                 schema: {
                   type: "object",
                   required: ["text"],
-                  properties: { text: { type: "string", maxLength: 20000 }, date: { type: "string", format: "date", description: "Violation date; default: read from the text" } },
+                  properties: { text: { type: "string", maxLength: MAX_DECREE_CHARS }, date: { type: "string", format: "date", description: "Violation date; default: read from the text" } },
                 },
               },
             },

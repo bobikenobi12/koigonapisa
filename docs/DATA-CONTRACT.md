@@ -262,7 +262,9 @@ that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `unco
 is outside the corpus: nothing is claimed. `after-data` (`{date, asOf, act, label, href}`) means
 the day is after the data's: nothing is claimed either. `POST /api/v1/check-decree {text, date?}` applies this
 to every citation in a penalty decree: `result {type: decree, date, dateSource, dates, links:
-[{citation, count, result, later}]}`. The text is never logged or stored.
+[{citation, count, result, later}]}`. The text is at most 20,000
+characters, as in the form and MCP `check_decree`; a longer one is a 413 (until December 2026 text
+of up to 40,000 was cut to the first 20,000). The text is never logged or stored.
 
 ### Search results
 

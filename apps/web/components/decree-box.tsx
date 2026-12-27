@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDv } from "@/lib/format";
 import type { CheckResult, CheckVerdict } from "@/lib/legal/check";
-import { qualifiersOf, readDecree, strippedReading, type DecreeLink, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
+import { MAX_DECREE_CHARS, qualifiersOf, readDecree, strippedReading, type DecreeLink, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
 import { decreeFragment, readDecreeFragment } from "@/lib/legal/permalink";
 import type { ActName } from "@/lib/legal/citation";
 import { coverageLine, decreeReport, laterLine, linkLabel, reportText, versionLine } from "@/lib/legal/report";
@@ -95,12 +95,16 @@ export function DecreeBox({ lang, demo, acts, seeds = {} }: { lang: Lang; demo: 
             onChange={(e) => setText(e.target.value)}
             placeholder={t("placeholder")}
             rows={10}
-            maxLength={40000}
+            aria-describedby="decree-length"
             spellCheck={false}
             autoComplete="off"
             className="ui-input mt-1.5 block h-auto w-full resize-y p-3 text-[14px] leading-relaxed"
           />
         </label>
+        {/* No maxLength: the browser would cut a pasted decree without a word. */}
+        <p id="decree-length" aria-live="polite" className={text.length > MAX_DECREE_CHARS ? "mt-1.5 text-[13px]" : "mt-1.5 text-[12px] text-text-tertiary"}>
+          {text.length > MAX_DECREE_CHARS ? t("tooLong", { count: text.length, max: MAX_DECREE_CHARS }) : t("limit", { max: MAX_DECREE_CHARS })}
+        </p>
         <p className="mt-1.5 text-[12px] text-text-tertiary">{t("privacy")}</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="sm:w-52">
@@ -311,7 +315,7 @@ export function DecreeResultView({ result, lang, demo, onDate, acts = [], seeds 
         ))}
       </ul>
       <UnreadList unread={r.unread} />
-      {r.truncated ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("truncated")}</p> : null}
+      {r.truncated ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("truncated", { max: MAX_DECREE_CHARS })}</p> : null}
       {r.date > r.asOf ? <p className="mt-3 text-[12.5px] text-text-tertiary">{tc("afterAsOf", { date: formatDate(r.asOf, lang) })}</p> : null}
       <p className="mt-4 rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-3 text-[13px]">{t("disclaimer")}</p>
       {acts.length ? (

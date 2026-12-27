@@ -134,6 +134,8 @@ ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >=
 ok(decree.headers.get("cache-control") === "no-store", "check-decree: no-store");
 const bad = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: "not json" });
 ok(bad.status === 400 && typeof bad.json?.error === "string", "check-decree: malformed body is 400 {\"error\": …}", bad.status);
+const long = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "а".repeat(20001) }) });
+ok(long.status === 413 && typeof long.json?.error === "string", "check-decree: over 20 000 characters is 413", long.status);
 const search = await get(`/api/v1/search?q=${q("189з здвп")}`);
 ok(search.json?.jump?.act === "zdvp" && search.json.jump.slug === "chl-189z" && search.json.jump.url, "/api/v1/search: citation jump to чл. 189з ЗДвП", search.text);
 const words = await get(`/api/v1/search?q=${q("данък")}&limit=2&page=2`);
