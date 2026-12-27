@@ -47,7 +47,7 @@ const HEADING = {
   "upstream-error": "failed",
   forbidden: "failed",
 } as const;
-const headingOf = (s: LawyerState) => (s.status in HEADING ? HEADING[s.status as keyof typeof HEADING] : "failed");
+const headingOf = (s: LawyerState) => (s.status === "refused" && s.reason === "name-mismatch" ? "name" : s.status in HEADING ? HEADING[s.status as keyof typeof HEADING] : "failed");
 
 /** A start or a return that failed before there was an outcome to seal: only these, never free text. */
 function plainState(e: unknown, after: unknown): LawyerState | undefined {
@@ -147,7 +147,7 @@ export default async function CardOutcomePage({
     const who: Who = session ? { as: "lawyer", id: session.id, verified: true } : grant ? { as: "proven", name: grant.name } : { as: "new" };
     return (
       <Wrap className="pb-16">
-        <PageHead title={t(session ? "kep.outcome.in" : "kep.outcome.register")} />
+        <PageHead title={t(session ? "kep.outcome.in" : grant ? "kep.outcome.register" : "kep.outcome.expired")} />
         <div className="mt-6 max-w-[36rem]">
           <RegisterForm action={registerLawyer} who={who} card={card} account={session ? undefined : (await accountSession())?.a} declined={told?.status === "unknown" ? told.declined : undefined} />
         </div>

@@ -77,7 +77,7 @@ export async function ThreadLine({ t: th, now, back, signedIn }: { t: ThreadSumm
         </Meta>
       </div>
       {signedIn ? (
-        <ForumForm action={upvote} variant="quiet" size="sm" icon="up" label={t("upvote")} name={`${t("upvote")}: ${th.title}`} busy={t("posting")}><Of thread={th.id} back={back} /></ForumForm>
+        <ForumForm action={upvote} className="shrink-0" variant="quiet" size="sm" icon="up" label={t("upvote")} name={`${t("upvote")}: ${th.title}`} busy={t("posting")}><Of thread={th.id} back={back} /></ForumForm>
       ) : null}
     </li>
   );
