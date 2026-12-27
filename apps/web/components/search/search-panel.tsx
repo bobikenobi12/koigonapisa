@@ -51,7 +51,7 @@ export function SearchPanel({ id, label, box, pagesLabel, refocus, listClassName
   const { t, result: r } = box;
   const typed = box.q.trim();
   const found = box.items.some((i) => i.group !== "all");
-  const nothing = Boolean(typed && box.fresh && r && !found && !r.outside?.length && !r.issue);
+  const nothing = Boolean(typed && box.nothing && !found);
   const also = r?.also?.[0] ?? "";
   const heading = (g: OptionGroup): string => {
     switch (g) {
@@ -61,7 +61,7 @@ export function SearchPanel({ id, label, box, pagesLabel, refocus, listClassName
       case "pages":
         return pagesLabel ?? "";
       case "jump":
-        return t(r?.jump?.exact !== false ? "jump" : r.provisions.length ? "closest" : "noSuch");
+        return r?.jump?.exact !== false ? t("jump") : r.provisions.length ? t("closest") : t("missing", { label: r.jump.label });
       case "issue":
         return r?.issue ? t("issue", { number: r.issue.number, year: r.issue.year }) : "";
       case "also":

@@ -73,3 +73,22 @@ export const lawHref = (act: string, slug?: string, day?: string): string => onD
 export const issueHref = (act: string, issue: { year: number; number: number }): string => `/akt/${act}/izmenenia/${issue.year}-${issue.number}`;
 /** The article a provision is in: „chl-5/al-2“ → „chl-5“, „pzr/par-3/al-1“ → „pzr/par-3“. */
 export const articleSlug = (slug: string): string => /^(?:[a-z]+\/)?(?:chl|par)-[^/]+/.exec(slug)?.[0] ?? slug;
+
+/**
+ * The parts above a provision, outermost first, each under its short name („раздел II“, not „глава
+ * трета, раздел II“). A chapter is not inside another one: where the act's tree says so (an old act with
+ * chapters „а“, „б“ put in later), only the nearest of a kind is kept.
+ */
+export function shortTrail<T extends { label: string }>(trail: readonly T[]): (T & { name: string })[] {
+  const out: (T & { name: string; kind: string })[] = [];
+  let above = "";
+  for (const s of trail) {
+    const name = above && s.label.startsWith(`${above}, `) ? s.label.slice(above.length + 2) : (s.label.split(", ").pop() ?? s.label);
+    above = s.label;
+    const kind = name.split(" ")[0]!;
+    const same = out.findIndex((x) => x.kind === kind);
+    if (same >= 0) out.length = same;
+    out.push({ ...s, name, kind });
+  }
+  return out;
+}

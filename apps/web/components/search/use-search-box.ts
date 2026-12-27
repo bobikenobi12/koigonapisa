@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { NO_FILTERS, QUERY_LENGTH, searchHref, type SearchFilters } from "./address";
-import { optionsOf, type SearchOption } from "./options";
+import { isNothing, optionsOf, type SearchOption } from "./options";
 import { useGoing } from "./search-frame";
 import { clearRecentSearches, recentSearches, rememberSearch, useInstantSearch, type Instant } from "./use-search";
 
@@ -28,6 +28,8 @@ export interface SearchBox extends Instant {
   onPaste: (e: ClipboardEvent<HTMLInputElement>) => void;
   /** A whole document was pasted: nothing was sent, and the reader is shown where it belongs. */
   tooLong: boolean;
+  /** The answer is in and has nothing: not even an act we lack or an issue to speak of. */
+  nothing: boolean;
   /** Enter was pressed without a connection. */
   offline: boolean;
   /** The chosen page is on its way. */
@@ -60,11 +62,15 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
   const search = useInstantSearch(on ? q : "");
   const { result, fresh } = search;
   const typed = q.trim();
+  const nothing = fresh && isNothing(result);
 
   const items = useMemo<SearchOption[]>(() => {
     if (!typed) return [...recent.map((r): SearchOption => ({ id: `r:${r}`, group: "recent", icon: "clock", title: r, fill: r })), ...(places?.("") ?? [])];
-    return [...optionsOf(result, t), ...(places?.(typed) ?? []), { id: "all", group: "all", icon: "search", title: t("text", { q: typed }), href: searchHref(typed, filters) }];
-  }, [typed, result, recent, places, filters, t]);
+    const found = [...optionsOf(result, t), ...(places?.(typed) ?? [])];
+    // „all results“ of nothing would be a promise
+    if (nothing && !found.length) return [];
+    return [...found, { id: "all", group: "all", icon: "search", title: t("text", { q: typed }), href: searchHref(typed, filters) }];
+  }, [typed, result, nothing, recent, places, filters, t]);
 
   // The chosen option belongs to one answer: a new answer starts from the default again.
   const answer = `${typed}\u0000${fresh ? "1" : "0"}`;
@@ -136,6 +142,7 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
     onKeyDown,
     onPaste,
     tooLong,
+    nothing,
     offline,
     going,
     recent,

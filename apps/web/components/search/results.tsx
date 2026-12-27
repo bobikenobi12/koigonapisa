@@ -9,7 +9,7 @@ import { TextLink } from "@/components/ui/link";
 import { Badge, StateMark, TierMark } from "@/components/ui/marks";
 import { formatDate } from "@/lib/format";
 import type { EngineAct, EngineFinding, EngineIssue, EngineProvision, EngineResult } from "@/lib/search-engine";
-import { articleSlug, issueHref, lawHref } from "./address";
+import { articleSlug, issueHref, lawHref, shortTrail } from "./address";
 import { HitName, Marked } from "./marked";
 import { hitState } from "./state";
 
@@ -87,7 +87,7 @@ export function FindingRows({ rows }: { rows: EngineFinding[] }) {
 
 /** Where a hit stands in its act: the parts above its article, outermost first. */
 function Trail({ hit }: { hit: Hit }) {
-  const above = hit.trail.filter((s) => articleSlug(s.slug) !== articleSlug(hit.slug));
+  const above = shortTrail(hit.trail.filter((s) => articleSlug(s.slug) !== articleSlug(hit.slug)));
   if (!above.length) return null;
   return (
     <p className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 text-small text-ink-2">
@@ -95,8 +95,7 @@ function Trail({ hit }: { hit: Hit }) {
         const last = i === above.length - 1;
         return (
           <span key={s.slug}>
-            {/* „глава трета, раздел II“ after „глава трета“ is „раздел II“ */}
-            {i && s.label.startsWith(`${above[i - 1]!.label}, `) ? s.label.slice(above[i - 1]!.label.length + 2) : s.label}
+            {s.name}
             {last ? (s.heading ? ` ${s.heading}` : "") : <Icon name="right" className="ml-1.5 !size-3" />}
           </span>
         );

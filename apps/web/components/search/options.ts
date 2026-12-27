@@ -51,7 +51,7 @@ export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
     const at = r.provisions.find((p) => p.act === jump.act && p.slug === jump.slug);
     if (at) out.push({ ...provision(at, "jump"), lead: true, ...(day || at.status ? {} : { state: "live" as const }) });
     // the act has nothing close to it: only the act can be opened
-    else if (!jump.exact) out.push({ id: `a:${jump.act}`, group: "jump", icon: "book", title: t("openAct"), detail: t("missing", { label: jump.label }), href: lawHref(jump.act, undefined, day) });
+    else if (!jump.exact) out.push({ id: `a:${jump.act}`, group: "jump", icon: "book", title: t("openAct", { short: jump.label.split(" от ").pop()! }), href: lawHref(jump.act, undefined, day) });
     else out.push({ id: `p:${jump.act}/${jump.slug}`, group: "jump", icon: "doc", title: jump.label, lead: true, href: lawHref(jump.act, jump.slug, day), ...(jump.heading ? { heading: jump.heading } : {}) });
     out.push(...r.provisions.filter((p) => p !== at).slice(0, 4).map((p) => provision(p, "near")));
   } else out.push(...r.provisions.slice(0, 5).map((p) => provision(p, "which")));
@@ -77,3 +77,6 @@ export function optionsOf(r: InstantResult | null, t: Say): SearchOption[] {
   out.push(...r.hits.filter((h) => !apart.has(`${h.act}/${h.slug}`)).slice(0, 5).map((h) => hit(h, "texts")), ...also.map((h) => hit(h, "also")));
   return out;
 }
+
+export const isNothing = (r: InstantResult | null): boolean =>
+  Boolean(r && !r.jump && !r.provisions.length && !r.acts.length && !r.findings.length && !r.hits.length && !r.issue && !r.outside?.length);

@@ -70,7 +70,7 @@ export function OptionList({ id, label, items, active, onPick, onHover, heading,
                 },
                 // the field keeps the focus
                 onMouseDown: (e: MouseEvent) => e.preventDefault(),
-                className: cx("flex min-h-11 cursor-pointer items-start gap-3 border-l-[3px] px-[calc(1rem-3px)] py-2.5 sm:px-[calc(1.25rem-3px)]", i === active ? "border-blue bg-news" : "border-transparent"),
+                className: cx("flex min-h-11 cursor-pointer items-start gap-3 border-l-[3px] px-[calc(1rem-3px)] py-2.5 sm:px-[calc(1.25rem-3px)]", i === active ? "border-blue bg-ink/8" : "border-transparent"),
               };
               const row = <Row item={it} active={i === active} />;
               return it.href ? (

@@ -4,7 +4,7 @@
 /** The pure parts of the search interface: addresses, filters, the rows of the box and the palette. */
 
 import { describe, expect, it } from "vitest";
-import { articleSlug, lawHref, searchHref, withoutAct } from "@/components/search/address";
+import { articleSlug, lawHref, searchHref, shortTrail, withoutAct } from "@/components/search/address";
 import { parseFilters } from "@/components/search/parse";
 import { optionsOf } from "@/components/search/options";
 import type { InstantResult } from "@/components/search/use-search";
@@ -44,6 +44,12 @@ describe("a query without its act", () => {
     expect(withoutAct("неустойка Закон за задълженията и договорите", zzd)).toBe("неустойка");
   });
   it("says nothing when the act is named another way", () => expect(withoutAct("неустойка по договорите", zzd)).toBeUndefined());
+});
+
+it("names the parts above a provision shortly, one of each kind", () => {
+  const names = (...labels: string[]) => shortTrail(labels.map((label) => ({ label }))).map((s) => s.name);
+  expect(names("част първа", "част първа, глава трета", "част първа, глава трета, раздел II")).toEqual(["част първа", "глава трета", "раздел II"]);
+  expect(names("част пета", "глава първа „а“", "глава първа „а“, раздел II", "глава първа „б“")).toEqual(["част пета", "глава първа „б“"]);
 });
 
 describe("the rows under a search field", () => {

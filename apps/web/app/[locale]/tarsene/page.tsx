@@ -243,7 +243,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
               ) : jump && !jump.exact ? (
                 // the act has nothing near it, so there is no address to offer but the act's
                 <div className="mt-6">
-                  <EmptyState title={t("missing", { label: jump.label })} actions={<ButtonLink variant="primary" href={lawHref(jump.act, undefined, day)}>{t("openAct")}</ButtonLink>} />
+                  <EmptyState title={t("missing", { label: jump.label })} actions={<ButtonLink variant="primary" href={lawHref(jump.act, undefined, day)}>{t("openAct", { short: acts.get(jump.act)?.short ?? "" })}</ButtonLink>} />
                 </div>
               ) : null}
               {around.length ? (
