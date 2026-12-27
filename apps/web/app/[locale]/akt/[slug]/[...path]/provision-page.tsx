@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Unit } from "@murtvi/schema";
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -116,7 +117,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const at = (d: string) => (d === asOf ? page : `${page}?den=${d}`);
   const title = provisionTitle(unit, names);
   const parent = unit.parent ? act.units.find((u) => u.slug === unit.parent) : undefined;
-  const chain = [];
+  const chain: Unit[] = [];
   for (let p = parent; p; p = p.parent ? act.units.find((u) => u.slug === p!.parent) : undefined) chain.unshift(p);
   const division = isDivision(unit);
   const local = (u: { label: string }) => bareLabel(u.label, summary.short);

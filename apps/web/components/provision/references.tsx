@@ -58,6 +58,7 @@ function End({ end, act }: { end: RefEnd; act: RefGroup["act"] }) {
 }
 
 function Group({ group }: { group: RefGroup }) {
+  const t = useTranslations("provision");
   return (
     <li>
       <h3 className="flex flex-wrap items-baseline justify-between gap-x-4 text-ui font-semibold">
