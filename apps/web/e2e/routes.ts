@@ -77,7 +77,7 @@ export const ROUTES: Route[] = [
   { id: "about", page: "za-proekta", ...same("/za-proekta") },
   { id: "lawyers", page: "za-yuristi", ...same("/za-yuristi") },
   { id: "lawyers-verify", page: "za-yuristi/proverka/[id]", path: (d) => `/za-yuristi/proverka/${d.probable[0]!.id}`, canonical: "noindex" },
-  { id: "lawyers-outcome", page: "za-yuristi/vhod", path: () => "/za-yuristi/vhod", canonical: "noindex" },
+  { id: "lawyers-outcome", page: "za-yuristi/vhod", path: () => "/za-yuristi/vhod?e=expired", canonical: "noindex" },
   { id: "lawyers-approve", page: "za-yuristi/odobri", path: () => "/za-yuristi/odobri", canonical: "noindex" },
   { id: "forum", page: "forum", ...same("/forum"), when: (d) => d.features.forum },
   { id: "forum-new", page: "forum/novi", ...same("/forum/novi"), when: (d) => d.features.forum },

@@ -16,7 +16,7 @@ export async function DayGapNotice({ gap, day, asOf, act, href, lang }: { gap: D
   const t = await getTranslations("act");
   const at = { date: formatDate(day, lang), nearest: formatDate(gap.nearest, lang), act };
   return (
-    <div className="mc-panel max-w-3xl p-5" role="note" data-day-gap={gap.kind}>
+    <div className="mc-panel max-w-3xl p-5" role="note" data-testid="notice" data-day-gap={gap.kind}>
       <p className="text-[16px] font-medium tracking-tight">{t(`gap.${gap.kind}.title`, at)}</p>
       <p className="mt-2 text-[14px] text-text-secondary">{t(`gap.${gap.kind}.text`, at)}</p>
       <p className="mt-3 text-[14px]">
