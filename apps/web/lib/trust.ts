@@ -30,7 +30,7 @@ export const VERDICT: Record<DefectKind, Record<Lang, string>> = {
 
 /** What the rule establishes for each kind, as a clause about the reference and the provision it points to. */
 const FINDS: Record<DefectKind, Record<Lang, string>> = {
-  dangling: { bg: "препратката сочи към разпоредба, каквато никога не е имало", en: "the reference points to a provision that never existed" },
+  dangling: { bg: "препратката сочи към разпоредба, която никога не е съществувала", en: "the reference points to a provision that never existed" },
   absent: { bg: "препратката сочи към разпоредба, която вече не съществува", en: "the reference points to a provision that no longer exists" },
   repealed: { bg: "препратката сочи към отменена разпоредба", en: "the reference points to a repealed provision" },
   "act-repealed": { bg: "препратката сочи към отменен акт", en: "the reference points to a repealed act" },
@@ -151,7 +151,7 @@ export function refTrustBoundary(state: RefKernelState, lang: Lang): TrustBounda
         ? lang === "bg" ? "актът не е сред проверените" : "the cited act is not in the corpus"
         : state.scope === "spent"
           ? lang === "bg"
-            ? "параграфът само изменя друг акт и изменението вече е в сила"
+            ? "параграфът само изменя друг акт и действието му се е изчерпало"
             : "the § only amended another act, and that amendment has taken effect"
           : lang === "bg" ? "препратката е към целия акт" : "it cites the act as a whole";
     return lang === "bg"
@@ -196,7 +196,7 @@ export function trustSentence(f: Pick<Finding, "kind" | "tier" | "proof">, lang:
 }
 
 /**
- * The boundary for a „Провери препратка“ answer. When a certified finding backs the verdict it
+ * The boundary for a „Проверка на препратка“ answer. When a certified finding backs the verdict it
  * is that finding's boundary; otherwise nothing about this input was checked by Lean, and the
  * sentence says so whether the answer is "in order" or a defect.
  */
@@ -220,7 +220,7 @@ export function checkTrustBoundary(
   }
   return lang === "bg"
     ? {
-        proves: "Няма машинно доказателство за тази заявка. Отговорът е по същото правило.",
+        proves: "Няма машинно доказателство за тази проверка. Отговорът е по същото правило.",
         doesNotProve: ok
           ? "Не е доказано, че разпоредбата е в сила, нито че фактите са прочетени вярно. Вижте източника в „Държавен вестник“."
           : "Не е доказано, че препратката не работи, нито че фактите са прочетени вярно. Вижте източника в „Държавен вестник“.",

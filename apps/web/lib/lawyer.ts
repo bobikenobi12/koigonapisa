@@ -23,7 +23,7 @@ export const KEP_MAX_BYTES = 5 * 1024 * 1024;
 export const ROUTES = ["advocate", "magistrate", "notary", "academic"] as const;
 export type Route = (typeof ROUTES)[number];
 
-/** „Да, не работи“ / „Не, работи“ / „Не мога да преценя“: whether the site's claim holds. */
+/** „Препратката не работи“ / „Препратката работи“ / „Не мога да преценя“: whether the site's claim holds. */
 export const LAWYER_VERDICTS = ["confirm", "dispute", "unclear"] as const;
 export type LawyerVerdict = (typeof LAWYER_VERDICTS)[number];
 
@@ -39,7 +39,7 @@ export const CLASSIFICATIONS = [
 ] as const;
 export type Classification = (typeof CLASSIFICATIONS)[number];
 
-/** „Какво сме сбъркали?“: the quick reasons of „Не, работи“, in the form's order. */
+/** „Къде е грешката ни?“: the quick reasons of „Препратката работи“, in the form's order. */
 export const REASONS = ["reading", "in-force", "other-act", "deliberate", "redirect", "other"] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -112,7 +112,7 @@ export interface VerdictInput {
 }
 
 /**
- * An answer as the form gives it. „Не, работи“ needs a reason: one of REASONS, or words; „Друго“
+ * An answer as the form gives it. „Препратката работи“ needs a reason: one of REASONS, or words; „Друго“
  * needs the words. A reason sent with another answer is left over from a changed mind: dropped.
  */
 const AnswerInput = z
@@ -301,25 +301,25 @@ function fence(s: string): string {
   return s.replace(/@/g, "@\u200b").replace(/```/g, "ˋˋˋ");
 }
 
-export const VERDICT_BG: Record<LawyerVerdict, string> = { confirm: "да, не работи", dispute: "не, работи", unclear: "не мога да преценя" };
+export const VERDICT_BG: Record<LawyerVerdict, string> = { confirm: "препратката не работи", dispute: "препратката работи", unclear: "не мога да преценя" };
 
 export const CLASSIFICATION_BG: Record<Classification, string> = {
-  "obsolete-harmless": "остаряла препратка, но безвредна",
+  "obsolete-harmless": "остаряла препратка без практически последици",
   "implicit-amendment": "има мълчаливо изменение",
-  "redirect-clause": "спасява я разпоредба за пренасочване",
+  "redirect-clause": "друга разпоредба определя как се чете препратката",
   deliberate: "препратката е умишлена",
-  "drafting-error": "грешка при изписването, поправима",
-  "reading-error": "грешен прочит на препратката",
-  other: "друго (в бележката)",
+  "drafting-error": "техническа грешка при изготвянето",
+  "reading-error": "разчели сме препратката погрешно",
+  other: "друго (вижте бележката)",
 };
 
 /** The public issue for a verdict: the answer, the pseudonym, the finding as judged. */
 export function verdictIssue(rec: VerdictRecord, findingJson: unknown, siteUrl: string): IssueDraft {
   const body = [
     `**Проблем:** \`${rec.finding}\` (${siteUrl}/nahodka/${rec.finding})`,
-    `**Отговор:** ${VERDICT_BG[rec.verdict]}${rec.adjudicates ? " (трети юрист при спор)" : ""}`,
+    `**Отговор:** ${VERDICT_BG[rec.verdict]}${rec.adjudicates ? " (трети юрист, при различни мнения)" : ""}`,
     ...(rec.classification ? [`**Правна оценка:** ${CLASSIFICATION_BG[rec.classification]}`] : []),
-    `**Юрист:** ${rec.reviewer}${rec.conflict ? " · деклариран конфликт на интереси" : ""}`,
+    `**Юрист:** ${rec.reviewer}${rec.conflict ? " · посочен конфликт на интереси" : ""}`,
     "",
     ...(rec.note ? ["### Бележка", "", fence(rec.note), ""] : []),
     "### Отговор (за скриптове)",
@@ -333,7 +333,7 @@ export function verdictIssue(rec: VerdictRecord, findingJson: unknown, siteUrl: 
     "```",
     "</details>",
     "",
-    `Подадено през ${siteUrl}/za-yuristi. Името, имейлът и номерът в регистъра не се публикуват, освен ако юристът не е поискал да бъде посочен.`,
+    `Подадено през ${siteUrl}/za-yuristi. Имейлът и номерът в регистъра не се публикуват. Името се публикува само със съгласието на юриста.`,
   ].join("\n");
   return { title: `[Юрист: ${VERDICT_BG[rec.verdict]}] ${rec.finding}`, body, labels: ["lawyer-verdict", rec.verdict] };
 }

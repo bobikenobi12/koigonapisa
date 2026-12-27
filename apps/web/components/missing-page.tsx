@@ -45,7 +45,7 @@ async function Throw404(): Promise<never> {
  * It works only for prerendered (ISR) routes: a per-request one has sent its 200 by then.
  * scripts/smoke-api.mjs checks it on the built site.
  *
- * `children`: the page's own words instead of the general ones („Този проблем вече го няма“). They
+ * `children`: the page's own words instead of the general ones („Този проблем вече не е в списъка“). They
  * stay when the browser takes the page over (keep-404.tsx).
  */
 export function MissingPage({ children }: { children?: ReactNode }) {

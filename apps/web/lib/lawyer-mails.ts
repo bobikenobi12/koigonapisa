@@ -93,7 +93,7 @@ export function receiptLetter(a: { date: string; answers: { label: string; answe
 export function teamLetter(a: { ref: string; id: string; identity: IdentityInput; certName: string; tsp: string; register: string; taken: boolean; url: string }): Letter {
   const { identity } = a;
   return letter(
-    `${a.taken ? "[ЗАЕТ НОМЕР] " : ""}Юрист с КЕП за проверка: ${a.id} (${a.ref})`,
+    `${a.taken ? "[ЗАЕТ НОМЕР] " : ""}Проверка на вписване: ${a.id} (${a.ref})`,
     [
       "Лични данни, само за екипа. Не ги публикувайте.",
       [
@@ -103,13 +103,13 @@ export function teamLetter(a: { ref: string; id: string; identity: IdentityInput
         `Номер: ${identity.number}`,
         `Автоматична справка: ${a.register}`,
         `Имейл: ${identity.email ?? "не е посочен"}`,
-        `Да бъде посочен публично: ${identity.publicName ? "да" : "не"}`,
+        `Съгласие за публикуване на името: ${identity.publicName ? "да" : "не"}`,
         `Псевдоним: ${a.id}`,
         `Номер на заявката: ${a.ref}`,
       ].join("\n"),
-      a.taken ? "ВНИМАНИЕ: този номер вече е одобрен за друг човек. Одобрете само ако сте сигурни, че е същият: достъпът минава към този КЕП." : undefined,
-      `Самоличността е доказана с КЕП. Проверете в регистъра, че човекът с това пълно име е вписан под номера${ROUTE_REGISTER_URL[identity.route] ? `:\n${ROUTE_REGISTER_URL[identity.route]}` : "."}`,
-      `На страницата одобрете или откажете. Важи веднага${identity.email ? " и юристът получава писмо" : ""}. Връзката е валидна 30 дни.`,
+      a.taken ? "ВНИМАНИЕ: този номер вече е одобрен за друг човек. Одобрете само ако сте сигурни, че е същият: достъпът преминава към този КЕП." : undefined,
+      `Самоличността е потвърдена с КЕП. Проверете дали под този номер в регистъра е вписано същото пълно име${ROUTE_REGISTER_URL[identity.route] ? `:\n${ROUTE_REGISTER_URL[identity.route]}` : "."}`,
+      `На страницата одобрете или откажете. Решението важи веднага${identity.email ? " и юристът получава имейл" : ""}. Връзката е валидна 30 дни.`,
     ],
     { label: "Одобрете или откажете", url: a.url },
   );

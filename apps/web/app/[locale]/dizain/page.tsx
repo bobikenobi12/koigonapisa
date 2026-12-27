@@ -302,9 +302,9 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
         <Section id="chisla" title="Числа, карти, вход">
           <Figures><Figure value={62545} href="/aktove">проверени препратки</Figure><Figure value={263} tone="dead" href="/aktove">вероятни проблема</Figure><Figure value={49}>акта, проверени изцяло</Figure><Figure value="0,4 %">от препратките</Figure></Figures>
           <div className="mt-7 grid gap-3.5 md:grid-cols-3">
-            <EntryTile href="/proveri/np" icon="doc" title="Получихте глоба?">Проверете постановлението</EntryTile>
-            <EntryTile href="/proveri" icon="quote" title="Цитирате закон?">Проверете препратката</EntryTile>
-            <EntryTile href="/aktove" icon="clock" title="Как е бил законът тогава?">Изберете ден</EntryTile>
+            <EntryTile href="/proveri/np" icon="doc" title="Получихте ли глоба?">Проверете наказателното постановление</EntryTile>
+            <EntryTile href="/proveri" icon="quote" title="Цитирате ли закон?">Проверете препратката</EntryTile>
+            <EntryTile href="/aktove" icon="clock" title="Какъв е бил текстът тогава?">Изберете ден</EntryTile>
           </div>
           <Columns split="half" className="mt-7">
             <BarList items={[{ key: "1", label: "Сочи към отменена разпоредба", value: 141, href: "/aktove" }, { key: "2", label: "Няма такава разпоредба", value: 88, href: "/aktove" }, { key: "3", label: "Обявена за противоконституционна", value: 9, href: "/aktove" }]} />

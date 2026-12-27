@@ -239,7 +239,7 @@ describe("public issues", () => {
   });
 });
 
-describe("„Не, работи“ and what the record keeps of it", () => {
+describe("„Препратката работи“ and what the record keeps of it", () => {
   const read = (o: Record<string, string>) => {
     const f = new FormData();
     for (const [k, v] of Object.entries({ finding: "zpp-chl-6--r1", ...o })) f.set(k, v);

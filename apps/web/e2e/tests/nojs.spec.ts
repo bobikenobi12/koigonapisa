@@ -130,7 +130,7 @@ test("nojs/problems-default: without a choice the list is the curated acts', the
   await page.goto("/problemi");
   const got = await linked(hooks.results(page), PROBLEM);
   expect(got[0]).toBe(findings[0]!.id);
-  await expect(hooks.results(page)).not.toContainText("автоматичен акт");
+  await expect(hooks.results(page)).not.toContainText("сглобен автоматично");
 });
 
 test("nojs/problems-form: the filter form sends its choices", async ({ page, site }) => {

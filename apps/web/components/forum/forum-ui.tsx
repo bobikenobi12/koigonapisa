@@ -53,7 +53,7 @@ function Of({ thread, post, back }: { thread: string; post?: string; back: strin
   );
 }
 
-/** One row: title (and domain), then points, author, age, comments, „Дайте точка“. */
+/** One row: title (and domain), then points, author, age, comments, „Гласувайте“. */
 export async function ThreadLine({ t: th, now, back, signedIn }: { t: ThreadSummary; now: number; back: string; signedIn: boolean }) {
   const t = await getTranslations("forum");
   const href = th.problem ? `/forum/problem/${th.problem}` : `/forum/t/${th.id}`;

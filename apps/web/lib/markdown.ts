@@ -97,7 +97,7 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
   out.push(`- ${L ? "Състояние към" : "State as of"}: ${opts.asOf}`);
   out.push(`- ${L ? "Препратки" : "References"}: ${s.health.references}`);
   out.push(
-    `- ${L ? "Проблеми" : "Findings"}: ${s.health.findings.proven} ${TIER_LABEL.proven[lang]} · ${s.health.findings.probable} ${TIER_LABEL.probable[lang]} · ${actHeadline(s).signals} ${TIER_LABEL.signal[lang]} (${L ? "диапазони" : "ranges, each once"}) · ${actHeadline(s).deliberate} ${L ? "умишлени препратки, извън броя" : "deliberate references, not counted"}`,
+    `- ${L ? "Проблеми" : "Findings"}: ${s.health.findings.proven} ${TIER_LABEL.proven[lang]} · ${s.health.findings.probable} ${TIER_LABEL.probable[lang]} · ${actHeadline(s).signals} ${TIER_LABEL.signal[lang]} (${L ? "диапазони" : "ranges, each once"}) · ${actHeadline(s).deliberate} ${L ? "умишлени препратки, които не броим" : "deliberate references, not counted"}`,
   );
   if (s.promulgated) out.push(`- ${L ? "Обнародван" : "Promulgated"}: ${formatDv(s.promulgated, lang)}`);
   out.push(`- ${L ? "Последно изменение" : "Last amended"}: ${formatDv(s.lastAmended, lang)}`);
