@@ -39,6 +39,13 @@ describe("/labirint is gone (#146): every old link lands on the page that answer
     expect(go("/za-yuristi/vhod")).toBeNull();
     expect(go("/profili")).toBeNull();
   });
+  it("sends two views of coverage to the pages they moved to, the rest stay", () => {
+    expect(go("/pokritie", "izgled=znamenateli")).toBe("/danni#broene");
+    expect(go("/pokritie/", "izgled=umishleni&q=зздоговори")).toBe("/metodologia#umishleni");
+    expect(go("/pokritie", "izgled=izvor")).toBeNull();
+    expect(go("/pokritie", "izgled=toString")).toBeNull();
+    expect(go("/pokritie")).toBeNull();
+  });
   it("leaves other paths alone", () => {
     expect(go("/aktove")).toBeNull();
     expect(go("/labirinth")).toBeNull();

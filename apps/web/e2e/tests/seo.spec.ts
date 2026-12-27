@@ -132,3 +132,16 @@ test("seo/feeds: the feed, llms.txt and security.txt answer", async ({ request }
     expect(await res.text(), p).toContain(has);
   }
 });
+
+test("seo/icons: the tab, the home screen and the manifest have their pictures", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  const links = [...html.matchAll(/<link [^>]*rel="(icon|apple-touch-icon|manifest)"[^>]*>/g)].map((m) => ({ rel: m[1]!, href: m[0].match(/href="([^"]+)"/)![1]!.replace(/&amp;/g, "&") }));
+  expect(new Set(links.map((l) => l.rel))).toEqual(new Set(["icon", "apple-touch-icon", "manifest"]));
+  const manifest = (await (await request.get("/manifest.webmanifest")).json()) as { name: string; icons: { src: string }[] };
+  expect(manifest.name).toBe("Кой го написа?");
+  for (const href of [...links.filter((l) => l.rel !== "manifest").map((l) => l.href), ...manifest.icons.map((i) => i.src), "/favicon.ico", "/icon.svg"]) {
+    const res = await request.get(href);
+    expect(res.status(), href).toBe(200);
+    expect(res.headers()["content-type"], href).toMatch(/^image\//);
+  }
+});

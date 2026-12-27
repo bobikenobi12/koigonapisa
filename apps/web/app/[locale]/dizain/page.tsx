@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DayScope } from "@/components/day";
+import { SiteMark } from "@/components/site-mark";
 import { Kbd } from "@/components/ui/a11y";
 import { Button, ButtonLink, IconButton } from "@/components/ui/button";
 import { Card, EntryTile } from "@/components/ui/card";
@@ -107,6 +108,27 @@ function ButtonsAll() {
   );
 }
 
+function Logo({ size, mono }: { size: string; mono?: boolean }) {
+  return <span className={`k-brand ${size}`}><SiteMark mono={mono} /><span>Кой го написа?</span></span>;
+}
+
+function LogoRules() {
+  return (
+    <div className="mt-5 grid gap-6 lg:grid-cols-2">
+      <dl className="grid content-start gap-3">
+        <div><dt className="font-semibold">Какво е</dt><dd>Параграф, чиято долна извивка е паднала: препратка, която не води до нищо.</dd></div>
+        <div><dt className="font-semibold">Въздух</dt><dd>Една ширина на знака от всички страни.</dd></div>
+        <div><dt className="font-semibold">Най-малко</dt><dd>Знакът: 20 px височина, а под нея отделният му вариант за 16 px. Името: 21 px.</dd></div>
+        <div><dt className="font-semibold">Цветове</dt><dd>Знакът и името са в цвета на текста (ink), само извивката е червена (red). На един цвят всичко е ink.</dd></div>
+      </dl>
+      <div className="grid content-start gap-3">
+        <div><h3 className="font-semibold">Така</h3><ul className="list-disc pl-5"><li>знакът стои върху реда на името, извивката пада под него</li><li>червеното е само едно, затова въпросителният знак е ink</li><li>сам, когато името вече е наблизо: раздел на браузъра, икона</li></ul></div>
+        <div><h3 className="font-semibold">Не така</h3><ul className="list-disc pl-5"><li>друг цвят, сянка, рамка или наклон</li><li>извивката върната на мястото ѝ или нарисувана отделно</li><li>като знак за проблем в текста: за това е StateMark</li></ul></div>
+      </div>
+    </div>
+  );
+}
+
 export default async function DesignPage({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
   const seen = new Set<string>();
@@ -120,6 +142,17 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
           deck="Всяка част с всичките ѝ състояния, върху истински текстове. Правилата са в docs/DESIGN.md."
           aside={<span className="flex items-center gap-3"><WordsSwitch /><ThemeButton words /></span>}
         />
+
+        <Section id="logo" title="Лого">
+          <BothThemes>
+            <div className="grid gap-6">
+              <Logo size="text-[2.5rem]" />
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-4"><Logo size="" /><Logo size="" mono /></div>
+              <div className="flex items-end gap-6"><SiteMark className="h-24 w-auto" /><SiteMark className="h-12 w-auto" /><SiteMark className="h-8 w-auto" /><SiteMark className="h-5 w-auto" /></div>
+            </div>
+          </BothThemes>
+          <LogoRules />
+        </Section>
 
         <Section id="tsvetove" title="Цветове">
           <BothThemes>
