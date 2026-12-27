@@ -337,7 +337,11 @@ for (const theme of ["light", "dark"] as const) {
         await expect.poll(() => donor.confirms.length, LONG).toBeGreaterThan(n);
         await expect(give(page)).toBeEnabled(LONG);
         await expect(said(page)).toBeVisible();
-        const text = (await said(page).textContent())!.trim();
+        // the reason stands beside the field, once; under the card what it means for the money
+        const reason = fields(page).locator('[role="alert"]').filter({ hasText: /[а-я]/i });
+        await expect(reason).toHaveCount(1);
+        const text = (await reason.textContent())!.trim();
+        await expect(said(page)).toHaveText("Плащането не мина. Картата не е таксувана. Опитайте отново.");
         console.log(`${name}: ${text}`);
         words.push(text);
         expect.soft(text, name).toMatch(about);
@@ -556,4 +560,14 @@ test("stripe/return-claimed: an address that only says „paid“ thanks nobody"
   await expect(done(page)).toHaveCount(0);
   await comeBack(page, "succeeded", made.client_secret!);
   await expect(page.getByTestId("donate-failed"), "never paid, whatever the address says").toBeVisible(LONG);
+});
+
+test("stripe/mistyped: a wrong number is said once, beside it, and starts no payment", async ({ page, donor }) => {
+  await fillForm(page, donor, CARD.mistyped);
+  await give(page).click();
+  await expect(fields(page).locator('[role="alert"]').filter({ hasText: /[а-я]/i })).toHaveCount(1);
+  await expect(give(page)).toBeEnabled();
+  await expect(said(page)).toHaveCount(0);
+  await shot(page, "mistyped", "light");
+  expect(await donor.payments()).toEqual([]);
 });

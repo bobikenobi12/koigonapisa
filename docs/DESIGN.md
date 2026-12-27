@@ -494,7 +494,7 @@ the form taken down.
 | They did not come in 10 s | The error, what may block them, „Опитайте отново“, GitHub |
 | Amount or e-mail refused | The words under that field, which takes the focus |
 | Offline, 429, 5xx before the payment | The error with „Картата не е таксувана“; 429 counts the seconds |
-| Card declined | The bank's words under the card; the form and the same payment stay |
+| Card declined | Why, beside the field (Stripe's frame) or under the card, once, and „Картата не е таксувана“; the form and the same payment stay |
 | Outcome unknown | Only „Проверете плащането“, never a second payment; a reload comes back here (`lib/donate-draft.ts`) |
 | Bank still processing | „Банката още обработва плащането“, no thanks yet |
 | Paid | Thanks with the amount, the plan and the e-mail; monthly: how to stop |

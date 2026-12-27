@@ -199,10 +199,10 @@ function CardForm({ publishableKey, labels, github, draft, refused, onSettled }:
     lock.current = true;
     setBusy(true);
     try {
-      // Stripe checks the card fields first and says what is wrong in them, in Bulgarian.
+      // Stripe checks the card fields first and says what is wrong beside each, in Bulgarian.
       const checked = await els.submit().catch(() => null);
       if (!checked) return setFailure({ reason: "failed" });
-      if (checked.error) return setWrong({ card: checked.error.message ?? labels.unpaid });
+      if (checked.error) return setWrong(checked.error.type === "validation_error" ? {} : { card: checked.error.message ?? labels.unpaid });
 
       const id = attempt || newAttempt();
       setAttempt(id);
@@ -242,7 +242,7 @@ function CardForm({ publishableKey, labels, github, draft, refused, onSettled }:
       if (result.outcome === "unpaid") {
         // a declined card: the form, the card fields and the same payment stay
         saveDraft(kept);
-        return setWrong({ card: result.message ?? labels.unpaid });
+        return setWrong({ card: (!result.shown && result.message) || labels.unpaid });
       }
       onSettled(result, secret, { plan, cents, email: to });
     } finally {
