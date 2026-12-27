@@ -378,7 +378,8 @@
     "textOn": "Текстът към {date}",
     "otherDay": "Вижте друг ден",
     "otherActs": "Други актове",
-    "moreParts": "И още {count, plural, one {# промяна} other {# промени}}."
+    "moreParts": "И още {count, plural, one {# промяна} other {# промени}}.",
+    "formats": "Други формати"
   },
   "compareVersions": {
     "from": "Сравнете текста от",

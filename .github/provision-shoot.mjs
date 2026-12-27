@@ -35,7 +35,7 @@ for (const [size, viewport] of [["d", { width: 1440, height: 900 }], ["p", { wid
     for (const [n, p] of pages) {
       if (theme === "dark" && !["189z", "voided", "many"].includes(n)) continue;
       const r = await page.goto(site + p, { waitUntil: "networkidle" });
-      const wide = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".sr-only")).slice(0, 4).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${(e.textContent ?? "").slice(0, 40)}`));
+      const wide = await page.evaluate((vw) => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > vw + 1 && !e.closest("thead")).slice(0, 8).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)} ${(e.textContent ?? "").slice(0, 40)}`), viewport.width);
       if (size === "p" && wide.length) console.log("WIDE", n, wide.join(" || "));
       const m = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight]);
       console.log(r.status(), n, p, size, theme, m.join(" "), m[0] > m[1] ? "OVERFLOW" : "", errors.splice(0).join(" | "));

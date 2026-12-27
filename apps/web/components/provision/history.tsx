@@ -64,7 +64,7 @@ function Change({ part, self }: { part: PartChange; self: string }) {
           {t(`change.${part.kind}`)}
         </p>
       )}
-      {part.kind === "renumbered" ? null : <WordDiff before={part.before ?? ""} after={part.after ?? ""} small className="max-w-[46em]" />}
+      {part.kind === "renumbered" ? null : <WordDiff before={part.before ?? ""} after={part.after ?? ""} small className="max-w-[46em] [overflow-wrap:anywhere]" />}
     </li>
   );
 }

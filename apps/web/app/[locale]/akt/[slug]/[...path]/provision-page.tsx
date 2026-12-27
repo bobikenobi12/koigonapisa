@@ -244,7 +244,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
             <p className="mb-5"><a href="#problemi" className="k-link">{t("problemsLead", { count: byRange(problems).length })}</a></p>
           ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-            <CopyButton text={citation} variant="primary">{t("copyCite")}</CopyButton>
+            {version || division ? <CopyButton text={citation} variant="primary">{t("copyCite")}</CopyButton> : null}
             <ShareButton url={`${localePath(lang, page)}${dayQuery}`} title={`${name.short} · ${SITE_NAME}`} />
             <ButtonLink variant="quiet" icon="book" href={readerHrefOf(act, on, unitSlug, asOf)}>{t("inText")}</ButtonLink>
           </div>
@@ -345,8 +345,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
             </>
           )}
 
-          <Section id="cite" title={t("citeTitle")}>
-            <CiteBox bare copy={false} lines={[{ label: t("citeAs"), value: citation }]} text={citation} />
+          <Section id="cite" title={version || division ? t("citeTitle") : t("formats")}>
+            {version || division ? <CiteBox bare copy={false} lines={[{ label: t("citeAs"), value: citation }]} text={citation} /> : null}
             <Meta className="mt-4">
               <TextLink href={localePath(lang, `${page}.md${dayQuery}`)}>Markdown</TextLink>
               <TextLink href={`/api/v1/acts/${slug}.json`}>{t("json")}</TextLink>

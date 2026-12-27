@@ -86,7 +86,7 @@ export function CompareVersions({ act, slug, options, self }: { act: string; slu
               shown.answer.changed.map((c) => (
                 <div key={c.slug}>
                   {c.label === self ? null : <p className="text-small font-semibold">{part(c.label)}</p>}
-                  <WordDiff runs={c.runs} small className="max-w-[46em]" />
+                  <WordDiff runs={c.runs} small className="max-w-[46em] [overflow-wrap:anywhere]" />
                 </div>
               ))
             ) : (
