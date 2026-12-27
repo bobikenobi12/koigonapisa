@@ -3,11 +3,9 @@
 
 import type { ActSummary } from "@murtvi/schema";
 import { getTranslations } from "next-intl/server";
-import type { Chip } from "@/components/list-ui";
-import type { MultiOption } from "@/components/multi-select";
+import type { Option } from "@/components/ui/filter-bar";
 import {
   ACT_KINDS,
-  CURATION,
   DEFECT_KINDS,
   PROBLEMS,
   SOURCES,
@@ -17,56 +15,74 @@ import {
   hrefWithout,
   type ActFacts,
   type ActFilter,
-  type CurationParam,
   type Query,
 } from "./list-query";
 
-/**
- * The act filters as the list pages draw them (/aktove, /pokritie): each multi-select's options with
- * their counts, and the chips of what is chosen. One place, so the two pages filter alike.
- */
-export interface ActFilterUi {
-  facets: { name: keyof ActFilter; label: string; options: MultiOption[]; selected: readonly string[] }[];
-  chips: Chip[];
+/** One multi-select of a list page. */
+export interface Facet {
+  name: string;
+  label: string;
+  options: Option[];
+  selected: string[];
 }
 
-export async function actFilterUi(all: ActSummary[], f: ActFilter, facts: ActFacts, path: string, query: Query): Promise<ActFilterUi> {
+/** One chosen value, as ActiveFilters draws it: „Комисия: …“, and the address without it. */
+export interface Chip {
+  key: string;
+  label: string;
+  href: string;
+}
+
+type ActFacetName = "problemi" | "tip" | "komisia" | "defekt" | "izvor";
+
+/** The chips of the chosen values of some facets. */
+export function facetChips(facets: Facet[], path: string, query: Query): Chip[] {
+  return facets.flatMap((x) =>
+    x.selected.map((v) => ({ key: `${x.name}=${v}`, label: `${x.label}: ${x.options.find((o) => o.value === v)?.label ?? v}`, href: hrefWithout(path, query, x.name, v) })),
+  );
+}
+
+/** „1990 – 2010“, „от 1990“, „до 2010“, or one year. */
+export function yearsLabel(r: { ot?: number; do?: number }, words: { from: string; to: string }): string {
+  if (r.ot !== undefined && r.do !== undefined) return r.ot === r.do ? String(r.ot) : `${r.ot} – ${r.do}`;
+  return r.ot !== undefined ? `${words.from} ${r.ot}` : `${words.to} ${r.do}`;
+}
+
+/**
+ * The act filters as the list pages draw them (/aktove, /pokritie): each multi-select's options with
+ * their counts, and the chips of what is chosen. One place, so the two pages filter alike. `show`
+ * leaves the other multi-selects out of the page, unless the address already uses them. Which acts
+ * are listed at all (`vid`) is the page's own row of links.
+ */
+export async function actFilterUi(all: ActSummary[], f: ActFilter, facts: ActFacts, path: string, query: Query, show: readonly ActFacetName[] = ["problemi", "tip", "komisia", "defekt", "izvor"]): Promise<{ facets: Facet[]; chips: Chip[] }> {
   const tl = await getTranslations("list");
   const tk = await getTranslations("kind");
   const tkind = await getTranslations("actKind");
   const proven = all.some((a) => a.health.findings.proven > 0);
 
-  const vid = Object.keys(CURATION) as CurationParam[];
   const problemi = PROBLEMS.filter((p) => proven || p !== "yurist" || f.problemi.includes(p));
-  const kindsPresent = ACT_KINDS.filter((k) => all.some((a) => a.kind === k));
+  const kinds = ACT_KINDS.filter((k) => all.some((a) => a.kind === k));
   const defects = DEFECT_KINDS.filter((k) => all.some((a) => facts.kindsOf(a.slug).has(k)));
   const committees = committeeOptions(all.map((a) => a.slug));
 
-  const counted = <T extends string>(facet: "vid" | "problemi" | "komisia" | "tip" | "izvor" | "defekt", values: readonly T[], label: (v: T) => string): MultiOption[] => {
-    const n = facetCounts(all, f, facet, values, facts);
-    return values.map((v) => ({ value: v, label: label(v), count: n[v] }));
+  const facet = <T extends string>(name: ActFacetName, values: readonly T[], label: (v: T) => string): Facet => {
+    const n = facetCounts(all, f, name, values, facts);
+    return { name, label: tl(name), options: values.map((v) => ({ value: v, label: label(v), count: n[v] })), selected: [...f[name]] };
   };
 
-  const facets: ActFilterUi["facets"] = [
-    { name: "problemi", label: tl("problemi"), options: counted("problemi", problemi, (p) => tl(p)), selected: f.problemi },
-    { name: "vid", label: tl("vid"), options: counted("vid", vid, (v) => tl(v)), selected: f.vid },
-    { name: "komisia", label: tl("komisia"), options: counted("komisia", committees.map((c) => c.id), (id) => committees.find((c) => c.id === id)!.name), selected: f.komisia },
-    { name: "tip", label: tl("tip"), options: counted("tip", kindsPresent, (k) => tkind(k)), selected: f.tip },
-    { name: "defekt", label: tl("defekt"), options: counted("defekt", defects, (k) => tk(k)), selected: f.defekt },
-    { name: "izvor", label: tl("izvor"), options: counted("izvor", SOURCES, (s) => tl(`source.${s}`)), selected: f.izvor },
-  ].filter((x) => x.options.length > 1 || x.selected.length > 0) as ActFilterUi["facets"];
+  const facets = [
+    facet("problemi", problemi, (p) => tl(`has.${p}`)),
+    facet("tip", kinds, (k) => tkind(k)),
+    facet("komisia", committees.map((c) => c.id), (id) => committees.find((c) => c.id === id)!.name),
+    facet("defekt", defects, (k) => tk(k)),
+    facet("izvor", SOURCES, (s) => tl(`source.${s}`)),
+  ].filter((x) => x.selected.length || (x.options.length > 1 && (show as readonly string[]).includes(x.name)));
 
-  const chips: Chip[] = [];
-  if (f.q) chips.push({ key: "q", facet: tl("name"), label: `„${f.q}“`, href: hrefWith(path, query, { q: undefined }) });
-  for (const x of facets)
-    for (const v of x.selected)
-      chips.push({ key: `${String(x.name)}=${v}`, facet: x.label, label: x.options.find((o) => o.value === v)?.label ?? v, href: hrefWithout(path, query, String(x.name), v) });
+  const chips: Chip[] = [
+    ...(f.q ? [{ key: "q", label: `${tl("name")}: ${f.q}`, href: hrefWith(path, query, { q: undefined }) }] : []),
+    ...facetChips(facets, path, query),
+  ];
   if (f.ot !== undefined || f.do !== undefined)
-    chips.push({
-      key: "years",
-      facet: tl("godina"),
-      label: f.ot === f.do ? String(f.ot) : `${f.ot ?? "…"}–${f.do ?? "…"}`,
-      href: hrefWith(path, query, { ot: undefined, do: undefined }),
-    });
+    chips.push({ key: "years", label: `${tl("godina")}: ${yearsLabel(f, { from: tl("from"), to: tl("to") })}`, href: hrefWith(path, query, { ot: undefined, do: undefined }) });
   return { facets, chips };
 }

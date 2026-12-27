@@ -1,0 +1,77 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# TEMPORARY, branch redesign-p-lists only: pictures of the list pages. Removed before the merge.
+name: lists-shots
+on:
+  push:
+    branches: [redesign-p-lists]
+permissions:
+  contents: read
+concurrency:
+  group: lists-shots
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+      - name: Start
+        run: |
+          (cd apps/web && nohup pnpm start > ../../server.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://localhost:3020/ >/dev/null && break; sleep 2; done
+      - name: Capture
+        run: |
+          mkdir -p shots && cd shots
+          npm init -y >/dev/null && npm i -s playwright@1 >/dev/null && npx -y playwright install --with-deps chromium >/dev/null
+          cat > shoot.mjs <<'JS'
+          import { chromium } from "playwright";
+          const site = "http://localhost:3020";
+          const none = encodeURIComponent("нямаматакъв");
+          const pages = [
+            ["acts", "/aktove"], ["acts-all", "/aktove?vid=kurirani,avtomatichni&str=2"], ["acts-filtered", "/aktove?problemi=veroyatno,za-proverka&ot=1990&do=2010&tip=zakon"],
+            ["acts-notice", "/aktove?tip=nyama&vid=avtomatichni&str=99"], ["acts-empty", `/aktove?q=${none}`], ["acts-elsewhere", `/aktove?q=${encodeURIComponent("изборен")}`],
+            ["committees", "/komisii"], ["committee", "/komisii?komisia=3793"], ["committee-filtered", "/komisii?komisia=3793&ot=2015&defekt=repealed"], ["committee-past", "/komisii?komisia=3621"], ["committee-unknown", "/komisii?komisia=9999"], ["committee-empty", "/komisii?komisia=3793&ot=1950&do=1951"],
+            ["coverage", "/pokritie"], ["coverage-last", "/pokritie?str=99"], ["coverage-held", "/pokritie?vid=zadarzhani"], ["coverage-empty", `/pokritie?q=${none}`],
+          ];
+          const browser = await chromium.launch();
+          for (const [size, viewport] of [["d", { width: 1440, height: 900 }], ["p", { width: 390, height: 844 }], ["s", { width: 320, height: 640 }], ["t", { width: 768, height: 1024 }]]) {
+            for (const theme of size === "d" || size === "p" ? ["light", "dark"] : ["light"]) {
+              const ctx = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: "reduce", hasTouch: size !== "d", isMobile: size !== "d" });
+              const page = await ctx.newPage();
+              const errors = [];
+              page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
+              page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 300)));
+              for (const [n, p] of pages) {
+                const r = await page.goto(site + p, { waitUntil: "networkidle" });
+                const m = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight]);
+                console.log(r.status(), n, size, theme, m.join(" "), m[0] > m[1] ? "OVERFLOW" : "", errors.splice(0).join(" | "));
+                await page.screenshot({ path: `${n}-${size}-${theme}.jpg`, type: "jpeg", quality: 80, fullPage: true, clip: { x: 0, y: 0, width: viewport.width, height: Math.min(m[2], size === "d" ? 1900 : 2600) } });
+              }
+              await page.goto(site + "/aktove", { waitUntil: "networkidle" });
+              if (size !== "d") await page.getByTestId("filters-open").click().catch((e) => console.log("FAILED open", size, e.message.split("\n")[0]));
+              await page.locator(".k-ms > summary").first().click().catch((e) => console.log("FAILED multi", size, e.message.split("\n")[0]));
+              await page.waitForTimeout(200);
+              await page.screenshot({ path: `open-${size}-${theme}.jpg`, type: "jpeg", quality: 80 });
+              await ctx.close();
+            }
+          }
+          await browser.close();
+          JS
+          node shoot.mjs | tee log.txt
+          rm -rf node_modules
+          tail -40 ../server.log > server.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lists-shots
+          path: shots/*
+          retention-days: 5

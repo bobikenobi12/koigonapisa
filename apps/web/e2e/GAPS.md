@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**55 open.**
+**46 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -25,7 +25,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Forum | 3 |
 | Home | 5 |
 | Lawyer: check a problem | 2 |
-| Lists: filters | 9 |
 | Problem | 3 |
 | Profile dialog | 4 |
 | Provision | 2 |
@@ -88,18 +87,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 
 - [ ] `smoke/lawyers-verify`: the page has no h1
 - [ ] `a11y/lawyers-verify` (mobile): a preformatted text (<pre>) scrolls sideways but cannot be reached with the keyboard
-
-## Lists: filters
-
-- [ ] `a11y/acts` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/acts-page-2` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/acts-sorted` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/acts-empty` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/committees` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/coverage` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/coverage-figures` (desktop): the phone's „Филтри“ checkbox stays in the page on a desktop, focusable and without a name
-- [ ] `a11y/acts-filtered` (desktop): as above, and a chosen filter's name („Вид: курирани“) differs from its text
-- [ ] `a11y/committees-filtered` (desktop): as above, and a chosen filter's name („Вид: курирани“) differs from its text
 
 ## Problem
 
