@@ -158,16 +158,28 @@ async function comeBack(page: Page, status: string, secret: string) {
 }
 
 /** On /podkrepa/sprete: asks for the link and opens the one in the mail. */
-async function openStopLink(page: Page, email: string) {
+async function openStopLink(page: Page, email: string, theme?: "light" | "dark") {
   await page.locator('main [name="email"]').fill(email);
   await page.locator('main form button[type="submit"]').click();
   await expect(page.getByTestId("stop-sent")).toBeVisible();
   let link = "";
+  let html = "";
   await expect(() => {
-    const mails = existsSync(DRY) ? readdirSync(DRY).filter((f) => f.endsWith("-mail.json")).map((f) => JSON.parse(readFileSync(path.join(DRY, f), "utf8")) as { to: string[]; text: string }) : [];
-    link = /\/podkrepa\/sprete\?t=\S+/.exec(mails.find((m) => m.to.includes(email))?.text ?? "")?.[0] ?? "";
+    const mails = existsSync(DRY) ? readdirSync(DRY).filter((f) => f.endsWith("-mail.json")).map((f) => JSON.parse(readFileSync(path.join(DRY, f), "utf8")) as { to: string[]; text: string; html?: string }) : [];
+    const mail = mails.find((m) => m.to.includes(email));
+    link = /\/podkrepa\/sprete\?t=\S+/.exec(mail?.text ?? "")?.[0] ?? "";
+    html = mail?.html ?? "";
     expect(link, "the mail with the link").toBeTruthy();
   }).toPass({ timeout: 30_000 });
+  if (theme) {
+    const letter = await page.context().newPage();
+    await letter.emulateMedia({ colorScheme: theme });
+    await letter.setViewportSize({ width: size() === "phone" ? 390 : 800, height: 700 });
+    await letter.setContent(html);
+    await expect(letter.getByRole("link", { name: "Спрете дарението" })).toHaveAttribute("href", /\/podkrepa\/sprete\?t=/);
+    await shot(letter, "stop-letter", theme);
+    await letter.close();
+  }
   await page.goto(link);
   await hydrated(page);
 }
@@ -312,7 +324,7 @@ for (const theme of ["light", "dark"] as const) {
 
       await done(page).locator('a[href="/podkrepa/sprete"]').click();
       await page.waitForURL("**/podkrepa/sprete");
-      await openStopLink(page, donor.email);
+      await openStopLink(page, donor.email, theme);
       await expect(page.locator("main")).toContainText(/5\s€ всеки месец/);
       await shot(page, "stop-ask", theme);
       expect((await donor.subscriptions())[0]!.cancel_at_period_end, "opening the link stops nothing").toBe(false);
@@ -532,7 +544,7 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
   // the next month comes now, with a card that is refused
   const bad = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: sub!.customer as string });
   await api().subscriptions.update(sub!.id, { default_payment_method: bad.id });
-  await api().subscriptions.update(sub!.id, { billing_cycle_anchor: "now", proration_behavior: "none", payment_behavior: "allow_incomplete" });
+  await api().subscriptions.update(sub!.id, { billing_cycle_anchor: "now" as never, proration_behavior: "none", payment_behavior: "allow_incomplete" });
   await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["past_due"]);
 
   await page.goto("/podkrepa/sprete");
@@ -554,7 +566,7 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
 test("stripe/return-claimed: an address that only says „paid“ thanks nobody", async ({ page, donor }) => {
   await page.goto("/podkrepa/blagodarim?redirect_status=succeeded");
   await expect(page).toHaveURL(/\/podkrepa$/);
-  const made = await api().paymentIntents.create({ amount: 1000, currency: "eur", payment_method_types: ["card"], receipt_email: donor.email });
+  const made = await api().paymentIntents.create({ amount: 1000, currency: "eur", allowed_payment_method_types: ["card"], receipt_email: donor.email });
   await page.goto(`/podkrepa/blagodarim?redirect_status=succeeded&payment_intent=${made.id}&payment_intent_client_secret=${made.id}_secret_nope`);
   await expect(page, "not that payment's secret").toHaveURL(/\/podkrepa$/);
   await expect(done(page)).toHaveCount(0);

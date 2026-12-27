@@ -22,10 +22,13 @@ export function RangeForm({ action, from, to, min, max, errorFrom, errorTo }: { 
     return () => removeEventListener("pageshow", done);
   }, []);
   return (
-    <form method="get" action={action} onSubmit={(e) => (busy ? e.preventDefault() : setBusy(true))} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap print:hidden">
-      <DateField label={t("fromLabel")} error={errorFrom} name="ot" required defaultDay={from} min={min} max={max} />
-      <DateField label={t("toLabel")} error={errorTo} name="do" required defaultDay={to} min={min} max={max} />
-      <div className="col-span-2 self-end"><Button type="submit" variant="primary" state={busy ? "pending" : "idle"} stateLabel={t("comparing")}>{t("compare")}</Button></div>
-    </form>
+    <div className="@container print:hidden">
+      <form method="get" action={action} onSubmit={(e) => (busy ? e.preventDefault() : setBusy(true))} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap">
+        <DateField label={t("fromLabel")} error={errorFrom} name="ot" required defaultDay={from} min={min} max={max} />
+        <DateField label={t("toLabel")} error={errorTo} name="do" required defaultDay={to} min={min} max={max} />
+        {/* beside the fields where there is room for the three: level with them, not with their labels */}
+        <div className="col-span-2 @xl:mt-[1.75rem]"><Button type="submit" variant="primary" state={busy ? "pending" : "idle"} stateLabel={t("comparing")}>{t("compare")}</Button></div>
+      </form>
+    </div>
   );
 }

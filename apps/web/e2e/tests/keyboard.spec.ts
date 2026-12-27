@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Locator, Page } from "@playwright/test";
-import { citation } from "../routes.ts";
-import { expect, open, test } from "../fixtures.ts";
+import { LOCAL } from "../env.ts";
+import { WORDS, citation } from "../routes.ts";
+import { expect, hydrated, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
+import { signIn } from "../people.ts";
 
 test("keyboard/skip-link: the first Tab offers to skip to the content", async ({ page }) => {
   await open(page, "/aktove");
@@ -170,4 +172,63 @@ test("keyboard/suggestions: arrows choose, Esc closes, Enter opens", async ({ pa
   await expect(page.locator(`[id="${active}"]`)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
   await expect(page).not.toHaveURL(/\/$/);
+});
+
+/** Presses Tab until the focus is on something that matches; the page scrolls and the bar never hides it. */
+async function tabTo(page: Page, selector: string, max = 160): Promise<void> {
+  for (let i = 0; i < max; i++) {
+    const at = await page.evaluate((s) => {
+      const e = document.activeElement;
+      if (!e?.matches(s)) return null;
+      const r = e.getBoundingClientRect();
+      const top = document.elementFromPoint(Math.min(r.left + r.width / 2, innerWidth - 1), r.top + Math.min(r.height / 2, 20));
+      return { seen: r.top >= 0 && r.top < innerHeight && Boolean(top && (e.contains(top) || top.contains(e))) };
+    }, selector);
+    if (at) {
+      expect(at.seen, `${selector} has the focus and can be seen`).toBe(true);
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Tab does not reach ${selector} in ${max} presses`);
+}
+
+test("keyboard/walk: from the search to a lawyer's answer without a mouse", async ({ page, context, site }) => {
+  test.skip(!LOCAL, "signs a lawyer in");
+  test.slow();
+  const id = "00000000e9";
+  await signIn(context, id);
+  let sent = 0;
+  await page.route("**/api/lawyer/answer", (r) => (sent++, r.fulfill({ json: { status: "filed", id: `L-${id}` } })));
+
+  await open(page, "/");
+  await tabTo(page, 'main input[name="q"]');
+  await page.keyboard.type(WORDS);
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/tarsene\?/);
+  await hydrated(page);
+  await tabTo(page, 'main a[href^="/akt/"]');
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/akt\//);
+
+  await open(page, `/akt/${site.citing.act}/${site.citing.slug}`);
+  await tabTo(page, '[data-testid="provision-text"] a.k-cite:not([data-tone="live"]):not([data-tone="none"])');
+  await page.keyboard.press("Enter");
+  await expect(page.locator('dialog.k-insp a[href^="/nahodka/"]').first()).toBeVisible();
+  await tabTo(page, 'dialog.k-insp a[href^="/nahodka/"]', 20);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/nahodka\//);
+  await hydrated(page);
+  await tabTo(page, 'main a[href^="/za-yuristi/proverka/"]');
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/za-yuristi\/proverka\//);
+  await expect(page.locator("#verdict-confirm")).toBeVisible();
+  await page.waitForTimeout(700);
+  await tabTo(page, "#verdict-confirm");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("outbox")).toBeVisible();
+  // the answer waits a moment for „undo“, then goes
+  await expect.poll(() => sent, { timeout: 30_000 }).toBeGreaterThan(0);
 });

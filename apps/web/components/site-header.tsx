@@ -55,8 +55,8 @@ export async function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1 lg:gap-2">
           <PaletteButton places={[...primary, ...rest].map((p) => ({ href: p.href, label: p.label }))} labels={labels} />
-          <span className="max-xl:hidden xl:ml-3"><WordsSwitch /></span>
-          <span className="max-lg:hidden"><ThemeButton /></span>
+          <span data-js="" className="max-xl:hidden xl:ml-3"><WordsSwitch /></span>
+          <span data-js="" className="max-lg:hidden"><ThemeButton /></span>
           <AccountMenu />
           <BarMenu label={t("menu")} primary={primary} rest={rest} />
         </div>

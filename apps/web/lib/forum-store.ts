@@ -21,6 +21,7 @@ import {
   type Thread,
 } from "./forum";
 import { mailConfigured, sendMail, teamAddresses } from "./lawyer-transport";
+import { letter } from "./letter";
 import { createRateLimiter } from "./review";
 import { store, update, type Store } from "./store";
 
@@ -260,8 +261,11 @@ export async function report(thread: string, post?: string): Promise<ForumResult
     if (team.length && mailConfigured()) {
       await sendMail({
         to: team,
-        subject: `Форум: сигнал ${thread}${post ? ` / ${post}` : ""}`,
-        text: [`Сигнал от ${who.author.id}.`, `${SITE_URL}/forum/t/${thread}${post ? `#${post}` : ""}`, "", "Скрийте или изтрийте, ако е нужно."].join("\n"),
+        ...letter(
+          `Форум: сигнал ${thread}${post ? ` / ${post}` : ""}`,
+          [`Сигнал от ${who.author.id}.`, "Скрийте или изтрийте, ако е нужно."],
+          { label: "Отворете темата", url: `${SITE_URL}/forum/t/${thread}${post ? `#${post}` : ""}` },
+        ),
       }).catch(() => undefined);
     }
     return { ok: true, value: undefined };

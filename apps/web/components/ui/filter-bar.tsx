@@ -46,7 +46,7 @@ export function FilterBar({ action, label, lead, count = 0, children }: { /** Th
       {lead}
       {children ? (
         <>
-          <details className="k-more sm:hidden [&:not([open])+div]:max-sm:hidden">
+          <details className="k-more k-more--filters sm:hidden [&:not([open])+div]:max-sm:hidden">
             <summary data-testid="filters-open">
               <Icon name="filter" />
               <span>{t("title")}{count ? ` (${num(count)})` : ""}</span>

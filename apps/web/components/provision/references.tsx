@@ -50,7 +50,7 @@ function End({ end, act }: { end: RefEnd; act: RefGroup["act"] }) {
       <CiteLink href={end.href ?? (end.finding ? `/nahodka/${end.finding.id}` : undefined)} state={state === "live" ? undefined : state} inspect={end.inspect}>{name}</CiteLink>
       {end.finding ? (
         <>
-          <span aria-hidden="true"><StateMark state={state!} /></span>
+          <span aria-hidden="true" className="inline-flex"><StateMark state={state!} /></span>
           <TierMark tier={end.finding.tier} />
         </>
       ) : null}

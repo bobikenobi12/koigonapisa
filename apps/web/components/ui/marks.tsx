@@ -4,6 +4,7 @@
 import type { Tier } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { joined } from "@/lib/ui/cite-words";
 import { toneOf, type UiState } from "@/lib/ui/state";
 import { cx } from "./cx";
 import { Icon } from "./icon";
@@ -37,7 +38,7 @@ export function Badge({ children, look = "plain" }: { children: ReactNode; look?
 
 /** The editor's stamp: why the text no longer works, and the issue that did it. One per page. */
 export function Stamp({ children, grey }: { children: ReactNode; grey?: boolean }) {
-  return <span className={cx("k-stamp", grey && "k-stamp--grey")}>{children}</span>;
+  return <span className={cx("k-stamp", grey && "k-stamp--grey")}>{typeof children === "string" ? joined(children) : children}</span>;
 }
 
 /** A small number out of a text, so that the same words are always ringed the same way. */

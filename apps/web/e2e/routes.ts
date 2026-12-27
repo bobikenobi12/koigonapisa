@@ -103,7 +103,7 @@ export const ROUTES: Route[] = [
   { id: "forum-new", page: "forum", path: () => "/forum?podredba=novi", canonical: () => "/forum", when: (d) => d.features.forum },
   { id: "forum-problem", page: "forum/problem/[...id]", path: (d) => `/forum/problem/${d.probable[0]!.id}`, canonical: "noindex", when: (d) => d.features.forum },
   { id: "support", page: "podkrepa", ...same("/podkrepa"), when: (d) => d.features.support },
-  // a payment Stripe does not tell about; only on the runner, where the keys are not real (elsewhere there is no such payment)
+  // a payment Stripe does not tell about; only on the runner: with real keys there is no such payment
   { id: "support-return", page: "podkrepa/blagodarim", path: () => "/podkrepa/blagodarim?payment_intent=pi_e2e&payment_intent_client_secret=pi_e2e_secret_e2e", canonical: "noindex", when: (d) => LOCAL && d.features.support },
   { id: "support-stop-expired", page: "podkrepa/sprete", path: () => "/podkrepa/sprete?t=star", canonical: "noindex", when: (d) => d.features.stop },
   { id: "support-stop", page: "podkrepa/sprete", path: () => "/podkrepa/sprete", canonical: "noindex", when: (d) => d.features.stop },
@@ -117,8 +117,8 @@ export const NOT_LISTED: Record<string, string> = {
   "akt/[slug]/chast/[part]": "internal: `?chast=` is rewritten to it",
   "akt/[slug]/den/[day]/chast/[part]": "internal, as above",
   "akt/[slug]/izmenenia/[issue]/str/[page]": "internal: `?str=` is rewritten to it",
-  "forum/novo": "needs a signed-in reader: accounts.spec.ts",
-  "forum/t/[id]": "needs a thread: accounts.spec.ts",
+  "forum/novo": "needs a signed-in reader: surfaces.ts, accounts.spec.ts",
+  "forum/t/[id]": "needs a thread: surfaces.ts, accounts.spec.ts",
 };
 
 /** Addresses that must answer 404 with the designed page. */

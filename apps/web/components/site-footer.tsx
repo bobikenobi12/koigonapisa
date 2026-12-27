@@ -19,6 +19,7 @@ export async function SiteFooter() {
   const nav = await getTranslations("nav");
   const m = await getTranslations("meta");
   const u = await getTranslations("ui.footer");
+  const a = await getTranslations("account");
   const all = places();
   // the review queue is part of /za-yuristi; the forum is off at the launch and has links where it is on
   const placed = new Set(["review", "forum"]);
@@ -43,6 +44,8 @@ export async function SiteFooter() {
             <p role="note" className="max-w-[24em] text-ink-2">
               {m("notOfficial")} <TextLink href="https://dv.parliament.bg">{m("notOfficialSource")}</TextLink>
             </p>
+            {/* the header's profile button is hidden then */}
+            <noscript><p role="note" data-testid="nojs-note" className="text-ink-2">{a("nojs")}</p></noscript>
           </div>
           {groups.map((g) => (
             <nav key={g.key} aria-labelledby={`foot-${g.key}`}>

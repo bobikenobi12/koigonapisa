@@ -16,7 +16,6 @@ export function fold(s: string): string {
     .normalize("NFC");
 }
 
-const CYR = /[а-яѐѝё]/iu;
 const LAT = /[a-z]/i;
 
 // Longest first: the Bulgarian streamlined system (2009) read backwards, plus the usual informal
@@ -71,7 +70,6 @@ export function toCyrillic(q: string): string {
 
 /** Whether the text has a word in Latin letters (and so a transliterated reading). */
 export const hasLatin = (q: string) => /(^|[^a-z])[a-z]{2,}/i.test(q) || /\d[a-z](?![a-z])/i.test(q);
-export const hasCyrillic = (q: string) => CYR.test(q);
 
 /** Letter pairs a transliterated word may confuse at no cost: „a“ is а or ъ, „u“ у or ъ, „j“ ж or й. */
 const CHEAP = new Set(["аъ", "ъа", "уъ", "ъу", "жй", "йж", "ий", "йи", "ъй", "йъ", "цс", "сц", "юу", "ую"]);

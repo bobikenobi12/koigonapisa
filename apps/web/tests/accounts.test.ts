@@ -361,7 +361,8 @@ describe("accounts: the lawyer link comes only from a КЕП sign-in", () => {
 
   it("nothing in the store holds an email or a name", () => {
     const all = readdirSync(path.join(dir, "accounts")).map((f) => readFileSync(path.join(dir, "accounts", f), "utf8")).join("\n");
-    expect(all).not.toMatch(/@|email|name/i);
+    // a random key may spell „name“ now and then
+    expect(all.replace(/"publicKey": "[^"]*"|"id": "[\w-]{43}"/g, "")).not.toMatch(/@|email|name/i);
   });
 });
 

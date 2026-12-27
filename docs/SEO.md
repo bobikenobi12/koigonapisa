@@ -17,7 +17,7 @@ data and metadata code, not in page markup, so a redesign keeps it.
 | One URL per page: no trailing slash (308), lowercase slugs (`/akt/ZZD` → 308 `/akt/zzd`), old English URLs `/en/*` → 308, merged pages (`/profil`, `/vhod`, `/prinos`, `/vklyuchete-se`, `/za-ai`, `/labirint`) → 308. Filters and days keep the canonical of the page they filter. | `apps/web/proxy.ts`, `apps/web/lib/redirects.ts`, `apps/web/lib/list-query.ts` |
 | Noindex: search results, check answers, forms (lawyer flows), the range diff, thank-you pages. Unknown pages are real 404s with noindex. | each page's `generateMetadata` |
 | hreflang: none. The site is Bulgarian only (#100); `/en/*` redirects. Add `alternates.languages` in `pageMeta` if a second locale ever comes back. | |
-| Performance: four font files preloaded (Latin and Cyrillic of Geist and Geist Mono), not six; pages are server-rendered with no blocking third-party scripts. | `apps/web/lib/fonts.ts` |
+| Performance: the two font files of the first screen preloaded (117 KB), the others where they are used; pages are server-rendered with no blocking third-party scripts. | `apps/web/lib/fonts.ts` |
 
 ## How to verify
 

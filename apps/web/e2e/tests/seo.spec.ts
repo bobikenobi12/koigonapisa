@@ -125,8 +125,8 @@ for (const id of ["home", "act", "problem"]) {
   });
 }
 
-test("seo/feeds: the feed, llms.txt and security.txt answer", async ({ request }) => {
-  for (const [p, has] of [["/feed.xml", "<feed"], ["/llms.txt", "koigonapisa"], ["/.well-known/security.txt", "Contact:"]] as const) {
+test("seo/feeds: the feeds, the text files and the typeface for the card fields answer", async ({ request }) => {
+  for (const [p, has] of [["/feed.xml", "<feed"], ["/llms.txt", "koigonapisa"], ["/llms-full.txt", "koigonapisa"], ["/feed-en.xml", "<feed"], ["/join.txt", "koigonapisa"], ["/.well-known/security.txt", "Contact:"], ["/api/donate/font/sofia-sans.woff2", "wOF2"]] as const) {
     const res = await request.get(p);
     expect(res.status(), p).toBe(200);
     expect(await res.text(), p).toContain(has);

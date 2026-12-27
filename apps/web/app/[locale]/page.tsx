@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LeadProblem } from "@/components/home/lead-problem";
 import { MoreProblems } from "@/components/home/more-problems";
-import { JsonLd } from "@/components/marks";
+import { JsonLd } from "@/components/json-ld";
 import { HomeSearch } from "@/components/search/home-search";
 import { EntryTile } from "@/components/ui/card";
 import { Figure, Figures } from "@/components/ui/figure";

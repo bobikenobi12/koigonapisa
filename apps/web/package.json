@@ -13,6 +13,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:gaps": "node e2e/scripts/gaps.ts",
+    "e2e:map": "node e2e/scripts/site-map.ts",
     "prebuild": "node ../../scripts/disk-guard.mjs"
   },
   "dependencies": {

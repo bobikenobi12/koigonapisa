@@ -121,7 +121,7 @@ export default async function ProblemsPage({ params, searchParams }: { params: P
       </div>
       <Pagination paged={paged} href={(p) => hrefWith(PATH, query, { str: p })} />
       <p className="mt-6 max-w-[46em] text-small text-ink-2">{t("deck", { defects: head.defects, signals: head.signals, acts: index.totals.acts, date: formatDate(index.asOf, "bg") })}</p>
-      {rows.length ? <p className="mt-6"><ButtonLink variant="quiet" size="sm" icon="download" href={`/api/v1/findings?${apiQuery}`}>{t("json")}</ButtonLink></p> : null}
+      {rows.length ? <p className="mt-6 -ml-2.5"><ButtonLink variant="quiet" size="sm" icon="download" href={`/api/v1/findings?${apiQuery}`}>{t("json")}</ButtonLink></p> : null}
     </Wrap>
   );
 }

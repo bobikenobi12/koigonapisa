@@ -476,10 +476,6 @@ export function getUnit(act: string, slug: string): Unit | undefined {
   return getAct(act)?.units.find((u) => u.slug === slug);
 }
 
-export function getReference(act: string, id: string): Reference | undefined {
-  return getAct(act)?.references.find((r) => r.id === id);
-}
-
 /** Resolve the reference a finding names, by id, across all acts. */
 export function findReference(id: string): Reference | undefined {
   return load().refs.get(id);

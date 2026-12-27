@@ -16,6 +16,8 @@ export MURTVI_CACHE_DIR=${MURTVI_CACHE_DIR:-$repo/.store-cache}
 export LAWYER_SECRET=e2e-only-not-a-secret-0000000000000000
 export LAWYER_DRY_RUN=$out/dry
 export ACCOUNTS_DIR=$out/accounts
+# may hide and delete in the forum (e2e/people.ts MAINTAINER)
+export FORUM_MAINTAINERS=U-00000000ff
 export WEBAUTHN_ORIGIN=http://localhost:$PORT
 # a page fails when the browser asks (lib/e2e-fault.ts)
 export E2E_FAULTS=on
