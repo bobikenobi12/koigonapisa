@@ -124,7 +124,7 @@ test("data/check: the check page and the API give one answer", async ({ page, si
 });
 
 test("data/search: the results page and the API find the same", async ({ page, request }) => {
-  const a = (await (await request.get(`/api/v1/search?${new URLSearchParams({ q: WORDS })}`)).json()) as { total: number; hits: { url: string }[] };
+  const a = (await (await request.get(`/api/v1/search?${new URLSearchParams({ q: WORDS, group: "article" })}`)).json()) as { total: number; hits: { url: string }[] };
   await page.goto(`/tarsene?${new URLSearchParams({ q: WORDS })}`);
   expect(digits(await text(page))).toMatch(number(a.total));
   for (const h of a.hits.slice(0, 5)) await expect(page.locator(`main a[href="${new URL(h.url).pathname}"]`).first()).toBeAttached();

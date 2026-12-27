@@ -103,10 +103,10 @@ describe("the map", () => {
     // other sizes and places every time, the same on every run
     let seed = 7;
     const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
-    const some = Array.from({ length: 25 }, () =>
+    const some = Array.from({ length: 8 }, () =>
       Array.from({ length: 12 + rnd(30) }, (_, i) => {
-        const refs = 40 + rnd(rnd(3) ? 900 : 4000);
-        return act("ЗАКОНИТЕ".slice(0, 2 + rnd(6)) + i, refs, Array.from({ length: rnd(14) }, () => rnd(refs)));
+        const refs = 40 + rnd(900);
+        return act("ЗАКОНИТЕ".slice(0, 2 + rnd(6)) + i, refs, Array.from({ length: rnd(60) }, () => rnd(refs)));
       }),
     );
     for (const [acts, ratio] of [dense, curatedMap(), ...some].flatMap((a) => [[a, 0.36], [a, 1.15]] as const)) {

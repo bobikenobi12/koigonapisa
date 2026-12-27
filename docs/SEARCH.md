@@ -298,15 +298,24 @@ A hit whose words are not in today's text links to a day they were in force (`?d
 
 ## Interface
 
-- Home: a GET form to `/tarsene` that works without JavaScript; with it, results under the field
-  as you type (debounced 120 ms, the request before cancelled, answers kept for the session).
-- ⌘K / Ctrl+K / „/“: the palette, the same results plus the site's places and a problem by id.
-- Both: ↑/↓ move, Enter opens the active option (or the results page), Esc closes; the first
-  option is active when the query clearly names one thing. Recent searches are kept in the
-  browser only (`localStorage`, six), shown on an empty field and cleared with „Изчистете“.
-- `/tarsene?q=&page=`: the groups, then the text hits with highlighted words, 20 a page; an
-  empty result says so, offers the suggestion and a few examples. `str` (the old page parameter)
-  is still read.
-- Hits with `via` belong under „Търсихме и: „…““, after the others; `alsoHits` are the best of them, to be
-  shown there when the first page has none near the top. `later` is one line: „Текстът на КТ при нас
-  започва от 3.11.2026 г.“
+Code: `apps/web/components/search/`. One panel (`search-panel.tsx`) draws the answer under the field of
+the home page, of `/tarsene` and of the palette; `options.ts` puts the answer in order.
+
+- The field is a GET form to `/tarsene` that works without JavaScript. With it, results as you type:
+  120 ms after the last key, the request before cancelled, answers kept for the visit, 12 s at most.
+- ⌘K / Ctrl+K / „/“: the palette, the same results plus the site's places and a problem by its id. It
+  stays open, busy, until the chosen page is here.
+- ↑/↓ choose, Enter opens the chosen row or the results page, Esc closes. A row is chosen from the
+  start only when the query clearly names one thing (`top`). Rows are links: ⌘ or Ctrl + click opens a tab.
+- Recent searches are kept in the browser only (`localStorage`, six), shown on an empty field and
+  cleared with „Изчистете“.
+- Failures are said, never shown as „no results“: no network (asked again when it is back), an error,
+  over 12 s, and a 429 with its seconds, after which it asks again once.
+- A pasted text over 200 characters is not put in the field, sent or written in an address: the reader
+  is pointed to `/proveri/np`.
+- `/tarsene?q=&page=` with the filters of the API under the same names (`act`, `kind`, `status`,
+  `problems`, `den`): the exact things, then the text hits, one per article, 20 a page. Hits with
+  `alsoHits` stand apart under „Търсихме и: „…““; a hit with `via` among the others says „намерено по“.
+  `later` is one notice with the acts and the days they start; `outside` is one with a link to
+  `/pokritie`. An exact citation is a 307 to the provision, so the route has no `loading.tsx`.
+  `str` (the old page parameter) is still read.
