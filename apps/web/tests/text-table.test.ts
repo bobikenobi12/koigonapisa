@@ -255,6 +255,9 @@ describe("drawn", () => {
     const html = draw(createElement(Strike, { text: TEXT }));
     expect(html.match(/<td><s class="k-strike">/g)).toHaveLength(16);
     expect(html).not.toContain("k-strike--long");
+    // many words around small tables: all of it grey, not some struck and some grey
+    const long = draw(createElement(Strike, { text: `${"Срокове за ловуване. ".repeat(12)}\n${SMALL}\nКрай.` }));
+    expect(long.match(/<s /g)).toHaveLength(long.match(/k-strike--long/g)!.length);
   });
   it("the ring stands in its cell", () => {
     expect(draw(createElement(RingedText, excerptAround(citing, "чл. 5")))).toMatch(/<th scope="row">Мотокари по <mark class="k-ring[^>]*>чл\. 5/);

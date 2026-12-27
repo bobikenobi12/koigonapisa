@@ -310,10 +310,14 @@ th:not([aria-sort]) .k-sort:is(:hover, :focus-visible) .k-i { opacity: 0.6; }
 .k-lawt .k-table thead th { font-weight: 640; line-height: 1.25; }
 .k-lawt .k-table tbody :is(td, th) { padding-block: 0.4375rem; }
 .k-lawt .k-table tbody tr:hover > * { background: none; }
+/* two columns: the second begins at one place in every table of a text */
+.k-lawt:not([data-cols]) .k-table :is(th, td):first-child:nth-last-child(2) { width: 40%; }
 /* figures must be read through the line */
 .k-lawt .k-strike { text-decoration-thickness: 1px; }
 /* until table-hint.tsx has measured: shown when the box is narrower than the words need */
 .k-lawt__hint { overflow: hidden; max-height: clamp(0px, (var(--k-lawt-w) - 100cqi) * 999, 3em); margin-bottom: clamp(0px, (var(--k-lawt-w) - 100cqi) * 999, 0.25rem); font: 400 var(--text-small) / 1.4 var(--font-sans); color: var(--ink-2); user-select: none; }
+/* on a phone so many columns scroll in any case: wider, so that a long name out of sight does not make the names tall */
+@container (max-width: 30rem) { .k-lawt[data-cols="6"] .k-table { min-width: calc(var(--k-lawt-w) * 1.35); } }
 .k-lawt[data-over="true"] .k-lawt__hint { max-height: none; margin-bottom: 0.25rem; }
 .k-lawt[data-over="false"] .k-lawt__hint { max-height: 0; margin-bottom: 0; }
 /* the rows' names stay in sight, on one line where there is room for all of it; on a sheet, of the sheet's colour */
