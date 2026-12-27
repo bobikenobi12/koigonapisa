@@ -256,7 +256,14 @@ Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), day
 `RefMap` draws every reference of the curated acts as one cell: a patch is an act, a red square a
 problem in its real place in the text. It is drawn **on the server**: a curve that fills the plane
 (`lib/ui/gilbert.ts`) gives the cells, `layoutMap` turns each act into one outline, and the page gets two
-SVGs (wide and narrow) of outlines and squares, not the references. The same numbers are in a table under it.
+SVGs (wide and narrow) of outlines and squares, not the references.
+
+- **It adds up to the headline.** Only references in the text on the day of the data (`inText`, the export's own
+  rule), so cells = `totals.references`; solid squares = `proven + probable`, hollow = `signalRanges` (a range once).
+- **One stop of the Tab key.** The picture is for the eye and the mouse and hidden from screen readers. The table under
+  it says the same and links every act and, on `/problemi`, its problems.
+- **A square never covers a name.** Those that would go along the act's own cells to the nearest clear one: the order in
+  the text stays. A name too small to read is left out; the act is in the tooltip and in the table.
 
 Data: `curatedMap()` (`lib/ui/ref-map-data.ts`) reads the export once per process. Call it only from
 a page that is prerendered or cached.
@@ -437,7 +444,7 @@ carried along.
 ## Shareability
 
 - `next/og` cards for the site, every act and every problem (`lib/og-card.tsx`, `opengraph-image.tsx`): paper, the
-  name over a thick rule, a serif headline; the site's has the map, an act's its two figures, a problem's the tier mark,
+  logo and the name over a thick rule, a serif headline; the site's has the map, an act's its two figures, a problem's the tier mark,
   the drawn broken link and the day. Always light. 1200 × 630.
 - Every page sets its own `og:title`, `og:description` and `og:url` (and `twitter:`), with
   `og:locale` `bg_BG`; nothing inherits the site's.

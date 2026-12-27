@@ -9,24 +9,23 @@ import { describe, expect, it } from "vitest";
 import type { Index } from "@murtvi/schema";
 import { checkDecree, type DecreeCheck } from "@/lib/legal/decree";
 import { readDecreeFragment } from "@/lib/legal/permalink";
-import { decreeReport, reportText, type Words } from "@/lib/legal/report";
+import { decreeReport, headline, reportText, type Words } from "@/lib/legal/report";
 import { demoDataset, REPO, readJson } from "./helpers";
 
 const ds = demoDataset();
 const asOf = ds.index.asOf;
-const acts = ds.index.acts.map((a) => ({ slug: a.slug, short: a.short, title: a.title }));
 const decree = (s: string, date?: string) => checkDecree(ds, s, date, asOf) as DecreeCheck;
 /** A message stub: the key, and its values when there are any. */
 const w: Words = (k, v) => (v ? `${k}${JSON.stringify(v)}` : k);
 
 describe("decreeReport", () => {
-  it("has a row per cited provision, in the check's order, with its verdict on the day", () => {
+  it("has a row per cited provision, with its verdict on the day: those without an answer before those in force", () => {
     const r = decree("нарушение на чл. 7 от ЗПП и чл. 6 от ЗДвП; отново чл. 7 от ЗПП", "2021-01-01");
-    const rep = decreeReport(r, { lang: "bg", acts });
+    const rep = decreeReport(r, { lang: "bg", covered: 3 });
     expect(rep.rows).toHaveLength(r.links.length);
-    expect(rep.rows[0]).toMatchObject({ status: "ok", outcome: { type: "verdict", verdict: "ok" }, count: 2 });
-    expect(rep.rows[0]!.provisionUrl).toMatch(/^https?:\/\/[^/]+\/.+/);
-    expect(rep.rows[1]).toMatchObject({ status: "unchecked", outcome: { type: "uncovered" }, certified: false });
+    expect(rep.rows[1]).toMatchObject({ status: "ok", outcome: { type: "verdict", verdict: "ok" }, count: 2 });
+    expect(rep.rows[1]!.provisionUrl).toMatch(/^https?:\/\/[^/]+\/.+/);
+    expect(rep.rows[0]).toMatchObject({ status: "unchecked", outcome: { type: "uncovered" }, certified: false });
     expect(rep.counts).toEqual(r.counts);
     expect(rep.date).toBe("2021-01-01");
     expect(rep.dateSource).toBe("given");
@@ -65,7 +64,8 @@ describe("decreeReport", () => {
     expect(rep.rows[0]!.theorem).toBeUndefined();
     expect(rep.rows[0]!.certified).toBe(false);
     expect(rep.lean).toBeUndefined();
-    expect(reportText(rep, w, w, "bg")).toContain("[uncertified]");
+    expect(rep.proved).toBe(0);
+    expect(reportText(rep, w, w, "bg")).not.toContain("t_x");
   });
 
   it("links to the check and to this report with the same fragment, which re-reads to the same citations", () => {
@@ -77,18 +77,18 @@ describe("decreeReport", () => {
     expect(decreeReport(r, { lang: "en" }).permalink).toContain("/en/proveri/np#");
   });
 
-  it("gives the coverage with each seeded act's first checked day", () => {
-    const r = decree("нарушение на чл. 7 от ЗПП", "2021-01-01");
-    const rep = decreeReport(r, { lang: "bg", acts, seeds: { [acts[0]!.slug]: "2020-05-01" } });
-    expect(rep.coverage[0]).toEqual({ slug: acts[0]!.slug, short: acts[0]!.short, from: "2020-05-01" });
-    expect(rep.coverage.slice(1).every((a) => a.from === undefined)).toBe(true);
-    expect(rep.coverageUrl).toMatch(/\/pokritie$/);
+  it("says in the headline exactly what the rows say", () => {
+    const rep = decreeReport(decree("чл. 7 от ЗПП и чл. 6 от ЗДвП", "2021-01-01"), { lang: "bg" });
+    expect(rep.tally).toEqual({ total: 2, ok: 1, bad: 0, rest: 1 });
+    expect(headline(rep, w, "bg")).toBe('headSome{"ok":1,"total":2,"date":"01.01.2021"} headRest{"count":1}');
+    const say = (ok: number, bad: number, rest: number) => headline({ date: "2021-01-01", tally: { total: ok + bad + rest, ok, bad, rest } }, (k) => k, "bg");
+    expect([say(2, 0, 0), say(0, 2, 0), say(3, 1, 0), say(0, 1, 1), say(1, 1, 1), say(0, 0, 2)]).toEqual(["headAll", "headBad", "headSome headSomeBad", "headBadSome headRest", "headSome headSomeBad headRest", "headNone"]);
   });
 });
 
 describe("reportText", () => {
   const r = decree("Постановление № 1 от 01.02.2023. На 10.01.2021 г., Иван Петров нарушил чл. 7 от ЗПП и чл. 6 от ЗДвП; по чл. от същия.");
-  const rep = decreeReport(r, { lang: "bg", acts });
+  const rep = decreeReport(r, { lang: "bg", covered: 3 });
 
   it("carries the verdicts, the permalink, coverage and the disclaimer", () => {
     const text = reportText(rep, w, w, "bg", "123/2023");
@@ -125,7 +125,7 @@ describe("the report on real decrees", () => {
       expect(rep.rows.length).toBe(r.links.length);
       for (const row of rep.rows) {
         if (row.outcome.type === "verdict") {
-          expect(row.status).not.toBe("unchecked");
+          expect(row.status === "unchecked").toBe(row.outcome.verdict === "ambiguous");
           expect(row.source?.dv).toBeDefined();
           if (row.status === "ok") expect(row.outcome.verdict).toBe("ok");
         } else {
@@ -133,7 +133,8 @@ describe("the report on real decrees", () => {
           expect(row.certified).toBe(false);
         }
       }
-      expect(rep.rows.filter((x) => x.status === "ok").length).toBe(r.counts.ok);
+      expect(rep.tally.ok).toBe(r.counts.ok);
+      expect(rep.tally.ok + rep.tally.bad + rep.tally.rest).toBe(rep.rows.length);
     });
   }
 });
