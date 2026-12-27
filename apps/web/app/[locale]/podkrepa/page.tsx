@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
   return staticPageMeta("podkrepa");
 }
 
-const LABELS = ["once", "monthly", "plan", "amount", "other", "email", "card", "give", "giveMonthly", "busy", "errorEmail", "errorStripe", "errorBusy", "errorLoad", "doneTitle", "doneText", "processing", "again"] as const;
+const LABELS = ["once", "monthly", "plan", "amount", "other", "email", "card", "give", "giveMonthly", "busy", "errorEmail", "errorStripe", "errorBusy", "errorLoad", "doneTitle", "doneText", "processing", "again", "unknownTitle", "unknownText", "check", "checking"] as const;
 
 export default async function Support({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -31,6 +31,14 @@ export default async function Support({ params }: { params: Promise<{ locale: st
   const github = githubSponsors();
   const labels = Object.fromEntries(LABELS.map((k) => [k, t.raw(k) as string])) as Omit<DonateLabels, "errorAmount">;
 
+  const stop = cancelEnabled() ? (
+    <p className="mt-2 text-[13px]">
+      <Link href="/podkrepa/sprete" className="mc-link text-text-secondary">
+        {t("stop.link")}
+      </Link>
+    </p>
+  ) : null;
+
   return (
     <Container className="pt-4 pb-16 md:pt-6">
       <h1 className="max-w-3xl t-title">{t("title")}</h1>
@@ -39,13 +47,7 @@ export default async function Support({ params }: { params: Promise<{ locale: st
         <div className="mt-8">
           <DonateForm publishableKey={key} labels={{ ...labels, errorAmount: t("errorAmount", { min: MIN_EUR, max: MAX_EUR }) }} />
           <p className="mt-3 max-w-xl text-[13px] text-text-secondary">{t("cardNote")}</p>
-          {cancelEnabled() ? (
-            <p className="mt-2 text-[13px]">
-              <Link href="/podkrepa/sprete" className="mc-link text-text-secondary">
-                {t("stop.link")}
-              </Link>
-            </p>
-          ) : null}
+          {stop}
         </div>
       ) : null}
       {github ? (
@@ -54,6 +56,8 @@ export default async function Support({ params }: { params: Promise<{ locale: st
             {t("github")}
           </a>
           <p className="mt-2 text-[13px] text-text-secondary">{t("githubNote")}</p>
+          {/* With the card form taken down, monthly donors still need the way out. */}
+          {key ? null : stop}
         </div>
       ) : null}
     </Container>
