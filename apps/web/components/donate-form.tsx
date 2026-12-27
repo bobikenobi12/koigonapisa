@@ -7,6 +7,7 @@ import type { Appearance, Stripe, StripeElements } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { useEffect, useRef, useState } from "react";
 import { mountPaymentElement } from "@/lib/donate-elements";
+import { recheck, settle, type Settled } from "@/lib/donate-outcome";
 import { SUGGESTED_EUR, formatEur, parseCents, validEmail, type Plan } from "@/lib/donation";
 
 export interface DonateLabels {
@@ -29,6 +30,10 @@ export interface DonateLabels {
   doneText: string;
   processing: string;
   again: string;
+  unknownTitle: string;
+  unknownText: string;
+  check: string;
+  checking: string;
 }
 
 type Field = "amount" | "email" | "card" | "form";
@@ -126,6 +131,10 @@ function CardForm({ publishableKey, labels, onDone }: { publishableKey: string; 
   const elements = useRef<StripeElements | null>(null);
   const mount = useRef<HTMLDivElement>(null);
   const attempt = useRef(newAttempt());
+  /** Held from submit to answer: `busy` reaches the handler only with the next render. */
+  const lock = useRef(false);
+  /** The client secret of a payment that may or may not have gone through. */
+  const [unsure, setUnsure] = useState<string | null>(null);
 
   const cents = parseCents(amount);
   const mode = plan === "monthly" ? "subscription" : "payment";
@@ -156,15 +165,44 @@ function CardForm({ publishableKey, labels, onDone }: { publishableKey: string; 
     if (cents !== null) void elements.current?.update({ mode, amount: cents });
   }, [mode, cents, ready]);
 
+  /** Shows what became of the payment. Only a payment known not to have gone through may be tried again. */
+  const report = ({ outcome, message }: Settled, clientSecret: string) => {
+    if (outcome === "succeeded" || outcome === "processing") return onDone(outcome);
+    if (outcome === "unknown") {
+      setUnsure(clientSecret);
+      return setError({ field: "form", text: `${labels.unknownTitle} ${labels.unknownText}` });
+    }
+    setUnsure(null);
+    // A canceled intent cannot be paid, and the same try would get it back.
+    if (outcome === "canceled") attempt.current = newAttempt();
+    setError(message ? { field: "card", text: message } : { field: "form", text: labels.errorStripe });
+  };
+
+  /** While a payment's outcome is unknown the button only asks about it; it starts no new one. */
+  const check = async (clientSecret: string) => {
+    const s = stripe.current;
+    if (!s) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      report(await recheck(s, clientSecret), clientSecret);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (lock.current) return;
+    if (unsure) return void check(unsure);
     if (cents === null) return setError({ field: "amount", text: labels.errorAmount });
     const to = email.trim();
     if (!validEmail(to)) return setError({ field: "email", text: labels.errorEmail });
     const s = stripe.current;
     const els = elements.current;
     if (!s || !els) return setError({ field: "card", text: labels.errorLoad });
+    lock.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -182,29 +220,22 @@ function CardForm({ publishableKey, labels, onDone }: { publishableKey: string; 
         if (body.error === "email") return setError({ field: "email", text: labels.errorEmail });
         return setError({ field: "form", text: r.status === 429 ? labels.errorBusy : labels.errorStripe });
       }
-      const { error: failed, paymentIntent } = await s.confirmPayment({
-        elements: els,
-        clientSecret: body.clientSecret,
-        confirmParams: {
-          return_url: `${window.location.origin}/podkrepa/blagodarim`,
-          payment_method_data: { billing_details: { email: to } },
-        },
-        redirect: "if_required",
-      });
-      if (failed) {
-        // Card and validation errors carry a message meant for the payer; anything else does not.
-        const forPayer = failed.type === "card_error" || failed.type === "validation_error";
-        return setError({ field: forPayer ? "card" : "form", text: forPayer && failed.message ? failed.message : labels.errorStripe });
-      }
-      if (paymentIntent?.status === "succeeded" || paymentIntent?.status === "processing") {
-        onDone(paymentIntent.status);
-        return;
-      } else {
-        setError({ field: "form", text: labels.errorStripe });
-      }
+      const confirmed = await s
+        .confirmPayment({
+          elements: els,
+          clientSecret: body.clientSecret,
+          confirmParams: {
+            return_url: `${window.location.origin}/podkrepa/blagodarim`,
+            payment_method_data: { billing_details: { email: to } },
+          },
+          redirect: "if_required",
+        })
+        .catch(() => null);
+      report(await settle(s, body.clientSecret, confirmed), body.clientSecret);
     } catch {
       setError({ field: "form", text: labels.errorStripe });
     } finally {
+      lock.current = false;
       setBusy(false);
     }
   };
@@ -299,7 +330,7 @@ function CardForm({ publishableKey, labels, onDone }: { publishableKey: string; 
       </div>
 
       <button type="submit" disabled={busy || !ready} className="mt-6 ui-btn ui-btn--primary ui-btn--lg w-full sm:w-auto">
-        {busy ? labels.busy : label}
+        {unsure ? (busy ? labels.checking : labels.check) : busy ? labels.busy : label}
       </button>
       {fieldError("form")}
     </form>
