@@ -6,6 +6,7 @@ slugs of published acts, no law of the census dropped in silence."""
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -185,7 +186,7 @@ def test_ppzdvp_speed_table_is_read_row_by_row_and_its_annex_stays_the_acts_own(
 
 def test_the_regs_in_force_name_the_published_ones() -> None:
     base = {"id_mat": 7, "number": 1, "year": 2010}
-    census = [
+    census: list[dict[str, Any]] = [
         {"key": ["pms", "36", "1996"], "kind": "правилник за прилагане", "issuer": "МС",
          "title": None, "base": None, "amendments": [{"title": "ПМС № 22"}], "in_force": True},
         {"key": ["num", "1", "2010"], "kind": "наредба", "issuer": "МВР", "title": "Наредба № 1",
