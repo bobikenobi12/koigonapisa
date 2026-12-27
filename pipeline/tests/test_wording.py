@@ -15,7 +15,7 @@ from typing import get_args
 import pytest
 
 from murtvi.export import wording as w
-from murtvi.export.build import KIND_BG
+from murtvi.export.build import DELIBERATE_REASON, KIND_BG
 from murtvi.model import CauseType, DefectKind, Segment, SegType
 
 HERE = Path(__file__).parent
@@ -69,6 +69,8 @@ def sentences() -> Iterator[tuple[str, str]]:
     for name in ("AMBIGUOUS_PARA", "LOST_DASH", "PARTIAL", "DERIVED", "VERBATIM", "UNREVIEWED",
                  "AUTOMATIC", "AI_STEP", "AI_HOLDS", "CONFIRMED"):  # fmt: skip
         yield name, getattr(w, name)
+    for rule, (bg, _) in DELIBERATE_REASON.items():
+        yield f"deliberate {rule}", bg
     yield "fact never", w.fact_never(b)
 
 

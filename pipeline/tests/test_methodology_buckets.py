@@ -133,7 +133,7 @@ def test_a_predecessor_citation_is_listed_as_deliberate(registry: Registry) -> N
     kept = [(d.tgt.act, d.tgt.slug, d.kind, d.rule) for d in act.deliberate or []]
     assert kept == [("sk", "chl-9", "dangling", "predecessor-act")]
     d = (act.deliberate or [])[0]
-    assert "предшественика" in d.reason.bg and "predecessor" in d.reason.en
+    assert "предишния акт" in d.reason.bg and "predecessor" in d.reason.en
     cov = act.summary.coverage
     assert cov is not None and cov.deliberate == 1
     assert cov.extracted == cov.inScope + cov.outside + cov.wholeAct + (cov.spent or 0)

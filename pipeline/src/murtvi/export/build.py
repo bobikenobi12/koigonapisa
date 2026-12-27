@@ -3105,62 +3105,62 @@ def _kept_on_purpose(
 #: METHODOLOGY §3a: why each class of deliberate reference is not a defect (bg, en).
 DELIBERATE_REASON: dict[str, tuple[str, str]] = {
     "named-repealed": (
-        "Текстът сам нарича цитираната разпоредба отменена („по отменения …“): препраща към"
-        " нея умишлено, за да уреди последиците от отмяната.",
+        "Самият текст нарича цитираната разпоредба отменена („по отменения …“). Той препраща"
+        " към нея умишлено, за да уреди последиците от отмяната.",
         "The text itself calls the cited provision repealed („по отменения …“): it cites it on"
         " purpose, to settle what follows from the repeal.",
     ),
     "transitional-after-break": (
-        "Преходна разпоредба, приета след като цитираната разпоредба е отменена или обявена"
-        " за противоконституционна: написана е, за да уреди последиците от това.",
+        "Препратката е в преходна разпоредба, приета, след като цитираната разпоредба е отменена"
+        " или обявена за противоконституционна. Целта ѝ е да уреди последиците от това.",
         "A transitional provision enacted after the cited provision was repealed or declared"
         " unconstitutional: it was written to settle what follows from that.",
     ),
     "repealed-together": (
-        "Актът, който отменя цитираната разпоредба, изменя от същия ден цитиращия текст или"
-        " го създава: законодателят е видял препратката и я е оставил.",
+        "Същият акт отменя цитираната разпоредба и от същия ден изменя или създава цитиращия"
+        " текст. Законодателят е видял препратката и я е оставил.",
         "The act that repeals the cited provision amends the citing text from the same day,"
         " or wrote it: the legislator saw the reference and left it.",
     ),
     "recreated-together": (
         "Цитираната разпоредба е създадена отново под същия номер с акт, който изменя и"
-        " цитиращия член: препратката сочи новия текст умишлено.",
+        " цитиращия член. Препратката умишлено сочи към новия текст.",
         "The cited provision was created again under the same number by an act that also"
         " amends the citing article: the reference means the new text on purpose.",
     ),
     "moved-together": (
-        "Актът, който е преместил на цитирания номер сегашния му текст, изменя от същия ден"
-        " и цитиращия текст: законодателят е написал препратката с новите номера пред себе си.",
+        "Един и същ акт е преместил сегашния текст под цитирания номер и от същия ден е изменил"
+        " цитиращия текст. Препратката е написана според новите номера.",
         "The act that moved the cited number's present text there amends the citing text from"
         " the same day: the legislator wrote the citation with the new numbers in view.",
     ),
     "predecessor-act": (
-        "Цитиращите думи са по-стари от цитирания акт: те назовават акта със същото заглавие,"
-        " действал тогава (предшественика му), който не е в корпуса.",
+        "Препратката е по-стара от цитирания акт. Тя сочи към предишния акт със същото"
+        " заглавие, който тогава е действал и не е сред актовете, които проверяваме.",
         "The citing words are older than the cited act: they name the act of that title then"
         " in force (its predecessor), which is not in the corpus.",
     ),
     "no-overlap": (
-        "Цитиращият текст престава да действа, преди цитираната разпоредба да влезе в сила:"
-        " думите никога не са я имали предвид.",
+        "Цитиращият текст престава да действа, преди цитираната разпоредба да влезе в сила."
+        " Препратката никога не е сочила към нея.",
         "The citing text ceases before the cited provision enters into force: the words never"
         " meant it.",
     ),
     "moved-within-range": (
-        "Цитираният текст е преномериран, но остава в обхвата на диапазона, който го"
-        " цитира: диапазонът продължава да го обхваща.",
+        "Цитираният текст е преномериран, но новият му номер е в същия диапазон и"
+        " препратката продължава да го обхваща.",
         "The cited text was renumbered but stays inside the range that cites it: the range"
         " still covers it.",
     ),
     "deferred-together": (
-        "Цитираната разпоредба още не е влязла в сила, но е приета със същия брой на ДВ като"
-        " цитиращия текст: законът нарочно я пуска по-късно.",
+        "Цитираната разпоредба още не е в сила, но е обнародвана в същия брой на ДВ като"
+        " цитиращия текст. По-късното ѝ влизане в сила е умишлено.",
         "The cited provision is not yet in force, but came with the citing text in the same"
         " ДВ issue: the law puts it in force later on purpose.",
     ),
     "range-gap": (
-        "Разпоредбата е вътре в диапазон, написан, когато тя вече не е действала: диапазонът"
-        " я прескача умишлено, а другите му разпоредби действат.",
+        "Разпоредбата вече не е действала, когато е написан диапазонът, в който попада номерът"
+        " ѝ. Другите разпоредби от диапазона действат.",
         "The provision lies inside a range written when it had already ceased: the range"
         " spans the gap on purpose, and its other members work.",
     ),
@@ -3974,8 +3974,8 @@ def timeline(c: Consolidated) -> list[TimelineEntry]:
         out.append(
             TimelineEntry(
                 dv=c.base.dv,
-                change=f"Начален текст (seed): {c.base.title}. Не е прочетен от ДВ; "
-                "проблемите са най-много „Вероятно“.",
+                change=f"Начален текст: {c.base.title}. Не е взет от ДВ, затова "
+                "степента на сигурност на проблемите е най-много „Вероятно“.",
             )
         )
     seen: dict[str, list[str]] = {}
