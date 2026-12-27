@@ -125,3 +125,22 @@ test("ui/law-table-room: a table takes the room there is, and says it goes on ex
   }
   test.skip(!seen, "no such table in the data");
 });
+
+test("ui/law-table-reader: in the whole text of an act too", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const res = await page.goto("/akt/ppzzki?chast=vsichki");
+    const table = page.locator('[data-testid="act-text"] .k-lawt[data-cols="6"]').first();
+    test.skip(res!.status() !== 200 || !(await table.count()), "no such table in the data");
+    await table.scrollIntoViewIfNeeded();
+    await expect(table).toHaveAttribute("data-over", /true|false/);
+    const seen = await table.evaluate((t) => {
+      const box = t.querySelector(".k-lawt__box")!;
+      return { over: box.scrollWidth > box.clientWidth + 1, hint: t.querySelector(".k-lawt__hint")!.getBoundingClientRect().height > 8, width: t.getBoundingClientRect().width, words: t.parentElement!.getBoundingClientRect().width };
+    });
+    expect(seen.hint).toBe(seen.over);
+    if (width === 1440) expect(seen.width, "wider than the measure of the words").toBeGreaterThan(seen.words);
+    else expect(seen.over).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
