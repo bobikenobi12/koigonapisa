@@ -14,13 +14,14 @@ import { TierMark } from "@/components/ui/marks";
 import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { EmptyState, SkeletonBlock } from "@/components/ui/states";
 import { Table } from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDv } from "@/lib/format";
+import { problemLine } from "@/lib/legal/answer";
 import { MAX_DECREE_CHARS, type DecreeCheck, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
 import { readDecreeFragment } from "@/lib/legal/permalink";
-import { dateLine, decreeReport, headline, laterLine, reportText, type DecreeReport, type ReportRow } from "@/lib/legal/report";
+import { dateLine, decreeReport, headline, laterLine, reportSources, reportText, versionLine, type DecreeReport, type ReportRow, type ReportSource } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
 import { decreeQuestion } from "./decree-question";
-import { RowName, RowSource, RowState, UnreadList } from "./decree-result";
+import { RowName, RowState, UnreadList } from "./decree-result";
 import { useAsk } from "./use-ask";
 
 /** A URL without its scheme, for paper: the reader types it, the PDF keeps the link. */
@@ -89,7 +90,7 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
           {(ids) => <Input {...ids} type="text" value={decreeNo} maxLength={80} onChange={(e) => setDecreeNo(e.target.value)} autoComplete="off" spellCheck={false} />}
         </Field>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-          <Button variant="primary" icon="print" disabled={!ready} onClick={() => window.print()}>{t("printNow")}</Button>
+          <Button variant="primary" icon="print" disabled={!ready} onClick={() => void document.fonts.ready.then(() => window.print())}>{t("printNow")}</Button>
           <Button icon="download" disabled={!ready} onClick={download}>{t("downloadText")}</Button>
           {rep ? <TextLink look="action" href={`/proveri/np#${rep.fragment}`}>{t("backToCheck")}</TextLink> : null}
           <span className="basis-full text-small text-ink-2">{t("printHint")}</span>
@@ -114,6 +115,7 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
 function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; decreeNo: string }) {
   const t = useTranslations("decree");
   const tc = useTranslations("check");
+  const sources = reportSources(rep, lang);
   const today = new Date();
   const printed = formatDate(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`, lang);
   return (
@@ -137,7 +139,7 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
             { key: "result", label: t("colResult"), className: "md:w-[26%]" },
             { key: "text", label: t("colText") },
           ]}
-          rows={rep.rows.map((r, i) => ({ key: `${i}-${r.label}`, cells: [<Unit key="u" row={r} />, <Result key="r" row={r} lang={lang} />, <Text key="t" row={r} lang={lang} />] }))}
+          rows={rep.rows.map((r, i) => ({ key: `${i}-${r.label}`, cells: [<Unit key="u" row={r} />, <Result key="r" row={r} lang={lang} />, <Text key="t" row={r} numbers={sources.numbers[i]!} lang={lang} />] }))}
         />
       </div>
       {rep.rows.some((r) => r.later.length) ? <p className="mt-4 text-small text-ink-2">{t("laterNote")}</p> : null}
@@ -152,6 +154,8 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
           <p className="mt-1.5">{t("provesNot")}</p>
         </TrustBoundary>
       </div>
+
+      <Sources list={sources.list} lang={lang} />
 
       <footer className="mt-5 grid grid-cols-1 gap-1.5 text-small text-ink-2">
         <p>
@@ -186,23 +190,59 @@ function Result({ row: r, lang }: { row: ReportRow; lang: Lang }) {
     <div className="grid grid-cols-1 gap-1" data-status={r.status}>
       <RowState row={r} lang={lang} />
       {r.finding ? <TierMark tier={r.finding.tier} /> : null}
+      {r.problems.length ? (
+        <span data-testid="provision-problems" className="grid grid-cols-1 gap-1 text-small">
+          {problemLine(r.problems, tc)}
+          <TierMark tier={r.problems[0]!.tier} />
+        </span>
+      ) : null}
       {r.later.map((x) => <span key={x.when} className="text-small">{laterLine(x, t, tc, lang)}</span>)}
     </div>
   );
 }
 
-function Text({ row: r, lang }: { row: ReportRow; lang: Lang }) {
+/** Which text it was, in words. Its address, the proof and the problem's page are in the list at the end, under these numbers. */
+function Text({ row: r, numbers, lang }: { row: ReportRow; numbers: number[]; lang: Lang }) {
   const t = useTranslations("decree");
+  const tc = useTranslations("check");
+  if (!r.version && !r.source) return null;
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-1 text-small">
-      <span className="empty:hidden"><RowSource row={r} lang={lang} /></span>
-      {r.source?.url ? <span className="hidden font-mono text-code break-all text-ink-2 print:block">{bare(r.source.url)}</span> : null}
-      {r.theorem ? (
-        <span className="text-ink-2">
-          {t("proof")}: <code className="font-mono text-code break-all">{r.theorem.id}</code> (Lean {r.theorem.lean})
-        </span>
-      ) : null}
-      {r.finding && r.findingUrl ? <span className="break-all"><TextLink href={`/nahodka/${r.finding.id}`}>{bare(r.findingUrl)}</TextLink></span> : null}
-    </div>
+    <span className="text-small">
+      {r.version ? `${versionLine({ from: r.version.from, to: r.version.to }, tc, lang)}${r.source?.role === "version" ? ", " : ". "}` : null}
+      {r.source ? `${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang).replace(/ (?=г\.)/u, "\u00a0")}` : null}
+      {/* not links: the address after # is the check itself */}
+      {numbers.map((n, i) => (
+        <sup key={n} className="text-tiny">
+          {i ? ", " : null}
+          <span className="sr-only">{t("sourceNo", { n })}</span>
+          <span aria-hidden="true">{n}</span>
+        </sup>
+      ))}
+      {r.version?.partial ? <span className="mt-1 block text-amber">{tc("versionPartial")}</span> : null}
+    </span>
+  );
+}
+
+function Sources({ list, lang }: { list: ReportSource[]; lang: Lang }) {
+  const t = useTranslations("decree");
+  if (!list.length) return null;
+  return (
+    <section className="mt-7">
+      <h3 className="text-item">{t("sources")}</h3>
+      <ol data-testid="report-sources" className="mt-2 grid list-decimal grid-cols-1 gap-1 pl-7 text-small text-ink-2">
+        {list.map((s) => (
+          <li key={s.kind === "proof" ? s.theorem : s.url} className="np-keep pl-1 break-words">
+            {s.kind === "proof" ? (
+              <>{t("proof")}, {s.label}: <span className="font-mono text-code">{s.theorem}</span> (Lean {s.lean})</>
+            ) : (
+              <>
+                <TextLink href={s.kind === "dv" ? s.url : `/nahodka/${s.id}`}>{s.kind === "dv" ? formatDv(s.dv, lang) : t("sourceProblem", { tgt: s.tgt })}</TextLink>
+                <span className="hidden print:inline">, {bare(s.url)}</span>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

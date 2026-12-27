@@ -112,7 +112,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "checkCitation",
           summary: "Check one citation on one day („Провери препратка“)",
           description:
-            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' and a day after the data's (`asOf`) 'after-data', never a verdict. When the provision is in force, `text` is its own text and `parts` the text of the parts under it. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
+            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' and a day after the data's (`asOf`) 'after-data', never a verdict. When the provision is in force, `text` is its own text and `parts` the text of the parts under it; `problems` lists the published problems on that day in its article or § (`own`: in the checked text itself), each with its tier and the id of its finding: the provision is still in force. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
           parameters: [
             { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 300 }, example: "чл. 45, ал. 2 от ЗЗД" },
             { name: "date", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Default: today in Sofia, or the data's day (`asOf`) when today is after it" },
@@ -147,7 +147,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "checkDecree",
           summary: "Check every citation in a penalty decree („Провери наказателно постановление“)",
           description:
-            "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Acts outside the corpus are 'uncovered'. The text is neither logged nor stored; send it in the body, never in a URL.",
+            "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Each result carries `problems` as in /api/v1/check. Acts outside the corpus are 'uncovered'. The text is neither logged nor stored; send it in the body, never in a URL.",
           requestBody: {
             required: true,
             content: {

@@ -16,13 +16,14 @@ import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
 import { ActName } from "@/components/ui/cite";
 import { formatDate, formatDv } from "@/lib/format";
-import { answerOf, dayHref, isText, provisionText, stateOfVerdict } from "@/lib/legal/answer";
+import { answerOf, dayHref, isText, problemsToTell, provisionText, stateOfVerdict } from "@/lib/legal/answer";
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { ZONE_LABEL } from "@/lib/legal/path";
 import { versionLine } from "@/lib/legal/version-line";
 import { checkTrustBoundary, type Lang } from "@/lib/trust";
 import { Cite } from "./cite";
+import { ProblemLine } from "./problem-line";
 
 /** The address of a check: a link, a chip and the no-JavaScript form all make the same one. */
 export const checkHref = (q: string, day?: string) => `/proveri?${new URLSearchParams({ q, ...(day ? { den: day } : {}) })}`;
@@ -144,6 +145,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
         {r.finding ? <TierMark tier={r.finding.tier} /> : null}
         <span>{t("dataAsOf", { date: formatDate(r.asOf, lang) })}</span>
       </Meta>
+      <ProblemLine problems={problemsToTell(r.problems)} href={place} />
       <Columns className="mt-6">
         <div className="min-w-0">
           {text ? (
