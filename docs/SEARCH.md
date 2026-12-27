@@ -200,30 +200,48 @@ The golden set says what must never break; `apps/web/tests/fixtures/search-eval.
 the search is: 854 queries of 22 kinds, each with the article, act or answer it should find and why
 (checked against the corpus). A topic query passes when an expected article is among the first five
 different articles, or in `alsoHits`, which is shown beside them. `tests/search-eval.test.ts` runs them on the certified export and fails when a
-kind falls under its floor (`FLOOR`); a floor is raised when the engine improves and never lowered.
+kind falls under its floor (`FLOOR`); a floor is raised when the engine improves and lowered only knowingly, with the reason beside it.
 A third of the queries are a holdout: tune on the others, look only at the holdout's rate.
 `node bench/search-eval.ts <site> <cache dir>` (through jiti) asks a running site instead.
 
-
-On the certified export (380 acts, run
-[52093489020](https://github.com/bobikenobi12/koigonapisa/actions/runs/52093489020)) against the
-engine before it (production, 27 December 2026, the same queries and export):
+On the certified export (380 acts), the same 854 queries against the engine before the lawyer-first
+work ([52100323657](https://github.com/bobikenobi12/koigonapisa/actions/runs/52100323657)) and now
+([52101681353](https://github.com/bobikenobi12/koigonapisa/actions/runs/52101681353)):
 
 | Kind | Queries | Before | Now |
 |---|---|---|---|
-| topic („срок за обжалване …“) | 174 | 39% | 78% |
-| question | 20 | 20% | 65% |
-| everyday words | 78 | 19% | 79% |
-| typo, inflection, transliteration | 60 | 40% | 87% |
-| wrong keyboard layout | 21 | 0% | 95% |
-| citation, with and without an act | 65 | 52% | 98% |
-| act by name | 72 | 85% | 97% |
-| all | 583 | 44% | 87% |
-| the holdout alone | 203 | 40% | 84% |
+| citation | 150 | 86% | 99% |
+| citation without an act | 8 | 100% | 100% |
+| act by name or abbreviation | 90 | 84% | 100% |
+| phrase in quotes | 17 | 100% | 100% |
+| ДВ issue | 13 | 85% | 100% |
+| professional term | 117 | 62% | 69% |
+| quotes with operators | 10 | 50% | 90% |
+| inside one act | 15 | 93% | 100% |
+| words in force on a day | 5 | 0% | 80% |
+| number with its unit | 10 | 80% | 90% |
+| topic („срок за обжалване …“) | 174 | 78% | 78% |
+| question | 20 | 65% | 70% |
+| everyday words | 78 | 80% | 71% |
+| typo | 16 | 81% | 81% |
+| inflection | 11 | 91% | 100% |
+| transliteration | 33 | 88% | 91% |
+| wrong keyboard layout | 21 | 95% | 86% |
+| all | 854 | 81% | 86% |
+| the holdout alone | 299 | 77% | 83% |
 
-The golden set passes, p50 12 ms and p95 58 ms on the runner. The queries were written by the author of the engine, not taken from what visitors type. Still weak: broad
-topics where the main article does not say the topic („данъчен кредит“, „предварителен договор за
-имот“), and long questions.
+Everyday words and the wrong layout (whose queries use such words) lost on purpose: the slang and the
+entries no act proves are out of the dictionary. Their floors were lowered that once. A topic query now
+also passes through `alsoHits`, which the engine before did not have.
+
+The golden set passes, p50 15 ms and p95 63 ms on the runner. The queries were written by the author
+of the engine, not taken from what visitors type; the log below is to change that. Still weak: topics
+whose main article does not say the topic („предварителен договор за имот“, „регистрация на марка“),
+long questions („кога трябва да ми платят заплатата“), and terms of doctrine the codes do not use
+(„установителен иск“, „солидарна отговорност“).
+
+The same test prints the articles in force without a word of text in any version (90 on that export:
+КТК 33, ЗАНН 20, ЗОСИ 17 and others). No search can find those.
 
 ## The log
 
@@ -265,7 +283,7 @@ is printed in the public workflow log.
 | `SEARCH_LOG_TOKEN` | container app secret; Actions secret of the same name | fine-grained token, Contents read and write on that repository alone |
 | `SEARCH_LOG_DIR` | tests, local runs | a folder instead of the repository |
 
-The privacy notice („Личните ви данни“, `messages/bg.json`) says all this in two sentences. Change both
+The privacy notice („Личните ви данни“, `messages/bg.json`) says all this in three sentences. Change both
 together.
 
 ## API
