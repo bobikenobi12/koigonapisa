@@ -15,6 +15,8 @@
  * - `lengths.bin`: uint32 per document, its length in terms (BM25);
  * - `docs.bin`: the documents ({@link SearchDoc}) as UTF-8 JSON, back to back;
  * - `offsets.bin`: float64 byte offsets into docs.bin, one per document plus the end;
+ * - `meta.bin`: per document its parent and article (int32), references to it (uint16) and flags
+ *   (uint8), one column after the other; `meta.json`: articles by slug, references per act (lib/search-meta.ts);
  * - `units/<act>.json`: the act's searchable units in document order, `[slug, label, heading?]`.
  *
  * Same documents, ids, weights and ranking as the in-memory {@link searchIndex}.
@@ -25,6 +27,7 @@ import path from "node:path";
 import type { Act } from "@murtvi/schema";
 import type { ActEntry } from "./search-acts";
 import { Lru } from "./lru";
+import { MetaBuilder, type SearchMeta } from "./search-meta";
 import { commonestForms, countForms, docLength, searchable, searchDoc, type ActUnits, type Postings, type SearchDoc, type SearchIndex } from "./search";
 
 /** Growable typed array of uint32. */
@@ -56,6 +59,7 @@ export class SearchIndexWriter {
   private readonly offsets: number[] = [0];
   private readonly firsts: Record<string, number> = {};
   private readonly docs: number;
+  private readonly meta: MetaBuilder;
   private bytes = 0;
   private size = 0;
   private total = 0;
@@ -65,11 +69,13 @@ export class SearchIndexWriter {
     private readonly asOf: string,
   ) {
     mkdirSync(file(dir, "units"), { recursive: true });
+    this.meta = new MetaBuilder(asOf);
     this.docs = openSync(file(dir, "docs.bin"), "w");
   }
 
   /** Add every searchable unit of an act, in document order. */
-  add(act: Pick<Act, "summary" | "units">): void {
+  add(act: Pick<Act, "summary" | "units"> & Partial<Pick<Act, "references">>): void {
+    this.meta.add(act);
     this.firsts[act.summary.slug] = this.size;
     const units: [string, string, string?][] = [];
     for (const u of act.units) {
@@ -127,6 +133,13 @@ export class SearchIndexWriter {
     writeFileSync(file(this.dir, "terms.json"), JSON.stringify({ size: this.size, avgLength, acts: this.firsts, terms }));
     const lengths = this.lengths.data.subarray(0, this.lengths.length);
     writeFileSync(file(this.dir, "lengths.bin"), Buffer.from(lengths.buffer, lengths.byteOffset, lengths.byteLength));
+    const m = this.meta.finish(
+      (function* (dir, firsts) {
+        for (const [slug, first] of Object.entries(firsts)) yield { slug, first, units: (JSON.parse(readFileSync(file(dir, `units/${slug}.json`), "utf8")) as [string][]).map(([u]) => u) };
+      })(this.dir, this.firsts),
+    );
+    writeFileSync(file(this.dir, "meta.bin"), Buffer.concat([m.parent, m.root, m.cites, m.flags].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
+    writeFileSync(file(this.dir, "meta.json"), JSON.stringify({ articles: m.articles, actCites: m.actCites }));
     const off = Float64Array.from(this.offsets);
     writeFileSync(file(this.dir, "offsets.bin"), Buffer.from(off.buffer, off.byteOffset, off.byteLength));
   }
@@ -158,6 +171,16 @@ export function openSearchIndex(dir: string, acts: ActEntry[]): SearchIndex {
   const offsets = new Float64Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
   const rawLen = readFileSync(file(dir, "lengths.bin"));
   const lengths = new Uint32Array(rawLen.buffer.slice(rawLen.byteOffset, rawLen.byteOffset + rawLen.byteLength));
+  const bin = readFileSync(file(dir, "meta.bin"));
+  const cols = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
+  const n = meta.size;
+  const place: SearchMeta = {
+    parent: new Int32Array(cols, 0, n),
+    root: new Int32Array(cols, 4 * n, n),
+    cites: new Uint16Array(cols, 8 * n, n),
+    flags: new Uint8Array(cols, 10 * n, n),
+    ...(JSON.parse(readFileSync(file(dir, "meta.json"), "utf8")) as Pick<SearchMeta, "articles" | "actCites">),
+  };
   const postingsFd = openSync(file(dir, "postings.bin"), "r");
   const docsFd = openSync(file(dir, "docs.bin"), "r");
   const cache = new Lru<string, Postings>(POSTINGS_CACHE, (p) => p.ids.byteLength * 2);
@@ -166,6 +189,8 @@ export function openSearchIndex(dir: string, acts: ActEntry[]): SearchIndex {
     size: meta.size,
     avgLength: meta.avgLength,
     acts,
+    firsts: Object.entries(meta.acts).sort((a, b) => a[1] - b[1]),
+    meta: place,
     length: (id) => lengths[id]!,
     df: (t) => dict.get(t)?.[1] ?? 0,
     vocabulary: () => vocab,

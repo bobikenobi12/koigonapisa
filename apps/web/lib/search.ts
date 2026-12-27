@@ -5,10 +5,12 @@
  * Full-text search over every version of every provision (#43, docs/SEARCH.md). Bulgarian words
  * are reduced with a light suffix-stripping stemmer in the manner of Savoy's light stemmer for
  * Bulgarian (articles, plurals, final vowels), so „договорите“, „договора“ и „договор“ meet.
- * Ranking is BM25 over stemmed terms; each word typed may also match by prefix (as you type), by
- * its transliteration („dogovor“) and, when nothing matches it exactly, with one or two typos.
- * The top of the list is re-ranked on the text itself: the words in force today and next to each
- * other first. A query that reads as a citation („чл. 45 ЗЗД“, „189з здвп“) jumps to the provision.
+ * Each word typed may also match by prefix (as you type), by its transliteration („dogovor“), by
+ * the other words of its family („превишена“ ~ „превиши“), by the law's words for it
+ * (data/search-lexicon.json) and, when nothing matches it exactly, with one or two typos.
+ * Ranking (lib/search-rank.ts) is BM25 over stemmed terms, read an article at a time: a provision's
+ * paragraphs share the words of their article, chapter and act. The top of the list is re-ranked on
+ * the text itself. A query that reads as a citation („чл. 45 ЗЗД“, „189з здвп“) jumps to the provision.
  *
  * The index is built once per dataset: in memory here (tests, small datasets), or on disk by
  * lib/search-disk.ts for the site. Pure apart from the caches.
@@ -19,33 +21,13 @@ import type { ActEntry } from "./search-acts";
 import { pathLabel, pathSlug, type Seg } from "./legal/path";
 import { latinLookalikes } from "./legal/homoglyph";
 import { versionAt } from "./legal/timeline";
-import { Lru } from "./lru";
 import { parseLooseCitation } from "./search-cite";
-import { editDistance, fold, hasLatin, stem, toCyrillic, typoBudget } from "./search-text";
+import { MetaBuilder, searchable, type SearchMeta } from "./search-meta";
+import { phraseAt, rank, type Filter } from "./search-rank";
+import { fold, stem, terms, WORD } from "./search-text";
 
-export { stem };
-
-const WORD = /[\p{L}\d]+/gu;
-
-export function terms(text: string): string[] {
-  return (fold(text).match(WORD) ?? []).filter((t) => t.length > 1 || /\d/.test(t)).map(stem);
-}
-
-/** Function words, and the words of a citation („чл.“, „ал.“), a query may contain but should not be required to match. */
-const STOP = new Set(
-  "и или на за в във с със от до по при към като че се да не е са съм сме сте ако след преди без между чрез този тази тези това той тя то те му им ги го ѝ си ли нито но а когато който която които което кой коя кое чл член ал алинея т точка б буква пар параграф".split(" "),
-);
-
-/** The content words of a query, folded, without function words (in order, once each). */
-function queryWords(q: string): string[] {
-  const words = (fold(q).match(WORD) ?? []).filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
-  return [...new Set(words)];
-}
-
-/** The content terms of a query, stemmed, without function words. */
-export function queryTerms(q: string): string[] {
-  return [...new Set(queryWords(q).map(stem))];
-}
+export { forgetResults } from "./search-rank";
+export { searchable, stem, terms };
 
 /** One provision as the index keeps it: what a hit shows, and every text it ever had. */
 export interface SearchDoc {
@@ -58,6 +40,10 @@ export interface SearchDoc {
   current?: string;
   /** Every distinct text the provision ever had. */
   texts: string[];
+  /** Per text, a day it was in force (the first day of its last version), to open an old text on. */
+  days: string[];
+  /** Its status on the dataset's date, when it is not in force: `repealed`, `pending`, … or `absent`. */
+  status?: string;
 }
 
 /** A term's postings: document ids ascending, and the term's weight in each. */
@@ -94,34 +80,44 @@ export interface SearchIndex {
   doc(id: number): SearchDoc;
   acts: ActEntry[];
   units(act: string): ActUnits | undefined;
+  /** The first document of each act, in document order. */
+  firsts: readonly (readonly [string, number])[];
+  /** Where each document stands and how often it is cited. */
+  meta: SearchMeta;
 }
 
 /** A provision's document and its term weights (heading words count three times). */
 export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc: SearchDoc; weights: Map<string, number>; surfaces: Map<string, Set<string>> } {
   const texts = [...new Set(u.versions.map((v) => v.text).filter((t): t is string => !!t).map(latinLookalikes))];
-  const now = versionAt(u, asOf)?.text;
+  const days = texts.map((t) => {
+    const having = u.versions.filter((v) => v.text && latinLookalikes(v.text) === t);
+    return (having.findLast((v) => v.status === "live") ?? having.at(-1)!).span.from;
+  });
+  const version = versionAt(u, asOf);
+  const now = version?.text;
   const current = now ? latinLookalikes(now) : undefined;
-  const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts };
+  const doc: SearchDoc = { act: a.summary.slug, short: a.summary.short, slug: u.slug, label: u.label, ...(u.heading ? { heading: u.heading } : {}), ...(current ? { current } : {}), texts, days, ...(version?.status === "live" ? {} : { status: version?.status ?? "absent" }) };
   const weights = new Map<string, number>();
   // The written forms of each term (one count per document for „did you mean“).
   const surfaces = new Map<string, Set<string>>();
-  const add = (text: string, w: number) => {
+  const count = (text: string, w: number) => {
+    const counts = new Map<string, number>();
     for (const word of fold(text).match(WORD) ?? []) {
       if (word.length < 2 && !/\d/.test(word)) continue;
       const t = stem(word);
-      weights.set(t, (weights.get(t) ?? 0) + w);
+      counts.set(t, (counts.get(t) ?? 0) + w);
       const s = surfaces.get(t);
       if (s) s.add(word);
       else surfaces.set(t, new Set([word]));
     }
+    return counts;
   };
-  add(texts.join(" "), 1);
-  add(u.heading ?? "", 3);
+  // Of the versions, the one that says a word most: a provision amended ten times is not ten times
+  // more about it.
+  for (const t of texts) for (const [k, n] of count(t, 1)) weights.set(k, Math.max(weights.get(k) ?? 0, n));
+  for (const [k, n] of count(u.heading ?? "", 3)) weights.set(k, (weights.get(k) ?? 0) + n);
   return { doc, weights, surfaces };
 }
-
-/** Whether a unit is a document of the index (the act's root is not). */
-export const searchable = (u: Pick<Unit, "path">) => u.path.length > 0;
 
 /** Sum of a document's weights: its length for BM25. */
 export const docLength = (weights: Map<string, number>) => {
@@ -163,7 +159,9 @@ export function searchIndex(acts: Act[], asOf: string): SearchIndex {
   const postings = new Map<string, [number[], number[]]>();
   const formCounts = new Map<string, Map<string, number>>();
   const units = new Map<string, ActUnits>();
+  const meta = new MetaBuilder(asOf);
   for (const a of acts) {
+    meta.add(a);
     const mine: ActUnits = { first: docs.length, list: [] };
     units.set(a.summary.slug, mine);
     for (const u of a.units) {
@@ -195,8 +193,10 @@ export function searchIndex(acts: Act[], asOf: string): SearchIndex {
     vocabulary: () => (vocab ??= [...typed.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))),
     forms: (t) => (typed.has(t) ? (surfaces.get(t) ?? t).split(" ") : []),
     doc: (id) => docs[id]!,
-    acts: acts.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, ...(a.summary.curation === "automatic" ? { automatic: true } : {}) })),
+    acts: acts.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, kind: a.summary.kind, ...(a.summary.curation === "automatic" ? { automatic: true } : {}), ...(a.summary.status === "repealed" ? { repealed: true } : {}) })),
     units: (slug) => units.get(slug),
+    firsts: [...units].map(([slug, u]) => [slug, u.first] as const),
+    meta: meta.finish([...units].map(([slug, u]) => ({ slug, first: u.first, units: u.list.map(([x]) => x) }))),
   };
   cached = { key: acts, index };
   return index;
@@ -214,6 +214,14 @@ export interface SearchHit {
   marks: [number, number][];
   /** True when the words occur only in an earlier (or later) version, not the current one. */
   historic: boolean;
+  /** A day the snippet's text was in force, when it is not today's: open the provision on it. */
+  day?: string;
+  /** Its status today, when it is not in force: `repealed`, `ks-voided`, `pending`, `absent` … */
+  status?: string;
+  /** Where it stands: its part, chapter and section, then its article (outermost first). */
+  trail: { slug: string; label: string; heading?: string }[];
+  /** With `group: "article"`: how many more provisions of the same article match. */
+  more?: number;
   score: number;
 }
 
@@ -238,6 +246,10 @@ export interface SearchResult {
   partial?: boolean;
   /** A spelling that would find more, when a word matched only with typos or not at all. */
   suggestion?: string;
+  /** The law's words also searched for an everyday one („свидетелство за управление“). */
+  also?: string[];
+  /** The acts with most matches, for a filter: before `within`, with their counts. */
+  inActs: { act: string; short: string; count: number }[];
 }
 
 export interface SearchOptions {
@@ -245,139 +257,10 @@ export interface SearchOptions {
   prefix?: boolean;
   /** Only provisions of this act. */
   within?: string;
-}
-
-/** How a query word matched the index: each term it reached and the weight given to it. */
-interface Group {
-  word: string;
-  terms: [string, number][];
-  /** None of its terms is the word itself (stemmed): matched by prefix, transliteration or typo. */
-  inexact: boolean;
-  typo?: string;
-}
-
-const PREFIX_TERMS = 12;
-const FUZZY_TERMS = 4;
-
-/** The vocabulary range of terms starting with `p` (binary search). */
-function prefixRange(vocab: readonly string[], p: string): [number, number] {
-  let lo = 0;
-  let hi = vocab.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    if (vocab[mid]! < p) lo = mid + 1;
-    else hi = mid;
-  }
-  let end = lo;
-  while (end < vocab.length && vocab[end]!.startsWith(p)) end++;
-  return [lo, end];
-}
-
-/** Buckets of the vocabulary by first letter and by second letter, for the typo scan. */
-const buckets = new WeakMap<readonly string[], Map<string, number[]>>();
-function bucketsOf(vocab: readonly string[]): Map<string, number[]> {
-  let b = buckets.get(vocab);
-  if (!b) {
-    b = new Map();
-    for (let i = 0; i < vocab.length; i++) {
-      const t = vocab[i]!;
-      if (t.length < 3 || /\d/.test(t)) continue;
-      for (const k of [`1${t[0]}`, `2${t[1]}`]) {
-        let l = b.get(k);
-        if (!l) b.set(k, (l = []));
-        l.push(i);
-      }
-    }
-    buckets.set(vocab, b);
-  }
-  return b;
-}
-
-/** Terms within the typo budget of `s`, nearest and commonest first. */
-function fuzzyTerms(index: SearchIndex, s: string, cheap: boolean): [string, number][] {
-  const budget = cheap ? Math.max(1, typoBudget(s.length)) : typoBudget(s.length);
-  if (!budget || /\d/.test(s)) return [];
-  const vocab = index.vocabulary();
-  const b = bucketsOf(vocab);
-  const seen = new Set<number>();
-  const found: [string, number, number][] = [];
-  for (const k of [`1${s[0]}`, `2${s[1]}`]) {
-    for (const i of b.get(k) ?? []) {
-      if (seen.has(i)) continue;
-      seen.add(i);
-      const t = vocab[i]!;
-      if (Math.abs(t.length - s.length) > budget) continue;
-      const d = editDistance(s, t, budget, cheap);
-      if (d <= budget) found.push([t, d, index.df(t)]);
-    }
-  }
-  found.sort((x, y) => x[1] - y[1] || y[2] - x[2]);
-  return found.slice(0, FUZZY_TERMS).map(([t, d]) => [t, d === 0 ? 0.9 : d === 1 ? 0.6 : 0.4]);
-}
-
-/** What a typed word reaches: itself, its transliteration, its completions, its near spellings. */
-function groupOf(index: SearchIndex, word: string, complete: boolean): Group {
-  const out = new Map<string, number>();
-  const put = (t: string, w: number) => out.set(t, Math.max(out.get(t) ?? 0, w));
-  const latin = /[a-z]/.test(word) && !/[а-я]/.test(word);
-  const variants: [string, boolean][] = [[word, false]];
-  if (latin) variants.push([toCyrillic(word), true]);
-  let exact = false;
-  for (const [v] of variants) {
-    const s = stem(v);
-    if (index.df(s)) {
-      put(s, 1);
-      exact = true;
-    }
-  }
-  const vocab = index.vocabulary();
-  for (const [v] of variants) {
-    if (!(complete || !exact) || v.length < 3) continue;
-    const s = stem(v);
-    // Completions: terms that start with what was typed or with its stem („постановлени“ →
-    // „постановлени(е)“, „договорит“ → „договор“).
-    const more = new Map<string, number>();
-    for (const p of new Set([v, s])) {
-      if (p.length < 3) continue;
-      const [lo, hi] = prefixRange(vocab, p);
-      for (let i = lo; i < hi && i < lo + 2000; i++) more.set(vocab[i]!, index.df(vocab[i]!));
-    }
-    for (const [t] of [...more].sort((x, y) => y[1] - x[1]).slice(0, PREFIX_TERMS)) put(t, t === s ? 1 : 0.8);
-  }
-  let typo: string | undefined;
-  if (!out.size) {
-    for (const [v, cheap] of variants) for (const [t, w] of fuzzyTerms(index, stem(v), cheap)) put(t, w);
-    const best = [...out].sort((x, y) => y[1] - x[1] || index.df(y[0]) - index.df(x[0]))[0];
-    if (best) {
-      // The written form nearest to what was typed: „постановлние“ → „постановление“, not „постановления“.
-      const forms = index.forms(best[0]);
-      typo = forms.sort((x, y) => editDistance(word, x, 9) - editDistance(word, y, 9))[0] ?? best[0];
-    }
-  }
-  return { word, terms: [...out], inexact: !exact, ...(typo ? { typo } : {}) };
-}
-
-const BM25_K1 = 1.2;
-const BM25_B = 0.75;
-
-/** BM25 contribution of each document of a group (its best term), weighted by how the term matched. */
-function groupScores(index: SearchIndex, g: Group): Map<number, number> {
-  const n = index.size;
-  const avg = index.avgLength || 1;
-  const out = new Map<number, number>();
-  for (const [t, w] of g.terms) {
-    const p = index.postings(t);
-    if (!p) continue;
-    const df = p.ids.length;
-    const idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
-    for (let i = 0; i < p.ids.length; i++) {
-      const id = p.ids[i]!;
-      const tf = p.tf[i]!;
-      const s = (w * idf * tf * (BM25_K1 + 1)) / (tf + BM25_K1 * (1 - BM25_B + (BM25_B * index.length(id)) / avg));
-      if (s > (out.get(id) ?? 0)) out.set(id, s);
-    }
-  }
-  return out;
+  /** Only these acts, or only texts in force today (or only those no longer in force). */
+  filter?: Filter;
+  /** One hit per article, its best provision, with `more` for the others. */
+  group?: "article";
 }
 
 /** The citation jump for a query, if it reads as one: the provision, or the closest one above it. */
@@ -417,6 +300,16 @@ function marksIn(text: string, want: Set<string>): [number, number][] {
   return out;
 }
 
+/** A window of `text` around one place in it (a phrase), marked whole. */
+function snippetAt(text: string, [a, b]: [number, number], width = 240): { snippet: string; marks: [number, number][] } {
+  let start = Math.max(0, a - 70);
+  if (start > 0) start = Math.min(a, text.indexOf(" ", start) + 1 || a);
+  let end = Math.min(text.length, Math.max(b, start + width));
+  if (end < text.length) end = Math.max(b, text.lastIndexOf(" ", end));
+  const lead = start > 0 ? "…" : "";
+  return { snippet: `${lead}${text.slice(start, end)}${end < text.length ? "…" : ""}`, marks: [[a - start + lead.length, b - start + lead.length]] };
+}
+
 /** A window of `text` with the most matched words in it, and their offsets inside the window. */
 export function snippetOf(text: string, want: Set<string>, width = 240): { snippet: string; marks: [number, number][] } {
   const all = marksIn(text, want);
@@ -448,154 +341,53 @@ export function snippetOf(text: string, want: Set<string>, width = 240): { snipp
   return { snippet: `${lead}${text.slice(start, end)}${end < text.length ? "…" : ""}`, marks };
 }
 
-/** Whether the stems of `words` occur next to each other, in order, in `text`. */
-function adjacent(text: string, stems: string[]): boolean {
-  if (stems.length < 2) return false;
-  const seq = terms(text);
-  outer: for (let i = 0; i + stems.length <= seq.length; i++) {
-    for (let k = 0; k < stems.length; k++) if (seq[i + k] !== stems[k]) continue outer;
-    return true;
+const NONE: SearchResult["hits"] = [];
+
+/** The units above a document, outermost first (its article last), without the document itself. */
+function trailOf(index: SearchIndex, id: number, units: ActUnits | undefined): SearchHit["trail"] {
+  const out: SearchHit["trail"] = [];
+  for (let p = index.meta.parent[id]!; p >= 0 && out.length < 8; p = index.meta.parent[p]!) {
+    const u = units?.list[p - units.first];
+    if (u) out.unshift({ slug: u[0], label: u[1], ...(u[2] ? { heading: u[2] } : {}) });
   }
-  return false;
-}
-
-const RERANK = 60;
-
-interface Ranked {
-  q: string;
-  understood?: string;
-  jump?: SearchJump;
-  /** Document ids and scores, best first. */
-  list: [number, number][];
-  partial?: boolean;
-  suggestion?: string;
-  want: Set<string>;
-  /** Per group, the terms it reached: a hit is current when its current text has every group. */
-  groups: Set<string>[];
-  /** Re-ranked hits of the top of the list, by document id. */
-  head: Map<number, { text: string; historic: boolean }>;
-}
-
-const results = new WeakMap<SearchIndex, Lru<string, Ranked>>();
-
-/** Drop the ranked lists kept for an index (benchmarks measure the uncached path). */
-export function forgetResults(index: SearchIndex): void {
-  results.delete(index);
-}
-
-function rank(index: SearchIndex, q: string, opts: SearchOptions): Ranked {
-  const key = `${opts.prefix ? 1 : 0}\u0000${opts.within ?? ""}\u0000${q}`;
-  let cache = results.get(index);
-  if (!cache) results.set(index, (cache = new Lru<string, Ranked>(256)));
-  const hit = cache.get(key);
-  if (hit) return hit;
-
-  const out: Ranked = { q, list: [], want: new Set(), groups: [], head: new Map() };
-  const jump = opts.within ? undefined : citationJump(index, q);
-  if (jump) {
-    out.jump = jump;
-    // A citation is answered by the jump; its numbers would only match noise in the text.
-    cache.set(key, out);
-    return out;
-  }
-  const words = queryWords(q);
-  if (!words.length) return out;
-  if (hasLatin(q)) {
-    const cyr = toCyrillic(fold(q));
-    if (cyr !== fold(q)) out.understood = cyr;
-  }
-  const complete = !!opts.prefix && !/\s$/.test(q);
-  const groups = words.map((w, i) => groupOf(index, w, complete && i === words.length - 1));
-  const live = groups.filter((g) => g.terms.length);
-  out.groups = groups.map((g) => new Set(g.terms.map(([t]) => t)));
-  for (const g of groups) for (const [t] of g.terms) out.want.add(t);
-  if (groups.some((g) => g.typo)) {
-    let sug = fold(q).replace(/\s+/g, " ").trim();
-    for (const g of groups) {
-      if (!g.typo) continue;
-      const esc = g.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      sug = sug.replace(new RegExp(`(^|[^\\p{L}\\d])${esc}(?=$|[^\\p{L}\\d])`, "u"), `$1${g.typo}`);
-    }
-    out.suggestion = toCyrillic(sug);
-  }
-
-  const scored = live.map((g) => groupScores(index, g)).sort((a, b) => a.size - b.size);
-  let list: [number, number][] = [];
-  if (live.length === groups.length && scored.length) {
-    // Every word must match.
-    for (const [id, s0] of scored[0]!) {
-      let s = s0;
-      let ok = true;
-      for (let k = 1; k < scored.length; k++) {
-        const v = scored[k]!.get(id);
-        if (v === undefined) {
-          ok = false;
-          break;
-        }
-        s += v;
-      }
-      if (ok) list.push([id, s]);
-    }
-  }
-  if (!list.length && groups.length > 1 && scored.length) {
-    // Nothing has every word: rank by how many words match, then by score.
-    out.partial = true;
-    const acc = new Map<number, [number, number]>();
-    for (const m of scored) for (const [id, s] of m) {
-      const a = acc.get(id) ?? [0, 0];
-      acc.set(id, [a[0] + 1, a[1] + s]);
-    }
-    const need = Math.min(scored.length, Math.max(1, Math.ceil(groups.length / 2)));
-    list = [...acc].filter(([, [n]]) => n >= need).map(([id, [n, s]]) => [id, n * 1000 + s]);
-  }
-  if (opts.within) {
-    const u = index.units(opts.within);
-    const [lo, hi] = u ? [u.first, u.first + u.list.length] : [0, 0];
-    list = list.filter(([id]) => id >= lo && id < hi);
-  }
-  list.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-
-  // Re-rank the top on the text: in force today, the words side by side.
-  const stems = words.map(stem);
-  const head = list.slice(0, RERANK).map(([id, s]) => {
-    const d = index.doc(id);
-    const cur = d.current ? new Set(terms(`${d.current} ${d.heading ?? ""}`)) : undefined;
-    const has = (text: Set<string>) => out.groups.every((g) => !g.size || [...g].some((t) => text.has(t)));
-    const inCurrent = !!cur && (out.partial ? out.groups.some((g) => [...g].some((t) => cur.has(t))) : has(cur));
-    const text = inCurrent ? d.current! : (d.texts.find((x) => [...out.want].some((t) => new Set(terms(x)).has(t))) ?? d.current ?? d.texts[0] ?? "");
-    out.head.set(id, { text, historic: !inCurrent });
-    let f = inCurrent ? 1 : 0.7;
-    if (adjacent(`${d.heading ?? ""} ${text}`, stems)) f *= 1.5;
-    return [id, s * f] as [number, number];
-  });
-  head.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-  out.list = [...head, ...list.slice(RERANK)];
-  cache.set(key, out);
   return out;
 }
 
-/** Search; every query word must match (AND), ranked by BM25 and re-ranked on the text. */
+/** Search: ranked provisions with a snippet each, or the jump when the query is a citation. */
 export function search(index: SearchIndex, query: string, limit = 20, offset = 0, opts: SearchOptions = {}): SearchResult {
   const q = query.trim().slice(0, 200);
-  const out: SearchResult = { query: q, hits: [], total: 0 };
+  const out: SearchResult = { query: q, hits: NONE, total: 0, inActs: [] };
   if (!q) return out;
+  const jump = opts.within ? undefined : citationJump(index, q);
+  // A citation is answered by the jump; its numbers would only match noise in the text.
+  if (jump) return { ...out, jump };
   const r = rank(index, opts.prefix ? query.slice(0, 200).replace(/^\s+/, "") : q, opts);
-  if (r.jump) out.jump = r.jump;
   if (r.understood) out.understood = r.understood;
   if (r.partial) out.partial = true;
   if (r.suggestion) out.suggestion = r.suggestion;
+  if (r.also.length) out.also = r.also;
+  out.inActs = r.inActs;
   out.total = r.list.length;
-  for (const [id, score] of r.list.slice(offset, offset + limit)) {
+  out.hits = r.list.slice(offset, offset + limit).map(([id, score, more]) => {
     const d = index.doc(id);
-    let h = r.head.get(id);
-    if (!h) {
-      const cur = d.current ? new Set(terms(`${d.current} ${d.heading ?? ""}`)) : undefined;
-      const inCurrent = !!cur && r.groups.some((g) => [...g].some((t) => cur.has(t)));
-      h = { text: inCurrent ? d.current! : (d.texts.find((x) => [...r.want].some((t) => new Set(terms(x)).has(t))) ?? d.current ?? ""), historic: !inCurrent };
-    }
-    const { snippet, marks } = snippetOf(h.text, r.want);
-    out.hits.push({ act: d.act, short: d.short, slug: d.slug, label: d.label, ...(d.heading ? { heading: d.heading } : {}), snippet, marks, historic: h.historic, score: Math.round(score * 100) / 100 });
-  }
+    const { text, day, historic } = r.textOf(id, d);
+    const at = r.phrase ? phraseAt(text, r.phrase) : undefined;
+    const { snippet, marks } = at ? snippetAt(text, at) : snippetOf(text, r.want);
+    return {
+      act: d.act,
+      short: d.short,
+      slug: d.slug,
+      label: d.label,
+      ...(d.heading ? { heading: d.heading } : {}),
+      snippet,
+      marks,
+      historic,
+      ...(historic && day ? { day } : {}),
+      ...(d.status ? { status: d.status } : {}),
+      trail: trailOf(index, id, index.units(d.act)),
+      ...(more ? { more } : {}),
+      score: Math.round(score * 100) / 100,
+    };
+  });
   return out;
 }
-

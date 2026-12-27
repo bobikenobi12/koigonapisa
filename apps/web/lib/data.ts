@@ -45,6 +45,7 @@ import {
   type Index,
   type Reference,
   type Unit,
+  type DvIssue,
 } from "@murtvi/schema";
 
 export type { ActCore, ActLight, Skeleton } from "./catalog";
@@ -73,7 +74,7 @@ function readJson(file: string): unknown {
 }
 
 /** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 3;
+const CACHE_FORMAT = 6;
 
 interface CatalogFile {
   format: number;
@@ -289,7 +290,7 @@ export function createStore(opts: StoreOptions): Store {
     search() {
       search ??= openSearchIndex(
         path.join(/* turbopackIgnore: true */ cache, "search"),
-        light.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, ...(a.summary.curation === "automatic" ? { automatic: true } : {}) })),
+        light.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, kind: a.summary.kind, ...(a.summary.curation === "automatic" ? { automatic: true } : {}), ...(a.summary.status === "repealed" ? { repealed: true } : {}) })),
       );
       return search;
     },
@@ -415,7 +416,26 @@ function allFindingsCached(): Finding[] {
 
 /** The search engine (lib/search-engine.ts) over this dataset. */
 export function searchEverything(q: string, opts?: EngineOptions): EngineResult {
-  return searchAll({ index: getSearchIndex(), findings: allFindingsCached }, q, opts);
+  const { index } = load();
+  return searchAll({ index: getSearchIndex(), findings: allFindingsCached, issues: issuesCached, heldBack: () => index.heldBack ?? [] }, q, opts);
+}
+
+/** Which acts each ДВ issue changed, by `year-number` (the search engine answers „ДВ бр. 55/2026“). */
+const issueMaps = new WeakMap<Store, Map<string, { dv: DvIssue; acts: { act: string; change: string }[] }>>();
+function issuesCached(): Map<string, { dv: DvIssue; acts: { act: string; change: string }[] }> {
+  const s = load();
+  let m = issueMaps.get(s);
+  if (!m) {
+    issueMaps.set(s, (m = new Map()));
+    for (const a of s.light)
+      for (const t of a.timeline) {
+        const k = `${t.dv.year}-${t.dv.number}`;
+        const e = m.get(k) ?? { dv: t.dv, acts: [] };
+        if (!e.acts.some((x) => x.act === a.summary.slug)) e.acts.push({ act: a.summary.slug, change: t.change });
+        m.set(k, e);
+      }
+  }
+  return m;
 }
 
 export function getUnit(act: string, slug: string): Unit | undefined {
