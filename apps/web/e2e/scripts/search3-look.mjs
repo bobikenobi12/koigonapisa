@@ -14,6 +14,7 @@ for (const [theme, size, viewport] of [["light", "1440", { width: 1440, height: 
   for (const [id, path] of Object.entries({ dict: S("заплата"), which: S("чл. 45"), zdvp: S("ЗДвП") })) { await p.goto(B + path, { waitUntil: "load" }); await jpg(p, `${id}-${size}-${theme}`, true); }
   await p.goto(B + "/", { waitUntil: "load" }); await p.waitForTimeout(800);
   await p.locator('main form[action="/tarsene"] [name=q]').first().fill("чл. 45 ЗЗД"); await p.locator("[role=option]").first().waitFor(); await jpg(p, `box-${size}-${theme}`);
+  await p.locator('main form[action="/tarsene"] [name=q]').first().fill("ЕГН 8001014509"); await p.getByText("Това прилича на цял документ").first().waitFor(); await jpg(p, `document-${size}-${theme}`);
   await c.addCookies([{ name: "e2e-fault", value: "1", url: B }]);
   const r = await p.goto(B + S("заплата"), { waitUntil: "load" }); await p.waitForTimeout(1500); console.log("broken", r.status()); await jpg(p, `broken-${size}-${theme}`, true);
   await c.close();

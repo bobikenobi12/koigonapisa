@@ -13,6 +13,7 @@ vi.mock("server-only", () => ({}));
 import type { EngineResult } from "@/lib/search-engine";
 import { flushSearchLog, logSearch, logStore, resetSearchLog } from "@/lib/search-log";
 import { addTo, emptyDay, entryOf, LOG_CHARS, LOG_QUERIES, maskQuery, merge } from "@/lib/search-log-mask";
+import { documentInSearch } from "@/lib/search-guard";
 
 const LAW = new Set("давност неустойка договор за наем иск срещу обезщетение от закон основа половин чл ззд жалба кредитна делото по развод".split(" "));
 const known = (w: string) => LAW.has(w);
@@ -108,5 +109,29 @@ describe("the file of a day", () => {
     expect(logStore({ ...env, SEARCH_LOG_REPO: "o/Accounts" })).toBeUndefined();
     expect(logStore({ ...env, SEARCH_LOG_REPO: "o/log" })).toBeDefined();
     expect(logStore({ ...env, SEARCH_LOG: "", SEARCH_LOG_REPO: "o/log" })).toBeUndefined();
+  });
+});
+
+describe("a document in the search field", () => {
+  it.each(["Наказателно постановление № 23-4332-001234", "ЕГН 8", "НП № 12", "тел. 0888123456", "АУАН № 5 на Иван", "ред\nред\nред", "наказателно постановление 23-4332-001234", "а".repeat(200)])("stops „%s“", (q) => expect(documentInSearch(q)).toBe(true));
+  it.each(["наказателно постановление", "обжалване на наказателно постановление чл. 59 ЗАНН", "АУАН срок", "ЕГН", "чл. 5, чл. 6 и чл. 7 ЗЗД", "ДВ бр. 55/2026", "чл. 183 ЗДвП към 01.07.2015"])("lets „%s“ be searched", (q) => expect(documentInSearch(q)).toBe(false));
+
+  it("is not even counted", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "searchlog-"));
+    vi.stubEnv("SEARCH_LOG", "on");
+    vi.stubEnv("SEARCH_LOG_DIR", dir);
+    try {
+      resetSearchLog();
+      logSearch("Наказателно постановление № 23-4332-001234 давност", answer({}), () => true, new Date("2026-12-27"));
+      logSearch("лихварство", answer({}), () => true, new Date("2026-12-27"));
+      await flushSearchLog();
+      const kept = JSON.parse(readFileSync(path.join(dir, "searchlog/2026-12-27.json"), "utf8")) as { nothing: number; queries: object };
+      expect(kept.nothing).toBe(1);
+      expect(Object.keys(kept.queries)).toEqual(["лихварство"]);
+    } finally {
+      resetSearchLog();
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

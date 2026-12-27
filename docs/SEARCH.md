@@ -186,7 +186,8 @@ So we kept the lightest engine that meets the bar: ours, on disk, no dependency.
 (9), typos (6), transliteration (6), nicknames (7), full text (11), as you type (3) — each with what
 must come first (the jump, the first act, an act among the first hits, the suggestion).
 `tests/search-golden.test.ts` runs them on the certified export in CI (`web.yml`, every push), with
-the warm-path latency: p95 under 100 ms. A case is skipped only when an act it names is not in the
+the warm-path latency: p95 of the best of three rounds, within 75 ms on
+the usual runner (scaled by a calibration loop, never over 112 ms). A case is skipped only when an act it names is not in the
 export.
 
 On the certified export (356 acts, run [51487257482](https://github.com/bobikenobi12/koigonapisa/actions/runs/51487257482)):

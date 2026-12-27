@@ -55,7 +55,7 @@ function check(c: Case, r: EngineResult): string | null {
 }
 
 /** What {@link calibrate} takes on the usual runner of web.yml. */
-const USUAL_WORK_MS = 100;
+const USUAL_WORK_MS = 27;
 const SAMPLE = "Наказателното постановление се връчва на нарушителя срещу подпис, а когато той не се намери на посочения адрес, това се отбелязва. ".repeat(20);
 
 /** A fixed piece of work that does not touch the engine: how fast this machine is now. */
@@ -86,11 +86,11 @@ describe.runIf(real)("search golden set on the certified export", () => {
 
   /**
    * The time of a query is the best of three rounds: a pause of the runner (another job, the garbage
-   * collector) hits one round, a slower engine hits all three. The budget is 100 ms on the usual runner.
-   * A slower one gets as much more as a fixed piece of work of the same kind (folding and stemming text)
-   * takes longer there, at most half: an engine twice as slow is over it on any runner.
+   * collector) hits one round, a slower engine hits all three. The usual runner measures 45 ms and has
+   * 75. The budget moves with the time a fixed piece of work of the same kind (folding and stemming text)
+   * takes on this runner, from 56 to at most 112 ms: an engine twice as slow is over it on any of them.
    */
-  it("answers the warm path in under 100 ms at p95", () => {
+  it("answers the warm path within its budget at p95", () => {
     const qs = golden.cases.map((c) => c.q);
     for (const q of qs) searchEverything(`${q} `, { limit: 5, prefix: true }); // warm the vocabulary and postings
     const best = new Map<string, number>();
@@ -108,7 +108,7 @@ describe.runIf(real)("search golden set on the certified export", () => {
     }
     const times = [...best.values()].sort((a, b) => a - b);
     const p95 = times[Math.floor(times.length * 0.95)]!;
-    const budget = 100 * Math.min(1.5, Math.max(1, work / USUAL_WORK_MS));
+    const budget = 75 * Math.min(1.5, Math.max(0.75, work / USUAL_WORK_MS));
     console.log(`search p50 ${times[Math.floor(times.length / 2)]!.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms over ${times.length} queries; calibration ${work.toFixed(1)} ms, budget ${budget.toFixed(0)} ms`);
     expect(p95).toBeLessThan(budget);
   });
