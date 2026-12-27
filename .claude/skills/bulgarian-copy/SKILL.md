@@ -33,11 +33,11 @@ Source: Microsoft, Bulgarian Style Guide (bul-bgr-StyleGuide.pdf, via https://ak
 - Address the reader in the polite plural, without pronouns where they can be dropped: "Проверете дали…", not "Проверете дали вие…". Avoid "вашия", "вас" when an article does the job: "Компютърът е открит…", not "Вашият компютър е открит…".
 - Questions as real questions: "Искате ли да продължите?", never "Продължаване?".
 - Sentence case everywhere: only the first word and proper nouns get a capital. Never Title Case.
-- Process and state as a verbal noun or reflexive verb: "Зареждане…", "Страницата се зарежда".
+- Progress and state (never a button) as a short verbal noun or reflexive verb: "Зареждане…", "Страницата се зарежда".
 
 ## 3. Form
 
-- Buttons that act at once: a verbal noun ("Търсене", "Копиране", "Изпращане", "Затваряне"), as in Firefox and GNOME. Links to places: a noun ("Актове", "Към проблема"). An invitation or instruction in a sentence: polite imperative ("Проверете препратка"). Never "ти" ("Провери", "Копирай").
+- Buttons: the polite imperative ("Проверете", "Търсете", "Копирайте", "Изпратете", "Затворете"). The owner decided this on 27.12.2026; do not turn buttons into verbal nouns ("Проверка", "Копиране"). A short verbal noun is only for progress ("Зареждане…", "Изпращане…"). Set labels stay nouns: "Отказ", "Назад", "Вход", "Изход", "Печат". Links to places: a noun ("Актове", "Към проблема"). Never "ти" ("Провери", "Копирай").
 - Questions take "ли": "Юрист ли сте?", never "Юрист сте?".
 - No gender for the reader: "Съгласявам се", not "Съгласен съм".
 - After a number, masculine things take the counting form: "2 акта", "5 проблема", "50 члена"; people do not: "двама юристи", "5 юристи". In ICU always `one` and `other`, even when today's number is large.
