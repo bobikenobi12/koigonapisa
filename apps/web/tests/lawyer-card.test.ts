@@ -31,7 +31,7 @@ const HOLDER = personKey("PNOBG-1234567890", "Anna Petrova Ivanova", SECRET);
 const registry: Record<string, unknown> = {};
 vi.mock("@/lib/lawyer-data", () => ({
   REGISTRY: registry,
-  decisionFor: () => ({ status: "open", confirm: [], dispute: [], unclear: [], counted: [] }),
+  VERDICTS: [],
 }));
 vi.mock("@/lib/data", () => ({
   getFinding: (id: string) => (id === "f-1" ? { id: "f-1", kind: "repealed", tgt: { act: "a", slug: "s" }, src: { act: "a", slug: "s" }, asOf: "2026-01-01" } : undefined),
@@ -335,7 +335,7 @@ describe("one КЕП is enough: what fails after it is put right without another
     await submitCardKep(form({ s, a }));
     expect(await registerLawyer(form({ ...fields, name: "Борис Иванов Петров", number: "1100070005" }))).toMatchObject({ reason: "name-mismatch" });
     listed = "not-listed";
-    expect(await registerLawyer(form({ ...fields, number: "1100070005" }))).toEqual({ status: "pending", email: false });
+    expect(await registerLawyer(form({ ...fields, number: "1100070005" }))).toEqual({ status: "pending", mail: "none", ref: expect.stringMatching(/^KN-[A-Z0-9]{6}$/) });
     listed = "listed";
     expect(jar.has("kn_session")).toBe(false);
     // a forged or another purpose's cookie is no КЕП
@@ -384,7 +384,7 @@ describe("the team can't be reached: the lawyer is told, never thanked", () => {
     listed = "not-listed";
     expect(await withoutMail(() => submitCardKep(form(t)))).toEqual({ status: "no-team", kepName: "Anna Petrova Ivanova" });
     const mails = files("mail").length;
-    expect(await submitVerdict(form(sent))).toEqual({ status: "pending", email: false });
+    expect(await submitVerdict(form(sent))).toEqual({ status: "pending", mail: "none", ref: expect.stringMatching(/^KN-[A-Z0-9]{6}$/) });
     listed = "listed";
     expect(files("mail")).toHaveLength(mails + 1);
     expect(files("mail").pop().text).toContain(number);

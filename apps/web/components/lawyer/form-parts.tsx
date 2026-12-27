@@ -20,7 +20,7 @@ export const SECONDARY = "ui-btn ui-btn--secondary disabled:opacity-50";
 export const hint = "mt-1 text-[12.5px] text-text-tertiary";
 const BOX = "rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-4 text-[14px]";
 
-const FIELD_ID: Partial<Record<keyof LawyerErrors, string>> = { verdict: "verdict-confirm" };
+const FIELD_ID: Partial<Record<keyof LawyerErrors, string>> = { verdict: "verdict-confirm", reason: "reason-reading" };
 const fieldId = (k: keyof LawyerErrors) => FIELD_ID[k] ?? k;
 
 /** Focus an element and bring it into view (no smooth scroll under reduced motion). */
@@ -60,6 +60,7 @@ export function useNoticeText() {
   const t = useTranslations("lawyers");
   return (n: Notice): string => {
     if (n.key === "refused") return t(`kep.refused.${n.reason}`);
+    if (n.key === "declined") return t(`notice.declined.${n.reason}`);
     if (n.key === "rate") return t("notice.rate", { minutes: n.minutes });
     if (n.key === "nameMismatch") return t("notice.nameMismatch", { kep: n.kep, typed: n.typed });
     return t(`notice.${n.key}`);
@@ -139,10 +140,10 @@ export function ProvenLine({ who }: { who: Extract<Who, { as: "proven" }> }) {
   );
 }
 
-/** Name, register, number, email when the register needs it, consent. `values` seeds the fields. */
+/** Name, register, number, email (needed only where no register can be asked), consent. `values` seeds the fields. */
 export function IdentityFields({ values, errors }: { values: LawyerValues; errors: LawyerErrors }) {
   const t = useTranslations("lawyers");
-  const showEmail = emailNeeded(values.route);
+  const needed = emailNeeded(values.route);
   const err = (k: keyof LawyerErrors) => <FieldError k={k} errors={errors} />;
   return (
     <>
@@ -176,11 +177,11 @@ export function IdentityFields({ values, errors }: { values: LawyerValues; error
           <p id="number-hint" className={hint}>{t("numberHint")}</p>
           {err("number")}
         </div>
-        {showEmail ? (
+        {values.route ? (
           <div>
-            <Label htmlFor="email">{t("email")}</Label>
-            <Input id="email" name="email" type="email" defaultValue={values.email} maxLength={LAWYER_LIMITS.email} autoComplete="email" required aria-invalid={errors.email ? true : undefined} aria-describedby={`email-hint${errors.email ? " email-err" : ""}`} className="mt-1.5" />
-            <p id="email-hint" className={hint}>{t("emailHint")}</p>
+            <Label htmlFor="email">{t(needed ? "email" : "emailOptional")}</Label>
+            <Input id="email" name="email" type="email" defaultValue={values.email} maxLength={LAWYER_LIMITS.email} autoComplete="email" required={needed} aria-invalid={errors.email ? true : undefined} aria-describedby={`email-hint${errors.email ? " email-err" : ""}`} className="mt-1.5" />
+            <p id="email-hint" className={hint}>{t(needed ? "emailHint" : "emailOptionalHint")}</p>
             {err("email")}
           </div>
         ) : null}

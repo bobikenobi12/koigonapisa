@@ -9,7 +9,7 @@ const memory = () => {
   return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
 };
 const stores = () => ({ local: memory(), session: memory() });
-const answer = { verdict: "dispute", note: "ДВ, бр. 1 от 2020 г.", classification: "other", conflict: "on" };
+const answer = { verdict: "dispute", note: "ДВ, бр. 1 от 2020 г.", reason: "other", conflict: "on" };
 const identity = { how: "kep", name: "Анна Петрова", route: "advocate", number: "1100012345", consent: "on" };
 const kep = { token: "t", statement: "s", pdf: "cA==", code: "AB", expires: 1000 };
 
@@ -75,7 +75,7 @@ describe("the lawyer's draft (lib/lawyer-draft.ts)", () => {
     // unticked and emptied fields are gone, not left over
     expect(editedValues({ ...answer, ...identity }, f, false)).toEqual({ ...identity, verdict: "confirm" });
     expect(editedValues({ ...answer, ...identity }, f, true)).toEqual({ verdict: "confirm" });
-    expect([...toForm({ ...answer, ...identity }, false, { finding: "f-1", as: "lawyer", x: undefined }).keys()].sort()).toEqual(["as", "classification", "conflict", "finding", "note", "verdict"]);
+    expect([...toForm({ ...answer, ...identity }, false, { finding: "f-1", as: "lawyer", x: undefined }).keys()].sort()).toEqual(["as", "conflict", "finding", "note", "reason", "verdict"]);
     expect(toForm({ ...answer, ...identity }, true).get("name")).toBe("Анна Петрова");
   });
 
