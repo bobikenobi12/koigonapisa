@@ -34,7 +34,7 @@ h4.at-h { font-size: var(--text-law-sm); }
 .at-r:target > .at-t { background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 4px 100%; padding-left: 0.75rem; }
 .at-note { padding: 0 0 0.75rem; font-size: var(--text-small); line-height: 1.42; }
 .at-note p + p { margin-top: 0.375rem; }
-.at-note .k-tier { margin-right: 0.25rem; }
+.at-note .k-tier { display: flex; }
 @media (min-width: 40rem) { .at-s { contain-intrinsic-block-size: auto calc(var(--n) * 2.25rem + var(--c) * 2.75rem + 6rem); } }
 @media (min-width: 64rem) {
   .at-r { grid-template-columns: 9.25rem minmax(0, 43rem) minmax(0, 1fr); column-gap: 1.25rem; }

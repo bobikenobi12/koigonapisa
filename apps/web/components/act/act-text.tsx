@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { PrintButton } from "@/components/ui/copy-button";
 import { Inspect } from "@/components/ui/inspector";
 import { Section } from "@/components/ui/layout";
+import { Disclosure } from "@/components/ui/navigation";
 import { TextLink } from "@/components/ui/link";
 import { formatDate, formatDv, localePath, SITE_URL } from "@/lib/format";
 import { dvIssueUrl } from "@/lib/legal/check";
@@ -14,6 +15,9 @@ import { partHref, partName, readerHtml, type ReaderLayout, type Zone } from "@/
 import type { Lang } from "@/lib/trust";
 import { HashPage } from "./hash-page";
 import { LawButton, LawChip, LawLink } from "./law-link";
+
+/** More parts than this stand folded: the contents above lead to each of them anyway. */
+const MANY = 8;
 
 /** What the string of the text needs in words; the function's other half is lib/reader-html.ts. */
 async function readerLabels() {
@@ -37,7 +41,7 @@ async function readerLabels() {
 
 /**
  * The text of the act on the day: who wrote each line on the left, its problems on the right, every
- * citation a link drawn by where it leads. A long act comes in parts of about 300 provisions, each a
+ * citation a link drawn by where it leads. A long act comes in parts of about 220 provisions, each a
  * cached page of its own (lib/act-part.ts), so that a phone never lays out a whole code.
  */
 export async function ActText({ act, layout, part, day, asOf, lang }: { act: Act; layout: ReaderLayout; part: number | "vsichki"; day: string; asOf: string; lang: Lang }) {
@@ -50,15 +54,22 @@ export async function ActText({ act, layout, part, day, asOf, lang }: { act: Act
   const at = day === asOf ? "" : `&den=${day}`;
   const html = readerHtml(act, { day, prefix: localePath(lang, "").replace(/\/$/, ""), slug, labels: await readerLabels(), units: page ? shown.slice(page.start, page.end) : shown }, asOf);
 
+  const chips = pages.map((p, i) => <li key={p.start}><LawChip href={href(i + 1)} current={i + 1 === n}>{partName(p, i)}</LawChip></li>);
+  const whole = <li><LawChip href={href("vsichki")} current={n === 0}>{t("wholeText")}</LawChip></li>;
+
   return (
     <Section id="tekst" title={day === asOf ? t("text") : t("textOn", { date: formatDate(day, lang) })} action={<span className="print:hidden"><PrintButton size="sm" variant="quiet">{t("print")}</PrintButton></span>}>
       <p className="max-w-[46em] text-small text-ink-2">{t("textNote", { asOf: formatDate(asOf, lang) })} <span className="print:hidden">{t("blameNote")}</span></p>
       {pages.length > 1 ? (
         <nav aria-label={t("parts")} className="mt-4 print:hidden">
-          <ul className="flex flex-wrap items-center gap-2">
-            {pages.map((p, i) => <li key={p.start}><LawChip href={href(i + 1)} current={i + 1 === n}>{partName(p, i)}</LawChip></li>)}
-            <li><LawChip href={href("vsichki")} current={n === 0}>{t("wholeText")}</LawChip></li>
-          </ul>
+          {pages.length > MANY ? (
+            <>
+              <Disclosure summary={n ? `${t("parts")}: ${partName(pages[n - 1]!, n - 1)}` : t("parts")} note={pages.length}><ul className="flex flex-wrap items-center gap-2">{chips}</ul></Disclosure>
+              <ul className="mt-2 flex">{whole}</ul>
+            </>
+          ) : (
+            <ul className="flex flex-wrap items-center gap-2">{chips}{whole}</ul>
+          )}
           {n ? <p className="mt-2 text-small text-ink-2 max-lg:hidden">{t("partHint")}</p> : null}
         </nav>
       ) : null}

@@ -22,7 +22,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
   const committeeId = url.searchParams.get("committee");
   const committee = committeeId ? COMMITTEES.committees[committeeId] : undefined;
   if (committeeId && !committee) return Response.json({ error: "Unknown committee; see /api/v1/digest?committees" }, { status: 404 });
-  const entries = digestEntries(getActsLight(), lang, { ...(isIsoDate(since) ? { since } : {}), ...(committee ? { only: actsOfCommittee(committeeId!) } : {}), limit: 500 });
+  const entries = digestEntries(getActsLight(), lang, { ...(isIsoDate(since) ? { since } : {}), ...(committee ? { only: actsOfCommittee(committeeId!), keepProblems: true } : {}), limit: 500 });
   if (url.searchParams.get("format") === "json") {
     return Response.json({ since: isIsoDate(since) ? since : null, entries }, { headers: { "Cache-Control": "public, max-age=300" } });
   }

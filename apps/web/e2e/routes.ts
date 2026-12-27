@@ -27,6 +27,8 @@ export interface Route {
 const q = encodeURIComponent;
 const same = (path: string) => ({ path: () => path, canonical: () => path });
 const NONE = "нямаматакъв";
+/** The budget committee of the 52nd assembly: the one with the most problems. */
+export const COMMITTEE = "3793";
 
 /** Words of the law that every version of the corpus has. */
 export const WORDS = "наказателно постановление";
@@ -34,10 +36,16 @@ export const TYPO = "наказателно постановлние";
 
 export const citation = (d: SiteData) => `${d.provision.label} ${d.provision.short}`;
 
+/** „ДВ, бр. 64 от 2025 г.“ for an issue that changed the example act. */
+export const issueQuery = (d: SiteData) => {
+  const [year, number] = d.issue.split("-");
+  return `ДВ, бр. ${number} от ${year} г.`;
+};
+
 export const ROUTES: Route[] = [
   { id: "home", page: "", ...same("/") },
   { id: "acts", page: "aktove", ...same("/aktove") },
-  { id: "acts-page-2", page: "aktove", ...same("/aktove?str=2") },
+  { id: "acts-page-2", page: "aktove", path: () => "/aktove?vid=kurirani,avtomatichni&str=2", canonical: () => "/aktove" },
   { id: "acts-filtered", page: "aktove", path: () => "/aktove?problemi=veroyatno,za-proverka&vid=kurirani&ot=1990&do=2010", canonical: () => "/aktove" },
   { id: "acts-sorted", page: "aktove", path: () => "/aktove?podredba=references&red=desc", canonical: () => "/aktove" },
   { id: "acts-empty", page: "aktove", path: () => `/aktove?q=${q(NONE)}`, canonical: () => "/aktove" },
@@ -60,15 +68,21 @@ export const ROUTES: Route[] = [
   { id: "search-page-2", page: "tarsene", path: () => `/tarsene?q=${q(WORDS)}&page=2`, canonical: "noindex" },
   { id: "search-typo", page: "tarsene", path: () => `/tarsene?q=${q(TYPO)}`, canonical: "noindex" },
   { id: "search-empty", page: "tarsene", path: () => `/tarsene?q=${q("ксилофонщъх")}`, canonical: "noindex" },
+  { id: "search-closest", page: "tarsene", path: (d) => `/tarsene?q=${q(`чл. 99999 ${d.provision.short}`)}`, canonical: "noindex" },
+  { id: "search-issue", page: "tarsene", path: (d) => `/tarsene?q=${q(issueQuery(d))}`, canonical: "noindex" },
+  { id: "search-filtered", page: "tarsene", path: () => `/tarsene?q=${q(WORDS)}&kind=zakon&status=in-force`, canonical: "noindex" },
+  { id: "search-day", page: "tarsene", path: () => `/tarsene?q=${q(WORDS)}&den=2015-01-01`, canonical: "noindex" },
   { id: "check", page: "proveri", ...same("/proveri") },
   { id: "check-answer", page: "proveri", path: (d) => `/proveri?q=${q(citation(d))}&den=${d.provision.then.day}`, canonical: "noindex" },
   { id: "check-unparsed", page: "proveri", path: () => `/proveri?q=${q("няма препратка тук")}`, canonical: "noindex" },
   { id: "decree", page: "proveri/np", ...same("/proveri/np") },
   { id: "decree-report", page: "proveri/np/doklad", path: () => "/proveri/np/doklad", canonical: "noindex" },
   { id: "committees", page: "komisii", ...same("/komisii") },
-  { id: "committees-filtered", page: "komisii", path: () => "/komisii?problemi=veroyatno&ot=2015", canonical: () => "/komisii" },
+  { id: "committees-one", page: "komisii", path: () => `/komisii?komisia=${COMMITTEE}`, canonical: () => "/komisii" },
+  { id: "committees-filtered", page: "komisii", path: () => `/komisii?komisia=${COMMITTEE}&problemi=veroyatno&ot=2015`, canonical: () => "/komisii" },
   { id: "coverage", page: "pokritie", ...same("/pokritie") },
-  { id: "coverage-figures", page: "pokritie", path: () => "/pokritie?izgled=znamenateli", canonical: () => "/pokritie" },
+  { id: "coverage-held", page: "pokritie", path: () => "/pokritie?vid=zadarzhani", canonical: () => "/pokritie" },
+  { id: "coverage-empty", page: "pokritie", path: () => `/pokritie?q=${q(NONE)}`, canonical: () => "/pokritie" },
   { id: "review", page: "pregled", path: () => "/pregled", canonical: "noindex" },
   { id: "review-one", page: "pregled", path: (d) => `/pregled?target=${q(d.probable[0]!.id)}`, canonical: "noindex" },
   { id: "corrections", page: "popravki", ...same("/popravki") },
@@ -130,6 +144,8 @@ export const REDIRECTS: { id: string; from: (d: SiteData) => string; to: (d: Sit
   { id: "labirint-act", from: (d) => `/labirint?from=${d.act.slug}`, to: (d) => `/akt/${d.act.slug}` },
   { id: "labirint-provision-day", from: (d) => `/labirint?from=${d.provision.act}/${d.provision.slug}&den=${d.provision.then.day}`, to: (d) => `/akt/${d.provision.act}/${d.provision.slug}?den=${d.provision.then.day}` },
   { id: "labirint-problem", from: (d) => `/labirint?from=${d.probable[0]!.id}`, to: (d) => `/nahodka/${d.probable[0]!.id}` },
+  { id: "coverage-figures", from: () => "/pokritie?izgled=znamenateli", to: () => "/danni#broene" },
+  { id: "coverage-deliberate", from: () => "/pokritie?izgled=umishleni", to: () => "/metodologia#umishleni" },
   { id: "english-home", from: () => "/en", to: () => "/" },
   { id: "english-act", from: (d) => `/en/akt/${d.act.slug}`, to: (d) => `/akt/${d.act.slug}` },
   { id: "uppercase", from: (d) => `/akt/${d.act.slug.toUpperCase()}`, to: (d) => `/akt/${d.act.slug}` },

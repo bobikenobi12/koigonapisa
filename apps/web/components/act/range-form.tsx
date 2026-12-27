@@ -22,7 +22,7 @@ export function RangeForm({ action, from, to, min, max, errorFrom, errorTo }: { 
     return () => removeEventListener("pageshow", done);
   }, []);
   return (
-    <form method="get" action={action} onSubmit={(e) => (busy ? e.preventDefault() : setBusy(true))} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap print:hidden [&_input]:w-full">
+    <form method="get" action={action} onSubmit={(e) => (busy ? e.preventDefault() : setBusy(true))} className="grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:flex sm:flex-wrap print:hidden [&_input]:w-full [&_input]:min-w-0">
       <Field label={t("fromLabel")} error={errorFrom}>{(f) => <DateInput {...f} name="ot" required defaultValue={from} min={min} max={max} />}</Field>
       <Field label={t("toLabel")} error={errorTo}>{(f) => <DateInput {...f} name="do" required defaultValue={to} min={min} max={max} />}</Field>
       <div className="col-span-2 self-end"><Button type="submit" variant="primary" state={busy ? "pending" : "idle"} stateLabel={t("comparing")}>{t("compare")}</Button></div>

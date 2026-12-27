@@ -84,7 +84,7 @@ export interface ReaderPage {
 }
 
 /** Provisions per page; an act at most 1.5 times this is one page. */
-export const PAGE_UNITS = 300;
+export const PAGE_UNITS = 220;
 
 /** Which of the act's last parts a unit is in: „ДР“, „ПЗР“ …, an annex, or none. */
 export const zoneOf = (u: Unit): Zone | "" => (u.path[0]!.t === "annex" ? "annex" : ((u.path[0]!.zone as Zone | undefined) ?? ""));
@@ -105,7 +105,7 @@ export function readerPages(shown: Shown[], limit = PAGE_UNITS): ReaderPage[] {
     let since = 0;
     for (let i = 1; i < shown.length; i++) {
       const { unit, structure } = shown[i]!;
-      const breakable = structure || zoneOf(unit) !== zoneOf(shown[i - 1]!.unit) || (i - since >= limit * 1.5 && isArticle(unit));
+      const breakable = structure || zoneOf(unit) !== zoneOf(shown[i - 1]!.unit) || (i - since >= limit * 1.2 && isArticle(unit));
       if (breakable && i - since >= limit && shown.length - i >= limit / 3) {
         cuts.push(i);
         since = i;
