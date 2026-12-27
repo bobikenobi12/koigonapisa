@@ -629,6 +629,51 @@ def _thousandth(num: str) -> str:
     return str(whole) if rest == 0 else f"{whole},{rest:05d}".rstrip("0")
 
 
+#: An amount in words: „от двадесет хиляди до двеста хиляди лева“ (ДВ бр. 56/1993, ЗАПСМП чл.
+#: 97), „до един милион лева“ (бр. 95/1997). ``w``: the number before „хиляди“ or „милиона“
+_W = (
+    r"(?:(?:четири|пет|шест|седем|осем|девет)стотин|сто|двеста|триста|"
+    r"(?:еди|два|три|четири|пет|шест|седем|осем|девет)н?надесет|"
+    r"(?:два|три|четири|пет|шест|седем|осем|девет)десет|"
+    r"две|три|четири|пет|шест|седем|осем|девет|десет|два)"
+)
+_WORDS_AMOUNT = (
+    rf"(?:един\s+мили(?:он|ард)|{_W}(?:\s+(?:и\s+)?{_W})*\s+(?:хиляди|милиона|милиарда))"
+)
+_WORDS_LEVA_RE = re.compile(
+    rf"(?<!\w)(?:(?P<a>{_WORDS_AMOUNT})(?P<mid>\s+до\s+))?(?P<b>{_WORDS_AMOUNT})"
+    r"(?P<tail>\s+лв\.|\s+лева)",
+    re.IGNORECASE,
+)
+
+
+def _thousandth_in_words(amount: str) -> str:
+    """„двеста хиляди“ → „двеста“, „един милион“ → „хиляда“, „два милиона“ → „две хиляди“."""
+    *head, unit = amount.split()
+    n = " ".join(head)
+    match unit.lower():
+        case "хиляди":
+            return re.sub(r"\bдве$", "два", n)
+        case "милион":
+            return "хиляда"
+        case "милиона":
+            return re.sub(r"\bдва$", "две", n) + " хиляди"
+        case "милиард":
+            return "един милион"
+        case _:
+            return n + " милиона"
+
+
+def denominated_number(amount: str) -> str | None:
+    """A bare amount of old leva, in figures („20 000“) or in words („пет хиляди“), in new
+    leva; None when it is no amount."""
+    if re.fullmatch(r"\d{1,3}(?:\s\d{3})+|\d+", amount):
+        return _thousandth(amount)
+    if re.fullmatch(_WORDS_AMOUNT, amount, re.IGNORECASE):
+        return _thousandth_in_words(amount)
+    return None
+
+
 def denominate_leva(line: str, *, small: bool = False) -> str:
     """Amounts in old leva as the denominated amounts: "глоба от 50 000 до 150 000 лв."
     → "глоба от 50 до 150 лв." (Закон за деноминация на лева, ДВ бр. 20/1999, чл. 1–2:
@@ -639,6 +684,10 @@ def denominate_leva(line: str, *, small: bool = False) -> str:
         a = f"{_thousandth(m['a'])}{m['mid']}" if m["a"] else ""
         return f"{a}{_thousandth(m['b'])}{m['tail']}"
 
+    def in_words(m: re.Match[str]) -> str:
+        a = f"{_thousandth_in_words(m['a'])}{m['mid']}" if m["a"] else ""
+        return f"{a}{_thousandth_in_words(m['b'])}{m['tail']}"
+
     # "не повече от 300 млн. лв." → "300 хил. лв." (ЗЛЗ чл. 111, ал. 4, ДВ бр. 62/1999, as
     # the ЗИД of бр. 108/2000 quotes it), after the plain amounts: "5 хил. лв." → "5 лв."
     # ``small``: amounts under 1000 old leva too ("от 50 до 150 лв. на 1 куб. м" → "от 0,05 до
@@ -646,12 +695,14 @@ def denominate_leva(line: str, *, small: bool = False) -> str:
     # 153/1998 put there: „от 0,1 до 0,2 лв.“). For texts promulgated before 1999 only: laws of
     # the first half of 1999 may already state amounts in new leva
     line = (_LEVA_SMALL_RE if small else _LEVA_RE).sub(one, line)
+    line = _WORDS_LEVA_RE.sub(in_words, line)
     return _SCALED_LEVA_RE.sub(lambda m: f"{m['n']}{m['sp']}{_SCALE_DOWN[m['unit']]}лв.", line)
 
 
 __all__ = [
     "PDFTOTEXT_ARGS",
     "denominate_leva",
+    "denominated_number",
     "fix_cp1251",
     "glyphs_by_name",
     "issue_text",

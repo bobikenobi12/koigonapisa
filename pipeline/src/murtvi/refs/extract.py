@@ -828,6 +828,12 @@ _CAPS_CITING_RE = re.compile(
 _COMMA_AND_ART_RE = re.compile(r"(\bал\.\s*\d+[а-я]?), и (\d+[а-я]?,\s*ал\.)")
 
 
+_TO_RANGE_OF_ACT_RE = re.compile(
+    r"((?:\b[Чч]л\.|\b[Чч]лен(?:ове)?|§)\s*\d+[а-я]?) до (?=\d+[а-я]?\s+(?:от|на)\s+"
+    r"(?:Закона|Кодекса|Указа|[А-Я][а-я]+ия\s+(?:закон|кодекс|процесуален))\b)()"
+)
+
+
 def extract_refs(
     text: str,
     *,
@@ -879,6 +885,9 @@ def extract_refs(
     # "по чл. 90, ал 2, т. 4" (ЗЕС чл. 93, ал. 1): the dot of „ал.“ left out; the same
     # length, so every offset into the text stays
     text = _NO_DOT_CIT_RE.sub(r"\1.", text)
+    # "Член 270 до 278 от Закона за задълженията и договорите" (ЗАПСМП ПЗР § 9, т. 2, ДВ бр.
+    # 56/1993): articles „до“ articles of a named act are its range, as with a dash
+    text = _TO_RANGE_OF_ACT_RE.sub(r"\1 –  \2", text)
     basis = next((a.basis for a in registry.acts if a.slug == act), None)
 
     def law_para(path: Path) -> bool:

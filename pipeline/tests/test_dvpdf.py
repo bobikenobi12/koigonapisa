@@ -13,6 +13,7 @@ import pytest
 from murtvi import config
 from murtvi.parse.dvpdf import (
     denominate_leva,
+    denominated_number,
     fix_cp1251,
     glyphs_by_name,
     issue_text,
@@ -129,6 +130,20 @@ def test_pdf_material_lines_amending_act() -> None:
         "3. Досегашният § 12 става § 13.",
     ]
     assert lines[8] == "Заключителна разпоредба"  # a lower-case zone heading stays apart
+
+
+def test_denominate_amounts_in_words_and_quoted_without_their_unit() -> None:
+    d = denominate_leva
+    assert d("с глоба от двадесет хиляди до двеста хиляди лева, ако") == (
+        "с глоба от двадесет до двеста лева, ако"
+    )
+    assert d("от сто хиляди до един милион лева") == "от сто до хиляда лева"
+    assert d("от един милион до десет милиона лева") == "от хиляда до десет хиляди лева"
+    assert d("до два милиона лева") == "до две хиляди лева"
+    assert d("до двадесет и две хиляди лева") == "до двадесет и два лева"
+    assert d("от двеста до две хиляди души") == "от двеста до две хиляди души"
+    assert denominated_number("20 000") == "20" and denominated_number("1500") == "1,5"
+    assert denominated_number("пет хиляди") == "пет" and denominated_number("пет") is None
 
 
 def test_denominate_leva() -> None:

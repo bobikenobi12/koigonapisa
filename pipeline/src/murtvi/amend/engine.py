@@ -38,7 +38,7 @@ from murtvi.legal.paths import (
 )
 from murtvi.model import DvIssue, Path, Segment, Zone
 from murtvi.parse.amending import EXCEPTED_NOTE, NAMED_ROW, AmendOp
-from murtvi.parse.dvpdf import denominate_leva
+from murtvi.parse.dvpdf import denominate_leva, denominated_number
 from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
     _SUBSECTION_RE,
@@ -2463,6 +2463,10 @@ class ActState:
             # „сигурност“ се добавя „или на Министерството …“" in "Агенция „Национална
             # сигурност“" (ДВ бр. 14/2015, § 107)
             j += 1
+        if new.endswith(".") and text[j : j + 1] == "." and text[j + 1 : j + 2] != ".":
+            # "се добавя „освен ако със закон не е установено друго.“" before the unit's own
+            # full stop (ДВ бр. 93/1998, § 4, ЗДС ПЗР § 6а): one dot
+            return text[:j] + sep + new + text[j + 1 :]
         return text[:j] + sep + new + text[j:]
 
     def _edge_words(self, op: AmendOp, change: Change, step: Step, scope: list[Node]) -> None:
@@ -2524,7 +2528,10 @@ class ActState:
                 m = re.search(r"[.;:,]$", seg)
                 trail = m.group(0) if m else ""
                 core = seg[: -len(trail)] if trail else seg
-                sep = ", " if re.search(r"поставя\s+запетая", op.raw) else " "
+                sep = ", " if re.search(
+                    # "… точката се заменя със запетая и се добавя …" (ДВ бр. 111/1999, § 17)
+                    r"поставя\s+запетая|точката\s+се\s+заменя\s+със?\s+запетая", op.raw
+                ) else " "  # fmt: skip
                 if sep == ", " and re.fullmatch(r"и|или|както\s+и", new):
                     # "В т. 3 накрая се поставя запетая и се добавя съюзът „или“" (ДВ бр.
                     # 105/2014 on ЗКПО чл. 182, ал. 1): the list goes on after the
@@ -4364,19 +4371,20 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     # "числото „50 000“ се заменя със „100 000“" (ДВ бр. 153/1998, § 32 on ЗМДТ чл. 56, ал.
     # 3: "данък 50 000 лв.", read in new leva as "данък 50 лв."): a bare number of old leva
     # in a text read as denominated is the amount in new leva, and so is the new number
-    num = r"[1-9]\d{0,2}(?: \d{3})+|[1-9]\d{3,}"
+    # „думите „пет хиляди“ и „петдесет хиляди“ се заменят съответно със „100 000“ и „1 000
+    # 000““ (ДВ бр. 11/1998, § 11 on ЗПРПМ чл. 84), „числата „1500“ и „8000“ … съответно със
+    # „150 000“ и „800 000““ (the ЗИД of the ЗАНН, which raised the fines of some forty laws)
     if (
         op.kind == "replace-words"
         and op.new
-        and re.fullmatch(num, needle)
-        and re.fullmatch(num, op.new)
-        and (old_n := int(needle.replace(" ", ""))) % 1000 == 0
-        and (new_n := int(op.new.replace(" ", ""))) % 1000 == 0
+        and re.fullmatch(r"[1-9]\d{0,2}(?: \d{3})+|[1-9]\d{3,}", op.new)
+        and int(op.new.replace(" ", "")) % 1000 == 0
+        and (old_d := denominated_number(needle)) is not None
     ):
-        d, nd = old_n // 1000, new_n // 1000
+        new_d = denominated_number(op.new)
         why = "an amount of old leva, denominated (ДВ бр. 20/1999)"
-        out.append((f" {d} лв.", f" {nd} лв.", why))
-        out.append((f"от {d} до ", f"от {nd} до ", why))
+        out += [(f" {old_d}{lv}", f" {new_d}{lv}", why) for lv in (" лв.", " лева")]
+        out.append((f"от {old_d} до ", f"от {new_d} до ", why))
     # "думите „16 членове - представители на: …“ се заменят с …" (ДВ бр. 81/2005, § 11, ЗС чл.
     # 14, ал. 2) in "16 членове – представители на: …" (ДВ бр. 57/1999): a dash the quote
     # types as a hyphen

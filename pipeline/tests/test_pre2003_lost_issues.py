@@ -4,10 +4,16 @@
 
 from pathlib import Path
 
+from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.bulk import pre2003 as pre
-from murtvi.export.build import _named_short
+from murtvi.export.build import _OTHER_ACT_LEAD_RE, _REPEALS_ACTS_RE, _named_short
+from murtvi.legal.paths import parse_slug
 from murtvi.model import DvIssue
+from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.ks import ks_ops
+from murtvi.parse.structure import parse_structure
+from murtvi.refs.extract import extract_refs
+from murtvi.refs.registry import Registry
 
 # ДВ бр. 38/2001, КС Решение № 7/2001
 RULING = [
@@ -49,3 +55,59 @@ def test_an_issue_with_a_hand_text_keeps_its_column_reading() -> None:
     assert rd.variants(ip) == 2
     raw, _, bs = rd._get(ip, 1)
     assert "Чл. 7. Колони." in raw and [b.hand for b in bs] == [True]
+
+
+def test_a_range_in_words_of_another_act(registry: Registry) -> None:
+    text = "Член 270 до 278 от Закона за задълженията и договорите (обн., ДВ, бр. 275 от 1950 г.)."
+    refs = extract_refs(text, act="zapsmp", src=parse_slug("pzr/par-9/t-2"), registry=registry)
+    assert {r.act for r in refs} == {"zzd"} and len(refs) == 9
+    # an act's own articles stay read as before
+    own = extract_refs("чл. 24 до 26 се прилагат", act="zapsmp", src=parse_slug("chl-84"),
+                       registry=registry)  # fmt: skip
+    assert [r.path[0].n for r in own] == [24]
+
+
+def test_a_section_that_changes_or_repeals_other_laws() -> None:
+    assert _OTHER_ACT_LEAD_RE.match("Изменения в други закони:")  # ЗМСМА ПЗР § 6
+    assert _REPEALS_ACTS_RE.match("Този закон отменя:")  # ЗАПСМП ПЗР § 9
+    assert not _REPEALS_ACTS_RE.match("Този закон урежда:")
+
+
+def _amended(law: list[str], instruction: str) -> dict[str, str]:
+    st = ActState.from_parsed(parse_structure(["ЗАКОН", "за таксите", *law])[0], "z")
+    ops, _ = classify_text(instruction, _Ctx(), unit="par-1")
+    steps = apply_group(st, [(o, Change("amended", "x")) for o in ops])
+    assert steps and all(s.ok for s in steps)
+    return {k: n.text for k, n in st.nodes.items()}
+
+
+def test_the_full_stop_of_a_sentence_becomes_a_comma() -> None:
+    """ДВ бр. 111/1999, § 17 on ЗУНК чл. 12а, ал. 3."""
+    got = _amended(
+        ["Чл. 12а. Задълженията се обявяват с решението. Когато е взето решение, размерът е друг."],
+        "В чл. 12а в края на изречение първо точката се заменя със запетая и се добавя „освен в "
+        "случаите на избран купувач“, а изречение второ се заличава.",
+    )
+    assert got["chl-12a"] == (
+        "Задълженията се обявяват с решението, освен в случаите на избран купувач."
+    )
+
+
+def test_words_with_their_own_full_stop_before_the_units() -> None:
+    """ДВ бр. 93/1998, § 4 on ЗДС ПЗР § 6а."""
+    got = _amended(
+        ["Чл. 6. Държавата осъществява суверенни права."],
+        "В чл. 6 след думите „суверенни права“ се поставя запетая и се добавя „освен ако със "
+        "закон не е установено друго.“.",
+    )
+    assert got["chl-6"].endswith("суверенни права, освен ако със закон не е установено друго.")
+
+
+def test_fines_quoted_in_words_and_raised_in_figures() -> None:
+    """ДВ бр. 11/1998, § 11 on ЗПРПМ чл. 84 (its text read in new leva)."""
+    got = _amended(
+        ["Чл. 84. Наказва се с глоба от пет до петдесет лева."],
+        "В чл. 84 думите „пет хиляди“ и „петдесет хиляди“ се заменят съответно със „100 000“ и "
+        "„1 000 000“.",
+    )
+    assert got["chl-84"] == "Наказва се с глоба от 100 до 1000 лева."
