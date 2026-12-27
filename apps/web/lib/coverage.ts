@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * „Покритие“ (#52): which acts the checkers can vouch for, how each was rebuilt, and which acts
- * come next for fines. The covered list comes from the export; the queue is editorial.
+ * „Какво проверяваме“ (#52): which acts the checkers can vouch for, where the text of each comes from,
+ * and which acts in force are not here yet. All of it comes from the export.
  */
 
-import type { ActSummary, HeldBack, StepLogEntry } from "@murtvi/schema";
+import type { ActSummary, HeldBack, Index, StepLogEntry } from "@murtvi/schema";
 import { actHeadline } from "./buckets";
 
 /** The parts of `consolidation/<act>.json` the coverage page shows. */
@@ -60,12 +60,15 @@ export interface CoveredRow {
   completeThrough?: string;
   /** The act's annexes (forms, tables, file layouts) are not consolidated. */
   annexesNotModelled?: boolean;
+  automatic: boolean;
+  /** Every amendment we know of is in the text. */
+  complete: boolean;
+  /** Amendments we read, and those of them that are not in the text. */
   steps: number;
-  findings: number;
+  failedSteps: number;
 }
 
 export function coveredRow(s: ActSummary, c: ConsolidationSummary | undefined): CoveredRow {
-  const f = s.health?.findings;
   return {
     slug: s.slug,
     short: s.short,
@@ -76,8 +79,10 @@ export function coveredRow(s: ActSummary, c: ConsolidationSummary | undefined): 
     ...(c?.seed ? { seed: { publisher: c.seed.publisher, through: c.seed.through, url: c.seed.original ?? c.seed.url } } : {}),
     ...(c?.complete?.through ? { completeThrough: c.complete.through } : {}),
     ...(c?.annexes === "not-modelled" ? { annexesNotModelled: true } : {}),
-    steps: c?.steps ?? 0,
-    findings: f ? f.proven + f.probable + f.signal : 0,
+    automatic: s.curation === "automatic",
+    complete: s.consolidation === "complete",
+    steps: s.coverage?.steps ?? c?.steps ?? 0,
+    failedSteps: s.coverage?.failedSteps ?? 0,
   };
 }
 
@@ -100,8 +105,6 @@ export interface DenominatorRow {
   deliberate: number;
 }
 
-export const DCOLS = ["act", "extracted", "inScope", "checked", "outside", "wholeAct", "failed", "probable", "signals", "deliberate"] as const;
-
 export function denominatorRow(s: ActSummary): DenominatorRow {
   const c = s.coverage;
   const h = actHeadline(s);
@@ -116,86 +119,46 @@ export function denominatorRow(s: ActSummary): DenominatorRow {
   };
 }
 
-/** A law built but not published, with why (docs/SCALE.md). */
+/** An act we know of and do not show, with why, in the reader's words. */
 export interface HeldBackRow {
   short: string;
   title: string;
-  reason: { bg: string; en: string };
+  reason: string;
 }
 
-/** Comma decimal for Bulgarian, one place: 55,7. */
-const pct = (failed: number, steps: number, lang: "bg" | "en") => {
-  const v = ((100 * failed) / steps).toFixed(1);
-  return lang === "bg" ? v.replace(".", ",") : v;
-};
+/** Comma decimal, one place: 55,7. */
+const pct = (failed: number, steps: number) => ((100 * failed) / steps).toFixed(1).replace(".", ",");
 
 /**
- * What the share leaves out (docs/AI-STEPS.md): failed steps a later step superseded (not counted),
- * and steps applied from gated AI proposals (counted as applied).
- */
-function heldNotes(h: HeldBack, lang: "bg" | "en"): string {
-  const out: string[] = [];
-  if (h.supersededSteps) out.push(lang === "bg" ? `още ${h.supersededSteps} заменени изцяло по-късно` : `${h.supersededSteps} more superseded later`);
-  if (h.aiSteps) out.push(lang === "bg" ? `${h.aiSteps} приложени с ИИ` : `${h.aiSteps} applied with AI`);
-  return out.length ? ` (${out.join("; ")})` : "";
-}
-
-/**
- * The laws built and held back (`index.heldBack` entries with a slug): more than 10 % of their
- * amendments not applied, or a text that did not build. Laws never built (no ДВ HTML base, no
- * promulgation found) are counted by the page, not listed.
+ * Every act of `index.heldBack` with its reason. The export's `detail` is the pipeline's own note, in
+ * English, so the sentence is built here. A reason this list does not know yet is said in general
+ * words: an act must not drop out of the page because the export learnt a new word.
  */
 export function heldBackRows(held: HeldBack[] | undefined): HeldBackRow[] {
-  const rows: HeldBackRow[] = [];
-  for (const h of held ?? []) {
-    if (h.reason === "failed-steps" && h.steps) {
-      rows.push({
-        short: h.short,
-        title: h.title,
-        reason: {
-          bg: `неприложени изменения: ${pct(h.failedSteps ?? 0, h.steps, "bg")} %${heldNotes(h, "bg")}`,
-          en: `amendments not applied: ${pct(h.failedSteps ?? 0, h.steps, "en")} %${heldNotes(h, "en")}`,
-        },
-      });
-    } else if (h.reason === "build-error") {
-      const zone = /outside any zone/.test(h.detail ?? "");
-      rows.push({
-        short: h.short,
-        title: h.title,
-        reason: zone
-          ? { bg: "параграфи извън ДР, ПР и ЗР", en: "§§ outside the supplementary, transitional and final provisions" }
-          : { bg: "текстът не се сглобява", en: "the text does not build" },
-      });
-    }
+  return (held ?? []).map((h) => ({ short: h.short, title: h.title, reason: heldReason(h) })).sort((x, y) => x.short.localeCompare(y.short, "bg"));
+}
+
+function heldReason(h: HeldBack): string {
+  switch (h.reason) {
+    case "failed-steps":
+      return h.steps ? `Не успяхме да нанесем ${pct(h.failedSteps ?? 0, h.steps)} % от промените в него.` : "Не успяхме да нанесем много от промените в него.";
+    case "no-html-base":
+      return "Обнародван е преди 2003 г. Първият му текст още не е достъпен онлайн в четим вид.";
+    case "no-base":
+      return "Не намерихме първата му публикация в ДВ.";
+    default:
+      return "Не успяхме да сглобим текста му.";
   }
-  return rows.sort((x, y) => x.short.localeCompare(y.short, "bg"));
 }
 
-/** Laws in force never built: promulgated before ДВ was in HTML (2003), or promulgation not found. */
-export function notBuilt(held: HeldBack[] | undefined): { beforeHtml: number; noBase: number } {
-  const all = held ?? [];
-  return { beforeHtml: all.filter((h) => h.reason === "no-html-base").length, noBase: all.filter((h) => h.reason === "no-base").length };
-}
-
-export interface QueuedAct {
-  short: string;
-  title: string;
-  /** Who issues fines under it, in Bulgarian. */
-  fines: string;
-}
+const LAWS = new Set<ActSummary["kind"]>(["konstitutsiya", "kodeks", "zakon"]);
 
 /**
- * Next for the fine checker, roughly by how often the act appears in penalty decrees (our
- * estimate, not a measured count). Acts already covered are filtered out by the page.
+ * How much of the law in force is here: the laws and codes shown, out of those we know to be in force
+ * (shown and held back; the census lists only laws), and beside them the правилници and наредби shown.
  */
-export const FINE_QUEUE: QueuedAct[] = [
-  { short: "ЗАНН", title: "Закон за административните нарушения и наказания", fines: "процедурата на всяко наказателно постановление" },
-  { short: "ЗДвП", title: "Закон за движението по пътищата", fines: "МВР (КАТ), общини, ИААА" },
-  { short: "ЗДДС", title: "Закон за данък върху добавената стойност", fines: "НАП" },
-  { short: "КТ", title: "Кодекс на труда", fines: "Главна инспекция по труда" },
-  { short: "КСО", title: "Кодекс за социално осигуряване", fines: "НАП, НОИ" },
-  { short: "ЗЗП", title: "Закон за защита на потребителите", fines: "КЗП" },
-  { short: "ЗМВР", title: "Закон за Министерството на вътрешните работи", fines: "МВР" },
-  { short: "ЗУТ", title: "Закон за устройство на територията", fines: "ДНСК, общини" },
-  { short: "—", title: "Наредби на общинските съвети (обществен ред, паркиране, чистота)", fines: "общини" },
-];
+export function lawsCovered(index: Pick<Index, "acts" | "heldBack">): { shown: number; known: number; other: number } {
+  const live = index.acts.filter((a) => a.status !== "repealed" && a.status !== "pending");
+  const shown = live.filter((a) => LAWS.has(a.kind)).length;
+  return { shown, known: shown + (index.heldBack?.length ?? 0), other: live.length - shown };
+}

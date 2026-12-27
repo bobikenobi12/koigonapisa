@@ -39,8 +39,8 @@ export const POST = limited(LIMITS.checkDecree, async (req: Request) => {
     if (typeof text !== "string") {
       return Response.json({ error: "Send `text` (the decree) or `reading` (from readDecree)." }, { status: 400, headers: NO_STORE });
     }
-    if (text.length > MAX_DECREE_CHARS * 2) {
-      return Response.json({ error: `Text too long (at most ${MAX_DECREE_CHARS} characters are read).` }, { status: 413, headers: NO_STORE });
+    if (text.length > MAX_DECREE_CHARS) {
+      return Response.json({ error: `Text too long (${text.length} characters; at most ${MAX_DECREE_CHARS} are read).` }, { status: 413, headers: NO_STORE });
     }
     result = checkDecree(ds, text, date ?? undefined, todayInSofia());
   }

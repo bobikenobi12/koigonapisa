@@ -9,6 +9,7 @@
 
 import type { Act, DvIssue, Unit, Version } from "@murtvi/schema";
 import { wordDiff, type DiffRun } from "./diff";
+import { inOrder } from "./doc-order";
 import { latinLookalikes } from "./homoglyph";
 import { isIsoDate, versionAt } from "./timeline";
 
@@ -48,46 +49,169 @@ function kindOf(v: Version, before: Version | undefined): ChangeKind {
   return v.text !== undefined ? "amended" : "other";
 }
 
-/** What `dv` changed in `act`, in document order; null when the act has no such issue. */
-export function changesInIssue(act: Act, dv: { year: number; number: number }): IssueChanges | null {
-  const entry = act.timeline.find((e) => e.dv.year === dv.year && e.dv.number === dv.number);
+/**
+ * The act's timeline with each ДВ issue once. An issue that changed the act through several laws
+ * (ДВ, бр. 16 от 2026 г. and ЗДвП) has an entry per law; what they did is joined, in order.
+ */
+export function issuesOf(timeline: Act["timeline"]): Act["timeline"] {
+  const byIssue = new Map<string, Act["timeline"][number]>();
+  for (const e of timeline) {
+    const k = issueKey(e.dv);
+    const seen = byIssue.get(k);
+    if (!seen) byIssue.set(k, e);
+    else if (!seen.change.split("; ").includes(e.change)) byIssue.set(k, { ...seen, change: `${seen.change}; ${e.change}` });
+  }
+  return [...byIssue.values()];
+}
+
+/** What one issue did to one provision, before the words are compared. */
+interface Step {
+  kind: ChangeKind;
+  version: Version;
+  before?: string;
+  after?: string;
+}
+
+/** `versions` oldest first, `mine` those of the issue. Undefined when the reader would see nothing change. */
+function stepOf(versions: Version[], mine: Version[]): Step | undefined {
+  const first = mine[0]!;
+  const dv = first.cause.dv!;
+  const before = versions.findLast((v) => v.span.from < first.span.from && !fromIssue(v, dv));
+  // A change that starts "pending" shows the text that later applies.
+  const version = mine.find((x) => x.status !== "pending") ?? first;
+  const written = version.status === "live" || version.status === "pending";
+  const beforeText = before?.status === "repealed" ? undefined : before?.text;
+  const afterText = written ? version.text : undefined;
+  // A heading-only container (an article whose text is in its paragraphs) changes through them.
+  if (!beforeText && !afterText && written) return undefined;
+  return { kind: kindOf(version, before), version, ...(beforeText ? { before: beforeText } : {}), ...(afterText ? { after: afterText } : {}) };
+}
+
+const byStart = (u: Pick<Unit, "versions">) => [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from));
+
+/** What `dv` changed in `act`, in document order; null when the act has no such issue. `compare: false` leaves the word diffs out: comparing hundreds of texts is slow, and a page shows some of them. */
+export function changesInIssue(act: Act, dv: { year: number; number: number }, compare = true): IssueChanges | null {
+  const entry = issuesOf(act.timeline).find((e) => e.dv.year === dv.year && e.dv.number === dv.number);
   const changes: UnitChange[] = [];
-  for (const u of act.units) {
-    if (u.path.length === 0) continue;
-    const versions = [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from));
+  for (const u of inOrder(act)) {
+    const versions = byStart(u);
     const mine = versions.filter((v) => fromIssue(v, dv));
-    if (mine.length === 0) continue;
-    const first = mine[0]!;
-    const before = [...versions].reverse().find((v) => v.span.from < first.span.from && !fromIssue(v, dv));
-    // A change that starts "pending" shows the text that later applies.
-    const v = mine.find((x) => x.status !== "pending") ?? first;
-    const kind = kindOf(v, before);
-    const beforeText = display(before?.status === "repealed" ? undefined : before?.text);
-    const afterText = display(v.status === "live" || v.status === "pending" ? v.text : undefined);
-    // A heading-only container (an article whose text is in its paragraphs) changes through them.
-    if (!beforeText && !afterText && (v.status === "live" || v.status === "pending")) continue;
+    const step = mine.length ? stepOf(versions, mine) : undefined;
+    if (!step) continue;
+    const before = display(step.before);
+    const after = display(step.after);
     changes.push({
       unit: { slug: u.slug, label: u.label, path: u.path },
-      kind,
-      from: v.span.from,
-      ...(beforeText ? { before: beforeText } : {}),
-      ...(afterText ? { after: afterText } : {}),
-      diff: wordDiff(beforeText ?? "", afterText ?? ""),
-      ...(v.cause.by?.label ? { by: v.cause.by.label } : {}),
+      kind: step.kind,
+      from: step.version.span.from,
+      ...(before ? { before } : {}),
+      ...(after ? { after } : {}),
+      diff: compare ? wordDiff(before ?? "", after ?? "") : [],
+      ...(step.version.cause.by?.label ? { by: step.version.cause.by.label } : {}),
     });
   }
   const issue = entry?.dv ?? findDv(act, dv);
   return issue ? { dv: issue, ...(entry?.change ? { change: entry.change } : {}), changes } : null;
 }
 
+export interface IssueStat {
+  dv: DvIssue;
+  /** Provisions, by what happened to them. */
+  kinds: Record<ChangeKind, number>;
+  total: number;
+  /** The issue the text begins with: the act's first publication, or the official text we start from. */
+  start?: "enacted" | "seed";
+  /** The laws that changed the act in it: „ЗИД на ЗДвП“. */
+  by: string[];
+}
+
+const stats = new WeakMap<Act, IssueStat[]>();
+
+/** What each ДВ issue did to the act, oldest first: the counts of {@link changesInIssue} without comparing words. Kept per parsed act. */
+export function issueStats(act: Act): IssueStat[] {
+  const kept = stats.get(act);
+  if (kept) return kept;
+  const out = new Map<string, IssueStat>();
+  const put = (dv: DvIssue) => {
+    let s = out.get(issueKey(dv));
+    if (!s) out.set(issueKey(dv), (s = { dv, kinds: { inserted: 0, amended: 0, repealed: 0, voided: 0, other: 0 }, total: 0, by: [] }));
+    return s;
+  };
+  for (const e of act.timeline) {
+    const s = put(e.dv);
+    const by = amenderOf(e.change);
+    if (by && !s.by.includes(by)) s.by.push(by);
+  }
+  for (const u of inOrder(act)) {
+    const versions = byStart(u);
+    const issues = new Map<string, Version[]>();
+    for (const v of versions) {
+      if (!v.cause.dv) continue;
+      const k = issueKey(v.cause.dv);
+      const mine = issues.get(k);
+      if (mine) mine.push(v);
+      else issues.set(k, [v]);
+    }
+    for (const mine of issues.values()) {
+      const step = stepOf(versions, mine);
+      if (!step) continue;
+      const s = put(mine[0]!.cause.dv!);
+      s.kinds[step.kind]++;
+      s.total++;
+      const type = step.version.cause.type;
+      if (type === "enacted" || type === "seed") s.start ??= type;
+    }
+  }
+  const list = [...out.values()].sort((a, b) => a.dv.date.localeCompare(b.dv.date) || a.dv.number - b.dv.number);
+  stats.set(act, list);
+  return list;
+}
+
+/** „Изменен с ЗИД на ЗНИ: 3 приложени промени“ → „ЗИД на ЗНИ“. The rest of the pipeline's line is not for readers. */
+export const amenderOf = (change: string): string | undefined => /^Измен\S* с (.+?)(?:: \d.*)?$/u.exec(change.trim())?.[1];
+
+/** „§ 6 от ЗИД на ЗМед (ДВ, бр. 11 от 2023 г.)“ → „§ 6 от ЗИД на ЗМед“: the issue already stands beside it. */
+export const bareAmender = (label: string): string => label.replace(/\s*\(ДВ,[^)]*\)\s*$/u, "");
+
 function findDv(act: Act, dv: { year: number; number: number }): DvIssue | undefined {
   for (const u of act.units) for (const v of u.versions) if (v.cause.dv && fromIssue(v, dv)) return v.cause.dv;
   return undefined;
 }
 
-/** Number of provisions each issue of the act changed, newest first. */
-export function issueCounts(act: Act): { dv: DvIssue; change: string; count: number }[] {
-  return [...act.timeline].reverse().map((e) => ({ dv: e.dv, change: e.change, count: changesInIssue(act, e.dv)?.changes.length ?? 0 }));
+/** The article a changed provision is in: „чл. 5, ал. 2“ → „чл. 5“, „§ 1, т. 3 от ДР“ → „§ 1 от ДР“. */
+export function articleOf(unit: Pick<Unit, "label">): string {
+  const [first, ...rest] = unit.label.split(", ");
+  const zone = rest.length ? / от (?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР)$/u.exec(unit.label)?.[0] : undefined;
+  return `${first}${zone ?? ""}`;
+}
+
+/** The slug of that article: the anchor its first change answers to. */
+export function articleSlug(unit: Pick<Unit, "slug" | "path">): string {
+  const at = unit.path.findLastIndex((s) => s.t === "art" || s.t === "sec" || s.t === "annex");
+  return at < 0 ? unit.slug : unit.slug.split("/").slice(0, unit.slug.split("/").length - (unit.path.length - 1 - at)).join("/");
+}
+
+/** A changed provision with those under it that were written, or struck out, together with it. */
+export type Gathered<C> = C & { /** The change is to the whole of an article that has no words of its own. */ whole?: Pick<Unit, "slug" | "label" | "path">; under: C[] };
+
+/**
+ * A new article reads as one text, not as eighteen: what is new under a new provision is gathered
+ * with it, and what is repealed under a repealed one. `isNew` says whether the article itself is.
+ */
+export function gather<C extends { unit: Pick<Unit, "slug" | "label" | "path">; kind: ChangeKind; by?: unknown; from?: string }>(act: Act, changes: C[], isNew: (article: Unit, c: C) => boolean): Gathered<C>[] {
+  const units = new Map(act.units.map((u) => [u.slug, u]));
+  const out: Gathered<C>[] = [];
+  for (const c of changes) {
+    const last = out.at(-1);
+    const head = (last?.whole ?? last?.unit)?.slug;
+    if (last && (c.kind === "inserted" || c.kind === "repealed") && c.kind === last.kind && c.unit.slug.startsWith(`${head}/`) && c.from === last.from && JSON.stringify(c.by) === JSON.stringify(last.by)) {
+      last.under.push(c);
+      continue;
+    }
+    const root = c.kind === "inserted" ? units.get(articleSlug(c.unit)) : undefined;
+    out.push({ ...c, ...(root && root.slug !== c.unit.slug && isNew(root, c) ? { whole: { slug: root.slug, label: root.label, path: root.path } } : {}), under: [] });
+  }
+  return out;
 }
 
 export interface RangeChange extends Omit<UnitChange, "by" | "from"> {
@@ -107,10 +231,9 @@ function display(t: string | undefined): string | undefined {
  * Every provision whose text or status differs between two days (#44), with a word-level diff of
  * the text on `from` against the text on `to` and the ДВ issues that changed it in between.
  */
-export function changesBetween(act: Act, from: string, to: string): RangeChange[] {
+export function changesBetween(act: Act, from: string, to: string, compare = true): RangeChange[] {
   const out: RangeChange[] = [];
-  for (const u of act.units) {
-    if (u.path.length === 0) continue;
+  for (const u of inOrder(act)) {
     const a = versionAt(u, from);
     const b = versionAt(u, to);
     if (a === b) continue;
@@ -134,18 +257,23 @@ export function changesBetween(act: Act, from: string, to: string): RangeChange[
       kind,
       ...(before ? { before } : {}),
       ...(after ? { after } : {}),
-      diff: wordDiff(before ?? "", after ?? ""),
+      diff: compare ? wordDiff(before ?? "", after ?? "") : [],
       by,
     });
   }
   return out;
 }
 
-/** The two days to compare, oldest first; defaults to the year before the data's date. */
-export function rangeOf(ot: string | undefined, to: string | undefined, asOf: string): [string, string] {
-  const end = isIsoDate(to) ? to : asOf;
+/**
+ * The two days to compare, oldest first; defaults to the year before the data's date. Both are
+ * kept within the days we know the act on (`knownFrom` to `asOf`): outside them every provision
+ * would read as new, or as unchanged.
+ */
+export function rangeOf(ot: string | undefined, to: string | undefined, asOf: string, knownFrom?: string): [string, string] {
+  const known = (d: string) => (d > asOf ? asOf : knownFrom && d < knownFrom ? knownFrom : d);
+  const end = isIsoDate(to) ? known(to) : asOf;
   // 29 February has no day a year before; take the 28th.
   const yearBefore = `${Number(end.slice(0, 4)) - 1}${end.slice(4).replace(/^-02-29$/, "-02-28")}`;
-  const start = isIsoDate(ot) ? ot : yearBefore;
+  const start = known(isIsoDate(ot) ? ot : yearBefore);
   return start <= end ? [start, end] : [end, start];
 }

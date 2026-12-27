@@ -2,14 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { STATIC_SEO, cardImage, pageMeta, staticPageMeta } from "@/lib/meta";
+import bg from "@/messages/bg.json";
+import { SITE_HOST, SITE_NAME, STATIC_SEO, cardImage, pageMeta, staticPageMeta } from "@/lib/meta";
 import { PLACES, places } from "@/lib/nav";
+
+describe("the site's name", () => {
+  it("is the one in the bar, in titles, og:site_name and share cards; the address stays the address", () => {
+    expect(SITE_NAME).toBe("Кой го написа?");
+    expect(bg.ui.nav.brand).toBe(SITE_NAME);
+    expect(pageMeta({ title: "Т", description: "О", path: "/danni" }).openGraph).toMatchObject({ siteName: SITE_NAME });
+    expect(SITE_HOST).toBe("koigonapisa.bg");
+  });
+});
 
 describe("every page shares its own card (docs/DESIGN.md „Shareability“)", () => {
   it("sets og: and twitter: from the page, in Bulgarian", () => {
     const m = pageMeta({ title: "Актове", description: "Всички актове.", path: "/aktove" });
-    expect(m.openGraph).toMatchObject({ title: "Актове · koigonapisa.bg", description: "Всички актове.", url: "/aktove", locale: "bg_BG" });
-    expect(m.twitter).toMatchObject({ card: "summary_large_image", title: "Актове · koigonapisa.bg", description: "Всички актове." });
+    expect(m.openGraph).toMatchObject({ title: "Актове · Кой го написа?", description: "Всички актове.", url: "/aktove", locale: "bg_BG" });
+    expect(m.twitter).toMatchObject({ card: "summary_large_image", title: "Актове · Кой го написа?", description: "Всички актове." });
     expect(m.alternates?.canonical).toBe("/aktove");
   });
 
@@ -17,7 +27,7 @@ describe("every page shares its own card (docs/DESIGN.md „Shareability“)", (
     const site = pageMeta({ title: "Т", description: "О", path: "/danni" });
     expect(site.openGraph?.images).toEqual([expect.objectContaining({ url: "/bg/opengraph-image", width: 1200, height: 630 })]);
     expect(site.twitter?.images).toEqual([expect.objectContaining({ url: "/bg/twitter-image" })]);
-    const act = pageMeta({ title: "Т", description: "О", path: "/akt/zzd/tekst", image: cardImage("/akt/zzd") });
+    const act = pageMeta({ title: "Т", description: "О", path: "/akt/zzd/izmenenia", image: cardImage("/akt/zzd") });
     expect(act.openGraph?.images).toEqual([expect.objectContaining({ url: "/bg/akt/zzd/opengraph-image" })]);
   });
 
@@ -35,7 +45,7 @@ describe("every page shares its own card (docs/DESIGN.md „Shareability“)", (
 
 describe("navigation", () => {
   it("puts „За юристи“ in the bar after „Проверка“", () => {
-    expect(PLACES.every((p) => p.enabled !== false)).toBe(true);
-    expect(places((p) => Boolean(p.primary)).map((p) => p.href)).toEqual(["/aktove", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni"]);
+    expect(PLACES.filter((p) => p.enabled === false).map((p) => p.href)).toEqual([]);
+    expect(places((p) => Boolean(p.primary)).map((p) => p.href)).toEqual(["/aktove", "/problemi", "/proveri", "/za-yuristi"]);
   });
 });

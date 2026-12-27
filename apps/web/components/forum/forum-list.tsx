@@ -2,57 +2,60 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getTranslations } from "next-intl/server";
-import { Container } from "@/components/marks";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
+import { PageHead, Rows, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { Pagination, TabLinks } from "@/components/ui/navigation";
+import { EmptyState } from "@/components/ui/states";
 import { FORUM_LIMITS, front, newest } from "@/lib/forum";
 import { forumIndex, me, renderTime } from "@/lib/forum-store";
+import { hrefWith, paginate } from "@/lib/list-query";
 import { ThreadLine } from "./forum-ui";
 
-/** „Водещи“ (time-decayed score) or „Нови“, 30 a page, `?str=` pages. */
-export async function ForumList({ mode, page, error }: { mode: "top" | "new"; page: number; error?: string }) {
+/** „Най-обсъждани“ (time-decayed score) or, with `?podredba=novi`, „Нови“; 30 a page, `?str=` pages. */
+export async function ForumList({ mode, page: asked, error }: { mode: "top" | "new"; page: number; error?: string }) {
   const t = await getTranslations("forum");
   const now = await renderTime();
   const index = await forumIndex();
   const who = await me();
-  const all = mode === "top" ? front(index.threads, now) : newest(index.threads);
-  const per = FORUM_LIMITS.perPage;
-  const items = all.slice((page - 1) * per, page * per);
-  const base = mode === "top" ? "/forum" : "/forum/novi";
-  const back = page > 1 ? `${base}?str=${page}` : base;
-  const tab = (href: string, label: string, on: boolean) => (
-    <Link href={href} aria-current={on ? "page" : undefined} className={on ? "font-medium text-text-primary" : "text-text-secondary hover:text-text-primary"}>
-      {label}
-    </Link>
-  );
+  const paged = paginate(mode === "top" ? front(index.threads, now) : newest(index.threads), asked, FORUM_LIMITS.perPage);
+  const sort = mode === "new" ? "novi" : undefined;
+  const href = (page: number) => hrefWith("/forum", {}, { podredba: sort, str: page });
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-        <h1 className="t-title tracking-tight">{t("title")}</h1>
-        <nav className="flex gap-4 text-[14px]" aria-label={t("title")}>
-          {tab("/forum", t("top"), mode === "top")}
-          {tab("/forum/novi", t("new"), mode === "new")}
-          {who ? tab("/forum/novo", t("submit"), false) : null}
-        </nav>
+    <Wrap className="pb-16">
+      <PageHead title={t("title")} deck={t("lede")}>
+        {who ? <ButtonLink variant="primary" href="/forum/novo">{t("submit")}</ButtonLink> : <SignInLine />}
+      </PageHead>
+      {error && t.has(`errors.${error}`) ? <div className="mt-5"><ErrorState inline title={t(`errors.${error}` as "errors.invalid")} /></div> : null}
+      <div className="mt-6">
+        <TabLinks
+          label={t("sort")}
+          current={mode}
+          items={[
+            { key: "top", href: "/forum", label: t("top") },
+            { key: "new", href: "/forum?podredba=novi", label: t("new") },
+          ]}
+        />
       </div>
-      {error && t.has(`errors.${error}`) ? <p role="alert" className="mt-3 text-[14px]">{t(`errors.${error}` as "errors.invalid")}</p> : null}
-      {!who ? (
-        <p className="mt-2 text-[13px] text-text-secondary">
-          {t("signIn")} <a href="#profil" className="mc-link">{t("signInLink")}</a>
-        </p>
-      ) : null}
-      {items.length ? (
-        <ol className="mt-6 max-w-3xl">
-          {items.map((th, i) => (
-            <ThreadLine key={th.id} t={th} rank={(page - 1) * per + i + 1} now={now} back={back} signedIn={Boolean(who)} />
-          ))}
-        </ol>
+      {paged.rows.length ? (
+        <>
+          <Rows ordered tight testId="results">
+            {paged.rows.map((th) => (
+              <ThreadLine key={th.id} t={th} now={now} back={href(paged.page)} signedIn={Boolean(who)} />
+            ))}
+          </Rows>
+          <Pagination paged={paged} href={href} />
+        </>
       ) : (
-        <p className="mt-8 text-text-secondary">{t("empty")}</p>
+        <div className="mt-6"><EmptyState title={t("empty")} /></div>
       )}
-      <div className="mt-6 flex gap-5 text-[14px]">
-        {page > 1 ? <Link href={page === 2 ? base : `${base}?str=${page - 1}`} className="mc-link">{t("prev")}</Link> : null}
-        {all.length > page * per ? <Link href={`${base}?str=${page + 1}`} className="mc-link">{t("next")}</Link> : null}
-      </div>
-    </Container>
+    </Wrap>
   );
+}
+
+/** Signed out: how to take part. */
+export async function SignInLine() {
+  const t = await getTranslations("forum");
+  return <p className="text-ink-2">{t("signIn")} <TextLink look="action" href="#profil">{t("signInLink")}</TextLink></p>;
 }

@@ -3,16 +3,25 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Container, JsonLd, TierMark } from "@/components/marks";
+import { LeadProblem } from "@/components/home/lead-problem";
+import { MoreProblems } from "@/components/home/more-problems";
+import { JsonLd } from "@/components/json-ld";
 import { HomeSearch } from "@/components/search/home-search";
-import { Link } from "@/i18n/navigation";
-import { actHeadline, indexHeadline } from "@/lib/buckets";
-import { brokenAge } from "@/lib/broken-age";
-import { automaticActs, curatedFindings, getIndex, latestBreaks } from "@/lib/data";
-import { formatDate, formatDv } from "@/lib/format";
+import { EntryTile } from "@/components/ui/card";
+import { Figure, Figures } from "@/components/ui/figure";
+import { Columns, PageHead, Section, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { RefMap } from "@/components/ui/ref-map";
+import { Explained } from "@/components/ui/term";
+import { indexHeadline } from "@/lib/buckets";
+import { curatedFindings, findReference, getAct, getIndex } from "@/lib/data";
+import { formatDate } from "@/lib/format";
 import { websiteLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/meta";
-import type { Lang } from "@/lib/trust";
+import { places } from "@/lib/nav";
+import { problemView } from "@/lib/problem";
+import { pickLead, pickMore } from "@/lib/striking";
+import { curatedMap } from "@/lib/ui/ref-map-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -22,164 +31,68 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const head = indexHeadline(index);
   return {
     ...pageMeta({ title: m("tagline"), description: t("description", { defects: head.defects, acts: index.totals.acts }), path: "/" }),
-    title: { absolute: `${m("title")} · ${m("tagline")}` },
+    title: { absolute: m("title") },
   };
 }
 
 /**
- * The home page (docs/DESIGN.md „Pages“): the headline figure as the one line, the search, the real
- * figures (curated acts only), then the most affected acts and the latest problems. No hero.
+ * The home page (docs/DESIGN.md „Pages“): what the site is in one line, the search, the three questions
+ * people come with, the four figures; under them one problem shown whole, a few more, and the map.
+ * Prerendered: it reads the export once, at build time.
  */
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const lang = locale as Lang;
   const t = await getTranslations("home");
-  const ta = await getTranslations("acts");
-  const tt = await getTranslations("tier");
-  const tk = await getTranslations("kind");
   const ts = await getTranslations("search");
   const index = getIndex();
-  const auto = automaticActs();
-  const top = index.acts
-    .filter((a) => !auto.has(a.slug))
-    .sort((a, b) => b.health.findings.probable - a.health.findings.probable || actHeadline(b).signals - actHeadline(a).signals)
-    .slice(0, 5);
-  const breaks = latestBreaks(5);
+  const { totals } = index;
   const head = indexHeadline(index);
-  const age = brokenAge(curatedFindings(), index.asOf);
-  const num = (n: number) => n.toLocaleString("bg-BG");
-  const years = (n: number) => t("facts.yearsValue", { years: n.toLocaleString("bg-BG", { maximumFractionDigits: 1 }) });
-
-  // Every figure here is over the curated acts only (index.totals); the count of problems and acts is the h1.
-  const figures: [string, string, string?][] = [
-    [num(index.totals.references), t("facts.references")],
-    ...(age
-      ? ([
-          [years(age.median), t("facts.median")],
-          [num(age.overTen), t("facts.overTen")],
-        ] as [string, string][])
-      : []),
-  ];
-
-  const site = websiteLd();
+  const acts = new Map(index.acts.map((a) => [a.slug, a]));
+  const findings = curatedFindings();
+  const lead = pickLead(findings, (f) => problemView(f, findReference(f.reference), getAct(f.src.act), getAct(f.tgt.act)));
+  const more = pickMore(findings, acts, lead?.finding);
+  const map = curatedMap();
+  // the list of all problems, once its page is there (lib/nav.ts); until then the list by committee
+  const all = places((p) => p.key === "problems")[0]?.href ?? "/komisii";
 
   return (
-    <Container className="pt-6 pb-16 md:pt-10">
-      <JsonLd data={site} />
-      <h1 className="t-title max-w-3xl text-balance md:text-[24px] md:leading-[32px]">
-        {t("figure", { count: head.defects })} <span className="text-text-tertiary">{t("figureActs", { count: index.totals.acts })}</span>
-      </h1>
+    <Wrap>
+      <JsonLd data={websiteLd()} />
+      <PageHead title={t("title")} deck={<Explained text={t("deck")} />}>
+        <HomeSearch label={ts("title")} placeholder={t("searchPlaceholder")} submit={ts("submit")} />
+      </PageHead>
 
-      <HomeSearch label={ts("title")} placeholder={t("searchPlaceholder")} submit={ts("submit")} />
+      <nav aria-label={t("start")} className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <EntryTile href="/proveri/np" icon="doc" title={t("fine")}>{t("fineDo")}</EntryTile>
+        <EntryTile href="/proveri" icon="quote" title={t("cite")}>{t("citeDo")}</EntryTile>
+        <EntryTile href="/aktove" icon="clock" title={t("then")}>{t("thenDo")}</EntryTile>
+      </nav>
 
-      <dl className="mt-8 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-3">
-        {figures.map(([v, l, href], i) => (
-          <div key={l} className={`flex flex-col-reverse justify-end bg-surface p-4 ${i === 0 && figures.length % 2 ? "col-span-2 lg:col-span-1" : ""}`}>
-            <dt className="mt-1.5 t-label text-text-secondary">{l}</dt>
-            <dd className="t-figure-lg">
-              {href ? <Link href={href} className="hover:underline decoration-1 underline-offset-4">{v}</Link> : v}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-2 t-meta text-text-tertiary">
-        {t("asOf", { date: formatDate(index.asOf, lang) })} · <Link href="/metodologia" className="mc-link">{t("ctaMethod")}</Link>
+      <Figures className="mt-7">
+        {totals.proven ? <Figure value={totals.proven} tone="dead" href={`${all}?problemi=yurist`}>{t("confirmed", { count: totals.proven })}</Figure> : null}
+        <Figure value={totals.probable} tone="dead" href={`${all}?problemi=veroyatno`}>{t("probable", { count: totals.probable })}</Figure>
+        <Figure value={head.signals} href={`${all}?problemi=za-proverka`}>{t("check")}</Figure>
+        <Figure value={totals.references} href="#karta">{t("references", { count: totals.references })}</Figure>
+        <Figure value={totals.acts} href="/aktove?vid=kurirani">{t("acts", { count: totals.acts })}</Figure>
+      </Figures>
+      <p className="mt-3 flex flex-wrap gap-x-4 text-small text-ink-2">
+        <span>{t("asOf", { date: formatDate(index.asOf, "bg") })}</span>
+        <TextLink href="/metodologia">{t("ctaMethod")}</TextLink>
       </p>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[3fr_2fr]">
-        <section aria-labelledby="lb-h" className="min-w-0">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="lb-h" className="t-heading">{t("leaderboard")}</h2>
-            <Link href="/aktove" className="t-label text-text-secondary hover:text-text-primary">{t("leaderboardAll")} →</Link>
-          </div>
-          <div className="mt-2 overflow-x-auto">
-            <table className="ui-table min-w-[420px]">
-              <thead>
-                <tr>
-                  <th scope="col">{ta("act")}</th>
-                  <th scope="col" className="!text-right">{ta("references")}</th>
-                  {index.totals.proven ? <th scope="col" className="!text-right">{tt("proven")}</th> : null}
-                  <th scope="col" className="!text-right">{tt("probable")}</th>
-                  <th scope="col" className="!text-right">{tt("signal")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {top.map((a) => (
-                  <tr key={a.slug}>
-                    <td>
-                      <Link href={`/akt/${a.slug}`} className="hover:underline">
-                        <span className="font-medium">{a.short}</span> <span className="hidden text-text-secondary sm:inline">{a.title}</span>
-                      </Link>
-                    </td>
-                    <td className="num">{num(a.health.references)}</td>
-                    {index.totals.proven ? <td className={`num ${a.health.findings.proven ? "" : "zero"}`}>{a.health.findings.proven}</td> : null}
-                    <td className={`num ${a.health.findings.probable ? "" : "zero"}`}>{a.health.findings.probable}</td>
-                    <td className={`num ${actHeadline(a).signals ? "" : "zero"}`}>{actHeadline(a).signals}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+      {lead ? (
+        <Columns className="mt-10">
+          <LeadProblem finding={lead.finding} view={lead.view} acts={acts} />
+          {more.length ? <MoreProblems findings={more} acts={acts} all={all} /> : null}
+        </Columns>
+      ) : null}
 
-        <section aria-labelledby="lt-h" className="min-w-0">
-          <h2 id="lt-h" className="t-heading">{t("latest")}</h2>
-          <ol className="mt-2 divide-y divide-border-faint border-t border-border">
-            {breaks.map((f) => (
-              <li key={f.id} className="py-2.5">
-                <Link href={`/nahodka/${f.id}`} className="t-body hover:underline">
-                  {f.src.label} → {f.tgt.label}
-                </Link>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <TierMark tier={f.tier} label={tt(f.tier)} />
-                  <span className="t-meta text-text-secondary">{tk(f.kind)}</span>
-                  <span className="ml-auto font-mono text-[11.5px] tabular text-text-tertiary">
-                    {f.brokenSince?.cause?.dv ? formatDv(f.brokenSince.cause.dv, lang) : formatDate(f.brokenSince!.date, lang)}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
-
-      <section aria-labelledby="tools-h" className="mt-12">
-        <h2 id="tools-h" className="sr-only">{t("tools")}</h2>
-        <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
-          {(
-            [
-              ["/proveri", t("tool.check")],
-              ["/proveri/np", t("tool.decree")],
-              ["/danni", t("tool.data")],
-            ] as const
-          ).map(([href, title]) => (
-            <Link key={href} href={href} className="group block bg-surface p-4 hover:bg-surface-muted">
-              <p className="t-body font-medium">{title} <span className="text-text-tertiary transition-transform group-hover:translate-x-0.5">→</span></p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* The film (apps/film, rendered by .github/workflows/render-film.yml). Not autoplay. */}
-      <section aria-labelledby="film-h" className="mt-12 max-w-4xl">
-        <h2 id="film-h" className="t-heading">{t("film.title")}</h2>
-        <div className="relative mt-3 aspect-video overflow-hidden rounded-lg border border-border bg-[#050505]">
-          <video
-            src="/film/film.mp4"
-            poster="/film/film-poster.jpg"
-            width={1920}
-            height={1080}
-            controls
-            playsInline
-            preload="none"
-            aria-label={t("film.label")}
-            className="block h-full w-full"
-          >
-            <track kind="captions" src="/film/film.bg.vtt" srcLang="bg" label={t("film.captions")} />
-          </video>
-        </div>
-      </section>
-    </Container>
+      {map.length ? (
+        <Section id="karta" title={t("map")}>
+          <RefMap acts={map} />
+        </Section>
+      ) : null}
+    </Wrap>
   );
 }

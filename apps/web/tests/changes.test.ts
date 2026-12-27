@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { changesBetween, changesInIssue, issueCounts, issueKey, parseIssueKey, rangeOf } from "@/lib/legal/changes";
+import type { Act } from "@murtvi/schema";
+import { amenderOf, articleSlug, bareAmender, changesBetween, changesInIssue, gather, issueKey, issueStats, parseIssueKey, rangeOf } from "@/lib/legal/changes";
 import { tokens, wordDiff } from "@/lib/legal/diff";
 import { demoDataset } from "./helpers";
 
@@ -41,9 +42,11 @@ describe("changes per ДВ issue", () => {
 
   it("every issue of every demo act lists the provisions its versions name", () => {
     for (const act of ds.acts) {
-      for (const row of issueCounts(act)) {
+      for (const row of issueStats(act)) {
         const c = changesInIssue(act, row.dv);
-        expect(c?.changes.length).toBe(row.count);
+        expect(c?.changes.length).toBe(row.total);
+        expect(Object.values(row.kinds).reduce((a, b) => a + b, 0)).toBe(row.total);
+        for (const k of ["inserted", "amended", "repealed", "voided", "other"] as const) expect(c?.changes.filter((x) => x.kind === k).length, k).toBe(row.kinds[k]);
         for (const ch of c?.changes ?? []) {
           const u = act.units.find((x) => x.slug === ch.unit.slug)!;
           expect(u.versions.some((v) => v.cause.dv?.year === row.dv.year && v.cause.dv.number === row.dv.number)).toBe(true);
@@ -53,11 +56,29 @@ describe("changes per ДВ issue", () => {
     }
   });
 
+  it("lists an issue once when several laws in it changed the act", () => {
+    const zpp = ds.acts.find((a) => a.summary.slug === "zpp")!;
+    const e = zpp.timeline.at(-1)!;
+    const twice = { ...zpp, timeline: [...zpp.timeline, { ...e, change: "Изменен с ЗИД на друг закон: 2 приложени промени" }, e] };
+    const rows = issueStats(twice);
+    expect(rows).toHaveLength(issueStats(zpp).length);
+    expect(new Set(rows.map((r) => issueKey(r.dv))).size).toBe(rows.length);
+    expect(rows.at(-1)!.by).toContain("ЗИД на друг закон");
+    expect(rows.at(-1)!.by).not.toContain("ЗИД на друг закон: 2 приложени промени");
+  });
+
   it("a repeal is reported with the text it removed", () => {
     const zpp = ds.acts.find((a) => a.summary.slug === "zpp")!;
-    const all = issueCounts(zpp).flatMap((r) => changesInIssue(zpp, r.dv)!.changes);
+    const all = issueStats(zpp).flatMap((r) => changesInIssue(zpp, r.dv)!.changes);
     const repeal = all.find((c) => c.kind === "repealed" && c.unit.slug === "chl-7");
     expect(repeal?.before).toBeTruthy();
+  });
+
+  it("names the amending law without the pipeline's count", () => {
+    expect(amenderOf("Изменен с ЗИД на ЗНИ: 3 приложени промени")).toBe("ЗИД на ЗНИ");
+    expect(amenderOf("Изменен с Решение № 3 на КС: 1 приложени промени")).toBe("Решение № 3 на КС");
+    expect(amenderOf("Обнародван")).toBeUndefined();
+    expect(bareAmender("§ 6 от ЗИД на ЗМед (ДВ, бр. 11 от 2023 г.)")).toBe("§ 6 от ЗИД на ЗМед");
   });
 
   it("an unknown issue gives null", () => {
@@ -104,5 +125,27 @@ describe("rangeOf", () => {
     expect(rangeOf(undefined, undefined, "2026-06-01")).toEqual(["2025-06-01", "2026-06-01"]);
     expect(rangeOf("nonsense", "2026-02-01", "2026-06-01")).toEqual(["2025-02-01", "2026-02-01"]);
     expect(rangeOf(undefined, "2024-02-29", "2026-06-01")).toEqual(["2023-02-28", "2024-02-29"]);
+  });
+
+  it("stays within the days the act is known on", () => {
+    expect(rangeOf("2025-01-01", "2030-01-01", "2026-06-01")).toEqual(["2025-01-01", "2026-06-01"]);
+    expect(rangeOf("1960-01-01", "2024-05-01", "2026-06-01", "2021-06-02")).toEqual(["2021-06-02", "2024-05-01"]);
+    expect(rangeOf("1960-01-01", "1970-01-01", "2026-06-01", "2021-06-02")).toEqual(["2021-06-02", "2021-06-02"]);
+  });
+});
+
+describe("gather", () => {
+  const seg = (t: string, n: number) => ({ t, n, s: 0 });
+  const unit = (slug: string, path: ReturnType<typeof seg>[], from: string) => ({ slug, label: slug, path, versions: [{ span: { from } }] });
+  const units = [unit("chl-5", [seg("art", 5)], "2020-01-01"), unit("chl-5/al-1", [seg("art", 5), seg("para", 1)], "2020-01-01"), unit("chl-5/al-1/t-1", [seg("art", 5), seg("para", 1), seg("item", 1)], "2020-01-01"), unit("chl-6", [seg("art", 6)], "2000-01-01"), unit("chl-6/al-2", [seg("art", 6), seg("para", 2)], "2020-01-01")];
+  const act = { units } as unknown as Act;
+  const change = (slug: string) => ({ unit: units.find((u) => u.slug === slug)! as unknown as Act["units"][number], kind: "inserted" as const, by: "§ 1" });
+  it("makes a new article one entry, and leaves a new алинея of an old one to itself", () => {
+    const got = gather(act, [change("chl-5/al-1"), change("chl-5/al-1/t-1"), change("chl-6/al-2")], (a) => a.versions[0]!.span.from >= "2020-01-01");
+    expect(got.map((g) => [(g.whole ?? g.unit).slug, g.under.length])).toEqual([["chl-5", 1], ["chl-6/al-2", 0]]);
+  });
+  it("knows the article of a provision", () => {
+    expect(articleSlug(units[2] as never)).toBe("chl-5");
+    expect(articleSlug({ slug: "dr/par-1/t-3", path: [seg("sec", 1), seg("item", 3)] as never })).toBe("dr/par-1");
   });
 });

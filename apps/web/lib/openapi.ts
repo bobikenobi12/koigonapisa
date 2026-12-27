@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { MAX_DECREE_CHARS } from "./legal/decree";
+
 /** OpenAPI 3.1 description of the static JSON API. Schemas are $refs into the export contract. */
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
@@ -60,6 +62,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             { name: "defekt", in: "query", schema: { type: "string" }, description: "Kind of problem" },
             { name: "ot", in: "query", schema: { type: "integer" }, description: "Broke in or after this year" },
             { name: "do", in: "query", schema: { type: "integer" }, description: "Broke in or before this year" },
+            { name: "podredba", in: "query", schema: { enum: ["stari", "novi", "akt"], default: "stari" }, description: "Order: oldest break first, newest break first, by act" },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 500, default: 100 } },
             { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
           ],
@@ -108,12 +111,12 @@ export function openApi(siteUrl: string, demo: boolean) {
       "/api/v1/check": {
         get: {
           operationId: "checkCitation",
-          summary: "Check one citation on one day („Провери препратка“)",
+          summary: "Check one citation on one day („Проверка на препратка“)",
           description:
-            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', never a verdict. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
+            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' and a day after the data's (`asOf`) 'after-data', never a verdict. When the provision is in force, `text` is its own text and `parts` the text of the parts under it; `problems` lists the published problems on that day in its article or § (`own`: in the checked text itself), each with its tier and the id of its finding: the provision is still in force. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
           parameters: [
             { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 300 }, example: "чл. 45, ал. 2 от ЗЗД" },
-            { name: "date", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Default: today in Sofia" },
+            { name: "date", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Default: today in Sofia, or the data's day (`asOf`) when today is after it" },
           ],
           responses: {
             "200": json(
@@ -126,7 +129,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                     type: "object",
                     required: ["type"],
                     properties: {
-                      type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "verdict"] },
+                      type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "after-data", "verdict"] },
                       verdict: { enum: ["ok", "act-repealed", "dangling", "repealed", "ks-voided", "pending", "absent", "ambiguous"] },
                       tier: schema("Tier"),
                     },
@@ -143,9 +146,9 @@ export function openApi(siteUrl: string, demo: boolean) {
       "/api/v1/check-decree": {
         post: {
           operationId: "checkDecree",
-          summary: "Check every citation in a penalty decree („Провери наказателно постановление“)",
+          summary: "Check every citation in a penalty decree („Проверка на наказателно постановление“)",
           description:
-            "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Acts outside the corpus are 'uncovered'. The text is neither logged nor stored; send it in the body, never in a URL.",
+            "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Each result carries `problems` as in /api/v1/check. Acts outside the corpus are 'uncovered'. The text is neither logged nor stored; send it in the body, never in a URL.",
           requestBody: {
             required: true,
             content: {
@@ -153,7 +156,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                 schema: {
                   type: "object",
                   required: ["text"],
-                  properties: { text: { type: "string", maxLength: 20000 }, date: { type: "string", format: "date", description: "Violation date; default: read from the text" } },
+                  properties: { text: { type: "string", maxLength: MAX_DECREE_CHARS }, date: { type: "string", format: "date", description: "Violation date; default: read from the text" } },
                 },
               },
             },
@@ -190,13 +193,19 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "search",
           summary: "The site's search engine: citation jump, acts, problems and full text",
           description:
-            "One query, four groups (docs/SEARCH.md). `jump`: the provision a citation names, typed in any order or spelling („чл. 189з ЗДвП“, „189з здвп“, „ЗДвП 189з ал. 2“, „§ 5 ПЗР ЗППЦК“, „chl 45 zzd“); `exact` is false when the act lacks that provision and the jump goes to the closest one above it. `acts`: by abbreviation, title or nickname, with typos and in Latin letters. `findings`: the problems of the cited provision or act, or whose explanation has the words. `hits`: BM25 over the stemmed text of every version of every provision; `marks` are [start, end) offsets of the matched words in `snippet`; `historic` marks hits whose words occur only in a version not in force on the dataset date. `understood` is the query transliterated from Latin letters, `suggestion` a spelling that finds more, `within` the act a query was limited to when it starts or ends with its abbreviation. Groups other than `hits` come with the first page only.",
+            "One query, four groups (docs/SEARCH.md). `jump`: the provision a citation names, typed in any order or spelling („чл. 189з ЗДвП“, „189з здвп“, „ЗДвП 189з ал. 2“, „§ 5 ПЗР ЗППЦК“, „chl 45 zzd“); `exact` is false when the act lacks that provision and the jump goes to the closest one above it. `acts`: by abbreviation, title or nickname, with typos and in Latin letters. `findings`: the problems of the cited provision or act, or whose explanation has the words. `hits`: BM25 over the stemmed text of every version of every provision; `marks` are [start, end) offsets of the matched words in `snippet`; `historic` marks hits whose words occur only in a version not in force on the dataset date. `understood` is the query transliterated from Latin letters, `suggestion` a spelling that finds more, `within` the act a query was limited to when it starts or ends with its abbreviation. `day` is a day the query names („здвп към 2015“) and is in the links; `issue` the issue of Държавен вестник it names, with the acts it changed; `layout` says it was typed on another keyboard layout and `understood` is what was meant; `outside` lists acts asked for that the corpus does not have; `also` the law's words searched besides a standard or professional one („заплата“, „цесия“); a hit found only by them has the phrase in `via` and comes after every hit that says what was typed, and `alsoHits` has the best of them when the first hits all say it. Words in quotes are searched word for word, ИЛИ or OR (or |) takes either, НЕ or NOT or a minus leaves a word out. „към 1.1.2015“ beside words, or `den`, searches the texts in force on that day; `later` lists the acts among the matches whose texts here start after it. A historic hit links to the day its words were in force. Groups other than `hits` come with the first page only.",
           parameters: [
-            { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 200 }, example: "189з здвп" },
+            { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 200 }, example: "189з здвп", description: "Longer queries are cut at 200 characters." },
             { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
             { name: "offset", in: "query", required: false, schema: { type: "integer", minimum: 0 } },
-            { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Instead of offset: (page − 1) × limit." },
+            { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 1 }, description: "Instead of offset: (page − 1) × limit. A page past the last one is the last one; the answer says which in `page`." },
             { name: "mode", in: "query", required: false, schema: { type: "string", enum: ["instant"] }, description: "Search as you type: complete the last word, five hits by default." },
+            { name: "act", in: "query", required: false, schema: { type: "array", items: { type: "string" } }, description: "Hits only in these acts (slugs; repeat or separate with commas)." },
+            { name: "kind", in: "query", required: false, schema: { type: "array", items: schema("ActKind") }, description: "Hits only in acts of these kinds." },
+            { name: "status", in: "query", required: false, schema: { type: "string", enum: ["in-force", "historic"] }, description: "Hits only among provisions in force on the dataset date, or only among those that are not." },
+            { name: "den", in: "query", required: false, schema: schema("Date"), description: "Search the texts in force on this day." },
+            { name: "problems", in: "query", required: false, schema: { type: "string", enum: ["1"] }, description: "Hits only in articles with a problem in them or pointing at them." },
+            { name: "group", in: "query", required: false, schema: { type: "string", enum: ["article"] }, description: "One hit per article, its best provision; `more` counts its other matches. `total` then counts articles." },
           ],
           responses: {
             "200": json(
@@ -206,7 +215,20 @@ export function openApi(siteUrl: string, demo: boolean) {
                 properties: {
                   query: { type: "string" },
                   understood: { type: "string" },
-                  top: { type: "string", enum: ["jump", "act"] },
+                  layout: { type: "boolean" },
+                  day: schema("Date"),
+                  issue: { type: "object", required: ["year", "number", "acts"], properties: { year: { type: "integer" }, number: { type: "integer" }, date: schema("Date"), acts: { type: "array", items: { type: "object", properties: { slug: { type: "string" }, short: { type: "string" }, title: { type: "string" }, change: { type: "string" }, url: { type: "string" } } } } } },
+                  outside: { type: "array", items: { type: "object", properties: { short: { type: "string" }, title: { type: "string" }, reason: { type: "string", enum: ["held-back", "not-covered"] } } } },
+                  also: { type: "array", items: { type: "string" } },
+                  alsoHits: { type: "array", description: "At most three hits, like those of `hits`, each with `via`.", items: { type: "object" } },
+                  later: { type: "array", items: { type: "object", properties: { act: { type: "string" }, short: { type: "string" }, from: schema("Date") } } },
+                  inActs: { type: "array", description: "The acts with most hits, for a filter.", items: { type: "object", properties: { act: { type: "string" }, short: { type: "string" }, count: { type: "integer" } } } },
+                  findingsTotal: { type: "integer", description: "All the problems there are, when `findings` is a selection." },
+                  limit: { type: "integer" },
+                  offset: { type: "integer" },
+                  page: { type: "integer" },
+                  pages: { type: "integer" },
+                  top: { type: "string", enum: ["jump", "act", "issue", "finding"] },
                   jump: { type: "object", properties: { act: { type: "string" }, slug: { type: "string" }, label: { type: "string" }, exact: { type: "boolean" }, url: { type: "string" } } },
                   within: { type: "object" },
                   acts: { type: "array", items: { type: "object" } },
@@ -215,7 +237,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                   total: { type: "integer" },
                   partial: { type: "boolean" },
                   suggestion: { type: "string" },
-                  hits: { type: "array", items: { type: "object", properties: { act: { type: "string" }, slug: { type: "string" }, label: { type: "string" }, snippet: { type: "string" }, marks: { type: "array", items: { type: "array", items: { type: "integer" } } }, historic: { type: "boolean" }, url: { type: "string" } } } },
+                  hits: { type: "array", items: { type: "object", properties: { act: { type: "string" }, slug: { type: "string" }, label: { type: "string" }, snippet: { type: "string" }, part: { type: "string", description: "„ал. 2“: `snippet` is of this part, because the article itself has only a heading." }, marks: { type: "array", items: { type: "array", items: { type: "integer" } } }, historic: { type: "boolean" }, day: schema("Date"), status: { type: "string", description: "Its status on the dataset date, when it is not in force." }, trail: { type: "array", items: { type: "object", properties: { slug: { type: "string" }, label: { type: "string" }, heading: { type: "string" } } }, description: "What the provision is under, the act's parts first." }, more: { type: "integer" }, via: { type: "string", description: "The law's phrase that found it, when it does not say what was typed." }, problems: { type: "integer", description: "Problems in its article or pointing at it." }, url: { type: "string" } } } },
                 },
               },
               "Search result",
@@ -232,7 +254,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             { name: "since", in: "query", schema: { type: "string", format: "date" } },
             { name: "lang", in: "query", schema: { enum: ["bg", "en"], default: "bg" } },
             { name: "format", in: "query", schema: { enum: ["md", "json"], default: "md" } },
-            { name: "committee", in: "query", schema: { type: "string" }, description: "Committee id (parliament.bg): only the acts it leads" },
+            { name: "committee", in: "query", schema: { type: "string" }, description: "Committee id (parliament.bg): only the acts it leads, with every problem in them (the cap of 500 entries cuts only old ДВ issues)" },
             { name: "committees", in: "query", schema: { type: "string" }, allowEmptyValue: true, description: "Present: answer the committee list instead ({assembly, committees: {id: {name, url, assembly, current}}, acts: {slug: id}})" },
           ],
           responses: {

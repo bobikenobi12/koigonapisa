@@ -3,7 +3,6 @@
 
 import type { ActSummary } from "@murtvi/schema";
 import { actHeadline } from "./buckets";
-import type { Lang } from "./trust";
 
 export type ActCol =
   | "act"
@@ -57,17 +56,6 @@ export function sortActs(rows: ActSummary[], col: ActCol, dir: 1 | -1): ActSumma
     const c = typeof x === "string" && typeof y === "string" ? x.localeCompare(y, "bg") : x < y ? -1 : x > y ? 1 : 0;
     return c * dir || a.short.localeCompare(b.short, "bg");
   });
-}
-
-/** Matches the abbreviation or the title (either language), case-insensitive. */
-export function filterActs(rows: ActSummary[], q: string, lang: Lang): ActSummary[] {
-  const needle = q.trim().toLocaleLowerCase("bg");
-  if (!needle) return rows;
-  return rows.filter((a) =>
-    [a.short, a.title, lang === "en" ? a.titleEn : undefined, a.slug]
-      .filter(Boolean)
-      .some((s) => s!.toLocaleLowerCase("bg").includes(needle)),
-  );
 }
 
 export function totals(rows: ActSummary[]) {

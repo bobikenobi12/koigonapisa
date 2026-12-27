@@ -11,7 +11,7 @@ const jar = new Map<string, string>();
 let n = 0;
 vi.mock("server-only", () => ({}));
 const registry: Record<string, { revoked?: boolean }> = {};
-vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: registry }));
+vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: registry, VERDICTS: [] }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (k: string) => (jar.has(k) ? { value: jar.get(k)! } : undefined),
@@ -290,7 +290,7 @@ describe("accounts: the lawyer link comes only from a КЕП sign-in", () => {
     const second = new FakeAuthenticator();
     const c = await challenge("add");
     expect((await (await A()).registerPasskey("add", second.create({ challenge: c, origin: ORIGIN, rpId: RP }))).ok).toBe(true);
-    expect(await removePasskey(second.get({ challenge: "x", origin: ORIGIN, rpId: RP }).id)).toBe(true);
+    expect(await removePasskey(second.get({ challenge: "x", origin: ORIGIN, rpId: RP }).id)).toEqual({ ok: true });
     expect(await lawyerNow(await accountSession())).toBeTruthy(); // this session goes on
     jar.set("kn_session", other);
     expect(await lawyerNow(await accountSession())).toBeUndefined();
@@ -304,12 +304,37 @@ describe("accounts: the lawyer link comes only from a КЕП sign-in", () => {
     expect(s.a).not.toBe(account);
   });
 
-  it("a passkey can be removed", async () => {
+  it("a passkey can be removed, but never the only way in", async () => {
     const { auth, account } = await signUp();
-    const { removePasskey } = await A();
+    const { removePasskey, registerPasskey } = await A();
+    const keys = () => JSON.parse(readFileSync(path.join(dir, "accounts", `${account}.json`), "utf8")).passkeys.map((p: { id: string }) => p.id);
+    const first = auth.get({ challenge: "x", origin: ORIGIN, rpId: RP }).id;
+    expect(await removePasskey(first)).toEqual({ ok: false, reason: "last-passkey" });
+    // confirming changes nothing for someone with no КЕП: they would be locked out for good
+    expect(await removePasskey(first, true)).toEqual({ ok: false, reason: "last-passkey" });
+    expect(keys()).toEqual([first]);
+    const second = new FakeAuthenticator();
+    await registerPasskey("add", second.create({ challenge: await challenge("add"), origin: ORIGIN, rpId: RP }));
+    expect(await removePasskey(first)).toEqual({ ok: true });
+    expect(await removePasskey(first)).toEqual({ ok: false, reason: "unknown" });
+    expect(keys()).toHaveLength(1);
+    jar.clear();
+    expect(await removePasskey(first)).toEqual({ ok: false, reason: "signed-out" });
+  });
+
+  it("a lawyer may remove the last passkey after confirming it: the КЕП still finds the account", async () => {
+    const { auth, account } = await signUp();
+    const { signInLawyer, removePasskey, accountOfHolder } = await A();
+    await signInLawyer({ id: "L-1515151515", route: "advocate", holder: "H-1515151515151515" }, SECRET, account);
     const id = auth.get({ challenge: "x", origin: ORIGIN, rpId: RP }).id;
-    expect(await removePasskey(id)).toBe(true);
-    expect(JSON.parse(readFileSync(path.join(dir, "accounts", `${account}.json`), "utf8")).passkeys).toHaveLength(0);
+    expect(await removePasskey(id)).toEqual({ ok: false, reason: "confirm-last" });
+    expect(await removePasskey(id, true)).toEqual({ ok: true });
+    expect((await accountOfHolder("H-1515151515151515"))?.id).toBe(account);
+    // a КЕП without a personal number finds nobody: no way back, so no
+    jar.clear();
+    const other = await signUp();
+    await signInLawyer({ id: "L-1616161616", route: "advocate" }, SECRET, other.account);
+    expect(await removePasskey(other.auth.get({ challenge: "x", origin: ORIGIN, rpId: RP }).id, true)).toEqual({ ok: false, reason: "last-passkey" });
   });
 
   it("no account yet: one is made for the КЕП holder", async () => {
@@ -336,7 +361,8 @@ describe("accounts: the lawyer link comes only from a КЕП sign-in", () => {
 
   it("nothing in the store holds an email or a name", () => {
     const all = readdirSync(path.join(dir, "accounts")).map((f) => readFileSync(path.join(dir, "accounts", f), "utf8")).join("\n");
-    expect(all).not.toMatch(/@|email|name/i);
+    // a random key may spell „name“ now and then
+    expect(all.replace(/"publicKey": "[^"]*"|"id": "[\w-]{43}"/g, "")).not.toMatch(/@|email|name/i);
   });
 });
 
@@ -363,5 +389,59 @@ describe("the passkey route", () => {
     const cred = new FakeAuthenticator().create({ challenge: options.challenge, origin: ORIGIN, rpId: RP });
     const done = await (await post({ step: "create", kind: "create", credential: cred })).json();
     expect(done.ok).toBe(true);
+  });
+});
+
+describe("the profile route", () => {
+  const post = async (body: unknown) => {
+    const { POST } = await import("@/app/api/account/route");
+    return POST(new Request(`${ORIGIN}/api/account`, { method: "POST", body: JSON.stringify(body), headers: { origin: ORIGIN, "content-type": "application/json" } }));
+  };
+  const get = async () => (await import("@/app/api/account/route")).GET();
+  /** The store answers nothing while `run` runs. */
+  const storeDown = async <T,>(run: () => Promise<T>): Promise<T> => {
+    const { store } = await import("@/lib/store");
+    const spy = vi.spyOn(store()!, "get").mockRejectedValue(new Error("store: GitHub 503"));
+    try {
+      return await run();
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it("the store down: 503, never „signed out“", async () => {
+    await signUp();
+    const res = await storeDown(get);
+    expect(res.status).toBe(503);
+    expect(await res.json()).not.toHaveProperty("signedIn");
+    expect((await (await get()).json()).signedIn).toBe(true);
+  });
+
+  it("deletion says ok only when it is done", async () => {
+    expect((await post({ op: "delete", confirm: true })).status).toBe(401);
+    const { account } = await signUp();
+    const failed = await storeDown(() => post({ op: "delete", confirm: true }));
+    expect(failed.status).toBe(502);
+    expect((await failed.json()).ok).toBe(false);
+    expect(existsSync(path.join(dir, "accounts", `${account}.json`))).toBe(true);
+    expect((await (await get()).json()).signedIn).toBe(true);
+    const cookie = jar.get("kn_session")!;
+    expect(await (await post({ op: "delete", confirm: true })).json()).toMatchObject({ ok: true, view: { signedIn: false } });
+    expect(existsSync(path.join(dir, "accounts", `${account}.json`))).toBe(false);
+    // another device (or a reply that was lost): the account is gone, so nobody is signed in
+    jar.set("kn_session", cookie);
+    expect((await (await get()).json()).signedIn).toBe(false);
+    expect(jar.has("kn_session")).toBe(false);
+  });
+
+  it("removing the last passkey: 409 with the reason; signed out: 401", async () => {
+    const { auth } = await signUp();
+    const id = auth.get({ challenge: "x", origin: ORIGIN, rpId: RP }).id;
+    const res = await post({ op: "drop-passkey", id });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ ok: false, reason: "last-passkey", view: { signedIn: true } });
+    jar.clear();
+    expect((await post({ op: "drop-passkey", id })).status).toBe(401);
+    expect((await post({ op: "name", name: "Анна" })).status).toBe(401);
   });
 });

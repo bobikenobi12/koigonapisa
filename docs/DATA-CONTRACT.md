@@ -26,7 +26,8 @@ The normative definitions are machine-readable, and this document follows them:
   the recipe) or `automatic` (generated, unchecked, findings capped at probable). **Headline counts
   are over curated acts only** (`index.totals`); automatic acts are counted in `totalsAutomatic`
   and must be labelled wherever they appear. On 19.12.2026: **49** curated acts, **62 545**
-  references, **190** „Вероятно“, 106 „За проверка“, 0 „Потвърдено от юрист“. The index lists 378
+  references, **190** „Вероятно“, 106 „За проверка“ (`signal`; each range once they are **56**, `signalRanges`,
+  the number the site shows), 0 „Потвърдено от юрист“. The index lists 378
   acts in all.
 - **Tiers.** Every finding has exactly one tier, and the tier is shown with it every time.
 
@@ -194,6 +195,8 @@ Two separate things. Neither is private.
 Accounts, passkeys, lawyer sessions, КЕП certificates, register numbers and forum identities are
 private. They are not in the export, the API or MCP. `/api/account`, `/api/account/passkey` and
 `/api/lawyer/*` serve the site's own forms and are not part of this contract (no CORS).
+The same holds for `/api/inspect` (the panel beside a citation) and `/api/versii` (two texts of a
+provision compared): their form follows the page and may change any day.
 
 ### ДВ issue (`DvIssue`) and act timeline
 
@@ -210,12 +213,31 @@ one issue is `/akt/<slug>/izmenenia/<year>-<number>`. Changes between two days a
 ### Day (point in time)
 
 Every act and provision can be viewed on any day: `/akt/<slug>?den=YYYY-MM-DD`,
-`/akt/<slug>/<unit…>?den=…`, `/akt/<slug>/tekst?den=…` (full text). Internally this is the cached
+`/akt/<slug>/<unit…>?den=…`, and a part of a long act's text at
+`/akt/<slug>?den=…&chast=N` (`chast=vsichki` for all of it; `/akt/<slug>/tekst` answers 308). Internally this is the cached
 route `/akt/<slug>/den/<day>/…`, which redirects to the public `?den=` URL. MCP: `date` on
 `get_act`, `get_provision`, `resolve_citation`, `list_findings`, `validate_citations`. API:
 `/api/v1/check?date=`. The Markdown twin of a provision takes `?den=` as well. A finding is active
 on a day per `findingActiveAt` (lib/legal/timeline.ts). Seeded acts are known only from
 `knownFrom(act)`: before that day, answers are `before-seed`/`unchecked`, never a verdict.
+
+**What can be said about a day** (`lib/legal/day-scope.ts`, `dayKnowledge`). Problems are judged on
+one day, `asOf`:
+
+- `as-of`: the judged day;
+- `past`: today's problems wound back. A problem already fixed before `asOf` is not in the data, so
+  an empty list on a past day does not mean there was none, and the pages and MCP
+  (`findingsNote`) say so;
+- `before-coverage` (before `knownFrom`), `before-act` (before the act's first provision took
+  effect) and `after-data` (after `asOf`): no text and no list of problems is shown, only the reason
+  and the nearest known day.
+
+Changed in December 2026: a day after `asOf` used to be answered like `asOf` itself. Now
+`/api/v1/check` answers `after-data`; MCP `get_act`, `get_provision` and `resolve_citation` answer
+`status: "unknown"` with `reason` (`after-data` or `before-coverage`), `nearestKnownDay` and `note`,
+without text or findings; `list_findings` answers an `error` for a day after `asOf` and leaves out
+acts not yet known on the day. Without a date, a check runs on today or on `asOf`, whichever is
+earlier.
 
 ### Committee
 
@@ -223,7 +245,8 @@ The lead committee of the National Assembly for an act, from parliament.bg
 (`data/registry/committees.json`). `/api/v1/digest?committees` →
 `{assembly: "52-ро Народно събрание", committees: {<id>: {name, url, assembly, current}}, acts:
 {<slug>: {committee: <id>, evidence: string[]}}}`. In lists: `committee` on act items and the
-`komisia=<id>` filter. Page: `/komisii`.
+`komisia=<id>` filter. Page: `/komisii`. A committee's digest (`digest?committee=<id>`) holds every
+problem of its acts; the cap of 500 entries cuts only the oldest ДВ issues.
 
 ### Coverage
 
@@ -237,20 +260,34 @@ page also reads each act's consolidation summary (`getConsolidation`: `seed`, `b
 ### Check results
 
 `/api/v1/check?q=<citation>&date=` and the „Провери“ page return `result.type` ∈ `empty unparsed
-bad-date no-act uncovered ambiguous before-seed verdict`. A `verdict` carries `verdict` (`ok
+bad-date no-act uncovered ambiguous before-seed after-data verdict`. A `verdict` carries `verdict` (`ok
 act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `check.verdict.*`),
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
 that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `uncovered` means the act
-is outside the corpus: nothing is claimed. `POST /api/v1/check-decree {text, date?}` applies this
+is outside the corpus: nothing is claimed. `after-data` (`{date, asOf, act, label, href}`) means
+the day is after the data's: nothing is claimed either. `POST /api/v1/check-decree {text, date?}` applies this
 to every citation in a penalty decree: `result {type: decree, date, dateSource, dates, links:
-[{citation, count, result, later}]}`. The text is never logged or stored.
+[{citation, count, result, later}]}`. The text is at most 20,000
+characters, as in the form and MCP `check_decree`; a longer one is a 413 (until December 2026 text
+of up to 40,000 was cut to the first 20,000). The text is never logged or stored.
 
 ### Search results
 
 `/api/v1/search?q=&limit=&offset=|page=&mode=instant` (docs/SEARCH.md): `jump` (a citation →
 `{act, slug, label, exact, url}`), `acts`, `findings` (first page only), `hits` (`{act, short,
-slug, label, snippet, marks: [[start, end]], historic, url}`), `total`, `understood`,
+slug, label, snippet, marks: [[start, end]], historic, day?, url}`;
+a `historic` hit's `url` opens the provision on `day`, when its words were in force), `total`, `understood`,
 `suggestion`, `within`. Every item has an absolute `url`.
+
+Optional parameters: `act`, `kind` (each may repeat, or commas), `status=in-force|historic`,
+`problems=1`, `group=article`. Added fields: `page`, `pages`, `day`, `issue {year, number, date, acts}`,
+`layout`, `outside [{short, title, reason: held-back|not-covered}]`, `also`, `inActs [{act, short,
+count}]`, `findingsTotal`; on a hit `day`, `status`, `trail [{slug, label, heading}]`, `more`,
+`problems`, `via` (the law's phrase that found it, when it does not say what was typed); on a provision
+`status`. `alsoHits` (at most three hits with `via`, when the first hits all say what was typed) and
+`later [{act, short, from}]` (with a day: acts whose texts here start after it). `den=YYYY-MM-DD`
+searches the texts in force on that day. `top` may also be `issue` or `finding`. The `url` of a historic
+hit, and of everything when the query names a day, carries `?den=`.
 
 ## Public surfaces
 
@@ -295,7 +332,7 @@ as text. An answer with `error` (unknown act, unreadable path …) has `isError:
 | `get_provision` | `act` (slug or abbreviation), `path` (slug or „чл. 5, ал. 1“), `date?` | `{exact, act, actTitle, actShort, provision, slug, date, status, text, versionSpan, references, findings, findingsCitingThis, url}` |
 | `resolve_citation` | `text`, `date?` | `{input, date, parsed, resolved, exact?, leadsTo, reason?, …provision fields}` |
 | `check_decree` | `text`, `date?` | `{result}` as `/api/v1/check-decree` |
-| `validate_citations` | `text`, `date?` | `{date, citations: [{citation, flag: ok\|invented\|repealed\|act-repealed\|ks-voided\|pending\|absent\|uncovered\|unchecked, theorem?, url}], problems, note}` |
+| `validate_citations` | `text`, `date?` | `{date, citations: [{citation, flag: ok\|invented\|repealed\|act-repealed\|ks-voided\|pending\|absent\|uncovered\|unchecked, reason?, theorem?, url}], problems, note}` |
 | `list_findings` | `act?`, `tier?`, `kind?`, `curated?`, `date?`, `limit?` (≤ 200), `offset?` | `{date, total, offset, limit, findings}`. Pass `curated: true` to match the headline totals |
 | `get_finding` | `id` | `{finding}` (full: with `proof`, `anchors`, `brokenSinceCause`, `reference`) |
 
@@ -309,13 +346,13 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/` | Home |
 | `/akt/<slug>` | Act (`?den=` for a day) |
 | `/akt/<slug>/<unit…>` | Provision, e.g. `/akt/zdvp/chl-189z`, `/akt/zzd/chl-45/al-2` (`?den=`) |
-| `/akt/<slug>/tekst` | Full text (`?den=`) |
+| `/akt/<slug>/tekst` | 308 to `/akt/<slug>`, which holds the text (`?chast=`) |
 | `/akt/<slug>/izmenenia`, `/akt/<slug>/izmenenia/<year>-<number>`, `/akt/<slug>/izmenenia/mezhdu?ot=&do=` | ДВ timeline, one issue, changes between two days |
 | `/nahodka/<id>` | Finding (the permalink in every API answer) |
 | `/aktove` | Acts with the list filters |
 | `/tarsene?q=` | Search |
 | `/proveri?q=&den=`, `/proveri/np` | Check a citation, check a penalty decree |
-| `/komisii`, `/pokritie`, `/pregled`, `/popravki`, `/metodologia`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
+| `/komisii`, `/pokritie`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
 | `*.md`, `/api/v1/*`, `/mcp`, `/llms*.txt`, `/feed*.xml` | Machine surfaces above |
 
 English pages were removed. `/en/...` answers 308 to the Bulgarian URL (`lib/single-locale.ts`).
@@ -330,22 +367,22 @@ each page's data.
 | --- | --- | --- |
 | `/` | `getIndex()` totals, curated findings by age (`latestBreaks`, `broken-age`, `buckets`) | `index.json`; `findings?vid=kurirani` |
 | `/aktove` | `getIndex().acts`, filters (`list-query`, `act-facets`), sort columns (`leaderboard`) | `/api/v1/acts` (same filters and `podredba`) |
-| `/akt/<slug>` | `getAct`/`getActLight`, `findingsForUnit`, committee, consolidation, day (`?den`) | `acts/<slug>.json`; MCP `get_act`; `/akt/<slug>.md` |
+| `/akt/<slug>` | `getAct`/`getActLight`, `findingsForUnit`, committee, consolidation, day (`?den`), the text by parts (`?chast`, `reader-html`) | `acts/<slug>.json`; MCP `get_act`; `/akt/<slug>.md` |
 | `/akt/<slug>/<unit…>` | `getUnit`, `childUnits`, references, `findingsForUnit`, findings citing it, version on the day | `acts/<slug>.json` (units, references); MCP `get_provision`; `.md?den=` |
-| `/akt/<slug>/tekst` | `getAct` units and versions on the day (`reader-html`) | `acts/<slug>.json` |
 | `/akt/<slug>/izmenenia[/<issue>\|/mezhdu]` | `getAct` timeline, versions by cause (`legal/changes`) | `acts/<slug>.json` (`timeline`, `versions[].cause.dv`) |
 | `/nahodka/<id>` | `getFinding`, `getAct` (source and target text), `lawyer-dossier` (target history), `opinionsFor`, range siblings, trust sentence | `findings/<id>.json`; MCP `get_finding`; `/nahodka/<id>.md` |
+| `/problemi` | `getActsLight` findings (`lib/problem-list`, shared with the API), a range once, curated acts by default | `/api/v1/findings` with the same parameters |
 | `/tarsene` | `searchEverything` | `/api/v1/search` |
 | `/proveri` | `getDataset`, `checkCitation` | `/api/v1/check`; MCP `resolve_citation` |
 | `/proveri/np`, `/proveri/np/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
 | `/komisii` | `getActsLight`, `committees` | `/api/v1/digest?committees`; `acts?komisia=` |
 | `/pokritie` | `getActsLight`, `getConsolidation`, `index.heldBack`, `totals` (`lib/coverage`) | `index.json`; `acts?izvor=` (`source`) |
-| `/pregled` | `getAllFindings`, `review-queue`, `opinionsFor` | `findings` list; `findings/<id>.json` (`opinions`) |
-| `/popravki` | `data/registry/corrections.json` (`lib/corrections`) | none: the file in the repository and the data release |
-| `/metodologia`, `/danni` | `getIndex()` totals | `index.json` |
-| `/za-proekta`, `/podkrepa[/blagodarim]` | static, `lib/support` | none |
+| `/metodologia` | one real problem as the example (`lib/method`), deliberate references, `data/registry/corrections.json` (`lib/corrections`) | `findings?vid=kurirani`; `acts/<slug>.json` (`deliberate`); the corrections: the file in the repository and the data release |
+| `/danni` | `getIndex()` totals and coverage, `data/export.json`, `lib/rate-limit` | `index.json` |
+| `/rechnik` | `lib/glossary/terms.json` | none: the file in the repository |
+| `/za-proekta`, `/podkrepa[/blagodarim\|/sprete]` | static, `lib/support`, `lib/donate-cancel` | none |
 | `/za-yuristi`, `/za-yuristi/vhod`, `/za-yuristi/odobri`, `/za-yuristi/proverka/<id>` | lawyer sign-in and review (private: `lib/lawyer*`, `accounts`); the public part is `getAllFindings`/`getFinding` | none (private) |
-| `/forum`, `/forum/novi`, `/forum/novo`, `/forum/t/<id>`, `/forum/problem/<id>` | forum store (accounts), `getFinding` for the problem thread | none (private, `NEXT_PUBLIC_FORUM`) |
+| `/forum`, `/forum/novo`, `/forum/t/<id>`, `/forum/problem/<id>` | forum store (accounts), `getFinding` for the problem thread | none (private, `NEXT_PUBLIC_FORUM`) |
 | `/opengraph-image` and per-page images | totals, act and finding summaries | none |
 
 ## Changing the contract

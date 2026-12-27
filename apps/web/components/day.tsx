@@ -44,7 +44,9 @@ export function useDay(): DayState & { setDay: (day: string) => void } {
   const state = useContext(DayContext);
   const router = useRouter();
   const setDay = useCallback(
-    (day: string) => {
+    (chosen: string) => {
+      // the data ends on asOf: stops for changes that take effect later lead there
+      const day = state.asOf && chosen > state.asOf ? state.asOf : chosen;
       const url = new URL(window.location.href);
       url.searchParams.delete("day");
       if (day === state.asOf) url.searchParams.delete("den");

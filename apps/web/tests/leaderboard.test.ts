@@ -4,18 +4,11 @@
 import { indexHeadline } from "@/lib/buckets";
 import { describe, expect, it } from "vitest";
 import { getIndex } from "@/lib/data";
-import { actColumns, filterActs, sortActs, totals } from "@/lib/leaderboard";
+import { actColumns, sortActs, totals } from "@/lib/leaderboard";
 
 const acts = getIndex().acts;
 
 describe("act table", () => {
-  it("filters by abbreviation or title, case-insensitive", () => {
-    expect(filterActs(acts, "гпк", "bg").map((a) => a.slug)).toContain("gpk");
-    expect(filterActs(acts, "процесуален", "bg").length).toBeGreaterThan(1);
-    expect(filterActs(acts, "  ", "bg")).toHaveLength(acts.length);
-    expect(filterActs(acts, "няма такъв акт", "bg")).toHaveLength(0);
-  });
-
   it("sorts every column both ways, ties by abbreviation", () => {
     for (const col of actColumns(acts)) {
       const up = sortActs(acts, col, 1).map((a) => a.slug);

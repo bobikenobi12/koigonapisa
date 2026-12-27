@@ -5,7 +5,8 @@
 # problem (docs/SEO.md). Never on a laptop. On a pull request that touches the site it builds the
 # head and measures localhost; by hand it can measure a deployed site instead:
 #   gh workflow run lighthouse.yml -f url=https://koigonapisa.bg
-# The step summary has the scores, LCP, CLS and TBT; the JSON reports are the artifact.
+# Each page is measured three times and the run with the middle performance score counts: the simulated
+# LCP now and then has one outlier. The step summary has the scores, LCP, CLS and TBT; the JSON reports are the artifact.
 # A noindex server (staging, SITE_NOINDEX=1) loses the SEO score's „is crawlable“ audit by design.
 name: lighthouse
 on:
@@ -23,11 +24,11 @@ concurrency:
   group: lighthouse-${{ github.ref }}
   cancel-in-progress: true
 env:
-  PAGES: "/ /akt/zsv /nahodka/zsv-chl-201-al-2--r1 /akt/zsv/chl-201 /aktove /danni"
+  PAGES: "/ /akt/zpfi /akt/zsv /nahodka/zsv-chl-201-al-2--r1 /akt/zsv/chl-201 /aktove /danni"
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         if: ${{ !inputs.url }}
@@ -62,7 +63,19 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           for p in $PAGES; do
             f="lighthouse/$(echo "$p" | tr '/' '_' | sed 's/^_//;s/^$/home/').json"
-            npx -y lighthouse "$BASE$p" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$f" || continue
+            rm -rf /tmp/runs && mkdir /tmp/runs
+            for i in 1 2 3; do
+              npx -y lighthouse "$BASE$p" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="/tmp/runs/$i.json" || rm -f "/tmp/runs/$i.json"
+            done
+            node -e '
+              const fs = require("fs"), dir = "/tmp/runs";
+              const runs = fs.readdirSync(dir).map((n) => ({ n, r: JSON.parse(fs.readFileSync(`${dir}/${n}`, "utf8")) }))
+                .map(({ n, r }) => ({ n, score: r.categories.performance.score ?? 0, lcp: r.audits["largest-contentful-paint"].numericValue ?? Infinity }))
+                .sort((a, b) => a.score - b.score || b.lcp - a.lcp);
+              if (!runs.length) process.exit(1);
+              console.error(`${process.argv[2]} performance: ${runs.map((x) => Math.round(x.score * 100)).join(", ")}`);
+              fs.copyFileSync(`${dir}/${runs[Math.floor((runs.length - 1) / 2)].n}`, process.argv[1]);
+            ' "$f" "$p" || continue
             node -e '
               const r = require(process.argv[1]); const c = r.categories, a = r.audits;
               const s = (k) => Math.round(c[k].score * 100);

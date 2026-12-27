@@ -1,3 +1,7 @@
 
 # benchmark: frozen export and per-model raw answers
 bench/.frozen/
+
+# browser tests: results, screenshots, the run's example data; the baseline is a release asset
+e2e/.out/
+e2e/baseline/

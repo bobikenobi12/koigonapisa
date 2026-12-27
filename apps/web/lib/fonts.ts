@@ -1,36 +1,46 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
- * The brand faces, with Cyrillic. @alethialabs/brand ships latin-only files, so a Bulgarian UI
- * loads Geist and Geist Mono here with the cyrillic subsets, under the very CSS variables the
- * brand tokens read (--font-geist-sans, --font-geist-mono). Space Grotesk has no Cyrillic at
- * all; it is loaded only for the Latin "Alethia Labs" lockup (--font-space-grotesk).
- *
- * `subsets` is what gets preloaded; the other ranges stay declared and load only when a page uses
- * them. Bulgarian needs only basic Cyrillic, so cyrillic-ext is not preloaded: four font files
- * compete with the first paint, not six (docs/SEO.md „Performance“).
+ * The faces of the site, from our own address (assets/fonts/README.md: sources, licences, names).
+ * All have Bulgarian Cyrillic; its letter shapes switch on through `locl` under lang="bg". The two
+ * that draw the first screen are preloaded (117 KB together); the other two load where used.
  */
-const geistSans = Geist({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-geist-sans",
+const serif = localFont({
+  src: "../assets/fonts/vestnik-serif.woff2",
+  weight: "400 700",
+  variable: "--face-serif",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-geist-mono",
+const sans = localFont({
+  src: "../assets/fonts/sofia-sans.woff2",
+  weight: "400 700",
+  variable: "--face-sans",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
+const mono = localFont({
+  src: "../assets/fonts/vestnik-mono.woff2",
+  weight: "400",
+  variable: "--face-mono",
   display: "swap",
   preload: false,
+  adjustFontFallback: false,
 });
 
-export const fontVariables = `${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable}`;
+/** Only the letters of the partner's lockup in the footer. */
+const lockup = localFont({
+  src: "../assets/fonts/space-grotesk-lockup.woff2",
+  weight: "600",
+  variable: "--face-lockup",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+});
+
+export const fontVariables = `${serif.variable} ${sans.variable} ${mono.variable} ${lockup.variable}`;

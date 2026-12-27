@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import bg from "@/messages/bg.json";
 import {
   CLASSIFICATIONS,
+  REASONS,
   REGISTRY_MARKER,
   ROUTES,
   VERDICT_MARKER,
@@ -22,6 +23,7 @@ import {
   firstInvalid,
   parseLawyerForm,
   registryIssue,
+  standingOf,
   verdictIssue,
   versionAt,
   type Decision,
@@ -116,8 +118,8 @@ describe("the form", () => {
   const verdict = { finding: "zpp-chl-6--r1", verdict: "confirm" };
 
   it("takes a signed-in lawyer's answer without identity", () => {
-    const r = parseLawyerForm(form({ ...verdict, classification: "obsolete-harmless", note: " бележка " }), false);
-    expect(r.ok && r.verdict).toEqual({ finding: "zpp-chl-6--r1", verdict: "confirm", classification: "obsolete-harmless", note: "бележка", conflict: false });
+    const r = parseLawyerForm(form({ ...verdict, note: " бележка " }), false);
+    expect(r.ok && r.verdict).toEqual({ finding: "zpp-chl-6--r1", verdict: "confirm", note: "бележка", conflict: false });
   });
 
   it("asks a new lawyer who they are, with consent", () => {
@@ -145,9 +147,11 @@ describe("the form", () => {
     for (const route of ["magistrate", "academic"])
       expect(parseLawyerForm(form({ ...verdict, ...id, route }), true)).toMatchObject({ ok: false, errors: { email: "too_small" } });
     expect(parseLawyerForm(form({ ...verdict, ...id, route: "academic", email: "a@example.bg" }), true).ok).toBe(true);
-    expect(emailNeeded("kep", "advocate")).toBe(false);
-    expect(emailNeeded("kep", "magistrate")).toBe(true);
-    expect(emailNeeded("card", "advocate")).toBe(false);
+    expect(emailNeeded("advocate")).toBe(false);
+    expect(emailNeeded("magistrate")).toBe(true);
+    // not before a register is chosen: the field would appear, be demanded, and vanish
+    expect(emailNeeded(undefined)).toBe(false);
+    expect(emailNeeded("")).toBe(false);
   });
 
   it("focuses the first refused field in the order of the form, not of the errors", () => {
@@ -155,7 +159,7 @@ describe("the form", () => {
     const r = parseLawyerForm(form({ finding: verdict.finding, how: "kep" }), true);
     expect(r.ok).toBe(false);
     const errors = r.ok ? {} : r.errors;
-    expect(Object.keys(errors).sort()).toEqual(["consent", "email", "name", "number", "route", "verdict"]);
+    expect(Object.keys(errors).sort()).toEqual(["consent", "name", "number", "route", "verdict"]);
     expect(firstInvalid(errors)).toBe("verdict");
     expect(firstInvalid({ consent: "invalid_value", name: "too_small" })).toBe("name");
     // the owner's case: everything filled but the consent box
@@ -163,9 +167,9 @@ describe("the form", () => {
     expect(firstInvalid({})).toBeUndefined();
   });
 
-  it("rejects an unknown answer, classification or route", () => {
+  it("rejects an unknown answer, reason or route", () => {
     expect(parseLawyerForm(form({ ...verdict, verdict: "maybe" }), false).ok).toBe(false);
-    expect(parseLawyerForm(form({ ...verdict, classification: "nonsense" }), false).ok).toBe(false);
+    expect(parseLawyerForm(form({ ...verdict, verdict: "dispute", reason: "nonsense" }), false).ok).toBe(false);
     const bad = parseLawyerForm(form({ ...verdict, name: "Ан", route: "judge", number: "<x>", email: "nope", consent: "on" }), true);
     expect(bad.ok ? [] : Object.keys(bad.errors).sort()).toEqual(["email", "name", "number", "route"]);
   });
@@ -235,13 +239,48 @@ describe("public issues", () => {
   });
 });
 
+describe("„Препратката работи“ and what the record keeps of it", () => {
+  const read = (o: Record<string, string>) => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries({ finding: "zpp-chl-6--r1", ...o })) f.set(k, v);
+    return parseLawyerForm(f, false);
+  };
+
+  it("every reason is one of the readings the public record already has", () => {
+    for (const reason of REASONS) {
+      const r = read({ verdict: "dispute", reason, note: "защото" });
+      expect(r.ok && r.verdict.verdict).toBe("dispute");
+      expect(CLASSIFICATIONS).toContain(r.ok && r.verdict.classification);
+      expect(r.ok && Object.keys(r.verdict).sort()).toEqual(["classification", "conflict", "finding", "note", "verdict"]);
+    }
+    expect(read({ verdict: "dispute", reason: "in-force" })).toMatchObject({ verdict: { classification: "other", note: "Разпоредбата е в сила." } });
+    expect(read({ verdict: "dispute", reason: "other-act", note: "Виж ЗЗД." })).toMatchObject({ verdict: { classification: "reading-error", note: "Препратката е към друг акт. Виж ЗЗД." } });
+  });
+
+  it("needs a reason, and words for „Друго“; the other two answers need nothing", () => {
+    expect(read({ verdict: "dispute" })).toMatchObject({ ok: false, errors: { reason: "too_small" } });
+    expect(read({ verdict: "dispute", reason: "other" })).toMatchObject({ ok: false, errors: { note: "too_small" } });
+    for (const verdict of ["confirm", "unclear"]) expect(read({ verdict })).toMatchObject({ ok: true, verdict: { verdict, conflict: false } });
+  });
+
+  it("a reason left from a changed mind is not filed with the new answer", () => {
+    const r = read({ verdict: "confirm", reason: "reading" });
+    expect(r.ok && r.verdict.classification).toBeUndefined();
+  });
+
+  it("says what the problem still needs", () => {
+    const d = (o: Partial<Decision>): Decision => ({ status: "open", confirm: [], dispute: [], unclear: [], counted: [], ...o });
+    expect([d({}), d({ confirm: ["L-a"] }), d({ status: "confirmed", confirm: ["L-a", "L-b"] }), d({ status: "contested" }), d({ status: "disputed" })].map(standingOf)).toEqual(["none", "one-left", "enough", "third", "disputed"]);
+  });
+});
+
 describe("the queue", () => {
   const f = (id: string, act: string, year: string, extra: Partial<Finding> = {}) =>
     ({ id, act, tier: "probable", asOf: "2026-12-19", brokenSince: { date: `${year}-01-01` }, ...extra }) as unknown as Finding;
   const open: Decision = { status: "open", confirm: [], dispute: [], unclear: [], counted: [] };
   const dec = (over: Record<string, Partial<Decision>>) => (id: string) => ({ ...open, ...over[id] });
 
-  it("puts disputes, then one-short, then curated, oldest, most-cited first; leaves out the settled", () => {
+  it("puts curated acts first; within them disputes, then one-short, oldest, most-cited; leaves out the settled", () => {
     const all = [
       f("auto-old", "auto", "1999"),
       f("cur-new", "big", "2020"),
@@ -257,7 +296,7 @@ describe("the queue", () => {
       dec({ one: { confirm: ["L-a"] }, fight: { status: "contested", confirm: ["L-a"], dispute: ["L-b"] }, done: { status: "confirmed" } }),
       { automatic: new Set(["auto"]), citedBy: citedByAct([{ act: "big", inDegree: 9 }, { act: "small", inDegree: 1 }, { act: "big", inDegree: 1 }]) },
     );
-    expect(q.map((x) => x.finding.id)).toEqual(["fight", "one", "cur-old-big", "cur-old-small", "cur-new", "auto-old"]);
+    expect(q.map((x) => x.finding.id)).toEqual(["cur-old-big", "cur-old-small", "cur-new", "fight", "one", "auto-old"]);
   });
 });
 
@@ -276,7 +315,7 @@ describe("messages", () => {
 
   it("name Борислав Борисов as the data controller, with only the privacy@ address", () => {
     const privacy = (bg.lawyers.privacy as string[]).join("\n");
-    expect(privacy).toContain("Администратор на данните е Борислав Борисов");
+    expect(privacy).toContain("Администратор на личните данни е Борислав Борисов");
     expect(privacy).toContain("privacy@koigonapisa.bg");
     expect(privacy).not.toMatch(/Alethia/);
     const emails = privacy.match(/[\w.+-]+@[\w.-]+\.\w+/g) ?? [];

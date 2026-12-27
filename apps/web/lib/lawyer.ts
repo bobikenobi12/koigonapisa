@@ -23,7 +23,7 @@ export const KEP_MAX_BYTES = 5 * 1024 * 1024;
 export const ROUTES = ["advocate", "magistrate", "notary", "academic"] as const;
 export type Route = (typeof ROUTES)[number];
 
-/** вярно / невярно / не мога да преценя. */
+/** „Препратката не работи“ / „Препратката работи“ / „Не мога да преценя“: whether the site's claim holds. */
 export const LAWYER_VERDICTS = ["confirm", "dispute", "unclear"] as const;
 export type LawyerVerdict = (typeof LAWYER_VERDICTS)[number];
 
@@ -38,6 +38,27 @@ export const CLASSIFICATIONS = [
   "other",
 ] as const;
 export type Classification = (typeof CLASSIFICATIONS)[number];
+
+/** „Къде е грешката ни?“: the quick reasons of „Препратката работи“, in the form's order. */
+export const REASONS = ["reading", "in-force", "other-act", "deliberate", "redirect", "other"] as const;
+export type Reason = (typeof REASONS)[number];
+
+/**
+ * What a quick reason is in the public record, whose readings are fixed (CLASSIFICATIONS): the
+ * nearest reading, and the reason's own words in the note where the reading does not say them.
+ */
+export const REASON_STORED: Record<Reason, { classification: Classification; note?: string }> = {
+  reading: { classification: "reading-error" },
+  "in-force": { classification: "other", note: "Разпоредбата е в сила." },
+  "other-act": { classification: "reading-error", note: "Препратката е към друг акт." },
+  deliberate: { classification: "deliberate" },
+  redirect: { classification: "redirect-clause" },
+  other: { classification: "other" },
+};
+
+/** Why a maintainer did not confirm a lawyer's number (za-yuristi/odobri). */
+export const DECLINE_REASONS = ["not-found", "other-name", "inactive", "other"] as const;
+export type DeclineReason = (typeof DECLINE_REASONS)[number];
 
 /** How many independent lawyers' confirmations make a finding „Потвърдено от юрист“. */
 export const NEEDED = 2;
@@ -79,19 +100,43 @@ export const KepIdentityInput = z.object({
 export const IdentityInput = KepIdentityInput;
 export type IdentityInput = z.infer<typeof KepIdentityInput>;
 
-export const VerdictInput = z.object({
-  finding: text(200).min(1).regex(/^[a-z0-9][a-z0-9_\-/]*$/, "finding"),
-  verdict: z.enum(LAWYER_VERDICTS),
-  classification: z
-    .enum(CLASSIFICATIONS)
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  note: optionalText(LAWYER_LIMITS.note),
-  conflict: z.boolean(),
-});
-export type VerdictInput = z.infer<typeof VerdictInput>;
+/** An answer as the record keeps it. */
+export interface VerdictInput {
+  finding: string;
+  verdict: LawyerVerdict;
+  classification?: Classification;
+  note?: string;
+  conflict: boolean;
+  /** The page showed both sides of a dispute: only then may the answer settle it (lawyer-flow.ts). */
+  seen?: boolean;
+}
 
-export type LawyerErrors = Partial<Record<keyof IdentityInput | keyof VerdictInput, string>>;
+/**
+ * An answer as the form gives it. „Препратката работи“ needs a reason: one of REASONS, or words; „Друго“
+ * needs the words. A reason sent with another answer is left over from a changed mind: dropped.
+ */
+const AnswerInput = z
+  .object({
+    finding: text(200).min(1).regex(/^[a-z0-9][a-z0-9_\-/]*$/, "finding"),
+    verdict: z.enum(LAWYER_VERDICTS),
+    reason: z.enum(REASONS).optional().or(z.literal("").transform(() => undefined)),
+    note: optionalText(LAWYER_LIMITS.note),
+    conflict: z.boolean(),
+    seen: z.boolean(),
+  })
+  .superRefine((a, ctx) => {
+    if (a.verdict !== "dispute" || a.note) return;
+    if (!a.reason) ctx.addIssue({ code: "custom", path: ["reason"], message: "too_small" });
+    else if (a.reason === "other") ctx.addIssue({ code: "custom", path: ["note"], message: "too_small" });
+  })
+  .transform(({ reason, seen, ...a }): VerdictInput => {
+    const kept: VerdictInput = { ...a, ...(seen ? { seen } : {}) };
+    if (a.verdict !== "dispute") return kept;
+    const stored = REASON_STORED[reason ?? "other"];
+    return { ...kept, classification: stored.classification, note: [stored.note, a.note].filter(Boolean).join(" ") || undefined };
+  });
+
+export type LawyerErrors = Partial<Record<keyof IdentityInput | "finding" | "verdict" | "reason" | "note" | "conflict", string>>;
 
 function fields(form: FormData) {
   const get = (k: string) => {
@@ -114,25 +159,40 @@ function errorsOf(issues: readonly { path: PropertyKey[]; code: string; message:
 export const LOOKUP_ROUTES: readonly Route[] = ["advocate", "notary"];
 
 /**
- * Whether the form needs an email: always with the email link; with a КЕП only when no register
- * can be looked up automatically (magistrates, academics), so the team can write after checking.
+ * Whether the form needs an email: only when the chosen register can't be looked up automatically
+ * (magistrates, academics), so the team can write after checking. Not before a register is chosen.
  */
-export function emailNeeded(how: Proof, route: string | undefined): boolean {
-  void how;
-  return !LOOKUP_ROUTES.includes(route as Route);
+export function emailNeeded(route: string | undefined): boolean {
+  return ROUTES.includes(route as Route) && !LOOKUP_ROUTES.includes(route as Route);
 }
 
 /** The form's fields in the order a reader meets them: the first one with an error gets the focus. */
-export const FIELD_ORDER = ["verdict", "classification", "note", "conflict", "name", "route", "number", "email", "publicName", "consent", "finding"] as const satisfies readonly (keyof LawyerErrors)[];
+export const FIELD_ORDER = ["verdict", "reason", "note", "conflict", "name", "route", "number", "email", "publicName", "consent", "finding"] as const satisfies readonly (keyof LawyerErrors)[];
 
 /** The first field, in the form's order, that has an error; undefined when none has. */
 export function firstInvalid(errors: LawyerErrors): keyof LawyerErrors | undefined {
   return FIELD_ORDER.find((k) => errors[k]) ?? (Object.keys(errors)[0] as keyof LawyerErrors | undefined);
 }
 
+/** Who the lawyer says they are, on its own (the registration on /za-yuristi/vhod). Pure. */
+export function parseIdentityForm(form: FormData): { ok: true; identity: IdentityInput } | { ok: false; errors: LawyerErrors } {
+  const { get, on } = fields(form);
+  const id = KepIdentityInput.safeParse({
+    name: get("name"),
+    route: get("route"),
+    number: get("number"),
+    email: get("email"),
+    publicName: on("publicName"),
+    consent: on("consent"),
+  });
+  const errors: LawyerErrors = id.success ? {} : errorsOf(id.error.issues);
+  if (!errors.email && !get("email")?.trim() && emailNeeded(get("route"))) errors.email = "too_small";
+  return id.success && !errors.email ? { ok: true, identity: id.data } : { ok: false, errors };
+}
+
 /**
- * A verdict submission; with `identity`, the lawyer's details too (no session yet), checked for
- * the chosen proof (`how`: a КЕП needs no email, unless no register can be looked up for the route).
+ * A verdict submission; with `identity`, the lawyer's details too (no session yet; a КЕП needs no
+ * email, unless no register can be looked up for the route).
  * Pure and safe in the browser: the form runs it before sending, the server again.
  */
 export function parseLawyerForm(
@@ -140,28 +200,18 @@ export function parseLawyerForm(
   identity: boolean,
 ): { ok: true; verdict: VerdictInput; identity?: IdentityInput; how: Proof } | { ok: false; errors: LawyerErrors } {
   const { get, on } = fields(form);
-  const v = VerdictInput.safeParse({
+  const v = AnswerInput.safeParse({
     finding: get("finding"),
     verdict: get("verdict"),
-    classification: get("classification") ?? "",
+    reason: get("reason") ?? "",
     note: get("note"),
     conflict: on("conflict"),
+    seen: on("seen"),
   });
   const how: Proof = get("how") === "card" ? "card" : "kep";
-  const id = identity
-    ? KepIdentityInput.safeParse({
-        name: get("name"),
-        route: get("route"),
-        number: get("number"),
-        email: get("email"),
-        publicName: on("publicName"),
-        consent: on("consent"),
-      })
-    : undefined;
-  const errors: LawyerErrors = { ...(v.success ? {} : errorsOf(v.error.issues)), ...(id && !id.success ? errorsOf(id.error.issues) : {}) };
-  if (identity && !errors.email && !get("email")?.trim() && emailNeeded(how, get("route"))) errors.email = "too_small";
-  if (!v.success || (id && !id.success) || errors.email) return { ok: false, errors };
-  return { ok: true, verdict: v.data, how, ...(id?.success ? { identity: id.data } : {}) };
+  const id = identity ? parseIdentityForm(form) : undefined;
+  if (!v.success || (id && !id.ok)) return { ok: false, errors: { ...(v.success ? {} : errorsOf(v.error.issues)), ...(id && !id.ok ? id.errors : {}) } };
+  return { ok: true, verdict: v.data, how, ...(id?.ok ? { identity: id.identity } : {}) };
 }
 
 /** Register numbers are compared without spaces, dots and the „№“ sign, in upper case. */
@@ -251,25 +301,25 @@ function fence(s: string): string {
   return s.replace(/@/g, "@\u200b").replace(/```/g, "ˋˋˋ");
 }
 
-export const VERDICT_BG: Record<LawyerVerdict, string> = { confirm: "вярно", dispute: "невярно", unclear: "не мога да преценя" };
+export const VERDICT_BG: Record<LawyerVerdict, string> = { confirm: "препратката не работи", dispute: "препратката работи", unclear: "не мога да преценя" };
 
 export const CLASSIFICATION_BG: Record<Classification, string> = {
-  "obsolete-harmless": "остаряла препратка, но безвредна",
+  "obsolete-harmless": "остаряла препратка без практически последици",
   "implicit-amendment": "има мълчаливо изменение",
-  "redirect-clause": "спасява я разпоредба за пренасочване",
+  "redirect-clause": "друга разпоредба определя как се чете препратката",
   deliberate: "препратката е умишлена",
-  "drafting-error": "грешка при изписването, поправима",
-  "reading-error": "грешен прочит на препратката",
-  other: "друго (в бележката)",
+  "drafting-error": "техническа грешка при изготвянето",
+  "reading-error": "разчели сме препратката погрешно",
+  other: "друго (вижте бележката)",
 };
 
 /** The public issue for a verdict: the answer, the pseudonym, the finding as judged. */
 export function verdictIssue(rec: VerdictRecord, findingJson: unknown, siteUrl: string): IssueDraft {
   const body = [
     `**Проблем:** \`${rec.finding}\` (${siteUrl}/nahodka/${rec.finding})`,
-    `**Отговор:** ${VERDICT_BG[rec.verdict]}${rec.adjudicates ? " (трети юрист при спор)" : ""}`,
+    `**Отговор:** ${VERDICT_BG[rec.verdict]}${rec.adjudicates ? " (трети юрист, при различни мнения)" : ""}`,
     ...(rec.classification ? [`**Правна оценка:** ${CLASSIFICATION_BG[rec.classification]}`] : []),
-    `**Юрист:** ${rec.reviewer}${rec.conflict ? " · деклариран конфликт на интереси" : ""}`,
+    `**Юрист:** ${rec.reviewer}${rec.conflict ? " · посочен конфликт на интереси" : ""}`,
     "",
     ...(rec.note ? ["### Бележка", "", fence(rec.note), ""] : []),
     "### Отговор (за скриптове)",
@@ -283,7 +333,7 @@ export function verdictIssue(rec: VerdictRecord, findingJson: unknown, siteUrl: 
     "```",
     "</details>",
     "",
-    `Подадено през ${siteUrl}/za-yuristi. Името, имейлът и номерът в регистъра не се публикуват, освен ако юристът не е поискал да бъде посочен.`,
+    `Подадено през ${siteUrl}/za-yuristi. Имейлът и номерът в регистъра не се публикуват. Името се публикува само със съгласието на юриста.`,
   ].join("\n");
   return { title: `[Юрист: ${VERDICT_BG[rec.verdict]}] ${rec.finding}`, body, labels: ["lawyer-verdict", rec.verdict] };
 }
@@ -401,6 +451,15 @@ export function adjudicating(d: Decision, reviewer: string | undefined): boolean
   return d.status === "contested" && d.confirm.length > 0 && !d.counted.some((v) => v.reviewer === reviewer);
 }
 
+/** What a problem still needs, to say after an answer: never that its tier has changed. */
+export type Standing = "none" | "one-left" | "enough" | "third" | "disputed";
+export function standingOf(d: Decision): Standing {
+  if (d.status === "confirmed") return "enough";
+  if (d.status === "contested") return "third";
+  if (d.status === "disputed") return "disputed";
+  return d.confirm.length === NEEDED - 1 ? "one-left" : "none";
+}
+
 // --------------------------------------------------------------------------- the queue
 
 export interface LawyerQueueItem {
@@ -409,9 +468,9 @@ export interface LawyerQueueItem {
 }
 
 /**
- * The order a lawyer meets the findings in: a dissent waiting for a third lawyer first, then
- * findings one confirmation short, then curated acts before automatic ones, then by the year the
- * reference stopped working (oldest first), then by how often the citing act is cited (most
+ * The order a lawyer meets the findings in: curated acts before automatic ones; within them a
+ * dissent waiting for a third lawyer first, then findings one confirmation short, then by the year
+ * the reference stopped working (oldest first), then by how often the citing act is cited (most
  * first), then by id. Findings already confirmed or disputed are not in it.
  */
 export function lawyerQueue(
@@ -427,8 +486,8 @@ export function lawyerQueue(
     .filter((q) => q.decision.status !== "confirmed" && q.decision.status !== "disputed")
     .sort(
       (a, b) =>
-        stage(a.decision) - stage(b.decision) ||
         Number(opts.automatic.has(a.finding.act)) - Number(opts.automatic.has(b.finding.act)) ||
+        stage(a.decision) - stage(b.decision) ||
         year(a.finding) - year(b.finding) ||
         (opts.citedBy.get(b.finding.act) ?? 0) - (opts.citedBy.get(a.finding.act) ?? 0) ||
         a.finding.id.localeCompare(b.finding.id),

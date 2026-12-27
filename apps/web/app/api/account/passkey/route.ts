@@ -23,7 +23,7 @@ const Body = z.discriminatedUnion("step", [
   }),
 ]);
 
-const answer = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+const answer = (data: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
 /**
  * POST JSON: a passkey ceremony (lib/accounts.ts, lib/webauthn.ts). `options` starts one (the
@@ -34,7 +34,8 @@ const answer = (data: unknown, status = 200) => Response.json(data, { status, he
 export async function POST(req: Request): Promise<Response> {
   if (req.headers.get("origin") !== relyingParty().origin) return answer({ ok: false, reason: "origin" }, 403);
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return answer({ ok: false, reason: "format" }, 400);
-  if (!limiter.check(await clientIp())) return answer({ ok: false, reason: "rate-limited" }, 429);
+  const ip = await clientIp();
+  if (!limiter.check(ip)) return answer({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": String(limiter.retryAfter(ip)) });
   const raw = req.body ? await readCapped(new Response(req.body), MAX_BODY) : undefined;
   if (!raw) return answer({ ok: false, reason: "format" }, 413);
   let body: z.infer<typeof Body>;

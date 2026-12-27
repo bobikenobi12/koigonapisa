@@ -7,7 +7,9 @@
 #   scripts/smoke-site.sh <base-url> [noindex|indexed]
 # noindex: every page must carry X-Robots-Tag noindex and robots.txt must disallow / (staging).
 # indexed: neither (production must never inherit staging's flag).
-# Then scripts/smoke-api.mjs checks the public data contract (API, MCP) on the same site.
+# Then scripts/smoke-pages.mjs checks what people see (figures, answers, redirects, 404s, icons) and
+# scripts/smoke-api.mjs the public data contract (API, MCP) on the same site.
+# SMOKE_REV=<commit>: first wait until /api/version names it, so that the old revision is not tested.
 # Waits up to SMOKE_WAIT seconds (default 60) for the first answer: staging scales to zero.
 set -u
 base=${1:?base url}; base=${base%/}
@@ -18,6 +20,12 @@ until [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$base/" || true
   [ "$(date +%s)" -lt "$deadline" ] || { echo "no 200 from $base/ within ${wait}s"; exit 1; }
   sleep 5
 done
+if [ -n "${SMOKE_REV:-}" ]; then
+  until curl -s --max-time 30 "$base/api/version" | grep -q "\"$SMOKE_REV\""; do
+    [ "$(date +%s)" -lt "$deadline" ] || { echo "$base does not run $SMOKE_REV after ${wait}s: $(curl -s --max-time 30 "$base/api/version" | head -c 200)"; exit 1; }
+    sleep 5
+  done
+fi
 fail=0
 for p in / /akt/zdvp /akt/zdvp/chl-189z /api/v1/index.json /opengraph-image /za-proekta /join.txt /za-yuristi /aktove /api/v1/acts /llms.txt; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$base$p"); echo "$code $p"
@@ -38,6 +46,8 @@ if [ -n "$mode" ]; then
     echo "$page" | grep -qi noindex && { echo "an indexed site sends noindex"; fail=1; }
   fi
 fi
+# The pages: what people see, old addresses, 404s, the card form.
+node "$(dirname "$0")/smoke-pages.mjs" "$base" "$mode" || fail=1
 # The data contract (docs/DATA-CONTRACT.md): JSON API, errors, CORS, paging, Markdown twins, MCP.
 node "$(dirname "$0")/smoke-api.mjs" "$base" || fail=1
 exit $fail

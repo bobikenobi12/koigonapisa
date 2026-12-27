@@ -5,10 +5,10 @@
  * Pages whose output changes only with a deploy: unit pages (`/akt/{slug}/{unit…}`, `/en/…`),
  * act pages and Markdown twins (`….md`). The server keeps act and unit pages in Next's page cache
  * (docs/RENDERING.md „The page cache“); a CDN, when there is one, caches them for a day;
- * a deploy purges the CDN anyway. Act-level subpages (tekst, izmenenia) are excluded. The list
- * pages (/aktove, /komisii, /pokritie) are cached per query string too.
+ * a deploy purges the CDN anyway. Act-level subpages (izmenenia) are excluded. The list
+ * pages (/aktove, /problemi, /komisii, /pokritie) are cached per query string too.
  */
-const UNIT = /^(\/en)?\/akt\/[^/]+\/(?!tekst(\/|$)|izmenenia(\/|$))[^/]+/;
+const UNIT = /^(\/en)?\/akt\/[^/]+\/(?!izmenenia(\/|$))[^/]+/;
 
 export const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=604800";
 
@@ -20,7 +20,7 @@ export const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=604800"
 export const BROWSER_CACHE = "public, max-age=0, s-maxage=86400";
 
 /** The list pages: rendered per query, but every query's answer changes only with a deploy. */
-const LISTS = new Set(["/aktove", "/komisii", "/pokritie"]);
+const LISTS = new Set(["/aktove", "/problemi", "/komisii", "/pokritie"]);
 
 /** An act's page, drawn per day (`?den=`, the day route of lib/act-day.ts). */
 const ACT = /^(\/en)?\/akt\/[^/.]+$/;

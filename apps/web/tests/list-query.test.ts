@@ -7,7 +7,7 @@ import { actHeadline } from "@/lib/buckets";
 import { committeeLists, committeeRows, filterCommitteeRows } from "@/lib/committee-list";
 import { COMMITTEES } from "@/lib/committees";
 import { getActsLight, getIndex } from "@/lib/data";
-import { committeeOf, facetCounts, filterActsBy, hrefWith, hrefWithout, listCanonical, many, pageItems, pageParam, paginate, parseActFilter, promulgationYears, queryString } from "@/lib/list-query";
+import { ACT_PARAMS, actScope, clampPage, committeeOf, facetCounts, filterActsBy, hrefWith, hrefWithout, listCanonical, many, pageItems, pageParam, paginate, parseActFilter, promulgationYears, queryString, unknownParams } from "@/lib/list-query";
 
 const acts = getIndex().acts;
 
@@ -73,6 +73,7 @@ describe("list query", () => {
     expect(seen).toEqual(xs);
     expect(paginate(xs, 3)).toMatchObject({ page: 3, pages: 3, from: 101, to: 123, total: 123 });
     expect(paginate(xs, 99).page).toBe(3);
+    expect([clampPage(9999, 170), clampPage(0, 170), clampPage(5, 0)]).toEqual([170, 1, 1]);
     expect(paginate([], 1)).toMatchObject({ page: 1, pages: 1, from: 0, to: 0 });
   });
 
@@ -81,6 +82,23 @@ describe("list query", () => {
     expect(hrefWith("/aktove", { q: "гпк", str: 3 }, { vid: "kurirani" })).toBe(`/aktove?q=${encodeURIComponent("гпк")}&vid=kurirani`);
     expect(hrefWith("/aktove", { str: 2 }, { str: 1 })).toBe("/aktove");
     expect(hrefWith("/aktove", {}, {})).toBe("/aktove");
+  });
+});
+
+describe("what the page did not understand", () => {
+  it("names a parameter with a value it does not know, not one that is not its own", () => {
+    expect(unknownParams({ tip: "nyama", problemi: "da,nyama", ot: "dve", str: "minus", utm_source: "x" }, ACT_PARAMS).sort()).toEqual(["ot", "problemi", "str", "tip"]);
+    expect(unknownParams({ tip: "zakon", problemi: ["da", "ne"], ot: "2001", str: "2", q: "a", vid: "" }, ACT_PARAMS)).toEqual([]);
+    expect(unknownParams({ constructor: "x" }, ACT_PARAMS)).toEqual([]);
+  });
+  it("lists the curated acts unless asked for others", () => {
+    expect(actScope(parseActFilter({}))).toEqual(["kurirani"]);
+    expect(actScope(parseActFilter({ vid: "nyama" }))).toEqual(["kurirani"]);
+    expect(actScope(parseActFilter({ vid: "avtomatichni,kurirani" }))).toEqual(["kurirani", "avtomatichni"]);
+  });
+  it("a page past the last has the last page's canonical", () => {
+    expect(listCanonical("/aktove", { str: "99" }, 1)).toBe("/aktove");
+    expect(listCanonical("/aktove", { str: "99" }, 4)).toBe("/aktove?str=4");
   });
 });
 

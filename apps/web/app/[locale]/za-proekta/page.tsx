@@ -1,162 +1,135 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { AlethiaLockup } from "@alethialabs/brand/lockup";
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CopyButton } from "@/components/copy-button";
-import { Container } from "@/components/marks";
-import { OpenWork } from "@/components/open-work";
-import { REPO_URL, SITE_URL } from "@/lib/format";
+import { Copyable } from "@/components/reading/api-example";
+import { ButtonLink } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Facts } from "@/components/ui/figure";
+import { Columns, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { indexHeadline } from "@/lib/buckets";
+import { getIndex } from "@/lib/data";
+import { REPO_URL, SITE_URL, formatDate } from "@/lib/format";
 import { staticPageMeta } from "@/lib/meta";
 import { supportEnabled } from "@/lib/support";
+import { num } from "@/lib/ui/num";
 
-/** The open tasks (#zadachi) are read from GitHub at most once an hour. */
-export const revalidate = 3600;
-
-/** Screenshots of the live site, taken by .github/workflows/screenshots.yml (#72). */
-const SHOTS = ["home", "act", "ranking", "reader", "decree-check"] as const;
 /** Public addresses; Cloudflare Email Routing forwards them to the maintainer (docs/ACCOUNTS.md „Mail“). */
 const CONTACTS = [
   ["contactGeneral", "inquiry@koigonapisa.bg"],
   ["contactPrivacy", "privacy@koigonapisa.bg"],
   ["contactSecurity", "security@koigonapisa.bg"],
 ] as const;
+/** Screenshots of the live site, taken by .github/workflows/screenshots.yml (#72). */
+const SHOTS = ["home", "act", "ranking", "reader", "decree-check"] as const;
 const LOGOS = ["lockup-dark", "lockup-light", "mark-dark", "mark-light"] as const;
 
 export function generateMetadata(): Metadata {
   return staticPageMeta("zaProekta");
 }
 
-/**
- * „За проекта“: what it is, how to help (it took in /vklyuchete-se and /prinos on 26.12: the open
- * tasks from GitHub and the line for an agent, under #zadachi), who makes it, contact, press.
- */
+/** „За проекта“: what it is and who makes it, how to reach them, how to help (#zadachi), press. */
 export default async function About({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pages.about");
-  const agentLine = `Прочети ${SITE_URL}/join.txt и го следвай.`;
+  const index = getIndex();
+  const help: [string, "helpLawyer" | "helpCode" | "helpMoney"][] = [
+    ["/za-yuristi", "helpLawyer"],
+    [`${REPO_URL}/issues`, "helpCode"],
+    ...(supportEnabled() ? ([["/podkrepa", "helpMoney"]] as [string, "helpMoney"][]) : []),
+  ];
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <h1 className="t-title">{t("title")}</h1>
-      <div className="vx-prose mt-3 max-w-3xl">
-        <p>{t("p1")}</p>
-        <p>{t("p2")}</p>
-        <p>{t("p3")}</p>
-      </div>
-      <section id="pomognete" aria-labelledby="help-h" className="mt-12 max-w-5xl scroll-mt-20">
-        <h2 id="help-h" className="t-heading">{t("helpTitle")}</h2>
-        <div className={`mt-5 grid gap-4 ${supportEnabled() ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-          {(
-            [
-              ["/pregled", "helpLawyer"],
-              ["#zadachi", "helpCode"],
-              ["/podkrepa", "helpMoney"],
-            ] as const
-          )
-            .filter(([href]) => href !== "/podkrepa" || supportEnabled())
-            .map(([href, k]) => {
-              const body = (
-                <>
-                  <h3 className="t-body font-medium">{t(k)}</h3>
-                  <p className="mt-2 text-[14px] text-text-secondary">{t(`${k}Text`)}</p>
-                </>
-              );
-              const card = "block rounded-lg border border-border bg-surface p-4 hover:bg-surface-muted";
-              return href.startsWith("#") ? (
-                <a key={href} href={href} className={card}>{body}</a>
-              ) : (
-                <Link key={href} href={href} className={card}>{body}</Link>
-              );
-            })}
+    <Wrap className="pb-16">
+      <PageHead title={t("title")} />
+      <Columns className="mt-5">
+        <div className="max-w-[42em] space-y-4 text-deck">
+          <p>{t("p1")}</p>
+          <p>{t("p2")}</p>
+          <p className="pt-1 text-ui"><ButtonLink href="/metodologia">{t("how")}</ButtonLink></p>
         </div>
-      </section>
-      <section id="zadachi" aria-labelledby="tasks-h" className="mt-12 scroll-mt-20">
-        <h2 id="tasks-h" className="t-heading">{t("tasksTitle")}</h2>
-        <div className="mt-3 max-w-3xl rounded-lg border border-border bg-surface-sunken p-4">
-          <p className="text-[14px] text-text-secondary">{t("agentLine")}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <code className="break-all font-mono text-[14px]">{agentLine}</code>
-            <CopyButton text={agentLine} label={t("pressCopy")} done={t("pressCopied")} failed={t("pressCopyFailed")} />
-          </div>
+        <div>
+          <h2 className="text-item">{t("who")}</h2>
+          <p className="mt-1.5">{t("whoText")}</p>
+          <p className="mt-1.5"><TextLink href="https://alethialabs.io">Alethia Labs</TextLink></p>
         </div>
-        <OpenWork />
-        <p className="mt-6 text-[14px]">
-          <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} className="mc-link" rel="noopener">{t("rules")}</a>
-        </p>
-      </section>
-      <section className="mt-10 max-w-3xl rounded-lg border border-border bg-surface p-5" aria-labelledby="alethia-h">
-        <h2 id="alethia-h" className="text-[15px] font-medium">{t("builtBy")}</h2>
-        <p className="mt-4 text-text-secondary">{t("builtByText")}</p>
-        <a href="https://alethialabs.io" className="mt-5 inline-block text-text-primary hover:opacity-80" aria-label="Alethia Labs">
-          <AlethiaLockup tag="labs" size={40} />
-        </a>
-        <p className="mt-3 text-[13px] text-text-tertiary">{t("license")}</p>
-        <p className="mt-5">
-          <a href={REPO_URL} className="mc-link text-[14px]">
-            {t("source")}
-          </a>
-        </p>
-      </section>
-      <section id="kontakt" className="mt-6 max-w-3xl scroll-mt-20 rounded-lg border border-border bg-surface p-5" aria-labelledby="contact-h">
-        <h2 id="contact-h" className="text-[15px] font-medium">{t("contactTitle")}</h2>
-        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 text-[14px] sm:grid-cols-[auto_1fr]">
-          {CONTACTS.map(([k, address]) => (
-            <div key={k} className="contents">
-              <dt className="text-text-secondary">{t(k)}</dt>
-              <dd>
-                <a className="mc-link" href={`mailto:${address}`}>{address}</a>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      <section id="press" className="mt-6 max-w-3xl rounded-lg border border-border bg-surface p-5" aria-labelledby="press-h">
-        <h2 id="press-h" className="text-[15px] font-medium">{t("press")}</h2>
-        <p className="mt-4 text-text-secondary">{t("pressText")}</p>
-        <h3 className="mt-6 text-[14px] font-medium">{t("pressLogos")}</h3>
-        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
-          {LOGOS.map((l) => (
-            <li key={l}>
-              <a className="mc-link font-mono text-[13px]" href={`/press/koigonapisa-${l}.svg`} download>
-                koigonapisa-{l}.svg
-              </a>
+      </Columns>
+
+      <Section id="kontakt" title={t("contactTitle")}>
+        <Facts
+          className="max-sm:!grid-cols-1 max-sm:[&_dd]:mb-2"
+          items={CONTACTS.map(([k, address]) => ({ key: k, label: t(k), value: <TextLink href={`mailto:${address}`}>{address}</TextLink> }))}
+        />
+      </Section>
+
+      <Section id="zadachi" title={t("helpTitle")}>
+        <Rows tight>
+          {help.map(([href, k]) => (
+            <li key={k} className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[14rem_minmax(0,1fr)]">
+              <span className="text-ink-2">{t(k)}</span>
+              <TextLink look="action" href={href}>{t(`${k}Text`)}</TextLink>
             </li>
           ))}
-        </ul>
-        <h3 className="mt-6 text-[14px] font-medium">{t("pressCards")}</h3>
-        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
-          <li>
-            <a className="mc-link" href={`/${locale}/opengraph-image`}>{t("pressCardHome")}</a>
+          <li className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-[14rem_minmax(0,1fr)]">
+            <span className="text-ink-2">{t("agent")}</span>
+            <Copyable label={t("agent")} copy={t("copyLine")} note={<TextLink href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>{t("rules")}</TextLink>}>{t("agentLine", { url: `${SITE_URL}/join.txt` })}</Copyable>
           </li>
-          <li>
-            <a className="mc-link" href={`/${locale}/akt/gpk/opengraph-image`}>{t("pressCardAct")}</a>
-          </li>
-        </ul>
-        <h3 className="mt-6 text-[14px] font-medium">{t("pressShots")}</h3>
-        <ul className="mt-2 grid grid-cols-1 gap-y-1 text-[14px] sm:grid-cols-2">
-          {SHOTS.map((name) => (
-            <li key={name}>
-              {t(`shot.${name}`)}:{" "}
-              {(["desktop", "phone"] as const).map((size, i) => (
-                <span key={size}>
-                  {i ? " · " : ""}
-                  <a className="mc-link" href={`/press/koigonapisa-${name}-${size}.png`} download>{t(`shotSize.${size}`)}</a>
-                </span>
+        </Rows>
+      </Section>
+
+      <Section id="press" title={t("press")}>
+        <p className="max-w-[46em]">{t("oneLinerBg")}</p>
+        <p className="mt-1.5 max-w-[46em] text-ink-2" lang="en">{t("oneLinerEn")}</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <CopyButton size="sm" text={t("oneLinerBg")}>{t("copyBg")}</CopyButton>
+          <CopyButton size="sm" text={t("oneLinerEn")}>{t("copyEn")}</CopyButton>
+        </div>
+        <p className="mt-5 max-w-[46em]">
+          {t("pressNumbers", {
+            acts: num(index.totals.acts),
+            references: num(index.totals.checked ?? index.totals.references),
+            problems: num(indexHeadline(index).defects),
+            confirmed: index.totals.proven,
+            date: formatDate(index.asOf, "bg"),
+          })}
+        </p>
+        <div className="mt-6 grid grid-cols-1 gap-x-9 gap-y-6 md:grid-cols-3">
+          <div>
+            <h3 className="text-item">{t("pressLogos")}</h3>
+            <ul className="mt-1.5 grid gap-1.5">
+              {LOGOS.map((l) => <li key={l}><TextLink download href={`/press/koigonapisa-${l}.svg`}>{t(`logo.${l}`)}</TextLink></li>)}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-item">{t("pressShots")}</h3>
+            <ul className="mt-1.5 grid gap-1.5">
+              {SHOTS.map((name) => (
+                <li key={name}>
+                  {t(`shot.${name}`)}:{" "}
+                  {(["desktop", "phone"] as const).map((size, i) => (
+                    <span key={size}>{i ? ", " : ""}<TextLink download href={`/press/koigonapisa-${name}-${size}.png`}>{t(`shotSize.${size}`)}</TextLink></span>
+                  ))}
+                </li>
               ))}
-            </li>
-          ))}
-        </ul>
-        <h3 className="mt-6 text-[14px] font-medium">{t("pressOneLiner")}</h3>
-        {(["oneLinerBg", "oneLinerEn"] as const).map((k) => (
-          <div key={k} className="mt-3 flex items-start justify-between gap-4 border-t border-border-faint pt-3">
-            <p className="text-[14px]" lang={k === "oneLinerBg" ? "bg" : "en"}>{t(k)}</p>
-            <CopyButton text={t(k)} label={t("pressCopy")} done={t("pressCopied")} failed={t("pressCopyFailed")} />
+            </ul>
           </div>
-        ))}
-      </section>
-    </Container>
+          <div>
+            <h3 className="text-item">{t("pressImages")}</h3>
+            <ul className="mt-1.5 grid gap-1.5">
+              <li><TextLink href={`/${locale}/opengraph-image`}>{t("pressCardHome")}</TextLink></li>
+              <li><TextLink href={`/${locale}/akt/gpk/opengraph-image`}>{t("pressCardAct")}</TextLink></li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-6 text-small text-ink-2">{t("pressText")}</p>
+      </Section>
+
+      <p className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-1.5 border-t border-rule pt-5">
+        <span className="text-ink-2">{t("license")}</span>
+        <TextLink href={REPO_URL}>{t("source")}</TextLink>
+      </p>
+    </Wrap>
   );
 }

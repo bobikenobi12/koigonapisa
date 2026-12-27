@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Route } from "./lawyer";
 import { SITE_URL } from "./format";
+import { dropGrant } from "./kep-grant";
 import { REGISTRY } from "./lawyer-data";
 import { NonceLedger } from "./lawyer-kep";
 import { lawyerSecret, seal, unseal } from "./seal";
@@ -107,6 +108,7 @@ export async function startAccountSession(s: AccountSession, secret: string): Pr
 
 export async function endSession(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
+  await dropGrant();
 }
 
 /** The session for an account; a lawyer link whose registry entry is revoked carries no powers. */
@@ -328,7 +330,9 @@ export async function currentAccount(): Promise<Account | undefined> {
 
 /**
  * Deletes the signed-in account: its record and its holder index. Public records (answers under the
- * lawyer pseudonym, the registry issue) stay, as the privacy note says. Ends the session.
+ * lawyer pseudonym, the registry issue) stay, as the privacy note says. Ends the session. False:
+ * nobody is signed in to an account, nothing was deleted. Throws when the store does not answer: the
+ * session stays, and asking again finishes what is left.
  */
 export async function deleteAccount(): Promise<boolean> {
   const s = store();
@@ -347,12 +351,12 @@ export async function deleteAccount(): Promise<boolean> {
   return true;
 }
 
-/** Sets (or, with undefined, removes) the name shown instead of the pseudonym. */
+/** Sets (or, with undefined, removes) the name shown instead of the pseudonym. False: there is no account to change. */
 export async function setDisplayName(name: string | undefined): Promise<boolean> {
   const s = store();
   const id = (await accountSession())?.a;
   if (!s || !isAccountId(id)) return false;
-  await update<Account>(
+  const a = await update<Account>(
     s,
     accountKey(id),
     (cur) => {
@@ -363,23 +367,41 @@ export async function setDisplayName(name: string | undefined): Promise<boolean>
     },
     "account: name",
   );
-  return true;
+  return Boolean(a);
 }
 
-/** Removes one of the signed-in account's passkeys (a key added from a borrowed device, say). */
-export async function removePasskey(id: string): Promise<boolean> {
+export type RemovePasskey = { ok: true } | { ok: false; reason: "signed-out" | "unknown" | "last-passkey" | "confirm-last" };
+
+/**
+ * Removes one of the signed-in account's passkeys (a key added from a borrowed device, say). Never
+ * the last one of an account with no other way in: there is no email and no recovery, so its holder
+ * adds another first, or deletes the account. A lawyer whose КЕП finds the account (accountOfHolder)
+ * may, after confirming it.
+ */
+export async function removePasskey(id: string, confirmed = false): Promise<RemovePasskey> {
   const s = store();
   const account = (await accountSession())?.a;
-  if (!s || !isAccountId(account) || !/^[A-Za-z0-9_-]{16,1400}$/.test(id)) return false;
+  if (!s || !isAccountId(account)) return { ok: false, reason: "signed-out" };
+  let refused: "signed-out" | "unknown" | "last-passkey" | "confirm-last" | undefined;
   const a = await update<Account>(
     s,
     accountKey(account),
-    (cur) => (cur && cur.passkeys.some((p) => p.id === id) ? { ...cur, passkeys: cur.passkeys.filter((p) => p.id !== id), gen: (cur.gen ?? 0) + 1 } : undefined),
+    (cur) => {
+      // decided on the version being replaced: two tabs can't remove one key each and leave none
+      refused = undefined;
+      if (!cur) refused = "signed-out";
+      else if (!cur.passkeys.some((p) => p.id === id)) refused = "unknown";
+      else if (cur.passkeys.length === 1 && !(cur.lawyer?.holder && !revoked(cur.lawyer.id))) refused = "last-passkey";
+      else if (cur.passkeys.length === 1 && !confirmed) refused = "confirm-last";
+      if (refused || !cur) return undefined;
+      return { ...cur, passkeys: cur.passkeys.filter((p) => p.id !== id), gen: (cur.gen ?? 0) + 1 };
+    },
     "account: passkey removed",
   );
+  if (refused || !a) return { ok: false, reason: refused ?? "signed-out" };
   // every other session of the account is now of an older generation; this one goes on
-  if (a) await startAccountSession(sessionOf(a), lawyerSecret()!);
-  return Boolean(a);
+  await startAccountSession(sessionOf(a), lawyerSecret()!);
+  return { ok: true };
 }
 
 /**

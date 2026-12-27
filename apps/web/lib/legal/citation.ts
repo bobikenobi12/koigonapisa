@@ -66,6 +66,14 @@ function normaliseTitle(s: string): string {
     .replace(/^конституцията(?=\s|$)/u, "конституция");
 }
 
+/**
+ * An act named by an adjective is cited with the article: „Наказателния кодекс“, „Търговския закон“,
+ * „Семейния кодекс“. Both forms of the first word give one.
+ */
+function indefinite(title: string): string {
+  return title.replace(/^(\S+?)(?:ския|ският|ски|ния|ният|еен|ен)(?=\s(?:.*\s)?(?:закон|кодекс)$)/u, (w, stem: string) => stem + (/ск/u.test(w.slice(stem.length)) ? "ск" : w.endsWith("еен") ? "ейн" : "н"));
+}
+
 /** Resolve act words to a registry slug: acronym, full title (any case/inflection), or slug. */
 export function resolveActName(text: string, acts: ActName[]): string | undefined {
   const raw = clean(text).replace(/^[„"“'«]+|[“"”'»]+$/g, "");
@@ -73,8 +81,8 @@ export function resolveActName(text: string, acts: ActName[]): string | undefine
   const upper = raw.toUpperCase();
   const byShort = acts.find((a) => a.short.toUpperCase() === upper);
   if (byShort) return byShort.slug;
-  const norm = normaliseTitle(raw);
-  const byTitle = acts.find((a) => normaliseTitle(a.title) === norm);
+  const norm = indefinite(normaliseTitle(raw));
+  const byTitle = acts.find((a) => indefinite(normaliseTitle(a.title)) === norm);
   if (byTitle) return byTitle.slug;
   return acts.find((a) => a.slug === raw.toLowerCase())?.slug;
 }

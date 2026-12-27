@@ -1,168 +1,285 @@
 /* SPDX-FileCopyrightText: 2026 Borislav Borisov
  * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * „Вестник“: the tokens of the site (docs/DESIGN.md). Colours, type, space, motion and layers live
+ * here and nowhere else. Components are drawn in components/ui/ui.css. See them all at /dizain.
  */
 
 @import "tailwindcss";
-@import "tw-animate-css";
-/* Alethia design foundation: grayscale OKLCH tokens, base layer, .vx-* brand devices. */
-@import "@alethialabs/brand/tokens.css";
+@import "../components/ui/ui.css" layer(components);
 
-@source "../node_modules/@alethialabs/ui/src";
-@source "../node_modules/@alethialabs/brand/src";
+/* A rule for one theme only. Almost never needed: the tokens change by themselves. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+}
+/* „Без съкращения“ is on (html[data-words=full]). */
+@custom-variant words (&:where([data-words="full"] *));
+
+/* ── Colour ─────────────────────────────────────────────────────────────────────────────────────
+   Red says one thing: „не работи“. Blue: works, link, focus, chosen. Amber: not yet, careful.
+   Everything else is ink on paper. tests/design-tokens.test.ts holds the contrast of every pair
+   and that the two dark blocks are the same. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #fafaf8;
+  --sheet: #ffffff;
+  --news: #eceee9;
+  --ink: #14171c;
+  --ink-2: #474d56;
+  --ink-3: #5a6069;
+  --ink-hover: #343a44;
+  --on-ink: #ffffff;
+  --rule: #d3d6cf;
+  --line: #7b8087;
+  --red: #c0141b;
+  --red-soft: #fbe8e6;
+  --blue: #1b4cae;
+  --blue-soft: #e5ecfa;
+  --amber: #7d4a00;
+  --amber-soft: #fbf0d9;
+  --mark: #ffe88c;
+  --map-1: #dfe2db;
+  --map-2: #d3d7ce;
+  --map-3: #c7ccc2;
+  --veil: #14171c59;
+  --float: 0 1px 2px #14171c14, 0 12px 32px #14171c1f;
+}
+@media screen and (prefers-color-scheme: dark) {
+  /* without JavaScript the system decides; with it, html always has data-theme */
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #121417;
+    --sheet: #1b1e23;
+    --news: #1a1d21;
+    --ink: #edede7;
+    --ink-2: #b7bbc1;
+    --ink-3: #9a9fa7;
+    --ink-hover: #ffffff;
+    --on-ink: #121417;
+    --rule: #343940;
+    --line: #747a83;
+    --red: #ff7a6e;
+    --red-soft: #371c1b;
+    --blue: #a0bfff;
+    --blue-soft: #1b2840;
+    --amber: #eeb25c;
+    --amber-soft: #33270f;
+    --mark: #524206;
+    --map-1: #23272d;
+    --map-2: #2b3037;
+    --map-3: #343a42;
+    --veil: #000000aa;
+    --float: 0 1px 2px #00000066, 0 12px 32px #00000099;
+  }
+}
+@media screen {
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121417;
+  --sheet: #1b1e23;
+  --news: #1a1d21;
+  --ink: #edede7;
+  --ink-2: #b7bbc1;
+  --ink-3: #9a9fa7;
+  --ink-hover: #ffffff;
+  --on-ink: #121417;
+  --rule: #343940;
+  --line: #747a83;
+  --red: #ff7a6e;
+  --red-soft: #371c1b;
+  --blue: #a0bfff;
+  --blue-soft: #1b2840;
+  --amber: #eeb25c;
+  --amber-soft: #33270f;
+  --mark: #524206;
+  --map-1: #23272d;
+  --map-2: #2b3037;
+  --map-3: #343a42;
+  --veil: #000000aa;
+  --float: 0 1px 2px #00000066, 0 12px 32px #00000099;
+}
+}
+
+:root,
+[data-theme] {
+  /* What a text or a reference is, on the day. Told apart by shape and word first (StateMark). */
+  --live: var(--blue); /* в сила, води до действаща разпоредба */
+  --dead: var(--red); /* отменена, няма я */
+  --void: var(--red); /* обявена за противоконституционна */
+  --soon: var(--amber); /* още не е в сила */
+  --check: var(--ink-2); /* за проверка, не знаем */
+  /* Word diffs */
+  --add: var(--blue);
+  --add-soft: var(--blue-soft);
+  --del: var(--red);
+  --del-soft: var(--red-soft);
+  --focus: var(--blue);
+
+}
 
 :root {
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.04);
-  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.06);
+  /* Layers */
+  --z-sticky-bar: 15;
+  --z-header: 20;
+  --z-overlay: 40;
+  --z-toast: 60;
+  --z-skip: 99;
+  /* The bar, for scroll-padding and things that stick under it */
+  --bar-h: 4rem;
   --dock-h: 0px;
+  /* Motion */
+  --dur-1: 160ms;
+  --dur-2: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.dark {
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
-  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.45);
-}
-
-/* Bulgarian set in Geist: headings default to the Cyrillic-capable sans, never Space Grotesk. */
-html {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  /* the same width with and without a scrollbar: no sideways jump between short and long pages */
-  scrollbar-gutter: stable;
-}
-body {
-  font-size: 14px;
-  line-height: 1.43;
-  padding-bottom: var(--dock-h);
-  background: var(--background);
-  color: var(--text-primary);
-}
-.font-mono,
-code,
-kbd,
-pre {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-}
-.tabular {
-  font-variant-numeric: tabular-nums;
+@media (max-width: 63.99rem) {
+  :root {
+    --bar-h: 3.5rem;
+  }
 }
 
-/* ── Status by shape, never by hue ───────────────────────────────────────────
-   Доказано = solid dot · Вероятно = haloed dot · Сигнал = ring · defect = hollow centre. */
-.mc-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  flex: none;
-}
-.mc-dot--proven {
-  background: var(--text-primary);
-}
-.mc-dot--probable {
-  background: var(--text-secondary);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--text-secondary) 22%, transparent);
-}
-.mc-dot--signal {
-  border: 1.5px solid var(--text-tertiary);
-}
-.mc-dot--defect {
-  border: 2.5px solid var(--text-primary);
-  background: transparent;
-}
-.mc-dot--ok {
-  background: var(--text-tertiary);
-  width: 6px;
-  height: 6px;
+@theme {
+  /* No other colours and sizes exist: a class outside this list does nothing. */
+  --color-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
 }
 
-/* ── References in running text ──────────────────────────────────────────────
-   solid = ok, dashed = defective, dotted = signal. */
-.mc-ref {
-  text-decoration-line: underline;
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--text-primary);
-  color: inherit;
-}
-.mc-ref--ok {
-  text-decoration-style: solid;
-  text-decoration-color: var(--text-tertiary);
-}
-.mc-ref--defect {
-  text-decoration-style: dashed;
-  text-decoration-thickness: 2px;
-}
-.mc-ref--signal {
-  text-decoration-style: dotted;
-  text-decoration-thickness: 2px;
-}
-/* out of scope: judged by nothing, so drawn apart from "ok" */
-.mc-ref--scope {
-  text-decoration-style: solid;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--border-strong);
-}
-.mc-ref:hover,
-.mc-ref:focus-visible {
-  background: var(--surface-muted);
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --shadow-float: var(--float);
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-news: var(--news);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-hover: var(--ink-hover);
+  --color-on-ink: var(--on-ink);
+  --color-rule: var(--rule);
+  --color-line: var(--line);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-mark: var(--mark);
+  --color-live: var(--live);
+  --color-dead: var(--dead);
+  --color-void: var(--void);
+  --color-soon: var(--soon);
+  --color-check: var(--check);
+
 }
 
-/* ── Reader (/akt/<act>/tekst): short class names, the page holds thousands of provisions. */
-.rd-h { margin-top: 2.5rem; text-align: center; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; scroll-margin-top: 5rem; }
-.rd-h > span { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-tertiary); }
-.rd-u { margin-top: 0.375rem; font-size: 15px; line-height: 1.65; scroll-margin-top: 5rem; content-visibility: auto; contain-intrinsic-size: auto 3lh; }
-.rd-a { margin-top: 1.25rem; }
-.rd-x { font-size: 13px; color: var(--text-tertiary); }
-.rd-1 { padding-left: 20px; } .rd-2 { padding-left: 40px; } .rd-3 { padding-left: 60px; } .rd-4 { padding-left: 80px; }
-.rd-u > a:first-child { font-weight: 500; color: inherit; text-decoration: none; }
-.rd-u > a:first-child:hover { text-decoration: underline; }
-.rd-u > b { margin-left: 0.5rem; font-weight: 500; }
+@theme static {
+  /* Three faces: serif for headlines and the text of the law, sans for the interface, mono for
+     machine strings only (ids, addresses, Lean). */
+  --font-serif: var(--face-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--face-sans), system-ui, sans-serif;
+  --font-mono: var(--face-mono), ui-monospace, Menlo, monospace;
+  --font-grotesk: var(--face-lockup), system-ui, sans-serif;
 
-/* Hairline panel. */
-.mc-panel {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  /* Type scale. `text-*` sets size, line and tracking together. */
+  --text-display: clamp(1.5rem, 0.94rem + 2.55vw, 2.875rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 640;
+  --text-title: clamp(1.3125rem, 1.18rem + 0.55vw, 1.6875rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.012em;
+  --text-title--font-weight: 640;
+  --text-item: clamp(1.1875rem, 1.13rem + 0.24vw, 1.3125rem);
+  --text-item--line-height: 1.22;
+  --text-item--letter-spacing: -0.012em;
+  --text-item--font-weight: 640;
+  --text-figure: clamp(1.75rem, 1.6rem + 0.5vw, 2rem);
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.02em;
+  --text-figure--font-weight: 640;
+  --text-deck: clamp(1.0938rem, 1.05rem + 0.2vw, 1.1875rem);
+  --text-deck--line-height: 1.45;
+  --text-law: clamp(1.1563rem, 1.12rem + 0.16vw, 1.25rem);
+  --text-law--line-height: 1.6;
+  --text-law-sm: 1.0938rem;
+  --text-law-sm--line-height: 1.58;
+  --text-ui: 1.0625rem;
+  --text-ui--line-height: 1.5;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.42;
+  --text-tiny: 0.875rem;
+  --text-tiny--line-height: 1.35;
+  --text-code: 0.8438rem;
+  --text-code--line-height: 1.55;
+
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --ease-vestnik: var(--ease);
 }
 
-/* The provision text block. */
-.mc-text {
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  color: var(--text-primary);
+@utility z-bar { z-index: var(--z-header); }
+@utility z-float { z-index: var(--z-overlay); }
+/* The page's column: 1200 px of content, gutters from 16 to 36. */
+@utility wrap {
+  width: 100%;
+  max-width: 79.5rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.25rem);
 }
+/* Figures that line up under each other. */
+@utility tabular { font-feature-settings: "locl", "kern", "tnum", "lnum"; }
 
-/* Timeline strip ticks. */
-.mc-tick {
-  width: 1px;
-  background: var(--border-strong);
-}
-
-/* Link style for running prose. */
-.mc-link {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-color: var(--border-strong);
-}
-.mc-link:hover {
-  text-decoration-color: currentColor;
-}
-
-/* Lean source. */
-.mc-code {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12.5px;
-  line-height: 1.6;
-  background: var(--surface-sunken);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  overflow-x: auto;
-  white-space: pre;
+@layer base {
+  html {
+    /* the same width with and without a scrollbar: no sideways jump between short and long pages */
+    scrollbar-gutter: stable;
+    scroll-padding-top: calc(var(--bar-h) + 1.25rem);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    /* Bulgarian letterforms: the fonts switch on lang="bg" through `locl` */
+    font-feature-settings: "locl", "kern";
+    overflow-x: clip;
+    padding-bottom: var(--dock-h);
+  }
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--rule);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 640;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  /* „…“ around <q> */
+  q { quotes: "„" "“"; }
+  ::placeholder { color: var(--ink-3); opacity: 1; }
+  mark { background: var(--mark); color: inherit; padding: 0 0.08em; }
+  ::selection { background: var(--blue-soft); }
+  /* One focus ring for everything. */
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  summary { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  *::before,
-  *::after {
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -170,151 +287,13 @@ pre {
   }
 }
 
-/* The lockup's LABS tag is 55% of the text colour at 0.3125 × its size: at the footer's
-   22 px that is 6.9 px and 4.1:1 on the light surface. Darker here, so it reads (WCAG AA). */
-.footer-lockup .ah-mark__labs {
-  color: color-mix(in oklch, currentColor 80%, transparent);
-}
-
-/* Small labels in plain sentence case (#132). The brand's tracked mono capitals read as
- * decoration over Bulgarian; here a label is just quieter text. */
-.vx-eyebrow {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 12.5px;
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--text-secondary, inherit);
-}
-
-/* Status and tier labels: sentence case, sans (#132). */
-.vx-status {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 12.5px;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-
-/* ══ Site redo (docs/DESIGN.md): Geist's scale and behaviour in Alethia's grayscale ══════════ */
-
-@layer components {
-/* Type, named after Geist's scale. */
-.t-title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; }
-.t-heading { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
-.t-copy { font-size: 15px; line-height: 24px; }
-.t-body { font-size: 14px; line-height: 20px; }
-.t-label { font-size: 13px; line-height: 18px; }
-.t-meta { font-size: 12px; line-height: 16px; }
-.t-figure { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.t-figure-lg { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-@media (min-width: 768px) { .t-figure-lg { font-size: 40px; line-height: 44px; } }
-
-/* Focus: one ring for everything (3:1 against the page). */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid color-mix(in oklch, var(--ring) 60%, transparent);
-  outline-offset: 2px;
-}
-:where(input, select, textarea):focus-visible { outline-offset: 0; }
-
-/* Controls: 32 px (Geist small/medium), squared (brand radius). */
-.ui-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 32px; padding: 0 10px; border-radius: var(--radius-md);
-  border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
-  font-size: 13px; line-height: 1; font-weight: 500; white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-}
-.ui-btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
-.ui-btn:active { translate: 0 0.5px; }
-.ui-btn--primary { background: var(--ink); border-color: var(--ink); color: var(--ink-foreground); }
-.ui-btn--primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
-.ui-btn--ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
-.ui-btn--ghost:hover { color: var(--text-primary); background: var(--surface-muted); border-color: transparent; }
-.ui-btn--lg { height: 40px; padding: 0 14px; font-size: 14px; }
-.ui-btn[aria-disabled="true"], .ui-btn:disabled { color: var(--text-disabled); pointer-events: none; }
-
-/* A page number in the pager: square, mono; the current one is framed, not filled. */
-.ui-page { min-width: 32px; padding: 0 6px; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.ui-page[aria-current="page"] { border-color: var(--border-strong); background: var(--surface); color: var(--text-primary); font-weight: 500; cursor: default; }
-.ui-page[aria-current="page"]:hover { background: var(--surface); }
-
-/* A field the form refused: a heavier frame and the message under it, in text, never in hue. */
-.ui-invalid, :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--text-primary) !important; box-shadow: 0 0 0 1px var(--text-primary); }
-.ui-field-error { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--text-primary); }
-.ui-field-group[data-invalid="true"] { border-left: 2px solid var(--text-primary); padding-left: 12px; margin-left: -14px; }
-
-.ui-input {
-  height: 32px; padding: 0 10px; border-radius: var(--radius-md);
-  border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
-  font-size: 13px; transition: border-color var(--dur-1) var(--ease);
-}
-.ui-input::placeholder { color: var(--text-tertiary); }
-.ui-input:hover { border-color: var(--border-strong); }
-.ui-input:focus { border-color: var(--text-secondary); outline: none; }
-.ui-input--lg { height: 44px; font-size: 15px; padding: 0 14px; }
-
-/* A chip: a chosen filter value, removed by its ×. */
-.ui-chip {
-  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 8px;
-  border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface);
-  font-size: 12px; line-height: 1; color: var(--text-primary); white-space: nowrap;
-}
-.ui-chip > span:first-child { color: var(--text-secondary); }
-.ui-chip a { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 2px; color: var(--text-tertiary); }
-.ui-chip a:hover { background: var(--surface-muted); color: var(--text-primary); }
-
-/* A badge: a static label (automatic, repealed …): mono, hairline, no fill. */
-.ui-badge {
-  display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 2px;
-  border: 1px solid var(--border); font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 10.5px; line-height: 1; color: var(--text-secondary); white-space: nowrap; vertical-align: 1px;
-}
-
-kbd, .ui-kbd {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px;
-  border-radius: 2px; border: 1px solid var(--border); background: var(--surface);
-  font-size: 11px; line-height: 1; color: var(--text-tertiary);
-}
-
-/* Popover (multi-select panel, menus): raised surface, hairline, a whisper of shadow. */
-.ui-pop {
-  background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md); z-index: var(--z-overlay);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ui-pop { animation: ui-fade var(--dur-1) var(--ease); }
-}
-@keyframes ui-fade { from { opacity: 0; translate: 0 -2px; } }
-
-/* The multi-select is a <details>: hide the native marker. */
-details.ui-ms > summary { list-style: none; }
-details.ui-ms > summary::-webkit-details-marker { display: none; }
-details.ui-ms[open] > summary { border-color: var(--border-strong); background: var(--surface-muted); }
-
-/* Tables (Geist density). */
-.ui-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
-.ui-table th { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text-secondary); text-align: left; white-space: nowrap; }
-.ui-table th, .ui-table td { padding: 10px 12px; }
-.ui-table th:first-child, .ui-table td:first-child { padding-left: 0; }
-.ui-table th:last-child, .ui-table td:last-child { padding-right: 0; }
-.ui-table thead tr { border-bottom: 1px solid var(--border); }
-.ui-table tbody tr { border-bottom: 1px solid var(--border-faint); }
-.ui-table tbody tr:hover { background: var(--surface-muted); }
-.ui-table .num { text-align: right; font-family: var(--font-geist-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-.ui-table .zero { color: var(--text-tertiary); }
-
-/* Tabs: links, the current one underlined. */
-/* Tabs wrap instead of scrolling sideways: every tab is visible at any width from 320 px. */
-.ui-tabs { display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 2px; border-bottom: 1px solid var(--border); font-size: 13px; }
-@media (max-width: 380px) { .ui-tabs { column-gap: 14px; } }
-.ui-tabs a { margin-bottom: -1px; padding: 6px 0 9px; border-bottom: 1px solid transparent; color: var(--text-secondary); white-space: nowrap; }
-.ui-tabs a:hover { color: var(--text-primary); }
-.ui-tabs a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
-
-/* Cite box. */
-.ui-cite {
-  background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg);
-  font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12.5px; line-height: 1.6;
-}
+/*
+ * Paper: A4, black on white whatever the theme (the dark tokens above are for a screen only).
+ * geometricPrecision: without it Chrome lays the sheet out with letters of whole pixels, and small
+ * text comes out spaced. What the components do on paper is at the end of components/ui/ui.css.
+ */
+@page { size: A4; margin: 16mm 15mm 18mm; }
+@media print {
+  :root { --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #222; --ink-3: #333; --line: #777; --rule: #aaa; font-size: 13px; text-rendering: geometricPrecision; }
+  body, body * { text-rendering: inherit; }
 }

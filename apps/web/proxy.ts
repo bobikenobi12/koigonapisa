@@ -4,11 +4,13 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { actDayRedirect, actDayRewrite } from "./lib/act-day";
+import { actPartRedirect, actPartRewrite, readerRedirect } from "./lib/act-part";
 import { BROWSER_CACHE, CDN_CACHE, cdnCacheable } from "./lib/cdn-cache";
 import { isLocaleImage } from "./lib/locale-image";
 import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
+import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
 import { routing } from "./i18n/routing";
 
@@ -18,7 +20,7 @@ const intl = createMiddleware(routing);
  * 1. Markdown twins: `/akt/zpp.md`, `/en/nahodka/{id}.md` … are rewritten to the `/md/{locale}/…`
  *    route handler (a `.md` suffix would otherwise be swallowed by the `[slug]` page segment).
  * 2. An act on a chosen day (`/akt/{slug}?den=…`) is rewritten to its day route (lib/act-day.ts),
- *    so Next caches each day's page.
+ *    so Next caches each day's page; so is a part of its text or of an issue's changes (lib/act-part.ts).
  * 3. Everything else that is a page goes through next-intl (bg unprefixed, en under /en).
  */
 export default function proxy(request: NextRequest) {
@@ -50,16 +52,28 @@ function route(request: NextRequest): NextResponse {
     url.pathname = lower;
     return NextResponse.redirect(url, 308);
   }
+  // a day written as „12.05.2020“ (a date field without JavaScript) has one address: ГГГГ-ММ-ДД
+  const days = isoDays(request.nextUrl.searchParams);
+  if (days !== null) {
+    const url = request.nextUrl.clone();
+    url.search = days.toString();
+    return NextResponse.redirect(url, 308);
+  }
   const moved = removedPageRedirect(request.nextUrl.pathname, request.nextUrl.searchParams);
   if (moved !== null) return NextResponse.redirect(new URL(moved, request.nextUrl), 308);
-  const internal = actDayRedirect(request.nextUrl.pathname);
+  const text = readerRedirect(request.nextUrl.pathname, request.nextUrl.searchParams);
+  if (text !== null) return NextResponse.redirect(new URL(text, request.nextUrl), 308);
+  const internal = actPartRedirect(request.nextUrl.pathname) ?? actDayRedirect(request.nextUrl.pathname);
   if (internal !== null) return NextResponse.redirect(new URL(internal, request.nextUrl), 308);
   const dayRoute = actDayRewrite(request.nextUrl.pathname, request.nextUrl.searchParams);
-  if (dayRoute) {
+  const cached = actPartRewrite(request.nextUrl.pathname, request.nextUrl.searchParams, dayRoute) ?? dayRoute;
+  if (cached) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${routing.defaultLocale}${dayRoute}`;
+    url.pathname = `/${routing.defaultLocale}${cached}`;
     url.searchParams.delete("den");
     url.searchParams.delete("day");
+    url.searchParams.delete("chast");
+    url.searchParams.delete("str");
     return NextResponse.rewrite(url);
   }
   const target = markdownRewrite(request.nextUrl.pathname);

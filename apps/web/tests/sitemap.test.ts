@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MERGED } from "@/lib/redirects";
-import { SITEMAP_PART, lastChange, partLastmods, sitemapEntries, sitemapIndexXml, sitemapPartXml, sitemapParts } from "@/lib/sitemap";
+import { SITEMAP_PART, lastChange, pageEntries, partLastmods, sitemapEntries, sitemapIndexXml, sitemapPartXml, sitemapParts } from "@/lib/sitemap";
 
 describe("sitemap", () => {
   const entries = [{ path: "/", lastmod: "2026-12-19" }, ...Array.from({ length: SITEMAP_PART + 5 }, (_, i) => ({ path: `/akt/x/chl-${i}`, lastmod: i === SITEMAP_PART + 1 ? "2026-12-20" : "2020-01-01" }))];
@@ -22,8 +22,9 @@ describe("sitemap", () => {
 
   it("indexes the parts, each with the latest lastmod of its pages", () => {
     expect(partLastmods(entries)).toEqual(["2026-12-19", "2026-12-20"]);
-    const xml = sitemapIndexXml("https://k.bg", partLastmods(entries));
+    const xml = sitemapIndexXml("https://k.bg", "2026-12-18", partLastmods(entries));
     expect(xml).toContain("<sitemap><loc>https://k.bg/sitemap/0.xml</loc><lastmod>2026-12-19</lastmod></sitemap>");
+    expect(xml).toContain("<sitemap><loc>https://k.bg/sitemap/pages.xml</loc><lastmod>2026-12-18</lastmod></sitemap>");
     expect(xml).toContain("<loc>https://k.bg/sitemap/1.xml</loc>");
     expect(xml).not.toContain("sitemap/2.xml");
   });
@@ -34,7 +35,7 @@ describe("sitemap", () => {
     expect(lastChange([], "2026-12-19", "2026-12-19")).toBe("2026-12-19");
   });
 
-  const all = sitemapEntries();
+  const all = [...pageEntries(), ...sitemapEntries()];
 
   it("lists every page once, in one canonical form, with a lastmod from the data", () => {
     expect(all.length).toBeGreaterThan(0);
@@ -51,5 +52,13 @@ describe("sitemap", () => {
     const paths = new Set(all.map((e) => e.path));
     for (const gone of [...Object.keys(MERGED), "/profil", "/vhod", "/vklyuchete-se", "/prinos", "/labirint", "/pregled", "/tarsene"]) expect(paths.has(gone), gone).toBe(false);
     expect([...paths].some((p) => p.startsWith("/en"))).toBe(false);
+  });
+
+  it("has /podkrepa exactly while it is switched on", () => {
+    const has = () => pageEntries().some((e) => e.path === "/podkrepa");
+    vi.stubEnv("SUPPORT_GITHUB_SPONSORS", "1");
+    expect(has()).toBe(true);
+    vi.unstubAllEnvs();
+    expect(has()).toBe(false);
   });
 });

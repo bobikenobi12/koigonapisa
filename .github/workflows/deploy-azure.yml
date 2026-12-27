@@ -12,7 +12,7 @@ name: deploy-azure
 on:
   push:
     branches: [main]
-    paths: [apps/web/**, packages/**, data/export.json, Dockerfile, pnpm-lock.yaml, scripts/smoke-site.sh, scripts/smoke-api.mjs, scripts/roll-app.sh, .github/workflows/deploy-azure.yml]
+    paths: [apps/web/**, packages/**, data/export.json, Dockerfile, pnpm-lock.yaml, scripts/smoke-site.sh, scripts/smoke-pages.mjs, scripts/smoke-api.mjs, scripts/roll-app.sh, .github/workflows/deploy-azure.yml]
   workflow_dispatch:
     inputs:
       ref:
@@ -35,6 +35,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # the day the card form opens on production; `off` once it is taken down (docs/runbook-launch.md)
+      SMOKE_CARD_FROM: ${{ vars.SMOKE_CARD_FROM || '2027-01-01' }}
+      # as on production (GitHub Sponsors on /podkrepa): the build's pages link to it from the first visit
+      SPONSORS: ${{ vars.SUPPORT_GITHUB_SPONSORS || '1' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,12 +66,14 @@ jobs:
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://koigonapisa.bg' }}
             NEXT_PUBLIC_FORUM=${{ vars.FORUM || 'off' }}
+            SOURCE_REV=${{ steps.rev.outputs.sha }}
+            SUPPORT_GITHUB_SPONSORS=${{ env.SPONSORS }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke-test the image
         run: |
-          docker run -d --name site -p 3000:3000 "$IMAGE:${{ steps.rev.outputs.sha }}"
-          scripts/smoke-site.sh http://localhost:3000 || { docker logs site | tail -50; exit 1; }
+          docker run -d --name site -p 3000:3000 -e SUPPORT_GITHUB_SPONSORS="$SPONSORS" "$IMAGE:${{ steps.rev.outputs.sha }}"
+          SMOKE_REV=${{ steps.rev.outputs.sha }} scripts/smoke-site.sh http://localhost:3000 || { docker logs site | tail -50; exit 1; }
           # The image ships the store's cache (Dockerfile): serving pages must not have built another.
           caches=$(docker exec site sh -c 'ls /app/.store-cache' | grep -cE '^[0-9a-f]{64}$')
           echo "store caches: $caches"
@@ -85,10 +92,10 @@ jobs:
         run: |
           fqdn=$(az containerapp show -g "$RG" -n koigonapisa-staging --query properties.configuration.ingress.fqdn -o tsv)
           # Scaled to zero between deploys: the first answer may take a few minutes.
-          SMOKE_WAIT=300 scripts/smoke-site.sh "https://$fqdn" noindex
+          SMOKE_REV=${{ steps.rev.outputs.sha }} SMOKE_WAIT=300 scripts/smoke-site.sh "https://$fqdn" noindex
       - name: Roll production
         if: ${{ vars.AZURE_DEPLOY == 'on' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: scripts/roll-app.sh koigonapisa "$IMAGE:${{ steps.rev.outputs.sha }}"
       - name: Smoke-test production
         if: ${{ vars.AZURE_DEPLOY == 'on' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        run: SMOKE_WAIT=180 scripts/smoke-site.sh "${{ vars.SITE_URL || 'https://koigonapisa.bg' }}" indexed
+        run: SMOKE_REV=${{ steps.rev.outputs.sha }} SMOKE_WAIT=180 scripts/smoke-site.sh "${{ vars.SITE_URL || 'https://koigonapisa.bg' }}" indexed

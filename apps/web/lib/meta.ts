@@ -4,7 +4,10 @@
 import type { Metadata } from "next";
 import bg from "../messages/bg.json";
 
-export const SITE_NAME = "koigonapisa.bg";
+/** The site's name, as in the bar: titles, og:site_name, JSON-LD, share cards. */
+export const SITE_NAME = bg.meta.title;
+/** Its address, for where a question mark would read as one: citations, the second name in JSON-LD. */
+export const SITE_HOST = "koigonapisa.bg";
 
 /**
  * The share image Next serves for a route segment that has an opengraph-image file. Next names it
@@ -56,15 +59,15 @@ export function pageMeta({
 /** The static pages whose title and description live in messages/bg.json `seo`, apart from the page copy. */
 export const STATIC_SEO = {
   metodologia: "/metodologia",
+  rechnik: "/rechnik",
   danni: "/danni",
   pokritie: "/pokritie",
-  popravki: "/popravki",
+  problemi: "/problemi",
   komisii: "/komisii",
   proveri: "/proveri",
   proveriNp: "/proveri/np",
   zaProekta: "/za-proekta",
   zaYuristi: "/za-yuristi",
-  pregled: "/pregled",
   podkrepa: "/podkrepa",
 } as const;
 

@@ -15,6 +15,8 @@ export interface ActEntry {
   title: string;
   /** Automatic (not curated) acts rank after curated ones on a tie. */
   automatic?: boolean;
+  kind?: string;
+  repealed?: boolean;
 }
 
 /**
@@ -34,17 +36,16 @@ export const NICKNAMES: Record<string, string[]> = {
   sk: ["семейния кодекс"],
   tz: ["търговския закон"],
   zzd: ["закона за задълженията", "задълженията и договорите"],
-  zdvp: ["закона за движението", "закон за движение по пътищата", "пътния закон"],
+  zdvp: ["закона за движението", "закон за движение по пътищата", "пътния закон", "пътен кодекс", "правилник за движението"],
   zdds: ["закона за ддс", "ддс", "закон за ддс"],
   ppzdds: ["правилника за ддс", "правилник за ддс"],
   zdfl: ["закона за данъците върху доходите", "данъка върху доходите", "закон за доходите на физическите лица", "здфл"],
-  zkpo: ["корпоративния данък", "корпоративното облагане"],
   zop: ["обществените поръчки", "закона за поръчките"],
   ppzop: ["правилника за обществените поръчки"],
   zann: ["административните нарушения", "закона за наказанията"],
   zsv: ["съдебната власт"],
   zut: ["устройството на територията", "закона за територията"],
-  zmvr: ["закона за мвр", "мвр"],
+  zmvr: ["закона за мвр", "мвр", "закон за полицията"],
   zzo: ["здравното осигуряване"],
   zzdet: ["закрилата на детето"],
   zdsl: ["държавния служител", "държавната служба"],
@@ -58,7 +59,72 @@ export const NICKNAMES: Record<string, string[]> = {
   zpuo: ["училищното образование", "закона за образованието"],
   zlz: ["лечебните заведения"],
   zz: ["закона за здравето"],
+  zzd2003: ["ЗЗДискр", "закон за дискриминацията"],
+  zkpo: ["корпоративния данък", "корпоративното облагане"],
+  zzld: ["GDPR", "ГДПР", "закон за личните данни"],
+  zues: ["закон за етажната собственост", "етажната собственост", "закон за входа"],
+  zzp: ["закон за потребителите"],
+  zzdn: ["закон за домашното насилие"],
+  zchrb: ["закон за чужденците"],
+  zbg: ["закон за гражданството"],
+  za: ["закон за адвокатите", "адвокатурата"],
+  zpk: ["закон за бързите кредити", "потребителските кредити"],
+  zspd: ["закон за детските надбавки", "семейните помощи"],
+  zlphm: ["закон за лекарствата"],
+  zverb: ["закон за еврото"],
+  zpkslzpd: ["закон за корупцията", "закон срещу корупцията", "антикорупционен закон"],
+  zsmm: ["закон за митингите", "закон за протестите"],
+  zlod: ["закон за лова"],
+  zobvvpi: ["закон за оръжията"],
+  zkvnvp: ["закон за наркотиците", "ЗКНВП"],
+  zpugdvms: ["закон за референдумите"],
+  zuchk: ["закон за черноморието"],
+  zmdt: ["закон за местните данъци"],
+  ztrryulnts: ["закон за търговския регистър"],
 };
+
+/**
+ * Abbreviations in use that are not the ones of this corpus, or that several acts share, by the
+ * act meant first. ДВ gives acts no abbreviations and the corpus tells two of the same letters
+ * apart by year („ЗДС (1996)“); a lawyer who types „ЗДС“ means the state property act.
+ */
+export const ABBREVIATIONS: Record<string, string[]> = {
+  зпп: ["zpp2005", "zpp", "zpp2019"],
+  здс: ["zds1996", "zds"],
+  зм: ["zm1998", "zm", "zm2012", "zm2005"],
+  зх: ["zh2020", "zh"],
+  зхаз: ["zh"],
+  зк: ["zk1999", "zk", "zk2018"],
+  зкооп: ["zk1999"],
+  зконц: ["zk"],
+  зкс: ["zks1991", "zks"],
+  зт: ["zt2013", "zt"],
+  зв: ["zv", "zv2002"],
+  зз: ["zz", "zz2001"],
+  зос: ["zobs"],
+  за: ["za", "za1998", "za1988"],
+  задв: ["za"],
+  задм: ["za1998"],
+  запсп: ["zapsmp"],
+  зкнвп: ["zkvnvp"],
+  зпконпи: ["zonpi"],
+  зппокл: ["zpkslzpd"],
+  зусесиф: ["zusefsu"],
+  зусефсу: ["zusefsu"],
+  ззд: ["zzd", "zzd2003"],
+  ззддискр: ["zzd2003"],
+  зздискр: ["zzd2003"],
+  зтр: ["ztrryulnts"],
+  збппмн: ["zbsppmn"],
+  зедеп: ["zedeuu"],
+  зедеуу: ["zedeuu"],
+  змфт: ["zmsftromu"],
+  зчрб: ["zchrb"],
+  крб: ["konstitutsiya"],
+  закс: ["zks1991"],
+};
+const usedFor = new Map<string, string[]>();
+for (const [k, slugs] of Object.entries(ABBREVIATIONS)) for (const s of slugs) usedFor.set(s, [...(usedFor.get(s) ?? []), k]);
 
 /** Words a name may contain that a person need not type. */
 const FILLER = new Set(["за", "на", "и", "в", "по", "от", "с", "със", "към", "при", "до", "чрез", "срещу"]);
@@ -151,7 +217,10 @@ export function matchActs(acts: readonly ActEntry[], q: string, limit = 8): ActM
   const out: ActMatch[] = [];
   for (const a of prepare(acts)) {
     let m: ActMatch | undefined;
-    if (a.key === key) m = { act: a, score: 100, by: "short" };
+    const shared = usedFor.get(a.slug)?.includes(key) ? ABBREVIATIONS[key]! : undefined;
+    // The first act of this corpus that the letters stand for; the others follow it.
+    if (shared) m = { act: a, score: a.slug === shared.find((s) => acts.some((x) => x.slug === s)) ? 100 : 97, by: "short" };
+    else if (a.key === key) m = { act: a, score: 100, by: "short" };
     else if (a.slug === slugKey) m = { act: a, score: 99, by: "slug" };
     else if (key.length >= 2 && a.key.startsWith(key) && typed.length === 1) m = { act: a, score: 90 - (a.key.length - key.length), by: "short-prefix" };
     else if (key.length >= 4 && typed.length === 1 && editDistance(key, a.key, 1, latin) <= 1) m = { act: a, score: 88, by: "short-typo" };
@@ -171,7 +240,7 @@ export function matchActs(acts: readonly ActEntry[], q: string, limit = 8): ActM
 
 /** The act a citation's act words name, when one clearly does (an abbreviation, a title, a nickname). */
 export function resolveAct(acts: readonly ActEntry[], text: string): ActEntry | undefined {
-  const t = text.replace(/^[\s,]*(?:от|на)\s+/iu, "").trim();
+  const t = text.replace(/^[\s,]*(?:от|на|в|по)\s+/iu, "").trim();
   if (!t) return undefined;
   const [best, second] = matchActs(acts, t, 2);
   if (!best) return undefined;

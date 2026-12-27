@@ -21,6 +21,7 @@ import {
   type Thread,
 } from "./forum";
 import { mailConfigured, sendMail, teamAddresses } from "./lawyer-transport";
+import { letter } from "./letter";
 import { createRateLimiter } from "./review";
 import { store, update, type Store } from "./store";
 
@@ -53,7 +54,12 @@ const limits = {
   report: createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 }),
 };
 
-const cache = new Map<string, { at: number; value: unknown }>();
+/**
+ * On globalThis: Next builds a page and its server actions into separate bundles, each with its own
+ * copy of this module. With a cache per copy, an answer's own page kept the list from before it.
+ */
+const shared = globalThis as unknown as { knForumCache?: Map<string, { at: number; value: unknown }> };
+const cache = (shared.knForumCache ??= new Map());
 async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
@@ -255,8 +261,11 @@ export async function report(thread: string, post?: string): Promise<ForumResult
     if (team.length && mailConfigured()) {
       await sendMail({
         to: team,
-        subject: `Форум: сигнал ${thread}${post ? ` / ${post}` : ""}`,
-        text: [`Сигнал от ${who.author.id}.`, `${SITE_URL}/forum/t/${thread}${post ? `#${post}` : ""}`, "", "Скрийте или изтрийте, ако е нужно."].join("\n"),
+        ...letter(
+          `Форум: сигнал ${thread}${post ? ` / ${post}` : ""}`,
+          [`Сигнал от ${who.author.id}.`, "Скрийте или изтрийте, ако е нужно."],
+          { label: "Отворете темата", url: `${SITE_URL}/forum/t/${thread}${post ? `#${post}` : ""}` },
+        ),
       }).catch(() => undefined);
     }
     return { ok: true, value: undefined };

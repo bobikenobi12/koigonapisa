@@ -30,15 +30,21 @@ SPDX-FileCopyrightText = "Official texts of the Republic of Bulgaria (ЗАПСП
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
-path = ["apps/web/assets/og/**"]
+path = ["apps/web/assets/fonts/*.woff2", "apps/web/assets/fonts/card/**", "apps/web/assets/fonts/licences/**"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 The Geist Project Authors (https://github.com/vercel/geist-font)"
+SPDX-FileCopyrightText = "2014-2023 Adobe (Source Serif 4, here renamed Vestnik Serif); 2019 The Sofia Sans Project Authors; 2017 IBM Corp. (IBM Plex Mono, here renamed Vestnik Mono); 2020 The Space Grotesk Project Authors"
 SPDX-License-Identifier = "OFL-1.1"
 
 [[annotations]]
 path = ["apps/web/data/kep-trusted-list.json", "scripts/data/lotl-signers.pem"]
 precedence = "override"
 SPDX-FileCopyrightText = "Public certificates from the EU List of Trusted Lists (European Commission) and the Bulgarian Trusted List (Комисия за регулиране на съобщенията); compilation 2026 Borislav Borisov"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["apps/web/data/search-lexicon.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Borislav Borisov"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
@@ -51,4 +57,10 @@ SPDX-License-Identifier = "CC0-1.0"
 path = ["apps/web/tests/fixtures/registers/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "Markup of public register pages (bar-register.bg, notary-chamber.bg), cut down, people replaced by test data; 2026 Borislav Borisov"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["apps/web/assets/logo/**", "apps/web/app/icon.svg", "apps/web/app/favicon.ico", "apps/web/app/apple-icon.png", "apps/web/public/icons/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Borislav Borisov"
 SPDX-License-Identifier = "CC0-1.0"
