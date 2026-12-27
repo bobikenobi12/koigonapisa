@@ -7,11 +7,11 @@ from gen import INK, PAPER, RED, WEB, mark
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
-def draw(size, share, small=False, radius=0):
-    """The mark on paper: `share` is its height as a part of the picture."""
+def draw(size, share, radius=0):
+    """The icon's cut on paper: `share` is its height as a part of the picture."""
     s = size * share
     at = (size - s) / 2
-    body = f'<rect width="{size}" height="{size}" rx="{radius}" fill="{PAPER[0]}"/><g transform="translate({at} {at}) scale({s / 32})">{mark(INK[0], RED[0], small)}</g>'
+    body = f'<rect width="{size}" height="{size}" rx="{radius}" fill="{PAPER[0]}"/><g transform="translate({at} {at}) scale({s / 32})">{mark(INK[0], RED[0], True)}</g>'
     with tempfile.TemporaryDirectory() as tmp:
         with open(f"{tmp}/a.html", "w") as f:
             f.write(f'<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" style="display:block">{body}</svg>')
@@ -36,7 +36,7 @@ def write(name, data):
 
 if __name__ == "__main__":
     # on a paper tile: this one cannot follow a dark tab
-    write("app/favicon.ico", ico([(16, draw(16, 14 / 16, True, 2)), (32, draw(32, 26 / 32, False, 4)), (48, draw(48, 40 / 48, False, 6))]))
+    write("app/favicon.ico", ico([(16, draw(16, 14 / 16, 2)), (32, draw(32, 26 / 32, 4)), (48, draw(48, 40 / 48, 6))]))
     write("app/apple-icon.png", draw(180, 0.68))  # iOS rounds the corners itself
     write("public/icons/icon-192.png", draw(192, 0.76))
     write("public/icons/icon-512.png", draw(512, 0.76))
