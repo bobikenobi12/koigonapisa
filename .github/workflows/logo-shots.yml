@@ -39,7 +39,7 @@ jobs:
             if (w === 320) { await c.close(); continue; }
             await p.goto(B + "/dizain", { waitUntil: "networkidle" });
             await p.locator("#logo").screenshot({ path: `${out}/dizain-${w}-${scheme}.png` });
-            await p.goto(B + "/nyama-takava.html", { waitUntil: "networkidle" });
+            const seen = []; p.on("request", (q) => seen.push(q.method() + " " + q.url())); p.on("console", (m) => m.type() === "error" && console.log("console:", m.text().slice(0, 300))); await p.goto(B + "/nyama-takava.html", { waitUntil: "load" }); await p.waitForTimeout(2000); if (w === 1440 && scheme === "light") console.log("404 requests", seen.length, seen.slice(0, 12), (await p.content()).slice(0, 700));
             await p.screenshot({ path: `${out}/404-${w}-${scheme}.png`, clip: { x: 0, y: 0, width: w, height: 500 } });
             await c.close();
           }
