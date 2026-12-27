@@ -17,7 +17,4 @@ export interface Gap {
 
 export const GAPS: Record<string, Gap> = {
   "states/navigation.slow": { page: "Every page", reason: "a link to a slow page shows nothing until it is there" },
-  "states/day-malformed.act": { page: "Act", reason: "a day that is not a date silently shows another day (`notice`)" },
-  "states/day-impossible.act": { page: "Act", reason: "31 February silently shows another day (`notice`)" },
-  "nojs/act-day": { page: "Act", reason: "the day control needs JavaScript: no form with `den`" },
 };

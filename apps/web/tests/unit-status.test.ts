@@ -30,9 +30,8 @@ describe("a provision's own state on a day", () => {
     const words = (["live", "repealed", "voided", "pending"] as const).map((status) => versionWords({ status }));
     expect(words).toEqual(["inForce", "repealed", "voided", "pending"]);
     for (const w of words) {
-      expect(bg.reader.version[w]).toBeTruthy();
       expect(bg.finding.citeOn[w]).toBeTruthy();
-      if (w !== "inForce") expect(bg.reader.version[w].replace("още не е в сила", "")).not.toContain("в сила");
+      if (w !== "inForce") expect(bg.finding.citeOn[w].replace("още не е в сила", "")).not.toContain("в сила");
     }
   });
 });

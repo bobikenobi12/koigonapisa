@@ -97,7 +97,7 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
   out.push(`- ${L ? "Състояние към" : "State as of"}: ${opts.asOf}`);
   out.push(`- ${L ? "Препратки" : "References"}: ${s.health.references}`);
   out.push(
-    `- ${L ? "Проблеми" : "Findings"}: ${s.health.findings.proven} ${TIER_LABEL.proven[lang]} · ${s.health.findings.probable} ${TIER_LABEL.probable[lang]} · ${actHeadline(s).signals} ${TIER_LABEL.signal[lang]} (${L ? "диапазони" : "ranges, each once"}) · ${actHeadline(s).deliberate} ${L ? "нарочни препратки, извън броя" : "deliberate references, not counted"}`,
+    `- ${L ? "Проблеми" : "Findings"}: ${s.health.findings.proven} ${TIER_LABEL.proven[lang]} · ${s.health.findings.probable} ${TIER_LABEL.probable[lang]} · ${actHeadline(s).signals} ${TIER_LABEL.signal[lang]} (${L ? "диапазони" : "ranges, each once"}) · ${actHeadline(s).deliberate} ${L ? "умишлени препратки, извън броя" : "deliberate references, not counted"}`,
   );
   if (s.promulgated) out.push(`- ${L ? "Обнародван" : "Promulgated"}: ${formatDv(s.promulgated, lang)}`);
   out.push(`- ${L ? "Последно изменение" : "Last amended"}: ${formatDv(s.lastAmended, lang)}`);
@@ -108,7 +108,7 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
   for (const u of act.units) {
     const text = unitText(u, opts.asOf);
     if (u.heading && !text) {
-      out.push(`### ${u.label ? `${u.label} — ` : ""}${u.heading}`, "");
+      out.push(`### ${u.label ? `${u.label}. ` : ""}${u.heading}`, "");
       continue;
     }
     if (text) out.push(`**[${u.label}](${unitUrl(lang, s.slug, u.slug)}.md)** ${text}`, "");
@@ -116,12 +116,12 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
   if (act.findings.length) {
     out.push(`## ${L ? "Проблеми" : "Findings"}`, "");
     for (const f of act.findings) {
-      out.push(`- [${f.src.label} → ${f.tgt.label}](${findingUrl(lang, f.id)}.md) — ${TIER_LABEL[f.tier][lang]}, ${VERDICT[f.kind][lang]}`);
+      out.push(`- [${f.src.label} → ${f.tgt.label}](${findingUrl(lang, f.id)}.md): ${TIER_LABEL[f.tier][lang]}, ${VERDICT[f.kind][lang]}`);
     }
   }
   if (act.deliberate?.length) {
-    out.push("", `## ${L ? "Нарочни препратки към отменен текст (не са проблеми)" : "Deliberate references to repealed text (not findings)"}`, "");
-    for (const d of act.deliberate) out.push(`- ${d.src.label} → ${d.tgt.label} („${d.quote}“) — ${VERDICT[d.kind][lang]}; ${d.reason[lang]}`);
+    out.push("", `## ${L ? "Умишлени препратки към отменен текст (не са проблеми)" : "Deliberate references to repealed text (not findings)"}`, "");
+    for (const d of act.deliberate) out.push(`- ${d.src.label} → ${d.tgt.label} („${d.quote}“): ${VERDICT[d.kind][lang]}; ${d.reason[lang]}`);
   }
   return out.join("\n") + "\n";
 }
@@ -208,13 +208,13 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
     `- [Search](${SITE_URL}/api/v1/search?q=189з+здвп): the site's one search engine. GET ?q=&limit=&offset= (or &page=), &mode=instant to complete the last word. One call answers four groups: \`jump\` (a citation in any order or spelling: „чл. 189з ЗДвП“, „189з здвп“, „ЗДвП 189з ал. 2“, „§ 5 ПЗР ЗППЦК“, „chl 45 zzd“; \`exact: false\` when the act lacks that provision and the jump goes to the one above it), \`acts\` (abbreviation, title, nickname; typos and Latin letters), \`findings\` and \`hits\` (BM25 over the stemmed text of every version of every provision, \`marks\` are [start, end) offsets of the matched words in \`snippet\`, \`historic\` when only an earlier version matches). \`understood\` is the query as transliterated from Latin letters, \`suggestion\` a spelling that finds more, \`within\` the act a query was limited to („ЗДвП глоба“). Every item has a \`url\`. Prefer it to scraping /tarsene.`,
   );
   out.push(`- [Check a citation](${SITE_URL}/api/v1/check?q=чл.+78а+от+ГПК&date=2025-01-15) and POST ${SITE_URL}/api/v1/check-decree {"text": "…"} for a whole penalty decree`);
-  out.push(`- Full text of an act on a date: ${SITE_URL}/akt/<act>/tekst?den=YYYY-MM-DD; what one ДВ issue changed: ${SITE_URL}/akt/<act>/izmenenia/<year>-<number>`);
+  out.push(`- Full text of an act on a date: ${SITE_URL}/akt/<act>?den=YYYY-MM-DD&chast=vsichki; what one ДВ issue changed: ${SITE_URL}/akt/<act>/izmenenia/<year>-<number>`);
   out.push(`- [JSON Schema](${SITE_URL}/api/v1/schema.json)`, `- Markdown twin of an act, provision or finding page: append \`.md\` (e.g. ${SITE_URL}/akt/${acts[0]?.summary.slug ?? "zpp"}.md; a provision's twin takes ?den=YYYY-MM-DD)`);
   out.push(`- [Full text for LLMs](${SITE_URL}/llms-full.txt)`);
   out.push("", "## Acts", "");
   for (const a of acts) {
     const s = a.summary;
-    out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug}.md)${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""} — ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
+    out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug}.md)${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
   }
   out.push("", "## Docs", "");
   out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Downloads](${SITE_URL}/danni)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);

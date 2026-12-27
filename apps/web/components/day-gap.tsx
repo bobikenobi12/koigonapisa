@@ -2,26 +2,35 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { formatDate } from "@/lib/format";
 import type { DayGap } from "@/lib/legal/day-scope";
 import type { Lang } from "@/lib/trust";
 
 /**
  * Shown instead of the text and the problems on a day the data cannot speak about
- * (lib/legal/day-scope.ts): it says why, and leads to the nearest day we know. `href` is the page
- * without its day.
+ * (lib/legal/day-scope.ts): it says why, leads to the nearest day we know and offers another one.
+ * `href` is the page without its day.
  */
 export async function DayGapNotice({ gap, day, asOf, act, href, lang }: { gap: DayGap; day: string; asOf: string; act: string; href: string; lang: Lang }) {
   const t = await getTranslations("act");
   const at = { date: formatDate(day, lang), nearest: formatDate(gap.nearest, lang), act };
   return (
-    <div className="mc-panel max-w-3xl p-5" role="note" data-testid="notice" data-day-gap={gap.kind}>
-      <p className="text-[16px] font-medium tracking-tight">{t(`gap.${gap.kind}.title`, at)}</p>
-      <p className="mt-2 text-[14px] text-text-secondary">{t(`gap.${gap.kind}.text`, at)}</p>
-      <p className="mt-3 text-[14px]">
-        <Link href={gap.nearest === asOf ? href : `${href}?den=${gap.nearest}`} className="mc-link">{t("gapLink", at)}</Link>
-      </p>
+    <div data-day-gap={gap.kind} className="max-w-[46rem]">
+      <Notice testId="notice" title={t(`gap.${gap.kind}.title`, at)}>
+        <p>{t(`gap.${gap.kind}.text`, at)}</p>
+        <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
+          <ButtonLink href={gap.nearest === asOf ? href : `${href}?den=${gap.nearest}`} variant="primary">{t("gapLink", at)}</ButtonLink>
+          <form action={href} method="get" className="flex flex-wrap items-end gap-2">
+            <label className="grid gap-1 text-small text-ink-2">
+              {t("gapDay")}
+              <input type="date" name="den" required defaultValue={day} max={asOf} className="k-input" />
+            </label>
+            <Button type="submit">{t("gapShow")}</Button>
+          </form>
+        </div>
+      </Notice>
     </div>
   );
 }

@@ -77,6 +77,7 @@ export function HomeSearch({ label, placeholder, submit, initial, filters, autoF
             else box.setQ("");
           } else if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
             e.preventDefault();
+            box.openAt(e.key === "ArrowDown" ? "first" : "last");
             setOpen(true);
           } else box.onKeyDown(e);
         }}

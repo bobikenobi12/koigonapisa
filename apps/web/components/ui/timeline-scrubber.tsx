@@ -31,7 +31,7 @@ const ms = (d: string) => Date.parse(`${d}T00:00:00Z`);
  *
  * Without JavaScript the date field with its button and the two steps work as links.
  */
-export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** Oldest first. */ stops: TimeStop[]; /** The first day we know the act's text. */ from: string; asOf: string; /** The page's own path, for the form and the links. */ path: string; /** The day the server drew. */ day?: string }) {
+export function TimelineScrubber({ stops, from, asOf, path, day: shown, title, axis = from }: { /** Oldest first. */ stops: TimeStop[]; /** The first day we know the act's text. */ from: string; asOf: string; /** The page's own path, for the form and the links. */ path: string; /** The day the server drew. */ day?: string; /** The heading while nothing moves, on a page that already says the day beside the text. */ title?: string; /** Where the axis begins, on or before `from`; „от …“ then stands under `from`. */ axis?: string }) {
   const t = useTranslations("ui.time");
   const router = useRouter();
   const ctx = useDay();
@@ -77,15 +77,17 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
   };
   const max = Math.max(1, ...stops.map((s) => s.changed));
   const last = stops.findLast((s) => s.day <= at);
-  const first = Math.round(ms(from) / DAY);
+  const first = Math.round(ms(axis) / DAY);
   const end = Math.round(ms(asOf) / DAY);
-  const years = axisYears(from, asOf, 8);
+  const since = axis < from ? Math.min(66, place(from, axis, asOf)) : undefined;
+  // the last year stands at the end by itself; the years under „от 23.12.2021“ give way to it
+  const years = axisYears(axis, asOf, 8).filter((y) => y.year < Number(asOf.slice(0, 4)) && (since === undefined || y.at < since - 6 || y.at > since + 36));
 
   return (
     <div className="k-time" aria-busy={pending || aim !== undefined || undefined}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="text-item font-serif" aria-live="polite">
-          {at === asOf ? t("today", { day: formatDate(at, "bg") }) : t("on", { day: formatDate(at, "bg") })}
+          {title && at === day ? title : at === asOf ? t("today", { day: formatDate(at, "bg") }) : t("on", { day: formatDate(at, "bg") })}
           {last ? <span className="block font-sans text-small font-normal tracking-normal text-ink-2">{t("last", { issue: last.label, count: last.changed })}</span> : null}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -113,12 +115,12 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
         <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
           {stops.map((s) => {
             const h = 8 + 92 * Math.sqrt(s.changed / max);
-            const x = place(s.day, from, asOf) * 10;
+            const x = place(s.day, axis, asOf) * 10;
             return <rect key={s.day} x={Math.min(996.5, Math.max(0, x - 1.75))} y={100 - h} width="3.5" height={h} data-on={s.day === last?.day ? "now" : s.day > at ? "future" : undefined} />;
           })}
         </svg>
-        <span className="k-time__hand" style={{ left: `${place(at, from, asOf)}%` }} aria-hidden="true" />
-        {drag && byDay.get(drag) ? <span className="k-time__bubble" style={{ left: `${Math.min(88, Math.max(12, place(drag, from, asOf)))}%` }} aria-hidden="true">{byDay.get(drag)!.label}</span> : null}
+        <span className="k-time__hand" style={{ left: `${place(at, axis, asOf)}%` }} aria-hidden="true" />
+        {drag && byDay.get(drag) ? <span className="k-time__bubble" style={{ left: `${Math.min(88, Math.max(12, place(drag, axis, asOf)))}%` }} aria-hidden="true">{byDay.get(drag)!.label}</span> : null}
         <input
           type="range"
           min={first}
@@ -147,6 +149,7 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
       </div>
       <div className="k-time__years" aria-hidden="true">
         {years.map((y, i) => <span key={y.year} data-minor={i % 2 ? "" : undefined} style={{ left: `${y.at}%` }}>{y.year}</span>)}
+        {since === undefined ? null : <span className="font-semibold" style={{ left: `${since}%`, translate: "0 0" }}>{t("since", { day: formatDate(from, "bg") })}</span>}
         <span style={{ left: "100%" }}>{asOf.slice(0, 4)}</span>
       </div>
       <p className="mt-1 flex items-center gap-2 text-small text-ink-2">
