@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**15 open.**
+**12 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -19,9 +19,7 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Act | 3 |
 | Data | 1 |
 | Every page | 1 |
-| Home | 1 |
 | Problem | 3 |
-| Provision | 2 |
 | Support | 3 |
 
 ## About
@@ -42,20 +40,11 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 
 - [ ] `states/navigation.slow`: a link to a slow page shows nothing until it is there
 
-## Home
-
-- [ ] `home/map-references`: the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)
-
 ## Problem
 
 - [ ] `data/problem-probable-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-signal-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-proven-trust`: what Lean proved and what it did not is folded away
-
-## Provision
-
-- [ ] `states/day-malformed.provision`: a day that is not a date silently shows another day (`notice`)
-- [ ] `states/day-impossible.provision`: 31 February silently shows another day (`notice`)
 
 ## Support
 

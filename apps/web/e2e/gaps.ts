@@ -16,7 +16,6 @@ export interface Gap {
 }
 
 export const GAPS: Record<string, Gap> = {
-  "home/map-references": { page: "Home", reason: "the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)" },
   "states/donate.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
   "states/donate-stop.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
   "seo/sitemap.support": { page: "Support", reason: "indexable, but not in the sitemap" },
@@ -27,8 +26,6 @@ export const GAPS: Record<string, Gap> = {
   "data/problem-signal-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "data/problem-proven-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "states/day-malformed.act": { page: "Act", reason: "a day that is not a date silently shows another day (`notice`)" },
-  "states/day-malformed.provision": { page: "Provision", reason: "a day that is not a date silently shows another day (`notice`)" },
   "states/day-impossible.act": { page: "Act", reason: "31 February silently shows another day (`notice`)" },
-  "states/day-impossible.provision": { page: "Provision", reason: "31 February silently shows another day (`notice`)" },
   "nojs/act-day": { page: "Act", reason: "the day control needs JavaScript: no form with `den`" },
 };

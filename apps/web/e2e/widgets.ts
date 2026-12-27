@@ -140,6 +140,29 @@ export const WIDGETS: Widget[] = [
     done: (page) => page.locator('main a[href*="/proveri/np#"]').first(),
   },
   {
+    id: "inspect",
+    what: "the panel for a citation in the text of a provision",
+    match: api("/api/inspect"),
+    start: (page, d) => open(page, `/akt/${d.citing.act}/${d.citing.slug}`),
+    act: async (page) => {
+      if (await page.locator("dialog.k-insp[open]").count()) await page.keyboard.press("Escape");
+      await page.locator('[data-testid="provision-text"] a[data-inspect]').first().click();
+    },
+    scope: (page) => page.locator("dialog.k-insp"),
+    done: (page) => page.locator('dialog.k-insp a[href^="/akt/"], dialog.k-insp a[href^="/nahodka/"]').first(),
+  },
+  {
+    id: "compare-versions",
+    what: "comparing two texts of a provision",
+    match: api("/api/versii"),
+    start: (page, d) => open(page, `/akt/${d.versions!.act}/${d.versions!.slug}`),
+    act: (page) => page.locator('[data-testid="compare"] button[type="submit"]').click(),
+    button: (page) => page.locator('[data-testid="compare"] button[type="submit"]'),
+    scope: (page) => page.getByTestId("compare"),
+    done: (page) => page.getByTestId("compare-answer"),
+    when: (d) => d.versions !== null,
+  },
+  {
     id: "account",
     what: "the profile dialog, finding out who is signed in",
     match: api("/api/account", "GET"),
