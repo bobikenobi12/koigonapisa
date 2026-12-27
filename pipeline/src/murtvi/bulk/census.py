@@ -40,7 +40,7 @@ _ZID_KEY_RE = re.compile(r"^закон (?:за )?(?:изменение|допъ�
 #: declarations, amnesties, censuses, closures, budget bridges
 _ONE_OFF_RE = re.compile(
     r"^(?:закон за (?:ратифициране|денонсиране|присъединяване|приемане на декларация|оттегляне|"
-    r"прекратяване действието|амнистия|преброяване|закриване|събирането на приходи|"
+    r"прекратяване действието|амнистия(?! и връщане)|преброяване|закриване|събирането на приходи|"
     r"прилагане на разпоредби на закона за държавния бюджет|удължаване на срока|потвърждаване|"
     r"одобряване на)|решение )"
 )
@@ -82,6 +82,8 @@ class Act:
     #: the latest issue (number, year) any full history note of it names, citations
     #: included: a law last amended before the index is seen only so (ЗЛС, бр. 120/2002)
     noted_last: tuple[int, int] | None = None
+    #: a short name for a title whose initials nobody would read (census facts, `laws`)
+    given_short: str | None = None
     #: why it is a law in force though the index never shows it promulgated or amended (census
     #: facts, `laws`): the ДВ issue read, and the search for a repeal
     confirmed: str | None = None
@@ -326,6 +328,7 @@ def apply_facts(acts: list[Act], facts: dict[str, Any]) -> list[Act]:
             law = Act(key, base, names={normalize_inline(f["title"])}, kind=_kind(key))
             acts.append(law)
         law.base, law.current = base, normalize_inline(f["title"])
+        law.given_short = f.get("short")
         law.base_date = law.base_date or str(base[1])
         law.note_issues |= {_issue(x) for x in f.get("amendedBy") or []}
         law.confirmed = " ".join(str(f["evidence"]).split())
@@ -532,7 +535,7 @@ def in_force(
             InForce(
                 id=a.id,
                 title=title,
-                short=acronym(title),
+                short=a.given_short or acronym(title),
                 kind=a.kind,
                 base={
                     "year": a.base[1] if a.base else None,
