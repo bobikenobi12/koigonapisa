@@ -138,7 +138,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
       ]}
     />
   );
-  const heading = <Words short={title.short} full={title.full} />;
+  const heading = <span className="[overflow-wrap:anywhere] [&_.k-short]:whitespace-normal"><Words short={title.short} full={title.full} /></span>;
   const bad = badDay ? <Notice testId="notice" className="mb-5">{t("badDay", { date: date(asOf) })}</Notice> : null;
 
   if (gap) {
