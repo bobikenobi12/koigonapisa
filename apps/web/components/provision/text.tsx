@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
-import { citeState } from "@/lib/legal/cite-state";
+import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { splitRuns } from "@/lib/legal/highlight";
 import type { RefMark } from "@/lib/legal/ref-mark";
 import { partsOn, tableOn, wordsOf, type Part } from "@/lib/provision-text";
@@ -46,7 +46,7 @@ const NOTES = 3;
 function Words({ text, refs }: { text: string; refs: MarkedRef[] }) {
   const runs = splitRuns(
     text,
-    refs.map((r) => ({ quote: r.ref.quote, hint: r.ref.start !== undefined && r.ref.end !== undefined ? { start: r.ref.start, end: r.ref.end } : undefined, mark: r })),
+    worstFirst(refs).map((r) => ({ quote: r.ref.quote, hint: r.ref.start !== undefined && r.ref.end !== undefined ? { start: r.ref.start, end: r.ref.end } : undefined, mark: r })),
   );
   return (
     <>
@@ -198,8 +198,8 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
     <>
       {withNotes.length ? <ProvisionText rows={withNotes} /> : null}
       {table ? (
-        <div className="mt-4" data-testid={withNotes.length ? undefined : "provision-text"}>
-          <Table caption={units[0]!.label} columns={table.columns.map((label, i) => ({ key: String(i), label }))} rows={table.rows.map((r) => ({ ...r, cells: r.cells.map((c) => c || "–") }))} />
+        <div className="relative mt-4 overflow-x-clip" data-testid={withNotes.length ? undefined : "provision-text"}>
+          <Table caption={units[0]!.label} columns={table.columns.map((label, i) => ({ key: String(i), label }))} rows={table.rows} />
         </div>
       ) : null}
     </>

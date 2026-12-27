@@ -13,13 +13,13 @@ import { getAct, getActLight, getFinding, getIndex, findingOfReference } from ".
 import { citeState } from "./legal/cite-state";
 import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
-import { versionAt } from "./legal/timeline";
+import { referenceLiveAt, versionAt } from "./legal/timeline";
 import { isDivision, lastTextBy, plainTextOn } from "./provision-text";
 import { excerptAround } from "./problem";
 import { trustBoundary } from "./trust";
 import { bareLabel } from "./ui/cite-words";
 import { stateOfVersion } from "./ui/state";
-import { unitsUnder } from "./view";
+import { targetsFor, unitsUnder } from "./view";
 import type { InspectItem } from "@/components/ui/inspector";
 
 /** The words around the numbers: messages `provision.inspect`. */
@@ -66,6 +66,17 @@ export function inspectCitation(act: string, id: string, day: string, t: Inspect
   }
   if (version?.status === "live" && version.cause.dv) {
     facts.push({ label: t("version"), value: t("versionFrom", { issue: formatDv(version.cause.dv, "bg"), date: formatDate(version.span.from, "bg") }) });
+  }
+  // the same words often name several provisions; the panel shows one of them and says which else
+  const others = src.references.filter((r) => r !== ref && r.src.slug === ref.src.slug && r.quote === ref.quote && r.start === ref.start && referenceLiveAt(r, day));
+  if (others.length) {
+    const names = others.map((r) => {
+      const f = findingOfReference(r.id);
+      const m = refMarkAt(r, f ? [f] : [], targetsFor([r])[`${r.tgt.act}/${r.tgt.slug}`], day, asOf);
+      const label = r.tgt.act === ref.tgt.act ? bareLabel(r.tgt.label, light?.summary.short ?? "") : cite(r.tgt.label, r.tgt.act);
+      return m.mark === "defect" ? t("alsoBroken", { label }) : label;
+    });
+    facts.push({ label: t("also"), value: names.join("; ") });
   }
   const k = refKernel(ref, asOf);
   if (mark === "scope") facts.push({ label: t("check"), value: k.kind === "out-of-scope" ? t(`scope.${k.scope}`) : t("unchecked") });

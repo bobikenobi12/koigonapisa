@@ -19,7 +19,7 @@ for (const f of readdirSync(dir)) {
 console.log("table", table, "ai", ai);
 const pages = [
   ["189z", "/akt/zdvp/chl-189z"], ["voided", "/akt/zdvp/chl-189/al-13"], ["speed", "/akt/zdvp/chl-21"], ["hollow", "/akt/zann/chl-58g"],
-  ["many", "/akt/zdds/chl-156"], ["future", "/akt/zkpo/chl-5"], ["then", "/akt/zdvp/chl-189z?den=2021-01-01"], ["notyet", "/akt/zdvp/chl-189z?den=2015-01-01"],
+  ["bad", "/akt/zdvp/chl-189e/al-13"], ["many", "/akt/zdds/chl-156"], ["future", "/akt/zkpo/chl-5"], ["then", "/akt/zdvp/chl-189z?den=2021-01-01"], ["notyet", "/akt/zdvp/chl-189z?den=2015-01-01"],
   ["badday", "/akt/zdvp/chl-189z?den=2026-02-31"], ["gap", "/akt/zdvp/chl-189z?den=1950-01-01"], ["chapter", "/akt/zdvp/glava-2"], ["items", "/akt/zdvp/chl-183"], ["annex", "/akt/zop/pril-5"],
   ...(table ? [["table", table]] : []), ...(ai ? [["ai", ai]] : []),
 ];
@@ -45,7 +45,7 @@ for (const [size, viewport] of [["d", { width: 1440, height: 900 }], ["p", { wid
     }
     const step = async (n, f) => { try { await f(); console.log("ok", n, size, theme, errors.splice(0).join(" | ")); } catch (e) { console.log("FAILED", n, size, theme, e.message.split("\n").slice(0, 3).join(" ")); } };
     await step("inspect", async () => { await page.goto(site + "/akt/zdvp/chl-189z", { waitUntil: "networkidle" }); await page.locator('[data-testid="provision-text"] a.k-cite[data-tone="live"][data-inspect]').first().click(); await page.locator(".k-insp a.k-btn").first().waitFor(); await page.waitForTimeout(400); await shot("i-inspect"); });
-    await step("bad", async () => { await page.goto(site + "/akt/zdvp/chl-189e", { waitUntil: "networkidle" }); await page.locator('[data-testid="provision-text"] a.k-cite:not([data-tone="live"]):not([data-tone="none"])').first().click(); await page.locator(".k-insp a.k-btn").first().waitFor(); await page.waitForTimeout(400); await shot("i-bad"); });
+    await step("bad", async () => { await page.goto(site + "/akt/zdvp/chl-189e/al-13", { waitUntil: "networkidle" }); await page.locator('[data-testid="provision-text"] a.k-cite:not([data-tone="live"]):not([data-tone="none"])').first().click(); await page.locator(".k-insp a.k-btn").first().waitFor(); await page.waitForTimeout(400); await shot("i-bad"); });
     await step("history", async () => { await page.goto(site + "/akt/zdds/chl-156", { waitUntil: "networkidle" }); await page.locator("#prepratki, #kam-tozi-tekst").first().scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollTo(0, document.querySelector("#kam-tozi-tekst").getBoundingClientRect().top + scrollY - 100)); await shot("i-refs"); await page.evaluate(() => window.scrollTo(0, document.querySelector("#promeni").getBoundingClientRect().top + scrollY - 100)); await shot("i-history"); });
     await step("citing", async () => { await page.goto(site + "/akt/zdds/chl-156", { waitUntil: "networkidle" }); await page.locator('[data-testid="refs-in"] a[data-inspect]').first().click(); await page.locator(".k-insp a.k-btn").first().waitFor(); await page.waitForTimeout(400); await shot("i-citing"); });
     if (theme === "light") {

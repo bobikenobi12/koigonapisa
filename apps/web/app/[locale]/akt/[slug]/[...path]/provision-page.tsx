@@ -84,6 +84,8 @@ function grouped(ends: { act: string; end: RefGroup["ends"][number] }[], self: s
     if (!seen) g.ends.push(end);
     else if (end.finding && !seen.finding) Object.assign(seen, end);
   }
+  // in the order of the act: чл. 9 before чл. 10
+  for (const g of by.values()) g.ends.sort((a, b) => a.label.localeCompare(b.label, "bg", { numeric: true }));
   const auto = (slug: string) => getActLight(slug)?.summary.curation === "automatic";
   return [...by.values()].sort(
     (a, b) => Number(a.act.slug === OTHER_ACTS) - Number(b.act.slug === OTHER_ACTS) || Number(b.act.slug === self) - Number(a.act.slug === self) || Number(auto(a.act.slug)) - Number(auto(b.act.slug)) || b.ends.length - a.ends.length || a.act.short.localeCompare(b.act.short, "bg"),
@@ -136,7 +138,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
     />
   );
   const heading = <Words short={title.short} full={title.full} />;
-  const bad = badDay ? <Notice testId="notice" className="mt-5">{t("badDay", { date: date(asOf) })}</Notice> : null;
+  const bad = badDay ? <Notice testId="notice" className="mb-5">{t("badDay", { date: date(asOf) })}</Notice> : null;
 
   if (gap) {
     const say = { date: date(on), nearest: date(gap.nearest), act: summary.short };
@@ -243,7 +245,6 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
           ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
             <CopyButton text={citation} variant="primary">{t("copyCite")}</CopyButton>
-            {plain ? <CopyButton text={`${title.short}\n${plain}`}>{t("copyText")}</CopyButton> : null}
             <ShareButton url={`${localePath(lang, page)}${dayQuery}`} title={`${name.short} · ${SITE_NAME}`} />
             <ButtonLink variant="quiet" icon="book" href={readerHrefOf(act, on, unitSlug, asOf)}>{t("inText")}</ButtonLink>
           </div>
@@ -288,6 +289,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 ) : null}
                 {summary.partial ? <Notice tone="warning" className="mt-6">{t("partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
                 {ai ? <Notice className="mt-6">{t("aiText")}</Notice> : null}
+                {plain ? <div className="mt-5"><CopyButton text={`${title.short}\n${plain}`} size="sm">{t("copyText")}</CopyButton></div> : null}
                 <Meta className="mt-5">
                   <span>{t("unofficial")}</span>
                   {edition && dvIssueUrl(edition) ? <TextLink href={dvIssueUrl(edition)!}>{t("openDv", { issue: shortIssue(edition) })}</TextLink> : null}

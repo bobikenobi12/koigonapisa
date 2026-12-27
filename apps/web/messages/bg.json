@@ -370,7 +370,9 @@
         "pending": "още не е в сила"
       },
       "openAct": "Отворете акта",
-      "openProblem": "Вижте проблема"
+      "openProblem": "Вижте проблема",
+      "also": "Със същите думи и към",
+      "alsoBroken": "{label} (не работи)"
     },
     "textToday": "Текстът днес, {date}",
     "textOn": "Текстът към {date}",
