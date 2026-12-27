@@ -37,7 +37,6 @@ vi.mock("@/lib/data", () => ({
   getFinding: (id: string) => (id === "f-1" ? { id: "f-1", kind: "repealed", tgt: { act: "a", slug: "s" }, src: { act: "a", slug: "s" }, asOf: "2026-01-01" } : undefined),
   getAct: () => undefined,
 }));
-let lookups = 0;
 let listed: "listed" | "not-listed" = "listed";
 // GitHub, down for one kind of issue when a test says so
 let down: string | undefined;
@@ -53,7 +52,7 @@ vi.mock("@/lib/lawyer-transport", async (orig) => {
 });
 vi.mock("@/lib/lawyer-register", () => ({
   lookupRoute: (r: string) => r === "advocate" || r === "notary",
-  registerLookup: async () => (lookups++, listed),
+  registerLookup: async () => listed,
 }));
 // the gateway's OCSP request: the fixture certificate is „good“
 vi.mock("@/lib/kep-cert", async (orig) => {

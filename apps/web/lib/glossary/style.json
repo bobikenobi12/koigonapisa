@@ -1208,10 +1208,7 @@
       "pending": [
         "pages.method.p4",
         "pages.data.releases",
-        "pages.ai.validateText",
-        "coverage.outside",
-        "coverage.outsideText",
-        "coverage.denominatorsText"
+        "pages.ai.validateText"
       ]
     },
     {
@@ -1226,14 +1223,14 @@
       "pattern": "знаменател",
       "use": "колко сме проверили",
       "why": "превод на „denominators“",
-      "pending": ["coverage.denominators", "coverage.view.znamenateli"]
+      "pending": []
     },
     {
       "id": "izgledi",
       "pattern": "изгледи",
       "use": "раздели",
       "why": "превод на „views“",
-      "pending": ["coverage.views", "list.sections"]
+      "pending": []
     },
     {
       "id": "bliznatsi",
@@ -1261,7 +1258,6 @@
         "changes.compare",
         "search.submit",
         "reader.show",
-        "committees.copy",
         "seo.proveri.title",
         "seo.proveriNp.title"
       ],
@@ -1279,7 +1275,7 @@
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed", "committees.copyFailed"]
+      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed"]
     },
     {
       "id": "saglasen",

@@ -3,7 +3,6 @@
 
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 /**
@@ -26,17 +25,24 @@ export function hashQuery(fragment: string, rules: HashRule[]): Record<string, s
   return null;
 }
 
+/** The fragment as text; a malformed escape (`#%`) is no fragment of ours. */
+function fragment(): string {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Old links to a section of a page (`/komisii#k-<id>`, `/pokritie#deliberate`) now name a filter or
- * a view. A fragment never reaches the server, so the browser does this one redirect
- * (docs/DESIGN.md „Redirects“).
+ * Old links to a section of a page (`/komisii#k-<id>`, `/pokritie#deliberate`) now name a filter or a
+ * page of their own. A fragment never reaches the server, so the browser asks again, for real: the
+ * address may answer with a redirect to another page's section (docs/DESIGN.md „Redirects“).
  */
 export function HashToQuery({ rules, path }: { rules: HashRule[]; path: string }) {
-  const router = useRouter();
   useEffect(() => {
-    const q = hashQuery(decodeURIComponent(window.location.hash.slice(1)), rules);
-    if (!q || window.location.search) return;
-    router.replace(`${path}?${new URLSearchParams(q)}`);
-  }, [rules, path, router]);
+    const q = hashQuery(fragment(), rules);
+    if (q && !window.location.search) window.location.replace(`${path}?${new URLSearchParams(q)}`);
+  }, [rules, path]);
   return null;
 }

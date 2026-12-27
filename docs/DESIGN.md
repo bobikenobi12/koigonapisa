@@ -337,7 +337,7 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 
 | Page | What happens to it |
 |---|---|
-| `/` | Search, the map, the three questions, the latest problems |
+| `/` | What the site does, the search, the three questions, four figures; one problem shown whole and four more, chosen by rule (`lib/striking.ts`); the map |
 | `/aktove` | List; the 49 curated acts by default, the automatic ones by a filter |
 | `/problemi` | **New**: the list of all problems, in the bar |
 | `/akt/<act>` | Act page and full-text reader become one page; `/akt/<act>/tekst` → 308 |
@@ -367,17 +367,16 @@ link from before the redo keeps working.
 | Parameter | Meaning | Values | Multi | Pages |
 |---|---|---|---|---|
 | `q` | name of the act (lists) or words (search) | text | – | /aktove, /pokritie, /tarsene |
-| `vid` | curation | `kurirani`, `avtomatichni` | yes | /aktove, /pokritie |
+| `vid` | curation | `kurirani`, `avtomatichni`; on /pokritie also `zadarzhani` (held back) | yes | /aktove (without it: the curated acts), /pokritie (without it: all) |
 | `problemi` | problems by tier | `da` (any), `yurist`, `veroyatno`, `za-proverka`, `ne` | yes | /aktove, /pokritie, /komisii (tiers only) |
 | `defekt` | kind of problem | `dangling`, `repealed`, `pending`, `ks-voided`, … (the export's kinds) | yes | /aktove, /komisii |
 | `komisia` | committee of the National Assembly | registry id | yes | /aktove, /pokritie, /komisii |
 | `tip` | kind of act | `konstitutsiya`, `kodeks`, `zakon`, `pravilnik`, `naredba`, … | yes | /aktove, /pokritie |
 | `izvor` | where the base text comes from | `dv`, `seed`, `unknown` | yes | /aktove, /pokritie |
-| `akt` | one or more acts | slug | yes | /komisii |
+| `akt` | one or more acts | slug | yes | /komisii (one committee) |
 | `ot`, `do` | year range (promulgation for acts; the reference stopped working, for problems) | `ГГГГ` | range | /aktove, /pokritie, /komisii |
 | `godina` | one year (before the redo) | `ГГГГ` | read as `ot=do=` | all three |
 | `podredba`, `red` | sort column, direction | column id; `asc`, `desc` | – | /aktove |
-| `izgled` | view | `izvor`, `znamenateli`, `umishleni` | – | /pokritie |
 | `str` | page | 2… | – | lists |
 | `den` | the day the law is shown at | `ГГГГ-ММ-ДД` | – | act, provision, finding |
 
@@ -396,6 +395,8 @@ carried along.
 | `/vklyuchete-se` | `/za-proekta#zadachi` |
 | `/profil`, `/vhod` | `/#profil` (opens the profile dialog) |
 | `/za-ai` | `/danni#ai` |
+| `/pokritie?izgled=znamenateli`, `/pokritie#denominators` | `/danni#broene` |
+| `/pokritie?izgled=umishleni`, `/pokritie#deliberate` | `/metodologia#umishleni` |
 | `/komisii#k-<id>` | `/komisii?komisia=<id>` (in the browser: a fragment never reaches the server) |
 | `/en/…` | `/…` |
 
@@ -425,9 +426,9 @@ carried along.
 
 ## Shareability
 
-- `next/og` cards for the site, every act and every finding (`opengraph-image.tsx`), still in
-  the old grey look (`lib/og-card.tsx`; fonts for the new one are in `assets/fonts/card/`): the figure or the reference large, the tier mark and word, the date, the
-  name. 1200 × 630.
+- `next/og` cards for the site, every act and every problem (`lib/og-card.tsx`, `opengraph-image.tsx`): paper, the
+  name over a thick rule, a serif headline; the site's has the map, an act's its two figures, a problem's the tier mark,
+  the drawn broken link and the day. Always light. 1200 × 630.
 - Every page sets its own `og:title`, `og:description` and `og:url` (and `twitter:`), with
   `og:locale` `bg_BG`; nothing inherits the site's.
 - Titles: „<what> · Кой го написа?“; act „ЗЗД – Закон за задълженията и договорите“; finding
