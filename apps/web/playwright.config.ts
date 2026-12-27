@@ -35,9 +35,11 @@ export default defineConfig({
     contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
-    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /responsive\.spec/] },
+    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /shots\.spec/, /responsive\.spec/] },
     { name: "mobile", use: mobile, testMatch: [/smoke\.spec/, /a11y\.spec/, /responsive\.spec/, /keyboard\.spec/] },
     { name: "nojs", use: { ...desktop, javaScriptEnabled: false }, testMatch: [/nojs\.spec/] },
     { name: "visual", use: desktop, testMatch: [/visual\.spec/], retries: 0 },
+    // preview.yml, never part of the suite
+    { name: "shots", use: desktop, testMatch: [/shots\.spec/], retries: 1 },
   ],
 });

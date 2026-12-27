@@ -31,6 +31,21 @@ site's own API (`site-data.ts`), so a new data export does not break them.
 | `accounts` | passkey, profile, forum thread (only on the runner's own site: it writes) |
 | `visual` | pictures of every page, light and dark, 1440 and 390 px |
 
+## Pictures while building
+
+`preview.yml` builds a branch and photographs the pages of `e2e/routes.ts` at 1440 and 390 px, light and dark
+(`shots.spec.ts`). On a `redesign-p-*` branch, push with `[shots]` in the last commit's message; name route
+ids or addresses in the brackets to get only those:
+
+```sh
+git commit --allow-empty -m "look [shots home not-found /komisii?str=2]" && git push
+gh run list --workflow preview.yml --branch <branch>       # about ten minutes for a few pages
+gh run download <run> -n shots -D <folder>                 # home-light-1440.jpg, home-light-1440-top.jpg …
+```
+
+`…-top` is the first screen. An address may be a picture (`/opengraph-image`). Once the file is on `main`:
+`gh workflow run preview.yml -f ref=<branch> -f pages="home acts"`.
+
 ## The freeze
 
 The redesign is frozen when, on the same commit of `redesign`:
