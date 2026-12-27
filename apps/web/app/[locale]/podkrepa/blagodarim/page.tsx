@@ -3,30 +3,28 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { DonateReturn } from "@/components/support/donate-return";
 import { DONATE_KEYS, pick } from "@/components/support/labels";
 import { Wrap } from "@/components/ui/layout";
-import { outcomeOf } from "@/lib/donate-outcome";
-import { publishableKey, supportEnabled } from "@/lib/support";
+import { returnedPayment, stripeClient } from "@/lib/stripe-donate";
+import { publishableKey } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  if (!supportEnabled()) return {};
   const t = await getTranslations({ locale, namespace: "pages.support" });
   // the address carries the payment's client secret: no index, and no Referer to anyone
   return { title: t("title"), robots: { index: false }, referrer: "no-referrer" };
 }
 
-const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
-
 /**
  * Only a return address: Stripe sends the payer here after 3-D Secure (the card form's return_url),
- * with ?redirect_status=succeeded|processing|failed and the payment's client secret. A payment
- * without a redirect ends on /podkrepa itself. Opened by hand, without either, there is nobody to
- * thank: back to /podkrepa.
+ * with the payment and its client secret. A payment without a redirect ends on /podkrepa itself.
+ * What the page says comes from Stripe, never from the address (its redirect_status is not read);
+ * an address without a payment of ours has nobody to thank: back to /podkrepa. It does not depend on
+ * the card form being on: that may be taken down while a payer is at the bank.
  */
 export default async function Thanks({
   params,
@@ -36,18 +34,15 @@ export default async function Thanks({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
-  if (!supportEnabled()) notFound();
-  const sp = await searchParams;
-  const status = one(sp.redirect_status);
-  const said = status === "failed" || status === "unpaid" ? "unpaid" : outcomeOf(status);
-  const given = one(sp.payment_intent_client_secret);
-  const secret = given && /^pi_\w+_secret_\w+$/.test(given) ? given : null;
-  if (said === "unknown" && !secret) redirect("/podkrepa");
+  const query = await searchParams;
+  const stripe = stripeClient();
+  const said = stripe ? await returnedPayment(stripe, query) : null;
+  if (!said) redirect("/podkrepa");
   setRequestLocale(locale);
   const t = await getTranslations("pages.support");
   return (
     <Wrap className="pt-8 pb-16">
-      <DonateReturn said={said} secret={secret} publishableKey={publishableKey()} labels={{ ...pick(DONATE_KEYS, (k) => t.raw(k)), stopLink: t("stop.link") }} />
+      <DonateReturn said={said} secret={String(query.payment_intent_client_secret)} publishableKey={publishableKey()} labels={{ ...pick(DONATE_KEYS, (k) => t.raw(k)), stopLink: t("stop.link") }} />
     </Wrap>
   );
 }

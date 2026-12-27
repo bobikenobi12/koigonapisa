@@ -14,6 +14,9 @@ const h = vi.hoisted(() => ({
   mail: true,
   pending: [] as Promise<unknown>[],
   fail: false,
+  mailFail: false,
+  open: [] as string[],
+  voidFail: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -21,7 +24,10 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: (fn: () => unknown) => void h.pending.push(Promise.resolve().then(fn)) }));
 vi.mock("@/lib/lawyer-transport", () => ({
   mailConfigured: () => h.mail,
-  sendMail: async (m: { to: string[]; subject: string; text: string }) => void h.mails.push(m),
+  sendMail: async (m: { to: string[]; subject: string; text: string }) => {
+    if (h.mailFail) throw new Error("ses");
+    h.mails.push(m);
+  },
 }));
 vi.mock("stripe", () => {
   class StripeError extends Error {
@@ -37,6 +43,17 @@ vi.mock("stripe", () => {
         return { data: h.customers[p.email] ?? [] };
       },
     };
+    invoices = {
+      list: async (p: { subscription: string; status: string }) => {
+        h.calls.push({ op: "invoices.list", arg: p.subscription });
+        return { data: h.open.map((id) => ({ id, status: p.status })) };
+      },
+      voidInvoice: async (id: string) => {
+        h.calls.push({ op: "invoices.void", arg: id });
+        if (h.voidFail) throw new StripeError("boom");
+        h.open = h.open.filter((i) => i !== id);
+      },
+    };
     subscriptions = {
       list: async (p: { customer: string }) => {
         h.calls.push({ op: "subs.list", arg: p.customer });
@@ -49,6 +66,11 @@ vi.mock("stripe", () => {
       update: async (id: string, params: { cancel_at_period_end?: boolean }) => {
         h.calls.push({ op: "subs.update", arg: id, params });
         Object.assign(h.subs[id]!, params);
+        return h.subs[id];
+      },
+      cancel: async (id: string) => {
+        h.calls.push({ op: "subs.cancel", arg: id });
+        h.subs[id]!.status = "canceled";
         return h.subs[id];
       },
     };
@@ -91,6 +113,9 @@ beforeEach(async () => {
   h.mails.length = 0;
   h.mail = true;
   h.fail = false;
+  h.mailFail = false;
+  h.open = [];
+  h.voidFail = false;
   h.customers = {
     "ivan@example.bg": [
       { id: "cus_a", metadata: ours },
@@ -150,6 +175,16 @@ describe("stopping a monthly donation: asking for the link", () => {
     vi.stubEnv("DONATE_CANCEL_SECRET", "");
     vi.stubEnv("LAWYER_SECRET", "l".repeat(40));
     expect(cancelEnabled()).toBe(true);
+  });
+
+  it("lets the address ask again at once when the mail did not go out", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    h.mailFail = true;
+    await ask({ email: "ivan@example.bg" });
+    expect(h.mails).toEqual([]);
+    h.mailFail = false;
+    await ask({ email: "ivan@example.bg" });
+    expect(h.mails).toHaveLength(1);
   });
 
   it("refuses other origins and bad addresses", async () => {
@@ -230,6 +265,34 @@ describe("stopping a monthly donation: using the link", () => {
     h.calls.length = 0;
     expect((await confirm(token)).status).toBe(200);
     expect(h.calls.filter((c) => c.op === "subs.update")).toEqual([]);
+  });
+
+  it("ends a donation whose payment failed at once, so its open invoice is not retried, and calls no month paid", async () => {
+    const { donationsToStop } = await import("@/lib/donate-cancel");
+    const { stripeClient } = await import("@/lib/stripe-donate");
+    for (const status of ["past_due", "unpaid"]) {
+      Object.assign(h.subs.sub_live!, { status, items: { data: [{ current_period_end: Date.UTC(2027, 0, 26) / 1000, quantity: 1, price: { unit_amount: 500 } }] } });
+      expect(await donationsToStop(stripeClient()!, ["sub_live"])).toEqual([{ cents: 500 }]);
+      h.calls.length = 0;
+      h.open = ["in_failed"];
+      const r = await confirm(seal({ s: ["sub_live"] }, "donate-cancel", SECRET, 60_000));
+      expect(await r.json()).toEqual({ ok: true });
+      expect(h.calls.map((c) => c.op)).toEqual(["subs.get", "invoices.list", "invoices.void", "subs.cancel"]);
+      expect(h.open).toEqual([]);
+    }
+  });
+
+  it("does not say „done“ while a failed payment may still be tried, and the same link tries again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    h.subs.sub_live!.status = "past_due";
+    h.open = ["in_failed"];
+    h.voidFail = true;
+    const token = seal({ s: ["sub_live"] }, "donate-cancel", SECRET, 60_000);
+    expect((await confirm(token)).status).toBe(502);
+    expect(h.subs.sub_live!.status).toBe("canceled");
+    h.voidFail = false;
+    expect((await confirm(token)).status).toBe(200);
+    expect(h.open).toEqual([]);
   });
 
   it("says what is about to stop and until when it is paid", async () => {

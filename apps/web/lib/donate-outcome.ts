@@ -33,7 +33,7 @@ interface Intent {
 /** The parts of Stripe.js's answers read here. */
 export interface Result {
   paymentIntent?: Intent;
-  error?: { type: string; message?: string; payment_intent?: Intent };
+  error?: { type: string; message?: string; code?: string; decline_code?: string; payment_intent?: Intent };
 }
 
 export interface StripeAsk {
@@ -45,7 +45,12 @@ export interface StripeAsk {
 export interface Settled {
   outcome: Outcome;
   message?: string;
+  /** The card fields already say `message` beside the field it is about. */
+  shown?: true;
 }
+
+/** The refusals the Payment Element writes under its own fields (docs.stripe.com/payments/payment-element); saying them again would be twice. */
+const IN_FIELDS = new Set(["generic_decline", "insufficient_funds", "incorrect_zip", "incorrect_cvc", "invalid_cvc", "invalid_expiry_month", "invalid_expiry_year", "expired_card", "fraudulent", "lost_card", "stolen_card", "card_velocity_exceeded"]);
 
 const PAUSES_MS = [0, 1500, 3000];
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -69,7 +74,8 @@ export async function settle(stripe: StripeAsk, clientSecret: string, result: Re
   const { paymentIntent, error } = result ?? {};
   if (paymentIntent) return { outcome: outcomeOf(paymentIntent.status) };
   // Declined, or refused before anything was sent. Every other error says nothing about the money.
-  if (error?.type === "card_error" || error?.type === "validation_error") return { outcome: "unpaid", message: error.message };
+  if (error?.type === "card_error" || error?.type === "validation_error")
+    return { outcome: "unpaid", message: error.message, ...(IN_FIELDS.has(error.decline_code ?? error.code ?? "") ? { shown: true as const } : {}) };
   const known = error?.payment_intent;
   if (known && (outcomeOf(known.status) !== "unpaid" || known.last_payment_error)) return { outcome: outcomeOf(known.status) };
   return { outcome: outcomeOf((await ask(stripe, clientSecret, pauses))?.status) };

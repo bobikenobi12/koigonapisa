@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-37 pages, 65 addresses and 118 states. Every address is opened by `smoke`, `a11y`, `design`,
+37 pages, 65 addresses and 121 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -396,9 +396,10 @@ What came of a donation.
 
 | Id | Address or state | |
 | --- | --- | --- |
-| `support-thanks` | `/podkrepa/blagodarim?redirect_status=succeeded` | not indexed, when there is one |
-| `support-failed` | `/podkrepa/blagodarim?redirect_status=failed` | not indexed, when there is one |
-| `support-processing` | `/podkrepa/blagodarim?redirect_status=processing` | not indexed, when there is one |
+| `support-return` | `/podkrepa/blagodarim?payment_intent=pi_e2e&payment_intent_client_secret=pi_e2e_secret_e2e` | not indexed, when there is one |
+| `state-support-return-done` | back from the bank: paid | runner only |
+| `state-support-return-processing` | back from the bank: the bank is not ready | runner only |
+| `state-support-return-failed` | back from the bank: not paid | runner only |
 
 ### /podkrepa/sprete
 
@@ -508,6 +509,7 @@ Each leads to the page that took over (`redirect/<id>`).
 | `vklyuchete-se` | `/vklyuchete-se` | `/za-proekta#zadachi` |
 | `za-ai` | `/za-ai` | `/danni#ai` |
 | `popravki` | `/popravki` | `/metodologia#popravki` |
+| `support-thanks-claimed` | `/podkrepa/blagodarim?redirect_status=succeeded` | `/podkrepa` |
 | `support-thanks-bare` | `/podkrepa/blagodarim` | `/podkrepa` |
 | `profil` | `/profil` | `/#profil` |
 | `vhod` | `/vhod` | `/#profil` |

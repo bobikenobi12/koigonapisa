@@ -3,7 +3,7 @@
 
 "use client";
 
-import type { Appearance, Stripe, StripeElements } from "@stripe/stripe-js";
+import type { Stripe, StripeElements } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { TextLink } from "@/components/ui/link";
 import { SkeletonBlock } from "@/components/ui/states";
 import { call } from "@/lib/api-client";
 import { newAttempt, readDraft, saveDraft, type Draft } from "@/lib/donate-draft";
-import { mountPaymentElement } from "@/lib/donate-elements";
+import { cardAppearance, mountPaymentElement } from "@/lib/donate-elements";
 import { settle, type Settled } from "@/lib/donate-outcome";
 import { SUGGESTED_EUR, formatEur, parseCents, validEmail, type Plan } from "@/lib/donation";
 import { fill, type DonateLabels } from "./labels";
@@ -26,38 +26,11 @@ const LOAD_MS = 10_000;
 /** The server makes up to four calls to Stripe for a monthly donation, each with its own retries. */
 const INTENT_MS = 45_000;
 
-/** The site's tokens (app/globals.css) as Stripe wants them: its frame does not see our CSS. */
-function appearance(): Appearance {
+/** The card fields in the colours the page has now. */
+const appearance = () => {
   const css = getComputedStyle(document.documentElement);
-  const v = (name: string) => css.getPropertyValue(name).trim();
-  return {
-    theme: "flat",
-    disableAnimations: true,
-    variables: {
-      fontFamily: '"Sofia Sans", system-ui, sans-serif',
-      fontSizeBase: "17px",
-      fontSizeSm: "15px",
-      colorPrimary: v("--ink"),
-      colorBackground: v("--sheet"),
-      colorText: v("--ink"),
-      colorTextSecondary: v("--ink-2"),
-      colorTextPlaceholder: v("--ink-3"),
-      colorDanger: v("--red"),
-      borderRadius: "3px",
-      spacingUnit: "4px",
-    },
-    rules: {
-      ".Input": { border: `1px solid ${v("--line")}`, boxShadow: "none", padding: "11px 12px" },
-      ".Input:hover": { border: `1px solid ${v("--ink")}` },
-      ".Input:focus": { border: `1px solid ${v("--focus") || v("--blue")}`, boxShadow: `0 0 0 3px ${v("--blue-soft")}` },
-      ".Input--invalid": { border: `1px solid ${v("--red")}`, boxShadow: `inset 0 0 0 1px ${v("--red")}` },
-      ".Tab": { border: `1px solid ${v("--line")}`, boxShadow: "none" },
-      ".Tab--selected": { border: `1px solid ${v("--ink")}`, boxShadow: `inset 0 0 0 1px ${v("--ink")}` },
-      ".Label": { fontWeight: "600", color: v("--ink") },
-      ".Error": { fontWeight: "600" },
-    },
-  };
-}
+  return cardAppearance((token) => css.getPropertyValue(token).trim());
+};
 
 interface Receipt {
   plan: Plan;
@@ -226,10 +199,10 @@ function CardForm({ publishableKey, labels, github, draft, refused, onSettled }:
     lock.current = true;
     setBusy(true);
     try {
-      // Stripe checks the card fields first and says what is wrong in them, in Bulgarian.
+      // Stripe checks the card fields first and says what is wrong beside each, in Bulgarian.
       const checked = await els.submit().catch(() => null);
       if (!checked) return setFailure({ reason: "failed" });
-      if (checked.error) return setWrong({ card: checked.error.message ?? labels.unpaid });
+      if (checked.error) return setWrong(checked.error.type === "validation_error" ? {} : { card: checked.error.message ?? labels.unpaid });
 
       const id = attempt || newAttempt();
       setAttempt(id);
@@ -269,7 +242,7 @@ function CardForm({ publishableKey, labels, github, draft, refused, onSettled }:
       if (result.outcome === "unpaid") {
         // a declined card: the form, the card fields and the same payment stay
         saveDraft(kept);
-        return setWrong({ card: result.message ?? labels.unpaid });
+        return setWrong({ card: (!result.shown && result.message) || labels.unpaid });
       }
       onSettled(result, secret, { plan, cents, email: to });
     } finally {

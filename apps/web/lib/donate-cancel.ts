@@ -22,7 +22,7 @@ import { stripeSecret } from "./support";
  * 2. The link (/podkrepa/sprete?t=…) carries a sealed token (AES-GCM, lib/seal.ts) naming those
  *    subscriptions, valid for an hour. Opening it changes nothing (mail scanners open links); the
  *    page's button POSTs it to /api/donate/cancel/confirm, which re-checks each subscription and
- *    cancels it at the end of the paid month. Used once, the subscriptions are already ending, so
+ *    cancels it at the end of the paid month (at once when the last payment failed). Used once, the subscriptions are already ending, so
  *    a second use finds nothing to do.
  *
  * Secret: DONATE_CANCEL_SECRET (at least 32 characters), else LAWYER_SECRET. Nothing here logs an
@@ -104,7 +104,13 @@ export async function sendCancelLink(stripe: Stripe, email: string, now = Date.n
   if (sentAt.size > 10_000) sentAt.clear();
   sentAt.set(key, now);
   const token = seal({ s: ids } satisfies Token, "donate-cancel", secret, CANCEL_TTL_MS, now);
-  await sendMail(cancelMail(email, cancelUrl(token)));
+  try {
+    await sendMail(cancelMail(email, cancelUrl(token)));
+  } catch (e) {
+    // nothing went out: asking again must not wait
+    sentAt.delete(key);
+    throw e;
+  }
   return "sent";
 }
 
@@ -119,8 +125,11 @@ export function readCancelToken(token: unknown, now = Date.now()): string[] | nu
 
 const day = (seconds: number | undefined | null) => (seconds ? new Date(seconds * 1000).toISOString().slice(0, 10) : undefined);
 
+/** The last payment failed: this month is not paid, and Stripe keeps trying to charge for it. */
+const unpaid = (s: Stripe.Subscription) => s.status === "past_due" || s.status === "unpaid";
+
 /** The day the paid month ends: on the item, where Stripe keeps it now. */
-const paidUntil = (s: Stripe.Subscription) => day(s.items?.data[0]?.current_period_end);
+const paidUntil = (s: Stripe.Subscription) => (unpaid(s) ? undefined : day(s.items?.data[0]?.current_period_end));
 
 /** One monthly donation, for the person who holds its link: what is about to stop. */
 export interface MonthlyDonation {
@@ -148,9 +157,17 @@ export async function donationsToStop(stripe: Stripe, ids: string[]): Promise<Mo
   }
 }
 
+/** What Stripe has not collected for this donation is not owed any more: a voided invoice is never charged. */
+async function voidOpen(stripe: Stripe, subscription: string): Promise<void> {
+  const { data } = await stripe.invoices.list({ subscription, status: "open", limit: 100 });
+  for (const i of data) if (i.id) await stripe.invoices.voidInvoice(i.id);
+}
+
 /**
  * Cancels, at the end of the paid month, each subscription named in the token that is still one
- * of ours and still live. "token" when the link is not ours or has expired; "done" otherwise
+ * of ours and still live. One whose payment failed ends at once: there is no paid month. Its open
+ * invoice is voided too, because Stripe may keep the next try it had planned even after the
+ * cancellation (seen in the sandbox, 27.12.2026); a link used again voids what is still open. "token" when the link is not ours or has expired; "done" otherwise
  * (also when there was nothing left to stop: the link was used before), with the last paid day.
  */
 export async function cancelByToken(stripe: Stripe, token: unknown, now = Date.now()): Promise<{ state: "done"; until?: string } | { state: "token" }> {
@@ -159,7 +176,15 @@ export async function cancelByToken(stripe: Stripe, token: unknown, now = Date.n
   let until: string | undefined;
   for (const id of ids) {
     const sub = await stripe.subscriptions.retrieve(id);
-    if (!live(sub)) continue;
+    const ended = sub.metadata?.purpose === PURPOSE && sub.status === "canceled";
+    if (!live(sub) && !ended) continue;
+    if (unpaid(sub) || ended) {
+      // the donation ends even when an invoice cannot be voided; but then nobody is told „done“
+      const failed = await voidOpen(stripe, id).then(() => null, (e: unknown) => ({ e }));
+      if (!ended) await stripe.subscriptions.cancel(id);
+      if (failed) throw failed.e;
+      continue;
+    }
     await stripe.subscriptions.update(id, { cancel_at_period_end: true, metadata: { purpose: PURPOSE, stopped: "on-site" } });
     const u = paidUntil(sub);
     if (u && (!until || u > until)) until = u;

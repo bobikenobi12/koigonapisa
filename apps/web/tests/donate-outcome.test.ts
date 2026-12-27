@@ -49,6 +49,13 @@ describe("what became of a card payment", () => {
     expect(calls).toHaveLength(6);
   });
 
+  it("knows which refusals the card fields say themselves", async () => {
+    const refused = (e: object) => settle({} as never, "pi_1_secret_a", { error: { type: "card_error", message: "м", ...e } }, [0]);
+    expect(await refused({ code: "card_declined", decline_code: "insufficient_funds" })).toEqual({ outcome: "unpaid", message: "м", shown: true });
+    expect(await refused({ code: "expired_card" })).toMatchObject({ shown: true });
+    expect(await refused({ code: "card_declined", decline_code: "do_not_honor" })).toEqual({ outcome: "unpaid", message: "м" });
+  });
+
   it("finds a payment that went through although the answer was lost", async () => {
     expect(await settle(fake([null, pi("succeeded")]).stripe, SECRET, null, NOW)).toEqual({ outcome: "succeeded" });
     // a confirmation still on its way when first asked
