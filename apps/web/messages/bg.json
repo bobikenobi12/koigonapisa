@@ -434,7 +434,12 @@
       },
       "openAct": "Отворете акта",
       "openProblem": "Вижте проблема"
-    }
+    },
+    "textToday": "Текстът днес, {date}",
+    "textOn": "Текстът към {date}",
+    "otherDay": "Вижте друг ден",
+    "otherActs": "Други актове",
+    "moreParts": "И още {count, plural, one {# промяна} other {# промени}}."
   },
   "compareVersions": {
     "from": "Сравнете текста от",
