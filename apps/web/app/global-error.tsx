@@ -3,6 +3,7 @@
 
 "use client";
 
+import { SiteMark } from "@/components/site-mark";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 
 /**
@@ -21,7 +22,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         <main data-testid="error-state" role="alert">
           {/* a plain link: the router may be what broke */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="b" href="/">Кой го написа<i>?</i></a>
+          <a className="b" href="/"><SiteMark className="" /><span>Кой го написа?</span></a>
           <h1>Страницата не се зареди</h1>
           <p>Грешката е при нас. Адресът остава същият, така че няма да загубите мястото си.</p>
           <button type="button" data-testid="retry" onClick={() => window.location.reload()}>Опитайте отново</button>
