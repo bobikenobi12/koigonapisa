@@ -5,7 +5,7 @@
  * Peak memory of the data layer (#137), as one server process uses it. Runs on CI
  * (.github/workflows/web-memory.yml), never on a laptop:
  *   npx jiti bench/memory.ts
- * MURTVI_DATA_DIR picks the export, MURTVI_CACHE_DIR the store's cache (cold on the first run, warm
+ * MURTVI_ACT_CACHE_MB is the act cache, as in production. MURTVI_DATA_DIR picks the export, MURTVI_CACHE_DIR the store's cache (cold on the first run, warm
  * on the next). The work: the light lists, ten searches, citation checks, then every act once with
  * the references that lead to it, as a crawler of the provisions' pages would. Prints one JSON line;
  * maxRSS is the process's peak, heapAfterGc what stays reachable (run with --expose-gc).
@@ -20,7 +20,9 @@ const QUERIES = ["обжалване", "наказателно постанов�
 const mb = (b: number) => Math.round(b / 2 ** 20);
 
 const t0 = performance.now();
-const store = createStore({ dir: resolveDataDir(), cacheDir: defaultCacheDir() });
+// as lib/data.ts load(): the act cache of production, not the default
+const actCacheMb = Number(process.env.MURTVI_ACT_CACHE_MB) || 64;
+const store = createStore({ dir: resolveDataDir(), cacheDir: defaultCacheDir(), actBudget: actCacheMb * 2 ** 20 });
 const ds: CheckDataset = { index: store.index, acts: store.light, act: store.act };
 
 let checksum = 0;
@@ -46,6 +48,8 @@ console.log(
   JSON.stringify({
     acts: store.light.length,
     incoming,
+    actCacheMb,
+    cachedActsMB: mb(store.stats().cachedBytes),
     seconds: Math.round((performance.now() - t0) / 100) / 10,
     maxRssMB: Math.round(process.resourceUsage().maxRSS / 1024),
     heapUsedMB: mb(usage.heapUsed),
