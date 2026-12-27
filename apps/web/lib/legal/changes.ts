@@ -9,6 +9,7 @@
 
 import type { Act, DvIssue, Unit, Version } from "@murtvi/schema";
 import { wordDiff, type DiffRun } from "./diff";
+import { inOrder } from "./doc-order";
 import { latinLookalikes } from "./homoglyph";
 import { isIsoDate, versionAt } from "./timeline";
 
@@ -63,46 +64,118 @@ export function issuesOf(timeline: Act["timeline"]): Act["timeline"] {
   return [...byIssue.values()];
 }
 
-/** What `dv` changed in `act`, in document order; null when the act has no such issue. */
-export function changesInIssue(act: Act, dv: { year: number; number: number }): IssueChanges | null {
+/** What one issue did to one provision, before the words are compared. */
+interface Step {
+  kind: ChangeKind;
+  version: Version;
+  before?: string;
+  after?: string;
+}
+
+/** `versions` oldest first, `mine` those of the issue. Undefined when the reader would see nothing change. */
+function stepOf(versions: Version[], mine: Version[]): Step | undefined {
+  const first = mine[0]!;
+  const dv = first.cause.dv!;
+  const before = versions.findLast((v) => v.span.from < first.span.from && !fromIssue(v, dv));
+  // A change that starts "pending" shows the text that later applies.
+  const version = mine.find((x) => x.status !== "pending") ?? first;
+  const written = version.status === "live" || version.status === "pending";
+  const beforeText = before?.status === "repealed" ? undefined : before?.text;
+  const afterText = written ? version.text : undefined;
+  // A heading-only container (an article whose text is in its paragraphs) changes through them.
+  if (!beforeText && !afterText && written) return undefined;
+  return { kind: kindOf(version, before), version, ...(beforeText ? { before: beforeText } : {}), ...(afterText ? { after: afterText } : {}) };
+}
+
+const byStart = (u: Pick<Unit, "versions">) => [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from));
+
+/** What `dv` changed in `act`, in document order; null when the act has no such issue. `compare: false` leaves the word diffs out: comparing hundreds of texts is slow, and a page shows some of them. */
+export function changesInIssue(act: Act, dv: { year: number; number: number }, compare = true): IssueChanges | null {
   const entry = issuesOf(act.timeline).find((e) => e.dv.year === dv.year && e.dv.number === dv.number);
   const changes: UnitChange[] = [];
-  for (const u of act.units) {
-    if (u.path.length === 0) continue;
-    const versions = [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from));
+  for (const u of inOrder(act)) {
+    const versions = byStart(u);
     const mine = versions.filter((v) => fromIssue(v, dv));
-    if (mine.length === 0) continue;
-    const first = mine[0]!;
-    const before = [...versions].reverse().find((v) => v.span.from < first.span.from && !fromIssue(v, dv));
-    // A change that starts "pending" shows the text that later applies.
-    const v = mine.find((x) => x.status !== "pending") ?? first;
-    const kind = kindOf(v, before);
-    const beforeText = display(before?.status === "repealed" ? undefined : before?.text);
-    const afterText = display(v.status === "live" || v.status === "pending" ? v.text : undefined);
-    // A heading-only container (an article whose text is in its paragraphs) changes through them.
-    if (!beforeText && !afterText && (v.status === "live" || v.status === "pending")) continue;
+    const step = mine.length ? stepOf(versions, mine) : undefined;
+    if (!step) continue;
+    const before = display(step.before);
+    const after = display(step.after);
     changes.push({
       unit: { slug: u.slug, label: u.label, path: u.path },
-      kind,
-      from: v.span.from,
-      ...(beforeText ? { before: beforeText } : {}),
-      ...(afterText ? { after: afterText } : {}),
-      diff: wordDiff(beforeText ?? "", afterText ?? ""),
-      ...(v.cause.by?.label ? { by: v.cause.by.label } : {}),
+      kind: step.kind,
+      from: step.version.span.from,
+      ...(before ? { before } : {}),
+      ...(after ? { after } : {}),
+      diff: compare ? wordDiff(before ?? "", after ?? "") : [],
+      ...(step.version.cause.by?.label ? { by: step.version.cause.by.label } : {}),
     });
   }
   const issue = entry?.dv ?? findDv(act, dv);
   return issue ? { dv: issue, ...(entry?.change ? { change: entry.change } : {}), changes } : null;
 }
 
+export interface IssueStat {
+  dv: DvIssue;
+  /** Provisions, by what happened to them. */
+  kinds: Record<ChangeKind, number>;
+  total: number;
+  /** The issue the text begins with: the act's first publication, or the official text we start from. */
+  start?: "enacted" | "seed";
+  /** The laws that changed the act in it: „ЗИД на ЗДвП“. */
+  by: string[];
+}
+
+const stats = new WeakMap<Act, IssueStat[]>();
+
+/** What each ДВ issue did to the act, oldest first: the counts of {@link changesInIssue} without comparing words. Kept per parsed act. */
+export function issueStats(act: Act): IssueStat[] {
+  const kept = stats.get(act);
+  if (kept) return kept;
+  const out = new Map<string, IssueStat>();
+  const put = (dv: DvIssue) => {
+    let s = out.get(issueKey(dv));
+    if (!s) out.set(issueKey(dv), (s = { dv, kinds: { inserted: 0, amended: 0, repealed: 0, voided: 0, other: 0 }, total: 0, by: [] }));
+    return s;
+  };
+  for (const e of act.timeline) {
+    const s = put(e.dv);
+    const by = amenderOf(e.change);
+    if (by && !s.by.includes(by)) s.by.push(by);
+  }
+  for (const u of inOrder(act)) {
+    const versions = byStart(u);
+    const issues = new Map<string, Version[]>();
+    for (const v of versions) {
+      if (!v.cause.dv) continue;
+      const k = issueKey(v.cause.dv);
+      const mine = issues.get(k);
+      if (mine) mine.push(v);
+      else issues.set(k, [v]);
+    }
+    for (const mine of issues.values()) {
+      const step = stepOf(versions, mine);
+      if (!step) continue;
+      const s = put(mine[0]!.cause.dv!);
+      s.kinds[step.kind]++;
+      s.total++;
+      const type = step.version.cause.type;
+      if (type === "enacted" || type === "seed") s.start ??= type;
+    }
+  }
+  const list = [...out.values()].sort((a, b) => a.dv.date.localeCompare(b.dv.date) || a.dv.number - b.dv.number);
+  stats.set(act, list);
+  return list;
+}
+
+/** „Изменен с ЗИД на ЗНИ: 3 приложени промени“ → „ЗИД на ЗНИ“. The rest of the pipeline's line is not for readers. */
+export const amenderOf = (change: string): string | undefined => /^Измен\S* с (.+?)(?:: \d.*)?$/u.exec(change.trim())?.[1];
+
+/** „§ 6 от ЗИД на ЗМед (ДВ, бр. 11 от 2023 г.)“ → „§ 6 от ЗИД на ЗМед“: the issue already stands beside it. */
+export const bareAmender = (label: string): string => label.replace(/\s*\(ДВ,[^)]*\)\s*$/u, "");
+
 function findDv(act: Act, dv: { year: number; number: number }): DvIssue | undefined {
   for (const u of act.units) for (const v of u.versions) if (v.cause.dv && fromIssue(v, dv)) return v.cause.dv;
   return undefined;
-}
-
-/** Number of provisions each issue of the act changed, newest first. */
-export function issueCounts(act: Act): { dv: DvIssue; change: string; count: number }[] {
-  return issuesOf(act.timeline).reverse().map((e) => ({ dv: e.dv, change: e.change, count: changesInIssue(act, e.dv)?.changes.length ?? 0 }));
 }
 
 export interface RangeChange extends Omit<UnitChange, "by" | "from"> {
@@ -122,10 +195,9 @@ function display(t: string | undefined): string | undefined {
  * Every provision whose text or status differs between two days (#44), with a word-level diff of
  * the text on `from` against the text on `to` and the ДВ issues that changed it in between.
  */
-export function changesBetween(act: Act, from: string, to: string): RangeChange[] {
+export function changesBetween(act: Act, from: string, to: string, compare = true): RangeChange[] {
   const out: RangeChange[] = [];
-  for (const u of act.units) {
-    if (u.path.length === 0) continue;
+  for (const u of inOrder(act)) {
     const a = versionAt(u, from);
     const b = versionAt(u, to);
     if (a === b) continue;
@@ -149,7 +221,7 @@ export function changesBetween(act: Act, from: string, to: string): RangeChange[
       kind,
       ...(before ? { before } : {}),
       ...(after ? { after } : {}),
-      diff: wordDiff(before ?? "", after ?? ""),
+      diff: compare ? wordDiff(before ?? "", after ?? "") : [],
       by,
     });
   }

@@ -1,0 +1,66 @@
+/* SPDX-FileCopyrightText: 2026 Borislav Borisov
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * The text of an act (lib/reader-html.ts): thousands of rows as one string, so its class names are
+ * short. The same drawing as `k-prov` with its „Кой го написа“ column and margin (components/ui/ui.css);
+ * tokens only. `at-r` a row, `at-a` a member, `at-1…4` how deep, `at-x` struck, `at-n` the number,
+ * `at-t` the words, `at-note` our margin, `at-h` a chapter, `at-s` everything under it.
+ */
+.at-s { content-visibility: auto; contain-intrinsic-block-size: auto calc(var(--n) * 4.5rem + 5rem); }
+.at-h { padding: 2.25rem 0 0.75rem; font: 640 var(--text-item) / 1.3 var(--font-serif); overflow-wrap: anywhere; }
+.at-h > span { display: block; font: 400 var(--text-small) / 1.4 var(--font-sans); color: var(--ink-2); }
+.at-h > span::first-letter { text-transform: uppercase; }
+.at-h b { font-weight: inherit; }
+.at-h + .at-h { padding-top: 0.5rem; }
+h4.at-h { font-size: var(--text-law-sm); }
+.at-r { display: grid; grid-template-columns: 4px minmax(0, 1fr); column-gap: 0.75rem; scroll-margin-top: calc(var(--bar-h) + 1rem); }
+.at-a { border-top: 1px solid var(--rule); }
+.at-r > * { grid-column: 2; }
+.at-r > div:empty { grid-column: 1; grid-row: 1; padding: 0; }
+.at-r > .k-blame:not([data-same]) { grid-column: 1 / -1; padding-top: 0.5rem; }
+.at-t { max-width: 38em; padding-block: 0.4375rem; font: 400 var(--text-law-sm) / 1.55 var(--font-serif); overflow-wrap: anywhere; }
+.at-a > .at-t { padding-top: 0.75rem; }
+.at-n { margin-right: 0.2em; padding-block: 0.25rem; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.at-a > .at-t > .at-n { font-weight: 640; color: var(--ink); }
+.at-n:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 0.18em; }
+.at-1 > .at-t { padding-left: 0.75rem; }
+.at-2 > .at-t { padding-left: 1.75rem; }
+.at-3 > .at-t { padding-left: 2.75rem; }
+.at-4 > .at-t { padding-left: 3.75rem; }
+.at-x > .at-t { color: var(--ink-2); }
+.at-r:target > .at-t { background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 4px 100%; padding-left: 0.75rem; }
+.at-note { padding: 0 0 0.75rem; font-size: var(--text-small); line-height: 1.42; }
+.at-note p + p { margin-top: 0.375rem; }
+.at-note .k-tier { margin-right: 0.25rem; }
+@media (min-width: 64rem) {
+  .at-r { grid-template-columns: 9.25rem minmax(0, 43rem) minmax(0, 1fr); column-gap: 1.25rem; }
+  .at-r > .k-blame, .at-r > .k-blame:not([data-same]) { grid-column: 1; grid-row: 1; padding-top: 0.625rem; }
+  .at-r > .at-t { grid-row: 1; }
+  .at-note { grid-column: 3; grid-row: 1; padding: 0.625rem 0 0.75rem 1.125rem; border-left: 1px solid var(--rule); }
+  .at-h { padding-left: 10.5rem; }
+}
+
+/* ── The contents ── */
+.at-toc { border-bottom: 1px solid var(--rule); }
+.at-toc > li, .at-toc details > ol > li { border-top: 1px solid var(--rule); }
+.at-toc summary { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) auto; gap: 0 0.5rem; align-items: baseline; min-height: 2.75rem; padding-block: 0.625rem; list-style: none; cursor: pointer; }
+.at-toc summary::-webkit-details-marker { display: none; }
+.at-toc summary > svg { width: 1rem; height: 1rem; align-self: center; color: var(--blue); transition: rotate var(--dur-1) var(--ease); }
+.at-toc details[open] > summary > svg { rotate: 90deg; }
+.at-toc summary:hover b { color: var(--blue); }
+.at-toc b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.at-toc small { font-size: var(--text-small); color: var(--ink-2); }
+.at-toc em { font-style: normal; font-size: var(--text-small); font-weight: 600; color: var(--red); white-space: nowrap; }
+.at-toc details > ol, .at-arts { margin-left: 1.75rem; }
+.at-arts { display: flex; flex-wrap: wrap; gap: 0.25rem; padding-bottom: 0.75rem; }
+.at-arts a { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.25rem; padding-inline: 0.375rem; border: 1px solid var(--rule); font-size: var(--text-small); text-decoration: none; }
+.at-arts a:hover { border-color: var(--ink); background: var(--news); }
+.at-arts a[data-dead] { border-color: var(--red); color: var(--red); font-weight: 600; }
+@media (max-width: 63.99rem) { .at-arts a { min-height: 2.75rem; } }
+
+@media print {
+  .at-s { content-visibility: visible; }
+  .at-r { grid-template-columns: 7rem minmax(0, 1fr); break-inside: avoid; }
+  .at-note { grid-column: 2; }
+  .at-h { break-after: avoid; }
+}

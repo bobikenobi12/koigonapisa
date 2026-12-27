@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { changesBetween, changesInIssue, issueCounts, issueKey, parseIssueKey, rangeOf } from "@/lib/legal/changes";
+import { amenderOf, bareAmender, changesBetween, changesInIssue, issueKey, issueStats, parseIssueKey, rangeOf } from "@/lib/legal/changes";
 import { tokens, wordDiff } from "@/lib/legal/diff";
 import { demoDataset } from "./helpers";
 
@@ -41,9 +41,11 @@ describe("changes per ДВ issue", () => {
 
   it("every issue of every demo act lists the provisions its versions name", () => {
     for (const act of ds.acts) {
-      for (const row of issueCounts(act)) {
+      for (const row of issueStats(act)) {
         const c = changesInIssue(act, row.dv);
-        expect(c?.changes.length).toBe(row.count);
+        expect(c?.changes.length).toBe(row.total);
+        expect(Object.values(row.kinds).reduce((a, b) => a + b, 0)).toBe(row.total);
+        for (const k of ["inserted", "amended", "repealed", "voided", "other"] as const) expect(c?.changes.filter((x) => x.kind === k).length, k).toBe(row.kinds[k]);
         for (const ch of c?.changes ?? []) {
           const u = act.units.find((x) => x.slug === ch.unit.slug)!;
           expect(u.versions.some((v) => v.cause.dv?.year === row.dv.year && v.cause.dv.number === row.dv.number)).toBe(true);
@@ -56,19 +58,26 @@ describe("changes per ДВ issue", () => {
   it("lists an issue once when several laws in it changed the act", () => {
     const zpp = ds.acts.find((a) => a.summary.slug === "zpp")!;
     const e = zpp.timeline.at(-1)!;
-    const twice = { ...zpp, timeline: [...zpp.timeline, { ...e, change: "ЗИД на друг закон" }, e] };
-    const rows = issueCounts(twice);
-    expect(rows).toHaveLength(issueCounts(zpp).length);
+    const twice = { ...zpp, timeline: [...zpp.timeline, { ...e, change: "Изменен с ЗИД на друг закон: 2 приложени промени" }, e] };
+    const rows = issueStats(twice);
+    expect(rows).toHaveLength(issueStats(zpp).length);
     expect(new Set(rows.map((r) => issueKey(r.dv))).size).toBe(rows.length);
-    expect(rows[0]!.change).toBe(`${e.change}; ЗИД на друг закон`);
-    expect(changesInIssue(twice, e.dv)!.change).toBe(rows[0]!.change);
+    expect(rows.at(-1)!.by).toContain("ЗИД на друг закон");
+    expect(rows.at(-1)!.by).not.toContain("ЗИД на друг закон: 2 приложени промени");
   });
 
   it("a repeal is reported with the text it removed", () => {
     const zpp = ds.acts.find((a) => a.summary.slug === "zpp")!;
-    const all = issueCounts(zpp).flatMap((r) => changesInIssue(zpp, r.dv)!.changes);
+    const all = issueStats(zpp).flatMap((r) => changesInIssue(zpp, r.dv)!.changes);
     const repeal = all.find((c) => c.kind === "repealed" && c.unit.slug === "chl-7");
     expect(repeal?.before).toBeTruthy();
+  });
+
+  it("names the amending law without the pipeline's count", () => {
+    expect(amenderOf("Изменен с ЗИД на ЗНИ: 3 приложени промени")).toBe("ЗИД на ЗНИ");
+    expect(amenderOf("Изменен с Решение № 3 на КС: 1 приложени промени")).toBe("Решение № 3 на КС");
+    expect(amenderOf("Обнародван")).toBeUndefined();
+    expect(bareAmender("§ 6 от ЗИД на ЗМед (ДВ, бр. 11 от 2023 г.)")).toBe("§ 6 от ЗИД на ЗМед");
   });
 
   it("an unknown issue gives null", () => {
