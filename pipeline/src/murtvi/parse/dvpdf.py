@@ -20,9 +20,11 @@ are both pinned by sha256 in ``data/registry/consolidation.yaml``.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -390,6 +392,24 @@ _SEC_RUN_IN_RE = re.compile(r"(?<=[.;:“])\s+[56Ss§]\s?(\d{1,3}[а-я]?)\.\s+(
 
 
 _OCR_ONE_RE = re.compile(r"(\b(?:ал|т|чл)\.\s*)([|ГЗ])(?=[\s,;.]|и|$)")
+
+
+@cache
+def _repairs(path: Path) -> tuple[list[tuple[str, str]], dict[str, str], re.Pattern[str]]:
+    d = json.loads(path.read_text(encoding="utf-8"))
+    words: dict[str, str] = d["words"]
+    alt = "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+    return ([(a, b) for a, b in d["phrases"]], words, re.compile(rf"(?<![\w-])(?:{alt})(?![\w-])"))
+
+
+def repair_words(line: str, path: Path) -> str:
+    """The slips of ДВ's text layer and of the OCR that cannot be anything else, put right from
+    the list in ``path`` (data/dvpdf/repairs.json): „иразпоредителни“, „по-раждат“,
+    „06щинския“. The committed cut stays as it was made."""
+    phrases, words, rx = _repairs(path)
+    for a, b in phrases:
+        line = line.replace(a, b)
+    return rx.sub(lambda m: words[m.group()], line)
 
 
 def ocr_glue(line: str) -> str:

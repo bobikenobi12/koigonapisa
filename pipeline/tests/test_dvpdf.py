@@ -4,10 +4,14 @@
 
 from __future__ import annotations
 
+import json
+
+from murtvi import config
 from murtvi.parse.dvpdf import (
     denominate_leva,
     fix_cp1251,
     pdf_material_lines,
+    repair_words,
     tsv_text,
     tsv_text_columns,
 )
@@ -275,3 +279,20 @@ def test_tsv_text_columns_reads_left_column_first() -> None:
         rows.append(f"5\t1\t{i}\t0\t0\t0\t{x}\t{y}\t200\t10\t95\t{w}")
     got = [x for x in tsv_text_columns("\n".join(rows)).splitlines() if x]
     assert got == ["Чл. 6.", "Чл. 7.", "текст", "Чл. 8.", "текст", "текст"]
+
+
+def test_the_slips_of_the_text_layer_are_put_right_as_a_cut_is_read() -> None:
+    path = config.data_dir() / "dvpdf/repairs.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    cuts = "\n".join(p.read_text(encoding="utf-8") for p in path.parent.rglob("*.txt"))
+    # each is in a cut (or was: the hand-checked texts replace some), and none is undone by another
+    for wrong, right in d["words"].items():
+        assert wrong != right and repair_words(right, path) == right, wrong
+    seen = [w for w in d["words"] if w in cuts]
+    assert len(seen) > 0.8 * len(d["words"])
+    text = "сделки със земи игори за 06щинска нужда по-раждат; 06-щините иразпоредителни"
+    got = repair_words(text, path)
+    assert got == "сделки със земи и гори за 06щинска нужда пораждат; общините и разпоредителни"
+    assert repair_words("Администраторът по чл. 3, ал. |е длъжен", path).endswith("ал. 1 е длъжен")
+    # part of a longer word or number is no slip
+    assert repair_words("по-раждателен 106-щините", path) == "по-раждателен 106-щините"
