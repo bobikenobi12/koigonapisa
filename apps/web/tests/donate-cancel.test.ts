@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
   pending: [] as Promise<unknown>[],
   fail: false,
   mailFail: false,
+  open: [] as string[],
+  voidFail: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -39,6 +41,17 @@ vi.mock("stripe", () => {
         h.calls.push({ op: "customers.list", arg: p.email });
         if (h.fail) throw new StripeError("boom ivan@example.bg");
         return { data: h.customers[p.email] ?? [] };
+      },
+    };
+    invoices = {
+      list: async (p: { subscription: string; status: string }) => {
+        h.calls.push({ op: "invoices.list", arg: p.subscription });
+        return { data: h.open.map((id) => ({ id, status: p.status })) };
+      },
+      voidInvoice: async (id: string) => {
+        h.calls.push({ op: "invoices.void", arg: id });
+        if (h.voidFail) throw new StripeError("boom");
+        h.open = h.open.filter((i) => i !== id);
       },
     };
     subscriptions = {
@@ -101,6 +114,8 @@ beforeEach(async () => {
   h.mail = true;
   h.fail = false;
   h.mailFail = false;
+  h.open = [];
+  h.voidFail = false;
   h.customers = {
     "ivan@example.bg": [
       { id: "cus_a", metadata: ours },
@@ -259,10 +274,25 @@ describe("stopping a monthly donation: using the link", () => {
       Object.assign(h.subs.sub_live!, { status, items: { data: [{ current_period_end: Date.UTC(2027, 0, 26) / 1000, quantity: 1, price: { unit_amount: 500 } }] } });
       expect(await donationsToStop(stripeClient()!, ["sub_live"])).toEqual([{ cents: 500 }]);
       h.calls.length = 0;
+      h.open = ["in_failed"];
       const r = await confirm(seal({ s: ["sub_live"] }, "donate-cancel", SECRET, 60_000));
       expect(await r.json()).toEqual({ ok: true });
-      expect(h.calls.map((c) => c.op)).toEqual(["subs.get", "subs.cancel"]);
+      expect(h.calls.map((c) => c.op)).toEqual(["subs.get", "invoices.list", "invoices.void", "subs.cancel"]);
+      expect(h.open).toEqual([]);
     }
+  });
+
+  it("does not say „done“ while a failed payment may still be tried, and the same link tries again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    h.subs.sub_live!.status = "past_due";
+    h.open = ["in_failed"];
+    h.voidFail = true;
+    const token = seal({ s: ["sub_live"] }, "donate-cancel", SECRET, 60_000);
+    expect((await confirm(token)).status).toBe(502);
+    expect(h.subs.sub_live!.status).toBe("canceled");
+    h.voidFail = false;
+    expect((await confirm(token)).status).toBe(200);
+    expect(h.open).toEqual([]);
   });
 
   it("says what is about to stop and until when it is paid", async () => {

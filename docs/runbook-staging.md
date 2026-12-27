@@ -35,8 +35,8 @@ secret) as container secrets referenced by `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK
 image, so the keys stay. The form shows once both keys are set and `SUPPORT_STRIPE_FROM` (prod:
 `2027-01-01`) has come; until then `POST /api/donate/intent` answers 503 `{"error":"not-configured"}`.
 
-A restricted key (`rk_…`) works if it may write PaymentIntents, Customers, Subscriptions, Products
-and Prices. Optional webhook: in the Stripe dashboard, an endpoint
+A restricted key (`rk_…`) works if it may write PaymentIntents, Customers, Subscriptions, Invoices,
+Products and Prices. Optional webhook: in the Stripe dashboard, an endpoint
 `https://koigonapisa.bg/api/donate/webhook` (staging: its FQDN) with `payment_intent.succeeded`,
 `payment_intent.payment_failed`, `invoice.paid`, `invoice.payment_failed`,
 `customer.subscription.deleted`; the site only logs the event type and ids. Test cards on staging:

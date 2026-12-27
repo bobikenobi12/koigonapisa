@@ -157,10 +157,17 @@ export async function donationsToStop(stripe: Stripe, ids: string[]): Promise<Mo
   }
 }
 
+/** What Stripe has not collected for this donation is not owed any more: a voided invoice is never charged. */
+async function voidOpen(stripe: Stripe, subscription: string): Promise<void> {
+  const { data } = await stripe.invoices.list({ subscription, status: "open", limit: 100 });
+  for (const i of data) if (i.id) await stripe.invoices.voidInvoice(i.id);
+}
+
 /**
  * Cancels, at the end of the paid month, each subscription named in the token that is still one
- * of ours and still live. One whose payment failed ends at once: there is no paid month, and only
- * that makes Stripe stop retrying the open invoice. "token" when the link is not ours or has expired; "done" otherwise
+ * of ours and still live. One whose payment failed ends at once: there is no paid month. Its open
+ * invoice is voided too, because Stripe may keep the next try it had planned even after the
+ * cancellation (seen in the sandbox, 27.12.2026); a link used again voids what is still open. "token" when the link is not ours or has expired; "done" otherwise
  * (also when there was nothing left to stop: the link was used before), with the last paid day.
  */
 export async function cancelByToken(stripe: Stripe, token: unknown, now = Date.now()): Promise<{ state: "done"; until?: string } | { state: "token" }> {
@@ -169,9 +176,13 @@ export async function cancelByToken(stripe: Stripe, token: unknown, now = Date.n
   let until: string | undefined;
   for (const id of ids) {
     const sub = await stripe.subscriptions.retrieve(id);
-    if (!live(sub)) continue;
-    if (unpaid(sub)) {
-      await stripe.subscriptions.cancel(id);
+    const ended = sub.metadata?.purpose === PURPOSE && sub.status === "canceled";
+    if (!live(sub) && !ended) continue;
+    if (unpaid(sub) || ended) {
+      // the donation ends even when an invoice cannot be voided; but then nobody is told „done“
+      const failed = await voidOpen(stripe, id).then(() => null, (e: unknown) => ({ e }));
+      if (!ended) await stripe.subscriptions.cancel(id);
+      if (failed) throw failed.e;
       continue;
     }
     await stripe.subscriptions.update(id, { cancel_at_period_end: true, metadata: { purpose: PURPOSE, stopped: "on-site" } });

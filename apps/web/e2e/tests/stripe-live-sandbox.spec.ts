@@ -562,9 +562,9 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
   await expect(page.getByTestId("stop-done")).not.toContainText(/\d{2}\.\d{2}\.\d{4}/);
   await shot(page, "stop-done-past-due", "light");
   expect((await donor.subscriptions()).map((s) => s.status)).toEqual(["canceled"]);
-  const { data } = await api().invoices.list({ subscription: sub!.id });
   console.log(`invoices after stopping: ${await invoices()}`);
-  for (const i of data) if (i.status === "open") expect([i.auto_advance, i.next_payment_attempt], "Stripe does not try again").toEqual([false, null]);
+  const { data } = await api().invoices.list({ subscription: sub!.id });
+  expect(data.map((i) => i.status).sort(), "the refused month is void: Stripe cannot charge it").toEqual(["paid", "void"]);
 });
 
 test("stripe/return-claimed: an address that only says „paid“ thanks nobody", async ({ page, donor }) => {

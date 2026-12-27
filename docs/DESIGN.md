@@ -517,7 +517,7 @@ address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, o
 some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
 sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
 subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
-at the end of the paid month (at once when the last payment failed, so Stripe stops retrying it). The page first shows the amount, since when and until when it is paid. It
+at the end of the paid month (at once when the last payment failed, and its open invoice is voided, so Stripe cannot charge it later). The page first shows the amount, since when and until when it is paid. It
 needs Stripe's secret key, SES and a sealing secret, not the card form.
 
 ## Decisions
