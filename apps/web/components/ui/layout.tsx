@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+
+/** The page's column. Every direct part of a page is a Wrap or a Band. */
+export function Wrap({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("wrap", className)}>{children}</div>;
+}
+
+/** A full-width stripe of newsprint grey: tools (a timeline, filters) stand on it, never text to read. */
+export function Band({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cx("k-band py-7", className)}>
+      <div className="wrap">{children}</div>
+    </div>
+  );
+}
+
+/** The head of a page: what it is, one line at most under it, then what can be done here. */
+export function PageHead({ title, deck, trail, aside, children }: { title: ReactNode; deck?: ReactNode; trail?: ReactNode; /** Right of the title on wide screens: the date of the data, a mark. */ aside?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="pt-6 lg:pt-8">
+      {trail ? <div className="mb-3">{trail}</div> : null}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <div className="min-w-0">
+          <h1 className="max-w-[22em] text-display">{title}</h1>
+          {deck ? <p className="mt-2.5 max-w-[46em] text-deck text-ink-2">{deck}</p> : null}
+        </div>
+        {aside ? <div className="text-small text-ink-2">{aside}</div> : null}
+      </div>
+      {children ? <div className="mt-5">{children}</div> : null}
+    </header>
+  );
+}
+
+/** A part of a page: a thick line, its name, at most one link to all of it. */
+export function Section({ title, id, action, level = 2, className, children }: { title: ReactNode; id?: string; action?: ReactNode; level?: 2 | 3; className?: string; children: ReactNode }) {
+  const H = level === 2 ? "h2" : "h3";
+  return (
+    <section aria-labelledby={id ? `${id}-h` : undefined} id={id} className={cx("mt-12", className)}>
+      <div className="k-sec__head">
+        <H id={id ? `${id}-h` : undefined} className="text-title">{title}</H>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** `main`: text and a third beside it. `half`: two equal columns. One column below 1024 px. */
+export function Columns({ split = "main", className, children }: { split?: "main" | "half"; className?: string; children: ReactNode }) {
+  return <div className={cx("k-cols", `k-cols--${split}`, className)}>{children}</div>;
+}
+
+/** A list with thin lines between the rows. `testId="results"` on the list of a list page. */
+export function Rows({ tight, ordered, testId, className, children }: { tight?: boolean; ordered?: boolean; testId?: string; className?: string; children: ReactNode }) {
+  const L = ordered ? "ol" : "ul";
+  return <L data-testid={testId} className={cx("k-rows", tight && "k-rows--tight", className)}>{children}</L>;
+}
+
+/** The small line under a row's name: marks, dates, the act. */
+export function Meta({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("k-meta", className)}>{children}</div>;
+}
+
+/** The page's text about itself (method, project, rules): a comfortable measure, serif headings. */
+export function Prose({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("max-w-[42em] space-y-4 [&_a]:underline [&_a]:decoration-line [&_a]:underline-offset-[0.18em] [&_a:hover]:text-blue [&_h2]:pt-6 [&_h2]:text-title [&_h3]:pt-3 [&_h3]:text-item [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5", className)}>{children}</div>;
+}

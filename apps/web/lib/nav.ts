@@ -28,14 +28,16 @@ export interface Place {
 }
 
 export const PLACES: Place[] = [
-  { key: "acts", href: "/aktove", also: ["/akt", "/nahodka"], primary: true },
-  { key: "committees", href: "/komisii", primary: true },
-  { key: "coverage", href: "/pokritie", primary: true },
+  { key: "acts", href: "/aktove", also: ["/akt"], primary: true },
+  // the list of all problems: hidden until its page is there (app/[locale]/problemi), then drop `enabled`
+  { key: "problems", href: "/problemi", also: ["/nahodka"], primary: true, enabled: false },
   { key: "check", href: "/proveri", primary: true },
   // The lawyer-verification flow (lib/lawyer.ts): after „Проверка“ in the bar, the menu and the palette.
   { key: "lawyers", href: "/za-yuristi", primary: true },
-  { key: "method", href: "/metodologia", also: ["/popravki"], primary: true },
-  { key: "data", href: "/danni", primary: true },
+  { key: "method", href: "/metodologia" },
+  { key: "committees", href: "/komisii" },
+  { key: "coverage", href: "/pokritie" },
+  { key: "data", href: "/danni" },
   // takes in „Включете се“ (#zadachi) since 26.12
   { key: "about", href: "/za-proekta" },
   { key: "corrections", href: "/popravki" },

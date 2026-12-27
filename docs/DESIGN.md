@@ -1,274 +1,361 @@
-# Site design system
+# Site design system: „Вестник“
 
-The rules for koigonapisa.bg (`apps/web`) after the site redo (branch `site-redo`, launch
-10.1.2027). They replace the #146 guidelines. Copy rules live in
-`.claude/skills/bulgarian-copy/SKILL.md`; the site says „неработеща препратка“, never „мъртва“.
+How koigonapisa.bg (`apps/web`) looks and behaves. The living copy is **`/dizain`**
+(`app/[locale]/dizain/page.tsx`): every part below in every state, in both themes. If this file and the
+page differ, fix one of them in the same commit.
 
-## Sources, and which one wins
+Where things are:
 
-1. **Alethia** (`@alethialabs/brand/tokens.css`, the `alethia-design` skill): the colours, the
-   type families, the radii, the shadows, the status grammar, the voice. Grayscale only, always.
-2. **Geist** (vercel.com/geist): the layout, the density, the spacing and type scale, how the
-   components behave (table, multi-select, tabs, command menu, empty state, badges) and the
-   interaction quality (hover, focus, keyboard).
-3. Where they differ, Alethia wins on anything visual that carries meaning (no hue, ever: Geist's
-   coloured badges become dot shapes and mono labels), Geist wins on layout and behaviour.
+| What | Where |
+|---|---|
+| Colours, type, space, motion, layers | `app/globals.css` |
+| Components | `components/ui/*.tsx`, drawn in `components/ui/ui.css` (`k-*`) |
+| Their pure helpers | `lib/ui/*.ts` |
+| Their words | `messages/bg.json`, namespace `ui` |
+| Fonts and their licences | `assets/fonts/README.md`, `lib/fonts.ts` |
+| Class names of the old design | `app/legacy.css` (goes away page by page) |
+| Copy rules | `lib/glossary/style.json`, dictionary in `lib/glossary/terms.json` |
+| Test ids | `e2e/TESTIDS.md` |
 
 ## Principles
 
-- **Content first.** No hero, no page header, no eyebrow, no lede. A page opens with at most one
-  line of title, and then the thing itself: the filters and the list, the figures, the text.
-- **The figures speak.** A number with a short label beats a sentence about the number.
-- **Headline totals are curated acts only.** A list may show automatic acts (labelled
-  „автоматично“); a total that stands for the corpus counts curated acts only. Filters change
-  what is listed, never what a figure means.
-- **The URL is the state.** Every filter, sort, page and day is in the query string, so a view
-  can be linked, bookmarked, cited and opened without JavaScript.
-- **One place for each thing.** Method once, on /metodologia. The API once, on /danni.
-- **Every page is citable.** Stable URL, a Markdown twin, JSON where it makes sense, and a
-  share card.
+1. **The law is the page.** Serif for headlines and for the words of the law, a plain sans for the
+   interface around them. No hero, no introduction: the answer is on the first screen.
+2. **Red says „не работи“.** A dead reference, a repealed or voided text, a try that failed. Never
+   decoration, never a primary button, never „important“.
+3. **Shape and word first, colour last.** Tiers are diamonds, states are circles, both always with
+   their word. A page printed in grey says the same.
+4. **The law's words are untouched.** We underline, ring and strike them; we never expand, explain
+   or shorten them. Our own words stand beside them, in the sans, in the margin.
+5. **Every state is designed**: waiting, nothing, failed, too many tries, no JavaScript, no text for
+   that day.
+6. **The URL is the state.** Day, filters, sort, page and view are in the address. Links are links,
+   forms are GET forms, and both work without JavaScript.
+7. **One place for each thing.** Method on /metodologia, the API on /danni.
+8. **Headline totals are curated acts only.** A total over automatic acts says so.
+9. **One drawing per page.** The map is only on the home page, the broken link only on a problem.
 
-## Tokens
+## Colour
 
-The brand tokens come from `@alethialabs/brand/tokens.css` (imported in `app/globals.css`); the
-app adds a small layer of its own there. Light theme only for launch: the brand keeps dark for the
-console and light for docs and dense data, which is what this site is (decision 1).
+Each name is a CSS variable and a Tailwind colour (`bg-news`, `text-ink-2`, `border-rule`). Nothing
+else exists: Tailwind's own palette is switched off, a hex in a component is a mistake.
 
-### Colour (all zero-chroma OKLCH)
-
-| Role (Geist) | Token | Utility | Used for |
+| Token | Light | Dark | For |
 |---|---|---|---|
-| Background 1 | `--background` (gray-50) | `bg-background` | the page |
-| Background 2 / surface | `--surface` (gray-0) | `bg-surface` | inputs, popovers, the palette, panels |
-| Hover fill (gray-100) | `--surface-muted` | `bg-surface-muted` | row hover, menu item hover, chips |
-| Sunken (gray-100) | `--surface-sunken` | `bg-surface-sunken` | code, Lean source, the cite box |
-| Default border (gray-400 in Geist) | `--border` (gray-200) | `border-border` | every hairline |
-| Hover/active border | `--border-strong` (gray-300) | `border-border-strong` | inputs on hover, open triggers |
-| Faint rule | `--border-faint` (gray-100) | `border-border-faint` | table row rules |
-| Primary text (gray-1000) | `--text-primary` | `text-text-primary` | text, figures |
-| Secondary text (gray-900) | `--text-secondary` (gray-700) | `text-text-secondary` | labels, meta |
-| Tertiary | `--text-tertiary` (gray-625, 4.5:1 on gray-50) | `text-text-tertiary` | counts, ids, dates |
-| High-contrast fill (gray-700/800) | `--ink`, `--ink-hover` | `bg-ink` | the one primary button per view, the selected chip count |
+| `paper` | `#fafaf8` | `#121417` | the page |
+| `sheet` | `#ffffff` | `#1b1e23` | cards, fields, dialogs |
+| `news` | `#eceee9` | `#1a1d21` | bands, hover, the footer |
+| `ink` | `#14171c` | `#edede7` | text, primary button, thick rules |
+| `ink-2` | `#474d56` | `#b7bbc1` | second text |
+| `ink-3` | `#5a6069` | `#9a9fa7` | small labels, placeholders |
+| `on-ink` | `#ffffff` | `#121417` | text on `ink` |
+| `rule` | `#d3d6cf` | `#343940` | hairlines (decorative) |
+| `line` | `#7b8087` | `#747a83` | edges of controls (3:1) |
+| `red`, `red-soft` | `#c0141b`, `#fbe8e6` | `#ff7a6e`, `#371c1b` | does not work, removed, failed |
+| `blue`, `blue-soft` | `#1b4cae`, `#e5ecfa` | `#a0bfff`, `#1b2840` | works, link that acts, chosen, focus, added |
+| `amber`, `amber-soft` | `#7d4a00`, `#fbf0d9` | `#eeb25c`, `#33270f` | not yet in force, careful |
+| `mark` | `#ffe88c` | `#524206` | the word that was searched, the row in question |
+| `map-1…3` | greys | greys | the patches of the map |
 
-### Type
+By meaning: `live` = blue, `dead` and `void` = red, `soon` = amber, `check` = `ink-2`; `add` = blue,
+`del` = red.
 
-Geist (with Cyrillic) for all UI and text; Geist Mono for figures, ids, citations, ДВ issues,
-`kbd`. Space Grotesk has no Cyrillic, so it sets only the Latin „Alethia Labs“ lockup in the
-footer (decision 2). Classes in `app/globals.css`, named after Geist's scale:
+**Contrast** (WCAG AA) is held by `tests/design-tokens.test.ts`, in both themes: `ink` on every
+ground; `ink-2` on paper, sheet, news and the blue and amber softs; `ink-3`, `red`, `blue`, `amber` on
+paper, sheet, news (and the last three on their own soft) at 4.5; `line` on paper, sheet, news and `red`
+on the map greys at 3. A pair not in the test is not allowed: add it there first.
 
-| Class | Size / line | Weight | Tracking | Geist | Used for |
-|---|---|---|---|---|---|
-| `t-title` | 20 / 28 | 600 | −0.02em | heading-20 | the one-line page title |
-| `t-heading` | 15 / 22 | 600 | −0.01em | heading-16 | a section of a reading page |
-| `t-copy` | 15 / 24 | 400 | 0 | copy-16 | running text (provisions, method) |
-| `t-body` | 14 / 20 | 400 | 0 | copy-14 | tables, lists, controls |
-| `t-label` | 13 / 18 | 400 | 0 | label-13 | filter labels, meta lines, chips |
-| `t-meta` | 12 / 16 | 400 | 0 | label-12 | captions, table header |
-| `t-figure` | 24 / 28 mono | 500 | −0.02em | — | a figure in a row of figures |
-| `t-figure-lg` | 40 / 44 mono | 500 | −0.03em | — | the home figures |
+**Themes.** `<html data-theme="light|dark">` is set before the first paint by a script in `<head>`
+(`lib/ui/prefs.ts`), from the reader's choice (localStorage `theme`) or the system. Pages are the same
+for everyone, so they stay cached; never read the theme on the server. Without JavaScript the
+system's theme applies. You never write a rule for dark: use the tokens. (`dark:` exists for a
+picture that has two versions.) `data-theme` on any element makes that part light or dark.
 
-Body is 14 px; reading pages set running text in `t-copy`. Numbers are always `tabular`.
+## Type
 
-### Space, size, radius, shadow, focus, motion
+| Class | Size (phone – desktop) | Face | For |
+|---|---|---|---|
+| `text-display` | 24 – 46 px | serif 640 | the `h1` |
+| `text-title` | 21 – 27 | serif 640 | the head of a section, of a dialog |
+| `text-item` | 19 – 21 | serif 640 | the name of a row, a tile |
+| `text-figure` | 28 – 32 | serif 640 | a number that is an answer |
+| `text-deck` | 17.5 – 19 | sans | one line under the `h1` |
+| `text-law`, `text-law-sm` | 18.5 – 20, 17.5 | serif 400 | the words of the law; in cards and side by side |
+| `text-ui` | 17 | sans | everything else (the body's size) |
+| `text-small` | 15 | sans | dates, hints, labels |
+| `text-tiny` | 14 | sans | years on an axis, blame. Nothing is smaller, except `text-code` |
+| `text-code` | 13.5 | mono | ids, addresses, Lean |
 
-- **Space**: a 4 px grid (Tailwind's scale). The gaps a page uses: 8 (inside a control row),
-  12 (between rows of a list header), 16 (between blocks), 32 (between sections of a reading
-  page). The page starts 16 px under the bar (24 px from `md`).
-- **Width**: `vx-wrap` (the brand's container). Reading text is capped at 72 ch.
-- **Control heights** (Geist small / medium / large): 32 px for filters, chips' row, tabs and
-  buttons in a toolbar; 40 px for the home search and a lone primary action; the top bar 48 px.
-- **Radius**: the brand's squared controls: 3 px (`rounded-md`) on controls, 4 px
-  (`rounded-lg`) on popovers and panels, 6 px (`rounded-xl`) on the palette. Never pills, except
-  the 8 px status dots.
-- **Shadow**: a whisper. `--shadow-sm` on panels, `--shadow-md` on popovers, the palette and
-  menus. Elevation reads from the hairline first.
-- **Focus**: every focusable thing shows `:focus-visible` as a 2 px ring of `--ring` at 60 %
-  with a 2 px offset (3:1 against the page). Never `outline: none` without a replacement.
-- **Motion**: the brand's `--dur-1` (120 ms) and `--ease` for colour and opacity; popovers fade
-  in 120 ms; nothing moves under `prefers-reduced-motion`.
+- `font-serif`, `font-sans`, `font-mono`. **Mono is for machine strings only**, not for numbers, dates or labels.
+- `h1`–`h4` are serif by themselves; a serif `text-*` on another element needs `font-serif`.
+- No capitals for style, no letter-spacing of your own, no italics (the fonts have none).
+- Reading measure: `max-w-[42em]`. Numbers under each other: `tabular`.
+- The faces show Bulgarian letterforms through `lang="bg"`; do not set `font-feature-settings`
+  without `"locl"`.
 
-### Status, by shape and label, never hue
+## Space, edges, motion, layers
 
-| Meaning | Mark | Class |
+- `wrap`: the column, 1200 px of content, gutters 16 – 36 px. Between sections 48 px (`Section` does it).
+- **A phone column is `grid grid-cols-1`**, never a bare `grid`: a bare one grows with its widest word.
+- A thick ink line (2 px) opens a section, a hairline separates rows. Cards only for one object
+  (a text, a form), never for a list. Radius 3 px, chips round. Shadow only on what floats (`shadow-float`).
+- Anything you press is 44 px high; 36 px (`size="sm"`) only inside a row of the same thing.
+- Motion 160 ms (`--dur-1`, `--ease`): colour and small moves. `prefers-reduced-motion` stops all of it.
+- Layers: `z-bar` (20), `z-float` (40), toasts 60, skip link 99. Popovers and dialogs are in the browser's top layer.
+- Breakpoints: Tailwind's. `sm` 640: a phone ends. `lg` 1024: two columns, blame and margin beside the text, the inspector at the side.
+
+## The shell
+
+- **Bar** (`components/site-header.tsx`): the name „Кой го написа?“, the four places **Актове, Проблеми,
+  Проверка, За юристи**, search (⌘K, `/`), „Без съкращения“, the theme, the profile avatar. Below 1280 px
+  the switch, below 1024 px the places and the theme move into the menu, a `<details>`.
+- **Footer** (`site-footer.tsx`): not an official site; everything else in three groups; the licence; the maker and the partner's lockup.
+- `lib/nav.ts` is the one list for the bar, the menu, the footer and the palette. „Проблеми“ has
+  `enabled: false` until `app/[locale]/problemi` exists: its lane drops the flag (and the line in `tests/meta.test.ts`).
+- Who is signed in comes from `/api/account` after load; no page reads the session. `#profil` opens the profile dialog on any page.
+- The page itself is `<main id="main">` from the layout: do not add another `main`, header or footer.
+
+## „Без съкращения“
+
+The switch sets `html[data-words=full]` (localStorage `words`). Both forms are in the HTML and CSS shows
+one, so pages stay cached.
+
+- Every citation and act name **the site writes** goes through `CiteText`, `ActName` or, for any other pair, `Words`.
+- `CiteText label="чл. 45" act={{ short, title }}` → „чл. 45 ЗЗД“ / „член 45 от Закона за задълженията и договорите“. A label from the data with „от ЗЗД“ at its end is fine.
+- `ActName definite` after „от“, „на“, „в“, „към“.
+- Not in `<title>`, `aria-label`, share texts, or what „Копирайте цитата“ copies: those keep the short form.
+- Never on the words of the law.
+
+## Components
+
+Import each from its own file (`@/components/ui/button`); there is no index, on purpose (it would
+pull client code into every page). **S** = server or client, no JavaScript of its own; **C** = client;
+**SO** = server only.
+
+### Structure (`layout.tsx`, S)
+
+| Component | Props | Rules |
 |---|---|---|
-| „Потвърдено от юрист“ | solid dot | `mc-dot--proven` |
-| „Вероятно“ | haloed dot | `mc-dot--probable` |
-| „За проверка“ | ring | `mc-dot--signal` |
-| reference does not work | hollow centre | `mc-dot--defect` |
-| reference works | small solid, faint | `mc-dot--ok` |
+| `Wrap`, `Band` | `className` | Every direct part of a page is one of them. `Band` (grey stripe) for tools: a timeline, a filter. Never for text to read. |
+| `PageHead` | `title`, `deck?`, `trail?`, `aside?`, children = actions | The only `h1`. `deck` is one sentence that answers, or nothing. |
+| `Section` | `title`, `id`, `action?`, `level?` | `id` gives the anchor and the label. `action`: one link to all of it. |
+| `Columns` | `split` `main` \| `half` | One column below 1024. |
+| `Rows` | `tight?`, `ordered?`, `testId?` | A list. `testId="results"` on the list of a list page. Children are `<li>`. |
+| `Meta` | | The small line under a row's name: marks, then facts. No „·“ between them: space does it. |
+| `Prose` | | Our long texts (method, project). |
+| `Breadcrumb` (`navigation.tsx`) | `items` | Parents only, not the page itself. |
 
-The dot always comes with its word (`TierMark`, `StateMark`). References in running text keep
-their underline styles: solid = works, dashed = defective, dotted = „За проверка“. Badges
-(„автоматично“, „отменен“, „без първоначалния текст“) are `Badge`: mono 11 px, hairline border,
-no fill, sentence case.
+### Actions
 
-## Page anatomy
+| Component | Props | Rules |
+|---|---|---|
+| `Button` S | `variant` primary · secondary · quiet · danger, `size`, `icon?`, `wide?`, `state` idle · pending · success · failed, `stateLabel` | Label: a polite imperative, two words. One `primary` in view. `pending` disables it and sets `data-testid="pending"`; give `stateLabel` („Проверяваме…“). |
+| `SubmitButton` C | `pendingLabel` | In a form with a server action. |
+| `ButtonLink` S | `href` + the look | Goes somewhere. A `Button` never navigates, a `ButtonLink` never changes data. |
+| `IconButton`, `IconLink` S | `icon`, `label` (required), `framed?`, `tipEnd?` | `label` is the name and the hover text. Only for ✕, arrows, play, copy, print. |
+| `TextLink` S | `look` text · action · quiet | In a sentence; on its own line; a headline that is a link. ↗ comes by itself for other sites. |
+| `CopyButton`, `ShareButton`, `PrintButton` C (`copy-button.tsx`) | `text`; `url`, `title` | Copy says „Копирано“ on itself; refused, it shows the text to copy by hand. |
 
-```
-┌ top bar (48 px, sticky) ─ name · Актове Комисии Покритие Проверка Методология Данни · [Търсене ⌘K] ┐
-│ [filter] [filter ▾] [filter ▾] [години ▾]                      sort / view, if any       │
-│ chip × chip × chip ×  Изчистете всички                         336 акта                   │
-│ ─────────────────────────────────────────────────────────────────────────────────────── │
-│ table / list / text                                                                      │
-│ 1–50 от 336                              ‹ Предишна  1 2 3 … 7  Следваща ›               │
-└ footer (one row of links, the lockup) ──────────────────────────────────────────────────┘
-```
+### Fields (`field.tsx` S, `textarea.tsx` C, `filter-bar.tsx` C, `switch.tsx` C)
 
-- No hero, no breadcrumb bar, no section tabs, no eyebrow, no lede, no decorative grid. The home
-  page included.
-- **The title** is one line: what is listed, or the name of the act, provision or finding. Detail
-  pages may let the name wrap on a phone; it is still one `h1` and nothing above it except a
-  one-line trail (`ЗЗД / чл. 45`) in `t-label`.
-- **No title that repeats the bar.** A list or a tool (Актове, Комисии, Покритие, Проверка,
-  Преглед) and a reading page named exactly like its place in the bar (Методология, Данни) keep
-  their `h1` for screen readers and search engines only (`sr-only`): the page opens on its
-  filters, its tabs or its text. No count beside a title: the chips row says it. A tool's
-  instructions go under the tool as one `t-meta` line.
-- **The footer stays at the bottom.** The body is a flex column at least `100dvh` high and `main`
-  grows, so a short page never lifts the footer mid-screen; `scrollbar-gutter: stable` keeps the
-  width the same with and without a scrollbar.
-- **Explanations** that a page cannot do without go to the bottom as one `t-meta` line, or to
-  /metodologia.
+| Component | Props | Rules |
+|---|---|---|
+| `Field` | `label`, `hint?`, `error?`, `optional?`, children `(ids) => control` | Spread the ids on the control: they tie label, hint and error. The error replaces the hint and says what to do. A placeholder is an example, never the label. |
+| `Input`, `Select`, `DateInput` | as the element | `DateInput` with `min`/`max` = the days we have. |
+| `SearchInput` | `label`, `big?`, children = a button inside | `big`: home, /tarsene, 404. |
+| `Textarea` | `maxLength`, `defaultValue` | Not controlled: read it from the form. Counts when a fifth is left. |
+| `Checkbox`, `Radio`, `ChoiceGroup` | `hint?`, `box?`; `legend`, `error?`, `row?` | `box` for the main question of a form. |
+| `Switch` | `checked`, `onChange` | Acts at once. In a form use `Checkbox`. |
+| `FilterBar` | `action`, `label`, `lead`, `count` | GET form; a choice applies at once, words on Enter; folds on a phone, `lead` stays. |
+| `MultiSelect` | `name`, `label`, `options`, `selected` | Inside a `FilterBar`. Applies when it closes. Works without JavaScript. |
 
-## Navigation
+What was typed is never lost: on an error the form comes back filled in, the first wrong field gets the focus.
 
-- **Top bar**, 48 px, sticky, translucent with a hairline under it. Left: the name. Then the
-  primary places, in this order: **Актове, Комисии, Покритие, Проверка, Методология, Данни**.
-  The bar's places: Актове, Комисии, Покритие, Проверка, За юристи, Методология, Данни.
-  Right: the search button, „Търсене“ with its `⌘K` hint, which opens the command palette, then
-  the profile avatar (`components/account/account-menu.tsx`): a circle, the chosen name's first
-  letter when signed in, else an icon. It opens a modal dialog with everything an account does
-  (sign in or make one with a passkey, the lawyer link, passkeys, the forum name, sign out,
-  delete). No profile page: a link to `#profil` on any page opens the dialog, and /profil and
-  /vhod redirect to `/#profil`. Who is signed in comes from `/api/account` after load, so no
-  page reads the session cookie and every page stays cacheable.
-  The current place is primary text with an underline and `aria-current="page"`.
-- On a phone: the name, the search button (icon), the avatar and „Меню“, a disclosure that lists the same
-  places plus the footer's. No second row.
-- **Command palette** (`components/command-palette.tsx`), ⌘K or Ctrl+K anywhere, `/` when not
-  typing. It finds acts by abbreviation or name, goes to a page, opens a finding by its id, and
-  offers „Търсене в текстовете“ for the words typed. Keyboard: ↑/↓ move, Enter opens, Esc
-  closes and returns focus. Without JavaScript the button is a link to /tarsene.
-- **Footer**: one row of secondary links (За проекта, Поправки, Преглед, Подкрепа
-  only when the card form or `SUPPORT_GITHUB_SPONSORS=1` is on, API, За AI, изходен код, контакт) and the credit „Борислав Борисов в партньорство с“ followed by the Alethia Labs lockup. No columns.
-- **„За юристи“** (the lawyer-verification flow) follows „Проверка“ in the bar.
+### Marks (`marks.tsx`, S)
 
-## Patterns
+| Component | Props | Rules |
+|---|---|---|
+| `TierMark` | `tier` | Diamond and word. Never write a tier without it. |
+| `StateMark` | `state`, children = another word | Circle and word. States: live, repealed, absent, never, voided, moved, ambiguous, pending, unknown. From data: `stateOfKind`, `stateOfVersion` (`lib/ui/state.ts`). „отменен“ for an act goes in the children. |
+| `Badge` | `look` plain · count · red | The kind of an act, a count. Not for states or tiers. |
+| `Stamp` | `grey?` | The reason and the issue of ДВ. One per page, under the dead text. |
+| `RedRing` | `text` | The exact words that send the reader wrong. Up to 26 letters a ring, longer a wavy line. |
+| `Strike` | `text` | Dead text, always with a `Stamp` or `StateMark`. Over 220 letters it greys instead. |
 
-### List page (acts, committees, coverage, search)
+### Words (`term.tsx` SO, `cite.tsx` S, `popover.tsx` S)
 
-1. The `h1`, visually hidden (`ListTitle`); a chosen committee's name is the one shown.
-2. **Filter bar**: one wrapping row of 32 px controls. A text field (applies on Enter) and
-   **multi-selects** (below). The sort and the view switch sit at the right end.
-3. **Chips row**, only when something is set: one chip per chosen value
-   („Комисия: Правни въпроси ×“), each a link that removes that value; „Изчистете всички“; and,
-   at the right, the result count in words („123 акта“), `aria-live="polite"`.
-4. The table, full width, sticky header.
-5. Pagination (`Pagination`): „1–50 от 336“ at the left; at the right „‹ Предишна“, the page
-   numbers (first, last, the current one and its neighbours, „…“ over two or more) and
-   „Следваща ›“; on a phone „стр. 2 от 7“ instead of the numbers. 50 rows a page; page 1 has no
-   `str` (`?page=` is read too). Plain links, server-rendered, with `rel="prev"`/`"next"` in the
-   head; a later page of the whole list is its own canonical URL, a filtered view's is the bare
-   path. Every long list pages this way: /aktove, /komisii, /pokritie (all three views),
-   /tarsene, /pregled, the queue on /za-yuristi. No infinite scroll. The API lists page with
-   `limit`/`offset` and an RFC 8288 `Link` header.
-6. **Empty state**: inside the table's frame, one line („Нищо не съвпада с филтрите.“) and one
-   action, „Изчистете филтрите“. No illustration.
+| Component | Props | Rules |
+|---|---|---|
+| `GlossaryTerm` | `id`, children = the form in the sentence | Tap for the plain explanation. |
+| `Explained` | `text`, `seen` | Finds the terms itself, each once; pass one `new Set()` for the whole page. In our sentences only: not in headings, buttons, links or the law. |
+| `CiteText`, `ActName`, `Words` | see „Без съкращения“ | |
+| `CiteLink` | `href`, `state?`, `inspect?` | The law's own citing words. Solid blue works, wavy red does not, dashed amber not yet, dotted grey unknown, thin grey unchecked. |
+| `CiteChip` | the same | A citation as an object: in a list, above a text. |
+| `Popover` | `trigger`, `title?` | Any small explanation. Nothing the reader must know. |
 
-### Multi-select (`components/multi-select.tsx`)
+### The law
 
-Geist's Multi Select, built on `<details>` so it works without JavaScript.
+| Component | Props | Rules |
+|---|---|---|
+| `ProvisionText` S (`law.tsx`) | `rows`: `id`, `marker`, `text`, `items?`, `blame?`, `note?`, `target?` | One row per алинея. `blame` on the rows makes the „Кой го написа“ column (`same: true` when the issue is the one above; `age` from `ageOf`); `note` makes the margin. Sets `provision-text`. |
+| `LawQuote` S | `small?` | A piece of the law on its own. |
+| `Inspect` C (`inspector.tsx`) | `items`, `src?` | Wraps the text. A `CiteLink inspect="key"` opens the panel: at the side from 1024, a bottom sheet below. `items` for up to about 30 citations; otherwise `src="/api/…/{id}"` answering an `InspectItem` as JSON. Without JavaScript the citation is a link. |
+| `Compare` S | `from`, `to`, `broken`, `then?` | The two texts and the link between them, crossed out when broken. Only on a problem and in the answer of a check. |
+| `InForceStrip` S | `rows` of spans, `from`, `to`, `mark?` | When each text was in force. Two to four rows. |
+| `TimelineScrubber` C | `stops`, `from`, `asOf`, `path`, `day?` | On a `Band`. Writes `?den=`. On a static page wrap it in `DayScope asOf`; on a page drawn per day pass `DayScope asOf day`. |
+| `WordDiff` S, `DiffLegend` | `before`, `after` or `runs` | Legend once per page. |
+| `RefMap` S | `acts: MapAct[]` | See „The map“. |
 
-- Trigger: 32 px, the label, and the choice: nothing chosen → the label alone; one → its name;
-  more → „Комисия · 3“. Chevron at the right.
-- Panel: a list of checkboxes, each row 32 px, the count of matching items in mono at the right
-  where it is cheap to know. With more than 8 options, a filter field on top.
-- Keyboard: Enter/Space on the trigger opens; ↑/↓ move between rows; Space toggles; Esc closes
-  and returns focus to the trigger; Tab leaves. Each row has „само това“ on hover/focus
-  (Geist's „Select only“).
-- With JavaScript the choice applies when the panel closes (one navigation, not one per tick);
-  without, the form's „Покажете“ button submits it.
-- OR within one filter, AND across filters.
+### Numbers and lists
 
-### Table
+| Component | Props | Rules |
+|---|---|---|
+| `Figures`, `Figure` S (`figure.tsx`) | `value`, `href?`, `tone="dead"?` | Two to four. A figure links to what it counts. |
+| `BarList` S | `items`, `tone` | Counts compared; the number is always written. |
+| `Facts` S | `items` | Name and value. |
+| `Table` S | `caption`, `columns` (`num`, `sort`), `rows`, `foot?`, `mobile` stack · scroll | The first cell names the row. Sort headers are links. `scroll` only where comparing across is the point. `testId="results"` on list pages. |
+| `Pagination` S (`navigation.tsx`) | `paged` from `paginate`, `href` | Under every list over one page. |
+| `ActiveFilters` S | `items`, `clearHref` | What is chosen, each with ×. |
+| `TabLinks` S, `Segmented` S | `items`, `current`, `label` | Views with an address. Five at most, one or two words; they wrap, they never scroll. |
+| `Tabs` C (`tabs.tsx`) | `items` | Only inside a dialog or a tool. |
+| `ChipLink` S | `current?`, `count?` | A ready choice in one tap. |
+| `Disclosure` S | `summary`, `note?`, `row?` | Closed parts; `row` for questions. Never hide the answer or the trust boundary in one. |
+| `Card`, `EntryTile` S (`card.tsx`) | `icon`, `title` | Tiles are questions: „Получихте глоба?“ |
+| `Code` S | `label` | Lean, JSON. The one thing that may scroll sideways, inside itself. |
 
-- Header: `t-meta`, secondary, sortable columns are links (the sort is in the URL), with
-  `aria-sort`. Numbers right-aligned in mono, text left.
-- Rows 40 px (`py-2.5`, `px-3`), hairline `border-border-faint` rules, hover fill
-  `surface-muted`. The first column stays put when the table scrolls sideways on a phone.
-- Unknown is „–“. A zero in a findings column is tertiary.
-- A totals row in the footer sums every matching row, not only the page. When the rows mix
-  curated and automatic acts, the row says so („Общо, с автоматичните“) and is set in secondary
-  text, never as a headline; with only curated acts listed it is plain „Общо“.
+Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), days through `formatDate`.
 
-### Detail page (act, provision, finding)
+### Messages and windows
 
-1. Trail (`ЗЗД / чл. 45`), then the `h1`.
-2. One meta line (`t-label`, items joined by „ · “).
-3. A toolbar of 32 px controls: the day (time machine), the views, the share/cite actions.
-4. The content: findings, structure, text. Sections get a `t-heading`, never an eyebrow.
-5. At the bottom: the formats (JSON, Markdown, share card) in one `t-meta` row.
+| Component | Props | Rules |
+|---|---|---|
+| `Notice` S (`notice.tsx`) | `tone` plain · info · warning, `title?`, `testId?` | `testId="notice"` when the page shows something other than the address asked for. |
+| `TrustBoundary` S | `title` | What is proved and what is not. Beside every problem and every check, open, in full. Sets `trust-boundary`. |
+| `NoJs` S | | Where a part cannot work without JavaScript. |
+| `SkeletonBlock`, `Skeleton` S (`states.tsx`) | `shape` text · rows · table · figures, `count` | In the shape of what comes. |
+| `Busy` S | `on` | Old content stays, dimmed, while the new loads. |
+| `EmptyState` S | `title`, `good?`, `actions` | Always a way on. `good` for „Няма открити проблеми.“ |
+| `ErrorState` C (`error-state.tsx`) | `reason`, `retryAfter?`, `onRetry` or `retryHref`, `inline?`, `busy?` | `reasonOf(responseOrError)` gives the first two. Counts down after a 429. |
+| `Dialog`, `DialogButton` C | `title`, `foot`, `sheet?` | To answer or decide. The main button first, „Отказ“ after. |
+| `toast()` C | text, `action?` | It was done. Never an error. The `Toaster` is in the layout. |
+| `VisuallyHidden`, `Kbd` S (`a11y.tsx`), `Tooltip` S (`button.tsx`) | | Words only for a screen reader; a key; a short hover text, never the only place something is said. |
+| `Icon` S | `name` | The only icons. `s-*` and `t-*` only through the marks. No lucide in new code. |
 
-Every button says what it does („Прочетете текста“, „Копирайте цитата“), and no control appears
-twice on a page.
+## The map
 
-### Act page
+`RefMap` draws every reference of the curated acts as one cell: a patch is an act, a red square a
+problem in its real place in the text. It is drawn **on the server**: a curve that fills the plane
+(`lib/ui/gilbert.ts`) gives the cells, `layoutMap` turns each act into one outline, and the page gets two
+SVGs (wide and narrow) of outlines and squares, not the references. The same numbers are in a table under it.
 
-- Trail, `h1`, one meta line (kind · status · last amendment), the figures in one inline row
-  (figure, then its mark and word), „Машинна проверка“ folded under them.
-- **One toolbar row, sticky under the bar from `md`**: „Прочетете текста“ (primary), the day,
-  and in-page jumps (Проблеми · Структура · Умишлени · Изменения в ДВ, each with its count).
-- **Problems first.** One row per citing provision, kind, tier and cited act
-  (`lib/problem.ts` `groupProblems`): 43 points of one law cited from one provision are one row
-  („т. 1 … т. 45 · 43 препратки“, the members behind „Покажете всички 43“). The first 12 rows
-  show; the rest sit behind „Покажете още n“.
-- **Structure**: chapters fold, a chapter with a problem on the day starts open; a provision
-  carries one mark for all its problems (the strongest tier, „3 проблема“).
-- **Deliberate references** fold behind their heading and count.
-- **Amendments**: the latest 6 ДВ issues, newest first, one row each with „Какво промени“ and
-  „Текстът към <дата>“; „Всички изменения (n)“ opens /izmenenia.
+Data: `curatedMap()` (`lib/ui/ref-map-data.ts`) reads the export once per process. Call it only from
+a page that is prerendered or cached.
 
-### Problem page (`/nahodka/<id>`)
+## Page templates
 
-The first screen answers everything, with no scrolling on a laptop and little on a phone:
+**List** (/aktove, /problemi, /komisii, /pokritie): `Wrap` › `PageHead` (short title, the count as `deck`) ›
+`FilterBar` (`lead` = `SearchInput`) › `ActiveFilters` › `Table` or `Rows` with `results` › `Pagination`.
+Nothing found: `EmptyState` with „Изчистете“ in place of the list, filters stay.
 
-1. Trail (`ППЗПП (2019) / чл. 37, ал. 5`) and the `h1`: the problem in one plain sentence
-   (`lib/plain.ts`, with the page's own act dropped from the labels).
-2. One line: the tier mark and word, „проверено срещу ДВ“ when the AI check holds, the kind, and
-   the ДВ issue since which it does not work.
-3. **The words against the target** (`components/problem-compare.tsx`, `lib/problem.ts`
-   `problemView`): „Текстът“ (the citing provision with the quoted words marked), „Сочи към“
-   (the cited provision: what it says now, or since when it is repealed, voided, pending, or
-   that it never existed) and, after a renumbering, „Трябва да сочи към“ (where the text the
-   legislator meant sits now, by its lineage). Each label links to its provision.
-4. **One primary action**: „Проверете като юрист“ while the problem waits for a lawyer
-   („Оспорете или потвърдете“ once it is „Потвърдено от юрист“), then „Копирайте цитата“ and,
-   with the forum on, „Обсъдете“.
-5. **„Как го знаем“**, folded: the precise explanation, the cited provision's history with its
-   ДВ issues, the sources, the machine check in two sentences (the theorem one more click away),
-   and the cite box.
-6. The lawyers' opinions (an open review is offered there), then the formats row.
+**Detail** (act, problem): `PageHead` with `trail` › the answer (for an act `Figures`, for a problem `Compare` and
+`Stamp`) › one row of actions › `TrustBoundary` (problem) › the rest in `Section`s, most asked first.
 
-### Tabs
+**Reading** (provision, act text, changes): `PageHead` › `Band` with `TimelineScrubber` › `Inspect` › `ProvisionText`
+with `blame` › changes with `WordDiff`.
 
-For two to four views of one thing (/proveri: цитат / наказателно постановление;
-/pokritie: източник / знаменатели / умишлени). Links, so the view is in the URL; 32 px; the
-current one underlined; ←/→ move between them. Never a sideways scroll: labels are one or two
-words and the row wraps if it must, so every tab shows at 320 px.
+**Tool** (/proveri, /tarsene, decree): `PageHead` › the field, large › the answer right under it. The question stays
+in the field and in the address. Before the first question: examples as `ChipLink`.
 
-### Cite box (finding, provision)
+**Flow** (/za-yuristi, donation, sign-in): one question per screen or per `Card` › one `primary` button ›
+what happens next in one line. Leaving and coming back keeps what was typed.
 
-A sunken panel, mono, with a copy button: the reference, the tier, the ДВ issue that broke it
-(with its date), the Lean theorem it rests on, the date the finding holds for and the stable URL.
-One click copies it as text; the panel also offers BibTeX-free plain text only (lawyers paste it
-into letters).
+## States
+
+| Case | Do |
+|---|---|
+| Navigation between pages | Nothing: links prefetch, cached pages answer at once. |
+| New filter, page, day | `Busy` (or the `FilterBar`'s own line): the old rows stay. |
+| A part that loads in the browser | `SkeletonBlock` within 100 ms, its shape = the answer's. |
+| A button that asks the server | `state="pending"`, then `success`, or `ErrorState inline` beside it. |
+| Fetch failed, offline, timeout, 429, 503 | `ErrorState` + `reasonOf`. Every fetch has a timeout. What was typed stays. |
+| The page itself broke | `app/[locale]/error.tsx` does it. The shell broke: `app/global-error.tsx`. |
+| No such act, provision, problem | On a **cached** route `return <MissingPage />` and `missingMeta()` (`components/missing-page.tsx`), never `notFound()`. |
+| The day is outside what we have | The nearest day we have, and `Notice testId="notice"`. |
+| Nothing found | `EmptyState`. |
+
+**`loading.tsx`**: it sends a 200 before the page knows whether it exists, so a 404 or a 308 turns into a 200.
+**Never** in or above `akt`, `nahodka`, `izmenenia`, `za-yuristi/proverka`, `forum`, and never in `app/[locale]`
+itself. Allowed only in a leaf route that always answers 200 (`tarsene`, `pokritie`).
+
+## Copy
+
+- `lib/glossary/style.json` has the standard sentence for every state and every button. Use it word for word;
+  `tests/glossary.test.ts` and `tests/copy-terms.test.ts` refuse the banned words.
+- **Buttons are polite imperatives**: „Проверете“, „Копирайте цитата“, „Изтеглете“. Progress is „Проверяваме…“.
+- „ – “ and „…“, never „—“ or "…". No „мъртва препратка“, „находка“, „доказано“ as a tier.
+- One idea per sentence. If the thing shows it, do not say it.
+- Texts of `ui.*` are the components' own. A page's texts go in the page's namespace.
+
+## Accessibility checklist
+
+Before a page is done:
+
+- [ ] One `h1`; headings go down by one. `Section` for every part.
+- [ ] All of it with the keyboard only; focus is always seen; a closed window gives the focus back.
+- [ ] Marks have words; pictures (`RefMap`, strips, bars) have the same in text.
+- [ ] Every control has a name; an icon alone has `label`.
+- [ ] Results that change without a new page are in a live region (`aria-live="polite"`) with their count.
+- [ ] 320 px wide and 200 % text: nothing cut, nothing scrolls sideways.
+- [ ] Both themes looked at. Reduced motion looked at.
+- [ ] Without JavaScript the text, the links, the search and the filters work.
+
+## Rules for the page lanes
+
+1. **Yours**: the page folder(s) you were given under `app/[locale]/`, the components used by no other
+   lane's page, new files in `components/<your page>/`, your namespace in `messages/bg.json`.
+2. **Not yours**: `components/ui/**`, `lib/ui/**`, `app/globals.css`, the layouts, `site-header`, `site-footer`,
+   `lib/nav.ts` (except „Проблеми“, for its lane), `lib/fonts.ts`, `package.json`, the namespace `ui`. Something missing or wrong
+   there: tell the coordinator; do not copy a component and do not write `k-*` classes in a page.
+3. **Shared by several pages** (`components/day.tsx`, `marks.tsx`, `list-ui.tsx`, `problem-compare.tsx`, `search/*` …): make the new
+   part beside it and leave the old file for the lanes that still use it; delete it when `grep` finds no user.
+4. **Old classes** (`vx-*`, `mc-*`, `ui-*`, `t-*`, `rd-*`), old colour names (`text-text-primary`, `bg-surface-*`, `border-border`),
+   `lucide-react` and `@alethialabs/ui` leave with your page. The last lane deletes `app/legacy.css`, the „old names“ in
+   `globals.css` and the three `@source` lines.
+5. **Messages**: add keys only inside your namespace, at its end, so that merges stay clean; remove the ones nothing uses. A client component's
+   namespace must reach the browser: `lib/client-messages.ts` lists the common ones, `ScopedMessages` sends the others from your page. Large copy stays on the server.
+6. **Server first.** `"use client"` only on the smallest part that needs it. No data in props that the page does not show.
+   Never import `components/ui/term.tsx` from a client component: it would send the whole dictionary.
+7. **Test ids** as in `e2e/TESTIDS.md`; the components set `error-state`, `retry`, `pending`, `empty-state`, `nojs-note`, `provision-text`,
+   `trust-boundary`, `filters-open` (the phone's „Филтри“); you set `results`, `notice`, `problem-count` and, on parts that change by themselves, `dynamic`.
+8. **A new page** gets a line in `e2e/routes.ts`, its metadata through `lib/meta.ts`, a place in `lib/sitemap.ts`. **A merged page** gets a
+   308 in `lib/redirects.ts` with its test, and its line in `e2e/routes.ts` moves to `REDIRECTS`.
+9. Done = lint, types, tests and e2e green; looked at in both themes at 1440 and 390; the checklist above.
+
+## Pages
+
+Accepted on 27.12.2026. Until a lane has done its part the old page stays.
+
+| Page | What happens to it |
+|---|---|
+| `/` | Search, the map, the three questions, the latest problems |
+| `/aktove` | List; the 49 curated acts by default, the automatic ones by a filter |
+| `/problemi` | **New**: the list of all problems, in the bar |
+| `/akt/<act>` | Act page and full-text reader become one page; `/akt/<act>/tekst` → 308 |
+| `/akt/<act>/<provision>`, `…/izmenenia…` | Reading template |
+| `/nahodka/<id>` | Detail template |
+| `/proveri`, `/proveri/np`, `/tarsene` | Tool template |
+| `/za-yuristi` | Takes in `/pregled` (308); the automatic acts are in the lawyers' queue |
+| `/metodologia` | Takes in `/popravki` as a section (308) |
+| `/pokritie` | One table |
+| `/komisii`, `/danni`, `/za-proekta` | Kept, in the footer |
+| `/podkrepa…` | Off (404) unless the card form or `SUPPORT_GITHUB_SPONSORS=1` is on |
+| `/forum` | Off at launch; lawyers' profiles stay |
+| `/dizain` | This system; noindex, linked from nowhere |
 
 ## Time machine
 
-Every act and provision page can be seen as it stood on a chosen day: `?den=ГГГГ-ММ-ДД`. The
-control is in the detail toolbar: a date field with the previous/next ДВ issue and „Днес“; ←/→
-step one issue, Shift+←/→ one year. Act and provision pages show only that control; the slim bar
-at the bottom of the screen stays on the problem page. Links from those pages carry the day along.
+Every act, provision and problem can be seen as it stood on a day: `?den=ГГГГ-ММ-ДД` (`components/day.tsx`). Links from
+such a page carry the day on (`DayLink`). A day outside our texts shows the nearest one and says so.
 
 ## Filters and query parameters
 
@@ -293,71 +380,6 @@ link from before the redo keeps working.
 | `izgled` | view | `izvor`, `znamenateli`, `umishleni` | – | /pokritie |
 | `str` | page | 2… | – | lists |
 | `den` | the day the law is shown at | `ГГГГ-ММ-ДД` | – | act, provision, finding |
-
-## Pages
-
-| Page | Decision | Notes |
-|---|---|---|
-| `/` | Kept, rebuilt | Leads with search (acts and texts) and the real figures (curated only); then the most affected acts and the latest problems. The film moves below them. No hero. |
-| `/aktove` | Kept, rebuilt | The main list; multi-select filters, chips, count. |
-| `/komisii` | Kept, rebuilt | Committees table when nothing is chosen, problems table always; multi-select committee, act, tier, kind, years. |
-| `/pokritie` | Kept, rebuilt | The act filters; the three views become tabs. |
-| `/akt/<act>` | Kept, rebuilt | Detail pattern; time machine in the toolbar. |
-| `/akt/<act>/tekst` | Kept | The reader; one-line title, toolbar. |
-| `/akt/<act>/izmenenia`, `…/<issue>`, `…/mezhdu` | Kept | One-line titles. |
-| `/akt/<act>/<provision>` | Kept, rebuilt | Detail pattern, cite box, JSON-LD `LegislationObject`. |
-| `/nahodka/<id>` | Kept, rebuilt | Detail pattern, cite box, slot for the lawyer's verification. |
-| `/tarsene` | Kept, rebuilt | Full-text results; the palette sends here. |
-| `/proveri`, `/proveri/np` | Kept | One page with two tabs (citation, decree); each keeps its URL. |
-| `/metodologia` | Kept, rebuilt | One-line title, the text, a table of contents at the side from `lg`. |
-| `/danni` | Kept, rebuilt | Data, API (`/api/v1`, OpenAPI), MCP, llms.txt, Markdown twins. |
-| `/za-proekta` | Kept, absorbs /vklyuchete-se (26.12) | „Как да помогнете“, then `#zadachi`: the line for an agent and the open tasks from GitHub. |
-| `/popravki` | Kept | Linked from /metodologia and the footer. |
-| `/pregled` | Kept | Community review; linked from each finding. |
-| `/vklyuchete-se` | **Merged** into /za-proekta (26.12) | 308 → `/za-proekta#zadachi`. It was reachable only from the footer and repeated /danni (API, MCP, llms.txt) and join.txt (the steps). |
-| `/prinos` | **Merged** (into /vklyuchete-se, now /za-proekta) | 308 → `/za-proekta#zadachi`. |
-| `/profil`, `/vhod` | **Removed** (26.12): the profile is a dialog in the top bar | 308 → `/#profil`, which opens it. `/za-yuristi/vhod` (КЕП) stays a page. |
-| `/podkrepa`, `/podkrepa/blagodarim` | Off (404) unless the card form (both Stripe keys, from `SUPPORT_STRIPE_FROM`) or `SUPPORT_GITHUB_SPONSORS=1` is on | The card form on the page (see „Support“ below; to Alethia Labs, the partner) and GitHub Sponsors (to Borislav Borisov personally). /blagodarim is the return page after 3-D Secure or a redirect |
-| `/za-ai` | Already a 308 to `/danni#ai` | Moves to the redirect table in `lib/redirects.ts`. |
-| `/labirint` | Removed in #146 | Its 308s stay. |
-
-### Support (`/podkrepa`)
-
-The card form is the site's own, not a Stripe page: no redirect to Stripe Checkout or a Payment Link
-(owner's decision, 26.12). `components/donate-form.tsx`, top to bottom, in one hairline panel:
-
-1. „Еднократно“ / „Всеки месец“, a two-way switch (the chosen half is ink).
-2. Amount chips 5, 10, 25, 50 € (mono, the chosen one framed) and „Друга“ for any amount from 1
-   to 5000 € (`lib/donation.ts`; the server checks again).
-3. „Имейл за разписката“, a large input.
-4. Stripe's Payment Element (card, Apple Pay, Google Pay; never Link, whose „save my information“
-   block is clutter: card only on both sides, `allowed_payment_method_types` and the subscription's `payment_method_types`, `lib/donate-elements.ts`), themed
-   from the site's tokens at runtime: flat theme, the tokens' colours converted to sRGB, 2 px
-   radius, Geist served from `/api/donate/font/*` (Stripe's frame cannot see the page's fonts).
-   A refused field is marked by a heavier frame and a message, never by red.
-5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“).
-
-Under the panel one line: „Плащането с карта отива при Alethia Labs, партньор на проекта.“ Then
-GitHub Sponsors as the second option with „Отива лично при Борислав Борисов.“
-
-Flow: Elements start without a payment (Stripe's deferred intent), so amount and plan change
-freely. On submit Stripe checks the fields, then `POST /api/donate/intent` creates a PaymentIntent
-(once) or a Customer and an incomplete Subscription priced inline against the product
-`koigonapisa-donation-monthly` (monthly), and the browser confirms it with `redirect: "if_required"`.
-Success shows inline („Благодарим ви.“); 3-D Secure or a redirect-based method returns to
-`/podkrepa/blagodarim?redirect_status=…`. Card data never reaches our server (PCI SAQ-A). The API
-checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
-logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
-„Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
-
-Stopping a monthly donation is on the site too, never Stripe's hosted portal (`lib/donate-cancel.ts`):
-a small „Спрете месечното дарение“ link under the form → `/podkrepa/sprete` takes the e-mail →
-`POST /api/donate/cancel` answers 202 the same for every address, then (after the answer) finds that
-address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, only if there are
-some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
-sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
-subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
-at the end of the paid month. Shown only with the card form on, SES set up and a secret.
 
 ## Redirects
 
@@ -396,17 +418,15 @@ carried along.
 
 ## Performance budget
 
-- Total blocking time under 150 ms on the home and act pages (Lighthouse, mobile; was ~300 ms).
-- Client JavaScript only where a page is interactive: the multi-select (one small island per
-  filter bar), the palette (its code loads on the first ⌘K or click, its act list on first
-  open), the day picker and the scrubber. The act page's problems, tree and timeline are server
-  components drawn for the chosen day.
-- No client-side data that the server could render: lists, figures and tables arrive as HTML.
+- Total blocking time under 150 ms on the home and act pages (Lighthouse, mobile).
+- Two fonts are preloaded, 117 KB together; the mono and the lockup load where they are used.
+- Client JavaScript only where a page is interactive. Lists, figures, tables and the map arrive as HTML.
+- No client-side data that the server could render.
 
 ## Shareability
 
-- `next/og` cards for the site, every act and every finding (`opengraph-image.tsx`), in the
-  grayscale system: the figure or the reference large, the tier mark and word, the date, the
+- `next/og` cards for the site, every act and every finding (`opengraph-image.tsx`), still in
+  the old grey look (`lib/og-card.tsx`; fonts for the new one are in `assets/fonts/card/`): the figure or the reference large, the tier mark and word, the date, the
   name. 1200 × 630.
 - Every page sets its own `og:title`, `og:description` and `og:url` (and `twitter:`), with
   `og:locale` `bg_BG`; nothing inherits the site's.
@@ -415,42 +435,53 @@ carried along.
   the data, never the site's tagline.
 - Sitemap: an index of parts (web-launch lane, `app/sitemap.xml`).
 
-## The lawyer-verification flow
+## Support (`/podkrepa`)
 
-Landed from its lane (`/za-yuristi`, `components/lawyer/`, `lib/lawyer*.ts`) and restyled here
-without touching its logic or server actions.
+The card form is the site's own, not a Stripe page: no redirect to Stripe Checkout or a Payment Link
+(owner's decision, 26.12). `components/donate-form.tsx`, top to bottom, in one hairline panel:
 
-- **Nav**: „За юристи“ after „Проверка“ in the bar, the phone menu and the palette
-  (`lib/nav.ts`).
-- **Finding page**: „Проверете като юрист“ is the page's one primary button while the problem
-  waits for a lawyer; the open review („Дайте вашето →“) sits with the opinions; the lawyers'
-  line follows the buttons once there is one.
-  „Потвърдено от юрист“ stays the only tier a lawyer can set; the AI check never sets it.
+1. „Еднократно“ / „Всеки месец“, a two-way switch (the chosen half is ink).
+2. Amount chips 5, 10, 25, 50 € (mono, the chosen one framed) and „Друга“ for any amount from 1
+   to 5000 € (`lib/donation.ts`; the server checks again).
+3. „Имейл за разписката“, a large input.
+4. Stripe's Payment Element (card, Apple Pay, Google Pay; never Link, whose „save my information“
+   block is clutter: card only on both sides, `allowed_payment_method_types` and the subscription's `payment_method_types`, `lib/donate-elements.ts`), themed
+   from the site's tokens at runtime: flat theme, the tokens' colours converted to sRGB, 2 px
+   radius, Geist served from `/api/donate/font/*` (Stripe's frame cannot see the page's fonts).
+   A refused field is marked by a heavier frame and a message, never by red.
+5. One primary button „Дарете 25 €“ (monthly: „Дарете 25 € всеки месец“).
+
+Under the panel one line: „Плащането с карта отива при Alethia Labs, партньор на проекта.“ Then
+GitHub Sponsors as the second option with „Отива лично при Борислав Борисов.“
+
+Flow: Elements start without a payment (Stripe's deferred intent), so amount and plan change
+freely. On submit Stripe checks the fields, then `POST /api/donate/intent` creates a PaymentIntent
+(once) or a Customer and an incomplete Subscription priced inline against the product
+`koigonapisa-donation-monthly` (monthly), and the browser confirms it with `redirect: "if_required"`.
+Success shows inline („Благодарим ви.“); 3-D Secure or a redirect-based method returns to
+`/podkrepa/blagodarim?redirect_status=…`. Card data never reaches our server (PCI SAQ-A). The API
+checks the origin, the body and the amount, has its own rate limit (10 a minute per client) and
+logs no e-mail and no key. `/podkrepa` allows frames from Stripe only (next.config.ts).
+„Дарете отново“ starts a new round of the form (a new Payment Element, a new try id).
+
+Stopping a monthly donation is on the site too, never Stripe's hosted portal (`lib/donate-cancel.ts`):
+a small „Спрете месечното дарение“ link under the form → `/podkrepa/sprete` takes the e-mail →
+`POST /api/donate/cancel` answers 202 the same for every address, then (after the answer) finds that
+address's live subscriptions with `metadata.purpose=koigonapisa-donation` and, only if there are
+some, mails a link (SES, the lawyers' mailer; one per address per 10 minutes). The link carries a
+sealed token (AES-GCM, `DONATE_CANCEL_SECRET` or `LAWYER_SECRET`, one hour) naming those
+subscriptions; opening it changes nothing, its button `POST /api/donate/cancel/confirm` cancels each
+at the end of the paid month. Shown only with the card form on, SES set up and a secret.
 
 ## Decisions
 
-1. **Light theme only at launch.** The brand reserves dark for the console; a dense legal
-   reference reads better light. The tokens support dark, so it can come later.
-2. **Geist, not Space Grotesk, for headings.** Space Grotesk has no Cyrillic.
-3. **Filters apply when the multi-select closes**, not on every tick: one navigation per choice.
-4. **Comma-separated values** in the URLs the site writes; repeated values are read too.
-5. **No section tabs** between the three act lists: they are three places in the top bar.
-6. **/prinos and /vklyuchete-se merge into /za-proekta#zadachi**: they answer „how do I help“,
-   which /za-proekta already asked (26.12: fewer pages to travel).
-7. **The film stays**, below the lists on the home page, never autoplaying.
-8. **Ministry is still not a filter**: the export has no issuing ministry yet. When it does, it
-   joins `komisia` as one „Отговорен орган“ filter.
-9. **The not-official notice (#99) moves into the footer**, first line, on every page: a strip
-   above the bar on every page was one of the „headers everywhere“.
-10. **On a phone the filters fold** behind „Филтри · n“ (a CSS checkbox: it works without
-    JavaScript); the name field stays out.
-11. **The act page is drawn on the server for its day** (`?den=`): problems, structure tree and
-    timeline arrive as HTML and the browser gets no copy of the act; choosing another day asks
-    the server again (the CDN caches each day's page). The checkers' copy is sent only by their
-    pages. These were the two largest blocking costs.
-12. **Committees of an earlier assembly are marked, not hidden** (#192): „(51-во НС)“ after the
-    name, listed last, with a badge when chosen. The registry's evidence still names them as the
-    lead; hiding them would orphan their acts. `lib/committees.ts` holds the list until the
-    registry records each committee's assembly.
-13. **Two list endpoints join the API**, `/api/v1/acts` and `/api/v1/findings`, reading the same
-    query parameters as the pages, so a filtered URL and its API call match.
+1. **„Вестник“** with the best of the other three directions: the blame column, the inspector, the strip and the timeline of В; the map
+   and the drawn link of Г; „Без съкращения“ and the questions of Б (owner, 27.12.2026).
+2. **Both themes**, the system's by default.
+3. **Own fonts**, renamed where the licence reserves the name (`assets/fonts/README.md`).
+4. **The profession's red pencil is the only red.** No green: „works“ is blue, readable for the colour-blind beside red.
+5. **Filters apply when the multi-select closes**: one navigation per choice. Values are written comma-separated and read repeated too.
+6. **Plain `<details>`, `popover`, `<dialog>`** instead of a component package: keyboard, Esc and focus come from the browser.
+7. **The site says openly that an AI compared the texts with ДВ** and that no lawyer has yet.
+8. **Committees of an earlier assembly are marked, not hidden** (#192).
+9. **API lists read the same query parameters as the pages.**

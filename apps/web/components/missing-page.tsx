@@ -5,28 +5,26 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Link } from "@/i18n/navigation";
+import { Button } from "./ui/button";
+import { SearchInput } from "./ui/field";
+import { TextLink } from "./ui/link";
 
 /** What a page that does not exist says: the title, a search field, two ways on. */
 export async function NotFoundView() {
   const t = await getTranslations("pages.notFound");
-  const nav = await getTranslations("nav");
+  const u = await getTranslations("ui.states");
   return (
-    <div className="vx-wrap pt-6 pb-24">
-      <h1 className="t-title">
-        {t("title")} <span className="font-mono text-[13px] font-normal text-text-tertiary">404</span>
-      </h1>
-      <p className="mt-1 max-w-prose t-label text-text-secondary">{t("text")}</p>
-      <form action="/tarsene" method="get" role="search" className="mt-4 flex max-w-xl gap-2">
-        <label className="flex-1">
-          <span className="sr-only">{nav("search")}</span>
-          <input type="search" name="q" maxLength={200} placeholder={nav("search")} className="ui-input w-full" />
-        </label>
-        <button type="submit" className="ui-btn ui-btn--primary">{nav("search")}</button>
+    <div className="wrap pt-10 lg:pt-16">
+      <h1 className="max-w-[16em] text-display">{t("title")}</h1>
+      <p className="mt-2.5 text-deck text-ink-2">{u("wrongAddress")}</p>
+      <form action="/tarsene" method="get" role="search" className="mt-6 max-w-[46rem]">
+        <SearchInput big name="q" label={u("searchLabel")} placeholder={u("searchHint")}>
+          <Button type="submit" variant="primary">{u("search")}</Button>
+        </SearchInput>
       </form>
-      <p className="mt-4 flex gap-4 t-label">
-        <Link href="/" className="mc-link">{nav("home")}</Link>
-        <Link href="/aktove" className="mc-link">{nav("acts")}</Link>
+      <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+        <TextLink look="action" href="/">{u("home")}</TextLink>
+        <TextLink look="action" href="/aktove">{u("acts")}</TextLink>
       </p>
     </div>
   );

@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 
 export const metadata: Metadata = { title: "Тази страница не води никъде · koigonapisa.bg", robots: { index: false } };
 
@@ -10,11 +11,17 @@ export const metadata: Metadata = { title: "Тази страница не во�
 export default function GlobalNotFound() {
   return (
     <html lang="bg">
-      <body style={{ fontFamily: "system-ui, sans-serif", padding: 48 }}>
-        <h1>Тази страница не води никъде</h1>
-        <p>
-          <Link href="/">koigonapisa.bg</Link>
-        </p>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: PLAIN_PAGE_CSS }} />
+      </head>
+      <body>
+        <main>
+          <Link className="b" href="/">Кой го написа<i>?</i></Link>
+          <h1>Тази страница не води никъде</h1>
+          <p>
+            Проверете адреса или <Link href="/tarsene">потърсете закона</Link>.
+          </p>
+        </main>
       </body>
     </html>
   );

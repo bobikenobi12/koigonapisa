@@ -35,7 +35,8 @@ describe("every page shares its own card (docs/DESIGN.md „Shareability“)", (
 
 describe("navigation", () => {
   it("puts „За юристи“ in the bar after „Проверка“", () => {
-    expect(PLACES.every((p) => p.enabled !== false)).toBe(true);
-    expect(places((p) => Boolean(p.primary)).map((p) => p.href)).toEqual(["/aktove", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni"]);
+    // „Проблеми“ waits for its page
+    expect(PLACES.filter((p) => p.enabled === false).map((p) => p.href)).toEqual(["/problemi"]);
+    expect(places((p) => Boolean(p.primary)).map((p) => p.href)).toEqual(["/aktove", "/proveri", "/za-yuristi"]);
   });
 });

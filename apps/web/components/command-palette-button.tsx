@@ -3,9 +3,10 @@
 
 "use client";
 
-import { Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { Kbd } from "./ui/a11y";
+import { Icon } from "./ui/icon";
 import type { PaletteLabels, PaletteProps } from "./command-palette";
 
 /**
@@ -50,12 +51,12 @@ export function PaletteButton({ places, labels }: { places: { href: string; labe
         }}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K /"
-        className="ui-btn w-9 px-0 font-normal text-text-secondary sm:w-56 sm:justify-start sm:px-2.5 lg:w-48 xl:w-60"
+        data-testid="search-open"
+        className="k-find"
       >
-        <Search className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden flex-1 text-left sm:inline">{labels.open}</span>
-        <kbd className="hidden sm:inline-flex">⌘K</kbd>
-        <span className="sr-only sm:hidden">{labels.open}</span>
+        <Icon name="search" />
+        <span>{labels.open}</span>
+        <Kbd>⌘K</Kbd>
       </Link>
       {open && Palette ? (
         <Palette
