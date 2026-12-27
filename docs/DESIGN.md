@@ -163,7 +163,7 @@ pull client code into every page). **S** = server or client, no JavaScript of it
 | `Field` | `label`, `hint?`, `error?`, `optional?`, children `(ids) => control` | Spread the ids on the control: they tie label, hint and error. The error replaces the hint and says what to do. A placeholder is an example, never the label. |
 | `Input`, `Select`, `DateInput` | as the element | `DateInput` with `min`/`max` = the days we have. |
 | `SearchInput` | `label`, `big?`, children = a button inside | `big`: home, /tarsene, 404. |
-| `Textarea` | `maxLength` | Counts when a fifth is left. |
+| `Textarea` | `maxLength`, `defaultValue` | Not controlled: read it from the form. Counts when a fifth is left. |
 | `Checkbox`, `Radio`, `ChoiceGroup` | `hint?`, `box?`; `legend`, `error?`, `row?` | `box` for the main question of a form. |
 | `Switch` | `checked`, `onChange` | Acts at once. In a form use `Checkbox`. |
 | `FilterBar` | `action`, `label`, `lead`, `count` | GET form; a choice applies at once, words on Enter; folds on a phone, `lead` stays. |
@@ -216,7 +216,7 @@ What was typed is never lost: on an error the form comes back filled in, the fir
 | `Table` S | `caption`, `columns` (`num`, `sort`), `rows`, `foot?`, `mobile` stack · scroll | The first cell names the row. Sort headers are links. `scroll` only where comparing across is the point. `testId="results"` on list pages. |
 | `Pagination` S (`navigation.tsx`) | `paged` from `paginate`, `href` | Under every list over one page. |
 | `ActiveFilters` S | `items`, `clearHref` | What is chosen, each with ×. |
-| `TabLinks` S, `Segmented` S | `items`, `current` | Views with an address. Five at most, one or two words; they wrap, they never scroll. |
+| `TabLinks` S, `Segmented` S | `items`, `current`, `label` | Views with an address. Five at most, one or two words; they wrap, they never scroll. |
 | `Tabs` C (`tabs.tsx`) | `items` | Only inside a dialog or a tool. |
 | `ChipLink` S | `current?`, `count?` | A ready choice in one tap. |
 | `Disclosure` S | `summary`, `note?`, `row?` | Closed parts; `row` for questions. Never hide the answer or the trust boundary in one. |
@@ -238,6 +238,7 @@ Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), day
 | `ErrorState` C (`error-state.tsx`) | `reason`, `retryAfter?`, `onRetry` or `retryHref`, `inline?`, `busy?` | `reasonOf(responseOrError)` gives the first two. Counts down after a 429. |
 | `Dialog`, `DialogButton` C | `title`, `foot`, `sheet?` | To answer or decide. The main button first, „Отказ“ after. |
 | `toast()` C | text, `action?` | It was done. Never an error. The `Toaster` is in the layout. |
+| `VisuallyHidden`, `Kbd` S (`a11y.tsx`), `Tooltip` S (`button.tsx`) | | Words only for a screen reader; a key; a short hover text, never the only place something is said. |
 | `Icon` S | `name` | The only icons. `s-*` and `t-*` only through the marks. No lucide in new code. |
 
 ## The map
@@ -325,7 +326,7 @@ Before a page is done:
 6. **Server first.** `"use client"` only on the smallest part that needs it. No data in props that the page does not show.
    Never import `components/ui/term.tsx` from a client component: it would send the whole dictionary.
 7. **Test ids** as in `e2e/TESTIDS.md`; the components set `error-state`, `retry`, `pending`, `empty-state`, `nojs-note`, `provision-text`,
-   `trust-boundary`; you set `results`, `notice`, `problem-count` and, on parts that change by themselves, `dynamic`.
+   `trust-boundary`, `filters-open` (the phone's „Филтри“); you set `results`, `notice`, `problem-count` and, on parts that change by themselves, `dynamic`.
 8. **A new page** gets a line in `e2e/routes.ts`, its metadata through `lib/meta.ts`, a place in `lib/sitemap.ts`. **A merged page** gets a
    308 in `lib/redirects.ts` with its test, and its line in `e2e/routes.ts` moves to `REDIRECTS`.
 9. Done = lint, types, tests and e2e green; looked at in both themes at 1440 and 390; the checklist above.
@@ -351,7 +352,7 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 | `/forum` | Off at launch; lawyers' profiles stay |
 | `/dizain` | This system; noindex, linked from nowhere |
 
-## The day
+## Time machine
 
 Every act, provision and problem can be seen as it stood on a day: `?den=ГГГГ-ММ-ДД` (`components/day.tsx`). Links from
 such a page carry the day on (`DayLink`). A day outside our texts shows the nearest one and says so.
