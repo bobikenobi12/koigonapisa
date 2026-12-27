@@ -3,6 +3,7 @@
 
 import type { Page } from "@playwright/test";
 import bg from "../../messages/bg.json" with { type: "json" };
+import { LOCAL } from "../env.ts";
 import { expect, hydrated, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { api, count, fault } from "../mocks.ts";
@@ -194,4 +195,24 @@ test("search/again: „Опитайте отново“ asks again, the words st
   await hooks.retry(hooks.main(page)).click();
   await expect(page.getByRole("option").first()).toBeVisible();
   await expect(field(page)).toHaveValue(WORDS);
+});
+
+test("search/broken: a page that broke keeps the words and recovers", async ({ page, context, baseURL }) => {
+  test.skip(!LOCAL, "only the runner's own server fails on request");
+  await context.addCookies([{ name: "e2e-fault", value: "1", url: baseURL! }]);
+  await page.goto(results(WORDS));
+  await expect(hooks.error(hooks.main(page))).toBeVisible();
+  await expect(field(page)).toHaveValue(WORDS);
+  await context.clearCookies({ name: "e2e-fault" });
+  await hooks.retry(hooks.main(page)).click();
+  await expect(hooks.results(page).locator('a[href^="/akt/"]').first()).toBeVisible();
+  await expect(hooks.error(hooks.main(page))).toBeHidden();
+});
+
+test("search/part: an article whose text is in its paragraphs shows one of them", async ({ page, request }) => {
+  const a = (await (await request.get(`/api/v1/search?${new URLSearchParams({ q: "заплата", group: "article" })}`)).json()) as { hits: { label: string; short: string; snippet: string; part?: string }[] };
+  const h = a.hits.find((x) => x.part);
+  test.skip(!h, "no such article among the first");
+  await page.goto(results("заплата"));
+  await expect(page.getByTestId("results").locator("li", { hasText: `${h!.label} ${h!.short}` }).first()).toContainText(h!.part!);
 });

@@ -29,6 +29,9 @@ function State({ status }: { status: string }): ReactNode {
   return state === "absent" ? <StateMark state="absent">{t("gone")}</StateMark> : <StateMark state={state} />;
 }
 
+/** „ал. 2“ before a text that is of a part of what is named. */
+const Part = ({ name }: { name: string | undefined }) => (name ? <span className="font-sans text-small text-ink-2">{name} </span> : null);
+
 /** Provisions a citation names or stands beside. `lead`: drawn as the answer. */
 export function ProvisionRows({ rows, day, lead, titleOf }: { rows: EngineProvision[]; day: string | undefined; lead?: boolean; titleOf: TitleOf }) {
   return (
@@ -43,7 +46,7 @@ export function ProvisionRows({ rows, day, lead, titleOf }: { rows: EngineProvis
             {/* the state is today's: on another day it would mislead */}
             {p.status && !day ? <span className="text-small"><State status={p.status} /></span> : null}
           </p>
-          {p.text ? <p className="mt-1 max-w-[42em] font-serif text-law-sm">{p.text}</p> : null}
+          {p.text ? <p className="mt-1 max-w-[42em] font-serif text-law-sm"><Part name={p.part} />{p.text}</p> : null}
         </li>
       ))}
     </Rows>
@@ -124,6 +127,7 @@ export function HitRow({ hit: h, day, titleOf, apart }: { hit: Hit; day: string 
       </p>
       {h.snippet ? (
         <p className="mt-1 max-w-[42em] font-serif text-law-sm">
+          <Part name={h.part} />
           <Marked text={h.snippet} marks={h.marks} />
         </p>
       ) : null}

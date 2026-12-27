@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+# Temporary: pictures and the endless prefetch, for the lane redesign-search3. Removed before the merge.
+name: search3-look
+on:
+  push:
+    branches: ["redesign-search3"]
+permissions:
+  contents: read
+concurrency:
+  group: search3-look
+  cancel-in-progress: true
+jobs:
+  look:
+    if: contains(github.event.head_commit.message, '[shots]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/export-store.py fetch
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+        env:
+          NEXT_PUBLIC_FORUM: "on"
+          MURTVI_CACHE_DIR: ${{ github.workspace }}/.store-cache
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: apps/web/e2e/scripts/serve.sh
+      - run: cd apps/web && node e2e/scripts/search3-look.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: shots
+          path: apps/web/e2e/.out/shots
+          include-hidden-files: true
+          retention-days: 5
+      - if: ${{ !cancelled() }}
+        run: tail -60 apps/web/e2e/.out/server.log
