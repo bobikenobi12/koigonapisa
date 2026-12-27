@@ -88,6 +88,59 @@ def rows(
     return out
 
 
+def reg_rows(
+    census: Iterable[dict[str, Any]],
+    wave1: Iterable[dict[str, Any]],
+    batch: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """The second tier: the наредби, правилници, инструкции, тарифи and правила in force of the
+    regs census (``bulk regs-census``; the Council's bare decrees are left out), with the slug of
+    those published. Only the правилници за прилагане (``wave1``) are built today."""
+    slug = {x["id"]: x["slug"] for x in batch["regs"]}
+    by_mat: dict[int, dict[str, Any]] = {}
+    by_decree: dict[str, dict[str, Any]] = {}
+    for e in wave1:
+        if e["base"].get("idMat"):
+            by_mat[e["base"]["idMat"]] = e
+        if e.get("adoptedBy"):
+            by_decree[e["adoptedBy"]] = e
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for a in census:
+        b = a["base"]
+        w: dict[str, Any] | None = by_mat.get(b["id_mat"]) if b else None
+        if w is None and a["key"][0] == "pms" and a["kind"] == "правилник за прилагане":
+            w = by_decree.get(f"ПМС № {a['key'][1]}/{a['key'][2]}")
+        if a["kind"] == "постановление" or not (a["in_force"] or w):
+            continue
+        own = (slug.get(w["id"]) or w.get("curated")) if w else None
+        row: dict[str, Any] = {
+            "key": ":".join(a["key"]),
+            "kind": a["kind"],
+            "issuer": a["issuer"],
+            "title": a["title"] or (a["amendments"][-1]["title"] if a["amendments"] else None),
+            "base": f"{b['number']}/{b['year']}" if b else None,
+            "slug": own,
+        }
+        if w is not None:
+            seen.add(w["id"])
+        if own is None:
+            row["reason"] = (
+                "not built: applies a law no longer in force, a decree or a treaty, or is a "
+                "published act named without its number"
+                if a["kind"] == "правилник за прилагане"
+                else "not built: the pipeline builds правилници за прилагане only "
+                "(docs/research-regulations.md, waves 2 and 3)"
+                if b
+                else "not built: promulgated before 2003, seen only through later materials"
+            )
+        out.append(row)
+    lost = [e["id"] for e in by_decree.values() if e["id"] not in seen]
+    if lost:
+        raise ValueError(f"правилници of wave 1 not in the regs census: {lost}")
+    return out
+
+
 def summary(rs: list[Row]) -> str:
     n = Counter(r.status for r in rs)
     have = len(rs) - n["missing"]
@@ -95,4 +148,4 @@ def summary(rs: list[Row]) -> str:
     return f"{have} of {len(rs)} laws in force ({parts})"
 
 
-__all__ = ["Row", "rows", "summary"]
+__all__ = ["Row", "reg_rows", "rows", "summary"]

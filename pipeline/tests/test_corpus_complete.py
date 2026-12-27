@@ -171,3 +171,30 @@ def test_coverage_names_every_law_and_why_one_is_missing() -> None:
     assert [r.status for r in got] == ["curated", "automatic", "partial", "missing", "missing"]
     assert [r.reason for r in got][3:] == ["no PDF", "12 of 40 steps"]
     assert coverage.summary(got).startswith("3 of 5 laws in force")
+
+
+def test_ppzdvp_speed_table_is_read_row_by_row_and_its_annex_stays_the_acts_own() -> None:
+    text = (DATA / "seeds/ppzdvp.txt").read_text("utf-8")
+    assert "Категория А | 50 | 80 | 100\n" in text
+    doc = read_seed(text, type_word="ПРАВИЛНИК")
+    act = parse_structure(doc.lines)[0]
+    assert [a.title for a in act.annexes] == ["Приложение към чл. 25, ал. 1"]
+    assert "chl-210" in {u.slug for u in act.units}
+
+
+def test_the_regs_in_force_name_the_published_ones() -> None:
+    base = {"id_mat": 7, "number": 1, "year": 2010}
+    census = [
+        {"key": ["pms", "36", "1996"], "kind": "правилник за прилагане", "issuer": "МС",
+         "title": None, "base": None, "amendments": [{"title": "ПМС № 22"}], "in_force": True},
+        {"key": ["num", "1", "2010"], "kind": "наредба", "issuer": "МВР", "title": "Наредба № 1",
+         "base": base, "amendments": [], "in_force": True},
+        {"key": ["num", "2", "2010"], "kind": "наредба", "issuer": "МВР", "title": "Наредба № 2",
+         "base": base, "amendments": [], "in_force": False},
+    ]  # fmt: skip
+    wave1 = [{"id": "x", "base": {"idMat": None}, "adoptedBy": "ПМС № 36/1996"}]
+    got = coverage.reg_rows(census, wave1, {"regs": [{"id": "x", "slug": "ppzdvp"}]})
+    assert [(r["kind"], r["slug"]) for r in got] == [
+        ("правилник за прилагане", "ppzdvp"),
+        ("наредба", None),
+    ]

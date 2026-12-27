@@ -614,6 +614,49 @@ def ciela_pdf_layout_text(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def _speed_table(m: re.Match[str]) -> str:
+    """The speed table of чл. 73, ал. 1 ППЗДвП, a line a row, its cells between bars: read
+    across, its narrow columns run into one another."""
+    out = ["Пътно превозно средство | В населено място | Извън населено място | По автомагистрала"]
+    name = ""
+    cells: list[str] = []
+    for ln in [*m[0].splitlines()[4:], "Край 0 0 0"]:
+        if (r := re.match(r"^ *([А-Я][а-я]+) +(\d+) +(\d+) +(\S.*)$", ln)) or ln == "Край 0 0 0":
+            if name:
+                out.append(" | ".join([name, *cells]))
+            if r:
+                name, cells = r[1], [r[2], r[3], r[4].strip()]
+        elif ln[:12].strip():  # the rest of the vehicle's name, then perhaps of the last cell
+            word, _, rest = ln.strip().partition("   ")
+            name = f"{name} {word}"
+            if rest.strip():
+                cells[-1] += f" {rest.strip()}"
+        elif ln.strip() and cells:
+            cells[-1] += f" {ln.strip()}"
+    # blank lines around: each row a paragraph of its own (:func:`indented_pdf_layout_text`)
+    return "\n" + "\n\n".join(" " * 11 + x for x in out) + "\n\n"
+
+
+def ciela_decree_pdf_layout_text(text: str) -> str:
+    """:func:`ciela_pdf_layout_text` for an act of the Council of Ministers whose print ends
+    with an annex after the transitional provisions of the decrees that amended it (the ППЗДвП
+    of МВР, mvr.bg, 2025): the annex goes before those provisions, where the act's own text
+    ends (:func:`read_seed` stops at them), its dotted blanks shortened to „…“."""
+    text = re.sub(
+        r"(?ms)^ *Пътно +В +Извън +По\n.*?^ *Самоходни[^\n]*\n *машини\n", _speed_table, text
+    )
+    lines = ciela_pdf_layout_text(text).splitlines()
+    ann = next((k for k, x in enumerate(lines) if x.startswith("Приложение към чл.")), None)
+    if ann is None:
+        return "\n".join(lines) + "\n"
+    own = next(k for k, x in enumerate(lines) if re.search(r"КЪМ ПОСТАНОВЛЕНИЕ", x))
+    # the specimen of the международно свидетелство за управление, a paragraph per page of it:
+    # its numbered blanks are no points of the act
+    form = " ".join(re.sub(r"\s*\.{5,}", " …", x).strip() for x in lines[ann:])
+    annex = re.split(r"\s+(?=(?i:образец на стр\. ))", form)
+    return "\n".join([*lines[:own], *annex, *lines[own:ann]]) + "\n"
+
+
 def unwrap_pdf_text(text: str) -> str:
     """One provision per line from ``pdftotext`` output of a consolidated text (the
     АОП's ППЗОП PDF): a line that does not start a provision continues the one before."""
@@ -709,7 +752,9 @@ _BBOX_BOX_RE = re.compile(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax
 _APIS_FURNITURE_RE = re.compile(
     r"^(?:Информационна система АПИС|https?://web\.apis\.bg/?|стр\.\s*\d+\s+от\s+\d+|"
     # a Ciela print (МРРБ's ЗУТ): 'Източник: Правно-информационни системи "Сиела"', the date
-    r"Източник:\s*Правно-информационни системи\s*[\"„]?Сиела[\"“]?|\d{2}\.\d{2}\.\d{4}\s*г\.|"
+    r"Източник:\s*Правно-информационни системи\s*[\"„]?Сиела[\"“]?"
+    r"(?:\s+\d{2}\.\d{2}\.\d{4}\s*г\.)?|"
+    r"\d{2}\.\d{2}\.\d{4}\s*г\.|"
     # the rule Ciela draws before the closing formula ("Законът е приет …")
     r"-{5,})$"
 )
@@ -1120,6 +1165,20 @@ def apis_word_text(text: str) -> str:
         else:
             out.append(line)
     return "\n".join(out) + "\n"
+
+
+def apis_decree_word_text(text: str) -> str:
+    """One provision per line from ``textutil -convert txt`` output of an APIS text of an act of
+    the Council of Ministers saved as Word (the ППЗУПГМЖСВ of МРРБ, mrrb.bg): its history line
+    opening on „Обн.“ („Приет с № ПМС 203 от 16.10.1992 г., обн., ДВ, бр. 87 …“), without the
+    APIS collections („кн. 11/92 г., стр. 42“, „т. 7, р. 4, № 631“), and without the decrees
+    printed after the act that amended it („ПОСТАНОВЛЕНИЕ № 135“)."""
+    text = re.sub(r"(?m)^\s*Приет\s+с\s+№\s+ПМС\s+\d+\s+от\s+[\d.]+\s+г\.,\s*обн\.", "Обн.", text)
+    text = re.split(r"(?m)^\s*ПОСТАНОВЛЕНИЕ\s+№", text)[0]
+    lines = [re.sub(r"\s+", " ", x).strip() for x in text.splitlines()]
+    return "\n".join(
+        x for x in lines if x and not re.match(r"^(?:кн\. \d+/|т\. \d+, р\. \d+, №)", x)
+    ) + "\n"  # fmt: skip
 
 
 def sha256_text(text: str) -> str:

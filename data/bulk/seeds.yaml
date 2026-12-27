@@ -233,3 +233,48 @@
   through: {year: 2018, number: 70}
   # бр. 70/2018 of 24.08.2018: three days after it (Конституция, чл. 5, ал. 5)
   inForce: "2018-08-27"
+
+"1996-25:правилник за прилагане на закона за движението по пътищата":
+  publisher: "Министерство на вътрешните работи (mvr.bg)"
+  url: "https://www.mvr.bg/upload/296015/%D0%9F%D0%9F%D0%97%D0%94%D0%B2%D0%9F.pdf"
+  original: "https://www.mvr.bg/upload/296015/%D0%9F%D0%9F%D0%97%D0%94%D0%B2%D0%9F.pdf"
+  origin: >-
+    Consolidated text the Министерство на вътрешните работи (responsible for the act's
+    application, § 7) publishes on mvr.bg, a Ciela print of 108 pages made on 19.11.2025, current
+    through ДВ бр. 23/2024: word for word МВР's copy of 19.4.2024 (upload/293251) but for the
+    page footers. ДВ бр. 25/1996 is a scan. Its history line has every issue the ДВ regs index
+    gives the act, the three ВАС rulings (бр. 9 and 107/2023, 23/2024) included; no later issue
+    amends it. The annex to чл. 25, ал. 1 is a specimen form, put where the act's own text ends;
+    the pictures of the road signs are not in the text. Converted by
+    murtvi.parse.seed.ciela_decree_pdf_layout_text.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: b1a1e52bfd361d317bfbe046eef583370f4af9fe8781c3c86136ed11381c280b
+  format: "application/pdf"
+  converter: "pdftotext -layout (poppler 26.09.0) + murtvi.parse.seed.ciela_decree_pdf_layout_text"
+  text: seeds/ppzdvp.txt
+  textSha256: e966d99ef5a64b3c5c5a2a2bdd887176189fb8b1321393d9cf0445862c25697f
+  through: {year: 2024, number: 23}
+  # the ВАС ruling in бр. 23/2024 is in force from its promulgation (АПК, чл. 194)
+  inForce: "2024-03-19"
+
+"1992-87:правилник за прилагане на закона за уреждане правата на граждани с многогодишни жилищноспестовни влогове":
+  publisher: "Министерство на регионалното развитие и благоустройството (mrrb.bg)"
+  url: "https://www.mrrb.bg/static/media/ups/articles/attachments/443a5225b9910197b824511b675e6232.doc"
+  original: "https://www.mrrb.bg/static/media/ups/articles/attachments/443a5225b9910197b824511b675e6232.doc"
+  origin: >-
+    Consolidated text the Министерство на регионалното развитие и благоустройството publishes on
+    mrrb.bg, an APIS text current through ДВ бр. 52/2000; ДВ бр. 87/1992 is a scan. The ДВ
+    decrees since (бр. 71/2006, 60/2008, 12/2009, 91/2010, 77/2013, 36/2022) are applied from
+    ДВ, and their history notes name the same six amendments before 2003 and no other.
+    Converted by murtvi.parse.seed.apis_decree_word_text.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: be8298e2b72ed751effa74be94c14f2e89b2ae7d6d5767d97ce63017a8ea83fa
+  format: "application/msword"
+  converter: "textutil (macOS) + murtvi.parse.seed.apis_decree_word_text"
+  text: seeds/ppzupgmzhsv.txt
+  textSha256: a06b38449b28c6ceb830d3823635c780ff060aa1d5270ccc44ccc10e9970efb2
+  through: {year: 2000, number: 52}
+  # бр. 52/2000 of 27.06.2000: three days after it (Конституция, чл. 5, ал. 5)
+  inForce: "2000-06-30"

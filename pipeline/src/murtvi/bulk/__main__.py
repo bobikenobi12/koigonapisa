@@ -613,6 +613,28 @@ def coverage(
             typer.echo(f"  {r.status} {r.short} {r.title}: {r.reason}")
 
 
+@app.command("regs-coverage")
+def regs_coverage(
+    *,
+    census_file: Annotated[Path, typer.Option("--census", help="bulk regs-census's output.")],
+    batch_file: Annotated[Path, typer.Option("--batch", help="bulk batch's batch.json.")],
+    wave1_file: Annotated[Path, typer.Option("--wave1")] = Path("data/bulk/regs-wave1.jsonl"),
+    out: Annotated[Path, typer.Option()] = Path("data/bulk/regs-in-force.jsonl"),
+) -> None:
+    """The подзаконови актове in force: published, or missing (bulk.coverage)."""
+    from murtvi.bulk import coverage as cov  # noqa: PLC0415
+
+    def load(p: Path) -> list[dict[str, Any]]:
+        return [json.loads(x) for x in p.read_text("utf-8").splitlines() if x]
+
+    got = cov.reg_rows(load(census_file), load(wave1_file),
+                       json.loads(batch_file.read_text("utf-8")))  # fmt: skip
+    census_mod.write(got, out)
+    n = Counter((r["kind"], r["slug"] is not None) for r in got)
+    for (kind, have), k in sorted(n.items()):
+        typer.echo(f"{k:5} {kind} {'published' if have else 'missing'}")
+
+
 @app.command("pdf-sweep")
 def pdf_sweep(
     *,
