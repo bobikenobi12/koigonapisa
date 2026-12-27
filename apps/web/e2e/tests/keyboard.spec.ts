@@ -22,7 +22,8 @@ test("keyboard/skip-link: the first Tab offers to skip to the content", async ({
 const focusShows = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
-    if (!el || el === document.body) return null;
+    // the browser draws the focus inside its own player and frames
+    if (!el || el === document.body || el.matches("video, audio, iframe")) return null;
     const look = () => {
       const out: string[] = [];
       let n: Element | null = el;

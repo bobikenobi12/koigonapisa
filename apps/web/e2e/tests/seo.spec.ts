@@ -38,11 +38,11 @@ test("seo/sitemap: lists every indexable page and problem once, and nothing else
   }
   const all = new Set(urls);
   expect(all.size, "each address once").toBe(urls.length);
-  for (const r of ROUTES) {
-    if (r.when?.(site) === false || r.status === 404) continue;
+  const here = ROUTES.filter((r) => r.when?.(site) !== false && r.status !== 404);
+  for (const r of here) {
     const p = r.path(site);
     // the forum is indexable but its lists change by the hour: not in the sitemap by design
-    if (r.canonical === "noindex") expect(all.has(p.split("?")[0]!) && !ROUTES.some((x) => x.path(site) === p.split("?")[0] && x.canonical !== "noindex"), `${p} is noindex`).toBe(false);
+    if (r.canonical === "noindex") expect(all.has(p.split("?")[0]!) && !here.some((x) => x.path(site) === p.split("?")[0] && x.canonical !== "noindex"), `${p} is noindex`).toBe(false);
     else if (!p.includes("?") && !r.page.startsWith("forum")) expect(all.has(p), p).toBe(true);
   }
   const { total } = (await (await request.get("/api/v1/findings?limit=1")).json()) as { total: number };

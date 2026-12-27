@@ -45,34 +45,63 @@ test("accounts/profile: a passkey makes a profile, signs out and in again", asyn
   await expect(hooks.dialog(page)).toHaveCount(0);
 });
 
-test("accounts/thread: a reader opens a thread and answers in it", async ({ page }) => {
+async function newThread(page: Page, title: string) {
   await signUp(page);
   await open(page, "/forum/novo");
   await expect(page.locator("h1")).toHaveCount(1);
-  const title = `Проба от теста ${Date.now()}`;
   await page.locator('main [name="title"]').fill(title);
   await page.locator('main [name="body"]').fill("Това е пробен текст.");
-  await page.locator('main form:has([name="title"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/forum\/t\/[^/]+$/);
+  return page.locator('main form:has([name="title"]) button[type="submit"]');
+}
+const inThread = /\/forum\/t\/[^/]+$/;
+const send = (page: Page) => page.locator('main form:has([name="body"]) button[type="submit"]').first();
+
+test("accounts/thread: a reader opens a thread and answers in it", async ({ page }) => {
+  test.slow();
+  const title = `Проба от теста ${Date.now()}`;
+  await (await newThread(page, title)).click();
+  await expect(page).toHaveURL(inThread);
+  const thread = page.url();
   await expect(page.locator("h1")).toHaveText(title);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   await page.locator('main [name="body"]').first().fill("Това е пробен отговор.");
-  await page.locator('main form:has([name="body"]) button[type="submit"]').first().click();
+  await send(page).click();
+  // other readers may see it a little later (the forum's cache)
+  await expect(async () => {
+    await page.goto(thread);
+    await expect(page.locator("main")).toContainText("Това е пробен отговор.", { timeout: 1000 });
+    await page.goto("/forum/novi");
+    await expect(page.locator("main")).toContainText(title, { timeout: 1000 });
+  }).toPass({ timeout: 90_000, intervals: [3000] });
+});
+
+test("accounts/reply.shown: whoever answers sees the answer at once", async ({ page }) => {
+  await (await newThread(page, `Проба за отговор ${Date.now()}`)).click();
+  await expect(page).toHaveURL(inThread);
+  await page.locator('main [name="body"]').first().fill("Това е пробен отговор.");
+  await send(page).click();
   await expect(page.locator("main")).toContainText("Това е пробен отговор.");
-  await page.goto("/forum/novi");
-  await expect(page.locator("main")).toContainText(title);
+});
+
+test("accounts/reply.double: a double click on the answer's button sends it once", async ({ page }) => {
+  await (await newThread(page, `Проба за двоен отговор ${Date.now()}`)).click();
+  await expect(page).toHaveURL(inThread);
+  let sent = 0;
+  page.on("request", (r) => void (r.method() === "POST" && r.headers()["next-action"] && sent++));
+  await page.locator('main [name="body"]').first().fill("Това е пробен отговор.");
+  await send(page).dblclick();
+  await page.waitForTimeout(2000);
+  expect(sent).toBe(1);
 });
 
 test("accounts/thread.double: a double click on „Публикувайте“ makes one thread", async ({ page }) => {
-  await signUp(page);
-  await open(page, "/forum/novo");
   const title = `Двойна проба ${Date.now()}`;
-  await page.locator('main [name="title"]').fill(title);
-  await page.locator('main [name="body"]').fill("Това е пробен текст.");
-  await page.locator('main form:has([name="title"]) button[type="submit"]').dblclick();
-  await expect(page).toHaveURL(/\/forum\/t\/[^/]+$/);
+  let sent = 0;
+  const submit = await newThread(page, title);
+  page.on("request", (r) => void (r.method() === "POST" && r.headers()["next-action"] && sent++));
+  await submit.dblclick();
+  await expect(page).toHaveURL(inThread);
   await page.waitForTimeout(1500);
-  await page.goto("/forum/novi");
-  await expect(page.getByText(title, { exact: true })).toHaveCount(1);
+  expect(sent).toBe(1);
 });

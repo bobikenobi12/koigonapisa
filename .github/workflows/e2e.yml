@@ -128,7 +128,7 @@ jobs:
             test-*) pnpm exec playwright test --project=desktop --project=mobile --project=nojs --shard="$n/4" ;;
             pictures-*) pnpm exec playwright test --project=visual --shard="$n/2" $([ "$E2E_BASELINE" = record ] && echo --update-snapshots=all) ;;
             # Which gaps are closed already? Red tests are expected here: they are the gaps still open.
-            gaps-*) E2E_GAPS=run pnpm exec playwright test --project=desktop --project=mobile --project=nojs --retries=0 --reporter=json > /tmp/gaps.json || true
+            gaps-*) E2E_GAPS=run PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/gaps.json pnpm exec playwright test --project=desktop --project=mobile --project=nojs --retries=0 --reporter=json || true
                     node e2e/scripts/summary.ts /tmp/gaps.json --gaps >> "$GITHUB_STEP_SUMMARY" ;;
           esac
       - uses: actions/upload-artifact@v4

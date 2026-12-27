@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Locator, Page } from "@playwright/test";
+import type { ElementHandle, Locator, Page } from "@playwright/test";
 import { LOCAL } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
@@ -15,10 +15,10 @@ const ready = (w: Widget, site: Parameters<Widget["act"]>[1]) => {
 };
 
 /** A pending mark somewhere near, or a button that cannot be pressed again. */
-async function waiting(scope: Page | Locator, button?: Locator): Promise<boolean> {
+async function waiting(scope: Page | Locator, button?: ElementHandle<Node> | null): Promise<boolean> {
   if (await hooks.pending(scope).isVisible()) return true;
-  if (!button || !(await button.count())) return false;
-  return button.evaluate((b) => (b as HTMLButtonElement).disabled || b.getAttribute("aria-disabled") === "true" || b.getAttribute("aria-busy") === "true");
+  if (!button) return false;
+  return (button as ElementHandle<HTMLButtonElement>).evaluate((b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.getAttribute("aria-busy") === "true");
 }
 
 for (const w of WIDGETS) {
@@ -54,8 +54,10 @@ for (const w of WIDGETS) {
     ready(w, site);
     await w.start(page, site);
     await fault(page, w.match, "slow", w.answer);
+    // the element itself: its label may change to „Изчакайте“
+    const button = await w.button?.(page).elementHandle();
     await w.act(page, site);
-    await expect.poll(() => waiting(w.scope(page), w.button?.(page)), { timeout: 1500, intervals: [50], message: "a pending mark or a disabled button" }).toBe(true);
+    await expect.poll(() => waiting(w.scope(page), button), { timeout: 1500, intervals: [50], message: "a pending mark or a disabled button" }).toBe(true);
     if (w.done) await expect(w.done(page)).toBeVisible();
     await expect(hooks.pending(w.scope(page))).toBeHidden();
   });
