@@ -12,12 +12,11 @@
 import type { DvIssue, Tier } from "@murtvi/schema";
 import { formatDate, formatDv, localePath, SITE_URL } from "../format";
 import type { Lang } from "../trust";
-import type { CheckResult, CheckVerdict } from "./check";
-import { dayHref } from "./answer";
+import type { CheckResult, CheckVerdict, ProvisionProblem } from "./check";
+import { dayHref, isText, problemLine, problemsToTell } from "./answer";
 import { MAX_DECREE_CHARS, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
 import { decreeFragment } from "./permalink";
-import { isText } from "./answer";
 import { versionLine, type Words } from "./version-line";
 
 export { versionLine, type Words };
@@ -58,6 +57,8 @@ export interface ReportRow {
   href?: string;
   /** The published problem behind the verdict. */
   finding?: { id: string; tier: Tier };
+  /** Problems inside a provision that itself is in force. */
+  problems: ProvisionProblem[];
   /** A § that the act has in several parts. */
   candidates?: { label: string; href: string }[];
   later: LaterVerdict[];
@@ -111,6 +112,7 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
     ...(l.citation.role ? { role: l.citation.role } : {}),
     count: l.count,
     qualifiers,
+    problems: r.type === "verdict" ? problemsToTell(r.problems) : [],
     later: l.later,
   };
   if (r.type !== "verdict") {
@@ -172,6 +174,31 @@ export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang
   };
 }
 
+/** The address of a problem's page. */
+export const problemUrl = (id: string, lang: Lang): string => `${SITE_URL}${localePath(lang, `/nahodka/${id}`)}`;
+
+export type ReportSource = { url: string } & ({ kind: "dv"; dv: DvIssue } | { kind: "problem"; id: string; tgt: string } | { kind: "proof"; theorem: string; lean: string; label: string });
+
+/** What the printed table points to with small numbers: each source once, in the order of the rows. */
+export function reportSources(rep: Pick<DecreeReport, "rows">, lang: Lang): { list: ReportSource[]; numbers: number[][] } {
+  const list: ReportSource[] = [];
+  const at = new Map<string, number>();
+  const number = (key: string, make: () => ReportSource) => {
+    if (!at.has(key)) at.set(key, list.push(make()));
+    return at.get(key)!;
+  };
+  const numbers = rep.rows.map((r) => {
+    const out: number[] = [];
+    const { source, theorem, finding } = r;
+    if (source?.url) out.push(number(source.url, () => ({ kind: "dv", dv: source.dv, url: source.url! })));
+    if (finding) out.push(number(finding.id, () => ({ kind: "problem", id: finding.id, tgt: r.label, url: problemUrl(finding.id, lang) })));
+    for (const p of r.problems) out.push(number(p.id, () => ({ kind: "problem", id: p.id, tgt: p.tgt, url: problemUrl(p.id, lang) })));
+    if (theorem) out.push(number(theorem.id, () => ({ kind: "proof", theorem: theorem.id, lean: theorem.lean, label: r.cite, url: "" })));
+    return out;
+  });
+  return { list, numbers };
+}
+
 /** A later day: the verdict changed, or the provision stayed in force with its text amended. */
 export function laterLine(x: LaterVerdict, t: Words, tc: Words, lang: Lang): string {
   const at = { date: formatDate(x.date, lang), when: t(`when.${x.when}`) };
@@ -228,6 +255,7 @@ export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, d
       if (r.source) line += ` (${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang)}${r.source.url ? `, ${r.source.url}` : ""})`;
       if (r.theorem) line += ` [Lean: ${r.theorem.id}]`;
       if (r.findingUrl) line += ` ${r.findingUrl}`;
+      if (r.problems.length) line += `; ${problemLine(r.problems, tc)} ${r.problems.map((p) => problemUrl(p.id, lang)).join(" ")}`;
       for (const x of r.later) line += `; ${laterLine(x, t, tc, lang)}`;
     }
     lines.push(line);

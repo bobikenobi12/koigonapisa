@@ -27,6 +27,7 @@ function Row({ item, active }: { item: SearchOption; active: boolean }): ReactNo
         </span>
         {item.detail ? (
           <span className="mt-0.5 line-clamp-2 font-serif text-small text-ink-2">
+            {item.part ? <span className="font-sans">{item.part} </span> : null}
             <Marked text={item.detail} {...(item.marks ? { marks: item.marks } : {})} />
           </span>
         ) : null}

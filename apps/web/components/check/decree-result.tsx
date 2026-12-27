@@ -19,6 +19,7 @@ import { dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, v
 import type { Lang } from "@/lib/trust";
 import { checkHref } from "./check-result";
 import { Cite } from "./cite";
+import { ProblemLine } from "./problem-line";
 
 /** „чл. 6, ал. 1 ЗДвП (изр. 2)“ */
 export function RowName({ row: r }: { row: ReportRow }) {
@@ -83,6 +84,7 @@ function RowItem({ row: r, date, lang }: { row: ReportRow; date: string; lang: L
       </Meta>
       <p className="mt-1 text-small text-ink-2 empty:hidden"><RowSource row={r} lang={lang} /></p>
       {r.finding ? <p className="mt-1.5 text-small"><TextLink look="action" href={`/nahodka/${r.finding.id}`}>{t("openFinding")}</TextLink></p> : null}
+      {r.href ? <ProblemLine problems={r.problems} href={r.href} /> : null}
       {r.candidates ? (
         <div className="mt-2.5 flex flex-wrap gap-2">{r.candidates.map((c) => <ChipLink key={c.href} href={checkHref(c.label, date)}>{c.label}</ChipLink>)}</div>
       ) : null}

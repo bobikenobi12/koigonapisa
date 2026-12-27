@@ -9,7 +9,7 @@ import { seal } from "@/lib/seal";
 const h = vi.hoisted(() => ({
   calls: [] as { op: string; arg: unknown; params?: unknown }[],
   customers: {} as Record<string, { id: string; metadata: Record<string, string> }[]>,
-  subs: {} as Record<string, { id: string; customer: string; status: string; metadata: Record<string, string>; cancel_at_period_end: boolean; cancel_at: number | null }>,
+  subs: {} as Record<string, { id: string; customer: string; status: string; metadata: Record<string, string>; cancel_at_period_end: boolean; cancel_at: number | null; start_date?: number; items?: { data: { current_period_end: number; quantity: number; price: { unit_amount: number } }[] } }>,
   mails: [] as { to: string[]; subject: string; text: string }[],
   mail: true,
   pending: [] as Promise<unknown>[],
@@ -116,12 +116,24 @@ afterEach(() => {
 });
 
 describe("stopping a monthly donation: asking for the link", () => {
-  it("is off without the card form, mail or a secret, and calls nobody", async () => {
+  it("stays on when the card form is taken down: whoever gives every month can still stop", async () => {
+    vi.stubEnv("STRIPE_PUBLISHABLE_KEY", "");
+    vi.stubEnv("SUPPORT_STRIPE_FROM", "2999-01-01");
+    const { cancelEnabled } = await import("@/lib/donate-cancel");
+    const { cardEnabled } = await import("@/lib/support");
+    expect(cardEnabled()).toBe(false);
+    expect(cancelEnabled()).toBe(true);
+    expect((await ask({ email: "ivan@example.bg" })).status).toBe(202);
+    expect(h.mails).toHaveLength(1);
+    expect((await confirm(tokenOf(h.mails[0]!.text))).status).toBe(200);
+    expect(h.subs.sub_live!.cancel_at_period_end).toBe(true);
+  });
+
+  it("is off without a Stripe key, mail or a secret, and calls nobody", async () => {
     const { cancelEnabled } = await import("@/lib/donate-cancel");
     expect(cancelEnabled()).toBe(true);
     for (const off of [
       () => vi.stubEnv("STRIPE_SECRET_KEY", ""),
-      () => vi.stubEnv("SUPPORT_STRIPE_FROM", "2999-01-01"),
       () => vi.stubEnv("DONATE_CANCEL_SECRET", "short"),
       () => (h.mail = false),
     ]) {
@@ -130,7 +142,6 @@ describe("stopping a monthly donation: asking for the link", () => {
       expect((await ask({ email: "ivan@example.bg" })).status).toBe(404);
       expect((await confirm("x")).status).toBe(404);
       vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_placeholder");
-      vi.stubEnv("SUPPORT_STRIPE_FROM", "");
       vi.stubEnv("DONATE_CANCEL_SECRET", SECRET);
       h.mail = true;
     }
@@ -219,6 +230,19 @@ describe("stopping a monthly donation: using the link", () => {
     h.calls.length = 0;
     expect((await confirm(token)).status).toBe(200);
     expect(h.calls.filter((c) => c.op === "subs.update")).toEqual([]);
+  });
+
+  it("says what is about to stop and until when it is paid", async () => {
+    const period = Date.UTC(2027, 0, 26) / 1000;
+    Object.assign(h.subs.sub_live!, { start_date: Date.UTC(2026, 11, 26) / 1000, items: { data: [{ current_period_end: period, quantity: 1, price: { unit_amount: 1250 } }] } });
+    const { donationsToStop } = await import("@/lib/donate-cancel");
+    const { stripeClient } = await import("@/lib/stripe-donate");
+    expect(await donationsToStop(stripeClient()!, ["sub_live", "sub_gone"])).toEqual([{ cents: 1250, since: "2026-12-26", until: "2027-01-26" }]);
+    const token = seal({ s: ["sub_live"] }, "donate-cancel", SECRET, 60_000);
+    expect(await (await confirm(token)).json()).toEqual({ ok: true, until: "2027-01-26" });
+    expect(await donationsToStop(stripeClient()!, ["sub_live"])).toEqual([]);
+    // an id Stripe does not know: no details, and no error on the page
+    expect(await donationsToStop(stripeClient()!, ["sub_nobody"])).toBeNull();
   });
 
   it("never touches a subscription that is not a donation of ours, even when a valid token names it", async () => {

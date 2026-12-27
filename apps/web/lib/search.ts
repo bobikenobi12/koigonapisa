@@ -230,6 +230,8 @@ export interface SearchHit {
   heading?: string;
   /** A window of text around the matches, from the text in force when it matches. */
   snippet: string;
+  /** „ал. 2“: the snippet is of this part, because the provision itself has only a heading. */
+  part?: string;
   /** `[start, end)` offsets of the matched words in {@link snippet}. */
   marks: [number, number][];
   /** True when the words occur only in an earlier (or later) version, not the current one. */
@@ -380,6 +382,36 @@ export function snippetOf(text: string, want: Set<string>, width = 240): { snipp
 
 const NONE: SearchResult["hits"] = [];
 
+/** So many parts of an article are read for its text. */
+const PARTS = 24;
+
+/**
+ * The text of an article that has none of its own because it is in its paragraphs: the part that says
+ * most of `want`, else the first one. Read from the parts at the time of the question, so the
+ * index keeps no text twice.
+ */
+export function textBelow(index: SearchIndex, id: number, d: SearchDoc, want: ReadonlySet<string>, day?: string): { text: string; part: string } | undefined {
+  const units = index.units(d.act);
+  if (!units) return undefined;
+  let best: { text: string; part: string } | undefined;
+  let top = -1;
+  for (let i = id - units.first + 1, n = 0; i < units.list.length && n < PARTS; i++) {
+    const [slug, label] = units.list[i]!;
+    if (!slug.startsWith(`${d.slug}/`)) break;
+    const below = index.doc(units.first + i);
+    const text = day ? textOn(below, day) : below.current;
+    if (!text) continue;
+    n++;
+    const said = want.size ? new Set(terms(text).filter((t) => want.has(t))).size : 0;
+    if (said > top) {
+      top = said;
+      best = { text, part: label.startsWith(`${d.label}, `) ? label.slice(d.label.length + 2) : label };
+    }
+    if (!want.size) break;
+  }
+  return best;
+}
+
 /** The units above a document, outermost first (its article last), without the document itself. */
 function trailOf(index: SearchIndex, id: number, units: ActUnits | undefined): SearchHit["trail"] {
   const out: SearchHit["trail"] = [];
@@ -414,7 +446,15 @@ export function search(index: SearchIndex, query: string, limit = 20, offset = 0
     const { text, day, historic } = r.textOf(id, d);
     const at = r.phrases?.map((p) => phraseAt(text, p)).find((x) => x);
     const via = r.via.get(id);
-    const { snippet, marks } = at ? snippetAt(text, at) : snippetOf(text, r.want);
+    let { snippet, marks } = at ? snippetAt(text, at) : snippetOf(text, r.want);
+    // Found by its heading, or by its parts: the text is in them. An old text of its own that does not
+    // say the words is no answer either.
+    const inParts = opts.day ? !text : !d.status && d.current === undefined && !marks.length;
+    const below = inParts ? textBelow(index, id, d, r.want, opts.day) : undefined;
+    if (below) {
+      const inside = r.phrases?.map((p) => phraseAt(below.text, p)).find((x) => x);
+      ({ snippet, marks } = inside ? snippetAt(below.text, inside) : snippetOf(below.text, r.want));
+    }
     return {
       act: d.act,
       short: d.short,
@@ -423,8 +463,9 @@ export function search(index: SearchIndex, query: string, limit = 20, offset = 0
       ...(d.heading ? { heading: d.heading } : {}),
       snippet,
       marks,
-      historic,
-      ...((historic || opts.day) && day ? { day } : {}),
+      ...(below ? { part: below.part } : {}),
+      historic: historic && !below,
+      ...((historic && !below) || opts.day ? (day ? { day } : {}) : {}),
       ...(d.status ? { status: d.status } : {}),
       trail: trailOf(index, id, index.units(d.act)),
       ...(more ? { more } : {}),

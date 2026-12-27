@@ -172,3 +172,37 @@ describe("odd input", () => {
     for (const prefix of [false, true]) expect(() => ask(q, { prefix, group: "article" })).not.toThrow();
   });
 });
+
+describe("an article whose text is in its paragraphs", () => {
+  const labour = act("kt", "КТ", "Кодекс на труда", "kodeks", {
+    "chl-66": [["Договорът има съдържание.", "2000-01-01"]],
+    "chl-67/al-1": [["Всеки месец.", "2000-01-01"]],
+    "chl-67/al-2": [["Брутната заплата се определя с договор.", "2005-01-01"]],
+  });
+  // as in the export: in force, with a heading, without a text
+  const article = labour.units.find((u) => u.slug === "chl-67")!;
+  article.heading = "Брутна заплата";
+  article.versions = [{ ...labour.units.find((u) => u.slug === "chl-66")!.versions[0]!, text: undefined } as unknown as (typeof article.versions)[number]];
+  const own = { ...ctx, index: searchIndex([labour], "2026-01-01"), findings: () => [] };
+  const cite = (q: string) => searchAll(own, q).provisions[0];
+
+  it("a citation shows the first one", () => {
+    expect(cite("чл. 67 кт")).toMatchObject({ slug: "chl-67", part: "ал. 1", text: "Всеки месец." });
+    expect(cite("чл. 66 кт")).toMatchObject({ text: "Договорът има съдържание." });
+    expect(cite("чл. 66 кт")).not.toHaveProperty("part");
+  });
+
+  it("words show the one that says them, marked", () => {
+    const h = searchAll(own, "брутна заплата", { group: "article" }).hits[0]!;
+    expect(h.slug).toMatch(/^chl-67/);
+    const head = searchAll(own, "брутна заплата").hits.find((x) => x.slug === "chl-67")!;
+    expect(head).toMatchObject({ part: "ал. 2", historic: false });
+    expect(head.marks.map(([a, b]) => head.snippet.slice(a, b))).toEqual(["Брутната", "заплата"]);
+    expect(head).not.toHaveProperty("day");
+  });
+
+  it("on a day, only what was in force then", () => {
+    expect(cite("чл. 67 кт към 2003")).toMatchObject({ part: "ал. 1" });
+    expect(searchAll(own, "брутна заплата", { day: "2003-01-01" }).hits.every((h) => h.part !== "ал. 2")).toBe(true);
+  });
+});

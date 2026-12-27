@@ -1197,8 +1197,7 @@
       "id": "konveyer",
       "pattern": "конвейер",
       "use": "програмата, която чете ДВ",
-      "why": "жаргон",
-      "pending": ["pages.method.lede", "pages.about.license", "pages.contribute.kind_pipeline"]
+      "why": "жаргон"
     },
     {
       "id": "korpus",
@@ -1206,9 +1205,6 @@
       "use": "актовете, които проверяваме",
       "why": "жаргон",
       "pending": [
-        "pages.method.p4",
-        "pages.data.releases",
-        "pages.ai.validateText"
       ]
     },
     {
@@ -1216,28 +1212,25 @@
       "pattern": "границ\\S* на довери",
       "use": "Какво е доказано и какво не",
       "why": "превод на „trust boundary“",
-      "pending": ["pages.method.s4", "pages.ai.lede"]
+      "pending": []
     },
     {
       "id": "znamenateli",
       "pattern": "знаменател",
       "use": "колко сме проверили",
-      "why": "превод на „denominators“",
-      "pending": []
+      "why": "превод на „denominators“"
     },
     {
       "id": "izgledi",
       "pattern": "изгледи",
       "use": "раздели",
-      "why": "превод на „views“",
-      "pending": []
+      "why": "превод на „views“"
     },
     {
       "id": "bliznatsi",
       "pattern": "близнац",
       "use": "страниците като Markdown",
-      "why": "превод на „twins“",
-      "pending": ["pages.ai.md"]
+      "why": "превод на „twins“"
     },
     {
       "id": "sarvar",
@@ -1262,17 +1255,16 @@
     },
     {
       "id": "karta-za-spodelyane",
-      "pattern": "карт(?:а|и|ата|ите) за споделяне",
+      "pattern": "карт(?!инк)\\S* за споделяне",
       "use": "картинка за споделяне",
-      "why": "„карта“ е друго",
-      "pending": ["pages.about.pressCards"]
+      "why": "„карта“ е друго"
     },
     {
       "id": "nespolucheno",
       "pattern": "^Неуспешно|^Не можа да се",
       "use": "Копирането не успя",
       "why": "един текст за една грешка",
-      "pending": ["finding.copyFailed", "pages.about.pressCopyFailed", "pages.contribute.copyFailed"]
+      "pending": ["finding.copyFailed"]
     },
     {
       "id": "saglasen",

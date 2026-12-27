@@ -17,7 +17,7 @@ const answer = (body: object, status = 200) => Response.json(body, { status, hea
 /**
  * POST {email} → 202 {ok: true}, the same for every well-formed address: whether it has a monthly
  * donation is never told here. The lookup and the mail happen after the answer (lib/donate-cancel.ts).
- * 404 while the card form, mail or the secret is off.
+ * 404 without a Stripe key, mail or the secret.
  */
 export const POST = limited(LIMITS.donateCancel, async (req: Request) => {
   if (!cancelEnabled()) return answer({ error: "not-configured" }, 404);

@@ -12,6 +12,7 @@ import { sourceWords } from "./legal/source-words";
 import type { Act, Finding, Index, Unit } from "@murtvi/schema";
 import bg from "../messages/bg.json";
 import { SITE_URL, formatDv } from "./format";
+import { glossary } from "./glossary";
 import { dvIssueUrl } from "./legal/check";
 import { versionAt } from "./legal/timeline";
 import { SITE_HOST, SITE_NAME } from "./meta";
@@ -168,6 +169,23 @@ export function claimLd(f: Finding, act: Pick<Act, "summary">, opts: { demo?: bo
     ...(dv ? { isBasedOn: dv.url } : {}),
     author: personLd(),
     ...(opts.demo ? { disambiguatingDescription: "DEMO: fictional finding. Not Bulgarian law." } : {}),
+  };
+}
+
+/** /rechnik: the dictionary, each word with its own address. */
+export function glossaryLd(): Ld {
+  const url = abs("/rechnik");
+  return {
+    "@context": CONTEXT,
+    "@type": "DefinedTermSet",
+    "@id": url,
+    name: `${bg.seo.rechnik.title} · ${SITE_NAME}`,
+    description: bg.seo.rechnik.description,
+    url,
+    inLanguage: "bg",
+    license: "https://creativecommons.org/publicdomain/zero/1.0/",
+    creator: personLd(),
+    hasDefinedTerm: glossary.terms.map((t) => ({ "@type": "DefinedTerm", "@id": `${url}#${t.id}`, name: t.term, description: t.short, url: `${url}#${t.id}` })),
   };
 }
 
