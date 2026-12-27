@@ -111,6 +111,6 @@ def test_an_annex_run_into_its_title_has_its_words_as_text() -> None:
 
 def test_a_list_run_into_the_heading_of_an_annexs_section_is_its_text() -> None:
     body = "1. Силкосия с. Кости 389,6 " + "2. Парангалица Благоевград 1509,0 " * 10
-    a = Annex(title="Приложение № 2 към чл. 8, ал. 1", lines=[f"I. РЕЗЕРВАТИ {body}"])
+    a = Annex(title="Приложение № 2 към чл. 8, ал. 1", lines=[f"I. РЕЗЕРВАТИ {body}".strip()])
     sec = annex_units(a)[1]
     assert sec.heading == "РЕЗЕРВАТИ" and sec.text_lines == [body.strip()]
