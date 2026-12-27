@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Route } from "./lawyer";
 import { SITE_URL } from "./format";
+import { dropGrant } from "./kep-grant";
 import { REGISTRY } from "./lawyer-data";
 import { NonceLedger } from "./lawyer-kep";
 import { lawyerSecret, seal, unseal } from "./seal";
@@ -107,6 +108,7 @@ export async function startAccountSession(s: AccountSession, secret: string): Pr
 
 export async function endSession(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
+  await dropGrant();
 }
 
 /** The session for an account; a lawyer link whose registry entry is revoked carries no powers. */

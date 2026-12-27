@@ -48,7 +48,7 @@ export default async function ApprovePage({
           </div>
         </>
       ) : (
-        <p className="mt-3 max-w-2xl text-text-secondary">{t("confirmExpired")}</p>
+        <p className="mt-3 max-w-2xl text-text-secondary">{t("approveExpired")}</p>
       )}
     </Container>
   );

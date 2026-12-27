@@ -15,6 +15,7 @@ import {
   registryIssue,
   verdictIssue,
   type IdentityInput,
+  type RegistryRecord,
   type Route,
   type VerdictInput,
   type VerdictRecord,
@@ -24,11 +25,14 @@ import { accountOfHolder, accountSession, signInLawyer } from "./accounts";
 import { findingFingerprint, lawyerId, personKey, lawyerSecret, same, seal, unseal } from "./lawyer-crypto";
 import { TLS_REQUEST_TTL, gatewayOrigin, gatewaySecret, gatewayUrl, isToken, readAssertion } from "./kep-tls";
 import { REGISTRY, decisionFor } from "./lawyer-data";
-import { KEP_MAX_BYTES, NonceLedger, verifyKep, type KepFailure, type TrustedList } from "./lawyer-kep";
+import { dropGrant, readGrant, saveGrant, type KepGrant } from "./kep-grant";
+import { KEP_MAX_BYTES, NonceLedger, verifyKep, type TrustedList } from "./lawyer-kep";
 import { namesMatch } from "./lawyer-names";
 import { lookupRoute, registerLookup, type RegisterAnswer } from "./lawyer-register";
+import type { LawyerState } from "./lawyer-outcome";
 import { bindKep, boundKep, unbindKep, type ApproveToken, type KepToken } from "./lawyer-session";
-import { fileIssue, issuesConfigured, mailConfigured, sendMail, teamAddresses } from "./lawyer-transport";
+import { fileIssue, issuesConfigured, sendMail, teamAddresses, teamReachable } from "./lawyer-transport";
+import { Once } from "./once";
 import { ingressClient } from "./rate-limit";
 import { createRateLimiter } from "./review";
 
@@ -43,9 +47,13 @@ export const APPROVE_TTL = 30 * 24 * 60 * 60 * 1000;
 /** КЕП statements per address: as many as the email path allows mails. */
 export const kepLimiter = createRateLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
 /** КЕП uploads per address: a few tries for each statement. */
-const kepUploadLimiter = createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 });
+export const kepUploadLimiter = createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 });
 /** Statements already used to sign in on this instance (lawyer-kep.ts). */
 const kepLedger = new NonceLedger();
+/** Whose КЕП each used statement proved, by nonce: the same person may finish the same sign-in. */
+const kepProved = new Map<string, { who: string; until: number }>();
+/** Issues and notices already sent for a request that is asked again (once.ts). */
+export const sent = new Once();
 const TRUSTED = trustedList as TrustedList & { issued?: string; nextUpdate?: string };
 
 let warnedStale = false;
@@ -67,18 +75,16 @@ export async function clientIp(): Promise<string> {
   return ingressClient(h.get("x-forwarded-for"), h.get("x-real-ip"));
 }
 
-export type KepState =
-  | { status: "idle" }
-  | { status: "filed"; id: string; url?: string; number?: number; verified: boolean }
-  /** Signed, but not yet allowed to act under the number: a maintainer checks first. */
-  | { status: "pending"; email: boolean }
-  | { status: "refused"; reason: KepFailure | "replay" | "name-mismatch" | "no-file" | "no-certificate" }
-  /** The card route without a register number: no verified lawyer holds this КЕП yet. */
-  | { status: "unknown" }
-  | { status: "expired" }
-  | { status: "rate-limited" }
-  | { status: "not-configured" }
-  | { status: "upstream-error" };
+export type KepState = LawyerState;
+
+/**
+ * The browser's id for one sending of the form (lawyer-draft.ts): a retry carries the same one, so
+ * an answer that was filed although its reply was lost is not filed twice.
+ */
+export function attemptOf(form: FormData): string | undefined {
+  const v = form.get("attempt");
+  return typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : undefined;
+}
 
 function unitsOf(act: string): Map<string, Unit> | undefined {
   const a = getAct(act);
@@ -104,10 +110,10 @@ function record(v: VerdictInput, reviewer: string): VerdictRecord | undefined {
   };
 }
 
-export async function fileVerdict(v: VerdictInput, reviewer: string, token: string | undefined): Promise<{ url: string; number: number } | undefined> {
+export async function fileVerdict(v: VerdictInput, reviewer: string, token: string | undefined, attempt?: string): Promise<{ url: string; number: number } | undefined> {
   const rec = record(v, reviewer);
   if (!rec) return undefined;
-  return fileIssue(verdictIssue(rec, getFinding(v.finding), SITE_URL), token);
+  return sent.run(attempt && `verdict:${reviewer}:${v.finding}:${attempt}`, rec, () => fileIssue(verdictIssue(rec, getFinding(v.finding), SITE_URL), token));
 }
 
 const REGISTER_ANSWER_BG: Record<RegisterAnswer, string> = {
@@ -119,6 +125,7 @@ const REGISTER_ANSWER_BG: Record<RegisterAnswer, string> = {
 /**
  * The team's private notice with the approval link. The link carries what waits for the
  * approval (the answer, the КЕП holder's key), sealed; the typed email is in the notice only.
+ * Throws when it can't be sent: the answer waits nowhere else, so the lawyer must be told.
  */
 export async function askMaintainer(
   c: {
@@ -133,8 +140,8 @@ export async function askMaintainer(
   },
   secret: string,
 ): Promise<void> {
+  if (!teamReachable()) throw new Error("team mail not configured");
   const team = teamAddresses();
-  if (!team.length || !mailConfigured()) return;
   const { id, identity } = c;
   const approve = `${SITE_URL}/za-yuristi/odobri?t=${seal(
     {
@@ -178,19 +185,29 @@ export async function askMaintainer(
   });
 }
 
+/** Whether a КЕП sign-in under this route can end at all: a register to look in, or a team to ask. */
+export const canVerify = (route: Route): boolean => lookupRoute(route) || teamReachable();
+
+/** The refusal for an address over its limit, with when to try again. */
+export const limited = (limiter: { retryAfter(key: string): number }, key: string) => ({ status: "rate-limited" as const, retryAfter: limiter.retryAfter(key) });
+
 /**
  * Step 2 of a КЕП sign-in: the signed statement. Checked in memory (lawyer-kep.ts), then one
  * register lookup; a match verifies advocates and notaries at once, anything else goes to a
  * maintainer. The file, the certificate and its serialNumber (the ЕГН) are never kept or logged.
  */
-export async function submitKep(form: FormData): Promise<KepState> {
+export async function submitKep(form: FormData): Promise<LawyerState> {
   const secret = lawyerSecret();
   if (!secret || !issuesConfigured()) return { status: "not-configured" };
-  if (!kepUploadLimiter.check(await clientIp())) return { status: "rate-limited" };
+  const ip = await clientIp();
+  if (!kepUploadLimiter.check(ip)) return limited(kepUploadLimiter, ip);
   const raw = form.get("t");
   const data = typeof raw === "string" ? unseal<KepToken>(raw, "kep", secret) : undefined;
   if (!data) return { status: "expired" };
-  const { challenge, identity, verdict, by } = data;
+  const { challenge, identity, verdict, by, attempt } = data;
+  // this very statement was accepted a moment ago and something after it failed: go on from there
+  const before = await readGrant(secret);
+  if (before && same(before.nonce, challenge.nonce)) return finishKep(before, identity, verdict, secret, by, attempt);
   if (!(await boundKep(challenge.nonce, secret))) return { status: "expired" };
   const upload = form.get("file");
   if (!(upload instanceof File) || upload.size === 0) return { status: "refused", reason: "no-file" };
@@ -202,51 +219,96 @@ export async function submitKep(form: FormData): Promise<KepState> {
     person: (serial, name) => personKey(serial, name, secret),
   });
   if (!result.ok) return { status: "refused", reason: result.reason };
-  // the name typed is the name the team sees and, if asked, the site shows: it must be the КЕП's
-  if (!namesMatch(result.name, identity.name) && !namesMatch(identity.name, result.name)) return { status: "refused", reason: "name-mismatch" };
-  if (!kepLedger.use(challenge.nonce, challenge.expires)) return { status: "refused", reason: "replay" };
+  if (!firstUse(challenge.nonce, challenge.expires, result.person ?? result.name)) return { status: "refused", reason: "replay" };
   await unbindKep();
-
-  return finishKep({ name: result.name, tsp: result.tsp, ...(result.person ? { person: result.person } : {}) }, identity, verdict, secret, by);
+  const grant: KepGrant = { v: 1, nonce: challenge.nonce, name: result.name, tsp: result.tsp, ...(result.person ? { person: result.person } : {}) };
+  await saveGrant(grant, secret);
+  return finishKep(grant, identity, verdict, secret, by, attempt);
 }
+
+/**
+ * Marks a statement used. Used before: only the browser it is bound to gets here (boundKep), so when
+ * the file proves the same person again its first reply was lost on the way, and it may finish;
+ * finishing twice changes nothing (docs/REVIEW-LAWYERS.md §3 „Replays“). Anyone else's is a replay.
+ */
+function firstUse(nonce: string, until: number, who: string, now = Date.now()): boolean {
+  for (const [k, v] of kepProved) if (v.until <= now) kepProved.delete(k);
+  if (!kepLedger.use(nonce, until)) return kepProved.get(nonce)?.who === who;
+  kepProved.set(nonce, { who, until });
+  return true;
+}
+
+/** The name typed is the name the team sees and, if asked, the site shows: it must be the КЕП's. */
+const sameName = (kep: string, typed: string) => namesMatch(kep, typed) || namesMatch(typed, kep);
 
 /**
  * After a КЕП (signed file or card) proved who the person is: one register lookup; a match
  * verifies advocates and notaries at once, a returning holder signs in, anything else goes to a
- * maintainer. Shared by the file route (submitKep) and the card route (submitCardKep).
+ * maintainer. Shared by the file route (submitKep), the card route (submitCardKep) and a form sent
+ * again with a КЕП already accepted (za-yuristi/actions.ts).
+ *
+ * The grant stays until the sign-in or the notice to the team is done, so any failure on the way is
+ * retried without another КЕП. The registry record is filed before the session opens: a session
+ * whose record was lost would file answers that never count.
  */
-async function finishKep(
-  result: { name: string; tsp: string; person?: string },
-  identity: IdentityInput,
-  verdict: VerdictInput | undefined,
-  secret: string,
-  startedBy?: string,
-): Promise<KepState> {
+export async function finishKep(grant: KepGrant, identity: IdentityInput, verdict: VerdictInput | undefined, secret: string, startedBy?: string, attempt?: string): Promise<LawyerState> {
+  const kepName = grant.name;
+  if (!sameName(kepName, identity.name)) return { status: "refused", reason: "name-mismatch", kepName, typedName: identity.name };
   const token = process.env.GITHUB_REVIEW_TOKEN;
   const id = lawyerId(identity.route, identity.number, secret);
   // the person (certificate's personal number and name, keyed): undefined if it has none
-  const holder = result.person;
+  const holder = grant.person;
   const stored = REGISTRY[id];
-  const answer: RegisterAnswer =
-    stored || !lookupRoute(identity.route) ? "unavailable" : await registerLookup(identity.route, identity.number, result.name);
-  const outcome = kepSignIn(stored, holder, answer);
   try {
+    const answer: RegisterAnswer =
+      stored || !lookupRoute(identity.route) ? "unavailable" : await registerLookup(identity.route, identity.number, kepName);
+    const outcome = kepSignIn(stored, holder, answer);
     if (outcome === "pending") {
       // no session under this number: a maintainer checks, and the answer waits in their link
-      await askMaintainer({ id, holder, identity, verdict, certName: result.name, tsp: result.tsp, answer, taken: Boolean(stored) }, secret);
+      if (!teamReachable()) return { status: "no-team", kepName };
+      const notice = { id, holder, identity, verdict, certName: kepName, tsp: grant.tsp, answer, taken: Boolean(stored) };
+      await sent.run(attempt && `notice:${id}:${attempt}`, notice, () => askMaintainer(notice, secret));
+      await dropGrant();
       return { status: "pending", email: Boolean(identity.email) };
     }
-    await signInLawyer({ id, route: identity.route, ...(holder ? { holder } : {}) }, secret, startedBy);
     if (outcome === "listed") {
-      await fileIssue(
-        registryIssue({ v: 1, id, route: identity.route, by: "kep", ...(holder ? { holder } : {}), ...(identity.publicName ? { name: identity.name } : {}) }, SITE_URL),
-        token,
-      );
+      const rec: RegistryRecord = { v: 1, id, route: identity.route, by: "kep", ...(holder ? { holder } : {}), ...(identity.publicName ? { name: identity.name } : {}) };
+      await sent.run(`registry:${id}`, rec, () => fileIssue(registryIssue(rec, SITE_URL), token));
     }
-    const issue = verdict ? await fileVerdict(verdict, id, token) : undefined;
-    return { status: "filed", id, verified: true, ...(issue ? { url: issue.url, number: issue.number } : {}) };
+    await signInLawyer({ id, route: identity.route, ...(holder ? { holder } : {}) }, secret, startedBy);
+    await dropGrant();
   } catch {
-    return { status: "upstream-error" };
+    return { status: "upstream-error", kepName };
+  }
+  if (!verdict) return { status: "filed", id, verified: true };
+  try {
+    const issue = await fileVerdict(verdict, id, token, attempt);
+    if (issue) return { status: "filed", id, verified: true, url: issue.url, number: issue.number };
+  } catch {
+    // told below: signed in, the answer not yet recorded
+  }
+  return { status: "upstream-error", signedIn: id };
+}
+
+/**
+ * A КЕП with no form: signs in the lawyer who holds it, an account this КЕП linked or a holder the
+ * registry knows. Unknown: the grant stays, so the register and number are asked for next.
+ */
+export async function signInKnown(grant: KepGrant, secret: string, by?: string): Promise<LawyerState> {
+  const { person, name: kepName } = grant;
+  if (!person) return { status: "unknown", kepName };
+  try {
+    const linked = (await accountOfHolder(person))?.lawyer;
+    const found: [string, { route: Route }] | undefined =
+      linked?.holder !== undefined && same(linked.holder, person) && !REGISTRY[linked.id]?.revoked
+        ? [linked.id, linked]
+        : Object.entries(REGISTRY).find(([, l]) => !l.revoked && l.holder !== undefined && same(l.holder, person));
+    if (!found) return { status: "unknown", kepName };
+    await signInLawyer({ id: found[0], route: found[1].route, holder: person }, secret, by);
+    await dropGrant();
+    return { status: "filed", id: found[0], verified: true };
+  } catch {
+    return { status: "upstream-error", kepName };
   }
 }
 
@@ -258,6 +320,9 @@ export interface CardState {
   verdict?: VerdictInput;
   /** The account signed in when the sign-in started (accounts.ts signInLawyer). */
   by?: string;
+  /** The problem the lawyer came from, to go back to; set also when there is no answer yet. */
+  finding?: string;
+  attempt?: string;
 }
 
 /**
@@ -265,17 +330,31 @@ export interface CardState {
  * `r` and `s` (kep-tls.ts). Without `identity` it is a returning lawyer's sign-in: the КЕП
  * holder must already be in the registry.
  */
-export async function startCardKep(identity: IdentityInput | undefined, verdict: VerdictInput | undefined): Promise<{ url: string } | { status: "not-configured" | "rate-limited" }> {
+export async function startCardKep(
+  identity: IdentityInput | undefined,
+  verdict: VerdictInput | undefined,
+  from: { finding?: string; attempt?: string } = {},
+): Promise<{ url: string } | { status: "not-configured" } | { status: "rate-limited"; retryAfter: number }> {
   const secret = lawyerSecret();
   const gsecret = gatewaySecret();
   const origin = gatewayOrigin();
   if (!secret || !gsecret || !origin || !issuesConfigured()) return { status: "not-configured" };
-  if (!kepLimiter.check(await clientIp())) return { status: "rate-limited" };
+  const ip = await clientIp();
+  if (!kepLimiter.check(ip)) return limited(kepLimiter, ip);
   const nonce = randomBytes(10).toString("hex");
   // only a form that named the account it joins may link the КЕП to it (the returning button doesn't)
   const by = identity ? (await accountSession())?.a : undefined;
+  const finding = verdict?.finding ?? from.finding;
   const s = seal(
-    { v: 1, nonce, ...(identity ? { identity } : {}), ...(verdict ? { verdict } : {}), ...(by ? { by } : {}) } satisfies CardState,
+    {
+      v: 1,
+      nonce,
+      ...(identity ? { identity } : {}),
+      ...(verdict ? { verdict } : {}),
+      ...(by ? { by } : {}),
+      ...(finding ? { finding } : {}),
+      ...(from.attempt ? { attempt: from.attempt } : {}),
+    } satisfies CardState,
     "kep-tls-state",
     secret,
     TLS_REQUEST_TTL,
@@ -284,17 +363,25 @@ export async function startCardKep(identity: IdentityInput | undefined, verdict:
   return { url: gatewayUrl(origin, nonce, s, gsecret) };
 }
 
+/** The problem a card sign-in started from, as sealed in its `s`; undefined when it can't be read. */
+export function cardFinding(form: FormData): string | undefined {
+  const secret = lawyerSecret();
+  const raw = form.get("s");
+  return secret && isToken(raw) ? unseal<CardState>(raw, "kep-tls-state", secret)?.finding : undefined;
+}
+
 /**
  * Step 3 of a card sign-in: the gateway's answer `a` and the main site's own `s`, posted by the
  * gateway's page. Both carry the code bound to this browser's cookie; the code is used once. The
  * request's headers (X-Forwarded-Client-Cert above all) are never read: only the sealed answer
  * counts, and only the gateway can seal one (KEP_GATEWAY_SECRET).
  */
-export async function submitCardKep(form: FormData): Promise<KepState> {
+export async function submitCardKep(form: FormData): Promise<LawyerState> {
   const secret = lawyerSecret();
   const gsecret = gatewaySecret();
   if (!secret || !gsecret || !issuesConfigured()) return { status: "not-configured" };
-  if (!kepUploadLimiter.check(await clientIp())) return { status: "rate-limited" };
+  const ip = await clientIp();
+  if (!kepUploadLimiter.check(ip)) return limited(kepUploadLimiter, ip);
   const raw = form.get("s");
   const state = isToken(raw) ? unseal<CardState>(raw, "kep-tls-state", secret) : undefined;
   const answer = readAssertion(form.get("a"), gsecret);
@@ -304,25 +391,10 @@ export async function submitCardKep(form: FormData): Promise<KepState> {
   await unbindKep();
   if (!answer.ok) return { status: "refused", reason: answer.reason };
   const person = answer.serial ? personKey(answer.serial, answer.name, secret) : undefined;
-
-  if (!state.identity) {
-    // a returning lawyer: an account this КЕП holder linked, or the registry knows the holder
-    if (!person) return { status: "unknown" };
-    const linked = (await accountOfHolder(person))?.lawyer;
-    const found: [string, { route: Route }] | undefined =
-      linked?.holder !== undefined && same(linked.holder, person) && !REGISTRY[linked.id]?.revoked
-        ? [linked.id, linked]
-        : Object.entries(REGISTRY).find(([, l]) => !l.revoked && l.holder !== undefined && same(l.holder, person));
-    if (!found) return { status: "unknown" };
-    try {
-      await signInLawyer({ id: found[0], route: found[1].route, holder: person }, secret, state.by);
-    } catch {
-      return { status: "upstream-error" };
-    }
-    return { status: "filed", id: found[0], verified: true };
-  }
-  const { identity, verdict } = state;
-  if (!namesMatch(answer.name, identity.name) && !namesMatch(identity.name, answer.name)) return { status: "refused", reason: "name-mismatch" };
+  const grant: KepGrant = { v: 1, nonce: state.nonce, name: answer.name, tsp: answer.tsp, ...(person ? { person } : {}) };
+  await saveGrant(grant, secret);
+  // a returning lawyer: an account this КЕП holder linked, or the registry knows the holder
+  if (!state.identity) return signInKnown(grant, secret, state.by);
   warnIfStale();
-  return finishKep({ name: answer.name, tsp: answer.tsp, ...(person ? { person } : {}) }, identity, verdict, secret, state.by);
+  return finishKep(grant, state.identity, state.verdict, secret, state.by, state.attempt);
 }

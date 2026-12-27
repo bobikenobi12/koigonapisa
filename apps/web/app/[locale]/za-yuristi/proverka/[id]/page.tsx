@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LawyerDossier } from "@/components/lawyer/dossier";
+import { KepForms } from "@/components/lawyer/kep-forms";
+import { PendingButton } from "@/components/lawyer/once-form";
 import { LawyerVerifyForm } from "@/components/lawyer/verify-form";
 import { Container, TierMark } from "@/components/marks";
 import { Link } from "@/i18n/navigation";
@@ -15,6 +17,9 @@ import { REGISTRY, decisionFor, queue, verdictsFor } from "@/lib/lawyer-data";
 import { currentSession } from "@/lib/lawyer-session";
 import { accountSession } from "@/lib/accounts";
 import { gatewayOrigin, gatewaySecret } from "@/lib/kep-tls";
+import { readGrant } from "@/lib/kep-grant";
+import { lawyerSecret } from "@/lib/lawyer-crypto";
+import type { Who } from "@/lib/lawyer-form-state";
 import { signOut, submitVerdict } from "../../actions";
 
 // Per request: the form depends on the lawyer's session cookie.
@@ -37,6 +42,10 @@ export default async function VerifyPage({ params }: { params: Promise<{ locale:
   const tk = await getTranslations("kind");
   const session = await currentSession();
   const account = session ? undefined : (await accountSession())?.a;
+  // a КЕП accepted a moment ago whose sign-in did not end: only the details are asked for
+  const grant = session ? undefined : await readGrant(lawyerSecret());
+  const who: Who = session ? { as: "lawyer", id: session.id, verified: Boolean(REGISTRY[session.id]) } : grant ? { as: "proven", name: grant.name } : { as: "new" };
+  const card = Boolean(gatewayOrigin() && gatewaySecret());
   const d = decisionFor(f.id);
   const q = queue();
   const pos = q.findIndex((x) => x.finding.id === f.id);
@@ -92,14 +101,15 @@ export default async function VerifyPage({ params }: { params: Promise<{ locale:
         <LawyerVerifyForm
           action={submitVerdict}
           finding={f.id}
-          signedIn={session ? { id: session.id, verified: Boolean(REGISTRY[session.id]) } : undefined}
+          who={who}
           nextHref={next && next.finding.id !== f.id ? `/za-yuristi/proverka/${next.finding.id}` : undefined}
-          card={Boolean(gatewayOrigin() && gatewaySecret())}
+          card={card}
           account={account}
         />
+        <KepForms finding={f.id} />
         {session ? (
           <form action={signOut} className="mt-4">
-            <button type="submit" className="mc-link text-[13px]">{t("signOut")}</button>
+            <PendingButton pending={t("signingOut")} className="mc-link text-[13px]">{t("signOut")}</PendingButton>
           </form>
         ) : null}
       </section>
