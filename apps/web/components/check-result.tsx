@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatDv } from "@/lib/format";
 import type { CheckResult, CoveredAct } from "@/lib/legal/check";
+import { versionLine } from "@/lib/legal/version-line";
 import { ZONE_LABEL } from "@/lib/legal/path";
 import { checkTrustBoundary, type Lang } from "@/lib/trust";
 import { StateMark, TierMark } from "./marks";
@@ -41,7 +42,6 @@ function Notice({ title, children }: { title: string; children?: React.ReactNode
 export function CheckResultView({ result, lang, demo }: { result: CheckResult; lang: Lang; demo?: boolean }) {
   const t = useTranslations("check");
   const tt = useTranslations("tier");
-  const td = useTranslations("decree");
   if (result.type === "empty") return null;
   const demoNote = demo ? <p className="mt-3 t-meta text-text-tertiary">{t("demo")}</p> : null;
 
@@ -146,10 +146,7 @@ export function CheckResultView({ result, lang, demo }: { result: CheckResult; l
       {r.text ? <p className="mc-text mt-3 line-clamp-3 border-l border-border pl-3 text-[13.5px] text-text-secondary">{r.text}</p> : null}
       {r.version ? (
         <p className="mt-2 text-[12.5px] text-text-secondary">
-          {r.version.to
-            ? td("versionSpan", { from: formatDate(r.version.from, lang), to: formatDate(r.version.to, lang) })
-            : td("versionFrom", { from: formatDate(r.version.from, lang) })}
-          {r.version.partial ? `. ${td("versionPartial")}` : null}
+          {versionLine(r.version, t, lang)}
         </p>
       ) : null}
 

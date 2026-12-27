@@ -214,7 +214,7 @@ function LinkRow({ link, lang }: { link: DecreeLink; lang: Lang }) {
         {meta}
       </div>
       <p className="mt-1 text-[14px]">{verdictWord(tc, r.verdict)}</p>
-      {r.version ? <p className="mt-0.5 text-[12.5px] text-text-secondary">{versionLine(r.version, t, lang)}</p> : null}
+      {r.version ? <p className="mt-0.5 text-[12.5px] text-text-secondary">{versionLine(r.version, tc, lang)}</p> : null}
       {qualifiersOf(link.citation.raw).length ? <p className="mt-0.5 text-[12.5px] text-text-tertiary">{t("qualifierNote")}</p> : null}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-text-secondary">
         {r.finding ? <TierMark tier={r.tier} label={tt(r.tier)} /> : null}

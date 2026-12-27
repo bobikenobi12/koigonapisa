@@ -207,7 +207,7 @@ function Row({ row: r, n, lang }: { row: ReportRow; n: number; lang: Lang }) {
           <StateMark state={r.status === "ok" ? "ok" : r.status === "defect" ? "defect" : "signal"} label="" />
           <span>{outcomeLine(r.outcome, t, tc, lang)}</span>
         </span>
-        {r.version ? <p className="np-muted mt-0.5 text-[11.5px] text-text-secondary">{versionLine(r.version, t, lang)}</p> : null}
+        {r.version ? <p className="np-muted mt-0.5 text-[11.5px] text-text-secondary">{versionLine(r.version, tc, lang)}</p> : null}
         {r.later.map((x) => (
           <p key={x.when} className="mt-0.5 text-[11.5px]">{laterLine(x, t, tc, lang)}</p>
         ))}
