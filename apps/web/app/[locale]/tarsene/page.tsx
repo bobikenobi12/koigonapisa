@@ -8,7 +8,7 @@ import { Pagination } from "@/components/list-ui";
 import { Container, TierMark } from "@/components/marks";
 import { Marked } from "@/components/search/search-options";
 import { Link } from "@/i18n/navigation";
-import { searchEverything } from "@/lib/data";
+import { logSearched, searchEverything } from "@/lib/data";
 import { localePath } from "@/lib/format";
 import { clampPage } from "@/lib/list-query";
 import { pageMeta } from "@/lib/meta";
@@ -47,6 +47,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   // a page past the last is the last, as in every other list
   const page = clampPage(asked, pages);
   if (r && page !== asked) r = searchEverything(q, { limit: PAGE, offset: (page - 1) * PAGE });
+  if (r && page === 1) logSearched(q, r);
   if (r?.jump?.exact && page === 1) redirect(localePath(lang, onDay(`/akt/${r.jump.act}/${r.jump.slug}`, r.day)));
   const href = (query: string, n = 1) => `/tarsene?${new URLSearchParams({ q: query, ...(n > 1 ? { page: String(n) } : {}) })}`;
   const nothing = r && !r.total && !r.acts.length && !r.jump && !r.findings.length;

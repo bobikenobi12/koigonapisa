@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { getIndex, searchEverything } from "@/lib/data";
+import { getIndex, logSearched, searchEverything } from "@/lib/data";
+import { isIsoDate } from "@/lib/legal/timeline";
 import { SITE_URL } from "@/lib/format";
 import { QUERY_MAX } from "@/lib/search-query";
 import { LIMITS, limited } from "@/lib/rate-limit";
@@ -20,7 +21,7 @@ const int = (v: string | null, fallback: number) => (v !== null && /^\d{1,7}$/.t
  * provision. `mode=instant` completes the last word (as a search box does while typing) and keeps
  * the groups short. `page` (from 1) may stand for `offset`; one past the last is the last.
  * Filters of the hits: `act`, `kind` (each may repeat), `status=in-force|historic`, `problems=1`;
- * `group=article` gives one hit per article.
+ * `den=2015-01-01` searches the texts in force on that day; `group=article` gives one hit per article.
  */
 export const GET = limited(LIMITS.search, async (req: Request) => {
   const t0 = performance.now();
@@ -32,6 +33,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
   let offset = page > 0 ? (page - 1) * limit : Math.max(0, int(url.searchParams.get("offset"), 0));
   const index = getIndex();
   const status = url.searchParams.get("status");
+  const day = url.searchParams.get("den");
   const acts = many(url.searchParams, "act");
   const kinds = many(url.searchParams, "kind");
   const opts = {
@@ -40,6 +42,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     ...(acts.length ? { acts } : {}),
     ...(kinds.length ? { kinds } : {}),
     ...(status === "in-force" ? { live: true } : status === "historic" ? { live: false } : {}),
+    ...(isIsoDate(day) ? { day } : {}),
     ...(url.searchParams.get("problems") === "1" ? { problems: true } : {}),
     ...(url.searchParams.get("group") === "article" ? { group: "article" as const } : {}),
   };
@@ -50,6 +53,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     offset = (page - 1) * limit;
     r = searchEverything(q, { ...opts, offset });
   }
+  if (!instant && !offset) logSearched(q, r);
   const at = (p: string, day?: string) => `${SITE_URL}${p}${day ? `?den=${day}` : ""}`;
   const body = {
     demo: index.demo,
@@ -74,6 +78,8 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     pages,
     ...(r.inActs ? { inActs: r.inActs } : {}),
     ...(r.also ? { also: r.also } : {}),
+    ...(r.alsoHits ? { alsoHits: r.alsoHits.map((h) => ({ ...h, url: at(hitHref(h)) })) } : {}),
+    ...(r.later ? { later: r.later } : {}),
     ...(r.partial ? { partial: true } : {}),
     ...(r.suggestion ? { suggestion: r.suggestion } : {}),
     hits: r.hits.map((h) => ({ ...h, url: at(hitHref(h)) })),
