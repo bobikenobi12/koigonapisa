@@ -239,7 +239,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
             to={{ label: "Към", title: <CiteText label="чл. 189, ал. 13" act={ZDVP} />, children: <LawQuote small><Strike text={DEAD} /></LawQuote>, foot: <Stamp>противоконституционна, ДВ, бр. 20 от 2012 г.</Stamp> }}
             then={<p><b className="font-semibold">Какво следва:</b> глоба до 50 лв. може да се обжалва. Алинея 13, която го забраняваше, не се прилага от 13.03.2012.</p>}
           />
-          <div className="mt-8">
+          <div id="v-sila" className="mt-8 scroll-mt-24">
             <InForceStrip
               from="2005-01-01" to="2026-12-19" mark={{ day: "2019-01-01", label: "не работи от 01.01.2019" }}
               rows={[
@@ -335,7 +335,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
               <EmptyState good title="Няма открити проблеми.">Проверили сме 412 препратки в този закон.</EmptyState>
             </div>
           </Columns>
-          <div className="mt-6"><Errors /></div>
+          <div id="greshki" className="mt-6 scroll-mt-24"><Errors /></div>
           <div className="mt-6"><Busy on><p className="py-6">Списъкът се обновява, старите редове остават, докато дойдат новите.</p></Busy></div>
         </Section>
 
