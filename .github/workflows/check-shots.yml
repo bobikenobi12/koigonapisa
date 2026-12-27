@@ -52,7 +52,8 @@ jobs:
           const never = () => {};
           const data = "../data/export";
           const acts = JSON.parse(readFileSync(`${data}/index.json`)).acts;
-          const say = (path) => path.map((s) => `${{ art: "чл.", para: "ал.", item: "т." }[s.t]} ${s.n}${s.s ? "абвгдежзийклмнопрстуфхцчшщъьюя"[s.s - 1] : ""}`).join(", ");
+          const KIND = { art: "чл.", para: "ал.", item: "т." };
+          const say = (path) => path.map((s) => `${KIND[s.t]} ${s.n}${s.s ? "абвгдежзийклмнопрстуфхцчшщъьюя"[s.s - 1] : ""}`).join(", ");
           const found = {};
           for (const a of acts) {
             const file = `${data}/acts/${a.slug}.json`;
