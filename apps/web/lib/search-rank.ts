@@ -148,6 +148,9 @@ interface Group {
 
 const latinWord = (w: string) => /[a-z]/.test(w) && !/[а-я]/.test(w);
 
+/** A word in no more provisions than this may as well be a misspelling of a common one. */
+const RARE = 12;
+
 /** What a typed word reaches: itself, its transliteration, its completions, its family, its near spellings. */
 function groupOf(index: SearchIndex, word: string, complete: boolean): Group {
   const out = new Map<string, number>();
@@ -216,6 +219,11 @@ function groupOf(index: SearchIndex, word: string, complete: boolean): Group {
       if (typo === word) typo = undefined;
     }
   }
+  if (!typo && !complete && !latin && word.length >= 5 && df > 2 && df <= RARE)
+    // A word of the law, but a rare one, and a slip away from one it says all the time: „стоеж“ is
+    // the level of a river (КТК) and what is typed for „строеж“. Both are looked for.
+    for (const [t] of fuzzyTerms(index, stem(word), false, df * 50))
+      if (index.forms(t).some((x) => x.slice(-2) === word.slice(-2) && editDistance(word, x, 1) === 1)) put(t, 0.6);
   if (!typo && !complete && !latin && word.length > 5 && !index.df(stem(word)))
     // Found by its family alone, and one slip inside the word away from a form the law has:
     // „обжалвне“. A different ending („превишени“) is a form, not a slip.
