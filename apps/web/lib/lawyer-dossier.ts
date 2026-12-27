@@ -6,6 +6,7 @@ import { childUnits, findReference, getAct } from "./data";
 import { causeLabel, formatDate, formatDv } from "./format";
 import { nearestUnit, versionAt } from "./lawyer";
 import { dvIssueUrl } from "./legal/check";
+import { joinTexts } from "./legal/text-table";
 import { plainFinding } from "./plain";
 import { excerptAround, problemView, type ProblemView } from "./problem";
 
@@ -54,10 +55,10 @@ function citingText(act: string, slug: string, day: string): string | undefined 
   const parts = childUnits(a, slug)
     .map((c) => {
       const t = versionAt(c.versions, day)?.text;
-      return t ? `${c.label}. ${t}` : undefined;
+      return t ? { lead: `${c.label}.`, text: t } : undefined;
     })
-    .filter(Boolean);
-  return parts.length ? parts.join("\n") : undefined;
+    .filter((p) => p !== undefined);
+  return parts.length ? joinTexts(parts) : undefined;
 }
 
 /** The claim and what it rests on, short enough to judge without scrolling. */

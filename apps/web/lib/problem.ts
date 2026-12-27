@@ -11,7 +11,7 @@
 import type { Act, Cause, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { locate, type Span } from "./legal/highlight";
-import { cutText, hasTable } from "./legal/text-table";
+import { cutText, hasTable, joinTexts } from "./legal/text-table";
 import { inSpan } from "./legal/timeline";
 
 export interface Excerpt {
@@ -83,11 +83,12 @@ export function textOn(units: readonly Unit[], unit: Unit, day: string): string 
     .filter((u) => u.parent === unit.slug)
     .map((c) => {
       const t = c.versions.find((v) => inSpan(v.span, day))?.text;
-      return t ? `${c.label}. ${t}` : undefined;
+      return t ? { lead: `${c.label}.`, text: t } : undefined;
     })
-    .filter(Boolean);
+    .filter((p) => p !== undefined);
   // a table needs its lines
-  return parts.length ? parts.join(parts.some((p) => hasTable(p!)) ? "\n" : " ") : undefined;
+  if (!parts.length) return undefined;
+  return parts.some((p) => hasTable(p.text)) ? joinTexts(parts) : parts.map((p) => `${p.lead} ${p.text}`).join(" ");
 }
 
 /** „Министърът на правосъдието:“ before „3. утвърждава …“: a точка alone does not say who or what. */

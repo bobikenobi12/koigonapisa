@@ -252,6 +252,8 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
               from={{ title: "чл. 182, ал. 1 ЗДвП", children: <LawQuote small><RingedText before={`${SPEEDS.slice(0, SPEEDS.indexOf("\n"))}\nПревозно средство | Населено място\n… | …\nСамоходни машини | 40, освен по `} match="чл. 22" after="" /></LawQuote> }}
               to={{ title: "чл. 21, ал. 1 ЗДвП", children: <LawQuote small><Strike text={SPEEDS} label="чл. 21, ал. 1 от ЗДвП" /></LawQuote>, foot: <Stamp>отменена, ДВ, бр. 1 от 2026 г.</Stamp> }}
             />
+            <LawQuote small label="приложение № 2, т. 2" className="max-w-[38em]">{"Таблица без имена на колоните:\n– мъжки, селекционно | – от 1 май до 30 октомври\n– мъжки, трофейно | – от 1 юли до 30 октомври\n– женски и приплоди | – от 1 септември до 30 октомври"}</LawQuote>
+            <LawQuote small label="приложение № 3" className="max-w-[38em]">{"Таблица с празни клетки и по-къс ред:\nВид услуга | Дни | Човека | Цени в евро\n1. Трансфер | | |\n2. Нощувка | 2 | | 80\nОбщо: | 80"}</LawQuote>
             <Rows tight><li><Found label="чл. 21, ал. 1" text={"Превозно средство | Населено място | Извън населено място\nКатегория А | 50 | 80"} marks={[[58, 67]]} /></li></Rows>
           </div>
         </Section>

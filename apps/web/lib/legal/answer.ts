@@ -6,6 +6,7 @@ import { formatDate } from "../format";
 import type { CheckVerdict, CheckVerdictResult, ProvisionProblem } from "./check";
 import type { Words } from "./version-line";
 import { pathLabel } from "./path";
+import { joinTexts } from "./text-table";
 import { stateOfKind, type UiState } from "../ui/state";
 
 /** A verdict as a sentence of the `check.answer` messages. Tested in tests/answer.test.ts. */
@@ -48,7 +49,7 @@ export const stateOfVerdict = (v: CheckVerdict): UiState => (v === "ok" ? "live"
 
 /** The provision's text as the law sets it out: its own words, then each part on its own line. */
 export function provisionText(r: Pick<CheckVerdictResult, "text" | "parts">): string {
-  return [r.text, ...(r.parts ?? []).map((p) => `${p.marker} ${p.text}`)].filter(Boolean).join("\n");
+  return joinTexts([...(r.text ? [{ text: r.text }] : []), ...(r.parts ?? []).map((p) => ({ lead: p.marker, text: p.text }))]);
 }
 
 /** Whether the version the check found is a text in force. After a repeal it is only the day of the repeal, and no text. */

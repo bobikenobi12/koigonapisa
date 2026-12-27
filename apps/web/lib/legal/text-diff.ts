@@ -12,7 +12,7 @@
 import { wordDiff, type DiffOp, type DiffRun } from "./diff";
 import { textBlocks, type LawTable, type TextBlock } from "./text-table";
 
-export type DiffBlock = { runs: DiffRun[] } | { /** The column names first. */ rows: DiffRun[][][] };
+export type DiffBlock = { runs: DiffRun[] } | { rows: DiffRun[][][]; /** The first row names the columns. */ head: boolean };
 
 const run = (op: DiffOp, text: string): DiffRun[] => (text ? [{ op, text }] : []);
 
@@ -43,10 +43,16 @@ function align(a: readonly string[], b: readonly string[]): [number | undefined,
 function tableDiff(before: string, a: LawTable, after: string, b: LawTable): DiffBlock {
   const was = a.rows.map((r) => r.map((c) => before.slice(c.start, c.end)));
   const is = b.rows.map((r) => r.map((c) => after.slice(c.start, c.end)));
+  // columns go by their names, and in a table without names by their place
+  const head = a.head && b.head;
+  const one = ([i, j]: [number | undefined, number | undefined]): [number | undefined, number | undefined] => [i === undefined ? i : i + 1, j === undefined ? j : j + 1];
+  const names = (r: string[]) => (head ? r.slice(1) : r.slice(1).map((_, i) => String(i)));
   // the first column holds the rows' names, whatever it is called
-  const cols = [[0, 0] as [number, number], ...align(was[0]!.slice(1), is[0]!.slice(1)).map(([i, j]): [number | undefined, number | undefined] => [i === undefined ? i : i + 1, j === undefined ? j : j + 1])];
-  const rows = [[0, 0] as [number, number], ...align(was.slice(1).map((r) => r[0]!), is.slice(1).map((r) => r[0]!)).map(([i, j]): [number | undefined, number | undefined] => [i === undefined ? i : i + 1, j === undefined ? j : j + 1])];
+  const cols: [number | undefined, number | undefined][] = [[0, 0], ...align(names(was[0]!), names(is[0]!)).map(one)];
+  const first = (t: string[][]) => t.map((r) => r[0]!);
+  const rows: [number | undefined, number | undefined][] = head ? [[0, 0], ...align(first(was.slice(1)), first(is.slice(1))).map(one)] : align(first(was), first(is));
   return {
+    head,
     rows: rows.map(([i, j]) =>
       cols.map(([c, d]) => {
         const old = i !== undefined && c !== undefined ? was[i]![c]! : "";
@@ -62,7 +68,7 @@ export function textDiff(before: string, after: string): DiffBlock[] {
   const b = textBlocks(after);
   if (![...a, ...b].some((x) => x.kind === "table")) return [{ runs: wordDiff(before, after) }];
   const alone = (text: string, x: TextBlock, op: DiffOp): DiffBlock =>
-    x.kind === "prose" ? { runs: run(op, text.slice(x.start, x.end)) } : { rows: x.rows.map((r) => r.map((c) => run(op, text.slice(c.start, c.end)))) };
+    x.kind === "prose" ? { runs: run(op, text.slice(x.start, x.end)) } : { head: x.head, rows: x.rows.map((r) => r.map((c) => run(op, text.slice(c.start, c.end)))) };
   const out: DiffBlock[] = [];
   let i = 0;
   let j = 0;

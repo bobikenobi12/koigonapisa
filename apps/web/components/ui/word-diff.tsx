@@ -36,7 +36,7 @@ export function WordDiff({ before, after, blocks, small, label, className }: { b
   if (list.length === 1 && only && "runs" in only) return <p className={cls}><Runs list={only.runs} /></p>;
   return (
     <div className={cls}>
-      {list.map((b, i) => ("runs" in b ? <p key={i}><Runs list={b.runs} /></p> : <LawTable key={i} label={label} rows={b.rows.map((r) => r.map((c, k) => <Runs key={k} list={c} />))} />))}
+      {list.map((b, i) => ("runs" in b ? <p key={i}><Runs list={b.runs} /></p> : <LawTable key={i} head={b.head} label={label} rows={b.rows.map((r) => r.map((c, k) => <Runs key={k} list={c} />))} />))}
     </div>
   );
 }

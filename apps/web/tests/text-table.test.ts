@@ -15,13 +15,14 @@ import { RingedText, Strike } from "@/components/ui/marks";
 import { WordDiff } from "@/components/ui/word-diff";
 import { parsePathSlug } from "@/lib/legal/path";
 import { textDiff } from "@/lib/legal/text-diff";
-import { cutText, hasTable, inWords, rowWith, sliceRuns, tableMarkdown, textBlocks, withTabs } from "@/lib/legal/text-table";
+import { cutText, hasTable, inWords, joinTexts, rowWith, sliceRuns, tableMarkdown, textBlocks, withTabs } from "@/lib/legal/text-table";
 import { clipped } from "@/lib/problem-page";
 import { excerptAround } from "@/lib/problem";
 import { plainTextOn } from "@/lib/provision-text";
 import { readerHtml, type ReaderLabels } from "@/lib/reader-html";
 import { snippetOf, stem } from "@/lib/search";
 import bg from "@/messages/bg.json";
+import real from "./fixtures/law-tables.json";
 
 vi.mock("@/i18n/navigation", () => ({ Link: "a" }));
 
@@ -43,13 +44,13 @@ describe("reading the tables of a text", () => {
     expect(cells(`${SMALL}\nСлед таблицата.`).at(-1)).toBe("След таблицата.");
   });
   it("leaves alone a lone line with a bar, bars without spaces and lines that do not match", () => {
-    for (const s of ["Знакът „a | b“ стои сам.", "Първи ред.\nЕдно | две.\nТрети ред.", "a|b\nc|d", "а | б\nа | б | в", "", "Обикновен текст."]) {
+    for (const s of ["Знакът „a | b“ стои сам.", "Първи ред.\nЕдно | две.\nТрети ред.", "a|b\nc|d", "а | б\n\nв | г", "", "Обикновен текст."]) {
       expect(hasTable(s), s).toBe(false);
       expect(cells(s).join("\n"), s).toBe(s);
     }
   });
-  it("two tables of different width are two; an empty cell is a cell", () => {
-    expect(cells("а | б\n1 | 2\nа | б | в\n1 | 2 | 3")).toEqual([[["а", "б"], ["1", "2"]], [["а", "б", "в"], ["1", "2", "3"]]]);
+  it("an empty line parts two tables; an empty cell is a cell", () => {
+    expect(cells("а | б\n1 | 2\n\nа | б | в\n1 | 2 | 3")).toEqual([[["а", "б"], ["1", "2"]], [["а", "б", "в"], ["1", "2", "3"]]]);
     for (const [head, row] of [[" | Град | Път", "А |  | 90"], ["| Град | Път", "А | | 90"]]) expect(cells(`${head}\n${row}`)).toEqual([[["", "Град", "Път"], ["А", "", "90"]]]);
   });
   it("a numbered part that begins with a table keeps its number apart", () => {
@@ -59,6 +60,78 @@ describe("reading the tables of a text", () => {
   });
   it("runs are cut at the cells", () => {
     expect(sliceRuns([{ text: "абв", mark: 1 }, { text: "где" }], 1, 5)).toEqual([{ text: "бв", mark: 1 }, { text: "гд" }]);
+  });
+});
+
+// the texts of export-2026-12-19-52115927978 whose tables are not all alike
+const text = (id: string) => Object.entries(real).find(([k]) => k.startsWith(`${id}@`))![1];
+const tables = (s: string) => textBlocks(s).filter((b) => b.kind === "table");
+const shape = (s: string) => tables(s).map((t) => [t.rows.length, t.rows[0]!.length, t.head]);
+
+describe("the tables the laws have", () => {
+  it("rows, columns, and whether the first row names them", () => {
+    expect(Object.fromEntries(Object.entries(real).map(([k, t]) => [k.split("@")[0], shape(t)]))).toEqual({
+      "ppzlod/pril-2/t-1": [[2, 2, false]],
+      "ppzlod/pril-2/t-10": [],
+      "ppzlod/pril-2/t-11": [],
+      "ppzlod/pril-3": [[11, 4, true], [11, 4, true]],
+      "ppzzki/pril-20": [[2, 8, false]],
+      "ppzrasrb/pril/red-1/t-21": [[7, 7, true]],
+      "zdpnzrb/pril-2": [[4, 5, true], [4, 2, true], [4, 8, true], [4, 7, true]],
+      "zmdt/pril-2/chl-19/al-4": [[10, 4, true]],
+      "zp/pril-1/t-1": [[6, 3, true]],
+      "zkpo/chl-260ya17/al-1": [[10, 2, false]],
+      "ppzdvp/chl-73/al-1": [[7, 4, true]],
+      "zpgrrl/chl-3/al-1": [],
+      "zapsmp/chl-39/al-2": [],
+      "zdvp/chl-21/al-1": [[11, 5, true]],
+    });
+  });
+  it("no word is lost, moved or made up", () => {
+    const words = (s: string) => s.replaceAll("|", " ").split(/\s+/).filter(Boolean);
+    for (const t of Object.values(real)) {
+      expect(words(cells(t).flat(2).join(" "))).toEqual(words(t));
+      expect(words(withTabs(t).replaceAll("\t", " "))).toEqual(words(t));
+    }
+  });
+  it("a shorter row has its empty cells at the end", () => {
+    const [first] = tables(text("ppzlod/pril-3"));
+    const t = text("ppzlod/pril-3");
+    expect(first!.rows[7]!.map((c) => t.slice(c.start, c.end))).toEqual(["Anschweissen von/Такса за ранен(а):", "", "", ""]);
+  });
+  it("a table of two columns with no whole row, and bars at the edges", () => {
+    expect(cells("А |\n| 50")).toEqual([[["А", ""], ["", "50"]]]);
+    expect(hasTable("А |\n| 50")).toBe(true);
+    expect(hasTable("в сила от | януари")).toBe(false);
+  });
+  it("without names there is no head, in no form of it", () => {
+    const t = text("zkpo/chl-260ya17/al-1");
+    const html = quote(t);
+    expect(html).not.toContain("<thead>");
+    expect(html).toContain('<tr><th scope="row">2023</th><td>10,0 на сто</td></tr>');
+    expect(tableMarkdown(t)).toContain("\n\n|  |  |\n| --- | --- |\n| 2023 | 10,0 на сто |");
+    expect(inWords(t).text).toContain("години: 2023: 10,0 на сто; 2024: 9,8 на сто;");
+    expect(rowWith(t, [[t.indexOf("2027"), t.indexOf("2027") + 4]])!.text).toBe("… | …\n2027 | 9,2 на сто\n… | …");
+    const d = textDiff(t, t.replace("9,2", "9,0")).find((b) => "rows" in b) as { rows: { op: string }[][][]; head: boolean };
+    expect(d.head).toBe(false);
+    expect(d.rows.map((r) => r.flat().some((x) => x.op !== "same"))).toEqual([false, false, false, false, true, false, false, false, false, false]);
+  });
+  it("cut anywhere, a table keeps or lacks its names as before", () => {
+    for (const [k, t] of Object.entries(real)) {
+      const heads = tables(t).map((x) => x.head);
+      if (new Set(heads).size !== 1) continue;
+      for (let n = 0; n < t.length; n += 23) for (const cut of [cutText(t, 0, n + 1).text, cutText(t, n, n + 60).text]) expect(tables(cut).every((x) => x.head === heads[0]), `${k} ${n}\n${cut}`).toBe(true);
+    }
+  });
+  it("parts with a lone bar each do not become a table together, and two tables stay two", () => {
+    const lone = joinTexts([{ lead: "10.", text: text("ppzlod/pril-2/t-10") }, { lead: "11.", text: text("ppzlod/pril-2/t-11") }]);
+    expect(hasTable(lone)).toBe(false);
+    expect(lone.split("\n\n")).toHaveLength(2);
+    expect(shape(joinTexts([{ text: SMALL }, { text: SMALL }]))).toHaveLength(2);
+    expect(joinTexts([{ lead: "(1)", text: "Едно:" }, { lead: "1.", text: "две" }])).toBe("(1) Едно:\n1. две");
+    const two = `${SMALL}\n\n${SMALL}`;
+    expect(cutText(two, 0, two.length).text).toBe(two);
+    expect(withTabs(two)).toBe(two.replaceAll(" | ", "\t"));
   });
 });
 
@@ -204,9 +277,12 @@ describe("drawn", () => {
     expect(html.match(/<table/g)).toHaveLength(1);
     expect(html).toMatch(/<p class='at-t'>(?:(?!<\/p>).)*Знакът a \| b\.<\/p>/);
     expect(html).toContain("<div class='at-t'>");
-    // what React draws and this string are one table
-    const react = quote(TEXT, "чл. 21, ал. 1").match(/<div class="k-lawt".*<\/table><\/div><\/div>/)![0];
-    const own = readerHtml({ ...act, units: [unit("chl-21/al-1", TEXT)], references: [], findings: [] } as Act, { day: "2026-01-01", prefix: "", slug: "a", labels }, "2026-01-01").match(/<div class='k-lawt'.*<\/table><\/div><\/div>/)![0];
-    expect(own.replaceAll("'", '"')).toBe(react);
+    // what React draws and this string are the same tables
+    const all = (h: string) => h.match(/<div class="k-lawt".*?<\/table><\/div><\/div>/g) ?? [];
+    for (const [k, t] of Object.entries({ TEXT, ...real })) {
+      const own = readerHtml({ ...act, units: [unit("chl-21/al-1", t)], references: [], findings: [] } as Act, { day: "2026-01-01", prefix: "", slug: "a", labels }, "2026-01-01");
+      expect(all(own.replaceAll("'", '"')), k).toEqual(all(quote(t, "чл. 21, ал. 1")));
+      expect(all(quote(t)), k).toHaveLength(tables(t).length);
+    }
   });
 });

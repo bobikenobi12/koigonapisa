@@ -13,7 +13,7 @@
 import type { Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { letterOf, segmentLabel, superscript, type Seg } from "./legal/path";
-import { textBlocks } from "./legal/text-table";
+import { joinTexts } from "./legal/text-table";
 import { versionAt } from "./legal/timeline";
 
 /** The number as it stands before the words: „(3)“, „12а.“, „б)“. Empty for an article or a §. */
@@ -63,8 +63,8 @@ export function plainTextOn(units: readonly Unit[], day: string): string | undef
   const lines = partsOn(units, day)
     .map((p) => ({ p, text: wordsOf(p.version) }))
     .filter((x) => x.text)
-    .map(({ p, text }) => (!p.marker ? text! : `${p.marker}${textBlocks(text!)[0]?.kind === "table" ? "\n" : " "}${text}`));
-  return lines.length ? lines.join("\n") : undefined;
+    .map(({ p, text }) => ({ lead: p.marker, text: text! }));
+  return lines.length ? joinTexts(lines) : undefined;
 }
 
 /** The last words a provision had by the day, for one that is repealed or voided, and the day they ended. */

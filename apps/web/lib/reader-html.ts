@@ -59,14 +59,15 @@ export interface ReaderLabels {
 
 /** The markup of components/ui/law-text.tsx LawTable, as a string. */
 function tableHtml(table: LawTable, draw: (from: number, to: number) => string, label: string, labels: ReaderLabels): string {
-  const [head, ...rows] = table.rows;
+  const rows = table.head ? table.rows.slice(1) : table.rows;
+  const cols = table.rows[0]!.length;
   const caption = esc(labels.table(label));
-  const wide = head!.length >= WIDE;
+  const wide = cols >= WIDE;
   const cell = (tag: string, c: Cell) => `<${tag}>${draw(c.start, c.end)}</${tag.split(" ")[0]}>`;
   return (
-    `<div class='k-lawt'${wide ? ` data-cols='${Math.min(head!.length, 6)}'` : ""}>${wide ? `<p class='k-lawt__hint' aria-hidden='true'>${esc(labels.tableHint)}</p>` : ""}` +
+    `<div class='k-lawt'${wide ? ` data-cols='${Math.min(cols, 6)}'` : ""}>${wide ? `<p class='k-lawt__hint' aria-hidden='true'>${esc(labels.tableHint)}</p>` : ""}` +
     `<div class='k-lawt__box'${wide ? ` role='group' aria-label='${caption}' tabindex='0'` : ""}><table class='k-table'><caption class='sr-only'>${caption}</caption>` +
-    `<thead><tr>${head!.map((c) => cell("th scope='col'", c)).join("")}</tr></thead>` +
+    (table.head ? `<thead><tr>${table.rows[0]!.map((c) => cell("th scope='col'", c)).join("")}</tr></thead>` : "") +
     `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => cell(i ? "td" : "th scope='row'", c)).join("")}</tr>`).join("")}</tbody></table></div></div>`
   );
 }
