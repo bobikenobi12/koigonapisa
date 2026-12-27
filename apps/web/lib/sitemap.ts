@@ -12,7 +12,7 @@ import { supportEnabled } from "./support";
 /** URLs per part: under the protocol's 50 000, and a part stays a few MB. */
 export const SITEMAP_PART = 40_000;
 
-/** Indexable pages without data in their path. /pregled (a form, noindex) and /tarsene (results, noindex) stay out. */
+/** Indexable pages without data in their path. /tarsene (results, noindex) stays out. */
 const STATIC = ["/", "/aktove", "/metodologia", "/danni", "/pokritie", "/popravki", "/komisii", "/proveri", "/proveri/np", "/za-proekta", "/za-yuristi"];
 
 /** A page and the day its content last changed (YYYY-MM-DD). */

@@ -1251,7 +1251,7 @@
       "pattern": "на този сървър",
       "use": "в момента",
       "why": "читателят не знае какъв сървър",
-      "pending": ["review.errorNotConfigured"]
+      "pending": []
     },
     {
       "id": "na-ti",
@@ -1298,7 +1298,7 @@
       "pattern": "Съгласен съм|Участвал съм",
       "use": "Съгласявам се; Участвах",
       "why": "не предполагаме пол",
-      "pending": ["review.conflictHint"]
+      "pending": []
     }
   ]
 }

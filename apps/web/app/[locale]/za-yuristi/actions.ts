@@ -9,7 +9,7 @@ import { SITE_URL, formatDate } from "@/lib/format";
 import { DECLINE_REASONS, LAWYER_LIMITS, VERDICT_BG, parseIdentityForm, parseLawyerForm } from "@/lib/lawyer";
 import { lawyerSecret, seal, unseal } from "@/lib/lawyer-crypto";
 import { KEP_TTL, kepCode, kepPdf, kepStatement, type KepChallenge } from "@/lib/lawyer-kep";
-import { accountSession, endSession, revoked } from "@/lib/accounts";
+import { accountSession, revoked } from "@/lib/accounts";
 import { dropGrant, readGrant } from "@/lib/kep-grant";
 import type { LawyerOutcome, LawyerState } from "@/lib/lawyer-outcome";
 import { bindKep, currentSession, type ApproveToken, type KepToken } from "@/lib/lawyer-session";
@@ -61,10 +61,6 @@ export async function resumeSignIn(form: FormData): Promise<void> {
   if (!secret || !grant) redirect(`/za-yuristi/vhod?${new URLSearchParams({ e: "expired", ...(finding ? { ot: finding } : {}) })}`);
   const state: LawyerOutcome = { ...(await signInKnown(grant, secret)), ...(finding ? { finding } : {}) };
   redirect(`/za-yuristi/vhod?k=${seal(state, "kep-result", secret, RESULT_TTL)}`);
-}
-
-export async function signOut(): Promise<void> {
-  await endSession();
 }
 
 /** „Друг КЕП“: forget the one accepted in this browser (a shared computer). */

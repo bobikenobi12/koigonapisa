@@ -187,7 +187,6 @@ test("states/donate.invalid: a wrong e-mail is named and sends nothing", async (
 const LAST: [string, string, RegExp][] = [
   ["acts", "/aktove?str=9999", /^\/akt\//],
   ["committees", "/komisii?str=9999", /^\/nahodka\//],
-  ["review", "/pregled?str=9999", /^\/pregled\?target=/],
   ["lawyers", "/za-yuristi?str=9999", /^\/za-yuristi\/proverka\//],
   ["search", `/tarsene?q=${encodeURIComponent(WORDS)}&page=9999`, /^\/akt\//],
 ];

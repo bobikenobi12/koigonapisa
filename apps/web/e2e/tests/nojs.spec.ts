@@ -107,7 +107,6 @@ test("nojs/coverage-pages: the pages of coverage are links", async ({ page }) =>
 });
 
 for (const [id, path, row] of [
-  ["review", "/pregled", /^\/pregled\?target=([^&]+)/],
   ["lawyers", "/za-yuristi", /^\/za-yuristi\/proverka\/([^/?#]+)/],
 ] as const) {
   test(`nojs/${id}-pages: the queue's pages are links`, async ({ page }) => {
@@ -182,7 +181,7 @@ test("nojs/act-day: an act's day can be chosen without JavaScript", async ({ pag
 
 test("nojs/places: every place of the site is a link in the bar, the menu or the footer", async ({ page }) => {
   await page.goto("/");
-  for (const href of ["/aktove", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/popravki", "/pregled"]) {
+  for (const href of ["/aktove", "/komisii", "/pokritie", "/proveri", "/za-yuristi", "/metodologia", "/danni", "/za-proekta", "/popravki"]) {
     await expect(page.locator(`a[href="${href}"]`).first(), href).toBeAttached();
   }
 });

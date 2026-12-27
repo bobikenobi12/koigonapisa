@@ -5,11 +5,14 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Link } from "@/i18n/navigation";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Radio, FieldError } from "@/components/ui/field";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { TextLink } from "@/components/ui/link";
 import { LAWYER_VERDICTS } from "@/lib/lawyer";
 import type { FormState, Who } from "@/lib/lawyer-form-state";
-import { MoreFields, NoteField, ReasonFields, choice } from "./answer-fields";
-import { BUTTON, FieldError, FormAlert, IdentityFields, ProvenLine, SECONDARY, focusOn, hint } from "./form-parts";
+import { MoreFields, NoteField, ReasonFields } from "./answer-fields";
+import { FormAlert, IdentityFields, ProvenLine, WordButton, focusOn, useFieldMessage } from "./form-parts";
 import { KepStep } from "./kep-step";
 import { PendingNote } from "./pending-note";
 import { QuickAnswer, type QuickProps } from "./quick-answer";
@@ -17,12 +20,13 @@ import { useStanding } from "./standing";
 import { useLawyerForm, type LawyerAction, type LawyerForm } from "./use-lawyer-form";
 
 /** A finished step takes the form's place: it takes the focus too, or a screen reader is left nowhere. */
-export function Result({ children }: { children: ReactNode }) {
+export function Result({ icon = "check", children }: { icon?: IconName; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => focusOn(box.current), []);
   return (
-    <div ref={box} role="status" tabIndex={-1} className="mc-panel scroll-mt-20 p-6 focus:outline-none">
-      {children}
+    <div ref={box} role="status" tabIndex={-1} className="flex items-start gap-3 border-t-2 border-ink pt-4 focus:outline-none">
+      <Icon name={icon} className="mt-0.5 !size-6 text-blue" />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -66,17 +70,17 @@ export function LawyerVerifyForm({
     return (
       <Result>
         <p>{t("filedPlain")} {standing(phase.standing)}</p>
-        {phase.id ? <p className="mt-2 text-[14px] text-text-secondary">{t("kep.done", { id: phase.id })}</p> : null}
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          {nextHref ? <Link href={nextHref} className={BUTTON}>{t("next")}</Link> : null}
-          {phase.url ? <a href={phase.url} className="mc-link">{t("filedLink")}</a> : null}
+        {phase.id ? <p className="mt-1.5 text-ink-2">{t("kep.done", { id: phase.id })}</p> : null}
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5">
+          {nextHref ? <ButtonLink variant="primary" size="lg" href={nextHref}>{t("next")}</ButtonLink> : null}
+          {phase.url ? <TextLink href={phase.url}>{t("filedLink")}</TextLink> : null}
         </div>
       </Result>
     );
   }
   if (phase.at === "pending") {
     return (
-      <Result>
+      <Result icon="clock">
         <p>{t("kep.pending")}</p>
         <PendingNote mail={phase.mail} number={phase.ref} />
       </Result>
@@ -84,7 +88,7 @@ export function LawyerVerifyForm({
   }
   if (phase.at === "waiting") {
     return (
-      <Result>
+      <Result icon="clock">
         <p>{t("kep.waiting", { ref: phase.ref })}</p>
       </Result>
     );
@@ -92,13 +96,13 @@ export function LawyerVerifyForm({
   if (phase.at === "sign") return <KepStep kep={phase.kep} form={form} />;
   if (phase.at === "card") {
     return (
-      <Result>
+      <Result icon="seal">
         <p>{t("cardGoing")}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <a href={phase.url} className={BUTTON}>{t("cardOpen")}</a>
-          <button type="button" onClick={() => form.back("kep")} className={SECONDARY}>{t("cardToFile")}</button>
-          <button type="button" onClick={() => form.back()} className="mc-link text-[14px]">{t("backToAnswer")}</button>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <ButtonLink variant="primary" size="lg" href={phase.url}>{t("cardOpen")}</ButtonLink>
+          <Button size="lg" onClick={() => form.back("kep")}>{t("cardToFile")}</Button>
         </div>
+        <p className="mt-3"><WordButton onClick={() => form.back()}>{t("backToAnswer")}</WordButton></p>
       </Result>
     );
   }
@@ -110,6 +114,7 @@ export function LawyerVerifyForm({
 /** The whole form, for whoever is not signed in as a lawyer yet. */
 export function VerdictFields({ state, form, finding, card, account }: { state: FormState; form: LawyerForm; finding: string; card: boolean; account?: string }) {
   const t = useTranslations("lawyers");
+  const message = useFieldMessage();
   const { values, errors, who, busy } = state;
   const disputes = values.verdict === "dispute";
   const how = values.how === "kep" || !card ? "kep" : "card";
@@ -122,23 +127,22 @@ export function VerdictFields({ state, form, finding, card, account }: { state: 
         form.submit(e.currentTarget);
       }}
       onChange={(e) => form.edit(e.currentTarget, (e.target as unknown as HTMLInputElement).name)}
-      className="space-y-7"
+      className="grid grid-cols-1 gap-5"
       noValidate
     >
       <FormAlert state={state} form={form} card={card} />
       <input type="hidden" name="finding" value={finding} />
 
-      <fieldset aria-describedby={errors.verdict ? "verdict-err" : undefined} className="ui-field-group" data-invalid={Boolean(errors.verdict)}>
-        <legend className="sr-only">{t("answerTitle")}</legend>
-        <div className="flex flex-wrap gap-2">
+      <fieldset aria-describedby={errors.verdict ? "verdict-err" : undefined} className="min-w-0">
+        <legend className="sr-only">{t("question")}</legend>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
           {LAWYER_VERDICTS.map((v) => (
-            <label key={v} className={choice}>
-              <input id={`verdict-${v}`} type="radio" name="verdict" value={v} defaultChecked={values.verdict === v} required className="accent-[var(--ink)]" />
+            <Radio key={v} box id={`verdict-${v}`} name="verdict" value={v} defaultChecked={values.verdict === v} required aria-invalid={errors.verdict ? true : undefined}>
               {t(`verdict.${v}`)}
-            </label>
+            </Radio>
           ))}
         </div>
-        <FieldError k="verdict" errors={errors} />
+        {errors.verdict ? <FieldError id="verdict-err">{message("verdict", errors.verdict)}</FieldError> : null}
       </fieldset>
 
       {disputes ? (
@@ -150,31 +154,25 @@ export function VerdictFields({ state, form, finding, card, account }: { state: 
       {values.verdict ? <MoreFields key={String(disputes)} values={values} errors={errors} note={!disputes} /> : null}
 
       {who.as === "lawyer" ? (
-        <p className="text-[13px] text-text-secondary">
+        <p className="text-small text-ink-2">
           {t("signedIn", { id: who.id })} {who.verified ? null : t("notVerified")}
         </p>
       ) : values.verdict ? (
-        <fieldset className="space-y-4 border-t border-border pt-6">
+        <fieldset className="grid min-w-0 grid-cols-1 gap-4 border-t border-rule pt-5">
           <legend className="sr-only">{t("identityTitle")}</legend>
           <div>
-            <p className="text-[15px] font-medium">{t("identityTitle")}</p>
-            <p className={hint}>{t("identityLede")}</p>
-            {account ? <p className="mt-1 text-[13px]">{t("joinAccount", { id: account })}</p> : null}
+            <h3 className="text-item">{t("identityTitle")}</h3>
+            <p className="text-small text-ink-2">{t("identityLede")}</p>
+            {account ? <p className="mt-1.5 text-small">{t("joinAccount", { id: account })}</p> : null}
           </div>
           {who.as === "proven" ? <ProvenLine who={who} /> : null}
           {who.as === "new" ? <input type="hidden" name="how" value={how} /> : null}
           {who.as === "new" && card ? (
-            <fieldset>
-              <legend className="text-[14px] font-medium">{t("proofTitle")}</legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <fieldset className="min-w-0">
+              <legend className="mb-1.5 text-small font-semibold">{t("proofTitle")}</legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                 {(["card", "kep"] as const).map((p) => (
-                  <label key={p} className={`${choice} items-start`}>
-                    <input type="radio" name="proof" value={p} defaultChecked={how === p} className="mt-1 accent-[var(--ink)]" />
-                    <span>
-                      {t(`proofs.${p}`)}
-                      <span className="block text-[12.5px] text-text-tertiary">{t(`proofHints.${p}`)}</span>
-                    </span>
-                  </label>
+                  <Radio key={p} box name="proof" value={p} defaultChecked={how === p} hint={t(`proofHints.${p}`)}>{t(`proofs.${p}`)}</Radio>
                 ))}
               </div>
             </fieldset>
@@ -184,14 +182,12 @@ export function VerdictFields({ state, form, finding, card, account }: { state: 
       ) : null}
 
       {values.verdict ? (
-      <div>
-        {who.as === "new" && how === "kep" ? <p className="mb-3 text-[13px] text-text-secondary">{t("kepNext")}</p> : null}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <button type="submit" disabled={busy} className={BUTTON}>
-            {busy ? t("submitting") : who.as !== "new" ? t("submit") : how === "card" ? t("submitCard") : t("submitKep")}
-          </button>
+        <div>
+          <Button type="submit" variant="primary" size="lg" state={busy ? "pending" : "idle"} stateLabel={t("submitting")}>
+            {who.as !== "new" ? t("submit") : how === "card" ? t("submitCard") : t("submitKep")}
+          </Button>
+          {who.as === "new" ? <p className="mt-2 text-small text-ink-2">{t(how === "kep" ? "kepNext" : "cardNext")}</p> : null}
         </div>
-      </div>
       ) : null}
     </form>
   );

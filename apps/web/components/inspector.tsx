@@ -189,7 +189,7 @@ export function FindingPanel({ f, lang }: { f: Finding; lang: Lang }) {
         <DayLink href={`/nahodka/${f.id}`} className="mc-link">
           {t("findingOf")} {f.id}
         </DayLink>
-        <DayLink href={`/pregled?target=${encodeURIComponent(f.id)}`} className="mc-link">
+        <DayLink href={`/za-yuristi/proverka/${f.id}`} className="mc-link">
           {tr("action")}
         </DayLink>
       </div>

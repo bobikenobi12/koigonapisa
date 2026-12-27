@@ -6,12 +6,16 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LawyerDossier } from "@/components/lawyer/dossier";
 import { KepForms } from "@/components/lawyer/kep-forms";
-import { PendingButton } from "@/components/lawyer/once-form";
 import { LawyerVerifyForm } from "@/components/lawyer/verify-form";
 import { ProblemFacts } from "@/components/lawyer/problem-facts";
 import { Progress } from "@/components/lawyer/quick-answer";
-import { Container } from "@/components/marks";
-import { Link } from "@/i18n/navigation";
+import { Card } from "@/components/ui/card";
+import { Words } from "@/components/ui/cite";
+import { Meta, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { TierMark } from "@/components/ui/marks";
+import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
+import { NoJs, TrustBoundary } from "@/components/ui/notice";
 import { automaticActs, getFinding } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { adjudicating } from "@/lib/lawyer";
@@ -26,7 +30,9 @@ import { gatewayOrigin, gatewaySecret } from "@/lib/kep-tls";
 import { readGrant } from "@/lib/kep-grant";
 import { lawyerSecret } from "@/lib/lawyer-crypto";
 import type { Who } from "@/lib/lawyer-form-state";
-import { signOut, submitVerdict } from "../../actions";
+import { trustBoundary } from "@/lib/trust";
+import { citeWords } from "@/lib/ui/cite-words";
+import { submitVerdict } from "../../actions";
 
 // Per request: the form depends on the lawyer's session cookie.
 export const dynamic = "force-dynamic";
@@ -63,78 +69,89 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
   const facts = buildFacts(f);
   const label = `${f.src.label} → ${f.tgt.label}`;
   const chosen = scopeLabel(scope, (a) => t(`areas.${a}`));
+  const tk = await getTranslations("kind");
+  const tb = trustBoundary(f.kind, f.tier, "bg", Boolean(f.proof));
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-text-secondary">
-        <Link href={hrefWith("/za-yuristi", scopeQuery(scope), {})} className="mc-link">{t("back")}</Link>
-        {inScope(f.act, scope, areaOfAct) ? <Progress done={work.done} total={work.total} known={[...answers.keys()].slice(-100)} finding={f.id} scope={chosen} /> : null}
-        <span>{t(automaticActs().has(f.act) ? "automatic" : "curated")}</span>
-      </p>
-
-      <h1 id="problem" tabIndex={-1} className="mt-4 max-w-3xl scroll-mt-20 t-title tracking-tight focus:outline-none">{facts.claim}</h1>
-
-      <div className="mt-6 max-w-5xl">
-        <ProblemFacts facts={facts} />
-      </div>
-
-      {others.length ? (
-        <section aria-labelledby="dissent" className="mt-8 max-w-3xl border-l-2 border-text-primary pl-5">
-          <h2 id="dissent" className="text-[17px] font-medium">{t("dissentTitle")}</h2>
-          <p className="mt-1 text-[14px] text-text-secondary">{t("dissentLede")}</p>
-          <ul className="mt-4 space-y-4 text-[14px]">
-            {others.map((v) => (
-              <li key={v.issue}>
-                <p>
-                  <strong className="font-medium">{t(`verdict.${v.verdict}`)}</strong>
-                  <span className="ml-2 font-mono text-[12px] text-text-tertiary">{v.reviewer}</span>
-                  {v.classification ? <span className="ml-2 text-text-secondary">· {t(`classifications.${v.classification}` as "classifications.other")}</span> : null}
-                </p>
-                {v.note ? <p className="mt-1 whitespace-pre-line text-text-secondary">{v.note}</p> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="answer" className="mt-8 max-w-3xl border-t border-border pt-6">
-        <h2 id="answer" className="mb-4 text-[20px] font-medium tracking-tight">{t("question")}</h2>
-        <LawyerVerifyForm
-          action={submitVerdict}
-          finding={f.id}
-          who={who}
-          nextHref={next[0]?.href}
-          card={card}
-          account={account}
-          quick={{
-            finding: f.id,
-            label,
-            href: problemHref(f.id, scope),
-            upcoming: next,
-            endHref: hrefWith("/za-yuristi", scopeQuery(scope), { gotovo: "1" }),
-            seen: others.length > 0,
-            ...(mine ? { mine: { verdict: mine.verdict, ...(mine.date ? { date: formatDate(mine.date, "bg") } : {}) } } : {}),
-          }}
-        />
-        <KepForms finding={f.id} />
-      </section>
-
-      <details className="mt-10 max-w-3xl border-y border-border">
-        <summary className="flex min-h-11 cursor-pointer items-center t-body font-medium">{t("allTitle")}</summary>
-        <div className="py-4">
-          <p className="mb-6 text-[14px]">
-            <Link href={`/nahodka/${f.id}`} className="mc-link">{t("openFinding")}</Link>
-            <span className="ml-3 font-mono text-[11.5px] text-text-tertiary">{f.id}</span>
-          </p>
-          <LawyerDossier d={buildDossier(f)} />
+    <Wrap className="pb-16">
+      <header className="pt-6 lg:pt-8">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <Breadcrumb items={[{ href: hrefWith("/za-yuristi", scopeQuery(scope), {}), label: t("back") }]} />
+          {inScope(f.act, scope, areaOfAct) ? <Progress done={work.done} total={work.total} known={[...answers.keys()].slice(-100)} finding={f.id} scope={chosen} /> : null}
         </div>
-      </details>
+        <h1 id="problem" tabIndex={-1} className="max-w-[22em] text-display focus:outline-none">
+          <Words short={facts.claim} full={citeWords(facts.claim)} />
+        </h1>
+        <Meta className="mt-3">
+          <TierMark tier={f.tier} />
+          <span>{tk(f.kind)}</span>
+          {automaticActs().has(f.act) ? <span>{t("automatic")}</span> : null}
+        </Meta>
+      </header>
 
-      {session ? (
-        <form action={signOut} className="mt-6 flex flex-wrap items-center gap-3 text-[13px] text-text-secondary">
-          <span>{t("signedIn", { id: session.id })}{who.as === "lawyer" && !who.verified ? ` ${t("notVerified")}` : ""}</span>
-          <PendingButton pending={t("signingOut")} className="mc-link">{t("signOut")}</PendingButton>
-        </form>
-      ) : null}
-    </Container>
+      <div className="mt-6 grid grid-cols-1 gap-x-9 gap-y-8 lg:grid-cols-[minmax(0,2.095fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="grid grid-cols-1 content-start gap-6">
+          <ProblemFacts facts={facts} kind={f.kind} />
+          {others.length ? (
+            <Card>
+              <section aria-labelledby="dissent">
+                <h2 id="dissent" className="text-item">{t("dissentTitle")}</h2>
+                <p className="mt-1 text-ink-2">{t("dissentLede")}</p>
+                <ul className="mt-3 grid grid-cols-1 gap-3">
+                  {others.map((v) => (
+                    <li key={v.issue} className="border-t border-rule pt-3">
+                      <p>
+                        <strong className="font-semibold">{t(`verdict.${v.verdict}`)}</strong>
+                        {v.classification ? <span>. {t(`classifications.${v.classification}` as "classifications.other")}</span> : null}
+                        <span className="ml-2 text-small text-ink-3">{v.reviewer}</span>
+                      </p>
+                      {v.note ? <p className="mt-1 whitespace-pre-line text-ink-2">{v.note}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Card>
+          ) : null}
+        </div>
+
+        <aside className="grid grid-cols-1 content-start gap-6 lg:row-span-2">
+          <section aria-labelledby="answer">
+            <h2 id="answer" className="mb-3 text-title">{t("question")}</h2>
+            <NoJs>{t("nojs")}</NoJs>
+            <LawyerVerifyForm
+              action={submitVerdict}
+              finding={f.id}
+              who={who}
+              nextHref={next[0]?.href}
+              card={card}
+              account={account}
+              quick={{
+                finding: f.id,
+                label,
+                href: problemHref(f.id, scope),
+                upcoming: next,
+                endHref: hrefWith("/za-yuristi", scopeQuery(scope), { gotovo: "1" }),
+                seen: others.length > 0,
+                ...(mine ? { mine: { verdict: mine.verdict, ...(mine.date ? { date: formatDate(mine.date, "bg") } : {}) } } : {}),
+              }}
+            />
+            {who.as === "lawyer" && !who.verified ? <p className="mt-3 text-small text-ink-2">{t("notVerified")}</p> : null}
+            <KepForms finding={f.id} />
+          </section>
+          <TrustBoundary title={t("trust")}>
+            <p>{tb.proves}</p>
+            <p className="mt-1.5">{tb.doesNotProve}</p>
+          </TrustBoundary>
+        </aside>
+
+        <div>
+          <Disclosure summary={t("allTitle")}>
+            <div className="grid grid-cols-1 gap-6 pt-2">
+              <p><TextLink look="action" href={`/nahodka/${f.id}`}>{t("openFinding")}</TextLink></p>
+              <LawyerDossier d={buildDossier(f)} />
+            </div>
+          </Disclosure>
+        </div>
+      </div>
+    </Wrap>
   );
 }

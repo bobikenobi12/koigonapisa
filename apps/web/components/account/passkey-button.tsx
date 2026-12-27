@@ -5,8 +5,11 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { waitMinutes } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
+import { RATE_WINDOW } from "@/lib/account-client";
 import { ceremony, mayHaveChanged, passkeysSupported, type PasskeyKind } from "@/lib/passkey-client";
+import { WaitError } from "./wait-error";
 
 /** What went wrong with a passkey, in `account.errors.<key>`. */
 const ERROR_KEYS = new Set(["unsupported", "cancelled", "expired", "unknown", "not-configured", "limit", "taken", "verification", "offline", "network", "timeout", "create-unsure"]);
@@ -18,11 +21,11 @@ const ERROR_KEYS = new Set(["unsupported", "cancelled", "expired", "unknown", "n
 export function PasskeyButton({ kind, label, onDone, onUnsure, primary = false }: { kind: PasskeyKind; label: string; onDone: () => void; onUnsure?: () => void; primary?: boolean }) {
   const t = useTranslations("account");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ key: string; minutes?: number }>();
+  const [error, setError] = useState<{ key: string; retryAfter?: number }>();
   const running = useRef(false);
 
   // the dialog is drawn only in the browser, so this is known before anyone taps
-  if (!passkeysSupported()) return <p className="text-[13px] text-text-secondary">{t("errors.unsupported")}</p>;
+  if (!passkeysSupported()) return <p className="text-ink-2">{t("errors.unsupported")}</p>;
 
   const run = async () => {
     if (running.current) return;
@@ -33,21 +36,26 @@ export function PasskeyButton({ kind, label, onDone, onUnsure, primary = false }
     running.current = false;
     setBusy(false);
     if (r.ok) return onDone();
-    setError({ key: r.reason, minutes: waitMinutes(r.retryAfter, 10) });
+    setError({ key: r.reason, retryAfter: r.retryAfter });
     if (mayHaveChanged(r.reason)) onUnsure?.();
   };
-  const text = (e: { key: string; minutes?: number }) =>
-    e.key === "rate-limited" ? t("note.rate", { minutes: e.minutes ?? 10 }) : e.key === "signed-out" ? t("note.signedOut") : ERROR_KEYS.has(e.key) ? t(`errors.${e.key}` as "errors.failed") : t("errors.failed");
+  const text = (key: string) => (key === "signed-out" ? t("note.signedOut") : ERROR_KEYS.has(key) ? t(`errors.${key}` as "errors.failed") : t("errors.failed"));
 
   return (
-    <div>
-      <button type="button" disabled={busy} className={`ui-btn ${primary ? "ui-btn--primary" : "ui-btn--secondary"} ui-btn--lg disabled:opacity-50`} onClick={() => void run()}>
-        {busy ? t("waiting") : label}
-      </button>
-      {error ? (
+    <div className="grid grid-cols-1 gap-3">
+      <div>
+        <Button variant={primary ? "primary" : "secondary"} size={primary ? "lg" : "md"} state={busy ? "pending" : "idle"} stateLabel={t("waiting")} onClick={() => void run()} data-testid={busy ? "pending" : `passkey-${kind}`}>
+          {label}
+        </Button>
+      </div>
+      {!error ? null : error.key === "rate-limited" ? (
+        <WaitError seconds={error.retryAfter ?? RATE_WINDOW} />
+      ) : error.key === "cancelled" ? (
         // closing the browser's own dialog is not an error
-        <p role={error.key === "cancelled" ? "status" : "alert"} className="mt-2 text-[13px] text-text-secondary">{text(error)}</p>
-      ) : null}
+        <p role="status" className="text-small text-ink-2">{text(error.key)}</p>
+      ) : (
+        <ErrorState inline reason={error.key === "offline" ? "offline" : "failed"} title={text(error.key)} />
+      )}
     </div>
   );
 }

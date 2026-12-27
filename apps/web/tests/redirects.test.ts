@@ -39,6 +39,17 @@ describe("/labirint is gone (#146): every old link lands on the page that answer
     expect(go("/za-yuristi/vhod")).toBeNull();
     expect(go("/profili")).toBeNull();
   });
+  it("sends the open review form to the lawyers' page (27.12)", () => {
+    expect(go("/pregled")).toBe("/za-yuristi");
+    expect(go("/pregled/", "str=2")).toBe("/za-yuristi");
+    expect(go("/pregled", "target=zki-chl-13a-al-2--r1")).toBe("/za-yuristi/proverka/zki-chl-13a-al-2--r1");
+    expect(go("/pregled", "target=zpp%2Fchl-9")).toBe("/akt/zpp/chl-9");
+    expect(go("/pregled", "target=zpp")).toBe("/akt/zpp");
+    expect(go("/pregled", "akt=zsv")).toBe("/za-yuristi?akt=zsv");
+    expect(go("/pregled", "target=//evil.example")).toBe("/za-yuristi");
+    expect(go("/pregled", "akt=../x")).toBe("/za-yuristi");
+    expect(go("/forum/novi")).toBe("/forum?podredba=novi");
+  });
   it("leaves other paths alone", () => {
     expect(go("/aktove")).toBeNull();
     expect(go("/labirinth")).toBeNull();

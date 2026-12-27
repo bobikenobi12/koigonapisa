@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**53 open.**
+**43 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -22,13 +22,10 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Decree check | 2 |
 | Decree report | 5 |
 | Every page | 1 |
-| Forum | 3 |
 | Home | 5 |
 | Lists: filters | 9 |
 | Problem | 3 |
-| Profile dialog | 4 |
 | Provision | 2 |
-| Review queue | 3 |
 | Search dialog | 5 |
 | Support | 3 |
 
@@ -69,12 +66,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 
 - [ ] `states/navigation.slow`: a link to a slow page shows nothing until it is there
 
-## Forum
-
-- [ ] `accounts/reply.shown`: the new answer is missing for a while after posting: the server action and the page keep separate caches (lib/forum-store.ts)
-- [ ] `accounts/thread.double`: no pending state: a double click posts twice
-- [ ] `accounts/reply.double`: no pending state: a double click posts twice
-
 ## Home
 
 - [ ] `states/search-home.500`: a failed search looks like no results: no message
@@ -101,23 +92,10 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `data/problem-signal-trust`: what Lean proved and what it did not is folded away
 - [ ] `data/problem-proven-trust`: what Lean proved and what it did not is folded away
 
-## Profile dialog
-
-- [ ] `states/account.429`: a failed request looks like „not signed in“
-- [ ] `states/account-sign-in.429`: says whole minutes, not the seconds of Retry-After
-- [ ] `states/account-sign-out.429`: says whole minutes, not the seconds of Retry-After
-- [ ] `nojs/account-note`: the avatar does nothing without JavaScript and does not say so (`nojs-note`)
-
 ## Provision
 
 - [ ] `states/day-malformed.provision`: a day that is not a date silently shows another day (`notice`)
 - [ ] `states/day-impossible.provision`: 31 February silently shows another day (`notice`)
-
-## Review queue
-
-- [ ] `states/review.500`: a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)
-- [ ] `states/review.offline`: a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)
-- [ ] `a11y/review-one`: dt/dd two divs deep in a dl; aria-controls names an element that is not there
 
 ## Search dialog
 

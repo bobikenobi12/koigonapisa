@@ -26,7 +26,7 @@ export async function SiteFooter() {
     });
   const groups = [
     { key: "read", links: pick(["acts", "problems", "committees", "coverage", "corrections"]) },
-    { key: "use", links: [...pick(["check", "lawyers", "review", "data"]), { href: "/danni#api", label: "API" }, { href: "/danni#ai", label: nav("ai") }] },
+    { key: "use", links: [...pick(["check", "lawyers", "data"]), { href: "/danni#api", label: "API" }, { href: "/danni#ai", label: nav("ai") }] },
     { key: "about", links: [...pick(["about", "method", "support", "forum"]), { href: "/za-proekta#kontakt", label: t("contact") }] },
   ];
   // a place nobody sorted is still reachable

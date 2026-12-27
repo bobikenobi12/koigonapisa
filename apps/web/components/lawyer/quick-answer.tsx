@@ -6,14 +6,19 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Kbd } from "@/components/ui/a11y";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
 import { isOnline } from "@/lib/api-client";
 import { LAWYER_VERDICTS, REASONS, parseLawyerForm, type LawyerErrors, type LawyerVerdict } from "@/lib/lawyer";
 import { browserStores, clearDraft, loadDraft, saveDraft, toForm, valuesOf, type LawyerValues } from "@/lib/lawyer-draft";
-import { MoreFields, NoteField, ReasonFields } from "./answer-fields";
-import { BUTTON, SECONDARY, focusOn } from "./form-parts";
+import { KEY_HINT, MoreFields, NoteField, ReasonFields } from "./answer-fields";
+import { focusOn } from "./form-parts";
 import { useOutbox } from "./outbox";
 import { useStanding } from "./standing";
+import { useDock } from "./use-dock";
 
 export interface QuickProps {
   finding: string;
@@ -75,6 +80,7 @@ export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, min
   const since = useRef(0);
   const picking = values.verdict === "dispute";
   const answered = (here || mine) && !again;
+  const dock = useDock(!answered && !picking);
 
   useEffect(() => {
     since.current = Date.now();
@@ -153,13 +159,16 @@ export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, min
   if (answered) {
     const verdict = here?.values.verdict ?? mine!.verdict;
     return (
-      <div className="space-y-4">
-        <p role="status">
-          {here || !mine?.date ? t("mine", { answer: t(`verdict.${verdict}`) }) : t("mineOn", { answer: t(`verdict.${verdict}`), date: mine.date })} {standing(here?.standing)}
+      <div className="grid grid-cols-1 gap-4">
+        <p role="status" className="flex items-start gap-2">
+          <Icon name="check" className="mt-1 text-blue" />
+          <span>
+            {here || !mine?.date ? t("mine", { answer: t(`verdict.${verdict}`) }) : t("mineOn", { answer: t(`verdict.${verdict}`), date: mine.date })} {standing(here?.standing)}
+          </span>
         </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href={next} className={BUTTON}>{t("next")}</Link>
-          <button type="button" onClick={() => setAgain(true)} className={SECONDARY}>{t("change")}</button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ButtonLink variant="primary" size="lg" href={next}>{t("next")}</ButtonLink>
+          <Button size="lg" onClick={() => setAgain(true)}>{t("change")}</Button>
         </div>
       </div>
     );
@@ -183,50 +192,56 @@ export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, min
         setValues(now);
         saveDraft(finding, { values: now }, browserStores());
       }}
-      className="space-y-5"
+      className="grid grid-cols-1 gap-4"
       noValidate
     >
-      <div role="group" aria-labelledby="answer" className="flex flex-wrap gap-2">
+      {/* on a phone the three answers stay under the thumb while the texts are read; `--dock-h` keeps the page clear of them */}
+      <div
+        ref={dock}
+        role="group"
+        aria-labelledby="answer"
+        className={picking ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-bar max-sm:grid-cols-3 max-sm:border-t max-sm:border-ink max-sm:bg-paper max-sm:px-3 max-sm:pt-2.5 max-sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]"}
+      >
         {LAWYER_VERDICTS.map((v, i) => (
-          <button
+          <Button
             key={v}
             id={`verdict-${v}`}
-            type="button"
+            size="lg"
+            variant={(picking ? v === "dispute" : v === "confirm") ? "primary" : "secondary"}
             onClick={() => answer(v)}
             aria-expanded={v === "dispute" ? picking : undefined}
             aria-keyshortcuts={keysOff || picking ? undefined : String(i + 1)}
-            className={v === "confirm" ? BUTTON : "ui-btn ui-btn--secondary ui-btn--lg"}
+            className={picking ? undefined : "max-sm:px-1.5 max-sm:text-small"}
           >
             {t(`verdict.${v}`)}
-            {keysOff || picking ? null : <kbd aria-hidden="true" className="ml-2 font-mono text-[12px] opacity-60">{i + 1}</kbd>}
-          </button>
+            {keysOff || picking ? null : <span className={`ml-2 ${KEY_HINT}`} aria-hidden="true"><Kbd>{i + 1}</Kbd></span>}
+          </Button>
         ))}
       </div>
       {picking ? (
-        <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-4">
           <ReasonFields values={values} errors={errors} keys={!keysOff} />
           <NoteField values={values} errors={errors} asked={values.reason === "other"} />
-          <button type="submit" className={BUTTON}>{t("submit")}</button>
+          <div><Button type="submit" variant="primary" size="lg">{t("submit")}</Button></div>
         </div>
       ) : null}
-      {told ? null : <p className="text-[13px] text-text-secondary">{t("noConflict")}</p>}
+      {told ? null : <p className="text-small text-ink-2">{t("noConflict")}</p>}
       <MoreFields values={values} errors={errors} note={!picking} />
-      <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-rule pt-2">
         {/* fetched ahead, so the next problem is there at the tap */}
-        <Link href={next} prefetch className="mc-link">{t("skip")}</Link>
-        <label className="hidden cursor-pointer items-center gap-2 [@media(hover:hover)]:flex">
-          <input
-            type="checkbox"
+        <Link href={next} prefetch className="inline-flex min-h-11 items-center font-semibold text-blue hover:underline">{t("skip")}</Link>
+        <div className="hidden text-small [@media(hover:hover)_and_(pointer:fine)]:block">
+          <Checkbox
             checked={!keysOff}
             onChange={(e) => {
               setKeysOff(!e.target.checked);
               store("local", KEYS_KEY, !e.target.checked);
             }}
-            className="accent-[var(--ink)]"
-          />
-          {t("keys")}
-        </label>
-      </p>
+          >
+            {t("keys")}
+          </Checkbox>
+        </div>
+      </div>
     </form>
   );
 }
