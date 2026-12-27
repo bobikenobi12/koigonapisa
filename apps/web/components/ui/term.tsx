@@ -17,8 +17,7 @@ export function GlossaryTerm({ id, children }: { id: string; children?: ReactNod
   const term = getTerm(id);
   if (!term) return <>{children}</>;
   const name = plainName(term);
-  // a basis nobody could check against an open source is not cited (lib/glossary: `checked`)
-  const basis = (term.basis ?? []).filter((b) => b.checked !== false);
+  const basis = term.basis ?? [];
   return (
     <Popover trigger={children ?? name} title={name.charAt(0).toLocaleUpperCase("bg") + name.slice(1)}>
       <span className="block">{term.short}</span>

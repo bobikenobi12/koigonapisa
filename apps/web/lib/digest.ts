@@ -117,7 +117,7 @@ export function digestMarkdown(entries: DigestEntry[], lang: Lang, since: string
     );
   }
   out.push(`## ${L ? "Неработещи препратки" : "Broken references"} (${findings.length})`, "");
-  if (findings.length === 0) out.push(L ? "Няма нови неработещи препратки." : "None new.", "");
+  if (findings.length === 0) out.push(L ? "Няма неработещи препратки." : "None new.", "");
   for (const e of findings) out.push(`- **${e.title}** – ${e.summary} ${e.url}`);
   if (signals.length) {
     out.push("", `## ${L ? "За проверка, всеки диапазон веднъж" : "Signals, each range once"} (${signals.length})`, "");
@@ -125,11 +125,11 @@ export function digestMarkdown(entries: DigestEntry[], lang: Lang, since: string
     for (const e of signals) out.push(`- ${e.title} – ${e.url}`);
   }
   out.push("", `## ${L ? "Изменения" : "Amendments"} (${issues.length})`, "");
-  if (issues.length === 0) out.push(L ? "Няма нови изменения." : "None.", "");
+  if (issues.length === 0) out.push(L ? "Няма изменения." : "None.", "");
   for (const e of issues) out.push(`- [${e.title}](${e.url})${e.summary ? ` – ${e.summary}` : ""}`);
   if (findings.length) {
     out.push("", `## ${L ? "За социални мрежи" : "For social posts"}`, "");
-    for (const e of findings) out.push(`> ${e.title}. ${L ? "Проверено машинно и сверено с ДВ" : "Checked with Lean, verified against the ДВ"}: ${e.url}`, "");
+    for (const e of findings) out.push(`> ${e.title}. ${L ? "Проверено машинно" : "Checked with Lean, verified against the ДВ"}: ${e.url}`, "");
   }
   return out.join("\n").trimEnd() + "\n";
 }
