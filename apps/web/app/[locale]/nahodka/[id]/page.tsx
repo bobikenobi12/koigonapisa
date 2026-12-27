@@ -161,7 +161,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
         <ProblemDay finding={{ kind: f.kind, brokenSince: f.brokenSince }} reference={ref ? { live: ref.live } : undefined} target={targetsFor([f])[`${f.tgt.act}/${f.tgt.slug}`]} knownFrom={knownFrom(f.act)} />
         <PageHead
           trail={<Breadcrumb items={[{ href: ACTS_CRUMB[1], label: ACTS_CRUMB[0] }, { href: `/akt/${slug}`, label: actShort }]} />}
-          title={<span className="max-[22.5rem]:text-title"><Words short={<span className="whitespace-normal">{what}</span>} full={sentenceStart(citeWords(what))} /></span>}
+          title={<span className="max-[22.5rem]:text-item"><Words short={<span className="whitespace-normal">{what}</span>} full={sentenceStart(citeWords(what))} /></span>}
           deck={<Words short={<span className="whitespace-normal">{unbroken(why)}</span>} full={citeWords(why)} />}
         >
           <Meta>
