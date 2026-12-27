@@ -364,7 +364,7 @@ a.k-blame:hover b { text-decoration: underline; text-underline-offset: 0.18em; }
 .k-strip__axis { position: relative; height: 2.625rem; padding-top: 0.25rem; margin-left: calc(var(--name) + 0.875rem); font-size: var(--text-tiny); color: var(--ink-3); }
 .k-strip__axis span { position: absolute; white-space: nowrap; }
 /* the day's name begins at its line and moves left only as far as it must to stay inside */
-.k-strip__day { position: absolute; inset: 1.375rem 0 auto; display: flex; }
+.k-strip__day { position: absolute; inset: 1.625rem 0 auto; display: flex; }
 .k-strip__day i { flex: 0 1000 var(--at); }
 .k-strip__day b { flex: 0 1 auto; min-width: 0; color: var(--red); font-weight: 650; line-height: 1.25; }
 @media (max-width: 47.99rem) {

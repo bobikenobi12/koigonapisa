@@ -141,7 +141,7 @@ test("states/navigation.slow: a link to a slow page shows at once that it was pr
   await open(page, "/aktove");
   const path = `/komisii`;
   await fault(page, pageData(path), "slow");
-  await page.locator(`header a[href="${path}"]:visible`).first().click();
+  await hooks.footer(page).locator(`a[href="${path}"]`).click();
   await expect.poll(() => waiting(page), { timeout: 1000, intervals: [50] }).toBe(true);
   await expect(page).toHaveURL(new RegExp(`${path}$`));
   await expect(hooks.pending(page)).toBeHidden();

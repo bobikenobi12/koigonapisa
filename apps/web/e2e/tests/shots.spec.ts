@@ -18,7 +18,7 @@ const MAX_HEIGHT = 8000;
 const asked = (process.env.E2E_SHOTS ?? "").split(/\s+/).filter(Boolean);
 const unknown = asked.filter((a) => !a.startsWith("/") && !ROUTES.some((r) => r.id === a));
 /** „/komisii?str=2“ → „komisii-str-2“ */
-const nameOf = (address: string) => address.replace(/[^\p{L}\d]+/gu, "-").replace(/^-|-$/g, "").slice(0, 80) || "home";
+const nameOf = (address: string) => encodeURI(address).replace(/%[\dA-F]{2}/g, "").replace(/[^a-z\d]+/gi, "-").replace(/^-|-$/g, "").slice(0, 80) || "home";
 
 const pages: { id: string; path: (typeof ROUTES)[number]["path"]; when?: (typeof ROUTES)[number]["when"] }[] = [
   ...ROUTES.filter((r) => !asked.length || asked.includes(r.id)),
