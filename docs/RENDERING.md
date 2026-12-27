@@ -119,8 +119,8 @@ Measured on 27 December 2026 (GitHub Actions runner):
 | twice the acts, building the cache | 760 | 481 328 | 810 MB | 336 MB |
 | twice the acts | 760 | 481 328 | 774 MB | 335 MB |
 
-What grows with the corpus is the catalog; the act cache is full at 128 MB from about 450 acts on.
-If a later export goes over, take the findings' full texts out of `catalog.json` first.
+The act cache is full (128 MB) from about 440 acts on; what grows after that is what is always kept:
+the catalog and the search's dictionary. How much each takes is not measured.
 
 Until 27 December 2026 the workflow was green whatever it measured: a run that died only left a line
 in its table. Seven copies of the export within a 256 MB heap, which this page claimed, had stopped
