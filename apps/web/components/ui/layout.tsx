@@ -35,6 +35,25 @@ export function PageHead({ title, deck, trail, aside, children }: { title: React
   );
 }
 
+/**
+ * The head of a list. The filters stand right under the bar; under them, on one line, the name of the
+ * list, small, how many rows there are (read aloud when it changes), what is chosen and at most one
+ * link. No opening words: what the list needs explained stands under it, in small type.
+ */
+export function ListHead({ title, count, active, aside, children }: { title: ReactNode; count?: ReactNode; /** <ActiveFilters>. */ active?: ReactNode; aside?: ReactNode; /** <FilterBar>, <TabLinks>. */ children?: ReactNode }) {
+  return (
+    <header data-testid="list-head" className="mb-3 grid grid-cols-1 gap-3 pt-4 lg:pt-5">
+      {children}
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <h1 className="text-item">{title}</h1>
+        {count ? <p aria-live="polite" className="text-small text-ink-2">{count}</p> : null}
+        {active}
+        {aside}
+      </div>
+    </header>
+  );
+}
+
 /** A part of a page: a thick line, its name, at most one link to all of it. */
 export function Section({ title, id, action, level = 2, className, children }: { title: ReactNode; id?: string; action?: ReactNode; level?: 2 | 3; className?: string; children: ReactNode }) {
   const H = level === 2 ? "h2" : "h3";

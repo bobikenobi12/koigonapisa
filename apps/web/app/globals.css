@@ -53,7 +53,7 @@
   --veil: #14171c59;
   --float: 0 1px 2px #14171c14, 0 12px 32px #14171c1f;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   /* without JavaScript the system decides; with it, html always has data-theme */
   :root:not([data-theme]) {
     color-scheme: dark;
@@ -81,6 +81,7 @@
     --float: 0 1px 2px #00000066, 0 12px 32px #00000099;
   }
 }
+@media screen {
 [data-theme="dark"] {
   color-scheme: dark;
   --paper: #121417;
@@ -105,6 +106,7 @@
   --map-3: #343a42;
   --veil: #000000aa;
   --float: 0 1px 2px #00000066, 0 12px 32px #00000099;
+}
 }
 
 :root,
@@ -336,6 +338,13 @@
   }
 }
 
+/*
+ * Paper: A4, black on white whatever the theme (the dark tokens above are for a screen only).
+ * geometricPrecision: without it Chrome lays the sheet out with letters of whole pixels, and small
+ * text comes out spaced. What the components do on paper is at the end of components/ui/ui.css.
+ */
+@page { size: A4; margin: 16mm 15mm 18mm; }
 @media print {
-  :root { --paper: #fff; --sheet: #fff; --news: #fff; }
+  :root { --paper: #fff; --sheet: #fff; --news: #fff; --ink: #000; --ink-2: #222; --ink-3: #333; --line: #777; --rule: #aaa; font-size: 13px; text-rendering: geometricPrecision; }
+  body, body * { text-rendering: inherit; }
 }

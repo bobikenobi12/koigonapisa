@@ -3,6 +3,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { Going } from "@/components/ui/going";
 import { places, type Place } from "@/lib/nav";
 import { AccountMenu } from "./account/account-menu";
 import { PaletteButton } from "./command-palette-button";
@@ -60,6 +61,7 @@ export async function SiteHeader() {
           <BarMenu label={t("menu")} primary={primary} rest={rest} />
         </div>
       </div>
+      <Going />
     </header>
   );
 }

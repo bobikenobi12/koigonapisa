@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { CopyButton } from "@/components/ui/copy-button";
+import { CopyButton, PrintButton } from "@/components/ui/copy-button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Field, Input } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/link";
@@ -90,7 +90,7 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
           {(ids) => <Input {...ids} type="text" value={decreeNo} maxLength={80} onChange={(e) => setDecreeNo(e.target.value)} autoComplete="off" spellCheck={false} />}
         </Field>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-          <Button variant="primary" icon="print" disabled={!ready} onClick={() => void document.fonts.ready.then(() => window.print())}>{t("printNow")}</Button>
+          <PrintButton variant="primary" disabled={!ready}>{t("printNow")}</PrintButton>
           <Button icon="download" disabled={!ready} onClick={download}>{t("downloadText")}</Button>
           {rep ? <TextLink look="action" href={`/proveri/np#${rep.fragment}`}>{t("backToCheck")}</TextLink> : null}
           <span className="basis-full text-small text-ink-2">{t("printHint")}</span>

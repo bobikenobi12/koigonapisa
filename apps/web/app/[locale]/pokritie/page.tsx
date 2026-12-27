@@ -5,12 +5,12 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HashToQuery } from "@/components/hash-to-query";
 import { CoverageTable, type CoverageEntry } from "@/components/lists/coverage-table";
-import { AddressNotice, Fields, NameField, ResultLine } from "@/components/lists/list-parts";
+import { AddressNotice, Fields, NameField } from "@/components/lists/list-parts";
 import { ButtonLink } from "@/components/ui/button";
 import { FilterBar } from "@/components/ui/filter-bar";
-import { PageHead, Section, Wrap } from "@/components/ui/layout";
+import { ListHead, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
-import { Pagination, TabLinks } from "@/components/ui/navigation";
+import { ActiveFilters, Pagination, TabLinks } from "@/components/ui/navigation";
 import { EmptyState } from "@/components/ui/states";
 import { actFacts } from "@/lib/act-facets";
 import { actFilterUi } from "@/lib/act-filter-ui";
@@ -85,21 +85,24 @@ export default async function CoveragePage({ params, searchParams }: { params: P
         ]}
         path={localePath(lang, "/pokritie")}
       />
-      <PageHead title={t("title")} deck={t("deck", { shown: num(covered.shown), known: num(covered.known), other: covered.other })} aside={t("asOf", { date: formatDate(index.asOf, lang) })} />
-      <div className="mt-6 mb-3 grid grid-cols-1 gap-4">
+      <ListHead title={t("title")} count={tl("actsCount", { count: entries.length })} active={<ActiveFilters items={ui.chips} clearHref={clearHref} />}>
         <FilterBar action={localePath(lang, "/pokritie")} label={tl("filters")} count={ui.chips.filter((c) => c.key !== "q").length} lead={<NameField value={filter.q} />}>
           <Fields facets={ui.facets} hidden={{ vid, ot: filter.ot === undefined ? undefined : String(filter.ot), do: filter.do === undefined ? undefined : String(filter.do) }} q={filter.q} />
         </FilterBar>
         <TabLinks label={t("scope.label")} current={scope} items={tabs.map((x) => ({ ...x, href: hrefWith("/pokritie", query, { vid: x.key === "vsichki" ? undefined : (x.key as CurationParam) }), label: t(`scope.${x.key}`) }))} />
+      </ListHead>
+      <div className="mb-3 empty:hidden">
         <AddressNotice unknown={unknownParams(raw, { ...ACT_PARAMS, vid: (s) => s === HELD || ACT_PARAMS.vid!(s) })} asked={pageParam(raw)} page={paged.page} />
-        <ResultLine chips={ui.chips} clearHref={clearHref} count={tl("actsCount", { count: entries.length })} />
       </div>
       {entries.length ? (
         <>
           <CoverageTable rows={paged.rows.map((e) => ("act" in e ? { ...e, row: coveredRow(e.act, getConsolidation(e.act.slug)) } : e))} lang={lang} />
           <div className="mt-6 grid grid-cols-1 gap-6">
             <Pagination paged={paged} href={(p) => hrefWith("/pokritie", query, { str: p })} />
-            <p className="max-w-[46em] text-small text-ink-2">{t("completeNote")}</p>
+            <div className="grid max-w-[46em] grid-cols-1 gap-2 text-small text-ink-2">
+              <p>{t("deck", { shown: num(covered.shown), known: num(covered.known), other: covered.other })} {t("asOf", { date: formatDate(index.asOf, lang) })}.</p>
+              <p>{t("completeNote")}</p>
+            </div>
           </div>
         </>
       ) : (

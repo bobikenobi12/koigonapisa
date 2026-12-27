@@ -13,6 +13,7 @@ import { TierMark } from "@/components/ui/marks";
 import { Breadcrumb, Pagination } from "@/components/ui/navigation";
 import { NoJs } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
+import { GlossaryTerm } from "@/components/ui/term";
 import { brokenAge } from "@/lib/broken-age";
 import { committeeMarkdown, filterCommitteeRows, rowsByAct, sinceAtLeast, type CommitteeList } from "@/lib/committee-list";
 import { COMMITTEES } from "@/lib/committees";
@@ -114,7 +115,7 @@ export async function CommitteeSheet({ list, ...view }: CommitteeView & { list: 
         {matched.length ? <Pagination paged={paged} href={(p) => hrefWith("/komisii", query, { str: p })} /> : null}
         <TrustNote findings={matched.map((r) => r.finding)} />
         <p className="max-w-[46em] text-small text-ink-2">
-          {signals ? `${t("signals", { count: signals })} ` : ""}{t("basis", { assembly: about.assembly, date: formatDate(asOf, lang) })}
+          {signals ? `${t("signals", { count: signals })} ` : ""}{t.rich("basis", { assembly: about.assembly, date: formatDate(asOf, lang), term: (c) => <GlossaryTerm id="vodeshta-komisia">{c}</GlossaryTerm> })}
         </p>
       </div>
     </>

@@ -4,7 +4,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import { Keep404 } from "./keep-404";
 import { Button } from "./ui/button";
 import { SearchInput } from "./ui/field";
 import { TextLink } from "./ui/link";
@@ -43,12 +44,18 @@ async function Throw404(): Promise<never> {
  * still makes the status 404 while the boundary's fallback, the page's text, stays in the HTML.
  * It works only for prerendered (ISR) routes: a per-request one has sent its 200 by then.
  * scripts/smoke-api.mjs checks it on the built site.
+ *
+ * `children`: the page's own words instead of the general ones („Този проблем вече го няма“). They
+ * stay when the browser takes the page over (keep-404.tsx).
  */
-export function MissingPage() {
+export function MissingPage({ children }: { children?: ReactNode }) {
+  const words = children ?? <NotFoundView />;
   return (
-    <Suspense fallback={<NotFoundView />}>
-      <Throw404 />
-    </Suspense>
+    <Keep404 page={words}>
+      <Suspense fallback={words}>
+        <Throw404 />
+      </Suspense>
+    </Keep404>
   );
 }
 

@@ -4,12 +4,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActsTable } from "@/components/lists/acts-table";
-import { AddressNotice, Fields, NameField, ResultLine, TrustNote } from "@/components/lists/list-parts";
+import { AddressNotice, Fields, NameField, TrustNote } from "@/components/lists/list-parts";
 import { ButtonLink } from "@/components/ui/button";
 import { FilterBar } from "@/components/ui/filter-bar";
-import { PageHead, Wrap } from "@/components/ui/layout";
+import { ListHead, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
-import { Pagination, TabLinks } from "@/components/ui/navigation";
+import { ActiveFilters, Pagination, TabLinks } from "@/components/ui/navigation";
 import { EmptyState } from "@/components/ui/states";
 import { GlossaryTerm } from "@/components/ui/term";
 import { actFacts } from "@/lib/act-facets";
@@ -75,8 +75,7 @@ export default async function ActsPage({ params, searchParams }: { params: Param
 
   return (
     <Wrap className="pb-16">
-      <PageHead title={t("title")} deck={t.rich("deck", { acts: index.totals.acts, problems: head.defects, term: (c) => <GlossaryTerm id="kuriran-akt">{c}</GlossaryTerm> })} />
-      <div className="mt-6 mb-3 grid grid-cols-1 gap-4">
+      <ListHead title={t("title")} count={tl("actsCount", { count: matched.length })} active={<ActiveFilters items={ui.chips} clearHref={clearHref} />} aside={matched.length ? search : null}>
         <FilterBar action={localePath(lang, "/aktove")} label={tl("filters")} count={ui.chips.filter((c) => c.key !== "q").length} lead={<NameField value={filter.q} />}>
           <Fields
             facets={ui.facets}
@@ -90,11 +89,12 @@ export default async function ActsPage({ params, searchParams }: { params: Param
           current={scope}
           items={Object.keys(SCOPES).map((k) => ({ key: k, href: hrefWith("/aktove", query, { vid: scopeQ(k) }), label: t(`scope.${k}`), count: SCOPES[k]!.reduce((n, v) => n + inScope[v], 0) }))}
         />
+      </ListHead>
+      <div className="mb-3 grid grid-cols-1 gap-3 empty:hidden">
         <AddressNotice unknown={unknownParams(raw, { ...ACT_PARAMS, podredba: (s) => (known as string[]).includes(s), red: (s) => s === "asc" || s === "desc" })} asked={pageParam(raw)} page={paged.page} />
         {scope === "kurirani" ? null : (
           <p className="max-w-[46em] text-small text-ink-2">{t.rich("automaticNote", { term: (c) => <GlossaryTerm id="avtomatichen-akt">{c}</GlossaryTerm> })}</p>
         )}
-        <ResultLine chips={ui.chips} clearHref={clearHref} count={tl("actsCount", { count: matched.length })} extra={matched.length ? search : null} />
       </div>
       {matched.length ? (
         <>
@@ -108,7 +108,10 @@ export default async function ActsPage({ params, searchParams }: { params: Param
           />
           <div className="mt-6 grid grid-cols-1 gap-6">
             <Pagination paged={paged} href={(p) => hrefWith("/aktove", query, { str: p })} />
-            <TrustNote findings={matched.flatMap((a) => getActLight(a.slug)?.findings ?? [])} />
+            <div className="grid grid-cols-1 gap-2">
+              <p className="max-w-[46em] text-small text-ink-2">{t.rich("deck", { acts: index.totals.acts, problems: head.defects, term: (c) => <GlossaryTerm id="kuriran-akt">{c}</GlossaryTerm> })}</p>
+              <TrustNote findings={matched.flatMap((a) => getActLight(a.slug)?.findings ?? [])} />
+            </div>
           </div>
         </>
       ) : (

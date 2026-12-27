@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { unstable_cache } from "next/cache";
 import { SITE_URL } from "./format";
 
 /**
@@ -68,6 +69,26 @@ export const githubSponsors = () => process.env.SUPPORT_GITHUB_SPONSORS === "1";
 
 /** Whether /podkrepa exists: at least one way to give is configured. */
 export const supportEnabled = () => cardEnabled() || githubSponsors();
+
+/** How long a page written by the build may stand before the running server writes it again. */
+const AFTER_BUILD = 60;
+
+/** Seconds until SUPPORT_STRIPE_FROM, while the keys are there and the day is not; at most an hour, for the change of the clock. */
+function untilOpen(now: Date): number | undefined {
+  return stripeKeys() && !stripeOpen(now) ? 3600 : undefined;
+}
+
+/**
+ * Called by the footer, which is on every page, so that „Подкрепа“ is decided in one place for all.
+ * The switches belong to the running server and the build does not know them (one image serves staging
+ * and production): a page written by the build is written once more by the server on its first visits,
+ * and then kept like any other. So is a page written before the day the form opens. A cached value with
+ * an age gives the page that age (Next.js has no other way to say it from a component).
+ */
+export async function supportInFooter(now: Date = new Date()): Promise<void> {
+  const age = process.env.NEXT_PHASE === "phase-production-build" ? AFTER_BUILD : untilOpen(now);
+  if (age) await unstable_cache(async () => age, ["support-in-footer", String(age)], { revalidate: age })();
+}
 
 /** Only the site's own pages may start a payment: the Origin is this host (or SITE_URL's). */
 export function sameOrigin(req: Request): boolean {

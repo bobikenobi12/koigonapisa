@@ -16,9 +16,6 @@ import { staticPageMeta } from "@/lib/meta";
 import { supportEnabled } from "@/lib/support";
 import { num } from "@/lib/ui/num";
 
-/** Donations are switched at run time (lib/support.ts): the page is drawn again within the hour. */
-export const revalidate = 3600;
-
 /** Public addresses; Cloudflare Email Routing forwards them to the maintainer (docs/ACCOUNTS.md „Mail“). */
 const CONTACTS = [
   ["contactGeneral", "inquiry@koigonapisa.bg"],

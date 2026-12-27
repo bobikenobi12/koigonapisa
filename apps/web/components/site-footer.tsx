@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { REPO_URL } from "@/lib/format";
 import { places } from "@/lib/nav";
+import { supportInFooter } from "@/lib/support";
 import { TextLink } from "./ui/link";
 
 /**
@@ -13,6 +14,7 @@ import { TextLink } from "./ui/link";
  * bar in three groups, the licence, and who made it: the maker, then the partner's lockup.
  */
 export async function SiteFooter() {
+  await supportInFooter();
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");
   const m = await getTranslations("meta");

@@ -25,9 +25,6 @@ import { plainFinding } from "@/lib/plain";
 import { LIMITS } from "@/lib/rate-limit";
 import { num } from "@/lib/ui/num";
 
-/** Written again once an hour: the footer names /podkrepa only where the running server has it switched on, which the build does not know. */
-export const revalidate = 3600;
-
 export function generateMetadata(): Metadata {
   return staticPageMeta("danni");
 }

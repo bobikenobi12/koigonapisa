@@ -26,7 +26,6 @@ export const GAPS: Record<string, Gap> = {
   "accounts/reply.shown": { page: "Forum", reason: "the new answer is missing for a while after posting: the server action and the page keep separate caches (lib/forum-store.ts)" },
   "accounts/thread.double": { page: "Forum", reason: "no pending state: a double click posts twice" },
   "accounts/reply.double": { page: "Forum", reason: "no pending state: a double click posts twice" },
-  "states/navigation.slow": { page: "Every page", reason: "a link to a slow page shows nothing until it is there" },
   "data/problem-probable-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "data/problem-signal-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },
   "data/problem-proven-trust": { page: "Problem", reason: "what Lean proved and what it did not is folded away" },

@@ -11,12 +11,11 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**17 open.**
+**16 open.**
 
 | Page or part | Open |
 | --- | --- |
 | Act | 3 |
-| Every page | 1 |
 | Forum | 3 |
 | Problem | 3 |
 | Profile dialog | 4 |
@@ -27,10 +26,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/day-malformed.act`: a day that is not a date silently shows another day (`notice`)
 - [ ] `states/day-impossible.act`: 31 February silently shows another day (`notice`)
 - [ ] `nojs/act-day`: the day control needs JavaScript: no form with `den`
-
-## Every page
-
-- [ ] `states/navigation.slow`: a link to a slow page shows nothing until it is there
 
 ## Forum
 

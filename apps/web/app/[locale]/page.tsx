@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const head = indexHeadline(index);
   return {
     ...pageMeta({ title: m("tagline"), description: t("description", { defects: head.defects, acts: index.totals.acts }), path: "/" }),
-    title: { absolute: `${m("title")} · ${m("tagline")}` },
+    title: { absolute: m("title") },
   };
 }
 

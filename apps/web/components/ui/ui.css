@@ -487,6 +487,11 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
 .k-brand .k-mark { position: relative; top: 0.15em; }
 @media (max-width: 22.49rem) { .k-bar-top .k-mark { display: none; } }
 .k-bar-top { position: sticky; top: 0; z-index: var(--z-header); background: var(--paper); border-bottom: 1px solid var(--ink); }
+/* another page is on its way (going.tsx): over the bar's line, so nothing moves */
+.k-going { position: absolute; inset: auto 0 -2px; height: 3px; background: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .k-going { background: linear-gradient(90deg, transparent, var(--ink), transparent) 0 0 / 40% 100% no-repeat; animation: k-bar 1.2s linear infinite; }
+}
 .k-bar-top__in { display: flex; align-items: center; gap: 0.25rem; height: calc(var(--bar-h) - 1px); }
 .k-nav { display: flex; gap: 0.25rem; margin-inline: 1.25rem auto; }
 .k-nav a { position: relative; padding: 0.625rem 0.75rem; font-weight: 550; text-decoration: none; white-space: nowrap; }
@@ -534,5 +539,11 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
 .ah-mark__dot { flex: none; width: calc(var(--mark-s) * 5.8 / 32); height: calc(var(--mark-s) * 5.8 / 32); margin: 0 calc(var(--mark-s) * 0.3); border-radius: 50%; background: currentColor; }
 
 @media print {
-  .k-bar-top, .k-foot, .k-toasts, .k-pages, .k-insp { display: none; }
+  .k-bar-top, .k-foot, .k-toasts, .k-pages, .k-insp, .k-going, .k-btn, .k-icon-btn, main form { display: none; }
+  .wrap { max-width: none; padding-inline: 0; }
+  h1 { font-size: 1.625rem; }
+  h1, h2, h3, .k-sec__head { break-after: avoid; }
+  .k-table { width: 100%; }
+  .k-table thead { display: table-header-group; }
+  .k-table tr, .k-rows > li, .k-card, .k-note { break-inside: avoid; }
 }
