@@ -40,6 +40,7 @@ export default defineConfig({
     { name: "nojs", use: { ...desktop, javaScriptEnabled: false }, testMatch: [/nojs\.spec/] },
     { name: "visual", use: desktop, testMatch: [/visual\.spec/], retries: 0 },
     // preview.yml, never part of the suite
-    { name: "shots", use: desktop, testMatch: [/shots\.spec/], retries: 1 },
+    // The browser itself in Bulgarian: `locale` alone leaves a date field as MM/DD/YYYY.
+    { name: "shots", use: { ...desktop, launchOptions: { args: ["--lang=bg-BG"], env: { ...process.env, LANGUAGE: "bg", LANG: "bg_BG.UTF-8" } } }, testMatch: [/shots\.spec/], retries: 1 },
   ],
 });

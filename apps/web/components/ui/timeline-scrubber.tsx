@@ -80,8 +80,8 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown, title, a
   const first = Math.round(ms(axis) / DAY);
   const end = Math.round(ms(asOf) / DAY);
   const since = axis < from ? Math.min(66, place(from, axis, asOf)) : undefined;
-  // the years under „от 23.12.2021“ give way to it
-  const years = axisYears(axis, asOf, 8).filter((y) => since === undefined || y.at < since - 6 || y.at > since + 28);
+  // the last year stands at the end by itself; the years under „от 23.12.2021“ give way to it
+  const years = axisYears(axis, asOf, 8).filter((y) => y.year < Number(asOf.slice(0, 4)) && (since === undefined || y.at < since - 6 || y.at > since + 36));
 
   return (
     <div className="k-time" aria-busy={pending || aim !== undefined || undefined}>
