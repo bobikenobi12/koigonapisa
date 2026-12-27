@@ -26,6 +26,7 @@ def test_a_ruling_that_names_the_law_by_its_abbreviation() -> None:
     assert _named_short(RULING, "Закон за дипломатическата служба", other) is None
     (op,) = ks_ops(RULING, ["Закона за държавната собственост", "ЗДС"])
     assert op.kind == "repeal" and op.note == "ks-voided"
+    assert (op.targets[0][0].n, op.targets[0][0].zone) == (6, "pzr")
     b = pre.Block(0, 0, 2, "Решение № 7 от 10 април 2001 г.", True, kind="ks")
     assert pre.amends(b, RULING, {"здс (обн., дв, бр. 44 от 1996"})
     assert not pre.amends(b, RULING, {"здс (обн., дв, бр. 78 от 2007"})

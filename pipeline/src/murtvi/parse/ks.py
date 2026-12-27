@@ -299,10 +299,21 @@ def _added_to_ours(what: str, names: list[str], k: int) -> list[AmendOp]:
     return out
 
 
+_ZONES = {
+    "ПЗР": "преходните и заключителните разпоредби",
+    "ДР": "допълнителните разпоредби",
+    "ЗР": "заключителните разпоредби",
+}
+_ZONE_SHORT_RE = re.compile(r"(§\s*\d+[а-я]?(?:,\s*(?:ал|т)\.\s*\d+)*)\s+(?:от\s+)?(ПЗР|ДР|ЗР)\b")
+
+
 def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
     """Ops (``repeal`` with note ``ks-voided``, or ``unparsed``) that the ruling in
     ``lines`` imposes on the act called by any of ``names`` (genitive forms)."""
     text = _one_by_one(normalize_inline(" ".join(lines)))
+    # „§ 6 ПЗР на ЗДС“ (КС Решение № 7/2001, ДВ бр. 38/2001): the zone in full, as the citation
+    # reader knows it
+    text = _ZONE_SHORT_RE.sub(lambda z: f"{z[1]} от {_ZONES[z[2]]}", text)
     m = _OPERATIVE_RE.search(text)
     if m is None:
         return []
