@@ -16,7 +16,7 @@
  * - `docs.bin`: the documents ({@link SearchDoc}) as UTF-8 JSON, back to back;
  * - `offsets.bin`: float64 byte offsets into docs.bin, one per document plus the end;
  * - `meta.bin`: per document its parent and article (int32), references to it (uint16) and flags
- *   (uint8), one column after the other; `meta.json`: articles by slug, references per act (lib/search-meta.ts);
+ *   (uint8), one column after the other; `meta.json`: articles by slug, references and the first day of a text per act (lib/search-meta.ts);
  * - `units/<act>.json`: the act's searchable units in document order, `[slug, label, heading?]`.
  *
  * Same documents, ids, weights and ranking as the in-memory {@link searchIndex}.
@@ -139,7 +139,7 @@ export class SearchIndexWriter {
       })(this.dir, this.firsts),
     );
     writeFileSync(file(this.dir, "meta.bin"), Buffer.concat([m.parent, m.root, m.cites, m.flags].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
-    writeFileSync(file(this.dir, "meta.json"), JSON.stringify({ articles: m.articles, actCites: m.actCites }));
+    writeFileSync(file(this.dir, "meta.json"), JSON.stringify({ articles: m.articles, actCites: m.actCites, since: m.since }));
     const off = Float64Array.from(this.offsets);
     writeFileSync(file(this.dir, "offsets.bin"), Buffer.from(off.buffer, off.byteOffset, off.byteLength));
   }
@@ -179,7 +179,7 @@ export function openSearchIndex(dir: string, acts: ActEntry[]): SearchIndex {
     root: new Int32Array(cols, 4 * n, n),
     cites: new Uint16Array(cols, 8 * n, n),
     flags: new Uint8Array(cols, 10 * n, n),
-    ...(JSON.parse(readFileSync(file(dir, "meta.json"), "utf8")) as Pick<SearchMeta, "articles" | "actCites">),
+    ...(JSON.parse(readFileSync(file(dir, "meta.json"), "utf8")) as Pick<SearchMeta, "articles" | "actCites" | "since">),
   };
   const postingsFd = openSync(file(dir, "postings.bin"), "r");
   const docsFd = openSync(file(dir, "docs.bin"), "r");
