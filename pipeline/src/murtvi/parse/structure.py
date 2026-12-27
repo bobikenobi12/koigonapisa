@@ -907,6 +907,10 @@ _ANNEX_TO_RE = re.compile(
 )
 
 
+#: a heading and the list that runs on after it
+_HEAD_AND_LIST_RE = re.compile(r"(.{3,150}?)\s+(1\.\s.*)$", re.S)
+
+
 def _annex_heading(rest: str) -> tuple[str | None, str]:
     """An annex's heading and the words the page runs into it: a scan's cut may put the
     whole annex on the line of its title (ДВ бр. 77/2002, ЗБР, приложения № 1 and 5), which
@@ -1024,7 +1028,13 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
             while heads and seg_rank(heads[-1].path[-1]) >= seg_rank(seg):
                 heads.pop()
             u = add(seg, heads[-1] if heads else root, "", k)
-            u.heading = bare_title(title) or None
+            name = bare_title(title)
+            if len(name) > 250 and (mt := _HEAD_AND_LIST_RE.match(name)) is not None:
+                # „I. РЕЗЕРВАТИ 1. Силкосия с. Кости 389,6 …“, the list on the heading's line
+                # (ДВ бр. 28/2000, § 14 on ЗЗТ, приложение № 2)
+                name = mt[1]
+                u.text_lines.append(mt[2])
+            u.heading = name or None
             heads.append(u)
             item = letter = sub = lead = None
         elif (
