@@ -26,10 +26,13 @@ const ORDINALS = ["първ", "втор", "трет", "четвърт", "пет"
 /**
  * Spelling a search box gets that the strict parser does not read: „чл189з“, „ал2“, „пар. 5“,
  * „чл.45ззд“, „чл. 45 (1)“, „алинея първа“, „343 „б““, „З.А.Н.Н.“, „ал. 1 на чл. 45“,
- * „чл. 110-112“, „чл. 49 във вр. с чл. 45“.
+ * „чл. 110-112“, „чл. 49 във вр. с чл. 45“, „чл. 45 и сл.“, „т. 1 и 3“, „78/3 ГПК“, „пр. 1“.
  */
 function tidy(q: string): string {
   return ` ${q} `
+    // „280/1/3 ГПК“, „чл. 78/3“: article, paragraph, point. Not an issue or a year („55/2026“).
+    .replace(/(?<=\s)((?:чл\.?|член)?\s*\d{1,3}[а-я]?)\/(\d{1,2})(?:\/(\d{1,2}))?(?=[\s,])/iu, (_, a: string, p: string, i?: string) => `${a}, ал. ${p}${i ? `, т. ${i}` : ""}`)
+    .replace(/\s+и\s+сл(?:\.|ед(?:в\.|ващ[а-я]*))?(?=[\s,])/giu, " ")
     .replace(/[“”"„«»]/g, (c) => (c === "„" ? "„" : "“"))
     // „З.А.Н.Н.“
     .replace(/(?<=\s)(?:[а-я]\.){2,}(?:[а-я](?![а-я]))?/giu, (m) => m.replace(/\./g, ""))
@@ -43,14 +46,16 @@ function tidy(q: string): string {
     .replace(/([\s,])(?:параграф|парагр\.?|пар\.?)\s*(?=\d)/giu, "$1§ ")
     .replace(/([\s,])(чл|ал|т|б)\.?\s*(?=\d|[„“][а-я])/giu, (_, sp: string, w: string) => `${sp}${w.toLowerCase()}. `)
     .replace(/([\s,])(член|алинея|точка|буква)\s+/giu, (_, sp: string, w: string) => `${sp}${w.toLowerCase()} `)
-    .replace(/(алинея|ал\.|точка|т\.)\s+([а-я]+?)(?:а|и|о)(?=[\s,])/giu, (m, w: string, o: string) => {
+    .replace(/(алинея|ал\.|точка|т\.)\s+([а-я]+?)(?:а|я|и|о)(?=[\s,])/giu, (m, w: string, o: string) => {
       const n = ORDINALS.indexOf(o.toLowerCase()) + 1;
       return n ? `${w} ${n}` : m;
     })
     // „чл. 343 „б““, „чл. 343 б НК“; a lone „в“, „и“, „с“, „о“, „у“ is a word of its own
     .replace(/((?:чл\.|член|§|\s)\s*\d+)\s*[„“]([а-я])[“”]/giu, "$1$2")
     .replace(/((?:чл\.|член|§)\s*\d+)\s+([абгдежзйклмнпрт])(?=[\s,])/giu, "$1$2")
-    .replace(/,?\s*(?:изречение|изр\.?|предложение|предл\.?)\s+(?:\d+|[а-я]+(?:о|а))(?=[\s,])/giu, " ")
+    .replace(/,?\s*(?:изречение|изр\.?|предложение|предл\.?|пр\.(?=\s*(?:\d|първ|втор|трет|четв|посл)))\s*(?:\d+|(?:първ|втор|трет|четвърт|пет|шест|послед)[а-я]*)(?=[\s,])/giu, " ")
+    // the first of „т. 1 и 3“, „т. 1, 2 и т. 3“, „ал. 1 – 3“
+    .replace(/((ал|т)\.\s*\d+[а-я]?)(?:\s*(?:,|и|или|до|[-–—])\s*(?:\2\.\s*)?\d+[а-я]?(?![\dа-я.]))+/giu, "$1")
     // only the first of „чл. 49 във вр. с чл. 45“, „чл. 110-112“, „чл. 110 и 111“
     .replace(/\s*,?\s*(?:във\s+)?(?:вр(?:ъзка)?\.?)\s*(?:с|със)?\s+(?:чл\.|член|§|ал\.)\s*\d+[а-я]?(?:\s*,?\s*(?:ал|т)\.\s*\d+)*/giu, " ")
     .replace(/((?:чл\.|член|§)\s*\d+[а-я]?)\s*(?:[-–—]|и|до)\s*(?:чл\.|член|§)?\s*\d+[а-я]?(?![\d.])/giu, "$1")
@@ -104,6 +109,11 @@ function actPart(rest: string, acts: readonly ActEntry[]): { zone?: Seg["zone"];
 
 /** The structural path at the start of `s`, a bare number read as an article („189з“ → чл. 189з). */
 function pathAt(s: string): { path: Seg[]; rest: string } | null {
+  // An amount, not an article: „1,2 на хиляда“, „20 на сто“, „14 дни“.
+  if (/^\d[\d\s,.]*(?:на\s+(?:сто|хиляда)|лв|лев|евро|дни|дневен|дневна|месец|годин|час|км)(?![\d])/iu.test(s)) return null;
+  // „78 3 ГПК“: the paragraph and the point without their words.
+  const plain = /^((?:чл\.\s*)?\d{1,3}[а-я]?)\s+(\d{1,2})(?:\s+(\d{1,2}))?(?=\s|$)/iu.exec(s);
+  if (plain) s = `${plain[1]}, ал. ${plain[2]}${plain[3] ? `, т. ${plain[3]}` : ""}${s.slice(plain[0].length)}`;
   const strict = parsePathPrefix(s);
   if (strict) return { ...strict, path: inOrder(strict.path) };
   const bare = /^(\d+[а-я]?(?:\d+)?)(?![\d])(?=[\s,]|$)/iu.exec(s);
@@ -152,8 +162,11 @@ function cited(q: string, acts: readonly ActEntry[]): LooseCitation | null {
   // Path first: „чл. 189з ЗДвП“, „189з здвп“, „§ 5 ПЗР ЗППЦК“.
   const first = pathAt(q);
   if (first) {
-    const { zone, act } = actPart(first.rest, acts);
-    if (act) return { act, path: withZone(first.path, zone) };
+    // „чл. 417 ГПК т. 3“: the rest of the path after the act.
+    const more = /[\s,]+((?:ал|т|б)\.\s*[„“]?[\dа-я]+.*)$/iu.exec(first.rest);
+    const tail = more && more.index > 0 ? parsePathPrefix(`чл. 1, ${more[1]!}`) : null;
+    const { zone, act } = actPart(tail ? first.rest.slice(0, more!.index) : first.rest, acts);
+    if (act) return { act, path: withZone(tail ? [...first.path, ...tail.path.slice(1)] : first.path, zone) };
   }
 
   // Act first: „ЗДвП 189з ал. 2“, „здвп чл 189з“, „ЗППЦК § 5 ПЗР“, „Закон за … чл. 5“.

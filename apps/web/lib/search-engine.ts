@@ -21,7 +21,7 @@
  */
 
 import type { DvIssue, Finding } from "@murtvi/schema";
-import { matchActs, type ActEntry } from "./search-acts";
+import { matchActs, resolveAct, type ActEntry } from "./search-acts";
 import { AMENDING, parseBarePath } from "./search-cite";
 import { pathSlug } from "./legal/path";
 import { citationJump, search, stem, terms, type SearchHit, type SearchIndex, type SearchJump, type SearchResult } from "./search";
@@ -82,6 +82,11 @@ export interface EngineResult {
   understood?: string;
   /** `understood` is the query with another keyboard layout on. */
   layout?: true;
+  /**
+   * With a day and words to search: the acts among the matches whose texts here start after it, with
+   * the day they start. Nothing can be said of them on the day asked for.
+   */
+  later?: { act: string; short: string; from: string }[];
   /** The day the query names („към 2015“): open the jump and the acts on it (`?den=`). */
   day?: string;
   issue?: EngineIssue;
@@ -100,6 +105,11 @@ export interface EngineResult {
   inActs?: { act: string; short: string; count: number }[];
   /** The law's words also searched for an everyday one. */
   also?: string[];
+  /**
+   * The best hits found only by the words of `also`, when the first of `hits` all say what was
+   * typed: „Търсихме и „трудово възнаграждение““. They are further down in `hits` too.
+   */
+  alsoHits?: (SearchHit & { problems?: number })[];
   partial?: boolean;
   suggestion?: string;
   /** What the query clearly names, so Enter can go straight there: the cited provision or the act. */
@@ -121,6 +131,8 @@ export interface EngineOptions {
   live?: boolean;
   /** Hits only in articles with a problem in them or pointing at them. */
   problems?: boolean;
+  /** Search the texts in force on this day (ISO), as „към 1.7.2015“ in the query does. */
+  day?: string;
 }
 
 export interface EngineContext {
@@ -288,11 +300,15 @@ function relayout(index: SearchIndex, q: string, prefix: boolean): string | unde
   return best[1] >= 0.85 && best[1] - now >= 0.4 && (q.trim().length > 3 || citationJump(index, best[0]) || matchActs(index.acts, best[0], 1)[0]?.by === "short") ? best[0] : undefined;
 }
 
+const nameKey = (title: string) => terms(title).join(" ");
+
 /** Acts asked for by name or abbreviation that the corpus does not have. */
 function outsideOf(ctx: EngineContext, q: string): EngineOutside[] {
   const text = ` ${fold(/[a-z]/i.test(q) ? toCyrillic(q) : q).replace(/[^\p{L}\d]+/gu, " ").trim()} `;
   const out: EngineOutside[] = [];
-  for (const o of OUTSIDE) if ([o.short, o.title, ...o.names].some((n) => text.includes(` ${fold(n).replace(/[^\p{L}\d]+/gu, " ")} `))) out.push({ short: o.short, title: o.title, reason: "not-covered" });
+  const have = new Set(ctx.index.acts.map((a) => nameKey(a.title)));
+  // An act added to the corpus since is no longer outside it.
+  for (const o of OUTSIDE) if (!have.has(nameKey(o.title)) && ([o.short, o.title, ...o.names].some((n) => text.includes(` ${fold(n).replace(/[^\p{L}\d]+/gu, " ")} `)))) out.push({ short: o.short, title: o.title, reason: "not-covered" });
   const asked = terms(text);
   for (const h of ctx.heldBack?.() ?? []) {
     const name = terms(h.title).filter((w) => w.length > 2);
@@ -301,7 +317,14 @@ function outsideOf(ctx: EngineContext, q: string): EngineOutside[] {
   return out;
 }
 
-/** An act's abbreviation as the first or last word, with words around it: „ЗДвП глоба“. */
+const ACT_WORD = /(?<!\p{L})(?:закон|кодекс|конституци|правилник|наредб)/iu;
+/** „давност от“, „глоба в“ before the act's name: the preposition goes with the name. */
+const bareEnd = (s: string) => s.replace(/[\s,]+(?:в|във|от|на|по|съгласно|според)\s*$/iu, "");
+
+/**
+ * An act named at the start or the end with words around it: by its abbreviation („ЗДвП глоба“,
+ * „давност в ЗЗД“) or in full („неустойка Търговски закон“, „отпуск от Кодекса на труда“).
+ */
 function scoped(acts: readonly ActEntry[], q: string): { act: ActEntry; rest: string } | undefined {
   const words = q.trim().split(/\s+/);
   if (words.length < 2) return undefined;
@@ -310,8 +333,18 @@ function scoped(acts: readonly ActEntry[], q: string): { act: ActEntry; rest: st
     [words.at(-1)!, words.slice(0, -1).join(" ")],
   ] as const) {
     const m = matchActs(acts, word, 1)[0];
-    if (m && (m.by === "short" || m.by === "slug") && /\p{L}{2}/u.test(rest)) return { act: m.act, rest };
+    if (m && (m.by === "short" || m.by === "slug") && /\p{L}{2}/u.test(rest)) return { act: m.act, rest: bareEnd(rest) };
   }
+  if (ACT_WORD.test(q) && !resolveAct(acts, q))
+    for (let k = Math.min(words.length - 1, 12); k >= 2; k--)
+      for (const [name, rest] of [
+        [words.slice(-k).join(" "), words.slice(0, -k).join(" ")],
+        [words.slice(0, k).join(" "), words.slice(k).join(" ")],
+      ] as const) {
+        if (!ACT_WORD.test(name) || ACT_WORD.test(rest) || !/\p{L}{3}/u.test(rest) || /^(?:за|на|в|от|и)$/iu.test(name.split(" ").at(-1)!)) continue;
+        const act = resolveAct(acts, name);
+        if (act) return { act, rest: bareEnd(rest) };
+      }
   return undefined;
 }
 
@@ -385,12 +418,18 @@ export function searchAll(ctx: EngineContext, query: string, opts: EngineOptions
   }
 
   // A day: kept only when the rest names a provision or an act.
-  const dated = takeDay(q);
+  const dated = opts.day ? undefined : takeDay(q);
+  let day = opts.day;
+  if (day) out.day = day;
   if (dated?.rest) {
     const m = matchActs(index.acts, dated.rest, 1)[0];
     if (citationJump(index, dated.rest) || (m && (m.by === "short" || m.by === "slug" || (dated.explicit && m.score >= 60)))) {
       q = dated.rest;
       out.day = dated.day;
+    } else if (dated.asOf && /\p{L}{3}/u.test(dated.rest)) {
+      // „погасителна давност към 1.1.2015“: the texts of that day.
+      q = dated.rest;
+      day = out.day = dated.day;
     }
   }
 
@@ -414,7 +453,7 @@ export function searchAll(ctx: EngineContext, query: string, opts: EngineOptions
           ...(opts.problems ? { articles: { name: "problems", ids: articlesWithProblems(index, ctx.findings()) } } : {}),
         }
       : undefined;
-  const text = { prefix, ...(filter ? { filter } : {}), ...(opts.group ? { group: opts.group } : {}) };
+  const text = { prefix, ...(filter ? { filter } : {}), ...(opts.group ? { group: opts.group } : {}), ...(day ?? out.day ? { day: (day ?? out.day)! } : {}) };
 
   let jump = citationJump(index, q);
   // „чл. 79 ЗС“: not the act of the corpus that happens to have the same letters.
@@ -431,16 +470,19 @@ export function searchAll(ctx: EngineContext, query: string, opts: EngineOptions
     else if (scope) r = search(index, q, limit, offset, text);
   }
   const problems = problemsOf(ctx.findings());
-  out.hits = r.hits.map((h) => {
+  const counted = (h: SearchHit) => {
     const n = problems.get(articleKey(h.act, h.slug));
     return n ? { ...h, problems: n } : h;
-  });
+  };
+  out.hits = r.hits.map(counted);
+  if (r.alsoHits) out.alsoHits = r.alsoHits.map(counted);
   out.total = r.total;
   if (r.inActs.length) out.inActs = r.inActs;
   if (jump) out.jump = jump;
   if (r.understood && !out.understood) out.understood = r.understood;
   if (r.partial) out.partial = true;
   if (r.also?.length) out.also = r.also;
+  if (r.later?.length) out.later = r.later;
   if (!first) return out;
 
   const acts = jump || bare.length ? [] : amended ? [amended] : matchActs(index.acts, q, few);

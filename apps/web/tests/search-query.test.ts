@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { pathSlug } from "@/lib/legal/path";
 import { parseBarePath, parseLooseCitation } from "@/lib/search-cite";
-import { cleanQuery, layoutReadings, siteLink, takeDay, takeIssue, takeProblems } from "@/lib/search-query";
+import { cleanQuery, layoutReadings, readSyntax, siteLink, takeDay, takeIssue, takeProblems } from "@/lib/search-query";
 import { toCyrillic } from "@/lib/search-text";
 
 const acts = [
@@ -23,6 +23,9 @@ describe("a pasted query is cleaned", () => {
     ["чл.\u00a045\u00a0ЗЗД", "чл. 45 ЗЗД"],
     ["неустойка\u0000\u0007 ", "неустойка "],
     ["  \t\n", ""],
+    ["20% ддс", "20 на сто ддс"],
+    ["над 1,2‰", "над 1,2 на хиляда"],
+    ["над 10000 лева", "над 10 000 лева"],
   ])("%j", (raw, want) => expect(cleanQuery(raw)).toBe(want));
   it("caps the length", () => expect(cleanQuery("а".repeat(100_000))).toHaveLength(200));
 });
@@ -51,10 +54,26 @@ describe("a day", () => {
 });
 
 describe("an issue of Държавен вестник", () => {
-  it.each(["ДВ бр. 55 2026", "ДВ, бр. 55 от 2026 г.", "бр. 55/2026", "дв 55/2026", "държавен вестник брой 55 от 2026", "dv br 55 2026", "обн. ДВ. бр.55 от 5 март 2026г."])("%s", (q) => expect(takeIssue(q)).toEqual({ year: 2026, number: 55, rest: "" }));
+  it.each(["ДВ бр. 55 2026", "ДВ, бр. 55 от 2026 г.", "бр. 55/2026", "дв 55/2026", "държавен вестник брой 55 от 2026", "dv br 55 2026", "обн. ДВ. бр.55 от 5 март 2026г.", "ДВ, бр. 55 от 3.07.2026 г."])("%s", (q) => expect(takeIssue(q)).toEqual({ year: 2026, number: 55, rest: "" }));
   it("keeps the act beside it", () => expect(takeIssue("здвп дв бр. 55 от 2026")).toMatchObject({ number: 55, rest: "здвп" }));
   it("is not read out of other numbers", () => {
     for (const q of ["чл. 45 здвп 2015", "глоба 100 лв", "здвп 55 2026"]) expect(takeIssue(q), q).toBeUndefined();
+  });
+});
+
+describe("quotes and operators", () => {
+  it("reads every pair of quotes", () => {
+    expect(readSyntax("„добри нрави“ \"неустойка\" договор")).toMatchObject({ text: "добри нрави неустойка договор", phrases: [[["добри", "нрави"]], [["неустойка"]]] });
+    expect([...readSyntax('"неустойка" договор').exact]).toEqual(["неустойка"]);
+  });
+  it("reads ИЛИ, OR and |, НЕ, NOT and a minus, И and AND", () => {
+    for (const or of ["ИЛИ", "OR", "|"]) expect(readSyntax(`наем ${or} аренда срок`)).toMatchObject({ text: "наем аренда срок", either: [["наем", "аренда"]] });
+    for (const q of ["кражба -взлом", "кражба NOT взлом", "кражба НЕ взлом"]) expect(readSyntax(q)).toMatchObject({ text: "кражба", not: ["взлом"] });
+    expect(readSyntax("цесия AND длъжник").text).toBe("цесия длъжник");
+    expect(readSyntax('"непреодолима сила" ИЛИ форсмажор').phrases).toEqual([[["непреодолима", "сила"], ["форсмажор"]]]);
+  });
+  it("leaves the words of a sentence alone", () => {
+    for (const q of ["наем или аренда", "не плаща издръжка", "данък - имот", "търговско-правен спор", "НЕ ПЛАЩА ИЗДРЪЖКА", "2010-2015"]) expect(readSyntax(q), q).toEqual({ text: q, phrases: [], exact: new Set(), either: [], not: [] });
   });
 });
 
@@ -75,6 +94,10 @@ describe("the wrong keyboard layout", () => {
     ["юауз", "здвп"],
   ])("%s → %s", (typed, meant) => expect(layoutReadings(typed)).toContain(meant));
   it("has nothing to say about mixed text", () => expect(layoutReadings("чл 45 zzd")).toEqual([]));
+});
+
+describe("an amount is not an article", () => {
+  it.each(["над 1,2 на хиляда ЗДвП", "20 на сто КТ", "14 дни ЗЗД"])("%s", (q) => expect(parseLooseCitation(q, acts)).toBeNull());
 });
 
 describe("citations as they are really typed", () => {
@@ -113,6 +136,21 @@ describe("citations as they are really typed", () => {
     ["параграф 1 др здвп", "zdvp/dr/par-1"],
     ["чл. 343б, ал. 1, б. „а“ НК", "nk/chl-343b/al-1/b-a"],
     ["чл 5 ал 4 конституция", "konstitutsiya/chl-5/al-4"],
+    ["чл.45, ал.2, изр.2 ЗЗД", "zzd/chl-45/al-2"],
+    ["чл. 26, ал. 1, пр. 1 ЗЗД", "zzd/chl-26/al-1"],
+    ["чл. 26 ал. 2 пр. първо ЗЗД", "zzd/chl-26/al-2"],
+    ["чл. 344, ал. 1, т. 1 – 3 КТ", "kt/chl-344/al-1/t-1"],
+    ["чл. 344, ал.1, т.1, 2 и 3 КТ", "kt/chl-344/al-1/t-1"],
+    ["чл. 344, ал. 1, т. 1, т. 2 и т. 3 КТ", "kt/chl-344/al-1/t-1"],
+    ["чл. 221, ал. 1 и ал. 2 КТ", "kt/chl-221/al-1"],
+    ["чл. 45 и сл. ЗЗД", "zzd/chl-45"],
+    ["чл. 45 и следващите от ЗЗД", "zzd/chl-45"],
+    ["чл. 344 КТ, ал. 1, т. 2", "kt/chl-344/al-1/t-2"],
+    ["чл. 343, ал. 1, б. „в“, вр. чл. 342, ал. 1 НК", "nk/chl-343/al-1/b-v"],
+    ["344/1/2 КТ", "kt/chl-344/al-1/t-2"],
+    ["КТ 344/1", "kt/chl-344/al-1"],
+    ["kt 344 1", "kt/chl-344/al-1"],
+    ["§ 16 ПР ЗДвП", "zdvp/pr/par-16"],
   ])("%s", (q, want) => expect(at(q)).toBe(want));
   it("leaves an amending act's § alone", () => expect(at("§5 от ПЗР на ЗИД на ЗЗД")).toBeNull());
   it("reads a path without an act", () => {
