@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import bg from "../messages/bg.json";
 import { findRepoRoot, getFinding, getIndex } from "./data";
 import { SITE_URL, formatDate } from "./format";
+import { SITE_NAME } from "./meta";
 import { headline } from "./striking";
 import { TIER_LABEL } from "./trust";
 import { num } from "./ui/num";
@@ -81,7 +82,7 @@ async function sheet(children: ReactNode, { address, corner, lang = "bg" }: { ad
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.paper, color: C.ink, fontFamily: "Sofia Sans", padding: `38px ${PAD}px 34px` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `4px solid ${C.ink}`, paddingBottom: 18 }}>
           <div style={{ display: "flex", fontFamily: SERIF, fontWeight: 600, fontSize: 40, letterSpacing: "-0.02em" }}>
-            Кой го написа<span style={{ color: C.red }}>?</span>
+            {SITE_NAME.replace("?", "")}<span style={{ color: C.red }}>?</span>
           </div>
           {corner ?? <div style={{ display: "flex" }} />}
         </div>
