@@ -68,7 +68,7 @@ The first round (#62) uses 400 items.
   reasons, and decides. The third reviewer's decision is final for the round. All three answers are
   kept.
 - A reviewer's `dispute` that the adjudicator upholds is a **correction**. It gets an entry in
-  `/popravki`, a fix and a regression test, as for any reported error (docs/METHODOLOGY.md §7).
+  `/metodologia#popravki`, a fix and a regression test, as for any reported error (docs/METHODOLOGY.md §7).
 
 ## 6. What we compute and publish
 
@@ -89,7 +89,8 @@ Emails and conflict declarations are not published.
 ## 7. Where reviews come from
 
 - **Rounds**: invited reviewers working through a sample, as above.
-- **The open form** (`/pregled`, „Оспори / потвърди“ on every finding): every submission becomes a
+- **The open form** (`/pregled`, closed on 27.12.2026; lawyers now answer on `/za-yuristi`,
+  docs/REVIEW-LAWYERS.md): every submission became a
   public GitHub issue labelled `legal-review`. Open-form reviews aren't blind, so they don't count
   towards precision or κ. They are read and adjudicated like any report. An upheld dispute is a
   correction, and confirmed findings can be added to the next round's sample.

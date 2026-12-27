@@ -4,6 +4,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { fragment } from "@/lib/ui/fragment";
 
 /**
  * A link to a folded section (`/za-yuristi#danni`) opens it: the `<details>` with that id, or the
@@ -12,7 +13,7 @@ import { useEffect } from "react";
 export function OpenOnHash() {
   useEffect(() => {
     const open = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      const id = fragment();
       const el = id ? document.getElementById(id) : null;
       const details = el?.closest("details");
       if (!el || !details) return;

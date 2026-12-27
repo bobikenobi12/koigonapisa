@@ -9,11 +9,11 @@ Everyone may have an account; only a verified lawyer may confirm or dispute a pr
 | verified lawyer | an account a КЕП sign-in linked to a register number the register or a maintainer confirmed (docs/REVIEW-LAWYERS.md §3) | answer problems: their answers count toward „Потвърдено от юрист“ |
 | maintainer | a lawyer pseudonym or account id in `MAINTAINERS` (forum moderation) | hide and delete forum posts |
 
-- **No email anywhere.** Sign-in is a passkey (WebAuthn, checked on our server, `lib/webauthn.ts`)
+- **No email to sign in.** Sign-in is a passkey (WebAuthn, checked on our server, `lib/webauthn.ts`)
   or a КЕП. The lawyers' email route („Нямате КЕП?“, the email link, the sign-in link mailed after
   an approval) is gone: a lawyer becomes one only with a КЕП (card or signed file), and after a
-  maintainer's approval signs in again with the same КЕП (`kepSignIn`: `returning`). The team's
-  own notices still go by email (see „Mail“ below).
+  maintainer's approval signs in again with the same КЕП (`kepSignIn`: `returning`). Letters only
+  tell: the team's notices, and a lawyer's own request if they gave an address (see „Mail“ below).
 - **Counting is unchanged.** `collect-reviews` counts only registry entries `by: maintainer` or
   `by: kep`; a verdict counts only for a pseudonym in that registry. A user's account has no
   lawyer pseudonym, so nothing it does can reach `lawyer-verdicts.json`, and the server refuses
@@ -32,6 +32,7 @@ each other. Reads by path are direct (no search index).
 |---|---|
 | `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key |
 | `holders/H-xxxxxxxxxxxxxxxx.json` | which account a КЕП holder key belongs to |
+| `lawyers/live.json` | lawyers approved and answers given since the last daily collection, the numbers and states of requests, which letters were sent (docs/REVIEW-LAWYERS.md §4 „The live state“) |
 
 No email, no name, no ЕГН. Public keys are not secret, but the files are personal data
 (pseudonymous), so the repository is private. The profile dialog deletes an account and its holder entry
@@ -55,6 +56,12 @@ No email, no name, no ЕГН. Public keys are not secret, but the files are pers
   link changes (so a session from a removed passkey can no longer answer). A КЕП joins the
   signed-in account only when the answer form named that account; the returning „Вход с КЕП“ never
   joins one.
+- **The last passkey** can't be removed (409 `last-passkey`): there is no email and no recovery. A
+  lawyer whose КЕП has a personal number may, after confirming (`confirm-last`): the КЕП finds the
+  account. Decided inside the store's compare-and-swap, so two tabs can't leave an account with none.
+- **Unknown is not signed out.** When the store does not answer, `GET /api/account` is 503 and the
+  dialog says it could not check; it offers neither a sign-in nor a new profile
+  (`lib/account-client.ts`). „Изтрит“ is said only when the account is gone.
 - **RP ID** is the site's host: `koigonapisa.bg` since 25.12.2026 (the site moved from
   zakon.alethialabs.io, which now redirects). Passkeys made on the old host no longer work there;
   their owners add a new one. A lawyer can always sign in with the КЕП.
@@ -87,6 +94,8 @@ Set up on 25.12.2026, when the site moved to koigonapisa.bg.
   `koigonapisa.bg` with Easy DKIM, custom MAIL FROM `mail.koigonapisa.bg`, SPF and DMARC
   `p=reject`. The container app's `LAWYER_MAIL_FROM` is `koigonapisa.bg <noreply@koigonapisa.bg>`.
   SES's account-level suppression list keeps bounce and complaint addresses.
-- **What is sent.** Only transactional mail to the team (`REVIEW_NOTIFY_TO`): a lawyer's details
-  when a maintainer must check them (with the approval link), forum reports, and the /pregled
-  reviewer's private details. Nothing goes to visitors or lawyers, and there is no newsletter.
+- **What is sent.** Only transactional mail. To the team (`REVIEW_NOTIFY_TO`): a lawyer's details
+  when a maintainer must check them (with the approval link), and forum reports. To a lawyer who typed an address in the КЕП form: that their request
+  is received, and that it was approved or not (docs/REVIEW-LAWYERS.md §3 „Letters“); and the day's
+  list of answers, only when they ask for it. Nothing goes to other visitors, and there is no
+  newsletter. The three kinds to lawyers reply to `inquiry@koigonapisa.bg`.

@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { actSlugs } from "@/lib/data";
+import { SITE_NAME } from "@/lib/meta";
 import { actCardContent, siteCard } from "@/lib/og-card";
 
-export const alt = "koigonapisa.bg · акт";
+export const alt = `${SITE_NAME} · акт`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

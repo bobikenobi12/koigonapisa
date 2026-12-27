@@ -42,6 +42,19 @@ describe("checkCitation on the demo dataset", () => {
     expect(verdict(check("чл. 7 от ЗПП", undefined, "2021-01-01")).verdict).toBe("ok");
   });
 
+  it("an empty date never goes past the data's day", () => {
+    expect(verdict(check("чл. 7 от ЗПП", "", "2099-01-01")).date).toBe(asOf);
+  });
+
+  it("a day after the data's is not judged, whatever the citation leads to", () => {
+    for (const q of ["чл. 5 от ЗПП", "чл. 7 от ЗПП", "чл. 999 от ЗПП"]) {
+      const r = check(q, "2099-01-01");
+      expect(r.type, q).toBe("after-data");
+      if (r.type === "after-data") expect([r.asOf, r.href.includes("?")], q).toEqual([asOf, false]);
+    }
+    expect(check("чл. 1 от Закон за нищото", "2099-01-01").type).toBe("uncovered");
+  });
+
   it("a provision that never existed is dangling, linked to its finding", () => {
     const r = verdict(check("чл. 40 от ЗПП"));
     expect(r.verdict).toBe("dangling");
@@ -102,7 +115,7 @@ describe("trust boundary", () => {
     expect(`${tb.proves} ${tb.doesNotProve}`).toBe(trustSentence({ kind: "repealed", tier: "proven" }, "bg"));
     const ok = verdict(check("чл. 7 от ЗПП", "2021-01-01"));
     const bg = checkTrustBoundary(ok, "bg");
-    expect(bg.proves).toMatch(/^Машинно доказано: нищо/);
+    expect(bg.proves).toMatch(/^Няма машинно доказателство/);
     expect(bg.doesNotProve).toMatch(/^Не е доказано, че разпоредбата е в сила/);
     expect(checkTrustBoundary(ok, "en").proves).toMatch(/^Lean proves: nothing/);
   });
@@ -110,8 +123,8 @@ describe("trust boundary", () => {
   it("a kernel-backed verdict names its theorem; a disagreeing kernel is not quoted", () => {
     const ok = verdict(check("чл. 7 от ЗПП", "2021-01-01"));
     const kernel = { theorem: "Corpus.ZppTl0.t1", agrees: true };
-    expect(checkTrustBoundary({ ...ok, kernel }, "bg").proves).toContain("теорема Corpus.ZppTl0.t1");
-    expect(checkTrustBoundary({ ...ok, kernel }, "en").proves).toMatch(/^Lean proves: given the corpus facts, the rule returns “in force”/);
+    expect(checkTrustBoundary({ ...ok, kernel }, "bg").proves).toContain("Теорема: Corpus.ZppTl0.t1");
+    expect(checkTrustBoundary({ ...ok, kernel }, "en").proves).toMatch(/^Lean proves: given the corpus facts, on this day the provision the reference points to is in force/);
     expect(checkTrustBoundary({ ...ok, kernel: { ...kernel, agrees: false } }, "en").proves).toMatch(/^Lean proves: nothing/);
   });
 });
@@ -180,9 +193,8 @@ describe("checkCitation edge cases", () => {
     expect(verdict(c("чл. 1 от ЗХ")).source?.url).toBe("https://dv.parliament.bg/DVWeb/materiali.faces?idObj=42");
   });
 
-  it("a day after the dataset's evaluation date is still answered, with asOf to warn", () => {
-    const r = verdict(c("чл. 1 от ЗХ", "2030-01-01"));
-    expect(r.date > r.asOf).toBe(true);
+  it("a day after the dataset's evaluation date is not answered as if nothing changed", () => {
+    expect(c("чл. 1 от ЗХ", "2030-01-01")).toMatchObject({ type: "after-data", date: "2030-01-01" });
   });
 });
 
@@ -198,7 +210,7 @@ describe("plain-language findings", () => {
     for (const kind of Object.keys(VERDICT) as DefectKind[]) {
       for (const lang of ["bg", "en"] as const) {
         const p = plainFinding({ kind, src: { act: "a", path: [], slug: "", label: "чл. 1 от А" }, tgt: { act: "a", path: [], slug: "", label: "чл. 2 от А" } }, lang);
-        expect(p.what).toContain("чл. 1 от А");
+        expect(p.what).toMatch(/^Чл\. 1 от А /);
         expect(p.what.endsWith(".")).toBe(true);
         expect(p.why.endsWith(".")).toBe(true);
         expect(p.what + p.why).not.toMatch(/undefined/);
@@ -211,16 +223,19 @@ describe("share card content", async () => {
   const { cardContent } = await import("@/lib/og-card");
   const findings = ds.acts.flatMap((a) => a.findings);
 
-  it("carries the Bulgarian claim, tier, kind, blame and permalink; demo cards say demo", () => {
+  it("carries the Bulgarian claim, tier, kind, day and permalink; demo cards say demo", () => {
     for (const f of findings) {
       const c = cardContent(f, true);
-      expect(c.claim.replace(/\u00a0/g, " ")).toBe(plainFinding(f, "bg").what);
-      expect(c.claim).not.toMatch(/(чл|ал)\. \d/);
+      expect(c.claim).toMatch(/\p{L}$/u);
+      // „чл. 5“ never breaks over two lines
+      expect(c.from + c.to).not.toMatch(/(чл|ал)\. \d/);
+      expect(c.from.replace(/\u00a0/g, " ")).toBe(f.src.label);
       expect(c.tierLabel).toMatch(/Потвърдено от юрист|Вероятно|За проверка/);
       expect(c.kind).toBeTruthy();
       expect(c.permalink).toMatch(new RegExp(`/nahodka/${f.id}$`));
       expect(c.demo).toBe(true);
-      if (f.brokenSince?.cause?.dv) expect(c.blame).toMatch(/^Не работи от ДВ, бр\. \d+ от \d{4} г\.$/);
+      // a day, not an issue of ДВ, and „поне“ where only the start of our history is known
+      if (f.brokenSince) expect(c.blame).toMatch(f.timing?.case === "before-coverage" ? /^Не работи поне от \d\d\.\d\d\.\d{4}$/ : /^Не работи от \d\d\.\d\d\.\d{4}$/);
     }
     expect(cardContent(findings[0]!, false).demo).toBe(false);
   });

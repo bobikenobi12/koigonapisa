@@ -8,6 +8,11 @@ export const AccountOp = z.discriminatedUnion("op", [
   z.object({ op: z.literal("sign-out") }),
   z.object({ op: z.literal("delete"), confirm: z.literal(true) }),
   z.object({ op: z.literal("name"), name: z.string().max(200) }),
-  z.object({ op: z.literal("drop-passkey"), id: z.string().max(1400) }),
+  z.object({
+    op: z.literal("drop-passkey"),
+    id: z.string().max(1400),
+    /** The lawyer was told that only the КЕП is left. */
+    confirm: z.literal(true).optional(),
+  }),
 ]);
 export type AccountOp = z.infer<typeof AccountOp>;

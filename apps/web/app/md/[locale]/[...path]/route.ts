@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { getAct, getFinding, getIndex } from "@/lib/data";
+import { getAct, getFinding, getIndex, knownFrom } from "@/lib/data";
 import { isIsoDate } from "@/lib/legal/timeline";
 import { actMarkdown, findingMarkdown, provisionMarkdown } from "@/lib/markdown";
 import type { Lang } from "@/lib/trust";
@@ -32,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ locale: 
     const unit = act?.units.find((u) => u.slug === rest.join("/"));
     if (act && unit) {
       const den = new URL(req.url).searchParams.get("den");
-      return md(provisionMarkdown(act, unit, lang, isIsoDate(den) ? { ...opts, asOf: den } : opts));
+      return md(provisionMarkdown(act, unit, lang, { ...opts, ...(isIsoDate(den) ? { day: den } : {}), knownFrom: knownFrom(first) }));
     }
   }
   return new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });

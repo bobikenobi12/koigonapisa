@@ -14,6 +14,7 @@ SPDX-License-Identifier: CC0-1.0
 - [METHODOLOGY.md](METHODOLOGY.md): sources, point-in-time rebuild, reference reading, tiers,
   what the Lean kernel proves and what it does not
 - [RENDERING.md](RENDERING.md): how the site scales to the full corpus
+- [TESTING.md](TESTING.md): the browser tests, what „frozen“ means, how to add a test for a page
 
 **Why and how it came to be**
 - [VISION.md](VISION.md): what the project is for

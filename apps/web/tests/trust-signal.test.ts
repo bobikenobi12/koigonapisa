@@ -5,7 +5,7 @@ import { trustBoundary } from "@/lib/trust";
 
 describe("trust boundary of a signal", () => {
   it("without a proof says Lean proves nothing", () => {
-    expect(trustBoundary("repealed", "signal", "bg").proves).toContain("нищо");
+    expect(trustBoundary("repealed", "signal", "bg").proves).toContain("Няма машинно доказателство");
   });
   it("with a proof says what the kernel checked, and why it is still a signal", () => {
     const tb = trustBoundary("repealed", "signal", "bg", true);

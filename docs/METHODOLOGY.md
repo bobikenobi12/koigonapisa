@@ -67,7 +67,7 @@ A born-broken finding is often a drafting slip: the drafter copied or restated a
 
 ### 3a. Deliberate references to repealed text
 
-Some references cite text that is repealed, voided or not yet in force, and the legislator meant it that way. The rule judges them defective, and the kernel proves that verdict in the verdict lists, but they are **not findings**. Each act lists them under `deliberate` in the export, each with its reference, its defect kind, the rule that keeps it and a reason in Bulgarian and English. The site shows them on the act page and on `/pokritie` as „Умишлени препратки към отменен текст“. They are counted (`coverage.deliberate`, `totals.deliberate`), but never in the findings counts or in the health score.
+Some references cite text that is repealed, voided or not yet in force, and the legislator meant it that way. The rule judges them defective, and the kernel proves that verdict in the verdict lists, but they are **not findings**. Each act lists them under `deliberate` in the export, each with its reference, its defect kind, the rule that keeps it and a reason in Bulgarian and English. The site shows them on the act page and on `/metodologia#umishleni` as „Умишлени препратки“. They are counted (`coverage.deliberate`, `totals.deliberate`), but never in the findings counts or in the health score.
 
 | `rule` | When |
 |---|---|
@@ -93,7 +93,7 @@ Every act's summary (`coverage` in `index.json` and in the act file) publishes t
 - the findings by tier (`health.findings`), with `signalRanges`: the ranges with a Сигнал member, each range once (§4);
 - `deliberate`: the deliberate references (§3a).
 
-`/pokritie` shows them per act and in total.
+`/danni#broene` shows the totals, `/pokritie` the acts.
 
 **Not proved by Lean:** that the facts were read correctly from Държавен вестник. That covers:
 - that the parser found the right reference;
@@ -103,7 +103,7 @@ Every act's summary (`coverage` in `index.json` and in the act file) publishes t
 That is the **reading**, and it is checked by:
 1. **Source anchors.** Every fact links to the official ДВ material (URL, sha256 and quoted span), so anyone can verify it in one click.
 2. **Consolidation discipline.** Each amendment step checks that the text it changes is actually there. If it is not, the version is marked `partial`, and every finding that depends on it is capped at Вероятно.
-3. **Human legal review.** Lawyers confirm or dispute findings through `/pregled`. Reviews are public GitHub issues. We report precision and inter-reviewer agreement (κ) per defect kind.
+3. **Review.** An AI checks findings against the ДВ text; that lifts none above Вероятно, and the site says it was an AI. Lawyers can confirm or dispute findings on `/za-yuristi`. As of 27.12.2026 no lawyer has reviewed one. Precision and inter-reviewer agreement (κ) per defect kind will be reported when there are reviews to measure.
 
 > **Lean доказва:** при тези факти правилото дава този резултат.
 > **Lean не доказва:** че фактите са прочетени вярно. Тях проверяват източниците и човешкият преглед.
@@ -112,9 +112,9 @@ That is the **reading**, and it is checked by:
 
 | Tier | Mark | Requirements |
 |---|---|---|
-| **Потвърдено от юрист / Proven** | solid dot | Kernel-checked, **and** two independent lawyers, each checked against a public register, confirmed this finding against ДВ, with no dissent left unsettled (docs/REVIEW-LAWYERS.md). Their check covers what the kernel cannot: that the facts were read right |
-| **Вероятно / Probable** | haloed dot | Kernel-checked, but at least one fact is derived by our consolidation, or the kind's precision has not yet met the bar |
-| **Сигнал / Signal** | ring | Heuristic, not kernel-checked (e.g. the cited act could not be identified), or a defect strictly inside a range (below). A range member's state is kernel-checked like any finding's; the tier records that the range still works |
+| **Потвърдено от юрист / Proven** | full diamond | Kernel-checked, **and** two independent lawyers, each checked against a public register, confirmed this finding against ДВ, with no dissent left unsettled (docs/REVIEW-LAWYERS.md). Their check covers what the kernel cannot: that the facts were read right |
+| **Вероятно / Probable** | half diamond | Kernel-checked, but at least one fact is derived by our consolidation, or the kind's precision has not yet met the bar |
+| **Сигнал / Signal** | dotted diamond | Heuristic, not kernel-checked (e.g. the cited act could not be identified), or a defect strictly inside a range (below). A range member's state is kernel-checked like any finding's; the tier records that the range still works |
 
 No finding is „Потвърдено от юрист“ on the strength of the kernel proof or an AI review alone. Lawyers confirm findings one by one on /za-yuristi; the export applies the rule (`pipeline/src/murtvi/export/lawyerreview.py`). A range member and a finding that rests on an AI-applied step stay where they are, whatever the lawyers say. The blind rounds of review/README.md measure precision per kind and κ; they inform the engine and the methodology, and do not promote findings by themselves.
 
@@ -151,7 +151,7 @@ Commercial consolidations (lex.bg, APIS, Ciela) are **not fetched from their own
 
 ### Entry into force
 
-Unless the act says otherwise, it takes effect **three days after promulgation** (ЗНА чл. 40, ал. 1). The three days are counted from the day after the issue date, as terms in days are counted (ЗЗД чл. 60, ал. 1). The act is in force from the following day, so the date is ДВ date + 4: ДВ бр. 27/27.03.2018 → 31.03.2018. A term in months ends on the date of the final month that corresponds to the issue date (ЗЗД чл. 60, ал. 2), and the act is in force the next day: ДВ 26.04.2022 + 3 месеца ends 26.07.2022, in force 27.07.2022. Clauses in the amending act override the default, for the whole act or per §: „от деня на обнародването“, „от 1 януари 2027 г.“, „§ 5 … от …“. This reading follows long-standing official practice. A lawyer's confirmation is tracked in #31.
+Unless the act says otherwise, it takes effect **three days after promulgation** (Конституция, чл. 5, ал. 5). The day of promulgation is not counted (ЗНА чл. 41, ал. 3) and the term ends at 24.00 of its last day (ал. 4). The act is in force from the following day, so the date is ДВ date + 4: ДВ бр. 27/27.03.2018 → 31.03.2018. A term in months ends on the date of the final month that corresponds to the issue date (ЗЗД чл. 60, ал. 2), and the act is in force the next day: ДВ 26.04.2022 + 3 месеца ends 26.07.2022, in force 27.07.2022. Clauses in the amending act override the default, for the whole act or per §: „от деня на обнародването“, „от 1 януари 2027 г.“, „§ 5 … от …“. This reading follows long-standing official practice. A lawyer's confirmation is tracked in #31.
 
 ## 6. Act health
 
@@ -170,4 +170,4 @@ Labyrinth metrics (reach, depth, rot exposure) are defined in `docs/BLUEPRINT.md
 
 ## 7. Corrections
 
-Found an error? Use **„Оспори / потвърди“** on any finding, or `/pregled`. Every review is a public, permanent record. A confirmed error in the reading produces a correction, and also a regression test so the same mistake cannot recur.
+Found an error? Lawyers answer on `/za-yuristi`; anyone can write to `inquiry@koigonapisa.bg`. Every review is a public, permanent record. A confirmed error in the reading produces a correction (`/metodologia#popravki`), and also a regression test so the same mistake cannot recur.

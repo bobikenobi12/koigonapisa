@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * „Провери препратка“: check one pasted citation on one day. The verdict uses the certified
+ * „Проверка на препратка“: check one pasted citation on one day. The verdict uses the certified
  * checker's semantics, line for line with `kernel/Murtvi/Defects/Check.lean` (and its Python
  * mirror `pipeline/src/murtvi/certify/semantics.py`): act repealed → out of scope → dangling →
  * repealed / voided / pending → absent → ambiguous → ok. A citation has no `intended` lineage, so
@@ -14,8 +14,9 @@
  */
 
 import type { Act, DefectKind, DvIssue, Finding, Index, Tier, Unit, Version } from "@murtvi/schema";
+import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
-import { pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
+import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
 import { findingActiveAt, inSpan, isIsoDate, versionAt } from "./timeline";
 import type { ActCore } from "../catalog";
@@ -66,11 +67,22 @@ export interface CheckSource {
   role: "version" | "act";
 }
 
+export interface ProvisionProblem {
+  id: string;
+  tier: Tier;
+  kind: DefectKind;
+  /** In the checked text itself; false: elsewhere in its article or §. */
+  own: boolean;
+  /** Where it is, and what it refers to. */
+  src: string;
+  tgt: string;
+}
+
 export interface CheckVerdictResult {
   type: "verdict";
   input: string;
   date: string;
-  /** The dataset's evaluation date; later days do not reflect later ДВ issues. */
+  /** The dataset's evaluation date: `date` is never after it. */
   asOf: string;
   act: CoveredAct;
   path: Seg[];
@@ -83,6 +95,14 @@ export interface CheckVerdictResult {
   finding?: { id: string; tier: Tier; kind: DefectKind };
   /** The text in force on the day, when the provision has one. */
   text?: string;
+  /** The parts under it in force on the day (алинеи, точки, букви), in the act's order, each with the law's own marker. */
+  parts?: { marker: string; text: string }[];
+  /**
+   * Published problems on that day in the provision's own article or §, those in the checked text
+   * first (`own`). Beside the verdict, never instead of it: a provision in force can refer to one
+   * that is not.
+   */
+  problems?: ProvisionProblem[];
   /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). */
   version?: { from: string; to?: string; partial?: boolean };
   source?: CheckSource;
@@ -102,6 +122,7 @@ export type CheckResult =
   | { type: "uncovered"; input: string; actText: string; label: string; covered: CoveredAct[] }
   | { type: "ambiguous"; input: string; act: CoveredAct; candidates: { label: string; href: string }[] }
   | BeforeSeedResult
+  | AfterDataResult
   | CheckVerdictResult;
 
 /**
@@ -119,6 +140,19 @@ export interface BeforeSeedResult {
   /** The first day the act is known to us. */
   knownFrom: string;
   /** The provision (or the act) on the first known day. */
+  href: string;
+}
+
+/** A covered act cited on a day after the data's: later ДВ issues are not in it, so nothing is checked. */
+export interface AfterDataResult {
+  type: "after-data";
+  input: string;
+  date: string;
+  /** The data's day: the last one that can be checked. */
+  asOf: string;
+  act: CoveredAct;
+  label: string;
+  /** The provision (or the act) on the data's day. */
   href: string;
 }
 
@@ -191,6 +225,25 @@ export function checkUnit(act: Act, path: Seg[], day: string): { verdict: CheckV
 
 const TIER_RANK: Record<Tier, number> = { proven: 0, probable: 1, signal: 2 };
 
+/** What is wrong inside a provision that itself is in force. */
+function problemsIn(ds: CheckDataset, act: Act, path: Seg[], day: string): ProvisionProblem[] {
+  const article = path.slice(0, 1);
+  if (!article.length) return [];
+  const entry = ds.acts.find((a) => a.summary.slug === act.summary.slug);
+  const refs = new Map(entry?.references.map((r) => [r.id, r]));
+  return (entry?.findings ?? [])
+    .filter((f) => {
+      if (!isPrefix(article, f.src.path)) return false;
+      // on the data's own day every published problem stands; an earlier one asks its target
+      const target = day === ds.index.asOf ? undefined : fullActOf(ds, f.tgt.act)?.units.find((u) => samePath(u.path, f.tgt.path));
+      return findingActiveAt(f, refs.get(f.reference), target, day);
+    })
+    .map((f) => ({ id: f.id, tier: f.tier, kind: f.kind, own: isPrefix(path, f.src.path), src: f.src.label, tgt: f.tgt.label }))
+    .sort((x, y) => Number(y.own) - Number(x.own) || TIER_RANK[x.tier] - TIER_RANK[y.tier]);
+}
+
+const fullActOf = (ds: CheckDataset, slug: string): Act | undefined => (ds.acts.some((a) => a.summary.slug === slug) ? fullAct(ds, slug) : undefined);
+
 /** A certified finding with the same target, the same defect, active on the day. */
 function backingFinding(ds: CheckDataset, act: Act, path: Seg[], verdict: CheckVerdict, unit: Unit | undefined, day: string): Finding | undefined {
   if (verdict === "ok") return undefined;
@@ -234,17 +287,28 @@ function sourceFor(act: Act, verdict: CheckVerdict, version: Version | undefined
 }
 
 /**
- * Check a pasted citation on `date` (empty = `today`). The dataset decides what is covered;
- * nothing outside it is ever reported as in order.
+ * Check a pasted citation on `date` (empty = `today`, or the data's day when today is after it).
+ * The dataset decides what is covered; nothing outside it is ever reported as in order.
  */
 export function checkCitation(ds: CheckDataset, input: string, date: string | undefined, today: string): CheckResult {
   const text = input.trim();
   if (!text) return { type: "empty" };
-  const d = date?.trim() ? date.trim() : today;
+  const d = date?.trim() ? date.trim() : defaultDay(today, ds.index.asOf);
   if (!isIsoDate(d)) return { type: "bad-date", input: text, date: d };
   const parsed = parseCitation(text, actNames(ds));
   if (!parsed) return { type: "unparsed", input: text };
-  return checkParsed(ds, text, parsed, d);
+  const result = checkParsed(ds, text, parsed, d);
+  return result.type === "verdict" && result.verdict === "ok" ? { ...result, ...partsOf(fullAct(ds, result.act.slug)!, result.path, d) } : result;
+}
+
+/** Most of an article is in its алинеи, and those are units of their own. */
+function partsOf(act: Act, path: Seg[], day: string): Pick<CheckVerdictResult, "parts"> {
+  const parts = act.units.flatMap((u) => {
+    if (u.path.length <= path.length || !isPrefix(path, u.path)) return [];
+    const v = u.versions.find((x) => inSpan(x.span, day) && x.status === "live");
+    return v?.text ? [{ marker: partMarker(u.path.at(-1)!), text: v.text }] : [];
+  });
+  return parts.length ? { parts } : {};
 }
 
 /**
@@ -280,6 +344,18 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     };
   }
   const path = candidates[0]!;
+  if (d > ds.index.asOf) {
+    const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));
+    return {
+      type: "after-data",
+      input: text,
+      date: d,
+      asOf: ds.index.asOf,
+      act: actInfo,
+      label: pathLabel(path, short),
+      href: `/akt/${act.summary.slug}${unit ? `/${unit.slug}` : ""}`,
+    };
+  }
   const knownFrom = ds.knownFrom?.(act.summary.slug);
   if (knownFrom && d < knownFrom) {
     const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));
@@ -309,6 +385,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
 
   const { verdict, unit, version } = checkUnit(act, path, d);
   const finding = backingFinding(ds, act, path, verdict, unit, d);
+  const problems = (verdict === "ok" || verdict === "ambiguous") ? problemsIn(ds, act, path, d) : [];
   const slug = pathSlug(path);
   const dayQuery = d === ds.index.asOf ? "" : `?den=${d}`;
   const href = finding ? `/nahodka/${finding.id}` : unit ? `/akt/${act.summary.slug}/${unit.slug}${dayQuery}` : `/akt/${act.summary.slug}${dayQuery}`;
@@ -330,6 +407,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     verdict,
     tier: finding?.tier ?? "signal",
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
+    ...(problems.length ? { problems } : {}),
     ...(shown?.text ? { text: shown.text } : {}),
     ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}) } } : {}),
     source: sourceFor(act, verdict, version),

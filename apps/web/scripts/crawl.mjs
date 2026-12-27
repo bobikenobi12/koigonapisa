@@ -25,7 +25,7 @@ const done = () => fetched >= LIMIT || Date.now() > DEADLINE;
 const UNITS_PER_ACT = 4;
 const VARIANTS_PER_PATH = 4;
 
-const SEEDS = ["/", "/aktove", "/komisii", "/pokritie", "/pokritie?izgled=znamenateli", "/pokritie?izgled=umishleni", "/metodologia", "/danni", "/popravki", "/proveri", "/proveri/np", "/tarsene?q=%D1%81%D1%80%D0%BE%D0%BA", "/za-proekta", "/pregled", "/vklyuchete-se", "/prinos", "/profil", "/robots.txt", "/sitemap.xml", "/feed.xml", "/llms.txt"];
+const SEEDS = ["/", "/aktove", "/komisii", "/pokritie", "/pokritie?izgled=znamenateli", "/pokritie?izgled=umishleni", "/metodologia", "/danni", "/rechnik", "/proveri", "/proveri/np", "/tarsene?q=%D1%81%D1%80%D0%BE%D0%BA", "/za-proekta", "/vklyuchete-se", "/prinos", "/profil", "/robots.txt", "/sitemap.xml", "/feed.xml", "/llms.txt"];
 
 /** url → { status, location?, from } */
 const seen = new Map();
@@ -52,7 +52,7 @@ function walkable(path) {
   const [p, q] = path.split("?");
   if (/\.(xml|txt|json|md|png|svg|ico|woff2?)$/.test(p)) return false;
   if (/opengraph-image|twitter-image/.test(p)) return false;
-  const unit = /^\/akt\/([^/]+)\/(?!tekst|izmenenia)[^?]+/.exec(p);
+  const unit = /^\/akt\/([^/]+)\/(?!izmenenia)[^?]+/.exec(p);
   if (unit) {
     const n = perActUnits.get(unit[1]) ?? 0;
     if (n >= UNITS_PER_ACT) return false;

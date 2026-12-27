@@ -12,24 +12,49 @@ const UNIT = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9.-]*)+$/;
 
 /**
  * Pages merged into another (docs/DESIGN.md „Redirects“): in the site redo, then in the 26.12
- * navigation cut (fewer pages to travel). The profile is a dialog in the top bar now: its old
+ * navigation cut (fewer pages to travel), then in the redesign. The profile is a dialog in the top bar now: its old
  * URLs land on the home page with `#profil`, which opens it (lib/account-view.ts).
  */
 export const MERGED: Record<string, string> = {
   "/prinos": "/za-proekta#zadachi",
   "/vklyuchete-se": "/za-proekta#zadachi",
   "/za-ai": "/danni#ai",
+  "/popravki": "/metodologia#popravki",
   "/profil": "/#profil",
   "/vhod": "/#profil",
+  "/forum/novi": "/forum?podredba=novi",
 };
+
+/** Views of „Какво проверяваме“ that moved to the pages they belong to (27.12.2026). */
+const COVERAGE_VIEWS: Record<string, string> = {
+  znamenateli: "/danni#broene",
+  umishleni: "/metodologia#umishleni",
+};
+
+/**
+ * `/pregled`, the open review form (27.12): `?target=` a problem → its question for lawyers, a
+ * provision or an act (or `?akt=`) → that act's problems on /za-yuristi; else the whole list.
+ */
+function oldReview(search: URLSearchParams): string {
+  const target = (search.get("target") ?? "").trim().replace(/^\/+|\/+$/g, "");
+  if (target.includes("--") && SLUG.test(target)) return `/za-yuristi/proverka/${target}`;
+  const act = UNIT.test(target) || SLUG.test(target) ? target.split("/")[0]! : (search.get("akt") ?? "");
+  return SLUG.test(act) ? `/za-yuristi?akt=${act}` : "/za-yuristi";
+}
 
 /**
  * `/labirint?from=…` → the act (`zzd`), the provision (`zzd/chl-45`) or the finding
  * (`zzd-chl-45--r1`) it started from; anything else → /aktove. Null for other paths.
  */
 export function removedPageRedirect(pathname: string, search: URLSearchParams): string | null {
-  const merged = MERGED[pathname.replace(/\/+$/, "")];
+  const path = pathname.replace(/\/+$/, "");
+  if (path === "/pregled") return oldReview(search);
+  const merged = MERGED[path];
   if (merged) return merged;
+  if (path === "/pokritie") {
+    const view = search.get("izgled") ?? "";
+    return Object.hasOwn(COVERAGE_VIEWS, view) ? COVERAGE_VIEWS[view]! : null;
+  }
   if (pathname !== "/labirint" && pathname !== "/labirint/") return null;
   const from = (search.get("from") ?? "").trim().replace(/^\/+|\/+$/g, "");
   const target =

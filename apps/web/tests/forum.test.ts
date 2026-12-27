@@ -10,7 +10,7 @@ import { DisplayName, ThreadInput, blocks, front, newest, problemThreadId, safeB
 const jar = new Map<string, string>();
 vi.mock("server-only", () => ({}));
 const registry: Record<string, { revoked?: boolean }> = {};
-vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: registry }));
+vi.mock("@/lib/lawyer-data", () => ({ REGISTRY: registry, VERDICTS: [] }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (k: string) => (jar.has(k) ? { value: jar.get(k)! } : undefined),

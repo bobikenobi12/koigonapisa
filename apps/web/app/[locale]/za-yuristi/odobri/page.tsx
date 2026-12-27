@@ -3,22 +3,29 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { TokenButton } from "@/components/lawyer/token-button";
-import { Container } from "@/components/marks";
-import { ROUTE_REGISTER_BG } from "@/lib/lawyer";
+import { DecideForm } from "@/components/lawyer/decide-form";
+import { EmptyState } from "@/components/ui/states";
+import { Card } from "@/components/ui/card";
+import { Facts } from "@/components/ui/figure";
+import { PageHead, Wrap } from "@/components/ui/layout";
+import { TextLink } from "@/components/ui/link";
+import { Notice } from "@/components/ui/notice";
+import { ROUTE_REGISTER_BG, ROUTE_REGISTER_URL } from "@/lib/lawyer";
+import { readLive } from "@/lib/lawyer-live";
 import { peekApproveToken } from "@/lib/lawyer-session";
-import { approveLawyer } from "../actions";
+import { approveLawyer, declineLawyer } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("lawyers");
-  return { title: t("approveTitle"), robots: { index: false } };
+  const t = await getTranslations("lawyers.approve");
+  return { title: t("title"), robots: { index: false } };
 }
 
 /**
  * A maintainer's approval link, from the team's private email: after looking the lawyer up in
- * the public register, one button records the pseudonym as checked (actions.ts approveLawyer).
+ * the public register, one button records the pseudonym as checked, in force at once (actions.ts
+ * approveLawyer); another says why not.
  */
 export default async function ApprovePage({
   params,
@@ -29,27 +36,43 @@ export default async function ApprovePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("lawyers");
+  const t = await getTranslations("lawyers.approve");
   const sp = await searchParams;
   const token = typeof sp.t === "string" ? sp.t.slice(0, 12000) : "";
   const peek = token ? peekApproveToken(token) : undefined;
+  const live = await readLive();
+  const request = peek?.ref ? live.requests[peek.ref] : undefined;
+  const approved = peek && request?.state === "approved";
+  const register = peek ? ROUTE_REGISTER_URL[peek.route] : undefined;
   return (
-    <Container className="pt-4 pb-16 md:pt-6">
-      <h1 className="t-title tracking-tight">{t("approveTitle")}</h1>
-      {peek ? (
-        <>
-          <p className="mt-3 max-w-2xl text-text-secondary">{t("approveLede")}</p>
-          <p className="mt-4 font-mono text-[14px]">
-            {peek.id} · {ROUTE_REGISTER_BG[peek.route]}
-            {peek.name ? ` · ${peek.name}` : ""}
-          </p>
-          <div className="mt-8 max-w-2xl">
-            <TokenButton action={approveLawyer} token={token} label={t("approveButton")} />
-          </div>
-        </>
-      ) : (
-        <p className="mt-3 max-w-2xl text-text-secondary">{t("confirmExpired")}</p>
-      )}
-    </Container>
+    <Wrap className="pb-16">
+      <PageHead title={t("title")} deck={peek && !approved ? t("lede") : undefined} />
+      <div className="mt-6 max-w-[42rem]">
+        {!peek ? (
+          <EmptyState icon="clock" title={t("expired")} />
+        ) : (
+          <Card>
+            <Facts
+              items={[
+                ...(peek.name ? [{ key: "name", label: t("facts.name"), value: peek.name }] : []),
+                { key: "register", label: t("facts.register"), value: register ? <TextLink href={register}>{ROUTE_REGISTER_BG[peek.route]}</TextLink> : ROUTE_REGISTER_BG[peek.route] },
+                { key: "id", label: t("facts.id"), value: peek.id },
+                ...(peek.ref ? [{ key: "ref", label: t("facts.ref"), value: peek.ref }] : []),
+              ]}
+            />
+            <div className="mt-5 border-t border-rule pt-5">
+              {approved ? (
+                <p role="status">{t("already")}</p>
+              ) : (
+                <div className="grid grid-cols-1 gap-5">
+                  {request?.state === "declined" ? <Notice>{t("wasDeclined")}</Notice> : null}
+                  <DecideForm approve={approveLawyer} decline={declineLawyer} token={token} hasEmail={Boolean(peek.email)} />
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
+      </div>
+    </Wrap>
   );
 }

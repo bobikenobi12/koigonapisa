@@ -5,5 +5,6 @@
  * The message namespaces every page sends to the browser. The checkers' copy (check, decree) is
  * sent only by their pages, through components/scoped-messages.tsx. `account` is the profile
  * dialog in the top bar.
+ * `ui` is the copy of the components in components/ui.
  */
-export const CLIENT_NAMESPACES = ["nav", "status", "tier", "kind", "act", "acts", "inspector", "finding", "review", "scrubber", "changes", "account"];
+export const CLIENT_NAMESPACES = ["ui", "nav", "tier", "kind", "finding", "changes", "account"];

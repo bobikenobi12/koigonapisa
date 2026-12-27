@@ -8,12 +8,14 @@
  * Alethia Labs: Alethia is named as a contributor, never as owner or publisher.
  */
 
+import { sourceWords } from "./legal/source-words";
 import type { Act, Finding, Index, Unit } from "@murtvi/schema";
 import bg from "../messages/bg.json";
 import { SITE_URL, formatDv } from "./format";
+import { glossary } from "./glossary";
 import { dvIssueUrl } from "./legal/check";
 import { versionAt } from "./legal/timeline";
-import { SITE_NAME } from "./meta";
+import { SITE_HOST, SITE_NAME } from "./meta";
 
 type Ld = Record<string, unknown>;
 
@@ -47,7 +49,7 @@ export function websiteLd(): Ld {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         name: SITE_NAME,
-        alternateName: bg.meta.tagline,
+        alternateName: SITE_HOST,
         url: abs("/"),
         inLanguage: "bg",
         description: bg.meta.description,
@@ -154,7 +156,7 @@ export function claimLd(f: Finding, act: Pick<Act, "summary">, opts: { demo?: bo
     "@context": CONTEXT,
     "@type": "Claim",
     name: `${f.src.label} → ${f.tgt.label}`,
-    text: f.explanation.bg,
+    text: sourceWords(f.explanation.bg, "bg"),
     datePublished: f.asOf,
     url: abs(`/nahodka/${f.id}`),
     inLanguage: "bg",
@@ -167,6 +169,23 @@ export function claimLd(f: Finding, act: Pick<Act, "summary">, opts: { demo?: bo
     ...(dv ? { isBasedOn: dv.url } : {}),
     author: personLd(),
     ...(opts.demo ? { disambiguatingDescription: "DEMO: fictional finding. Not Bulgarian law." } : {}),
+  };
+}
+
+/** /rechnik: the dictionary, each word with its own address. */
+export function glossaryLd(): Ld {
+  const url = abs("/rechnik");
+  return {
+    "@context": CONTEXT,
+    "@type": "DefinedTermSet",
+    "@id": url,
+    name: `${bg.seo.rechnik.title} · ${SITE_NAME}`,
+    description: bg.seo.rechnik.description,
+    url,
+    inLanguage: "bg",
+    license: "https://creativecommons.org/publicdomain/zero/1.0/",
+    creator: personLd(),
+    hasDefinedTerm: glossary.terms.map((t) => ({ "@type": "DefinedTerm", "@id": `${url}#${t.id}`, name: t.term, description: t.short, url: `${url}#${t.id}` })),
   };
 }
 

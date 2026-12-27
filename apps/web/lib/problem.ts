@@ -11,6 +11,7 @@
 import type { Act, Cause, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { locate, type Span } from "./legal/highlight";
+import { cutText, hasTable } from "./legal/text-table";
 import { inSpan } from "./legal/timeline";
 
 export interface Excerpt {
@@ -34,9 +35,18 @@ function clip(s: string, n: number, tail: boolean): string {
 
 /**
  * The words around `quote` in `text`, about `radius` characters each side, cut at word
- * boundaries with „…“. Without the quote in the text: the text's start, as one `before`.
+ * boundaries with „…“. Without the quote in the text: the text's start, as one `before`. A text with
+ * a table keeps its lines, so that the three together are still a text with a table.
  */
 export function excerptAround(text: string, quote: string | undefined, radius = 140, hint?: Span): Excerpt {
+  if (hasTable(text)) {
+    const own = latinLookalikes(text);
+    const at = quote ? locate(own, latinLookalikes(quote), hint) : null;
+    if (!at) return { before: cutText(own, 0, radius * 2).text, match: "", after: "" };
+    const cut = cutText(own, at.start - radius, at.end + radius);
+    const [a, b] = cut.at(at.start, at.end) ?? [cut.text.length, cut.text.length];
+    return { before: cut.text.slice(0, a), match: cut.text.slice(a, b), after: cut.text.slice(b) };
+  }
   const clean = latinLookalikes(text).replace(/\s+/g, " ").trim();
   const q = quote ? latinLookalikes(quote) : "";
   const span = q ? locate(clean, q, hint && clean.slice(hint.start, hint.end) === q ? hint : undefined) : null;
@@ -76,15 +86,27 @@ export function textOn(units: readonly Unit[], unit: Unit, day: string): string 
       return t ? `${c.label}. ${t}` : undefined;
     })
     .filter(Boolean);
-  return parts.length ? parts.join(" ") : undefined;
+  // a table needs its lines
+  return parts.length ? parts.join(parts.some((p) => hasTable(p!)) ? "\n" : " ") : undefined;
+}
+
+/** „Министърът на правосъдието:“ before „3. утвърждава …“: a точка alone does not say who or what. */
+function stemOf(units: readonly Unit[], unit: Unit, text: string): string | undefined {
+  const t = unit.path[unit.path.length - 1]?.t;
+  if (t !== "item" && t !== "letter") return undefined;
+  const from = [...unit.versions].reverse().find((v) => v.text === text)?.span.from;
+  const parent = units.find((u) => u.slug === unit.parent);
+  if (!from || !parent) return undefined;
+  const stem = parent.versions.find((v) => inSpan(v.span, from))?.text?.trim();
+  return stem && stem.length <= 240 && stem.endsWith(":") ? stem : undefined;
 }
 
 /**
  * The cited provision on the day: `live` (with its text), `repealed`, `voided` or `pending`
  * (with the day it changed, the cause and the last text it had), or `never` (no version of the
- * act ever had it).
+ * act ever had it); `absent`: it was there once and no version of it is left on the day.
  */
-export type TargetState = Version["status"] | "never";
+export type TargetState = Version["status"] | "never" | "absent";
 
 export interface ProblemView {
   citing: { label: string; href: string; excerpt?: Excerpt };
@@ -94,6 +116,8 @@ export interface ProblemView {
     state: TargetState;
     /** On the day when live; else the last text it had. */
     text?: string;
+    /** The words the точка or the буква hangs on, when it has them. */
+    stem?: string;
     /** When it stopped (or will start) being in force. */
     since?: string;
     cause?: Cause;
@@ -136,11 +160,13 @@ export function problemView(
     const v = tgtUnit.versions.find((x) => inSpan(x.span, day));
     const lastText = [...tgtUnit.versions].reverse().find((x) => x.text && x.span.from <= day)?.text;
     const text = v?.text ?? (tgtAct ? textOn(tgtAct.units, tgtUnit, day) : undefined) ?? lastText;
+    const stem = tgtAct && text ? stemOf(tgtAct.units, tgtUnit, text) : undefined;
     target = {
       label: f.tgt.label,
       href: unitHref(f.tgt.act, f.tgt.slug),
-      state: v?.status ?? "never",
+      state: v?.status ?? "absent",
       ...(text ? { text } : {}),
+      ...(stem ? { stem } : {}),
       ...(v && v.status !== "live" ? { since: v.span.from, cause: v.cause } : {}),
     };
   }

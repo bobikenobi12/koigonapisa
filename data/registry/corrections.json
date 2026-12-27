@@ -6,6 +6,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": "kso",
+      "title": "Новият текст на чл. 351 от КСО се показваше в сила по-рано",
+      "bg": "Показвахме чл. 351, ал. 1, т. 1 от КСО в редакцията му за 2027 г. още от 21.03.2026 г. Според § 197 в ДВ, бр. 27 от 2026 г. § 170, т. 1, б. „а“ влиза в сила по-рано само „по отношение на промяната на размера на глобата от лева в евро“. Новият списък с членове важи от 01.01.2027 г. В същото правило бяхме прочели б. „б“, „в“ и „г“ и т. 2 – 8, без да ги свържем с § 170.",
       "wrong": "КСО чл. 351, ал. 1, т. 1 was read in its 2027 text from 21.03.2026. ДВ бр. 27/2026, § 197 puts § 170, т. 1, б. „а“ in force early only „по отношение на промяната на размера на глобата от лева в евро“; the new list of articles applies from 1.01.2027. The same clause's б. „б“, „в“, „г“ and т. 2 – 8 had lost their § 170 context.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_review_r1.py :: test_a_clause_on_the_amount_of_a_fine_alone_puts_only_the_amount_in_force_early"
@@ -15,6 +17,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": "zkpo",
+      "title": "Раздел III от новата глава в ЗКПО се показваше в сила година по-рано",
+      "bg": "Показвахме раздел III на глава тридесет и четвърта „н“ от ЗКПО (чл. 260я40 – 260я55) в сила от 01.01.2026 г. Според § 56 в ДВ, бр. 110 от 2026 г. § 34 влиза в сила по-рано само „относно глава тридесет и четвърта „м“ и глава тридесет и четвърта „н“, раздели I и II“. Раздел III важи от 01.01.2027 г.",
       "wrong": "ЗКПО глава 34 „н“, раздел III (чл. 260я40 – 260я55) was put in force from 1.01.2026. ДВ бр. 110/2026, § 56 puts § 34 in force early only „относно глава тридесет и четвърта „м“ и глава тридесет и четвърта „н“, раздели I и II“; раздел III applies from 1.01.2027.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_review_r1.py :: test_a_clause_on_sections_of_a_new_chapter"
@@ -24,6 +28,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": "ppzdds",
+      "title": "Препратка от ППЗДДС към ЗДДС беше прочетена като препратка към самия правилник",
+      "bg": "В чл. 81, ал. 1, т. 3 от ППЗДДС пише „по чл. 6, ал. 3 (включително …), чл. 7, ал. 4 и чл. 9, ал. 3 от закона“. Текстът в скоби прекъсна списъка и отнесохме чл. 6, ал. 3 към правилника. Думите „от закона“ важат за целия списък, затова и трите препратки са към ЗДДС.",
       "wrong": "ППЗДДС чл. 81, ал. 1, т. 3: in „по чл. 6, ал. 3 (включително …), чл. 7, ал. 4 и чл. 9, ал. 3 от закона“ the aside broke the list, and чл. 6, ал. 3 was read as the правилник's own. „от закона“ closes the whole list, so all three are ЗДДС's.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_refs.py :: test_an_aside_inside_a_list_keeps_the_act_that_closes_it"
@@ -33,6 +39,8 @@
       "date": "2026-12-14",
       "area": "consolidation",
       "act": "ppzdds",
+      "title": "Чл. 3 и 4 от ППЗДДС бяха заменени с формуляри",
+      "bg": "От 01.08.2022 г. на мястото на чл. 3 и 4 от ППЗДДС показвахме формуляри. На страницата на ДВ, бр. 59 от 2022 г. е отпечатано „§ 42.18 към чл.3 се изменя така:“ и „§ 44.30 към чл.4 …“, а става дума за приложения № 18 и № 30 „към чл. 95, ал. 3/4“. Вече е записано как се четат тези редове.",
       "wrong": "ППЗДДС чл. 3 and 4 were replaced by forms from 1.08.2022. The ДВ page of бр. 59/2022 prints „§ 42.18 към чл.3 се изменя така:“ and „§ 44.30 към чл.4 …“ for Приложение № 18 and № 30 „към чл. 95, ал. 3/4“. The recipe now records how these lines read.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_review_r1.py :: test_a_garbled_line_is_read_as_the_recipe_records_it"
@@ -42,6 +50,8 @@
       "date": "2026-12-14",
       "area": "consolidation",
       "act": "ppzdds",
+      "title": "Чл. 79а от ППЗДДС стоеше с текста си от 2011 г.",
+      "bg": "Не бяхме нанесли § 9, т. 2 от ДВ, бр. 20 от 2013 г. („Алинеи 1 – 13 се изменят така: „Чл. 79а. (1) …““): номерът на члена, отпечатан пред алинеите, беше прочетен като отделна част от новия текст. По същата причина не беше нанесен и § 3 от ДВ, бр. 16 от 2007 г. за чл. 28 (нова ал. 1, отпечатана като „Чл. 28. (1) …“).",
       "wrong": "ППЗДДС чл. 79а kept its 2011 text. ДВ бр. 20/2013, § 9, т. 2 („Алинеи 1 – 13 се изменят така: „Чл. 79а. (1) …““) was refused: the article's designator printed before the paragraphs was read as a unit of the new text. ДВ бр. 16/2007, § 3 on чл. 28 (a new ал. 1 printed „Чл. 28. (1) …“) was refused the same way.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_amend.py :: test_an_articles_designator_printed_before_the_paragraphs_an_op_names"
@@ -51,6 +61,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": null,
+      "title": "Препратки към точка изглеждаха неработещи, след като членът е получил алинеи",
+      "bg": "Препратка към точка, написана преди членът да има алинеи, показвахме като препратка към разпоредба, която не съществува или липсва. Вече я четем през ал. 1 или през единствената алинея с такава точка. Засегнати бяха: чл. 287, ал. 2 и чл. 54б, ал. 3 от КСО (към чл. 325, т. 1 и 2 от КТ, чийто текст е станал ал. 1 с ДВ, бр. 7 от 2012 г.); чл. 674, ал. 2 от ТЗ (към чл. 677, т. 8); § 3, ал. 3 от ПЗР на ППЗДДС (към § 1, т. 1 от ДР, станал ал. 1 с ДВ, бр. 3 от 2007 г.); чл. 183, ал. 1, т. 5 от ЗДвП (към чл. 80, т. 1, станал ал. 1 с ДВ, бр. 64 от 2025 г.).",
       "wrong": "A citation of a point written before its article gained алинеи was shown as dangling or absent: КСО чл. 287, ал. 2 and чл. 54б, ал. 3 („чл. 325, т. 1/2“ КТ, whose text ДВ бр. 7/2012 made ал. 1), ТЗ чл. 674, ал. 2 („чл. 677, т. 8“) and ППЗДДС ПЗР § 3, ал. 3 („§ 1, т. 1“ ДР, made ал. 1 by ДВ бр. 3/2007); also ЗДвП чл. 183, ал. 1, т. 5 („чл. 80, т. 1“, made ал. 1 by ДВ бр. 64/2025). It is now read through ал. 1, or through the one алинея that has the point.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_review_r1.py :: test_a_point_cited_before_its_article_gained_paragraphs"
@@ -60,6 +72,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": "zsv",
+      "title": "Точки от чл. 130б от Конституцията се показваха, сякаш никога не ги е имало",
+      "bg": "§ 31 от ПЗР на ЗСВ препраща към чл. 130б, ал. 2, т. 2 и ал. 3, т. 2 от Конституцията. Показвахме, че няма такива разпоредби. Имало ги е в текста от ДВ, бр. 106 от 2023 г., а Решение № 13 от 2024 г. на Конституционния съд (ДВ, бр. 66 от 2024 г.) ги е обявило за противоконституционни, преди датата на официалния текст, от който започваме. Решението вече е отразено.",
       "wrong": "ЗСВ ПЗР § 31 → Конституция чл. 130б, ал. 2, т. 2 and ал. 3, т. 2 was shown as dangling. The points existed in the text of ДВ бр. 106/2023 and were voided by КС Решение № 13/2024 (ДВ бр. 66/2024), before the seed. The ruling's effect is now modelled.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_review_r1.py :: test_a_unit_a_ks_ruling_voided_before_the_seed"
@@ -69,6 +83,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": null,
+      "title": "Разпоредби, отпаднали при пренаписване, се показваха като отменени",
+      "bg": "Когато по-голяма разпоредба се пренапише („… се изменя така:“) и нейна част я няма в новия текст, тази част липсва, а не е отменена. Проблемът вече посочва кое изменение я е пренаписало. Случаите: § 15б от ПЗР на ЗДДС (ДВ, бр. 107 от 2014 г.); чл. 106, ал. 3 от СК (ДВ, бр. 106 от 2023 г.); § 29, т. 5, б. „б“ от ПЗР на ЗОП (ДВ, бр. 86 от 2018 г.); чл. 73, ал. 8 и 9, чл. 74, ал. 2, т. 1 и чл. 77а, ал. 1 от ППЗДДС (чл. 96 от ЗДДС, ДВ, бр. 115 от 2025 г.); чл. 106, ал. 1, т. 1 от СК (чл. 82 от СК, ДВ, бр. 106 от 2023 г.); § 30, ал. 5, т. 1 от ПЗР на ЗСВ (чл. 385 от ЗСВ, ДВ, бр. 33 от 2009 г.).",
       "wrong": "Units left out when their parent was rewritten („… се изменя така:“) were shown as repealed. They are absent, and the finding names the rewrite. Cases: ЗДДС ПЗР § 15б (ДВ бр. 107/2014), СК чл. 106, ал. 3 (ДВ бр. 106/2023), ЗОП ПЗР § 29, т. 5, б. „б“ (ДВ бр. 86/2018), ППЗДДС чл. 73, ал. 8 and 9, чл. 74, ал. 2, т. 1 and чл. 77а, ал. 1 (ЗДДС чл. 96, ДВ бр. 115/2025); also СК чл. 106, ал. 1, т. 1 (СК чл. 82, ДВ бр. 106/2023) and ЗСВ ПЗР § 30, ал. 5, т. 1 (ЗСВ чл. 385, ДВ бр. 33/2009).",
       "fix": "03af23d",
       "test": "pipeline/tests/test_timeline_export.py :: test_points_a_replacement_leaves_out_are_absent_not_repealed"
@@ -78,6 +94,8 @@
       "date": "2026-12-14",
       "area": "findings",
       "act": null,
+      "title": "Умишлени препратки се показваха като проблеми",
+      "bg": "Законодателят ги е написал съзнателно. § 4б от ПЗР на КСО (ДВ, бр. 60 от 2011 г.) урежда какво следва от § 4а, обявен за противоконституционен (ДВ, бр. 45 от 2011 г.), и затова препратката е оставена. § 2 от ДР на ЗАНН пренасочва препратките на други актове към чл. 271 от НК и сам не е препратка. Чл. 193, ал. 11 и чл. 193а, ал. 7 от КСО („чл. 177 – 178“) спират да действат в деня, в който започват да действат чл. 177б и 177в.",
       "wrong": "References the legislator made knowingly were shown as defects. КСО ПЗР § 4б (ДВ бр. 60/2011) settles what follows from § 4а, voided by КС (ДВ бр. 45/2011), so it is kept on purpose. ЗАНН ДР § 2 redirects other acts' citations of НК чл. 271 and is not a reference. КСО чл. 193, ал. 11 and чл. 193а, ал. 7 („чл. 177 – 178“) end on the day чл. 177б and 177в start.",
       "fix": "03af23d",
       "test": "pipeline/tests/test_review_r1.py :: test_a_transitional_provision_enacted_after_its_target_was_voided"
@@ -87,6 +105,8 @@
       "date": "2026-12-13",
       "area": "findings",
       "act": "zsv",
+      "title": "Препратка в ЗСВ се показваше като препратка към отменена, а не към преномерирана разпоредба",
+      "bg": "§ 8 от ПЗР на ЗСВ препраща към чл. 164, ал. 3. С § 44 от ДВ, бр. 1 от 2011 г. е добавена нова ал. 3, а старите ал. 3 и 4 са станали ал. 4 и 5. Бр. 32 от 2022 г. отменя новата ал. 3. Думите от 2007 г. са за старата ал. 3, сега ал. 4, затова препратката сочи към друга разпоредба от 04.01.2011 г. Преномерирането беше нанесено, но проверката вземаше отмяната на новата ал. 3 за отмяна на старата.",
       "wrong": "ЗСВ ПЗР § 8 → чл. 164, ал. 3 was shown as repealed. ДВ бр. 1/2011 § 44 inserted a new чл. 164, ал. 3 and renumbered the old ал. 3 and 4 as ал. 4 and 5; бр. 32/2022 repealed the new ал. 3. The words of 2007 meant the old ал. 3, now ал. 4: the reference has been misdirected since 04.01.2011. The renumbering was applied; the kernel let the repeal of a unit of another lineage at the cited path win (#114).",
       "fix": "57e492e",
       "test": "pipeline/tests/test_certify.py :: test_the_repeal_of_a_unit_that_took_the_cited_number_is_a_misdirection"
@@ -96,6 +116,8 @@
       "date": "2026-12-13",
       "area": "findings",
       "act": "gpk",
+      "title": "Препратка към новия чл. 78а от ГПК се показваше като препратка към друга разпоредба",
+      "bg": "Чл. 329, ал. 2 от ГПК препраща към чл. 78а. Решение № 11 от 2024 г. на Конституционния съд обяви стария чл. 78а за противоконституционен. С § 3 от ДВ, бр. 55 от 2025 г. е създаден нов чл. 78а по същия въпрос (разноски за медиация), а с § 11 е изменен чл. 329, ал. 1. Препратката е към новия член.",
       "wrong": "ГПК чл. 329, ал. 2 → чл. 78а was shown as misdirected. After КС Решение № 11/2024 voided чл. 78а, ДВ бр. 55/2025 created a new чл. 78а on the same subject (mediation costs) in § 3 and amended чл. 329, ал. 1 in § 11: the citation names the successor.",
       "fix": "e10a261",
       "test": "pipeline/tests/test_timeline_export.py :: test_a_break_the_legislator_made_knowingly_is_no_finding"
@@ -105,6 +127,8 @@
       "date": "2026-12-13",
       "area": "findings",
       "act": "zop",
+      "title": "Умишлена препратка в ЗОП се показваше като проблем",
+      "bg": "§ 29, т. 1 от ПЗР на ЗОП препраща към чл. 39 и я показвахме като препратка към отменена разпоредба. ДВ, бр. 86 от 2018 г. отменя чл. 39 (§ 22) и в същия ден редактира § 29, т. 1 и отменя т. 2 и 3 (§ 127): препратката е оставена умишлено. Първият посочен източник (idMat 116448) е верен: § 68 от ДВ, бр. 63 от 2017 г., в закон за изменение и допълнение на ДОПК, е променил думите „член 39, който …“, които цитираме.",
       "wrong": "ЗОП ПЗР § 29, т. 1 → чл. 39 was shown as repealed. ДВ бр. 86/2018 repealed чл. 39 (§ 22) and on the same day edited § 29, т. 1 and repealed its т. 2 and 3 (§ 127): the reference was kept on purpose. Its first anchor, idMat 116448, is right: ДВ бр. 63/2017, § 68 (a ЗИД of ДОПК) rewrote the words „член 39, който …“ that the reference quotes.",
       "fix": "e10a261",
       "test": "pipeline/tests/test_timeline_export.py :: test_a_break_the_legislator_made_knowingly_is_no_finding"
@@ -114,6 +138,8 @@
       "date": "2026-12-13",
       "area": "findings",
       "act": "gpk",
+      "title": "Препратка към ГПК от 1952 г. се четеше като препратка към сегашния кодекс",
+      "bg": "В § 2, ал. 5 от ПЗР на ГПК „по чл. 218а, ал. 1, буква „а““ беше прочетено като препратка към ГПК от 2007 г., в който няма такава разпоредба. Текстът е за жалби, подадени преди кодексът да влезе в сила, които се разглеждат „по досегашния ред“. Препратката е към отменения ГПК от 1952 г., който не проверяваме.",
       "wrong": "ГПК ПЗР § 2, ал. 5: „по чл. 218а, ал. 1, буква „а““ was read as a unit of the ГПК of 2007 (dangling). The provision is on appeals filed before the code took effect, „по досегашния ред“: it cites the repealed ГПК of 1952, which is out of the corpus.",
       "fix": "e10a261",
       "test": "pipeline/tests/test_refs.py :: test_the_old_order_in_a_transitional_provision"
@@ -123,6 +149,8 @@
       "date": "2026-12-13",
       "area": "findings",
       "act": "zsv",
+      "title": "Препратка в ЗСВ беше отнесена към друга алинея",
+      "bg": "Чл. 175б, ал. 2, т. 2 и 4 от ЗСВ: в „промяна в имуществото по ал. 1 …, като по т. 3 – 6 се посочват наличностите“ прочетохме т. 3 – 6 като точки от ал. 2 и показахме, че няма т. 5 и 6. Става дума за т. 3 – 6 от ал. 1.",
       "wrong": "ЗСВ чл. 175б, ал. 2, т. 2 and 4: „промяна в имуществото по ал. 1 …, като по т. 3 – 6 се посочват наличностите“ was read as т. 3–6 of ал. 2 (т. 5 and 6 dangling). It means ал. 1, т. 3–6.",
       "fix": "e10a261",
       "test": "pipeline/tests/test_refs.py :: test_points_under_the_alineya_the_sentence_named"
@@ -132,6 +160,8 @@
       "date": "2026-12-13",
       "area": "findings",
       "act": "ppzop",
+      "title": "Препратка от ППЗОП към ЗОП беше прочетена като препратка към самия правилник",
+      "bg": "В чл. 65, ал. 1, т. 2 от ППЗОП „чл. 79, ал. 1, т. 7 и 8 и чл. 164, ал. 1, т. 9 и 10“ беше прочетено като препратка към правилника, в който няма такива разпоредби. Текстът продължава списъка от т. 1, който завършва с „… от ЗОП“: препратките са към ЗОП.",
       "wrong": "ППЗОП чл. 65, ал. 1, т. 2: „чл. 79, ал. 1, т. 7 и 8 и чл. 164, ал. 1, т. 9 и 10“ was read as units of ППЗОП (dangling). It continues т. 1's list, which ends „… от ЗОП“: these are ЗОП's.",
       "fix": "e10a261",
       "test": "pipeline/tests/test_refs.py :: test_points_continue_the_act_of_the_previous_point"
@@ -141,6 +171,8 @@
       "date": "2026-12-11",
       "area": "constitutional-court",
       "act": "zdvp",
+      "title": "Чл. 189з от ЗДвП се показваше изцяло като противоконституционен",
+      "bg": "Решение № 4 от 2025 г. на Конституционния съд засяга само думите „28 и“ в чл. 189з от ЗДвП, а ние показвахме целия член като противоконституционен от 13.05.2025 г. Членът остава в сила: от този ден чл. 28 от ЗАНН (за маловажните случаи) се прилага за нарушения по ЗДвП, а чл. 58г от ЗАНН все още не се прилага.",
       "wrong": "КС Решение № 4/2025 struck only the words „28 и“ from чл. 189з ЗДвП, but the whole article was shown as voided from 2025-05-13. The article stays in force: since that day чл. 28 ЗАНН (the minor-case exemption) applies to ЗДвП violations, and чл. 58г ЗАНН still does not.",
       "fix": "c115cbd, 3ad7941",
       "test": "pipeline/tests/test_ks_rulings.py :: test_words_after_the_act_name_are_struck_not_the_whole_provision"
@@ -150,6 +182,8 @@
       "date": "2026-12-11",
       "area": "decree-reader",
       "act": null,
+      "title": "Проверката на наказателно постановление можеше да вземе друга дата на нарушението",
+      "bg": "Формата на сайта изпращаше датите от постановлението, без да отбележи коя от тях е на самото нарушение („в нарушение от …“). Затова за един и същ текст формата и API можеха да изберат различна дата. Така беше при 2 от 25-те пробни постановления.",
       "wrong": "The site's form sent the server the dates read from a decree without marking which one is the violation's own („в нарушение от …“), so the server could pick a different violation date than the same text pasted into the API (2 of the 25 test decrees).",
       "fix": "286ea2b",
       "test": "apps/web/tests/decree-real.test.ts :: the browser's stripped reading gives the server's result"
@@ -159,6 +193,8 @@
       "date": "2026-12-11",
       "area": "decree-reader",
       "act": null,
+      "title": "Препратки в истински наказателни постановления се губеха или прекъсваха",
+      "bg": "„, вр.“ след запетая прекъсваше поредицата, както и „пр. 1“ и „изр. 2“. „чл. 100ал.1“ и „чл. 209 а“ се четяха грешно. Имената на актове продължаваха в следващите думи или спираха при дата в самото име. „нарушение на КЗ чл. 483“ губеше закона. Датите на наредби и на АУАН се вземаха за дата на нарушението.",
       "wrong": "Citations in real decrees were lost or cut: „, вр.“ after a comma ended the chain; „чл. 100ал.1“ and „чл. 209 а“ were misread; „пр. 1“, „изр. 2“ ended the chain; act titles ran on into the next clause or stopped at a date inside them; „нарушение на КЗ чл. 483“ lost its act; ordinance and АУАН dates were taken for the violation date.",
       "fix": "153c6d6, e04514f",
       "test": "apps/web/tests/decree-real.test.ts :: citations"
@@ -168,6 +204,8 @@
       "date": "2026-12-10",
       "area": "findings",
       "act": "zdvp",
+      "title": "Името на акт се четеше след края му",
+      "bg": "Четяхме името на акта по-нататък, отколкото стига то (в „или на наредбата …“ и в думите пред следващата препратка), затова препратките отиваха към друг акт.",
       "wrong": "An act's name was read past its end (into „или на наредбата …“ and into the words leading to the next citation), so references were sent to the wrong act.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_codes.py :: test_zdvp_extractor_other_acts"
@@ -177,6 +215,8 @@
       "date": "2026-12-10",
       "area": "findings",
       "act": "zdvp",
+      "title": "Препратка към Кодекса за застраховането беше отнесена към ЗДвП",
+      "bg": "„чл. 574, ал. 6“ веднага след препратка към чл. 574 от Кодекса за застраховането беше прочетено като член от ЗДвП. В ЗДвП няма такъв и показахме препратката като неработеща.",
       "wrong": "„чл. 574, ал. 6“ right after a citation of чл. 574 of the Кодекс за застраховането was read as an article of ЗДвП, which has none, and flagged as missing.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_codes.py :: test_zdvp_extractor_other_acts"
@@ -186,6 +226,8 @@
       "date": "2026-12-10",
       "area": "findings",
       "act": "zdvp",
+      "title": "Препратки към международен договор и към регламент бяха отнесени към ЗДвП",
+      "bg": "„чл. IV, буква „а“ от него“ (за договор, назован точно преди това) и „подбуква …, от Регламент“ бяха прочетени като разпоредби от ЗДвП.",
       "wrong": "„чл. IV, буква „а“ от него“ (a treaty named just before) and „подбуква …, от Регламент“ were read as provisions of ЗДвП.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_codes.py :: test_zdvp_extractor_other_acts"
@@ -195,6 +237,8 @@
       "date": "2026-12-10",
       "area": "consolidation",
       "act": "zdvp",
+      "title": "Изменения без външни кавички не се нанасяха",
+      "bg": "Когато в текста на ДВ липсваха външните кавички на новия текст, изменението не се нанасяше и на мястото му оставаше старият текст.",
       "wrong": "Amendment instructions whose outer quotation marks the ДВ text dropped were not applied, leaving the old text in place.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_codes.py :: test_zdvp_dropped_outer_quotes"
@@ -204,6 +248,8 @@
       "date": "2026-12-10",
       "area": "consolidation",
       "act": "zdvp",
+      "title": "Преномериране в няколко параграфа беше нанесено само отчасти",
+      "bg": "§ 33 – 35 от един закон за изменение (ДВ, бр. 51 от 2007 г.) преномерират чл. 148а и 148б от ЗДвП. Нанесохме само част от промяната и препратките към тези членове изглеждаха неработещи.",
       "wrong": "An article renumbering spread over several §§ of one amending law (ДВ бр. 51/2007, §§ 33–35: чл. 148а/148б) was applied in part, so references to the renumbered articles looked broken.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_timeline_export.py :: test_article_cascade_across_sections"
@@ -213,6 +259,8 @@
       "date": "2026-12-10",
       "area": "consolidation",
       "act": "zdvp",
+      "title": "Нов параграф с алинеи не се записваше като параграф",
+      "bg": "Нов текст във вида „§ 12б. (1) …“ не отиваше на мястото си като параграф с първа алинея.",
       "wrong": "New text of the form „§ 12б. (1) …“ was not placed as a section with its first paragraph.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_amend.py :: test_payload_section_with_first_paragraph"
@@ -222,6 +270,8 @@
       "date": "2026-12-10",
       "area": "consolidation",
       "act": "zdvp",
+      "title": "Допълнения към преходните разпоредби на акт, назован с пълното му име, не отиваха при тях",
+      "bg": "Допълнения към „преходните разпоредби на“ акт, посочен с пълното му име, не се нанасяха в преходните разпоредби на същия акт.",
       "wrong": "Additions to „the transitional provisions of <the act named in full>“ were not placed in that act's zone.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_codes.py :: test_zone_of_the_target_act_named_in_full"
@@ -231,6 +281,8 @@
       "date": "2026-12-10",
       "area": "consolidation",
       "act": "zdvp",
+      "title": "Чл. 147, ал. 9а от ЗДвП се показваше в сила, а е противоконституционна",
+      "bg": "Решение № 3 от 2026 г. на Конституционния съд обявява за противоконституционна т. 3 от § 45 на закона за изменение в ДВ, бр. 64 от 2025 г. Не го бяхме отразили.",
       "wrong": "A Constitutional Court ruling that voids a point of an amending law (КС Решение № 3/2026 on § 45, т. 3 of the бр. 64/2025 law) was not applied: чл. 147, ал. 9а showed as in force instead of voided.",
       "fix": "69993a8",
       "test": "pipeline/tests/test_timeline_export.py :: test_ruling_voids_a_point_of_an_amending_act"

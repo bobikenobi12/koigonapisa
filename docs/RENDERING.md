@@ -68,6 +68,13 @@ only with a deploy, which starts a new container).
   (`lib/act-day.ts`); the address bar keeps `?den=`, and the route asked for directly redirects
   to it. Without `?den=` the page is the export's day. Each exact day is its own entry: the page
   shows the day chosen, so days are not merged into the version that applies.
+- **The text is part of the act's page, in parts.** The page and the full-text reader are one. A
+  long act's text comes 220 provisions at a time, cut at its headings (`lib/reader-html.ts`
+  `readerPages`): `/akt/{slug}?chast=2` is rewritten to the cached route `/akt/{slug}/chast/2`
+  (`lib/act-part.ts`), `?chast=vsichki` is all of it, for „find in page“ and for printing.
+  A part is 40–200 KB of HTML (5–25 KB compressed), whatever the size of the act. The text and the contents are one HTML string each, so React hydrates two nodes, not
+  thousands. `/akt/{slug}/tekst` answers 308. A long list of changes in one ДВ issue is cut the
+  same way (`?str=2` → `/izmenenia/{issue}/str/2`).
 - **Memory only, bounded.** `cacheMaxMemorySize` is `MURTVI_PAGE_CACHE_MB` (default 160 MB,
   counted as HTML characters plus RSC bytes, so up to about twice that in RSS) and
   `experimental.isrFlushToDisk` is off: nothing is written to the container's disk, where
@@ -91,6 +98,7 @@ container share it, waiting on a lock while the first one builds it):
 |---|---|---|
 | `catalog.json` | always: per act summary, ДВ timeline, findings, deliberate references, the references findings name, the days its versions start; span and status of every unit a finding cites | feeds, digest, committees, coverage, sitemap, llms.txt, scrubber stops, citation checks across acts |
 | `skeleton/<act>.json` | 16 acts at most | sitemap, links to cited units |
+| `incoming/<act>.jsonl`: who cites its provisions, a short line for each reference | the acts read last, 8 MB of lines | the provision's page, `/api/inspect` |
 | `search/` (postings, documents, offsets, lengths, unit lists: docs/SEARCH.md) | the term dictionary, vocabulary, lengths and offsets | /tarsene, the home search, the palette, /api/v1/search, MCP search |
 
 A full act is parsed when a page or a check needs it and kept in an LRU cache of
@@ -98,16 +106,29 @@ A full act is parsed when a page or a check needs it and kept in an LRU cache of
 the export, so the export needs no new file and the index always matches the site's stemmer.
 Where `data/export` comes from (`make fetch-export`, an image) does not matter.
 
-Measured by `.github/workflows/web-memory.yml` (`apps/web/bench/memory.ts`; every act loaded
-once, ten searches, ten citation checks), 15 December 2026, GitHub Actions runner:
+**Budget.** Production is a 2 GiB container with a 1024 MB V8 heap and `MURTVI_ACT_CACHE_MB=128`
+(`Dockerfile`). The data layer may take half of each: it must finish within a **512 MB heap** and
+peak at no more than **1024 MB RSS**, with the same 128 MB act cache. The other half is for Next,
+React, the page cache and the requests. `.github/workflows/web-memory.yml` holds it to that with the
+export of the day and with twice as many acts, building the cache and with the cache ready; it is
+red when a run dies or goes over.
 
-| | acts | peak RSS | heap kept after GC |
-|---|---|---|---|
-| every act kept (before) | 34 | 746 MB | 370 MB |
-| bounded store | 34 | 436 MB with a 256 MB V8 heap limit | 87 MB |
-| every act kept (before), the export seven times | 238 | 3 733 MB | 2 403 MB |
-| bounded store, the export seven times | 238 | 471 MB with a 256 MB V8 heap limit (673 MB while building the cache) | 164 MB |
+The work (`apps/web/bench/memory.ts`): the light lists, ten searches, ten citation checks, then every
+act once with the references that lead to it. Twice the acts (`bench/scale-export.mjs`) are copies
+with their own names, references and problems.
 
-Without a heap limit V8 collects lazily and RSS reaches about 1 GB at 238 acts. In
-production, set `--max-old-space-size` to hold it near the figures above. Building the cache
-takes about 9 s at 34 acts and 50 s at 238 acts, once per export and machine.
+Measured on 27 December 2026 (GitHub Actions runner):
+
+| | acts | references read back | peak RSS | heap kept after GC |
+|---|---|---|---|---|
+| today, building the cache | 380 | 240 664 | 728 MB | 210 MB |
+| today | 380 | 240 664 | 713 MB | 197 MB |
+| twice the acts, building the cache | 760 | 481 328 | 810 MB | 336 MB |
+| twice the acts | 760 | 481 328 | 774 MB | 335 MB |
+
+The act cache is full (128 MB) from about 440 acts on; what grows after that is what is always kept:
+the catalog and the search's dictionary. How much each takes is not measured.
+
+Until 27 December 2026 the workflow was green whatever it measured: a run that died only left a line
+in its table. Seven copies of the export within a 256 MB heap, which this page claimed, had stopped
+fitting as the export grew.

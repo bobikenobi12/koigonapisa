@@ -179,7 +179,10 @@ def collect_lawyers(issues: list[dict], trusted: set[str]) -> tuple[list[dict], 
     A registry entry counts only when a maintainer approved it (``by: maintainer``) or the site
     checked a КЕП and found exactly that name under the number in the register (``by: kep``).
     ``by: register`` (a name and number someone typed, matched by CI) proves nobody's identity
-    and never counts, ``register-ok`` or not. ``revoked`` on any of the id's issues revokes it.
+    and never counts, ``register-ok`` or not. ``revoked`` on any of the id's issues revokes it, and the
+    id stays in the registry as revoked even when that is its only issue: the site takes an id it does
+    not find here for one approved since the last collection (apps/web/lib/lawyer-overlay.ts).
+    A maintainer's approval names the КЕП holder anew: it was given for that person.
     A verdict counts only for an id in this registry (lawyers.py ``countable``).
 
     >>> bot = {"login": "bot"}
@@ -193,6 +196,11 @@ def collect_lawyers(issues: list[dict], trusted: set[str]) -> tuple[list[dict], 
     ...     reg(5, {"id": "L-x", "route": "notary", "by": "anything"})], {"bot"})
     >>> sorted(r), r["L-k"]
     (['L-a', 'L-k'], {'route': 'notary', 'verified': '2026-12-23', 'by': 'kep', 'holder': 'H-0123456789abcdef'})
+    >>> _, r = collect_lawyers([reg(6, {"id": "L-r", "route": "notary", "by": "maintainer"}, ["revoked"]),
+    ...     reg(7, {"id": "L-k", "route": "notary", "by": "kep", "holder": "H-0000000000000001"}),
+    ...     reg(8, {"id": "L-k", "route": "notary", "by": "maintainer", "holder": "H-0000000000000002"})], {"bot"})
+    >>> r["L-r"]["revoked"], r["L-k"]["holder"], r["L-k"]["by"]
+    (True, 'H-0000000000000002', 'kep')
     """
     verdicts: list[dict] = []
     registry: dict[str, dict] = {}
@@ -209,10 +217,8 @@ def collect_lawyers(issues: list[dict], trusted: set[str]) -> tuple[list[dict], 
                 continue
             if "revoked" in labels:
                 revoked.add(rid)
-                continue
             by = rec.get("by")
-            ok = by in ("maintainer", "kep")
-            if not ok:
+            if by not in ("maintainer", "kep"):
                 continue
             entry = {"route": route, "verified": day, "by": by}
             if isinstance(rec.get("holder"), str) and re.fullmatch(r"H-[0-9a-f]{16}", rec["holder"]):
@@ -221,7 +227,7 @@ def collect_lawyers(issues: list[dict], trusted: set[str]) -> tuple[list[dict], 
                 entry["name"] = rec["name"].strip()
             # the first check stands; a later issue may only add or change the opted-in name
             registry.setdefault(rid, entry)
-            if "holder" in entry and "holder" not in registry[rid]:
+            if "holder" in entry and ("holder" not in registry[rid] or by == "maintainer"):
                 registry[rid]["holder"] = entry["holder"]
             if "name" in entry:
                 registry[rid]["name"] = entry["name"]

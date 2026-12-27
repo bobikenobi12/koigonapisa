@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * „Провери наказателно постановление“: find every provision a penalty decree cites, and check
- * each one on the date of the violation with the same rule as „Провери препратка“.
+ * „Проверка на наказателно постановление“: find every provision a penalty decree cites, and check
+ * each one on the date of the violation with the same rule as „Проверка на препратка“.
  *
  * Decrees cite in running prose: „нарушение на чл. 6, ал. 1 и ал. 2 от ЗДвП“, „на основание
  * чл. 183, ал. 1 вр. чл. 6, т. 1 от Закона за движението по пътищата“, „по чл. 53 от същия
@@ -19,6 +19,7 @@
 import type { DvIssue } from "@murtvi/schema";
 import { parseBare, parseSegment, parseZone, type ActName } from "./citation";
 import { actNames, checkParsed, checkUnit, fullAct, type CheckDataset, type CheckResult, type CheckVerdict } from "./check";
+import { defaultDay } from "./day-scope";
 import type { Seg, SegmentType } from "./path";
 import { isIsoDate } from "./timeline";
 
@@ -532,9 +533,12 @@ export function readDecree(input: string, acts: ActName[]): DecreeReading | null
   return { citations, unread, dates: findDates(t), truncated };
 }
 
-/** A reading without the text around the dates: what the browser sends to the server. */
+/**
+ * What the browser sends to the server: citations and dates only. Neither the text around the dates
+ * nor the places we could not read go with it: both are the decree's own words.
+ */
 export function strippedReading(r: DecreeReading): DecreeReading {
-  return { ...r, dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
+  return { ...r, unread: [], dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
 }
 
 const SEG_TYPES = new Set(["part", "division", "chapter", "section", "art", "para", "item", "letter", "sec", "annex", "row", "col"]);
@@ -588,7 +592,7 @@ export function parseReading(v: unknown): DecreeReading | string {
 
 /**
  * Check a pasted decree. `date` (YYYY-MM-DD) overrides the violation date found in the text;
- * with neither, today is used and said so.
+ * with neither, today (or the data's day, when today is after it) is used and said so.
  */
 export function checkDecree(ds: CheckDataset, input: string, date: string | undefined, today: string): DecreeResult {
   const reading = readDecree(input, actNames(ds));
@@ -596,7 +600,9 @@ export function checkDecree(ds: CheckDataset, input: string, date: string | unde
 }
 
 /** Check what `readDecree` read, on the violation date (or `date`, or today). */
-export function checkReading(ds: CheckDataset, reading: DecreeReading, date: string | undefined, today: string): DecreeResult {
+export function checkReading(ds: CheckDataset, reading: DecreeReading, date: string | undefined, now: string): DecreeResult {
+  // the last day the data can speak about
+  const today = defaultDay(now, ds.index.asOf);
   const { dates, citations, unread, truncated } = reading;
   const given = date?.trim();
   if (given && !isIsoDate(given)) return { type: "bad-date", date: given };
@@ -627,7 +633,7 @@ export function checkReading(ds: CheckDataset, reading: DecreeReading, date: str
     if (result.type === "verdict") {
       const covered = fullAct(ds, result.act.slug)!;
       for (const [when, day] of [["decree", decreeDate], ["today", today]] as const) {
-        if (!day || day <= d || later.some((l) => l.date === day)) continue;
+        if (!day || day <= d || day > ds.index.asOf || later.some((l) => l.date === day)) continue;
         const then = checkUnit(covered, result.path, day);
         const prev = later[later.length - 1];
         const prevVersion = prev ? checkUnit(covered, result.path, prev.date).version : checkUnit(covered, result.path, d).version;
@@ -647,7 +653,7 @@ export function checkReading(ds: CheckDataset, reading: DecreeReading, date: str
       else counts.defects++;
     }
     else if (l.result.type === "uncovered") counts.uncovered++;
-    else if (l.result.type === "before-seed") counts.unchecked++;
+    else if (l.result.type === "before-seed" || l.result.type === "after-data") counts.unchecked++;
     else counts.unresolved++;
   }
   return { type: "decree", date: d, dateSource, ...(decreeDate ? { decreeDate } : {}), dates, links, unread, counts, asOf: ds.index.asOf, truncated };

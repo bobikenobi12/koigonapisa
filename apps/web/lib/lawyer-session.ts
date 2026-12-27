@@ -20,6 +20,8 @@ export interface KepToken {
   verdict?: VerdictInput;
   /** The account signed in when the sign-in started: the only one the КЕП may join (accounts.ts). */
   by?: string;
+  /** The browser's id for this sending of the form (lawyer-flow.ts attemptOf). */
+  attempt?: string;
 }
 
 /** Binds a КЕП statement to the browser that asked for it: a signed file alone signs nobody in. */
@@ -48,7 +50,8 @@ export async function unbindKep(): Promise<void> {
 
 /**
  * The maintainer's approval link: the pseudonym, the route, a name only if the lawyer opted in,
- * and what waits for the approval: the answer and the КЕП holder's key. After the approval the
+ * the address to write to if they gave one (kept nowhere else), the request's number, and what waits
+ * for the approval: the answer and the КЕП holder's key. After the approval the
  * lawyer signs in again with the same КЕП (lawyer.ts kepSignIn: `returning`).
  */
 export interface ApproveToken {
@@ -57,6 +60,9 @@ export interface ApproveToken {
   name?: string;
   holder?: string;
   verdict?: VerdictInput;
+  email?: string;
+  /** Absent in links from before requests had numbers. */
+  ref?: string;
 }
 
 /**
