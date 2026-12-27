@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
 import { CiteText } from "@/components/ui/cite";
 import { Compare } from "@/components/ui/compare";
 import { LawQuote } from "@/components/ui/law";
+import { LawText } from "@/components/ui/law-text";
 import { Meta, Section } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
-import { RedRing, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
+import { RingedText, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
 import { formatDate } from "@/lib/format";
 import type { ProblemView } from "@/lib/problem";
 import { headline, narrow } from "@/lib/striking";
@@ -53,16 +54,14 @@ export function LeadProblem({ finding: f, view, acts }: { finding: Finding; view
             title: <CiteText label={citing.label} act={acts.get(f.src.act)} />,
             children: words ? (
               <LawQuote small>
-                {words.before}
-                {words.match ? <RedRing text={words.match} /> : null}
-                {words.after}
+                <RingedText {...words} label={citing.label} />
               </LawQuote>
             ) : null,
           }}
           to={{
             label: t("points"),
             title: <CiteText label={target.label} act={acts.get(f.tgt.act)} />,
-            children: target.text ? <LawQuote small>{gone ? <Strike text={target.text} /> : target.text}</LawQuote> : null,
+            children: target.text ? <LawQuote small>{gone ? <Strike text={target.text} label={target.label} /> : <LawText text={target.text} label={target.label} />}</LawQuote> : null,
             foot: gone && cause ? <Stamp>{`${ts(state)}, ДВ, бр.\u00a0${cause.number}/${cause.year}`}</Stamp> : <StateMark state={state} />,
           }}
           broken

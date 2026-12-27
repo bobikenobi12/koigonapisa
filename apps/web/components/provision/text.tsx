@@ -8,12 +8,14 @@ import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { splitRuns } from "@/lib/legal/highlight";
+import { hasTable, sliceRuns } from "@/lib/legal/text-table";
 import type { RefMark } from "@/lib/legal/ref-mark";
 import { partsOn, tableOn, wordsOf, type Part } from "@/lib/provision-text";
 import { ageOf } from "@/lib/ui/blame";
 import { stateOfVersion } from "@/lib/ui/state";
 import { CiteLink } from "../ui/cite";
 import { LawQuote, ProvisionText, type Blame, type ProvisionRow } from "../ui/law";
+import { LawText } from "../ui/law-text";
 import { TextLink } from "../ui/link";
 import { StateMark, Strike, TierMark } from "../ui/marks";
 import { Table } from "../ui/table";
@@ -43,14 +45,14 @@ interface Props {
 const NOTES = 3;
 
 /** The words of one part, its citations drawn as what they lead to. */
-function Words({ text, refs }: { text: string; refs: MarkedRef[] }) {
+function Words({ text, refs, label }: { text: string; refs: MarkedRef[]; label: string }) {
   const runs = splitRuns(
     text,
     worstFirst(refs).map((r) => ({ quote: r.ref.quote, hint: r.ref.start !== undefined && r.ref.end !== undefined ? { start: r.ref.start, end: r.ref.end } : undefined, mark: r })),
   );
-  return (
+  const draw = (from: number, to: number) => (
     <>
-      {runs.map((run, i) => {
+      {sliceRuns(runs, from, to).map((run, i) => {
         if (!run.mark) return run.text;
         const { ref, mark, finding, href } = run.mark;
         // a provision that never was has no page: the problem's page tells about it
@@ -63,6 +65,7 @@ function Words({ text, refs }: { text: string; refs: MarkedRef[] }) {
       })}
     </>
   );
+  return <LawText text={text} draw={draw} label={label} />;
 }
 
 const issueOf = (v: Version | undefined) => (v?.cause.dv ? issueKey(v.cause.dv) : (v?.cause.type ?? ""));
@@ -81,7 +84,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
   if (dead) {
     return (
       <div data-testid="provision-text">
-        <LawQuote className="max-w-[38em]"><Strike text={dead.text} /></LawQuote>
+        <LawQuote className="max-w-[38em]"><Strike text={dead.text} label={units[0]?.label} /></LawQuote>
       </div>
     );
   }
@@ -118,7 +121,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
         </StateMark>
       );
     }
-    const words = <Words text={v.text!} refs={byUnit.get(p.unit.slug) ?? []} />;
+    const words = <Words text={v.text!} refs={byUnit.get(p.unit.slug) ?? []} label={p.unit.label} />;
     if (v.status !== "pending") return words;
     return (
       <>
@@ -138,10 +141,10 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
           <>
             {g.own}
             {g.under.map((u) => (
-              <span key={u.unit.slug} className="mt-1.5 grid grid-cols-[1.9em_minmax(0,1fr)]" style={u.depth > 3 ? { paddingLeft: `${(u.depth - 3) * 1.5}em` } : undefined}>
+              <div key={u.unit.slug} className="mt-1.5 grid grid-cols-[1.9em_minmax(0,1fr)]" style={u.depth > 3 ? { paddingLeft: `${(u.depth - 3) * 1.5}em` } : undefined}>
                 <span className="text-ink-3">{u.marker}</span>
-                <span>{body(u)}</span>
-              </span>
+                <div>{body(u)}</div>
+              </div>
             ))}
           </>
         ),
@@ -158,7 +161,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
     if (own) {
       close();
       base = p.depth;
-      rows.push({ id: p.depth ? p.unit.slug.slice(units[0]!.slug.length + 1).replaceAll("/", "-") : undefined, marker: p.marker || undefined, text: body(p), blame: blameOf(p, above), parts: [p] });
+      rows.push({ id: p.depth ? p.unit.slug.slice(units[0]!.slug.length + 1).replaceAll("/", "-") : undefined, marker: p.marker || undefined, text: body(p), block: hasTable(p.version?.text ?? ""), blame: blameOf(p, above), parts: [p] });
       return;
     }
     if (!rows.length || other) {

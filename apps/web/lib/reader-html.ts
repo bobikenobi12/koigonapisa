@@ -8,6 +8,7 @@ import { inOrder } from "@/lib/legal/doc-order";
 import { splitRuns } from "@/lib/legal/highlight";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { refMarkAt } from "@/lib/legal/ref-mark";
+import { sliceRuns, textBlocks, WIDE, type Cell, type LawTable } from "@/lib/legal/text-table";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { groupProblems, shortLabel } from "@/lib/problem";
 import { isDivision, markerOf } from "@/lib/provision-text";
@@ -19,8 +20,8 @@ import { targetHrefs, targetsFor } from "@/lib/view";
  * paragraphs of a code were serialized twice (HTML and the RSC payload, 1.68 MB of 2.89 MB for
  * ГПК) and hydrated node by node. As a string they go into the payload once, compactly, and
  * React hydrates a single element. The parts of the design system used here are drawn by hand and
- * must stay as components/ui draws them: a citation (CiteLink, `k-cite`) and a cell of the „Кой го
- * написа“ column (BlameCell, `k-blame`); the rest is components/act/act-text.css (`at-*`).
+ * must stay as components/ui draws them: a citation (CiteLink, `k-cite`), a cell of the „Кой го
+ * написа“ column (BlameCell, `k-blame`) and a table in the text (LawTable, `k-lawt`); the rest is components/act/act-text.css (`at-*`).
  */
 
 // Attributes are single-quoted: a `"` in the payload is escaped twice over (JSON inside a JS
@@ -50,6 +51,24 @@ export interface ReaderLabels {
   /** For the official text we start from; the issue it is up to stands under it. */
   seed: string;
   zone: (zone: Zone) => string;
+  /** The name of a table in the text of a provision. */
+  table: (label: string) => string;
+  /** Over a table that is moved sideways. */
+  tableHint: string;
+}
+
+/** The markup of components/ui/law-text.tsx LawTable, as a string. */
+function tableHtml(table: LawTable, draw: (from: number, to: number) => string, label: string, labels: ReaderLabels): string {
+  const [head, ...rows] = table.rows;
+  const caption = esc(labels.table(label));
+  const wide = head!.length >= WIDE;
+  const cell = (tag: string, c: Cell) => `<${tag}>${draw(c.start, c.end)}</${tag.split(" ")[0]}>`;
+  return (
+    `<div class='k-lawt'${wide ? ` data-cols='${Math.min(head!.length, 6)}'` : ""}>${wide ? `<p class='k-lawt__hint' aria-hidden='true'>${esc(labels.tableHint)}</p>` : ""}` +
+    `<div class='k-lawt__box'${wide ? ` role='group' aria-label='${caption}' tabindex='0'` : ""}><table class='k-table'><caption class='sr-only'>${caption}</caption>` +
+    `<thead><tr>${head!.map((c) => cell("th scope='col'", c)).join("")}</tr></thead>` +
+    `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => cell(i ? "td" : "th scope='row'", c)).join("")}</tr>`).join("")}</tbody></table></div></div>`
+  );
 }
 
 /** A unit the reader shows on `day`, in document order. */
@@ -311,22 +330,30 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
     if (u.heading && isArticle(u)) body += ` <b>${esc(u.heading)}</b>`;
     if (v.text) body += " ";
     chars += v.text?.length ?? 0;
-    for (const run of runs) {
-      if (!run.mark) {
-        body += txt(run.text);
-        continue;
+    const draw = (from: number, to: number) => {
+      let html = "";
+      for (const run of sliceRuns(runs, from, to)) {
+        if (!run.mark) {
+          html += txt(run.text);
+          continue;
+        }
+        const { ref, mark, finding } = run.mark;
+        const state = citeState(mark, finding);
+        const target = hrefs[key(ref.tgt)];
+        // where the words lead; when there is nothing there, to the page that says so
+        const href = target ? `${prefix}${target}${dayQuery}` : finding ? `${prefix}/nahodka/${finding.id}${dayQuery}` : undefined;
+        const said = state && state !== "live" ? `<span class='sr-only'> (${esc(labels.state(state))})</span>` : "";
+        const attrs = `class='k-cite' data-tone='${state ? toneOf(state) : "none"}'`;
+        html += href ? `<a href='${esc(href)}' ${attrs} data-inspect='${esc(ref.id)}'>${txt(run.text)}${said}</a>` : `<span ${attrs}>${txt(run.text)}${said}</span>`;
       }
-      const { ref, mark, finding } = run.mark;
-      const state = citeState(mark, finding);
-      const target = hrefs[key(ref.tgt)];
-      // where the words lead; when there is nothing there, to the page that says so
-      const href = target ? `${prefix}${target}${dayQuery}` : finding ? `${prefix}/nahodka/${finding.id}${dayQuery}` : undefined;
-      const said = state && state !== "live" ? `<span class='sr-only'> (${esc(labels.state(state))})</span>` : "";
-      const attrs = `class='k-cite' data-tone='${state ? toneOf(state) : "none"}'`;
-      body += href ? `<a href='${esc(href)}' ${attrs} data-inspect='${esc(ref.id)}'>${txt(run.text)}${said}</a>` : `<span ${attrs}>${txt(run.text)}${said}</span>`;
-    }
+      return html;
+    };
+    const blocks = textBlocks(v.text ?? "");
+    body += blocks.map((b) => (b.kind === "prose" ? draw(b.start, b.end) : tableHtml(b, draw, u.label, labels))).join("");
+    // a table cannot stand in a paragraph
+    const box = blocks.some((b) => b.kind === "table") ? "div" : "p";
     // an article whose text is in its paragraphs is only its number and name: nobody to name beside it
-    rows.push(`<div id='${id}' class='${cls}'>${v.text ? blame(u, v) : "<div></div>"}<p class='at-t'>${body}</p>${note(u)}</div>`);
+    rows.push(`<div id='${id}' class='${cls}'>${v.text ? blame(u, v) : "<div></div>"}<${box} class='at-t'>${body}</${box}>${note(u)}</div>`);
   }
   close();
   return out.join("");

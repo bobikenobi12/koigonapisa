@@ -6,8 +6,9 @@ import { getTranslations } from "next-intl/server";
 import { CiteText } from "@/components/ui/cite";
 import { Compare } from "@/components/ui/compare";
 import { LawQuote } from "@/components/ui/law";
+import { LawText } from "@/components/ui/law-text";
 import { TextLink } from "@/components/ui/link";
-import { RedRing, Stamp, Strike } from "@/components/ui/marks";
+import { RingedText, Stamp, Strike } from "@/components/ui/marks";
 import type { Facts } from "@/lib/lawyer-dossier";
 import { joined } from "@/lib/ui/cite-words";
 
@@ -32,9 +33,7 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
         title: <TextLink look="quiet" href={citing.href}><CiteText label={citing.label} /></TextLink>,
         children: e ? (
           <LawQuote small>
-            {e.before}
-            {e.match ? <RedRing text={e.match} /> : null}
-            {e.after}
+            <RingedText {...e} label={citing.label} />
           </LawQuote>
         ) : (
           <p className="text-ink-2">{t("citingNone")}</p>
@@ -46,7 +45,7 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
         children: (
           <>
             {facts.targetText ? (
-              <LawQuote small>{gone ? <Strike text={facts.targetText} /> : facts.targetText}</LawQuote>
+              <LawQuote small>{gone ? <Strike text={facts.targetText} label={target.label} /> : <LawText text={facts.targetText} label={target.label} />}</LawQuote>
             ) : (
               <p className="text-ink-2">{t(none ? "targetNever" : "citingNone")}</p>
             )}
@@ -62,7 +61,7 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
             <h2 id="pf-intended" className="font-sans text-ui font-semibold tracking-normal">
               {t("intended")} <TextLink look="quiet" href={intended.href}><CiteText label={intended.label} /></TextLink>
             </h2>
-            {facts.intendedText ? <LawQuote small className="mt-2">{facts.intendedText}</LawQuote> : null}
+            {facts.intendedText ? <LawQuote small label={intended.label} className="mt-2">{facts.intendedText}</LawQuote> : null}
           </section>
         ) : undefined
       }

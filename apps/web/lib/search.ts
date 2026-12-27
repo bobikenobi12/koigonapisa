@@ -23,6 +23,7 @@ import { latinLookalikes } from "./legal/homoglyph";
 import { versionAt } from "./legal/timeline";
 import { parseLooseCitation } from "./search-cite";
 import { MetaBuilder, searchable, type SearchMeta } from "./search-meta";
+import { cutText, hasTable, rowWith, textBlocks } from "./legal/text-table";
 import { phraseAt, rank, type Filter } from "./search-rank";
 import { fold, stem, terms, WORD } from "./search-text";
 
@@ -339,8 +340,23 @@ function marksIn(text: string, want: Set<string>): [number, number][] {
   return out;
 }
 
+/** In a text with a table: the found row under its column names, or the words beside the table; undefined without one. */
+function besideTable(text: string, marks: [number, number][], width: number): { snippet: string; marks: [number, number][] } | undefined {
+  if (!hasTable(text)) return undefined;
+  const row = rowWith(text, marks);
+  if (row) return { snippet: row.text, marks: row.marks };
+  const at = marks[0]?.[0] ?? 0;
+  const words = textBlocks(text).find((b) => b.kind === "prose" && at <= b.end);
+  if (!words) return { snippet: cutText(text, 0, width).text, marks: [] };
+  const from = Math.max(words.start, at - 70);
+  const cut = cutText(text.slice(0, words.end), from, from + width);
+  return { snippet: cut.text, marks: marks.map(([a, b]) => cut.at(a, b)).filter((x) => x !== undefined) };
+}
+
 /** A window of `text` around one place in it (a phrase), marked whole. */
 function snippetAt(text: string, [a, b]: [number, number], width = 240): { snippet: string; marks: [number, number][] } {
+  const beside = besideTable(text, [[a, b]], width);
+  if (beside) return beside;
   let start = Math.max(0, a - 70);
   if (start > 0) start = Math.min(a, text.indexOf(" ", start) + 1 || a);
   let end = Math.min(text.length, Math.max(b, start + width));
@@ -352,6 +368,8 @@ function snippetAt(text: string, [a, b]: [number, number], width = 240): { snipp
 /** A window of `text` with the most matched words in it, and their offsets inside the window. */
 export function snippetOf(text: string, want: Set<string>, width = 240): { snippet: string; marks: [number, number][] } {
   const all = marksIn(text, want);
+  const beside = besideTable(text, all, width);
+  if (beside) return beside;
   if (!all.length) {
     const s = text.slice(0, width);
     return { snippet: s + (text.length > width ? "…" : ""), marks: [] };

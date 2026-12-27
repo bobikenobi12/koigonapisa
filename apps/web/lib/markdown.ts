@@ -17,6 +17,7 @@ import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
 import { plainFinding } from "./plain";
 import { historyOf } from "./provision-history";
+import { hasTable, tableMarkdown } from "./legal/text-table";
 import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
 
@@ -111,7 +112,7 @@ export function actMarkdown(act: Act, lang: Lang, opts: { demo: boolean; asOf: s
       out.push(`### ${u.label ? `${u.label}. ` : ""}${u.heading}`, "");
       continue;
     }
-    if (text) out.push(`**[${u.label}](${unitUrl(lang, s.slug, u.slug)}.md)** ${text}`, "");
+    if (text) out.push(`**[${u.label}](${unitUrl(lang, s.slug, u.slug)}.md)** ${tableMarkdown(text)}`, "");
   }
   if (act.findings.length) {
     out.push(`## ${L ? "Проблеми" : "Findings"}`, "");
@@ -161,14 +162,14 @@ export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo
   } else {
     const text = plainTextOn(units, day);
     // a paragraph per part, so that „1.“ is not read as a list that renumbers itself
-    out.push(text ? text.split("\n").map((l) => l.replace(/^(\d+[а-я]?)\. /, "$1\\. ")).join("\n\n") : L ? "_Няма текст към тази дата._" : "_No text on this day._", "");
+    out.push(text ? tableMarkdown(text, (s) => s.split("\n").map((l) => l.replace(/^(\d+[а-я]?)\. /, "$1\\. ")).join("\n\n")) : L ? "_Няма текст към тази дата._" : "_No text on this day._", "");
   }
   const events = isDivision(unit) ? [] : historyOf(units);
   if (events.length) {
     out.push(`## ${L ? "Редакции" : "Versions"}`, "");
     for (const e of events) {
       out.push(`- ${e.day} · ${formatCause(e.cause, lang)}`);
-      if (!e.first) for (const p of e.parts) out.push(`  - ${p.label}: ${p.after ? p.after : L ? "без текст" : "no text"}`);
+      if (!e.first) for (const p of e.parts) out.push(`  - ${p.label}: ${p.after ? tableMarkdown(p.after).replace(hasTable(p.after) ? /\n(?!\n)/g : /$^/g, "\n    ") : L ? "без текст" : "no text"}`);
     }
   }
   const refs = act.references.filter((r) => r.src.slug === unit.slug || r.src.slug.startsWith(`${unit.slug}/`));

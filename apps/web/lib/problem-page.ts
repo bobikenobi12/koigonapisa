@@ -7,6 +7,7 @@
  */
 
 import type { Finding, Reference, Unit, Version } from "@murtvi/schema";
+import { cutText, hasTable } from "./legal/text-table";
 
 export type SpanState = "live" | "cites" | "other" | "dead" | "soon";
 export interface StripSpan {
@@ -128,6 +129,10 @@ export function relatives(f: Finding, all: readonly Finding[]): { range: Finding
 /** Cut a long text at a word, for the comparison; null when it fits. */
 export function clipped(text: string, max = 300): string | null {
   if (text.length <= max * 1.25) return null;
+  if (hasTable(text)) {
+    const { text: short } = cutText(text, 0, max);
+    return short.length < text.length ? short : null;
+  }
   const s = text.slice(0, max);
   return `${s.slice(0, Math.max(s.lastIndexOf(" "), max / 2))}…`;
 }

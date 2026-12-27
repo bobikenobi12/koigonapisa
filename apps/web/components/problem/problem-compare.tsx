@@ -6,8 +6,9 @@ import { DayLink } from "@/components/day";
 import { CiteText } from "@/components/ui/cite";
 import { Compare } from "@/components/ui/compare";
 import { LawQuote } from "@/components/ui/law";
+import { LawText } from "@/components/ui/law-text";
 import { TextLink } from "@/components/ui/link";
-import { RedRing, Stamp, Strike } from "@/components/ui/marks";
+import { RingedText, Stamp, Strike } from "@/components/ui/marks";
 import { Disclosure } from "@/components/ui/navigation";
 import { formatDate, formatDv } from "@/lib/format";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
@@ -24,11 +25,11 @@ const Title = ({ label, act, href }: { label: string; act?: ActRef; href?: strin
 };
 
 /** Long texts are cut; the whole of it opens in place. */
-function Whole({ text, more }: { text: string; more: string }) {
+function Whole({ text, label, more }: { text: string; label: string; more: string }) {
   if (!clipped(text)) return null;
   return (
     <Disclosure summary={more}>
-      <LawQuote small>{text}</LawQuote>
+      <LawQuote small label={label}>{text}</LawQuote>
     </Disclosure>
   );
 }
@@ -62,9 +63,7 @@ export async function ProblemCompare({ f, view, srcAct, tgtAct }: { f: Finding; 
         title: <Title label={citing.label} act={srcAct} href={citing.href} />,
         children: citing.excerpt ? (
           <LawQuote small>
-            {citing.excerpt.before}
-            {citing.excerpt.match ? <RedRing text={citing.excerpt.match} /> : null}
-            {citing.excerpt.after}
+            <RingedText {...citing.excerpt} label={citing.label} />
           </LawQuote>
         ) : (
           <p className="text-ink-2">{t("noText")}</p>
@@ -78,12 +77,12 @@ export async function ProblemCompare({ f, view, srcAct, tgtAct }: { f: Finding; 
             {shown ? (
               <LawQuote small>
                 {target.stem ? <span className="mb-1.5 block text-ink-3">{latinLookalikes(target.stem)}</span> : null}
-                {gone ? <Strike text={shown} /> : shown}
+                {gone ? <Strike text={shown} label={target.label} /> : <LawText text={shown} label={target.label} />}
               </LawQuote>
             ) : (
               <p className="text-ink-2">{never ? t("never", { such: noun.such }) : t(gone ? "noLastText" : "noText")}</p>
             )}
-            {text ? <Whole text={text} more={t("whole")} /> : null}
+            {text ? <Whole text={text} label={target.label} more={t("whole")} /> : null}
             {never && target.href ? <p className="text-small"><TextLink look="action" href={target.href}>{t("nearest")}</TextLink></p> : null}
           </>
         ),
@@ -97,8 +96,8 @@ export async function ProblemCompare({ f, view, srcAct, tgtAct }: { f: Finding; 
             </h2>
             {intended.text ? (
               <div className="mt-2 grid grid-cols-1 gap-2">
-                <LawQuote small>{clipped(latinLookalikes(intended.text)) ?? latinLookalikes(intended.text)}</LawQuote>
-                <Whole text={latinLookalikes(intended.text)} more={t("whole")} />
+                <LawQuote small label={intended.label}>{clipped(latinLookalikes(intended.text)) ?? latinLookalikes(intended.text)}</LawQuote>
+                <Whole text={latinLookalikes(intended.text)} label={intended.label} more={t("whole")} />
               </div>
             ) : null}
           </section>

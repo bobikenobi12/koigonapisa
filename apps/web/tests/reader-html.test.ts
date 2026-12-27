@@ -21,6 +21,8 @@ const labels: ReaderLabels = {
   original: "първи текст",
   seed: "начален текст",
   zone: (z) => `Z:${z}`,
+  table: (l) => `Т:${l}`,
+  tableHint: "настрани",
 };
 
 describe("reader html", () => {
@@ -43,9 +45,9 @@ describe("reader html", () => {
       expect(ids.filter((id) => !zones.has(id as "dr"))).toEqual(shown.map((u) => u.slug));
       expect(new Set(ids).size).toBe(ids.length);
       // no raw markup characters leak out of text
-      expect(html.replace(/<\/?(?:section|div|aside|p|h3|h4|span|a|b|svg|path)(?: [^>]*)?>|<br>/g, "")).not.toMatch(/[<>]/);
+      expect(html.replace(/<\/?(?:section|div|aside|p|h3|h4|span|a|b|svg|path|table|caption|thead|tbody|tr|th|td)(?: [^>]*)?>|<br>/g, "")).not.toMatch(/[<>]/);
       // tags balance
-      for (const tag of ["section", "div", "aside", "p", "h3", "h4", "a", "span", "b", "svg"]) {
+      for (const tag of ["section", "div", "aside", "p", "h3", "h4", "a", "span", "b", "svg", "table", "tr", "th", "td"]) {
         const open = html.match(new RegExp(`<${tag}[ >]`, "g"))?.length ?? 0;
         expect(html.match(new RegExp(`</${tag}>`, "g"))?.length ?? 0, tag).toBe(open);
       }

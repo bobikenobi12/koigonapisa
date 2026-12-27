@@ -10,7 +10,7 @@ import { Badge, StateMark, TierMark } from "@/components/ui/marks";
 import { formatDate } from "@/lib/format";
 import type { EngineAct, EngineFinding, EngineIssue, EngineProvision, EngineResult } from "@/lib/search-engine";
 import { articleSlug, issueHref, lawHref, shortTrail } from "./address";
-import { HitName, Marked } from "./marked";
+import { Found, HitName } from "./marked";
 import { hitState } from "./state";
 
 /** The rows of the results page. They are drawn on the server and need no JavaScript. */
@@ -46,7 +46,7 @@ export function ProvisionRows({ rows, day, lead, titleOf }: { rows: EngineProvis
             {/* the state is today's: on another day it would mislead */}
             {p.status && !day ? <span className="text-small"><State status={p.status} /></span> : null}
           </p>
-          {p.text ? <p className="mt-1 max-w-[42em] font-serif text-law-sm"><Part name={p.part} />{p.text}</p> : null}
+          {p.text ? <Found text={p.text} part={<Part name={p.part} />} label={p.label} /> : null}
         </li>
       ))}
     </Rows>
@@ -125,12 +125,7 @@ export function HitRow({ hit: h, day, titleOf, apart }: { hit: Hit; day: string 
         </TextLink>
         {heading ? <span className="text-ink-2">{heading}</span> : null}
       </p>
-      {h.snippet ? (
-        <p className="mt-1 max-w-[42em] font-serif text-law-sm">
-          <Part name={h.part} />
-          <Marked text={h.snippet} marks={h.marks} />
-        </p>
-      ) : null}
+      {h.snippet ? <Found text={h.snippet} marks={h.marks} part={<Part name={h.part} />} label={h.label} /> : null}
       {state || old || via || h.more || h.problems ? (
         <Meta className="mt-1.5">
           {state}

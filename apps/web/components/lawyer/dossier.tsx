@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getTranslations } from "next-intl/server";
+import { Marked } from "@/components/search/marked";
 import { LawQuote } from "@/components/ui/law";
+import { LawText } from "@/components/ui/law-text";
 import { Rows } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { Code } from "@/components/ui/navigation";
@@ -29,15 +31,7 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
         <h3 id="ld-citing" className={H}>{d.citing.label}, {t("citingTitle", { date: d.date })}</h3>
         {text ? (
           <LawQuote small className="max-w-[42em]">
-            {at >= 0 ? (
-              <>
-                {text.slice(0, at)}
-                <mark>{quote}</mark>
-                {text.slice(at + quote!.length)}
-              </>
-            ) : (
-              text
-            )}
+            <LawText text={text} label={d.citing.label} draw={(a, b) => <Marked text={text.slice(a, b)} marks={at >= a && at < b ? [[at - a, at - a + quote!.length]] : []} />} />
           </LawQuote>
         ) : (
           <p className="text-ink-2">{t("citingNone")}</p>

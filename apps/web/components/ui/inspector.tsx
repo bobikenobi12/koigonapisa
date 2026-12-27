@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 import type { UiState } from "@/lib/ui/state";
 import { ButtonLink, IconButton } from "./button";
 import { ErrorState, reasonOf } from "./error-state";
+import { LawQuote } from "./law";
 import { StateMark, TierMark } from "./marks";
 import { SkeletonBlock } from "./states";
 
@@ -154,7 +155,7 @@ export function Inspect({ items = {}, src, children }: { items?: Record<string, 
                     {item.tier ? <TierMark tier={item.tier} /> : null}
                   </div>
                 ) : null}
-                {item.text ? <div className="k-law k-law--sm whitespace-pre-line">{item.text}</div> : null}
+                {item.text ? <LawQuote small label={item.title}>{item.text}</LawQuote> : null}
                 {item.facts?.length ? (
                   <dl className="grid gap-2 border-t border-rule pt-3 text-small">
                     {item.facts.map((f) => (

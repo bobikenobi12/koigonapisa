@@ -12,6 +12,7 @@ import { dayGap, type DayGap } from "./legal/day-scope";
 import { parseCitation, type ActName } from "./legal/citation";
 import { checkDecree, checkReading, readDecree } from "./legal/decree";
 import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
+import { cutText, hasTable } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
 import { SITE_URL } from "./format";
 import { search, searchIndex, type SearchIndex } from "./search";
@@ -292,7 +293,7 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
         flag,
         ...(res.kernel?.agrees ? { theorem: res.kernel.theorem } : {}),
         ...(res.finding ? { finding: res.finding.id, tier: res.finding.tier } : {}),
-        ...(res.text ? { textOnDate: res.text.slice(0, 400) } : {}),
+        ...(res.text ? { textOnDate: hasTable(res.text) ? cutText(res.text, 0, 400).text : res.text.slice(0, 400) } : {}),
         url: `${SITE_URL}${res.href}`,
       };
     }

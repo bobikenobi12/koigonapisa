@@ -24,6 +24,7 @@ import type { DvIssue, Finding } from "@murtvi/schema";
 import { matchActs, resolveAct, type ActEntry } from "./search-acts";
 import { AMENDING, parseBarePath } from "./search-cite";
 import { pathSlug } from "./legal/path";
+import { cutText, hasTable } from "./legal/text-table";
 import { citationJump, search, stem, terms, type SearchHit, type SearchIndex, type SearchJump, type SearchResult, textBelow, textOn, type SearchDoc } from "./search";
 import { LIVE } from "./search-meta";
 import { CORE_ACTS, OUTSIDE } from "./search-lexicon";
@@ -213,7 +214,7 @@ const NOTHING: ReadonlySet<string> = new Set();
 function startOf(index: SearchIndex, id: number, d: SearchDoc, day?: string): Pick<EngineProvision, "text" | "part"> {
   const own = day ? textOn(d, day) : d.current;
   const { text, part } = own ? { text: own, part: undefined } : (day || !d.status ? textBelow(index, id, d, NOTHING, day) : undefined) ?? { text: undefined, part: undefined };
-  return text ? { text: text.length > 200 ? `${text.slice(0, 200)}…` : text, ...(part ? { part } : {}) } : {};
+  return text ? { text: text.length <= 200 ? text : hasTable(text) ? cutText(text, 0, 200).text : `${text.slice(0, 200)}…`, ...(part ? { part } : {}) } : {};
 }
 
 /** The cited provision and the ones around it: its own parts, or the articles that share its number. */
