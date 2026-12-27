@@ -293,7 +293,9 @@ limit 120 a minute per client. Filters of the hits: `act` and `kind` (repeat or 
 `status=in-force|historic`, `problems=1`; `den=YYYY-MM-DD` (the texts in force on that day);
 `group=article` gives one hit per article with `more`, and
 `inActs` the acts with most hits. A `page` past the last is the last (`page`, `pages` in the answer).
-A hit whose words are not in today's text links to a day they were in force (`?den=`). Every item carries a `url`. Described in `/api/openapi.json` and
+A hit whose words are not in today's text links to a day they were in force (`?den=`). Every item carries a `url`. An article whose text is
+in its paragraphs shows the text of one of them, named in `part` („ал. 2“): in a hit the one that says most of
+the words, for a citation the first. Described in `/api/openapi.json` and
 `/llms.txt`. Example: `/api/v1/search?q=189з+здвп`.
 
 ## Interface
