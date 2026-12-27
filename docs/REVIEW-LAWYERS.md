@@ -331,7 +331,7 @@ certificates and PDFs re-saved like a signing tool would (`tests/fixtures/kep/ma
 with each vendor's tool and a real КЕП. The register parsers are tested on the markup the two
 registers served for one real search each (`tests/fixtures/registers`, people replaced).
 `LAWYER_DRY_RUN=<dir>` (preview and local only, never production) writes mails and issues as
-files instead of sending them; the preview workflow walks the whole flow that way.
+files instead of sending them; the preview workflow takes the first answer up to the КЕП step that way.
 
 ## 6. Privacy note (shown on /za-yuristi)
 
