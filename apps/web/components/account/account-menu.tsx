@@ -150,7 +150,7 @@ export function AccountMenu() {
           <div className="space-y-5 px-4 py-4 text-[14px]">
             {note ? <p role={note.good ? "status" : "alert"} className="text-text-secondary">{t(`note.${note.key}`, { minutes: note.minutes ?? 0 })}</p> : null}
             {who.at === "loading" || (who.at === "unknown" && busy) ? (
-              <p role="status" className="text-text-secondary">{t("checking")}</p>
+              <p role="status" data-testid="pending" className="text-text-secondary">{t("checking")}</p>
             ) : who.at === "unknown" ? (
               <div role="alert" className="space-y-3">
                 <p className="text-text-secondary">{t("unknown")}</p>
