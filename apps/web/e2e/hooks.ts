@@ -69,3 +69,17 @@ export const PROBLEM = /^\/nahodka\/([^/?#]+)(?:[?#].*)?$/;
 
 /** A thousands separator (a space of any width) taken out: „62 545“ → „62545“. */
 export const digits = (s: string) => s.replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, "$1");
+
+/** Waits until React has taken over the page, so a key press or a click is not lost. */
+export async function hydrated(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const el = document.querySelector("main a, main button, main form, header a, header button");
+    return Boolean(el && Object.keys(el).some((k) => k.startsWith("__reactProps")));
+  });
+}
+
+/** Opens a page of the site and waits for it to be ready to use. */
+export async function open(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await hydrated(page);
+}

@@ -36,7 +36,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /shots\.spec/, /responsive\.spec/] },
-    { name: "mobile", use: mobile, testMatch: [/smoke\.spec/, /a11y\.spec/, /responsive\.spec/, /keyboard\.spec/] },
+    { name: "mobile", use: mobile, testMatch: [/smoke\.spec/, /a11y\.spec/, /design\.spec/, /responsive\.spec/, /keyboard\.spec/] },
     { name: "nojs", use: { ...desktop, javaScriptEnabled: false }, testMatch: [/nojs\.spec/] },
     { name: "visual", use: desktop, testMatch: [/visual\.spec/], retries: 0 },
     // preview.yml, never part of the suite

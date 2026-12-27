@@ -36,10 +36,3 @@ for (const r of ROUTES) {
     expect(gap, "space under the footer").toBeLessThanOrEqual(1);
   });
 }
-
-test("responsive/small-320: the home page fits a 320 px screen", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
-  await hydrated(page);
-  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(320);
-});

@@ -1,29 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import type { BrowserContext, Page } from "@playwright/test";
-import { seal } from "../../lib/seal.ts";
-import { BASE_URL, LOCAL } from "../env.ts";
+import type { Page } from "@playwright/test";
+import { LOCAL } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { STRANGER, account } from "../mocks.ts";
+import { signIn } from "../people.ts";
 
 /**
  * A signed-in lawyer's page (docs/REVIEW-LAWYERS.md). The session is sealed here with the runner's
  * own secret (e2e/scripts/serve.sh): no КЕП, no mail. Nothing is filed: the answer endpoint is
  * answered here too.
  */
-const SECRET = "e2e-only-not-a-secret-0000000000000000";
-const OUT = join(import.meta.dirname, "../.out/accounts/accounts");
-
-async function signIn(context: BrowserContext, id: string) {
-  mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, `U-${id}.json`), JSON.stringify({ v: 1, id: `U-${id}`, created: "2026-12-24", passkeys: [], lawyer: { id: `L-${id}`, route: "advocate", holder: `H-${id}abcdef`, since: "2026-12-24" } }));
-  await context.addCookies([{ name: "kn_session", value: seal({ a: `U-${id}`, l: `L-${id}`, r: "advocate", g: 0 }, "account-v1", SECRET, 3_600_000), url: BASE_URL, httpOnly: true }]);
-}
-
 /** The first problem of the queue, open and past the half second a double tap is ignored for. */
 async function firstProblem(page: Page) {
   await open(page, "/za-yuristi");

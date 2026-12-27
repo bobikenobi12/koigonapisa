@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Pictures of a branch before it goes live: build it, start it on the runner with every feature on
-# (apps/web/e2e/scripts/serve.sh) and photograph the pages of apps/web/e2e/routes.ts at 1440 and 390 px,
-# light and dark. Nothing is clicked, compared or deployed; the JPEGs are the artifact `shots`
-# (<route>-<theme>-<size>.jpg the whole page, …-top.jpg the first screen).
+# (apps/web/e2e/scripts/serve.sh) and photograph the pages of apps/web/e2e/routes.ts and the states of
+# apps/web/e2e/surfaces.ts at 1440 px light and 390 px dark (the word `swap` turns that round). Nothing is
+# compared or deployed. Artifacts: `sheets`, several pictures side by side, to look at first; `shots`, each
+# whole page (<size>-<route>.jpg, <size>-state-<state>.jpg).
 #
 # On a redesign-* branch: push with [shots] in the head commit's message. What to photograph goes in the
-# brackets: route ids of the manifest and addresses, by spaces; nothing means every page.
+# brackets: ids of routes and states and addresses, by spaces; nothing means everything.
 #   git commit --allow-empty -m "look [shots]"
 #   git commit --allow-empty -m "look [shots home not-found /komisii?str=2]"
 #   gh run download <run> -n shots -D <folder>
@@ -23,7 +24,7 @@ on:
         required: true
         default: main
       pages:
-        description: "Route ids of e2e/routes.ts and addresses, by spaces (empty: every page)"
+        description: "Ids of e2e/routes.ts and e2e/surfaces.ts and addresses, by spaces (empty: everything)"
         default: ""
 permissions:
   contents: read
@@ -66,6 +67,17 @@ jobs:
       - run: apps/web/e2e/scripts/serve.sh
       - name: Photograph
         run: cd apps/web && pnpm exec playwright test --project=shots
+      - name: Contact sheets
+        if: ${{ !cancelled() }}
+        run: apps/web/e2e/scripts/sheets.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: sheets
+          path: apps/web/e2e/.out/sheets
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
