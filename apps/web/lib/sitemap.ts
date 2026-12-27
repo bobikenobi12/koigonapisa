@@ -52,7 +52,7 @@ export function sitemapEntries(): SitemapEntry[] {
   for (const a of getActsLight()) {
     const slug = a.summary.slug;
     const checked = day(a.summary.kernel?.asOf ?? asOf);
-    entries.push({ path: `/akt/${slug}`, lastmod: checked }, { path: `/akt/${slug}/tekst`, lastmod: checked }, { path: `/akt/${slug}/izmenenia`, lastmod: checked });
+    entries.push({ path: `/akt/${slug}`, lastmod: checked }, { path: `/akt/${slug}/izmenenia`, lastmod: checked });
     for (const e of a.timeline) if (e.dv.number) entries.push({ path: `/akt/${slug}/izmenenia/${e.dv.year}-${e.dv.number}`, lastmod: day(e.dv.date) });
     for (const u of getSkeleton(slug)?.units ?? []) entries.push({ path: `/akt/${slug}/${u.slug}`, lastmod: lastChange(u.versions, asOf, checked) });
   }

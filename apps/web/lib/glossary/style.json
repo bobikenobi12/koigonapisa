@@ -1251,8 +1251,6 @@
       "use": "учтива повелителна форма: „Проверете“, „Копирайте“",
       "why": "бутоните не говорят на „ти“",
       "pending": [
-        "changes.compare",
-        "reader.show",
         "seo.proveri.title",
         "seo.proveriNp.title"
       ],
@@ -1262,8 +1260,7 @@
       "id": "karta-za-spodelyane",
       "pattern": "карт(?!инк)\\S* за споделяне",
       "use": "картинка за споделяне",
-      "why": "„карта“ е друго",
-      "pending": ["act.card"]
+      "why": "„карта“ е друго"
     },
     {
       "id": "nespolucheno",

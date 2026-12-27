@@ -113,13 +113,13 @@ ok(future.json?.result?.type === "after-data" && future.json.result.asOf === ind
 const early = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=1960-01-01`);
 ok(early.json?.result?.type === "before-seed", "/api/v1/check: a day before the act's first known text is before-seed", early.text);
 // a day we cannot judge never reads as a clean one
-for (const [p, gap] of [["/akt/zzd?den=1960-01-01", "before-coverage"], ["/akt/zdvp?den=2099-01-01", "after-data"], ["/akt/zdvp?den=1960-01-01", "before-act"], ["/akt/zzd/chl-45?den=1960-01-01", "before-coverage"], ["/akt/zzd/chl-45?den=2099-01-01", "after-data"], ["/akt/zzd/tekst?den=1960-01-01", "before-coverage"], ["/akt/zzd/tekst?den=2099-01-01", "after-data"]]) {
+for (const [p, gap] of [["/akt/zzd?den=1960-01-01", "before-coverage"], ["/akt/zdvp?den=2099-01-01", "after-data"], ["/akt/zdvp?den=1960-01-01", "before-act"], ["/akt/zzd/chl-45?den=1960-01-01", "before-coverage"], ["/akt/zzd/chl-45?den=2099-01-01", "after-data"], ["/akt/zzd?den=1960-01-01&chast=2", "before-coverage"], ["/akt/zzd?den=2099-01-01", "after-data"]]) {
   const r = await get(p);
   ok(r.status === 200 && r.text.includes(`data-day-gap="${gap}"`) && !/Не открихме проблем/.test(r.text.replace(/<script[\s\S]*?<\/script>/g, "")), `${p}: says the day is not known (${gap})`, r.status);
 }
 // the page of a past day speaks of that day's version: its reader link and its address keep the day
 const past = await get("/akt/zdvp/chl-5?den=2010-01-01");
-ok(past.status === 200 && past.text.includes('/akt/zdvp/tekst?den=2010-01-01') && past.text.includes("/akt/zdvp/chl-5?den=2010-01-01"), "provision on a past day: reader link and citation keep ?den=", past.status);
+ok(past.status === 200 && past.text.includes('/akt/zdvp?den=2010-01-01') && past.text.includes("/akt/zdvp/chl-5?den=2010-01-01"), "provision on a past day: reader link and citation keep ?den=", past.status);
 // a voided text says so first, and is never called free of problems
 const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "");
 const voidedPage = visible((await get("/akt/zdvp/chl-189/al-13")).text);

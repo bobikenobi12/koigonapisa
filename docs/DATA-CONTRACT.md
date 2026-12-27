@@ -213,7 +213,8 @@ one issue is `/akt/<slug>/izmenenia/<year>-<number>`. Changes between two days a
 ### Day (point in time)
 
 Every act and provision can be viewed on any day: `/akt/<slug>?den=YYYY-MM-DD`,
-`/akt/<slug>/<unit…>?den=…`, `/akt/<slug>/tekst?den=…` (full text). Internally this is the cached
+`/akt/<slug>/<unit…>?den=…`, and a part of a long act's text at
+`/akt/<slug>?den=…&chast=N` (`chast=vsichki` for all of it; `/akt/<slug>/tekst` answers 308). Internally this is the cached
 route `/akt/<slug>/den/<day>/…`, which redirects to the public `?den=` URL. MCP: `date` on
 `get_act`, `get_provision`, `resolve_citation`, `list_findings`, `validate_citations`. API:
 `/api/v1/check?date=`. The Markdown twin of a provision takes `?den=` as well. A finding is active
@@ -345,7 +346,7 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/` | Home |
 | `/akt/<slug>` | Act (`?den=` for a day) |
 | `/akt/<slug>/<unit…>` | Provision, e.g. `/akt/zdvp/chl-189z`, `/akt/zzd/chl-45/al-2` (`?den=`) |
-| `/akt/<slug>/tekst` | Full text (`?den=`) |
+| `/akt/<slug>/tekst` | 308 to `/akt/<slug>`, which holds the text (`?chast=`) |
 | `/akt/<slug>/izmenenia`, `/akt/<slug>/izmenenia/<year>-<number>`, `/akt/<slug>/izmenenia/mezhdu?ot=&do=` | ДВ timeline, one issue, changes between two days |
 | `/nahodka/<id>` | Finding (the permalink in every API answer) |
 | `/aktove` | Acts with the list filters |
@@ -366,9 +367,8 @@ each page's data.
 | --- | --- | --- |
 | `/` | `getIndex()` totals, curated findings by age (`latestBreaks`, `broken-age`, `buckets`) | `index.json`; `findings?vid=kurirani` |
 | `/aktove` | `getIndex().acts`, filters (`list-query`, `act-facets`), sort columns (`leaderboard`) | `/api/v1/acts` (same filters and `podredba`) |
-| `/akt/<slug>` | `getAct`/`getActLight`, `findingsForUnit`, committee, consolidation, day (`?den`) | `acts/<slug>.json`; MCP `get_act`; `/akt/<slug>.md` |
+| `/akt/<slug>` | `getAct`/`getActLight`, `findingsForUnit`, committee, consolidation, day (`?den`), the text by parts (`?chast`, `reader-html`) | `acts/<slug>.json`; MCP `get_act`; `/akt/<slug>.md` |
 | `/akt/<slug>/<unit…>` | `getUnit`, `childUnits`, references, `findingsForUnit`, findings citing it, version on the day | `acts/<slug>.json` (units, references); MCP `get_provision`; `.md?den=` |
-| `/akt/<slug>/tekst` | `getAct` units and versions on the day (`reader-html`) | `acts/<slug>.json` |
 | `/akt/<slug>/izmenenia[/<issue>\|/mezhdu]` | `getAct` timeline, versions by cause (`legal/changes`) | `acts/<slug>.json` (`timeline`, `versions[].cause.dv`) |
 | `/nahodka/<id>` | `getFinding`, `getAct` (source and target text), `lawyer-dossier` (target history), `opinionsFor`, range siblings, trust sentence | `findings/<id>.json`; MCP `get_finding`; `/nahodka/<id>.md` |
 | `/tarsene` | `searchEverything` | `/api/v1/search` |

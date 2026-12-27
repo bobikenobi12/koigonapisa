@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Act, Finding } from "@murtvi/schema";
 import { squash, type FindingItem, type SiteData } from "../site-data.ts";
 import { citation, WORDS } from "../routes.ts";
@@ -85,14 +85,13 @@ test("data/never-proved: no page calls a tier „доказано“ or a refere
 });
 
 /** The law's own words: without what is only read aloud beside a citation („отменена“). */
-const words = async (page: Page) =>
-  squash(
-    await hooks.provisionText(page).evaluate((el) => {
-      const copy = el.cloneNode(true) as HTMLElement;
-      for (const x of copy.querySelectorAll(".sr-only, .k-blame, .k-prov__note")) x.remove();
-      return copy.textContent ?? "";
-    }),
-  );
+const lawIn = (part: Locator) =>
+  part.evaluate((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    for (const x of copy.querySelectorAll(".sr-only, .k-blame, .k-prov__note, .at-note")) x.remove();
+    return copy.textContent ?? "";
+  });
+const words = async (page: Page) => squash(await lawIn(hooks.provisionText(page)));
 
 test("data/provision-now: a provision shows the text in force on the day of the data", async ({ page, site }) => {
   const p = site.provision;
@@ -110,8 +109,8 @@ test("data/provision-day: ?den= shows the version in force on that day", async (
 test("data/text-day: the full text on a day has that day's version", async ({ page, site }) => {
   const p = site.provision;
   test.slow();
-  await page.goto(`/akt/${p.act}/tekst?den=${p.then.day}&chast=vsichki`);
-  const all = squash(await text(page));
+  await page.goto(`/akt/${p.act}?den=${p.then.day}&chast=vsichki`);
+  const all = squash(await lawIn(page.getByTestId("act-text")));
   expect(all).toContain(p.then.text);
   expect(all).not.toContain(p.now.text);
 });

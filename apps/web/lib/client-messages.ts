@@ -7,4 +7,4 @@
  * dialog in the top bar.
  * `ui` is the copy of the components in components/ui.
  */
-export const CLIENT_NAMESPACES = ["ui", "nav", "status", "tier", "kind", "act", "acts", "finding", "scrubber", "changes", "account"];
+export const CLIENT_NAMESPACES = ["ui", "nav", "status", "tier", "kind", "acts", "finding", "scrubber", "changes", "account"];
