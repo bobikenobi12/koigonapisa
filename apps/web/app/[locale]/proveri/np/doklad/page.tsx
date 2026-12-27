@@ -46,7 +46,8 @@ export default async function DecreeReportPage({ params }: { params: Params }) {
           <style>{"#np-report{display:none}"}</style>
         </NoJs>
         <ScopedMessages namespaces={["check", "decree"]}>
-          <div id="np-report">
+          {/* the footer stays where it is while the check is read */}
+          <div id="np-report" className="min-h-[44rem] print:min-h-0">
             <DecreeReportView lang={locale as Lang} covered={getIndex().acts.length} />
           </div>
         </ScopedMessages>

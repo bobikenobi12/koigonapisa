@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import "server-only";
-import type { Letter } from "./lawyer-mails";
+import type { Letter } from "./letter";
 import { changeLive } from "./lawyer-live";
 import { mailConfigured, sendMail } from "./lawyer-transport";
 import { Once } from "./once";

@@ -5,6 +5,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type Stripe from "stripe";
 import { SITE_URL } from "./format";
+import { letter } from "./letter";
 import { mailConfigured, sendMail } from "./lawyer-transport";
 import { lawyerSecret, seal, unseal } from "./seal";
 import { PURPOSE } from "./stripe-donate";
@@ -78,15 +79,12 @@ export const cancelUrl = (token: string) => `${SITE_URL}/podkrepa/sprete?t=${enc
 export function cancelMail(to: string, url: string) {
   return {
     to: [to],
-    subject: "Спиране на месечното дарение",
-    text: [
-      "Поискахте да спрете месечното си дарение за koigonapisa.bg.",
-      "",
-      "Спрете го оттук. Връзката важи един час:",
-      url,
-      "",
+    ...letter(
+      "Спиране на месечното дарение",
+      ["Поискахте да спрете месечното си дарение за koigonapisa.bg.", "Връзката важи един час."],
+      { label: "Спрете дарението", url },
       "Ако не сте поискали това, не правете нищо – дарението продължава.",
-    ].join("\n"),
+    ),
   };
 }
 

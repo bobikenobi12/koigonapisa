@@ -69,7 +69,9 @@ jobs:
         run: cd apps/web && pnpm exec playwright test --project=shots
       - name: Contact sheets
         if: ${{ !cancelled() }}
-        run: apps/web/e2e/scripts/sheets.sh
+        run: |
+          command -v montage > /dev/null || sudo apt-get install -y -q --no-install-recommends imagemagick > /dev/null
+          apps/web/e2e/scripts/sheets.sh
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

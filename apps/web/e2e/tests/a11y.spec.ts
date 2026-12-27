@@ -4,6 +4,7 @@
 import { darkViolations, violations } from "../axe.ts";
 import { eachSurface, expect, hydrated, test } from "../fixtures.ts";
 import { ROUTES } from "../routes.ts";
+import { SURFACES } from "../surfaces.ts";
 
 /** Every page and every state of surfaces.ts through axe, in both themes. */
 for (const r of ROUTES) {
@@ -23,4 +24,6 @@ eachSurface(
     await s.reach(page, site);
     expect([...(await violations(page)), ...(await darkViolations(page))]).toEqual([]);
   },
+  // axe is a script itself: the same markup is read above with JavaScript on
+  SURFACES.filter((s) => !s.nojs),
 );

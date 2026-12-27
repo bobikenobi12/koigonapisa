@@ -3,7 +3,8 @@
 
 import { describe, expect, it } from "vitest";
 import { DECLINE_REASONS } from "@/lib/lawyer";
-import { approvedLetter, declinedLetter, receiptLetter, receivedLetter, teamLetter, type Letter } from "@/lib/lawyer-mails";
+import { approvedLetter, declinedLetter, receiptLetter, receivedLetter, teamLetter } from "@/lib/lawyer-mails";
+import type { Letter } from "@/lib/letter";
 
 const url = "https://koigonapisa.bg/za-yuristi?a=1&b=2";
 const identity = { name: "Анна <b>Иванова</b>", route: "advocate" as const, number: "1100012345", publicName: false, consent: true as const, email: "a@example.invalid" };

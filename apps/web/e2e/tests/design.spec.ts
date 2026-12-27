@@ -20,7 +20,9 @@ async function made(page: Page, phone: boolean): Promise<string[]> {
   }
   if (!phone) {
     await page.setViewportSize({ width: 1440, height });
-    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    // the browser's own setting, which rem and the breakpoints follow
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
     out.push(...(await tooWide(page, 1440)).map((s) => `text at 200 %: ${s}`));
   }
   return out;

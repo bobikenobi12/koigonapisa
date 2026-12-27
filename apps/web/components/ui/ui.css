@@ -276,7 +276,7 @@ th:not([aria-sort]) .k-sort:is(:hover, :focus-visible) .k-i { opacity: 0.6; }
 /* on a screen only: a sheet of A4 is narrower than this and keeps the columns */
 @media screen and (max-width: 47.99rem) {
   /* a row becomes a small card: the first cell is its title, the others „label  value“ */
-  .k-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .k-table--stack thead:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .k-table--stack :is(tbody, tfoot) tr { display: grid; padding-block: 0.75rem; border-bottom: 1px solid var(--rule); }
   .k-table--stack tfoot tr { border-top: 2px solid var(--ink); border-bottom: 0; }
   .k-table--stack :is(tbody, tfoot) :is(td, th) { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.125rem 0 !important; border: 0; text-align: left; white-space: normal; }
@@ -327,9 +327,9 @@ a.k-blame:hover b { text-decoration: underline; text-underline-offset: 0.18em; }
   .k-prov--blame .k-prov__row { grid-template-columns: 9.25rem minmax(0, 1fr); column-gap: 1.25rem; }
   .k-prov--blame .k-blame { flex-direction: column; flex-wrap: nowrap; padding-top: 1.125rem; }
   .k-prov--blame .k-blame[data-same="true"] > * { display: none; }
-  .k-prov--notes .k-prov__row { grid-template-columns: minmax(0, 51rem) minmax(0, 1fr); column-gap: 2.25rem; }
+  .k-prov--notes .k-prov__row { grid-template-columns: minmax(0, 51rem) minmax(11.5rem, 1fr); column-gap: 2.25rem; }
   .k-prov--notes .k-prov__note { padding: 1.125rem 0 0.875rem 1.125rem; border-left: 1px solid var(--rule); }
-  .k-prov--blame.k-prov--notes .k-prov__row { grid-template-columns: 9.25rem minmax(0, 43rem) minmax(0, 1fr); column-gap: 1.25rem; }
+  .k-prov--blame.k-prov--notes .k-prov__row { grid-template-columns: 9.25rem minmax(0, 43rem) minmax(11.5rem, 1fr); column-gap: 1.25rem; }
 }
 
 /* ── Two texts and the broken link between them ── */
@@ -455,12 +455,13 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
 .k-more > summary:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 .k-more > summary > .k-i { transition: rotate var(--dur-1) var(--ease); }
 .k-more[open] > summary > .k-i { rotate: 90deg; }
+.k-more > summary > small { font-size: inherit; font-weight: 400; color: var(--ink-3); }
 .k-more--row { border-top: 1px solid var(--rule); }
 .k-more--row > summary { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0.625rem; width: 100%; padding-block: 0.8125rem; color: inherit; font: 600 var(--text-item) / 1.3 var(--font-serif); }
 .k-more--row > summary:hover { color: var(--blue); text-decoration: none; }
 .k-more--row > summary > small { font: 400 var(--text-small) / 1.3 var(--font-sans); color: var(--ink-3); }
 .k-code { overflow-x: auto; padding: 0.75rem; background: var(--news); font-family: var(--font-mono); font-size: var(--text-code); line-height: 1.55; tab-size: 2; }
-.k-kbd { display: inline-block; padding: 0.1875rem 0.3125rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper); color: var(--ink-3); font: 500 0.7813rem / 1 var(--font-sans); }
+.k-kbd { display: inline-block; padding: 0.1875rem 0.3125rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper); color: var(--ink-3); font: 500 0.8125rem / 1 var(--font-sans); }
 
 /* ── Multi-select (a <details>) ── */
 .k-ms { position: relative; }
@@ -481,7 +482,8 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
 
 /* ── The shell ── */
 .k-brand { display: inline-flex; align-items: center; gap: 0.375em; font: 700 1.5rem / 1 var(--font-serif); letter-spacing: -0.025em; text-decoration: none; white-space: nowrap; }
-@media (max-width: 22.49rem) { .k-brand { font-size: 1.3125rem; } }
+.k-bar-top .k-brand { min-height: 2.75rem; }
+@media (max-width: 22.49rem) { .k-bar-top .k-brand { font-size: 1.1875rem; } }
 /* The logo: 1.25 of the name's size. The ink § stands on the line of the name, the loop falls below it. */
 .k-mark { flex: none; width: auto; height: 1.25em; }
 .k-brand .k-mark { position: relative; top: 0.15em; }
@@ -537,6 +539,17 @@ a:is(:hover, :focus-visible) > .k-map__hit { fill: var(--ink); stroke: var(--ink
 .ah-mark__alethia { margin-left: calc(var(--mark-s) * 0.3); font: 600 calc(var(--mark-s) * 0.625) / 1 var(--font-grotesk); letter-spacing: -0.02em; }
 .ah-mark__labs { margin-right: calc(var(--mark-s) * 0.2); padding-top: 1px; font: 600 max(8px, calc(var(--mark-s) * 0.3125)) / 1 var(--font-grotesk); letter-spacing: 0.26em; }
 .ah-mark__dot { flex: none; width: calc(var(--mark-s) * 5.8 / 32); height: calc(var(--mark-s) * 5.8 / 32); margin: 0 calc(var(--mark-s) * 0.3); border-radius: 50%; background: currentColor; }
+
+/* ── Fingers ── Whatever can be pressed is 44 px there; the small sizes are for a mouse. */
+@media (max-width: 47.99rem), (pointer: coarse) {
+  .k-btn--sm, .k-chip, .k-cite-chip, .k-page, .k-more > summary, .k-seg > :is(a, button), .k-ms__row .k-choice { min-height: 2.75rem; }
+  .k-page { min-width: 2.75rem; }
+  .k-icon-btn--sm { width: 2.75rem; height: 2.75rem; }
+  .k-foot li a, :is(.k-blank, .k-sec__head) .k-link--action { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .k-toast { padding-block: 0.25rem; }
+  .k-toast button { min-height: 2.75rem; padding-inline: 0.5rem; }
+  .k-chip--value > a { width: 2.75rem; height: 2.75rem; margin-block: -1px; }
+}
 
 @media print {
   .k-bar-top, .k-foot, .k-toasts, .k-pages, .k-insp, .k-going, .k-btn, .k-icon-btn, main form { display: none; }

@@ -135,7 +135,7 @@ export function FormAlert({ state, form, card }: { state: FormState; form: Lawye
 /** A button that reads as a link inside a sentence. */
 export function WordButton({ children, ...rest }: { children: ReactNode; type?: "button" | "submit"; form?: string; disabled?: boolean; onClick?: () => void }) {
   return (
-    <button type="button" className="cursor-pointer text-left underline decoration-line underline-offset-[0.18em] hover:text-blue disabled:cursor-default disabled:text-ink-3" {...rest}>
+    <button type="button" className="cursor-pointer text-left underline decoration-line max-sm:min-h-11 underline-offset-[0.18em] hover:text-blue disabled:cursor-default disabled:text-ink-3" {...rest}>
       {children}
     </button>
   );

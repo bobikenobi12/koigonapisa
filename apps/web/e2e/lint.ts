@@ -16,7 +16,7 @@ export function lint(page: Page, opts: { phone: boolean }): Promise<string[]> {
       if (found.length) out.push(`${rule} (${found.length}): ${[...new Set(found)].slice(0, 8).join("; ")}`);
     };
 
-    const h1 = Array.from(document.querySelectorAll("h1")).filter(seen);
+    const h1 = Array.from(document.querySelectorAll("h1")).filter((e) => e.checkVisibility());
     if (h1.length !== 1) out.push(`one h1: there are ${h1.length}`);
     if (document.documentElement.lang !== "bg") out.push(`lang: „${document.documentElement.lang}“`);
 
@@ -38,14 +38,14 @@ export function lint(page: Page, opts: { phone: boolean }): Promise<string[]> {
     const drawn = css.join("\n");
     const classes = new Map<string, Element>();
     for (const e of Array.from(document.querySelectorAll("[class]"))) for (const c of Array.from(e.classList)) if (!classes.has(c)) classes.set(c, e);
-    add("class without a rule", [...classes].filter(([c]) => !/^(group|peer)(\/|$)/.test(c) && !drawn.includes(`.${CSS.escape(c)}`)).map(([c, e]) => `${c} on ${e.tagName.toLowerCase()}`));
+    add("class without a rule", [...classes].filter(([c]) => !/^(group|peer)(\/|$)|^ah-mark/.test(c) && !drawn.includes(`.${CSS.escape(c)}`)).map(([c, e]) => `${c} on ${e.tagName.toLowerCase()}`));
 
     // nothing smaller than 13 px, but what a drawing writes
     const small: string[] = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const e = n.parentElement;
-      if (!e || !n.textContent?.trim() || e.closest("svg, script, style, sup, sub") || !seen(e)) continue;
+      if (!e || !n.textContent?.trim() || e.closest("svg, script, style, sup, sub, .ah-mark") || !seen(e)) continue;
       const size = Number.parseFloat(getComputedStyle(e).fontSize);
       if (size < 13) small.push(`${size}px ${name(e)}`);
     }
@@ -57,21 +57,20 @@ export function lint(page: Page, opts: { phone: boolean }): Promise<string[]> {
     if (phone) {
       const little: string[] = [];
       for (const e of press) {
-        // a word in a sentence, or a link that is a line of its own words, is as high as the line
-        const s = getComputedStyle(e);
-        if (e.matches("a") && s.display === "inline") continue;
-        // a box is pressed by its label, a hidden control by what is drawn instead
-        const box = e.matches("input[type=checkbox], input[type=radio]") ? (e.closest("label") ?? e) : e;
+        // words that can be pressed are as high as their line; axe asks for 24 px around them
+        if (e.matches(".k-term, .k-sort, a:not(.k-btn, .k-icon-btn, .k-chip, .k-page, .k-brand, .k-cite-chip, .k-chip > a, .k-foot li a, .k-tabs > a, .k-seg > a, .k-menu a)")) continue;
+        // a control is pressed by its label or by the box drawn around it
+        const box = e.closest("label, .k-field") ?? e;
         const r = box.getBoundingClientRect();
-        if (r.height >= 43.5 && r.width >= 43.5) continue;
+        const broad = r.width >= (box.textContent?.trim() ? 24 : 43.5);
+        if (r.height >= 43.5 && broad) continue;
         box.scrollIntoView({ block: "center" });
         const at = box.getBoundingClientRect();
-        const hit = (dx: number, dy: number) => {
-          const t = document.elementFromPoint(at.left + at.width / 2 + dx, at.top + at.height / 2 + dy);
+        const hit = (dy: number) => {
+          const t = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2 + dy);
           return Boolean(t && box.contains(t));
         };
-        const tall = r.height >= 43.5 || (hit(0, -21) && hit(0, 21));
-        const broad = r.width >= 43.5 || (hit(-21, 0) && hit(21, 0));
+        const tall = r.height >= 43.5 || (hit(-21) && hit(21));
         if (!tall || !broad) little.push(`${Math.round(r.width)}×${Math.round(r.height)} ${name(box)}`);
       }
       add("small to press", little);

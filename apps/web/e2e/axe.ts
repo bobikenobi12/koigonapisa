@@ -18,7 +18,11 @@ export async function darkViolations(page: Page): Promise<string[]> {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.evaluate(() => {
     document.documentElement.dataset.theme = "dark";
-    for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+    // Chromium leaves the old colours on what it has not drawn yet (content-visibility)
+    const all = document.createElement("style");
+    all.textContent = "* { content-visibility: visible !important; transition: none !important; }";
+    document.head.append(all);
+    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
   return (await violations(page, ["color-contrast", "link-in-text-block"])).map((v) => `dark: ${v}`);
 }
