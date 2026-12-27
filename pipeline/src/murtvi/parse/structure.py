@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from murtvi.legal.alphabet import letter_index
@@ -65,6 +66,22 @@ def _spills(owner: ParsedUnit, line: str, act: ParsedAct) -> bool:
     n0, l0 = int(arts[-1][1]), arts[-1][2]
     n, l1 = int(m[1]), m[2]
     return (n == n0 and l1 > l0) or (n == n0 + 1 and not l1)
+
+
+def add_line(text: str, line: str) -> str:
+    """``text`` with ``line`` after it: a space between them, a line break beside a row of a
+    table ("Категория А | 50 | 80", :data:`murtvi.sources.dv.CELL_BAR`)."""
+    if not text or not line:
+        return text or line
+    row = " | " in line or " | " in text.rsplit("\n", 1)[-1]
+    return f"{text}\n{line}" if row else f"{text} {line}"
+
+
+def join_lines(lines: Iterable[str]) -> str:
+    out = ""
+    for line in lines:
+        out = add_line(out, line)
+    return out
 
 
 @dataclass

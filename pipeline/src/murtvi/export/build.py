@@ -299,17 +299,20 @@ def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
            as: "§ 42. Приложение № 18 към чл. 95, ал. 3 се изменя така:", reason: "…"}]}
 
     (ДВ бр. 59/2022, ППЗДДС: the HTML drops „Приложение №“ and „95, ал.“, which turned an
-    annex's replacement into one of чл. 3). The line must be found exactly, once."""
+    annex's replacement into one of чл. 3). The line must be found exactly, once; ``line``
+    may be several lines in a row (a table's rows and the steps that change them, ЗДвП чл.
+    21, ал. 1)."""
     out = list(lines)
     for r in spec.get("reads") or []:
-        hits = [i for i, x in enumerate(out) if x.strip() == r["line"].strip()]
+        want = [x.strip() for x in (r["line"] if isinstance(r["line"], list) else [r["line"]])]
+        hits = [i for i in range(len(out)) if [x.strip() for x in out[i : i + len(want)]] == want]
         if len(hits) != 1:
             pdf = spec.get("pdf") or {}
             where = f"idMat={spec['idMat']}" if spec.get("idMat") else pdf.get("text")
             raise ValueError(f"{where}: read „{r['line']}“ found {len(hits)}×")
         # "4. Създава се раздел I „…“." (ДВ бр. 62/2006, § 15, ЗВО): a list reads one line as
         # several, the instruction and the new heading it names inline
-        out[hits[0] : hits[0] + 1] = r["as"] if isinstance(r["as"], list) else [r["as"]]
+        out[hits[0] : hits[0] + len(want)] = r["as"] if isinstance(r["as"], list) else [r["as"]]
     return out
 
 

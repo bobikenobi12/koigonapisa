@@ -110,7 +110,7 @@ class Registry:
 
     def match_at(self, text: str, pos: int) -> NameMatch | None:
         m = self._rx.match(text, pos)
-        if not m:
+        if not m or self._a_word(m, text):
             return None
         return NameMatch(m.start(), m.end(), self._surface[m.group(0)], m.group(0))
 
@@ -127,10 +127,24 @@ class Registry:
             return []
         return [(m.group(0), self.outside_of.get(m.group(0))) for m in self._orx.finditer(text)]
 
+    def _a_word(self, m: re.Match[str], text: str) -> bool:
+        """„ЗА“ in a heading set in capitals („ТАКСИ ЗА ДОСТЪП“, приложението към ЗУЗСО; „ДАННИ
+        ЗА ФИРМАТА“, приложение № 5 към ЗОП) is the preposition, not the Закон за
+        администрацията: read as the act only after a preposition, a conjunction, a comma or
+        a bracket („чл. 5 от ЗА“) and before no other word in capitals."""
+        if m.group(0) != "ЗА":
+            return False
+        before = re.search(r"(\S+)\s*$", text[: m.start()])
+        cited = before is not None and re.fullmatch(
+            r"(?:от|на|по|в|във|с|със|и|или|към|съгласно|.*[,(„])", before[1]
+        )
+        return not cited or re.match(r"\s+[А-Я]{3,}(?![\w])", text[m.end() :]) is not None
+
     def find_all(self, text: str) -> list[NameMatch]:
         return [
             NameMatch(m.start(), m.end(), self._surface[m.group(0)], m.group(0))
             for m in self._rx.finditer(text)
+            if not self._a_word(m, text)
         ]
 
     def resolve(self, name: str) -> str | None:

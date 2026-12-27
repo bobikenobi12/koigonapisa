@@ -106,6 +106,9 @@ whole history.
 | `versions` | `Version[]` | Non-overlapping, in time order |
 | `parallel?` | `Version[]` | A second unit under the same number while a ДВ numbering clash lasts |
 
+A version's `text` may hold a table (the speed limits of чл. 21, ал. 1 ЗДвП): each row is a line of its
+own (`\n`), its cells between ` | `, the first such line the column names. Lines without ` | ` are prose.
+
 `Version`: `span` (`{from, to?}`, half-open, open-ended when `to` is absent), `status`
 (`live | repealed | voided | pending`, labels `status.*`), `cause` (`{type, dv?, by?, ruling?, from?}`
 with `type` ∈ `enacted amended inserted renumbered repealed ks-voided lapsed seed`), `text?`,

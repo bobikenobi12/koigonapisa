@@ -217,10 +217,52 @@ def _element_lines(el: lhtml.HtmlElement) -> list[str]:
     return [t for piece in "".join(buf).split(_BR) if (t := normalize_text(piece))]
 
 
+#: Between the cells of a row of a table inside an article's text ("Категория А | 50 | 80").
+CELL_BAR = " | "
+#: a value of a table: a number, a rate, a dash, a word that stands for one
+_CELL_VALUE_RE = re.compile(
+    r"(?:[\d\s.,/%–-]+|забранено|не|да)(?:\s*(?:лв\.|евро|на сто|km/h|км/ч))?"
+)
+_UNIT_START_RE = re.compile(r"(?:Чл\.|§|\(\d+[а-я]?\)|[а-я]\))\s*\S")
+_ANCHOR_RE = re.compile(r"^„?(?:Чл\.|§|\d+\.|Приложени|ПРИЛОЖЕНИ)")
+
+
+def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
+    """The rows of a table of values (чл. 21, ал. 1 ЗДвП: the speed limits), a line each,
+    its cells between bars; None for a table that only sets text out in columns: read cell
+    by cell as before."""
+    if table.xpath(".//table"):
+        return None
+    rows: list[list[str]] = []
+    for tr in table.iter("tr"):
+        cells = [" ".join(" ".join(_WS_RE.sub(" ", str(t)) for t in td.itertext()).split())
+                 for td in tr if td.tag in ("td", "th")]  # fmt: skip
+        if any(cells):
+            rows.append([normalize_text(c) for c in cells])
+    if len(rows) < 3 or len({len(r) for r in rows}) != 1 or len(rows[0]) < 2:
+        return None
+    if any(len(c) > 90 or _UNIT_START_RE.match(c) for r in rows for c in r):
+        return None
+    values = [c for r in rows[1:] for c in r[1:]]
+    if sum(bool(_CELL_VALUE_RE.fullmatch(c)) for c in values) < 0.8 * len(values):
+        return None
+    return [CELL_BAR.join(r) for r in rows]
+
+
 def material_lines(body: lhtml.HtmlElement) -> list[str]:
     lines: list[str] = []
+    done: set[lhtml.HtmlElement] = set()
     for el in body.iter():
-        if isinstance(el.tag, str) and el.tag.lower() in _BLOCK_TAGS:
+        if not isinstance(el.tag, str) or el in done:
+            continue
+        if el.tag.lower() == "table":
+            # an annex's tables are read in their own markup, or as lines (docs/dvpdf)
+            at = next((x for x in reversed(lines) if _ANCHOR_RE.match(x)), "")
+            if "риложени" in at or "РИЛОЖЕНИ" in at or (rows := _grid_rows(el)) is None:
+                continue
+            lines.extend(rows)
+            done.update(el.iter())
+        elif el.tag.lower() in _BLOCK_TAGS:
             lines.extend(_element_lines(el))
     return lines
 
