@@ -2,19 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl";
-import { Fragment, type ReactNode } from "react";
-import { headLayout, isFullRow, textBlocks, WIDE } from "@/lib/legal/text-table";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { fullRows, headLayout, tableWidth, textBlocks } from "@/lib/legal/text-table";
+import { TableHint } from "./table-hint";
 
-/** A table of the law's own text: the first `head` rows name the columns, the first cell of each row the row. `filled` tells which cells of the names have words; `full` are the rows merged over the whole width. lib/reader-html.ts draws the same markup as a string. */
-export function LawTable({ rows, head, filled, full = [], label }: { rows: ReactNode[][]; head: number; filled: boolean[][]; full?: number[]; /** The provision it is in: „чл. 21, ал. 1 от ЗДвП“. */ label?: string }) {
+/** A table of the law's own text: the first `head` rows name the columns, the first cell of each row the row. `words` are the cells as plain text, for the layout; `full` are the rows merged over the whole width. lib/reader-html.ts draws the same markup as a string. */
+export function LawTable({ rows, head, words, full = [], label }: { rows: ReactNode[][]; head: number; words: string[][]; full?: number[]; /** The provision it is in: „чл. 21, ал. 1 от ЗДвП“. */ label?: string }) {
   const t = useTranslations("ui.law");
   const cols = rows[0]!.length;
   const caption = label ? t("tableIn", { label }) : t("table");
-  const wide = cols >= WIDE;
+  const width = tableWidth(words, head, full);
+  const filled = words.map((r) => r.map(Boolean));
   return (
-    <div className="k-lawt" data-cols={wide ? Math.min(cols, 6) : undefined}>
-      {wide ? <p className="k-lawt__hint" aria-hidden="true">{t("tableHint")}</p> : null}
-      <div className="k-lawt__box" {...(wide ? { role: "group", "aria-label": caption, tabIndex: 0 } : {})}>
+    <div className="k-lawt" data-cols={width ? Math.min(cols, 6) : undefined} style={width ? ({ "--k-lawt-w": `${width}em` } as CSSProperties) : undefined}>
+      <TableHint>{t("tableHint")}</TableHint>
+      <div className="k-lawt__box" {...(width ? { role: "group", "aria-label": caption, tabIndex: 0 } : {})}>
         <table className="k-table">
           <caption className="sr-only">{caption}</caption>
           {head ? (
@@ -52,7 +54,7 @@ export function LawText({ text, draw = (from, to) => text.slice(from, to), label
     b.kind === "prose" ? (
       <Fragment key={b.start}>{draw(b.start, b.end)}</Fragment>
     ) : (
-      <LawTable key={b.start} head={b.head} filled={b.rows.map((r) => r.map((c) => c.start < c.end))} full={b.rows.flatMap((_, i) => (isFullRow(b, i) ? [i] : []))} label={label} rows={b.rows.map((r) => r.map((c) => draw(c.start, c.end)))} />
+      <LawTable key={b.start} head={b.head} words={b.rows.map((r) => r.map((c) => text.slice(c.start, c.end)))} full={fullRows(b, text)} label={label} rows={b.rows.map((r) => r.map((c) => draw(c.start, c.end)))} />
     ),
   );
 }

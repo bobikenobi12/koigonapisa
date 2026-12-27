@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { TextLink } from "@/components/ui/link";
 import { Disclosure } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
-import { totalsHeadline } from "@/lib/buckets";
+import { indexHeadline } from "@/lib/buckets";
 import { denominatorRow } from "@/lib/coverage";
 import { formatDate } from "@/lib/format";
 import { num } from "@/lib/ui/num";
@@ -19,7 +19,7 @@ import { num } from "@/lib/ui/num";
 export function Numbers({ index }: { index: Index }) {
   const t = useTranslations("pages.numbers");
   const n = index.totals;
-  const h = totalsHeadline(n);
+  const h = indexHeadline(index);
   const v = (x: number | undefined) => (x === undefined ? "–" : num(x));
   const date = formatDate(index.asOf, "bg");
   const facts: [string, string, number | undefined][] = [

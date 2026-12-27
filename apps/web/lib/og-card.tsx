@@ -16,6 +16,7 @@ import path from "node:path";
 import type { Finding, Tier } from "@murtvi/schema";
 import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
+import { indexHeadline } from "./buckets";
 import bg from "../messages/bg.json";
 import { findRepoRoot, getFinding, getIndex } from "./data";
 import { SITE_URL, formatDate } from "./format";
@@ -176,7 +177,7 @@ export interface SiteCard {
 /** What the home card says (tested apart from the drawing). */
 export function homeCardContent(lang: Lang): SiteCard {
   const t = getIndex().totals;
-  const dead = t.proven + t.probable;
+  const dead = indexHeadline(getIndex()).defects;
   const acts = lang === "en" ? `in ${t.acts} ${t.acts === 1 ? "act" : "acts"}` : `в ${t.acts} ${t.acts === 1 ? "акт" : "акта"}`;
   return {
     eyebrow: lang === "en" ? "Where does the law lead?" : bg.meta.tagline,

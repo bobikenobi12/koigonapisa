@@ -60,7 +60,7 @@ function newestFirst(events: HistoryEvent[], firstSize: number): { e: HistoryEve
 function Change({ part, self }: { part: PartChange; self: string }) {
   const t = useTranslations("provision");
   return (
-    <li className="py-3">
+    <li className="k-room py-3">
       {part.label === self && part.kind === "amended" ? null : (
         <p className="mb-1.5 text-small text-ink-2">
           {part.label === self ? null : <b className="font-semibold text-ink"><Label label={under(part.label, self)} /> </b>}
@@ -90,7 +90,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
     const dv = e.cause.dv;
     const issue = dv ? `/akt/${act.slug}/izmenenia/${issueKey(dv)}` : undefined;
     return (
-      <li key={`${e.day}-${dv ? issueKey(dv) : ""}`}>
+      <li key={`${e.day}-${dv ? issueKey(dv) : ""}`} className="k-room">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 className="font-serif text-item">
             {e.day <= asOf ? <TextLink href={at(e.day)} look="quiet">{t("fromDay", { date: formatDate(e.day, "bg") })}</TextLink> : t("fromDay", { date: formatDate(e.day, "bg") })}

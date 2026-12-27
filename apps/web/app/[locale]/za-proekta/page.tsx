@@ -91,7 +91,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
             acts: num(index.totals.acts),
             references: num(index.totals.checked ?? index.totals.references),
             problems: num(indexHeadline(index).defects),
-            confirmed: index.totals.proven,
+            confirmed: indexHeadline(index).confirmed,
             date: formatDate(index.asOf, "bg"),
           })}
         </p>

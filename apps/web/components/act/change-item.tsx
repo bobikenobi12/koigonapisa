@@ -31,7 +31,7 @@ export async function ChangeItem({ change: c, href, first, meta }: { change: Gat
   const article = articleSlug(c.unit);
   const own = c.whole ? [c, ...c.under] : c.under;
   return (
-    <li id={unit.slug} className="scroll-mt-24">
+    <li id={unit.slug} className="k-room scroll-mt-24">
       {first && article !== unit.slug ? <span id={article} className="block scroll-mt-24" /> : null}
       <h3 className="text-item"><LawLink href={href(unit.slug)} look="quiet"><CiteText label={unit.label} /></LawLink></h3>
       <Meta className="mt-1">

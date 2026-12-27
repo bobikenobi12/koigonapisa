@@ -2,12 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { coveredRow, heldBackRows, lawsCovered } from "@/lib/coverage";
+import { indexHeadline } from "@/lib/buckets";
+import { getIndex } from "@/lib/data";
+import { coveredRow, denominatorRow, heldBackRows, lawsCovered } from "@/lib/coverage";
 import { demoDataset } from "./helpers";
 
 const ds = demoDataset();
 
 describe("coverage", () => {
+  it("the rows of the curated acts add up to the index's totals and to the headline", () => {
+    const index = getIndex();
+    const rows = index.acts.filter((a) => a.curation !== "automatic").map(denominatorRow);
+    const sum = (k: Exclude<keyof (typeof rows)[number], "slug" | "short">) => rows.reduce((n, r) => n + (r[k] ?? 0), 0);
+    const head = indexHeadline(index);
+    expect(rows).toHaveLength(index.totals.acts);
+    expect({ defects: sum("defects"), signals: sum("signals"), deliberate: sum("deliberate") }).toEqual({ defects: head.defects, signals: head.signals, deliberate: head.deliberate });
+    for (const k of ["extracted", "inScope", "checked", "outside", "wholeAct", "steps", "failedSteps"] as const) if (index.totals[k] !== undefined) expect(sum(k), k).toBe(index.totals[k]);
+  });
+
   it("an act rebuilt from ДВ names its promulgation; a seeded one names its publisher and last issue", () => {
     const s = ds.index.acts[0]!;
     const dv = coveredRow(s, { act: s.slug, asOf: "2026-01-01", complete: { through: "2025-12-01" }, steps: 3 });
