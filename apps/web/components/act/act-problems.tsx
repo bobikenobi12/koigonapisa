@@ -69,9 +69,9 @@ export async function ActProblems({ act, findings, day, asOf }: { act: Pick<Act,
         <>
           <Rows tight>{groups.slice(0, FIRST).map(row)}</Rows>
           {groups.length > FIRST ? <Disclosure summary={t("moreGroups", { count: groups.length - FIRST })}><Rows tight>{groups.slice(FIRST).map(row)}</Rows></Disclosure> : null}
-          <p className="mt-2 text-small text-ink-2">{t("proves")} <TextLink href="/metodologia">{t("howMore")}</TextLink></p>
         </>
       ) : null}
+      {groups.length || !(s.partial || past) ? <p className="mt-2 text-small text-ink-2">{t("proves")} <TextLink href="/metodologia">{t("howMore")}</TextLink></p> : null}
     </Section>
   );
 }
