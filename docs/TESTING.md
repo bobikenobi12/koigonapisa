@@ -27,6 +27,7 @@ site's own API (`site-data.ts`), so a new data export does not break them.
 | `responsive` | nothing wider than 390 px, footer at the bottom |
 | `states` | every request the browser makes, with a 500, a 429, no network, 3 s of waiting and a double click |
 | `data` | what pages say against what the API says |
+| `home` | the home page shows one real problem whole, others by rule, and leads to what its figures count |
 | `seo` | sitemap, robots, JSON-LD, twins, share cards, `scripts/smoke-api.mjs` |
 | `accounts` | passkey, profile, forum thread (only on the runner's own site: it writes) |
 | `visual` | pictures of every page, light and dark, 1440 and 390 px |

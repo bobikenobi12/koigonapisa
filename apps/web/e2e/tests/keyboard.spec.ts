@@ -17,7 +17,7 @@ test("keyboard/skip-link: the first Tab offers to skip to the content", async ({
 
 /**
  * Compares how the focused element (and the box around it) looks with and without focus. Any
- * difference will do: an outline, a ring, a border, a background.
+ * difference will do: an outline, a ring, a border, a background, the colour of a drawn shape.
  */
 const focusShows = (page: Page) =>
   page.evaluate(() => {
@@ -25,7 +25,16 @@ const focusShows = (page: Page) =>
     // the browser draws the focus inside its own player and frames
     if (!el || el === document.body || el.matches("video, audio, iframe")) return null;
     const look = () => {
+      // under reduced motion a transition lasts 0.01 ms, yet a colour read at once is still the old one
+      for (const t of document.getAnimations()) if (t instanceof CSSTransition) t.finish();
       const out: string[] = [];
+      // a link inside a drawing has no box: its shape changes colour
+      if (el instanceof SVGElement) {
+        for (const c of Array.from(el.children)) {
+          const s = getComputedStyle(c);
+          out.push([s.fill, s.stroke, s.strokeWidth].join("/"));
+        }
+      }
       let n: Element | null = el;
       for (let i = 0; n && i < 3; i++, n = n.parentElement) {
         for (const c of [n, ...(i ? Array.from(n.children) : [])]) {
