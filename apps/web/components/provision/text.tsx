@@ -83,7 +83,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
 
   if (dead) {
     return (
-      <div data-testid="provision-text">
+      <div data-testid="provision-text" className="k-room">
         <LawQuote className="max-w-[38em]"><Strike text={dead.text} label={units[0]?.label} /></LawQuote>
       </div>
     );

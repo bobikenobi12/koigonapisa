@@ -15,7 +15,7 @@ import { RingedText, Strike } from "@/components/ui/marks";
 import { WordDiff } from "@/components/ui/word-diff";
 import { parsePathSlug } from "@/lib/legal/path";
 import { textDiff } from "@/lib/legal/text-diff";
-import { cutText, hasTable, inWords, joinTexts, rowWith, sliceRuns, plainBars, tableMarkdown, textBlocks, versionText, withTabs } from "@/lib/legal/text-table";
+import { cutText, hasTable, inWords, joinTexts, rowWith, sliceRuns, plainBars, fullRows, tableMarkdown, tableWidth, textBlocks, versionText, withTabs } from "@/lib/legal/text-table";
 import { clipped } from "@/lib/problem-page";
 import { excerptAround } from "@/lib/problem";
 import { plainTextOn } from "@/lib/provision-text";
@@ -247,7 +247,8 @@ describe("drawn", () => {
     expect(html).toContain(bg.ui.law.tableHint);
     const small = quote(SMALL);
     expect(small).not.toContain("tabindex");
-    expect(small).not.toContain(bg.ui.law.tableHint);
+    expect(small).not.toContain("--k-lawt-w"); // no width of its own: the line over it shows only if measured
+    expect(quote(TEXT)).toMatch(/data-cols="5" style="--k-lawt-w:\d+em"/);
     expect(quote("Знакът a | b.")).toBe('<div class="k-law whitespace-pre-line">Знакът a | b.</div>');
   });
   it("a struck one: every cell by itself, none of it lost", () => {
@@ -322,6 +323,21 @@ describe("the tables a version lists", () => {
     expect(html).toContain("След таблицата.");
     // not known to be merged when the version does not say so
     expect(quote("а | б | в\nРаздел | |\nг | д | е")).not.toContain("colspan");
+  });
+  it("a blank form is not a stack of headings, and a number alone names no rows", () => {
+    const full = (text: string) => { const t = versionText({ text, tables: [{ line: 0, rows: text.split("\n").length, columns: 3, header: 1 }] })!; return fullRows(tables(t)[0] as never, t); };
+    expect(full("Вид услуга | Дни | Цена\n1. Трансфер | |\nОбщо: | |")).toEqual([]);
+    expect(full("Вид услуга | Дни | Цена\nI. | |\nРаздел I | |\n1. | 2 | 3")).toEqual([2]);
+  });
+  it("a wide table asks for the room its words need, a narrow one for none", () => {
+    const row = (...c: string[]) => c;
+    expect(tableWidth([row("а", "б", "в"), row("1", "2", "3")], 1)).toBeUndefined();
+    const small = tableWidth([row("а", "б", "в", "г"), row("1", "2", "3", "4")], 1)!;
+    const big = tableWidth([row("а", "б", "в", "Подпис на лицето, че разбира значението на мерките и процедурите по сигурността на информацията"), row("1", "2", "3", "4")], 1)!;
+    expect(big).toBeGreaterThan(small + 5);
+    expect(big).toBeLessThan(small + 15);
+    // a row over the whole width does not widen its first column
+    expect(tableWidth([row("а", "б", "в", "г"), row("Раздел с много дълго наименование на превозните средства", "", "", "")], 1, [1])).toBe(small);
   });
   it("a cut and a search row keep both rows of names", () => {
     const t = listed(2);

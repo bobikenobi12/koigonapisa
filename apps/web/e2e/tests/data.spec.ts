@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Locator, Page } from "@playwright/test";
-import type { Act, Finding } from "@murtvi/schema";
+import type { Act, Finding, Index } from "@murtvi/schema";
 import { squash, type FindingItem, type SiteData } from "../site-data.ts";
 import { citation, WORDS } from "../routes.ts";
 import { expect, open, test } from "../fixtures.ts";
@@ -20,6 +20,28 @@ test("data/home-figures: the home page's figures are the index's curated totals"
   expect(seen, "problems").toMatch(number(t.proven + t.probable));
   expect(seen, "acts").toMatch(number(t.acts));
   expect(seen, "references").toMatch(number(t.references));
+});
+
+test("data/counts: every page that counts the problems and the acts says what /api/v1/index.json says", async ({ page, site, request }) => {
+  const { acts } = (await (await request.get("/api/v1/index.json")).json()) as Index;
+  const t = site.totals;
+  const signals = t.signalRanges ?? t.signal;
+  const seen = async (path: string) => {
+    await page.goto(path);
+    return digits((await hooks.main(page).textContent()) ?? "");
+  };
+  // the coverage page: its tabs count the acts of the index
+  await page.goto("/pokritie");
+  const tab = async (vid: string) => digits(await hooks.main(page).locator(`a[href="/pokritie?vid=${vid}"]`).first().innerText());
+  expect(await tab("kurirani")).toMatch(number(t.acts));
+  expect(await tab("avtomatichni")).toMatch(number(acts.filter((a) => a.curation === "automatic").length));
+  // its table of figures is on /danni: the last row is the index's totals
+  await page.goto("/danni");
+  const cells = (await hooks.main(page).locator("tfoot :is(th, td)").allTextContents()).map(digits);
+  expect(cells.slice(1)).toEqual([t.extracted, t.inScope, t.checked, t.outside, t.wholeAct, t.failedSteps, t.proven + t.probable, signals, t.deliberate].map(String));
+  expect(await seen("/"), "home").toMatch(number(signals));
+  expect(await seen("/problemi"), "problems").toMatch(number(signals));
+  expect(await seen("/metodologia"), "method").toMatch(number(signals));
 });
 
 test("data/home-day: the home page says the day of the data", async ({ page, site }) => {

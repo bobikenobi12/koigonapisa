@@ -176,8 +176,42 @@ export function columnNames(b: LawTable): Cell[][] {
   return names;
 }
 
-/** A row of a listed table that has only its first cell: it is merged over the whole width („Раздел I | | |“). */
-export const isFullRow = (b: LawTable, row: number): boolean => b.listed && row >= b.head && b.rows[row]!.every((c, i) => c.start < c.end === !i);
+const onlyFirst = (r: Cell[]): boolean => r.every((c, i) => c.start < c.end === !i);
+/** „1.“, „IV“: numbers a row, and names nothing. */
+const NUMBER = /^(?:\d+|[IVXІХ]+)[.)]?$/u;
+
+/**
+ * The rows of a listed table that are merged over its whole width („Раздел I | | |“): only their first cell
+ * has words. The contract does not tell them from a row left empty to be filled in, so a number alone is
+ * not one, and in a form, where no row has anything but its first cell, none is.
+ */
+export function fullRows(b: LawTable, text: string): number[] {
+  if (!b.listed || b.rows.slice(b.head).every(onlyFirst)) return [];
+  return b.rows.flatMap((r, i) => (i >= b.head && onlyFirst(r) && !NUMBER.test(text.slice(r[0]!.start, r[0]!.end)) ? [i] : []));
+}
+
+/**
+ * The width at which a table of so many columns or more reads well, in em: each column has room for its
+ * longest word and for its longest cell in a few lines. Undefined for a narrow table, which wraps.
+ */
+export function tableWidth(rows: readonly (readonly string[])[], head: number, full: readonly number[] = []): number | undefined {
+  const cols = rows[0]!.length;
+  if (cols < WIDE) return undefined;
+  const names = headLayout(rows.slice(0, head).map((r) => r.map(Boolean)));
+  let sum = 0;
+  for (let c = 0; c < cols; c++) {
+    let need = 3;
+    rows.forEach((r, i) => {
+      if (full.includes(i)) return;
+      const s = r[c]!;
+      const over = i < head ? (names[i]?.find((x) => x.col === c)?.cols ?? 1) : 1;
+      const word = Math.max(0, ...s.split(/[\s/–-]+/).map((w) => w.length));
+      need = Math.max(need, (i < head ? 1.12 : 1) * Math.max(word + 1, s.length / (i < head ? 5 : 4)) / over);
+    });
+    sum += need * 0.54 + 0.8;
+  }
+  return Math.ceil(sum);
+}
 
 const barred = (line: string): boolean => line.search(BAR) >= 0;
 

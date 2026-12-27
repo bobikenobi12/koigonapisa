@@ -11,6 +11,7 @@ import { TextLink } from "@/components/ui/link";
 import { formatDate, formatDv, localePath, SITE_URL } from "@/lib/format";
 import { dvIssueUrl } from "@/lib/legal/check";
 import { issuesOf } from "@/lib/legal/changes";
+import { TableHints } from "@/components/ui/table-hint";
 import { partHref, partName, readerHtml, type ReaderLayout, type Zone } from "@/lib/reader-html";
 import type { Lang } from "@/lib/trust";
 import { HashPage } from "./hash-page";
@@ -80,6 +81,7 @@ export async function ActText({ act, layout, part, day, asOf, lang }: { act: Act
       <Inspect src={`/api/inspect?akt=${slug}&ref={id}${at}`}>
         {/* one HTML string, not thousands of React elements: serialized once, hydrated as one node (#42) */}
         <article lang="bg" data-testid="act-text" className="mt-2" dangerouslySetInnerHTML={{ __html: html }} />
+        {html.includes("k-lawt") ? <TableHints of={`${slug} ${part} ${day}`} /> : null}
       </Inspect>
       {pages.length > 1 ? (
         <p className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule pt-4 print:hidden">

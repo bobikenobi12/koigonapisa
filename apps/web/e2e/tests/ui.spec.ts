@@ -97,3 +97,31 @@ test("ui/law-table: a table in the law's text scrolls in its own box on a phone,
   await expect(table.locator(".k-lawt__hint")).toBeHidden();
   expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+// real annexes and articles with tables, wide and narrow; the ones this data does not have are left out
+const TABLES = ["/akt/ppzzki/pril-20", "/akt/ppzlod/pril-3", "/akt/zdvp/chl-21", "/akt/zkpo/chl-260ya17"];
+test("ui/law-table-room: a table takes the room there is, and says it goes on exactly when it does", async ({ page }) => {
+  let seen = 0;
+  for (const path of TABLES) {
+    for (const width of [320, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const res = await page.goto(path);
+      if (res!.status() !== 200 || !(await page.locator("main .k-lawt").count())) break;
+      seen++;
+      await expect(page.locator('main [data-testid="provision-text"] .k-lawt[data-over]').first()).toBeVisible();
+      const tables = await page.locator('main [data-testid="provision-text"] .k-lawt').evaluateAll((list) =>
+        list.map((t) => {
+          const box = t.querySelector(".k-lawt__box")!;
+          return { over: box.scrollWidth > box.clientWidth + 1, hint: t.querySelector(".k-lawt__hint")!.getBoundingClientRect().height > 8, focus: box.hasAttribute("tabindex"), right: t.getBoundingClientRect().right };
+        }),
+      );
+      for (const t of tables) {
+        expect(t.hint, `${path} at ${width}: the line over the table`).toBe(t.over);
+        if (t.over) expect(t.focus, `${path} at ${width}: reached with the keyboard`).toBe(true);
+        expect(t.right, `${path} at ${width}`).toBeLessThanOrEqual(width);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}`).toBeLessThanOrEqual(width);
+    }
+  }
+  test.skip(!seen, "no such table in the data");
+});
