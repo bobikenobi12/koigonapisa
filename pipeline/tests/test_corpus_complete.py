@@ -9,6 +9,7 @@ from pathlib import Path
 
 import yaml
 
+from murtvi.bulk import coverage
 from murtvi.bulk.census import InForce, build, in_force
 from murtvi.bulk.dryrun import add_regs, unaccounted
 from murtvi.config import repo_root
@@ -145,3 +146,28 @@ def test_a_pravilnik_whose_base_is_a_scan_starts_from_its_ministrys_text(tmp_pat
     recipe = rec["acts"]["ppzspzz"]
     assert recipe["seed"]["through"] == {"year": 2018, "number": 70} and not recipe["base"]
     assert recipe["amendments"][0]["idMat"] == 131668  # ПМС № 238/2018, ДВ бр. 93/2018
+
+
+def test_coverage_names_every_law_and_why_one_is_missing() -> None:
+    def law(k: str, year: int, mat: int | None) -> InForce:
+        base = {"year": year, "number": 1, "idMat": mat}
+        return InForce(k, f"Закон за {k}", k, "zakon", base, [], "", "", True, "", "in-force")
+
+    laws = [law("а", 1990, None), law("б", 2005, 5), law("в", 1951, None), law("г", 1999, None),
+            law("д", 2006, 6)]  # fmt: skip
+    batch = {
+        "added": [
+            {"id": "б", "slug": "b", "short": "б"},
+            {"id": "в", "slug": "v", "short": "в", "partial": True},
+            {"id": "д", "slug": "d", "short": "д"},
+        ],
+        "notBuilt": [{"id": "г", "reason": "no PDF"}],
+    }
+    index = {
+        "acts": [{"slug": s} for s in ("a", "b", "v")],
+        "heldBack": [{"slug": "d", "reason": "failed-steps", "detail": "12 of 40 steps"}],
+    }
+    got = coverage.rows(laws, batch, [{"slug": "a", "title": "Закон за а"}], {}, index)
+    assert [r.status for r in got] == ["curated", "automatic", "partial", "missing", "missing"]
+    assert [r.reason for r in got][3:] == ["no PDF", "12 of 40 steps"]
+    assert coverage.summary(got).startswith("3 of 5 laws in force")

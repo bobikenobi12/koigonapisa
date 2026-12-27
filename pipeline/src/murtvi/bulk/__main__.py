@@ -585,6 +585,34 @@ def pre2003(
                f"{rd.fx.client.requests_sent} requests, {time.monotonic() - t0:.0f} s")  # fmt: skip
 
 
+@app.command()
+def coverage(
+    *,
+    census_file: Annotated[Path, typer.Option("--census")],
+    batch_file: Annotated[Path, typer.Option("--batch", help="bulk batch's batch.json.")],
+    index_file: Annotated[
+        Path | None, typer.Option("--index", help="The export's index.json: what it holds back.")
+    ] = None,
+    repo_data: Annotated[Path, typer.Option()] = Path("data"),
+    out: Annotated[Path, typer.Option()] = Path("data/bulk/coverage.jsonl"),
+) -> None:
+    """Every law in force: published, from which text, or missing and why (bulk.coverage)."""
+    from murtvi.bulk import coverage as cov  # noqa: PLC0415
+
+    keep = [census_mod.InForce(**json.loads(x))
+            for x in census_file.read_text("utf-8").splitlines() if x]  # fmt: skip
+    reg = yaml.safe_load((repo_data / "registry" / "acts.yaml").read_text("utf-8"))["acts"]
+    seeds = yaml.safe_load((repo_data / "bulk" / "seeds.yaml").read_text("utf-8"))
+    batch_doc = json.loads(batch_file.read_text("utf-8"))
+    index = json.loads(index_file.read_text("utf-8")) if index_file else None
+    got = cov.rows(keep, batch_doc, reg, seeds, index)
+    census_mod.write(got, out)
+    typer.echo(cov.summary(got))
+    for r in got:
+        if r.status in ("missing", "partial"):
+            typer.echo(f"  {r.status} {r.short} {r.title}: {r.reason}")
+
+
 @app.command("pdf-sweep")
 def pdf_sweep(
     *,
