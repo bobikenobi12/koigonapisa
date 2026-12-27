@@ -13,6 +13,8 @@
 .at-h b { font-weight: inherit; }
 .at-h + .at-h { padding-top: 0.5rem; }
 h4.at-h { font-size: var(--text-law-sm); }
+/* what follows the text starts where the text really ends */
+.at-s:last-child { content-visibility: visible; }
 .at-r { display: grid; grid-template-columns: 4px minmax(0, 1fr); column-gap: 0.75rem; scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .at-a { border-top: 1px solid var(--rule); }
 .at-r > * { grid-column: 2; }
