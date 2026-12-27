@@ -20,11 +20,11 @@ export function formatDv(dv: DvIssue, lang: Lang): string {
 const CAUSE_LABEL: Record<Cause["type"], Record<Lang, string>> = {
   enacted: { bg: "обнародване", en: "enactment" },
   amended: { bg: "изменение", en: "amendment" },
-  inserted: { bg: "създаване", en: "insertion" },
+  inserted: { bg: "нова разпоредба", en: "insertion" },
   renumbered: { bg: "преномериране", en: "renumbering" },
   repealed: { bg: "отмяна", en: "repeal" },
   "ks-voided": { bg: "решение на КС", en: "Constitutional Court ruling" },
-  lapsed: { bg: "изтичане", en: "lapse" },
+  lapsed: { bg: "изтекъл срок", en: "lapse" },
   seed: { bg: "начален текст", en: "seed text" },
 };
 

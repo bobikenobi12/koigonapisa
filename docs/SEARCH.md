@@ -284,7 +284,7 @@ is printed in the public workflow log.
 | `SEARCH_LOG_TOKEN` | container app secret; Actions secret of the same name | fine-grained token, Contents read and write on that repository alone |
 | `SEARCH_LOG_DIR` | tests, local runs | a folder instead of the repository |
 
-The privacy notice („Личните ви данни“, `messages/bg.json`) says all this in three sentences. Change both
+The privacy notice („Защита на личните данни“, `messages/bg.json`) says all this in three sentences. Change both
 together.
 
 ## API

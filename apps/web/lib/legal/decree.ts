@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * „Провери наказателно постановление“: find every provision a penalty decree cites, and check
- * each one on the date of the violation with the same rule as „Провери препратка“.
+ * „Проверка на наказателно постановление“: find every provision a penalty decree cites, and check
+ * each one on the date of the violation with the same rule as „Проверка на препратка“.
  *
  * Decrees cite in running prose: „нарушение на чл. 6, ал. 1 и ал. 2 от ЗДвП“, „на основание
  * чл. 183, ал. 1 вр. чл. 6, т. 1 от Закона за движението по пътищата“, „по чл. 53 от същия

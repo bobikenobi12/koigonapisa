@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const MAX_INPUT = 300;
 
 /**
- * GET /api/v1/check?q=чл. 45, ал. 2 от ЗЗД&date=2024-01-01 — the „Провери препратка“ answer.
+ * GET /api/v1/check?q=чл. 45, ал. 2 от ЗЗД&date=2024-01-01 — the „Проверка на препратка“ answer.
  * `date` defaults to today in Sofia. A verdict carries its tier and the trust boundary.
  */
 export const GET = limited(LIMITS.check, async (req: Request) => {

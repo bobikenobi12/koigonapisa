@@ -232,7 +232,7 @@ What was typed is never lost: on an error the form comes back filled in, the fir
 | `Tabs` C (`tabs.tsx`) | `items` | Only inside a dialog or a tool. |
 | `ChipLink` S | `current?`, `count?` | A ready choice in one tap. |
 | `Disclosure` S | `summary`, `note?`, `row?` | Closed parts; `row` for questions. Never hide the answer or the trust boundary in one. |
-| `Card`, `EntryTile` S (`card.tsx`) | `icon`, `title` | Tiles are questions: „Получихте глоба?“ |
+| `Card`, `EntryTile` S (`card.tsx`) | `icon`, `title` | Tiles are questions: „Получихте ли глоба?“ |
 | `Code` S | `label` | Lean, JSON. The one thing that may scroll sideways, inside itself. |
 
 Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), days through `formatDate`.

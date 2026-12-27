@@ -9,7 +9,7 @@ top-10 report needs two lawyer confirmations per item).
 
 ## 1. What the lawyer does
 
-1. On any finding page, **„Проверете като юрист“** opens `/za-yuristi/proverka/<finding id>`.
+1. On any finding page, **„Проверете проблема като юрист“** opens `/za-yuristi/proverka/<finding id>`.
    `/za-yuristi` leads to the same pages: the lawyer may choose an act (`?akt=zdvp`) or an area of law
    (`?oblast=trud`, `lib/practice-areas.ts`); the choice stays in the URL from problem to problem.
 2. The page is one claim and one question. The h1 is the finding in plain Bulgarian; under it, side by
@@ -17,26 +17,27 @@ top-10 report needs two lawyer confirmations per item).
    when, the ДВ issue, its text (and, after a renumbering, where the old text went). Folded below: the
    whole citing text **as it stood on that day**, the cited provision's history with its ДВ issues,
    the machine check and the sources.
-3. **„Така ли е?“** has three answers. They say whether *the site's claim* holds, so they can't be read
-   as „is the provision right“, and they are the three stored verdicts they always were:
+3. **„Работи ли препратката?“** has three answers. Each button is a whole statement about the
+   reference, so it says what is asserted even when read alone; they are the three stored verdicts
+   they always were:
 
    | button | stored verdict |
    |---|---|
-   | „Да, не работи“ | `confirm` |
-   | „Не, работи“ | `dispute` |
+   | „Препратката не работи“ | `confirm` |
+   | „Препратката работи“ | `dispute` |
    | „Не мога да преценя“ | `unclear` |
 
    For a signed-in lawyer the first and the third are the whole answer: **one tap** (or the key 1 or 3)
-   and the next problem opens. „Не, работи“ asks one more thing, „Какво сме сбъркали?“. The reason is
+   and the next problem opens. „Препратката работи“ asks one more thing, „Къде е грешката ни?“. The reason is
    kept in the fields the record already has (`REASON_STORED` in `lib/lawyer.ts`):
 
    | reason | `classification` | put before the note |
    |---|---|---|
-   | Грешно прочетен текст | `reading-error` | |
+   | Разчели сме текста погрешно | `reading-error` | |
    | Разпоредбата е в сила | `other` | „Разпоредбата е в сила.“ |
-   | Сочи към друг акт | `reading-error` | „Препратката е към друг акт.“ |
+   | Препраща към друг акт | `reading-error` | „Препратката е към друг акт.“ |
    | Препратката е умишлена | `deliberate` | |
-   | Друга разпоредба я урежда | `redirect-clause` | |
+   | Друга разпоредба определя как се чете | `redirect-clause` | |
    | Друго (the note is required) | `other` | |
 
    The other readings (`obsolete-harmless`, `implicit-amendment`, `drafting-error`) are no longer asked
@@ -53,7 +54,7 @@ top-10 report needs two lawyer confirmations per item).
    any other (`other-lawyer`). Problems already answered on their present reading are skipped and
    counted („3 от 12 в ЗДвП“); the list marks them, and the answer can be changed.
 4. **First time only:** name, register, register number, consent to the privacy note, and, if
-   they like, „Покажете името ми на сайта“. Then one of two proofs:
+   they like, „Съгласявам се името ми да се публикува“. Then one of two proofs:
    - **КЕП (default).** The site shows a short statement with a fresh code (as PDF and as text).
      The lawyer signs it with their qualified electronic signature (the one they use for ЕПЕП:
      token, card or the Evrotrust / B-Trust app) and uploads the signed file. The site checks it
@@ -77,12 +78,12 @@ the export still has (§4). Each lawyer's **latest** verdict counts once; „н�
 counts for neither side.
 
 - **No dispute:** two confirmations → **confirmed**. Fewer → open.
-- **A dispute** (a „Не, работи“ while someone said „Да, не работи“): the finding is **contested** and goes to
+- **A dispute** (a „Препратката работи“ while someone said „Препратката не работи“): the finding is **contested** and goes to
   a **third lawyer**, as in review/README.md §5. The site shows the next lawyer who has not
   answered that finding both sides, with their notes, and marks their answer as an
   adjudication. It decides:
-  - the third lawyer says „Да, не работи“ → confirmed (there are two confirmations now);
-  - says „Не, работи“ → **disputed**: the dispute is upheld. A maintainer handles it as a
+  - the third lawyer says „Препратката не работи“ → confirmed (there are two confirmations now);
+  - says „Препратката работи“ → **disputed**: the dispute is upheld. A maintainer handles it as a
     correction (entry in /metodologia#popravki, fix, regression test; METHODOLOGY §7).
   - A dispute filed after an adjudication reopens it: it waits for another third lawyer.
 - Two disputes and no confirmation → disputed.
@@ -225,8 +226,8 @@ A lawyer gives a register and the number it lists them under:
   |---|---|---|
   | the team | a КЕП the register did not confirm | „Юрист с КЕП за проверка: L-… (KN-…)“ |
   | the lawyer | right after that | „Получихме заявката ви (KN-…)“ |
-  | the lawyer | approved | „Одобрихме ви. Вече можете да потвърждавате проблеми“ |
-  | the lawyer | not approved | „Не успяхме да потвърдим номера ви (KN-…)“ |
+  | the lawyer | approved | „Вписването ви е потвърдено“ |
+  | the lawyer | not approved | „Не успяхме да потвърдим вписването ви (KN-…)“ |
   | the lawyer | they ask for the day's list of answers | „Отговорите ви от <дата> г.“ |
 
   Only to an address typed in this flow. It is in the team's letter and, sealed, in its approval link;

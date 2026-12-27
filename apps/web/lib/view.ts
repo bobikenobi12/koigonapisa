@@ -68,7 +68,7 @@ export function actTitle(act: Pick<Act, "summary">, lang: Lang): string {
   return lang === "en" ? (act.summary.titleEn ?? act.summary.title) : act.summary.title;
 }
 
-/** A citation to offer as the „Провери препратка“ example: a finding's target, else an article. */
+/** A citation to offer as the „Проверка на препратка“ example: a finding's target, else an article. */
 export function checkExample(): string | undefined {
   const f = curatedFindings().find((x) => hasAct(x.tgt.act) && x.tgt.path.length > 0);
   if (f) return f.tgt.label;

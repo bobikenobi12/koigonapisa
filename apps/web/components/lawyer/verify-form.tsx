@@ -32,7 +32,7 @@ export function Result({ icon = "check", children }: { icon?: IconName; children
 }
 
 /**
- * „Да, не работи / Не, работи / Не мога да преценя“. A signed-in lawyer answers with one tap (`quick`,
+ * „Препратката не работи / Препратката работи / Не мога да преценя“. A signed-in lawyer answers with one tap (`quick`,
  * QuickAnswer). Anyone else chooses an answer first, then says who they are, and proves it with a КЕП-signed statement (step 2, KepStep)
  * or with a card through the КЕП gateway; a КЕП accepted a moment ago (`who.as: proven`) is not
  * asked for again. The form checks itself before sending (the same parser as the server). What each

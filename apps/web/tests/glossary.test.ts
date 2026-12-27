@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import bg from "@/messages/bg.json";
 import { findTerms, getTerm, glossary, plainName } from "@/lib/glossary";
@@ -21,6 +22,7 @@ describe("terms.json", () => {
       expect(groups.has(t.group), `${t.id}: group ${t.group}`).toBe(true);
       expect(t.sources.length, `${t.id}: no source`).toBeGreaterThan(0);
       for (const s of t.sources) expect(glossary.sources[s], `${t.id}: source ${s}`).toBeDefined();
+      for (const b of t.basis ?? []) expect(b, `${t.id}: a basis nobody checked`).not.toHaveProperty("checked");
       for (const r of t.related) expect(ids.has(r) && r !== t.id, `${t.id}: related ${r}`).toBe(true);
     }
   });
@@ -67,17 +69,26 @@ describe("style.json", () => {
   });
 
   const all = strings(bg);
-  const every = [...all, ...strings(glossary.terms.map((t) => [t.term, t.short, t.legal ?? "", t.example?.text ?? ""]))];
+  const every = [...all, ...strings(Object.fromEntries(glossary.terms.map((t) => [t.id, [t.term, t.short, t.legal ?? "", t.example?.text ?? ""]])))];
 
-  // `pending`: keys that still have the form until the page they belong to is rewritten. Take a key out when its string is fixed; never add one.
+  // the sentences written in code: the generated words of a problem, letters, cards, Markdown, the pages without the shell
+  const CODE = ["plain", "trust", "buckets", "striking", "digest", "markdown", "format", "coverage", "committee-list", "donate-cancel", "forum-store", "kep-tls", "lawyer", "lawyer-flow", "lawyer-kep", "lawyer-mails"]
+    .map((f) => `lib/${f}.ts`)
+    .concat("lib/og-card.tsx", "app/global-error.tsx", "app/not-found.tsx");
+  const inCode = CODE.flatMap((f): [string, string][] =>
+    readFileSync(new URL(`../${f}`, import.meta.url), "utf8")
+      .split("\n")
+      .map((l, i): [string, string] => [`${f}:${i + 1}`, l])
+      .filter(([, l]) => /[а-я]{3}/i.test(l) && !/^\s*(?:\/\/|\*|\/\*)/.test(l)),
+  );
+  // code has its own quotes and dots, and English sentences on the same lines
+  const CODE_MARKS = new Set(["chuzhdi-kavichki", "tri-tochki", "ai-latin"]);
+
   for (const b of style.banned) {
     const re = new RegExp(b.pattern, "caseSensitive" in b && b.caseSensitive ? "u" : "iu");
-    const pending: string[] = "pending" in b ? (b.pending ?? []) : [];
-    it(`bg.json does not say ${b.id}: use ${b.use}`, () => {
-      const hits = (pending.length ? all : every).filter(([, s]) => re.test(s)).map(([k]) => k);
-      expect(hits.filter((k) => !pending.includes(k)), b.why).toEqual([]);
-      const known = new Set(all.map(([k]) => k));
-      expect(pending.filter((k) => known.has(k) && !hits.includes(k)), "fixed: remove from pending").toEqual([]);
+    it(`the site does not say ${b.id}: use ${b.use}`, () => {
+      const hits = [...every, ...(CODE_MARKS.has(b.id) ? [] : inCode)].filter(([, s]) => re.test(s)).map(([k]) => k);
+      expect(hits, b.why).toEqual([]);
     });
   }
 });

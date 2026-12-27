@@ -58,8 +58,8 @@ const store = (s: "local" | "session", key: string, on: boolean) => {
 };
 
 /**
- * One tap for a signed-in lawyer: „Да, не работи“ or „Не мога да преценя“ is the whole answer, and
- * the next problem opens at once (outbox.tsx sends it). „Не, работи“ asks one thing more: what we
+ * One tap for a signed-in lawyer: „Препратката не работи“ or „Не мога да преценя“ is the whole answer, and
+ * the next problem opens at once (outbox.tsx sends it). „Препратката работи“ asks one thing more: what we
  * got wrong. Keys 1, 2, 3 do the same, and can be turned off (WCAG 2.1.4).
  */
 export function QuickAnswer({ finding, label, href, upcoming, endHref, seen, mine }: QuickProps) {

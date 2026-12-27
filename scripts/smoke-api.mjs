@@ -132,7 +132,7 @@ ok(kinds.includes("в сила от") && !/(?:decree|check)\.[a-z]/i.test(kinds)
 for (const p of ["/no-such-page", "/no/such/page", "/akt/no-such-act", "/akt/no-such-act?den=2015-01-01", "/akt/zdvp/chl-9999", "/akt/zdvp/izmenenia/1901-1", "/nahodka/no-such-problem"]) {
   const r = await get(p);
   const html = visible(r.text);
-  ok(r.status === 404 && /<h1[^>]*>Тази страница не води никъде/.test(html) && /<title>Тази страница не води никъде/.test(html), `${p}: 404 with its text and title in the HTML`, `${r.status} ${html.match(/<title>[^<]*/)?.[0]} h1=${/<h1/.test(html)}`);
+  ok(r.status === 404 && /<h1[^>]*>Няма такава страница/.test(html) && /<title>Няма такава страница/.test(html), `${p}: 404 with its text and title in the HTML`, `${r.status} ${html.match(/<title>[^<]*/)?.[0]} h1=${/<h1/.test(html)}`);
 }
 const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
 const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
