@@ -544,7 +544,7 @@ test("stripe/stop-past-due: a monthly donation whose payment failed ends at once
   // the next month comes now, with a card that is refused
   const bad = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: sub!.customer as string });
   await api().subscriptions.update(sub!.id, { default_payment_method: bad.id });
-  await api().subscriptions.update(sub!.id, { billing_cycle_anchor: "now" as never, proration_behavior: "none", payment_behavior: "allow_incomplete" });
+  await api().subscriptions.update(sub!.id, { billing_cycle_anchor: { type: "now" }, proration_behavior: "none", payment_behavior: "allow_incomplete" });
   await expect.poll(async () => (await donor.subscriptions()).map((s) => s.status), LONG).toEqual(["past_due"]);
 
   await page.goto("/podkrepa/sprete");
