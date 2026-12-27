@@ -53,6 +53,17 @@ describe("changes per ДВ issue", () => {
     }
   });
 
+  it("lists an issue once when several laws in it changed the act", () => {
+    const zpp = ds.acts.find((a) => a.summary.slug === "zpp")!;
+    const e = zpp.timeline.at(-1)!;
+    const twice = { ...zpp, timeline: [...zpp.timeline, { ...e, change: "ЗИД на друг закон" }, e] };
+    const rows = issueCounts(twice);
+    expect(rows).toHaveLength(issueCounts(zpp).length);
+    expect(new Set(rows.map((r) => issueKey(r.dv))).size).toBe(rows.length);
+    expect(rows[0]!.change).toBe(`${e.change}; ЗИД на друг закон`);
+    expect(changesInIssue(twice, e.dv)!.change).toBe(rows[0]!.change);
+  });
+
   it("a repeal is reported with the text it removed", () => {
     const zpp = ds.acts.find((a) => a.summary.slug === "zpp")!;
     const all = issueCounts(zpp).flatMap((r) => changesInIssue(zpp, r.dv)!.changes);

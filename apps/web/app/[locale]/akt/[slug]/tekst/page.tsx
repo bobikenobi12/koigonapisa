@@ -11,6 +11,7 @@ import { getAct, getIndex, knownFrom } from "@/lib/data";
 import { PrintButton } from "@/components/print-button";
 import { formatDate, formatDv, localePath, SITE_URL } from "@/lib/format";
 import { dvIssueUrl } from "@/lib/legal/check";
+import { issuesOf } from "@/lib/legal/changes";
 import { dayGap, firstDay } from "@/lib/legal/day-scope";
 import { resolveDay } from "@/lib/legal/timeline";
 import { readerHtml, readerPages, shownUnits, type ReaderPage } from "@/lib/reader-html";
@@ -160,7 +161,7 @@ export default async function Reader({ params, searchParams }: { params: Params;
         </p>
         <p className="mt-2 font-medium">{t("sources")}</p>
         <ol className="mt-1 columns-2 gap-6">
-          {act.timeline
+          {issuesOf(act.timeline)
             .filter((e) => e.dv.date <= day)
             .map((e) => (
               <li key={`${e.dv.year}-${e.dv.number}`}>

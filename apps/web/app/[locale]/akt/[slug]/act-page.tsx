@@ -15,6 +15,7 @@ import { getAct, getConsolidation, getIndex, knownFrom } from "@/lib/data";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
+import { issuesOf } from "@/lib/legal/changes";
 import { dayGap, firstDay } from "@/lib/legal/day-scope";
 import { kernelVerdictWord, type Lang } from "@/lib/trust";
 import { effectiveDays, slimAct } from "@/lib/slim";
@@ -74,7 +75,7 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
     // the summary's numbers are the data's day's: no count beside another day's list
     ...(gap ? [] : [{ id: "findings", label: t("findings"), ...(day === index.asOf && !s.partial ? { count: head.defects + head.signals } : {}) }, { id: "structure", label: t("structure") }]),
     ...(deliberate.length && !gap ? [{ id: "deliberate", label: t("deliberateShort"), count: deliberate.length }] : []),
-    ...(act.timeline.length ? [{ id: "timeline", label: t("timeline"), count: act.timeline.length }] : []),
+    ...(act.timeline.length ? [{ id: "timeline", label: t("timeline"), count: issuesOf(act.timeline).length }] : []),
   ];
 
   return (
