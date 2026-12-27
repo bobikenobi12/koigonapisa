@@ -13,8 +13,8 @@ const MAX_BODY = 4096;
 const answer = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /**
- * POST {token} (from the mailed link) → {ok: true} once the named monthly donations end with the
- * paid month; 400 {error: "token"} for a link that is not ours or has expired.
+ * POST {token} (from the mailed link) → {ok: true, until?} once the named monthly donations end with the
+ * paid month (`until`, its last day); 400 {error: "token"} for a link that is not ours or has expired.
  */
 export const POST = limited(LIMITS.donateCancelConfirm, async (req: Request) => {
   if (!cancelEnabled()) return answer({ error: "not-configured" }, 404);
@@ -31,7 +31,7 @@ export const POST = limited(LIMITS.donateCancelConfirm, async (req: Request) => 
   if (!stripe) return answer({ error: "not-configured" }, 404);
   try {
     const r = await cancelByToken(stripe, token);
-    return r === "done" ? answer({ ok: true }) : answer({ error: "token" }, 400);
+    return r.state === "done" ? answer({ ok: true, ...(r.until ? { until: r.until } : {}) }) : answer({ error: "token" }, 400);
   } catch (e) {
     console.error(`donate cancel: confirm failed: ${errorTag(e)}`);
     return answer({ error: "stripe" }, 502);
