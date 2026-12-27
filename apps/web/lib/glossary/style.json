@@ -1249,14 +1249,7 @@
       "pattern": "на този сървър",
       "use": "в момента",
       "why": "читателят не знае какъв сървър",
-      "pending": [
-        "review.errorNotConfigured",
-        "lawyers.errorNotConfigured",
-        "lawyers.kep.errors.not-configured",
-        "account.notConfigured",
-        "account.errors.not-configured",
-        "forum.errors.not-configured"
-      ]
+      "pending": ["review.errorNotConfigured", "account.notConfigured", "account.errors.not-configured", "forum.errors.not-configured"]
     },
     {
       "id": "na-ti",
@@ -1303,7 +1296,7 @@
       "pattern": "Съгласен съм|Участвал съм",
       "use": "Съгласявам се; Участвах",
       "why": "не предполагаме пол",
-      "pending": ["review.conflictHint", "lawyers.conflictHint", "lawyers.consent"]
+      "pending": ["review.conflictHint"]
     }
   ]
 }

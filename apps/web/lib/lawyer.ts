@@ -114,12 +114,11 @@ function errorsOf(issues: readonly { path: PropertyKey[]; code: string; message:
 export const LOOKUP_ROUTES: readonly Route[] = ["advocate", "notary"];
 
 /**
- * Whether the form needs an email: always with the email link; with a КЕП only when no register
- * can be looked up automatically (magistrates, academics), so the team can write after checking.
+ * Whether the form needs an email: only when the chosen register can't be looked up automatically
+ * (magistrates, academics), so the team can write after checking. Not before a register is chosen.
  */
-export function emailNeeded(how: Proof, route: string | undefined): boolean {
-  void how;
-  return !LOOKUP_ROUTES.includes(route as Route);
+export function emailNeeded(route: string | undefined): boolean {
+  return ROUTES.includes(route as Route) && !LOOKUP_ROUTES.includes(route as Route);
 }
 
 /** The form's fields in the order a reader meets them: the first one with an error gets the focus. */
@@ -130,9 +129,25 @@ export function firstInvalid(errors: LawyerErrors): keyof LawyerErrors | undefin
   return FIELD_ORDER.find((k) => errors[k]) ?? (Object.keys(errors)[0] as keyof LawyerErrors | undefined);
 }
 
+/** Who the lawyer says they are, on its own (the registration on /za-yuristi/vhod). Pure. */
+export function parseIdentityForm(form: FormData): { ok: true; identity: IdentityInput } | { ok: false; errors: LawyerErrors } {
+  const { get, on } = fields(form);
+  const id = KepIdentityInput.safeParse({
+    name: get("name"),
+    route: get("route"),
+    number: get("number"),
+    email: get("email"),
+    publicName: on("publicName"),
+    consent: on("consent"),
+  });
+  const errors: LawyerErrors = id.success ? {} : errorsOf(id.error.issues);
+  if (!errors.email && !get("email")?.trim() && emailNeeded(get("route"))) errors.email = "too_small";
+  return id.success && !errors.email ? { ok: true, identity: id.data } : { ok: false, errors };
+}
+
 /**
- * A verdict submission; with `identity`, the lawyer's details too (no session yet), checked for
- * the chosen proof (`how`: a КЕП needs no email, unless no register can be looked up for the route).
+ * A verdict submission; with `identity`, the lawyer's details too (no session yet; a КЕП needs no
+ * email, unless no register can be looked up for the route).
  * Pure and safe in the browser: the form runs it before sending, the server again.
  */
 export function parseLawyerForm(
@@ -148,20 +163,9 @@ export function parseLawyerForm(
     conflict: on("conflict"),
   });
   const how: Proof = get("how") === "card" ? "card" : "kep";
-  const id = identity
-    ? KepIdentityInput.safeParse({
-        name: get("name"),
-        route: get("route"),
-        number: get("number"),
-        email: get("email"),
-        publicName: on("publicName"),
-        consent: on("consent"),
-      })
-    : undefined;
-  const errors: LawyerErrors = { ...(v.success ? {} : errorsOf(v.error.issues)), ...(id && !id.success ? errorsOf(id.error.issues) : {}) };
-  if (identity && !errors.email && !get("email")?.trim() && emailNeeded(how, get("route"))) errors.email = "too_small";
-  if (!v.success || (id && !id.success) || errors.email) return { ok: false, errors };
-  return { ok: true, verdict: v.data, how, ...(id?.success ? { identity: id.data } : {}) };
+  const id = identity ? parseIdentityForm(form) : undefined;
+  if (!v.success || (id && !id.ok)) return { ok: false, errors: { ...(v.success ? {} : errorsOf(v.error.issues)), ...(id && !id.ok ? id.errors : {}) } };
+  return { ok: true, verdict: v.data, how, ...(id?.ok ? { identity: id.identity } : {}) };
 }
 
 /** Register numbers are compared without spaces, dots and the „№“ sign, in upper case. */
