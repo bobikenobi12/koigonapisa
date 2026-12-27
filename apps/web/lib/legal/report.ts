@@ -17,6 +17,7 @@ import { dayHref } from "./answer";
 import { MAX_DECREE_CHARS, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
 import { decreeFragment } from "./permalink";
+import { isText } from "./answer";
 import { versionLine, type Words } from "./version-line";
 
 export { versionLine, type Words };
