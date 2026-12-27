@@ -64,7 +64,7 @@ counts for neither side.
   adjudication. It decides:
   - the third lawyer says „вярно“ → confirmed (there are two confirmations now);
   - says „невярно“ → **disputed**: the dispute is upheld. A maintainer handles it as a
-    correction (entry in /popravki, fix, regression test; METHODOLOGY §7).
+    correction (entry in /metodologia#popravki, fix, regression test; METHODOLOGY §7).
   - A dispute filed after an adjudication reopens it: it waits for another third lawyer.
 - Two disputes and no confirmation → disputed.
 - An adjudication counts only from a lawyer whose first answer on the finding it is.

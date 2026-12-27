@@ -90,7 +90,7 @@ jobs:
             ["15-about", "/za-proekta"],
             ["16-sources", "/pokritie"],
             ["17-committees", "/komisii"],
-            ["18-corrections", "/popravki"],
+            ["18-glossary", "/rechnik"],
             ["19-help", "/za-proekta#zadachi"],
             ["21-act-automatic", `/akt/${process.env.AUTO}`],
             ["22-acts-multi", "/aktove?problemi=veroyatno,za-proverka&vid=kurirani&ot=1990&do=2010"],
