@@ -111,10 +111,11 @@ export function pageItems(page: number, pages: number): (number | "gap")[] {
 /**
  * A list page's canonical URL: the bare path for page 1 and for any filtered view (filters make
  * near-copies of the list), `?str=N` for a later page of the whole list, so each page is its own.
+ * With `pages`, a number past the last page is the last page's address.
  */
-export function listCanonical(path: string, raw: RawQuery): string {
+export function listCanonical(path: string, raw: RawQuery, pages?: number): string {
   const others = Object.keys(raw).filter((k) => k !== "str" && k !== "page" && raw[k] !== undefined && raw[k] !== "");
-  const page = pageParam(raw);
+  const page = pages === undefined ? pageParam(raw) : clampPage(pageParam(raw), pages);
   return others.length || page === 1 ? path : `${path}?str=${page}`;
 }
 
@@ -154,6 +155,45 @@ export function parseActFilter(raw: RawQuery): ActFilter {
     defekt: many(raw.defekt, DEFECT_KINDS),
     ...yearRange(raw),
   };
+}
+
+/** What the act pages know in an address, for `unknownParams`. */
+const YEAR = (s: string) => /^\d{4}$/.test(s);
+export const PAGE_PARAMS: Record<string, (s: string) => boolean> = {
+  str: (s) => /^[1-9]\d{0,5}$/.test(s),
+  page: (s) => /^[1-9]\d{0,5}$/.test(s),
+  ot: YEAR,
+  do: YEAR,
+  godina: YEAR,
+};
+const oneOf = (known: readonly string[]) => (s: string) => known.includes(s);
+export const ACT_PARAMS: Record<string, (s: string) => boolean> = {
+  ...PAGE_PARAMS,
+  vid: oneOf(Object.keys(CURATION)),
+  problemi: oneOf(PROBLEMS),
+  komisia: isCommittee,
+  tip: oneOf(ACT_KINDS),
+  izvor: oneOf(SOURCES),
+  defekt: oneOf(DEFECT_KINDS),
+};
+
+/**
+ * The parameters of the address that hold a value the page does not know: it leaves them out and says
+ * so. A parameter that is not the list's own (a newsletter's `utm_…`) is nobody's business.
+ */
+export function unknownParams(raw: RawQuery, known: Record<string, (s: string) => boolean>): string[] {
+  return Object.keys(raw).filter((k) => {
+    if (!Object.hasOwn(known, k)) return false;
+    const values = [raw[k] ?? []].flat().flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+    return values.some((v) => !known[k]!(v));
+  });
+}
+
+export const ALL_ACTS: CurationParam[] = ["kurirani", "avtomatichni"];
+
+/** Which acts a list shows: the curated ones unless the address says otherwise (owner, 27.12.2026). */
+export function actScope(f: Pick<ActFilter, "vid">): CurationParam[] {
+  return f.vid.length ? f.vid : ["kurirani"];
 }
 
 export function committeeOf(slug: string): string | undefined {

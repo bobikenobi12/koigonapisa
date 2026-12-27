@@ -254,7 +254,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             { name: "since", in: "query", schema: { type: "string", format: "date" } },
             { name: "lang", in: "query", schema: { enum: ["bg", "en"], default: "bg" } },
             { name: "format", in: "query", schema: { enum: ["md", "json"], default: "md" } },
-            { name: "committee", in: "query", schema: { type: "string" }, description: "Committee id (parliament.bg): only the acts it leads" },
+            { name: "committee", in: "query", schema: { type: "string" }, description: "Committee id (parliament.bg): only the acts it leads, with every problem in them (the cap of 500 entries cuts only old ДВ issues)" },
             { name: "committees", in: "query", schema: { type: "string" }, allowEmptyValue: true, description: "Present: answer the committee list instead ({assembly, committees: {id: {name, url, assembly, current}}, acts: {slug: id}})" },
           ],
           responses: {

@@ -3,7 +3,7 @@
 
 import type { Page } from "@playwright/test";
 import { ACT, PROBLEM, hooks, linked } from "../hooks.ts";
-import { WORDS, citation } from "../routes.ts";
+import { COMMITTEE, WORDS, citation } from "../routes.ts";
 import { expect, test } from "../fixtures.ts";
 
 /** Without JavaScript (the project turns it off): links and forms only. */
@@ -27,6 +27,10 @@ async function walk(page: Page, row: RegExp, limit = 12): Promise<string[]> {
   return all;
 }
 
+/** The whole list: without `vid` the page shows the curated acts, the API every act. */
+const ALL = "vid=kurirani,avtomatichni";
+const whole = (query: string) => (query.includes("vid=") ? query : `${query}&${ALL}`);
+
 // The list's filters, against the same filters of /api/v1/acts.
 const FILTERS: [string, string][] = [
   ["vid", "vid=kurirani"],
@@ -42,7 +46,7 @@ for (const [id, query] of FILTERS) {
   test(`nojs/acts-filter.${id}: the list and the API agree`, async ({ page, request }) => {
     const want = await actsOf((p) => request.get(p), query);
     expect(want.length).toBeGreaterThan(0);
-    await page.goto(`/aktove?${query}`);
+    await page.goto(`/aktove?${whole(query)}`);
     expect((await walk(page, ACT)).sort()).toEqual([...want].sort());
   });
 }
@@ -51,7 +55,7 @@ test("nojs/acts-filter.komisia: a committee's acts are the API's", async ({ page
   const { acts } = (await (await request.get("/api/v1/acts?limit=500")).json()) as { acts: { committee: string | null }[] };
   const id = acts.find((a) => a.committee)!.committee!;
   const want = await actsOf((p) => request.get(p), `komisia=${id}`);
-  await page.goto(`/aktove?komisia=${id}`);
+  await page.goto(`/aktove?komisia=${id}&${ALL}`);
   expect((await walk(page, ACT)).sort()).toEqual([...want].sort());
 });
 
@@ -69,21 +73,32 @@ test("nojs/acts-form: the filter form sends its choices", async ({ page, request
   await form.locator('[type="submit"]').first().click();
   await expect(page).toHaveURL(/[?&]q=/);
   await expect(page).toHaveURL(/problemi=veroyatno/);
-  const want = await actsOf((p) => request.get(p), `q=${encodeURIComponent("кодекс")}&problemi=veroyatno`);
+  const want = await actsOf((p) => request.get(p), `q=${encodeURIComponent("кодекс")}&problemi=veroyatno&vid=kurirani`);
   expect((await walk(page, ACT)).sort()).toEqual([...want].sort());
 });
 
 test("nojs/acts-pages: the pages hold every act once", async ({ page, site, request }) => {
   const want = await actsOf((p) => request.get(p), "");
-  await page.goto("/aktove");
+  await page.goto(`/aktove?${ALL}`);
   const got = await walk(page, ACT);
   expect(got).toHaveLength(want.length);
   expect(want.length).toBeGreaterThanOrEqual(site.totals.acts);
 });
 
+test("nojs/acts-default: the curated acts by default, all of them one link away", async ({ page, site, request }) => {
+  const curated = await actsOf((p) => request.get(p), "vid=kurirani");
+  expect(curated).toHaveLength(site.totals.acts);
+  await page.goto("/aktove");
+  expect((await walk(page, ACT)).sort()).toEqual([...curated].sort());
+  await page.locator(`main a[href="/aktove?${ALL}"]`).first().click();
+  await expect(page).toHaveURL(/vid=kurirani,avtomatichni/);
+  expect((await linked(hooks.results(page), ACT)).length).toBeGreaterThan(0);
+});
+
 test("nojs/acts-sort: the order is in the address", async ({ page, request }) => {
   const want = await actsOf((p) => request.get(p), "podredba=references&red=desc");
-  await page.goto("/aktove?podredba=references&red=desc");
+  await page.goto(`/aktove?podredba=references&red=desc&${ALL}`);
+  await expect(page.locator('main th[aria-sort="descending"]')).toHaveCount(1);
   const got = await linked(hooks.results(page), ACT);
   expect(got.length).toBeGreaterThan(5);
   expect(got).toEqual(want.slice(0, got.length));
@@ -140,6 +155,31 @@ test("nojs/committees: the list is every curated problem above „За пров�
   const got = await walk(page, PROBLEM);
   const { findings } = (await (await request.get(`/api/v1/findings?komisia=${id}&problemi=yurist,veroyatno&limit=500`)).json()) as { findings: { id: string }[] };
   expect(got.sort()).toEqual(findings.map((f) => f.id).sort());
+});
+
+test("nojs/committees-pick: every committee is a link to its own list", async ({ page, request }) => {
+  const { committees } = (await (await request.get("/api/v1/digest?committees")).json()) as { committees: Record<string, unknown> };
+  await page.goto("/komisii");
+  const row = /^\/komisii\?komisia=([0-9]+)$/;
+  expect((await linked(hooks.results(page), row)).sort()).toEqual(Object.keys(committees).sort());
+  await page.locator(`main a[href="/komisii?komisia=${COMMITTEE}"]`).first().click();
+  await expect(page.getByTestId("results").locator('a[href^="/nahodka/"]').first()).toBeVisible();
+});
+
+test("nojs/committees-digest: the file to download holds every problem of the list", async ({ page, request }) => {
+  await page.goto(`/komisii?komisia=${COMMITTEE}`);
+  const got = await walk(page, PROBLEM);
+  const { entries } = (await (await request.get(`/api/v1/digest?committee=${COMMITTEE}&format=json`)).json()) as { entries: { kind: string }[] };
+  expect(entries.filter((e) => e.kind === "finding")).toHaveLength(got.length);
+  await expect(page.locator(`main a[download][href^="/api/v1/digest?committee=${COMMITTEE}"]`)).toBeVisible();
+});
+
+test("nojs/coverage-held: the laws we do not show are rows with a reason", async ({ page, request }) => {
+  const { heldBack } = (await (await request.get("/api/v1/index.json")).json()) as { heldBack?: { short: string }[] };
+  test.skip(!heldBack?.length, "nothing held back");
+  await page.goto("/pokritie?vid=zadarzhani");
+  await expect(page.getByTestId("results").locator("tr")).toHaveCount(Math.min(50, heldBack!.length));
+  await expect(page.getByTestId("results")).toContainText(heldBack!.map((h) => h.short).sort((a, b) => a.localeCompare(b, "bg"))[0]!);
 });
 
 test("nojs/coverage-pages: the pages of coverage are links", async ({ page }) => {
