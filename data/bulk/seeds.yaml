@@ -90,3 +90,30 @@
   # бр. 120/2002 of 29.12.2002 repeals чл. 133а and prints no „в сила от“ in the seed's
   # notes: three days after it (Конституция, чл. 5, ал. 5)
   inForce: "2003-01-01"
+
+"1951-92:закон за собствеността":
+  url: "https://www.mrrb.bg/static/media/ups/articles/attachments/Zakon%20za%20sobstvenostta8390f28eea77df8196cb21873175bc31.doc"
+  original: "https://www.mrrb.bg/bg/zakon-za-sobstvenostta/"
+  publisher: "Министерство на регионалното развитие и благоустройството"
+  origin: >-
+    Consolidated text the Министерство на регионалното развитие и благоустройството publishes
+    on its page „Закон за собствеността“ (mrrb.bg), a Word document last saved on 30.04.2022,
+    current through ДВ бр. 18/2022, in the layout of the ЗЗД and ЗЛС seeds. The Министерство на
+    правосъдието attaches the same text to its Агенция по вписванията page, pages 1 – 10 of 24
+    only. The history line has the 37 issues of ДВ's own notes (бр. 7/2018 idMat=121759, бр.
+    18/2020 idMat=146353), and every text ДВ's amending materials of 2006 – 2020 give the act
+    itself (idMat 3424, 3951, 14584, 41671, 90888) is in it word for word. Converted by
+    murtvi.parse.seed.word_doc_text, which drops empty lines, gives „99.“ (чл. 99) its
+    „Чл.“ back and closes the quote of ПР § 2.
+  captured: "2026-12-27"
+  fetched: "2026-12-27"
+  sha256: 4bcbd62dd6243b8deaa0c9bca11ff2da96d9090adf84652ac65de84f8c881bbb
+  format: "application/msword"
+  converter: "textutil -convert txt -encoding UTF-8 (macOS 26.2), then murtvi.parse.seed.word_doc_text"
+  text: seeds/zs.txt
+  textSha256: cb022fe5500df0f34047f2b809816049cf8a70c719dde7d376017c03f083271f
+  layout: "1950"
+  through: {year: 2022, number: 18}
+  # бр. 18/2022 of 4.03.2022 is КС Решение № 3/2022 (on § 2 of the ЗИ of бр. 7/2018): in force
+  # three days after it (Конституция, чл. 151, ал. 2)
+  inForce: "2022-03-07"

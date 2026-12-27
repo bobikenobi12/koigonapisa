@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""Every law in force published or listed with its reason: the ЗС from the МРРБ's text, the
+slugs of published acts, no law of the census dropped in silence."""
+
+import json
+import re
+
+import yaml
+
+from murtvi.bulk.census import InForce
+from murtvi.bulk.dryrun import unaccounted
+from murtvi.config import repo_root
+from murtvi.parse.seed import read_seed, sha256_text
+from murtvi.parse.structure import parse_structure
+
+DATA = repo_root() / "data"
+
+
+def _zs() -> list[str]:
+    spec = yaml.safe_load((DATA / "bulk/seeds.yaml").read_text("utf-8"))[
+        "1951-92:закон за собствеността"
+    ]
+    text = (DATA / spec["text"]).read_text("utf-8")
+    assert sha256_text(text) == spec["textSha256"]
+    doc = read_seed(text, type_word="ЗАКОН", layout=spec["layout"])
+    assert (doc.history[0].year, doc.history[0].number) == (1951, 92)
+    assert (doc.history[-1].year, doc.history[-1].number) == (2022, 18)
+    assert not doc.leftovers
+    return doc.lines
+
+
+def test_the_zs_seed_of_1951() -> None:
+    lines = _zs()
+    arts = [m[1] for x in lines if (m := re.match(r"^Чл\. (\d+[а-я]?)\.", x))]
+    numbers = [int(re.sub(r"\D", "", a)) for a in arts]
+    assert numbers == sorted(numbers) and set(numbers) == set(range(1, 117))
+    assert any(x.startswith("Чл. 99. Правото на собственост се изгубва") for x in lines)
+    # чл. 79: придобивната давност, its алинеи counted
+    k = next(i for i, x in enumerate(lines) if x.startswith("Чл. 79. (1)"))
+    assert lines[k + 1].startswith("(2) Ако владението е добросъвестно")
+    # чл. 114: a paragraph between two letters is of the letter before it
+    k = next(i for i, x in enumerate(lines) if x.startswith("Чл. 114."))
+    marks = [m[0] for x in lines[k + 1 : k + 7] if (m := re.match(r"^(?:\(\d+\)|[а-я]\))", x))]
+    assert marks == ["а)", "б)", "в)", "(2)"]
+    assert lines.count("Преходни разпоредби") == 1
+    (act,) = parse_structure(lines)
+    pars = [u.slug for u in act.units if re.fullmatch(r"pr/par-\d+", u.slug)]
+    assert pars == [f"pr/par-{i}" for i in range(1, 8)]
+
+
+def _law(ident: str, title: str) -> InForce:
+    return InForce(
+        id=ident, title=title, short="X", kind="zakon", base={}, names=[title], first_seen="",
+        last_seen="", amended=False, evidence="", status="in-force",
+    )  # fmt: skip
+
+
+def test_no_law_of_the_census_is_dropped_in_silence() -> None:
+    laws = [_law("a", "Закон за а"), _law("b", "Закон за б"), _law("c", "Закон за в"),
+            _law("d", "Закон за г")]  # fmt: skip
+    got = unaccounted(laws, added=[{"id": "a"}], passed=[{"id": "b", "reason": "x"}],
+                      curated_keys={"закон за в"})  # fmt: skip
+    assert [x["id"] for x in got] == ["d"]
+
+
+def test_published_slugs_are_one_to_one() -> None:
+    slugs = json.loads((DATA / "bulk/slugs.json").read_text("utf-8"))["slugs"]
+    assert len(set(slugs.values())) == len(slugs) > 290
+    curated = {a["slug"] for a in yaml.safe_load(
+        (DATA / "registry/acts.yaml").read_text("utf-8"))["acts"]}  # fmt: skip
+    assert not curated & set(slugs.values())

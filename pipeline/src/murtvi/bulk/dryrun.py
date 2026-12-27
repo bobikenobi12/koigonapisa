@@ -140,6 +140,25 @@ def pick_all(
     return [*chosen, *from_pdf, *partial], passed
 
 
+def unaccounted(
+    in_force: list[InForce],
+    *,
+    added: list[dict[str, Any]],
+    passed: list[dict[str, Any]],
+    curated_keys: set[str],
+) -> list[dict[str, Any]]:
+    """The laws of the census neither built, nor curated, nor passed with a reason: each gets
+    a row of ``passed``, so the export lists every law in force it does not have."""
+    known = {x["id"] for x in [*added, *passed]}
+    return [
+        {"id": a.id, "title": a.title, "short": a.short, "status": a.status,
+         "reason": "not built: no text of it, and no amendment, found in ДВ"}
+        for a in in_force
+        if a.id not in known
+        and not {name_key(a.title), *(name_key(n) for n in a.names)} & curated_keys
+    ]  # fmt: skip
+
+
 def is_partial(a: InForce) -> bool:
     """A law promulgated before the oldest ДВ issue online (1989): no source we may use prints
     its text as promulgated, so it is built from its later amendments alone."""
@@ -221,10 +240,12 @@ def add_acts(
     shorts: dict[str, str] | None = None,
     pdf: dict[str, dict[str, Any]] | None = None,
     seeds: dict[str, dict[str, Any]] | None = None,
+    pins: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """Append registry entries and generated recipes for ``chosen`` to the work copy. With
     ``curation`` each entry says how it was built (``automatic``); ``shorts`` gives an act's
-    short name by its census id where a common one is known (``bulk.shorts``)."""
+    short name by its census id where a common one is known (``bulk.shorts``); ``pins`` the
+    slug a published act has (data/bulk/slugs.json), which no other act takes."""
     reg_path = work / "registry" / "acts.yaml"
     rec_path = work / "registry" / "consolidation.yaml"
     reg = yaml.safe_load(reg_path.read_text(encoding="utf-8"))
@@ -234,11 +255,12 @@ def add_acts(
         names |= {a["title"], a["short"], *(a.get("aliases") or []), *(a.get("forms") or [])}
         for f in a.get("former") or []:
             names.add(f if isinstance(f, str) else f["title"])
-    taken = {a["slug"] for a in reg["acts"]}
+    pins = pins or {}
+    taken = {a["slug"] for a in reg["acts"]} | set(pins.values())
     added: list[dict[str, Any]] = []
     for a in chosen:
         a_short = (shorts or {}).get(a.id) or a.short
-        slug = slug_for(replace(a, short=a_short), taken)
+        slug = pins.get(a.id) or slug_for(replace(a, short=a_short), taken)
         short = a_short if a_short not in names else f"{a_short} ({a.base.get('year')})"
         forms = [n for n in a.names if n not in names and n != a.title]
         names |= {a.title, short, *forms}

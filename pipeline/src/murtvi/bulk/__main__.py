@@ -406,9 +406,12 @@ def batch(
     names: dict[str, str] = {}
     if shorts_file:
         names = {k: v["short"] for k, v in json.loads(shorts_file.read_text("utf-8")).items()}
+    pins_path = repo_data / "bulk" / "slugs.json"
+    pins = json.loads(pins_path.read_text("utf-8"))["slugs"] if pins_path.exists() else {}
     added = dr.add_acts(work, chosen, acts_by_id, by, ks, through=through,
                         curation="automatic", shorts=names, pdf=pdf,
-                        seeds=seeds)  # fmt: skip
+                        seeds=seeds, pins=pins)  # fmt: skip
+    passed += dr.unaccounted(keep, added=added, passed=passed, curated_keys=curated_keys)
     curated = curated_order(repo_data, [a["slug"] for a in reg])
     regs_added: list[dict[str, Any]] = []
     regs_passed: list[dict[str, Any]] = []
@@ -604,8 +607,10 @@ def pdf_sweep(
     fx.refetch_missing = True
     rd = pre.Reader(fx, issues, text_of=issue_text, log=typer.echo,
                     known=pre.known_files(manifest))  # fmt: skip
-    stats = sweep_mod.sweep(rd, sorted(issues, key=lambda i: i.date), out, texts,
-                            text_of=issue_text, budget_s=budget_min * 60, log=typer.echo)  # fmt: skip
+    stats = sweep_mod.sweep(
+        rd, sorted(issues, key=lambda i: i.date), out, texts,
+        text_of=issue_text, budget_s=budget_min * 60, log=typer.echo,
+    )  # fmt: skip
     typer.echo(f"{stats}; {fx.client.requests_sent} requests")
 
 

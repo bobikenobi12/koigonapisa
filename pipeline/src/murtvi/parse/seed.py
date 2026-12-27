@@ -371,6 +371,23 @@ def old_layout(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+_OLD_LETTER_RE = re.compile(r"^([а-я])\)\s")
+#: the letters of a list, without „й“, „ъ“, „ь“ (ЗС чл. 112: „… з), и), к)“)
+_LIST_LETTERS = "абвгдежзиклмнопрстуфхцчшщюя"
+
+
+def _inside_letters(para: list[str], rest: list[str]) -> bool:
+    """A paragraph that stands between two letters of one list belongs to the letter before
+    it, it is not a new алинея: ЗС чл. 114, „а) … исковите молби …“ / „Когато вписването на
+    исковата молба …“ / „б) … исковите молби …“."""
+    last = next((m[1] for x in reversed(para) if (m := _OLD_LETTER_RE.match(x))), None)
+    nxt = next((m[1] for x in rest if (m := _OLD_LETTER_RE.match(x))), None)
+    if last is None or nxt is None:
+        return False
+    i = _LIST_LETTERS.find(last)
+    return 0 <= i < len(_LIST_LETTERS) - 1 and _LIST_LETTERS[i + 1] == nxt
+
+
 def _number_alineas(art: list[str]) -> list[str]:
     head = _OLD_ART_RE.match(art[0])
     assert head is not None
@@ -381,8 +398,12 @@ def _number_alineas(art: list[str]) -> list[str]:
     if numbered.match(rest) or any(numbered.match(x) for x in art[1:]):
         return art  # numbered by a modern law
     paras: list[list[str]] = [[art[0]]]
-    for x in art[1:]:
-        if _OLD_ITEM_RE.match(x) or (_NOTE_RE.fullmatch(x) and not _OLD_AL_NOTE_RE.match(x)):
+    for k, x in enumerate(art[1:], start=1):
+        if (
+            _OLD_ITEM_RE.match(x)
+            or (_NOTE_RE.fullmatch(x) and not _OLD_AL_NOTE_RE.match(x))
+            or _inside_letters(paras[-1], art[k + 1 :])
+        ):
             paras[-1].append(x)
         elif (m := _OLD_AL_NOTE_RE.match(x)) and len(re.findall(r"\d+", m.group(1))) > 1:
             for _ in re.findall(r"\d+", m.group(1)):
@@ -992,6 +1013,41 @@ def apis_html_text(raw: bytes, *, bare_articles: bool = False) -> str:
 _BARE_ART_RE = re.compile(r"^\d+[а-я]?\.\s")
 
 
+def word_doc_text(text: str) -> str:
+    """One provision per line from ``textutil -convert txt`` output of a Word document of a
+    1950s act (ЗС, mrrb.bg), its алинеи not numbered: the empty lines between articles go (the
+    1950 layout, :func:`old_layout`, counts paragraphs); a zone's heading printed twice
+    („Преходни разпоредби“ / „ПРЕХОДНИ ПРАВИЛА“) stays once; and an
+    article that lost its „Чл.“ („99. Правото на собственост се изгубва …“ between Чл. 98.
+    and Чл. 100.) gets it back; a quoted text of another act whose last mark closes the quote
+    inside it („"При прехвърляне … отдела "Контрола … работи".“, ПР § 2) gets its own closing
+    mark, or every § after it would be read as quoted. Nothing else changes."""
+    lines = [y for x in text.splitlines() if (y := x.replace("\u2028", " ").strip())]
+    lines = [
+        x for k, x in enumerate(lines)
+        if not (x == "ПРЕХОДНИ ПРАВИЛА" and k and lines[k - 1] == "Преходни разпоредби")
+    ]  # fmt: skip
+    lines = [
+        re.sub(r'"(\.?)$', r'""\1', x) if x.startswith('"') and x.count('"') % 2 else x
+        for x in lines
+    ]
+    arts = {k: int(m[1]) for k, x in enumerate(lines) if (m := re.match(r"^Чл\.\s*(\d+)\.", x))}
+    have = set(arts.values())
+    last = 0
+    for k, x in enumerate(lines):
+        if k in arts:
+            last = arts[k]
+        elif (
+            (m := re.match(r"^(\d+)\.\s", x))
+            and int(m[1]) == last + 1
+            and int(m[1]) not in have
+            and next((n for j, n in arts.items() if j > k), None) == last + 2
+        ):
+            lines[k] = f"Чл. {x}"
+            last += 1
+    return "\n".join(lines) + "\n"
+
+
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -1060,5 +1116,6 @@ __all__ = [
     "strip_notes",
     "unwrap_apis_pdf_text",
     "unwrap_pdf_text",
+    "word_doc_text",
     "word_pdf_layout_text",
 ]

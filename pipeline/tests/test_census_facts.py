@@ -305,6 +305,7 @@ def test_the_committed_seeds_read_and_match_their_pins() -> None:
         "1988-60:закон за отговорността на държавата и общините за вреди",
         "1972-94:закон за гражданското въздухоплаване",
         "1949-182:закон за лицата и семейството",
+        "1951-92:закон за собствеността",
     }
     for spec in seeds.values():
         text = (data / spec["text"]).read_text("utf-8")
