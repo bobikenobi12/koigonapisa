@@ -41,6 +41,17 @@ function stripRows(units: Unit[], day: string, name: (u: Unit) => string): Strip
   }));
 }
 
+/** The changes, newest first, and which of them travel with their words. */
+function newestFirst(events: HistoryEvent[]): { e: HistoryEvent; diff: boolean }[] {
+  let left = DIFFS;
+  return [...events].reverse().map((e) => {
+    const size = e.parts.reduce((n, p) => n + (p.before?.length ?? 0) + (p.after?.length ?? 0), 0);
+    const diff = !e.first && size <= left;
+    if (diff) left -= size;
+    return { e, diff };
+  });
+}
+
 function Change({ part, self, diff }: { part: PartChange; self: string; diff: boolean }) {
   const t = useTranslations("provision");
   return (
@@ -62,14 +73,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
   const at = (d: string) => (d === asOf ? page : `${page}?den=${d}`);
   const label = bareLabel(self.label, act.short);
   const rows = events.length > 1 ? stripRows(units, day, (u) => (u === self ? t("ownText") : u.label.replace(`${self.label}, `, ""))) : [];
-  const newest = [...events].reverse();
-  let budget = DIFFS;
-  const list = newest.map((e) => {
-    const size = e.parts.reduce((n, p) => n + (p.before?.length ?? 0) + (p.after?.length ?? 0), 0);
-    const diff = !e.first && size <= budget;
-    if (diff) budget -= size;
-    return { e, diff };
-  });
+  const list = newestFirst(events);
   const past = events.filter((e) => e.day <= asOf);
   const options = [...new Map(past.map((e) => [e.day, e])).values()].map((e) => ({ day: e.day, label: `${formatDate(e.day, "bg")}${e.cause.dv ? ` (${shortIssue(e.cause.dv)})` : ""}` }));
 

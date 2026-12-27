@@ -68,6 +68,14 @@ function Group({ group }: { group: RefGroup }) {
   );
 }
 
+/** How many acts stand open: the first however long it is, and one short last act is not worth a click. */
+function openGroups(groups: RefGroup[]): number {
+  let count = 0;
+  const over = groups.findIndex((g) => (count += g.ends.length) > OPEN);
+  const cut = over < 0 ? groups.length : Math.max(1, over);
+  return groups.length - cut === 1 && groups[cut]!.ends.length <= OPEN / 2 ? groups.length : cut;
+}
+
 /**
  * The provisions at the other end of this one's references, by act: those it cites, or those that
  * cite it. The first acts are open, the rest behind one line that says how many they are.
@@ -75,11 +83,7 @@ function Group({ group }: { group: RefGroup }) {
 export function ReferenceList({ groups, empty, testId }: { groups: RefGroup[]; empty: ReactNode; testId: string }) {
   const t = useTranslations("provision");
   if (!groups.length) return <p className="py-4 text-ink-2">{empty}</p>;
-  let count = 0;
-  let cut = groups.findIndex((g) => (count += g.ends.length) > OPEN);
-  // the first act stays open however long it is, and one last act is not worth a click
-  cut = cut < 0 ? groups.length : Math.max(1, cut);
-  if (groups.length - cut === 1 && groups[cut]!.ends.length <= OPEN / 2) cut = groups.length;
+  const cut = openGroups(groups);
   const rest = groups.slice(cut);
   return (
     <div data-testid={testId}>
