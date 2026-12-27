@@ -11,21 +11,17 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**35 open.**
+**15 open.**
 
 | Page or part | Open |
 | --- | --- |
 | About | 1 |
 | Act | 3 |
-| Citation check | 3 |
 | Data | 1 |
-| Decree check | 2 |
-| Decree report | 5 |
 | Every page | 1 |
-| Home | 6 |
+| Home | 1 |
 | Problem | 3 |
 | Provision | 2 |
-| Search dialog | 5 |
 | Support | 3 |
 
 ## About
@@ -38,28 +34,9 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 - [ ] `states/day-impossible.act`: 31 February silently shows another day (`notice`)
 - [ ] `nojs/act-day`: the day control needs JavaScript: no form with `den`
 
-## Citation check
-
-- [ ] `states/check.429`: says it is too many, not when to try again (Retry-After)
-- [ ] `states/check.slow`: aria-busy is on an empty box: nothing visible while waiting, the button stays active
-- [ ] `states/check.double`: the button asks again although the same check is under way
-
 ## Data
 
 - [ ] `a11y/data` (mobile): the MCP example scrolls sideways but cannot be reached with the keyboard
-
-## Decree check
-
-- [ ] `states/decree.429`: says it is too many, not when to try again (Retry-After)
-- [ ] `nojs/decree-note`: does not say that it needs JavaScript (`nojs-note`)
-
-## Decree report
-
-- [ ] `states/decree-report.500`: the failure is a quiet role=status line, not an error
-- [ ] `states/decree-report.offline`: the failure is a quiet role=status line, not an error
-- [ ] `states/decree-report.429`: does not say when to try again (Retry-After)
-- [ ] `states/decree-report.slow`: „зарежда се“ is plain text: no busy region or skeleton
-- [ ] `smoke/decree-report`: without a check in the address the page has no h1
 
 ## Every page
 
@@ -67,12 +44,7 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 
 ## Home
 
-- [ ] `states/search-home.500`: a failed search looks like no results: no message
-- [ ] `states/search-home.offline`: a failed search looks like no results: no message
-- [ ] `states/search-home.429`: does not say when to search again (Retry-After)
-- [ ] `states/search-home.slow`: nothing visible while the answer is on its way
 - [ ] `home/map-references`: the map draws also references no longer in the text: 100 574 under a headline of 62 545 (`curatedMap()` in lib/ui/ref-map-data.ts keeps those with `live.to`)
-- [ ] `states/search-submit.double`: the search button opens the results twice on a double click
 
 ## Problem
 
@@ -84,14 +56,6 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 
 - [ ] `states/day-malformed.provision`: a day that is not a date silently shows another day (`notice`)
 - [ ] `states/day-impossible.provision`: 31 February silently shows another day (`notice`)
-
-## Search dialog
-
-- [ ] `states/search-dialog.500`: a failed search looks like no results: no message
-- [ ] `states/search-dialog.offline`: a failed search looks like no results: no message
-- [ ] `states/search-dialog.429`: does not say when to search again (Retry-After)
-- [ ] `states/search-dialog.slow`: nothing visible while the answer is on its way
-- [ ] `a11y/search-dialog`: the „Esc“ and shortcut keys are labelled with other words than they show
 
 ## Support
 

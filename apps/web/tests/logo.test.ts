@@ -29,10 +29,12 @@ describe("the logo (docs/DESIGN.md „The logo“)", () => {
     }
   });
 
-  it("the tab's icon is the cut for 16 px and follows the system's theme", () => {
+  it("the tab's icon is the icon's own cut and follows the system's theme", () => {
     const icon = read("app/icon.svg").toString();
     expect(icon).toContain("prefers-color-scheme:dark");
-    expect(strokes(icon)).toEqual(strokes(read("assets/logo/symbol-16.svg").toString()));
+    expect(strokes(icon)).toEqual([LOGO.icon.body, LOGO.icon.loop]);
+    expect(strokes(read("assets/logo/symbol-16.svg").toString())).toEqual([LOGO.icon.body, LOGO.icon.loop]);
+    expect(icon).toContain(`stroke-width="${LOGO.icon.width}"`);
   });
 
   it("favicon.ico holds 16, 32 and 48; the home-screen icons have the sizes they claim", () => {

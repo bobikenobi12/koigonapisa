@@ -190,6 +190,16 @@ test("nojs/search-citation: a citation in the search opens the provision", async
   await expect(page).toHaveURL(new RegExp(`/akt/${site.provision.act}/${site.provision.slug}$`));
 });
 
+test("nojs/search-filters: the filters of the results have a button", async ({ page }) => {
+  await page.goto(`/tarsene?${new URLSearchParams({ q: WORDS })}`);
+  const form = page.locator('main form[action="/tarsene"]').nth(1);
+  await form.locator("[name=status]").selectOption("in-force");
+  await form.locator('[type="submit"]').click();
+  await expect(page).toHaveURL(/status=in-force/);
+  await expect(hooks.searchForm(page).locator("[name=q]")).toHaveValue(WORDS);
+  await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
+});
+
 test("nojs/check: the citation check answers on the server", async ({ page, site }) => {
   await page.goto("/proveri");
   const form = hooks.checkForm(page);

@@ -127,7 +127,7 @@ ok(voidedPage.includes('data-struck="voided"') && voidedPage.includes("обяв�
 const farPage = visible((await get(`/tarsene?q=${q("срок за обжалване")}&page=9999`)).text);
 ok(/aria-current="page"/.test(farPage) && !/199961|9999 от/.test(farPage), "/tarsene?page=9999 shows the last page");
 const kinds = visible((await get(`/proveri?q=${q("чл. 45 ЗЗД")}&den=2024-01-01`)).text);
-ok(kinds.includes("Приложена редакция") && !kinds.includes("decree.version"), "/proveri: no raw message key");
+ok(kinds.includes("в сила от") && !/(?:decree|check)\.[a-z]/i.test(kinds), "/proveri: no raw message key");
 // a page that does not exist says so in the HTML itself, with its own title
 for (const p of ["/no-such-page", "/no/such/page", "/akt/no-such-act", "/akt/no-such-act?den=2015-01-01", "/akt/zdvp/chl-9999", "/akt/zdvp/izmenenia/1901-1", "/nahodka/no-such-problem"]) {
   const r = await get(p);

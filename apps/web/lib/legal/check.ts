@@ -16,7 +16,7 @@
 import type { Act, DefectKind, DvIssue, Finding, Index, Tier, Unit, Version } from "@murtvi/schema";
 import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
-import { pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
+import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
 import { findingActiveAt, inSpan, isIsoDate, versionAt } from "./timeline";
 import type { ActCore } from "../catalog";
@@ -84,6 +84,8 @@ export interface CheckVerdictResult {
   finding?: { id: string; tier: Tier; kind: DefectKind };
   /** The text in force on the day, when the provision has one. */
   text?: string;
+  /** The parts under it in force on the day (алинеи, точки, букви), in the act's order, each with the law's own marker. */
+  parts?: { marker: string; text: string }[];
   /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). */
   version?: { from: string; to?: string; partial?: boolean };
   source?: CheckSource;
@@ -259,7 +261,18 @@ export function checkCitation(ds: CheckDataset, input: string, date: string | un
   if (!isIsoDate(d)) return { type: "bad-date", input: text, date: d };
   const parsed = parseCitation(text, actNames(ds));
   if (!parsed) return { type: "unparsed", input: text };
-  return checkParsed(ds, text, parsed, d);
+  const result = checkParsed(ds, text, parsed, d);
+  return result.type === "verdict" && result.verdict === "ok" ? { ...result, ...partsOf(fullAct(ds, result.act.slug)!, result.path, d) } : result;
+}
+
+/** Most of an article is in its алинеи, and those are units of their own. */
+function partsOf(act: Act, path: Seg[], day: string): Pick<CheckVerdictResult, "parts"> {
+  const parts = act.units.flatMap((u) => {
+    if (u.path.length <= path.length || !isPrefix(path, u.path)) return [];
+    const v = u.versions.find((x) => inSpan(x.span, day) && x.status === "live");
+    return v?.text ? [{ marker: partMarker(u.path.at(-1)!), text: v.text }] : [];
+  });
+  return parts.length ? { parts } : {};
 }
 
 /**

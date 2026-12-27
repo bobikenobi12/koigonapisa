@@ -141,6 +141,9 @@ describe("reading in the browser, checking on the server", () => {
     const reading = readDecree(text, names)!;
     const sent = JSON.parse(JSON.stringify(strippedReading(reading))) as unknown;
     expect(JSON.stringify(sent)).not.toContain("Петров");
+    // the places that could not be read are the decree's own words too
+    expect(reading.unread).toHaveLength(1);
+    expect(sent).toMatchObject({ unread: [] });
     const parsed = parseReading(sent) as DecreeReading;
     expect(typeof parsed).toBe("object");
     const viaServer = checkReading(ds, parsed, undefined, asOf) as DecreeCheck;

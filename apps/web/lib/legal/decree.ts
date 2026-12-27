@@ -533,9 +533,12 @@ export function readDecree(input: string, acts: ActName[]): DecreeReading | null
   return { citations, unread, dates: findDates(t), truncated };
 }
 
-/** A reading without the text around the dates: what the browser sends to the server. */
+/**
+ * What the browser sends to the server: citations and dates only. Neither the text around the dates
+ * nor the places we could not read go with it: both are the decree's own words.
+ */
 export function strippedReading(r: DecreeReading): DecreeReading {
-  return { ...r, dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
+  return { ...r, unread: [], dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
 }
 
 const SEG_TYPES = new Set(["part", "division", "chapter", "section", "art", "para", "item", "letter", "sec", "annex", "row", "col"]);
