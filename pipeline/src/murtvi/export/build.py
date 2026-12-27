@@ -124,6 +124,7 @@ from murtvi.refs.extract import (
     previous_article,
 )
 from murtvi.refs.registry import Registry, load_registry
+from murtvi.sources.discover import acronym
 from murtvi.sources.dv import Material, fetch_material, issue_pdf_url, material_url
 from murtvi.sources.fetcher import Fetcher
 from murtvi.store import RawStore
@@ -1587,7 +1588,9 @@ def consolidate_sources(
         if src.ks:
             # Конституция чл. 151, ал. 2: in force three days after promulgation (the default)
             ins = Instruction(path=(), text="", line=0)
-            kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, names)]
+            abbr = _named_short(am_lines, title, promulgated) if promulgated else None
+            called = [*names, abbr] if abbr else names
+            kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, called)]
             for reading in corrected.get((src.dv.number, src.dv.year), []):
                 # the ruling as a later ruling of the court corrected it (КС Решение № 16/1996
                 # on № 11/1996, ЗВСВОНИ): what it voids is read in the corrected words
@@ -1920,6 +1923,16 @@ def ks_sentence(lines: list[str], unit: str) -> str:
     found = list(KS_VOIDS_RE.finditer(op.group("body")))
     k = int(m.group(1))
     return found[k - 1].group(0) if 0 < k <= len(found) else text
+
+
+def _named_short(lines: list[str], title: str, dv: DvIssue) -> str | None:
+    """The abbreviation a ruling's operative part uses for the act, told from another law's by
+    the act's promulgation: „§ 6 ПЗР на ЗДС (обн., ДВ, бр. 44 от 1996 г.; …)“ (КС Решение №
+    7/2001, ДВ бр. 38/2001) is the Закон за държавната собственост."""
+    short = acronym(title)
+    text = normalize_inline(" ".join(lines))
+    note = rf"\s*\(обн\.,\s*ДВ,\s*бр\.\s*{dv.number}\s+от\s+{dv.year}\b"
+    return short if re.search(rf"\b{re.escape(short)}{note}", text) else None
 
 
 def _ks_amending(

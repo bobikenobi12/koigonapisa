@@ -291,12 +291,9 @@ def test_tsv_text_columns_reads_left_column_first() -> None:
 def test_the_slips_of_the_text_layer_are_put_right_as_a_cut_is_read() -> None:
     path = config.data_dir() / "dvpdf/repairs.json"
     d = json.loads(path.read_text(encoding="utf-8"))
-    cuts = "\n".join(p.read_text(encoding="utf-8") for p in path.parent.rglob("*.txt"))
-    # each is in a cut (or was: the hand-checked texts replace some), and none is undone by another
+    # each was in a cut (a recut writes them repaired), and none is undone by another
     for wrong, right in d["words"].items():
         assert wrong != right and repair_words(right, path) == right, wrong
-    seen = [w for w in d["words"] if w in cuts]
-    assert len(seen) > 0.8 * len(d["words"])
     text = "сделки със земи игори за 06щинска нужда по-раждат; 06-щините иразпоредителни"
     got = repair_words(text, path)
     assert got == "сделки със земи и гори за 06щинска нужда пораждат; общините и разпоредителни"
