@@ -476,5 +476,61 @@
   ],
   "title": "Законът за амнистия и връщане на отнети имущества",
   "from": "read from the page images of the scan and checked word by word against them (its OCR lost чл. 6 and the chair's line)"
+ },
+ "1991-105-zvsmrsa.txt": {
+  "issue": "бр. 105/1991",
+  "idFileAtt": 288762,
+  "sha256": "bd7351405cfd8118572d243e329f21c537de6a66a7ef0807df2aa409f09ca738",
+  "pages": [
+   2
+  ],
+  "title": "Законът за възстановяване собствеността върху някои магазини, работилници, складове и ателиета",
+  "from": "the scan's OCR, checked word by word against the page images and mended"
+ },
+ "1992-015-zvsoi.txt": {
+  "issue": "бр. 15/1992",
+  "idFileAtt": 242673,
+  "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
+  "pages": [
+   2,
+   3
+  ],
+  "title": "Законът за възстановяване собствеността върху някои отчуждени имоти по Закона за териториално и селищно устройство, Закона за плановото изграждане на населените места, Закона за благоустройство на населените места, Закона за държавните имоти и Закона за собствеността",
+  "from": "the scan's OCR, checked word by word against the page images and mended"
+ },
+ "1993-110-zunk.txt": {
+  "issue": "бр. 110/1993",
+  "idFileAtt": 248805,
+  "sha256": "f1ad9eabef52cfeddbc459b18e43a6df9f7998897ad8f260bd8fb59ed9fef6f7",
+  "pages": [
+   2,
+   3,
+   4
+  ],
+  "title": "Законът за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
+  "from": "the scan's OCR, checked word by word against the page images and mended"
+ },
+ "1992-066-zvsbgtp.txt": {
+  "issue": "бр. 66/1992",
+  "idFileAtt": 269823,
+  "sha256": "7153b5c39a54ef9da150a104c7bddc73132b346ef8a207be8bf0047817dbdae6",
+  "pages": [
+   1,
+   2
+  ],
+  "title": "Законът за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в Република Турция и други страни през периода май – септември 1989 г.",
+  "from": "read from the page images of the scan"
+ },
+ "1992-102-ks-18.txt": {
+  "issue": "бр. 102/1992",
+  "idFileAtt": 285675,
+  "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+  "pages": [
+   1,
+   4
+  ],
+  "title": "Решение № 18 от 14 декември 1992 г. по конституционно дело № 24 от 1992 г.",
+  "kind": "ks",
+  "from": "read from the page images of the scan: the title, operative part and signature; the reasons left out"
  }
 }
