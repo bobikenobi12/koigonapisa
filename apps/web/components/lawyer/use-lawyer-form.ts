@@ -42,9 +42,9 @@ export function useLawyerForm({ action, finding, who, seen = false }: { action: 
 
   // the page was drawn again for someone else: signed in through the profile, or signed out
   const whoKey = JSON.stringify(who);
-  const [seen, setSeen] = useState(whoKey);
-  if (whoKey !== seen) {
-    setSeen(whoKey);
+  const [drawnFor, setDrawnFor] = useState(whoKey);
+  if (whoKey !== drawnFor) {
+    setDrawnFor(whoKey);
     dispatch({ type: "who", who });
   }
 

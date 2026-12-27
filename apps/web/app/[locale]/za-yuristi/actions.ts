@@ -175,7 +175,7 @@ function openLink(form: FormData): { data: ApproveToken; link: string } | undefi
 }
 
 const requestState = (live: LiveFile, d: ApproveToken, ref: string, change: Pick<LiveRequest, "state" | "reason">): LiveFile => {
-  const { reason: _reason, ...cur } = live.requests[ref] ?? { id: d.id, route: d.route, ...(d.holder ? { holder: d.holder } : {}), at: Date.now() };
+  const { reason: _reason, ...cur }: Omit<LiveRequest, "state"> = live.requests[ref] ?? { id: d.id, route: d.route, ...(d.holder ? { holder: d.holder } : {}), at: Date.now() };
   void _reason;
   return { ...live, requests: { ...live.requests, [ref]: { ...cur, ...change } } };
 };
