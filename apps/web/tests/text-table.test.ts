@@ -281,7 +281,7 @@ describe("drawn", () => {
     const all = (h: string) => h.match(/<div class="k-lawt".*?<\/table><\/div><\/div>/g) ?? [];
     for (const [k, t] of Object.entries({ TEXT, ...real })) {
       const own = readerHtml({ ...act, units: [unit("chl-21/al-1", t)], references: [], findings: [] } as Act, { day: "2026-01-01", prefix: "", slug: "a", labels }, "2026-01-01");
-      expect(all(own.replaceAll("'", '"')), k).toEqual(all(quote(t, "чл. 21, ал. 1")));
+      expect(all(own.replaceAll("'", '"').replaceAll("&#39;", "&#x27;")), k).toEqual(all(quote(t, "чл. 21, ал. 1")));
       expect(all(quote(t)), k).toHaveLength(tables(t).length);
     }
   });
