@@ -198,6 +198,7 @@ jobs:
           slugs=$(jq -r '.acts[].slug' cmp/data/export/index.json | tr '\n' ' ')
           # shellcheck disable=SC2086
           python3 scripts/finding-diff.py cmp/data/export "$W/export" $slugs || true
+          for e in cmp/data/export "$W/export"; do echo "=== articles without words: $e"; python3 scripts/textless.py "$e" | cut -c1-600; done || true
 
   sample:
     needs: params
@@ -888,6 +889,7 @@ jobs:
             packages/schema
             data/registry
             data/review
+            scripts/textless.py
       - uses: astral-sh/setup-uv@v5
       - uses: actions/download-artifact@v4
         with:
@@ -913,6 +915,9 @@ jobs:
           uv run python -m murtvi.export.shard judge --plan "$W/data/export-plan.json" \
             --prep "$W/prep" --out "$W/export" "${batch[@]}" --index-only 2>&1 | tee -a "$W/judge.log"
           { echo '```'; grep -E "^\w+: |judged|held back|zone|Maximum resident|Elapsed" "$W/judge.log" | tail -120; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Articles in force without words
+        run: |
+          { echo '```'; python3 scripts/textless.py "$W/export" | cut -c1-400; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Step dossiers for the AI step applier (docs/AI-STEPS.md)
         working-directory: pipeline
         run: |
