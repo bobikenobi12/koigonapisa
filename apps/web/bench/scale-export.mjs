@@ -26,6 +26,15 @@ for (let n = 0; n < k; n++)
     const slug = n ? `${s.slug}-x${n}` : s.slug;
     const act = JSON.parse(readFileSync(file, "utf8"));
     act.summary.slug = slug;
+    if (n) {
+      // a copy is an act of its own: its references and problems have their own names, and those
+      // inside the act lead inside the copy; the others still lead to the acts they name
+      const own = (r) => { if (r.act === s.slug) r.act = slug; };
+      const id = (x) => `${x}-x${n}`;
+      for (const r of act.references) { r.id = id(r.id); own(r.src); own(r.tgt); }
+      for (const f of [...act.findings, ...(act.rejected ?? [])]) { f.id = id(f.id); f.reference = id(f.reference); f.act = slug; own(f.src); own(f.tgt); }
+      for (const d of act.deliberate ?? []) { d.reference = id(d.reference); own(d.src); own(d.tgt); }
+    }
     writeFileSync(path.join(out, "acts", `${slug}.json`), JSON.stringify(act));
     summaries.push({ ...s, slug });
   }

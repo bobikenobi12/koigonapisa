@@ -22,6 +22,8 @@ export interface SearchBox extends Instant {
   active: number;
   /** null: back to what the answer itself chooses. */
   setActive: (i: number | null) => void;
+  /** An arrow opened the list: its first or last row is the chosen one, as soon as there is one. */
+  openAt: (to: "first" | "last") => void;
   /** Choose an option: go to it, or put a recent search back into the field. */
   pick: (item: SearchOption) => void;
   /** Enter: the chosen option, else the results page. */
@@ -77,13 +79,17 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
     return [...found, { id: "all", group: "all", icon: "search", title: t("text", { q: typed }), href: searchHref(typed, filters) }];
   }, [typed, typing, result, nothing, recent, places, filters, t]);
 
-  // The chosen option belongs to one answer: a new answer starts from the default again.
-  const answer = `${typed}\u0000${fresh ? "1" : "0"}`;
-  const [moved, setMoved] = useState<{ answer: string; i: number } | null>(null);
+  // The reader's choice is a row and not a place in the list: it stays when the answer comes in around
+  // it, and goes with other words. „first“ and „last“ are for a list that opens with an arrow, before
+  // anybody knows what will be in it.
+  const [moved, setMoved] = useState<{ typed: string; to: "first" | "last" | { id: string; i: number } } | null>(null);
   const place = typed ? items.findIndex((i) => i.group === "pages" && i.exact) : -1;
   const fallback = typed && fresh && result?.top ? 0 : place;
-  const active = Math.min(moved?.answer === answer ? moved.i : fallback, items.length - 1);
-  const setActive = (i: number | null) => setMoved(i === null ? null : { answer, i });
+  const to = moved?.typed === typed ? moved.to : undefined;
+  const chosen = to === "first" ? 0 : to === "last" ? items.length - 1 : to ? (items[to.i]?.id === to.id ? to.i : items.findIndex((i) => i.id === to.id)) : -1;
+  // a closed list has no chosen row: Enter searches for the words
+  const active = on ? Math.min(chosen >= 0 ? chosen : fallback, items.length - 1) : -1;
+  const setActive = (i: number | null) => setMoved(i === null || !items[i] ? null : { typed, to: { id: items[i].id, i } });
 
   useEffect(() => {
     if (!offline) return;
@@ -144,6 +150,7 @@ export function useSearchBox({ initial = "", filters = NO_FILTERS, on = true, pl
     items,
     active,
     setActive,
+    openAt: (at) => setMoved({ typed, to: at }),
     pick,
     submit,
     onKeyDown,

@@ -361,7 +361,7 @@ a.k-blame:hover b { text-decoration: underline; text-underline-offset: 0.18em; }
 .k-strip__track i[data-state="soon"] { border: 1.5px dashed var(--amber); }
 .k-strip__track i[data-state="other"] { border: 1.5px solid var(--ink-2); background: repeating-linear-gradient(135deg, var(--ink-2) 0 1px, transparent 1px 7px); }
 .k-strip__track em { position: absolute; z-index: 1; top: -0.75rem; bottom: -0.75rem; border-left: 2px dashed var(--red); }
-.k-strip__axis { position: relative; height: 2.625rem; padding-top: 0.25rem; margin-left: calc(var(--name) + 0.875rem); font-size: var(--text-tiny); color: var(--ink-3); }
+.k-strip__axis { position: relative; min-height: 2.875rem; padding-top: 0.25rem; margin-left: calc(var(--name) + 0.875rem); font-size: var(--text-tiny); color: var(--ink-3); }
 .k-strip__axis span { position: absolute; white-space: nowrap; }
 /* the day's name begins at its line and moves left only as far as it must to stay inside */
 .k-strip__day { position: absolute; inset: 1.625rem 0 auto; display: flex; }
@@ -369,7 +369,7 @@ a.k-blame:hover b { text-decoration: underline; text-underline-offset: 0.18em; }
 .k-strip__day b { flex: 0 1 auto; min-width: 0; color: var(--red); font-weight: 650; line-height: 1.25; }
 @media (max-width: 47.99rem) {
   .k-strip__row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; padding-top: 0.5rem; }
-  .k-strip__axis { margin-left: 0; margin-top: 0.5rem; }
+  .k-strip__axis { margin-left: 0; margin-top: 0.5rem; min-height: 4rem; }
   /* the names stand between the tracks: the line of the day does not cross them */
   .k-strip__track em { top: -0.1875rem; bottom: -0.1875rem; }
 }

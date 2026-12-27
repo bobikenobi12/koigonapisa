@@ -134,6 +134,25 @@ test("keyboard/menu: the phone menu opens, closes with Esc and gives the focus b
   await expect(place).toBeHidden();
 });
 
+test("keyboard/suggestions-slow: an arrow chooses a row also while the answer is on its way", async ({ page, site }) => {
+  await page.route("**/api/v1/search?*", async (route) => {
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.continue().catch(() => {});
+  });
+  await open(page, "/");
+  const input = hooks.searchForm(page).locator("[name=q]");
+  await input.fill(citation(site));
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", { selected: true })).toHaveCount(1);
+  await expect(input).toHaveAttribute("aria-activedescendant", /.+/);
+  // the answer comes in around it
+  await expect(page.getByRole("option").nth(1)).toBeVisible();
+  await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+});
+
 test("keyboard/suggestions: arrows choose, Esc closes, Enter opens", async ({ page, site }) => {
   await open(page, "/");
   const input = hooks.searchForm(page).locator("[name=q]");

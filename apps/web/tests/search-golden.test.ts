@@ -89,8 +89,11 @@ describe.runIf(real)("search golden set on the certified export", () => {
    * collector) hits one round, a slower engine hits all three. The usual runner measures 45 ms and has
    * 75. The budget moves with the time a fixed piece of work of the same kind (folding and stemming text)
    * takes on this runner, from 56 to at most 112 ms: an engine twice as slow is over it on any of them.
+   *
+   * It measures wall-clock time, so it runs alone: web.yml starts it in its own step with SEARCH_SPEED=on,
+   * after the other tests, which would otherwise share the processor with it and fail it at random.
    */
-  it("answers the warm path within its budget at p95", () => {
+  it.skipIf(process.env.SEARCH_SPEED !== "on")("answers the warm path within its budget at p95", () => {
     const qs = golden.cases.map((c) => c.q);
     for (const q of qs) searchEverything(`${q} `, { limit: 5, prefix: true }); // warm the vocabulary and postings
     const best = new Map<string, number>();

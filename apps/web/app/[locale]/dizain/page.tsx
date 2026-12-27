@@ -264,7 +264,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
 
         <Section id="karta" title="Карта на препратките"><RefMap acts={map} /></Section>
 
-        <Section id="spisak" title="Начало на списък" action={<TextLink look="action" href="/aktove">Всички актове</TextLink>}>
+        <Section id="nachalo-na-spisak" title="Начало на списък" action={<TextLink look="action" href="/aktove">Всички актове</TextLink>}>
           <ListHead as="p" title="Актове" count="588 акта" />
         </Section>
 

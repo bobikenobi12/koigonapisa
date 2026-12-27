@@ -35,7 +35,7 @@ site's own API (`site-data.ts`), so a new data export does not break them.
 ## Pictures while building
 
 `preview.yml` builds a branch and photographs the pages of `e2e/routes.ts` at 1440 and 390 px, light and dark
-(`shots.spec.ts`). On a `redesign-p-*` branch, push with `[shots]` in the last commit's message; name route
+(`shots.spec.ts`). On a `redesign-p*` branch, push with `[shots]` in the last commit's message; name route
 ids or addresses in the brackets to get only those:
 
 ```sh

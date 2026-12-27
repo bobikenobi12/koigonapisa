@@ -4,7 +4,7 @@
 import type { Act, Unit, Version } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
 import { parsePathSlug, type Seg } from "@/lib/legal/path";
-import { compareOn, historyOf, neighbours } from "@/lib/provision-history";
+import { axisStart, compareOn, historyOf, neighbours } from "@/lib/provision-history";
 import { lastTextBy, markerOf, partsOn, plainTextOn, tableOn } from "@/lib/provision-text";
 import { incomingLines, incomingRef, incomingTo } from "@/lib/incoming";
 import { refMarkAt } from "@/lib/legal/ref-mark";
@@ -113,5 +113,15 @@ describe("the references that lead to a provision", () => {
   it("are marked exactly as in the text they stand in", () => {
     const mark = (i: number) => refMarkAt({ ...incomingRef("b", lines[i]!), kind: "explicit", quote: "" }, [], undefined, "2026-12-19", "2026-12-19").mark;
     expect([mark(0), mark(1), mark(2)]).toEqual(["ok", "unchecked", "scope"]);
+  });
+});
+
+describe("the axis of a provision's time", () => {
+  it("begins with the year of its first text", () => {
+    expect(axisStart("2021-12-23", "2026-12-19", "2026-12-19")).toBe("2021-01-01");
+  });
+  it("is never shorter than three years, and holds an earlier day asked for", () => {
+    expect(axisStart("2026-05-06", "2026-12-19", "2026-12-19")).toBe("2023-01-01");
+    expect(axisStart("2021-12-23", "2015-01-01", "2026-12-19")).toBe("2015-01-01");
   });
 });
