@@ -99,8 +99,10 @@ def test_za_in_a_heading_in_capitals_is_a_preposition() -> None:
 
 def test_an_annex_run_into_its_title_has_its_words_as_text() -> None:
     body = "Забранени уреди: " + "– Капани, които са неизбирателни; " * 10
-    act = [Annex(title=f"Приложение № 5 към чл. 44, ал.1 {body}", lines=["– Лодки."]),
-           Annex(title="Приложение № 2 към чл. 6, ал. 1, т. 2 и 3 Видове", lines=["Лалугер."])]  # fmt: skip
+    act = [
+        Annex(title=f"Приложение № 5 към чл. 44, ал.1 {body}", lines=["– Лодки."]),
+        Annex(title="Приложение № 2 към чл. 6, ал. 1, т. 2 и 3 Видове", lines=["Вид."]),
+    ]
     long, short = (annex_units(a)[0] for a in act)
     assert long.heading == "към чл. 44, ал.1"
     assert long.text_lines == [body.strip(), "– Лодки."]
