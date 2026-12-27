@@ -109,7 +109,7 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown, title, a
             <DateField hideLabel label={t("field")} name="den" defaultDay={at} min={from} max={asOf} className="w-[10.5rem]" />
             <Button type="submit">{t("show")}</Button>
           </form>
-          {at !== asOf ? <Button variant="quiet" onClick={() => { setPlaying(false); go(asOf); }}>{t("back")}</Button> : null}
+          {at !== asOf ? <Button variant="quiet" className="max-sm:-ml-2.5" onClick={() => { setPlaying(false); go(asOf); }}>{t("back")}</Button> : null}
         </div>
       </div>
       <div className="k-time__plot">

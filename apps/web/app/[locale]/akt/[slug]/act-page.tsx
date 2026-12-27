@@ -154,7 +154,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
               {notes.length ? <Notice className="mt-5">{notes.map((n) => <p key={n} className="not-first:mt-1.5"><Explained text={n} seen={seen} /></p>)}</Notice> : null}
             </div>
             <div className="min-w-0">
-              {badDay ? <Notice testId="notice" className="mb-5">{t("badDay", { date: formatDate(asOf, lang) })}</Notice> : null}
+              {badDay ? <Notice testId="notice" className="mb-8">{t("badDay", { date: formatDate(asOf, lang) })}</Notice> : null}
               {gap ? <DayGapNotice gap={gap} day={day} asOf={asOf} act={s.short} href={`/akt/${slug}`} lang={lang} /> : <ActProblems act={act} findings={[...problems.values()].flat()} day={day} asOf={asOf} />}
             </div>
           </Columns>

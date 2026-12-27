@@ -80,5 +80,5 @@ export function fullCitation(label: string, act: { short: string; title: string 
 /** What must not be parted at the end of a line: the kind of a part and its number, „бр.“ and „№“ and theirs. */
 const KIND = /(?<![\p{L}])(чл\.|ал\.|т\.|б\.|изр\.|бр\.|§|№|член|алинея|точка|буква|изречение|параграф) (?=[\d„])/giu;
 
-/** „чл. 5, ал. 2“ with fixed spaces inside „чл. 5“ and „ал. 2“: a long name wraps between them, never within. */
-export const joined = (s: string): string => s.replace(KIND, "$1\u00a0");
+/** „чл. 5, ал. 2“ with fixed spaces inside „чл. 5“, „ал. 2“ and „2001 г.“: a long name wraps between them, never within. */
+export const joined = (s: string): string => s.replace(KIND, "$1\u00a0").replace(/(\d{4}) г\./g, "$1\u00a0г.");

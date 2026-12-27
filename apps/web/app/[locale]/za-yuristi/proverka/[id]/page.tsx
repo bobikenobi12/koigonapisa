@@ -117,7 +117,10 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
         <aside className="grid grid-cols-1 content-start gap-6 lg:row-span-2">
           <section aria-labelledby="answer">
             <h2 id="answer" className="mb-3 text-title">{t("question")}</h2>
-            <NoJs>{t("nojs")}</NoJs>
+            <NoJs>
+              {t("nojs")}
+              <style>{'form:has([name="verdict"]){display:none}'}</style>
+            </NoJs>
             <LawyerVerifyForm
               action={submitVerdict}
               finding={f.id}
