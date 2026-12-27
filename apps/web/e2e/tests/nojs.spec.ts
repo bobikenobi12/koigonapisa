@@ -61,8 +61,11 @@ test("nojs/acts-form: the filter form sends its choices", async ({ page, request
   await form.locator('[name="q"]').fill("кодекс");
   // a choice inside a closed disclosure: open it first, as a reader would
   const box = page.locator('[name="problemi"][value="veroyatno"]');
-  await form.locator("details", { has: box }).locator("summary").click();
+  const panel = form.locator("details", { has: box }).locator("summary");
+  await panel.click();
   await form.locator(box).check({ force: true });
+  // an open panel may cover the button
+  await panel.click();
   await form.locator('[type="submit"]').first().click();
   await expect(page).toHaveURL(/[?&]q=/);
   await expect(page).toHaveURL(/problemi=veroyatno/);

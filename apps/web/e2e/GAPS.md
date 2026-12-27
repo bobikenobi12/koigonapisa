@@ -11,7 +11,7 @@ Each line is a test that exists and is switched off (`test.fixme`) because the s
 Build it, delete its entry in `gaps.ts`, run the command above and push. The freeze needs this list empty
 (docs/TESTING.md).
 
-**68 open.**
+**69 open.**
 
 | Page or part | Open |
 | --- | --- |
@@ -32,7 +32,7 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 | Review queue | 3 |
 | Search dialog | 5 |
 | Search results | 1 |
-| Support | 2 |
+| Support | 3 |
 
 ## About
 
@@ -155,3 +155,4 @@ Build it, delete its entry in `gaps.ts`, run the command above and push. The fre
 
 - [ ] `states/donate.429`: does not say when to try again (Retry-After)
 - [ ] `states/donate-stop.429`: does not say when to try again (Retry-After)
+- [ ] `seo/sitemap.support`: indexable, but not in the sitemap

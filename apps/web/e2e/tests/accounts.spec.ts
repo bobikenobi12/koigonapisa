@@ -63,6 +63,7 @@ test("accounts/thread: a reader opens a thread and answers in it", async ({ page
   await expect(page).toHaveURL(inThread);
   const thread = page.url();
   await expect(page.locator("h1")).toHaveText(title);
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   await page.locator('main [name="body"]').first().fill("Това е пробен отговор.");

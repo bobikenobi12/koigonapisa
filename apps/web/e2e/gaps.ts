@@ -49,6 +49,7 @@ export const GAPS: Record<string, Gap> = {
   "nojs/account-note": { page: "Profile dialog", reason: "the avatar does nothing without JavaScript and does not say so (`nojs-note`)" },
   "states/donate.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
   "states/donate-stop.429": { page: "Support", reason: "does not say when to try again (Retry-After)" },
+  "seo/sitemap.support": { page: "Support", reason: "indexable, but not in the sitemap" },
   "states/lawyer.500": { page: "Lawyer: check a problem", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },
   "states/lawyer.offline": { page: "Lawyer: check a problem", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },
   "states/lawyer.recover": { page: "Lawyer: check a problem", reason: "a failed server action ends on Next's bare error page and the answers are lost (no error.tsx, no catch)" },

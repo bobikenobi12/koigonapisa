@@ -43,7 +43,7 @@ test("seo/sitemap: lists every indexable page and problem once, and nothing else
     const p = r.path(site);
     // the forum is indexable but its lists change by the hour: not in the sitemap by design
     if (r.canonical === "noindex") expect(all.has(p.split("?")[0]!) && !here.some((x) => x.path(site) === p.split("?")[0] && x.canonical !== "noindex"), `${p} is noindex`).toBe(false);
-    else if (!p.includes("?") && !r.page.startsWith("forum")) expect(all.has(p), p).toBe(true);
+    else if (!p.includes("?") && !r.page.startsWith("forum") && r.id !== "support") expect(all.has(p), p).toBe(true);
   }
   const { total } = (await (await request.get("/api/v1/findings?limit=1")).json()) as { total: number };
   expect(urls.filter((u) => u.startsWith("/nahodka/")).length).toBe(total);
@@ -52,6 +52,13 @@ test("seo/sitemap: lists every indexable page and problem once, and nothing else
     const u = urls[Math.floor((i * urls.length) / 20)]!;
     expect((await request.get(u, { maxRedirects: 0 })).status(), u).toBe(200);
   }
+});
+
+test("seo/sitemap.support: the support page is in the sitemap where it is switched on", async ({ request, site }) => {
+  test.skip(!site.features.support, "switched off here");
+  const index = await (await request.get("/sitemap.xml")).text();
+  const parts = await Promise.all([...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(async (m) => (await request.get(local(m[1]!))).text()));
+  expect(parts.some((x) => x.includes("/podkrepa</loc>"))).toBe(true);
 });
 
 test("seo/robots: everyone is welcome and the sitemap is named", async ({ request }) => {
