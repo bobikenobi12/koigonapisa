@@ -194,7 +194,7 @@ def test_the_census_on_as_of_leaves_out_later_issues(tmp_path: Path) -> None:
 
     def titles(as_of: str | None) -> set[str]:
         got, _, _ = _index(path, as_of)
-        keep, _ = census.in_force(census.build(got), html_from="2005-01-01")
+        keep, _ = census.in_force(census.build(got, facts={}), html_from="2005-01-01")
         return {a.title for a in keep}
 
     assert titles(None) == {"Закон за Сметната палата", "Закон за новите неща"}

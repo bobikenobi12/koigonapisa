@@ -13,6 +13,10 @@
 # repealed: a law the index cannot see repealed (its title misspelt in the only note that
 #   names it), with the repealing provision.
 # promulgations: a law whose notes give no „обн.“, with the issue that promulgated it.
+# titles: the title of a law whose promulgation the index does not hold, where its only
+#   shorter form is one citation's misprint („… накултурата“) or an inflected form.
+# laws: a law in force the index never shows promulgated or amended, read in its ДВ issue,
+#   with its amendments (`amendedBy`: the issues) and why it is in force.
 # notLaws: an act of the census that is not a law, and what it is.
 
 renames:
@@ -342,3 +346,37 @@ notLaws:
       Министерството на вътрешните работи и по Указ № 904 за борба с дребното хулиганство
       (обн., ДВ, бр. 102 от 1963 г.; …)“ (ДВ бр. 21/2014, idMat 83184, чл. 14д), whose note is
       the decree's.
+
+titles:
+  - title: Закон за закрила и развитие на културата
+    promulgated: {number: 50, year: 1999}
+    evidence: "the issue PDF of ДВ бр. 50/1999: „ЗАКОН за закрила и развитие на културата“"
+  - title: Валутен закон
+    promulgated: {number: 83, year: 1999}
+    printed: Валутния закон
+    evidence: "the issue PDF of ДВ бр. 83/1999: „ВАЛУТЕН ЗАКОН“"
+  - title: Закон за опазване на земеделските земи
+    promulgated: {number: 35, year: 1996}
+    evidence: "the issue PDF of ДВ бр. 35/1996: „ЗАКОН за опазване на земеделските земи“"
+  - title: Закон за възстановяване на собствеността върху горите и земите от горския фонд
+    promulgated: {number: 110, year: 1997}
+    evidence: >-
+      the issue PDF of ДВ бр. 110/1997: „ЗАКОН за възстановяване на собствеността върху горите
+      и земите от горския фонд“
+  - title: Кодекс на търговското корабоплаване
+    promulgated: {number: 55, year: 1970}
+    evidence: >-
+      „Кодекса на търговското корабоплаване“ in 36 of 38 history notes since 2004 and the
+      Изпълнителна агенция „Морска администрация“'s text („Загл. изм. – ДВ, бр. 113 от 2002 г.“)
+
+laws:
+  - title: Закон за герб на Република България
+    promulgated: {number: 62, year: 1997}
+    evidence: >-
+      the issue PDF of ДВ бр. 62/1997 (5.08.1997), „Да се обнародва в „Държавен вестник“ Законът
+      за герб на Република България“, чл. 1 – 3; no later act of the index amends or repeals it
+  - title: Закон за обявяване на комунистическия режим в България за престъпен
+    promulgated: {number: 37, year: 2000}
+    evidence: >-
+      the issue PDF of ДВ бр. 37/2000 (5.05.2000), чл. 1 – 4; cited as „(ДВ, бр. 37 от 5 май 2000
+      г.)“ until 2018 (idMat 131939); no act of the index amends or repeals it

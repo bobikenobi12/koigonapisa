@@ -8,7 +8,7 @@ import re
 
 import yaml
 
-from murtvi.bulk.census import InForce
+from murtvi.bulk.census import InForce, build, in_force
 from murtvi.bulk.dryrun import unaccounted
 from murtvi.config import repo_root
 from murtvi.parse.seed import read_seed, sha256_text
@@ -104,3 +104,20 @@ def test_an_annex_of_articles_still_opens_an_annex() -> None:
     assert not heading.annexes
     (annex,) = parse_structure([*body, "Чл. 1. Едно.", "Чл. 2. Две."])
     assert len(annex.annexes) == 1
+
+
+def test_laws_the_index_never_shows_are_in_the_census() -> None:
+    """ЗГРБ (ДВ бр. 62/1997) and the law of 2000 on the communist regime, neither amended
+    since: in force by the census facts, each with its evidence; a misprinted title mended."""
+    acts = {a.id: a for a in build([], None) if a.confirmed}
+    assert "1997-62:закон за герб на република българия" in acts
+    keep, _ = in_force(list(acts.values()), html_from="2003-01-28")
+    assert {a.status for a in keep} == {"in-force"}
+    assert all("census facts: " in a.evidence for a in keep)
+    note = {"name": "Закона за закрила и развитие накултурата", "role": "ref", "line": 1,
+            "key": "закон за закрила и развитие накултурата", "via": None,
+            "note": "(обн., ДВ, бр. 50 от 1999 г.; изм., бр. 1 от 2000 г.)"}  # fmt: skip
+    rec = {"id_mat": 1, "id_obj": 1, "number": 1, "year": 2020, "date": "2020-01-03",
+           "issuer": "", "title": "x", "kind": "other", "mentions": [note]}  # fmt: skip
+    (law,) = [a for a in build([rec], None) if a.base == (50, 1999)]
+    assert law.current == "Закон за закрила и развитие на културата"

@@ -125,7 +125,7 @@ def test_census_and_generator() -> None:
         _rec(400, "2021-01-01", 2, "budget", lines=[],
              title="Закон за държавния бюджет на Република България за 2021 г."),
     ]  # fmt: skip
-    acts = census.build(recs)
+    acts = census.build(recs, facts={})
     keep, left = census.in_force(acts, html_from="2005-01-01")
     titles = {a.title for a in keep}
     assert titles == {"Закон за Сметната палата", "Закон за горите"}
