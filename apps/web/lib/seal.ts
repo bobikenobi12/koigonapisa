@@ -18,6 +18,8 @@ export type Purpose =
   | "grant"
   | "kep"
   | "kep-bind"
+  /** A КЕП just accepted, until its sign-in is finished (kep-grant.ts). */
+  | "kep-proven"
   /** The card route: the main site's request to the gateway, and the gateway's answer (kep-tls.ts). */
   | "kep-tls-req"
   | "kep-tls"

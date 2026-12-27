@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { OnceForm, PendingButton } from "@/components/lawyer/once-form";
 import { LawyerQueueList } from "@/components/lawyer/queue";
 import { Container } from "@/components/marks";
 import { OpenOnHash } from "@/components/open-on-hash";
@@ -55,9 +56,9 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
           </Link>
         ) : null}
         {gatewayOrigin() && gatewaySecret() ? (
-          <form action={cardSignIn}>
-            <button type="submit" className="ui-btn ui-btn--secondary ui-btn--lg">{t("signIn")}</button>
-          </form>
+          <OnceForm action={cardSignIn}>
+            <PendingButton pending={t("cardOpening")} className="ui-btn ui-btn--secondary ui-btn--lg disabled:opacity-50">{t("signIn")}</PendingButton>
+          </OnceForm>
         ) : null}
       </div>
 

@@ -11,7 +11,11 @@ export const dynamic = "force-dynamic";
 /** The file and the form's few fields: anything larger is refused before it is parsed. */
 const MAX_BODY = KEP_MAX_BYTES + 64 * 1024;
 
-const answer = (state: KepState, status = 200) => Response.json(state, { status, headers: { "Cache-Control": "no-store" } });
+const answer = (state: KepState, status = 200) =>
+  Response.json(state, {
+    status,
+    headers: { "Cache-Control": "no-store", ...(state.status === "rate-limited" && state.retryAfter ? { "Retry-After": String(state.retryAfter) } : {}) },
+  });
 
 function sameOrigin(req: Request): boolean {
   const origin = req.headers.get("origin");
@@ -30,10 +34,10 @@ function sameOrigin(req: Request): boolean {
  * POST multipart {t, file}: the КЕП-signed statement (docs/REVIEW-LAWYERS.md §3). A route, not a
  * server action, so that only this request may carry up to 5 MB; server actions keep Next's
  * 1 MB limit. Same origin only; the body is read with a cap and checked in memory
- * (lib/lawyer-flow.ts `submitKep`).
+ * (lib/lawyer-flow.ts `submitKep`). The body is always a LawyerState, whatever the status code.
  */
 export async function POST(req: Request): Promise<Response> {
-  if (!sameOrigin(req)) return answer({ status: "expired" }, 403);
+  if (!sameOrigin(req)) return answer({ status: "forbidden" }, 403);
   const declared = Number(req.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > MAX_BODY) return answer({ status: "refused", reason: "too-large" }, 413);
   const type = req.headers.get("content-type") ?? "";
@@ -46,5 +50,10 @@ export async function POST(req: Request): Promise<Response> {
   } catch {
     return answer({ status: "refused", reason: "no-file" }, 400);
   }
-  return answer(await submitKep(form));
+  try {
+    const state = await submitKep(form);
+    return answer(state, state.status === "rate-limited" ? 429 : 200);
+  } catch {
+    return answer({ status: "upstream-error" }, 502);
+  }
 }

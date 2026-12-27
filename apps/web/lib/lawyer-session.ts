@@ -20,6 +20,8 @@ export interface KepToken {
   verdict?: VerdictInput;
   /** The account signed in when the sign-in started: the only one the КЕП may join (accounts.ts). */
   by?: string;
+  /** The browser's id for this sending of the form (lawyer-flow.ts attemptOf). */
+  attempt?: string;
 }
 
 /** Binds a КЕП statement to the browser that asked for it: a signed file alone signs nobody in. */

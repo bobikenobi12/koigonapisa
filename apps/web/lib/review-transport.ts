@@ -19,6 +19,7 @@ export async function createGithubIssue(draft: IssueDraft, token: string): Promi
     },
     body: JSON.stringify(draft),
     cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   const json = (await res.json()) as { number: number; html_url: string };

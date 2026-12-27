@@ -37,6 +37,19 @@ beforeAll(() => {
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
+// GitHub, down when a test says so
+let down: string | undefined;
+vi.mock("@/lib/lawyer-transport", async (orig) => {
+  const m = await orig<typeof import("@/lib/lawyer-transport")>();
+  return {
+    ...m,
+    fileIssue: async (draft: Parameters<typeof m.fileIssue>[0], token: string | undefined) => {
+      if (down && draft.labels.includes(down)) throw new Error("GitHub 503");
+      return m.fileIssue(draft, token);
+    },
+  };
+});
+
 const files = (kind: string) =>
   readdirSync(dir)
     .filter((f) => f.endsWith(`-${kind}.json`))
@@ -53,7 +66,6 @@ describe("no email route: only a КЕП makes a lawyer", () => {
   it("an answer with `how: email` still goes to a КЕП step; nothing is mailed, nothing filed", async () => {
     const { submitVerdict } = await import("@/app/[locale]/za-yuristi/actions");
     const r = await submitVerdict(
-      { status: "idle" },
       form({ finding: "f-1", verdict: "confirm", how: "email", name: "Анна Петрова Иванова", route: "advocate", number: "1100012345", email: "x@example.invalid", consent: "on" }),
     );
     expect(r.status).toBe("kep");
@@ -66,14 +78,14 @@ describe("no email route: only a КЕП makes a lawyer", () => {
     const { submitVerdict } = await import("@/app/[locale]/za-yuristi/actions");
     const { seal } = await import("@/lib/lawyer-crypto");
     jar.set("kn_session", seal({ a: "U-0123456789" }, "account-v1", SECRET, 60_000));
-    const r = await submitVerdict({ status: "idle" }, form({ finding: "f-1", verdict: "confirm" }));
+    const r = await submitVerdict(form({ finding: "f-1", verdict: "confirm" }));
     expect(r.status).toBe("invalid");
     expect(files("issue")).toHaveLength(0);
     // a forged session (another key, another purpose) is nobody
     jar.set("kn_session", seal({ a: "U-0123456789", l: TAKEN, r: "advocate" }, "account-v1", "x".repeat(40), 60_000));
-    expect((await submitVerdict({ status: "idle" }, form({ finding: "f-1", verdict: "confirm" }))).status).toBe("invalid");
+    expect((await submitVerdict(form({ finding: "f-1", verdict: "confirm" }))).status).toBe("invalid");
     jar.set("kn_session", seal({ a: "U-0123456789", l: TAKEN, r: "advocate" }, "approve", SECRET, 60_000));
-    expect((await submitVerdict({ status: "idle" }, form({ finding: "f-1", verdict: "confirm" }))).status).toBe("invalid");
+    expect((await submitVerdict(form({ finding: "f-1", verdict: "confirm" }))).status).toBe("invalid");
     expect(files("issue")).toHaveLength(0);
     jar.clear();
   });
@@ -82,7 +94,7 @@ describe("no email route: only a КЕП makes a lawyer", () => {
     const { submitVerdict } = await import("@/app/[locale]/za-yuristi/actions");
     const { seal } = await import("@/lib/lawyer-crypto");
     jar.set("kn_session", seal({ a: "U-0123456789", l: TAKEN, r: "advocate" }, "account-v1", SECRET, 60_000));
-    const r = await submitVerdict({ status: "idle" }, form({ finding: "f-1", verdict: "confirm" }));
+    const r = await submitVerdict(form({ finding: "f-1", verdict: "confirm" }));
     expect(r.status).toBe("filed");
     expect(files("issue").pop().body).toContain(TAKEN);
     jar.clear();
@@ -94,11 +106,74 @@ describe("no email route: only a КЕП makes a lawyer", () => {
     const id = lawyerId("advocate", "1100099999", SECRET);
     const t = seal({ id, route: "advocate", holder: "H-1111111111111111", verdict: { finding: "f-1", verdict: "confirm", conflict: false } }, "approve", SECRET, 60_000);
     const before = files("mail").length;
-    expect((await approveLawyer({ status: "idle" }, form({ t, email: "confirmed@example.invalid" }))).status).toBe("approved");
+    expect((await approveLawyer(form({ t, email: "confirmed@example.invalid" }))).status).toBe("approved");
     expect(files("mail")).toHaveLength(before);
     const issues = files("issue");
     expect(issues.some((i) => i.labels.includes("lawyer-registry") && i.body.includes(id) && i.body.includes("H-1111111111111111"))).toBe(true);
     expect(issues.some((i) => i.labels.includes("lawyer-verdict") && i.body.includes(id))).toBe(true);
     expect(jar.size).toBe(0);
+  });
+
+  it("approving twice, or again after GitHub failed half-way, files each record once", async () => {
+    const { approveLawyer } = await import("@/app/[locale]/za-yuristi/actions");
+    const { seal } = await import("@/lib/lawyer-crypto");
+    const id = lawyerId("advocate", "1100088888", SECRET);
+    const t = seal({ id, route: "advocate", verdict: { finding: "f-1", verdict: "confirm", conflict: false } }, "approve", SECRET, 60_000);
+    const mine = () => files("issue").filter((i) => i.body.includes(id)).map((i) => i.labels[0]);
+    down = "lawyer-verdict";
+    expect((await approveLawyer(form({ t }))).status).toBe("upstream-error");
+    expect(mine()).toEqual(["lawyer-registry"]);
+    down = undefined;
+    const done = await approveLawyer(form({ t }));
+    expect(done.status).toBe("approved");
+    expect(await approveLawyer(form({ t }))).toEqual(done);
+    expect(mine()).toEqual(["lawyer-registry", "lawyer-verdict"]);
+  });
+});
+
+describe("a signed-in lawyer's answer is never lost and never counted twice", () => {
+  const signedIn = async (ttl = 60_000) => {
+    const { seal } = await import("@/lib/lawyer-crypto");
+    jar.set("kn_session", seal({ a: "U-0123456789", l: TAKEN, r: "advocate" }, "account-v1", SECRET, ttl));
+  };
+  const submit = async (o: Record<string, string>) => (await import("@/app/[locale]/za-yuristi/actions")).submitVerdict(form(o));
+  const answer = { finding: "f-1", verdict: "dispute", note: "ДВ, бр. 1", as: "lawyer" };
+
+  it("a session that ended while reading: says so, instead of errors for fields that are not on the page", async () => {
+    jar.clear();
+    expect(await submit(answer)).toEqual({ status: "session-expired", was: "lawyer" });
+    // an accepted КЕП that ran out is told apart
+    expect(await submit({ ...answer, as: "proven" })).toEqual({ status: "session-expired", was: "proven" });
+  });
+
+  it("GitHub down: an error, and the same sending goes through later", async () => {
+    await signedIn();
+    const before = files("issue").length;
+    down = "lawyer-verdict";
+    expect(await submit({ ...answer, attempt: "attempt-0001" })).toEqual({ status: "upstream-error" });
+    down = undefined;
+    expect((await submit({ ...answer, attempt: "attempt-0001" })).status).toBe("filed");
+    expect(files("issue")).toHaveLength(before + 1);
+    jar.clear();
+  });
+
+  it("the reply was lost: the same sending again gives the same issue; a changed answer is filed", async () => {
+    await signedIn();
+    const first = await submit({ ...answer, attempt: "attempt-0002" });
+    expect(await submit({ ...answer, attempt: "attempt-0002" })).toEqual(first);
+    const [a, b] = await Promise.all([submit({ ...answer, attempt: "attempt-0003" }), submit({ ...answer, attempt: "attempt-0003" })]);
+    expect(a).toEqual(b);
+    const other = await submit({ ...answer, verdict: "confirm", attempt: "attempt-0002" });
+    expect(other).not.toEqual(first);
+    jar.clear();
+  });
+
+  it("over the limit: says when to try again", async () => {
+    await signedIn();
+    let r = await submit(answer);
+    for (let i = 0; i < 70 && r.status !== "rate-limited"; i++) r = await submit({ ...answer, attempt: "attempt-0004" });
+    expect(r).toMatchObject({ status: "rate-limited", retryAfter: expect.any(Number) });
+    expect((r as { retryAfter: number }).retryAfter).toBeGreaterThan(0);
+    jar.clear();
   });
 });

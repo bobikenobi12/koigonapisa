@@ -5,6 +5,7 @@ import "server-only";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { IssueDraft } from "./lawyer";
+import { dryRunDir } from "./lawyer-config";
 import { createGithubIssue } from "./review-transport";
 
 /**
@@ -18,9 +19,7 @@ import { createGithubIssue } from "./review-transport";
  * walked and screenshotted without SES or GitHub.
  */
 
-export function dryRunDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.LAWYER_DRY_RUN || undefined;
-}
+export { dryRunDir, issuesConfigured, mailConfigured, teamAddresses, teamReachable } from "./lawyer-config";
 
 function dryWrite(kind: "mail" | "issue", payload: object): number {
   const dir = dryRunDir()!;
@@ -40,29 +39,11 @@ export async function fileIssue(draft: IssueDraft, token: string | undefined): P
   return createGithubIssue(draft, token);
 }
 
-/** Whether issues can be filed: a token, or a dry run. */
-export function issuesConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.GITHUB_REVIEW_TOKEN || dryRunDir(env));
-}
-
 export interface Mail {
   to: string[];
   subject: string;
   text: string;
   replyTo?: string;
-}
-
-export function mailConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(dryRunDir(env) || (env.SES_REGION && (env.LAWYER_MAIL_FROM || env.REVIEW_NOTIFY_FROM)));
-}
-
-/** The team's private addresses, or none. */
-export function teamAddresses(env: NodeJS.ProcessEnv = process.env): string[] {
-  if (dryRunDir(env) && !env.REVIEW_NOTIFY_TO) return ["team@example.invalid"];
-  return (env.REVIEW_NOTIFY_TO ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
 }
 
 /** Sends one mail. Throws when SES refuses it or is not configured. */

@@ -2,6 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Instrumentation } from "next";
+import { lawyerConfigWarnings } from "./lib/lawyer-config";
+
+/**
+ * When the server starts: one JSON line for each part of the lawyer channel that is switched on but
+ * cannot reach the team (`grep config-warning`), so a missing setting is found before a lawyer does.
+ */
+export function register(): void {
+  for (const message of lawyerConfigWarnings()) console.warn(JSON.stringify({ event: "config-warning", at: new Date().toISOString(), message }));
+}
 
 /**
  * Server errors as one JSON line each on stderr (#81), in the Container Apps log stream:

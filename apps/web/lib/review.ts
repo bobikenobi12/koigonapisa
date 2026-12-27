@@ -136,6 +136,11 @@ export function createRateLimiter(opts: { limit: number; windowMs: number; now?:
       cur.count += 1;
       return cur.count <= opts.limit;
     },
+    /** Seconds until the key may try again (Retry-After); at least one. */
+    retryAfter(key: string): number {
+      const cur = hits.get(key);
+      return Math.max(1, Math.ceil(((cur?.reset ?? 0) - now()) / 1000));
+    },
   };
 }
 

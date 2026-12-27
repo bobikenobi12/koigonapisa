@@ -5,26 +5,11 @@
 
 import { Label } from "@alethialabs/ui/label";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef } from "react";
-import type { KepState } from "@/app/[locale]/za-yuristi/actions";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { KEP_MAX_BYTES } from "@/lib/lawyer";
-
-/** Sends the signed file to the upload route (app/api/lawyer/kep/route.ts). */
-async function upload(_prev: KepState, form: FormData): Promise<KepState> {
-  const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) return { status: "refused", reason: "no-file" };
-  if (file.size > KEP_MAX_BYTES) return { status: "refused", reason: "too-large" };
-  try {
-    const res = await fetch("/api/lawyer/kep", { method: "POST", body: form, credentials: "same-origin" });
-    return (await res.json()) as KepState;
-  } catch {
-    return { status: "upstream-error" };
-  }
-}
-
-const BUTTON = "ui-btn ui-btn--primary ui-btn--lg disabled:opacity-50";
-const SECONDARY = "ui-btn ui-btn--secondary";
+import type { KepFile } from "@/lib/lawyer-draft";
+import { BUTTON, FormAlert, SECONDARY, focusOn } from "./form-parts";
+import type { LawyerForm } from "./use-lawyer-form";
 
 function download(name: string, type: string, bytes: Uint8Array | string) {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
@@ -37,74 +22,44 @@ function download(name: string, type: string, bytes: Uint8Array | string) {
 
 const fromBase64 = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
+/** „14:35“, on the reader's own clock. */
+const clock = (ms: number) => new Intl.DateTimeFormat("bg-BG", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ms));
+
+/** Whether a moment has passed; draws again when it does. */
+function usePassed(ms: number): boolean {
+  const [passed, setPassed] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setPassed(true), Math.max(0, ms - Date.now()));
+    return () => clearTimeout(id);
+  }, [ms]);
+  return passed;
+}
+
 /**
  * Step 2 of a КЕП sign-in: download the statement (PDF, or text for a separate .p7s), sign it
  * with the КЕП, upload the signed file. The server checks it (lib/lawyer-kep.ts) and files the
- * answer that was waiting.
+ * answer that was waiting. The step survives a reload; past its time a new file is one button away.
  */
-export function KepStep({
-  token,
-  statement,
-  pdf,
-  code,
-  nextHref,
-}: {
-  token: string;
-  statement: string;
-  pdf: string;
-  code: string;
-  nextHref?: string;
-}) {
+export function KepStep({ kep, form }: { kep: KepFile; form: LawyerForm }) {
   const t = useTranslations("lawyers.kep");
-  const [state, formAction, pending] = useActionState(upload, { status: "idle" } as KepState);
+  const tl = useTranslations("lawyers");
+  const { state } = form;
+  const { pdf, statement, code, expires } = kep;
+  const passed = usePassed(expires);
   // the step replaces the form further down the page: bring it into view and say where we are
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    const el = title.current;
-    if (!el) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
-    el.focus({ preventScroll: true });
-  }, []);
+  useEffect(() => focusOn(title.current, "start"), []);
 
-  if (state.status === "filed") {
-    return (
-      <div role="status" className="mc-panel p-6">
-        <p>{t("done", { id: state.id })}</p>
-        <p className="mt-2 text-[14px] text-text-secondary">{t("doneVerified")}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          {nextHref ? <Link href={nextHref} className={BUTTON}>{t("next")}</Link> : null}
-          {state.url ? <a href={state.url} className="mc-link">{t("filedLink")}</a> : null}
-        </div>
-      </div>
-    );
-  }
-
-  if (state.status === "pending") {
-    return (
-      <div role="status" className="mc-panel p-6">
-        <p>{t("pending")}</p>
-        <p className="mt-2 text-[14px] text-text-secondary">{state.email ? t("pendingEmail") : t("pendingNoEmail")}</p>
-      </div>
-    );
-  }
-
-  const restart = state.status === "expired" || (state.status === "refused" && (state.reason === "time" || state.reason === "replay"));
   return (
     <div className="mc-panel scroll-mt-20 space-y-6 p-6">
       <div>
         <h3 ref={title} tabIndex={-1} className="scroll-mt-20 text-[17px] font-medium focus:outline-none">{t("title")}</h3>
         <p className="mt-1 text-[14px] text-text-secondary">{t("lede")}</p>
-        <p className="mt-1 text-[14px] font-medium">{t("noEmail")}</p>
+        <p className="mt-1 text-[14px] font-medium">{t("until", { time: clock(expires) })}</p>
         <p className="mt-2 font-mono text-[13px]">{t("code", { code })}</p>
       </div>
 
-      {state.status !== "idle" ? (
-        <div role="alert" className="rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-4 text-[14px]">
-          {state.status === "refused" ? t(`refused.${state.reason}`) : t(`errors.${state.status}`)}
-          {restart ? <span className="block mt-1">{t("restart")}</span> : null}
-        </div>
-      ) : null}
+      <FormAlert state={passed && !state.busy && !state.notice ? { ...state, notice: { key: "kepExpired" } } : state} form={form} card={false} />
 
       <ol className="list-decimal space-y-5 pl-5 text-[15px]">
         <li>
@@ -124,17 +79,27 @@ export function KepStep({
           <Link href="/za-yuristi#podpis" target="_blank" rel="noopener" className="mc-link text-[13px]">{t("howLink")}</Link>
         </li>
         <li>
-          <form action={formAction} className="space-y-3" encType="multipart/form-data">
-            <input type="hidden" name="t" value={token} />
+          <form
+            action={() => {}}
+            onSubmit={(e) => {
+              // sent by hand, so the chosen file stays chosen when the check fails
+              e.preventDefault();
+              const file = new FormData(e.currentTarget).get("file");
+              form.upload(file instanceof File ? file : undefined);
+            }}
+            className="space-y-3"
+            noValidate
+          >
             <Label htmlFor="kep-file">{t("step3")}</Label>
             <input id="kep-file" name="file" type="file" required accept=".pdf,.p7s,.p7m,.txt,application/pdf,application/pkcs7-signature" className="block text-[14px]" />
-            <button type="submit" disabled={pending} className={BUTTON}>
-              {pending ? t("checking") : t("submit")}
+            <button type="submit" disabled={state.busy} className={BUTTON}>
+              {state.busy ? t("checking") : t("submit")}
             </button>
           </form>
         </li>
       </ol>
       <p className="text-[12.5px] text-text-tertiary">{t("privacy")}</p>
+      <button type="button" disabled={state.busy} onClick={() => form.back()} className="mc-link text-[13px]">{tl("backToAnswer")}</button>
     </div>
   );
 }

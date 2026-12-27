@@ -3,47 +3,51 @@
 
 "use client";
 
-import { Input } from "@alethialabs/ui/input";
 import { Label } from "@alethialabs/ui/label";
 import { Textarea } from "@alethialabs/ui/textarea";
 import { useTranslations } from "next-intl";
-import { AlertCircle } from "lucide-react";
-import { useActionState, useEffect, useState, type FormEvent } from "react";
-import type { VerdictState } from "@/app/[locale]/za-yuristi/actions";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { CLASSIFICATIONS, FIELD_ORDER, LAWYER_LIMITS, LAWYER_VERDICTS, ROUTES, emailNeeded, firstInvalid, parseLawyerForm, type LawyerErrors, type Proof } from "@/lib/lawyer";
+import { CLASSIFICATIONS, LAWYER_LIMITS, LAWYER_VERDICTS } from "@/lib/lawyer";
+import type { FormState, Who } from "@/lib/lawyer-form-state";
+import { BUTTON, FieldError, FormAlert, IdentityFields, ProvenLine, SECONDARY, focusOn, hint } from "./form-parts";
 import { KepStep } from "./kep-step";
+import { useLawyerForm, type LawyerAction, type LawyerForm } from "./use-lawyer-form";
 
-const FIELD_ORDER_INDEX: Partial<Record<string, number>> = Object.fromEntries(FIELD_ORDER.map((k, i) => [k, i]));
-
-type Action = (prev: VerdictState, form: FormData) => Promise<VerdictState>;
-
-const hint = "mt-1 text-[12.5px] text-text-tertiary";
 const choice =
   "flex cursor-pointer items-center gap-2 rounded-sm border border-input px-4 py-2.5 text-[15px] has-[:checked]:border-text-primary has-[:checked]:bg-surface-muted";
-const BUTTON =
-  "ui-btn ui-btn--primary ui-btn--lg disabled:opacity-50";
+
+/** A finished step takes the form's place: it takes the focus too, or a screen reader is left nowhere. */
+export function Result({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => focusOn(box.current), []);
+  return (
+    <div ref={box} role="status" tabIndex={-1} className="mc-panel scroll-mt-20 p-6 focus:outline-none">
+      {children}
+    </div>
+  );
+}
 
 /**
- * „Вярно / Невярно / Не мога да преценя“ with an optional note and legal reading. Without a
- * session (`signedIn` unset) it also asks who the lawyer is; they prove it with a КЕП-signed
- * statement (step 2, KepStep) or with a card through the КЕП gateway; the answer waits for
- * either. There is no email route. The form checks itself before sending (the same parser as the server): nothing is
- * sent while a field is wrong, a summary at the top lists what to fix and the first wrong field
- * takes the focus. The server checks again and decides whether the answer is a third reviewer's.
+ * „Вярно / Невярно / Не мога да преценя“ with an optional note and legal reading. A lawyer who is
+ * not signed in also says who they are, and proves it with a КЕП-signed statement (step 2, KepStep)
+ * or with a card through the КЕП gateway; a КЕП accepted a moment ago (`who.as: proven`) is not
+ * asked for again. The form checks itself before sending (the same parser as the server). What each
+ * reply means is in lib/lawyer-form-state.ts; what was typed stays in the browser until the server
+ * confirms it (use-lawyer-form.ts).
  */
 export function LawyerVerifyForm({
   action,
   finding,
-  signedIn,
+  who,
   nextHref,
   card = false,
   account,
 }: {
-  action: Action;
+  action: LawyerAction;
   finding: string;
-  /** The pseudonym of the signed-in lawyer, and whether the register check is done. */
-  signedIn?: { id: string; verified: boolean };
+  /** Who the server drew the page for. */
+  who: Who;
   nextHref?: string;
   /** Whether the card route (the КЕП gateway, lib/kep-tls.ts) is configured. */
   card?: boolean;
@@ -51,166 +55,63 @@ export function LawyerVerifyForm({
   account?: string;
 }) {
   const t = useTranslations("lawyers");
-  const [state, formAction, pending] = useActionState(action, { status: "idle" } as VerdictState);
-  const errors = state.status === "invalid" ? state.errors : {};
-  const values: Record<string, string> = state.status === "invalid" ? state.values : {};
-  const key = state.status === "invalid" ? JSON.stringify(values) : "fresh";
-  // the card route: on to the gateway, which asks the browser for the certificate
-  const cardUrl = state.status === "card" ? state.url : undefined;
-  useEffect(() => {
-    if (cardUrl) window.location.assign(cardUrl);
-  }, [cardUrl]);
+  const form = useLawyerForm({ action, finding, who });
+  const { state } = form;
+  const { phase } = state;
 
-  if (state.status === "filed" && state.number > 0) {
+  if (phase.at === "filed") {
     return (
-      <div role="status" className="mc-panel p-6">
-        <p>{t("filed", { number: state.number })}</p>
+      <Result>
+        <p>{phase.number ? t("filed", { number: phase.number }) : t("filedPlain")}</p>
+        {phase.id ? <p className="mt-2 text-[14px] text-text-secondary">{t("kep.done", { id: phase.id })}</p> : null}
         <div className="mt-4 flex flex-wrap items-center gap-4">
           {nextHref ? <Link href={nextHref} className={BUTTON}>{t("next")}</Link> : null}
-          <a href={state.url} className="mc-link">{t("filedLink")}</a>
+          {phase.url ? <a href={phase.url} className="mc-link">{t("filedLink")}</a> : null}
         </div>
-      </div>
+      </Result>
     );
   }
-  if (state.status === "kep") {
-    return <KepStep token={state.token} statement={state.statement} pdf={state.pdf} code={state.code} nextHref={nextHref} />;
-  }
-  if (state.status === "card") {
+  if (phase.at === "pending") {
     return (
-      <div role="status" className="mc-panel p-6">
-        <p>{t("proofHints.card")}</p>
-      </div>
+      <Result>
+        <p>{t("kep.pending")}</p>
+        <p className="mt-2 text-[14px] text-text-secondary">{phase.email ? t("kep.pendingEmail") : t("kep.pendingNoEmail")}</p>
+      </Result>
     );
   }
-
-  return (
-    <VerdictFields
-      key={key}
-      formAction={formAction}
-      pending={pending}
-      finding={finding}
-      signedIn={signedIn}
-      card={card}
-      account={account}
-      values={values}
-      serverErrors={errors}
-      notice={
-        state.status === "rate-limited" ? t("errorRate") : state.status === "upstream-error" ? t("errorUpstream") : state.status === "not-configured" ? t("errorNotConfigured") : undefined
-      }
-    />
-  );
-}
-
-const FIELD_ID: Partial<Record<keyof LawyerErrors, string>> = { verdict: "verdict-confirm" };
-const fieldId = (k: keyof LawyerErrors) => FIELD_ID[k] ?? k;
-
-/** Focus a field and bring it to the middle of the screen (no smooth scroll under reduced motion). */
-function focusField(k: keyof LawyerErrors | undefined) {
-  if (!k) return;
-  const el = document.getElementById(fieldId(k));
-  if (!el) return;
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
-  el.focus({ preventScroll: true });
-}
-
-function VerdictFields({
-  formAction,
-  pending,
-  finding,
-  signedIn,
-  card,
-  account,
-  values,
-  serverErrors,
-  notice,
-}: {
-  formAction: (form: FormData) => void;
-  pending: boolean;
-  finding: string;
-  signedIn?: { id: string; verified: boolean };
-  card: boolean;
-  account?: string;
-  values: Record<string, string>;
-  serverErrors: LawyerErrors;
-  notice?: string;
-}) {
-  const t = useTranslations("lawyers");
-  const [errors, setErrors] = useState<LawyerErrors>(serverErrors);
-  const [how, setHow] = useState<Proof>(values.how === "kep" || !card ? "kep" : "card");
-  const [route, setRoute] = useState(values.route ?? "");
-  const showEmail = emailNeeded(how, route);
-
-  // back from the server with errors: the first wrong field takes the focus
-  const first = firstInvalid(serverErrors);
-  useEffect(() => focusField(first), [first]);
-
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    const r = parseLawyerForm(new FormData(e.currentTarget), !signedIn);
-    if (r.ok) {
-      setErrors({});
-      return;
-    }
-    // nothing is sent while a field is wrong (React skips the action of a prevented submit)
-    e.preventDefault();
-    setErrors(r.errors);
-    requestAnimationFrame(() => focusField(firstInvalid(r.errors)));
-  };
-  // a field the reader changes is no longer marked
-  const onChange = (e: FormEvent<HTMLFormElement>) => {
-    const name = (e.target as HTMLInputElement).name as keyof LawyerErrors;
-    if (errors[name])
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-  };
-
-  const message = (k: keyof LawyerErrors) => {
-    const code = errors[k];
-    if (!code) return "";
-    const required = ["invalid_value", "too_small", "invalid_type", "invalid_union"].includes(code);
-    return required && t.has(`fieldErrors.${k}`) ? t(`fieldErrors.${k}` as "fieldErrors.verdict") : t("fieldInvalid");
-  };
-  const err = (k: keyof LawyerErrors) =>
-    errors[k] ? (
-      <p id={`${k}-err`} className="ui-field-error">
-        <AlertCircle className="size-3.5 flex-none" aria-hidden="true" />
-        {message(k)}
-      </p>
-    ) : null;
-  // an email the form no longer asks for (another register, or back to the КЕП) is not wrong
-  const wrong = (Object.keys(errors) as (keyof LawyerErrors)[]).filter((k) => k !== "email" || showEmail).sort((a, b) => (FIELD_ORDER_INDEX[a] ?? 99) - (FIELD_ORDER_INDEX[b] ?? 99));
-
-  return (
-    <form action={formAction} onSubmit={onSubmit} onChange={onChange} className="space-y-7" noValidate>
-      {wrong.length ? (
-        <div role="alert" className="rounded-[var(--radius-md)] border-2 border-text-primary bg-surface p-4 text-[14px]">
-          <p className="flex items-center gap-2 font-medium">
-            <AlertCircle className="size-4 flex-none" aria-hidden="true" />
-            {t("errorInvalid")}
-          </p>
-          <ul className="mt-2 list-disc space-y-1 pl-6">
-            {wrong.map((k) => (
-              <li key={k}>
-                <a
-                  href={`#${fieldId(k)}`}
-                  className="mc-link"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    focusField(k);
-                  }}
-                >
-                  {k === "finding" ? t("errorUpstream") : message(k)}
-                </a>
-              </li>
-            ))}
-          </ul>
+  if (phase.at === "sign") return <KepStep kep={phase.kep} form={form} />;
+  if (phase.at === "card") {
+    return (
+      <Result>
+        <p>{t("cardGoing")}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <a href={phase.url} className={BUTTON}>{t("cardOpen")}</a>
+          <button type="button" onClick={() => form.back("kep")} className={SECONDARY}>{t("cardToFile")}</button>
+          <button type="button" onClick={() => form.back()} className="mc-link text-[14px]">{t("backToAnswer")}</button>
         </div>
-      ) : notice ? (
-        <div role="alert" className="rounded-[var(--radius-md)] border border-border-strong bg-surface-sunken p-4 text-[14px]">{notice}</div>
-      ) : null}
+      </Result>
+    );
+  }
+  return <VerdictFields key={state.version} state={state} form={form} finding={finding} card={card} account={account} />;
+}
+
+function VerdictFields({ state, form, finding, card, account }: { state: FormState; form: LawyerForm; finding: string; card: boolean; account?: string }) {
+  const t = useTranslations("lawyers");
+  const { values, errors, who, busy } = state;
+  const how = values.how === "kep" || !card ? "kep" : "card";
+  return (
+    <form
+      // a function, so that a submit before the page is ready waits for it instead of putting the text in the address
+      action={() => {}}
+      onSubmit={(e) => {
+        e.preventDefault();
+        form.submit(e.currentTarget);
+      }}
+      onChange={(e) => form.edit(e.currentTarget, (e.target as unknown as HTMLInputElement).name)}
+      className="space-y-7"
+      noValidate
+    >
+      <FormAlert state={state} form={form} card={card} />
       <input type="hidden" name="finding" value={finding} />
 
       <fieldset aria-describedby={errors.verdict ? "verdict-err" : undefined} className="ui-field-group" data-invalid={Boolean(errors.verdict)}>
@@ -223,7 +124,7 @@ function VerdictFields({
             </label>
           ))}
         </div>
-        {err("verdict")}
+        <FieldError k="verdict" errors={errors} />
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -256,9 +157,9 @@ function VerdictFields({
         </span>
       </label>
 
-      {signedIn ? (
+      {who.as === "lawyer" ? (
         <p className="text-[13px] text-text-secondary">
-          {t("signedIn", { id: signedIn.id })} {signedIn.verified ? null : t("notVerified")}
+          {t("signedIn", { id: who.id })} {who.verified ? null : t("notVerified")}
         </p>
       ) : (
         <fieldset className="space-y-4 border-t border-border pt-6">
@@ -268,14 +169,15 @@ function VerdictFields({
             <p className={hint}>{t("identityLede")}</p>
             {account ? <p className="mt-1 text-[13px]">{t("joinAccount", { id: account })}</p> : null}
           </div>
-          <input type="hidden" name="how" value={how} />
-          {card ? (
+          {who.as === "proven" ? <ProvenLine who={who} /> : null}
+          {who.as === "new" ? <input type="hidden" name="how" value={how} /> : null}
+          {who.as === "new" && card ? (
             <fieldset>
               <legend className="text-[14px] font-medium">{t("proofTitle")}</legend>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {(["card", "kep"] as const).map((p) => (
                   <label key={p} className={`${choice} items-start`}>
-                    <input type="radio" name="proof" value={p} checked={how === p} onChange={() => setHow(p)} className="mt-1 accent-[var(--ink)]" />
+                    <input type="radio" name="proof" value={p} defaultChecked={how === p} className="mt-1 accent-[var(--ink)]" />
                     <span>
                       {t(`proofs.${p}`)}
                       <span className="block text-[12.5px] text-text-tertiary">{t(`proofHints.${p}`)}</span>
@@ -285,76 +187,15 @@ function VerdictFields({
               </div>
             </fieldset>
           ) : null}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="name">{t("name")}</Label>
-              <Input id="name" name="name" defaultValue={values.name} maxLength={LAWYER_LIMITS.name} autoComplete="name" required aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "name-err" : undefined} className="mt-1.5" />
-              {err("name")}
-            </div>
-            <div>
-              <Label htmlFor="route">{t("route")}</Label>
-              <select
-                id="route"
-                name="route"
-                defaultValue={values.route ?? ""}
-                onChange={(e) => setRoute(e.target.value)}
-                required
-                aria-invalid={errors.route ? true : undefined}
-                aria-describedby={errors.route ? "route-err" : undefined}
-                className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-3 text-[14px]"
-              >
-                <option value="" disabled>{t("routeChoose")}</option>
-                {ROUTES.map((r) => (
-                  <option key={r} value={r}>{t(`routes.${r}`)}</option>
-                ))}
-              </select>
-              {err("route")}
-            </div>
-            <div>
-              <Label htmlFor="number">{t("number")}</Label>
-              <Input id="number" name="number" defaultValue={values.number} maxLength={LAWYER_LIMITS.number} required aria-invalid={errors.number ? true : undefined} aria-describedby={`number-hint${errors.number ? " number-err" : ""}`} className="mt-1.5 font-mono" />
-              <p id="number-hint" className={hint}>{t("numberHint")}</p>
-              {err("number")}
-            </div>
-            {showEmail ? (
-              <div>
-                <Label htmlFor="email">{t("email")}</Label>
-                <Input id="email" name="email" type="email" defaultValue={values.email} maxLength={LAWYER_LIMITS.email} autoComplete="email" required aria-invalid={errors.email ? true : undefined} aria-describedby={`email-hint${errors.email ? " email-err" : ""}`} className="mt-1.5" />
-                <p id="email-hint" className={hint}>{t("emailHint")}</p>
-                {err("email")}
-              </div>
-            ) : null}
-          </div>
-          <label className="flex cursor-pointer items-start gap-2 text-[14px]">
-            <input type="checkbox" name="publicName" defaultChecked={values.publicName === "on"} className="mt-1 accent-[var(--ink)]" />
-            <span>
-              {t("publicName")}
-              <span className="block text-[12.5px] text-text-tertiary">{t("publicNameHint")}</span>
-            </span>
-          </label>
-          <div className="ui-field-group" data-invalid={Boolean(errors.consent)}>
-            <label className="flex cursor-pointer items-start gap-2 text-[14px]">
-              <input id="consent" type="checkbox" name="consent" defaultChecked={values.consent === "on"} required aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? "consent-err" : undefined} className="mt-1 accent-[var(--ink)]" />
-              <span>
-                {t("consent")}{" "}
-                <Link href="/za-yuristi#danni" className="mc-link">{t("privacyLink")}</Link>
-              </span>
-            </label>
-            {err("consent")}
-          </div>
+          <IdentityFields values={values} errors={errors} />
         </fieldset>
       )}
 
-      <div aria-hidden="true" className="absolute -left-[10000px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">{t("honeypot")}</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
-
       <div>
-        {signedIn || how === "card" ? null : <p className="mb-3 text-[13px] text-text-secondary">{t("kepNext")}</p>}
+        {who.as === "new" && how === "kep" ? <p className="mb-3 text-[13px] text-text-secondary">{t("kepNext")}</p> : null}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <button type="submit" disabled={pending} className={BUTTON}>
-            {pending ? t("submitting") : signedIn ? t("submit") : how === "card" ? t("submitCard") : t("submitKep")}
+          <button type="submit" disabled={busy} className={BUTTON}>
+            {busy ? t("submitting") : who.as !== "new" ? t("submit") : how === "card" ? t("submitCard") : t("submitKep")}
           </button>
         </div>
       </div>

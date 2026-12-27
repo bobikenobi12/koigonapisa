@@ -126,11 +126,29 @@ A lawyer gives a register and the number it lists them under:
      sent to the very address checked (no second DNS answer), no redirects, 10 s, at most 64 KB.
      An answer signed by the CA itself with no certificate attached is checked with the CA's key.
 
-  **Replays.** A code is refused a second time on the same server instance. Across instances no
+  **Replays.** A code is refused a second time on the same server instance, unless the same
+  browser (the sealed cookie bound to the code) sends a file that proves the same person again:
+  then the first reply was lost on the way, and the sign-in finishes. Across instances no
   shared store is needed: a replay needs the same browser's sealed cookie (deleted on success)
   within the same 30 minutes, and it is idempotent: the same certificate and number give the
   same pseudonym and session, a second registry issue changes nothing (the first check stands)
   and a second verdict issue is the same lawyer's latest answer, counted once.
+
+  **One КЕП is enough** (`lib/kep-grant.ts`). An accepted КЕП is remembered for this browser for 30
+  minutes, in a sealed HttpOnly cookie (`kn_kep_ok`): the name in it, the holder key, the provider;
+  never the ЕГН, the file or the certificate. It opens nothing by itself: every use goes through
+  the same name check and register step (`finishKep`). So a mistyped name is corrected, a newcomer
+  who tapped „Вход с КЕП“ gives register and number (`registerLawyer`, on `/za-yuristi/vhod`), and a
+  failure of GitHub or the account store is retried, all without signing again. It is dropped when
+  the sign-in or the notice to the team is done, on sign-out, and by „Използвайте друг КЕП“. The
+  registry record is filed before the session opens, so no session exists whose answers would
+  never count.
+
+  **Nothing typed is lost** (`lib/lawyer-draft.ts`). The answer stays in the browser's
+  localStorage, per problem, up to 7 days; the identity fields and the statement being signed in
+  sessionStorage, until the tab closes. Both go when the server confirms. Each sending carries an
+  id (`attempt`), so a retry after a lost reply does not file the answer twice (`lib/once.ts`, per
+  instance).
 
   The file goes to its own route, `POST /api/lawyer/kep` (same origin only; the body is read with
   a 5 MB + 64 KB cap before parsing), so server actions keep Next's 1 MB limit. Rate limits for
@@ -233,8 +251,11 @@ Nothing new on Azure beyond settings on the existing container app. Three things
    `GITHUB_REVIEW_TOKEN` (today the issues of /pregled come from `bobikenobi12`, which is the
    default). The token needs Issues: read and write on this repository, as now.
 
-Until 1 is set (and the GitHub token), the form says „Проверката от юристи още не е включена“
-and sends nothing; without 2 the КЕП sign-in still works, but cases for a maintainer reach nobody.
+Until 1 is set (and the GitHub token), the form says „Проверката от юристи не работи в момента“
+and sends nothing. Without 2 the КЕП sign-in works only for those the register confirms at once: anyone
+else is told that nothing was sent and keeps the answer (`no-team`), magistrates and academics before
+they sign. The server says what is missing when it starts (`config-warning` in the log,
+`lib/lawyer-config.ts`).
 The trusted list refreshes itself (`trusted-list` workflow, Mondays). When the Commission rotates
 its LOTL keys, the job follows the pivot LOTLs the LOTL lists, each verified with keys already
 trusted (an offline self-test of this runs on every change to the script). If the refresh fails

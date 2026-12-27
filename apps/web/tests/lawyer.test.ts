@@ -145,9 +145,11 @@ describe("the form", () => {
     for (const route of ["magistrate", "academic"])
       expect(parseLawyerForm(form({ ...verdict, ...id, route }), true)).toMatchObject({ ok: false, errors: { email: "too_small" } });
     expect(parseLawyerForm(form({ ...verdict, ...id, route: "academic", email: "a@example.bg" }), true).ok).toBe(true);
-    expect(emailNeeded("kep", "advocate")).toBe(false);
-    expect(emailNeeded("kep", "magistrate")).toBe(true);
-    expect(emailNeeded("card", "advocate")).toBe(false);
+    expect(emailNeeded("advocate")).toBe(false);
+    expect(emailNeeded("magistrate")).toBe(true);
+    // not before a register is chosen: the field would appear, be demanded, and vanish
+    expect(emailNeeded(undefined)).toBe(false);
+    expect(emailNeeded("")).toBe(false);
   });
 
   it("focuses the first refused field in the order of the form, not of the errors", () => {
@@ -155,7 +157,7 @@ describe("the form", () => {
     const r = parseLawyerForm(form({ finding: verdict.finding, how: "kep" }), true);
     expect(r.ok).toBe(false);
     const errors = r.ok ? {} : r.errors;
-    expect(Object.keys(errors).sort()).toEqual(["consent", "email", "name", "number", "route", "verdict"]);
+    expect(Object.keys(errors).sort()).toEqual(["consent", "name", "number", "route", "verdict"]);
     expect(firstInvalid(errors)).toBe("verdict");
     expect(firstInvalid({ consent: "invalid_value", name: "too_small" })).toBe("name");
     // the owner's case: everything filled but the consent box
