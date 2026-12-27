@@ -10,6 +10,7 @@ import { useDay } from "@/components/day";
 import { formatDate } from "@/lib/format";
 import { axisYears, place } from "@/lib/ui/strip";
 import { Button, IconButton, IconLink } from "./button";
+import { DateField } from "./date-field";
 import { Icon } from "./icon";
 
 export interface TimeStop {
@@ -29,7 +30,7 @@ const ms = (d: string) => Date.parse(`${d}T00:00:00Z`);
  * step buttons, „play“ (from issue to issue), or write a day. The day is in the address (`?den=`,
  * components/day.tsx), so it needs a DayScope above it when the page is static.
  *
- * Without JavaScript the date field with its button and the two steps work as links.
+ * Without JavaScript the day is sent as it is written (proxy.ts reads it) and the two steps are links.
  */
 export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** Oldest first. */ stops: TimeStop[]; /** The first day we know the act's text. */ from: string; asOf: string; /** The page's own path, for the form and the links. */ path: string; /** The day the server drew. */ day?: string }) {
   const t = useTranslations("ui.time");
@@ -95,15 +96,15 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown }: { /** 
           <form
             action={path}
             method="get"
-            className="flex items-center gap-2"
+            className="flex items-start gap-2"
             onSubmit={(e: FormEvent<HTMLFormElement>) => {
               e.preventDefault();
               const d = String(new FormData(e.currentTarget).get("den") ?? "");
               setPlaying(false);
-              if (d) go(d < from ? from : d > asOf ? asOf : d);
+              if (d) go(d);
             }}
           >
-            <input key={day} type="date" name="den" defaultValue={day} min={from} max={asOf} aria-label={t("field")} className="k-input" />
+            <DateField hideLabel label={t("field")} name="den" defaultDay={at} min={from} max={asOf} className="w-[10.5rem]" />
             <Button type="submit">{t("show")}</Button>
           </form>
           {at !== asOf ? <Button variant="quiet" onClick={() => { setPlaying(false); go(asOf); }}>{t("back")}</Button> : null}

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cx } from "./cx";
 import { Icon } from "./icon";
+import { ChipLink, Disclosure } from "./navigation";
 
 export interface Column {
   key: string;
@@ -26,7 +27,7 @@ export interface Row {
 /**
  * Numbers to compare. On a phone each row becomes a small card (`mobile="stack"`); `scroll` keeps the
  * columns side by side with the first one fixed, only where comparing across is the point. Sorting is
- * in the address, on the server.
+ * in the address, on the server; a stacked table shows no head, so the same links stand above it.
  */
 export function Table({ caption, columns, rows, foot, mobile = "stack", showCaption, testId }: { caption: string; columns: Column[]; rows: Row[]; /** „Общо“ and the sums. */ foot?: ReactNode[]; mobile?: "stack" | "scroll"; showCaption?: boolean; testId?: string }) {
   const t = useTranslations("ui.table");
@@ -63,5 +64,25 @@ export function Table({ caption, columns, rows, foot, mobile = "stack", showCapt
       {foot ? <tfoot><tr>{cells(foot)}</tr></tfoot> : null}
     </table>
   );
+  const sorts = columns.filter((c) => c.sort);
+  const now = sorts.find((c) => c.sort!.dir);
+  if (mobile === "stack" && sorts.length)
+    return (
+      <>
+        <div className="k-table-sort print:hidden">
+          <Disclosure summary={now ? t("sortedBy", { col: now.label }) : t("sort")}>
+            <div className="flex flex-wrap gap-2">
+              {sorts.map((c) => (
+                <ChipLink key={c.key} href={c.sort!.href} current={Boolean(c.sort!.dir)}>
+                  {c.label}
+                  {c.sort!.dir ? <Icon name={c.sort!.dir === "asc" ? "sort-up" : "sort-down"} /> : null}
+                </ChipLink>
+              ))}
+            </div>
+          </Disclosure>
+        </div>
+        {table}
+      </>
+    );
   return mobile === "scroll" ? <div className="k-table-scroll" role="region" aria-label={caption} tabIndex={0}>{table}</div> : table;
 }

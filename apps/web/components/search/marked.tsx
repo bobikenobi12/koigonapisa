@@ -3,7 +3,7 @@
 
 import type { ReactNode } from "react";
 import { Words } from "@/components/ui/cite";
-import { bareLabel, citeWords, fullCitation } from "@/lib/ui/cite-words";
+import { bareLabel, citeWords, fullCitation, partOf, shortCitation } from "@/lib/ui/cite-words";
 
 /** A text with the words that were searched marked: a yellow ground and a heavier letter. */
 export function Marked({ text, marks }: { text: string; marks?: [number, number][] }): ReactNode {
@@ -26,5 +26,5 @@ export function Marked({ text, marks }: { text: string; marks?: [number, number]
  */
 export function HitName({ label, short, title }: { label: string; short: string; title?: string | undefined }) {
   const bare = bareLabel(label, short);
-  return <Words short={`${bare} ${short}`} full={title ? fullCitation(label, { short, title }) : `${citeWords(bare)} от ${short}`} />;
+  return <Words short={shortCitation(label, short)} full={title ? fullCitation(label, { short, title }) : `${citeWords(bare)} ${partOf(bare)} ${short}`} />;
 }

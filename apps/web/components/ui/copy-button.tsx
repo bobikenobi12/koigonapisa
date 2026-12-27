@@ -62,7 +62,8 @@ export function ShareButton({ url, title, text, children, variant, size }: { url
   return <Button icon="share" variant={variant} size={size} onClick={run}>{children ?? t("share")}</Button>;
 }
 
-/** Print, where the browser does it. */
-export function PrintButton({ children, variant, size }: { children: ReactNode; variant?: ButtonVariant; size?: ButtonSize }) {
-  return <Button icon="print" variant={variant} size={size} onClick={() => window.print()}>{children}</Button>;
+/** Print, where the browser does it. `disabled` while what is to be printed is still on its way. */
+export function PrintButton({ children, variant, size, disabled }: { children: ReactNode; variant?: ButtonVariant; size?: ButtonSize; disabled?: boolean }) {
+  // the fonts first: a sheet printed before them comes out in another face
+  return <Button icon="print" variant={variant} size={size} disabled={disabled} onClick={() => void document.fonts.ready.then(() => window.print())}>{children}</Button>;
 }

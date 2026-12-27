@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl";
-import { FileLink } from "@/components/reading/file-link";
 import { Section } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { getTerm, glossary, plainName, type Term } from "@/lib/glossary";
@@ -42,7 +41,7 @@ function Entry({ term: t }: { term: Term }) {
       {related.length ? (
         <dd className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-small text-ink-2 lg:col-start-1">
           <span>{m("related")}</span>
-          {related.map((r) => <FileLink key={r.id} href={`#${r.id}`}>{plainName(r)}</FileLink>)}
+          {related.map((r) => <TextLink key={r.id} href={`#${r.id}`}>{plainName(r)}</TextLink>)}
         </dd>
       ) : null}
     </div>

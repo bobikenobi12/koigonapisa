@@ -16,6 +16,9 @@
 .k-link--action:hover { text-decoration: underline; }
 .k-link--quiet { text-decoration: none; }
 .k-link--quiet:hover { color: inherit; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.k-link--mono { font-family: var(--font-mono); font-size: var(--text-code); overflow-wrap: anywhere; }
+/* the last word and the arrow of a link to another site: never the arrow alone on a line */
+.k-link__end { white-space: nowrap; }
 .k-link .k-i { width: 0.8em; height: 0.8em; vertical-align: -0.02em; margin-left: 0.2em; stroke-width: 2.2; }
 
 /* ── Buttons ── */
@@ -56,9 +59,17 @@
 .k-input:disabled { background: var(--news); color: var(--ink-3); border-color: var(--rule); cursor: not-allowed; }
 textarea.k-input { min-height: 7rem; resize: vertical; line-height: 1.5; }
 .k-count { font-size: var(--text-tiny); color: var(--ink-3); text-align: right; }
-.k-count[data-over="true"] { color: var(--red); font-weight: 600; }
 select.k-input { appearance: none; padding-right: 2.25rem; text-overflow: ellipsis; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-2) 50%); background-size: 6px 6px; background-position: calc(100% - 19px) 55%, calc(100% - 13px) 55%; background-repeat: no-repeat; }
-.k-input[type="date"] { min-width: 10.5rem; }
+/* a day: the text, and the calendar's button inside the field at its right */
+.k-date { min-width: 0; }
+.k-date__box { position: relative; width: 100%; max-width: 13rem; }
+.k-date__box > .k-input { padding-right: 2.75rem; font-feature-settings: "tnum", "lnum"; }
+.k-date__box > .k-icon-btn { position: absolute; inset: 0 0 auto auto; color: var(--ink-2); }
+.k-date__box > .k-icon-btn:hover { background: none; color: var(--blue); }
+.k-date__native { position: absolute; inset: 0; width: 100%; height: 2.75rem; opacity: 0; pointer-events: none; }
+.k-date--inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.625rem; }
+.k-date--inline > .k-date__box { width: 10.5rem; }
+.k-date--inline > .k-err { flex-basis: 100%; }
 /* a field with an icon or a button inside it */
 .k-field { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding-inline: 0.75rem 0.25rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--sheet); }
 .k-field:hover { border-color: var(--ink); }
@@ -93,7 +104,8 @@ select.k-input { appearance: none; padding-right: 2.25rem; text-overflow: ellips
 .k-long { display: none; }
 [data-words="full"] .k-long { display: inline; }
 [data-words="full"] .k-short { display: none; }
-.k-short { white-space: nowrap; }
+/* a name longer than its line breaks inside a word rather than leave the page */
+.k-short, .k-long { overflow-wrap: break-word; }
 
 /* ── Glossary and popovers (native popover) ── */
 .k-term { display: inline; padding: 0; font: inherit; line-height: inherit; font-weight: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; cursor: help; text-decoration: underline dotted var(--line) 1.5px; text-underline-offset: 0.24em; }
@@ -206,6 +218,9 @@ a.k-bar:hover > span:first-child { text-decoration: underline; text-underline-of
 /* ── Notices ── */
 .k-note { display: flex; gap: 0.625rem; align-items: flex-start; padding: 0.75rem 0.875rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--sheet); }
 .k-note > .k-i { margin-top: 0.1875rem; width: 1.25rem; height: 1.25rem; }
+/* one line and a button: the sign and the first line of the text stand at the middle of the button */
+.k-note--act > .k-i { margin-top: 0.5rem; }
+.k-note--act p:first-child { padding-top: 0.3125rem; }
 .k-note[data-tone="info"] { background: var(--blue-soft); border-color: var(--blue); }
 .k-note[data-tone="info"] > .k-i { color: var(--blue); }
 .k-note[data-tone="warning"] { background: var(--amber-soft); border-color: var(--amber); }
@@ -256,7 +271,10 @@ a.k-page:hover { border-color: var(--line); background: var(--sheet); }
 .k-sort .k-i { width: 0.875rem; height: 0.875rem; stroke-width: 2.2; }
 th:not([aria-sort]) .k-sort .k-i { opacity: 0; }
 th:not([aria-sort]) .k-sort:is(:hover, :focus-visible) .k-i { opacity: 0.6; }
-@media (max-width: 47.99rem) {
+.k-table-sort { margin-bottom: 0.5rem; }
+@media not all and (max-width: 47.99rem) { .k-table-sort { display: none; } }
+/* on a screen only: a sheet of A4 is narrower than this and keeps the columns */
+@media screen and (max-width: 47.99rem) {
   /* a row becomes a small card: the first cell is its title, the others „label  value“ */
   .k-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .k-table--stack :is(tbody, tfoot) tr { display: grid; padding-block: 0.75rem; border-bottom: 1px solid var(--rule); }
@@ -345,10 +363,15 @@ a.k-blame:hover b { text-decoration: underline; text-underline-offset: 0.18em; }
 .k-strip__track em { position: absolute; z-index: 1; top: -0.75rem; bottom: -0.75rem; border-left: 2px dashed var(--red); }
 .k-strip__axis { position: relative; height: 2.625rem; padding-top: 0.25rem; margin-left: calc(var(--name) + 0.875rem); font-size: var(--text-tiny); color: var(--ink-3); }
 .k-strip__axis span { position: absolute; white-space: nowrap; }
-.k-strip__axis b { position: absolute; top: 1.375rem; white-space: nowrap; color: var(--red); font-weight: 650; }
+/* the day's name begins at its line and moves left only as far as it must to stay inside */
+.k-strip__day { position: absolute; inset: 1.375rem 0 auto; display: flex; }
+.k-strip__day i { flex: 0 1000 var(--at); }
+.k-strip__day b { flex: 0 1 auto; min-width: 0; color: var(--red); font-weight: 650; line-height: 1.25; }
 @media (max-width: 47.99rem) {
   .k-strip__row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; padding-top: 0.5rem; }
   .k-strip__axis { margin-left: 0; margin-top: 0.5rem; }
+  /* the names stand between the tracks: the line of the day does not cross them */
+  .k-strip__track em { top: -0.1875rem; bottom: -0.1875rem; }
 }
 
 /* ── The act on a day ── */

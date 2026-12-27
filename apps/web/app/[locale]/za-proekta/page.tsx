@@ -4,7 +4,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Copyable } from "@/components/reading/api-example";
-import { FileLink } from "@/components/reading/file-link";
 import { ButtonLink } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Facts } from "@/components/ui/figure";
@@ -103,7 +102,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
           <div>
             <h3 className="text-item">{t("pressLogos")}</h3>
             <ul className="mt-1.5 grid gap-1.5">
-              {LOGOS.map((l) => <li key={l}><FileLink download href={`/press/koigonapisa-${l}.svg`}>{t(`logo.${l}`)}</FileLink></li>)}
+              {LOGOS.map((l) => <li key={l}><TextLink download href={`/press/koigonapisa-${l}.svg`}>{t(`logo.${l}`)}</TextLink></li>)}
             </ul>
           </div>
           <div>
@@ -113,7 +112,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
                 <li key={name}>
                   {t(`shot.${name}`)}:{" "}
                   {(["desktop", "phone"] as const).map((size, i) => (
-                    <span key={size}>{i ? ", " : ""}<FileLink download href={`/press/koigonapisa-${name}-${size}.png`}>{t(`shotSize.${size}`)}</FileLink></span>
+                    <span key={size}>{i ? ", " : ""}<TextLink download href={`/press/koigonapisa-${name}-${size}.png`}>{t(`shotSize.${size}`)}</TextLink></span>
                   ))}
                 </li>
               ))}
@@ -122,8 +121,8 @@ export default async function About({ params }: { params: Promise<{ locale: stri
           <div>
             <h3 className="text-item">{t("pressImages")}</h3>
             <ul className="mt-1.5 grid gap-1.5">
-              <li><FileLink href={`/${locale}/opengraph-image`}>{t("pressCardHome")}</FileLink></li>
-              <li><FileLink href={`/${locale}/akt/gpk/opengraph-image`}>{t("pressCardAct")}</FileLink></li>
+              <li><TextLink href={`/${locale}/opengraph-image`}>{t("pressCardHome")}</TextLink></li>
+              <li><TextLink href={`/${locale}/akt/gpk/opengraph-image`}>{t("pressCardAct")}</TextLink></li>
             </ul>
           </div>
         </div>

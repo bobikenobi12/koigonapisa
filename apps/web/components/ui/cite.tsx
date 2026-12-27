@@ -4,17 +4,22 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { bareLabel, citeWords, definiteTitle, fullCitation } from "@/lib/ui/cite-words";
+import { citeWords, definiteTitle, fullCitation, joined, shortCitation } from "@/lib/ui/cite-words";
 import { toneOf, type UiState } from "@/lib/ui/state";
 import { cx } from "./cx";
 import { Icon } from "./icon";
 
-/** Two ways to write the same thing: the reader's „Без съкращения“ switch shows one of them. */
+const fixed = (x: ReactNode) => (typeof x === "string" ? joined(x) : x);
+
+/**
+ * Two ways to write the same thing: the reader's „Без съкращения“ switch shows one of them. Both wrap like
+ * any text; only „чл. 5“, „ал. 1“, „§ 9“ stay whole.
+ */
 export function Words({ short, full }: { short: ReactNode; full: ReactNode }) {
   return (
     <>
-      <span className="k-short">{short}</span>
-      <span className="k-long">{full}</span>
+      <span className="k-short">{fixed(short)}</span>
+      <span className="k-long">{fixed(full)}</span>
     </>
   );
 }
@@ -24,7 +29,7 @@ export function Words({ short, full }: { short: ReactNode; full: ReactNode }) {
  * out where the act is clear from the page.
  */
 export function CiteText({ label, act }: { label: string; act?: { short: string; title: string } }) {
-  return act ? <Words short={`${bareLabel(label, act.short)} ${act.short}`} full={fullCitation(label, act)} /> : <Words short={label} full={citeWords(label)} />;
+  return act ? <Words short={shortCitation(label, act.short)} full={fullCitation(label, act)} /> : <Words short={label} full={citeWords(label)} />;
 }
 
 /** The name of an act: „ЗЗД“, or its title when the switch is on. `definite` after „от“, „на“, „в“. */

@@ -3,15 +3,7 @@
 
 import { CiteText } from "../ui/cite";
 
-/**
- * The name of a provision. „чл. 5, ал. 2“ stays on one line; the row of a printed table is named by
- * its first words („ред „Устройствени зони за …““), and those wrap like any sentence.
- */
+/** The name of a provision, without its act: the page says that one. */
 export function Label({ label }: { label: string }) {
-  if (label.length <= 28) return <CiteText label={label} />;
-  return (
-    <span className="[overflow-wrap:anywhere] [&_.k-short]:whitespace-normal">
-      <CiteText label={label} />
-    </span>
-  );
+  return <CiteText label={label} />;
 }

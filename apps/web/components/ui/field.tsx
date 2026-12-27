@@ -48,11 +48,6 @@ export function Select({ className, children, ...rest }: ComponentProps<"select"
   return <select className={cx("k-input", className)} {...rest}>{children}</select>;
 }
 
-/** A date, in the browser's own calendar. `min` and `max` are the first and the last day we have. */
-export function DateInput({ className, ...rest }: Omit<ComponentProps<"input">, "type">) {
-  return <input type="date" className={cx("k-input", className)} {...rest} />;
-}
-
 /** A search field with its magnifier; `big` is the one on the home page and at the top of /tarsene. */
 export function SearchInput({ label, big, children, className, ...rest }: { /** Read aloud; the placeholder is not a name. */ label: string; big?: boolean; /** A button inside the field, at the right. */ children?: ReactNode } & Omit<ComponentProps<"input">, "type" | "children">) {
   return (

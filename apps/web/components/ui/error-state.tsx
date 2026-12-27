@@ -53,9 +53,9 @@ export function ErrorState({ reason = "failed", retryAfter, onRetry, retryHref, 
 
   // the seconds change every second: only the first number is read aloud
   return (
-    <div data-testid="error-state" role="alert" aria-atomic="false" aria-relevant="additions" data-tone="error" className={inline ? "k-note items-center" : "k-blank"}>
+    <div data-testid="error-state" role="alert" aria-atomic="false" aria-relevant="additions" data-tone="error" className={inline ? cx("k-note", retry && "k-note--act") : "k-blank"}>
       <Icon name={reason === "offline" ? "offline" : "warn"} />
-      <div className={cx(inline && "flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2")}>
+      <div className={cx(inline && "flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-2")}>
         <p className={inline ? "" : "font-serif text-item"}>{text}</p>
         {children ? <div className="mt-1 max-w-[42em] text-ink-2">{children}</div> : null}
         {retry ? <div className={inline ? "" : "mt-4"}>{retry}</div> : null}

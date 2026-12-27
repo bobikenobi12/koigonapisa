@@ -7,7 +7,8 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
-import { DateInput, Field } from "@/components/ui/field";
+import { DateField } from "@/components/ui/date-field";
+import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { Busy, EmptyState, SkeletonBlock } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/textarea";
@@ -116,6 +117,8 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
   }, [answer]);
 
   function submit(d: string) {
+    // „Проверете отново“ stands outside the form: a day that is not one is said under its field
+    if (day.current && day.current.value.trim() && !day.current.checkValidity()) return;
     // the field itself: what was pasted before the page woke up is only there
     const value = area.current?.value ?? "";
     decreeDraft.put(value);
@@ -153,12 +156,12 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
 
   return (
     <div>
-      <form id="np-form" method="dialog" onSubmit={onSubmit} noValidate aria-label={t("title")} className="max-w-[48rem] print:hidden">
+      <form id="np-form" method="dialog" onSubmit={onSubmit} aria-label={t("title")} className="max-w-[48rem] print:hidden">
         {link === "broken" ? <Notice tone="warning" className="mb-5">{t("brokenLink")}</Notice> : null}
         {link && link !== "broken" ? <Notice className="mb-5">{t("fromLink")}</Notice> : null}
         <Field label={t("label")} hint={t("privacy")} error={empty ? t("empty") : undefined}>
           {(ids) => (
-            // no maxLength: the browser would cut a pasted decree without a word
+            // no maxLength: a longer decree is not refused, its first part is checked
             <Textarea
               {...ids}
               ref={area}
@@ -180,9 +183,17 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
         <p className="mt-1 text-tiny text-ink-3">{t("limit", { count: text.length, max: MAX_DECREE_CHARS })}</p>
         <div role="status">{over ? <Notice tone="warning" className="mt-3">{t("tooLong", { count: text.length, max: MAX_DECREE_CHARS })}</Notice> : null}</div>
         <div className="mt-5 grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,24rem)_max-content] sm:gap-x-4">
-          <Field label={t("dateLabel")} hint={isIsoDate(date) ? t("dateSet", { date: formatDate(date, lang) }) : seen ? t("dateSeen", { date: formatDate(seen, lang) }) : t("dateHint")} error={wrongDay ? t("badDate") : undefined}>
-            {(ids) => <DateInput {...ids} ref={day} name="date" value={date} onChange={(e) => setDate(e.target.value)} autoComplete="off" />}
-          </Field>
+          <DateField
+            label={t("dateLabel")}
+            hint={isIsoDate(date) ? t("dateSet", { date: formatDate(date, lang) }) : seen ? t("dateSeen", { date: formatDate(seen, lang) }) : t("dateHint")}
+            error={wrongDay ? t("badDate") : undefined}
+            name="date"
+            day={date}
+            inputRef={day}
+            onDay={(d) => {
+              if (d !== undefined) setDate(d);
+            }}
+          />
           <Button type="submit" variant="primary" disabled={!awake} state={pending && !failure ? "pending" : "idle"} stateLabel={slow ? t("slow") : t("checking")} className="min-w-[11rem] max-sm:w-full sm:mt-[1.75rem]">
             {t("submit")}
           </Button>

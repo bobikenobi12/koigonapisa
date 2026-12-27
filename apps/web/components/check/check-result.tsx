@@ -14,7 +14,7 @@ import { StateMark, TierMark } from "@/components/ui/marks";
 import { ChipLink } from "@/components/ui/navigation";
 import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
-import { ActName } from "@/components/ui/cite";
+import { ActName, CiteText } from "@/components/ui/cite";
 import { formatDate, formatDv } from "@/lib/format";
 import { answerOf, dayHref, isText, problemsToTell, provisionText, stateOfVerdict } from "@/lib/legal/answer";
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
@@ -22,7 +22,6 @@ import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { ZONE_LABEL } from "@/lib/legal/path";
 import { versionLine } from "@/lib/legal/version-line";
 import { checkTrustBoundary, type Lang } from "@/lib/trust";
-import { Cite } from "./cite";
 import { ProblemLine } from "./problem-line";
 
 /** The address of a check: a link, a chip and the no-JavaScript form all make the same one. */
@@ -135,7 +134,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
       <h2 tabIndex={-1} className="max-w-[30em] scroll-mt-24 text-title outline-none">
         {t.rich(`answer.${a.key}`, {
           ...a.values,
-          cite: () => <Cite label={a.values.label} act={missing ? undefined : r.act} />,
+          cite: () => <CiteText label={a.values.label} act={missing ? undefined : r.act} />,
           law: () => <ActName act={r.act} definite={missing} />,
         })}
       </h2>

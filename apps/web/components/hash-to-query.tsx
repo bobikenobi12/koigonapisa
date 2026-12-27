@@ -4,6 +4,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { fragment } from "@/lib/ui/fragment";
 
 /**
  * One rule: a fragment equal to `hash` (with `value`), or starting with it (the rest is the value),
@@ -23,15 +24,6 @@ export function hashQuery(fragment: string, rules: HashRule[]): Record<string, s
     }
   }
   return null;
-}
-
-/** The fragment as text; a malformed escape (`#%`) is no fragment of ours. */
-function fragment(): string {
-  try {
-    return decodeURIComponent(window.location.hash.slice(1));
-  } catch {
-    return "";
-  }
 }
 
 /**

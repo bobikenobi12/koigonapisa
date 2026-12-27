@@ -6,6 +6,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { CiteText } from "@/components/ui/cite";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Columns, Meta, Rows } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
@@ -18,14 +19,13 @@ import { MAX_DECREE_CHARS, type DecreeCheck } from "@/lib/legal/decree";
 import { dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, versionLine, type ReportRow } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
 import { checkHref } from "./check-result";
-import { Cite } from "./cite";
 import { ProblemLine } from "./problem-line";
 
 /** „чл. 6, ал. 1 ЗДвП (изр. 2)“ */
 export function RowName({ row: r }: { row: ReportRow }) {
   return (
     <>
-      <Cite label={r.cite} act={r.act} />
+      <CiteText label={r.cite} act={r.act} />
       {r.qualifiers.length && r.outcome.type === "verdict" ? ` (${r.qualifiers.join(", ")})` : null}
     </>
   );

@@ -13,6 +13,8 @@ const PARTS: [RegExp, string][] = [
   [/(?<![\p{L}])изр\.\s*/giu, "изречение "],
   [/(?<![\p{L}])пар\.\s*/giu, "параграф "],
   [/§\s*/gu, "параграф "],
+  [/(?<![\p{L}])ПДР(?![\p{L}])/gu, "преходните и допълнителните разпоредби"],
+  [/(?<![\p{L}])ДЗР(?![\p{L}])/gu, "допълнителните и заключителните разпоредби"],
   [/(?<![\p{L}])ПЗР(?![\p{L}])/gu, "преходните и заключителните разпоредби"],
   [/(?<![\p{L}])ПР(?![\p{L}])/gu, "преходните разпоредби"],
   [/(?<![\p{L}])ДР(?![\p{L}])/gu, "допълнителните разпоредби"],
@@ -45,12 +47,38 @@ export function definiteTitle(title: string): string {
   return title;
 }
 
-/** The label without the act at its end: the data writes „чл. 45 от ЗЗД“ as well as „чл. 45“. */
+/** The label without the act at its end: the data writes „чл. 45 от ЗЗД“, „§ 1 от ДР на ЗПП“ as well as „чл. 45“. */
 export function bareLabel(label: string, short: string): string {
-  return [` от ${short}`, ` ${short}`].reduce((s, end) => (s.endsWith(end) ? s.slice(0, -end.length) : s), label);
+  const end = [` от ${short}`, ` на ${short}`, ` към ${short}`, ` ${short}`].find((e) => label.endsWith(e));
+  return end ? label.slice(0, -end.length) : label;
 }
 
-/** „чл. 45 ЗЗД“ in words, with the act's full title. */
-export function fullCitation(label: string, act: { short: string; title: string }): string {
-  return `${citeWords(bareLabel(label, act.short))} от ${definiteTitle(act.title)}`;
+/**
+ * What stands between a part and its act: „член 45 от Закона…“, „параграф 1 от допълнителните разпоредби на
+ * Закона…“ (the part of the act already took „от“), „Приложение № 1 към Закона…“.
+ */
+export function partOf(bare: string): "от" | "на" | "към" {
+  if (/^приложени/iu.test(bare)) return "към";
+  return /(?:^|\s)(?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР|ЗИД)$/u.test(bare) ? "на" : "от";
 }
+
+/** „чл. 45 ЗЗД“, „§ 5 ЗЗД“, „§ 1 от ДР на ЗПП“, „Приложение № 1 към ЗОП“, „глава втора от ЗАНН“. */
+export function shortCitation(label: string, short: string): string {
+  const bare = bareLabel(label, short);
+  if (!bare || bare === short) return short;
+  const word = partOf(bare);
+  return word === "от" && /^(?:чл\.|§)/u.test(bare) ? `${bare} ${short}` : `${bare} ${word} ${short}`;
+}
+
+/** The same in words, with the act's full title. */
+export function fullCitation(label: string, act: { short: string; title: string }): string {
+  const bare = bareLabel(label, act.short);
+  if (!bare || bare === act.short) return act.title;
+  return `${citeWords(bare)} ${partOf(bare)} ${definiteTitle(act.title)}`;
+}
+
+/** What must not be parted at the end of a line: the kind of a part and its number, „бр.“ and „№“ and theirs. */
+const KIND = /(?<![\p{L}])(чл\.|ал\.|т\.|б\.|изр\.|бр\.|§|№|член|алинея|точка|буква|изречение|параграф) (?=[\d„])/giu;
+
+/** „чл. 5, ал. 2“ with fixed spaces inside „чл. 5“ and „ал. 2“: a long name wraps between them, never within. */
+export const joined = (s: string): string => s.replace(KIND, "$1\u00a0");

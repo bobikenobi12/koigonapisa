@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { formatDate } from "@/lib/format";
 import { axisYears, place } from "@/lib/ui/strip";
 import { useTranslations } from "next-intl";
@@ -49,7 +49,7 @@ export function InForceStrip({ rows, from, to, mark }: { rows: StripRow[]; from:
       ))}
       <div className="k-strip__axis">
         {years.map((y) => <span key={y.year} style={{ left: `${y.at}%` }} aria-hidden="true">{y.year}</span>)}
-        {mark ? <b style={at > 50 ? { right: `${100 - at}%` } : { left: `${at}%` }}>{mark.label}</b> : null}
+        {mark ? <div className="k-strip__day" style={{ "--at": `${at}%` } as CSSProperties}><i /><b>{mark.label}</b></div> : null}
       </div>
     </div>
   );

@@ -7,7 +7,8 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type MouseEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
-import { DateInput, Field, FieldError, SearchInput } from "@/components/ui/field";
+import { DateField } from "@/components/ui/date-field";
+import { FieldError, SearchInput } from "@/components/ui/field";
 import { ChipLink } from "@/components/ui/navigation";
 import { Notice } from "@/components/ui/notice";
 import { Busy, SkeletonBlock } from "@/components/ui/states";
@@ -51,6 +52,8 @@ export function CheckBox({ lang, demo, asOf, initialQuery = "", initialDate = ""
   const say = useAnswerText(lang);
   const [query, setQuery] = useState(initialQuery);
   const [date, setDate] = useState(initialDate);
+  /** The field holds something that is not a day yet: nothing is asked until it is one. */
+  const [halfDay, setHalfDay] = useState(false);
   const [result, setResult] = useState<CheckResult | undefined>(initialResult?.type === "empty" ? undefined : initialResult);
   const [isDocument, setDocument] = useState(false);
   const [missing, setMissing] = useState(false);
@@ -116,9 +119,10 @@ export function CheckBox({ lang, demo, asOf, initialQuery = "", initialDate = ""
     latest.current = run;
   });
   useEffect(() => {
+    if (halfDay) return;
     const id = window.setTimeout(() => latest.current(query, date, false), TYPING_MS);
     return () => window.clearTimeout(id);
-  }, [query, date]);
+  }, [query, date, halfDay]);
 
   function change(value: string) {
     setQuery(value);
@@ -159,6 +163,7 @@ export function CheckBox({ lang, demo, asOf, initialQuery = "", initialDate = ""
     const d = p.get("den") ?? "";
     setQuery(q);
     setDate(d);
+    setHalfDay(false);
     setDocument(false);
     setMissing(false);
     run(q, d, true);
@@ -170,8 +175,7 @@ export function CheckBox({ lang, demo, asOf, initialQuery = "", initialDate = ""
 
   return (
     <div onClickCapture={follow}>
-      {/* noValidate: a day outside the data gets our answer, not the browser's */}
-      <form action={localePath(lang, "/proveri")} method="get" onSubmit={submit} noValidate role="search" aria-label={t("pageTitle")} className="max-w-[48rem]">
+      <form action={localePath(lang, "/proveri")} method="get" onSubmit={submit} role="search" aria-label={t("pageTitle")} className="max-w-[48rem]">
         <SearchInput
           ref={field}
           big
@@ -187,9 +191,19 @@ export function CheckBox({ lang, demo, asOf, initialQuery = "", initialDate = ""
         />
         {missing ? <FieldError id="check-missing">{t("required")}</FieldError> : null}
         <div className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-4">
-          <Field label={t("dateLabel")} hint={isIsoDate(date) ? t("dateSet", { date: formatDate(date, lang) }) : t("dateHint", { date: formatDate(asOf, lang) })} error={wrongDay ? t("badDate") : undefined} className="w-[17rem] max-w-full">
-            {(ids) => <DateInput {...ids} name="den" value={date} max={asOf} onChange={(e) => setDate(e.target.value)} />}
-          </Field>
+          <DateField
+            label={t("dateLabel")}
+            hint={isIsoDate(date) ? t("dateSet", { date: formatDate(date, lang) }) : t("dateHint", { date: formatDate(asOf, lang) })}
+            error={wrongDay && !halfDay ? t("badDate") : undefined}
+            name="den"
+            day={date}
+            max={asOf}
+            onDay={(d) => {
+              setHalfDay(d === undefined);
+              if (d !== undefined) setDate(d);
+            }}
+            className="w-[17rem] max-w-full"
+          />
           <Button type="submit" variant="primary" state={pending && !failure ? "pending" : "idle"} stateLabel={slow ? t("slow") : t("checking")} className="min-w-[11rem] max-sm:w-full sm:mt-[1.75rem]">
             {t("submit")}
           </Button>

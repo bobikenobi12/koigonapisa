@@ -3,6 +3,7 @@
 
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
 import { findTerms, getTerm, plainName } from "@/lib/glossary";
 import { Popover } from "./popover";
 
@@ -16,15 +17,18 @@ export function GlossaryTerm({ id, children }: { id: string; children?: ReactNod
   const term = getTerm(id);
   if (!term) return <>{children}</>;
   const name = plainName(term);
+  // a basis nobody could check against an open source is not cited (lib/glossary: `checked`)
+  const basis = (term.basis ?? []).filter((b) => b.checked !== false);
   return (
     <Popover trigger={children ?? name} title={name.charAt(0).toLocaleUpperCase("bg") + name.slice(1)}>
       <span className="block">{term.short}</span>
-      {term.legal || term.basis?.length ? (
+      {term.legal || basis.length ? (
         <span className="k-pop__more">
           {term.legal ? <span className="block">{term.legal}</span> : null}
-          {term.basis?.length ? <span className="block">{t("basis", { basis: term.basis.map((b) => b.cite).join("; ") })}</span> : null}
+          {basis.length ? <span className="block">{t("basis", { basis: basis.map((b) => b.cite).join("; ") })}</span> : null}
         </span>
       ) : null}
+      <Link href={`/rechnik#${term.id}`} prefetch={false} className="k-link k-link--action mt-2 inline-block">{t("more")}</Link>
     </Popover>
   );
 }

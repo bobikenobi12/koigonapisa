@@ -9,6 +9,7 @@ import { isLocaleImage } from "./lib/locale-image";
 import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
+import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
 import { routing } from "./i18n/routing";
 
@@ -48,6 +49,13 @@ function route(request: NextRequest): NextResponse {
   if (lower !== null) {
     const url = request.nextUrl.clone();
     url.pathname = lower;
+    return NextResponse.redirect(url, 308);
+  }
+  // a day written as „12.05.2020“ (a date field without JavaScript) has one address: ГГГГ-ММ-ДД
+  const days = isoDays(request.nextUrl.searchParams);
+  if (days !== null) {
+    const url = request.nextUrl.clone();
+    url.search = days.toString();
     return NextResponse.redirect(url, 308);
   }
   const moved = removedPageRedirect(request.nextUrl.pathname, request.nextUrl.searchParams);

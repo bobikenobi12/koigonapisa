@@ -9,6 +9,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/states";
 import { matches } from "@/lib/glossary/search";
+import { fragment } from "@/lib/ui/fragment";
 
 /**
  * The search on /rechnik. The words are already on the page (server-rendered, `data-term`): typing
@@ -45,12 +46,7 @@ export function GlossarySearch({ chips, children }: { chips: ReactNode; children
   // a link to a word that the search has hidden shows it again
   useEffect(() => {
     const show = () => {
-      let id = "";
-      try {
-        id = decodeURIComponent(window.location.hash.slice(1));
-      } catch {
-        return;
-      }
+      const id = fragment();
       const el = id ? document.getElementById(id) : null;
       if (!el || !list.current?.contains(el)) return;
       search("");

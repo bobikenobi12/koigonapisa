@@ -7,7 +7,6 @@ import release from "../../../../../data/export.json";
 import { JsonLd } from "@/components/marks";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Copyable } from "@/components/reading/api-example";
-import { FileLink } from "@/components/reading/file-link";
 import { Numbers } from "@/components/reading/numbers";
 import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -68,7 +67,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
     ["GET", `/api/v1/digest?committee=${committee}`, t("ep.digest")],
   ];
   const address = (method: string, path: string) =>
-    method === "GET" && !path.includes("{") ? <FileLink mono href={exampleHref(path)}>{path}</FileLink> : <span className="font-mono text-code [overflow-wrap:anywhere]">{path}</span>;
+    method === "GET" && !path.includes("{") ? <TextLink mono href={exampleHref(path)}>{path}</TextLink> : <span className="font-mono text-code [overflow-wrap:anywhere]">{path}</span>;
 
   const cite = f
     ? t("citeLine", {
@@ -107,16 +106,16 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
           caption={t("files")}
           columns={[{ key: "file", label: t("file") }, { key: "what", label: t("what") }, { key: "size", label: t("size"), num: true }]}
           rows={[
-            { key: "all", cells: [<FileLink key="a" href={release.url}>{t("all")}</FileLink>, t("allText", { date: formatDate(release.asOf, "bg") }), t("mb", { size: num(Math.round(release.bytes / 1e6)) })] },
+            { key: "all", cells: [<TextLink key="a" href={release.url}>{t("all")}</TextLink>, t("allText", { date: formatDate(release.asOf, "bg") }), t("mb", { size: num(Math.round(release.bytes / 1e6)) })] },
             { key: "releases", cells: [<TextLink key="a" href={`${REPO_URL}/releases/latest`}>{t("releases")}</TextLink>, t("releasesText"), ""] },
-            { key: "index", cells: [<FileLink key="a" href="/api/v1/index.json">index.json</FileLink>, t("index"), ""] },
-            { key: "graph", cells: [<FileLink key="a" href="/api/v1/graph.json">graph.json</FileLink>, t("graph"), ""] },
-            { key: "schema", cells: [<FileLink key="a" href="/api/v1/schema.json">schema.json</FileLink>, t("schema"), ""] },
+            { key: "index", cells: [<TextLink key="a" href="/api/v1/index.json">index.json</TextLink>, t("index"), ""] },
+            { key: "graph", cells: [<TextLink key="a" href="/api/v1/graph.json">graph.json</TextLink>, t("graph"), ""] },
+            { key: "schema", cells: [<TextLink key="a" href="/api/v1/schema.json">schema.json</TextLink>, t("schema"), ""] },
           ]}
         />
       </Section>
 
-      <Section id="api" title={t("api")} action={<FileLink href="/api/openapi.json">{t("openapi")}</FileLink>}>
+      <Section id="api" title={t("api")} action={<TextLink href="/api/openapi.json">{t("openapi")}</TextLink>}>
         <p className="mb-3 max-w-[46em] text-ink-2">{t("apiText")}</p>
         <Table
           caption={t("endpoints")}
@@ -155,10 +154,10 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
         <Rows tight>
           <li>
             <p className="font-semibold">{ta("md")}</p>
-            <p className="text-ink-2">{ta("mdText")} <FileLink href={`/akt/${act}.md`}>/akt/{act}.md</FileLink></p>
+            <p className="text-ink-2">{ta("mdText")} <TextLink href={`/akt/${act}.md`}>/akt/{act}.md</TextLink></p>
           </li>
-          <li><p><FileLink href="/llms.txt">llms.txt</FileLink> <span className="text-ink-2">{ta("llms")}</span></p></li>
-          <li><p><FileLink href="/llms-full.txt">llms-full.txt</FileLink> <span className="text-ink-2">{ta("llmsFull")}</span></p></li>
+          <li><p><TextLink href="/llms.txt">llms.txt</TextLink> <span className="text-ink-2">{ta("llms")}</span></p></li>
+          <li><p><TextLink href="/llms-full.txt">llms-full.txt</TextLink> <span className="text-ink-2">{ta("llmsFull")}</span></p></li>
           <li className="text-ink-2">{ta("jsonld")}</li>
         </Rows>
       </Section>
