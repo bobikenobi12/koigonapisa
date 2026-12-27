@@ -669,5 +669,67 @@
   ],
   "title": "Законът за рибарството и аквакултурите",
   "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-041-15.txt)"
+ },
+ "1991-077-zmsma.txt": {
+  "issue": "бр. 77/1991",
+  "idFileAtt": 278970,
+  "sha256": "9b172eebe36eb09bfc8c78fe7b97ec9b066393caa5d1116f5915a46b27adca01",
+  "pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "title": "Законът за местното самоуправление и местната администрация",
+  "from": "the cut its OCR gave (dvpdf/auto/1991-077-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1991-050-zpgrrl.txt": {
+  "issue": "бр. 50/1991",
+  "idFileAtt": 266353,
+  "sha256": "666ab1a1b44ec79a7229099f4bda13ccc80fa9a27f0eabf836fee269dd2450af",
+  "pages": [
+   6,
+   7
+  ],
+  "title": "Законът за политическа и гражданска реабилитация на репресирани лица",
+  "from": "the cut its OCR gave (dvpdf/auto/1991-050-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1991-085-zban.txt": {
+  "issue": "бр. 85/1991",
+  "idFileAtt": 284644,
+  "sha256": "bd585b03d9cd351ab87f518d3b4f703e45364f23361ea00be916f5589c495ea8",
+  "pages": [
+   1,
+   2
+  ],
+  "title": "Законът за Българската академия на науките",
+  "from": "the cut its OCR gave (dvpdf/auto/1991-085-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1992-015-zvsoni.txt": {
+  "issue": "бр. 15/1992",
+  "idFileAtt": 242673,
+  "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
+  "pages": [
+   1,
+   2
+  ],
+  "title": "Законът за възстановяване собствеността върху одържавени недвижими имоти",
+  "from": "the cut its OCR gave (dvpdf/auto/1992-015-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+ },
+ "1991-082-zupg.txt": {
+  "issue": "бр. 82/1991",
+  "idFileAtt": 283435,
+  "sha256": "f561194ea2ecf59d05f57eb09a459bf6043630831c41262fc4df13853e208179",
+  "pages": [
+   2,
+   3,
+   4
+  ],
+  "title": "Законът за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
+  "from": "the cut its OCR gave (dvpdf/auto/1991-082-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
  }
 }
