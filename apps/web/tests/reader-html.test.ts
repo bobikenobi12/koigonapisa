@@ -146,7 +146,11 @@ describe("reader html", () => {
         expect(at.structure || zoneOf(at.unit) !== zoneOf(prev.unit) || at.unit.path.at(-1)!.t === "art" || at.unit.path.at(-1)!.t === "sec", at.unit.slug).toBe(true);
       }
       if (shown.length <= PAGE_UNITS * 1.5) expect(pages).toHaveLength(1);
-      else for (const p of pages) expect(p.end - p.start, `${p.first}`).toBeLessThan(PAGE_UNITS * 3);
+      // only an article longer than a page makes a longer one: past the limit no other article starts
+      else for (const p of pages) {
+        const late = shown.slice(p.start + PAGE_UNITS * 1.5, p.end).filter((x) => /^(?:chl-[^/]+|(?:dr|pr|zr|pzr|pdr|dzr)\/par-[^/]+)$/.test(x.unit.slug));
+        if (shown.length - p.end > PAGE_UNITS / 3) expect(late.map((x) => x.unit.slug), p.first).toEqual([]);
+      }
     });
   }
 

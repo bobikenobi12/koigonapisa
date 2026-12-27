@@ -23,7 +23,7 @@ concurrency:
   group: lighthouse-${{ github.ref }}
   cancel-in-progress: true
 env:
-  PAGES: "/ /akt/zsv /akt/zpfi /nahodka/zsv-chl-201-al-2--r1 /akt/zsv/chl-201 /aktove /danni"
+  PAGES: "/ /akt/zpfi /akt/zsv /nahodka/zsv-chl-201-al-2--r1 /akt/zsv/chl-201 /aktove /danni"
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
