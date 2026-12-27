@@ -141,11 +141,16 @@ export function changesBetween(act: Act, from: string, to: string): RangeChange[
   return out;
 }
 
-/** The two days to compare, oldest first; defaults to the year before the data's date. */
-export function rangeOf(ot: string | undefined, to: string | undefined, asOf: string): [string, string] {
-  const end = isIsoDate(to) ? to : asOf;
+/**
+ * The two days to compare, oldest first; defaults to the year before the data's date. Both are
+ * kept within the days we know the act on (`knownFrom` to `asOf`): outside them every provision
+ * would read as new, or as unchanged.
+ */
+export function rangeOf(ot: string | undefined, to: string | undefined, asOf: string, knownFrom?: string): [string, string] {
+  const known = (d: string) => (d > asOf ? asOf : knownFrom && d < knownFrom ? knownFrom : d);
+  const end = isIsoDate(to) ? known(to) : asOf;
   // 29 February has no day a year before; take the 28th.
   const yearBefore = `${Number(end.slice(0, 4)) - 1}${end.slice(4).replace(/^-02-29$/, "-02-28")}`;
-  const start = isIsoDate(ot) ? ot : yearBefore;
+  const start = known(isIsoDate(ot) ? ot : yearBefore);
   return start <= end ? [start, end] : [end, start];
 }

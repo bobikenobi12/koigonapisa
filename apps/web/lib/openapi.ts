@@ -110,10 +110,10 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "checkCitation",
           summary: "Check one citation on one day („Провери препратка“)",
           description:
-            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', never a verdict. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
+            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' and a day after the data's (`asOf`) 'after-data', never a verdict. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
           parameters: [
             { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 300 }, example: "чл. 45, ал. 2 от ЗЗД" },
-            { name: "date", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Default: today in Sofia" },
+            { name: "date", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Default: today in Sofia, or the data's day (`asOf`) when today is after it" },
           ],
           responses: {
             "200": json(
@@ -126,7 +126,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                     type: "object",
                     required: ["type"],
                     properties: {
-                      type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "verdict"] },
+                      type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "after-data", "verdict"] },
                       verdict: { enum: ["ok", "act-repealed", "dangling", "repealed", "ks-voided", "pending", "absent", "ambiguous"] },
                       tier: schema("Tier"),
                     },

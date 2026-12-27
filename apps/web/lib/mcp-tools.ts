@@ -8,6 +8,7 @@
 
 import type { Act, Finding, Unit } from "@murtvi/schema";
 import { fullAct, type CheckDataset } from "./legal/check";
+import { dayGap, type DayGap } from "./legal/day-scope";
 import { parseCitation, type ActName } from "./legal/citation";
 import { checkDecree, checkReading, readDecree } from "./legal/decree";
 import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
@@ -90,6 +91,21 @@ function day(ds: Dataset, date?: string): string {
   return date && isIsoDate(date) ? date : ds.index.asOf;
 }
 
+/** Why nothing is said about an act on `d`; undefined when the day can be judged. */
+function gapOn(ds: Dataset, act: Act, d: string): { status: "unknown"; reason: DayGap["kind"]; nearestKnownDay: string; note: string } | undefined {
+  const k = dayGap(d, { asOf: ds.index.asOf, knownFrom: ds.knownFrom?.(act.summary.slug) });
+  if (!k) return undefined;
+  const why =
+    k.kind === "after-data"
+      ? `The data ends on ${k.nearest}; later State Gazette issues are not in it.`
+      : `The text of ${act.summary.short} is known only from ${k.nearest}.`;
+  return { status: "unknown", reason: k.kind, nearestKnownDay: k.nearest, note: `${why} Nothing is claimed about ${d}, neither that references work nor that they do not.` };
+}
+
+/** On an earlier day the list is today's findings wound back: say so, so an empty one is not read as clean. */
+const pastNote = (ds: Dataset, d: string) =>
+  d < ds.index.asOf ? { findingsNote: `Findings are judged on ${ds.index.asOf} and wound back to ${d}. Problems already fixed before ${ds.index.asOf} are not listed, so an empty list does not mean there were none.` } : {};
+
 function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
   const v = versionAt(unit, d);
   const refs = act.references.filter((r) => r.src.slug === unit.slug && referenceLiveAt(r, d));
@@ -108,6 +124,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind })),
     findings: findings.map((f) => presentFinding(f)),
     findingsCitingThis: citedBy.map((f) => presentFinding(f)),
+    ...pastNote(ds, d),
     url: unitUrl("bg", act.summary.slug, unit.slug),
   };
 }
@@ -162,12 +179,15 @@ export function toolGetAct(ds: Dataset, slug: string, date?: string) {
   const act = actOf(ds, slug);
   if (!act) return envelope(ds, { error: `Unknown act '${slug}'.`, acts: ds.acts.map((a) => a.summary.slug) });
   const d = day(ds, date);
+  const gap = gapOn(ds, act, d);
+  if (gap) return envelope(ds, { summary: act.summary, date: d, timeline: act.timeline, ...gap, url: unitUrl("bg", slug, "") });
   return envelope(ds, {
     summary: act.summary,
     date: d,
     timeline: act.timeline,
     provisions: act.units.map((u) => ({ slug: u.slug, label: u.label, heading: u.heading, status: versionAt(u, d)?.status ?? "absent" })),
     findings: act.findings.filter((f) => isActive(ds, f, d)).map((f) => presentFinding(f)),
+    ...pastNote(ds, d),
     url: unitUrl("bg", slug, ""),
   });
 }
@@ -179,7 +199,10 @@ export function toolGetProvision(ds: Dataset, actSlug: string, path: string, dat
   if (!segs) return envelope(ds, { error: `Cannot read path '${path}'. Use a slug like 'chl-5/al-1' or a citation like 'чл. 5, ал. 1'.` });
   const hit = deepestUnit(act, segs);
   if (!hit) return envelope(ds, { error: `${act.summary.short} has no provision ${pathSlug(segs)}.` });
-  return envelope(ds, { exact: hit.exact, ...presentUnit(ds, act, hit.unit, day(ds, date)) });
+  const d = day(ds, date);
+  const gap = gapOn(ds, act, d);
+  if (gap) return envelope(ds, { exact: hit.exact, act: act.summary.slug, actShort: act.summary.short, provision: hit.unit.label, slug: hit.unit.slug, date: d, ...gap, text: null, url: unitUrl("bg", act.summary.slug, hit.unit.slug) });
+  return envelope(ds, { exact: hit.exact, ...presentUnit(ds, act, hit.unit, d) });
 }
 
 export function toolResolveCitation(ds: Dataset, text: string, date?: string) {
@@ -198,6 +221,8 @@ export function toolResolveCitation(ds: Dataset, text: string, date?: string) {
       reason: `${act.summary.short} has never contained ${pathSlug(parsed.path)} in this dataset (a dangling reference).`,
     });
   }
+  const gap = gapOn(ds, act, d);
+  if (gap) return envelope(ds, { ...base, resolved: false, leadsTo: "unknown", provision: hit.unit.label, ...gap });
   const p = presentUnit(ds, act, hit.unit, d);
   const leadsTo = p.status === "live" ? "a provision in force" : `a provision that is ${p.status} on ${d}`;
   const note = hit.exact ? undefined : `The dataset does not model ${pathSlug(parsed.path)} as its own unit; this is the enclosing provision.`;
@@ -217,7 +242,12 @@ export interface FindingFilters {
 
 export function toolListFindings(ds: Dataset, filters: FindingFilters = {}) {
   const d = filters.date ? day(ds, filters.date) : undefined;
+  if (d && d > ds.index.asOf) return envelope(ds, { error: `The data ends on ${ds.index.asOf}; findings on ${d} are not known.`, asOf: ds.index.asOf });
   const all = ds.acts
+    .filter((a) => {
+      const from = d && ds.knownFrom?.(a.summary.slug);
+      return !from || d >= from;
+    })
     .filter((a) => filters.curated === undefined || ((a.summary.curation ?? "curated") === "curated") === filters.curated)
     .flatMap((a) => a.findings)
     .filter((f) => !filters.act || f.act === filters.act || f.tgt.act === filters.act)
@@ -226,7 +256,7 @@ export function toolListFindings(ds: Dataset, filters: FindingFilters = {}) {
     .filter((f) => !d || isActive(ds, f, d));
   const offset = filters.offset ?? 0;
   const limit = filters.limit ?? 50;
-  return envelope(ds, { date: d ?? ds.index.asOf, total: all.length, offset, limit, findings: all.slice(offset, offset + limit).map((f) => presentFinding(f)) });
+  return envelope(ds, { date: d ?? ds.index.asOf, total: all.length, offset, limit, findings: all.slice(offset, offset + limit).map((f) => presentFinding(f)), ...(d ? pastNote(ds, d) : {}) });
 }
 
 export function toolGetFinding(ds: Dataset, id: string) {
@@ -267,6 +297,7 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
       };
     }
     if (res.type === "before-seed") return { citation: res.label, flag: "unchecked" as const, knownFrom: res.knownFrom, ...(res.reason ? { reason: res.reason } : {}) };
+    if (res.type === "after-data") return { citation: res.label, flag: "unchecked" as const, reason: "after-data" as const, asOf: res.asOf };
     const flag: CitationFlag = res.type === "uncovered" ? "uncovered" : res.type === "ambiguous" ? "ambiguous" : "no-act";
     return { citation: l.citation.raw, flag, ...(l.citation.actText ? { act: l.citation.actText } : {}) };
   });
@@ -275,6 +306,6 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
     citations,
     problems: citations.filter((c) => c.flag !== "ok" && c.flag !== "uncovered" && c.flag !== "unchecked").length,
     ...(r.unread.length ? { unread: r.unread.map((u) => u.raw) } : {}),
-    note: "'invented': no version of the act ever had this provision. 'uncovered': the act is outside the corpus, so nothing is claimed. 'unchecked': the act is covered only from `knownFrom` (built from an official consolidated text), so nothing is claimed before that day; with reason 'unknown-unit', the act's earliest text is not available and no amendment names the provision, so nothing is claimed about it. Only existence and force on the date are checked, not whether the provision says what the text claims.",
+    note: "'invented': no version of the act ever had this provision. 'uncovered': the act is outside the corpus, so nothing is claimed. 'unchecked': the act is covered only from `knownFrom` (built from an official consolidated text), so nothing is claimed before that day; with reason 'unknown-unit', the act's earliest text is not available and no amendment names the provision, so nothing is claimed about it; with reason 'after-data', the day is after the data's. Only existence and force on the date are checked, not whether the provision says what the text claims.",
   });
 }

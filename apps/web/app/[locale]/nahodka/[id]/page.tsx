@@ -17,7 +17,7 @@ import { Scrubber } from "@/components/scrubber";
 import { Link } from "@/i18n/navigation";
 import { timingText } from "@/lib/buckets";
 import { prerenderedFindings } from "@/lib/render-budget";
-import { findReference, getAct, getAllFindings, getFinding, getIndex } from "@/lib/data";
+import { findReference, getAct, getAllFindings, getFinding, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
 import { findingMarkdown, findingUrl } from "@/lib/markdown";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
@@ -143,7 +143,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
         </div>
 
         <ProblemCompare view={view} lang={lang} actShort={short} />
-        <FindingDayNote finding={f} reference={ref} target={target} lang={lang} />
+        <FindingDayNote finding={f} reference={ref} target={target} knownFrom={knownFrom(f.act)} lang={lang} />
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Link href={primary.href} className="ui-btn ui-btn--primary ui-btn--lg">{primary.label}</Link>

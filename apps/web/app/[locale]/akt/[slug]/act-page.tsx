@@ -6,14 +6,16 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActFindings, ActTree, TimelineStrip } from "@/components/act-server";
 import { DayLink, DayScope } from "@/components/day";
+import { DayGapNotice } from "@/components/day-gap";
 import { DayPicker } from "@/components/day-picker";
 import { Container, JsonLd, TierMark } from "@/components/marks";
 import { Link } from "@/i18n/navigation";
 import { DELIBERATE_RULE, actHeadline } from "@/lib/buckets";
-import { getAct, getConsolidation, getIndex } from "@/lib/data";
+import { getAct, getConsolidation, getIndex, knownFrom } from "@/lib/data";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
+import { dayGap, firstDay } from "@/lib/legal/day-scope";
 import type { Lang } from "@/lib/trust";
 import { effectiveDays, slimAct } from "@/lib/slim";
 import { actTitle, stopsForAct, targetsFor } from "@/lib/view";
@@ -55,6 +57,7 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
   const tr = await getTranslations("review");
   const index = getIndex();
   const day = chosen ?? index.asOf;
+  const gap = dayGap(day, { asOf: index.asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
   const s = act.summary;
   const h = s.health;
   const k = s.kernel;
@@ -68,9 +71,9 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
   const jsonLd = [legislationLd(act, { kindLabel: tkind(s.kind), demo: index.demo }), breadcrumbLd([ACTS_CRUMB, [s.short, `/akt/${slug}`]])];
 
   const sections = [
-    { id: "findings", label: t("findings"), count: head.defects + head.signals },
-    { id: "structure", label: t("structure") },
-    ...(deliberate.length ? [{ id: "deliberate", label: t("deliberateShort"), count: deliberate.length }] : []),
+    // the summary's numbers are the data's day's: no count beside another day's list
+    ...(gap ? [] : [{ id: "findings", label: t("findings"), ...(day === index.asOf && !s.partial ? { count: head.defects + head.signals } : {}) }, { id: "structure", label: t("structure") }]),
+    ...(deliberate.length && !gap ? [{ id: "deliberate", label: t("deliberateShort"), count: deliberate.length }] : []),
     ...(act.timeline.length ? [{ id: "timeline", label: t("timeline"), count: act.timeline.length }] : []),
   ];
 
@@ -114,6 +117,7 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
               <dt className="t-label text-text-secondary">{t("referencesLabel")}</dt>
             </div>
           </dl>
+          {day !== index.asOf ? <p className="mt-1 t-label text-text-secondary">{t("numbersAsOf", { asOf: formatDate(index.asOf, lang) })}</p> : null}
           {k ? (
             <details className="group mt-1 t-label text-text-secondary" data-kernel-checked={k.checked}>
               <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 hover:text-text-primary [&::-webkit-details-marker]:hidden">
@@ -150,18 +154,26 @@ export async function ActPage({ locale, slug, day: chosen }: { locale: string; s
           </div>
         </div>
 
-        <div className="mt-6 max-w-4xl">
-          <ActFindings act={slim} targets={targets} lang={lang} day={day} asOf={index.asOf} />
-        </div>
-
-        <section id="structure" aria-labelledby="structure-h" className="mt-10 max-w-4xl scroll-mt-24">
-          <h2 id="structure-h" className="t-heading">{t("structure")}</h2>
-          <div className="mt-2">
-            <ActTree act={slim} targets={targets} day={day} asOf={index.asOf} />
+        {gap ? (
+          <div className="mt-6">
+            <DayGapNotice gap={gap} day={day} asOf={index.asOf} act={s.short} href={`/akt/${slug}`} lang={lang} />
           </div>
-        </section>
+        ) : (
+          <>
+            <div className="mt-6 max-w-4xl">
+              <ActFindings act={slim} targets={targets} lang={lang} day={day} asOf={index.asOf} />
+            </div>
 
-        {deliberate.length ? (
+            <section id="structure" aria-labelledby="structure-h" className="mt-10 max-w-4xl scroll-mt-24">
+              <h2 id="structure-h" className="t-heading">{t("structure")}</h2>
+              <div className="mt-2">
+                <ActTree act={slim} targets={targets} day={day} asOf={index.asOf} />
+              </div>
+            </section>
+          </>
+        )}
+
+        {deliberate.length && !gap ? (
           <section id="deliberate" aria-labelledby="deliberate-h" className="mt-10 max-w-4xl scroll-mt-24">
             <details>
               <summary className="cursor-pointer">

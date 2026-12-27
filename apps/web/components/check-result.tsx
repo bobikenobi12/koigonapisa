@@ -103,6 +103,19 @@ export function CheckResultView({ result, lang, demo }: { result: CheckResult; l
     );
   }
 
+  if (result.type === "after-data") {
+    return (
+      <Notice title={t("afterData")}>
+        <p className="mt-1 font-mono text-[12px] text-text-tertiary">{result.label}</p>
+        <p className="mt-3 text-[14px] text-text-secondary">{t("afterDataDetail", { asOf: formatDate(result.asOf, lang), date: formatDate(result.date, lang) })}</p>
+        <p className="mt-3 text-[14px]">
+          <Link href={result.href} className="mc-link">{t("beforeSeedLink", { from: formatDate(result.asOf, lang) })}</Link>
+        </p>
+        {demoNote}
+      </Notice>
+    );
+  }
+
   const r = result;
   const ok = r.verdict === "ok";
   const tb = checkTrustBoundary(r, lang);
@@ -166,7 +179,6 @@ export function CheckResultView({ result, lang, demo }: { result: CheckResult; l
         ) : null}
       </div>
       {r.zoneAssumed ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("zoneAssumed", { zone: ZONE_LABEL[r.zoneAssumed] })}</p> : null}
-      {r.date > r.asOf ? <p className="mt-3 text-[12.5px] text-text-tertiary">{t("afterAsOf", { date: formatDate(r.asOf, lang) })}</p> : null}
       {demoNote}
     </article>
   );

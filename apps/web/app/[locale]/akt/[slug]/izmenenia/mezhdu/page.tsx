@@ -7,7 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/marks";
 import { WordDiff } from "@/components/word-diff";
 import { Link } from "@/i18n/navigation";
-import { getAct, getIndex } from "@/lib/data";
+import { getAct, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv, localePath } from "@/lib/format";
 import { changesBetween, issueKey, rangeOf } from "@/lib/legal/changes";
 import type { Lang } from "@/lib/trust";
@@ -42,7 +42,7 @@ export default async function ChangesBetween({ params, searchParams }: { params:
   const lang = locale as Lang;
   const t = await getTranslations("changes");
   const q = await searchParams;
-  const [from, to] = rangeOf(one(q.ot), one(q.do), getIndex().asOf);
+  const [from, to] = rangeOf(one(q.ot), one(q.do), getIndex().asOf, knownFrom(slug));
   const changes = changesBetween(act, from, to);
   return (
     <Container className="pt-4 pb-16 md:pt-6">

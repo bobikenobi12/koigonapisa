@@ -177,11 +177,13 @@ function LinkRow({ link, lang }: { link: DecreeLink; lang: Lang }) {
           ? r.reason === "unknown-unit"
             ? t("unknownUnit")
             : t("beforeSeed", { from: formatDate(r.knownFrom, lang) })
-          : r.type === "no-act"
-            ? t("noAct")
-            : r.type === "ambiguous"
-              ? t("ambiguous")
-              : "";
+          : r.type === "after-data"
+            ? t("afterData", { asOf: formatDate(r.asOf, lang) })
+            : r.type === "no-act"
+              ? t("noAct")
+              : r.type === "ambiguous"
+                ? t("ambiguous")
+                : "";
     return (
       <li className="py-4" data-verdict={r.type}>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

@@ -108,6 +108,15 @@ const check = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=2024-01-01
 ok(check.json?.result?.type === "verdict" && check.json?.result?.tier && check.json?.trustBoundary?.bg, "/api/v1/check: a verdict with tier and trust boundary", check.text);
 const badDate = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=bad`);
 ok(badDate.json?.result?.type === "bad-date", "/api/v1/check: bad-date", badDate.text);
+const future = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=2099-01-01`);
+ok(future.json?.result?.type === "after-data" && future.json.result.asOf === index.json.asOf && !future.json.trustBoundary, "/api/v1/check: a day after the data's is after-data, not a verdict", future.text);
+const early = await get(`/api/v1/check?q=${q("чл. 45 ЗЗД")}&date=1960-01-01`);
+ok(early.json?.result?.type === "before-seed", "/api/v1/check: a day before the act's first known text is before-seed", early.text);
+// a day we cannot judge never reads as a clean one
+for (const [p, gap] of [["/akt/zzd?den=1960-01-01", "before-coverage"], ["/akt/zdvp?den=2099-01-01", "after-data"], ["/akt/zdvp?den=1960-01-01", "before-act"], ["/akt/zzd/chl-45?den=1960-01-01", "before-coverage"], ["/akt/zzd/chl-45?den=2099-01-01", "after-data"], ["/akt/zzd/tekst?den=1960-01-01", "before-coverage"], ["/akt/zzd/tekst?den=2099-01-01", "after-data"]]) {
+  const r = await get(p);
+  ok(r.status === 200 && r.text.includes(`data-day-gap="${gap}"`) && !/Не открихме проблем/.test(r.text.replace(/<script[\s\S]*?<\/script>/g, "")), `${p}: says the day is not known (${gap})`, r.status);
+}
 const decreeText = "На 01.03.2023 г. нарушил чл. 21, ал. 1 от ЗДвП, поради което на основание чл. 182, ал. 1 от ЗДвП";
 const decree = await get("/api/v1/check-decree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: decreeText }) });
 ok(decree.json?.result?.type === "decree" && decree.json.result.links?.length >= 2, "POST /api/v1/check-decree: every citation checked", decree.text);

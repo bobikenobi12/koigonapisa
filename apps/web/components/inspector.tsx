@@ -24,6 +24,8 @@ export interface InspectorProps {
   targets: Record<string, Pick<Unit, "versions">>;
   /** Page path of every cited unit we publish, keyed `act/slug`. */
   targetHref: Record<string, string>;
+  /** The act's references are not checked at all (its first text is not available). */
+  unchecked?: boolean;
 }
 
 const key = (r: { act: string; slug: string }) => `${r.act}/${r.slug}`;
@@ -317,7 +319,9 @@ export function Inspector(props: InspectorProps) {
         {active.length ? (
           active.map((f) => <FindingPanel key={f.id} f={f} lang={lang} />)
         ) : (
-          <p className="mc-panel p-5 text-[14px] text-text-secondary">{t("noActiveFinding")}</p>
+          <p className="mc-panel p-5 text-[14px] text-text-secondary">
+            {props.unchecked ? t("noFindingUnchecked") : day === asOf ? t("noActiveFinding") : t("noFindingPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}
+          </p>
         )}
         {inactive.length ? (
           <ul className="space-y-1 text-[13px] text-text-tertiary">

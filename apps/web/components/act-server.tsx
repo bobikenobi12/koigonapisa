@@ -184,9 +184,12 @@ export async function ActFindings({ act, targets, lang, day, asOf }: { act: Pick
         {t("findingsOnDay", { date: formatDate(day, lang) })}
       </h2>
       {active.length === 0 ? (
-        <p className="mt-3 text-[14px] text-text-secondary">{t("noFindings")}</p>
+        <p className="mt-3 text-[14px] text-text-secondary">
+          {act.summary.partial ? t("noFindingsPartial") : day === asOf ? t("noFindings") : t("noFindingsPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}
+        </p>
       ) : (
         <>
+          {day !== asOf ? <p className="mt-1 t-label text-text-secondary">{t("findingsPast", { date: formatDate(day, lang), asOf: formatDate(asOf, lang) })}</p> : null}
           <ul className="mt-3 divide-y divide-border border-y border-border">
             {first.map((g) => (
               <Row key={g.key} g={g} />

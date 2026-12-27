@@ -26,6 +26,7 @@ export type ReportOutcome =
   | { type: "uncovered" }
   | { type: "before-seed"; knownFrom: string }
   | { type: "unknown-unit" }
+  | { type: "after-data"; asOf: string }
   | { type: "no-act" }
   | { type: "ambiguous" };
 
@@ -94,9 +95,11 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
         ? r.reason === "unknown-unit"
           ? { type: "unknown-unit" }
           : { type: "before-seed", knownFrom: r.knownFrom }
-        : r.type === "uncovered" || r.type === "ambiguous"
-          ? { type: r.type }
-          : { type: "no-act" };
+        : r.type === "after-data"
+          ? { type: "after-data", asOf: r.asOf }
+          : r.type === "uncovered" || r.type === "ambiguous"
+            ? { type: r.type }
+            : { type: "no-act" };
     return { ...base, status: "unchecked", outcome, certified: false, later: [] };
   }
   const theorem = r.kernel?.agrees ? { id: r.kernel.theorem, lemma: r.kernel.lemma, lean: r.kernel.lean } : undefined;
@@ -163,6 +166,8 @@ export function outcomeLine(o: ReportOutcome, t: Words, tc: Words, lang: Lang): 
       return t("beforeSeed", { from: formatDate(o.knownFrom, lang) });
     case "unknown-unit":
       return t("unknownUnit");
+    case "after-data":
+      return t("afterData", { asOf: formatDate(o.asOf, lang) });
     case "no-act":
       return t("noAct");
     case "ambiguous":

@@ -6,15 +6,17 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CiteBox } from "@/components/cite-box";
 import { DayScope } from "@/components/day";
+import { DayGapNotice } from "@/components/day-gap";
 import { DayPicker } from "@/components/day-picker";
 import { Inspector } from "@/components/inspector";
 import { Container, JsonLd } from "@/components/marks";
 import { Link } from "@/i18n/navigation";
-import { getAct, getIndex } from "@/lib/data";
+import { getAct, getIndex, knownFrom } from "@/lib/data";
 import { readerHrefOf } from "@/lib/reader-html";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { ACTS_CRUMB, breadcrumbLd, legislationObjectLd } from "@/lib/jsonld";
+import { dayGap, firstDay } from "@/lib/legal/day-scope";
 import { versionAt } from "@/lib/legal/timeline";
 import { slugAlias } from "@/lib/slug-alias";
 import type { Lang } from "@/lib/trust";
@@ -57,6 +59,8 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
   if (!act || !unit) notFound();
   const lang = locale as Lang;
   const index = getIndex();
+  const on = day ?? index.asOf;
+  const gap = dayGap(on, { asOf: index.asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
   const tf = await getTranslations("finding");
   const tr = await getTranslations("review");
   const tread = await getTranslations("reader");
@@ -78,7 +82,7 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
   ];
 
   return (
-    <DayScope asOf={index.asOf} day={day ?? index.asOf}>
+    <DayScope asOf={index.asOf} day={on}>
       <JsonLd data={jsonLd} />
       <Container className="pt-4 pb-16 md:pt-6">
         <nav aria-label={tf("breadcrumb")} className="t-label text-text-secondary">
@@ -105,15 +109,20 @@ export async function ProvisionPage({ locale, slug, path, day }: { locale: strin
           <DayPicker stops={stops} lang={lang} />
         </div>
         <div className="mt-6">
-          <Inspector
-            lang={lang}
-            actSlug={slug}
-            units={units}
-            references={references}
-            findings={findings}
-            targets={targetsFor(findings)}
-            targetHref={targetHrefs(cited)}
-          />
+          {gap ? (
+            <DayGapNotice gap={gap} day={on} asOf={index.asOf} act={act.summary.short} href={`/akt/${slug}/${unitSlug}`} lang={lang} />
+          ) : (
+            <Inspector
+              lang={lang}
+              actSlug={slug}
+              units={units}
+              references={references}
+              findings={findings}
+              targets={targetsFor(findings)}
+              targetHref={targetHrefs(cited)}
+              unchecked={act.summary.partial}
+            />
+          )}
         </div>
         <div className="mt-10 max-w-3xl">
           <CiteBox
