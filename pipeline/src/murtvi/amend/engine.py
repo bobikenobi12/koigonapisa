@@ -4425,6 +4425,10 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
                     needle)  # fmt: skip
     if joined != needle:
         out.append((joined, op.new, "the thousands not set apart"))
+    # "думите „но не по-късно от една година …“" in "но не по късно от …" (ГПК чл. 305, т. 5,
+    # ДВ бр. 50/2008, § 10): the comparative without its hyphen in the text
+    if re.search(r"\bпо-[а-я]", needle):
+        out.append((re.sub(r"\bпо-(?=[а-я])", "по ", needle), op.new, "„по-“ without its hyphen"))
     # "след думите „за периода 2007 – 2013“ съюзът „и“ се заменя със запетая" in "за периода
     # 2007 – 2013 г. и по Оперативната …" (ДВ бр. 30/2026, § 10, ЗББР чл. 16, ал. 3): the „г.“
     # between the quoted words and the conjunction

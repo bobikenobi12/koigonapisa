@@ -8,6 +8,7 @@ from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.legal.paths import path_slug
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.structure import parse_structure
+from murtvi.refs.extract import _UNKNOWN_ACT_RE
 
 
 def _ops(text: str) -> list[tuple[str, list[str], bool]]:
@@ -142,3 +143,10 @@ def test_the_comma_before_words_with_a_quotation() -> None:
         "пред тях се заменят със „е длъжен“.",
     )
     assert got["chl-35"][1] == "Съхранителят е длъжен."
+
+
+def test_the_name_of_an_act_ends_before_the_verb() -> None:
+    # ЗПДСК ПЗР § 1, ал. 2 (ДВ бр. 48/1998)
+    text = "Закона за Държавната спестовна каса запазва действието си за срок 24 месеца"
+    m = _UNKNOWN_ACT_RE.match(text)
+    assert m is not None and m.group(0) == "Закона за Държавната спестовна каса"
