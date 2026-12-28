@@ -114,6 +114,8 @@ class Step:
     #: Units the instruction names beside others whose text has not the words, though the
     #: others have them: :func:`_missed_steps` gives them a failed step of their own
     missed: list[Path] = field(default_factory=list)
+    #: The op as the law gives it, when ``op`` is a part of it (:func:`_missed_steps`)
+    part_of: AmendOp | None = None
 
 
 @dataclass
@@ -5021,7 +5023,7 @@ def _missed_steps(
             if st.op.kind == "repeal"
             else f"text not found: „{words}“ (in {named})"
         )
-        bad = Step(op, st.source, False, reason=why)
+        bad = Step(op, st.source, False, reason=why, part_of=st.part_of or st.op)
         state.mark_partial(op, change, bad)
         out.append(bad)
     return out

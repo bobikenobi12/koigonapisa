@@ -444,7 +444,7 @@ def run(
                         f"in force {was} by the law, but its new number is taken until a "
                         f"later point of the same § frees it; applied with that point"
                     )
-            hist.steps += [(owner[id(s.op)], s) for s in done]
+            hist.steps += [(owner[id(s.part_of or s.op)], s) for s in done]
             i += contiguous
         snaps.append((date, _snapshot(base)))
         held.append((date, _held_snapshot(base)))

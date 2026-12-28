@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Classes found by reading 40 automatic acts by eye against ДВ (28.12.2026)."""
 
+from dataclasses import replace
+
 import pytest
 
 from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.amend.instructions import ops_for_act, split_instructions
-from murtvi.export.build import DvIssue, Source
+from murtvi.export.build import DvIssue, Source, consolidate_sources
 from murtvi.legal.paths import parse_slug, path_slug
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.structure import parse_structure
@@ -530,3 +532,20 @@ def test_an_article_replaced_by_a_text_numbered_without_its_word() -> None:
     )
     assert oks == [True]
     assert st.nodes["chl-1"].text == "Държавните такси се събират от съдилищата."
+
+
+def test_a_unit_without_the_words_through_the_whole_history() -> None:
+    # the failed step of a part of an op has its § in the history (scale run 52266895710)
+    def src(n: int, date: str) -> Source:
+        return Source(id=f"m{n}", title="Закон", short="З", dv=DvIssue(year=2020, number=n,
+                      date=date), url="", sha256="", id_mat=n)  # fmt: skip
+
+    c = consolidate_sources(
+        slug="zv", short="ЗВ", title="Закон за водите", kind="zakon",
+        base=(src(1, "2020-01-03"), ["ЗАКОН", "за водите", "Чл. 1. Реката е синя.",
+                                     "Чл. 2. Морето е голямо."]),
+        amendments=[(replace(src(20, "2020-03-06"), title="Закон за изменение на Закона за водите"),
+                     ["ЗАКОН", "за изменение на Закона за водите",
+                      "§ 1. В чл. 1 и чл. 2 думата „синя“ се заменя с „бяла“."])],
+    )  # fmt: skip
+    assert [(g.top_label, s.ok) for g, s in c.history.steps] == [("§ 1", True), ("§ 1", False)]
