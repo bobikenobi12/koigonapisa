@@ -83,7 +83,8 @@ pages that are gone, and starts the suite on that commit. Look at the new ones b
 `e2e-sheets-*` have them side by side, the pull request each before and after, the run's summary their
 names. A picture you did not expect in that list is a bug, not a baseline. It refuses to commit to `main`.
 GitHub holds the pull request's own checks on that commit until someone with write access approves them there
-(it is the robot's); your next push to the branch starts them as usual.
+(it is the robot's). Your next push to the branch starts them as usual, an empty commit too:
+`git pull && git commit --allow-empty -m "checks" && git push`.
 
 **What does not move them.** The parts `pictures-*` build the site on data of their own: `e2e/baseline/data`
 names one certified export and keeps the lawyers' answers, corrections and committees of the same day
