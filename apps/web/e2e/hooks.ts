@@ -74,7 +74,9 @@ export const digits = (s: string) => s.replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\
 export async function hydrated(page: Page): Promise<void> {
   await page.waitForFunction(() => {
     const el = document.querySelector("main a, main button, main form, header a, header button");
-    return Boolean(el && Object.keys(el).some((k) => k.startsWith("__reactProps")));
+    // the bar says its shortcut once it listens for it (components/command-palette-button.tsx)
+    const find = document.querySelector('[data-testid="search-open"]');
+    return Boolean(el && Object.keys(el).some((k) => k.startsWith("__reactProps"))) && (!find || find.hasAttribute("aria-keyshortcuts"));
   });
 }
 

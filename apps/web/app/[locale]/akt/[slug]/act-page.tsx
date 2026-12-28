@@ -36,6 +36,7 @@ import { problemsOn, readerLayout } from "@/lib/reader-html";
 import { effectiveDays } from "@/lib/effective-days";
 import type { Lang } from "@/lib/trust";
 import { actTitle } from "@/lib/view";
+import { joined } from "@/lib/ui/cite-words";
 
 /**
  * An act on one day: what it is, its problems, the text through the years, the contents, the ДВ issues
@@ -166,7 +167,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
           <section aria-labelledby="godini-h" id="godini">
             <h2 id="godini-h" className="sr-only">{t("time")}</h2>
             <TimelineScrubber stops={stops} from={from} asOf={asOf} path={`/akt/${slug}`} day={gap ? (day < from ? from : asOf) : day} />
-            {soon.length ? <p className="mt-3">{soon.slice(0, 3).map((x) => <StateMark key={issueKey(x.dv)} state="pending" className="mr-5">{t("upcoming", { date: formatDate(startOf(x), lang), issue: formatDv(x.dv, lang) })}</StateMark>)}</p> : null}
+            {soon.length ? <p className="mt-3">{soon.slice(0, 3).map((x) => <StateMark key={issueKey(x.dv)} state="pending" className="mr-5">{joined(t("upcoming", { date: formatDate(startOf(x), lang), issue: formatDv(x.dv, lang) }))}</StateMark>)}</p> : null}
           </section>
         </Band>
       ) : null}

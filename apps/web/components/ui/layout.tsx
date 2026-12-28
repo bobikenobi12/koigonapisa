@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ReactNode } from "react";
+import { joined } from "@/lib/ui/cite-words";
 import { cx } from "./cx";
 
 /** The page's column. Every direct part of a page is a Wrap or a Band. */
@@ -18,6 +19,9 @@ export function Band({ children, className }: { children: ReactNode; className?:
   );
 }
 
+/** „чл. 5“ and „бр. 20“ in a heading stay on one line. */
+const fixed = (x: ReactNode) => (typeof x === "string" ? joined(x) : x);
+
 /** The head of a page: what it is, one line at most under it, then what can be done here. */
 export function PageHead({ title, deck, trail, aside, children }: { title: ReactNode; deck?: ReactNode; trail?: ReactNode; /** Right of the title on wide screens: the date of the data, a mark. */ aside?: ReactNode; children?: ReactNode }) {
   return (
@@ -25,7 +29,7 @@ export function PageHead({ title, deck, trail, aside, children }: { title: React
       {trail ? <div className="mb-3">{trail}</div> : null}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div className="min-w-0">
-          <h1 className="max-w-[22em] text-display">{title}</h1>
+          <h1 className="max-w-[22em] text-display">{fixed(title)}</h1>
           {deck ? <p className="mt-2.5 max-w-[46em] text-deck text-ink-2">{deck}</p> : null}
         </div>
         {aside ? <div className="text-small text-ink-2">{aside}</div> : null}
@@ -60,7 +64,7 @@ export function Section({ title, id, action, level = 2, className, children }: {
   return (
     <section aria-labelledby={id ? `${id}-h` : undefined} id={id} className={cx("mt-12", className)}>
       <div className="k-sec__head">
-        <H id={id ? `${id}-h` : undefined} className="text-title">{title}</H>
+        <H id={id ? `${id}-h` : undefined} className="text-title">{fixed(title)}</H>
         {action}
       </div>
       {children}

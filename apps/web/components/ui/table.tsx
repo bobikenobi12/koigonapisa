@@ -15,6 +15,8 @@ export interface Column {
   num?: boolean;
   /** The header is a link that sorts: `href` is the address after the click, `dir` the present order. */
   sort?: { href: string; dir?: "asc" | "desc" };
+  /** Of the column on a wide screen. Once one is given all are kept (`table-layout: fixed`); the rest share what is left. */
+  width?: string;
   className?: string;
 }
 
@@ -41,12 +43,12 @@ export function Table({ caption, columns, rows, foot, mobile = "stack", showCapt
       );
     });
   const table = (
-    <table className={cx("k-table", mobile === "stack" && "k-table--stack")}>
+    <table className={cx("k-table", mobile === "stack" && "k-table--stack", columns.some((c) => c.width) && "k-table--fixed")}>
       <caption className={showCaption ? "pb-2 text-small text-ink-2" : "sr-only"}>{caption}</caption>
       <thead>
         <tr>
           {columns.map((c) => (
-            <th key={c.key} scope="col" aria-sort={c.sort?.dir ? (c.sort.dir === "asc" ? "ascending" : "descending") : undefined} className={cx(c.num && "k-num", c.className)}>
+            <th key={c.key} scope="col" aria-sort={c.sort?.dir ? (c.sort.dir === "asc" ? "ascending" : "descending") : undefined} className={cx(c.num && "k-num", c.className)} style={c.width ? { width: c.width } : undefined}>
               {c.sort ? (
                 <Link href={c.sort.href} scroll={false} className="k-sort">
                   {c.label}

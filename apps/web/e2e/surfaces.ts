@@ -102,6 +102,26 @@ async function asLawyer(page: Page, d: SiteData, id: string) {
   await open(page, verify(d));
   await page.waitForTimeout(700);
 }
+/** The last answer of a choice: the act with the fewest problems, each answered; no answer reaches the store. */
+export async function finished(page: Page): Promise<void> {
+  const id = "00000000c6";
+  await signIn(page.context(), id);
+  await page.route("**/api/lawyer/answer", (r) => r.fulfill({ json: { status: "filed", id: `L-${id}` } }));
+  await open(page, "/za-yuristi");
+  const acts = await page.locator('main select[name="akt"] option').evaluateAll((l) => l.flatMap((o) => { const n = /\((\d+)\)$/.exec(o.textContent ?? ""); return n ? [{ akt: (o as HTMLOptionElement).value, left: Number(n[1]) }] : []; }));
+  const fewest = acts.sort((a, b) => a.left - b.left || a.akt.localeCompare(b.akt))[0]!;
+  await open(page, `/za-yuristi?akt=${fewest.akt}`);
+  await open(page, (await page.locator('main a[href*="/za-yuristi/proverka/"]').first().getAttribute("href"))!);
+  for (let i = 0; i < fewest.left; i++) {
+    const at = page.url();
+    await page.waitForTimeout(700);
+    await page.locator("#verdict-confirm").click();
+    await expect(page).not.toHaveURL(at);
+  }
+  await expect(page).toHaveURL(/gotovo=1/);
+  // sent: nothing to take back any more
+  await expect(page.getByTestId("outbox").getByRole("button")).toHaveCount(0, { timeout: 30_000 });
+}
 /** „чл. 11, ал. 5 ЗДДФЛ“ of a provision that is no longer law. */
 const struck = (d: SiteData) => {
   const [, art, al] = /^chl-([^/]+)(?:\/al-([^/]+))?/.exec(d.struck!.slug)!;
@@ -207,6 +227,7 @@ export const SURFACES: Surface[] = [
   { id: "verify-quick-no", page: "za-yuristi/proverka/[id]", what: "a signed-in lawyer's „no“, without a reason", local: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c3"); await page.locator("#verdict-dispute").click(); await page.locator('main form:has([name="reason"]) button[type="submit"]').click(); } },
   { id: "verify-outbox", page: "za-yuristi/proverka/[id]", what: "the next problem, with the last answer still to be undone", local: true, narrow: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c4"); await page.route("**/api/lawyer/answer", (r) => r.fulfill({ json: { status: "filed", id: "L-00000000c4" } })); await page.locator("#verdict-confirm").click(); await expect(page.getByTestId("outbox").getByRole("button").first()).toBeVisible(); } },
   { id: "verify-outbox-failed", page: "za-yuristi/proverka/[id]", what: "an answer that did not go out", local: true, narrow: true, reach: async (page, d) => { await asLawyer(page, d, "00000000c5"); await page.route("**/api/lawyer/answer", (r) => r.fulfill({ status: 500, json: {} })); await page.locator("#verdict-confirm").click(); await expect(page.getByTestId("outbox").locator('[role="alert"]')).toBeVisible({ timeout: 30_000 }); } },
+  { id: "lawyers-finished", page: "za-yuristi", what: "nothing left for this lawyer in what they chose", local: true, reach: finished },
   { id: "verify-nojs", page: "za-yuristi/proverka/[id]", what: "a problem to judge without JavaScript", nojs: true, reach: go(verify) },
   { id: "card-in", page: "za-yuristi/vhod", what: "a card accepted", local: true, reach: outcome({ status: "filed", id: "L-00000000d0" }) },
   { id: "card-pending", page: "za-yuristi/vhod", what: "a lawyer who waits for approval", local: true, reach: outcome({ status: "pending", mail: "sent", ref: "K-7F3A" }) },

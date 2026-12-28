@@ -15,6 +15,7 @@ import { callAction } from "@/lib/api-client";
 import { DECLINE_REASONS, LAWYER_LIMITS } from "@/lib/lawyer";
 import { AlertBox } from "./form-parts";
 import { Result } from "./verify-form";
+import { Whole } from "@/components/ui/whole";
 
 type Action = (form: FormData) => Promise<ApproveState>;
 
@@ -34,7 +35,7 @@ export function DecideForm({ approve, decline, token, hasEmail }: { approve: Act
   if (state.status === "approved" || state.status === "declined") {
     return (
       <Result icon={state.status === "approved" ? "check" : "close"}>
-        <p>{state.status === "declined" ? t("declined", { id: state.id }) : t(state.now ? "doneNow" : "doneLater", { id: state.id })}</p>
+        <p><Whole>{state.status === "declined" ? t("declined", { id: state.id }) : t(state.now ? "doneNow" : "doneLater", { id: state.id })}</Whole></p>
         <p className="mt-1.5 text-ink-2">{t(`mail.${state.mail}`)}</p>
         {state.status === "approved" ? <p className="mt-3"><TextLink href={state.url}>{tl("filedLink")}</TextLink></p> : null}
       </Result>
