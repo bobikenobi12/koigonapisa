@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { KepForms } from "@/components/lawyer/kep-forms";
 import { LawyerQueueList } from "@/components/lawyer/queue";
-import { QueueHead } from "@/components/lawyer/queue-head";
+import { QueueHead, WhileLeft } from "@/components/lawyer/queue-head";
 import { ReceiptForm } from "@/components/lawyer/receipt-form";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -66,11 +66,12 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
   const what = scopeLabel(scope, (a) => t(`areas.${a}`));
   const first = work.left[0];
   const start = first ? problemHref(first.finding.id, scope) : undefined;
+  const left = work.left.map((i) => i.finding.id);
   const nothing = t(!work.items.length ? "queueEmpty" : chosen ? "nothingLeft" : "allAnswered");
   return (
     <Wrap className="pb-16">
       {asked ? (
-        <QueueHead left={work.left.map((i) => i.finding.id)} done={{ title: t("doneTitle"), deck: what ? t("doneIn", { scope: what }) : t("doneLede") }} open={{ title: t("title"), deck: t("lede") }} />
+        <QueueHead key={`${scope.akt.join()}|${scope.oblast.join()}`} left={left} done={{ title: t("doneTitle"), deck: what ? t("doneIn", { scope: what }) : t("doneLede") }} open={{ title: t("title"), deck: t("lede") }} />
       ) : (
         <PageHead title={t("title")} deck={t("lede")} />
       )}
@@ -87,8 +88,10 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
                 </span>
               </p>
               {start ? (
-                <div><ButtonLink variant="primary" size="lg" href={start}>{t(work.done ? "continue" : "start", { count: work.left.length })}</ButtonLink></div>
-              ) : (
+                <WhileLeft key={`${scope.akt.join()}|${scope.oblast.join()}`} left={left} done={asked ? null : <p>{t(chosen ? "nothingLeft" : "allAnswered")}</p>}>
+                  <div><ButtonLink variant="primary" size="lg" href={start}>{t(work.done ? "continue" : "start", { count: work.left.length })}</ButtonLink></div>
+                </WhileLeft>
+              ) : asked ? null : (
                 <p>{nothing}</p>
               )}
             </div>

@@ -43,6 +43,8 @@ test.describe("a signed-in lawyer", () => {
     await finished(page);
     await expect(h1).toHaveText("Готово. Благодарим!");
     await expect(h1.locator("xpath=following-sibling::p")).toContainText("Прегледахте всички проблеми в ");
+    // and nothing invites them to start over
+    await expect(page.getByRole("link", { name: /^(Започнете|Продължете)/ })).toHaveCount(0);
     await open(page, "/za-yuristi?gotovo=1");
     await expect(h1).toHaveText("Проверка от юристи");
   });
