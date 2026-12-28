@@ -1,18 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
 #
-# Browser end-to-end tests (docs/TESTING.md, apps/web/e2e). On every push to a redesign branch: build
-# the site once, start it on each shard's runner with every feature on (e2e/scripts/serve.sh; no real
-# mail, issue, account or payment behind it) and run the suite. By hand it can read a deployed site
-# instead, and then nothing is built and the tests that write are skipped:
-#   gh workflow run e2e.yml --ref redesign -f base_url=https://koigonapisa.bg
-# Artifacts: e2e-report (HTML, with traces of failures), e2e-shots-* (every page, light and dark,
-# desktop and phone). The pictures are compared once the release `e2e-baseline` exists (recorded at the freeze).
+# Browser end-to-end tests (docs/TESTING.md, apps/web/e2e). On main, on every pull request and on redesign
+# branches: build the site once, start it on each shard's runner with every feature on (e2e/scripts/serve.sh;
+# no real mail, issue, account or payment behind it) and run the suite. The parts `pictures-*` compare every
+# page and state with e2e/baseline, on data and a clock of their own; a difference fails the run.
+# By hand it can read a deployed site instead; then nothing is built, nothing is compared and the tests that
+# write are skipped:
+#   gh workflow run e2e.yml --ref main -f base_url=https://koigonapisa.bg
+# A change that is meant to move pictures: record them on its branch, which gets a commit with the new ones:
+#   gh workflow run e2e.yml --ref <branch> -f baseline=record
+# Artifacts: e2e-report (HTML, with traces of failures and expected, actual and difference of a picture),
+# and of a recording e2e-sheets-* (the new pictures, many on a sheet).
 name: e2e
 on:
   push:
-    branches: ["redesign*"]
-    paths: ["apps/web/**", "packages/**", "data/export.json", "scripts/export-store.py", "scripts/smoke-api.mjs", "pnpm-lock.yaml", ".github/workflows/e2e.yml"]
+    branches: [main, "redesign*"]
+    paths: &paths ["apps/web/**", "packages/**", "data/export.json", "scripts/export-store.py", "scripts/smoke-api.mjs", "pnpm-lock.yaml", ".github/workflows/e2e.yml"]
+  pull_request:
+    paths: *paths
   workflow_dispatch:
     inputs:
       ref:
@@ -22,14 +28,19 @@ on:
         description: "A deployed site to read instead of building one, e.g. https://koigonapisa.bg"
         default: ""
       baseline:
-        description: "Pictures: compare with the baseline when there is one, or record a new one"
+        description: "Pictures: compare with e2e/baseline, or record what changed and commit it to the branch"
         type: choice
         options: [compare, record]
         default: compare
+      data:
+        description: "With record: keep the data the pictures are taken of, or move them to today's"
+        type: choice
+        options: [keep, current]
+        default: keep
 permissions:
   contents: read
 concurrency:
-  group: e2e-${{ github.ref }}-${{ inputs.base_url }}
+  group: e2e-${{ github.ref }}-${{ inputs.base_url }}-${{ inputs.baseline == 'record' && 'record' || '' }}
   cancel-in-progress: true
 env:
   E2E_BASE_URL: ${{ inputs.base_url }}
@@ -37,12 +48,23 @@ env:
 jobs:
   build:
     if: ${{ !inputs.base_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      matrix:
+        # `current`: the export of this commit. `pictures`: the data and the clock of e2e/baseline.
+        data: ${{ fromJSON(inputs.baseline == 'record' && '["pictures"]' || '["current","pictures"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.sha }}
+      - name: The pictures' own data and clock
+        if: ${{ matrix.data == 'pictures' }}
+        env:
+          DATA: ${{ inputs.data }}
+        run: |
+          if [ "$DATA" = current ]; then apps/web/e2e/scripts/pictures-data.sh pin; fi
+          apps/web/e2e/scripts/pictures-data.sh use
       - name: The certified export (a release asset named by data/export.json)
         run: python3 scripts/export-store.py fetch
       - uses: pnpm/action-setup@v4
@@ -52,19 +74,27 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: The list of gaps is up to date and names real tests
+        if: ${{ matrix.data == 'current' }}
         run: |
           pnpm --filter web exec playwright test --list > /tmp/tests.txt
           pnpm --filter web e2e:gaps --check --ids /tmp/tests.txt
       - name: Build, with the forum on
         env:
+          DATA: ${{ matrix.data }}
           NEXT_PUBLIC_FORUM: "on"
           MURTVI_CACHE_DIR: ${{ github.workspace }}/.store-cache
-        run: pnpm --filter web build
+        run: |
+          if [ "$DATA" = pictures ]; then
+            export E2E_CLOCK=on NODE_OPTIONS="--import file://$GITHUB_WORKSPACE/apps/web/e2e/scripts/clock.ts"
+            # as in serve.sh: „Подкрепа“ is in the footer from the first visit, not from the second (lib/support.ts)
+            export STRIPE_SECRET_KEY=sk_test_e2e STRIPE_PUBLISHABLE_KEY=pk_test_e2e
+          fi
+          pnpm --filter web build
       - name: Pack the built site, its data and the data layer's cache
         run: tar --exclude=apps/web/.next/cache -I 'zstd -T0 -3' -cf /tmp/site.tar.zst apps/web/.next data/export .store-cache && ls -lh /tmp/site.tar.zst
       - uses: actions/upload-artifact@v4
         with:
-          name: site
+          name: site-${{ matrix.data }}
           path: /tmp/site.tar.zst
           compression-level: 0
           retention-days: 1
@@ -72,13 +102,17 @@ jobs:
   test:
     needs: build
     if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    # named, not `latest`: another system draws letters differently, and every picture would change with it
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        # Lane branches run the tests; the pictures and the look at the gaps only where lanes meet.
-        part: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_name == 'redesign' || github.ref_name == 'redesign-e2e') && '["test-1","test-2","test-3","test-4","pictures-1","pictures-2","gaps-1"]' || '["test-1","test-2","test-3","test-4"]') }}
+        part: >-
+          ${{ fromJSON(inputs.baseline == 'record' && '["pictures-1","pictures-2","pictures-3","pictures-4"]'
+          || inputs.base_url && '["test-1","test-2","test-3","test-4"]'
+          || github.event_name == 'workflow_dispatch' && '["test-1","test-2","test-3","test-4","pictures-1","pictures-2","pictures-3","pictures-4","gaps-1"]'
+          || '["test-1","test-2","test-3","test-4","pictures-1","pictures-2","pictures-3","pictures-4"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,23 +134,16 @@ jobs:
       - uses: actions/download-artifact@v4
         if: ${{ !inputs.base_url }}
         with:
-          name: site
+          name: site-${{ startsWith(matrix.part, 'pictures') && 'pictures' || 'current' }}
           path: /tmp/site
       - name: Start the site on :3020
         if: ${{ !inputs.base_url }}
+        env:
+          PART: ${{ matrix.part }}
         run: |
           tar -I zstd -xf /tmp/site/site.tar.zst && rm /tmp/site/site.tar.zst
+          case $PART in pictures-*) export E2E_CLOCK=on NODE_OPTIONS="--import file://$GITHUB_WORKSPACE/apps/web/e2e/scripts/clock.ts" ;; esac
           apps/web/e2e/scripts/serve.sh
-      - name: The recorded pictures, when there are any
-        if: ${{ startsWith(matrix.part, 'pictures') && inputs.baseline != 'record' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release download e2e-baseline -p baseline.tar.gz -D /tmp 2>/dev/null; then
-            mkdir -p apps/web/e2e/baseline && tar -xzf /tmp/baseline.tar.gz -C apps/web/e2e/baseline
-          else
-            echo "no baseline yet: the pictures are only saved"
-          fi
       - name: Run
         env:
           PART: ${{ matrix.part }}
@@ -126,37 +153,103 @@ jobs:
           n=${PART#*-}
           case $PART in
             test-*) pnpm exec playwright test --project=desktop --project=mobile --project=nojs --shard="$n/4" ;;
-            pictures-*) pnpm exec playwright test --project=visual --shard="$n/2" $([ "$E2E_BASELINE" = record ] && echo --update-snapshots=all) ;;
+            pictures-*) export E2E_CLOCK=on E2E_SLOW_MS=15000 NODE_OPTIONS="--import file://$GITHUB_WORKSPACE/apps/web/e2e/scripts/clock.ts"
+                        pnpm exec playwright test --project=visual --shard="$n/4" $([ "$E2E_BASELINE" = record ] && echo --update-snapshots=changed) ;;
             # Which gaps are closed already? Red tests are expected here: they are the gaps still open.
             gaps-*) E2E_GAPS=run PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/gaps.json pnpm exec playwright test --project=desktop --project=mobile --project=nojs --retries=0 --reporter=json || true
                     node e2e/scripts/summary.ts /tmp/gaps.json --gaps | tee -a "$GITHUB_STEP_SUMMARY" ;;
           esac
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && !startsWith(matrix.part, 'gaps') }}
+        if: ${{ !cancelled() && !startsWith(matrix.part, 'gaps') && inputs.baseline != 'record' }}
         with:
           name: blob-${{ matrix.part }}
           path: apps/web/e2e/.out/blob
           retention-days: 3
+      - name: What was recorded, made smaller
+        if: ${{ !cancelled() && inputs.baseline == 'record' }}
+        run: |
+          { sudo apt-get update -q > /dev/null; sudo apt-get install -y -q --no-install-recommends python3-pil python3-numpy > /dev/null; }
+          mkdir -p /tmp/recorded/new && cp -r apps/web/e2e/.out/names /tmp/recorded/names
+          git ls-files -z --others --modified --exclude-standard -- 'apps/web/e2e/baseline/*.png' | xargs -0 -r cp -t /tmp/recorded/new
+          find /tmp/recorded/new -name '*.png' -print0 | xargs -0 -r -P 4 -n 8 /usr/bin/python3 apps/web/e2e/scripts/pictures-small.py | cut -d' ' -f2- | sort -n | uniq -c
+          du -sh /tmp/recorded/new
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && startsWith(matrix.part, 'pictures') }}
+        if: ${{ !cancelled() && inputs.baseline == 'record' }}
         with:
-          name: e2e-shots-${{ matrix.part }}
-          path: apps/web/e2e/.out/shots
-          include-hidden-files: true
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        if: ${{ startsWith(matrix.part, 'pictures') && inputs.baseline == 'record' }}
-        with:
-          name: e2e-baseline-${{ matrix.part }}
-          path: apps/web/e2e/baseline
-          if-no-files-found: error
-          retention-days: 14
+          name: recorded-${{ matrix.part }}
+          path: /tmp/recorded
+          compression-level: 0
+          retention-days: 3
       - if: ${{ failure() && !inputs.base_url }}
         run: tail -100 apps/web/e2e/.out/server.log
 
+  # New pictures go to the branch as a commit, never to main; then the suite runs on that commit.
+  record:
+    needs: test
+    if: ${{ !cancelled() && inputs.baseline == 'record' && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      BRANCH: ${{ inputs.ref || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recorded-*
+          path: /tmp/recorded
+          merge-multiple: true
+      - name: Put them in place; drop the pictures of what is no longer there
+        env:
+          COMPLETE: ${{ needs.test.result == 'success' }}
+          DATA: ${{ inputs.data }}
+        run: |
+          if [ "$DATA" = current ]; then apps/web/e2e/scripts/pictures-data.sh pin; fi
+          cd apps/web/e2e/baseline
+          find /tmp/recorded/new -name '*.png' -exec cp -t . {} +
+          if [ "$COMPLETE" = true ]; then
+            for f in *.png; do [ -e "/tmp/recorded/names/${f%.png}" ] || rm "$f"; done
+          fi
+          git add -A .
+          { echo "### Pictures"; echo; echo "$(ls ./*.png | wc -l) in all, $(du -sh . | cut -f1); this recording:"; echo; git diff --cached --stat=120 -- . | tail -1
+            git diff --cached --name-status -- . | sed 's|apps/web/e2e/baseline/||; s|^|    |'; } >> "$GITHUB_STEP_SUMMARY"
+          for k in light-desktop dark-desktop light-phone dark-phone; do echo "$k $(ls ./*-$k.png | wc -l) $(du -ch --apparent-size ./*-$k.png | tail -1)"; done; du -sh --apparent-size .
+          find . -name '*.png' -size +250k | sort
+      - name: Contact sheets of the new ones
+        run: |
+          { sudo apt-get update -q > /dev/null; sudo apt-get install -y -q --no-install-recommends imagemagick fonts-dejavu-core > /dev/null; }
+          git diff --cached --name-only --diff-filter=AM -z -- 'apps/web/e2e/baseline/*.png' | xargs -0 -r -n 5000 apps/web/e2e/scripts/pictures-sheets.sh /tmp/sheets
+      - uses: actions/upload-artifact@v4
+        with: { name: e2e-sheets-desktop-light, path: /tmp/sheets/desktop-light, compression-level: 0, retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: e2e-sheets-desktop-dark, path: /tmp/sheets/desktop-dark, compression-level: 0, retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: e2e-sheets-phone-light, path: /tmp/sheets/phone-light, compression-level: 0, retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: e2e-sheets-phone-dark, path: /tmp/sheets/phone-dark, compression-level: 0, retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: e2e-sheets-other, path: "/tmp/sheets/[np]a*", compression-level: 0, retention-days: 14, if-no-files-found: ignore }
+      - name: Commit to the branch and run the suite on it
+        if: ${{ needs.test.result == 'success' }}
+        env:
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          if [ "$BRANCH" = "$MAIN" ]; then echo "::error::pictures are recorded on a branch, not on $MAIN"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "e2e: pictures recorded by run $GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh workflow run e2e.yml --ref "$BRANCH"
+
   report:
     needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && inputs.baseline != 'record' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

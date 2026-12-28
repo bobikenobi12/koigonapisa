@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { FileField } from "@/components/ui/file-field";
 import { TextLink } from "@/components/ui/link";
 import type { KepFile } from "@/lib/lawyer-draft";
 import { FormAlert, WordButton, focusOn } from "./form-parts";
@@ -89,15 +90,16 @@ export function KepStep({ kep, form }: { kep: KepFile; form: LawyerForm }) {
             noValidate
           >
             <label htmlFor="kep-file">{t("step3")}</label>
-            <input
+            <FileField
+              button={t("choose")}
+              empty={t("noFile")}
               id="kep-file"
               name="file"
-              type="file"
               required
               accept=".pdf,.p7s,.p7m,.txt,application/pdf,application/pkcs7-signature"
               aria-invalid={noFile || undefined}
               aria-describedby={noFile ? "kep-file-err" : undefined}
-              className="mt-2 block w-full rounded-md border border-line bg-sheet p-2 text-small file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-news file:px-3 file:font-semibold file:text-ink"
+              className="mt-2"
             />
             {noFile ? <div role="alert"><FieldError id="kep-file-err">{t("refused.no-file")}</FieldError></div> : null}
             <Button type="submit" variant="primary" size="lg" className="mt-3" state={state.busy ? "pending" : "idle"} stateLabel={t("checking")}>{t("submit")}</Button>

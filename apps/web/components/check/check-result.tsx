@@ -24,6 +24,7 @@ import { cutText, hasTable } from "@/lib/legal/text-table";
 import { versionLine } from "@/lib/legal/version-line";
 import { checkTrustBoundary, type Lang } from "@/lib/trust";
 import { ProblemLine } from "./problem-line";
+import { joined } from "@/lib/ui/cite-words";
 
 /** The address of a check: a link, a chip and the no-JavaScript form all make the same one. */
 export const checkHref = (q: string, day?: string) => `/proveri?${new URLSearchParams({ q, ...(day ? { den: day } : {}) })}`;
@@ -161,7 +162,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
             {r.source ? (
               <>
                 {r.source.role === "version" ? t(version ? "sourceVersion" : "sourceChange") : t("sourceAct")}{" "}
-                {r.source.url ? <TextLink href={r.source.url}>{formatDv(r.source.dv, lang)}</TextLink> : formatDv(r.source.dv, lang)}
+                {r.source.url ? <TextLink href={r.source.url}>{formatDv(r.source.dv, lang)}</TextLink> : joined(formatDv(r.source.dv, lang))}
               </>
             ) : null}
           </p>

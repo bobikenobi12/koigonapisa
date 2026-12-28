@@ -24,6 +24,8 @@ export function PaletteButton({ places, labels }: { places: { href: string; labe
   const button = useRef<HTMLAnchorElement>(null);
   // the server does not know the keyboard
   const mac = useSyncExternalStore(never, isMac, () => false);
+  // the shortcut is said once it works, not before the page has woken up
+  const awake = useSyncExternalStore(never, () => true, () => false);
 
   const load = () => import("./command-palette").then((m) => setPalette(() => m.CommandPalette));
   const show = () => {
@@ -65,7 +67,7 @@ export function PaletteButton({ places, labels }: { places: { href: string; labe
           show();
         }}
         aria-haspopup="dialog"
-        aria-keyshortcuts="Meta+K Control+K /"
+        aria-keyshortcuts={awake ? "Meta+K Control+K /" : undefined}
         aria-busy={(open && !Palette) || undefined}
         data-testid="search-open"
         className="k-find"

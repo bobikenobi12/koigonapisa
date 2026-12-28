@@ -14,6 +14,7 @@ import { Icon } from "@/components/ui/icon";
 import { PageHead, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { Whole } from "@/components/ui/whole";
 import { accountSession } from "@/lib/accounts";
 import { getFinding } from "@/lib/data";
 import { readGrant } from "@/lib/kep-grant";
@@ -120,7 +121,7 @@ export default async function CardOutcomePage({
           <div role="status" className="flex items-start gap-3">
             <Icon name={good ? "check" : wait ? "clock" : "warn"} className={`mt-0.5 !size-6 ${good || wait ? "text-blue" : "text-red"}`} />
             <div className="min-w-0 flex-1">
-              <p>{t(text, values)}</p>
+              <p><Whole>{t(text, values)}</Whole></p>
               {state.status === "pending" ? <PendingNote mail={state.mail} number={state.ref} /> : null}
               {sub ? <p className="mt-1.5 text-ink-2">{sub}</p> : null}
             </div>

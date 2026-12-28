@@ -3,6 +3,7 @@
 
 import { Children, type ComponentProps, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { joined } from "@/lib/ui/cite-words";
 import { cx } from "./cx";
 import { Icon } from "./icon";
 
@@ -40,9 +41,11 @@ export function TextLink({
   mono,
   prefetch,
   className,
-  children,
+  children: words,
   ...rest
 }: { href: string; look?: LinkLook; mono?: boolean; /** `false` where many links lead to heavy pages. */ prefetch?: boolean; className?: string; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "className" | "children">) {
+  // „чл. 5“ and „бр. 20“ stay on one line
+  const children = typeof words === "string" ? joined(words) : words;
   const cls = cx("k-link", look !== "text" && `k-link--${look}`, mono && "k-link--mono", className);
   if (/^(https?:|mailto:)/.test(href))
     return (

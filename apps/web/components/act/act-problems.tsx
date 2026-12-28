@@ -13,6 +13,7 @@ import { countProblems } from "@/lib/act-contents";
 import { plainFinding } from "@/lib/plain";
 import { groupProblems, shortLabel, type ProblemGroup } from "@/lib/problem";
 import { num } from "@/lib/ui/num";
+import { joined } from "@/lib/ui/cite-words";
 
 /** How many groups stand open; the rest are one tap away, so the act's text is never pushed far down. */
 const FIRST = 4;
@@ -36,7 +37,7 @@ export async function ActProblems({ act, findings, day, asOf }: { act: Pick<Act,
   const row = ({ key, first: f, items }: ProblemGroup<Finding>) => (
     <li key={key}>
       <PlainLink href={`/nahodka/${f.id}${q}`} look="quiet">
-        {plainFinding({ kind: f.kind, src: { ...f.src, label: own(f.src.label) }, tgt: { ...f.tgt, label: own(f.tgt.label) } }, "bg").what}
+        {joined(plainFinding({ kind: f.kind, src: { ...f.src, label: own(f.src.label) }, tgt: { ...f.tgt, label: own(f.tgt.label) } }, "bg").what)}
       </PlainLink>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-2">
         <TierMark tier={f.tier} />

@@ -6,6 +6,7 @@ import { Section } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { getTerm, glossary, plainName, type Term } from "@/lib/glossary";
 import { searchKey } from "@/lib/glossary/search";
+import { joined } from "@/lib/ui/cite-words";
 import { num } from "@/lib/ui/num";
 
 /** A term's anchor is its id; a group's has a prefix, because „акт“ and „ниво“ are both. */
@@ -22,19 +23,19 @@ function Entry({ term: t }: { term: Term }) {
     // dt and dd are direct children (a dl allows one div between); the last row takes the height of the right column
     <div id={t.id} data-term={searchKey(t)} className="grid grid-cols-1 gap-x-9 border-t border-rule py-5 first:border-t-0 target:bg-news lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
       <dt className="font-serif text-item lg:col-start-1">{upper(t.term)}</dt>
-      <dd className="mt-1 max-w-[36em] lg:col-start-1">{t.short}</dd>
+      <dd className="mt-1 max-w-[36em] lg:col-start-1">{joined(t.short)}</dd>
       {more ? (
         <dd className="mt-2 max-w-[40em] space-y-1.5 text-small text-ink-2 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-1">
-          {t.legal ? <p>{t.legal}</p> : null}
+          {t.legal ? <p>{joined(t.legal)}</p> : null}
           {basis.length ? (
             <p>
               {m("basis")}{" "}
               {basis.map((b, i) => (
-                <span key={b.cite}>{i ? "; " : ""}{b.href ? <TextLink href={b.href}>{b.cite}</TextLink> : b.cite}</span>
+                <span key={b.cite}>{i ? "; " : ""}{b.href ? <TextLink href={b.href}>{b.cite}</TextLink> : joined(b.cite)}</span>
               ))}
             </p>
           ) : null}
-          {t.example ? <p>{m("example")} {t.example.href ? <TextLink href={t.example.href}>{t.example.text}</TextLink> : t.example.text}</p> : null}
+          {t.example ? <p>{m("example")} {t.example.href ? <TextLink href={t.example.href}>{t.example.text}</TextLink> : joined(t.example.text)}</p> : null}
         </dd>
       ) : null}
       {related.length ? (

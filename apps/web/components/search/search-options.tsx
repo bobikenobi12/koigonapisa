@@ -7,6 +7,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/icon";
 import { Badge, StateMark, TierMark } from "@/components/ui/marks";
+import { joined } from "@/lib/ui/cite-words";
 import { HitName, Marked } from "./marked";
 import type { OptionGroup, SearchOption } from "./options";
 import { plainClick } from "./search-frame";
@@ -21,14 +22,14 @@ function Row({ item, active }: { item: SearchOption; active: boolean }): ReactNo
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline gap-x-2.5">
           <span className={item.lead ? "font-serif text-item" : item.group === "all" || item.group === "recent" ? "break-words" : "font-semibold"}>
-            {typeof item.title === "string" ? item.title : <HitName {...item.title} />}
+            {typeof item.title === "string" ? joined(item.title) : <HitName {...item.title} />}
           </span>
           {item.heading ? <span className="line-clamp-1 min-w-0 text-small text-ink-2">{item.heading}</span> : null}
         </span>
         {item.detail ? (
           <span className="mt-0.5 line-clamp-2 font-serif text-small text-ink-2">
             {item.part ? <span className="font-sans">{item.part} </span> : null}
-            <Marked text={item.detail} {...(item.marks ? { marks: item.marks } : {})} />
+            <Marked text={joined(item.detail)} {...(item.marks ? { marks: item.marks } : {})} />
           </span>
         ) : null}
         {marks ? (
