@@ -375,3 +375,10 @@ def test_everywhere_holds_for_the_texts_the_same_law_puts_in_force_later() -> No
         ("2002-12-02", "§ 2"),
     ]
     assert got[2].ops[0].op is not every[0].op
+
+
+def test_words_named_without_the_word_for_them() -> None:
+    # ДВ бр. 39/2024, § 24 (ЗЗО чл. 76, ал. 4)
+    assert _ops("В чл. 76, ал. 4 „или на сестрите“ се заменят с „на сестрите“.") == _ops(
+        "В чл. 76, ал. 4 думите „или на сестрите“ се заменят с „на сестрите“."
+    )

@@ -2266,6 +2266,13 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
                                         in_supplementary=in_supplementary)  # fmt: skip
             del_ops += [replace(o, raw=text) for o in part_ops]
         return del_ops, ctx
+    # "2. В чл. 76, ал. 4 „или на медицинските сестри …“ се заменят с „…“" (ДВ бр. 39/2024, §
+    # 24, ЗЗО): „думите“ left out
+    text = regex.sub(
+        r"^(В\s+(?:чл|ал|т)\.\s*\d[^„]{0,60}?)\s+(?=„[^“”]+“\s+се\s+(?:заменят|заличават)\b)",
+        lambda m: m[0] if regex.search(r"\p{L}{4,}$", m[1]) else f"{m[1]} думите ",
+        text,
+    )
     # "В§ 12 от преходните …" (ДВ бр. 80/2009, § 61, ЗЛОД), "навсякъдедумите „…“" (бр. 24/2018,
     # § 17, ЗППЦК): the space ДВ left out
     text = regex.sub(r"\b([Вв]ъ?в?)(?=§)", r"\1 ", text)

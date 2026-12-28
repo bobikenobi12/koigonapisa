@@ -28,13 +28,23 @@ acts:
          act: "Закон за изменение и допълнение на Закона за защита на лицата, подаващи сигнали или публично оповестяващи информация за нарушения"}
       - {idMat: 234478, idObj: 12001, parliament: 165927, short: ЗИД на ЗЗЛПСПОИН,
          act: "Закон за изменение и допълнение на Закона за защита на лицата, подаващи сигнали или публично оповестяващи информация за нарушения"}
+      # бр. 16/2026, § 65: чл. 20, ал. 3
+      - {idMat: 241044, idObj: 12381, parliament: 166794, short: ЗИД на ЗСП,
+         act: "Закон за изменение и допълнение на Закона за Сметната палата"}
+      # бр. 51/2026, § 44: чл. 20, ал. 3
+      - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
+         act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
     complete:
-      through: "2025-05-09"
+      through: "2026-12-23"
       evidence: >-
         History note of ДВ бр. 38/2025 (idMat=234478): "(обн., ДВ, бр. 11 от 2023 г.;
         изм., бр. 65, 84 и 88 от 2023 г.)". Later changes made through the ПЗР of other
         acts are not detectable from titles; only parliament.bg titles were checked
         after that date.
+        From 2025-05-09 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   dopk:
     # Seed (issue #9): НАП's consolidated text "ДОПК_2021.doc", current through ДВ
@@ -114,7 +124,7 @@ acts:
       - {idMat: 248012, idObj: 12761, parliament: null, short: ЗИД на ЗКПО,
          act: "Закон за изменение и допълнение на Закона за корпоративното подоходно облагане"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ДВ бр. 110/2026 (§ 55 of idMat=248012), the issues after the seed's
         бр. 105/2020: бр. 25, 56, 100, 102/2022; 8, 66, 80, 84, 102, 106/2023; 36, 70,
@@ -135,6 +145,10 @@ acts:
         of бр. 106/2023 wrote). Not applied: бр. 28/2020 (ЗМДВИП, § 29 suspends
         ДОПК deadlines during the emergency; no textual amendment, and the seed does not
         list it).
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   apk:
     # Rebuilt from ДВ alone (issue #18): the promulgated text (ДВ бр. 30/2006) plus every
@@ -207,7 +221,7 @@ acts:
       - {idMat: 137127, idObj: 9258, parliament: null, ks: true, short: Решение № 5 на КС,
          act: "Решение № 5 от 19 април 2019 г. по конституционно дело № 12 от 2018 г."}
     complete:
-      through: "2026-02-13"
+      through: "2026-12-23"
       evidence: >-
         History note of АПК in ДВ бр. 17/2026 (idMat=241067, ЗИД на ЗА): "(обн., ДВ, бр. 30
         от 2006 г.; изм., бр. 59 и 64 от 2007 г., бр. 94 от 2008 г., бр. 35 от 2009 г., бр. 100
@@ -223,6 +237,10 @@ acts:
         voids чл. 217, ал. 2 и 4 (applied) and words of чл. 217, ал. 3 (applied as a
         deletion of the quoted words). No parliament.bg law adopted after бр. 17/2026 names АПК in its title;
         amendments made through the ПЗР of other laws after that issue are not detected.
+        From 2026-02-13 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   gpk:
     # Rebuilt from ДВ alone (issue #14): the promulgated text (ДВ бр. 59/2007) plus every
@@ -351,7 +369,7 @@ acts:
       - {idMat: 220620, idObj: 11719, parliament: null, ks: true, short: Решение № 11 на КС,
          act: "Решение № 11 от 1 юли 2024 г. по конституционно дело № 11 от 2024 г."}
     complete:
-      through: "2026-10-06"
+      through: "2026-12-23"
       evidence: >-
         History note of ГПК in ДВ бр. 92/2026 (idMat=246208, ЗИД на ГПК), 62 amending issues
         from бр. 50/2008 to бр. 55/2026, plus бр. 92/2026 itself; every issue resolved to one
@@ -369,6 +387,10 @@ acts:
         postpones to 1.01.2010 the entry into force of § 37 of ДВ бр. 12/2009 (the ГПК
         amendment in чл. 431, ал. 3 and чл. 458): the engine dates that change 1.05.2009.
         Amendments made through the ПЗР of other laws after бр. 92/2026 are not detected.
+        From 2026-10-06 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zop:
     # Rebuilt from ДВ alone (issue #23): the promulgated text (ДВ бр. 13/2016) plus every
@@ -442,8 +464,14 @@ acts:
          act: "Закон за изменение и допълнение на Закона за Сметната палата"}
       - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
          act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
+      # бр. 55/2026, § 66: чл. 38, ал. 4 and 47а, ал. 3
+      - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
+         act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
+      # бр. 71/2026, § 73: чл. 36а, ал. 1, т. 4 and чл. 230а
+      - {idMat: 245131, idObj: 12620, parliament: 166975, short: ЗИД на ЗДКИСДПКИ,
+         act: "Закон за изменение и допълнение на Закона за дейността на колективните инвестиционни схеми и на други предприятия за колективно инвестиране"}
     complete:
-      through: "2026-06-05"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗОП in ДВ бр. 51/2026 (idMat=243769, ЗПКСЛЗПД, § 68): "(обн., ДВ,
         бр. 13 от 2016 г.; изм., бр. 34 от 2016 г., бр. 63, 85, 96 и 102 от 2017 г., бр. 7,
@@ -460,6 +488,10 @@ acts:
         1.11.2019. Amendments to units promulgated but not yet in force (ЗИД на ЗЗЛД, бр.
         17/2019, § 49 on чл. 36а and чл. 42; ЗИД на ЗОП, бр. 102/2019, § 13 on чл. 36а)
         and amendments to the annexes (приложения) are logged, not applied.
+        From 2026-06-05 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   ppzop:
     # Rebuilt from ДВ alone (issue #6). The Правилник was adopted by ПМС № 73/2016 (the
@@ -486,7 +518,7 @@ acts:
       - {idMat: 222562, idObj: 11724, parliament: null, short: ПМС 257/2024,
          act: "Постановление № 257 от 22 юли 2024 г. за изменение и допълнение на Правилника за прилагане на Закона за обществените поръчки, приет с Постановление № 73 на Министерския съвет от 2016 г."}
     complete:
-      through: "2024-07-23"
+      through: "2026-12-23"
       evidence: >-
         History note of ДВ бр. 62/2024 (idMat=222562), the latest amendment: "обн., ДВ, бр.
         28 от 2016 г.; изм. и доп., бр. 91 от 2017 г., бр. 17 от 2019 г.; попр., бр. 20 от
@@ -498,6 +530,10 @@ acts:
         Council of Ministers decrees "за изменение … на нормативни актове" in that period
         mentions it in its text. A decree with another title that amends the Правилник in
         its closing provisions (as бр. 91/2017 and 17/2019 do) would be missed.
+        From 2024-07-23 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zdvp:
     # Rebuilt from ДВ alone (issue #6). ДВ issues before 2003 exist only as the PDF of the
@@ -972,8 +1008,17 @@ acts:
       # бр. 55/2026
       - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
          act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
+      # бр. 110/2026, § 78: чл. 143, ал. 5, т. 8, in force 1.01.2027
+      - {idMat: 248035, idObj: 12761, parliament: null, short: ЗИД на ЗАДС,
+         act: "Закон за изменение и допълнение на Закона за акцизите и данъчните складове"}
+      # бр. 13/2026, § 31: глава пета „а“
+      - {idMat: 240866, idObj: 12379, parliament: null, short: ЗИД на ЗЗП,
+         act: "Закон за изменение и допълнение на Закона за защита на потребителите"}
+      # бр. 51/2026, § 29: чл. 91, ал. 3
+      - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
+         act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
     complete:
-      through: "2026-06-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗДвП in ДВ бр. 55/2026 (idMat=243857, ЗИД на ЗНИ, § 38): 113 amending
         issues and the Constitutional Court rulings, from бр. 1/2000 to бр. 16/2026, plus бр.
@@ -989,6 +1034,12 @@ acts:
         64/2025), which created чл. 147, ал. 9а: voided from the day it would have entered
         into force. Later amendments made through the ПЗР of other acts after бр. 55/2026
         are not detected.
+        From 2026-06-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
+        The index also showed two materials the list lacked: бр. 13/2026 (ЗИД на ЗЗП, § 31) and
+        бр. 51/2026 (ЗПКСЛЗПД, § 29), both in the history note of бр. 110/2026.
 
   zann:
     # Rebuilt from official sources only (issue #138); before, it started from an APIS
@@ -1302,7 +1353,7 @@ acts:
       - {idMat: 241067, idObj: 12382, parliament: 166682, short: ЗИД на ЗА,
          act: "Закон за изменение и допълнение на Закона за адвокатурата"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗАНН in ДВ бр. 17/2026 (idMat=241067, ЗИД на ЗА): after бр. 24/1987
         it lists бр. 94/1990, 105/1991, 59/1992, 102/1995, 12 and 110/1996, 11, 15, 59, 85
@@ -1320,6 +1371,10 @@ acts:
         act's name. 11 laws name ЗАНН: бр. 115/2025 (§ 7) and 17/2026 (§ 27) amend it, the
         rest only refer to it. КС: 4 acts name ЗАНН; none voids a provision (Решение №
         12/2025, бр. 104/2025, rejects on чл. 79б, ал. 2).
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   nk:
     # Seed (issue #15). The ДВ HTML archive starts in 2005: the act (ДВ бр. 26/1968) and
@@ -1352,7 +1407,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         The seed's history line ends with бр. 55/2026; the history note of ДВ бр. 115/2025
         (idMat=240236) lists the same issues up to бр. 87/2025, and бр. 115/2025, 27/2026
@@ -1368,6 +1423,10 @@ acts:
         name: 2 laws name НК and neither amends it. КС: 3 acts name НК; none voids a
         provision (Решение № 18/2026, бр. 100/2026, rejects on чл. 53, ал. 1, б. „а“). Voided units are taken from the seed's own notes (РКС № 14/2000,
         12/2016, 13/2022, 7/2025 whole units; partial voids are printed in full).
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   konstitutsiya:
     # Seed (issue #10). The Constitution as promulgated (ДВ бр. 56/1991) exists on
@@ -1406,7 +1465,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         After бр. 66/2024 (#121): every one of the 270 issues from бр. 67/2024 to бр.
         111/2026 (11.12.2026) was read on dv.parliament.bg, from the ДВ issue list
@@ -1414,6 +1473,10 @@ acts:
         the Народно събрание in them (68 of them ratifications) is a law amending the
         Constitution (no title names it, as the ЗИД of бр. 106/2023 did), and none of the 67
         Constitutional Court acts voids a provision of it.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zzd:
     # Seed (issue #12). The act (ДВ бр. 275/1950) and its amendments up to 1990 predate
     # the ДВ archive, so ЗЗД starts from the consolidated text the Ministry of Justice
@@ -1450,7 +1513,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         The seed's history line: бр. 275/1950 … 50/2008, 96/2017, 42/2018, 102/2020,
         35/2021. Checked against ДВ: every text that the ДВ archive's amending materials
@@ -1470,6 +1533,10 @@ acts:
         8/2021, 11/2024, Определение № 1/2025); none voids a provision. The only ruling on
         ЗЗД, Решение № 4/2021, is on § 2 of the ПЗР of the ЗД на ЗЗД, which the seed prints
         and the seed reader cuts as the amending law's own provisions.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   kt:
     # Seed (issue #17). The code (ДВ бр. 26 and 27/1986) and its amendments up to 2002 are on
@@ -1509,7 +1576,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         The seed's history line ends with бр. 89/2026 (ЗИД на КТ, idMat=246111) and бр.
         99/2026 (КС Решение № 17/2026 on чл. 355, printed in the seed's notes). Checked against
@@ -1527,6 +1594,10 @@ acts:
         Народно събрание in them (15 laws, 4 of them ratifications) and every Constitutional
         Court act (3) was searched for the act's name: none names КТ. КС: Решения № 18–21/2026
         do not concern КТ.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   tz:
     # Seed (issue #13, under the rules of #122). The act (ДВ бр. 48/1991) is on
@@ -1575,7 +1646,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         The seed's history line lists 92 issues, бр. 48/1991 to бр. 69/2026; the history note
         of ТЗ in ДВ бр. 69/2026 (idMat=245041, ЗДБРБ за 2026 г., § 42) lists the same 91
@@ -1607,6 +1678,10 @@ acts:
         Решение № 12/2026 (бр. 70/2026) names ТЗ only in its reasons; it voids words of the
         Закон за административното регулиране на икономическите дейности, свързани с нефт
         и продукти от нефтен произход.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zut:
     # Seed (issue #24, under the rules of #122). Rule 1 first: the act (ДВ бр. 1/2001) is on
@@ -1650,7 +1725,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗУТ in ДВ бр. 99/2026 (idMat=246672, § 33): 110 issues, бр. 1/2001 to
         бр. 87/2025, with КС Решения № 14/2020 (бр. 92/2020) and № 17/2021 (бр. 94/2021). The
@@ -1678,6 +1753,10 @@ acts:
         issue's contents, and every law of the Народно събрание and every КС act in them (35
         materials) was searched for the act's name: 1 law names ЗУТ (бр. 110/2026, ЗИД на
         ЗДДС) and does not amend it.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   kso:
     # Seed (issue #25, under #122). Rule 1: the act (ДВ бр. 110/1999, as the Кодекс за
@@ -1751,7 +1830,7 @@ acts:
       - {idMat: 248405, idObj: 12765, parliament: null, short: ЗБДОО 2027,
          act: "Закон за бюджета на държавното обществено осигуряване за 2027 г."}
     complete:
-      through: "2026-12-22"
+      through: "2026-12-23"
       evidence: >-
         The seed's history line lists 180 issues, бр. 110/1999 to бр. 54/2025 (with КС
         Решения № 5/2000, 7/2011 and 6/2025); the history note of КСО in ДВ бр. 104/2026
@@ -1788,6 +1867,10 @@ acts:
         67/2026: it omits бр. 68/2026 (§ 4 of the ЗБДОО за 2026 г.) and бр. 104/2026 (ЗИД на ЗППЦК),
         both in the recipe. Its other closing provisions (§ 1 – 4, 6) do not amend КСО; the ЗИД на
         ЗХазарта and the two other budget laws of the issue do not name it.
+        From 2026-12-22 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zna:
     # Seed (issue #11). The act (ДВ бр. 27/1973) and its amendments of 1995 and 2003 are
@@ -1815,7 +1898,7 @@ acts:
     base: {}
     amendments: []
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         The seed's history line: бр. 27/1973, 65/1995, 55/2003, 46/2007, 34/2016, 30/2026.
         Checked against ДВ: the 20 ops of бр. 34/2016 (idMat=103215, ЗИД на ЗНА) and § 6 of
@@ -1828,6 +1911,10 @@ acts:
         name: 3 laws name ЗНА and none amends it. КС: 8 acts name ЗНА only in their reasons;
         none voids a provision, and the court's index (fetched 2026-12-13) has no ruling on
         ЗНА.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   sk:
     # Rebuilt from ДВ alone (issue #27): the promulgated text (ДВ бр. 47/2009, in force
@@ -1890,7 +1977,7 @@ acts:
       - {idMat: 248496, idObj: 12765, parliament: null, short: ЗДБРБ 2027,
          act: "Закон за държавния бюджет на Република България за 2027 г."}
     complete:
-      through: "2026-12-22"
+      through: "2026-12-23"
       evidence: >-
         History note of СК in ДВ бр. 115/2025 (idMat=240237, ЗИД на СК): "(обн., ДВ, бр. 47
         от 2009 г.; изм., бр. 74 и 82 от 2009 г., бр. 98 и 100 от 2010 г., бр. 82 от 2012 г.,
@@ -1925,6 +2012,10 @@ acts:
         moves deadlines in §§ 33 and 36 of the ПЗР of the ЗИД на СК (бр. 106/2023) and adds an ал. 2
         to § 36, again units of that act, not of СК: no step. Its history note of СК is the one of
         бр. 115/2025.
+        From 2026-12-22 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zsv:
     # Rebuilt from ДВ alone (issue #26): the promulgated text (ДВ бр. 64/2007) plus every
@@ -2209,8 +2300,14 @@ acts:
       # бр. 99/2026
       - {idMat: 247167, idObj: 12707, parliament: null, ks: true, short: Решение № 17 на КС,
          act: "Решение № 17 от 20 октомври 2026 г. по конституционно дело № 15 от 2026 г."}
+      # бр. 63/2025, § 27: чл. 372, ал. 1, т. 7
+      - {idMat: 236377, idObj: 12058, parliament: null, short: ЗИД на ЗМТА,
+         act: "Закон за изменение и допълнение на Закона за международния търговски арбитраж"}
+      # бр. 63/2025, § 42: чл. 63, ал. 9
+      - {idMat: 236378, idObj: 12058, parliament: null, short: ЗИД на АПК,
+         act: "Закон за изменение и допълнение на Административнопроцесуалния кодекс"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗСВ in ДВ бр. 92/2026 (idMat=246208, ЗИД на ГПК, § 8): 78 issues
         that amend it from бр. 69/2008 to бр. 69/2026, and the КС rulings Решение № 10/2011
@@ -2234,6 +2331,12 @@ acts:
         or its page): beside the six in the note, Решение № 17/2026 (бр. 99/2026) voids
         words of чл. 218, ал. 2; no other ruling voids a provision of ЗСВ (Решение № 14/2024
         in бр. 67/2024 rejects).
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
+        The index also showed two more laws of бр. 63/2025 the list lacked: the ЗИД на ЗМТА (§ 27)
+        and the ЗИД на АПК (§ 42).
 
   npk:
     # Rebuilt from ДВ alone (issue #16): the promulgated text (ДВ бр. 86/2005) plus every
@@ -2466,7 +2569,7 @@ acts:
       - {idMat: 244229, idObj: 12566, parliament: 167016, short: ЗИД на НПК,
          act: "Закон за изменение и допълнение на Наказателно-процесуалния кодекс"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of НПК in ДВ бр. 51/2026 (idMat=243769, ЗПКСЛЗПД, § 17): 70 issues
         that amend it from бр. 46/2007 to бр. 32/2026, and the КС rulings Решение № 10/2011
@@ -2487,6 +2590,10 @@ acts:
         229) is the ДВ material "Наказателно-процесуален кодекс" in the issue's TOC. КС
         (constcourt.bg index; every решение since 2005-10, 253, read by its диспозитив or its
         page): the four rulings of the note void provisions of НПК, and no other does.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zdds:
     # Rebuilt from ДВ alone (issue #20): the promulgated text (ДВ бр. 63/2006) plus every
     # amending material in the history note of бр. 110/2026, the laws found beside them, the
@@ -2789,7 +2896,7 @@ acts:
               e-invoicing reform extends; a 10/5/5 split has no sense. Re-check against the
               first consolidated text published after ДВ бр. 110/2026.
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗДДС in the ЗИД of ДВ бр. 110/2026 (idMat=248036): 79 issues that
         amend it, from бр. 86/2006 to бр. 69/2026, and КС Решение № 7/2007 (бр. 37/2007).
@@ -2817,6 +2924,10 @@ acts:
         its page): only Решение № 7/2007 voids words of ЗДДС (чл. 3, ал. 2); Решения № 1/2008,
         № 6/2010 and № 8/2020 reject, and № 2/2014 voids provisions of ДОПК that a ЗИД на
         ЗДДС enacted, not of ЗДДС.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zkpo:
     # Rebuilt from ДВ alone (issue #21): the promulgated text (ДВ бр. 105/2006, in force
@@ -3097,7 +3208,7 @@ acts:
       - {idMat: 248404, idObj: 12765, parliament: null, short: ЗИД на ЗХ,
          act: "Закон за изменение и допълнение на Закона за хазарта"}
     complete:
-      through: "2026-12-22"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗКПО in the ЗИД of ДВ бр. 110/2026 (idMat=248012): 83 issues that
         amend it, from бр. 52/2007 to бр. 55/2026, and no Constitutional Court ruling; бр.
@@ -3123,6 +3234,10 @@ acts:
         empty, its text was read later that day), § 77, read against ДВ: чл. 245, ал. 1, т. 1 – 3 in euro from
         1.1.2027 (§ 80). Its history note of ЗКПО ends with бр. 30, 55 and 110/2026, as the recipe.
         The three budget laws of the issue name ЗКПО without amending it.
+        From 2026-12-22 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zdfl:
     # Rebuilt from ДВ alone (issue #22): the promulgated text (ДВ бр. 95/2006, in force
@@ -3379,7 +3494,7 @@ acts:
       - {idMat: 248012, idObj: 12761, parliament: null, short: ЗИД на ЗКПО,
          act: "Закон за изменение и допълнение на Закона за корпоративното подоходно облагане"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗДДФЛ in the ЗИД of ДВ бр. 110/2026 (idMat=247995): 78 issues that
         amend it, from бр. 52/2007 to бр. 85/2026, and no Constitutional Court ruling; бр.
@@ -3403,6 +3518,10 @@ acts:
         its page): only Решение № 10/2013 names ЗДДФЛ, and it rejects the challenge to чл. 11,
         ал. 5. The base (бр. 95/2006, idObj 344) is the ДВ material "Закон за данъците върху
         доходите на физическите лица" in the issue's TOC.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   ppzdds:
     # Rebuilt from ДВ alone (issue #28). The Правилник is issued by the Minister of Finance
     # (ДВ бр. 76/2006, in force with ЗДДС on 1.01.2007) and amended only by the Minister's
@@ -3555,7 +3674,7 @@ acts:
               it. The § changes the provision of the law and the verb; „от закона“ between
               them, which it does not name, stays.
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of the Правилник in the amending правилник of ДВ бр. 54/2024
         (idMat=219200): 29 issues from бр. 101/2006 to бр. 99/2023, among them 2
@@ -3568,6 +3687,10 @@ acts:
         #121 reading) list no material that amends the Правилник. The base (бр. 76/2006,
         idObj 325) is the ДВ material "Правилник за прилагане на Закона за данък върху
         добавената стойност" of the Министерство на финансите in the issue's TOC.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zp:
     # Rebuilt from ДВ alone (#122, rule 1). The act (ДВ бр. 26/2000, извънреден) and its
@@ -3811,7 +3934,7 @@ acts:
       - {idMat: 236331, idObj: 12059, parliament: 166333, short: ЗИД на ЗДвП,
          act: "Закон за изменение и допълнение на Закона за движението по пътищата"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗП in ДВ бр. 63/2025 (idMat=236330, ЗИД на ЗП): 64 amending issues, бр.
         88/2000 to бр. 26/2025, plus бр. 63/2025 itself. The four issues before 2003 (бр. 88/2000,
@@ -3827,6 +3950,10 @@ acts:
         (#121): every law of the Народно събрание and every КС act in the 163 issues from бр.
         64/2025 to бр. 111/2026 (11.12.2026, the latest) was read: one amends ЗП, the ЗИД на
         ЗДвП of бр. 64/2025 (§ 110).
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zmvr:
     # Rebuilt from ДВ alone (#122, rule 1): the act (ДВ бр. 53/2014) and every amendment are
@@ -3970,7 +4097,7 @@ acts:
       - {idMat: 247729, idObj: 12759, parliament: null, short: ЗИД на ЗЧРБ,
          act: "Закон за изменение и допълнение на Закона за чужденците в Република България"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗМВР in ДВ бр. 108/2026 (idMat=247729, ЗИД на ЗЧРБ, § 36): 44 issues
         after бр. 53/2014, with КС Решения № 4/2017 (бр. 26/2017) and № 10/2018 (бр. 48/2018),
@@ -3982,6 +4109,10 @@ acts:
         not a provision of ЗМВР: no step. After бр. 108/2026 (#121): the issues to бр.
         111/2026 (11.12.2026, the latest) name no law that amends ЗМВР; КС Решения № 14, 15
         and 17/2026 (бр. 92, 96, 99/2026) cite it and void nothing of it.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zdsl:
     # Seed (under the rules of #122). Rule 1 first: the act (ДВ бр. 67/1999, idObj=5092, УКАЗ
@@ -4052,7 +4183,7 @@ acts:
       - {idMat: 245592, idObj: 12659, parliament: 167217, short: ЗИД на ЗДСл,
          act: "Закон за изменение и допълнение на Закона за държавния служител"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗДСл in ДВ бр. 78/2026 (idMat=245592, ЗИД на ЗДСл): 63 issues from бр.
         1/2000 to бр. 69/2026, with КС Решения № 12/2010 (бр. 91/2010), № 5/2016 (бр. 38/2016)
@@ -4073,6 +4204,10 @@ acts:
         issues from бр. 110/2020 to бр. 63/2025 and the 163 from бр. 64/2025 to бр. 111/2026
         (11.12.2026, the latest) was read: 6 amend ЗДСл (бр. 84 and 85/2023, 16, 51, 69 and
         78/2026), the note's issues after бр. 109/2020.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zovsrb:
     # Rebuilt from ДВ alone (#122, rule 1): the act (ДВ бр. 35/2009) and every amendment are in
@@ -4276,7 +4411,7 @@ acts:
       - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
          act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗОВСРБ in ДВ бр. 55/2026 (idMat=243857, ЗИД на ЗНИ): 57 issues from бр.
         74/2009 to бр. 16/2026. Every law of the Народно събрание and every КС act of each issue
@@ -4288,6 +4423,10 @@ acts:
         one of the act's names. After the note (#121): every law and КС act of the 163 issues
         from бр. 64/2025 to бр. 111/2026 (11.12.2026, the latest) was read: two more amend
         ЗОВСРБ, бр. 51/2026 (ЗПКСЛЗПД) and бр. 55/2026 (ЗИД на ЗНИ) itself.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   kz:
     # Rebuilt from ДВ alone (#122, rule 1): the code (ДВ бр. 102/2015) and every amendment are in
@@ -4428,7 +4567,7 @@ acts:
       - {idMat: 246630, idObj: 12705, parliament: null, short: ЗИД на КЗ,
          act: "Закон за изменение и допълнение на Кодекса за застраховането"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of КЗ in ДВ бр. 97/2026 (idMat=246630, ЗИД на КЗ): 42 issues from бр.
         62/2016 to бр. 87/2026, plus бр. 97/2026 itself. Every law of the Народно събрание and
@@ -4437,6 +4576,10 @@ acts:
         ДОПК, ЗИД на КСО) and 84/2023 (ЗИД на ЗМИП, ЗПК). бр. 28/2020 (ЗМДВИП, § 44) only
         extends a deadline of чл. 126 for 2020; it changes no text and is not applied. After
         бр. 97/2026 (#121): no law in бр. 98–111/2026 (11.12.2026, the latest) amends КЗ.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zzdet:
     # Rebuilt from ДВ alone (#122, rule 1). The act (ДВ бр. 48/2000) and its two amendments of
@@ -4603,7 +4746,7 @@ acts:
       - {idMat: 241537, idObj: 12386, parliament: 166831, short: ЗИД на ЗЗДет,
          act: "Закон за изменение и допълнение на Закона за закрила на детето"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗЗДет in ДВ бр. 23/2026 (idMat=241537): 46 issues from бр. 75/2002 to
         бр. 54/2025, plus бр. 23/2026 itself. бр. 75 and 120/2002 are read from the issue PDFs
@@ -4613,6 +4756,10 @@ acts:
         material in each, except бр. 101/2019, the ЗИ на ЗСУ, which moves the in-force date of
         the ЗСУ (бр. 24/2019) whose ПЗР amends ЗЗДет. After бр. 23/2026 (#121): every law and КС
         act of the issues to бр. 111/2026 (11.12.2026, the latest) was read; none amends ЗЗДет.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zkfn:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 8/2003) is cut out of the issue PDF
@@ -4883,7 +5030,7 @@ acts:
       - {idMat: 247341, idObj: 12743, parliament: 167548, short: ЗИД на ЗППЦК,
          act: "Закон за изменение и допълнение на Закона за публичното предлагане на ценни книжа"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗКФН in ДВ бр. 104/2026 (idMat=247341, § 26 of the ЗИД на ЗППЦК): 73
         issues from бр. 31/2003 to бр. 71/2026, plus бр. 104/2026 itself. Every law of the
@@ -4893,6 +5040,10 @@ acts:
         of 2014 or 2024; every law and КС act of all 218 issues of those two years was read the
         same way, and none amends ЗКФН. After бр. 104/2026 (#121): no law in бр. 105–111/2026
         (11.12.2026, the latest) amends ЗКФН.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zpfi:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 15/2018) and every amendment are in
     # the ДВ HTML archive. Materials: every law of the Народно събрание and every КС act of the
@@ -5006,7 +5157,7 @@ acts:
       - {idMat: 247341, idObj: 12743, parliament: 167548, short: ЗИД на ЗППЦК,
          act: "Закон за изменение и допълнение на Закона за публичното предлагане на ценни книжа"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗПФИ in ДВ бр. 104/2026 (idMat=247341, ЗИД на ЗППЦК): 32 issues from бр.
         16/2018 (the erratum to § 42) to бр. 71/2026, plus бр. 104/2026 itself. Every law of
@@ -5015,6 +5166,10 @@ acts:
         бр. 94/2019 (ЗИД на ЗМИП, ЗИД на ЗОДОВ), 25/2022 (ЗПО, ЗИД на ЗПФИ) and 84/2023 (ЗИД
         на ЗМИП, ЗПК); none outside the note. After бр. 104/2026 (#121): no law in бр.
         105–111/2026 (11.12.2026, the latest) amends ЗПФИ.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zikrsmp:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 57/2006) and every amendment are in
     # the ДВ HTML archive. Materials: every law of the Народно събрание and every КС act of the
@@ -5031,7 +5186,7 @@ acts:
       - {idMat: 119834, idObj: 7519, parliament: 77753, short: ЗИД на КТК,
          act: "Закон за изменение и допълнение на Кодекса на търговското корабоплаване"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗИКРСМП in ДВ бр. 93/2017 (idMat=119834, § 20 of the ЗИД на КТК): бр. 26
         and 82/2011, plus бр. 93/2017 itself. Every law of the Народно събрание and every КС act
@@ -5041,6 +5196,10 @@ acts:
         same way; none amends the act (the ЗИД на ТЗ of бр. 82/2024 only cites it). The
         responsible ministry's consolidated text (mlsp.government.bg, made 30.09.2021) lists the
         same amendments: бр. 26 and 82/2011, бр. 93/2017.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zki:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 59/2006) and every amendment are in
     # the ДВ HTML archive. Materials: every law of the Народно събрание and every КС act of the
@@ -5292,7 +5451,7 @@ acts:
       - {idMat: 245131, idObj: 12620, parliament: 166975, short: ЗИД на ЗДКИСДПКИ,
          act: "Закон за изменение и допълнение на Закона за дейността на колективните инвестиционни схеми и на други предприятия за колективно инвестиране"}
     complete:
-      through: "2026-12-11"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗКИ in ДВ бр. 71/2026 (idMat=245131, ЗИД на ЗДКИСДПКИ): 77 issues from
         бр. 105/2006 to бр. 67/2026, plus бр. 71/2026 itself. Every law of the Народно събрание
@@ -5301,6 +5460,10 @@ acts:
         на ЗПУПС), 25/2022 (ЗПО, ЗИД на ЗПФИ) and 84/2023 (ЗИД на ЗМИП, ЗПК); none outside the
         note. After бр. 71/2026 (#121): no law in бр. 72–111/2026 (11.12.2026, the latest)
         amends ЗКИ.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zmip:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 27/2018) and every amendment are in
     # the ДВ HTML archive. Materials: every law of the Народно събрание and every КС act of
@@ -5378,7 +5541,7 @@ acts:
       - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
          act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
     complete:
-      through: "2026-12-15"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗМИП in ДВ бр. 51/2026 (idMat=243769, § 55 of the ЗПКСЛЗПД): 21 issues
         from бр. 94/2018 to бр. 16/2026, plus бр. 51/2026 itself. Every law of the Народно
@@ -5390,6 +5553,10 @@ acts:
         and № 6/2022 (бр. 77/2022) and Решение № 11/2026 (бр. 65/2026, rejects the challenge to
         чл. 101, ал. 4, изр. второ) void nothing; Решение № 7/2022 (бр. 56/2022) voids words of
         the ЗИД на ЗСВ, not of ЗМИП.
+        From 2026-12-15 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zsch:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 95/2015, in force 1.01.2016) and
     # every amendment are in the ДВ HTML archive. Materials: every law of the Народно събрание
@@ -5551,8 +5718,11 @@ acts:
               floor and the ceiling of that range become 51 100 and 5 112 900 евро (the first
               pair of § 21 converts the fine the same way, „20 000 до 200 000 лв.“ → „10 200 до
               102 250 евро“). A reader who takes the words literally leaves the sanction in leva.
+      # бр. 112/2026, § 44: ДР § 1, т. 26, in force 1.01.2027 (§ 45)
+      - {idMat: 248182, idObj: 12763, parliament: 167610, short: ЗИД на ЗПФ,
+         act: "Закон за изменение и допълнение на Закона за публичните финанси"}
     complete:
-      through: "2026-12-18"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗСч in ДВ бр. 67/2026 (idMat=244694, § 100 of the ЗИД на ЗКИ): 29 issues
         from бр. 74/2016 to бр. 30/2026, plus бр. 67/2026 itself. Every law of the Народно
@@ -5568,6 +5738,10 @@ acts:
         52-602-01-61), its text on dv.parliament.bg since 18.12.2026; its history note lists
         the 29 issues above and бр. 67/2026. бр. 114/2026 (18.12.2026, idObj=12764): no law;
         КС Решение № 21/2026 voids чл. 113а of the Закон за здравето only.
+        From 2026-12-18 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zbn:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 92/2002, УКАЗ № 317, in force three
     # months after promulgation, § 7) exists only as the PDF of the whole issue ("Изтегли
@@ -5722,7 +5896,7 @@ acts:
       - {idMat: 158611, idObj: 10442, parliament: null, ks: true, short: Решение № 8 на КС,
          act: "Решение № 8 от 27 май 2021 г. по конституционно дело № 9 от 2020 г."}
     complete:
-      through: "2026-12-15"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗБН in ДВ бр. 67/2026 (idMat=244694, § 88 of the ЗИД на ЗКИ): 33 issues
         from бр. 67/2003 to бр. 67/2025 and КС Решение № 8/2021 (бр. 48/2021), plus бр. 67/2026
@@ -5735,6 +5909,10 @@ acts:
         КС act of бр. 68/2026 – 113/2026 (every page of each issue's contents; the laws not on
         parliament.bg's list read from ДВ) was searched for the act's name followed by "(обн."
         / "(ДВ": none names it.
+        From 2026-12-15 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zppck:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 114/1999, УКАЗ № 375, in force one
     # month after promulgation, § 17) and its amendments of 2000–2002 exist only as the PDFs
@@ -6095,7 +6273,7 @@ acts:
       - {idMat: 247341, idObj: 12743, parliament: 167548, short: ЗИД на ЗППЦК,
          act: "Закон за изменение и допълнение на Закона за публичното предлагане на ценни книжа"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗППЦК in ДВ бр. 104/2026 (idMat=247341, ЗИД на ЗППЦК): 85 issues from
         бр. 63/2000 to бр. 88/2026, plus бр. 104/2026 itself, and бр. 103/2012 (ЗИД на ЗППЦК,
@@ -6110,6 +6288,10 @@ acts:
         ruling on the act. After бр. 104/2026: every law of the Народно събрание in бр. 105 –
         113/2026 (each issue's contents) was searched for the act's name followed by "(обн." /
         "(ДВ": none names it.
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zlz:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 62/1999, УКАЗ № 181) and its
@@ -6470,7 +6652,7 @@ acts:
       - {idMat: 237242, idObj: 12100, parliament: 166563, short: ЗИД на ЗДС,
          act: "Закон за изменение и допълнение на Закона за държавната собственост"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗЛЗ in ДВ бр. 74/2025 (idMat=237242, ЗИД на ЗДС): 73 issues and Решение
         № 11 на КС (бр. 51/2001), from бр. 88/1999 to бр. 85/2024, plus бр. 74/2025 itself.
@@ -6484,6 +6666,10 @@ acts:
         names the act (applied as postponements). After бр. 74/2025: every law of the
         Народно събрание in бр. 75/2025 – 113/2026 (154 issues, each issue's contents, 160
         laws) was searched for the act's name followed by "(обн." / "(ДВ": none names it.
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zvo:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 112/1995, УКАЗ № 304) and its
@@ -6815,7 +7001,7 @@ acts:
       - {idMat: 245803, idObj: 12643, parliament: null, short: ЗИД на ЗВО,
          act: "Закон за изменение и допълнение на Закона за висшето образование"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗВО in ДВ бр. 85/2026 (idMat=245803, ЗИД на ЗВО): 78 issues from бр.
         28/1996 to бр. 69/2026, plus бр. 85/2026 itself (the note leaves out „бр.“ before
@@ -6829,6 +7015,10 @@ acts:
         issue search. After бр. 85/2026: every law of the Народно събрание in бр. 86 –
         113/2026 (28 issues, each issue's contents, 39 laws) was searched for the act's name
         followed by "(обн." / "(ДВ": none names it.
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   zzo:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 70/1998, УКАЗ № 208) and its
@@ -7488,8 +7678,11 @@ acts:
       # and 79
       - {idMat: 248406, idObj: 12765, parliament: null, short: ЗБНЗОК 2027,
          act: "Закон за бюджета на Националната здравноосигурителна каса за 2027 г."}
+      # бр. 39/2024, a second law of the issue, § 24: чл. 75, ал. 2, чл. 76, ал. 4
+      - {idMat: 214103, idObj: 11598, parliament: null, short: ЗИД на ЗСОМСААМСЗПФ,
+         act: "Закон за изменение и допълнение на Закона за съсловните организации на медицинските сестри, акушерките и асоциираните медицински специалисти, на зъботехниците и на помощник-фармацевтите"}
     complete:
-      through: "2026-12-22"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗЗО in ДВ бр. 108/2026 (idMat=247729, ЗИД на ЗЧРБ), from бр. 93/1998
         on, plus бр. 108/2026 itself. Each issue was read for the laws that name the act followed
@@ -7509,6 +7702,11 @@ acts:
         „а“, подб. „бб“ creates „нова т. 16“ in чл. 45, ал. 1, whose т. 16 has been repealed since
         1.1.2014 (бр. 106/2013). Its history note of ЗЗО ends with бр. 16, 51, 68 and 108/2026, as
         the recipe. The other laws of бр. 115 name ЗЗО without amending it.
+        From 2026-12-22 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
+        The index also showed a material the list lacked: бр. 39/2024 (ЗИД на ЗСОМСААМСЗПФ, § 24).
 
   zoos:
     # Rebuilt from ДВ alone (#122, rule 1). The law (ДВ бр. 91/2002, УКАЗ № 315) exists only as
@@ -7808,7 +8006,7 @@ acts:
       - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
          act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗООС in ДВ бр. 51/2026 (idMat=243769, ЗПКСЛЗПД), from бр. 86/2003 on,
         plus бр. 51/2026 itself, with the correction of бр. 98/2002. Each issue was read for the
@@ -7823,6 +8021,10 @@ acts:
         113/2026 (62 issues, 72 laws) was searched for the act's name followed by "(обн." /
         "(ДВ". One law matches: бр. 104/2026 (ЗИД на ЗЧАВ). Its note there belongs to a
         reference to чл. 131л of the act, and it amends none of the act's provisions.
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zeu:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 46/2007) and every amendment are in
     # the ДВ HTML archive. Materials: the 21 issues of the history note of бр. 55/2026 (idMat
@@ -7937,12 +8139,16 @@ acts:
       - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
          act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗЕУ in ДВ бр. 55/2026 (idMat=243857, ЗИД на ЗНИ): 21 issues from бр.
         82/2009 to бр. 17/2026, plus бр. 55/2026 itself. Each issue's material was located by
         murtvi discover (parliament.bg adopted laws, ДВ issue contents). After бр. 55/2026 the
         ДВ law index of the bulk crawl finds no law that names the act followed by "(обн.".
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zpf:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 15/2013, in force 1.01.2014) and
     # every amendment are in the ДВ HTML archive. Materials: the 4 issues of the history note of
@@ -7972,11 +8178,15 @@ acts:
              as: "л) в т. 42 думите „разходване или временно“ се заменят с „разходване или“.",
              reason: "§ 40, т. 1, б. „л“: a word struck after an anchor, read as the anchor and the word replaced by the anchor"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗПФ in ДВ бр. 112/2026 (idMat=248182, ЗИД на ЗПФ): 4 issues, бр. 95/2015,
         43/2016, 91/2017 and 98/2020, plus бр. 112/2026 itself. Each issue's material was
         located by murtvi discover (parliament.bg adopted laws, ДВ issue contents).
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zz:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 70/2004, in force 1.01.2005) and
     # every amendment are in the ДВ HTML archive. Materials: the issues of the history note of
@@ -8461,7 +8671,7 @@ acts:
       - {idMat: 248406, idObj: 12765, parliament: null, short: ЗБНЗОК 2027,
          act: "Закон за бюджета на Националната здравноосигурителна каса за 2027 г."}
     complete:
-      through: "2026-12-22"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗЗ in ДВ бр. 68/2026 (idMat=244982, ЗБДООГ за 2026 г.), plus бр. 68/2026
         itself. Each issue's material was located by murtvi discover (parliament.bg adopted
@@ -8473,6 +8683,10 @@ acts:
         115/2026 (22.12.2026, idObj=12765): the Закон за бюджета на НЗОК за 2027 г. (idMat=248406),
         § 18, т. 1 – 2, read against ДВ: in force 1.1.2027 (§ 22). Its history note of ЗЗ ends with
         бр. 13, 16 and 68/2026, as the recipe. The other laws of the issue do not amend ЗЗ.
+        From 2026-12-22 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zpups:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 20/2018) and every amendment are in
     # the ДВ HTML archive. Materials: the issues of the history note of бр. 87/2026 (idMat
@@ -8592,12 +8806,16 @@ acts:
       - {idMat: 245888, idObj: 12699, parliament: 167077, short: ЗИД на ЗЗП,
          act: "Закон за изменение и допълнение на Закона за защита на потребителите"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗПУПС in ДВ бр. 87/2026 (idMat=245888), plus бр. 87/2026 itself: 20
         materials, each located by murtvi discover (parliament.bg adopted laws, ДВ issue
         contents). After бр. 87/2026 the ДВ law index of the bulk crawl finds no law that names
         the act followed by "(обн.".
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zdans:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 109/2007) and every amendment are in
     # the ДВ HTML archive. Materials: the issues of the history note of бр. 66/2026 plus that issue.
@@ -8758,12 +8976,16 @@ acts:
       - {idMat: 244673, idObj: 12603, parliament: null, short: ЗИД на ЗМВР,
          act: "Закон за изменение и допълнение на Закона за Министерството на вътрешните работи"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗДАНС in ДВ бр. 66/2026, plus бр. 66/2026 itself: 48 materials, read from
         the ДВ law index of the bulk crawl (every law that names the act followed by "(обн." and
         its own amending laws) and checked against the note's issues. After бр. 66/2026 the index
         finds no law that names the act.
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zpuo:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 79/2015) and every amendment are in
     # the ДВ HTML archive. Materials: the issues of the history note of бр. 85/2026 (idMat
@@ -8849,12 +9071,16 @@ acts:
       - {idMat: 245803, idObj: 12643, parliament: 167512, short: ЗИД на ЗВО,
          act: "Закон за изменение и допълнение на Закона за висшето образование"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗПУО in ДВ бр. 85/2026 (idMat=245803), plus бр. 85/2026 itself: 25
         materials, each located by murtvi discover (parliament.bg adopted laws, ДВ issue
         contents). After бр. 85/2026 the ДВ law index of the bulk crawl finds no law that names
         the act followed by "(обн.".
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zet:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 51/2006) and every amendment are in
     # the ДВ HTML archive. Materials: the issues of the history note of бр. 55/2026 (idMat
@@ -8910,12 +9136,16 @@ acts:
       - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
          act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗЕТ in ДВ бр. 55/2026 (idMat=243857), plus бр. 55/2026 itself: 14
         materials, each located by murtvi discover (parliament.bg adopted laws, ДВ issue
         contents). After бр. 55/2026 the ДВ law index of the bulk crawl finds no law that names
         the act followed by "(обн.".
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
   zvpkiip:
     # Rebuilt from ДВ alone (#122, rule 1): the law (ДВ бр. 62/2015) and every amendment are in
     # the ДВ HTML archive. Materials: the issues of the history note of бр. 67/2026 (idMat
@@ -9006,9 +9236,13 @@ acts:
       - {idMat: 244694, idObj: 12604, parliament: 167078, short: ЗИД на ЗКИ,
          act: "Закон за изменение и допълнение на Закона за кредитните институции"}
     complete:
-      through: "2026-12-16"
+      through: "2026-12-23"
       evidence: >-
         History note of ЗВПКИИП in ДВ бр. 67/2026 (idMat=244694), plus бр. 67/2026 itself: 20
         materials, each located by murtvi discover (parliament.bg adopted laws, ДВ issue
         contents). After бр. 67/2026 the ДВ law index of the bulk crawl finds no law that names
         the act followed by "(обн.".
+        From 2026-12-16 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
