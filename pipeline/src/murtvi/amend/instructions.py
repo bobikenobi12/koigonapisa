@@ -652,6 +652,11 @@ _EVERYWHERE_PARA_RE = re.compile(
 )
 
 
+#: "В Закона за арендата в земеделието (обн., ДВ, бр. 82 от 1996 г.; …) думите „поземлена/та
+#: комисия“ се заменят с …" (ДВ бр. 99/2002, § 38 and 39): no unit is named, so the whole act
+_ACT_WORDS_RE = re.compile(r"^В(?:ъв)?\s+[А-Я][^„()]+\((?:обн|ДВ|Обн)[^()]*\)\s*,?\s*думи\w*\s*„")
+
+
 _NEW_SEC_EVERYWHERE_RE = re.compile(
     r"^„?§\s*\d+[а-я]?\.\s*((?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
     r"(?:в|на|от)\s+(?:закона|кодекса)\b.*?)“?$"
@@ -683,7 +688,17 @@ def _own_everywhere(o: AmendOp) -> list[AmendOp]:
 
 
 _DR_EDITS = ("replace-words", "insert-words", "delete-words", "append-words", "prepend-words")
-_DR_EDIT_RE = re.compile(r"^(?:В\s+чл\.\s*\d|Навсякъде\s+в\s+(?:глава|раздел|дял|чл\.))")
+_DR_EDIT_RE = re.compile(
+    r"^(?:В\s+чл\.\s*\d|Навсякъде\s+в\s+(?:глава|раздел|дял|чл\.)"
+    # "§ 45. В наименованията на глави втора и седма и навсякъде в глави първа, втора, … думите",
+    # "§ 46. В глава четвърта навсякъде думите" (ДВ бр. 101/2010, ЗЗВВХВС)
+    r"|В\s+(?:наименовани\w+\s+на\s+)?глав[аи]\s+[^„]*?\bнавсякъде\b)"
+)
+#: "§ 41. В § 5 от преходните и заключителните разпоредби ал. 1, 2 и 3 се отменят, …" in the ПЗР
+#: of the ЗИД (ДВ бр. 13/2003, ЗК)
+_PZR_REPEAL_RE = re.compile(
+    r"^В\s+§\s*\d+[а-я]?\s+от\s+(?:преходни|заключителни|допълнителни)[^„]*?\bсе\s+отменят?\b"
+)
 
 
 def ops_for_act(
@@ -753,6 +768,16 @@ def ops_for_act(
             # (ДВ бр. 80/2025, § 49 on ППЗНИ чл. 64): a new lead-in, then its points changed
             # below; the points are that алинея's
             sub = replace(sub, path=ops[0].targets[0], many=())
+        if _ACT_WORDS_RE.match(text) is not None:
+            ops = [
+                replace(o, everywhere=True)
+                if o.act is not None
+                and not o.targets
+                and not o.heading
+                and o.kind in ("replace-words", "delete-words")
+                else o
+                for o in ops
+            ]
         for o in ops:
             if o.kind == "set-in-force":
                 if o.act is None:
@@ -779,6 +804,12 @@ def ops_for_act(
                     and ins.zone == "dr"
                     and o.kind in _DR_EDITS
                     and _DR_EDIT_RE.match(text) is not None
+                )
+                or (
+                    o.act is None
+                    and own
+                    and o.kind == "repeal"
+                    and _PZR_REPEAL_RE.match(text) is not None
                 )
             )
             if targets_us:

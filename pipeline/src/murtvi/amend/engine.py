@@ -218,7 +218,26 @@ _ART_RE = re.compile(
 _SEC_RE = re.compile(r"^§\s*(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
 #: "общински/те", "ръководителя/ят": a word with an alternative ending after a slash
 #: (an ending, not a word: "и/или" is no such form)
-_SLASH_FORM_RE = re.compile(r"(?P<a>[А-Яа-я]{4,})/(?P<s>те|та|то|ят|ът|я|а)(?![а-я])")
+_SLASH_FORM_RE = re.compile(
+    r"(?P<a>[А-Яа-я]{4,})/\s?(?P<s>те|та|то|ят|ът|т|я|а)(?![а-я])"
+    r"|(?P<f>[А-Яа-я]{4,})\u2044(?P<g>[А-Яа-я]{4,})"
+)
+_WORD_PAIR_RE = re.compile(r"(?<![а-яА-Я/])([А-Яа-я]{4,})/\s?([А-Яа-я]{4,})(?![а-я/])")
+_ARTICLE_RE = re.compile(r"(?:ият|ия|ът|ят|те|та|то|т|а|я)$")
+
+
+def _word_pairs(text: str) -> str:
+    """ "вещества/веществата", "прекурсорите/прекурсори", "министърът/министъра" (ДВ бр. 76/2005,
+    § 49, ЗКНВП; бр. 79/2003, § 29): both forms of one word written out are marked with „⁄“, as
+    "вещества/та" is by itself; "предприятие/съоръжение" is two words and stays."""
+
+    def one(m: re.Match[str]) -> str:
+        a, b = m.group(1), m.group(2)
+        stems = [{w, _ARTICLE_RE.sub("", w)} for w in (a.lower(), b.lower())]
+        same = a.lower() != b.lower() and any(len(x) >= 4 for x in stems[0] & stems[1])
+        return f"{a}\u2044{b}" if same else m.group(0)
+
+    return _WORD_PAIR_RE.sub(one, text)
 
 
 def _balanced(x: str) -> bool:
@@ -250,6 +269,8 @@ def _slash_form(text: str, k: int) -> str:
     "ръководителят" (a suffix that starts with the word's last letter replaces it)."""
 
     def one(m: re.Match[str]) -> str:
+        if m.group("f"):
+            return m.group("f") if k == 0 else m.group("g")
         a, s = m.group("a"), m.group("s")
         if k == 0:
             return a
@@ -1908,6 +1929,20 @@ class ActState:
         self._words_any(op, change, step)
 
     def _words_any(self, op: AmendOp, change: Change, step: Step) -> None:
+        if op.kind == "replace-words" and op.old and op.new and "/" in op.old + op.new:
+            op = replace(op, old=_word_pairs(op.old), new=_word_pairs(op.new))
+            assert op.old is not None and op.new is not None
+            if "\u2044" in op.new and not _SLASH_FORM_RE.search(op.old):
+                # "думите „веществата …, вещества …“ се заменят с „прекурсорите/прекурсори“"
+                # (ДВ бр. 76/2005, § 49, ал. 3, ЗКНВП): the form the old words have
+                articled = r"(?:ът|ят|те|та|то)$"
+                want = re.search(articled, op.old.split()[0]) is not None
+                k = (
+                    0
+                    if want == (re.search(articled, _slash_form(op.new, 0).split()[0]) is not None)
+                    else 1
+                )
+                op = replace(op, new=_slash_form(op.new, k))
         if (
             op.kind == "replace-words"
             and op.old

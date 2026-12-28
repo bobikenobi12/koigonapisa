@@ -255,3 +255,50 @@ def test_everywhere_in_the_act_in_the_paragraphs_of_a_section() -> None:
         ("орган", "съвет", True),
         ("молба", "заявление", True),
     ]
+
+
+def test_words_of_another_act_named_without_a_unit() -> None:
+    # ДВ бр. 99/2002, § 39 (ЗВСГЗГФ)
+    lines = [
+        "§ 1. В Закона за водите (обн., ДВ, бр. 67 от 1999 г.) думите „поземлена/та комисия“ се "
+        "заменят с „общинска/та служба“."
+    ]
+    mine, _ = ops_for_act(split_instructions(lines), own=False, target_title="Закон за водите")
+    assert [(x.op.old, x.op.everywhere) for x in mine] == [("поземлена/та комисия", True)]
+
+
+def test_both_forms_of_a_word_written_out() -> None:
+    # ДВ бр. 76/2005, § 49, ал. 1 and 3 (ЗКНВП)
+    got = _amended(
+        [
+            "Чл. 1. (1) Прекурсори са вещества от приложение № 4.",
+            "(2) Веществата от приложение № 4 се вписват.",
+        ],
+        "Навсякъде в закона думите „вещества/веществата от приложение № 4“ се заменят съответно "
+        "с „прекурсори/прекурсорите“.",
+    )
+    assert got["chl-1/al-1"][1] == "Прекурсори са прекурсори."
+    assert got["chl-1/al-2"][1] == "Прекурсорите се вписват."
+
+
+def test_two_words_with_a_slash_are_two_words() -> None:
+    # ДВ бр. 39/2024 (ЗООС)
+    got = _amended(
+        ["Чл. 1. (1) Предприятие/съоръжение с нисък потенциал.", "(2) Предприятие с план."],
+        "В чл. 1, ал. 1 думите „Предприятие/съоръжение“ се заменят с „Обект/площадка“.",
+    )
+    assert got["chl-1/al-1"][1] == "Обект/площадка с нисък потенциал."
+
+
+def test_the_names_of_some_chapters_and_the_text_of_others() -> None:
+    # ДВ бр. 101/2010, § 45 (ЗЗВВХВС)
+    ops, _ = classify_text(
+        "В наименованията на глави втора и седма и навсякъде в глави първа, втора и осма думата "
+        "„препарат“ се заменя със „смес“.",
+        _Ctx(),
+    )
+    assert [([path_slug(t) for t in o.targets], o.heading, o.everywhere) for o in ops] == [
+        (["glava-2"], True, False),
+        (["glava-7"], True, False),
+        (["glava-1", "glava-2", "glava-8"], False, True),
+    ]

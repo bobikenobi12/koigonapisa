@@ -2234,6 +2234,35 @@ def _two_annexes(text: str) -> tuple[str, str] | None:
 def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                   in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
+    # "В§ 12 от преходните …" (ДВ бр. 80/2009, § 61, ЗЛОД), "навсякъдедумите „…“" (бр. 24/2018,
+    # § 17, ЗППЦК): the space ДВ left out
+    text = regex.sub(r"\b([Вв]ъ?в?)(?=§)", r"\1 ", text)
+    text = regex.sub(r"\b([Нн]авсякъде)(?=думи\p{L}+\s*„)", r"\1 ", text)
+    # "В наименованията на глави втора и седма и навсякъде в глави първа, втора, … думите" (ДВ
+    # бр. 101/2010, § 45, ЗЗВВХВС): the chapters' names, and the texts of the second list
+    if (
+        nm := regex.match(
+            r"^В\s+наименовани\w+\s+на\s+глав[аи]\s+([^„]{3,60}?)\s+и\s+навсякъде\s+в\s+"
+            r"(глав[^„]+?)\s+(?=дум)",
+            text,
+        )
+    ) is not None:
+        rest = text[nm.end() :]
+        ch_names = [x for x in regex.split(r",\s*|\s+и\s+", nm[1]) if x]
+        ch_ops: list[AmendOp] = []
+        for lead in (*(f"В наименованието на глава {x}" for x in ch_names), f"Навсякъде в {nm[2]}"):
+            ch_got, _ = classify_text(f"{lead} {rest}", ctx, unit=unit, payload=payload,
+                                   in_supplementary=in_supplementary)  # fmt: skip
+            ch_ops += [replace(o, raw=text) for o in ch_got]
+        return ch_ops, ctx
+    if (chs := regex.match(r"^Навсякъде\s+в\s+глави\s+([^„]+?)\s+(?=дум)", text)) is not None:
+        named = [x for x in regex.split(r",\s*|\s+и\s+", chs[1]) if x]
+        if all(regex.fullmatch(r"\p{Ll}+(?:\s+\p{Ll}+)?", x) for x in named):
+            text = f"Навсякъде в {', '.join('глава ' + x for x in named)} {text[chs.end() :]}"
+    # "В правилника навсякъде думите „…“ се заменят с …" (ДВ бр. 60/2014, § 6, ППЗП)
+    text = regex.sub(
+        r"^В\s+(закона|кодекса|правилника)\s+навсякъде\s+(?=дум)", r"Навсякъде в \1 ", text
+    )
     if (rn := _RENUMBER_NAMED_RE.match(text.strip())) is not None:
         text = (
             f"{rn['a']} става {rn['b']}"
