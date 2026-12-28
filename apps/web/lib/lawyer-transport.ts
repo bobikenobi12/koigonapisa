@@ -47,17 +47,20 @@ export interface Mail {
   replyTo?: string;
 }
 
-/** Sends one mail. Throws when SES refuses it or is not configured. */
-export async function sendMail(mail: Mail): Promise<void> {
+/**
+ * Sends one mail; returns SES's id for it (the start of its Message-ID header), undefined in a dry
+ * run. Throws when SES refuses it or is not configured. SES adds Date, Message-ID and the DKIM signature.
+ */
+export async function sendMail(mail: Mail): Promise<string | undefined> {
   if (dryRunDir()) {
     dryWrite("mail", mail);
-    return;
+    return undefined;
   }
   const region = process.env.SES_REGION;
   const from = process.env.LAWYER_MAIL_FROM || process.env.REVIEW_NOTIFY_FROM;
   if (!region || !from) throw new Error("mail not configured");
   const { SESv2Client, SendEmailCommand } = await import("@aws-sdk/client-sesv2");
-  await new SESv2Client({ region }).send(
+  const { MessageId } = await new SESv2Client({ region }).send(
     new SendEmailCommand({
       FromEmailAddress: from,
       Destination: { ToAddresses: mail.to },
@@ -70,4 +73,5 @@ export async function sendMail(mail: Mail): Promise<void> {
       },
     }),
   );
+  return MessageId;
 }

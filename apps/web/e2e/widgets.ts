@@ -59,6 +59,9 @@ export async function fillVerdict(page: Page, d: SiteData) {
   await page.locator('main [name="route"]').selectOption("advocate");
   await page.locator('main [name="number"]').fill("1100012345");
   await page.locator('main [name="consent"]').check({ force: true });
+  // where the card route is on, the card comes first: these states are the signed file's
+  const file = page.locator('main [name="proof"][value="kep"]');
+  if (await file.count()) await file.check({ force: true });
 }
 
 const DECREE = 'main [name="text"]';

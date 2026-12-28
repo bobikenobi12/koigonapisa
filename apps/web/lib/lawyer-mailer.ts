@@ -32,7 +32,9 @@ export async function sendOnce(key: string, to: string | string[] | undefined, l
       }, "mail");
       if (!claimed) return "sent" as const;
       try {
-        await sendMail({ to: [to].flat(), ...letter(), replyTo: opts.replyTo ?? REPLY_TO });
+        const id = await sendMail({ to: [to].flat(), ...letter(), replyTo: opts.replyTo ?? REPLY_TO });
+        // SES took it. The id finds the letter in SES and in the mailbox; never the address
+        console.info(JSON.stringify({ event: "mail-sent", at: new Date().toISOString(), letter: key.split(":")[0], id }));
       } catch (e) {
         await changeLive(({ mails: { [key]: _gone, ...mails }, ...live }) => (void _gone, { ...live, mails }), "mail: not sent").catch(() => undefined);
         throw e;
