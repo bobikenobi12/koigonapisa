@@ -55,7 +55,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     offset = (page - 1) * limit;
     r = searchEverything(q, { ...opts, offset });
   }
-  if (!instant && !offset) logSearched(q, r);
+  if (!instant && !offset) logSearched(q, r, performance.now() - t0);
   const at = (p: string, day?: string) => `${SITE_URL}${p}${day ? `?den=${day}` : ""}`;
   const body = {
     demo: index.demo,

@@ -24,8 +24,8 @@ az containerapp show -g koigonapisa -n koigonapisa --query "properties.template.
 - [ ] Staging runs that commit and passes:
       `gh workflow run deploy-azure.yml --ref main -f ref=<branch>` (staging only, about 9 minutes).
 - [ ] `old-urls` is green („Old addresses“ below).
-- [ ] Production's settings: `SITE_NOINDEX`, `E2E_FAULTS`, `LAWYER_DRY_RUN`, `ACCOUNTS_DIR` and `SEARCH_LOG` must
-      not be in the list. This prints names only:
+- [ ] Production's settings: `SITE_NOINDEX`, `E2E_FAULTS`, `LAWYER_DRY_RUN` and `ACCOUNTS_DIR` must
+      not be in the list (`SEARCH_LOG` only if the log was switched on on purpose, docs/SEARCH.md). This prints names only:
       `az containerapp show -g koigonapisa -n koigonapisa --query "properties.template.containers[0].env[].name" -o tsv | sort`
 - [ ] The repository variable `FORUM` is not `on` (`gh variable list`).
 - [ ] Write down the image production runs now (second command above). It is the way back.
