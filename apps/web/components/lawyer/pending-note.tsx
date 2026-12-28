@@ -6,13 +6,13 @@ import type { Mailed } from "@/lib/lawyer-mailer";
 
 /** The request's number, and only as much about a letter as is true. */
 export function PendingNote({ mail, number }: { mail: Mailed; number: string }) {
-  const t = useTranslations("lawyers.kep");
+  const t = useTranslations("lawyers");
   return (
     <div className="mt-2 grid gap-1 text-ink-2">
       <p>
-        {t("ref")} <strong className="font-semibold text-ink">{number}</strong>
+        {t("kep.ref")} <strong className="font-semibold text-ink">{number}</strong>
       </p>
-      <p>{t(`pendingMail.${mail}`)}</p>
+      <p>{t(`kep.pendingMail.${mail}`)}{mail === "sent" ? ` ${t("mailHint")}` : null}</p>
     </div>
   );
 }

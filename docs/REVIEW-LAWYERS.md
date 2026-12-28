@@ -167,7 +167,9 @@ A lawyer gives a register and the number it lists them under:
   failure of GitHub or the account store is retried, all without signing again. It is dropped when
   the sign-in or the notice to the team is done, on sign-out, and by „Използвайте друг КЕП“. The
   registry record is filed before the session opens, so no session exists whose answers would
-  never count.
+  never count. A request sent to the team leaves another sealed cookie for 24 hours (`kn_kep_asked`),
+  with its number only, so that `/za-yuristi/vhod` loaded again says it waits; it goes with a new КЕП,
+  a sign-in and a sign-out.
 
   **Nothing typed is lost** (`lib/lawyer-draft.ts`). The answer stays in the browser's
   localStorage, per problem, up to 7 days; the identity fields and the statement being signed in
@@ -231,7 +233,9 @@ A lawyer gives a register and the number it lists them under:
   | the lawyer | they ask for the day's list of answers | „Отговорите ви от <дата> г.“ |
 
   Only to an address typed in this flow. It is in the team's letter and, sealed, in its approval link;
-  the site's store never has it. The page says „Изпратихме ви писмо“ only when SES took it. If the
+  the site's store never has it. The page says „Изпратихме ви имейл“ only when SES took it: until
+  then the letter is only claimed (`sending` in the live state), and a claim older than 30 seconds, of a
+  server that stopped half-way, is sent again. If the
   team's letter can't be sent, nothing was asked and the lawyer is told so; if only the lawyer's
   can't, the request stands and the page says to keep the number.
 - **No CI check counts.** `by: register` (a typed name and number that CI found in the register)

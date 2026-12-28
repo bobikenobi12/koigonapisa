@@ -18,7 +18,7 @@ import { sendOnce, type Mailed } from "@/lib/lawyer-mailer";
 import { approvedLetter, declinedLetter, receiptLetter } from "@/lib/lawyer-mails";
 import type { LiveFile, LiveRequest } from "@/lib/lawyer-overlay";
 import { issuesConfigured } from "@/lib/lawyer-transport";
-import { answerAs, answerLabel, attemptOf, canVerify, clientIp, dropStaleSession, fileLawyer, fileVerdict, finishKep, kepLimiter, kepUploadLimiter, limited, signInKnown, startCardKep } from "@/lib/lawyer-flow";
+import { answerAs, answerLabel, askedHere, attemptOf, canVerify, clientIp, dropStaleSession, fileLawyer, fileVerdict, finishKep, kepLimiter, kepUploadLimiter, limited, signInKnown, startCardKep } from "@/lib/lawyer-flow";
 import { todayInSofia } from "@/lib/legal/check";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -83,7 +83,11 @@ async function withGrant(form: FormData, run: (secret: string, attempt: string |
  */
 export async function registerLawyer(form: FormData): Promise<LawyerState> {
   const grant = await readGrant(lawyerSecret());
-  if (!grant) return { status: "session-expired", was: "proven" };
+  if (!grant) {
+    // sent already, and the reply was lost or it was another tab: the request is there
+    const ref = await askedHere();
+    return ref ? { status: "waiting", ref } : { status: "session-expired", was: "proven" };
+  }
   const parsed = parseIdentityForm(form);
   if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
   return withGrant(form, (secret, attempt, by) => finishKep(grant, parsed.identity, undefined, secret, by, attempt));

@@ -3,6 +3,7 @@
 
 import "server-only";
 import { cookies } from "next/headers";
+import type { LawyerState } from "./lawyer-outcome";
 import { seal, unseal } from "./seal";
 
 /**
@@ -35,6 +36,8 @@ export async function saveGrant(g: KepGrant, secret: string): Promise<void> {
     path: "/",
     maxAge: GRANT_TTL / 1000,
   });
+  // a new КЕП: the last one's request is not this person's to see
+  (await cookies()).delete(ASKED_COOKIE);
 }
 
 export async function readGrant(secret: string | undefined): Promise<KepGrant | undefined> {
@@ -45,4 +48,29 @@ export async function readGrant(secret: string | undefined): Promise<KepGrant | 
 
 export async function dropGrant(): Promise<void> {
   (await cookies()).delete(GRANT_COOKIE);
+  (await cookies()).delete(ASKED_COOKIE);
+}
+
+/**
+ * The number of the request this browser sent to the team, for a day, sealed: the outcome page
+ * loaded again says that it waits, not that something ran out. Only the number (`KN-…`), as the page
+ * itself showed it: no name, no key of the person. Goes with a new КЕП, a sign-in and a sign-out.
+ */
+export const ASKED_COOKIE = "kn_kep_asked";
+export const ASKED_TTL = 24 * 60 * 60 * 1000;
+
+export async function saveAsked(ref: string, secret: string): Promise<void> {
+  (await cookies()).set(ASKED_COOKIE, seal({ status: "waiting", ref } satisfies LawyerState, "kep-result", secret, ASKED_TTL), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: ASKED_TTL / 1000,
+  });
+}
+
+export async function readAsked(secret: string | undefined): Promise<string | undefined> {
+  const raw = (await cookies()).get(ASKED_COOKIE)?.value;
+  const s = raw && secret ? unseal<LawyerState>(raw, "kep-result", secret) : undefined;
+  return s?.status === "waiting" ? s.ref : undefined;
 }

@@ -337,7 +337,10 @@ describe("one КЕП is enough: what fails after it is put right without another
     expect(await registerLawyer(form({ ...fields, number: "1100070005" }))).toEqual({ status: "pending", mail: "none", ref: expect.stringMatching(/^KN-[A-Z0-9]{6}$/) });
     listed = "listed";
     expect(jar.has("kn_session")).toBe(false);
+    // sent again: the КЕП is used up, and the request it made is there
+    expect(await registerLawyer(form({ ...fields, number: "1100070005" }))).toEqual({ status: "waiting", ref: expect.stringMatching(/^KN-/) });
     // a forged or another purpose's cookie is no КЕП
+    jar.clear();
     const { seal } = await import("@/lib/seal");
     jar.set("kn_kep_ok", seal({ v: 1, nonce: "x", name: "Anna Petrova Ivanova", tsp: "x" }, "kep-result", SECRET, 60_000));
     expect((await registerLawyer(form({ ...fields, number: "1100070005" }))).status).toBe("session-expired");

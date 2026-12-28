@@ -94,6 +94,8 @@ Set up on 25.12.2026, when the site moved to koigonapisa.bg.
   `koigonapisa.bg` with Easy DKIM, custom MAIL FROM `mail.koigonapisa.bg`, SPF and DMARC
   `p=reject`. The container app's `LAWYER_MAIL_FROM` is `koigonapisa.bg <noreply@koigonapisa.bg>`.
   SES's account-level suppression list keeps bounce and complaint addresses.
+  DMARC is strict and the MAIL FROM is a subdomain, so a letter passes by DKIM alone. The server's log
+  has `mail-sent` with SES's id for each letter of the lawyer channel (never the address), or `mail-failed`: the id is the start of the letter's Message-ID.
 - **What is sent.** Only transactional mail. To the team (`REVIEW_NOTIFY_TO`): a lawyer's details
   when a maintainer must check them (with the approval link), and forum reports. To a lawyer who typed an address in the КЕП form: that their request
   is received, and that it was approved or not (docs/REVIEW-LAWYERS.md §3 „Letters“); and the day's
