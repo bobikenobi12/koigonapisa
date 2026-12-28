@@ -1,0 +1,65 @@
+"""Days in force of an amending law: clauses ДВ words in ways that were misread, and clauses
+a later law moved (data/bulk/moved-commencements.yaml)."""
+
+from murtvi.export.build import DvIssue, Source, move_commencement
+from murtvi.legal.paths import path_slug
+from murtvi.parse.amending import AmendOp, extract_in_force
+from murtvi.parse.structure import parse_structure
+
+
+def _clauses(*lines: str) -> list[AmendOp]:
+    act = parse_structure(
+        ["ЗАКОН", "за пример", "Чл. 1. Текст.", "ЗАКЛЮЧИТЕЛНИ РАЗПОРЕДБИ", *lines]
+    )
+    return extract_in_force(act[0])
+
+
+def test_a_term_of_n_months_after_promulgation() -> None:
+    """ДВ бр. 94/2020, § 11 (ЗИД на ЗРБ)."""
+    got = _clauses(
+        "§ 11. Законът влиза в сила в 14-месечен срок след обнародването му в „Държавен "
+        "вестник“, с изключение на § 9, който влиза в сила от деня на обнародването на закона в "
+        "„Държавен вестник“."
+    )
+    assert [(o.in_force_rule, len(o.targets)) for o in got] == [
+        ("promulgation+14m", 0),
+        ("promulgation", 1),
+    ]
+
+
+def test_in_force_on_a_date() -> None:
+    """ДВ бр. 11/2023, § 23 (ППЗПП): „влиза в сила на“, not „от“."""
+    got = _clauses("§ 23. Постановлението влиза в сила на 1 март 2023 г.")
+    assert [o.in_force for o in got] == ["2023-03-01"]
+
+
+def test_a_list_goes_on_after_quoted_words_dv_leaves_open() -> None:
+    """ДВ бр. 61/2025, § 61, т. 2."""
+    got = _clauses(
+        "§ 61. Законът влиза в сила от деня на обнародването му в „Държавен вестник“, с "
+        "изключение на:",
+        "1. параграфи 42, § 45, т. 9, 10 (относно думите „след думите „глава първа“ се поставя "
+        "запетая и се добавя „глава първа „а“), т. 11 и 16, § 46, т. 1, буква „а“, буква „аа“ "
+        "относно думите „в текста преди т. 1 думите „по чл. 108а, 109, 110 (приготовление към "
+        "тероризъм), чл. 111“ се заменят с „по чл. 114а – 114с“; § 48, 53 – 55 и § 60, които "
+        "влизат в сила 6 месеца след обнародването на закона в „Държавен вестник“.",
+    )
+    late = next(o for o in got if o.in_force_rule == "promulgation+6m")
+    assert [path_slug(t) for t in late.targets] == [
+        "par-42", "par-45/t-9", "par-45/t-10", "par-45/t-11", "par-45/t-16",
+        "par-46/t-1/b-a/b-aa", "par-48", "par-53", "par-54", "par-55", "par-60",
+    ]  # fmt: skip
+
+
+def test_a_day_moved_by_a_later_law() -> None:
+    """ЗТР § 56: 1.10.2006, moved by ДВ бр. 80/2006 and бр. 53/2007 to 1.1.2008; the two
+    §§ in force at once stay."""
+    src = Source(id="ztr", title="", short="", dv=DvIssue(year=2006, number=34, date="2006-04-25"),
+                 url="", sha256="", id_mat=1721)  # fmt: skip
+    for unit in ("§ 56", "pzr/par-56"):
+        ops = [
+            AmendOp(kind="set-in-force", unit=unit, raw="", in_force="2006-10-01",
+                    in_force_rule="date"),
+            AmendOp(kind="set-in-force", unit=unit, raw="", in_force_rule="promulgation"),
+        ]  # fmt: skip
+        assert [o.in_force for o in move_commencement(src, ops)] == ["2008-01-01", None]

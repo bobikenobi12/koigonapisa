@@ -21,6 +21,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
+from functools import cache
 from pathlib import Path as FsPath
 from typing import Any, Literal
 
@@ -1165,6 +1166,40 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
     return out
 
 
+@cache
+def _moved_commencements() -> dict[int, list[dict[str, Any]]]:
+    """``data/bulk/moved-commencements.yaml``: laws whose own commencement clause a later law
+    moved before the day came (ЗТР: 1.10.2006, then 1.7.2007, then 1.1.2008), by idMat."""
+    p = config.data_dir() / "bulk" / "moved-commencements.yaml"
+    if not p.exists():
+        return {}
+    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    return {int(k): list(v["moves"]) for k, v in raw.items()}
+
+
+def _clause_unit(unit: str) -> str:
+    """„§ 45, т. 1“ of a clause's unit, written so or as a path („pzr/par-45/t-1“)."""
+    m = re.fullmatch(r"(?:[a-z]+/)?par-(\w+)(?:/t-(\w+))?", unit)
+    return unit if m is None else f"§ {m[1]}" + (f", т. {m[2]}" if m[2] else "")
+
+
+def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
+    """The in-force clauses ``ops`` of ``src`` with the dates a later law moved. It dates the
+    law itself and every act its transitional §§ amend: the law that moved the day amends
+    neither, so the recipe of an amended act does not list it."""
+    out = list(ops)
+    for mv in _moved_commencements().get(src.id_mat, []) if src.id_mat else []:
+        for k, o in enumerate(out):
+            if (
+                o.kind == "set-in-force"
+                and _clause_unit(o.unit) == mv["unit"]
+                and mv["old"] in (o.in_force, o.in_force_rule if o.in_force is None else None)
+            ):
+                by = f"срокът е изменен с ДВ, бр. {mv['dv']}"
+                out[k] = replace(o, in_force=mv["new"], in_force_rule="date", raw=f"{o.raw} [{by}]")
+    return out
+
+
 def postponements(
     amendments: list[tuple[Source, list[str]]], names: list[str]
 ) -> dict[tuple[int, int], list[tuple[int, str, str, str, str]]]:
@@ -1563,7 +1598,7 @@ def consolidate_sources(
         promulgated = seed.history[0]
     else:
         state = ActState.from_parsed(base_act, base_src.id)
-        base_clauses = extract_in_force(base_act)
+        base_clauses = move_commencement(base_src, extract_in_force(base_act))
         own_clauses = list(base_clauses)
         if not base_clauses and decree is not None:
             # "§ 2. Постановлението влиза в сила от 15 април 2016 г." (ДВ бр. 28/2016): the
@@ -1691,6 +1726,7 @@ def consolidate_sources(
                     ops[k] = replace(
                         o, in_force=new_date, in_force_rule="date", raw=f"{o.raw} [{by}]"
                     )
+        ops = move_commencement(src, ops)
         located = rest_excludes([_override(loc, src, recipe) for loc in located])
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
