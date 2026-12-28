@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+#
+# Slips of Държавен вестник's own texts that change an automatic act: an amendment that quotes
+# words the act does not have, or names a provision it does not mean. By the idMat of the
+# amending text; each entry has the form of a recipe's `overrides` (consolidation.yaml), and
+# `was` picks the op by the provisions it names. Only slips read against the printed texts of
+# both sides, with the reason.
+80928:  # Решение № 14/2013 на Конституционния съд, ДВ бр. 105/2013 (ЗУЧК)
+  overrides:
+    - was: [chl-17/al-1/t-6, chl-17a/al-1/t-2]
+      targets: [chl-17/al-2/t-6, chl-17a/al-1/t-2]
+      reason: >-
+        The operative part says „чл. 17, ал. 1, т. 6“; ал. 1 has no points, and the request and
+        the reasons of the same ruling speak of чл. 17, ал. 2, т. 6 throughout.
+130794:  # Решение № 10/2018 на Конституционния съд, ДВ бр. 87/2018 (НПК)
+  overrides:
+    - quoted: "в случаите на чл. 94, ал. 1"
+      old: "– в случаите по чл. 94, ал. 1"
+      reason: >-
+        чл. 247в, ал. 1, т. 3 (ДВ бр. 63/2017, § 39) reads „защитникът – в случаите по чл. 94,
+        ал. 1“; the ruling quotes it with „на“.
+156504:  # ПМС № 79/2021, ДВ бр. 21/2021 (ППЗРВСРБ)
+  overrides:
+    - quoted: "чл. 57а, ал. 1 от Закона за резерва на въоръжените сили на Република България"
+      old: "чл. 57а от Закона за резерва на въоръжените сили на Република България"
+      reason: >-
+        чл. 51а, ал. 2 (ДВ бр. 60/2017, § 29) reads „по чл. 57а от Закона …“; the § quotes it
+        with „ал. 1“.
+120044:  # Закон за концесиите, ДВ бр. 96/2017, § 28 (ЗОЗЗ)
+  overrides:
+    - quoted: "на предоставена концесия с решение на Министерския съвет"
+      old: "предоставена концесия с решение на Министерския съвет"
+      reason: >-
+        The § quotes „на предоставена концесия …“ and puts „изпълнение на концесионен договор“
+        for it, without „на“; ДВ бр. 21/2021 (§ 13) then quotes the text as „в случаите на“.

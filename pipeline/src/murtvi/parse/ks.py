@@ -48,7 +48,9 @@ _VOIDS_RE = re.compile(
     # лични документи …“ (КС Решение № 2/2011, ДВ бр. 32/2011): the older formula
     r"(?:Обявява\s+за\s+противоконституцион\w*|Установява\s+противоконституционност\w*\s+на|"
     r"Отменя(?=\s+(?:разпоредб|чл\.|§)))\s+"
-    r"(?P<what>.*?)(?=Обявява|Установява|Отхвърля|Отменя|Прекратява|Оставя|"
+    # „Отклонява искането … за … чл. 24, ал. 7 в частта „…“ от Закона …“ (КС Решение № 4/2025,
+    # ДВ бр. 37/2025, ЗОЗЗ): what the court did not rule on is not voided
+    r"(?P<what>.*?)(?=Обявява|Установява|Отхвърля|Отклонява|Отменя|Прекратява|Оставя|Осъжда|"
     r"Решението\s+(?:може|подлежи|е\s+подписано)|$)",
     re.S,
 )
@@ -112,13 +114,14 @@ _LEAD_RE = re.compile(
 #: The qualifier after the act's name: "… от Наказателния кодекс в частта „и когато …“",
 #: "… относно думите „…“"; group ``q`` is the quoted phrase, if quoted.
 _TRAILING_PART_RE = re.compile(
-    r"\s*,?\s*(?:в\s+частта(?:\s+(?:ѝ|му|им))?(?:\s*,?\s*относно\s+(?:думата|думите))?"
-    r"|относно\s+(?:думата|думите))\s*(?:„(?P<q>[^“”]*)[“”])?"
+    r"\s*,?\s*(?:в\s+частта(?:\s+(?:ѝ|й|му|им))?"
+    r"(?:\s*,?\s*относно\s+(?:думата|думите|израза)|\s*,\s*в\s+която\s+е\s+посочено\s*:)?"
+    r"|относно\s+(?:думата|думите|израза))\s*(?:„(?P<q>[^“”]*)[“”])?"
 )
 #: "в частта „X“" (optionally "относно думата") with nothing else: the words X.
 _QUOTED_PART_RE = re.compile(
     r"(?:,?\s+(?:изр\.|изречение)\s+(?P<s>\w+))?"
-    r"\s+(?:в\s+частта(?:\s+(?:ѝ|му|им))?\s*(?:относно\s+(?:думата|думите)\s*)?"
+    r"\s+(?:в\s+частта(?:\s+(?:ѝ|й|му|им))?\s*(?:относно\s+(?:думата|думите)\s*)?"
     r"|относно\s+(?:думата|думите)\s*)„(?P<q>[^“”]*)[“”]\s*$"
 )
 
@@ -148,7 +151,21 @@ _PHRASE_FIRST_RE = re.compile(
 #: Partial voiding of several provisions at once, or by several quotes: never guessed.
 _MANY_PARTS_RE = re.compile(r"в\s+частите|във\s+всяка\s+от|[“”]\s*(?:,|и)\s*„")
 #: "ал. 3 на чл. 55": written the other way round.
-_INVERTED_RE = re.compile(r"\b((?:ал\.|т\.)\s*\d+[а-я]?)\s+на\s+(чл\.\s*\d+[а-я]?)")
+#: or a list of them, "ал. 4 и ал. 5 на чл. 61с" (КС Решение № 5/2012, ЗМДТ)
+_INVERTED_RE = re.compile(
+    r"(?<!\w)((?:ал\.|т\.)\s*\d+[а-я]?(?:(?:,|\s+и)\s+(?:ал\.|т\.)\s*\d+[а-я]?)*)"
+    r"\s+на\s+(чл\.\s*\d+[а-я]?)"
+)
+#: One provision, or a list of them, with all the words the ruling strikes from each: "чл. 29,
+#: ал. 2, т. 1 и 2 в частите им „и 4“", "чл. 169, ал. 1 в частите „или юридическо“ и „или
+#: едноличен търговец“", "… в частта „…“ във всяка от трите разпоредби" (КС Решение № 5/2021)
+_STRUCK_RE = re.compile(
+    r"\s*(?:на\s+)?(?P<units>(?:чл\.|§)[^„“]*?)"
+    r"(?:\s+в\s+част(?:та|ите)(?:\s+(?:ѝ|й|му|им))?\s*"
+    r"(?P<quotes>„[^„“”]*[“”](?:\s*(?:,|и)\s*„[^„“”]*[“”])*)"
+    r"(?:\s+във\s+всяка\s+от\s+\w+\s+разпоредби)?)?\s*,?\s*"
+)
+_NEXT_UNIT_RE = re.compile(r"\s*;\s*(?:и\s+)?|\s*,?\s+(?:както\s+)?и\s+(?=(?:на\s+)?(?:чл\.|§))")
 
 
 def _letter_ranges(text: str) -> tuple[str, bool]:
@@ -185,6 +202,9 @@ def _partial_op(
     within the sentence it names ("чл. 28, ал. 1, изречение първо относно думите „…“",
     КС Решение № 6/2021); the engine checks the words are there. Any other partial
     voiding is logged, not guessed."""
+    if phrase and phrase.count("„") == phrase.count("“") + 1:
+        # „… по глава четвърта „а“;“: one mark closes both quotes (КС Решение № 9/2026)
+        phrase += "“"
     if phrase or sentence:
         # a sentence with no words quoted is voided whole (КС Решение № 13/2021: "чл. 64,
         # ал. 2, изречение второ" of НПК)
@@ -193,6 +213,34 @@ def _partial_op(
                 for t in targets]  # fmt: skip
     return [AmendOp(kind="unparsed", unit=f"т. {k}", raw=raw, targets=targets,
                     note="partial unconstitutionality")]  # fmt: skip
+
+
+def _mask_quotes(text: str) -> str:
+    """``text`` with its quoted words blanked, positions kept."""
+    return re.sub(r"„[^“”]*[“”]", lambda q: "_" * len(q.group(0)), text)
+
+
+def _struck_one_by_one(k: int, raw: str, chunk: str) -> list[AmendOp] | None:
+    """The ops of a list of provisions, each voided whole or with its own words in quotes
+    (:data:`_STRUCK_RE`); ``None`` when any of it reads otherwise."""
+    pieces, at = [], 0
+    for m in _NEXT_UNIT_RE.finditer(_mask_quotes(chunk)):
+        pieces.append(chunk[at : m.start()])
+        at = m.end()
+    pieces.append(chunk[at:])
+    ops: list[AmendOp] = []
+    for piece in pieces:
+        pm = _STRUCK_RE.fullmatch(piece)
+        if pm is None or _PART_RE.search(pm["units"]) or re.search(r"\bизр\.", pm["units"]):
+            return None
+        if not (targets := _expand(_citations(pm["units"]))):
+            return None
+        if pm["quotes"] is None:
+            ops.append(AmendOp(kind="repeal", unit=f"т. {k}", raw=raw, targets=targets,
+                               note="ks-voided"))  # fmt: skip
+        for words in re.findall(r"„([^„“”]*)[“”]", pm["quotes"] or ""):
+            ops += _partial_op(k, raw, targets, words)
+    return ops
 
 
 def _split_partial(chunk: str) -> tuple[str, list[tuple[str, str | None, str | None]]]:
@@ -226,7 +274,15 @@ def _split_partial(chunk: str) -> tuple[str, list[tuple[str, str | None, str | N
         if q is None and (ms := re.fullmatch(r",?\s+(?:изр\.|изречение)\s+(\w+)", m.group("p"))):
             sent = ms.group(1).lower()  # "чл. 64, ал. 2, изречение второ": the sentence
         parts.append((d, q.group("q") if q else None, sent))
-        cuts.append((start, m.end()))
+        end = m.end()
+        if q is not None and (
+            ms := re.match(r"\s+и\s+(?:изр\.|изречение)\s+(\w+)(?=\s*(?:[,;]|$))", chunk[end:])
+        ):
+            # "ал. 10, изречение първо в частта „…“ и изречение второ" (КС Решение № 9/2026,
+            # ЗАРИДСНПНП): the second sentence of the same unit goes whole
+            parts.append((d, None, ms.group(1).lower()))
+            end += ms.end()
+        cuts.append((start, end))
     whole = chunk
     for a, b in reversed(cuts):
         whole = whole[:a] + whole[b:]
@@ -239,9 +295,12 @@ def _split_partial(chunk: str) -> tuple[str, list[tuple[str, str | None, str | N
 #: § 1 от преходните и заключителните разпоредби." (КС, Решение № 2/1999, ДВ бр. 8/1999):
 #: the act first, then its provisions in a dashed list
 _LISTED_RE = re.compile(
-    r"Обявява\s+за\s+противоконституцион\w*\s+следните\s+разпоредби\s+(?:от|на)\s+"
-    r"(?P<act>[^():]+?)\s*(?:\([^()]*\))?\s*:\s*(?P<items>[–—-].*?)"
-    r"(?=\s+(?:Обявява|Отхвърля|Отменя|Прекратява|Оставя)\b|$)",
+    # or after "и за несъответстващи на международните договори, по които България е страна," and
+    # with semicolons (КС Решение № 11/2011, ЗДС)
+    r"Обявява\s+за\s+противоконституцион\w*\s+(?:и\s+за\s+несъответств\w+\s+на\s+[^:„]*?,\s*)?"
+    r"следните\s+разпоредби\s+(?:от|на)\s+"
+    r"(?P<act>[^():]+?)\s*(?:\([^()]*\))?\s*:\s*(?P<items>(?:[–—-]|чл\.|§).*?)"
+    r"(?=\s+(?:Обявява|Отхвърля|Отклонява|Отменя|Прекратява|Оставя)\b|$)",
     re.S,
 )
 
@@ -252,9 +311,15 @@ def _one_by_one(text: str) -> str:
 
     def each(m: re.Match[str]) -> str:
         out = []
-        for part in re.split(r"\s*[–—-]\s*(?=чл\.|§|ал\.)", m["items"]):
+        sep = r"\s*[–—-]\s*(?=чл\.|§|ал\.)" if m["items"][0] in "–—-" else (
+            r";\s*(?=чл\.|§)|\s+и\s+(?=§\s*\d+\s+от\s+Закона\s+за\s+изменение)"
+        )  # fmt: skip
+        for part in re.split(sep, m["items"]):
             item = re.sub(r"[;.,]?\s*(?:,\s*)?(?:и)?\s*$", "", part.strip(" –—-")).strip()
             if not item:
+                continue
+            if re.match(r"§\s*\d+\s+от\s+Закона\s+за\s+изменение", item):
+                out.append(f"Обявява за противоконституционен {item}.")  # of an amending act
                 continue
             q = re.search(r"\s+(?:в\s+частта|относно\s+думат?[аи])", item)
             what, qual = (item[: q.start()], item[q.start() :]) if q else (item, "")
@@ -335,8 +400,10 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
                                    raw=f"Обявява за противоконституционни {what.strip()}",
                                    targets=targets, note="voids a wording"))  # fmt: skip
             continue
-        # one list of provisions per act: "… от <act>" ends it
-        for am in re.finditer(r"\s+(?:от|на)\s+(?=[А-Я])", what):
+        # one list of provisions per act: "… от <act>" ends it. An act named in the words the
+        # ruling quotes is not one („… нарушения на чл. 15 от Закона за защита на
+        # конкуренцията“, КС Решение № 8/2026 on ЗЕС)
+        for am in re.finditer(r"\s+(?:от|на)\s+(?=[А-Я])", _mask_quotes(what)):
             tail = what[am.end() :]
             name = next((n for n in names if tail.startswith(n)), None)
             if name is None:
@@ -371,7 +438,7 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
             # but never past the next provision
             seg_end = re.search(
                 r"(?:;|\s(?:и\s+)?(?:на\s+)?(?:чл\.|Член|член|§)\s*\d)",
-                what[am.end() + len(name) :],
+                _mask_quotes(what)[am.end() + len(name) :],
             )
             seg = what[
                 am.end() + len(name) : am.end()
@@ -387,7 +454,7 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
             # the provisions of our act follow the previous act's name ("… и на чл. 78а")
             chunk = _OTHER_ACT_RE.split(chunk)[-1]
             # quoted words may name acts too („… чл. 15 от Закона за защита на конкуренцията“)
-            masked = re.sub(r"„[^“”]*[“”]", lambda q: "_" * len(q.group(0)), chunk)
+            masked = _mask_quotes(chunk)
             if mentions := list(_ACT_MENTION_RE.finditer(masked)):
                 # "… от Закона за държавната собственост, и чл. 27, ал. 1": ours start at
                 # the first designator after the other act's name
@@ -412,6 +479,10 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
                 or _MANY_PARTS_RE.search(chunk)
                 or (after is not None and _MANY_PARTS_RE.search(after.group(0)))
             ):
+                struck = None if ranged or after else _struck_one_by_one(k, raw, chunk)
+                if struck:
+                    ops += struck
+                    continue
                 if targets := _expand(_citations(chunk)):
                     ops.append(AmendOp(kind="unparsed", unit=f"т. {k}", raw=raw, targets=targets,
                                        note="partial unconstitutionality"))  # fmt: skip

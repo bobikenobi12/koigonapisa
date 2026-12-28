@@ -1113,6 +1113,29 @@ def _table_ops(text: str, ctx: _Ctx, unit: str, payload: list[str]) -> list[Amen
     return None
 
 
+_UNIT_NAMED = r"(?:чл\.|член|ал\.|алинея|т\.|точка|§|параграф)\s*\d+[а-я]*\d*"
+#: "чл. 24, т. 1 и в чл. 28, ал. 1 думите …": a list of units that opens an instruction, its
+#: "в" said again
+_LISTED_IN_RE = regex.compile(
+    rf"^{_UNIT_NAMED}(?:(?:\s*,\s*(?:в\s+(?=чл\.|§|ал\.))?|\s+и\s+(?:в\s+)?|\s*[–-]\s*)"
+    rf"(?:{_UNIT_NAMED}|\d+[а-я]*\d*|букв[аи]\s+„[а-я]+“|б\.\s*„[а-я]+“))+",
+    regex.I,
+)
+
+
+def _listed_in(body: str) -> str:
+    """The units an instruction opens with, as one list: "В чл. 24, т. 1 и в чл. 28, ал. 1
+    думите …" (ДВ бр. 49/1996, § 1, ЗЧАВ), "В ал. 3, т. 1 и в ал. 4 …" (бр. 15/2013, § 45,
+    ЗЗРН) change both; read as a context ("в чл. 24, т. 1") and a unit named after it, only the
+    last was changed. "В чл. 194, в ал. 1" stays: a unit inside a unit."""
+    m = _LISTED_IN_RE.match(body)
+    if m is None or not regex.search(r"\s+и\s+в\s|,\s+в\s+(?:чл\.|§)", m.group(0)):
+        return body
+    head = regex.sub(r"(\s+и|,)\s+в\s+(?=чл\.|член|ал\.|алинея|т\.|точка|§|параграф)", r"\1 ",
+                     m.group(0))  # fmt: skip
+    return head + body[m.end() :]
+
+
 def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
     """Strip a leading "В <act> (обн. …)" / "В чл. X, ал. Y" / "В <zone>" context."""
     ctx = _Ctx(inherited.act, inherited.path, inherited.zone, inherited.stacked, inherited.many,
@@ -1174,7 +1197,7 @@ def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
     mv = regex.match(r"^(?:Във|В)\s+", rest)
     if mv is None:
         return ctx, rest
-    body = rest[mv.end() :]
+    body = _listed_in(rest[mv.end() :])
     if _STACKED_RE.match(body):
         ctx.stacked = True
     km = _KW_START.match(body)
@@ -1327,8 +1350,8 @@ _PUNCT_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
     # "думите „когато …“ и запетаята пред тях се заменят със „…“" (ДВ бр. 96/2019, § 30)
     (
         regex.compile(
-            r"(?P<w>думите|думата)\s+„(?P<x>[^„“]+)“\s+и\s+запетаята\s+пред\s+(?:тях|нея|него)"
-            r"\s+(?=се\s+заменя)"
+            r"(?P<w>думите|думата)\s+„(?P<x>(?:[^„“]|„[^„“]*“)+)“\s+и\s+запетаята\s+пред"
+            r"\s+(?:тях|нея|него)\s+(?=се\s+заменя)"
         ),
         r"\g<w> „\g<x>“ ",
     ),
@@ -2022,17 +2045,186 @@ _IN_ANNEX_RE = regex.compile(r"^(?:Във|В)\s+(?=приложение\s+№\s*
 _AND_IN_ANNEX_RE = regex.compile(r"\s+и\s+(?:във|в)\s+(?=приложение\s+№\s*\d)")
 
 
+#: "и в приложение № 12 …" after the title of the first annex in quotes
+_ANNEX_TITLE_RE = regex.compile(r"\s+„[^„“]*“(?=\s+(?:и\s+(?:във|в)\s|думите\s|думата\s|се\s))")
+
+
+def _past_title(text: str, pos: int | None) -> int | None:
+    if pos is not None and (m := _ANNEX_TITLE_RE.match(text, pos)) is not None:
+        return m.end()
+    return pos
+
+
+#: "В чл. 189б в заглавието и в ал. 1 думата …", "В заглавието и в текста думите …"
+_HEADING_AND_RE = regex.compile(
+    r"(?:(?P<art>(?<!\w)чл\.\s*\d+[а-я]*\d*)(?P<c>,?\s+))?"
+    r"(?P<in>\b(?:в|във)\s+)(?:заглавието|наименованието)\s+и\s+(?:в\s+)?"
+    r"(?:(?P<text>текста)(?!\s+(?:преди|на)\b)|(?P<sub>(?:ал\.|алинея)\s*\d+[а-я]?))",
+    regex.I,
+)
+
+
+def _heading_and_text(text: str) -> tuple[str, str, str | None] | None:
+    """An instruction on the words of an article's heading and of its text, in one ("В чл. 2 в
+    заглавието и в текста думите „или доказателства“ … се заличават", ДВ бр. 16/2018, § 4,
+    т. 2; "в чл. 189б в заглавието и в ал. 1 думата „производители“ …", бр. 12/2015, § 75): the
+    instruction without the heading, the article named, and the алинея named with it."""
+    m = _HEADING_AND_RE.search(text)
+    if m is None or "„" in text[: m.start()] or not regex.search(r"дум(?:ите|ата)\s", text):
+        return None
+    art, sub = m["art"], m["sub"]
+    if art is None and m.start() > 0:
+        return None
+    unit = ", ".join(x for x in (art, sub) if x)
+    put = unit if art is not None or not sub else f"{m['in']}{unit}"
+    body = f"{text[: m.start()]}{put}{text[m.end() :]}".strip()
+    return body[:1].upper() + body[1:], art or "", sub
+
+
+_ORD_SENT = r"(?:първо|второ|трето|четвърто|пето|шесто|седмо|осмо|последно)"
+_UNIT_RANK = {"чл": 0, "§": 0, "па": 0, "ал": 1, "т.": 2, "то": 2, "бу": 3, "б.": 3}
+_LEAD_UNIT_RE = regex.compile(
+    rf"(?P<named>{_UNIT_NAMED}|(?:буква|букви|б\.)\s*„[а-я]+“)|(?P<num>\d+[а-я]*\d*|„[а-я]+“)",
+    regex.I,
+)
+_LEAD_SEP_RE = regex.compile(r"\s*,\s*(?:в\s+)?|\s+и\s+(?:в\s+)?|\s*[–-]\s*|\s+в\s+|\s+", regex.I)
+_LEAD_QUAL_RE = regex.compile(
+    rf",?\s+(?P<sent>изречени[ея]\s+{_ORD_SENT}(?:\s+и\s+{_ORD_SENT})?)(?!\w)"
+    r"|\s+(?P<every>навсякъде)(?!\w)"
+    r"|\s+в\s+(?P<lead>основния\s+текст|текста\s+преди\s+т\.\s*1)(?!\w)",
+    regex.I,
+)
+_LEAD_EVERY_IN_RE = regex.compile(r"навсякъде\s+в\s+(?:текста\s+на\s+)?", regex.I)
+_LEAD_END_RE = regex.compile(
+    r"\s*,?\s*(?=(?:навсякъде\s+)?(?:след|пред|преди|думите|думата|абревиатур\w*|съкращени\w*|"
+    r"числото|"
+    r"цифрата|съюзът)\s)",
+    regex.I,
+)
+#: "чл. 211, в наименованието на глава девета, чл. 284 …" (ДВ бр. 16/2010, § 136, ЗОВСРБ)
+_LEAD_TITLE_RE = regex.compile(
+    r"(?:наименованието|заглавието)\s+на\s+(?:глава|раздел)\s+[^\s,„]+(?:\s+„[а-я]“)?", regex.I
+)
+_LEAD_ZONE_RE = regex.compile(
+    r"\s+(?:от|на)\s+(?:преходните|допълнителните|заключителните)(?:\s+и\s+\w+)?\s+разпоредби",
+    regex.I,
+)
+_LEAD_NEXT_RE = regex.compile(r"(?:,\s*(?:а|и)|\s+и)\s+в\s+(?:чл\.|ал\.|т\.|§|изречени)|;")
+
+
+def _qualified_units(text: str) -> list[str] | None:
+    """An instruction whose units each have a qualifier of their own, once for each: "В чл.
+    155 в ал. 1, изречение четвърто и в ал. 5, изречение първо думите …" (ДВ бр. 104/2026,
+    § 11, ЗППЦК), "В ал. 2 и навсякъде в ал. 3 след думата …" (бр. 99/2025, § 27, ЗПФИ), "В
+    ал. 4 и 5 и в ал. 6 в основния текст и в т. 1 и 3 …" (бр. 60/2017, § 12, ППЗРВСРБ). Read
+    as one, only the units after the qualifier were changed. ``None`` when the units carry no
+    qualifier in between, or the opening reads otherwise."""
+    if (m0 := regex.match(r"^(?:В|Във)\s+", text)) is None:
+        return None
+    pos, prefix = m0.end(), "В "
+    if (ma := _CTX_ACT_RE.match(text)) is not None:
+        end = _skip_parens(text, text.find("(", ma.start("act")))
+        if (mb := regex.match(r"\s*,?\s*(?:в|във)\s+", text[end:])) is None:
+            return None
+        prefix, pos = text[:end] + " в ", end + mb.end()
+    # each: the units it stands under, its own words, its qualifier
+    chains: list[tuple[list[tuple[int, str]], str, str]] = []
+    path: list[tuple[int, str]] = []
+    under: list[tuple[int, str]] = []
+    words, sep, closed, every = "", "", False, False
+    while True:
+        if (me := _LEAD_EVERY_IN_RE.match(text, pos)) is not None:
+            if words:
+                chains.append((under, words, ""))
+            words, closed, every, pos = "", True, True, me.end()
+        if (mt := _LEAD_TITLE_RE.match(text, pos)) is not None:
+            if words:
+                chains.append((under, words, ""))
+            chains.append(([], mt.group(0), "="))
+            words, closed, pos = "", True, mt.end()
+            if (mz := _LEAD_END_RE.match(text, pos)) is not None:
+                pos = mz.end()
+                break
+            if (ms := _LEAD_SEP_RE.match(text, pos)) is None:
+                return None
+            sep, pos = ms.group(0), ms.end()
+            continue
+        if (mu := _LEAD_UNIT_RE.match(text, pos)) is None:
+            return None
+        if mu["named"]:
+            rank = _UNIT_RANK.get(mu["named"][:2].lower(), 3)
+            if words and not closed and path and rank > path[-1][0]:
+                words += f", {mu['named']}"
+            else:
+                if words:
+                    chains.append((under, words, ""))
+                under = [x for x in path if x[0] < rank]
+                words = mu["named"]
+            path = [*(x for x in path if x[0] < rank), (rank, mu["named"])]
+        elif words:
+            words += text[pos - len(sep) : mu.end()]  # "ал. 4 и 5": a number after a number
+        else:
+            return None
+        closed, pos = False, mu.end()
+        if (mo := _LEAD_ZONE_RE.match(text, pos)) is not None:
+            words, pos = words + mo.group(0), mo.end()
+        if every:
+            chains.append((under, words, "навсякъде"))
+            words, closed, every = "", True, False
+        elif (mq := _LEAD_QUAL_RE.match(text, pos)) is not None:
+            qual = mq["sent"] or ("навсякъде" if mq["every"] else "в текста преди т. 1")
+            chains.append((under, words, qual))
+            words, closed, pos = "", True, mq.end()
+        if (mz := _LEAD_END_RE.match(text, pos)) is not None:
+            pos = mz.end()
+            break
+        if (ms := _LEAD_SEP_RE.match(text, pos)) is None:
+            return None
+        sep, pos = ms.group(0), ms.end()
+    if words:
+        chains.append((under, words, ""))
+    if len(chains) < 2 or not any(q for _, _, q in chains):
+        return None
+    rest = text[pos:]
+    if {q for _, _, q in chains} <= {"", "навсякъде"}:
+        # „навсякъде“ said of one unit of the list ("чл. 88, ал. 4 навсякъде, чл. 89, ал. 1 …",
+        # ДВ бр. 105/2014, § 26) is read of them all, in one op
+        listed = ", ".join(", ".join([*(x for _, x in over), own]) for over, own, _ in chains)
+        return [f"{prefix}{listed} навсякъде {rest.removeprefix('навсякъде ')}"]
+    cut = _LEAD_NEXT_RE.search(mask_quotes(rest))
+    first = rest[: cut.start()].rstrip(" ,") + "." if cut is not None else rest
+    out: list[str] = []
+    plain: list[str] = []
+    for k, (over, own, qual) in enumerate(chains):
+        named = ", ".join([*(x for _, x in over), own])
+        if qual == "=":
+            out.append(f"{prefix}{own} {rest if k == len(chains) - 1 else first}")
+            continue
+        if not qual and k < len(chains) - 1:
+            plain.append(named)
+            continue
+        if qual and plain:
+            out.append(f"{prefix}{', '.join(plain)} {first}")
+            plain = []
+        plain.append(named)
+        joint = ", " if qual.startswith("изреч") else " " if qual else ""
+        body = rest if k == len(chains) - 1 else first
+        out.append(f"{prefix}{', '.join(plain)}{joint}{qual} {body}")
+        plain = []
+    return out
+
+
 def _two_annexes(text: str) -> tuple[str, str] | None:
     """ "В приложение № 1 към чл. 4, ал. 1 и в приложение № 2 към чл. 4, ал. 1 думите …": the
     instruction once for each annex, or ``None``."""
     if (m := _IN_ANNEX_RE.match(text)) is None or (a := ANNEX_RE.match(text, m.end())) is None:
         return None
-    end1 = _annex_of_end(text, a.end())
+    end1 = _past_title(text, _annex_of_end(text, a.end()))
     if end1 is None or (m2 := _AND_IN_ANNEX_RE.match(text, end1)) is None:
         return None
     if (b := ANNEX_RE.match(text, m2.end())) is None:
         return None
-    end2 = _annex_of_end(text, b.end())
+    end2 = _past_title(text, _annex_of_end(text, b.end()))
     if end2 is None or not text[end2:].strip():
         return None
     rest = text[end2:]
@@ -2063,6 +2255,37 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         r"допълнителните\s+и\s+заключителните|преходните|допълнителните|заключителните)"
         r"\s+разпоредби)",
         r"\1 \3, \2",
+        text,
+    )
+    if (hat := _heading_and_text(text)) is not None:
+        plain, hat_art, hat_sub = hat
+        hat_ops, hat_ctx = classify_text(plain, ctx, unit=unit, payload=payload,
+                                         in_supplementary=in_supplementary)  # fmt: skip
+        hat_named = _expand(_citations(hat_art)) if hat_art else [ctx.path]
+        hat_in = _expand(_citations(hat_sub)) if hat_sub else []
+        both: list[AmendOp] = []
+        for o in hat_ops:
+            if o.kind in ("replace-words", "delete-words", "insert-words") and not o.heading:
+                for hq in hat_named:
+                    whole = _merge(ctx.path, hq)
+                    hat_at = _merge(whole, hat_in[0]) if hat_in else whole
+                    if whole and hat_at in o.targets:
+                        both.append(replace(o, targets=[whole], heading=True, raw=text))
+            both.append(replace(o, raw=text) if o.raw == plain else o)
+        if len(both) > len(hat_ops):
+            return both, hat_ctx
+    each = _qualified_units(text)
+    if each is not None and each != [text]:
+        parts = [classify_text(x, ctx, unit=unit, payload=payload if k == len(each) - 1 else None,
+                               in_supplementary=in_supplementary)
+                 for k, x in enumerate(each)]  # fmt: skip
+        if all(po and all(o.kind != "unparsed" for o in po) for po, _ in parts):
+            return [replace(o, raw=text) for po, _ in parts for o in po], parts[-1][1]
+    # "а букви „г“ – „н“ стават съответно букви „в“ – „м“" (ДВ бр. 24/2004, § 6 on ППЗЗДет ДР
+    # § 1, т. 11): as "досегашните букви …"
+    text = regex.sub(
+        r"(?:(?<=,\s+а\s+)букви|^Букви)(?=\s+„[а-я]“[^„“]*(?:„[а-я]“[^„“]*)*?\s+стават\s)",
+        lambda m: "Досегашните букви" if m[0][0] == "Б" else "досегашните букви",
         text,
     )
     # "В приложение № 1 към чл. 4, ал. 1 и в приложение № 2 към чл. 4, ал. 1 думите „…“ се

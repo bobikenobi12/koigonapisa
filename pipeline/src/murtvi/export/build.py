@@ -1644,7 +1644,7 @@ def consolidate_sources(
                             and o.kind != "revive"] + [
                         replace(o, raw=f"{o.raw} [поправка: „{reading}“]") for o in read
                     ]  # fmt: skip
-            located = [Located(o, ins, ins) for o in kops]
+            located = [_override(Located(o, ins, ins), src, None) for o in kops]
             kgroups = build_groups(src, located, [], order0=i * 100_000)
             if is_vas_ruling(am_lines):
                 # АПК чл. 194: annulled from the day the ruling became final, which ДВ does
@@ -1869,6 +1869,17 @@ def voided_before(
     return out
 
 
+@cache
+def _text_readings() -> dict[int, list[dict[str, Any]]]:
+    """``data/bulk/text-readings.yaml``: slips of ДВ's own texts that change automatic acts, by
+    idMat, in the form of a recipe's ``overrides`` (:func:`_override`)."""
+    p = config.data_dir() / "bulk" / "text-readings.yaml"
+    if not p.exists():
+        return {}
+    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    return {int(k): list(v["overrides"]) for k, v in raw.items()}
+
+
 def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
     """An op the recipe reads otherwise than its words, with the reason recorded there:
 
@@ -1878,9 +1889,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
     ("В ал. 4 думите „5 дни“ се заменят с „10 дни“", ДВ бр. 110/2026, § 32, ЗДДС чл. 113:
     one deadline written three times). ``redundant: true`` marks an op an earlier law
     already carried out: an expected no-op, applied as nothing (#120)."""
-    if recipe is None:
-        return loc
-    for spec in recipe.amendments:
+    readings = list(_text_readings().get(src.id_mat or 0, []))
+    for spec in recipe.amendments if recipe is not None else []:
         pdf = spec.get("pdf")
         if pdf is not None:
             # a pre-2003 issue PDF: the source is that PDF (and the act cut out of it)
@@ -1888,31 +1898,34 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
                 continue
         elif spec.get("idMat") != src.id_mat:
             continue
-        for ov in spec.get("overrides") or []:
-            if ov.get("instruction") != loc.instruction.label:
-                continue
-            if "kind" in ov and ov["kind"] != loc.op.kind:
-                continue
-            if "quoted" in ov and ov["quoted"] not in (loc.op.old, loc.op.anchor):
-                continue  # one op of several in the instruction: the one quoting these words
-            note = "; ".join(x for x in (loc.op.note, "ambiguous" if ov.get("ambiguous")
-                                         else None, "redundant" if ov.get("redundant")
-                                         else None) if x) or None  # fmt: skip
-            # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
-            # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
-            return replace(loc, op=replace(
-                loc.op,
-                everywhere=bool(ov.get("everywhere", loc.op.everywhere)),
-                # "Досегашната т. 6 става т. 7" where another law had just created a т. 7
-                # (ДВ бр. 62/2015, § 11, ЗБН ДР § 1): the units as the later laws number them
-                targets=[parse_slug(x) for x in ov["targets"]] if "targets" in ov
-                else loc.op.targets,
-                to=[parse_slug(x) for x in ov["to"]] if "to" in ov else loc.op.to,
-                anchor=ov.get("anchor", loc.op.anchor),
-                old=ov.get("old", loc.op.old),
-                new=ov.get("new", loc.op.new),
-                note=note,
-            ))  # fmt: skip
+        readings += spec.get("overrides") or []
+    for ov in readings:
+        if "was" in ov and ov["was"] != [path_slug(t) for t in loc.op.targets]:
+            continue
+        if "instruction" in ov and ov["instruction"] != loc.instruction.label:
+            continue
+        if "kind" in ov and ov["kind"] != loc.op.kind:
+            continue
+        if "quoted" in ov and ov["quoted"] not in (loc.op.old, loc.op.anchor):
+            continue  # one op of several in the instruction: the one quoting these words
+        note = "; ".join(x for x in (loc.op.note, "ambiguous" if ov.get("ambiguous")
+                                     else None, "redundant" if ov.get("redundant")
+                                     else None) if x) or None  # fmt: skip
+        # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
+        # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
+        return replace(loc, op=replace(
+            loc.op,
+            everywhere=bool(ov.get("everywhere", loc.op.everywhere)),
+            # "Досегашната т. 6 става т. 7" where another law had just created a т. 7
+            # (ДВ бр. 62/2015, § 11, ЗБН ДР § 1): the units as the later laws number them
+            targets=[parse_slug(x) for x in ov["targets"]] if "targets" in ov
+            else loc.op.targets,
+            to=[parse_slug(x) for x in ov["to"]] if "to" in ov else loc.op.to,
+            anchor=ov.get("anchor", loc.op.anchor),
+            old=ov.get("old", loc.op.old),
+            new=ov.get("new", loc.op.new),
+            note=note,
+        ))  # fmt: skip
     return loc
 
 
@@ -1920,6 +1933,17 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
 _KS_AMENDING_RE = re.compile(
     r"§\s*(?P<sec>\d+)(?:,\s*т\.\s*(?P<item>\d+))?\s+от\s+Закона\s+за\s+изменение[^()]*"
     r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?P<y>\d{4})\s*г\.\)"
+)
+
+
+#: „точки 2 и 3 от § 6 от заключителните разпоредби на Закона за държавния бюджет за 2014 г.
+#: (ДВ, бр. 109 от 2013 г.), с които са създадени чл. 35а …“ (КС Решение № 13/2014, ДВ бр.
+#: 65/2014, ЗЕВИ): points of a § of another act, which only created units
+_KS_POINTS_RE = re.compile(
+    r"(?:точки|точка|т\.)\s*(?P<items>\d+(?:(?:,\s*|\s+и\s+)\d+)*)\s+от\s+"
+    r"§\s*(?P<sec>\d+)\s+от\s+(?:[а-я]+\s+(?:и\s+[а-я]+\s+)?разпоредби\s+на\s+)?Закона\s[^()]*"
+    r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?P<y>\d{4})\s*г\.\)"
+    r"(?=,?\s+с\s+ко(?:и|я)то\s+(?:са|е)\s+създаден)"
 )
 
 
@@ -2002,6 +2026,23 @@ def _ks_amending(
     # от Закона за изменение и допълнение …“, КС Решение № 11/2011 on ЗДС: not a § named
     # elsewhere in the ruling)
     ruling = ks_sentence(lines, op.unit)
+    if mp := _KS_POINTS_RE.search(ruling):
+        # the units those points created, by the points: the ruling's own list has a slip („чл.
+        # 35, ал. 1, 2 и 3“ for чл. 35в)
+        items = {int(x) for x in re.findall(r"\d+", mp["items"])}
+        made = [
+            loc
+            for loc in seen.get((int(mp["n"]), int(mp["y"])), [])
+            if [(g.t, g.n) for g in loc.instruction.path[:1]] == [("sec", int(mp["sec"]))]
+            and len(loc.instruction.path) > 1
+            and loc.instruction.path[1].n in items
+        ]
+        if not made or any(loc.op.kind != "insert" or loc.op.sentence for loc in made):
+            return op
+        return replace(
+            op, kind="repeal", targets=[t for loc in made for t in loc.op.targets],
+            note="ks-voided", raw=f"{mp.group(0)}: {'; '.join(loc.op.raw for loc in made)}",
+        )  # fmt: skip
     m = next(
         (
             x

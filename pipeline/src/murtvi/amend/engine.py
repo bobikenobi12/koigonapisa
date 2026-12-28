@@ -2057,6 +2057,11 @@ class ActState:
             # in the same act ("В останалите текстове на закона …", ДВ бр. 93/2009)
             new = _fold(op.new)
             hits = [(n, i) for n, i in hits if not _fold(n.text).startswith(new, i)]
+        if op.everywhere and _OFFICE_RE.search(needle):
+            # "навсякъде думите „министъра на икономиката“ се заменят с „…“" (ДВ бр. 41/2024, §
+            # 44, ЗНС) beside "министъра на икономиката и енергетиката": another office
+            hits = [(n, i) for n, i in hits
+                    if not _MORE_OF_OFFICE_RE.match(n.text[i + len(needle) :])]  # fmt: skip
         # "думите „възложителите …“ се заменят с „органите по приложение № 3“ и думите
         # „приложение № 3“ се заменят с „приложението“" (ДВ бр. 35/2021, § 33): the second
         # edit does not touch the words the first one put in
@@ -2297,6 +2302,12 @@ class ActState:
             if op.targets:
                 hits = chosen
         by_node: dict[str, list[int]] = {}
+        if op.kind == "delete-words" and not op.heading and _takes_comma_before(op, needle):
+            # "думите „квоти за емисии“ и запетаята пред тях се заличават" in "деривати върху
+            # стоки, квоти за емисии или деривати върху квоти за емисии" (ДВ бр. 99/2025, § 29
+            # on ЗПФИ чл. 200): the words the comma stands before, not their namesakes
+            with_comma = [(n, i) for n, i in hits if re.search(r",\s*$", n.text[:i])]
+            hits = with_comma or hits
         for n, i in hits:
             by_node.setdefault(n.slug, []).append(i)
         for slug, idxs in by_node.items():
@@ -2403,19 +2414,12 @@ class ActState:
             return text[: mb.start()] + text[j + ma.end() :]
         if op.kind == "delete-words":
             start = i
-            pron = re.search(r"запетаята\s+пред\s+(?:тях|нея|него)\b", op.raw)
-            if (
-                pron is None
-                or re.search(re.escape(needle) + r"“{0,2},?\s+(?:и\s+)?запетаята\s+пред", op.raw)
-            ) and re.search(r"запетаята\s+(?:пред|и\s+(?:думите|думата)|след\s+(?:думите|думата)\s+"
-                         r"„[^„“]+“\s+и\s+(?:думите|думата))", op.raw):  # fmt: skip
-                # "думите „т. 1 – 3“, запетаята пред тях и думите „и препоръката на ЕБО“ се
-                # заличават" (ДВ бр. 67/2026, § 65): the comma before "тях" goes with the
-                # words it follows in the instruction, not with the others
-                # "след думата „мостри“ запетаята и думата „снимки“ се заличават" (ДВ бр.
-                # 29/2020, § 34): the comma before the words goes with them
-                start = text.rfind(",", 0, i)
-                start = i if start == -1 else start
+            if _takes_comma_before(op, needle):
+                # the comma right before the words, never one further back: „за търговците
+                # предприятието“ has none, and the cut must not run to an earlier clause's
+                # (ДВ бр. 54/2023, § 6 on ЗДРВЗ чл. 19, ал. 7)
+                mb = re.search(r",\s*$", text[:i])
+                start = mb.start() if mb is not None else i
             elif re.search(r"запетаята\s+след", op.raw) and (mc := re.match(r"\s*,", text[j:])):
                 # "думите „по образци“ и запетаята след тях се заличават" (ДВ бр. 29/2020)
                 j += mc.end()
@@ -4193,6 +4197,37 @@ def _preposition_repeated(scope: list[Node], needle: str, op: AmendOp) -> str | 
     return found[0]
 
 
+#: The name of a ministry or its minister, and the words that would make it another one's
+_OFFICE_RE = re.compile(r"[Мм]инист(?:ър|ъра|ърът|ерство|ерството)\s+на\s+[^,„“]*$")
+_MORE_OF_OFFICE_RE = re.compile(
+    r"(?:,\s*(?:на\s+)?|\s+и\s+(?:на\s+)?)(?:икономиката|енергетиката|енергийните\s+ресурси|"
+    r"индустрията|туризма|търговията|труда|социалната\s+(?:политика|грижа)|науката|младежта|"
+    r"спорта|технологиите|информационните\s+технологии|съобщенията|горите|аграрната\s+реформа|"
+    r"храните|продоволствието|благоустройството|водите|строителството)\b"
+)
+
+
+def _takes_comma_before(op: AmendOp, needle: str) -> bool:
+    """Whether the instruction strikes out the comma before ``needle`` with it:
+
+    "думите „т. 1 – 3“, запетаята пред тях и думите „и препоръката на ЕБО“ се заличават" (ДВ
+    бр. 67/2026, § 65): the comma before "тях" goes with the words it follows in the
+    instruction, not with the others; "след думата „мостри“ запетаята и думата „снимки“ се
+    заличават" (ДВ бр. 29/2020, § 34): the comma before the words goes with them."""
+    if re.search(r"запета(?:ята|ите)\s+пред\s+(?:тях|нея|него)\b", op.raw) and not re.search(
+        re.escape(needle) + r"“{0,2},?\s+(?:и\s+)?запета(?:ята|ите)\s+пред", op.raw
+    ):
+        return False
+    return (
+        re.search(
+            r"запета(?:ята|ите)\s+(?:пред|и\s+(?:думите|думата)|след\s+(?:думите|думата)\s+"
+            r"„[^„“]+“\s+и\s+(?:думите|думата))",
+            op.raw,
+        )
+        is not None
+    )
+
+
 def _comma_to_conj(text: str, i: int, needle: str, op: AmendOp) -> bool:
     """A list keeps no comma before its conjunction. "думите „младшият прокурор и младшият
     следовател“ се заменят с „и младшият прокурор“" in "Младшият съдия, младшият прокурор
@@ -4390,6 +4425,14 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
                     needle)  # fmt: skip
     if joined != needle:
         out.append((joined, op.new, "the thousands not set apart"))
+    # "след думите „за периода 2007 – 2013“ съюзът „и“ се заменя със запетая" in "за периода
+    # 2007 – 2013 г. и по Оперативната …" (ДВ бр. 30/2026, § 10, ЗББР чл. 16, ал. 3): the „г.“
+    # between the quoted words and the conjunction
+    if (my := re.fullmatch(r"(.*\b(?:19|20)\d\d) (и|или)", needle)) and (
+        op.kind == "replace-words" and op.new and op.new.startswith(my[1])
+    ):
+        out.append((f"{my[1]} г. {my[2]}", f"{my[1]} г.{op.new[len(my[1]) :]}",
+                    "„г.“ after the year"))  # fmt: skip
     # "„по чл. 4, т. 2, 4 – 6“" in "по чл. 4, т.2, 4 - 6" (ДВ бр. 24/2019, § 4, ЗЗДет чл. 30а):
     # the text, typed in 2003, lacks the space and has a hyphen for the dash
     spots = [m.end() - 1 for m in re.finditer(r"\b(?:чл|ал|т|б)\. (?=\d)", needle)][:4]

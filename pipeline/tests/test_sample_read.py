@@ -1,0 +1,144 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""Classes found by reading 40 automatic acts by eye against ДВ (28.12.2026)."""
+
+import pytest
+
+from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.legal.paths import path_slug
+from murtvi.parse.amending import _Ctx, classify_text
+from murtvi.parse.structure import parse_structure
+
+
+def _ops(text: str) -> list[tuple[str, list[str], bool]]:
+    ops, _ = classify_text(text, _Ctx(), unit="§ 1")
+    return [(o.kind, [path_slug(t) for t in o.targets], o.heading) for o in ops]
+
+
+def _amended(lines: list[str], instruction: str) -> dict[str, tuple[str | None, str]]:
+    st = ActState.from_parsed(parse_structure(["ЗАКОН", "за проба", *lines])[0], "base")
+    ops, _ = classify_text(instruction, _Ctx(), unit="§ 1")
+    change = Change("amended", "zid", (), "§ 1")
+    steps = apply_group(st, [(o, change) for o in ops])
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    return {k: (n.heading, n.text) for k, n in st.nodes.items()}
+
+
+@pytest.mark.parametrize(
+    ("text", "targets"),
+    [
+        # ДВ бр. 49/1996, § 1 (ЗЧАВ)
+        ("В чл. 24, т. 1 и в чл. 28, ал. 1", ["chl-24/t-1", "chl-28/al-1"]),
+        # ДВ бр. 15/2013, § 45 (ЗЗРН)
+        ("В ал. 3, т. 1 и в ал. 4", ["al-3/t-1", "al-4"]),
+        # ДВ бр. 16/2022, § 39 (ЗКФН)
+        (
+            "В чл. 18, ал. 1, т. 1 и 6 и в ал. 3",
+            ["chl-18/al-1/t-1", "chl-18/al-1/t-6", "chl-18/al-3"],
+        ),
+        # ДВ бр. 7/2018, § 65: a unit inside a unit, not a list
+        ("В чл. 194, в ал. 1", ["chl-194/al-1"]),
+        # ДВ бр. 99/2025, § 27 (ЗПФИ); бр. 98/2010, § 41 (ЗЗ)
+        ("В ал. 2 и навсякъде в ал. 3", ["al-2", "al-3"]),
+        ("В ал. 3 навсякъде и в ал. 4 и 5", ["al-3", "al-4", "al-5"]),
+    ],
+)
+def test_every_unit_an_instruction_opens_with(text: str, targets: list[str]) -> None:
+    assert _ops(f"{text} думите „а“ се заменят с „б“.") == [("replace-words", targets, False)]
+
+
+def test_units_with_a_sentence_of_their_own() -> None:
+    # ДВ бр. 104/2026, § 11 (ЗППЦК)
+    ops, _ = classify_text(
+        "В чл. 155 в ал. 1, изречение четвърто и в ал. 5, изречение първо думите „а“ се заменят "
+        "с „б“, а в ал. 6 думите „в“ се заличават.",
+        _Ctx(),
+        unit="§ 1",
+    )
+    assert [(o.kind, path_slug(o.targets[0]), o.sentence) for o in ops] == [
+        ("replace-words", "chl-155/al-1", "четвърто"),
+        ("replace-words", "chl-155/al-5", "първо"),
+        ("delete-words", "chl-155/al-6", None),
+    ]
+
+
+def test_the_lead_in_and_named_points_after_whole_paragraphs() -> None:
+    # ДВ бр. 60/2017, § 12 (ППЗРВСРБ чл. 12)
+    ops, _ = classify_text(
+        "В ал. 4 и 5 и в ал. 6 в основния текст и в т. 1 и 3 след думите „по чл. 10, ал. 1“ се "
+        "добавя „и 4“.",
+        _Ctx(),
+        unit="§ 1",
+    )
+    assert [([path_slug(t) for t in o.targets], "lead text" in (o.note or "")) for o in ops] == [
+        (["al-4", "al-5"], False),
+        (["al-6/t-1"], True),
+        (["al-6/t-1", "al-6/t-3"], False),
+    ]
+
+
+def test_the_heading_and_the_text() -> None:
+    # ДВ бр. 16/2018, § 4, т. 2 (ЗПИПИАОИ чл. 2)
+    got = _amended(
+        ["Доказване или доказателства", "Чл. 2. Страните представят факти или доказателства."],
+        "В чл. 2 в заглавието и в текста думите „или доказателства“ се заличават.",
+    )
+    assert got["chl-2"] == ("Доказване", "Страните представят факти.")
+    # ДВ бр. 12/2015, § 75 (ЗКПО)
+    assert _ops(
+        "В чл. 182, ал. 5 и в чл. 189б в заглавието и в ал. 1 думата „производители“ се заменя "
+        "със „стопани“."
+    ) == [
+        ("replace-words", ["chl-189b"], True),
+        ("replace-words", ["chl-182/al-5", "chl-189b/al-1"], False),
+    ]
+
+
+def test_letters_renumbered_after_one_is_repealed() -> None:
+    # ДВ бр. 24/2004, § 6 (ППЗЗДет ДР § 1, т. 11)
+    assert _ops(
+        "В т. 11 буква „в“ се отменя, а букви „г“ - „е“ стават съответно букви „в“ - „д“."
+    ) == [
+        ("repeal", ["t-11/b-v"], False),
+        ("renumber", ["t-11/b-g", "t-11/b-d", "t-11/b-e"], False),
+    ]
+
+
+def test_two_annexes_with_their_titles() -> None:
+    # ДВ бр. 91/2008, § 19 (ППЗЗКИ)
+    assert _ops(
+        "В приложение № 11 към чл. 145, ал. 2 „Отнемане“ и в приложение № 12 към чл. 145, ал. 2 "
+        "„Прекратяване“ думите „от единица“ се заличават."
+    ) == [("delete-words", ["pril-11"], False), ("delete-words", ["pril-12"], False)]
+
+
+def test_another_ministry_is_left_alone() -> None:
+    # ДВ бр. 41/2024, § 44 (ЗНС)
+    got = _amended(
+        [
+            "Чл. 1. Наредбата се приема от министъра на икономиката.",
+            "Чл. 2. Наредбата на министъра на икономиката и енергетиката се отменя.",
+        ],
+        "Навсякъде в закона думите „министъра на икономиката“ се заменят с „министъра на растежа“.",
+    )
+    assert got["chl-1"][1] == "Наредбата се приема от министъра на растежа."
+    assert got["chl-2"][1] == "Наредбата на министъра на икономиката и енергетиката се отменя."
+
+
+def test_the_conjunction_after_a_year() -> None:
+    # ДВ бр. 30/2026, § 10 (ЗББР чл. 16, ал. 3)
+    got = _amended(
+        ["Чл. 16. Гаранции за периода 2007 – 2013 г. и по Оперативната програма."],
+        "В чл. 16 след думите „за периода 2007 – 2013“ съюзът „и“ се заменя със запетая.",
+    )
+    assert got["chl-16"][1] == "Гаранции за периода 2007 – 2013 г., по Оперативната програма."
+
+
+def test_the_comma_before_words_with_a_quotation() -> None:
+    # ДВ бр. 54/2023, § 14, т. 20 (ЗЗНН чл. 35, ал. 12)
+    got = _amended(
+        ["Чл. 35. Съхранителят, съответно предприятието „Петролна компания“ са длъжни."],
+        "В чл. 35 думите „съответно предприятието „Петролна компания“ са длъжни“ и запетаята "
+        "пред тях се заменят със „е длъжен“.",
+    )
+    assert got["chl-35"][1] == "Съхранителят е длъжен."
