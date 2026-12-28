@@ -1407,6 +1407,24 @@ _PUNCT_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
         ),
         r"думите „\g<x>, \g<c>“ се заменят с „\g<x>;“",
     ),
+    # "съюзът „и“ преди думите „24п“ се заменя със запетая и след думите „24п“ се добавя „и 24с“"
+    # (ДВ бр. 52/2025, § 21, ЗЧРБ чл. 26, ал. 10), "съюзът „и“ пред думите „…“ се заменя …" (бр.
+    # 1/2019, § 25, ЗЧАВ): the words after the conjunction were taken for the ones replaced
+    (
+        regex.compile(
+            r"(?:съюзът|съюза)\s+„(?P<c>[^„“]+)“\s+преди?\s+(?:(?:думите|думата)\s+)?"
+            r"„(?P<x>[^„“]+)“\s+се\s+(?:заменя\s+със\s+запетая|"
+            r"заличава\s+и\s+(?:се\s+поставя|поставя\s+се)\s+запетая)"
+        ),
+        r"думите „\g<c> \g<x>“ се заменят с „, \g<x>“",
+    ),
+    (
+        regex.compile(
+            r"(?:съюзът|съюза)\s+„(?P<c>[^„“]+)“\s+преди?\s+(?:(?:думите|думата)\s+)?"
+            r"„(?P<x>[^„“]+)“\s+се\s+заличава"
+        ),
+        r"думите „\g<c> \g<x>“ се заменят с „\g<x>“",
+    ),
     # "В т. 4 преди думите „чл. 51б“ съюзът „и“ се заличава и се поставя запетая" (ДВ бр.
     # 101/2016, § 5 on ЗТТСТИ чл. 52, ал. 1, т. 4): the conjunction before the words gives way
     # to a comma; read as „и“ struck out, every „и“ of the point went (precision round 12)
@@ -2234,6 +2252,20 @@ def _two_annexes(text: str) -> tuple[str, str] | None:
 def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                   in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
+    # "думите „A“ и „B“ и в чл. 66 думите „C“ се заличават" (ДВ бр. 20/2000, § 3, ЗСБТ)
+    if (
+        two_places := regex.match(
+            r"^(В\s+чл\.[^„]+?\s+дум\w+\s+(?:„[^“”]+“(?:,\s*|\s+и\s+)?)+?)\s+и\s+"
+            r"в\s+(чл\.[^„]+?\s+дум\w+\s+„[^“”]+“)\s+се\s+заличават\.?\s*$",
+            text,
+        )
+    ) is not None and not payload:
+        del_ops: list[AmendOp] = []
+        for part in (two_places[1].rstrip(), f"В {two_places[2]}"):
+            part_ops, _ = classify_text(f"{part} се заличават.", ctx, unit=unit, payload=payload,
+                                        in_supplementary=in_supplementary)  # fmt: skip
+            del_ops += [replace(o, raw=text) for o in part_ops]
+        return del_ops, ctx
     # "В§ 12 от преходните …" (ДВ бр. 80/2009, § 61, ЗЛОД), "навсякъдедумите „…“" (бр. 24/2018,
     # § 17, ЗППЦК): the space ДВ left out
     text = regex.sub(r"\b([Вв]ъ?в?)(?=§)", r"\1 ", text)
@@ -2622,8 +2654,8 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
     ):
         # "Създава се раздел „Допълнителни разпоредби“:" + „Допълнителни разпоредби / § 1. …
         # / § 2. … / § 2а. …“ (ДВ бр. 79/1996, § 20, ЗСПЗЗ): the zone with the §§ it sets out
-        named = secs[0] if len(secs) == 1 else ", ".join(secs[:-1]) + " и " + secs[-1]
-        text = f"Създават се „{zc['z']}“ с § {named}:"
+        sec_list = secs[0] if len(secs) == 1 else ", ".join(secs[:-1]) + " и " + secs[-1]
+        text = f"Създават се „{zc['z']}“ с § {sec_list}:"
     if (zm2 := _ZONE_RETITLED_RE.match(text.strip())) is not None:
         za, zb = parse_zone(zm2["a"] or zm2["a2"]), parse_zone(zm2["b"] or zm2["b2"])
         if za is not None and za == zb:

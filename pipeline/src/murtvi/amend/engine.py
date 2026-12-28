@@ -2151,7 +2151,7 @@ class ActState:
                     step.warnings.append(f"„{needle}“ read as „{alt}“ ({why})")
                     needle = alt
                     if op.kind == "insert-words":
-                        op = replace(op, anchor=alt)
+                        op = replace(op, anchor=alt, new=new_text)
                     elif op.kind in ("replace-words", "delete-words"):
                         op = replace(op, old=alt, new=new_text)
                     break
@@ -2384,7 +2384,9 @@ class ActState:
                 d = len(text) - before
                 put[:] = [(sl, st + d if sl == slug and st > i else st, w) for sl, st, w in put]
                 if op.kind == "replace-words" and op.new and not op.heading:
-                    put.append((slug, i, op.new))
+                    # "„и 24п“ → „, 24п““ (a conjunction for a comma): 24п itself was there
+                    kept = op.new.startswith(", ") and needle.split(" ", 1)[1:] == [op.new[2:]]
+                    put.append((slug, i, ", " if kept else op.new))
             after = _tidy(text)
             if op.kind == "replace-words" and eop.new and eop.new not in after:
                 raise StepError("after-check failed: new words absent")
@@ -4495,6 +4497,20 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
     ):
         out.append((f"{my[1]} г. {my[2]}", f"{my[1]} г.{op.new[len(my[1]) :]}",
                     "„г.“ after the year"))  # fmt: skip
+    # "думите „наказват с глоба от 500 до 5000 лева“" for "… лв." (ДВ бр. 93/2002, § 49, ЗТИП
+    # чл. 55, ал. 1): the currency written out in one of the two
+    for x, y in (("лева", "лв."), ("лв.", "лева")):
+        if re.search(rf"\d {re.escape(x)}(?!\w)", needle):
+            lev = re.sub(rf"(?<=\d ){re.escape(x)}(?!\w)", y, needle)
+            out.append((lev, op.new, f"„{x}“ for „{y}“"))
+    # "думите „списъка-приложе-ние“" (ДВ бр. 20/2003, § 1, ЗПСК чл. 3): a line-break hyphen
+    # left in the quoted words
+    for hy in re.finditer(r"(?<=[а-я]{3})-(?=[а-я]{2,})", needle):
+        out.append((needle[: hy.start()] + needle[hy.end() :], op.new, "a line-break hyphen"))
+    # "след думите „чл. 24м“ се добавя „чл. 24н, 24о“" in "по чл. 24, 24а, …, 24м, чл. 25" (ДВ бр.
+    # 24/2018, § 47, ЗЧРБ чл. 40, ал. 1, т. 1): the article inside a list
+    if (art := re.fullmatch(r"чл\. (\d+[а-я])", needle)) and op.kind == "insert-words" and op.new:
+        out.append((f", {art[1]}", ", " + op.new.removeprefix("чл. "), "the article in a list"))
     # "„по чл. 4, т. 2, 4 – 6“" in "по чл. 4, т.2, 4 - 6" (ДВ бр. 24/2019, § 4, ЗЗДет чл. 30а):
     # the text, typed in 2003, lacks the space and has a hyphen for the dash
     spots = [m.end() - 1 for m in re.finditer(r"\b(?:чл|ал|т|б)\. (?=\d)", needle)][:4]

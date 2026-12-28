@@ -6,10 +6,12 @@ import pytest
 
 from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.amend.instructions import ops_for_act, split_instructions
-from murtvi.legal.paths import path_slug
+from murtvi.export.build import DvIssue, Source
+from murtvi.legal.paths import parse_slug, path_slug
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.structure import parse_structure
 from murtvi.refs.extract import _UNKNOWN_ACT_RE
+from murtvi.timeline import Group, _everywhere_again
 
 
 def _ops(text: str) -> list[tuple[str, list[str], bool]]:
@@ -302,3 +304,74 @@ def test_the_names_of_some_chapters_and_the_text_of_others() -> None:
         (["glava-7"], True, False),
         (["glava-1", "glava-2", "glava-8"], False, True),
     ]
+
+
+def test_the_conjunction_before_words() -> None:
+    # ДВ бр. 52/2025, § 21 (ЗЧРБ чл. 26, ал. 10)
+    got = _amended(
+        ["Чл. 1. (1) По чл. 24б, 24в и 24п, с изключение на чл. 24."],
+        "В чл. 1, ал. 1 съюзът „и“ преди думите „24п“ се заменя със запетая и след думите "
+        "„24п“ се добавя „и 24с“.",
+    )
+    assert got["chl-1/al-1"][1] == "По чл. 24б, 24в, 24п и 24с, с изключение на чл. 24."
+
+
+def test_an_article_in_a_list_with_a_missing_comma() -> None:
+    # ДВ бр. 24/2018, § 47 (ЗЧРБ чл. 40, ал. 1, т. 1)
+    got = _amended(
+        ["Чл. 1. (1) По чл. 24, 24е 24з, 24к, 24м, чл. 25, ал. 1."],
+        "В чл. 1, ал. 1 след думите „чл. 24м“ се добавя „чл. 24н, 24о“.",
+    )
+    assert got["chl-1/al-1"][1] == "По чл. 24, 24е 24з, 24к, 24м, 24н, 24о, чл. 25, ал. 1."
+
+
+def test_two_places_of_struck_words_and_two_paragraphs_of_a_section() -> None:
+    # ДВ бр. 20/2000, § 3 (ЗСБТ)
+    lines = [
+        "§ 1. (1) В чл. 6, ал. 1, изречение първо и ал. 3 думите „заместник“ и в чл. 66 думите "
+        "„или него“ се заличават. (2) В чл. 6, ал. 1, изречение първо думата „трима“ се заменя "
+        "с „четирима“."
+    ]
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    assert [([path_slug(t) for t in x.op.targets], x.op.old) for x in mine] == [
+        (["chl-6/al-1"], "заместник"),
+        (["chl-6/al-3"], "заместник"),
+        (["chl-66"], "или него"),
+        (["chl-6/al-1"], "трима"),
+    ]
+
+
+def test_the_currency_written_out_and_a_line_break_hyphen() -> None:
+    # ДВ бр. 93/2002, § 49 (ЗТИП чл. 55), бр. 20/2003, § 1 (ЗПСК чл. 3)
+    got = _amended(
+        ["Чл. 1. (1) Глоба от 100 до 500 лв. по списъка-приложение към закона."],
+        "В чл. 1, ал. 1 думите „от 100 до 500 лева“ се заменят с „от 50 до 250 евро“, а думите "
+        "„списъка-приложе-ние“ се заменят с „списъка“.",
+    )
+    assert got["chl-1/al-1"][1] == "Глоба от 50 до 250 евро по списъка към закона."
+
+
+def test_everywhere_holds_for_the_texts_the_same_law_puts_in_force_later() -> None:
+    # ДВ бр. 93/2002, § 52 (ЗТИП): in force before the articles the law creates
+    src = Source(id="zid", title="", short="", dv=DvIssue(year=2002, number=93, date="2002-10-01"),
+                 url="", sha256="", id_mat=1)  # fmt: skip
+    lines = [
+        "§ 1. Създава се чл. 2:",
+        "„Чл. 2. Държавната агенция издава наредба.“",
+        "§ 2. Навсякъде в закона думите „Държавната агенция“ се заменят с „агенцията“.",
+    ]
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    new = [x for x in mine if x.op.kind == "insert"]
+    every = [x for x in mine if x.op.everywhere]
+    path = parse_slug("chl-2")
+    groups = [
+        Group(src, path, "§ 1", new, "2002-12-02", "", 0),
+        Group(src, path, "§ 2", every, "2002-11-09", "", 1),
+    ]
+    got = _everywhere_again(groups)
+    assert [(g.in_force, g.top_label) for g in got] == [
+        ("2002-12-02", "§ 1"),
+        ("2002-11-09", "§ 2"),
+        ("2002-12-02", "§ 2"),
+    ]
+    assert got[2].ops[0].op is not every[0].op

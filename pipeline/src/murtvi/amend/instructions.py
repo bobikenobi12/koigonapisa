@@ -643,12 +643,15 @@ def act_genitive(title: str) -> str:
 _IN_THE_ACT_RE = re.compile(
     # "В останалите текстове от закона …" (ДВ бр. 94/2010, § 29, ЗДДС)
     r"^(?:\(\d+\)\s*)?(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
-    r"(?:в|на|от)\s+(?:закона|кодекса|правилника)\b"
+    # "§ 4. Навсякъде в текста думите …" (ДВ бр. 20/2000, ЗСБТ)
+    r"(?:в|на|от)\s+(?:закона|кодекса|правилника|текста)\b"
 )
 #: "§ 8. (1) Навсякъде в закона думите … (2) Навсякъде в закона думата …" (ДВ бр. 81/2025, ЗЖТ)
 _EVERYWHERE_PARA_RE = re.compile(
     r"(?:^|\s+)\(\d+\)\s*(?=(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
-    r"(?:в|на|от)\s+(?:закона|кодекса|правилника)\b)"
+    r"(?:в|на|от)\s+(?:закона|кодекса|правилника|текста)\b"
+    # "§ 3. (1) В чл. 6, … (2) В чл. 6, ал. 1, изречение първо думата …" (ДВ бр. 20/2000, ЗСБТ)
+    r"|В\s+чл\.\s*\d)"
 )
 
 
@@ -729,7 +732,14 @@ def ops_for_act(
     ) -> list[AmendOp]:
         text = ins.text[:1].upper() + ins.text[1:]
         paras = _EVERYWHERE_PARA_RE.split(text) if own and text.startswith("(1)") else []
-        if len(paras) > 1 and not paras[0].strip() and not ins.payload and not ins.children:
+        if (
+            len(paras) > 1
+            and not paras[0].strip()
+            and not ins.payload
+            and not ins.children
+            and all(x.count("„") <= x.count("“") + x.count("”") for x in paras[1:])
+            and not any(re.search(r"(?:^|\s)\(\d+\)\s*[А-Я]", x) for x in paras[1:])
+        ):
             # each ал. of the § is an instruction of its own
             got: list[AmendOp] = []
             for x in paras[1:]:
