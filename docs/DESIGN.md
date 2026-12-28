@@ -174,7 +174,8 @@ pull client code into every page). **S** = server or client, no JavaScript of it
 | `Field` | `label`, `hint?`, `error?`, `optional?`, children `(ids) => control` | Spread the ids on the control: they tie label, hint and error. The error replaces the hint and says what to do. A placeholder is an example, never the label. |
 | `Input`, `Select` | as the element | |
 | `DateField` C (`date-field.tsx`) | `label`, `name`, `day` or `defaultDay`, `min`, `max`, `onDay`, `error?`, `hint?`, `inline?`, `hideLabel?` | Every day on the site; never `<input type="date">`, which follows the browser's language. Shows дд.мм.гггг, reads also „12.5.2020“, „12052020“, „12 май 2020“; gives and takes `ГГГГ-ММ-ДД`. Says itself what is wrong with a day and stops the form. Without JavaScript the written day is sent and `proxy.ts` puts it right (`lib/ui/day-text.ts`). |
-| `SearchInput` | `label`, `big?`, children = a button inside | `big`: home, /tarsene, 404. |
+| `SearchInput` | `label`, `big?`, children = a button inside | `big`: home, /tarsene, 404. The placeholder is a short example that fits a phone whole (`e2e/lint.ts` measures it). |
+| `FileField` | `button`, `empty`, then as an `input` | A file to send, in our words and not the browser's. The real field lies over the drawn one, unseen. |
 | `Textarea` | `maxLength`, `defaultValue` | Not controlled: read it from the form. Counts when a fifth is left. Never cuts what is pasted: past the limit it says by how much and the form is not sent. |
 | `Checkbox`, `Radio`, `ChoiceGroup` | `hint?`, `box?`; `legend`, `error?`, `row?` | `box` for the main question of a form. |
 | `Switch` | `checked`, `onChange` | Acts at once. In a form use `Checkbox`. |
@@ -201,6 +202,7 @@ What was typed is never lost: on an error the form comes back filled in, the fir
 | `GlossaryTerm` | `id`, children = the form in the sentence | Tap for the plain explanation. |
 | `Explained` | `text`, `seen` | Finds the terms itself, each once; pass one `new Set()` for the whole page. In our sentences only: not in headings, buttons, links or the law. |
 | `CiteText`, `ActName`, `Words` | see „Без съкращения“ | They wrap like any text; only „чл. 5“, „ал. 1“, „§ 9“ stay whole. |
+| `Whole` | a string | A sentence of the site with a citation or a number of a request or profile (KN-…, L-…) in it: neither parts at the end of a line. Headings and links do it for citations by themselves. |
 | `CiteLink` | `href`, `state?`, `inspect?` | The law's own citing words. Solid blue works, wavy red does not, dashed amber not yet, dotted grey unknown, thin grey unchecked. |
 | `CiteChip` | the same | A citation as an object: in a list, above a text. |
 | `Popover` | `trigger`, `title?` | Any small explanation. Nothing the reader must know. |
@@ -226,7 +228,7 @@ What was typed is never lost: on an error the form comes back filled in, the fir
 | `Figures`, `Figure` S (`figure.tsx`) | `value`, `href?`, `tone="dead"?` | Two to four. A figure links to what it counts. |
 | `BarList` S | `items`, `tone` | Counts compared; the number is always written. |
 | `Facts` S | `items` | Name and value. |
-| `Table` S | `caption`, `columns` (`num`, `sort`), `rows`, `foot?`, `mobile` stack · scroll | The first cell names the row. Sort headers are links; stacked on a phone, the same links stand above it under „Подредени по“. On paper it always keeps its columns. `scroll` only where comparing across is the point. `testId="results"` on list pages. |
+| `Table` S | `caption`, `columns` (`num`, `sort`), `rows`, `foot?`, `mobile` stack · scroll | The first cell names the row. Sort headers are links; stacked on a phone, the same links stand above it under „Подредени по“. On paper it always keeps its columns. With `width` on the columns of figures a long table does not move while it loads. `scroll` only where comparing across is the point. `testId="results"` on list pages. |
 | `Pagination` S (`navigation.tsx`) | `paged` from `paginate`, `href` | Under every list over one page. |
 | `ActiveFilters` S | `items`, `clearHref` | What is chosen, each with ×. |
 | `TabLinks` S, `Segmented` S | `items`, `current`, `label` | Views with an address. Five at most, one or two words; they wrap, they never scroll. |

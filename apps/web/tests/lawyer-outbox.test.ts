@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Finding } from "@murtvi/schema";
 import type { Call } from "@/lib/api-client";
 import type { Decision, LawyerQueueItem, StoredVerdict } from "@/lib/lawyer";
-import { HOLD_MS, SENT_MS, STUCK_MS, bodyOf, due, given, loadOutbox, nextAt, reduceOutbox, saveOutbox, type OutEvent, type Outbox } from "@/lib/lawyer-outbox";
+import { HOLD_MS, SENT_MS, STUCK_MS, allGiven, bodyOf, due, given, loadOutbox, nextAt, reduceOutbox, saveOutbox, type OutEvent, type Outbox } from "@/lib/lawyer-outbox";
 import type { LawyerState } from "@/lib/lawyer-outcome";
 import { problemHref, scopeOf, scopeOptions, upcoming, workOf } from "@/lib/lawyer-scope";
 import { AREAS, areaOf } from "@/lib/practice-areas";
@@ -18,6 +18,14 @@ const ok = (data: LawyerState): Call<LawyerState> => ({ ok: true, status: 200, d
 const replied = (finding: string, reply: Call<LawyerState>, now: number): OutEvent => ({ type: "replied", finding, attempt: `attempt-${finding}`, reply, now });
 
 describe("the outbox (lib/lawyer-outbox.ts)", () => {
+  it("a choice is finished when what the page still has is answered here, not while something waits", () => {
+    const box = run([], answered("a", 0));
+    expect(allGiven([], given(box, "L-a"))).toBe(true);
+    expect(allGiven(["a"], given(box, "L-a"))).toBe(true);
+    expect(allGiven(["a", "b"], given(box, "L-a"))).toBe(false);
+    expect(allGiven(["a"], given(box, "L-b"))).toBe(false);
+  });
+
   it("holds an answer while it can be taken back, then sends it", () => {
     const box = run([], answered("a", 0));
     expect(due(box, "L-a", HOLD_MS - 1)).toBeUndefined();

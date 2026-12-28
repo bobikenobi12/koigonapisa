@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { KepForms } from "@/components/lawyer/kep-forms";
 import { LawyerQueueList } from "@/components/lawyer/queue";
+import { QueueHead } from "@/components/lawyer/queue-head";
 import { ReceiptForm } from "@/components/lawyer/receipt-form";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { Columns, PageHead, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { Disclosure } from "@/components/ui/navigation";
 import { GlossaryTerm } from "@/components/ui/term";
+import { Whole } from "@/components/ui/whole";
 import { actShort, automaticActs, getAllFindings } from "@/lib/data";
 import { mailConfigured } from "@/lib/lawyer-config";
 import { acknowledged } from "@/lib/lawyer-data";
@@ -38,7 +40,8 @@ export function generateMetadata(): Metadata {
 /**
  * Where a lawyer starts: what is asked of them, one button, then the problems that wait, by act or
  * area (a GET form, so a choice can be shared). A КЕП on a card signs in here; one in the cloud signs
- * a file with the first answer. `?gotovo=1` is where the last problem of a choice leads.
+ * a file with the first answer. `?gotovo=1` is where the last problem of a choice leads; opened by
+ * anyone else, or while something is left, it says nothing.
  */
 export default async function ForLawyersPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<RawQuery> }) {
   const { locale } = await params;
@@ -53,7 +56,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
   const work = workNow(now, scope, session?.id);
   const options = optionsNow(now, session?.id);
   const mine = answeredBy(now, session?.id);
-  const done = one(raw.gotovo) === "1";
+  const asked = Boolean(session) && one(raw.gotovo) === "1";
   const today = [...mine.values()].filter((v) => v.date === todayInSofia()).length;
   const thanks = acknowledged(lawyersNow(live));
   const confirmed = getAllFindings().filter((f) => f.tier === "proven").length;
@@ -66,7 +69,11 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
   const nothing = t(!work.items.length ? "queueEmpty" : chosen ? "nothingLeft" : "allAnswered");
   return (
     <Wrap className="pb-16">
-      <PageHead title={done ? t("doneTitle") : t("title")} deck={done ? (what ? t("doneIn", { scope: what }) : t("doneLede")) : t("lede")} />
+      {asked ? (
+        <QueueHead left={work.left.map((i) => i.finding.id)} done={{ title: t("doneTitle"), deck: what ? t("doneIn", { scope: what }) : t("doneLede") }} open={{ title: t("title"), deck: t("lede") }} />
+      ) : (
+        <PageHead title={t("title")} deck={t("lede")} />
+      )}
 
       <Columns className="mt-7">
         <Card>
@@ -75,7 +82,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
               <p className="flex items-start gap-2.5">
                 <Icon name="seal" className="mt-0.5 !size-5 text-blue" />
                 <span>
-                  {t("signedIn", { id: session.id })} {mine.size ? t("answeredCount", { count: mine.size }) : null}
+                  <Whole>{t("signedIn", { id: session.id })}</Whole> {mine.size ? t("answeredCount", { count: mine.size }) : null}
                   {verified ? null : <span className="mt-1 block text-small text-ink-2">{t("notVerified")}</span>}
                 </span>
               </p>
@@ -122,7 +129,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
 
       {session && today > 0 && mailConfigured() ? (
         <div className="mt-6">
-          <Disclosure summary={t("receipt.title", { count: today })} open={done}>
+          <Disclosure summary={t("receipt.title", { count: today })} open={asked}>
             <ReceiptForm action={sendReceipt} />
           </Disclosure>
         </div>

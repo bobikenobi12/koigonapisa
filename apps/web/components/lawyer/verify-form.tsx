@@ -18,6 +18,7 @@ import { PendingNote } from "./pending-note";
 import { QuickAnswer, type QuickProps } from "./quick-answer";
 import { useStanding } from "./standing";
 import { useLawyerForm, type LawyerAction, type LawyerForm } from "./use-lawyer-form";
+import { Whole } from "@/components/ui/whole";
 
 /** A finished step takes the form's place: it takes the focus too, or a screen reader is left nowhere. */
 export function Result({ icon = "check", children }: { icon?: IconName; children: ReactNode }) {
@@ -70,7 +71,7 @@ export function LawyerVerifyForm({
     return (
       <Result>
         <p>{t("filedPlain")} {standing(phase.standing)}</p>
-        {phase.id ? <p className="mt-1.5 text-ink-2">{t("kep.done", { id: phase.id })}</p> : null}
+        {phase.id ? <p className="mt-1.5 text-ink-2"><Whole>{t("kep.done", { id: phase.id })}</Whole></p> : null}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5">
           {nextHref ? <ButtonLink variant="primary" size="lg" href={nextHref}>{t("next")}</ButtonLink> : null}
           {phase.url ? <TextLink href={phase.url}>{t("filedLink")}</TextLink> : null}
@@ -89,7 +90,7 @@ export function LawyerVerifyForm({
   if (phase.at === "waiting") {
     return (
       <Result icon="clock">
-        <p>{t("kep.waiting", { ref: phase.ref })}</p>
+        <p><Whole>{t("kep.waiting", { ref: phase.ref })}</Whole></p>
       </Result>
     );
   }
@@ -155,7 +156,7 @@ export function VerdictFields({ state, form, finding, card, account }: { state: 
 
       {who.as === "lawyer" ? (
         <p className="text-small text-ink-2">
-          {t("signedIn", { id: who.id })} {who.verified ? null : t("notVerified")}
+          <Whole>{t("signedIn", { id: who.id })}</Whole> {who.verified ? null : t("notVerified")}
         </p>
       ) : values.verdict ? (
         <fieldset className="grid min-w-0 grid-cols-1 gap-4 border-t border-rule pt-5">
@@ -163,7 +164,7 @@ export function VerdictFields({ state, form, finding, card, account }: { state: 
           <div>
             <h3 className="text-item">{t("identityTitle")}</h3>
             <p className="text-small text-ink-2">{t("identityLede")}</p>
-            {account ? <p className="mt-1.5 text-small">{t("joinAccount", { id: account })}</p> : null}
+            {account ? <p className="mt-1.5 text-small"><Whole>{t("joinAccount", { id: account })}</Whole></p> : null}
           </div>
           {who.as === "proven" ? <ProvenLine who={who} /> : null}
           {who.as === "new" ? <input type="hidden" name="how" value={how} /> : null}

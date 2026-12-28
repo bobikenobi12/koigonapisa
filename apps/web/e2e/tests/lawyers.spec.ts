@@ -7,6 +7,7 @@ import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { STRANGER, account } from "../mocks.ts";
 import { fakeGateway, letters, signIn } from "../people.ts";
+import { finished } from "../surfaces.ts";
 
 /**
  * A signed-in lawyer's page (docs/REVIEW-LAWYERS.md). The session is sealed here with the runner's
@@ -34,6 +35,16 @@ test.describe("a signed-in lawyer", () => {
     await expect(page.getByTestId("outbox")).toBeVisible();
     await page.getByTestId("outbox").getByRole("button").first().click();
     await expect(page).toHaveURL(first);
+  });
+
+  test("lawyers/finished: „Готово“ after the last problem of a choice, not while problems wait", async ({ page }) => {
+    test.slow();
+    const h1 = page.locator("main h1");
+    await finished(page);
+    await expect(h1).toHaveText("Готово. Благодарим!");
+    await expect(h1.locator("xpath=following-sibling::p")).toContainText("Прегледахте всички проблеми в ");
+    await open(page, "/za-yuristi?gotovo=1");
+    await expect(h1).toHaveText("Проверка от юристи");
   });
 
   test("lawyers/reason: „no“ asks what is wrong before it is an answer", async ({ page, context }) => {
@@ -125,6 +136,31 @@ test.describe("a КЕП nobody knows yet", () => {
     expect(sent[1]!.to).toEqual([email]);
     expect(sent[1]!.subject).toBe(`Получихме заявката ви (${ref})`);
   });
+});
+
+test("lawyers/not-finished: ?gotovo=1 opened by hand says nothing is done", async ({ page }) => {
+  await open(page, "/za-yuristi?gotovo=1");
+  await expect(page.locator("main h1")).toHaveText("Проверка от юристи");
+  await expect(page.getByText("Прегледахте всички проблеми")).toHaveCount(0);
+});
+
+test("lawyers/file: the field for the signed file speaks Bulgarian and works from the keyboard", async ({ page }) => {
+  await open(page, "/dizain");
+  const box = page.getByTestId("file-field");
+  const input = page.getByLabel("Подписан файл");
+  await expect(input).toHaveAccessibleDescription("Няма избран файл");
+  await expect(input).toHaveAttribute("title", "Няма избран файл");
+  // the browser's own words are not seen
+  await expect(input).toHaveCSS("opacity", "0");
+  await input.focus();
+  const chooser = page.waitForEvent("filechooser");
+  await page.keyboard.press("Enter");
+  await (await chooser).setFiles({ name: "подписан.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF") });
+  await expect(box).toContainText("подписан.pdf");
+  await expect(input).toHaveAccessibleDescription("подписан.pdf");
+  const clicked = page.waitForEvent("filechooser");
+  await box.click();
+  await clicked;
 });
 
 test("lawyers/account-reader: without the forum a reader is offered no profile, only the lawyers' way in", async ({ page }) => {

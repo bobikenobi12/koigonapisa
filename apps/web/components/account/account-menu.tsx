@@ -20,6 +20,7 @@ import type { AccountOp } from "@/lib/account-ops";
 import { avatarLetter, bgDate, opensAccount } from "@/lib/account-view";
 import { PasskeyButton } from "./passkey-button";
 import { WaitError } from "./wait-error";
+import { Whole } from "@/components/ui/whole";
 
 /**
  * The profile in the top bar (docs/DESIGN.md „Navigation“): an avatar that opens a dialog. Profiles
@@ -183,9 +184,9 @@ export function AccountMenu() {
             <>
               <div>
                 {view.lawyer ? (
-                  <p className="flex items-start gap-2 text-item"><Icon name="seal" className="mt-0.5 text-blue" />{t("lawyer", { id: view.lawyer })}</p>
+                  <p className="flex items-start gap-2 text-item"><Icon name="seal" className="mt-0.5 text-blue" /><span><Whole>{t("lawyer", { id: view.lawyer })}</Whole></span></p>
                 ) : null}
-                {view.id ? <p className={view.lawyer ? "mt-1 text-small text-ink-2" : "text-item"}>{t("you", { id: view.name ? `${view.name} (${view.id})` : view.id })}</p> : null}
+                {view.id ? <p className={view.lawyer ? "mt-1 text-small text-ink-2" : "text-item"}><Whole>{t("you", { id: view.name ? `${view.name} (${view.id})` : view.id })}</Whole></p> : null}
                 <p className="mt-2">
                   {view.lawyer ? null : `${t("notLawyer")} `}
                   <TextLink href="/za-yuristi" look="action" onClick={close}>{t(view.lawyer ? "toProblems" : "kepLink")}</TextLink>
@@ -229,7 +230,7 @@ export function AccountMenu() {
                     void act({ op: "name", name: String(new FormData(e.currentTarget).get("name") ?? "") });
                   }}
                 >
-                  <Field label={t("nameTitle")} hint={t("nameLede", { id: view.id ?? "" })}>
+                  <Field label={t("nameTitle")} hint={<Whole>{t("nameLede", { id: view.id ?? "" })}</Whole>}>
                     {(ids) => (
                       <div className="flex flex-wrap items-center gap-2">
                         <Input key={view.name ?? ""} {...ids} name="name" defaultValue={view.name ?? ""} maxLength={40} autoComplete="nickname" className="min-w-0 flex-1 basis-48" />

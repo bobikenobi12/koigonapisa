@@ -6,6 +6,7 @@ import { StateMark } from "@/components/ui/marks";
 import { LawLink } from "@/components/act/law-link";
 import { formatDate, formatDv } from "@/lib/format";
 import { issueKey, type ChangeKind, type IssueStat } from "@/lib/legal/changes";
+import { joined } from "@/lib/ui/cite-words";
 
 const KINDS: ChangeKind[] = ["inserted", "amended", "repealed", "voided", "other"];
 
@@ -28,7 +29,7 @@ export async function IssueRow({ slug, stat, from, asOf, known, broke = 0, curre
   return (
     <li aria-current={current || undefined}>
       <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-        {dv.number ? <LawLink href={`/akt/${slug}/izmenenia/${issueKey(dv)}`} className="font-semibold">{formatDv(dv, "bg")}</LawLink> : <b className="font-semibold">{formatDv(dv, "bg")}</b>}
+        {dv.number ? <LawLink href={`/akt/${slug}/izmenenia/${issueKey(dv)}`} className="font-semibold">{formatDv(dv, "bg")}</LawLink> : <b className="font-semibold">{joined(formatDv(dv, "bg"))}</b>}
         <span className="text-small text-ink-2">{formatDate(dv.date, "bg")}</span>
       </p>
       <p className="text-small text-ink-2">{await issueWords(stat)}</p>

@@ -14,6 +14,7 @@ import { FormAlert, IdentityFields, ProvenLine } from "./form-parts";
 import { PendingNote } from "./pending-note";
 import { useLawyerForm, type LawyerAction, type LawyerForm } from "./use-lawyer-form";
 import { Result } from "./verify-form";
+import { Whole } from "@/components/ui/whole";
 
 /**
  * The register and the number of a lawyer whose КЕП was accepted but not known yet, on the page the
@@ -44,7 +45,7 @@ function Registration({ form, card, account, waits, text }: { form: LawyerForm; 
   if (phase.at === "filed" || phase.at === "pending" || phase.at === "waiting") {
     return (
       <Result icon={phase.at === "filed" ? "check" : "clock"}>
-        <p>{text}</p>
+        <p><Whole>{text}</Whole></p>
         {phase.at === "pending" ? <PendingNote mail={phase.mail} number={phase.ref} /> : null}
         <div className="mt-4">
           <ButtonLink variant="primary" size="lg" href="/za-yuristi#queue">{t("kep.toQueue")}</ButtonLink>
@@ -57,7 +58,7 @@ function Registration({ form, card, account, waits, text }: { form: LawyerForm; 
     const again = state.who.as === "new" && !waits && card;
     return (
       <div role="status">
-        <p>{text}</p>
+        <p><Whole>{text}</Whole></p>
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           {again ? <Button type="submit" form={CARD_SIGN_IN} variant="primary" size="lg">{t("signIn")}</Button> : null}
           <ButtonLink href="/za-yuristi#queue" size="lg" variant={again ? "secondary" : "primary"}>{t("kep.toQueue")}</ButtonLink>
@@ -77,10 +78,10 @@ function Registration({ form, card, account, waits, text }: { form: LawyerForm; 
       className="grid grid-cols-1 gap-4"
       noValidate
     >
-      <p>{text}</p>
+      <p><Whole>{text}</Whole></p>
       <FormAlert state={state} form={form} card={card} />
       <ProvenLine who={state.who} />
-      {account ? <p className="text-small">{t("joinAccount", { id: account })}</p> : null}
+      {account ? <p className="text-small"><Whole>{t("joinAccount", { id: account })}</Whole></p> : null}
       <IdentityFields values={values} errors={errors} />
       <div>
         <Button type="submit" variant="primary" size="lg" state={busy ? "pending" : "idle"} stateLabel={t("submitting")}>{t("register")}</Button>

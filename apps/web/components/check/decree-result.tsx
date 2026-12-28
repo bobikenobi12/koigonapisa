@@ -20,6 +20,7 @@ import { dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, v
 import type { Lang } from "@/lib/trust";
 import { checkHref } from "./check-result";
 import { ProblemLine } from "./problem-line";
+import { joined } from "@/lib/ui/cite-words";
 
 /** „чл. 6, ал. 1 ЗДвП (изр. 2)“ */
 export function RowName({ row: r }: { row: ReportRow }) {
@@ -48,7 +49,7 @@ export function RowSource({ row: r, lang }: { row: ReportRow; lang: Lang }) {
       {r.source ? (
         <>
           {r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")}{" "}
-          {r.source.url ? <TextLink href={r.source.url}>{formatDv(r.source.dv, lang)}</TextLink> : formatDv(r.source.dv, lang)}
+          {r.source.url ? <TextLink href={r.source.url}>{formatDv(r.source.dv, lang)}</TextLink> : joined(formatDv(r.source.dv, lang))}
         </>
       ) : null}
       {r.version?.partial ? <span className="block text-amber">{tc("versionPartial")}</span> : null}
