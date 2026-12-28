@@ -112,11 +112,11 @@ describe("what happened since the last collection (lawyer-overlay.ts)", () => {
   });
 
   it("an answer is there once, whichever side it comes from; what is collected or old is dropped", () => {
-    const l = file({ verdicts: [line(3), line(4)], requests: { "KN-1": { id: "L-a", route: "advocate", at: T, state: "waiting" } }, mails: { x: T } });
+    const l = file({ verdicts: [line(3), line(4)], requests: { "KN-1": { id: "L-a", route: "advocate", at: T, state: "waiting" } }, mails: { x: T }, sending: { y: T } });
     expect(verdictsNow([line(3)], l, T).map((v) => v.issue)).toEqual([3, 4]);
     expect(prune(l, { registry: {}, verdicts: [line(3)] }, T).verdicts.map((v) => v.issue)).toEqual([4]);
     const later = prune(l, { registry: {}, verdicts: [] }, T + REQUEST_TTL);
-    expect([later.verdicts, later.requests, later.mails]).toEqual([[], {}, {}]);
+    expect([later.verdicts, later.requests, later.mails, later.sending]).toEqual([[], {}, {}, {}]);
   });
 
   it("the request a holder has open is the latest, unless it was approved", () => {
@@ -200,6 +200,85 @@ describe("a lawyer the register does not confirm", () => {
     mailDown = false;
     expect((await ask("H-dddddddddddddddd", "1200000004", "vera@example.invalid")).mail).toBe("sent");
     expect(mailsTo("vera@example.invalid")).toHaveLength(1);
+  });
+});
+
+describe("a letter is sent only when SES has taken it (lib/lawyer-mailer.ts)", () => {
+  const letter = () => ({ subject: "s", text: "t", html: "h" });
+  const send = async (key: string, to: string) => (await import("@/lib/lawyer-mailer")).sendOnce(key, to, letter);
+  const put = async (o: Partial<LiveFile>) => (await import("@/lib/lawyer-live")).changeLive((l) => ({ ...l, ...o }), "test");
+
+  it("a server that stopped between the claim and SES: the retry sends, and only then is it recorded", async () => {
+    await put({ sending: { "received:KN-DEAD01": Date.now() - 60_000 } });
+    expect(await send("received:KN-DEAD01", "dead@example.invalid")).toBe("sent");
+    expect(mailsTo("dead@example.invalid")).toHaveLength(1);
+    const l = await live();
+    expect([l.mails["received:KN-DEAD01"], l.sending["received:KN-DEAD01"]]).toEqual([expect.any(Number), undefined]);
+  });
+
+  it("another server is still at it: „sent“ if it finishes, else not", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const wait = async (r: Promise<string>, then?: () => Promise<unknown>) => {
+        let out: string | undefined;
+        void r.then((x) => (out = x));
+        for (let i = 0; out === undefined && i < 500; i++) {
+          await new Promise((done) => setImmediate(done));
+          if (i === 20) await then?.();
+          if (i >= 20) await vi.advanceTimersByTimeAsync(1000);
+        }
+        return out;
+      };
+      await put({ sending: { "received:KN-BUSY01": Date.now(), "received:KN-BUSY02": Date.now() } });
+      expect(await wait(send("received:KN-BUSY01", "busy@example.invalid"), () => put({ sending: {}, mails: { "received:KN-BUSY01": Date.now() } }))).toBe("sent");
+      await put({ sending: { "received:KN-BUSY02": Date.now() } });
+      expect(await wait(send("received:KN-BUSY02", "busy@example.invalid"))).toBe("failed");
+      expect(mailsTo("busy@example.invalid")).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("refused by SES: the claim is given back at once", async () => {
+    mailDown = true;
+    expect(await send("received:KN-DOWN01", "down@example.invalid")).toBe("failed");
+    const l = await live();
+    expect([l.mails["received:KN-DOWN01"], l.sending["received:KN-DOWN01"]]).toEqual([undefined, undefined]);
+    mailDown = false;
+    expect(await send("received:KN-DOWN01", "down@example.invalid")).toBe("sent");
+    expect(mailsTo("down@example.invalid")).toHaveLength(1);
+  });
+});
+
+describe("the request this browser sent (lib/kep-grant.ts saveAsked)", () => {
+  const here = async () => (await import("@/lib/lawyer-flow")).askedHere();
+
+  it("is known by its number alone until it is decided", async () => {
+    const a = await ask("H-eeeeeeeeeeeeeeee", "1200000005");
+    expect(await here()).toBe(a.ref);
+    const { unseal } = await import("@/lib/seal");
+    expect(unseal(jar.get("kn_kep_asked")!, "kep-result", SECRET)).toEqual({ status: "waiting", ref: a.ref });
+    // the form sent again after the КЕП was used up: the request is there, no time ran out
+    expect(await (await actions()).registerLawyer(form(who("1200000005")))).toEqual({ status: "waiting", ref: a.ref });
+    await (await actions()).declineLawyer(form({ t: a.t, reason: "not-found" }));
+    expect(await here()).toBeUndefined();
+  });
+
+  it("goes with a new КЕП, „Използвайте друг КЕП“ and a sign-in; a forged cookie is nothing", async () => {
+    const { saveGrant } = await import("@/lib/kep-grant");
+    await ask("H-ffffffffffffffff", "1200000006");
+    await saveGrant({ v: 1, nonce: "z", name: "Борис Петров", tsp: "Test" }, SECRET);
+    expect(await here()).toBeUndefined();
+    await ask("H-ffffffffffffffff", "1200000007");
+    await (await actions()).forgetKep();
+    expect(await here()).toBeUndefined();
+    jar.set("kn_kep_asked", "KN-ABCDEF");
+    expect(await here()).toBeUndefined();
+    await ask("H-ffffffffffffffff", "1200000008");
+    listed = "listed";
+    await kep("H-1111111111111111", "nonce-1200000009");
+    expect((await (await actions()).registerLawyer(form(who("1200000009")))).status).toBe("filed");
+    expect(await here()).toBeUndefined();
   });
 });
 
