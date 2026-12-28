@@ -2813,6 +2813,20 @@ class ActState:
             return
         anchor = op.targets[0][:-1]
         zone = op.targets[0][0].zone if op.targets[0] else None
+        one = op.targets[0][0] if len(op.targets) == 1 and len(op.targets[0]) == 1 else None
+        if (
+            one is not None
+            and one.t == "art"
+            and one.s == 0
+            and payload
+            and re.match(rf"^„?{one.n}\.\s", payload[0].strip())
+            and not re.match(r"^(?:\d+\.|\(\d+\))\s", " ".join(payload[1:]).strip())
+        ):
+            # "Член 1 се изменя така: „1. Държавните такси …“" (ДВ бр. 100/1996, § 1, ЗДТ):
+            # the article's number without „Чл.“, and no point of it
+            payload = [
+                re.sub(r"^(„?)(?=\d)", r"\1Чл. ", payload[0].strip()), *payload[1:]
+            ]  # fmt: skip
         pnodes = parse_payload(payload, anchor, zone)
         if len(pnodes) >= 1 and pnodes[0].path == () and len(op.targets) == 1:
             # bare wording: the whole text of the target, its children dropped

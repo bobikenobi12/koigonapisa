@@ -1858,8 +1858,8 @@ _ANNEX_HEAD_RE = regex.compile(
 def _annex_list(words: str) -> list[Segment] | None:
     """„приложения № 7ж, 7з, 7и и 7к“, „приложения № 36 – 46“, „приложение № 14а към чл.
     80а, ал. 1 и приложение № 14б към …“ → the annexes; None if the words name anything else."""
-    w = regex.sub(r"\s+към\s+(?:чл\.|§).*?(?=\s+и\s+приложение|$)", "", words.strip())
-    w = regex.sub(r"\s+към\s+(?:чл\.|§).*$", "", w)
+    w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*?(?=\s+и\s+приложение|$)", "", words.strip())
+    w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*$", "", w)
     if not regex.match(r"^[Пп]риложени[ея]\b", w):
         return None
     body = regex.sub(r"[Пп]риложени[ея]\s*№?", " ", w)
@@ -1872,7 +1872,9 @@ def _annex_list(words: str) -> list[Segment] | None:
         if not a < b <= a + 30:
             return None
         return [Segment(t="annex", n=n) for n in range(a, b + 1)]
-    for m in _ANNEX_DESIG_RE.finditer(body):
+    # "№ 5 и 6" (ДВ бр. 94/2010, § 24, ЗКПО; бр. 41/2003, § 82, ППЗЛОД): „и“ between the
+    # numbers is no letter of the first
+    for m in _ANNEX_DESIG_RE.finditer(regex.sub(r"\s+и\s+(?=\d)", ", ", body)):
         suf = (m[2] or "").replace("a", "а")
         out.append(Segment(t="annex", n=int(m[1]), s=letter_index(suf) if suf else 0))
     return out or None
@@ -2938,6 +2940,10 @@ _NAMED_HEADING_RE = regex.compile(
 )
 
 
+#: A § that opens a line of new text: „§ 3. …“, „Параграф единствен. (1) …“
+_NEW_SEC_RE = regex.compile(r"^„?\s*(?:§\s*(\d+)([а-я])?|Параграф\s+единствен)\.")
+
+
 def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                    in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
@@ -3554,6 +3560,25 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 headings = [hn] if hn is not None else []
                 tgts = []
             paths = _resolve(ctx, tgts)
+            if (
+                not paths
+                and not headings
+                and (zn := parse_zone(regex.sub(r"^(?:нов[аи]?\s+)|[„“]", "", what.strip())))
+                and (secs := [i for i, x in enumerate(payload or []) if _NEW_SEC_RE.match(x)])
+            ):
+                # "Създават се преходни и заключителни разпоредби: „ПРЕХОДНИ И ЗАКЛЮЧИТЕЛНИ /
+                # РАЗПОРЕДБИ / § 3. …“" (ДВ бр. 35/1999, § 27, ЗАЗ; бр. 100/1996, § 6, ЗДТ; бр.
+                # 88/2005, § 40, ЗПУ, „Параграф единствен.“): a zone is no unit, its §§ are
+                payload = [
+                    regex.sub(r"^(„?\s*)Параграф\s+единствен\.", r"\1§ 1.", x)
+                    for x in (payload or [])[secs[0] :]
+                ]
+                payload[0] = "„" + payload[0].lstrip("„ ")
+                paths = [
+                    _apply_zone((Segment(t="sec", n=int(m[1] or 1),
+                                         s=letter_index(m[2]) if m[2] else 0),), zn)
+                    for x in payload for m in _NEW_SEC_RE.finditer(x)
+                ]  # fmt: skip
             if (zr := _ZONE_RX.search(what)) is not None and regex.search(
                 r"разпоредб[аи]\s+с\s+(?:нов|нови)\s+§", what, regex.I
             ):

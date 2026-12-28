@@ -476,3 +476,57 @@ def test_new_words_at_the_end_that_open_letters() -> None:
         ("append-words", ["chl-54/al-1/t-2"]),
         ("insert", ["chl-54/al-1/t-2/b-a", "chl-54/al-1/t-2/b-b"]),
     ]
+
+
+def test_a_zone_created_with_its_sections() -> None:
+    # ДВ бр. 35/1999, § 27 (ЗАЗ): the zone's title on two lines; бр. 88/2005, § 40 (ЗПУ)
+    st, oks = _laws(
+        ["Чл. 1. Едно.", "Чл. 2. Друго."],
+        [
+            "§ 1. Създават се преходни и заключителни разпоредби:",
+            "„ПРЕХОДНИ И ЗАКЛЮЧИТЕЛНИ", "РАЗПОРЕДБИ", "§ 3. Трети.", "§ 4. Четвърти.“",
+        ],
+        ["§ 1. Създава се допълнителна разпоредба:", "„Допълнителна разпоредба",
+         "Параграф единствен. По смисъла на този закон „лице“ е всеки.“"],
+    )  # fmt: skip
+    assert all(oks)
+    assert [st.nodes[k].text for k in ("pzr/par-3", "pzr/par-4", "dr/par-1")] == [
+        "Трети.", "Четвърти.", "По смисъла на този закон „лице“ е всеки.",
+    ]  # fmt: skip
+
+
+def test_annexes_named_with_and_between_their_numbers() -> None:
+    # ДВ бр. 94/2010, § 24 (ЗКПО), бр. 41/2003, § 82 (ППЗЛОД), бр. 108/2006, § 101 (ЗДДС)
+    def annexes(lines: list[str]) -> list[str]:
+        mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+        assert all(x.op.note == "whole annex" for x in mine)
+        return [path_slug(t) for x in mine for t in x.op.targets]
+
+    assert annexes(
+        [
+            "§ 1. Създават се приложения № 4, 5 и 6:",
+            "„Приложение № 4",
+            "Едно",
+            "Приложение № 5",
+            "Две",
+            "Приложение № 6",
+            "Три“",
+        ]
+    ) == ["pril-4", "pril-5", "pril-6"]
+    assert annexes(
+        [
+            "§ 1. Създава се приложение № 2 към глава деветнадесета „а“:",
+            "„Приложение № 2 към глава деветнадесета „а“",
+            "1. Отпадъци.“",
+        ]
+    ) == ["pril-2"]
+
+
+def test_an_article_replaced_by_a_text_numbered_without_its_word() -> None:
+    # ДВ бр. 100/1996, § 1 (ЗДТ)
+    st, oks = _laws(
+        ["Чл. 1. Едно.", "Чл. 2. Друго."],
+        ["§ 1. Член 1 се изменя така:", "„1. Държавните такси се събират от съдилищата.“"],
+    )
+    assert oks == [True]
+    assert st.nodes["chl-1"].text == "Държавните такси се събират от съдилищата."
