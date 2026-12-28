@@ -111,6 +111,9 @@ class Step:
     #: The AI step applier's record, when the engine failed the op and asked it
     #: (docs/AI-STEPS.md): the proposal, the gate's verdict, the outcome
     ai: dict[str, Any] | None = None
+    #: Units the instruction names beside others whose text has not the words, though the
+    #: others have them: :func:`_missed_steps` gives them a failed step of their own
+    missed: list[Path] = field(default_factory=list)
 
 
 @dataclass
@@ -1064,6 +1067,7 @@ class ActState:
                 self._needs_words(zoned)
             resolved = self._resolved(zoned, step)
             handler(self, resolved, change, step)
+            self._each_named(resolved, change, step)
             if self.held and resolved.kind in ("replace", "repeal") and not resolved.sentence:
                 self.drop_held_under(list(resolved.targets), step)
             if any(h.aside for h in self.held):
@@ -1729,6 +1733,25 @@ class ActState:
                         f"„{was}“ → „{put}“ made at its other occurrences in {n.slug}: the "
                         "later law changes them everywhere as changed"
                     )
+
+    def _each_named(self, op: AmendOp, change: Change, step: Step) -> None:
+        """ "в чл. 15, ал. 3, чл. 16, ал. 3 и чл. 17, ал. 3 думите „глава трета, раздел I от …“
+        се заменят с „…“" (ДВ бр. 30/2006, § 68, ЗКФН), where чл. 15 has "Глава трета, раздел
+        I": every unit named is to change. A unit the words were not found in, while the
+        others had them, is read again by itself (another case, ending or spacing); if it has
+        no such words it is kept in ``step.missed``, never passed over in silence."""
+        if op.everywhere or op.heading or len(op.targets) < 2 or not op.kind.endswith("-words"):
+            return
+        for t in op.targets:
+            if not t or any(is_prefix(t, parse_slug(x)) for x in step.touched):
+                continue
+            if (n := self.live(t)) is None:
+                continue
+            if "съответно" not in op.raw:
+                with contextlib.suppress(StepError):
+                    self._words(replace(op, targets=[t]), change, step)
+                    continue
+            step.missed.append(n.path)
 
     def _words(self, op: AmendOp, change: Change, step: Step) -> None:
         try:
@@ -4878,7 +4901,40 @@ def apply_group(state: ActState, ops: Iterable[tuple[AmendOp, Change]]) -> list[
             else:
                 progress = _cascade_aside(state, waiting, steps, needs)
     steps += [state.apply(op, ch) for op, ch in waiting]
-    return steps
+    return steps + _missed_steps(state, ops, steps)
+
+
+def _missed_steps(
+    state: ActState, ops: list[tuple[AmendOp, Change]], steps: list[Step]
+) -> list[Step]:
+    """A failed step for the units an applied words instruction names and could not change
+    (:meth:`ActState._each_named`). Not when the same instruction lists several forms of the
+    words („окръжният“ и „окръжния“) and another of them changed the unit."""
+    out: list[Step] = []
+    for st in steps:
+        if not st.ok or not st.missed:
+            continue
+        forms = [
+            x
+            for x in steps
+            if x.ok and x.op.raw == st.op.raw and x.op.kind == st.op.kind and x is not st
+            and ("съответно" in st.op.raw or x.op.new == st.op.new)
+        ]  # fmt: skip
+        left = [
+            t
+            for t in st.missed
+            if not any(is_prefix(t, parse_slug(s)) for x in forms for s in x.touched)
+        ]
+        change = next((c for o, c in ops if o is st.op), None)
+        if not left or change is None:
+            continue
+        words = st.op.anchor if st.op.kind == "insert-words" else st.op.old
+        op = replace(st.op, targets=left)
+        named = ", ".join(path_slug(t) for t in left)
+        bad = Step(op, st.source, False, reason=f"text not found: „{words}“ (in {named})")
+        state.mark_partial(op, change, bad)
+        out.append(bad)
+    return out
 
 
 def _cascade_aside(

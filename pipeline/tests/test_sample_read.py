@@ -4,7 +4,7 @@
 
 import pytest
 
-from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.legal.paths import path_slug
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.structure import parse_structure
@@ -150,3 +150,70 @@ def test_the_name_of_an_act_ends_before_the_verb() -> None:
     text = "Закона за Държавната спестовна каса запазва действието си за срок 24 месеца"
     m = _UNKNOWN_ACT_RE.match(text)
     assert m is not None and m.group(0) == "Закона за Държавната спестовна каса"
+
+
+def test_the_last_sentence_alone_is_replaced() -> None:
+    # ДВ бр. 59/1998, § 11 (ЗСПЗЗ чл. 14, ал. 3); бр. 26/2025, § 27 (ЗКПО чл. 260ш, ал. 3)
+    st = ActState.from_parsed(
+        parse_structure(["ЗАКОН", "за проба", "Чл. 1. (1) Първо. Второ. Трето."])[0], "base"
+    )
+    ops, _ = classify_text(
+        "В чл. 1, ал. 1 последното изречение се изменя така:", _Ctx(), unit="§ 1",
+        payload=["„Ново.“"],
+    )  # fmt: skip
+    steps = apply_group(st, [(o, Change("amended", "zid", (), "§ 1")) for o in ops])
+    assert steps[0].ok, steps[0].reason
+    assert st.nodes["chl-1/al-1"].text == "Първо. Второ. Ново."
+
+
+def test_comma_added_at_the_end_with_words() -> None:
+    # ДВ бр. 39/2005, § 110 (ЗППЦК)
+    got = _amended(
+        ["Чл. 1. Първо."], "В чл. 1 накрая се добавя запетая и се добавя „както и второ“."
+    )
+    assert got["chl-1"][1] == "Първо, както и второ."
+
+
+def test_first_quote_of_a_replacement_not_closed() -> None:
+    # ДВ бр. 16/2026, § 95 (ЗОНПИ чл. 108, ал. 6)
+    got = _amended(["Чл. 1. По чл. 5 от Закона."], "В чл. 1 думите „чл. 5 се заменят с „чл. 7“.")
+    assert got["chl-1"][1] == "По чл. 7 от Закона."
+
+
+def _steps(lines: list[str], instruction: str) -> tuple[ActState, list[Step]]:
+    st = ActState.from_parsed(parse_structure(["ЗАКОН", "за проба", *lines])[0], "base")
+    ops, _ = classify_text(instruction, _Ctx(), unit="§ 1")
+    return st, apply_group(st, [(o, Change("amended", "zid", (), "§ 1")) for o in ops])
+
+
+def test_every_unit_named_gets_the_words() -> None:
+    # ДВ бр. 30/2006, § 68 (ЗКФН чл. 15, 16 и 17): чл. 15 has "Глава", чл. 16 "глава"
+    st, steps = _steps(
+        ["Чл. 1. При прилагане на Глава трета от закона.", "Чл. 2. По реда на глава трета."],
+        "В чл. 1 и чл. 2 думите „глава трета“ се заменят с „кодекса“.",
+    )
+    assert all(s.ok for s in steps)
+    assert "ава трета" not in st.nodes["chl-1"].text + st.nodes["chl-2"].text
+
+
+def test_a_unit_named_without_the_words_is_a_failed_step() -> None:
+    # ДВ бр. 26/2011, § 10 (ЗБИЯЕ чл. 124, т. 4): passed over in silence before
+    st, steps = _steps(
+        ["Чл. 1. Законът за оръжията.", "Чл. 2. Нищо такова."],
+        "В чл. 1 и чл. 2 думите „за оръжията“ се заменят с „за барута“.",
+    )
+    assert [(s.ok, [path_slug(t) for t in s.op.targets]) for s in steps] == [
+        (True, ["chl-1", "chl-2"]),
+        (False, ["chl-2"]),
+    ]
+    assert st.nodes["chl-2"].consolidation == "partial"
+
+
+def test_forms_of_one_word_listed_together_are_no_failure() -> None:
+    # ДВ бр. 30/2006, § 128 (ЗУБ чл. 85, ал. 1 и 4)
+    _, steps = _steps(
+        ["Чл. 1. Решава окръжният съд.", "Чл. 2. Пред окръжния съд."],
+        "В чл. 1 и чл. 2 думите „окръжният“ и „окръжния“ се заменят съответно с "
+        "„административният“ и „административния“.",
+    )
+    assert all(s.ok for s in steps)
