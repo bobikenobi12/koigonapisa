@@ -23,6 +23,7 @@ import { CARD_SIGN_IN } from "@/lib/lawyer-form-ids";
 import type { Who } from "@/lib/lawyer-form-state";
 import type { LawyerOutcome, LawyerState } from "@/lib/lawyer-outcome";
 import { outcomeView } from "@/lib/lawyer-outcome-view";
+import { askedHere } from "@/lib/lawyer-flow";
 import { currentSession } from "@/lib/lawyer-session";
 import { registerLawyer, resumeSignIn } from "../actions";
 
@@ -69,27 +70,30 @@ export default async function CardOutcomePage({
   const session = await currentSession();
   // no outcome, or one too old to show: a signed-in lawyer is told so, not that the time ran out
   const signedIn: LawyerState | undefined = session && { status: "filed", id: session.id };
-  const told = outcome ?? plainState(sp.e, sp.after);
-  // unknown then, registered since (Back to this page): the same
-  const state: LawyerState = (told?.status === "unknown" ? signedIn : undefined) ?? told ?? signedIn ?? { status: "expired" };
+  // an outcome too old to read is one we do not know
+  const told: LawyerState = outcome ?? plainState(sp.e, sp.after) ?? { status: "unknown" };
+  const isUnknown = told.status === "unknown";
+  // unknown then, registered since (the page loaded again, or Back to it): signed in, or the request waits
+  const asked = isUnknown && !session ? await askedHere() : undefined;
+  const state: LawyerState = isUnknown ? (signedIn ?? (asked ? { status: "waiting", ref: asked } : told)) : told;
   if (!k && !sp.e) redirect("/za-yuristi");
 
   const from = outcome?.finding ?? (typeof sp.ot === "string" ? sp.ot.slice(0, 200) : undefined);
   const finding = from ? getFinding(from)?.id : undefined;
   const problem = finding ? `/za-yuristi/proverka/${finding}` : undefined;
-  const grant = session ? undefined : await readGrant(secret);
+  const grant = session || asked ? undefined : await readGrant(secret);
   const card = Boolean(gatewayOrigin() && gatewaySecret());
 
   const answered = state.status === "filed" && Boolean(state.url);
   // the newcomer's register and number, here, when they did not come from an answer
-  const register = !problem && told?.status === "unknown";
+  const register = !problem && isUnknown;
   const resume = !problem && state.status === "upstream-error" && grant;
   const kepAgain = !problem && !session && !resume && card && ["expired", "refused", "rate-limited", "upstream-error", "forbidden"].includes(state.status);
 
   const { heading, text, values } = outcomeView(state, { problem: Boolean(problem), grant: Boolean(grant) });
   let sub: string | undefined;
   if (answered && state.status === "filed") sub = [t("kep.doneVerified"), state.standing && state.standing !== "none" ? t(`standing.${state.standing}`) : ""].join(" ").trim();
-  else if (state.status === "filed" && problem && told?.status === "filed") sub = t("answerWaits");
+  else if (state.status === "filed" && problem && told.status === "filed") sub = t("answerWaits");
   const settledHere = finding && (answered || state.status === "pending");
   const back = state.status === "refused" && state.reason === "name-mismatch" ? t("fixName") : t("backToAnswer");
 
@@ -98,7 +102,7 @@ export default async function CardOutcomePage({
     const who: Who = session ? { as: "lawyer", id: session.id, verified: true } : grant ? { as: "proven", name: grant.name } : { as: "new" };
     return (
       <Wrap className="pb-16">
-        <RegisterForm action={registerLawyer} who={who} card={card} account={session ? undefined : (await accountSession())?.a} declined={told?.status === "unknown" ? told.declined : undefined} />
+        <RegisterForm action={registerLawyer} who={who} card={card} account={session ? undefined : (await accountSession())?.a} declined={isUnknown ? told.declined : undefined} asked={asked} />
         <KepForms />
       </Wrap>
     );

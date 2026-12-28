@@ -42,8 +42,10 @@ export interface LiveFile {
   verdicts: LiveVerdict[];
   /** By the number the lawyer is given (`KN-…`). */
   requests: Record<string, LiveRequest>;
-  /** Letters already sent, by key (lawyer-mailer.ts): when. */
+  /** Letters SES has taken, by key (lawyer-mailer.ts): when. */
   mails: Record<string, number>;
+  /** Letters being sent, by key: since when. Not sent until they are in `mails`. */
+  sending: Record<string, number>;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -52,7 +54,7 @@ export const LIVE_TTL = 7 * DAY;
 /** An approval link lives 30 days (lawyer-flow.ts): its request and letters are remembered longer. */
 export const REQUEST_TTL = 60 * DAY;
 
-export const emptyLive = (): LiveFile => ({ v: 1, lawyers: {}, verdicts: [], requests: {}, mails: {} });
+export const emptyLive = (): LiveFile => ({ v: 1, lawyers: {}, verdicts: [], requests: {}, mails: {}, sending: {} });
 
 type Registry = Record<string, StoredLawyer>;
 
@@ -93,6 +95,7 @@ export function prune(live: LiveFile, collected: { registry: Registry; verdicts:
     verdicts: live.verdicts.filter((v) => now - v.at < LIVE_TTL && !have.has(v.issue)),
     requests: keep(live.requests, (_, r) => now - r.at < REQUEST_TTL),
     mails: keep(live.mails, (_, at) => now - at < REQUEST_TTL),
+    sending: keep(live.sending, (_, at) => now - at < DAY),
   };
 }
 

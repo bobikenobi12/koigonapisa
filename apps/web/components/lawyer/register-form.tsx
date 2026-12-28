@@ -24,20 +24,20 @@ export function RegisterForm({ action, who, ...rest }: { action: LawyerAction; w
 }
 
 /** The page's heading is here too: only the form knows what became of it (lib/lawyer-outcome-view.ts). */
-export function RegisterView({ form, card, account, declined }: { form: LawyerForm; card: boolean; account?: string; declined?: DeclineReason }) {
+export function RegisterView({ form, card, account, declined, asked }: { form: LawyerForm; card: boolean; account?: string; declined?: DeclineReason; /** The request this browser sent, still waiting. */ asked?: string }) {
   const t = useTranslations("lawyers");
-  const { heading, text, values } = registerView(form.state, declined);
+  const { heading, text, values } = registerView(form.state, { declined, asked });
   return (
     <>
       <PageHead title={t(`kep.outcome.${heading}`)} />
       <div className="mt-6 max-w-[36rem]">
-        <Registration form={form} card={card} account={account} text={t(text, values)} />
+        <Registration form={form} card={card} account={account} waits={heading === "pending"} text={t(text, values)} />
       </div>
     </>
   );
 }
 
-function Registration({ form, card, account, text }: { form: LawyerForm; card: boolean; account?: string; text: string }) {
+function Registration({ form, card, account, waits, text }: { form: LawyerForm; card: boolean; account?: string; waits: boolean; text: string }) {
   const t = useTranslations("lawyers");
   const { state } = form;
   const { phase, busy, values, errors } = state;
@@ -52,15 +52,15 @@ function Registration({ form, card, account, text }: { form: LawyerForm; card: b
       </Result>
     );
   }
-  // signed in already (the page reloaded after it), or the КЕП is not remembered any more
+  // the page loaded again: signed in already, the request sent, or the КЕП not remembered any more
   if (state.who.as !== "proven") {
-    const lawyer = state.who.as === "lawyer";
+    const again = state.who.as === "new" && !waits && card;
     return (
       <div role="status">
         <p>{text}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          {!lawyer && card ? <Button type="submit" form={CARD_SIGN_IN} variant="primary" size="lg">{t("signIn")}</Button> : null}
-          <ButtonLink href="/za-yuristi#queue" size="lg" variant={lawyer || !card ? "primary" : "secondary"}>{t("kep.toQueue")}</ButtonLink>
+          {again ? <Button type="submit" form={CARD_SIGN_IN} variant="primary" size="lg">{t("signIn")}</Button> : null}
+          <ButtonLink href="/za-yuristi#queue" size="lg" variant={again ? "secondary" : "primary"}>{t("kep.toQueue")}</ButtonLink>
         </div>
       </div>
     );

@@ -53,6 +53,7 @@ const UNDER: Record<string, OutcomeHeading> = {
   "notice.nameMismatch": "name",
   "notice.kepExpired": "expired",
   "notice.provenExpired": "expired",
+  "kep.over": "over",
   "notice.rate": "limited",
   "notice.noTeam": "later",
   "notice.noTeamProven": "later",
@@ -76,8 +77,8 @@ describe("the outcome page: the heading and the sentence under it agree", () => 
   it("„Времето изтече“ only when a time did run out", () => {
     const late = ALL.filter((s) => outcomeView(s, { problem: false, grant: true }).heading === "expired");
     expect(late).toEqual([{ status: "expired" }]);
-    // the КЕП is not remembered any more: the details can't be asked for
-    expect(outcomeView({ status: "unknown", kepName: "Anna" }, { problem: true, grant: false })).toEqual({ heading: "expired", text: "notice.provenExpired" });
+    // the КЕП is not remembered any more, used up or not: how to go on, and no claim about time
+    expect(outcomeView({ status: "unknown", kepName: "Anna" }, { problem: true, grant: false })).toEqual({ heading: "over", text: "kep.over" });
   });
 
   it("a request that waits says so, whatever became of the letter", () => {
@@ -93,18 +94,18 @@ describe("the registration on the same page", async () => {
     const done = reduceForm(reduceForm(initialForm(proven, "a-1"), { type: "sent", values: { name: "Анна" } }), { type: "answered", state: s });
     return redrawn ? reduceForm(done, { type: "who", who: redrawn }) : done;
   };
-  const html = (state: FormState) =>
+  const html = (state: FormState, asked?: string) =>
     renderToStaticMarkup(
       createElement(
         NextIntlClientProvider,
         { locale: "bg", timeZone: "Europe/Sofia", messages: { lawyers: bg.lawyers, account: bg.account, ui: bg.ui }, onError: (e: Error) => { throw e; } } as unknown as Parameters<typeof NextIntlClientProvider>[0],
-        createElement(RegisterView, { form: { state, submit() {}, edit() {}, upload() {}, newFile() {}, back() {} }, card: true }),
+        createElement(RegisterView, { form: { state, submit() {}, edit() {}, upload() {}, newFile() {}, back() {} }, card: true, asked }),
       ),
     );
   const h1 = (s: string) => /<h1[^>]*>([^<]*)<\/h1>/.exec(s)?.[1];
 
   it("agrees after every reply, and after the server draws the page again for anyone", () => {
-    for (const s of ALL) for (const redrawn of [undefined, ...WHO]) for (const declined of [undefined, ...DECLINE_REASONS]) agree(registerView(after(s, redrawn), declined), { s, redrawn, declined });
+    for (const s of ALL) for (const redrawn of [undefined, ...WHO]) for (const declined of [undefined, ...DECLINE_REASONS]) for (const asked of [undefined, ref]) agree(registerView(after(s, redrawn), { declined, asked }), { s, redrawn, declined, asked });
   });
 
   it("the request is sent and the КЕП used up: still „Проверяваме вписването ви“, not „Времето изтече“ (28.12.2026)", () => {
@@ -115,6 +116,19 @@ describe("the registration on the same page", async () => {
         expect(page).toContain(ref);
         expect(page).not.toContain(bg.lawyers.kep.outcome.expired);
       }
+  });
+
+  it("the page loaded again: the request waits, with its number; not known here: the sign-in is over, and how to go on", () => {
+    const waits = html(initialForm(gone, ""), ref);
+    expect([h1(waits), waits.includes(ref), waits.includes(bg.lawyers.signIn)]).toEqual([bg.lawyers.kep.outcome.pending, true, false]);
+    const over = html(initialForm(gone, ""));
+    expect([h1(over), over.includes(bg.lawyers.kep.over), over.includes(bg.lawyers.signIn)]).toEqual([bg.lawyers.kep.outcome.over, true, true]);
+    for (const page of [waits, over]) expect(page).not.toMatch(/изтече|30 минути/);
+  });
+
+  it("only a letter that was sent says where to look for it", () => {
+    for (const s of EVERY.pending) expect(html(after(s)).includes(bg.lawyers.mailHint), s.mail).toBe(s.mail === "sent");
+    expect(bg.lawyers.mailHint).toContain("noreply@koigonapisa.bg");
   });
 
   it("the page shows the pair it was given: signed in, asked for details, too late", () => {
