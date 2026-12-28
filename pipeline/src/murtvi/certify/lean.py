@@ -36,6 +36,7 @@ from typing import Any
 from murtvi.certify import semantics as sem
 from murtvi.export.spent import spent_refs
 from murtvi.model import Act, Finding, Proof, Segment
+from murtvi.refs.extract import UNRESOLVED
 
 KIND_TO_LEAN: dict[str, str] = {
     "act-repealed": "actRepealed",
@@ -391,6 +392,12 @@ def emit(acts: list[Act], as_of: str, out: Path, lib: str = "Corpus") -> Emitted
                 # the member's state; the tier says how much the defect matters.
                 if f.tier != "signal":
                     em.mismatches.append(f"{f.id}: kind {f.kind} is not kernel-modelled")
+                continue
+            if f.kind == "act-repealed" and f.tgt.act == UNRESOLVED:
+                # an act repealed whole and not in the corpus (export.repealed_acts): the kernel
+                # has no record of it, so the finding is a signal and has no proof
+                if f.tier != "signal":
+                    em.mismatches.append(f"{f.id}: the cited act is not in the corpus")
                 continue
             r = refs.get(f.reference)
             if r is None:

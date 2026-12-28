@@ -124,6 +124,16 @@ def text_now(label: str) -> str:
     return stop(f"Текстът, към който е сочела препратката, сега е {label}")
 
 
+def act_repealed(kind: str, by: str | None, provision: str | None) -> str:
+    """„Целият закон е отменен (ДВ, бр. 30 от 2006 г., § 2, т. 2 от ПЗР на АПК).“"""
+    where = ", ".join(x for x in (by, provision) if x)
+    return f"Целият {kind} е отменен{f' ({where})' if where else ''}."
+
+
+#: the words were written while the cited act was in force, and nobody has touched them since
+WRITTEN_BEFORE_REPEAL = "Думите са писани преди отмяната и оттогава не са променяни."
+
+
 def repealed(path: Sequence[Segment], by: str | None, from_note: bool = False) -> str:
     n = noun(path)
     where = f" ({by}{', по бележка в консолидирания текст' if from_note else ''})" if by else ""

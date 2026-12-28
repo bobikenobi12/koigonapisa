@@ -53,7 +53,7 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, lawyerreview, wording
+from murtvi.export import aireview, lawyerreview, repealed_acts, wording
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
@@ -4279,12 +4279,168 @@ def kernel_span(r: Reference) -> sem.Span:
     return sem.Span(sem.day(r.checked_from), None if r.live.to is None else sem.day(r.live.to))
 
 
+@cache
+def _recorded_repeals() -> list[dict[str, Any]]:
+    """``data/bulk/repealed-acts.yaml``: acts repealed whole by a provision no act of the
+    corpus holds."""
+    p = config.data_dir() / "bulk" / "repealed-acts.yaml"
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or []) if p.exists() else []
+
+
+@dataclass
+class RepealedActs:
+    """The acts repealed whole, for :func:`repealed_act_findings`."""
+
+    known: list[repealed_acts.Repeal]
+    titles: set[tuple[str, ...]]
+
+
+def find_repealed_acts(prepared: list[Prepared], registry: Registry, as_of: str) -> RepealedActs:
+    names = {p.c.title for p in prepared} | {
+        n for a in registry.acts for n in (a.title, *a.former, *a.aliases)
+    }
+    known = repealed_acts.repeals(
+        ((p.c.slug, p.c.promulgated.date if p.c.promulgated else None, p.units) for p in prepared),
+        names,
+        as_of,
+        _recorded_repeals(),
+    )
+    return RepealedActs(known, repealed_acts.title_words(names))
+
+
+def repealed_act_findings(
+    p: Prepared, gone: RepealedActs, targets: dict[str, tuple[Consolidated, list[Unit]]], as_of: str
+) -> list[Finding]:
+    """„… по реда на Закона за административното производство“ (ППЗНЗ чл. 41, ал. 5), a law ДВ
+    бр. 30/2006 repealed whole: a signal (:mod:`murtvi.export.repealed_acts`). The citation of
+    the act becomes a reference of the act that cites it, if it was none."""
+    c = p.c
+    by_slug = {u.slug: u for u in p.units}
+    refs_of: dict[str, list[Reference]] = {}
+    for r in p.refs:
+        refs_of.setdefault(r.src.slug, []).append(r)
+
+    def as_reference(u: Unit, quote: str, start: int, end: int, name: str) -> Reference:
+        v = _version_at(u, as_of)
+        assert v is not None
+        used = [int(m[1]) for r in refs_of.get(u.slug, []) if (m := re.search(r"--r(\d+)$", r.id))]
+        return Reference.model_validate({
+            "id": f"{c.slug}-{u.slug.replace('/', '-')}--r{max(used, default=0) + 1}",
+            "src": dump(UnitRef(act=c.slug, path=list(u.path), slug=u.slug,
+                                label=unit_label(tuple(u.path), c.short))),
+            "tgt": {"act": UNRESOLVED, "path": [], "slug": "", "label": name},
+            "kind": "explicit", "quote": quote, "start": start, "end": end,
+            "live": {"from": v.span.from_, **({"to": v.span.to} if v.span.to else {})},
+        })  # fmt: skip
+
+    def written(u: Unit, quote: str) -> str | None:
+        return text_enacted(c, as_reference(u, quote, 0, len(quote), "-"), by_slug[u.slug], as_of)
+
+    out: list[Finding] = []
+    for x in repealed_acts.citations(p.units, gone.known, gone.titles, as_of, written):
+        g, text = x.repeal, x.version.text or ""
+        name = f"{g.kind.capitalize()}а {g.title.split(' ', 1)[1]}"
+        old = next(
+            (
+                y
+                for y in refs_of.get(x.unit.slug, [])
+                if y.tgt.act == UNRESOLVED
+                and y.start is not None
+                and y.end is not None
+                and y.start < x.end
+                and y.end > x.start
+                and _live_at(y, as_of)
+            ),
+            None,
+        )
+        if old is None:
+            r = as_reference(x.unit, text[x.start : x.end], x.start, x.end, name)
+            p.refs.append(r)
+            refs_of.setdefault(x.unit.slug, []).append(r)
+        else:
+            label = unit_label(tuple(old.tgt.path), name) if old.tgt.path else name
+            tgt = old.tgt.model_copy(update={"label": label})
+            r = old.model_copy(update={"tgt": tgt})
+            p.refs[next(i for i, y in enumerate(p.refs) if y is old)] = r
+            refs_of[x.unit.slug] = [r if y is old else y for y in refs_of[x.unit.slug]]
+        out.append(_repealed_act_finding(c, r, x, targets, as_of))
+    return out
+
+
+def _repealed_act_finding(
+    c: Consolidated,
+    r: Reference,
+    x: repealed_acts.Citation,
+    targets: dict[str, tuple[Consolidated, list[Unit]]],
+    as_of: str,
+) -> Finding:
+    g = x.repeal
+    src: Source | None = None
+    cause: Cause | None = None
+    if g.recorded is not None:
+        by = g.recorded["repealedBy"]
+        issue, provision = (
+            wording.issue(by["number"], by["year"]),
+            f"{by['provision']} от {by['act']}",
+        )
+        no, url, sha, quote = f"No. {by['number']}/{by['year']}", by["url"], None, by["text"]
+        seeded = False
+    else:
+        assert g.act is not None and g.unit is not None
+        tc = targets[g.act][0]
+        v = _version_at(g.unit, as_of)
+        assert v is not None
+        src = (_creator(tc, v) if v.cause.type != "seed" else None) or tc.base
+        dv = v.cause.dv if v.cause.dv is not None and v.cause.type != "seed" else tc.promulgated
+        dv = dv or src.dv
+        issue, provision = wording.issue(dv.number, dv.year), g.unit.label
+        if not provision.endswith(tc.short):
+            provision = unit_label(tuple(g.unit.path), tc.short)
+        no, url, sha, quote = (
+            f"No. {dv.number}/{dv.year}",
+            src.url,
+            src.sha256,
+            (v.text or "")[:400],
+        )
+        seeded = src.seed is not None
+        cause = v.cause if v.cause.type != "seed" else None
+    label = r.tgt.label
+    bg = " ".join((
+        wording.start(wording.cites(r.src.label, label)),
+        wording.act_repealed(g.kind, issue, provision),
+        wording.WRITTEN_BEFORE_REPEAL,
+        _UNREVIEWED_BG,
+    ))  # fmt: skip
+    en = (
+        f"{en_label(tuple(r.src.path), c.short)} cites {label}, an act repealed as a whole"
+        f" (State Gazette {no}, {provision}). The words were written before the repeal and have"
+        f" not been changed since. {_UNREVIEWED_EN}"
+    )
+    origin = c.history.versions.get(r.src.slug) or []
+    rec = next((y for y in origin if y.start == x.version.span.from_), origin[-1])
+    return Finding(
+        id=r.id, act=c.slug, reference=r.id, src=r.src, tgt=r.tgt, kind="act-repealed",
+        tier="signal", asOf=as_of,
+        brokenSince=BrokenSince(date=g.day, cause=cause) if g.day else None,
+        anchors=[
+            Anchor(source="derived" if rec.source.seed else "dv", url=rec.source.url,
+                   sha256=rec.source.sha256, quote=r.quote,
+                   fact=f"{r.src.label} препраща към {label}"),
+            Anchor(source="derived" if seeded else "dv", url=url, sha256=sha, quote=quote,
+                   fact=f"{provision} отменя целия {g.kind} ({issue})"),
+        ],
+        explanation=Explanation(bg=bg, en=en),
+        lexifinaKind=LEXIFINA_KIND["act-repealed"],
+    )  # fmt: skip
+
+
 def finish_act(
     p: Prepared,
     as_of: str,
     *,
     corpus: sem.Corpus | None = None,
     targets: dict[str, tuple[Consolidated, list[Unit]]] | None = None,
+    gone: RepealedActs | None = None,
 ) -> Act:
     p.refs = wait_for_deferred(p.units, carry_renumbered(p.units, p.refs), as_of)
     kept: list[Deliberate] = []
@@ -4292,6 +4448,8 @@ def finish_act(
         p.c, units=p.units, refs=p.refs, origin=p.origin, summary=p.summary, as_of=as_of,
         corpus=corpus, targets=targets, deliberate=kept,
     )  # fmt: skip
+    if gone is not None and targets:
+        findings += repealed_act_findings(p, gone, targets, as_of)
     p.summary.health = health(sum(1 for r in p.refs if _live_at(r, as_of)), findings)
     in_corpus = set(targets) if targets else {p.c.slug}
     p.summary.coverage = coverage(
@@ -4959,6 +5117,8 @@ def judge_all(
     corpus = lean.build_corpus([p.act() for p in prepared])
     targets = {p.c.slug: (p.c, p.units) for p in prepared}
     by_slug = {p.c.slug: p for p in prepared}
+    gone = find_repealed_acts(prepared, load_registry(), as_of)
+    print(f"export: {len(gone.known)} acts repealed as a whole, looked for in every act")
     verdicts = aireview.load() if verdicts is None else verdicts
     lawyer_store = lawyerreview.load() if lawyer_store is None else lawyer_store
     auto = {s for s, p in by_slug.items() if p.summary.curation == "automatic"}
@@ -4976,7 +5136,7 @@ def judge_all(
         slug = c.slug
         if only is not None and slug not in only:
             continue
-        a = finish_act(p, as_of, corpus=corpus, targets=targets)
+        a = finish_act(p, as_of, corpus=corpus, targets=targets, gone=gone)
         changed = cap_automatic(a, by_slug)
         changed += provenance.cap(a, ai_units)  # at most „За проверка“, never lifted
         changed += aireview.apply(a, verdicts, units_of, auto)  # docs/REVIEW-AI.md
