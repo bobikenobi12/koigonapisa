@@ -47,6 +47,9 @@ export interface Mail {
   replyTo?: string;
 }
 
+/** How long SES may take to answer, retries included. */
+const SEND_MS = 20_000;
+
 /**
  * Sends one mail; returns SES's id for it (the start of its Message-ID header), undefined in a dry
  * run. Throws when SES refuses it or is not configured. SES adds Date, Message-ID and the DKIM signature.
@@ -72,6 +75,7 @@ export async function sendMail(mail: Mail): Promise<string | undefined> {
         },
       },
     }),
+    { abortSignal: AbortSignal.timeout(SEND_MS) },
   );
   return MessageId;
 }

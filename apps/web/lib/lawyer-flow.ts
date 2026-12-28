@@ -24,7 +24,7 @@ import { randomBytes } from "node:crypto";
 import { accountOfHolder, accountSession, endSession, revoked, signInLawyer } from "./accounts";
 import { findingFingerprint, lawyerId, personKey, requestRef, lawyerSecret, same, seal, unseal } from "./lawyer-crypto";
 import { TLS_REQUEST_TTL, gatewayOrigin, gatewaySecret, gatewayUrl, isToken, readAssertion } from "./kep-tls";
-import { dropGrant, readGrant, saveGrant, type KepGrant } from "./kep-grant";
+import { dropGrant, readAsked, readGrant, saveAsked, saveGrant, type KepGrant } from "./kep-grant";
 import { KEP_MAX_BYTES, NonceLedger, verifyKep, type TrustedList } from "./lawyer-kep";
 import { namesMatch } from "./lawyer-names";
 import { lookupRoute, registerLookup, type RegisterAnswer } from "./lawyer-register";
@@ -343,6 +343,7 @@ export async function finishKep(grant: KepGrant, identity: IdentityInput, verdic
       const ref = requestRef(id, attempt ?? grant.nonce, secret);
       const mail = await askMaintainer({ id, holder, identity, verdict, certName: kepName, tsp: grant.tsp, answer, taken: Boolean(stored), ref }, secret);
       await dropGrant();
+      await saveAsked(ref, secret);
       return { status: "pending", mail, ref };
     }
     if (outcome === "listed") {
@@ -382,7 +383,10 @@ export async function signInKnown(grant: KepGrant, secret: string, by?: string):
         : Object.entries(registry).find(([, l]) => !l.revoked && l.holder !== undefined && same(l.holder, person));
     if (!found) {
       const asked = requestOf(live, person);
-      if (asked?.request.state === "waiting") return { status: "waiting", ref: asked.ref };
+      if (asked?.request.state === "waiting") {
+        await saveAsked(asked.ref, secret);
+        return { status: "waiting", ref: asked.ref };
+      }
       return { status: "unknown", kepName, ...(asked?.request.reason ? { declined: asked.request.reason } : {}) };
     }
     await signInLawyer({ id: found[0], route: found[1].route, holder: person }, secret, by);
@@ -391,6 +395,17 @@ export async function signInKnown(grant: KepGrant, secret: string, by?: string):
   } catch {
     return { status: "upstream-error", kepName };
   }
+}
+
+/**
+ * The request this browser sent, while nobody has decided it (kep-grant.ts saveAsked). Decided, it is
+ * not told here: what came of it is for its КЕП holder, at the next sign-in.
+ */
+export async function askedHere(): Promise<string | undefined> {
+  const ref = await readAsked(lawyerSecret());
+  if (!ref) return undefined;
+  const state = (await readLive()).requests[ref]?.state;
+  return state === undefined || state === "waiting" ? ref : undefined;
 }
 
 /** The main site's own state for a card sign-in (`s`, kep-tls.ts): the code, and the form's details if any. */

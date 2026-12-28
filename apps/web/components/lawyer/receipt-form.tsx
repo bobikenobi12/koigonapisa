@@ -20,7 +20,7 @@ export function ReceiptForm({ action }: { action: (form: FormData) => Promise<Re
   const [state, setState] = useState<ReceiptState>({ status: "idle" });
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
-  if (state.status === "sent") return <p role="status" className="flex items-center gap-2"><Icon name="check" className="text-blue" />{t("sent")}</p>;
+  if (state.status === "sent") return <p role="status" className="flex items-center gap-2"><Icon name="check" className="text-blue" /><span>{t("sent")} {tl("mailHint")}</span></p>;
   const invalid = state.status === "invalid";
   return (
     <form

@@ -92,14 +92,33 @@ test.describe("a КЕП nobody knows yet", () => {
     await expect(done).toBeVisible({ timeout: 40_000 });
     await expect(done).toContainText("Подписът е приет. Автоматичната справка не потвърди вписването ви");
     await expect(done).toContainText("Изпратихме ви имейл.");
+    await expect(done).toContainText("noreply@koigonapisa.bg и в папка „Спам“");
     await expect(h1).toHaveText("Проверяваме вписването ви");
     // the КЕП is used up and the page drawn again by now: the heading stays
     await page.waitForTimeout(1_500);
     await expect(h1).toHaveText("Проверяваме вписването ви");
     await expect(page.getByText("Времето изтече")).toHaveCount(0);
 
-    // one letter to the team and one to the typed address
     const ref = /KN-[A-Z0-9]{6}/.exec((await done.textContent())!)![0];
+    const waits = async (when: string) => {
+      await expect(h1, when).toHaveText("Проверяваме вписването ви");
+      await expect(page.locator("main"), when).toContainText(ref);
+      await expect(page.getByText(/изтече|30 минути/), when).toHaveCount(0);
+    };
+    await page.reload();
+    await waits("loaded again");
+    await hooks.main(page).getByRole("link", { name: "Към проблемите" }).click();
+    await expect(page).toHaveURL(/\/za-yuristi#queue$/);
+    await page.goBack();
+    await waits("back to it");
+    // without the cookie the site can't know: how to find out, not that a time ran out
+    await page.context().clearCookies({ name: "kn_kep_asked" });
+    await page.reload();
+    await expect(h1).toHaveText("Влезте отново с КЕП");
+    await expect(page.locator("main")).toContainText("Ако сте изпратили заявка");
+    await expect(page.getByText(/изтече|30 минути/)).toHaveCount(0);
+
+    // one letter to the team and one to the typed address
     const sent = letters(ref);
     expect(sent).toHaveLength(2);
     expect(sent[0]!.text).toContain("регистърът не отговори");

@@ -13,7 +13,7 @@ import { waitMinutes } from "./api-client";
  */
 
 /** `lawyers.kep.outcome.<key>`. */
-export type OutcomeHeading = "in" | "pending" | "register" | "refused" | "expired" | "limited" | "later" | "failed" | "name";
+export type OutcomeHeading = "in" | "pending" | "register" | "over" | "refused" | "expired" | "limited" | "later" | "failed" | "name";
 
 export interface OutcomeView {
   heading: OutcomeHeading;
@@ -37,8 +37,8 @@ export function outcomeView(s: LawyerState, { problem, grant }: { problem: boole
       if (s.reason !== "name-mismatch") return view("refused", `kep.refused.${s.reason}`);
       return s.kepName ? view("name", "notice.nameMismatch", { kep: s.kepName, typed: s.typedName ?? "" }) : view("name", "kep.refused.name-mismatch");
     case "unknown":
-      // the details can be asked for only while the КЕП is remembered
-      if (!grant) return view("expired", "notice.provenExpired");
+      // the КЕП is not remembered any more: used up, or its time passed; we can't tell which
+      if (!grant) return view("over", "kep.over");
       return view("register", s.declined ? `notice.declined.${s.declined}` : "notice.unknown");
     case "no-team":
       return view("later", s.kepName ? "notice.noTeamProven" : "notice.noTeam");
@@ -62,12 +62,17 @@ export function outcomeView(s: LawyerState, { problem, grant }: { problem: boole
 /**
  * The registration on the same page, from the form's own state. The page is drawn again when the
  * request is sent and the КЕП is used up: what the server knows then is not what became of the form.
+ * `asked`: the request this browser sent earlier, for a page loaded again.
  */
-export function registerView({ phase, who }: Pick<FormState, "phase" | "who">, declined?: DeclineReason): OutcomeView {
+export function registerView({ phase, who, notice }: Pick<FormState, "phase" | "who" | "notice">, { declined, asked }: { declined?: DeclineReason; asked?: string } = {}): OutcomeView {
   if (phase.at === "filed") return view("in", "kep.done", { id: phase.id ?? "" });
   if (phase.at === "pending") return view("pending", "registerPending");
   if (phase.at === "waiting") return view("pending", "kep.waiting", { ref: phase.ref });
   if (who.as === "lawyer") return view("in", "kep.signedIn", { id: who.id });
-  if (who.as === "new") return view("expired", "notice.provenExpired");
+  if (who.as === "new") {
+    if (asked) return view("pending", "kep.waiting", { ref: asked });
+    // filled in for longer than the КЕП is remembered: the server just said so
+    return notice?.key === "provenExpired" ? view("expired", "notice.provenExpired") : view("over", "kep.over");
+  }
   return view("register", declined ? `notice.declined.${declined}` : "notice.unknown");
 }
