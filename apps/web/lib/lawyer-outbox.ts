@@ -155,6 +155,9 @@ export function nextAt(box: Outbox, lawyer: string | undefined): number | undefi
 /** Answers this lawyer has given that the page may not know of: the next problem skips them, the count includes them. */
 export const given = (box: Outbox, lawyer: string): string[] => box.filter((i) => i.by === lawyer && i.trouble?.kind !== "drop").map((i) => i.finding);
 
+/** Whether every problem the page still has for this lawyer is answered in this browser. */
+export const allGiven = (left: readonly string[], answered: readonly string[]): boolean => left.every((id) => answered.includes(id));
+
 /** What the server is sent (app/api/lawyer/answer). */
 export const bodyOf = (i: OutItem): Record<string, string> => ({
   ...(Object.fromEntries(Object.entries(i.values).filter(([, v]) => v !== undefined)) as Record<string, string>),

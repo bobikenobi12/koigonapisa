@@ -45,6 +45,7 @@ import { slugAlias } from "@/lib/slug-alias";
 import type { Lang } from "@/lib/trust";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { actTitle, refsUnder, targetHrefs, targetsFor, unitsUnder } from "@/lib/view";
+import { joined } from "@/lib/ui/cite-words";
 
 /**
  * A provision's page for one day, drawn on the server. Two routes draw it, both kept in Next's page
@@ -233,7 +234,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
           {bad}
           {own ? (
             <div data-struck={own.version.status} className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Stamp>{t(`stamp.${own.version.status}`)}{own.version.cause.dv ? <>, {shortIssue(own.version.cause.dv)}</> : null}</Stamp>
+              <Stamp>{t(`stamp.${own.version.status}`)}{own.version.cause.dv ? <>, {joined(shortIssue(own.version.cause.dv))}</> : null}</Stamp>
               <p className="max-w-[38em] text-deck">
                 {t(`struck.${own.version.status}`, { date: date(own.version.span.from) })}
                 {own.version.cause.ruling ? ` ${own.version.cause.ruling.replace(/\.$/, "")}.` : ""}
@@ -342,7 +343,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 {events.length > 1 ? (
                   <History act={{ slug, short: names.short }} units={units} events={events} day={on} asOf={asOf} from={axis} />
                 ) : (
-                  <p className="py-4 text-ink-2">{events[0] ? t("neverChanged", { date: date(events[0].day), issue: events[0].cause.dv ? formatDv(events[0].cause.dv, lang) : t("cause.seed") }) : t("noText")}</p>
+                  <p className="py-4 text-ink-2">{joined(events[0] ? t("neverChanged", { date: date(events[0].day), issue: events[0].cause.dv ? formatDv(events[0].cause.dv, lang) : t("cause.seed") }) : t("noText"))}</p>
                 )}
               </Section>
             </>

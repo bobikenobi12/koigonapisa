@@ -19,6 +19,7 @@ import { Disclosure } from "../ui/navigation";
 import { DiffLegend, WordDiff } from "../ui/word-diff";
 import { CompareVersions } from "./compare-versions";
 import { byOf, shortIssue, under } from "./words";
+import { joined } from "@/lib/ui/cite-words";
 
 /** At most so many lines of parts in the picture; past that it says nothing at a glance. */
 const LINES = 10;
@@ -99,7 +100,7 @@ export function History({ act, units, events, day, asOf, from }: { act: { slug: 
           {e.day > asOf ? <Badge>{t("coming")}</Badge> : null}
         </div>
         <Meta className="mt-1">
-          {dv ? issue && !e.first ? <TextLink href={issue}>{shortIssue(dv)}</TextLink> : <span>{shortIssue(dv)}</span> : null}
+          {dv ? issue && !e.first ? <TextLink href={issue}>{shortIssue(dv)}</TextLink> : <span>{joined(shortIssue(dv))}</span> : null}
           <span>{byOf(e.cause, t)}</span>
           {e.cause.ruling ? <span>{e.cause.ruling}</span> : null}
         </Meta>

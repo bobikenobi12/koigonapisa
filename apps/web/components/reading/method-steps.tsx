@@ -21,6 +21,7 @@ import { spansOf } from "@/lib/method";
 import { problemView } from "@/lib/problem";
 import { trustBoundary } from "@/lib/trust";
 import { stateOfKind } from "@/lib/ui/state";
+import { joined } from "@/lib/ui/cite-words";
 
 function Step({ n, title, text, children }: { n: number; title: ReactNode; text: ReactNode; children?: ReactNode }) {
   return (
@@ -87,7 +88,7 @@ export function MethodSteps({ finding: f, reference, act, target, asOf }: { find
         {first && first < asOf ? <InForceStrip rows={rows} from={first} to={asOf} mark={{ day: date, label: formatDate(date, "bg") }} /> : null}
         <p className="mt-4 font-semibold">{t("since", { date: formatDate(date, "bg") })}</p>
         <Meta>
-          <span>{cause.ruling ? `${cause.ruling}, ` : ""}{formatDv(dv, "bg")}</span>
+          <span>{cause.ruling ? `${cause.ruling}, ` : ""}{joined(formatDv(dv, "bg"))}</span>
           <TextLink look="action" href={dvIssueUrl(dv) ?? "https://dv.parliament.bg/"}>{t("issue")}</TextLink>
         </Meta>
       </Step>

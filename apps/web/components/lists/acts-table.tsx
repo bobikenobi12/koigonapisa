@@ -26,6 +26,9 @@ export async function ActCell({ act, href, automatic }: { act: Pick<ActSummary, 
   );
 }
 
+/** Enough for the head and the figures; the name of the act has the rest. */
+const WIDTH: Partial<Record<ActCol, string>> = { references: "7rem", proven: "7.5rem", probable: "6.75rem", signal: "7.75rem", lastDv: "7.25rem" };
+
 /**
  * The acts of /aktove: one page of rows, sorted by links in the headers, with a last row that adds up
  * every act the filters let through, not only this page.
@@ -55,7 +58,7 @@ export async function ActsTable({ rows, matched, cols, sort, sortHref, lang }: {
       testId="results"
       columns={cols.map((c) => {
         const on = sort.col === c;
-        return { key: c, label: label(c), num: c !== "act" && c !== "lastDv", sort: { href: sortHref(c, next(c)), ...(on ? { dir: sort.dir === 1 ? ("asc" as const) : ("desc" as const) } : {}) } };
+        return { key: c, label: label(c), num: c !== "act" && c !== "lastDv", ...(WIDTH[c] ? { width: WIDTH[c] } : {}), sort: { href: sortHref(c, next(c)), ...(on ? { dir: sort.dir === 1 ? ("asc" as const) : ("desc" as const) } : {}) } };
       })}
       rows={rows.map((a) => ({ key: a.slug, cells: cols.map((c) => cell(a, c)) }))}
       foot={matched.length > 1 ? cols.map(total) : undefined}

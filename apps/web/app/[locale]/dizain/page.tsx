@@ -16,6 +16,7 @@ import { CopyButton, PrintButton, ShareButton } from "@/components/ui/copy-butto
 import { DateField } from "@/components/ui/date-field";
 import { Checkbox, ChoiceGroup, Field, Input, Radio, SearchInput, Select } from "@/components/ui/field";
 import { BarList, Facts, Figure, Figures } from "@/components/ui/figure";
+import { FileField } from "@/components/ui/file-field";
 import { FilterBar, MultiSelect } from "@/components/ui/filter-bar";
 import { Icon, ICON_NAMES } from "@/components/ui/icon";
 import { InForceStrip } from "@/components/ui/in-force-strip";
@@ -158,7 +159,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
           trail={<Breadcrumb items={[{ href: "/", label: "Начало" }, { href: "/za-proekta", label: "За проекта" }]} />}
           title="Дизайн: всичко, от което се правят страниците"
           deck="Всяка част с всичките ѝ състояния, върху истински текстове. Правилата са в docs/DESIGN.md."
-          aside={<span className="flex items-center gap-3"><WordsSwitch /><ThemeButton words /></span>}
+          aside={<span className="flex flex-wrap items-center gap-x-3"><WordsSwitch /><ThemeButton words /></span>}
         />
 
         <Section id="logo" title="Лого">
@@ -218,10 +219,11 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
         <Section id="poleta" title="Полета">
           <Columns split="half">
             <div className="grid grid-cols-1 content-start gap-5">
-              <SearchInput big label="Търсене" placeholder="чл. 45 ЗЗД, Кодекс на труда…"><Button variant="primary">Търсете</Button></SearchInput>
+              <SearchInput big label="Търсене" placeholder="чл. 45 ЗЗД"><Button variant="primary">Търсете</Button></SearchInput>
               <SearchInput label="Име на акта" placeholder="Име или съкращение" />
               <Field label="Препратка" hint="Както е в документа.">{(f) => <Input {...f} placeholder="чл. 189з ЗДвП" />}</Field>
               <Field label="Имейл" error="Проверете това поле.">{(f) => <Input {...f} type="email" defaultValue="ivanova@" />}</Field>
+              <div><label htmlFor="d-file" className="k-label">Подписан файл</label><FileField id="d-file" button="Изберете файл" empty="Няма избран файл" /></div>
               <div className="flex flex-wrap gap-4">
                 <DateField label="Към дата" optional="по желание" name="den" defaultDay="2014-05-12" min="1991-07-13" max="2026-12-19" />
                 <Field label="Вид">{(f) => <Select {...f}><option>Всички</option><option>Закон</option><option>Кодекс</option></Select>}</Field>

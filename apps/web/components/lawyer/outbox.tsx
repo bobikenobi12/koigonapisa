@@ -13,6 +13,7 @@ import { browserStores, newAttempt, saveDraft } from "@/lib/lawyer-draft";
 import { CARD_SIGN_IN } from "@/lib/lawyer-form-ids";
 import { bodyOf, due, given, loadOutbox, nextAt, reduceOutbox, saveOutbox, type OutItem, type Outbox } from "@/lib/lawyer-outbox";
 import type { LawyerState } from "@/lib/lawyer-outcome";
+import { joined } from "@/lib/ui/cite-words";
 import { useStanding } from "./standing";
 
 interface OutboxApi {
@@ -167,8 +168,8 @@ function OutboxBar({ box, lawyer, card, undo, retry, drop }: { box: Outbox; lawy
             <span className="flex min-w-0 flex-wrap items-center gap-x-4">
               <span className="min-w-0">
                 {last.state === "sent"
-                  ? `${t("outbox.sent", { label: last.label })} ${standing(last.standing)}`.trim()
-                  : t("outbox.answered", { answer: t(`verdict.${last.values.verdict}`), label: last.label })}
+                  ? `${t("outbox.sent", { label: joined(last.label) })} ${standing(last.standing)}`.trim()
+                  : t("outbox.answered", { answer: t(`verdict.${last.values.verdict}`), label: joined(last.label) })}
               </span>
               {last.state === "held" ? (
                 <button type="button" onClick={() => undo(last)} className="-mb-2 min-h-11 shrink-0 cursor-pointer font-semibold underline underline-offset-[0.18em] sm:-mt-2">{t("outbox.undo")}</button>
@@ -182,7 +183,7 @@ function OutboxBar({ box, lawyer, card, undo, retry, drop }: { box: Outbox; lawy
           <p className="flex items-start gap-2.5">
             <Icon name={bad.trouble.key === "offline" ? "offline" : "warn"} className="mt-0.5 !size-5 text-red" />
             <span className="min-w-0">
-              {t("outbox.waiting", { count: failed.length, label: bad.label })}{" "}
+              {t("outbox.waiting", { count: failed.length, label: joined(bad.label) })}{" "}
               {bad.trouble.key === "rate" ? t("notice.rate", { minutes: bad.trouble.minutes }) : t(`outbox.trouble.${bad.trouble.key}`)}
             </span>
           </p>

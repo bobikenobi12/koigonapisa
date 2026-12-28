@@ -9,3 +9,4 @@ pipeline/.venv
 kernel/.lake
 **/*.sqlite*
 apps/web/bench/results
+apps/web/e2e/baseline

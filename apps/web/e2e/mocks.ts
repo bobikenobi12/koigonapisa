@@ -9,8 +9,8 @@ export type Mode = "500" | "429" | "offline" | "slow";
 
 /** The `Retry-After` of a mocked 429, in seconds. The message must say it. */
 export const RETRY_AFTER = 30;
-/** How long a slow answer takes. */
-export const SLOW_MS = 3000;
+/** How long a slow answer takes. The pictures ask for longer: a page that waits must still wait when it is drawn. */
+export const SLOW_MS = Number(process.env.E2E_SLOW_MS) || 3000;
 
 export type Match = (r: Request) => boolean;
 

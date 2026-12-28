@@ -75,6 +75,8 @@ select.k-input { appearance: none; padding-right: 2.25rem; text-overflow: ellips
 .k-field:hover { border-color: var(--ink); }
 .k-field > input { flex: 1; min-width: 0; padding-block: 0.5rem; background: none; border: 0; outline: 0; font-size: var(--text-ui); }
 .k-field > input::-webkit-search-cancel-button { display: none; }
+.k-field > input::placeholder, .k-input::placeholder { text-overflow: ellipsis; }
+.k-field > input:placeholder-shown { text-overflow: ellipsis; }
 .k-field--big { min-height: 4.25rem; padding-inline: 1.25rem 0.625rem; border: 2px solid var(--ink); gap: 0.875rem; }
 .k-field--big > .k-i { width: 1.5rem; height: 1.5rem; }
 .k-field--big > input { font-family: var(--font-serif); font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem); line-height: 1.3; }
@@ -259,6 +261,8 @@ a.k-page:hover { border-color: var(--line); background: var(--sheet); }
 /* ── Table ── */
 .k-table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.4; }
 .k-table caption { text-align: left; }
+/* columns as wide as they say, not as their longest word: they stay in place while the rows and the letters arrive */
+@media screen and (min-width: 48rem) { .k-table--fixed { table-layout: fixed; } }
 .k-table th { padding: 0.625rem 0.875rem 0.625rem 0; border-bottom: 2px solid var(--ink); font-size: var(--text-small); font-weight: 600; color: var(--ink-2); text-align: left; vertical-align: bottom; }
 .k-table tbody th { font-size: inherit; color: inherit; vertical-align: top; }
 .k-table td, .k-table tbody th { padding: 0.6875rem 0.875rem 0.6875rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
