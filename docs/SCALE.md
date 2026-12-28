@@ -2582,8 +2582,8 @@ that ended on 1.1.2004). A verdict went stale mostly because a date moved: ЗТ�
 
 17 findings are gone: 13 of ППЗДДС, healed by ДВ бр. 116/2026; 3 of ППЗСПД under new ids; ЗУО чл.
 11, ал. 11, whose text the engine had wrong. 37 are new: 27 citations of repealed acts and 10
-others. Steps not applied and never replaced: 1 727 before, 1 755 now. ППЗДДС has 123
-more: 137 newly open, 14 closed. 89 of the 137 failed on 19.12 too, but a new row or field was
+others. Steps not applied and never replaced: 1 727 before, 1 755 now. ППЗДДС has 129
+more, the other acts 101 fewer. Its distinct steps: 137 newly open, 14 closed. 89 of the 137 failed on 19.12 too, but a new row or field was
 taken for a whole new annex and marked them replaced; 48 were not logged as failures then, 13 of
 them of бр. 116/2026 (annex forms, not modelled).
 
