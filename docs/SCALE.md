@@ -2592,7 +2592,7 @@ Of the 23 provisions of the sample that were wrong today, three are still wrong:
 
 **Known limits.** The kernel's „broken since“ is the first day the citation led nowhere, also when
 the target came into force later and broke again: ППЗДДС ПЗР § 3 says 2006 where ДВ repealed the
-target in 2026 (8 findings). The home page counts it among those over 10 years (82, of which
+target in 2026 (8 findings). It counts among the curated ones broken for over 10 years (82, of which
 81 are right) and in the median (8,1 years, 8,0 without it). An insertion whose day was moved
 lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
 before 1995.
