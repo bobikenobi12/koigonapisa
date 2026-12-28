@@ -549,3 +549,23 @@ def test_a_unit_without_the_words_through_the_whole_history() -> None:
                       "§ 1. В чл. 1 и чл. 2 думата „синя“ се заменя с „бяла“."])],
     )  # fmt: skip
     assert [(g.top_label, s.ok) for g, s in c.history.steps] == [("§ 1", True), ("§ 1", False)]
+
+
+def test_a_section_after_an_article_in_a_list_with_a_sentence() -> None:
+    # ДВ бр. 39/2005, § 135 (ЗППЦК): „§ 1, т. 22 от допълнителните разпоредби“ is no т. 22 of ал. 1
+    text = (
+        "В чл. 119, ал. 4, чл. 112а, ал. 3, изречение второ, чл. 222, ал. 1 и § 1, т. 22 от "
+        "допълнителните разпоредби думите „лице“ се заменят с „дружество“."
+    )
+    assert [t for _, ts, _ in _ops(text) for t in ts] == [
+        "chl-119/al-4", "chl-112a/al-3", "chl-222/al-1", "dr/par-1/t-22",
+    ]  # fmt: skip
+
+
+def test_the_instruction_is_kept_as_printed() -> None:
+    text = (
+        "Навсякъде в Закона за водите (обн., ДВ, бр. 67 от 1999 г.) думите „река“ се заменят с "
+        "„поток“."
+    )
+    ops, _ = classify_text(text, _Ctx(), unit="§ 1")
+    assert [(o.raw, o.everywhere) for o in ops] == [(text, True)]

@@ -2132,6 +2132,15 @@ _LEAD_ZONE_RE = regex.compile(
 _LEAD_NEXT_RE = regex.compile(r"(?:,\s*(?:а|и)|\s+и)\s+в\s+(?:чл\.|ал\.|т\.|§|изречени)|;")
 
 
+def _units_joined(units: list[str]) -> str:
+    """„чл. 222, ал. 1“ and „§ 1, т. 22 от допълнителните разпоредби“ (ДВ бр. 39/2005, § 135,
+    ЗППЦК): „и“ before a §, or its т. 22 is read as ал. 1's."""
+    out = units[0]
+    for u in units[1:]:
+        out += (" и " if u.startswith("§") else ", ") + u
+    return out
+
+
 def _qualified_units(text: str) -> list[str] | None:
     """An instruction whose units each have a qualifier of their own, once for each: "В чл.
     155 в ал. 1, изречение четвърто и в ал. 5, изречение първо думите …" (ДВ бр. 104/2026,
@@ -2172,7 +2181,7 @@ def _qualified_units(text: str) -> list[str] | None:
         if (mu := _LEAD_UNIT_RE.match(text, pos)) is None:
             return None
         if mu["named"]:
-            rank = _UNIT_RANK.get(mu["named"][:2].lower(), 3)
+            rank = _UNIT_RANK.get(mu["named"][:2].strip().lower(), 3)
             if words and not closed and path and rank > path[-1][0]:
                 words += f", {mu['named']}"
             else:
@@ -2224,12 +2233,12 @@ def _qualified_units(text: str) -> list[str] | None:
             plain.append(named)
             continue
         if qual and plain:
-            out.append(f"{prefix}{', '.join(plain)} {first}")
+            out.append(f"{prefix}{_units_joined(plain)} {first}")
             plain = []
         plain.append(named)
         joint = ", " if qual.startswith("изреч") else " " if qual else ""
         body = rest if k == len(chains) - 1 else first
-        out.append(f"{prefix}{', '.join(plain)}{joint}{qual} {body}")
+        out.append(f"{prefix}{_units_joined(plain)}{joint}{qual} {body}")
         plain = []
     return out
 
@@ -2300,6 +2309,7 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         named = [x for x in regex.split(r",\s*|\s+и\s+", chs[1]) if x]
         if all(regex.fullmatch(r"\p{Ll}+(?:\s+\p{Ll}+)?", x) for x in named):
             text = f"Навсякъде в {', '.join('глава ' + x for x in named)} {text[chs.end() :]}"
+    printed = text
     # "§ 78. Навсякъде в Закона за биологичното разнообразие (обн., ДВ, …) думите „…“" (ДВ бр.
     # 43/2008; бр. 28/2005, § 18 – 21; бр. 70/2004, § 10): as "В Закона … навсякъде думите"
     text = regex.sub(
@@ -2316,6 +2326,10 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         r"думите „\1 \3“ се заменят с „\3“ и думите „\2 \4“ се заменят с „\4“",
         text,
     )
+    if text != printed:
+        got, ctx = classify_text(text, ctx, unit=unit, payload=payload,
+                                 in_supplementary=in_supplementary)  # fmt: skip
+        return [replace(o, raw=printed) if o.raw == text else o for o in got], ctx
     # "В правилника навсякъде думите „…“ се заменят с …" (ДВ бр. 60/2014, § 6, ППЗП)
     text = regex.sub(
         r"^В\s+(закона|кодекса|правилника)\s+навсякъде\s+(?=дум)", r"Навсякъде в \1 ", text
