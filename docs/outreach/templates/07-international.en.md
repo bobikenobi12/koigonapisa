@@ -19,8 +19,8 @@ https://koigonapisa.bg/nahodka/dopk-chl-278d-al-1--r2
 
 koigonapisa.bg finds references like this across Bulgarian law: to repealed, renumbered,
 never-existing or unconstitutional provisions. It rebuilds each act day by day from the State
-Gazette and shows the issue from which each reference stopped working. Data as of 19 Dec 2026:
-190 such references in the 49 core acts; 674 across 378 acts, counting those built automatically.
+Gazette and shows the issue from which each reference stopped working. Data as of 28 Dec 2026:
+178 such references in the 49 core acts; 670 across 395 acts, counting those built automatically.
 
 All are at tier "Probable": machine-checked and checked against the gazette, not yet confirmed by
 a lawyer.

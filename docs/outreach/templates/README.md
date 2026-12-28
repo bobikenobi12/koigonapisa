@@ -37,21 +37,21 @@ All at tier „Вероятно“ and live on the site; each was checked agains
 What „Вероятно“ means, in one sentence for every template: *машинно проверено и сверено с
 Държавен вестник, но още непотвърдено от юрист.*
 
-## Figures (data as of 19.12.2026)
+## Figures (data as of 28.12.2026)
 
 Re-read `data/export.json` and the home page the day before sending. The data moves to ~05.01.2027
 on 04.01 (#182).
 
-| | 49 curated acts (the site's headline) | 329 acts built automatically | Together |
+| | 49 curated acts (the site's headline) | 346 acts built automatically | Together |
 |---|---:|---:|---:|
-| Acts | 49 | 329 | 378 |
-| References | 62 545 | 100 697 | 163 242 |
-| „Вероятно“ | 190 | 484 (checked against ДВ by AI) | 674 |
-| „За проверка“ (not counted) | 106 | 137 | 243 |
+| Acts | 49 | 346 | 395 |
+| References | 62 604 | 105 590 | 168 194 |
+| „Вероятно“ | 178 | 492 (checked against ДВ by AI) | 670 |
+| „За проверка“ (not counted) | 115 | 261 | 376 |
 | „Потвърдено от юрист“ | 0 | 0 | 0 |
 
-Curated acts only: median time not working 7,5 years; 81 for over 10 years. Lead with „190 в 49
-акта“; use 674 only with „заедно с автоматично изградените актове“.
+Curated acts only: median time not working 8,0 years; 81 for over 10 years. Lead with „178 в 49
+акта“; use 670 only with „заедно с автоматично изградените актове“.
 
 ## Before sending any template
 

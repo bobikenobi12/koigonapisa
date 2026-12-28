@@ -18,11 +18,11 @@ and the Lean 4 kernel checks every finding.
 <!-- stats: update with each data release -->
 | Актове / Acts | Препратки / References | Неработещи препратки / Broken references | Медиана откога не работят / Median time broken | Над 10 години / Broken over 10 years |
 |---:|---:|---:|---:|---:|
-| **49** | **62 542** | **190** in 38 acts | **7,5** years | **81** (oldest 25,5 years) |
+| **49** | **62 604** | **178** in 38 acts | **8,0** years | **81** (oldest 25,5 years) |
 
-Data as of 19.12.2026. The 190 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
-Another 106 references are „За проверка“ and are not counted.
-These are the 49 acts we rebuild and check by hand. Another **291 laws in force** and **35 implementing regulations** (правилници за прилагане) are built automatically from ДВ (99 876 references). Of their findings, 438 were checked against ДВ by AI and are „Вероятно“, and 206 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
+Data as of 28.12.2026. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
+Another 115 references are „За проверка“ and are not counted.
+These are the 49 acts we rebuild and check by hand. Another **303 laws in force** and **43 implementing regulations** (правилници за прилагане) are built automatically from ДВ (105 590 references). Of their findings, 492 were checked against ДВ by AI and are „Вероятно“, and 261 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
 
 ## Why it matters
 

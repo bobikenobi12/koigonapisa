@@ -2555,13 +2555,47 @@ nothing got worse.
 every batch before this one: the work copy of `data/` lacked the file and a missing file meant „no
 facts“. scale.yml copies the three files, and a missing one now stops the build.
 
-**A citation of an act repealed as a whole** (`export/repealed_acts.py`, signal `act-repealed`; НК чл. 225, ал. 3 →
-чл. 3 of the repealed ЗБС). The repeals are read from the provisions of
-the laws we hold („Този закон отменя …“); those no text of ours shows are in
-`data/bulk/repealed-acts.yaml`, each with its evidence.
-A finding needs the repeal in force before the day, and the citing words not amended after it.
-Transitional provisions that speak of the repealed act on purpose are left out („отменения
-закон“, „до отмяната му“, ПЗР). It is always „За проверка“, also when a review says it holds.
+**A citation of an act repealed as a whole** (`export/repealed_acts.py`, signal `act-repealed`; НК
+чл. 225, ал. 3 → чл. 3 of the repealed ЗБС). The repeals are read from the provisions of the laws
+we hold („Този закон отменя …“); those no text of ours shows are in `data/bulk/repealed-acts.yaml`,
+each with its evidence. A finding needs the repeal in force before the day, and the citing words
+not amended after it. Transitional provisions that speak of the repealed act on purpose are left
+out („отменения закон“, „до отмяната му“, ПЗР). It is always „За проверка“, also when a review says
+it holds. 27 hits in 18 acts, all 27 read against ДВ, none false.
+
+**The review of the move** (dossiers run 52293340490 on scale run 52286283753): 70 findings new,
+changed or with a verdict gone stale: 59 hold, 8 false, 3 unsettled (ППЗСПД ПЗР § 5 – 7, a régime
+that ended on 1.1.2004). A verdict went stale mostly because a date moved: ЗТР to 1.1.2008, ЗСУ to
+1.7.2020, ЗАДС чл. 18, 30 and 40 to 1.1.2010. Left unreviewed, as on main: 106 older signals of
+ППЗАДС, ППЗЛОД, ППЗСПЗЗ and others.
+
+**Published:** `export-2026-12-28-52294774896` (scale run 52294774896, certified), compared with
+`export-2026-12-19-52182638643` in run 52408257687:
+
+| | 19.12.2026 | 28.12.2026 |
+|---|---:|---:|
+| Acts | 395 | 395 |
+| References, curated / automatic | 62 512 / 105 507 | 62 604 / 105 590 |
+| Curated „Вероятно“ / „За проверка“ | 190 / 106 | 178 / 115 |
+| Automatic „Вероятно“ / „За проверка“ | 486 / 244 | 492 / 261 |
+| Steps not applied, of them replaced later | 2 263 / 536 | 2 153 / 398 |
+
+17 findings are gone: 13 of ППЗДДС, healed by ДВ бр. 116/2026; 3 of ППЗСПД under new ids; ЗУО чл.
+11, ал. 11, whose text the engine had wrong. 37 are new: 27 citations of repealed acts and 10
+others. Steps not applied and never replaced: 1 727 before, 1 755 now. ППЗДДС has 123
+more: 137 newly open, 14 closed. 89 of the 137 failed on 19.12 too, but a new row or field was
+taken for a whole new annex and marked them replaced; 48 were not logged as failures then, 13 of
+them of бр. 116/2026 (annex forms, not modelled).
+
+Of the 23 provisions of the sample that were wrong today, three are still wrong: ЗДТ чл. 4 and 5
+(before 1995) and ЗЧРБ чл. 46, ал. 2 (a last sentence stands in т. 3).
+
+**Known limits.** The kernel's „broken since“ is the first day the citation led nowhere, also when
+the target came into force later and broke again: ППЗДДС ПЗР § 3 says 2006 where ДВ repealed the
+target in 2026 (8 findings). The home page counts it among those over 10 years (82, of which
+81 are right) and in the median (8,1 years, 8,0 without it). An insertion whose day was moved
+lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
+before 1995.
 
 ## as_of move (runbook)
 
