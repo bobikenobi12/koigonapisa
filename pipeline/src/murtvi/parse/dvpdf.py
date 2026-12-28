@@ -651,7 +651,11 @@ _LEVA_RE = re.compile(rf"(?:(?P<a>{_NUM})(?P<mid>\s+до\s+))?(?P<b>{_NUM})(?P<t
 
 
 #: "300 млн. лв.": a whole number of thousands, millions or billions of leva
-_SCALED_LEVA_RE = re.compile(r"(?<![\d,])(?P<n>\d+)(?P<sp>\s+)(?P<unit>хил|млн|млрд)\.\s+лв\.")
+#: "от 50 хил. до 500 хил. лв." (ДВ бр. 101/1993, ЗТТСТИ): both ends of a range
+_SCALED_LEVA_RE = re.compile(
+    r"(?<![\d,])(?:(?P<a>\d+)\s+(?P<aunit>хил|млн|млрд)\.(?P<mid>\s+до\s+))?"
+    r"(?P<n>\d+)(?P<sp>\s+)(?P<unit>хил|млн|млрд)\.\s+лв\."
+)
 _SCALE_DOWN = {"хил": "", "млн": "хил. ", "млрд": "млн. "}
 
 
@@ -738,7 +742,12 @@ def denominate_leva(line: str, *, small: bool = False) -> str:
     # the first half of 1999 may already state amounts in new leva
     line = (_LEVA_SMALL_RE if small else _LEVA_RE).sub(one, line)
     line = _WORDS_LEVA_RE.sub(in_words, line)
-    return _SCALED_LEVA_RE.sub(lambda m: f"{m['n']}{m['sp']}{_SCALE_DOWN[m['unit']]}лв.", line)
+
+    def scaled(m: re.Match[str]) -> str:
+        a = f"{m['a']} {_SCALE_DOWN[m['aunit']]}".rstrip() + m["mid"] if m["a"] else ""
+        return f"{a}{m['n']}{m['sp']}{_SCALE_DOWN[m['unit']]}лв."
+
+    return _SCALED_LEVA_RE.sub(scaled, line)
 
 
 __all__ = [

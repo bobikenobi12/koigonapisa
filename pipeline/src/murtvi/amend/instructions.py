@@ -762,6 +762,14 @@ def ops_for_act(
             payload=ins.payload,
             in_supplementary=ins.zone is not None,
         )
+        if not ops and ins.payload and not ins.children and _VERB_RE.search(text):
+            # new words the parser found no place for, and no points below: never lost in
+            # silence (ДВ бр. 88/2023, § 104, ЗЛПХМ; бр. 80/2023, § 25, ЗЕУ)
+            ops = [
+                AmendOp(kind="unparsed", unit=ins.label, raw=text, act=sub.act,
+                        targets=[sub.path] if sub.path else [], payload=ins.payload,
+                        note="instruction not understood")
+            ]  # fmt: skip
         follow_new_unit(ops, before)
         if (
             ins.children

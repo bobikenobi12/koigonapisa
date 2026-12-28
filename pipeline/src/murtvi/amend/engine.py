@@ -3523,6 +3523,15 @@ class ActState:
         clash: dict[Path, Node] = {}
         for p in pnodes:
             if (n := self.get(p.path)) is not None and n.status == "live":
+                if (
+                    n.path[-1].t == "art"
+                    and not n.text.strip()
+                    and len(under := self.subtree(p.path)) > 1
+                    and all(x is n or x.status != "live" for x in under)
+                ):
+                    # "Създава се чл. 45: …" (ДВ бр. 83/2019, § 26, ЗТТСТИ), whose every
+                    # алинея earlier laws repealed one by one: nothing of the article stands
+                    continue
                 if any(r.path == p.path for r in roots) and self._clashes(
                     n, change.source, new=_NEW_UNIT_RE.search(op.raw) is not None
                 ):
@@ -4128,6 +4137,13 @@ class ActState:
             op = replace(op, targets=[t for t in op.targets if t not in never])
             if not op.targets:
                 return
+        # "Точки 8, 9 и 12 се отменят" (ДВ бр. 65/2008, § 24, ЗПСК, приложение № 1), where т. 12
+        # is not in the text held: т. 8 and 9 go, and т. 12 is logged as a failed step
+        if len(op.targets) > 1 and op.note is None:
+            gone = [t for t in op.targets if self.get(t) is None]
+            if gone and len(gone) < len(op.targets):
+                step.missed.extend(gone)
+                op = replace(op, targets=[t for t in op.targets if t not in gone])
         for t in op.targets:
             n = self.get(t)
             if n is None:
@@ -4566,6 +4582,10 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
         and (den := denominate_leva(needle)) != needle
     ):
         out.append((den, op.new, "an amount of old leva, denominated (ДВ бр. 20/1999)"))
+        # "„50 000 лв. до 500 000 лв.“" (ДВ бр. 33/2000, § 36, ЗТТСТИ) for "50 до 500 лв."
+        once = re.sub(r"(?<=\d) (?:лв\.|лева)(?= до \d)", "", den)
+        if once != den:
+            out.append((once, op.new, "an amount of old leva, denominated (ДВ бр. 20/1999)"))
     # "думите „от 50 до 300 лв.“ се заменят с „от 100 до 500 лв.“" (ДВ бр. 39/2011, § 73 on
     # ЗГР чл. 116, ал. 1) in "глоба от 50 000 до 300 000 лв." (ДВ бр. 67/1999, typeset in old
     # leva, promulgated after 5 July 1999): the quoted amounts of new leva, in the old leva
@@ -4982,7 +5002,12 @@ def _missed_steps(
         words = st.op.anchor if st.op.kind == "insert-words" else st.op.old
         op = replace(st.op, targets=left)
         named = ", ".join(path_slug(t) for t in left)
-        bad = Step(op, st.source, False, reason=f"text not found: „{words}“ (in {named})")
+        why = (
+            f"{named} does not exist"
+            if st.op.kind == "repeal"
+            else f"text not found: „{words}“ (in {named})"
+        )
+        bad = Step(op, st.source, False, reason=why)
         state.mark_partial(op, change, bad)
         out.append(bad)
     return out

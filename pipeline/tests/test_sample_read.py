@@ -382,3 +382,97 @@ def test_words_named_without_the_word_for_them() -> None:
     assert _ops("В чл. 76, ал. 4 „или на сестрите“ се заменят с „на сестрите“.") == _ops(
         "В чл. 76, ал. 4 думите „или на сестрите“ се заменят с „на сестрите“."
     )
+
+
+def test_everywhere_in_a_named_law_before_its_note() -> None:
+    # ДВ бр. 43/2008, § 78 (ЗБР), бр. 28/2005, § 18 (ЗФИ), бр. 70/2004, § 10 (ЗГР)
+    lines = [
+        "§ 78. Навсякъде в Закона за водите (обн., ДВ, бр. 67 от 1999 г.; изм., бр. 81 от 2000 "
+        "г.) думите „здравно заведение“ се заменят с „лечебно заведение“."
+    ]
+    mine, _ = ops_for_act(split_instructions(lines), own=False, target_title="Закон за водите")
+    assert [(x.op.old, x.op.new, x.op.everywhere) for x in mine] == [
+        ("здравно заведение", "лечебно заведение", True)
+    ]
+
+
+def test_new_words_at_the_end_that_open_a_list() -> None:
+    # ДВ бр. 88/2023, § 104 (ЗЛПХМ чл. 266а, ал. 5): lost without a trace
+    lines = [
+        "§ 1. В чл. 26, ал. 5 накрая се добавя „които включват следните възможности:",
+        "1. чрез процедура;",
+        "2. чрез споразумения.“",
+    ]
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    assert [(x.op.kind, [path_slug(t) for t in x.op.targets]) for x in mine] == [
+        ("append-words", ["chl-26/al-5"]),
+        ("insert", ["chl-26/al-5/t-1", "chl-26/al-5/t-2"]),
+    ]
+
+
+def test_the_words_before_two_names_are_struck_not_the_names() -> None:
+    # ДВ бр. 45/2005, § 66, т. 3 (ЗТИП, § 4 от ДР)
+    got = _amended(
+        [
+            "Чл. 1. (1) Надзорът в системите на отбраната, системите на вътрешните работи и на "
+            "транспорта се осъществява от органи."
+        ],
+        "В чл. 1, ал. 1 думите „системите на“ и думата „на“ съответно пред думите „вътрешните "
+        "работи“ и „транспорта“ се заличават.",
+    )
+    assert got["chl-1/al-1"][1] == (
+        "Надзорът в системите на отбраната, вътрешните работи и транспорта се осъществява от "
+        "органи."
+    )
+
+
+def test_a_point_created_in_the_renumbered_paragraph() -> None:
+    # ДВ бр. 54/2020, § 2, т. 8 (ЗТИП чл. 34а)
+    lines = ["§ 2. В чл. 34а:", "1. Досегашната ал. 9 става ал. 10 и в нея се създава т. 6:",
+             "„6. неподаване на заявление.“"]  # fmt: skip
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    assert [path_slug(t) for t in mine[-1].op.targets] == ["chl-34a/al-10/t-6"]
+
+
+def _laws(lines: list[str], *laws: list[str]) -> tuple[ActState, list[bool]]:
+    st = ActState.from_parsed(parse_structure(["ЗАКОН", "за проба", *lines])[0], "base")
+    oks: list[bool] = []
+    for i, law in enumerate(laws):
+        mine, _ = ops_for_act(split_instructions(law), own=True, target_title="Закон за водите")
+        change = Change("amended", f"zid-{i}", (), "§ 1")
+        oks += [s.ok for s in apply_group(st, [(x.op, change) for x in mine])]
+    return st, oks
+
+
+def test_points_repealed_beside_one_the_text_lacks() -> None:
+    # ДВ бр. 65/2008, § 24 (ЗПСК, приложение № 1): т. 1 and 2 go all the same
+    st, oks = _laws(
+        ["Чл. 1. (1) Списък:", "1. едно;", "2. две;", "3. три."],
+        ["§ 1. В чл. 1, ал. 1 т. 1, 2 и 7 се отменят."],
+    )
+    assert oks == [True, False]
+    assert [st.nodes[f"chl-1/al-1/t-{k}"].status for k in (1, 2, 3)] == [
+        "repealed", "repealed", "live",
+    ]  # fmt: skip
+
+
+def test_a_new_article_where_every_paragraph_was_repealed() -> None:
+    # ДВ бр. 83/2019, § 26 (ЗТТСТИ чл. 45)
+    st, oks = _laws(
+        ["Чл. 1. (1) Едно.", "(2) Две.", "Чл. 2. Друго."],
+        ["§ 1. В чл. 1 ал. 1 и 2 се отменят."],
+        ["§ 1. Създава се чл. 1:", "„Чл. 1. Нов текст.“"],
+    )
+    assert all(oks)
+    assert (st.nodes["chl-1"].status, st.nodes["chl-1"].text) == ("live", "Нов текст.")
+
+
+def test_new_words_at_the_end_that_open_letters() -> None:
+    # ДВ бр. 35/2025, § 9 (ЗГ чл. 54, ал. 1, т. 2)
+    lines = ["§ 9. В чл. 54, ал. 1, т. 2 накрая се добавя „към тях, като:", "а) първо, и",
+             "б) второ;“."]  # fmt: skip
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    assert [(x.op.kind, [path_slug(t) for t in x.op.targets]) for x in mine] == [
+        ("append-words", ["chl-54/al-1/t-2"]),
+        ("insert", ["chl-54/al-1/t-2/b-a", "chl-54/al-1/t-2/b-b"]),
+    ]

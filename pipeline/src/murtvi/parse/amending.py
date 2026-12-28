@@ -2298,6 +2298,22 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         named = [x for x in regex.split(r",\s*|\s+и\s+", chs[1]) if x]
         if all(regex.fullmatch(r"\p{Ll}+(?:\s+\p{Ll}+)?", x) for x in named):
             text = f"Навсякъде в {', '.join('глава ' + x for x in named)} {text[chs.end() :]}"
+    # "§ 78. Навсякъде в Закона за биологичното разнообразие (обн., ДВ, …) думите „…“" (ДВ бр.
+    # 43/2008; бр. 28/2005, § 18 – 21; бр. 70/2004, § 10): as "В Закона … навсякъде думите"
+    text = regex.sub(
+        r"^Навсякъде\s+в\s+((?:Закона|Кодекса|\p{Lu}\p{L}+(?:ия|ния)\s+(?:закон|кодекс))[^„]*?"
+        r"\((?:обн|Обн|ДВ)[^()]*\))\s*,?\s+(?=дум)",
+        r"В \1 навсякъде ",
+        text,
+    )
+    # "думите „системите на“ и думата „на“ съответно пред думите „X“ и „Y“ се заличават" (ДВ бр.
+    # 45/2005, § 66, т. 3, ЗТИП): the words before X and Y go, X and Y stay
+    text = regex.sub(
+        r"думите\s+„([^„“]+)“\s+и\s+думата\s+„([^„“]+)“\s+съответно\s+пред\s+думите\s+"
+        r"„([^„“]+)“\s+и\s+„([^„“]+)“\s+се\s+заличават",
+        r"думите „\1 \3“ се заменят с „\3“ и думите „\2 \4“ се заменят с „\4“",
+        text,
+    )
     # "В правилника навсякъде думите „…“ се заменят с …" (ДВ бр. 60/2014, § 6, ППЗП)
     text = regex.sub(
         r"^В\s+(закона|кодекса|правилника)\s+навсякъде\s+(?=дум)", r"Навсякъде в \1 ", text
@@ -2801,8 +2817,9 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
     ops, out = _classify_text(text, ctx, unit=unit, payload=payload,
                               in_supplementary=in_supplementary)  # fmt: skip
     if (
-        len(ops) == 1
-        and ops[0].kind == "unparsed"
+        # nothing at all: "накрая се добавя „които включват …:" + "1. …" (ДВ бр. 88/2023, §
+        # 104, ЗЛПХМ чл. 266а, ал. 5), taken for the lead of points below
+        (not ops or (len(ops) == 1 and ops[0].kind == "unparsed"))
         and payload
         and (wp := _words_then_points(text, payload, ctx, unit, in_supplementary)) is not None
     ):
@@ -2876,12 +2893,14 @@ def _words_then_points(
         text.count("„") > text.count("“")
         and text.rstrip().endswith(":")
         and last.endswith("“")
-        and _POINT_LINE_RE.match(payload[0])
         and "„" not in payload[0][:1]
     ):
         return None
-    nums = [int(m[1]) for ln in payload if (m := _POINT_LINE_RE.match(ln))]
-    if nums != list(range(1, len(nums) + 1)):
+    # letters under a точка: "… източници, като:" + "а) …, и" + "б) ….“" (ДВ бр. 35/2025, § 9,
+    # ЗГ чл. 54, ал. 1, т. 2)
+    letters = [letter_index(m[1]) for ln in payload if (m := regex.match(r"^\s*([а-я])\)\s", ln))]
+    nums = letters or [int(m[1]) for ln in payload if (m := _POINT_LINE_RE.match(ln))]
+    if not nums or nums != list(range(1, len(nums) + 1)):
         return None
     ops, out = _classify_text(f"{text.rstrip()}“.", ctx, unit=unit,
                               in_supplementary=in_supplementary)  # fmt: skip
@@ -2894,7 +2913,7 @@ def _words_then_points(
     points = replace(
         ops[-1], kind="insert", old=None, new=None, anchor=None, near=None, everywhere=False,
         sentence=None, heading=False, ranges=[],
-        targets=[(*at, Segment(t="item", n=k)) for k in nums],
+        targets=[(*at, Segment(t="letter" if letters else "item", n=k)) for k in nums],
         payload=[f"„{payload[0]}", *payload[1:-1], last],
     )  # fmt: skip
     for o in (*ops, points):
@@ -3897,10 +3916,16 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
     for prev_op, next_op in itertools.pairwise(ops):
         if (
             prev_op.kind == "renumber"
-            and not prev_op.targets
             and len(prev_op.to) == 1
             and prev_op.to[0][-1].t == "para"
-            and regex.search(r"\bв\s+н(?:ея|его)\b", text)
+            and (
+                regex.search(r"\bв\s+н(?:ея|его)\b", text)
+                if not prev_op.targets
+                # "Досегашната ал. 9 става ал. 10 и в нея се създава т. 6:" (ДВ бр. 54/2020, §
+                # 2, т. 8, ЗТИП чл. 34а): the point is ал. 10's, not the article's
+                else next_op.kind == "insert"
+                and regex.search(r"\bв\s+н(?:ея|его)\s+се\s+създават?\b", text)
+            )
         ):
             al = prev_op.to[0]
             next_op.targets = [

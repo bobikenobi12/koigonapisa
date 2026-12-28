@@ -273,7 +273,9 @@ def _name_before(text: str, end: int) -> tuple[int, str] | None:
         # (обн., ДВ, бр. 28 от 2020 г.; …)“: a date in words is part of the title, its „г.“
         # no end of a sentence
         bare = _DATE_IN_NAME.sub("DATE", span) if span.startswith(("Закон", "Кодекс")) else span
-        if not span or _BAD_IN_NAME.search(bare) or _VERB_IN_NAME.search(span):
+        # „Закона за някои права на лицата, които са били президенти на Република България“
+        plain = re.sub(r"които\s+са\s+били", "бивши", span)
+        if not span or _BAD_IN_NAME.search(bare) or _VERB_IN_NAME.search(plain):
             continue
         if (
             span.startswith("Конституцията")
