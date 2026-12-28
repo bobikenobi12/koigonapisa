@@ -6,7 +6,7 @@ import { LOCAL } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { STRANGER, account } from "../mocks.ts";
-import { signIn } from "../people.ts";
+import { fakeGateway, letters, signIn } from "../people.ts";
 
 /**
  * A signed-in lawyer's page (docs/REVIEW-LAWYERS.md). The session is sealed here with the runner's
@@ -64,6 +64,48 @@ test.describe("a signed-in lawyer", () => {
         expect(await page.locator(`#verdict-${id}`).evaluate((e) => [e, ...e.children].every((x) => x.scrollWidth <= x.clientWidth || getComputedStyle(x).display === "inline")), id).toBe(true);
       }
     });
+});
+
+test.describe("a КЕП nobody knows yet", () => {
+  test.skip(!LOCAL, "needs the runner's own secret and gateway");
+
+  test("lawyers/register-silent: the register does not answer: the heading, the sentence and the letters all say it is being checked", async ({ page }) => {
+    // the lookup waits its full 15 seconds (e2e/scripts/silent-register.mjs)
+    test.slow();
+    // another person and number on each try: a request waits for a maintainer once
+    const n = String(Date.now()).slice(-9);
+    const email = `anna-${n}@example.invalid`;
+    await fakeGateway(page, "Anna Petrova Ivanova", `PNOBG-${n}`);
+    await open(page, "/za-yuristi/vhod?e=expired");
+    await hooks.main(page).getByRole("button", { name: "Влезте с КЕП" }).click();
+    const h1 = page.locator("main h1");
+    await expect(h1).toHaveText("Остава да попълните данните си");
+    const form = page.locator('main form:has([name="number"])');
+    await form.locator('[name="name"]').fill("Анна Петрова Иванова");
+    await form.locator('[name="route"]').selectOption("advocate");
+    await form.locator('[name="number"]').fill(`1${n}`);
+    await form.locator('[name="email"]').fill(email);
+    await form.locator('[name="consent"]').check({ force: true });
+    await form.getByRole("button", { name: "Изпратете данните" }).click();
+
+    const done = page.locator('main [role="status"]').filter({ hasText: "KN-" });
+    await expect(done).toBeVisible({ timeout: 40_000 });
+    await expect(done).toContainText("Подписът е приет. Автоматичната справка не потвърди вписването ви");
+    await expect(done).toContainText("Изпратихме ви имейл.");
+    await expect(h1).toHaveText("Проверяваме вписването ви");
+    // the КЕП is used up and the page drawn again by now: the heading stays
+    await page.waitForTimeout(1_500);
+    await expect(h1).toHaveText("Проверяваме вписването ви");
+    await expect(page.getByText("Времето изтече")).toHaveCount(0);
+
+    // one letter to the team and one to the typed address
+    const ref = /KN-[A-Z0-9]{6}/.exec((await done.textContent())!)![0];
+    const sent = letters(ref);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]!.text).toContain("регистърът не отговори");
+    expect(sent[1]!.to).toEqual([email]);
+    expect(sent[1]!.subject).toBe(`Получихме заявката ви (${ref})`);
+  });
 });
 
 test("lawyers/account-reader: without the forum a reader is offered no profile, only the lawyers' way in", async ({ page }) => {

@@ -231,7 +231,7 @@ A lawyer gives a register and the number it lists them under:
   | the lawyer | they ask for the day's list of answers | „Отговорите ви от <дата> г.“ |
 
   Only to an address typed in this flow. It is in the team's letter and, sealed, in its approval link;
-  the site's store never has it. The page says „Изпратихме ви писмо“ only when SES took it. If the
+  the site's store never has it. The page says „Изпратихме ви имейл“ only when SES took it. If the
   team's letter can't be sent, nothing was asked and the lawyer is told so; if only the lawyer's
   can't, the request stands and the page says to keep the number.
 - **No CI check counts.** `by: register` (a typed name and number that CI found in the register)
