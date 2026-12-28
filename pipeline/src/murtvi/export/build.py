@@ -1166,14 +1166,20 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
     return out
 
 
+def _facts(name: str) -> Any:
+    """A file of facts read in ДВ, ``data/bulk/<name>``. A batch runs on a work copy of data/
+    (scale.yml, „Work copy of data/“): one without the file is an error, never „no facts“."""
+    p = config.data_dir() / "bulk" / name
+    if not p.exists():
+        raise FileNotFoundError(f"{p}: the work copy of data/ lacks it (scale.yml copies it)")
+    return yaml.safe_load(p.read_text(encoding="utf-8"))
+
+
 @cache
 def _moved_commencements() -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/moved-commencements.yaml``: laws whose own commencement clause a later law
     moved before the day came (ЗТР: 1.10.2006, then 1.7.2007, then 1.1.2008), by idMat."""
-    p = config.data_dir() / "bulk" / "moved-commencements.yaml"
-    if not p.exists():
-        return {}
-    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    raw = _facts("moved-commencements.yaml") or {}
     return {int(k): list(v["moves"]) for k, v in raw.items()}
 
 
@@ -1873,10 +1879,7 @@ def voided_before(
 def _text_readings() -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/text-readings.yaml``: slips of ДВ's own texts that change automatic acts, by
     idMat, in the form of a recipe's ``overrides`` (:func:`_override`)."""
-    p = config.data_dir() / "bulk" / "text-readings.yaml"
-    if not p.exists():
-        return {}
-    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    raw = _facts("text-readings.yaml") or {}
     return {int(k): list(v["overrides"]) for k, v in raw.items()}
 
 
@@ -4283,8 +4286,7 @@ def kernel_span(r: Reference) -> sem.Span:
 def _recorded_repeals() -> list[dict[str, Any]]:
     """``data/bulk/repealed-acts.yaml``: acts repealed whole by a provision no act of the
     corpus holds."""
-    p = config.data_dir() / "bulk" / "repealed-acts.yaml"
-    return (yaml.safe_load(p.read_text(encoding="utf-8")) or []) if p.exists() else []
+    return _facts("repealed-acts.yaml") or []
 
 
 @dataclass

@@ -1658,7 +1658,7 @@ class ActState:
                     h = needle[:1] + h[1:]
                 if (
                     h.find(want) == -1
-                    and _capitals(h.upper())
+                    and sum(x.isupper() for x in h) > sum(x.islower() for x in h)
                     and h.lower().find(want.lower()) != -1
                 ):
                     # "ВНОС НА ВЕЩЕСТВА и ПРЕПАРАТИ" after "запетаята … се заменя със съюза
@@ -2086,12 +2086,18 @@ class ActState:
         if op.note and "decimal point" in op.note.split("; ") and len(hits) > 1:
             # words of a point „2.5.“ read in its т. 2: only where т. 2 has them once
             raise StepError(f"„{needle}“ found {len(hits)}× in the point")
-        if (
-            not hits
-            and not op.heading
-            and op.targets
+        whole_annex = (
+            not op.heading
+            and bool(op.targets)
             and all(len(t) == 1 and t[0].t == "annex" for t in op.targets)
-        ):
+        )
+        if hits and whole_annex and op.everywhere:
+            # "В приложение № 5 навсякъде думите „ал. 4“ се заменят с „ал. 6“" (ДВ бр. 100/2013
+            # on ЗКПО): in the annex and in its title "Приложение № 5 към чл. 200а, ал. 4, …"
+            titled = replace(op, heading=True)
+            if self._occurrences(scope, needle, titled):
+                self._words_once(titled, change, step)
+        if not hits and whole_annex:
             # "В приложение № 10 думите „чл. 115“ се заменят с „чл. 72, ал. 4“" (ДВ бр.
             # 86/2018, § 128 on ЗОП): the words are in what the annex is attached to, its
             # title "Приложение № 10 към чл. 115"
@@ -4947,18 +4953,26 @@ def apply_group(state: ActState, ops: Iterable[tuple[AmendOp, Change]]) -> list[
                 state._assume(zoned)
     steps: list[Step] = []
     waiting: list[tuple[AmendOp, Change]] = []
+
+    def run(op: AmendOp, ch: Change) -> Step:
+        if _absent_form(state, op, ch, ops, steps):
+            step = Step(op=op, source=ch.source, ok=True)
+            step.warnings.append(f"the form „{op.old}“ does not occur: nothing to change")
+            return step
+        return state.apply(op, ch)
+
     for op, ch in ops:
         if _blocked(state, op) or any(needs(op, w) for w, _ in waiting):
             waiting.append((op, ch))
             continue
-        steps.append(state.apply(op, ch))
+        steps.append(run(op, ch))
     progress = True
     while waiting and progress:
         progress = False
         for i, (op, ch) in enumerate(waiting):
             earlier = any(needs(op, w) for w, _ in waiting[:i])
             if not earlier and not _blocked(state, op):
-                steps.append(state.apply(op, ch))
+                steps.append(run(op, ch))
                 del waiting[i]
                 progress = True
                 break
@@ -4981,14 +4995,64 @@ def apply_group(state: ActState, ops: Iterable[tuple[AmendOp, Change]]) -> list[
                         for w, _ in waiting[:i]
                     )
                 ):
-                    steps.append(state.apply(op, ch))
+                    steps.append(run(op, ch))
                     del waiting[i]
                     progress = True
                     break
             else:
                 progress = _cascade_aside(state, waiting, steps, needs)
-    steps += [state.apply(op, ch) for op, ch in waiting]
+    steps += [run(op, ch) for op, ch in waiting]
     return steps + _missed_steps(state, ops, steps)
+
+
+def _word_run(text: str) -> str:
+    """The words of a text, lowercased, each between spaces."""
+    return " ".join(["", *re.findall(r"\w+", text.lower()), ""])
+
+
+def _absent_form(
+    state: ActState,
+    op: AmendOp,
+    change: Change,
+    ops: list[tuple[AmendOp, Change]],
+    steps: list[Step],
+) -> bool:
+    """ "думите „препарат“, „препарата“, „препарати“ и „препаратите“ се заменят съответно със …"
+    (ДВ бр. 63/2010, § 45, ЗЗВВХВС), "думите „заместник-председателя, ръководещ …“ и
+    „заместник-председателят, ръководещ …“" (ДВ бр. 39/2005, § 135, ЗППЦК): the forms one word
+    may have. A form the units do not have, while they have (or had) another of the same list,
+    is nothing to change, not an instruction that failed."""
+    if op.kind != "replace-words" or not op.old or not op.targets:
+        return False
+    old = _word_run(op.old)
+
+    def sibling(o: AmendOp) -> bool:
+        if o is op or o.kind != op.kind or not o.old or o.raw != op.raw:
+            return False
+        if o.targets != op.targets or (o.heading, o.everywhere) != (op.heading, op.everywhere):
+            return False
+        a, b = old.split(), _word_run(o.old).split()
+        # one phrase in two forms: the same words, one of them with another ending
+        if len(a) != len(b):
+            return False
+        off = [(x, y) for x, y in zip(a, b, strict=True) if x != y]
+        return bool(off) and all(
+            x[: (k := max(4, min(len(x), len(y)) - 2))] == y[:k] for x, y in off
+        )
+
+    others = [o for o, _ in ops if sibling(o)]
+    if not others:
+        return False
+    try:
+        nodes = state._scope(state._zoned(op, change), change)
+    except StepError:
+        return False
+    text = _word_run(" ".join(x for n in nodes for x in (n.heading, n.text) if x))
+    if old in text:
+        return False
+    return any(st.ok and st.touched and any(st.op is o for o in others) for st in steps) or any(
+        _word_run(o.old or "") in text for o in others
+    )
 
 
 def _missed_steps(

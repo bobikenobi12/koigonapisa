@@ -136,6 +136,13 @@ def dated_title(name: str) -> bool:
     return name.startswith(("Закон", "Кодекс")) and _DATE_IN_NAME.search(name) is not None
 
 
+def reread_title(name: str) -> bool:
+    """A title the crawl of the index cut and today's reading has whole: one with a date in
+    words (:func:`dated_title`), or „Закона за някои права на лицата, които са били президенти
+    на Република България“, whose verb ended it."""
+    return dated_title(name) or (name.startswith("Закон") and ", които са били " in name)
+
+
 #: a sentence, not a title: „Този закон отменя Закона за хазарта (…)“, „Законът влиза в сила …“
 _VERB_IN_NAME = re.compile(
     r"(?<![\w-])(?:се|е|са|отменя|отменят|влиза|влизат|изменя|допълва|прилага|прилагат|"

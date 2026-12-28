@@ -2472,6 +2472,55 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         )
     ):
         text, payload = f"{text[:-1]} {payload[0].strip()}", []
+    # "В чл. 33, т. 4 след думата „бежанец“ се поставя запетая и се добавя:" and „хуманитарен
+    # статут“ on the line below (ДВ бр. 54/2002, § 11, ЗЗО), "В ал. 1 в началото се добавя:"
+    # (ДВ бр. 61/2002, § 74, ЗППЦК чл. 155), "В ал. 8 накрая се добавя:" (ДВ бр. 45/1995, § 26,
+    # ЗСПЗЗ), "В ал. 7 се добавя ново второ изречение:": the words as if on the same line. Not
+    # in an annex, where such a line is a row of its table or a field of its form
+    if (
+        payload
+        and len(payload) == 1
+        and not (ctx.path and ctx.path[0].t == "annex")
+        and "приложени" not in text.lower()
+        and (below := regex.match(r"^\s*(„[^„“]+“)", payload[0])) is not None
+    ):
+        if regex.search(
+            r"(?:\bнакрая|\bв\s+началото|(?:думите|думата)\s+„[^„“]+“\s+се\s+поставя\s+запетая\s+и)"
+            r"\s+се\s+добавя:$",
+            text,
+        ):
+            text, payload = f"{text[:-1]} {below[1]}", []
+        elif (
+            ns := regex.search(
+                r"\bсе\s+добавя\s+ново\s+(първо|второ|трето|четвърто|пето)\s+изречение\s*:$", text
+            )
+        ) is not None:
+            text, payload = f"{text[: ns.start()]}се създава изречение {ns[1]}: {below[1]}", []
+    # "Досегашното приложение № 5 към чл. 200а, ал. 6, т. 1, буква „а“ става приложение № 5 към
+    # чл. 195, … и в наименованието думите „…“ се заменят с „…“" (ДВ бр. 105/2014, § 39, т. 20
+    # and 21, ЗКПО): the annex keeps its number; what it is attached to changes, in its title
+    # and in the words under it that repeat the title
+    if (
+        moved := regex.match(
+            r"^Досегашното\s+приложение\s+№\s*(\d+[а-я]?)\s+към\s.+?\s+става\s+приложение\s+№\s*\1\s+"
+            r"към\s.+?\s+и\s+в\s+наименованието\s+(думите\s+„.+“\s+се\s+заменят\s+с\s+„.+)$",
+            text,
+        )
+    ) is not None:
+        text = f"В приложение № {moved[1]} навсякъде {moved[2]}"
+    # "В т. 3 думите по думите „чл. 234 и 235“ се заменят …" (ДВ бр. 86/2018, § 112, ЗОП чл. 236)
+    text = regex.sub(r"\b(думите)\s+по\s+думите\s+(?=„)", r"\1 ", text)
+    # "В чл. 293 се добавя т. 7:" (ДВ бр. 14/2017, § 132, ППЗИНЗС): "се създава"
+    if payload and "приложени" not in text.lower():
+        text = regex.sub(r"\bсе\s+добавя(?=\s+(?:т|ал)\.\s*\d+[а-я]?:$)", "се създава", text)
+    # "…, а думите „Сигурност - военна полиция и военно контраразузнаване“ („Сигурност - ВП и
+    # ВКР“)“ се заменят с „Военна полиция“." (ДВ бр. 44/2008, § 2, ППЗЗКИ чл. 119): a name in
+    # its quotes, its short form after it, and one closing quote of the words' own pair
+    text = regex.sub(
+        r"\bдумите\s+(„[^„“]+“\s+\(„[^„“]+“\))“\s+се\s+заменят\s+с\s+(„[^„“]+“)",
+        r"думите „\1“ се заменят с „\2“",
+        text,
+    )
     # "Алинея 1 на чл. 18 се изменя, както следва:" (ДВ бр. 27/1991, ЗУКТС): "се изменя така:"
     text = regex.sub(r"\bсе\s+изменя(т?),?\s+както\s+следва\s*:", r"се изменя\1 така:", text)
     # "дд) точка14 се отменя;" (ДВ бр. 67/2003, § 121, ЗКФН чл. 17, ал. 1): the word and the

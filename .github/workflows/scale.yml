@@ -749,6 +749,9 @@ jobs:
           mkdir -p "$W/data" data/raw
           ln -s "$GITHUB_WORKSPACE/data/raw" "$W/data/raw"
           for d in registry manifests seeds dvpdf demo; do [ -d "data/$d" ] && cp -r "data/$d" "$W/data/"; done
+          # the facts read in ДВ that the rebuild itself asks for (export.build._facts)
+          mkdir -p "$W/data/bulk"
+          cp data/bulk/{moved-commencements,text-readings,repealed-acts}.yaml "$W/data/bulk/"
           du -sh data/raw
       - name: The bulk index and its fetched bytes
         if: needs.params.outputs.job == 'batch'

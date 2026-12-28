@@ -114,7 +114,8 @@ def remention(
 ) -> None:
     """Read every material's mentions again from the stored bytes (no fetching) and add the
     ones of a law's title with a date in words („Закона за мерките и действията по време на
-    извънредното положение, обявено с решение на Народното събрание от 13 март 2020 г., …“),
+    извънредното положение, обявено с решение на Народното събрание от 13 март 2020 г., …“) or
+    a relative clause („…, които са били президенти на Република България“),
     which the crawl's reading cut: they reach the census without a new crawl. Only those: the
     rest of today's reading waits for the next crawl, as the index is that crawl's. Rewrites
     ``index`` in place; a material not stored keeps its own."""
@@ -138,7 +139,7 @@ def remention(
                 dated = [
                     asdict(m)
                     for m in scan_mod.mentions(lines)
-                    if scan_mod.dated_title(m.name) and (m.key, m.line) not in seen
+                    if scan_mod.reread_title(m.name) and (m.key, m.line) not in seen
                 ]
                 if dated:
                     changed += 1

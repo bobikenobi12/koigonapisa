@@ -2,12 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Classes found by reading 40 automatic acts by eye against ДВ (28.12.2026)."""
 
+import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.amend.instructions import ops_for_act, split_instructions
+from murtvi.config import repo_root
 from murtvi.export.build import DvIssue, Source, consolidate_sources
 from murtvi.legal.paths import parse_slug, path_slug
 from murtvi.parse.amending import _Ctx, classify_text
@@ -569,3 +572,100 @@ def test_the_instruction_is_kept_as_printed() -> None:
     )
     ops, _ = classify_text(text, _Ctx(), unit="§ 1")
     assert [(o.raw, o.everywhere) for o in ops] == [(text, True)]
+
+
+def test_a_form_of_the_word_the_units_lack_is_no_failure() -> None:
+    # ДВ бр. 39/2005, § 135 (ЗППЦК), бр. 63/2010, § 45 (ЗЗВВХВС)
+    st, steps = _steps(
+        ["Чл. 1. С разрешение на председателя.", "Чл. 2. По искане на председателя."],
+        "В чл. 1 и чл. 2 думите „председателят“ и „председателя“ се заменят съответно с "
+        "„директорът“ и „директора“.",
+    )
+    assert all(s.ok for s in steps)
+    assert st.nodes["chl-1"].consolidation == "derived"
+    assert "директора" in st.nodes["chl-2"].text
+    _, steps = _steps(
+        ["Чл. 1. С разрешение на комисията."],
+        "В чл. 1 думите „председателят“ и „председателя“ се заменят съответно с "
+        "„директорът“ и „директора“.",
+    )
+    assert not any(s.ok for s in steps)  # neither form: the instruction failed
+
+
+def _one(text: str, below: str | None = None) -> list[tuple[str, str | None, str | None]]:
+    ops, _ = classify_text(text, _Ctx(), unit="§ 1", payload=[below] if below else None)
+    return [(o.kind, o.old, o.new) for o in ops]
+
+
+def test_words_added_from_the_line_below() -> None:
+    # ДВ бр. 54/2002, § 11 (ЗЗО), бр. 61/2002, § 74 (ЗППЦК), бр. 45/1995, § 26 (ЗСПЗЗ)
+    assert _one(
+        "В чл. 33, т. 4 след думата „бежанец“ се поставя запетая и се добавя:",
+        "„хуманитарен статут“.",
+    ) == [("insert-words", None, "хуманитарен статут")]
+    assert _one("В чл. 5, ал. 1 в началото се добавя:", "„Извън случая по чл. 1“.") == [
+        ("prepend-words", None, "Извън случая по чл. 1")
+    ]
+    assert _one("В чл. 7, ал. 8 накрая се добавя:", "„Исковете са без такса.“") == [
+        ("append-words", None, "Исковете са без такса.")
+    ]
+    ops, _ = classify_text(
+        "В чл. 7, ал. 7 се добавя ново второ изречение:", _Ctx(), unit="§ 1",
+        payload=["„Важи и за тях.“ Изречение второ става изречение трето."],
+    )  # fmt: skip
+    assert [(o.kind, o.note) for o in ops] == [("insert", "изречение второ")]
+
+
+def test_slips_of_the_instruction_itself() -> None:
+    # ДВ бр. 86/2018, § 112 (ЗОП чл. 236), бр. 44/2008, § 2 (ППЗЗКИ чл. 119)
+    assert _one("В чл. 236, т. 3 думите по думите „чл. 4 и 5“ се заменят с „чл. 5“.") == [
+        ("replace-words", "чл. 4 и 5", "чл. 5")
+    ]
+    assert _one(
+        "В чл. 119 думите „Сигурност - военна полиция“ („Сигурност - ВП“)“ се заменят с "
+        "„Военна полиция“."
+    ) == [("replace-words", "„Сигурност - военна полиция“ („Сигурност - ВП“)", "„Военна полиция“")]
+
+
+def test_a_title_with_a_relative_clause_is_read_again() -> None:
+    from murtvi.bulk.scan import reread_title
+
+    assert reread_title("Закона за някои права на лицата, които са били президенти на България")
+    assert not reread_title("Закона за собствеността и Правилника за вписванията")
+
+
+def test_a_data_directory_without_the_facts_is_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # batch 52276556174 moved no date and lost НК чл. 225, ал. 3: its work copy of data/ had
+    # none of the files, and the rebuild took that for „no facts“
+    from murtvi.export import build
+
+    monkeypatch.setenv("MURTVI_DATA", str(tmp_path))
+    with pytest.raises(FileNotFoundError):
+        build._facts("moved-commencements.yaml")
+    workflow = (repo_root() / ".github" / "workflows" / "scale.yml").read_text("utf-8")
+    copied = re.search(r"cp data/bulk/\{([\w,-]+)\}\.yaml", workflow)
+    source = Path(build.__file__).read_text("utf-8")
+    assert copied is not None
+    assert set(copied[1].split(",")) == set(re.findall(r'_facts\("([\w-]+)\.yaml"\)', source))
+
+
+def test_an_annex_attached_to_another_article() -> None:
+    # ДВ бр. 100/2013 and бр. 105/2014, § 39, т. 20 (ЗКПО, приложение № 5)
+    lines = [
+        "Чл. 1. Нещо.",
+        "Приложение № 5 към чл. 200а, ал. 4, т. 1, буква „а“",
+        "Списък на лицата по чл. 200а, ал. 4, т. 1, буква „а“",
+    ]
+    got = _amended(lines, "В приложение № 5 навсякъде думите „ал. 4“ се заменят с „ал. 6“.")
+    assert "чл. 200а, ал. 6, т. 1" in (got["pril-5"][0] or "")
+    assert "чл. 200а, ал. 6, т. 1" in got["pril-5"][1]
+    got = _amended(
+        lines,
+        "Досегашното приложение № 5 към чл. 200а, ал. 4, т. 1, буква „а“ става приложение № 5 към "
+        "чл. 195, ал. 12, т. 1, буква „а“ и в наименованието думите „чл. 200а, ал. 4, т. 1, буква "
+        "„а“ се заменят с „чл. 195, ал. 12, т. 1, буква „а“.",
+    )
+    assert got["pril-5"][0] == "към чл. 195, ал. 12, т. 1, буква „а“"
+    assert got["pril-5"][1].endswith("по чл. 195, ал. 12, т. 1, буква „а“")
