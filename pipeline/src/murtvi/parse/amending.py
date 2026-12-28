@@ -2306,7 +2306,9 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         and ctx.path[0].t == "annex"
         and (
             rom := regex.match(
-                r"^(?P<in>В\s+)?(?P<w>т\.|[Тт]очка|[Рр]аздел)\s*(?P<n>[IVXІХ]+)(?!\w)(?P<rest>.*)$",
+                # "В Стандартните указания за отказ т. III се изменя така:" (ДВ бр. 20/2022, § 37,
+                # ЗЗП, приложение № 7): the heading its points stand under, in front
+                r"^(?:В\s+[А-Я][^„\d:,]{5,60}?\s+(?=т\.)|(?P<in>В\s+))?(?P<w>т\.|[Тт]очка|[Рр]аздел)\s*(?P<n>[IVXІХ]+)(?!\w)(?P<rest>.*)$",
                 text,
                 flags=regex.DOTALL,
             )
