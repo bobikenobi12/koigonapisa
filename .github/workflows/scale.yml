@@ -63,7 +63,7 @@ on:
         description: What to run
         required: true
         type: choice
-        options: [certify, export, batch, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep]
+        options: [certify, export, batch, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep, pages]
       acts:
         description: "export: act slugs, space-separated, in corpus order"
         required: false
@@ -260,6 +260,49 @@ jobs:
           name: precision-sample
           path: scalework/sample
           retention-days: 30
+
+  # The printed pages of ДВ issues, for reading a text against the page (docs/SCALE.md, „Sample
+  # read by eye“): show = idFileAtt …; the artifact pages-<k> has <idFileAtt>/p-NNN.jpg and the
+  # OCR of each page, to find a § by its words. Nothing is published.
+  pages:
+    needs: params
+    if: needs.params.outputs.job == 'pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3]
+    steps:
+      - name: Pages
+        env:
+          SHOW: ${{ needs.params.outputs.show }}
+          K: ${{ matrix.k }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-bul > /dev/null
+          mkdir -p "$W/pages"
+          read -ra ids <<< "$SHOW"
+          n=0
+          for id in "${ids[@]}"; do
+            [[ "$id" =~ ^[0-9]+$ ]] || { echo "not an idFileAtt: $id"; exit 1; }
+            if [ $((n++ % 4)) -ne "$K" ]; then continue; fi
+            d="$W/pages/$id"
+            mkdir -p "$d"
+            curl -fsS --retry 4 --retry-all-errors -A "polite-fetch/1.0" -o "$W/i.pdf" \
+              "https://dv.parliament.bg/DVWeb/fileUploadShowing.jsp?idFileAtt=$id&allowCache=true&openDirectly=false"
+            pdftoppm -r 130 -gray -jpeg -jpegopt quality=60 "$W/i.pdf" "$d/p"
+            find "$d" -name '*.jpg' -print0 \
+              | OMP_THREAD_LIMIT=1 xargs -0 -P 4 -I{} sh -c 'tesseract "$1" "${1%.jpg}" -l bul 2>/dev/null' _ {}
+            rm "$W/i.pdf"
+            echo "$id: $(find "$d" -name '*.jpg' | wc -l) pages"
+            sleep 5
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-${{ matrix.k }}
+          path: scalework/pages
+          retention-days: 14
 
   diagnose:
     needs: params
