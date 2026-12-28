@@ -91,7 +91,7 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown, title, a
           {title && at === day ? title : at === asOf ? t("today", { day: formatDate(at, "bg") }) : t("on", { day: formatDate(at, "bg") })}
           {last ? <span className="block font-sans text-small font-normal tracking-normal text-ink-2">{t("last", { issue: last.label, count: last.changed })}</span> : null}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {prev ? <IconLink icon="left" label={t("prev")} framed href={href(prev)} scroll={false} onClick={(e) => { e.preventDefault(); setPlaying(false); go(prev); }} /> : <IconLink icon="left" label={t("prev")} framed href="" disabled />}
           <IconButton icon={playing ? "pause" : "play"} label={playing ? t("pause") : t("play")} framed onClick={() => { if (!playing && !next) go(days[0]!); setPlaying(!playing); }} />
           {next ? <IconLink icon="right" label={t("next")} framed href={href(next)} scroll={false} onClick={(e) => { e.preventDefault(); setPlaying(false); go(next); }} /> : <IconLink icon="right" label={t("next")} framed href="" disabled />}
