@@ -89,7 +89,8 @@ GitHub holds the pull request's own checks on that commit until someone with wri
 **What does not move them.** The parts `pictures-*` build the site on data of their own: `e2e/baseline/data`
 names one certified export and keeps the lawyers' answers, corrections and committees of the same day
 (`e2e/scripts/pictures-data.sh`). A new export changes nothing there. The clock always starts on 28.12.2026 at 10:00
-(`e2e/scripts/clock.ts`). The other parts of the suite read the current export and today's date.
+(`e2e/scripts/clock.ts`). Messages that come or go after some seconds stand still (`look` in
+`visual.spec.ts`). The other parts of the suite read the current export and today's date.
 
 When the site can no longer read that old export, or shows something it does not have, move the pictures to
 today's data; most of them change, so do it alone, without a change of the pages in the same pull request:
