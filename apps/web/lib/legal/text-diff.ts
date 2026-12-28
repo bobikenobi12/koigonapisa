@@ -10,7 +10,7 @@
  */
 
 import { wordDiff, type DiffOp, type DiffRun } from "./diff";
-import { columnNames, isFullRow, textBlocks, type LawTable, type TextBlock } from "./text-table";
+import { columnNames, fullRows, textBlocks, type LawTable, type TextBlock } from "./text-table";
 
 export type DiffBlock = { runs: DiffRun[] } | { rows: DiffRun[][][]; /** So many first rows name the columns. */ head: number; /** The rows merged over the whole width. */ full?: number[] };
 
@@ -40,8 +40,8 @@ function align(a: readonly string[], b: readonly string[]): [number | undefined,
   return out;
 }
 
-const fullOf = (t: LawTable) => {
-  const full = t.rows.flatMap((_, i) => (isFullRow(t, i) ? [i] : []));
+const fullOf = (t: LawTable, text: string) => {
+  const full = fullRows(t, text);
   return full.length ? { full } : {};
 };
 
@@ -56,7 +56,8 @@ function tableDiff(before: string, a: LawTable, after: string, b: LawTable): Dif
   const cols: [number | undefined, number | undefined][] = [[0, 0], ...align(names(a, before), names(b, after)).map(later(1))];
   const first = (t: string[][]) => t.map((r) => r[0]!);
   const rows: [number | undefined, number | undefined][] = [...Array.from({ length: head }, (_, i): [number, number] => [i, i]), ...align(first(was.slice(head)), first(is.slice(head))).map(later(head))];
-  const whole = rows.flatMap(([i, j], k) => ((i === undefined || isFullRow(a, i)) && (j === undefined || isFullRow(b, j)) ? [k] : []));
+  const [wasFull, isFull] = [fullRows(a, before), fullRows(b, after)];
+  const whole = rows.flatMap(([i, j], k) => ((i === undefined || wasFull.includes(i)) && (j === undefined || isFull.includes(j)) ? [k] : []));
   return {
     head,
     ...(whole.length ? { full: whole } : {}),
@@ -75,7 +76,7 @@ export function textDiff(before: string, after: string): DiffBlock[] {
   const b = textBlocks(after);
   if (![...a, ...b].some((x) => x.kind === "table")) return [{ runs: wordDiff(before, after) }];
   const alone = (text: string, x: TextBlock, op: DiffOp): DiffBlock =>
-    x.kind === "prose" ? { runs: run(op, text.slice(x.start, x.end)) } : { head: x.head, ...fullOf(x), rows: x.rows.map((r) => r.map((c) => run(op, text.slice(c.start, c.end)))) };
+    x.kind === "prose" ? { runs: run(op, text.slice(x.start, x.end)) } : { head: x.head, ...fullOf(x, text), rows: x.rows.map((r) => r.map((c) => run(op, text.slice(c.start, c.end)))) };
   const out: DiffBlock[] = [];
   let i = 0;
   let j = 0;

@@ -84,7 +84,7 @@ export function CompareVersions({ act, slug, options, self }: { act: string; slu
           <div data-testid="compare-answer" className="grid gap-4">
             {shown.answer.changed.length ? (
               shown.answer.changed.map((c) => (
-                <div key={c.slug}>
+                <div key={c.slug} className="k-room">
                   {c.label === self ? null : <p className="text-small font-semibold">{part(c.label)}</p>}
                   <WordDiff blocks={c.blocks ?? [{ runs: c.runs ?? [] }]} label={c.label} small className="max-w-[46em] [overflow-wrap:anywhere]" />
                 </div>

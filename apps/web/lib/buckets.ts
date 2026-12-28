@@ -32,14 +32,14 @@ export function actHeadline(s: ActSummary): { defects: number; signals: number; 
   return { defects: f.proven + f.probable, signals: s.coverage?.signalRanges ?? f.signal, deliberate: s.coverage?.deliberate ?? 0 };
 }
 
-/** The corpus headline, from the index totals (each range once once the export says so). */
-export function indexHeadline(index: Index): { defects: number; signals: number; deliberate: number } {
-  return totalsHeadline(index.totals);
-}
-
-/** The same headline over any totals (the automatic acts' line on /pokritie). */
-export function totalsHeadline(t: Index["totals"]): { defects: number; signals: number; deliberate: number } {
-  return { defects: t.proven + t.probable, signals: t.signalRanges ?? t.signal, deliberate: t.deliberate ?? 0 };
+/**
+ * How many problems there are: the one place every page, card and text file takes the figure from.
+ * `signals` counts a range once („чл. 5–12“ is one problem); `totals.signal` counts each of its members,
+ * so it is larger, and it is what the lists of the API are long.
+ */
+export function indexHeadline(index: Pick<Index, "totals">): { confirmed: number; probable: number; defects: number; signals: number; deliberate: number } {
+  const t = index.totals;
+  return { confirmed: t.proven, probable: t.probable, defects: t.proven + t.probable, signals: t.signalRanges ?? t.signal, deliberate: t.deliberate ?? 0 };
 }
 
 /** True for every kind: „работила“ says nothing about why, so it fits a renumbered and a doubled number too. */

@@ -98,14 +98,16 @@ const STRIKE_MAX = 220;
 export function Strike({ text, label }: { text: string; /** The provision, for the name of a table in the text. */ label?: string }) {
   const t = useTranslations("ui.law");
   const blocks = textBlocks(text);
-  // each cell is struck by its own length, so that a long table is not a page of grey
-  if (blocks.some((b) => b.kind === "table"))
+  // one look for the whole text, by the words outside its tables: a long table alone is still struck, cell by cell
+  if (blocks.some((b) => b.kind === "table")) {
+    const long = blocks.reduce((n, b) => n + (b.kind === "prose" ? b.end - b.start : 0), 0) > STRIKE_MAX;
     return (
       <>
         <span className="sr-only">{t("struck")} </span>
-        <LawText text={text} label={label} draw={(a, b) => (a < b ? <s className={cx("k-strike", b - a > STRIKE_MAX && "k-strike--long")}>{text.slice(a, b)}</s> : null)} />
+        <LawText text={text} label={label} draw={(a, b) => (a < b ? <s className={cx("k-strike", long && "k-strike--long")}>{text.slice(a, b)}</s> : null)} />
       </>
     );
+  }
   return (
     <s className={cx("k-strike", text.length > STRIKE_MAX && "k-strike--long")}>
       <span className="sr-only">{t("struck")} </span>

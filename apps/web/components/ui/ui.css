@@ -294,32 +294,37 @@ th:not([aria-sort]) .k-sort:is(:hover, :focus-visible) .k-i { opacity: 0.6; }
 /* ── The text of a provision ── */
 .k-law { font-family: var(--font-serif); font-size: var(--text-law); line-height: 1.6; overflow-wrap: break-word; }
 .k-law--sm { font-size: var(--text-law-sm); line-height: 1.58; }
-/* a table inside the law's text (law-text.tsx, lib/reader-html.ts). Four columns and more keep a width at which
-   they can be read; a narrower place scrolls the table in its own box and says so above it */
+/* a table inside the law's text (law-text.tsx, lib/reader-html.ts). Four columns and more keep the width at which
+   their words read well (--k-lawt-w, tableWidth); a `k-room` around the text gives them its whole width for it, and
+   a narrower place scrolls the table in its own box and says so above it */
+@property --k-lawt-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.k-room, .k-prov__text { container-type: inline-size; }
+:is(.k-room, .k-prov__text) .k-lawt { width: max(100%, min(var(--k-lawt-w), 100cqi - var(--k-lawt-in, 0px))); }
+.k-lawt[data-cols="6"] { font-size: var(--text-law-sm); }
 .k-lawt { container-type: inline-size; margin-block: 0.625rem 0.875rem; white-space: normal; overflow-wrap: break-word; }
 /* relative: words for a screen reader inside must not widen the page */
 .k-lawt__box { position: relative; overflow-x: auto; overscroll-behavior-x: contain; }
-.k-lawt .k-table { font: inherit; line-height: 1.4; }
+.k-lawt .k-table { min-width: var(--k-lawt-w); font: inherit; line-height: 1.4; font-feature-settings: "tnum", "lnum", "locl"; }
 .k-lawt .k-table th { font-size: inherit; font-weight: 400; color: inherit; }
-.k-lawt .k-table thead th { padding-block: 0.375rem; font-weight: 640; }
-.k-lawt .k-table :is(td, tbody th) { padding-block: 0.4375rem; }
+.k-lawt .k-table thead :is(th, td) { padding-block: 0.375rem; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.k-lawt .k-table thead th { font-weight: 640; line-height: 1.25; }
+.k-lawt .k-table tbody :is(td, th) { padding-block: 0.4375rem; }
 .k-lawt .k-table tbody tr:hover > * { background: none; }
+/* two columns: the second begins at one place in every table of a text */
+.k-lawt:not([data-cols]) .k-table :is(th, td):first-child:nth-last-child(2) { width: 40%; }
 /* figures must be read through the line */
 .k-lawt .k-strike { text-decoration-thickness: 1px; }
-.k-lawt__hint { display: none; margin-bottom: 0.25rem; font: 400 var(--text-small) / 1.4 var(--font-sans); color: var(--ink-2); user-select: none; }
-.k-lawt[data-cols="4"] .k-table { min-width: 30rem; }
-.k-lawt[data-cols="5"] .k-table { min-width: 36rem; }
-.k-lawt[data-cols="6"] .k-table { min-width: 46rem; }
-@container (max-width: 29.99rem) { .k-lawt[data-cols="4"] .k-lawt__hint { display: block; } }
-@container (max-width: 35.99rem) { .k-lawt[data-cols="5"] .k-lawt__hint { display: block; } }
-@container (max-width: 45.99rem) { .k-lawt[data-cols="6"] .k-lawt__hint { display: block; } }
+/* until table-hint.tsx has measured: shown when the box is narrower than the words need */
+.k-lawt__hint { overflow: hidden; max-height: clamp(0px, (var(--k-lawt-w) - 100cqi) * 999, 3em); margin-bottom: clamp(0px, (var(--k-lawt-w) - 100cqi) * 999, 0.25rem); font: 400 var(--text-small) / 1.4 var(--font-sans); color: var(--ink-2); user-select: none; }
+/* on a phone so many columns scroll in any case: wider, so that a long name out of sight does not make the names tall */
+@container (max-width: 30rem) { .k-lawt[data-cols="6"] .k-table { min-width: calc(var(--k-lawt-w) * 1.35); } }
+.k-lawt[data-over="true"] .k-lawt__hint { max-height: none; margin-bottom: 0.25rem; }
+.k-lawt[data-over="false"] .k-lawt__hint { max-height: 0; margin-bottom: 0; }
 /* the rows' names stay in sight, on one line where there is room for all of it; on a sheet, of the sheet's colour */
 .k-lawt[data-cols] .k-table :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--k-lawt-on, var(--paper)); }
 @container (max-width: 35.99rem) { .k-lawt[data-cols] .k-table :is(th, td):first-child { max-width: 9rem; } }
-.k-lawt[data-cols] .k-table :is(th, td):first-child { min-width: 7rem; }
-@container (min-width: 36rem) { .k-lawt[data-cols] .k-table :is(th, td):first-child { min-width: 9.5rem; } }
 /* under a first column named over both rows of names, the second row begins with another column */
-.k-lawt[data-cols] .k-table thead tr:has(> :first-child[rowspan]) + tr > :first-child { position: static; min-width: 0; max-width: none; }
+.k-lawt[data-cols] .k-table thead tr:has(> :first-child[rowspan]) + tr > :first-child { position: static; max-width: none; }
 .k-lawt .k-table thead [colspan] { border-bottom-width: 1px; }
 /* a row merged over the whole width names those under it */
 .k-lawt .k-table tbody th[colspan] { max-width: none; padding-top: 0.75rem; font-weight: 640; }
@@ -328,7 +333,10 @@ th:not([aria-sort]) .k-sort:is(:hover, :focus-visible) .k-i { opacity: 0.6; }
 .k-prov { display: grid; }
 .k-prov__row { display: grid; border-top: 1px solid var(--rule); scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .k-prov__row:first-child { border-top: 0; }
-.k-prov__text { max-width: 38em; padding-block: 0.9375rem 1.0625rem; }
+.k-prov__text > * { max-width: 38em; }
+.k-prov__item { --k-lawt-in: 1.9em; }
+.k-prov__item .grid { --k-lawt-in: 3.8em; }
+.k-prov__text { padding-block: 0.9375rem 1.0625rem; }
 .k-prov__text > p + p, .k-prov__item { margin-top: 0.5625rem; }
 .k-prov__mark { margin-right: 0.35em; color: var(--ink-3); }
 .k-prov__item { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); }

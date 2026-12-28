@@ -22,6 +22,16 @@ h4.at-h { font-size: var(--text-law-sm); }
 .at-r > .k-blame { align-content: flex-start; }
 .at-r > .k-blame:not([data-same]) { grid-column: 1 / -1; padding-top: 0.5rem; }
 .at-t { max-width: 38em; padding-block: 0.4375rem; font: 400 var(--text-law-sm) / 1.55 var(--font-serif); overflow-wrap: anywhere; }
+/* a wide table may go past the measure of the words, where no margin of ours stands beside it */
+.at-r:has(.k-lawt) { container-type: inline-size; --k-lawt-in: calc(1rem + 4px); }
+.at-r:has(.k-lawt):not(:has(> .at-note)) .k-lawt { width: max(100%, min(var(--k-lawt-w), 100cqi - var(--k-lawt-in))); }
+.at-1:has(.k-lawt) { --k-lawt-in: calc(1.75rem + 4px); }
+:is(.at-2, .at-3, .at-4):has(.k-lawt) { --k-lawt-in: calc(4.75rem + 4px); }
+@media (min-width: 64rem) {
+  .at-r:has(.k-lawt) { --k-lawt-in: 10.5rem; }
+  .at-1:has(.k-lawt) { --k-lawt-in: 11.25rem; }
+  :is(.at-2, .at-3, .at-4):has(.k-lawt) { --k-lawt-in: 14.25rem; }
+}
 .at-a > .at-t { padding-top: 0.75rem; }
 .at-n { display: inline-block; margin-right: 0.2em; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .at-a > .at-t > .at-n { font-weight: 640; color: var(--ink); }

@@ -70,8 +70,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </nav>
 
       <Figures className="mt-7">
-        {totals.proven ? <Figure value={totals.proven} tone="dead" href={`${all}?problemi=yurist`}>{t("confirmed", { count: totals.proven })}</Figure> : null}
-        <Figure value={totals.probable} tone="dead" href={`${all}?problemi=veroyatno`}>{t("probable", { count: totals.probable })}</Figure>
+        {head.confirmed ? <Figure value={head.confirmed} tone="dead" href={`${all}?problemi=yurist`}>{t("confirmed", { count: head.confirmed })}</Figure> : null}
+        <Figure value={head.probable} tone="dead" href={`${all}?problemi=veroyatno`}>{t("probable", { count: head.probable })}</Figure>
         <Figure value={head.signals} href={`${all}?problemi=za-proverka`}>{t("check")}</Figure>
         <Figure value={totals.references} href="#karta">{t("references", { count: totals.references })}</Figure>
         <Figure value={totals.acts} href="/aktove?vid=kurirani">{t("acts", { count: totals.acts })}</Figure>
