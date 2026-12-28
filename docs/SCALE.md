@@ -2556,7 +2556,9 @@ every batch before this one: the work copy of `data/` lacked the file and a miss
 facts“. scale.yml copies the three files, and a missing one now stops the build.
 
 **A citation of an act repealed as a whole** (`export/repealed_acts.py`, signal `act-repealed`; НК чл. 225, ал. 3 →
-чл. 3 of the repealed ЗБС). The acts and their repeals are in `data/bulk/repealed-acts.yaml`.
+чл. 3 of the repealed ЗБС). The repeals are read from the provisions of
+the laws we hold („Този закон отменя …“); those no text of ours shows are in
+`data/bulk/repealed-acts.yaml`, each with its evidence.
 A finding needs the repeal in force before the day, and the citing words not amended after it.
 Transitional provisions that speak of the repealed act on purpose are left out („отменения
 закон“, „до отмяната му“, ПЗР). It is always „За проверка“, also when a review says it holds.
