@@ -642,7 +642,13 @@ def act_genitive(title: str) -> str:
 
 _IN_THE_ACT_RE = re.compile(
     # "В останалите текстове от закона …" (ДВ бр. 94/2010, § 29, ЗДДС)
-    r"^(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+(?:в|на|от)\s+(?:закона|кодекса)\b"
+    r"^(?:\(\d+\)\s*)?(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
+    r"(?:в|на|от)\s+(?:закона|кодекса|правилника)\b"
+)
+#: "§ 8. (1) Навсякъде в закона думите … (2) Навсякъде в закона думата …" (ДВ бр. 81/2025, ЗЖТ)
+_EVERYWHERE_PARA_RE = re.compile(
+    r"(?:^|\s+)\(\d+\)\s*(?=(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
+    r"(?:в|на|от)\s+(?:закона|кодекса|правилника)\b)"
 )
 
 
@@ -700,9 +706,20 @@ def ops_for_act(
     in_force: list[Located] = []
 
     def visit(
-        ins: Instruction, ctx: _Ctx, top: Instruction, before: list[AmendOp] | None
+        ins: Instruction,
+        ctx: _Ctx,
+        top: Instruction,
+        before: list[AmendOp] | None,
+        in_act: bool = False,
     ) -> list[AmendOp]:
         text = ins.text[:1].upper() + ins.text[1:]
+        paras = _EVERYWHERE_PARA_RE.split(text) if own and text.startswith("(1)") else []
+        if len(paras) > 1 and not paras[0].strip() and not ins.payload and not ins.children:
+            # each ал. of the § is an instruction of its own
+            got: list[AmendOp] = []
+            for x in paras[1:]:
+                got += visit(replace(ins, text=x), ctx, top, before)
+            return got
         if (
             ins.children
             and not ins.payload
@@ -749,7 +766,9 @@ def ops_for_act(
                     o.act is None
                     and own
                     and o.everywhere
-                    and _IN_THE_ACT_RE.match(text) is not None
+                    # "§ 120. Навсякъде в закона: 1. Думите …" (ДВ бр. 65/2006, ЗВ): or in the
+                    # line above it
+                    and (in_act or _IN_THE_ACT_RE.match(text) is not None)
                 )
                 # "ДОПЪЛНИТЕЛНИ РАЗПОРЕДБИ § 133. В чл. 100, ал. 3 и 4 … след думата
                 # „регистъра“ се добавя …" (ДВ бр. 39/2005, ЗИД на ЗППЦК): a ЗИД's own ДР
@@ -767,7 +786,7 @@ def ops_for_act(
                 mine.extend(Located(e, ins, top) for e in _own_everywhere(o))
         prev: list[AmendOp] | None = None
         for c in ins.children:
-            prev = visit(c, sub, top, prev)
+            prev = visit(c, sub, top, prev, in_act or _IN_THE_ACT_RE.match(text) is not None)
         return ops
 
     prev_top: list[AmendOp] | None = None

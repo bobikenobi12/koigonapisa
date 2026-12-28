@@ -2314,6 +2314,9 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         "накрая се поставя запетая и се добавя ",
         text,
     )
+    # "думите „A“, „B“, и „C“ се заменят съответно с …" (ДВ бр. 76/2005, § 49, ЗКНВП)
+    if regex.search(r"\bсе\s+(?:заменят|заличават)\b", text):
+        text = regex.sub(r"“,\s+и\s+(?=„)", "“ и ", text)
     # "след думата „а“ и след думата „б“ се добавя „в“": the same words after each of them
     text = regex.sub(
         r"(?P<a>\b(?:след|пред|преди)\s+(?:думите|думата)\s+„[^„“]+“)"

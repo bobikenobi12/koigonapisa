@@ -5,6 +5,7 @@
 import pytest
 
 from murtvi.amend.engine import ActState, Change, Step, apply_group
+from murtvi.amend.instructions import ops_for_act, split_instructions
 from murtvi.legal.paths import path_slug
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.structure import parse_structure
@@ -217,3 +218,40 @@ def test_forms_of_one_word_listed_together_are_no_failure() -> None:
         "„административният“ и „административния“.",
     )
     assert all(s.ok for s in steps)
+
+
+def _located(lines: list[str]) -> list[tuple[str | None, str | None, bool]]:
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    return [(x.op.old, x.op.new, x.op.everywhere) for x in mine]
+
+
+def test_everywhere_in_the_act_in_the_points_of_a_transitional_section() -> None:
+    # ДВ бр. 65/2006, § 120 (ЗВ): no point says „навсякъде“, the line above them does
+    lines = [
+        "§ 1. В чл. 1 думите „а“ се заменят с „б“.",
+        "Преходни и заключителни разпоредби",
+        "§ 2. Навсякъде в закона:",
+        "1. Думите „русло“ и „русла“ се заменят съответно с „легло“ и „легла“.",
+        "2. Думите „качествата“ се заменят с „качеството“.",
+    ]
+    assert _located(lines) == [
+        ("а", "б", False),
+        ("русло", "легло", True),
+        ("русла", "легла", True),
+        ("качествата", "качеството", True),
+    ]
+
+
+def test_everywhere_in_the_act_in_the_paragraphs_of_a_section() -> None:
+    # ДВ бр. 81/2025, § 8 (ЗЖТ)
+    lines = [
+        "§ 1. В чл. 1 думите „а“ се заменят с „б“.",
+        "Допълнителна разпоредба",
+        "§ 2. (1) Навсякъде в закона думата „орган“ се заменя със „съвет“.",
+        "(2) Навсякъде в закона думата „молба“ се заменя със „заявление“.",
+    ]
+    assert _located(lines) == [
+        ("а", "б", False),
+        ("орган", "съвет", True),
+        ("молба", "заявление", True),
+    ]
