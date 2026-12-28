@@ -3640,6 +3640,17 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         for o in ops:
             if id(o) in points:
                 continue
+            if (
+                lead_pt
+                and o.targets
+                and all(
+                    t[-1].t == "item" and t[-1].n != int(lead_pt.group(1)) for t in o.targets if t
+                )
+            ):
+                # "В ал. 1 в текста преди т. 1 думата „Правоотношението“ се заменя с „Право-
+                # мощията“, а в т. 8 накрая се добавя „от Закона за …“" (ДВ бр. 84/2023, § 3 on
+                # ЗОНПИ чл. 11): the second clause is of т. 8, not of the lead-in
+                continue
             # "в текста преди т. 1 изречение второ се изменя така" (ДВ бр. 29/2019, § 17):
             # a sentence of the lead-in
             if o.kind in ("replace-words", "delete-words", "insert-words", "append-words") or (

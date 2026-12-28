@@ -110,7 +110,13 @@ from murtvi.parse.amending import (
     classify_text,
     extract_in_force,
 )
-from murtvi.parse.dvpdf import denominate_leva, ocr_glue, repair_words, sections_read_as_digits
+from murtvi.parse.dvpdf import (
+    denominate_leva,
+    drop_heads,
+    ocr_glue,
+    repair_words,
+    sections_read_as_digits,
+)
 from murtvi.parse.ks import _OPERATIVE_RE as KS_OPERATIVE_RE
 from murtvi.parse.ks import _VOIDS_RE as KS_VOIDS_RE
 from murtvi.parse.ks import is_vas_ruling, ks_ops
@@ -221,7 +227,10 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     # a § whose sign the OCR read as a digit („61. По смисъла на този закон:“, ДВ бр. 1/2002,
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
     lines: list[str] = sections_read_as_digits(
-        [ocr_glue(repair_words(pronoun(x), fixes)) for x in text.splitlines()]
+        [
+            ocr_glue(repair_words(pronoun(x), fixes))
+            for x in drop_heads(text.splitlines(), int(spec.get("number") or 0))
+        ]
     )
     if spec.get("denominate"):
         small = int(spec.get("year") or 9999) < 1999
