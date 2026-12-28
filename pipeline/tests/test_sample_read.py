@@ -11,12 +11,13 @@ import pytest
 from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.amend.instructions import ops_for_act, split_instructions
 from murtvi.config import repo_root
-from murtvi.export.build import DvIssue, Source, consolidate_sources
+from murtvi.export.build import consolidate_sources
 from murtvi.legal.paths import parse_slug, path_slug
+from murtvi.model import DvIssue
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.structure import parse_structure
 from murtvi.refs.extract import _UNKNOWN_ACT_RE
-from murtvi.timeline import Group, _everywhere_again
+from murtvi.timeline import Group, Source, _everywhere_again
 
 
 def _ops(text: str) -> list[tuple[str, list[str], bool]]:

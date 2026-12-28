@@ -1,10 +1,12 @@
 """Days in force of an amending law: clauses ДВ words in ways that were misread, and clauses
 a later law moved (data/bulk/moved-commencements.yaml)."""
 
-from murtvi.export.build import DvIssue, Source, move_commencement
+from murtvi.export.build import move_commencement
 from murtvi.legal.paths import path_slug
+from murtvi.model import DvIssue
 from murtvi.parse.amending import AmendOp, extract_in_force
 from murtvi.parse.structure import parse_structure
+from murtvi.timeline import Source
 
 
 def _clauses(*lines: str) -> list[AmendOp]:
