@@ -61,7 +61,8 @@ export function lint(page: Page, opts: { phone: boolean }): Promise<string[]> {
       if (!seen(e) || e.value) continue;
       const cs = getComputedStyle(e);
       pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const room = e.clientWidth - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight);
+      // not clientWidth, which for a text field leaves the padding out
+      const room = e.offsetWidth - [cs.paddingLeft, cs.paddingRight, cs.borderLeftWidth, cs.borderRightWidth].reduce((sum, v) => sum + Number.parseFloat(v), 0);
       const needs = pen.measureText(e.placeholder).width;
       if (needs > room + 1) cut.push(`„${e.placeholder}“ ${Math.round(needs)} in ${Math.round(room)}`);
     }
@@ -122,11 +123,13 @@ export async function tooWide(page: Page, width: number): Promise<string[]> {
   return page.evaluate((vw) => {
     const wide = document.scrollingElement!.scrollWidth;
     // a button that hangs over the page's margin does not make the page wider
+    const docked = (e: Element | null): boolean => Boolean(e) && (getComputedStyle(e!).position === "fixed" || docked(e!.parentElement));
     const out = Array.from(document.querySelectorAll("main .wrap .k-btn:not(.k-btn--quiet), main .wrap .k-field")).flatMap((e) => {
       const wrap = e.closest(".wrap")!;
       const edge = wrap.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(wrap).paddingRight);
       const r = e.getBoundingClientRect();
-      return r.width && r.right > edge + 1 && !e.closest("dialog, .k-ms__panel, .k-lawt, .k-table-scroll, .k-insp, [popover]") ? [`past the margin at ${vw}: „${(e.textContent ?? "").trim().slice(0, 40)}“ → ${Math.round(r.right)} of ${Math.round(edge)}`] : [];
+      // a bar docked to the window has the window's margin, not the page's
+      return r.width && r.right > edge + 1 && !docked(e) && !e.closest("dialog, .k-ms__panel, .k-lawt, .k-table-scroll, .k-insp, [popover]") ? [`past the margin at ${vw}: „${(e.textContent ?? "").trim().slice(0, 40)}“ → ${Math.round(r.right)} of ${Math.round(edge)}`] : [];
     });
     if (wide <= vw) return out.slice(0, 4);
     const clipped = (e: Element) => {

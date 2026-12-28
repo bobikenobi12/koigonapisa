@@ -98,7 +98,7 @@ export function TimelineScrubber({ stops, from, asOf, path, day: shown, title, a
           <form
             action={path}
             method="get"
-            className="flex items-start gap-2"
+            className="flex max-w-full min-w-0 items-start gap-2"
             onSubmit={(e: FormEvent<HTMLFormElement>) => {
               e.preventDefault();
               const d = String(new FormData(e.currentTarget).get("den") ?? "");
