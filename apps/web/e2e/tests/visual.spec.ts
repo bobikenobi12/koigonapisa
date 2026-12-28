@@ -35,6 +35,17 @@ async function look(page: Page, theme: Theme) {
   await page.addInitScript(() => {
     const real = window.setInterval.bind(window);
     window.setInterval = ((run: () => void, ms?: number, ...rest: unknown[]) => (ms === 1000 ? 0 : real(run, ms, ...rest))) as typeof window.setInterval;
+    // „Още малко…“ after five seconds of waiting, a message that goes away: whether a picture has them must not
+    // depend on how busy the machine is. Five seconds never pass, and `compare` stops what else waits.
+    const later = window.setTimeout.bind(window);
+    const waiting = new Set<number>();
+    window.setTimeout = ((run: () => void, ms?: number, ...rest: unknown[]) => {
+      if (ms === 5000) return 0;
+      const id = later(run, ms, ...rest);
+      if ((ms ?? 0) >= 1000) waiting.add(id);
+      return id;
+    }) as typeof window.setTimeout;
+    (window as unknown as { still: () => void }).still = () => waiting.forEach((id) => clearTimeout(id));
   });
   await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
 }
@@ -44,6 +55,7 @@ async function compare(page: Page, name: string) {
     mkdirSync(NAMES, { recursive: true });
     writeFileSync(path.join(NAMES, name), "");
   }
+  await page.evaluate(() => (window as unknown as { still?: () => void }).still?.());
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // A long picture of a scrolled page has the header across its middle. What is open may close on a scroll: left as it is.
   await page.evaluate(() => {
