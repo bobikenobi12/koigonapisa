@@ -2515,6 +2515,52 @@ limits of чл. 21, ал. 1 ЗДвП were one run of numbers, and the steps of �
 47/2012 that change a row, a value and a column had failed: the text said 120 km/h on a
 motorway until 2025. The recipe writes the table out after each of the two (`reads`).
 
+## Forty acts read by eye, and the move to 28.12.2026 (`corpus-asof`)
+
+**The sample.** 40 automatic acts by age and size, among them the three laws added last and ten
+of before 2003; five provisions of each that have amendments, today's text and its versions
+compared with the amendments ДВ promulgated. 210 provisions chosen, 197 could be compared (13
+need an issue that has no readable text).
+
+| | before (`export-2026-12-19-52182638643`) |
+|---|---|
+| right, today and in every version | 160 |
+| wrong today | 23 (2 of them the known gap of ЗДТ before 1995) |
+| today right, an older version or its date wrong | 11 |
+| not settled | 3 |
+
+So 12 % of the provisions read were wrong today. They were chosen because they are hard (tables,
+words changed everywhere, renumbering), so this is not the rate of the whole corpus.
+
+**The classes**, each fixed in the engine with a test that names its ДВ issue
+(`pipeline/tests/test_sample_read.py`, `test_commencement.py`):
+
+| class | what went wrong | size in the corpus |
+|---|---|---|
+| „В X и в Y думите …“ | the units before the last „и в“ were dropped | about 48 instructions |
+| words changed in several units | a unit without the words was skipped and nobody told | 108 of 1,177 steps, 228 units |
+| words changed everywhere | clauses in the ПЗР or ДР of the amending law were lost | about 37 §§ |
+| everywhere, and a text in force later | the later text brought the old words back | 10 §§ |
+| „съюзът „и““, a sentence, a quote not closed | the wrong words, or the whole unit, replaced | about 14 |
+| commencement moved by a later law | the first date was kept | 17 laws, `data/bulk/moved-commencements.yaml` |
+| amendments absent from the curated recipes | not in the recipe | 11, in 6 acts |
+| „Точка ХІV се отменя“ of an annex | the whole annex was repealed or replaced | 5 annexes |
+| a new formula | it replaced the text around it | 4 provisions |
+
+An instruction that names a part we do not model (a row, a box of a form) is now logged as not
+applied, and its annex is marked partial. The count of failed steps can therefore rise where
+nothing got worse.
+
+**The facts read by hand reach the batch.** `data/bulk/text-readings.yaml` was read as empty by
+every batch before this one: the work copy of `data/` lacked the file and a missing file meant „no
+facts“. scale.yml copies the three files, and a missing one now stops the build.
+
+**A citation of an act repealed as a whole** (`export/repealed_acts.py`, signal `act-repealed`; НК чл. 225, ал. 3 →
+чл. 3 of the repealed ЗБС). The acts and their repeals are in `data/bulk/repealed-acts.yaml`.
+A finding needs the repeal in force before the day, and the citing words not amended after it.
+Transitional provisions that speak of the repealed act on purpose are left out („отменения
+закон“, „до отмяната му“, ПЗР). It is always „За проверка“, also when a review says it holds.
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is
