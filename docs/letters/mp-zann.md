@@ -1,6 +1,6 @@
 # МП: Закон за административните нарушения и наказания (ЗАНН)
 
-- **Status:** not sent (drafted 28.12.2026)
+- **Status:** sent 28.12.2026 from inquiry@koigonapisa.bg (SES), copy to inquiry@; answer due within 14 days (чл. 28 ЗДОИ): about 11.1.2027
 - **Recipient:** Министерство на правосъдието
 - **Address:** priemna@justice.government.bg
 - **Address source:** https://www.mjs.bg/home/index/fd66bf97-7337-4411-85cd-47d7722c2120 („Достъп до информация“: names it for ЗДОИ applications; read 28.12.2026)

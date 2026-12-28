@@ -1,6 +1,6 @@
 # МРРБ: Закон за жилищностроителните кооперации (ЗЖСК)
 
-- **Status:** not sent (drafted 28.12.2026)
+- **Status:** sent 28.12.2026 from inquiry@koigonapisa.bg (SES), copy to inquiry@; answer due within 14 days (чл. 28 ЗДОИ): about 11.1.2027
 - **Recipient:** Министерство на регионалното развитие и благоустройството
 - **Address:** e-mrrb@mrrb.government.bg
 - **Address source:** https://www.mrrb.bg/bg/za-potrebitelya/dostup-do-obstestvena-informaciya/ (the ministry's ЗДОИ page names it for ЗДОИ applications; read 28.12.2026)

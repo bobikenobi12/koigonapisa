@@ -1,9 +1,9 @@
 # МФ: Закон за лихвите върху данъци, такси и други подобни държавни вземания (ЗЛДТДПДВ) и Закон за държавните такси (ЗДТ)
 
-- **Status:** not sent (drafted 28.12.2026); check the address first
+- **Status:** sent 28.12.2026 from inquiry@koigonapisa.bg (SES), copy to inquiry@; answer due within 14 days (чл. 28 ЗДОИ): about 11.1.2027
 - **Recipient:** Министерство на финансите
-- **Address:** feedback@minfin.bg (the ministry's general address)
-- **Address source:** https://www.strategy.bg/bg/institution-profile/information/146 (the Council of Ministers' consultation portal, profile of the ministry; read 28.12.2026). **Not confirmed as the ЗДОИ address.** The ministry's own ЗДОИ pages, https://www.minfin.bg/bg/983 and https://www.minfin.bg/bg/519, say that e-mail is accepted but refuse automated reading (403). A person has to open one of them and copy the address: under чл. 24, ал. 2 ЗДОИ only an application to that address counts as written.
+- **Address:** minfin@minfin.bg and feedback@minfin.bg
+- **Address source:** https://www.minfin.bg/bg/983 („Достъп до информация“: both addresses are named for written applications, no electronic signature needed; read in a browser 28.12.2026)
 - **Legal basis:** чл. 24, ал. 1 и 2 and чл. 25 ЗДОИ
 - **Asked:** ЗЛДТДПДВ: the first text (Известия, бр. 91 от 1957 г.), the amendment of ДВ, бр. 52 от 1965 г. and the current text. ЗДТ: the first text (Известия, бр. 104 от 1951 г.), the amendments of 1959 – 1975 and the current text
 - **Why:** ЗЛДТДПДВ is missing; ЗДТ is published partial. Both history lists are ДВ's own notes (`data/dvpdf`). One application for both laws.

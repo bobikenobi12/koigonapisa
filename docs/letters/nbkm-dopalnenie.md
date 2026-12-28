@@ -1,6 +1,6 @@
 # НБКМ: addition to the price inquiry of 18.12.2026
 
-- **Status:** not sent (drafted 28.12.2026); optional
+- **Status:** sent 28.12.2026 from inquiry@koigonapisa.bg (SES), copy to inquiry@; a price inquiry, no order
 - **Recipient:** Национална библиотека „Св. св. Кирил и Методий“
 - **Address:** nl@nationallibrary.bg
 - **Address source:** https://www.nationallibrary.bg/www/contact-us/ (read 28.12.2026)
