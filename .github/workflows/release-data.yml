@@ -26,7 +26,8 @@ jobs:
           python3 -c "import json,sys; sys.exit(1 if json.load(open('data/export/index.json'))['demo'] else 0)"
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          curl -sSfL --retry 6 --retry-all-errors https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - uses: astral-sh/setup-uv@v5
       - name: The export is what the kernel certifies

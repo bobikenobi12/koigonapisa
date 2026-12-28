@@ -2501,6 +2501,9 @@ why not. `data/bulk/regs-in-force.jsonl` (`bulk regs-coverage`) does it for the 
 Batch 8 (scale run 52162960931, certified) has 347 of the 350 laws the census then counted.
 The end of the issue sweep raised the count: `data/bulk/census-facts.yaml`.
 
+Batch 10 (scale run 52182638643, certified) has 350 of the 353 laws counted once every issue of
+1989 – 2002 was read (three more in force: ЗМДРБ, ЗВСИКЦ, ЗПДСК). Held back: ЗДЛ, ЗЖСК, ЗЛДТДПДВ.
+
 **Left out by definition**, so that the count can be argued with: budget laws of one year,
 ratifications, amnesties and other one-off laws, laws that only amend. Decrees with the force of
 law (Указ № 904 for petty hooliganism, Указ № 2242 for the free zones) are in force and are not

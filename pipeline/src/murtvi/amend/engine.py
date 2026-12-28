@@ -2013,6 +2013,13 @@ class ActState:
             self._delete_sentence(op, change, step)
             return
         assert needle is not None
+        if op.everywhere and op.kind == "replace-words" and re.search(r"\w\s*/\s*\w", needle):
+            # "Навсякъде в образеца думите „Preis DM/ Цени в ГМ“ се заменят с …" (ДВ бр.
+            # 41/2003, § 81 on ППЗЛОД, приложение № 3): one of its two tables has
+            # „Preis DM/Цени в ГМ“; the space beside a slash tells no two wordings apart
+            loose = re.compile(r"\s*/\s*".join(re.escape(x) for x in re.split(r"\s*/\s*", needle)))
+            for n in scope:
+                n.text = loose.sub(lambda _m, w=needle: w, n.text)  # type: ignore[misc]
         # one occurrence once, though two targets reach it (ЗВЕРБ § 37, т. 16 named ЗДДС чл.
         # 152, ал. 5, т. 1 twice: its lead-in and the point)
         hits = list({(n.slug, i): (n, i) for n, i in self._occurrences(scope, needle, op)}.values())
@@ -4416,6 +4423,14 @@ def _respelled(needle: str, op: AmendOp) -> list[tuple[str, str | None, str]]:
         why = "an amount of old leva, denominated (ДВ бр. 20/1999)"
         out += [(f" {old_d}{lv}", f" {new_d}{lv}", why) for lv in (" лв.", " лева")]
         out.append((f"от {old_d} до ", f"от {new_d} до ", why))
+    # "думите „двадесет хиляди до двеста хиляди“ се заменят с „двеста хиляди до два милиона“"
+    # (ДВ бр. 10/1998, § 2 on ЗАПСМП чл. 97, ал. 4): a range of them
+    if op.kind == "replace-words" and op.new:
+        ends = [[denominated_number(x) for x in w.split(" до ")] for w in (needle, op.new)]
+        if all(len(e) == 2 and all(e) for e in ends):
+            why = "amounts of old leva, denominated (ДВ бр. 20/1999)"
+            a, b = (" до ".join(x or "" for x in e) for e in ends)
+            out += [(f"{a}{lv}", f"{b}{lv}", why) for lv in (" лв.", " лева")]
     # "думите „16 членове - представители на: …“ се заменят с …" (ДВ бр. 81/2005, § 11, ЗС чл.
     # 14, ал. 2) in "16 членове – представители на: …" (ДВ бр. 57/1999): a dash the quote
     # types as a hyphen

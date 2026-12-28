@@ -140,3 +140,32 @@ def test_leva_written_out_and_a_trailing_zero() -> None:
         "В чл. 22 думите „0,20 до 1 лв.“ се заменят с „50 до 200 лв.“.",
     )
     assert got["chl-22"] == "Наказва се с глоба от 50 до 200 лв., ако не подлежи на друго."
+
+
+def test_a_range_of_old_leva_in_words() -> None:
+    """ДВ бр. 10/1998, § 2 on ЗАПСМП чл. 97, ал. 4 (its text read in new leva)."""
+    got = _amended(
+        ["Чл. 97. Налага се имуществена санкция в размер от двадесет до двеста лева."],
+        "В чл. 97 думите „двадесет хиляди до двеста хиляди“ се заменят с „двеста хиляди до два "
+        "милиона“.",
+    )
+    assert got["chl-97"].endswith("от двеста до две хиляди лева.")
+
+
+def test_a_form_title_after_an_annex_basis_is_no_act(registry: Registry) -> None:
+    """ППЗЗКИ, приложение № 20."""
+    text = "към чл. 159, ал. 6 РЕГИСТЪР (електронен) за отчет на проведено обучение"
+    (ref,) = extract_refs(text, act="ppzzki", src=parse_slug("pril-20"), registry=registry)
+    assert ref.act == "ppzzki"
+    (ref,) = extract_refs("съгласно чл. 346 ДФЕС", act="zop", src=parse_slug("chl-1"),
+                          registry=registry)  # fmt: skip
+    assert ref.act == "unresolved"
+
+
+def test_everywhere_reads_a_slash_with_and_without_its_space() -> None:
+    """ДВ бр. 41/2003, § 81 on ППЗЛОД, приложение № 3."""
+    got = _amended(
+        ["Чл. 7. Preis DM/Цени в ГМ за дивеч и Preis DM/ Цени в ГМ за услуга."],
+        "В чл. 7 навсякъде думите „Preis DM/ Цени в ГМ“ се заменят с „Preis EUR/Цени в евро“.",
+    )
+    assert got["chl-7"] == "Preis EUR/Цени в евро за дивеч и Preis EUR/Цени в евро за услуга."
