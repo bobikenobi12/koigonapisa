@@ -16,7 +16,8 @@
 #           unreviewed (default: findings without a current verdict in data/review/ai), files of
 #           25, sharded; artifact `dossiers` and release asset dossiers-<release>.tar.gz. The
 #           recipes and raw store are the scale-data of <data_run> (default <from_run>, else the
-#           run id the release's tag ends with)
+#           run id the release's tag ends with). release=run-<id>: the judged export of batch <id>,
+#           published or not (no release asset then)
 # batch   — every law in force with a ДВ HTML base: recipes generated from the law index of
 #           bulk run <from_run> (bulk.yml crawl), exported with the curated acts, certified;
 #           and every law promulgated before 2003 that data/bulk/pre2003.json cut from the PDFs
@@ -514,8 +515,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REL: ${{ needs.dossiers-plan.outputs.release }}
         run: |
-          gh release download "$REL" --repo "$GITHUB_REPOSITORY" -p koigonapisa-export.tar.gz -D "$W"
-          tar -xzf "$W/koigonapisa-export.tar.gz" -C "$W" && rm "$W/koigonapisa-export.tar.gz"
+          case "$REL" in
+            # the judged export of a batch that is not published: the verdicts come before it is
+            run-*) gh run download "${REL#run-}" --repo "$GITHUB_REPOSITORY" -n scale-export-uncertified -D "$W/up"
+                   mv "$W/up/export" "$W/export" ;;
+            *) gh release download "$REL" --repo "$GITHUB_REPOSITORY" -p koigonapisa-export.tar.gz -D "$W"
+               tar -xzf "$W/koigonapisa-export.tar.gz" -C "$W" && rm "$W/koigonapisa-export.tar.gz" ;;
+          esac
           jq -r '"\(.asOf), \(.acts | length) acts"' "$W/export/index.json"
       - name: Dossiers
         working-directory: pipeline
@@ -555,7 +561,7 @@ jobs:
           files=$(find dossiers -name 'batch-*.md' | wc -l)
           n=$(wc -l < dossiers/manifest.jsonl)
           tar -czf "dossiers-$REL.tar.gz" dossiers
-          gh release upload "$REL" "dossiers-$REL.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber
+          case "$REL" in run-*) ;; *) gh release upload "$REL" "dossiers-$REL.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber ;; esac
           { echo "$n dossiers in $files files (pool ${{ needs.params.outputs.pool }}), export $REL"
             echo "release asset dossiers-$REL.tar.gz ($(du -h "dossiers-$REL.tar.gz" | cut -f1))"
             echo; echo "largest batch files:"; echo '```'; find dossiers -name 'batch-*.md' -printf '%s %p\n' | sort -rn | head -3; echo '```'

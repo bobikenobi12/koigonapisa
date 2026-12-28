@@ -35,7 +35,9 @@ gh workflow run scale.yml --ref <branch> -f ref=<branch> -f job=dossiers \
   - `automatic`: findings that involve an automatic act;
   - `curated`: the other findings;
   - `all`: every finding.
-- `release` defaults to the one named in `data/export.json`.
+- `release` defaults to the one named in `data/export.json`. `release=run-<id>` takes the judged
+  export of scale run `<id>` before it is certified or published: the verdicts can then go into
+  the batch that publishes. The dossiers are only the job's artifact then.
 - The recipes and the raw ДВ store come from the `scale-data` artifact of the scale run that
   built the export. That is the run id at the end of the release tag, unless `from_run` names
   another. The artifact is kept for 14 days. After that, rebuild the export with `job=batch`.
