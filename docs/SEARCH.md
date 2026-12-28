@@ -247,42 +247,52 @@ The same test prints the articles in force without a word of text in any version
 ## The log
 
 What people search and do not find is the best list of what to improve. The log is off unless
-`SEARCH_LOG=on` and a place for it are set.
+`SEARCH_LOG=on`. It needs no token and no store of its own.
 
 **What is counted** (`lib/search-log.ts`): a finished search, the first page of `/tarsene` or of
 `/api/v1/search` without `mode=instant`. Never the box while someone types, and never the text of a
 checked decree or citation (`/api/v1/check*`): those pages promise that nothing is kept, and their code
 does not call the log.
 
-**What is kept**: one JSON file a day with the number of searches that found something, found only some
-of the words, or found nothing; which act or article came first; and the words of the last two kinds,
-with how many times each. No address, browser, cookie, session, account or hour: a count is
-only of a day. The words are kept folded, at most 80 characters (a longer text is only counted), after
+**What is kept**: for each day, the number of searches that found something, found only some
+of the words, or found nothing; what kind of thing came first (`text`, `provision`, `act`, `issue`, `problem`;
+what the reader then opened is not known), which act or article it was; how many results there were
+and how long they took, both in steps (`<10`, `<100`; `<50` ms, `<100` ms …); and the words of the searches
+that found nothing or only some words, with how many times each. No address, browser, cookie, session, account or
+hour: a count is only of a day. **The words of a search that found what it asked for are not kept**: the privacy
+notice says so. The words are kept folded, at most 80 characters (a longer text is only counted), after
 `maskQuery` (`lib/search-log-mask.ts`) replaces e-mail and web addresses, streets, dates, number plates,
 numbers of five digits or more (ЕГН, ЛНЧ, ЕИК, telephones, accounts), names after „г-н“, „г-жа“, „адв.“
 and the like, and names by their capitals or surname ending when the acts do not have the word. A query that is only
 such things is not kept. A mask is not a proof: a surname that is also a word of the law can pass, which
-is why the file is private and short-lived.
+is why the log is private and short-lived.
 
-**Where**: a private GitHub repository used for nothing else, written through the same code as the
-accounts (`lib/store.ts`): counts are kept in memory and added to `searchlog/YYYY-MM-DD.json` every 15
-minutes; several replicas add up, and a write that meets another is repeated. A restart loses at most
-the last 15 minutes. At most 2000 different queries a day. The accounts repository is refused.
+**Where**: the counts are held in memory and printed on the container's standard output as lines of JSON
+(`{"event":"search-log","day":…}`) at 00, 06, 12 and 18 o'clock UTC and when the server stops, never at the
+moment of a search, so that the time Azure adds to a line is not the time of one. A server that is
+killed loses at most six hours. At most 2000 different queries a day for each server. Azure keeps the lines only when the
+Container Apps environment sends them to a Log Analytics workspace; **on 28.12.2026 it sends them
+nowhere** (`appLogsConfiguration.destination` is null), and then the log is lost however `SEARCH_LOG` is set.
 
-**Retention**: 90 days. `.github/workflows/search-log.yml` (Mondays) deletes older days and replaces the
-repository's history with one commit, so they are gone from it too.
+**Switching it on** (once; the workspace takes the console lines of every app of the environment, not
+only these):
 
-**What it gives**: the same workflow runs `scripts/search-log-report.py`, which writes `report.md` (what
-found nothing, what found only some words) and `eval-candidates.json` (cases for the evaluation set,
-asked at least twice; a person adds the expected article) into the private repository. Nothing of a query
-is printed in the public workflow log.
+```sh
+az monitor log-analytics workspace create -g koigonapisa -n koigonapisa-logs -l germanywestcentral --retention-time 30 --quota 0.1
+az containerapp env update -g koigonapisa -n koigonapisa-env --logs-destination log-analytics \
+  --logs-workspace-id "$(az monitor log-analytics workspace show -g koigonapisa -n koigonapisa-logs --query customerId -o tsv)" \
+  --logs-workspace-key "$(az monitor log-analytics workspace get-shared-keys -g koigonapisa -n koigonapisa-logs --query primarySharedKey -o tsv)"
+az containerapp update -g koigonapisa -n koigonapisa --set-env-vars SEARCH_LOG=on
+```
 
-| Setting | Where | Value |
-|---|---|---|
-| `SEARCH_LOG` | container app | `on`; anything else is off |
-| `SEARCH_LOG_REPO` | container app; repository variable of the same name | `owner/name` of the private repository |
-| `SEARCH_LOG_TOKEN` | container app secret; Actions secret of the same name | fine-grained token, Contents read and write on that repository alone |
-| `SEARCH_LOG_DIR` | tests, local runs | a folder instead of the repository |
+Off again: `--remove-env-vars SEARCH_LOG`. The first 5 GB a month of an Azure billing account and the first 31 days of
+keeping are free; these lines are a few megabytes, and the quota stops the workspace at 0.1 GB a day.
+
+**Retention**: the workspace's, 30 days. Never more than 90, which is what the privacy notice promises.
+
+**What it gives**: `node scripts/search-log-report.mjs [--days 30]`, for whoever is signed in with `az`: how many searches
+found nothing, the most frequent queries without a result, all the kept queries, what came first, by day. It
+prints people's words: run it on your own machine, never in a workflow of this public repository.
 
 The privacy notice („Защита на личните данни“, `messages/bg.json`) says all this in three sentences. Change both
 together.

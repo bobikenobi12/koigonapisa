@@ -71,6 +71,12 @@ const ask = (q: string, f: SearchFilters, page: number): EngineResult =>
     ...(f.den ? { day: f.den } : {}),
   });
 
+const timed = <T,>(f: () => T): { answer: T; ms: number } => {
+  const t0 = performance.now();
+  const answer = f();
+  return { answer, ms: performance.now() - t0 };
+};
+
 /**
  * The results of the site's search engine (lib/search-engine.ts, docs/SEARCH.md), drawn on the
  * server with the state in the address: `?q=&page=` and the filters of the API (`str`, the old page
@@ -115,12 +121,13 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   const titleOf = (act: string) => acts.get(act)?.title;
   const filters = parseFilters(sp, (s) => acts.has(s));
   const asked = pageParam({ str: sp.page ?? sp.str });
-  let r = ask(typed, filters, asked);
+  const first = timed(() => ask(typed, filters, asked));
+  let r = first.answer;
   const pages = Math.max(1, Math.ceil(r.total / PAGE));
   // a page past the last is the last, as in every other list
   const page = clampPage(asked, pages);
   if (page !== asked) r = ask(typed, filters, page);
-  if (page === 1) logSearched(typed, r);
+  if (page === 1) logSearched(typed, r, first.ms);
   if (r.jump?.exact && page === 1) redirect(localePath(lang, lawHref(r.jump.act, r.jump.slug, r.day)));
 
   const tk = await getTranslations("actKind");

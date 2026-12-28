@@ -58,6 +58,12 @@ export interface LogEntry {
   outcome: Outcome;
   /** The act or article that came first: `zzd` or `zzd/chl-45`. */
   answer?: string;
+  /** What kind of thing came first; nothing is known of what was opened. */
+  kind?: "provision" | "act" | "issue" | "problem" | "text";
+  /** How many there were. */
+  results: number;
+  /** How long it took, in milliseconds. */
+  ms?: number;
 }
 
 /** One day: counts only. */
@@ -71,25 +77,43 @@ export interface DayLog {
   answers: Record<string, number>;
   /** Searches of the first kind whose words were not kept: too long, masked whole, or one too many. */
   unkept: number;
+  /** All searches by what kind of thing came first, by how many results there were and by how long they took. */
+  kinds: Record<string, number>;
+  results: Record<string, number>;
+  ms: Record<string, number>;
 }
 
-export const emptyDay = (): DayLog => ({ found: 0, partial: 0, nothing: 0, queries: {}, answers: {}, unkept: 0 });
+export const emptyDay = (): DayLog => ({ found: 0, partial: 0, nothing: 0, queries: {}, answers: {}, unkept: 0, kinds: {}, results: {}, ms: {} });
+
+/** Steps, so that a line says nothing of one search. */
+const step = (n: number, limits: number[]) => {
+  const i = limits.findIndex((l) => n < l);
+  return i < 0 ? `${limits.at(-1)}+` : `<${limits[i]}`;
+};
+const RESULTS = [1, 10, 100, 1000];
+const MS = [50, 100, 250, 500, 1000, 3000];
+const one = (to: Record<string, number>, key: string) => (to[key] = (to[key] ?? 0) + 1);
 
 const article = (act: string, slug: string) => `${act}/${/^(?:[a-z]+\/)?(?:chl|par)-[^/]+/.exec(slug)?.[0] ?? slug.split("/")[0]}`;
 
 export function entryOf(r: EngineResult): LogEntry {
-  if (r.jump) return r.jump.exact ? { outcome: "found", answer: article(r.jump.act, r.jump.slug) } : { outcome: "partial" };
-  if (r.top === "act" && r.acts[0]) return { outcome: "found", answer: r.acts[0].slug };
-  if (r.issue?.acts.length || r.top === "finding") return { outcome: "found" };
-  if (!r.total && !r.acts.length && !r.provisions.length && !r.findings.length) return { outcome: "nothing" };
-  if (r.partial || r.outside?.length) return { outcome: "partial" };
+  const results = r.total + r.acts.length + r.provisions.length + r.findings.length;
+  if (r.jump) return r.jump.exact ? { outcome: "found", kind: "provision", answer: article(r.jump.act, r.jump.slug), results } : { outcome: "partial", kind: "provision", results };
+  if (r.top === "act" && r.acts[0]) return { outcome: "found", kind: "act", answer: r.acts[0].slug, results };
+  if (r.issue?.acts.length || r.top === "finding") return { outcome: "found", kind: r.top === "finding" ? "problem" : "issue", results };
+  if (!results) return { outcome: "nothing", results };
   const first = r.provisions[0] ?? r.hits[0];
-  return { outcome: "found", ...(first ? { answer: article(first.act, first.slug) } : r.acts[0] ? { answer: r.acts[0].slug } : {}) };
+  const kind = r.provisions[0] ? "provision" : r.hits[0] ? "text" : r.acts[0] ? "act" : "problem";
+  if (r.partial || r.outside?.length) return { outcome: "partial", kind, results };
+  return { outcome: "found", kind, results, ...(first ? { answer: article(first.act, first.slug) } : r.acts[0] ? { answer: r.acts[0].slug } : {}) };
 }
 
 /** Add one search. */
 export function addTo(log: DayLog, e: LogEntry, query: string | undefined): void {
   log[e.outcome]++;
+  if (e.kind) one(log.kinds, e.kind);
+  one(log.results, step(e.results, RESULTS));
+  if (e.ms !== undefined) one(log.ms, step(e.ms, MS));
   if (e.outcome === "found") {
     if (e.answer && (Object.hasOwn(log.answers, e.answer) || Object.keys(log.answers).length < LOG_ANSWERS)) log.answers[e.answer] = (log.answers[e.answer] ?? 0) + 1;
     return;
@@ -102,22 +126,11 @@ export function addTo(log: DayLog, e: LogEntry, query: string | undefined): void
   row[e.outcome] = (row[e.outcome] ?? 0) + 1;
 }
 
-/** Two halves of a day, from two servers or two flushes, as one; within the same bounds. */
-export function merge(a: DayLog, b: DayLog): DayLog {
-  const out: DayLog = { ...emptyDay(), found: a.found + b.found, partial: a.partial + b.partial, nothing: a.nothing + b.nothing, unkept: a.unkept + b.unkept };
-  const all = new Map<string, { nothing: number; partial: number }>();
-  for (const x of [a, b])
-    for (const [q, n] of Object.entries(x.queries)) {
-      const row = all.get(q) ?? { nothing: 0, partial: 0 };
-      row.nothing += n.nothing ?? 0;
-      row.partial += n.partial ?? 0;
-      all.set(q, row);
-    }
-  const rows = [...all].sort((x, y) => y[1].nothing + y[1].partial - x[1].nothing - x[1].partial || (x[0] < y[0] ? -1 : 1));
-  for (const [q, n] of rows.slice(0, LOG_QUERIES)) out.queries[q] = { ...(n.nothing ? { nothing: n.nothing } : {}), ...(n.partial ? { partial: n.partial } : {}) };
-  for (const [, n] of rows.slice(LOG_QUERIES)) out.unkept += n.nothing + n.partial;
-  const answers = new Map<string, number>();
-  for (const x of [a, b]) for (const [k, n] of Object.entries(x.answers)) answers.set(k, (answers.get(k) ?? 0) + n);
-  out.answers = Object.fromEntries([...answers].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, LOG_ANSWERS));
-  return out;
+/**
+ * A day as lines of JSON: its counts, then one line for each query and each answer, for a line of a log
+ * has a length. What scripts/search-log-report.mjs reads.
+ */
+export function linesOf(day: string, { queries, answers, ...counts }: DayLog): string[] {
+  const line = (o: object) => JSON.stringify({ event: "search-log", day, ...o });
+  return [line(counts), ...Object.entries(queries).map(([q, n]) => line({ q, ...n })), ...Object.entries(answers).map(([answer, times]) => line({ answer, times }))];
 }
