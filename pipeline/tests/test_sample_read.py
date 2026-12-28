@@ -669,3 +669,50 @@ def test_an_annex_attached_to_another_article() -> None:
     )
     assert got["pril-5"][0] == "към чл. 195, ал. 12, т. 1, буква „а“"
     assert got["pril-5"][1].endswith("по чл. 195, ал. 12, т. 1, буква „а“")
+
+
+@pytest.mark.parametrize(
+    ("item", "got"),
+    [
+        # ДВ бр. 50/2010, § 24 (ППЗСП, приложение № 1), бр. 79/2017, § 4 (ППЗЗДет, № 8)
+        ("Точка ХІV се отменя.", ("repeal", ["pril-8/razdel-14"])),
+        ("Раздел IV се отменя.", ("repeal", ["pril-8/razdel-4"])),
+        ("В т. IV думите „а“ се заменят с „б“.", ("replace-words", ["pril-8/razdel-4"])),
+        # бр. 55/2023 (ППЗДДС), бр. 15/2019 (ППЗРАСРБ), бр. 20/2022 (ЗЗП), бр. 8/2016
+        ("Първият ред се отменя.", ("unparsed", ["pril-8"])),
+        ("Таблица 3 се отменя.", ("unparsed", ["pril-8"])),
+        ("Област 4. Природни науки се изменя така: „Ново“.", ("unparsed", ["pril-8"])),
+        ("В Стандартните указания т. III се изменя така: „Ново“.", ("unparsed", ["pril-8"])),
+        ("Наименованието на клетка 23 се изменя така: „Ново“.", ("unparsed", ["pril-8"])),
+        ("Наименованието се изменя така: „Ново“.", ("replace", ["pril-8"])),
+        ("Изречение първо се изменя така: „Ново“.", ("replace", ["pril-8"])),
+    ],
+)
+def test_a_part_of_an_annex_is_never_the_whole_annex(item: str, got: tuple[str, list[str]]) -> None:
+    lines = [
+        "§ 1. В приложение № 8 към чл. 52 се правят следните изменения:",
+        f"1. {item}",
+        "2. В т. 9 думите „в“ се заменят с „г“.",
+    ]
+    mine, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон за водите")
+    assert (mine[0].op.kind, [path_slug(t) for t in mine[0].op.targets]) == got
+
+
+def test_a_whole_annex_is_still_replaced() -> None:
+    for line in (
+        "§ 1. Приложение № 8 към чл. 52, т. 1 се отменя.",
+        "§ 1. Приложението се отменя.",
+        "§ 1. Приложения № 8 и 9 се отменят.",
+    ):
+        mine, _ = ops_for_act(split_instructions([line]), own=True, target_title="Закон за водите")
+        assert mine[0].op.kind == "repeal", line
+
+
+def test_a_new_formula_does_not_replace_the_words_around_it() -> None:
+    # ДВ бр. 110/2013 (ППЗАДС чл. 58), бр. 98/2018 (ЗМДТ, приложение № 2, чл. 8)
+    for line in (
+        "§ 1. В чл. 58, ал. 1 формулата се изменя така: „О = 20 x А“.",
+        "§ 1. В чл. 8, ал. 1 формулата в текста преди т. 1 се изменя така: „К = 1“.",
+    ):
+        mine, _ = ops_for_act(split_instructions([line]), own=True, target_title="Закон за водите")
+        assert [x.op.kind for x in mine] == ["unparsed"], line

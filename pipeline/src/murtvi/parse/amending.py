@@ -37,7 +37,7 @@ from typing import Any, Literal
 import regex
 
 from murtvi.legal.alphabet import letter_index, suffix_text
-from murtvi.legal.ordinals import parse_ordinal_prefix
+from murtvi.legal.ordinals import from_roman, parse_ordinal_prefix
 from murtvi.legal.paths import (
     ANNEX_RE,
     ZONE_PHRASE,
@@ -2260,9 +2260,75 @@ def _two_annexes(text: str) -> tuple[str, str] | None:
     return f"В {text[m.end() : end1]}{rest}", f"В {text[m2.end() : end2]}{rest}"
 
 
+#: the name of a part of a form or a table: „Наименованието на клетка 23 се изменя така:“
+_NAME_OF_A_PART_RE = regex.compile(
+    r"^(?:Наименовани|Заглави)\w+\s+на\s+(?:клетк|колон|ред\b|полет|раздел|таблиц)", regex.I
+)
+
+
+_A_PART_RE = regex.compile(
+    r"^[^„:]*(?:„[^“]*“[^„:]*)*?\b(?:формулата|описанието)\b[^„:]*(?:„[^“]*“[^„:]*)*?се\s+изменя\s+така",
+    regex.I,
+)
+
+
+def part_of_annex(op: AmendOp, text: str) -> AmendOp:
+    """An op on a whole annex, where the instruction under „В приложение № …“ names only a part
+    of it that is no unit of ours: „Точка ХІV се отменя“ (ДВ бр. 50/2010, § 24 on ППЗСП, a form
+    since shown as repealed), „В Стандартните указания за отказ т. III се изменя така:“ (ДВ бр.
+    20/2022 on ЗЗП, прил. № 7), „Област 4 … се изменя така:“ (ДВ бр. 15/2019 on ППЗРАСРБ),
+    „Първият ред …“, „Съдържанието на колона А …“. It never replaces or repeals the annex: it is
+    logged as not applied, and the annex is marked partial."""
+    if op.kind == "replace" and op.targets and not op.heading and _A_PART_RE.search(text):
+        # "В ал. 1 формулата се изменя така:" (ДВ бр. 110/2013, § 13 on ППЗАДС чл. 58), "в чл. 5,
+        # ал. 2, таблица № 1 описанието на кон…" (ДВ бр. 106/2023 on ЗМДТ, приложение № 2): the
+        # words around the formula or the table's cell stay; the rest of the text is not theirs
+        return replace(op, kind="unparsed", note="a part of the text")
+    if (
+        op.kind not in ("replace", "repeal")
+        or op.sentence
+        or op.note
+        or not op.targets
+        or not all(len(t) == 1 and t[0].t == "annex" for t in op.targets)
+        or "приложени" in text.lower()
+        or (op.heading and _NAME_OF_A_PART_RE.match(text) is None)
+        or regex.match(r"^(?:Изменя\s+се|[Сс]е\s+изменя|Отменя\s+се)", text) is not None
+    ):
+        return op
+    return replace(op, kind="unparsed", note="a part of the annex")
+
+
 def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                   in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
+    if (
+        ctx.path
+        and ctx.path[0].t == "annex"
+        and (
+            rom := regex.match(
+                r"^(?P<in>В\s+)?(?P<w>т\.|[Тт]очка|[Рр]аздел)\s*(?P<n>[IVXІХ]+)(?!\w)(?P<rest>.*)$",
+                text,
+                flags=regex.DOTALL,
+            )
+        )
+        is not None
+        and (rom["w"].lower() != "раздел" or regex.match(r"\s+се\s+отменя", rom["rest"]))
+    ):
+        # "Точка VI се изменя така:" in приложение № 8 (ДВ бр. 79/2017, § 4 on ППЗЗДет),
+        # "Точка ХІV се отменя." (ДВ бр. 50/2010, § 24 on ППЗСП): a part of a form under a
+        # Roman number, its раздел; never the annex around it. In a part of the annex already
+        # („В раздел I … в т. II“, ЗКФН) no unit of ours has it
+        if len(ctx.path) > 1:
+            return [
+                AmendOp("unparsed", raw=text, unit=unit, act=ctx.act, targets=[ctx.path],
+                        payload=payload or [], note="a point under a Roman number")
+            ], ctx  # fmt: skip
+        if regex.match(r"\s+се\s+(?:отменя|заличава)\s*[.;]?\s*$", rom["rest"]):
+            sect = Segment(t="section", n=from_roman(rom["n"]))
+            return [
+                AmendOp("repeal", raw=text, unit=unit, act=ctx.act, targets=[(*ctx.path, sect)])
+            ], ctx
+        text = f"{'В раздел' if rom['in'] else 'Раздел'} {rom['n']}{rom['rest']}"
     # "думите „A“ и „B“ и в чл. 66 думите „C“ се заличават" (ДВ бр. 20/2000, § 3, ЗСБТ)
     if (
         two_places := regex.match(

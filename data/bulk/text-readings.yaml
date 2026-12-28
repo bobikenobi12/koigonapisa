@@ -41,3 +41,11 @@
       reason: >-
         чл. 119 (ДВ бр. 115/2002) prints the name of the service with capitals: „Сигурност –
         Военна полиция и Военно контраразузнаване“.
+9899:  # ПМС № 248/2008, ДВ бр. 91/2008 (ППЗЗКИ)
+  overrides:
+    - was: [pril-14]
+      quoted: "поверително"
+      old: "ПОВЕРИТЕЛНО!"
+      reason: >-
+        The form (приложение № 14, ДВ бр. 115/2002) prints the word once, at its head, in
+        capitals: „ПОВЕРИТЕЛНО!“.

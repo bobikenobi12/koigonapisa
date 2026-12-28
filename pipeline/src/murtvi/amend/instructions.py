@@ -19,7 +19,13 @@ from dataclasses import dataclass, field, replace
 from murtvi.legal.alphabet import index_letter, letter_index
 from murtvi.legal.paths import parse_heading, parse_zone
 from murtvi.model import Path, Segment, Zone
-from murtvi.parse.amending import AmendOp, _Ctx, classify_text, follow_new_unit
+from murtvi.parse.amending import (
+    AmendOp,
+    _Ctx,
+    classify_text,
+    follow_new_unit,
+    part_of_annex,
+)
 from murtvi.parse.structure import (
     _CLOSING_RE,
     _INSTRUCTION_RE,
@@ -762,6 +768,7 @@ def ops_for_act(
             payload=ins.payload,
             in_supplementary=ins.zone is not None,
         )
+        ops = [part_of_annex(o, text) for o in ops]
         if not ops and ins.payload and not ins.children and _VERB_RE.search(text):
             # new words the parser found no place for, and no points below: never lost in
             # silence (ДВ бр. 88/2023, § 104, ЗЛПХМ; бр. 80/2023, § 25, ЗЕУ)
