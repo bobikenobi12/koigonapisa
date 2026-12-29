@@ -219,6 +219,12 @@ test("nojs/search: the home search opens the results, page by page", async ({ pa
   await expect(page.locator('main a[href^="/akt/"]').first()).toBeVisible();
 });
 
+test("nojs/theme: light on a dark system", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 250, 248)");
+});
+
 test("nojs/not-found: the page that does not exist still searches", async ({ page }) => {
   expect((await page.goto("/nyama-takava-stranitsa"))?.status()).toBe(404);
   await hooks.searchForm(page).locator("[name=q]").fill(WORDS);

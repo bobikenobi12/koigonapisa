@@ -3,6 +3,7 @@
 
 "use client";
 
+import { KeepPrefs } from "@/components/keep-prefs";
 import { SiteMark } from "@/components/site-mark";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 
@@ -12,13 +13,14 @@ import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
  */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   return (
-    <html lang="bg">
+    <html lang="bg" suppressHydrationWarning>
       <head>
         <title>Страницата не се зареди</title>
         <meta name="robots" content="noindex" />
         <style dangerouslySetInnerHTML={{ __html: PLAIN_PAGE_CSS }} />
       </head>
       <body>
+        <KeepPrefs />
         <main data-testid="error-state" role="alert">
           {/* a plain link: the router may be what broke */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
+import { PREFS_SCRIPT } from "@/lib/ui/prefs";
 
 const css = readFileSync(path.resolve(import.meta.dirname, "../app/globals.css"), "utf8");
 
@@ -47,8 +49,10 @@ const SHAPES: [string, string[]][] = [
 ];
 
 describe("the colours", () => {
-  it("are the same dark for the system's choice and the reader's", () => {
-    expect(block(":root:not([data-theme])")).toEqual(dark);
+  it("are light until the reader chooses dark: no rule asks the system", () => {
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(PLAIN_PAGE_CSS).not.toContain("prefers-color-scheme");
+    expect(PREFS_SCRIPT).not.toContain("prefers-color-scheme");
     expect(Object.keys(light).sort()).toEqual(Object.keys(dark).sort());
   });
 
