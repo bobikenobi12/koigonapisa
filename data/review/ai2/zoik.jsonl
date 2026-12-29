@@ -10,5 +10,5 @@
 {"id": "zoik-pzr-par-18--r2", "fingerprint": "0127f888337ad63a", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zoik-pzr-par-18--r2", "fingerprint": "0127f888337ad63a", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zoik-pzr-par-3-al-4--r1", "fingerprint": "43fb62364d07b0a3", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zoik-pzr-par-3-al-4--r2", "fingerprint": "566a93b94b2bb217", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2020-12-31"}
-{"id": "zoik-pzr-par-3-al-4--r2", "fingerprint": "566a93b94b2bb217", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2020-12-31"}
+{"id": "zoik-pzr-par-3-al-4--r2", "fingerprint": "566a93b94b2bb217", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zoik-pzr-par-3-al-4--r2", "fingerprint": "566a93b94b2bb217", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
