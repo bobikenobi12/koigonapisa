@@ -90,3 +90,27 @@ def test_a_law_that_states_new_leva_is_not_read_as_denominated() -> None:
     own = "§ 3. … думите „1000 лева“ се заменят с „1 лев“. Чл. 1. … 1000 стари лева … за 1 нов лев."
     assert "denominate" not in pre.pdf_spec(ip, cut, own)
     assert pre.pdf_spec(ip, cut, "глоба от 50 000 до 150 000 лв.")["denominate"] is True
+
+
+def test_a_cut_does_not_overwrite_the_text_another_law_pins(tmp_path: Path) -> None:
+    # ДВ бр. 30/1999: block 5 is the ЗКНВП in one reading, the ЗЗППТ (§ 5 amends the ЗДЛ) in the
+    # other; a run on the ЗДЛ alone leaves the text the Закон за митниците pins as it is
+    name, root = "dvpdf/auto/1999-030-5.txt", tmp_path / "data"
+    (root / "dvpdf" / "auto").mkdir(parents=True)
+    (root / name).write_text("ЗКНВП\n", encoding="utf-8")
+    manifest = tmp_path / "pre2003.json"
+
+    def law(key: str) -> pre.Result:
+        spec = {"text": name, "textSha256": key}
+        return pre.Result(key, key, "ok", base={}, amendments=[{"pdf": spec}])
+
+    rd, _ = _reader(tmp_path)
+    rd.texts = {name: "ЗКНВП\n"}
+    pre.write([law("ЗМит")], rd, root, manifest)
+    rd.texts = {name: "ЗЗППТ\n"}
+    pre.write([law("ЗДЛ")], rd, root, manifest, keep_others=True)
+    got = pre.load(manifest)
+    assert [got[k]["amendments"][0]["pdf"]["text"] for k in ("ЗМит", "ЗДЛ")] == [
+        name, "dvpdf/auto/1999-030-5-2.txt"]  # fmt: skip
+    assert (root / name).read_text("utf-8") == "ЗКНВП\n"
+    assert (root / "dvpdf/auto/1999-030-5-2.txt").read_text("utf-8") == "ЗЗППТ\n"

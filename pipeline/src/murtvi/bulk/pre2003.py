@@ -1325,6 +1325,7 @@ def write(
         before = json.loads(manifest.read_text(encoding="utf-8"))
         others = {k: v for k, v in before.get("acts", {}).items() if k not in rows}
         kept = _texts_of(others.values())
+        _free_names(rows.values(), rd, root, kept)
         new = rows
         rows = {k: new.get(k, v) for k, v in before.get("acts", {}).items()}
         rows |= {k: v for k, v in new.items() if k not in rows}
@@ -1336,12 +1337,6 @@ def write(
         if f"dvpdf/auto/{old.name}" not in used | kept:
             old.unlink()
     for p in sorted(used):
-        if p in kept and (root / p).exists() and (root / p).read_text("utf-8") != rd.texts[p]:
-            # a text another law's entry pins by sha256: a new cut of it goes in a file of
-            # its own name only when the bytes agree; otherwise the run must cover both laws
-            raise ValueError(
-                f"{p}: cut anew differs from the text another law pins; run on both laws"
-            )
         (root / p).write_text(rd.texts[p], encoding="utf-8")
     doc = {
         "about": (
@@ -1352,6 +1347,28 @@ def write(
         "issues": issues,
     }
     manifest.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def _free_names(rows: Iterable[dict[str, Any]], rd: Reader, root: Path, kept: set[str]) -> None:
+    """A text another law's entry pins by sha256 keeps its file: a different cut under the same
+    name goes in a file of its own. The two may be two acts: the blocks are numbered in each
+    reading of an issue, and ДВ бр. 30/1999 has the ЗКНВП fifth in pdftotext's order and the
+    Закон за защита на потребителите, § 5 of which amends the ЗДЛ, fifth in column order."""
+
+    def held(path: str, text: str) -> bool:
+        f = root / path
+        return path in kept and f.exists() and f.read_text("utf-8") != text
+
+    for row in rows:
+        for m in [row.get("base") or {}, *(row.get("amendments") or [])]:
+            spec = m.get("pdf")
+            if spec is None or not held(spec["text"], text := rd.texts[spec["text"]]):
+                continue
+            stem, k = spec["text"].removesuffix(".txt"), 2
+            while held(p := f"{stem}-{k}.txt", text) or rd.texts.get(p, text) != text:
+                k += 1
+            spec["text"] = p
+            rd.texts[p] = text
 
 
 def _row(r: Result) -> dict[str, Any]:
