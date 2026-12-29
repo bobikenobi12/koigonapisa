@@ -10,6 +10,7 @@ import { LawText } from "@/components/ui/law-text";
 import { Meta, Section } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { RingedText, Stamp, StateMark, Strike, TierMark } from "@/components/ui/marks";
+import { beforeHistory } from "@/lib/broken-since";
 import { formatDate } from "@/lib/format";
 import type { ProblemView } from "@/lib/problem";
 import { headline, narrow } from "@/lib/striking";
@@ -37,7 +38,7 @@ export function LeadProblem({ finding: f, view, acts }: { finding: Finding; view
     f.kind === "ks-voided" && f.timing?.case === "born-broken" && f.timing.enacted && ended
       ? t("bornVoided", { ended: year(ended), enacted: year(f.timing.enacted) })
       : f.brokenSince
-        ? t(f.timing?.case === "before-coverage" ? "sinceAtLeast" : "since", { date: formatDate(f.brokenSince.date, "bg") })
+        ? t(beforeHistory(f) ? "sinceUnknown" : "since", { date: formatDate(f.brokenSince.date, "bg") })
         : null;
   const cause = target.cause?.dv;
   return (

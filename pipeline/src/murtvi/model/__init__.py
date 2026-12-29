@@ -232,8 +232,14 @@ class Proof(_Model):
 
 
 class BrokenSince(_Model):
+    """The first day of the unbroken run of days on which the reference does not work.
+    ``beforeHistory``: that day is only the first of the text we hold of the citing or the
+    cited act (a seed, or an act whose earliest text is not available), and the citing words
+    are older: when the reference stopped working is not known, and the day is no claim."""
+
     date: Date
     cause: Cause | None = None
+    beforeHistory: Literal[True] | None = None  # noqa: N815
 
 
 class Explanation(_Model):

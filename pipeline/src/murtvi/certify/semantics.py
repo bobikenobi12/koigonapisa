@@ -159,3 +159,18 @@ def first_break(c: Corpus, r: Ref) -> int | None:
         b for b in breakpoints(c, r) if r.live.start <= b and isinstance(check(c, r, b), tuple)
     ]
     return min(cands) if cands else None
+
+
+def broken_since(c: Corpus, r: Ref, d: int) -> int | None:
+    """The day since which ``r``, broken on day ``d``, has been broken without a break (mirrors
+    ``brokenSince``): the first breakpoint after the last one on which it was not. The day a
+    finding shows. It is :func:`first_break` unless the reference worked again in between: a
+    target not yet in force when the words were written, which came into force and was then
+    repealed (ЗЗО ПЗР § 19м → чл. 55б), or a number that lay empty and was filled again
+    (ЗМВР ПЗР § 30 → ЗСВ чл. 144, ал. 3)."""
+    if not isinstance(check(c, r, d), tuple):
+        return None
+    points = [b for b in breakpoints(c, r) if r.live.start <= b <= d]
+    working = [b for b in points if not isinstance(check(c, r, b), tuple)]
+    since = [b for b in points if not working or b > max(working)]
+    return min(since) if since else None

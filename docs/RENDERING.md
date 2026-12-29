@@ -117,7 +117,7 @@ The work (`apps/web/bench/memory.ts`): the light lists, ten searches, ten citati
 act once with the references that lead to it. Twice the acts (`bench/scale-export.mjs`) are copies
 with their own names, references and problems.
 
-Measured on 27 December 2026 (GitHub Actions runner), when the export had 380 acts; it has 395 acts and
+Measured on 27 December 2026 (GitHub Actions runner), when the export had 380 acts; it has 396 acts and
 315 279 provisions since 28 December:
 
 | | acts | references read back | peak RSS | heap kept after GC |

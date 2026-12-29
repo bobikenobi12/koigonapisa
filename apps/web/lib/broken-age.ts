@@ -2,19 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Finding } from "@murtvi/schema";
+import { brokenOn } from "@/lib/broken-since";
 
 const YEAR_MS = 365.25 * 24 * 3600 * 1000;
 
 /**
  * How long the dead references have been dead on `asOf`: the median and the oldest, in years,
  * and how many are dead for over ten years. Counts the findings a lawyer may still overturn
- * („Вероятно“) and those confirmed; „За проверка“ is left out, as in every headline count.
+ * („Вероятно“) and those confirmed; „За проверка“ is left out, as in every headline count, and so is a
+ * reference broken before the text we hold begins: its age is not known.
  */
 export function brokenAge(findings: readonly Finding[], asOf: string): { median: number; max: number; overTen: number; count: number } | null {
   const end = Date.parse(asOf);
   const years = findings
     .filter((f) => f.tier === "proven" || f.tier === "probable")
-    .map((f) => f.brokenSince?.date)
+    .map(brokenOn)
     .filter((d): d is string => typeof d === "string")
     .map((d) => (end - Date.parse(d)) / YEAR_MS)
     .filter((y) => y >= 0)

@@ -128,7 +128,7 @@ found no promulgation, **D** before 1989, **E1–E5** pre-2003 cut, **F** built,
 | 71 | ЗСА | Закон за Селскостопанската академия | pre-2003 PDF | — | E3 pre-2003: УКАЗ not found | base issue бр. 113/1999: the law's УКАЗ not found among 12 acts |
 | 72 | ЗСПД | Закон за семейни помощи за деца | pre-2003 PDF | — | E3 pre-2003: УКАЗ not found | base issue бр. 32/2002: the law's УКАЗ not found among 1 acts |
 | 73 | ЗСПЗЗ | Закон за собствеността и ползването на земеделските земи | pre-2003 PDF | — | E4 pre-2003: scan, OCR | base issue бр. 17/1991: a scan without a text layer |
-| 74 | ЗДЛ | Закон за деноминация на лева | pre-2003 PDF | — | E5 pre-2003: no PDF listed | base issue бр. 20/1999: the issue list gives no PDF for it |
+| 74 | ЗДЛ | Закон за деноминация на лева | pre-2003 PDF | — | E5 pre-2003: no PDF listed | base issue бр. 20/1999: the issue list gives no PDF for it (published since 29.12.2026) |
 | 75 | ЗВ | Закон за водите | pre-2003 PDF | 92 of 1267 (7.3 %) | F engine (build error) | one § outside any zone; on scale-heldback-1: 74 of 1267 (5.8 %) |
 | 76 | ЗПГРРЛ | Закон за политическа и гражданска реабилитация на репресирани лица | pre-2003 PDF | 2 of 52 (3.8 %) | F engine (build error) | §§ outside any zone in the PDF cut; on scale-heldback-1: 2 of 52 (3.8 %) |
 | 77 | ЗБЛД | Закон за българските лични документи | pre-2003 PDF | 150 of 295 (50.8 %) | F engine (failed steps) | renamed law: 2003–2009 amendments (as ЗБДС) not applied → units missing; scale-heldback-1: not yet measured |
@@ -253,7 +253,9 @@ The 44 E laws fail on reading, with the problems `pre2003.json` records:
   (already on), 400 dpi, page segmentation per column (`--psm 4` on each column crop rather than
   `--psm 3` on the page), and the same order check. The SCALE note on round 2 says the OCR text is
   good; the losses are the УКАЗ finder and the order, not the characters.
-- **No PDF** (ЗДЛ, бр. 20/1999): the issue list gives no file. Try the issue's other
+- **No PDF** (ЗДЛ, бр. 20/1999): solved on 29.12.2026, the issue has two files and the site
+  answers with a window of links (docs/SCALE.md, „ДВ бр. 20/1999“). As written then: the issue
+  list gives no file. Try the issue's other
   `idFileAtt` entries; if none, a hard reason.
 
 Expected: of 44, about 30 cut; at the historical rate (31 of 44 cut laws cleared the bar in

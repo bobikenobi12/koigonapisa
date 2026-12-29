@@ -28,7 +28,7 @@ The normative definitions are machine-readable, and this document follows them:
   are over curated acts only** (`index.totals`); automatic acts are counted in `totalsAutomatic`
   and must be labelled wherever they appear. On 28.12.2026: **49** curated acts, **62 604**
   references, **178** „Вероятно“, 115 „За проверка“ (`signal`; each range once they are **65**, `signalRanges`,
-  the number the site shows), 0 „Потвърдено от юрист“. The index lists 395
+  the number the site shows), 0 „Потвърдено от юрист“. The index lists 396
   acts in all.
 - **Tiers.** Every finding has exactly one tier, and the tier is shown with it every time.
 
@@ -186,7 +186,7 @@ renumbering. The page is `/nahodka/<id>`.
 | `kind` | `DefectKind` | `dangling absent repealed act-repealed pending ks-voided ks-partial misdirected ambiguous orphan-delegation expired-deadline cycle`. Labels `kind.*` |
 | `tier` | `proven \| probable \| signal` | Always shown |
 | `asOf` | Date | |
-| `brokenSince?` | `{date, cause?}` | The day the reference stopped working, and the ДВ change that did it (`cause.dv`, `cause.by`) |
+| `brokenSince?` | `{date, cause?, beforeHistory?}` | The day since which the reference has not worked without a break (the last break, when it worked again in between), and the ДВ change that did it (`cause.dv`, `cause.by`). With `beforeHistory: true`, `date` is only the first day of the text we hold of the citing or the cited act: since when the reference is broken is not known, and no page may show `date` as that day |
 | `explanation` | `{bg, en}` | One-paragraph plain explanation |
 | `anchors` | `Anchor[]` | Where each fact was read: `{source: dv\|parliament\|constcourt\|derived, url, sha256?, quote?, fact?}` |
 | `proof?` | `Proof` | `{module, theorem, statement, source, axioms, checked, leanVersion}`: the Lean theorem |
