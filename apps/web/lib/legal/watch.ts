@@ -12,14 +12,14 @@
  * Pure. Tested in tests/watch.test.ts. A letter after each issue can be made of {@link newsFor} as it is.
  */
 
-import type { Act, DvIssue, Finding, Unit } from "@murtvi/schema";
+import type { Act, DvIssue, Finding } from "@murtvi/schema";
 import { beforeHistory } from "../broken-since";
 import type { Skeleton } from "../catalog";
 import { byStart, issueKey, stepOf, type ChangeKind } from "./changes";
 import { inOrder } from "./doc-order";
 import { parsePathSlug, pathLabel, pathSlug, type Seg } from "./path";
 import { sameText } from "./text-table";
-import { versionAt } from "./timeline";
+import { inSpan } from "./timeline";
 
 export type LineKind = ChangeKind | "renumbered";
 
@@ -145,8 +145,7 @@ export function endedRefs(act: Pick<Act, "units" | "references">, since: string)
 export function mendsOf(ended: EndedRef[], units: Skeleton["units"]): MendLine[] {
   const by = new Map(units.map((u) => [u.slug, u]));
   return ended.flatMap((r) => {
-    const u = by.get(r.tgt.slug);
-    const state = u && versionAt(u as Pick<Unit, "versions">, dayBefore(r.from))?.status;
+    const state = by.get(r.tgt.slug)?.versions.find((v) => inSpan(v.span, dayBefore(r.from)))?.status;
     return state === "repealed" || state === "voided" ? [{ ...r, state }] : [];
   });
 }
