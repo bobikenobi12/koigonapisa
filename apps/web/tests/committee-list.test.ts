@@ -44,11 +44,13 @@ describe("committee cleanup lists (#70)", () => {
     expect(committeeMarkdown(l, "bg", "2026-12-14", (k) => k, "ot=2015")).toContain(`?komisia=${l.id}&ot=2015`);
   });
 
-  it("says „поне от“ where our history of the cited text starts later", () => {
+  it("names no day where our text starts later than the problem", () => {
     const l = lists.find((x) => x.total > 0)!;
     const f = l.acts.find((a) => a.breaks.length)!.breaks[0]!;
     const of = (timing: unknown) => committeeMarkdown({ ...l, acts: [{ ...l.acts[0]!, breaks: [{ ...f, timing } as typeof f] }] }, "bg", "2026-12-14", (k) => k);
-    expect(of({ case: "before-coverage" })).toContain("не работи поне от");
+    const unknown = of({ case: "before-coverage" });
+    expect(unknown).toContain("не знаем откога не работи");
+    expect(unknown).not.toContain("не работи от");
     expect(of(undefined)).toContain("не работи от");
   });
 

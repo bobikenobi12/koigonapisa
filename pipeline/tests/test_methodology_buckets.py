@@ -15,6 +15,7 @@ import pytest
 from murtvi.certify.run import CertifyError, certify
 from murtvi.export.build import (
     LEXIFINA_KIND,
+    _before_history,
     _never_worked,
     consolidate_sources,
     finish_act,
@@ -53,7 +54,7 @@ def unit(slug: str, starts: list[tuple[str, str]]) -> Unit:
 
 def plain(seed: Any = None, base_in_force: str = "2001-01-01") -> Any:
     return SimpleNamespace(
-        seed=seed, history=SimpleNamespace(base_in_force=base_in_force),
+        seed=seed, history=SimpleNamespace(base_in_force=base_in_force), recipe=None,
         promulgated=DvIssue(year=2000, number=1, date="2000-12-28"),
         base_act=SimpleNamespace(units=[SimpleNamespace(slug="chl-5", line=3),
                                         SimpleNamespace(slug="chl-5/al-2", line=4)]),
@@ -99,6 +100,59 @@ def test_timing_of_a_seeds_text_and_before_coverage() -> None:
     assert timing(c, c, r, u, broken="2023-01-01", as_of="2026-12-14").case == (
         "ended-after-source"
     )
+
+
+def test_the_first_day_of_our_text_is_not_the_day_a_reference_broke() -> None:
+    base, day = "2026-07-31", "2026-07-31"
+    issues = [DvIssue(year=2006, number=38, date="2006-05-09"),
+              DvIssue(year=2026, number=69, date="2026-07-31")]  # fmt: skip
+    seed = SimpleNamespace(notes={}, history=issues, last=issues[-1])
+    tz, gpk = plain(seed, base_in_force=base), plain(base_in_force="2008-03-01")
+
+    def gone(start: str, dv: DvIssue) -> SimpleNamespace:
+        return SimpleNamespace(status="repealed", span=SimpleNamespace(from_=start),
+                               cause=SimpleNamespace(type="repealed", dv=dv))  # fmt: skip
+
+    def unknown(c: Any, tc: Any, broken: str, enacted: str | None, v: Any = None) -> bool:
+        return _before_history(c, tc, broken=broken, enacted=enacted, tgt_v=v)
+
+    # ТЗ чл. 47, ал. 5 → чл. 4, repealed by ДВ бр. 38/2006, long before our text starts
+    assert unknown(tz, tz, day, "2006-05-09", gone(day, issues[0]))
+    # ТЗ чл. 262р, ал. 2 → чл. 488а ГПК: the ГПК is rebuilt from ДВ, the citing text is not
+    assert unknown(tz, gpk, day, "2003-06-27")
+    assert unknown(tz, gpk, day, None)
+    # really that day: the seed's own last issue made the change (КРБ, Решение № 13/2024)
+    assert not unknown(gpk, tz, day, "2024-03-05", gone(day, issues[1]))
+    # … the cited act's own history ends the provision that day
+    assert not unknown(tz, gpk, day, "2003-06-27", gone(day, issues[1]))
+    # … or the words were written that day
+    assert not unknown(tz, tz, day, day, gone(day, issues[0]))
+    # a later break, and an act rebuilt from ДВ alone, have their own day
+    assert not unknown(tz, tz, "2026-10-01", "2006-05-09")
+    assert not unknown(gpk, gpk, "2008-03-01", "2003-06-27")
+
+
+def test_timing_of_a_seeds_words_goes_by_the_cited_acts_history() -> None:
+    issues = [DvIssue(year=2011, number=60, date="2011-08-05")]
+    seed = SimpleNamespace(notes={}, history=issues, last=issues[-1], date_of=lambda y, n: None)
+    c, tc = plain(seed, base_in_force="2021-05-01"), plain()
+    u, r = unit("chl-5/al-2", [("2021-05-01", "seed")]), ref("chl-5/al-2")
+
+    def case(ended: str) -> str:
+        v = SimpleNamespace(status="repealed", span=SimpleNamespace(from_=ended))
+        return timing(
+            c,
+            tc,
+            r,
+            u,
+            broken="2021-05-01",
+            as_of="2026-12-14",
+            tgt_v=v,  # type: ignore[arg-type]
+        ).case
+
+    # the words are of 2000-12-28; the first day we hold them says nothing of the target
+    assert case("1999-01-01") == "born-broken"
+    assert case("2015-01-01") == "ended-after-source"
 
 
 def test_lexifina_kinds() -> None:

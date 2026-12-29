@@ -185,7 +185,7 @@ renumbering. The page is `/nahodka/<id>`.
 | `kind` | `DefectKind` | `dangling absent repealed act-repealed pending ks-voided ks-partial misdirected ambiguous orphan-delegation expired-deadline cycle`. Labels `kind.*` |
 | `tier` | `proven \| probable \| signal` | Always shown |
 | `asOf` | Date | |
-| `brokenSince?` | `{date, cause?}` | The day since which the reference has not worked without a break (the last break, when it worked again in between), and the ДВ change that did it (`cause.dv`, `cause.by`) |
+| `brokenSince?` | `{date, cause?, beforeHistory?}` | The day since which the reference has not worked without a break (the last break, when it worked again in between), and the ДВ change that did it (`cause.dv`, `cause.by`). With `beforeHistory: true`, `date` is only the first day of the text we hold of the citing or the cited act: since when the reference is broken is not known, and no page may show `date` as that day |
 | `explanation` | `{bg, en}` | One-paragraph plain explanation |
 | `anchors` | `Anchor[]` | Where each fact was read: `{source: dv\|parliament\|constcourt\|derived, url, sha256?, quote?, fact?}` |
 | `proof?` | `Proof` | `{module, theorem, statement, source, axioms, checked, leanVersion}`: the Lean theorem |

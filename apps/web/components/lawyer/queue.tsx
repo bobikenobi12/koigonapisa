@@ -10,6 +10,7 @@ import { TextLink } from "@/components/ui/link";
 import { Badge, TierMark } from "@/components/ui/marks";
 import { Pagination } from "@/components/ui/navigation";
 import { EmptyState } from "@/components/ui/states";
+import { brokenOn } from "@/lib/broken-since";
 import type { LawyerQueueItem, StoredVerdict } from "@/lib/lawyer";
 import { problemHref, type Scope } from "@/lib/lawyer-scope";
 import type { Paged } from "@/lib/list-query";
@@ -52,7 +53,7 @@ export async function LawyerQueueList({
                 ) : null}
                 <TierMark tier={f.tier} />
                 <span>{tk(f.kind)}</span>
-                {f.brokenSince ? <span>{t("sinceYear", { year: f.brokenSince.date.slice(0, 4) })}</span> : null}
+                {brokenOn(f) ? <span>{t("sinceYear", { year: brokenOn(f)!.slice(0, 4) })}</span> : null}
                 {d.status === "contested" ? <Badge look="red">{t("stageContested")}</Badge> : null}
                 {d.status === "open" && d.confirm.length ? <Badge>{t("stageOne")}</Badge> : null}
                 {automatic.has(f.act) ? <span>{t("automatic")}</span> : null}

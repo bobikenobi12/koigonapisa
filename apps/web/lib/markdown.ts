@@ -20,6 +20,7 @@ import { historyOf } from "./provision-history";
 import { hasTable, tableMarkdown, versionText } from "./legal/text-table";
 import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
+import { beforeHistory } from "@/lib/broken-since";
 
 const DEMO_NOTE: Record<Lang, string> = {
   bg: "> **Демонстрационни данни: измислени актове.** Нищо тук не е твърдение за действащото българско право.",
@@ -49,7 +50,9 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
   lines.push(`- ${L ? "Данни към" : "As of"}: ${L ? formatDate(f.asOf, lang) : f.asOf}`);
   if (f.brokenSince) {
     const cause = f.brokenSince.cause ? ` (${formatCause(f.brokenSince.cause, lang)})` : "";
-    lines.push(`- ${L ? (f.timing?.case === "before-coverage" ? "Не работи поне от" : "Не работи от") : "Broken since"}: ${L ? formatDate(f.brokenSince.date, lang) : f.brokenSince.date}${cause}`);
+    const day = L ? formatDate(f.brokenSince.date, lang) : f.brokenSince.date;
+    if (beforeHistory(f)) lines.push(L ? `- Не знаем откога не работи, текстът ни започва от ${day}${cause}` : `- Broken since: not known, our text starts on ${day}${cause}`);
+    else lines.push(`- ${L ? "Не работи от" : "Broken since"}: ${day}${cause}`);
   }
   const when = timingText(f, lang);
   if (when) lines.push(L ? `- Кога: ${when}` : `- Timing (${f.timing!.case}): ${when}`);

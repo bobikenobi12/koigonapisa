@@ -2631,6 +2631,20 @@ showed the first broken day, also when the target worked again in between. Five 
 and repealed again. No other finding's day moves. A deliberate reference (ЗКИ ПЗР § 9а → ЗПФИ чл. 5,
 ал. 3, not a finding) moves too.
 
+**The first day of our text is not a break.** The text we hold of 24 acts starts from an official
+consolidated text of a later day. A reference already broken in it was shown broken since (or „at
+least since“) that day: ТЗ чл. 47, ал. 5 and чл. 262р, ал. 2 since 31.07.2026. Such a finding now
+carries `brokenSince.beforeHistory`, and the site says that it does not know since when. The median
+time broken and the count over 10 years leave them out. A day stays where the change itself fell on
+it: the КРБ after Решение № 13/2024 (ДВ бр. 66/2024), or words written that day. Read against ДВ:
+
+- ТЗ чл. 47, ал. 5 → чл. 4: ДВ бр. 38/2006, § 1 repealed чл. 3 – 6; by its § 167 the repeal took
+  effect with the ЗТР, on 1.01.2008 (бр. 80/2006, бр. 53/2007).
+- ТЗ чл. 262р, ал. 2 → чл. 488а ГПК: the ГПК of 1952 (ДВ бр. 104/1996), today чл. 593. ГПК 2007, ПЗР
+  § 58, т. 3 corrected чл. 232, ал. 4 ТЗ and missed this one. Broken since 1.03.2008.
+- ЗСВ чл. 360з, ал. 5 and ал. 10: 01.07.2025 is right. ДВ бр. 67/2024, § 2 replaced „1 юли 2024 г.“
+  in § 25 of ДВ бр. 11/2023 with „1 юли 2025 г.“. The review notes that doubted the day are corrected.
+
 @@PUBLISHED@@
 
 ## as_of move (runbook)

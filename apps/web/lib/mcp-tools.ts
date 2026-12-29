@@ -18,6 +18,7 @@ import { SITE_URL } from "./format";
 import { search, searchIndex, type SearchIndex } from "./search";
 import { findingUrl, unitUrl } from "./markdown";
 import { TIER_DEFINITION, TIER_LABEL, trustSentence } from "./trust";
+import { beforeHistory, brokenOn } from "@/lib/broken-since";
 
 /**
  * The dataset the tools read: every act's light entry in `acts`, the full act from `act` (see
@@ -77,7 +78,8 @@ export function presentFinding(f: Finding, opts: { full?: boolean } = {}) {
     trustBoundary: trustSentence(f, "en"),
     trustBoundaryBg: trustSentence(f, "bg"),
     asOf: f.asOf,
-    brokenSince: f.brokenSince?.date,
+    brokenSince: brokenOn(f),
+    ...(beforeHistory(f) ? { brokenBeforeHistory: `not known since when; our text starts on ${f.brokenSince!.date}` } : {}),
     permalink: findingUrl("bg", f.id),
   };
   if (!opts.full) return base;

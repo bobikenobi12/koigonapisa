@@ -23,6 +23,7 @@ import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
 import { TrustBoundary } from "@/components/ui/notice";
 import { Table } from "@/components/ui/table";
 import { GlossaryTerm } from "@/components/ui/term";
+import { beforeHistory } from "@/lib/broken-since";
 import { timingText } from "@/lib/buckets";
 import { COMMITTEES, committeeLabel } from "@/lib/committees";
 import { findReference, getAct, getAllFindings, getFinding, getIndex, knownFrom } from "@/lib/data";
@@ -116,14 +117,14 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
   const tb = trustBoundary(f.kind, f.tier, lang, Boolean(f.proof));
   const cause = f.brokenSince?.cause?.dv;
   const since = f.brokenSince?.date;
-  const years = since ? yearsBetween(since, f.asOf) : 0;
-  const atLeast = f.timing?.case === "before-coverage";
+  const unknownSince = beforeHistory(f);
+  const years = since && !unknownSince ? yearsBetween(since, f.asOf) : 0;
 
   const dvAnchor = f.anchors.find((a) => a.source === "dv");
   const theorem = f.proof?.theorem ?? ref?.kernel?.theorem;
   const citation = [
     `„${f.src.label} → ${f.tgt.label}“ – ${TIER_LABEL[f.tier].bg}: ${tk(f.kind).toLocaleLowerCase("bg")}.`,
-    since ? `${t("citeBroken")} ${date(since)}${cause ? `, ${formatDv(cause, "bg")}` : ""}.` : null,
+    since ? `${unknownSince ? t("sinceUnknown", { date: date(since) }) : `${t("citeBroken")} ${date(since)}`}${cause ? `, ${formatDv(cause, "bg")}` : ""}.` : null,
     dvAnchor ? `${t("citeDv")}: ${dvAnchor.url}` : null,
     theorem ? `${t("citeLean")}: ${theorem}` : null,
     `${SITE_HOST}, ${t("citeAsOf")} ${date(f.asOf)}: ${findingUrl(lang, f.id)}`,
@@ -132,7 +133,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     .join("\n");
 
   const strip = problemStrip(f, ref, act.units.find((u) => u.slug === f.src.slug), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
-  const markAt = strip?.day ? dayPlace(strip.day, strip.from, strip.to) : 0;
+  const markAt = strip?.day && !unknownSince ? dayPlace(strip.day, strip.from, strip.to) : 0;
   const place = placeInAct(act.findings, act.units, f.id);
   const { range, sameTarget } = relatives(f, getAllFindings());
   const committeeId = committeeOf(slug);
@@ -158,7 +159,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     <DayScope asOf={index.asOf}>
       <JsonLd data={jsonLd} />
       <Wrap className="pb-16">
-        <ProblemDay finding={{ kind: f.kind, brokenSince: f.brokenSince }} reference={ref ? { live: ref.live } : undefined} target={targetsFor([f])[`${f.tgt.act}/${f.tgt.slug}`]} knownFrom={knownFrom(f.act)} />
+        <ProblemDay finding={{ kind: f.kind, brokenSince: f.brokenSince }} reference={ref ? { live: ref.live } : undefined} target={targetsFor([f])[`${f.tgt.act}/${f.tgt.slug}`]} knownFrom={unknownSince ? since : knownFrom(f.act)} />
         <PageHead
           trail={<Breadcrumb items={[{ href: ACTS_CRUMB[1], label: ACTS_CRUMB[0] }, { href: `/akt/${slug}`, label: actShort }]} />}
           title={<span className="max-[22.5rem]:text-item"><Words short={what} full={sentenceStart(citeWords(what))} /></span>}
@@ -169,7 +170,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
             {KIND_TERM[f.kind] ? <GlossaryTerm id={KIND_TERM[f.kind]!}>{kind}</GlossaryTerm> : kind}
             {since ? (
               <span>
-                {t(atLeast ? "sinceAtLeast" : "since", { date: date(since) })}
+                {t(unknownSince ? "sinceUnknown" : "since", { date: date(since) })}
                 {years > 0 ? ` (${t("years", { years })})` : ""}
               </span>
             ) : null}
@@ -200,7 +201,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
                 <InForceStrip
                   from={strip.from}
                   to={strip.to}
-                  mark={strip.day ? { day: strip.day, label: t(atLeast ? "markAtLeast" : "mark", { date: date(strip.day) }) } : undefined}
+                  mark={strip.day && !unknownSince ? { day: strip.day, label: t("mark", { date: date(strip.day) }) } : undefined}
                   rows={[
                     { key: "src", label: <CiteText label={short(f.src.label)} />, small: t("stripFrom"), spans: strip.citing },
                     { key: "tgt", label: <CiteText label={short(f.tgt.label)} />, small: t("stripTo"), spans: strip.cited },

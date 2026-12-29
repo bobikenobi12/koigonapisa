@@ -212,7 +212,8 @@ export const Finding = z
     kind: DefectKind,
     tier: Tier,
     asOf: DateStr,
-    brokenSince: z.object({ date: DateStr, cause: Cause.optional() }).strict().optional(),
+    /** `beforeHistory`: `date` is only the first day of the text we hold; when it broke is not known. */
+    brokenSince: z.object({ date: DateStr, cause: Cause.optional(), beforeHistory: z.literal(true).optional() }).strict().optional(),
     anchors: z.array(Anchor),
     proof: Proof.optional(),
     explanation: z.object({ bg: z.string(), en: z.string() }).strict(),

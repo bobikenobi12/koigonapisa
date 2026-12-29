@@ -3,6 +3,7 @@
 
 import type { Act, DefectKind, Index, Unit } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
+import { brokenOn } from "@/lib/broken-since";
 import { checkCitation, todayInSofia, type CheckResult, type CheckVerdictResult } from "@/lib/legal/check";
 import { plainFinding } from "@/lib/plain";
 import { checkTrustBoundary, trustSentence, VERDICT } from "@/lib/trust";
@@ -235,7 +236,8 @@ describe("share card content", async () => {
       expect(c.permalink).toMatch(new RegExp(`/nahodka/${f.id}$`));
       expect(c.demo).toBe(true);
       // a day, not an issue of ДВ, and „поне“ where only the start of our history is known
-      if (f.brokenSince) expect(c.blame).toMatch(f.timing?.case === "before-coverage" ? /^Не работи поне от \d\d\.\d\d\.\d{4}$/ : /^Не работи от \d\d\.\d\d\.\d{4}$/);
+      if (brokenOn(f)) expect(c.blame).toMatch(/^Не работи от \d\d\.\d\d\.\d{4}$/);
+      else expect(c.blame).toBeUndefined();
     }
     expect(cardContent(findings[0]!, false).demo).toBe(false);
   });
