@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { TextLink } from "@/components/ui/link";
 import { Disclosure } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
-import { indexHeadline } from "@/lib/buckets";
+import { indexHeadline, problemCounts } from "@/lib/buckets";
 import { denominatorRow } from "@/lib/coverage";
 import { formatDate } from "@/lib/format";
 import { num } from "@/lib/ui/num";
@@ -20,6 +20,7 @@ export function Numbers({ index }: { index: Index }) {
   const t = useTranslations("pages.numbers");
   const n = index.totals;
   const h = indexHeadline(index);
+  const p = problemCounts(index);
   const v = (x: number | undefined) => (x === undefined ? "–" : num(x));
   const date = formatDate(index.asOf, "bg");
   const facts: [string, string, number | undefined][] = [
@@ -28,6 +29,7 @@ export function Numbers({ index }: { index: Index }) {
     [t("checked"), t("checkedText", { date }), n.checked],
     [t("outside"), t("outsideText"), n.outside],
     [t("wholeAct"), t("wholeActText"), n.wholeAct],
+    [t("spent"), t("spentText"), n.spent],
     [t("steps"), t("stepsText"), n.steps !== undefined ? n.steps - (n.failedSteps ?? 0) : undefined],
     [t("failed"), t("failedText"), n.failedSteps],
     [t("deliberate"), t("deliberateText"), h.deliberate],
@@ -35,6 +37,11 @@ export function Numbers({ index }: { index: Index }) {
   const rows = index.acts.filter((a) => a.curation !== "automatic").map(denominatorRow);
   return (
     <>
+      {p.automatic.problems ? (
+        <p data-testid="how-counted" className="mb-5 max-w-[46em]">
+          {t("problems", { total: num(p.total), acts: p.acts, confirmed: p.confirmed, probable: num(p.probable), listed: num(p.listed), signals: num(p.signals), automatic: num(p.automatic.problems), automaticActs: p.automatic.acts })}
+        </p>
+      ) : null}
       <Table
         caption={t("title")}
         columns={[{ key: "what", label: "" }, { key: "text", label: "" }, { key: "n", label: t("number"), num: true }].map((c) => ({ ...c, label: c.label || t(c.key === "what" ? "what" : "meaning") }))}
@@ -47,16 +54,16 @@ export function Numbers({ index }: { index: Index }) {
             caption={`${t("title")}: ${t("byAct")}`}
             columns={[
               { key: "act", label: t("act") },
-              ...(["extracted", "inScope", "checked", "outside", "wholeAct", "failed", "probable", "signals", "deliberate"] as const).map((key) => ({ key, label: t(key), num: true })),
+              ...(["extracted", "inScope", "checked", "outside", "wholeAct", "spent", "failed", "probable", "signals", "deliberate"] as const).map((key) => ({ key, label: t(key), num: true })),
             ]}
             rows={rows.map((r) => ({
               key: r.slug,
               cells: [
                 <TextLink key="a" href={`/akt/${r.slug}`}>{r.short}</TextLink>,
-                v(r.extracted), v(r.inScope), v(r.checked), v(r.outside), v(r.wholeAct), v(r.failedSteps), v(r.defects), v(r.signals), v(r.deliberate),
+                v(r.extracted), v(r.inScope), v(r.checked), v(r.outside), v(r.wholeAct), v(r.spent), v(r.failedSteps), v(r.defects), v(r.signals), v(r.deliberate),
               ],
             }))}
-            foot={[t("total"), v(n.extracted), v(n.inScope), v(n.checked), v(n.outside), v(n.wholeAct), v(n.failedSteps), v(h.defects), v(h.signals), v(h.deliberate)]}
+            foot={[t("total"), v(n.extracted), v(n.inScope), v(n.checked), v(n.outside), v(n.wholeAct), v(n.spent), v(n.failedSteps), v(h.defects), v(h.signals), v(h.deliberate)]}
           />
         </Disclosure>
       </div>

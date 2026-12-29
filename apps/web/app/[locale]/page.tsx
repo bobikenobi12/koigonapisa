@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const index = getIndex();
   const head = indexHeadline(index);
   return {
-    ...pageMeta({ title: m("tagline"), description: t("description", { defects: head.defects, acts: index.totals.acts }), path: "/" }),
+    ...pageMeta({ title: m("tagline"), description: t("description", { defects: head.defects, acts: head.acts }), path: "/" }),
     title: { absolute: m("title") },
   };
 }
@@ -46,7 +46,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = await getTranslations("home");
   const ts = await getTranslations("search");
   const index = getIndex();
-  const { totals } = index;
   const head = indexHeadline(index);
   const acts = new Map(index.acts.map((a) => [a.slug, a]));
   const findings = curatedFindings();
@@ -73,12 +72,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {head.confirmed ? <Figure value={head.confirmed} tone="dead" href={`${all}?problemi=yurist`}>{t("confirmed", { count: head.confirmed })}</Figure> : null}
         <Figure value={head.probable} tone="dead" href={`${all}?problemi=veroyatno`}>{t("probable", { count: head.probable })}</Figure>
         <Figure value={head.signals} href={`${all}?problemi=za-proverka`}>{t("check")}</Figure>
-        <Figure value={totals.references} href="#karta">{t("references", { count: totals.references })}</Figure>
-        <Figure value={totals.acts} href="/aktove?vid=kurirani">{t("acts", { count: totals.acts })}</Figure>
+        <Figure value={head.references} href="#karta">{t("references", { count: head.references })}</Figure>
+        <Figure value={head.acts} href="/aktove?vid=kurirani">{t("acts", { count: head.acts })}</Figure>
       </Figures>
       <p className="mt-3 flex flex-wrap gap-x-4 text-small text-ink-2">
         <span>{t("asOf", { date: formatDate(index.asOf, "bg") })}</span>
         <TextLink href="/metodologia">{t("ctaMethod")}</TextLink>
+        <TextLink href="/danni#broene">{t("ctaCount")}</TextLink>
       </p>
 
       {lead ? (

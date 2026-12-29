@@ -13,10 +13,10 @@ import { Columns, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/la
 import { TextLink } from "@/components/ui/link";
 import { StateMark, TierMark } from "@/components/ui/marks";
 import { EmptyState } from "@/components/ui/states";
-import { onePerRange } from "@/lib/buckets";
+import { aiChecked, countedOnce, indexHeadline, onePerRange, problemCounts } from "@/lib/buckets";
 import { CORRECTIONS } from "@/lib/corrections";
-import { automaticActs, curatedFindings, findReference, getAct, getActLight, getActsLight, getIndex } from "@/lib/data";
-import { REPO_URL } from "@/lib/format";
+import { automaticActs, curatedFindings, findReference, getAct, getActLight, getActsLight, getAllFindings, getConsolidation, getIndex, knownFrom } from "@/lib/data";
+import { REPO_URL, formatDate } from "@/lib/format";
 import { getTerm } from "@/lib/glossary";
 import { staticPageMeta } from "@/lib/meta";
 import { KIND_TERM, exampleOf, kindsOf } from "@/lib/method";
@@ -45,8 +45,14 @@ export default async function Methodology({ params }: { params: Promise<{ locale
     // a range once, as in every other count of the site
     signal: onePerRange(findings).length,
   };
-  const byAi = findings.filter((f) => f.review?.by === "ai" && f.review.verdict === "holds").length;
   const automatic = automaticActs();
+  const index = getIndex();
+  const byAi = aiChecked(getAllFindings(), automatic);
+  // the curated acts whose text starts from an official consolidated one, the latest start first
+  const seeded = getActsLight()
+    .filter((a) => !automatic.has(a.summary.slug) && getConsolidation(a.summary.slug)?.seed)
+    .map((a) => ({ short: a.summary.short, from: knownFrom(a.summary.slug)! }))
+    .sort((a, b) => b.from.localeCompare(a.from) || a.short.localeCompare(b.short, "bg"));
   const deliberate = getActsLight().filter((a) => !automatic.has(a.summary.slug)).flatMap((a) => a.deliberate ?? []);
   const summary = (slug: string) => getActLight(slug)?.summary;
 
@@ -62,7 +68,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
           reference={example && findReference(example.reference)}
           act={example && getAct(example.src.act)}
           target={example && getAct(example.tgt.act)}
-          asOf={getIndex().asOf}
+          asOf={index.asOf}
         />
       </div>
 
@@ -77,14 +83,17 @@ export default async function Methodology({ params }: { params: Promise<{ locale
               <p className="max-w-[42em]">{t(tier)}</p>
             </li>
           ))}
-          {byAi ? (
+          {byAi.all ? (
             <li id="ii" className="grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-[14rem_minmax(0,1fr)]">
               <p className="font-semibold">{t("ai")}</p>
-              <p className="max-w-[42em]">{t("aiText", { count: byAi })}</p>
+              <p className="max-w-[42em]">{t("aiText", { count: byAi.all, total: num(problemCounts(index).total), curated: num(byAi.curated) })}</p>
             </li>
           ) : null}
         </Rows>
-        {automatic.size ? <p className="mt-3 max-w-[46em] text-ink-2">{t("automatic")}</p> : null}
+        <div id="istoria" className="mt-3 max-w-[46em] space-y-2 text-ink-2">
+          <p>{t("curated", { count: indexHeadline(index).acts })} {automatic.size ? t("automatic") : null}</p>
+          {seeded.length ? <p>{t("seeded", { count: seeded.length, list: seeded.map((s) => `${s.short} (${formatDate(s.from, "bg")})`).join(", ") })} <TextLink href="/pokritie">{t("sourcesLink")}</TextLink></p> : null}
+        </div>
       </Section>
 
       <Section id="dokazano" title={t("boundary")}>
@@ -110,7 +119,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
       <Section id="vidove" title={t("kinds")}>
         <p className="max-w-[46em] text-ink-2">{t("kindsText")}</p>
         <Rows className="mt-2">
-          {kindsOf(findings).map(({ kind, count: n, example: f }) => (
+          {kindsOf(countedOnce(findings)).map(({ kind, count: n, example: f }) => (
             <li key={kind} className="grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-[22rem_minmax(0,1fr)]">
               <div>
                 <StateMark state={stateOfKind(kind)}>{tk(kind)}</StateMark>

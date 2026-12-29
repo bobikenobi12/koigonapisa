@@ -13,7 +13,7 @@ export function generateStaticParams() {
   return actSlugs().map((slug) => ({ slug }));
 }
 
-/** An act's share card: its name, dead references, references checked, health. */
+/** An act's share card: its name, dead references, references in the text in force, health. */
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const lang = locale === "en" ? "en" : "bg";

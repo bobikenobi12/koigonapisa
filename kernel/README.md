@@ -48,8 +48,6 @@ Findings say which is which.
 
 ## Not yet modelled (next milestones)
 
-- `ambiguous`: two units in force hold the cited number (a numbering clash in ДВ).
-- `misdirected`: renumbering silently retargets a citation.
 - `ks-partial`: a phrase-level Constitutional Court invalidation.
 - `expired-deadline`.
 - `cycle`.

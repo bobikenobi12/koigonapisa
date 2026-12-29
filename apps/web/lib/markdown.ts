@@ -190,13 +190,14 @@ const TIERS = ["proven", "probable", "signal"] as const;
 /** /llms.txt — project summary, tiers, links to every act and the API. */
 export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[], opts: { full?: boolean } = {}): string {
   const out: string[] = [];
+  const head = indexHeadline(index);
   out.push("# koigonapisa.bg", "");
   out.push(
     "> Къде води законът? An open-source check of every cross-reference in Bulgarian legislation. A reference that leads to a repealed, voided, not-yet-in-force or nonexistent provision is a finding; each Proven or Probable finding carries a Lean 4 proof that the rule, applied to the recorded facts, returns that verdict. Made by Borislav Borisov, in partnership with Alethia Labs (https://alethialabs.io).",
     "",
   );
   if (index.demo) out.push("**This deployment serves synthetic demo data: every act below is fictional. Do not cite it as Bulgarian law.**", "");
-  out.push(`Data as of ${index.asOf}. ${index.totals.acts} acts, ${index.totals.references} references, ${indexHeadline(index).confirmed} proven, ${indexHeadline(index).probable} probable findings, ${indexHeadline(index).signals} ranges with a signal (each range once), ${indexHeadline(index).deliberate} deliberate references to repealed text (listed apart, never counted).`, "");
+  out.push(`Data as of ${index.asOf}. ${head.acts} acts, ${head.references} references in the text in force, ${head.confirmed} proven, ${head.probable} probable findings, ${head.signals} ranges with a signal (each range once), ${head.deliberate} deliberate references to repealed text (listed apart, never counted).`, "");
   out.push("## Trust boundary", "");
   out.push("Lean proves: given these facts, the rule returns the verdict. Lean does not prove: that the facts were read correctly. That is checked against the sources (link to ДВ) and by human review. Always quote the tier and this boundary with a finding.", "");
   out.push("## How to cite a finding", "");

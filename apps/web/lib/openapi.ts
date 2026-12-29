@@ -113,7 +113,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "checkCitation",
           summary: "Check one citation on one day („Проверка на препратка“)",
           description:
-            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' and a day after the data's (`asOf`) 'after-data', never a verdict. When the provision is in force, `text` is its own text and `parts` the text of the parts under it; `problems` lists the published problems on that day in its article or § (`own`: in the checked text itself), each with its tier and the id of its finding: the provision is still in force. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
+            "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' (with `knownFrom`, the first day we hold, and `note` in words) and a day after the data's (`asOf`) 'after-data', never a verdict. When the provision is in force, `text` is its own text and `parts` the text of the parts under it; `problems` lists the published problems on that day in its article or § (`own`: in the checked text itself), each with its tier and the id of its finding: the provision is still in force. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
           parameters: [
             { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 300 }, example: "чл. 45, ал. 2 от ЗЗД" },
             { name: "date", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Default: today in Sofia, or the data's day (`asOf`) when today is after it" },
@@ -134,6 +134,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                       tier: schema("Tier"),
                     },
                   },
+                  note: { type: "object", description: "With 'before-seed': why nothing was checked", properties: { bg: { type: "string" }, en: { type: "string" } } },
                   trustBoundary: { type: "object", properties: { bg: { type: "string" }, en: { type: "string" } } },
                 },
               },
@@ -148,7 +149,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "checkDecree",
           summary: "Check every citation in a penalty decree („Проверка на наказателно постановление“)",
           description:
-            "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Each result carries `problems` as in /api/v1/check. Acts outside the corpus are 'uncovered'. The text is neither logged nor stored; send it in the body, never in a URL.",
+            "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Each result carries `problems` as in /api/v1/check. Acts outside the corpus are 'uncovered'; a day before our text of the act begins is 'before-seed', with `knownFrom`. The text is neither logged nor stored; send it in the body, never in a URL.",
           requestBody: {
             required: true,
             content: {
@@ -287,7 +288,7 @@ export function openApi(siteUrl: string, demo: boolean) {
         Error: { type: "object", required: ["error"], properties: { error: { type: "string" } } },
         ActListItem: {
           type: "object",
-          description: `Every field of ${siteUrl}/api/v1/schema.json#/$defs/ActSummary, plus committee, source, url and json.`,
+          description: `Every field of ${siteUrl}/api/v1/schema.json#/$defs/ActSummary, plus committee, source, knownFrom, url and json.`,
           required: ["slug", "kind", "title", "short", "health", "lastAmended", "consolidation", "committee", "source", "url", "json"],
           properties: {
             slug: schema("ActSlug"),
@@ -306,6 +307,7 @@ export function openApi(siteUrl: string, demo: boolean) {
             coverage: schema("Coverage"),
             committee: { type: ["string", "null"], description: "Lead committee id (parliament.bg), see /api/v1/digest?committees" },
             source: { enum: ["dv", "seed", "unknown"], description: "Base text (the izvor filter): dv = rebuilt from the promulgated text in ДВ; seed = from an official consolidated text, then ДВ; unknown = from its amendments alone, the earliest text not available" },
+            knownFrom: { type: ["string", "null"], description: "The first day we have the act's text, when its history here starts late (source seed or unknown); null when it is rebuilt from its promulgation" },
             url: { type: "string", description: "Site path of the act page" },
             json: { type: "string", description: "Path of the full act's JSON" },
           },

@@ -18,17 +18,18 @@ import { DiffLegend } from "@/components/ui/word-diff";
 import { pageParam } from "@/lib/act-part";
 import { getAct, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, localePath } from "@/lib/format";
-import { articleSlug, changesBetween, gather, issueKey, rangeOf } from "@/lib/legal/changes";
+import { articleSlug, changesBetween, changesUnder, gather, issueKey, rangeOf } from "@/lib/legal/changes";
 import { firstDay } from "@/lib/legal/day-scope";
 import { isIsoDate } from "@/lib/legal/timeline";
+import { shortCitation } from "@/lib/ui/cite-words";
 import { paginate } from "@/lib/list-query";
 import type { Lang } from "@/lib/trust";
 
-/** Rendered per request: the two days come from `?ot=` and `?do=`. */
+/** Rendered per request: the two days come from `?ot=` and `?do=`, one provision from `?tekst=`. */
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ locale: string; slug: string }>;
-type Search = Promise<{ ot?: string | string[]; do?: string | string[]; str?: string | string[] }>;
+type Search = Promise<{ ot?: string | string[]; do?: string | string[]; str?: string | string[]; tekst?: string | string[] }>;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
 const PER_PAGE = 50;
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 const yearsBefore = (day: string, n: number) => `${Number(day.slice(0, 4)) - n}${day.slice(4).replace(/^-02-29$/, "-02-28")}`;
 
-/** What changed in an act between any two days: provision by provision, word by word. */
+/** What changed in an act, or in one provision of it (`?tekst=chl-183/al-1`), between any two days: provision by provision, word by word. */
 export default async function ChangesBetween({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -60,6 +61,10 @@ export default async function ChangesBetween({ params, searchParams }: { params:
   const { short } = act.summary;
   const first = knownFrom(slug) ?? firstDay(act) ?? asOf;
   const base = `/akt/${slug}/izmenenia/mezhdu`;
+  const text = one(q.tekst);
+  const unit = text ? act.units.find((u) => u.path.length > 0 && u.slug === text) : undefined;
+  const what = unit ? shortCitation(unit.label, short) : short;
+  const only = unit ? `&tekst=${unit.slug}` : "";
   const date = (d: string) => formatDate(d, lang);
 
   const ot = one(q.ot);
@@ -71,10 +76,11 @@ export default async function ChangesBetween({ params, searchParams }: { params:
   // both days before what we know, or both after it: there is nothing to compare
   const outside = !bad && ot && to_ && ((ot < first && to_ < first) || (ot > asOf && to_ > asOf));
   const same = !bad && !outside && from === to;
-  const changes = bad || outside || same ? [] : changesBetween(act, from, to, false);
+  const all = bad || outside || same ? [] : changesBetween(act, from, to, false);
+  const changes = unit ? changesUnder(all, unit.slug) : all;
   const listed = gather(act, changes, (article) => article.versions.every((v) => v.span.from > from));
   const paged = paginate(listed, pageParam(one(q.str)) ?? 1, PER_PAGE);
-  const href = (n: number) => `${base}?ot=${from}&do=${to}${n > 1 ? `&str=${n}` : ""}`;
+  const href = (n: number) => `${base}?ot=${from}&do=${to}${only}${n > 1 ? `&str=${n}` : ""}`;
 
   const known = { from: date(first), to: date(asOf) };
   const notice = bad ? undefined
@@ -94,13 +100,14 @@ export default async function ChangesBetween({ params, searchParams }: { params:
     <Wrap>
       <PageHead
         trail={<Breadcrumb items={[{ href: `/akt/${slug}`, label: <ActName act={act.summary} /> }, { href: `/akt/${slug}/izmenenia`, label: t("eyebrow") }]} />}
-        title={bad || outside || same ? t("betweenHeading") : t("betweenTitle", { act: short, from: date(from), to: date(to) })}
+        title={bad || outside || same ? t("betweenHeading") : t("betweenTitle", { act: what, from: date(from), to: date(to) })}
         deck={changes.length ? t("changed", { count: changes.length }) : undefined}
       >
-        <RangeForm key={`${from}${to}${bad}`} action={base} min={first} max={asOf} from={badFrom ? undefined : (ot && !badTo && !outside && !same ? from : (ot ?? from))} to={badTo ? undefined : (to_ && !badFrom && !outside && !same ? to : (to_ ?? to))} errorFrom={badFrom ? t("badDate") : undefined} errorTo={badTo ? t("badDate") : undefined} />
+        <RangeForm key={`${from}${to}${bad}`} action={base} text={unit?.slug} min={first} max={asOf} from={badFrom ? undefined : (ot && !badTo && !outside && !same ? from : (ot ?? from))} to={badTo ? undefined : (to_ && !badFrom && !outside && !same ? to : (to_ ?? to))} errorFrom={badFrom ? t("badDate") : undefined} errorTo={badTo ? t("badDate") : undefined} />
         <nav aria-label={t("presets")} className="mt-4 flex flex-wrap gap-2 print:hidden">
-          {presets.map((p) => <LawChip key={p.from} href={`${base}?ot=${p.from}&do=${asOf}`} current={!bad && from === p.from && to === asOf}>{p.label}</LawChip>)}
+          {presets.map((p) => <LawChip key={p.from} href={`${base}?ot=${p.from}&do=${asOf}${only}`} current={!bad && from === p.from && to === asOf}>{p.label}</LawChip>)}
         </nav>
+        {unit && all.length > changes.length ? <p className="mt-4 print:hidden"><LawLink look="action" href={`${base}?ot=${from}&do=${to}`}>{t("wholeAct", { act: short })}</LawLink></p> : null}
         {notice ? <Notice testId="notice" className="mt-5 max-w-[46rem]">{notice}</Notice> : null}
       </PageHead>
 
@@ -126,7 +133,7 @@ export default async function ChangesBetween({ params, searchParams }: { params:
           <Pagination paged={paged} href={href} label={t("pagesLabel")} />
         </Section>
       ) : !bad && !outside && !same ? (
-        <div className="mt-8 max-w-[46rem]"><EmptyState icon="calendar" title={t("noChange", { from: date(from), to: date(to), act: short })} /></div>
+        <div className="mt-8 max-w-[46rem]"><EmptyState icon="calendar" title={t("noChange", { from: date(from), to: date(to), act: what })} /></div>
       ) : null}
     </Wrap>
   );

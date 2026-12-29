@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { Index } from "@murtvi/schema";
 import { checkDecree, type DecreeCheck } from "@/lib/legal/decree";
 import { readDecreeFragment } from "@/lib/legal/permalink";
-import { decreeReport, headline, reportSources, reportText, type Words } from "@/lib/legal/report";
+import { compareHref, decreeReport, headline, reportSources, reportText, type Words } from "@/lib/legal/report";
 import { createTranslator } from "next-intl";
 import bg from "@/messages/bg.json";
 import { problemLine } from "@/lib/legal/answer";
@@ -42,6 +42,12 @@ describe("decreeReport", () => {
     const bad = decreeReport(decree("чл. 7 от ЗПП", "2023-06-01"), { lang: "bg" });
     expect(bad.rows[0]!.outcome).toEqual({ type: "verdict", verdict: "repealed" });
     expect(["defect", "signal"]).toContain(bad.rows[0]!.status);
+  });
+
+  it("opens the two texts of the cited provision, not every change of the act", () => {
+    const row = decreeReport(decree("нарушение на чл. 7 от ЗПП", "2021-01-01"), { lang: "bg" }).rows[0]!;
+    expect(row.slug).toBe("chl-7");
+    expect(compareHref(row, "2021-01-01", asOf)).toBe(`/akt/zpp/izmenenia/mezhdu?ot=2021-01-01&do=${asOf}&tekst=chl-7`);
   });
 
   it("names the ДВ issue and the Lean theorem exactly as the check does", () => {

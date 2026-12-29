@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { readFileSync } from "node:fs";
 import type { Finding } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
-import { actHeadline, allDeliberate, indexHeadline, onePerRange, signalRanges, timingText } from "@/lib/buckets";
+import { actHeadline, aiChecked, allDeliberate, countedOnce, indexHeadline, onePerRange, problemCounts, signalRanges, timingText } from "@/lib/buckets";
 import { eachAct, getActsLight, getIndex } from "@/lib/data";
 
 const base: Omit<Finding, "id" | "tier"> = {
@@ -48,6 +49,48 @@ describe("headline counts (docs/PEERS.md C)", () => {
     // the headline counts the curated acts only (docs/SCALE.md)
     const curated = getActsLight().filter((a) => a.summary.curation !== "automatic");
     if (index.totals.deliberate !== undefined) expect(allDeliberate(curated)).toHaveLength(index.totals.deliberate);
+  });
+});
+
+describe("how the counts relate (/danni#broene)", () => {
+  it("adds up to every published problem", () => {
+    const index = getIndex();
+    const all = getActsLight().flatMap((a) => a.findings);
+    const p = problemCounts(index);
+    expect(p.total).toBe(all.length);
+    expect(p.confirmed + p.probable + p.listed + p.automatic.problems).toBe(p.total);
+    const curated = getActsLight().filter((a) => a.summary.curation !== "automatic").flatMap((a) => a.findings);
+    expect(countedOnce(curated)).toHaveLength(p.confirmed + p.probable + p.signals);
+  });
+
+  it("tells the AI's checks in all the acts from those in the headline's", () => {
+    const review = { by: "ai" as const, verdict: "holds" as const, model: "m", date: "2026-12-14", rationale: "" } as unknown as NonNullable<Finding["review"]>;
+    const fs = [{ ...f("a", "probable"), review }, { ...f("b", "signal"), act: "auto", review }, { ...f("c", "probable"), review: { ...review, verdict: "rejected" } as never }, f("d", "probable")];
+    expect(aiChecked(fs, new Set(["auto"]))).toEqual({ all: 2, curated: 1 });
+  });
+});
+
+describe("one headline on every page", () => {
+  it("counts the references of the text today, not every verdict checked", () => {
+    const { totals } = getIndex();
+    expect(indexHeadline({ totals: { ...totals, references: 7, checked: 11 } }).references).toBe(7);
+  });
+
+  // /za-proekta once said 86 277 beside the home page's 62 604: it read `totals.checked` itself
+  it("is where the home page, „За проекта“ and the share card take their figures from", () => {
+    for (const file of ["app/[locale]/page.tsx", "app/[locale]/za-proekta/page.tsx", "lib/og-card.tsx"]) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      expect(source, file).toContain("indexHeadline(");
+      expect(source, file).not.toMatch(/totals\b/);
+    }
+  });
+
+  // it also counts references to whole acts and to acts we do not have, which nobody checked
+  it("never calls that count checked", () => {
+    for (const file of ["messages/bg.json", "lib/og-card.tsx", "app/[locale]/dizain/page.tsx"]) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      expect(source, file).not.toMatch(/проверен[аи] препратк|references\} проверени|references checked/);
+    }
   });
 });
 

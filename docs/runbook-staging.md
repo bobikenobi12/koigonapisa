@@ -21,6 +21,8 @@ It costs only while it serves (Azure credits, consumption plan).
 
 ## Stripe keys (the card form on /podkrepa)
 
+> Donations are parked since 29.12.2026: `/podkrepa` answers 404 on purpose. What follows holds for when they return.
+
 The keys are typed in by hand, never stored in the repository or a file:
 
 ```sh

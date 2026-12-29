@@ -266,6 +266,10 @@ export function changesBetween(act: Act, from: string, to: string, compare = tru
   return out;
 }
 
+/** Those of `changes` in one provision and its parts. */
+export const changesUnder = <C extends { unit: Pick<Unit, "slug"> }>(changes: C[], slug: string): C[] =>
+  changes.filter((c) => c.unit.slug === slug || c.unit.slug.startsWith(`${slug}/`));
+
 /**
  * The two days to compare, oldest first; defaults to the year before the data's date. Both are
  * kept within the days we know the act on (`knownFrom` to `asOf`): outside them every provision

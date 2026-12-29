@@ -36,6 +36,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
   setRequestLocale(locale);
   const t = await getTranslations("pages.about");
   const index = getIndex();
+  const head = indexHeadline(index);
   const help: [string, "helpLawyer" | "helpCode" | "helpMoney"][] = [
     ["/za-yuristi", "helpLawyer"],
     [`${REPO_URL}/issues`, "helpCode"],
@@ -88,10 +89,10 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         </div>
         <p className="mt-5 max-w-[46em]">
           {t("pressNumbers", {
-            acts: num(index.totals.acts),
-            references: num(index.totals.checked ?? index.totals.references),
-            problems: num(indexHeadline(index).defects),
-            confirmed: indexHeadline(index).confirmed,
+            acts: num(head.acts),
+            references: num(head.references),
+            problems: num(head.defects),
+            confirmed: head.confirmed,
             date: formatDate(index.asOf, "bg"),
           })}
         </p>

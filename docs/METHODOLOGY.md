@@ -61,7 +61,7 @@ A born-broken finding is often a drafting slip: the drafter copied or restated a
 - verdicts can change only on days when some relevant record starts or ends (`check_stable`);
 - the reported breaking day is exact: broken on every day from it to the day judged, and not broken on the day before it, or the citing text begins there (`brokenSince_spec`). Where the text we hold of the citing or the cited act starts later than the act (a seed), and the reference is already broken on its first day, that day is not when it stopped working: the finding carries `brokenSince.beforeHistory`, and the site says the day is not known. A reference that broke, worked again and broke again (a target not yet in force when the words were written, later in force, later repealed) shows the last break.
 
-**Proved by the kernel, per finding:** for the extracted facts, the checker returns this defect on this day, and the reference first broke on this day. Each finding links to its theorem, and the `#print axioms` audit lists only Lean's three standard axioms.
+**Proved by the kernel, per finding:** for the extracted facts, the checker returns this defect on this day, and the reference first broke on this day. Each finding links to its theorem (except those that cite an act repealed as a whole that the corpus does not hold, §2: they have none), and the `#print axioms` audit lists only Lean's three standard axioms.
 
 **Proved by the kernel, for every reference in scope:** its verdict on the data date. References are proved in *verdict lists*, up to 60 at a time: `refs.map (fun r => check corpus r asOf) = [.ok, .ok, .inactive, …]`, and each reference records its theorem and its place in the list (`kernel` in the export). An `ok` entry means, through `ok_of_map`, that on that day no defect of the definitions above holds for the reference and the cited provision has a version in force. Only such a reference is shown as „в ред“ with Lean behind it. References with findings are in the lists too, with their defect, proved a second time. A few references the rule judges defective are *deliberate* (§3a): they are not findings, their kernel verdict is recorded as it is, and they are not shown as in order by Lean. `murtvi certify` refuses an export in which a reference judged defective is neither a finding nor listed as deliberate.
 
@@ -87,10 +87,11 @@ A redirect rule addressed to other acts („Препращането във вс
 
 Every act's summary (`coverage` in `index.json` and in the act file) publishes the numbers its findings should be read against, and `totals` sums them:
 
-- `extracted`: references extracted, on any day; `extracted = inScope + outside + wholeAct`;
+- `extracted`: references extracted, on any day; `extracted = inScope + outside + wholeAct + spent`;
 - `inScope`: citing a unit of an act in the corpus; these are judged by the rule and put in the verdict lists;
 - `kernel.checked` (and `totals.checked`): references whose verdict on the data date the kernel has checked;
 - `outside`: citing an act outside the corpus; `wholeAct`: citing an act as a whole;
+- `spent`: references in a § that only amended another act and whose amendment has taken effect: kept, never judged;
 - `steps` and `failedSteps` (`failedAnnexSteps` of them on annexes): amendment steps, and those not applied because they could not be parsed or did not fit the text;
 - the findings by tier (`health.findings`), with `signalRanges`: the ranges with a Сигнал member, each range once (§4);
 - `deliberate`: the deliberate references (§3a).
@@ -116,7 +117,7 @@ That is the **reading**, and it is checked by:
 |---|---|---|
 | **Потвърдено от юрист / Proven** | full diamond | Kernel-checked, **and** two independent lawyers, each checked against a public register, confirmed this finding against ДВ, with no dissent left unsettled (docs/REVIEW-LAWYERS.md). Their check covers what the kernel cannot: that the facts were read right |
 | **Вероятно / Probable** | half diamond | Kernel-checked, but at least one fact is derived by our consolidation, or the kind's precision has not yet met the bar |
-| **Сигнал / Signal** | dotted diamond | Heuristic, not kernel-checked (e.g. the cited act could not be identified), or a defect strictly inside a range (below). A range member's state is kernel-checked like any finding's; the tier records that the range still works |
+| **Сигнал / Signal** | dotted diamond | A defect strictly inside a range (below), or a reading we are less sure of. The verdict is kernel-checked like any other; the tier records that the range still works, or how sure the reading is. The one kind without a proof cites an act repealed as a whole that the corpus does not hold (§2) |
 
 No finding is „Потвърдено от юрист“ on the strength of the kernel proof or an AI review alone. Lawyers confirm findings one by one on /za-yuristi; the export applies the rule (`pipeline/src/murtvi/export/lawyerreview.py`). A range member and a finding that rests on an AI-applied step stay where they are, whatever the lawyers say. The blind rounds of review/README.md measure precision per kind and κ; they inform the engine and the methodology, and do not promote findings by themselves.
 
@@ -124,11 +125,13 @@ No finding is „Потвърдено от юрист“ on the strength of the 
 
 | `basis` | Meaning | Tiers it can have |
 |---|---|---|
-| `proved` | The kernel proof is attached (`proof`); set by `murtvi certify` | Доказано, Вероятно, Сигнал (a range member) |
+| `proved` | The kernel proof is attached (`proof`); set by `murtvi certify` | Потвърдено от юрист, Вероятно, Сигнал |
 | `mechanical` | Found by a program, not proved (reserved) | Вероятно, Сигнал |
 | `reading` | Found by reading, kept only when a second independent reading agrees (reserved) | Вероятно, Сигнал |
 
-Every finding published today is `proved`. A reading is never marked proved.
+Every finding published today is `proved`, except those that cite an act repealed as a whole (§2): they carry
+no proof and no `basis`, and stay „За проверка“. In the export of 28.12.2026 they are 27 of 1 046, so 349 of the
+376 „За проверка“ findings have a Lean proof. A reading is never marked proved.
 
 **Ranges.** A range („чл. 164, ал. 1 – 7“, „букви „а“ – „ж““) is read as every unit between its
 endpoints. When a unit strictly inside the range is repealed, voided or missing but another unit
