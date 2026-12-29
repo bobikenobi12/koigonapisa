@@ -2083,9 +2083,9 @@ class ActState:
         if op.everywhere and op.kind == "insert-words" and op.anchor and op.anchor[:1].islower():
             # "В чл. 19а навсякъде след думите „чуждестранният адвокат“ … се добавя" (ДВ бр.
             # 53/2010, § 9, ЗА) also reaches ал. 2, which starts with them (curation, wave 1)
-            cap = op.anchor[:1].upper() + op.anchor[1:]
+            upper = op.anchor[:1].upper() + op.anchor[1:]
             found = False
-            for vop in (op, replace(op, anchor=cap)):
+            for vop in (op, replace(op, anchor=upper)):
                 try:
                     self._words_once(vop, change, step)
                     found = True
