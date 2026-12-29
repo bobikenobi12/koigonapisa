@@ -3988,6 +3988,10 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         cut = max(cut, before_it - 1)
         before_it = m.end()
         clause = subject[cut + 1 :] if cut >= 0 else subject
+        # "Заповедта се обнародва в „Държавен вестник“ и влиза в сила от деня на обнародването
+        # й" (ЗПУО, ДВ бр. 79/2015, § 16, ал. 10): the order's day, not the law's (§ 60)
+        if regex.match(r"\W*(?:Заповед(?:та|ите)|Договор(?:ът|ите)|Решени(?:ето|ята))\b", clause):
+            continue
         # "т. 9, 10 (относно думите „след думите „глава първа“ се поставя запетая и се добавя
         # „глава първа „а“), т. 11 и 16, …, буква „аа“ относно думите „в текста преди т. 1 …“;
         # § 48, …, 53 – 57" (ДВ бр. 61/2025, § 61): a quoted instruction whose quotes ДВ does

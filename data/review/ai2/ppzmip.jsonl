@@ -1,0 +1,6 @@
+{"id": "ppzmip-chl-64-al-4--r2", "fingerprint": "3bee3b6bf51943a4", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "ppzmip-chl-8--r50", "fingerprint": "8ad108000a47dadd", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "ppzmip-chl-8--r51", "fingerprint": "975e04df57831fb5", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "ppzmip-pzr-par-5-al-1--r11", "fingerprint": "dc9c5fb468fdc97c", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "ppzmip-pzr-par-6-al-1--r6", "fingerprint": "dbd51c7b71719596", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "ppzmip-pzr-par-6-al-1--r6", "fingerprint": "dbd51c7b71719596", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2019-06-11"}

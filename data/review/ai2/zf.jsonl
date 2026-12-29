@@ -1,0 +1,16 @@
+{"id": "zf-chl-27-al-4--r1", "fingerprint": "b07b36fdde906552", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zf-chl-27-al-4--r2", "fingerprint": "c37637c82ee842c1", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zf-pzr-par-6--r1", "fingerprint": "ea2e9b2b1e7711bc", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2008-01-01"}
+{"id": "zf-pzr-par-6--r1", "fingerprint": "ea2e9b2b1e7711bc", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2008-01-01"}
+{"id": "zf-pzr-par-8--r10", "fingerprint": "95c8f6dc68b571f3", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r10", "fingerprint": "95c8f6dc68b571f3", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r11", "fingerprint": "5d3ca1e6a74ba165", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r11", "fingerprint": "5d3ca1e6a74ba165", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r12", "fingerprint": "e97bcc4caba7b47a", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r12", "fingerprint": "e97bcc4caba7b47a", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r3", "fingerprint": "eeb1fe1ff0eb4f8c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r3", "fingerprint": "eeb1fe1ff0eb4f8c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r7", "fingerprint": "d94cfe6f3ed20da9", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r7", "fingerprint": "d94cfe6f3ed20da9", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r9", "fingerprint": "3c8fcef274067c71", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zf-pzr-par-8--r9", "fingerprint": "3c8fcef274067c71", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}

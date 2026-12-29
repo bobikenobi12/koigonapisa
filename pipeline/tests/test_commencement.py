@@ -130,3 +130,14 @@ def test_a_day_moved_by_a_later_law() -> None:
             AmendOp(kind="set-in-force", unit=unit, raw="", in_force_rule="promulgation"),
         ]  # fmt: skip
         assert [o.in_force for o in move_commencement(src, ops)] == ["2008-01-01", None]
+
+
+def test_the_day_of_an_order_is_not_the_laws() -> None:
+    """ЗПУО, ДВ бр. 79/2015, § 16, ал. 10 stands before § 60, the law's own clause."""
+    got = _clauses(
+        "§ 16. Министърът на образованието и науката със заповед закрива частните училища. "
+        "Заповедта се обнародва в „Държавен вестник“ и влиза в сила от деня на обнародването й, "
+        "освен ако в нея е предвидено друго.",
+        "§ 60. Законът влиза в сила от 1 август 2016 г.",
+    )
+    assert [o.in_force for o in got] == ["2016-08-01"]

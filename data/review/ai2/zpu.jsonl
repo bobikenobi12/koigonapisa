@@ -1,0 +1,11 @@
+{"id": "zpu-chl-47-al-5--r5", "fingerprint": "1ca3a2a8eaa03ee9", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zpu-chl-54--r3", "fingerprint": "b7dbac9e44d8db41", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zpu-chl-74--r5", "fingerprint": "0e3b3ee0feb4d625", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zpu-chl-74--r5", "fingerprint": "0e3b3ee0feb4d625", "read": 3, "verdict": "false", "date": "2026-12-29"}
+{"id": "zpu-dr-par-1-t-39--r1", "fingerprint": "a16255919dbc4c96", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zpu-dr-par-1-t-39--r2", "fingerprint": "be226ff01d113774", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zpu-dr-par-1-t-39--r3", "fingerprint": "151050ff895f22de", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zpu-pzr-par-7--r1", "fingerprint": "c5d31cd996a734f0", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2010-01-23"}
+{"id": "zpu-pzr-par-7--r1", "fingerprint": "c5d31cd996a734f0", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2010-01-23"}
+{"id": "zpu-pzr-par-7--r2", "fingerprint": "5f2feb115a81010c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2010-01-23"}
+{"id": "zpu-pzr-par-7--r2", "fingerprint": "5f2feb115a81010c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2010-01-23"}

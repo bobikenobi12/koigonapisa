@@ -1,0 +1,14 @@
+{"id": "zoik-chl-42-al-3--r4", "fingerprint": "0fc84b894536f84f", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-chl-67-al-5--r3", "fingerprint": "468a9200a32f07e3", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-chl-67-al-6--r5", "fingerprint": "c51ffb2e4dd96e9c", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-chl-67a-al-3--r3", "fingerprint": "801728d33ccf2668", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-dr-par-1-t-48--r1", "fingerprint": "57defa3684edf99f", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-dr-par-2-al-2-t-6--r1", "fingerprint": "0b045f797a6cfb05", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zoik-pril-2-razdel-a-t-3--r1", "fingerprint": "866c176a35009c9b", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-pzr-par-18--r1", "fingerprint": "bb956038aba06a19", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2014-06-11"}
+{"id": "zoik-pzr-par-18--r1", "fingerprint": "bb956038aba06a19", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2014-06-11"}
+{"id": "zoik-pzr-par-18--r2", "fingerprint": "0127f888337ad63a", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2014-06-11"}
+{"id": "zoik-pzr-par-18--r2", "fingerprint": "0127f888337ad63a", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2014-06-11"}
+{"id": "zoik-pzr-par-3-al-4--r1", "fingerprint": "43fb62364d07b0a3", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zoik-pzr-par-3-al-4--r2", "fingerprint": "566a93b94b2bb217", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2020-12-31"}
+{"id": "zoik-pzr-par-3-al-4--r2", "fingerprint": "566a93b94b2bb217", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2020-12-31"}
