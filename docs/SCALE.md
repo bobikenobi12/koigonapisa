@@ -2590,18 +2590,48 @@ them of бр. 116/2026 (annex forms, not modelled).
 Of the 23 provisions of the sample that were wrong today, three are still wrong: ЗДТ чл. 4 and 5
 (before 1995) and ЗЧРБ чл. 46, ал. 2 (a last sentence stands in т. 3).
 
-**Known limits.** The kernel's „broken since“ is the first day the citation led nowhere, also when
-the target came into force later and broke again. Five curated findings show it wrong:
+**Known limits.** Five curated findings of this export show a „broken since“ day that is too early;
+corrected on 29.12.2026 (next section). An insertion whose day was moved
+lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
+before 1995.
 
-| Citation | Shown | Broken since |
+## ДВ бр. 20/1999, and „broken since“ (`heldback-dv20`, 29.12.2026)
+
+**The file was there.** The ДВ editorial office answered (docs/letters): the issue can be downloaded.
+The issue list's „Изтегли броя“ answers with a redirect when an issue has one file. When it has
+several, it answers with the list again and a „Сваляне“ window of links. Two are filed under бр.
+20/1999: `20_1999.pdf` (idFileAtt 173575) and, by mistake, a supplement of 2023. The reader took the
+window for „no PDF“. `Reader.files_of` now reads it, puts the file named after the issue first, and
+takes only a file that prints the issue's number. The sweep of every issue of 1989 – 2002 had no
+other issue without a file.
+
+**ЗДЛ is in**, automatic. Base бр. 20/1999, amended by бр. 30/1999 (§ 5 of the Закон за защита на
+потребителите и за правилата за търговия), бр. 65/1999 and бр. 70/2024 (§ 9 of the ЗВЕРБ repeals чл. 4
+from 1.1.2026): 4 steps, all applied. The base was read against the page image. Its amounts are not
+denominated: it states the old and the new lev itself. ДВ prints „до 5 юли 1998 г.“ in чл. 3, ал. 2;
+it is kept as printed.
+
+**ЗЖСК and ЗЛДТДПДВ are not in.** The same search finds nothing before 3.1.1989 (бр. 1/1989): asked for
+бр. 55/1978, 102/1981, 45/1984 and 75/1988 (ЗЖСК), 91/1957 and 52/1965 (ЗЛДТДПДВ) and for everything up
+to 31.12.1988, it returned 0 results each time. They wait for МРРБ and МФ (about 11.1.2027).
+
+**„Broken since“ is the last break.** The kernel now proves `brokenSince`: the reference is broken on
+every day from the day shown to the day judged, and was not on the day before. Until now a finding
+showed the first broken day, also when the target worked again in between. Five findings move:
+
+| Citation | Was | Is |
 |---|---|---|
 | ППЗДДС ПЗР § 3, ал. 1 → чл. 75, ал. 1 | 19.12.2006 | 27.12.2026 |
 | ЗМВР ПЗР § 30 → ЗСВ чл. 144, ал. 3 | 24.02.2015 | 27.07.2022 |
-| ЗЗО ПЗР § 19м → чл. 55а and 55б; § 19н → чл. 55в, ал. 1 | 14.12.2010 | 07.08.2012 |
+| ЗЗО ПЗР § 19м → чл. 55а | 14.12.2010 | 07.08.2012 |
+| ЗЗО ПЗР § 19м → чл. 55б | 14.12.2010 | 07.08.2012 |
+| ЗЗО ПЗР § 19н → чл. 55в, ал. 1 | 14.12.2010 | 07.08.2012 |
 
-So the export counts 82 broken for over 10 years, median 8,1 years; 80 and 7,9 are right. An insertion whose day was moved
-lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
-before 1995.
+ЗМВР § 30 is of another kind than the rest: its target worked, was repealed, was written anew in 2021
+and repealed again. No other finding's day moves. A deliberate reference (ЗКИ ПЗР § 9а → ЗПФИ чл. 5,
+ал. 3, not a finding) moves too.
+
+@@PUBLISHED@@
 
 ## as_of move (runbook)
 
