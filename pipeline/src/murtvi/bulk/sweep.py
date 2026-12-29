@@ -149,9 +149,10 @@ def sweep(
                                    "id_obj": i.id_obj}  # fmt: skip
             path: Path | None = None
             try:
-                att = rd.file_of(i.id_obj)
-                if att is None:
+                atts = rd.files_of(i.id_obj, i.number)
+                if not atts:
                     raise ValueError("the issue list gives no PDF for it")
+                att = atts[0]
                 f = rd.fx.get(dv.issue_pdf_url(att))
                 if not f.content.startswith(b"%PDF"):
                     raise ValueError(f"idFileAtt={att} is not a PDF")

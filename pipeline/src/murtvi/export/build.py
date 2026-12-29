@@ -3339,7 +3339,7 @@ def build_findings(
         lexi = LEXIFINA_KIND[kind]
         if r.kind == "delegation":
             kind = "orphan-delegation"
-        fb = sem.first_break(corpus, sr)
+        fb = sem.broken_since(corpus, sr, d)
         broken = None if fb is None else (sem.EPOCH + dt.timedelta(days=fb)).isoformat()
         src_rec = origin[r.id]
         tgt_unit = target_slugs[r.tgt.act].get(r.tgt.slug)
@@ -3369,9 +3369,9 @@ def build_findings(
             and (cut_v := _version_at(tgt_unit, as_of)) is not None
             and cut_v.status in ("repealed", "voided")
         ):
-            # first broken while the cited unit was not yet in force (ЗЗО ПЗР § 19м, of 14.12.2010,
-            # cites чл. 55б, in force from 1.01.2011): the repeal that ends it is the cause
-            # (ДВ бр. 60/2012, § 9), not the act that created it (AI review round 4)
+            # broken since a day the cited unit was not yet in force, and repealed before it ever
+            # was: the repeal that ends it is the cause, not the act that created it (AI review
+            # round 4; a unit that worked in between has the repeal's day, sem.broken_since)
             tgt_v = cut_v
         if kind == "absent" and tgt_v is None and broken:
             # gone with its parent's old text: the rewrite that left it out is the cause

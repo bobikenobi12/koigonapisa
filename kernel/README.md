@@ -20,6 +20,8 @@ lake build              # checks every proof
 | `check_stable` | Verdicts change only on breakpoints, the days on which some relevant interval starts or ends. |
 | `firstBreak_spec` | **Blame is exact.** The reported day is broken, and every earlier day since the citing text took effect was not. |
 | `firstBreak_none` | If no break is found, there was none. |
+| `brokenSince_spec` | **The day a finding shows is exact.** The reference is broken on every day from it to the day judged, and was not broken on the day before it (or the citing text begins there). |
+| `brokenSince_none` | If no such day is found, the reference is not broken on the day judged. |
 | `map_check_member`, `map_check_absent` | A list of references that cite units of one group is judged against that group alone. |
 | `ok_of_map` | An `ok` entry of a verdict list means no defect of `Defect` holds for that reference on that day, and the cited unit has a record in force. |
 | `defect_of_map` | A defect entry of a verdict list satisfies `Defect`. |

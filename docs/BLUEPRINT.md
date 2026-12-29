@@ -263,7 +263,7 @@ fetch ─► store ─► parse ─► amend ─► timeline ─► refs ─► 
 - **Ethics and limits.**
   - Honor robots.txt.
   - Make no lex.bg requests at all.
-  - Use a fixed, generic User-Agent with a project URL.
+  - Use a fixed, generic User-Agent (`polite-fetch/1.0`).
   - Never re-fetch: every request is cached immutably.
   - Exclude person-naming individual acts for GDPR reasons.
 

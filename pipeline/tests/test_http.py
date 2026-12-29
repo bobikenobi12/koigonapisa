@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import itertools
+import re
 
 import httpx
 import pytest
@@ -99,7 +100,8 @@ def test_user_agent_and_robots_disallow():
     with pytest.raises(RobotsDisallowedError):
         c.request("GET", "https://www.constcourt.bg/control/panel")
     assert set(seen) == {USER_AGENT}
-    assert "koigonapisa" in USER_AGENT and "github.com/bobikenobi12" in USER_AGENT
+    # generic: no project, handle or address in any header
+    assert not re.search(r"(?i)koigonapisa|murtvi|github|@|http", USER_AGENT)
 
 
 def test_robots_404_allows_and_5xx_disallows():

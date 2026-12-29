@@ -129,6 +129,12 @@ theorem firstBreak_keyed {κ : UnitId → K} {acts : List ActRecord} {parts : KP
       firstBreak (Corpus.forKey acts parts (κ r.tgt)) r := by
   simp only [firstBreak, breakpoints_keyed h, check_keyed h]
 
+theorem brokenSince_keyed {κ : UnitId → K} {acts : List ActRecord} {parts : KParts K}
+    (h : KParts.ok κ parts = true) (r : Reference) (d : Nat) :
+    brokenSince (Corpus.ofKParts acts parts) r d =
+      brokenSince (Corpus.forKey acts parts (κ r.tgt)) r d :=
+  brokenSince_congr (breakpoints_keyed h r) (check_keyed h r) d
+
 theorem timeline_keyed {κ : UnitId → K} {acts : List ActRecord} {parts : KParts K}
     (h : KParts.ok κ parts = true) (r : Reference) :
     timeline (Corpus.ofKParts acts parts) r =
@@ -202,6 +208,12 @@ theorem firstBreak_absent {acts : List ActRecord} {parts : KParts Nat}
     firstBreak (Corpus.ofKParts acts parts) r = firstBreak ⟨acts, []⟩ r := by
   rw [firstBreak_keyed h, forKey_absent ha]
 
+theorem brokenSince_absent {acts : List ActRecord} {parts : KParts Nat}
+    (h : KParts.ok unitKey parts = true) {r : Reference}
+    (ha : (parts.map (·.1)).contains (unitKey r.tgt) = false) (d : Nat) :
+    brokenSince (Corpus.ofKParts acts parts) r d = brokenSince ⟨acts, []⟩ r d := by
+  rw [brokenSince_keyed h, forKey_absent ha]
+
 /-- **Timeline of one unit, from its own group.** -/
 theorem timeline_member {acts : List ActRecord} {parts : KParts Nat}
     (h : KParts.ok unitKey parts = true) (hs : ascending (parts.map (·.1)) = true)
@@ -220,6 +232,13 @@ theorem firstBreak_member {acts : List ActRecord} {parts : KParts Nat}
     {p : Nat × List Record} (hp : p ∈ parts) {r : Reference} (hk : unitKey r.tgt = p.1) :
     firstBreak (Corpus.ofKParts acts parts) r = firstBreak ⟨acts, p.2⟩ r := by
   rw [firstBreak_keyed h, hk, forKey_member hs hp]
+
+theorem brokenSince_member {acts : List ActRecord} {parts : KParts Nat}
+    (h : KParts.ok unitKey parts = true) (hs : ascending (parts.map (·.1)) = true)
+    {p : Nat × List Record} (hp : p ∈ parts) {r : Reference} (hk : unitKey r.tgt = p.1)
+    (d : Nat) :
+    brokenSince (Corpus.ofKParts acts parts) r d = brokenSince ⟨acts, p.2⟩ r d := by
+  rw [brokenSince_keyed h, hk, forKey_member hs hp]
 
 omit [DecidableEq K] in
 theorem wf_ofKParts {acts : List ActRecord} {parts : KParts K}

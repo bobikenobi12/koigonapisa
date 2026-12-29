@@ -20,7 +20,7 @@ Layout written under ``out`` (a Lake library root, normally ``kernel/Corpus``):
 Every theorem is closed by ``decide +kernel``: the decision procedure is evaluated by the
 kernel itself (no elaborator ``whnf``, so real corpora of hundreds of records stay within
 recursion limits) and adds no axioms beyond Lean's standard three. Through
-``check_sound`` and ``firstBreak_spec`` each one is a statement about the declarative
+``check_sound`` and ``brokenSince_spec`` each one is a statement about the declarative
 specification, not just about the checker.
 """
 
@@ -235,7 +235,7 @@ class Groups:
         return f"(mem_join in_{self.buckets[j][0]} (List.mem_of_getElem? (i := {m}) rfl))"
 
     def restrict(self, lemma: str, k: int) -> str:
-        """The restriction lemma for a target with key ``k`` (``check``/``firstBreak``/
+        """The restriction lemma for a target with key ``k`` (``check``/``brokenSince``/
         ``timeline``), present group or absent."""
         if k in self.records:
             return f"{lemma}_member parts_ok parts_asc (p := ({k}, g{k})) {self.member(k)} rfl"
@@ -350,7 +350,7 @@ def emit(acts: list[Act], as_of: str, out: Path, lib: str = "Corpus") -> Emitted
         "",
         "/-- Unit records grouped by act and article (`unitKey`), one definition per group, in",
         "buckets of neighbouring articles, so every proof evaluates only the cited unit's own",
-        "group (`check_member`, `firstBreak_member`, `timeline_member`). -/",
+        "group (`check_member`, `brokenSince_member`, `timeline_member`). -/",
         "noncomputable def buckets : List (Bucket acts) := [",
         ",\n".join(f"    {name}" for name, _ in gr.buckets),
         "  ]",
@@ -448,15 +448,16 @@ def emit(acts: list[Act], as_of: str, out: Path, lib: str = "Corpus") -> Emitted
                     "by decide +kernel"
                 )
                 theorems.append(f"{lib}.{mod}.{thm}_orphan")
-            fb = sem.first_break(corpus, sr)
+            fb = sem.broken_since(corpus, sr, sem.day(f.asOf))
             if fb is not None:
+                whole = gr.restrict("brokenSince", unit_key_code(ids, sr.tgt))
+                since = f"brokenSince corpus r_{n} {day_expr} = some {lean_date(fb)}"
                 block.append(
-                    f"theorem {thm}_blame : firstBreak corpus r_{n} = some {lean_date(fb)} :=\n"
-                    f"  ({gr.restrict('firstBreak', unit_key_code(ids, sr.tgt))}).trans "
-                    "(by decide +kernel)"
+                    f"theorem {thm}_blame : {since} :=\n"
+                    f"  ({whole} {day_expr}).trans (by decide +kernel)"
                 )
                 theorems.append(f"{lib}.{mod}.{thm}_blame")
-                stmt += f"\nfirstBreak corpus r_{n} = some {lean_date(fb)}"
+                stmt += f"\n{since}"
             body += [*block, ""]
             em.proofs[f.id] = {
                 "module": f"{lib}.{mod}",

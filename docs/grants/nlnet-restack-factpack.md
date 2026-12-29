@@ -64,7 +64,7 @@ All facts below are from docs/RESEARCH.md, where they are sourced.
 - **Commercial: lex.bg, Ciela, APIS, Lakorda.** Closed, paywalled or ad-funded. The sites forbid crawling, and their consolidations carry database rights. **No open, point-in-time consolidation of Bulgarian law exists.**
 
 **What only we do** (all in the repo today):
-- `check_sound` / `check_complete` / `check_stable` / `firstBreak_spec`, proved once for all inputs.
+- `check_sound` / `check_complete` / `check_stable` / `firstBreak_spec` / `brokenSince_spec`, proved once for all inputs.
 - Renumbering detection by content lineage.
 - Consolidation from the official ДВ amending acts, where a failed precondition marks the version partial instead of applying it silently.
 - The pipeline predicts each verdict and the kernel independently confirms it.

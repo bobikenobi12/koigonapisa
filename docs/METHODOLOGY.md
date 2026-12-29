@@ -59,7 +59,7 @@ A born-broken finding is often a drafting slip: the drafter copied or restated a
 **Proved by the Lean 4 kernel, once, for all inputs:**
 - the checker agrees with the definitions above (`check_sound`, `check_complete`, `ok_iff_no_defect`);
 - verdicts can change only on days when some relevant record starts or ends (`check_stable`);
-- the reported breaking day is exact: broken on that day, and not broken on any earlier day since the citing text took effect (`firstBreak_spec`).
+- the reported breaking day is exact: broken on every day from it to the day judged, and not broken on the day before it, or the citing text begins there (`brokenSince_spec`). A reference that broke, worked again and broke again (a target not yet in force when the words were written, later in force, later repealed) shows the last break.
 
 **Proved by the kernel, per finding:** for the extracted facts, the checker returns this defect on this day, and the reference first broke on this day. Each finding links to its theorem, and the `#print axioms` audit lists only Lean's three standard axioms.
 
