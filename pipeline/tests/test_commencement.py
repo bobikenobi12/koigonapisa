@@ -57,6 +57,42 @@ def test_a_paragraph_as_to_some_of_its_points() -> None:
     ]
 
 
+def test_a_term_from_the_laws_own_day() -> None:
+    """ДВ бр. 31/2007, § 37 (ЗЛПХМ); бр. 32/2026, § 10. A clause that names no provision
+    („Забраната за улов … влиза в сила една година след …“, бр. 88/2005, § 70) dates nothing."""
+    got = _clauses(
+        "§ 37. Законът влиза в сила от деня на обнародването му в „Държавен вестник“, с изключение "
+        "на § 22, който влиза в сила една година след влизането в сила на този закон."
+    )
+    assert [(o.in_force_rule, len(o.targets)) for o in got] == [
+        ("promulgation", 0),
+        ("promulgation+1y", 1),
+    ]
+    got = _clauses(
+        "§ 10. Този закон влиза в сила в 14-дневен срок от обнародването му в „Държавен вестник“, с "
+        "изключение на § 5, който влиза в сила 12 месеца след влизането в сила на този закон."
+    )
+    assert got[1].in_force_rule == "promulgation+14d+12m"
+    assert in_force_date("2026-04-14", got[1].in_force_rule, None)[0] == "2027-04-29"
+    assert not _clauses(
+        "§ 70. Забраната влиза в сила една година след влизането в сила на този закон."
+    )
+
+
+def test_a_list_of_paragraphs_with_points_in_parentheses() -> None:
+    """ДВ бр. 101/2009, § 77, т. 1 (ЗЗО): § 35 stands after two narrowed §§ of the list."""
+    got = _clauses(
+        "§ 77. Законът влиза в сила от деня на обнародването му в „Държавен вестник“, с изключение на:",
+        "1. параграфи 4, 5, 10 (относно чл. 15, ал. 1, т. 2), 26, 27 (т. 1, буква „б“, т. 2, 4, 5 и "
+        "6), 28, 35 и 75, които влизат в сила от 1 януари 2010 г.",
+    )
+    late = next(o for o in got if o.in_force == "2010-01-01")
+    slugs = [path_slug(t) for t in late.targets]
+    assert {"par-4", "par-5", "par-26", "par-27/t-1/b-b", "par-27/t-6", "par-28", "par-35",
+            "par-75"} <= set(slugs)  # fmt: skip
+    assert "par-27" not in slugs
+
+
 def test_in_force_on_a_date() -> None:
     """ДВ бр. 11/2023, § 23 (ППЗПП): „влиза в сила на“, not „от“."""
     got = _clauses("§ 23. Постановлението влиза в сила на 1 март 2023 г.")

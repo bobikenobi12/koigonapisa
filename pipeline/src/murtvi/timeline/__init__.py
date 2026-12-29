@@ -75,7 +75,14 @@ def in_force_date(promulgated: str, rule: str | None, iso: str | None) -> tuple[
     if rule == "promulgation":
         return p.isoformat(), "от деня на обнародването"
     if rule and rule.startswith("promulgation+"):
-        k = rule.removeprefix("promulgation+")
+        k, *more = rule.removeprefix("promulgation+").split("+")
+        if more:
+            # "14d+12m": 12 months from the day the law is in force (ДВ бр. 32/2026, § 10)
+            day, first = in_force_date(promulgated, f"promulgation+{k}", None)
+            n, unit = int(more[0][:-1]), more[0][-1]
+            end = add_months(dt.date.fromisoformat(day), n if unit == "m" else 12 * n)
+            word = "месеца" if unit == "m" else "години"
+            return end.isoformat(), f"{n} {word} след влизането в сила ({first})"
         n, unit = int(k[:-1]), k[-1]
         if unit == "d":
             end = start + dt.timedelta(days=n - 1)

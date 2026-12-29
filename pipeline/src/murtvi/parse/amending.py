@@ -29,6 +29,8 @@ and must quarantine the consolidation step (BLUEPRINT §3).
 
 from __future__ import annotations
 
+import calendar
+import datetime as dt
 import itertools
 import re
 from dataclasses import dataclass, field, replace
@@ -485,6 +487,11 @@ RE_IN_FORCE = _rx(
     r"|в\s+(?P<mn>\d+-|едно|дву|три|четири|пет|шест|девет|дванадесет)месечен\s+срок\s+"
     # "в 14-месечен срок след обнародването му" (ДВ бр. 94/2020, § 11)
     r"(?:от|след)\s+(?:деня\s+на\s+)?обнародването"
+    # "§ 22, който влиза в сила една година след влизането в сила на този закон" (ДВ бр.
+    # 31/2007, § 37; бр. 66/2002, § 46; бр. 32/2026, § 10): a term from the law's own day
+    r"|(?P<rn>\d+|една|един|два|две|три|четири|пет|шест|девет|десет|дванадесет)\s+"
+    r"(?P<ru>месеца|месец|години|година)\s+(?:след|от)\s+влизането\s+в\s+сила\s+на\s+"
+    r"(?:този\s+)?закона?(?!\s+за\b)"
     r")"
 )
 #: The day the euro was introduced in Bulgaria: "1 януари 2026 г. – датата, определена в
@@ -3968,6 +3975,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             op("unparsed", targets=here, note="words instruction not understood")
             break
     before_it = 0  # where the clause before ends
+    general: tuple[str | None, str | None] | None = None  # the law's own day: (ISO, rule)
     for m in RE_IN_FORCE.finditer(rest):
         subject = rest[: m.start()]
         # Only the clause right before "влиза в сила" names its subject.
@@ -4033,9 +4041,33 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             pt = _ABOUT_END_POINT_RE.match(clause, hi)
             if sec and pt is not None:
                 clause = f"{clause[:hi]}, § {sec[-1]}, {clause[pt.end() :]}"
+        # "§§ 26, 27 (т. 1, буква „б“, т. 2, 4, 5 и 6), 28, 29" (ДВ бр. 101/2009, § 77): the
+        # points in parentheses are of the § before them, and the list of §§ goes on
+        if regex.match(r"\W*(?:\d+\.\s*)?(?:параграфи|§)\s*\d", clause, regex.I):
+            clause = regex.sub(
+                r"(?<![\w„])(\d+[а-я]?)\s*\((?:(относно)\s+)?((?:т|чл|ал)\.[^()]*)\)"
+                r"(\s*,|\s+и)\s+(?=\d)",
+                lambda x: f"§ {x[1]}{' относно ' if x[2] else ', '}{x[3]}{x[4]} § ",
+                clause,
+            )
         tg = _citations(clause)
         iso = rule = None
-        if m.group("euro"):
+        if m.group("rn"):
+            # only of provisions named, and only from the day the first clause gives the law
+            if not tg or general is None:
+                continue
+            k = m.group("rn").lower()
+            num = int(k) if k.isdigit() else _NUM_WORDS[k]
+            u = "m" if m.group("ru").lower().startswith("м") else "y"
+            if general[0] is not None:
+                day = dt.date.fromisoformat(general[0])
+                months = day.month - 1 + num * (1 if u == "m" else 12)
+                year, month = day.year + months // 12, months % 12 + 1
+                last = calendar.monthrange(year, month)[1]
+                iso, rule = dt.date(year, month, min(day.day, last)).isoformat(), "date"
+            else:
+                rule = f"{general[1]}+{num}{u}"
+        elif m.group("euro"):
             iso, rule = EURO_DAY, "date"
         elif m.group("eu"):
             iso, rule = ACCESSION_DAY, "date"
@@ -4065,6 +4097,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             if (h := parse_heading(clause[hm.start() :])) is not None:
                 heads.append((h[0],))
         whole = [p for p in heads + _expand(tg) if all(p != nq for nq, _ in narrowed)]
+        if general is None and not whole and not narrowed:
+            general = (iso, rule)
         o = AmendOp(kind="set-in-force", unit=unit, raw=text, act=None,
                     targets=whole, in_force=iso, in_force_rule=rule)  # fmt: skip
         ops.append(o)
