@@ -114,8 +114,9 @@ export function normaliseDecree(text: string): string {
       // Glued keywords: „чл. 100ал.1“, „ал.1т.1“ → „чл. 100 ал.1“, „ал.1 т.1“.
       .replace(/(\d)(?=(?:ал|т|чл|б|пр|изр|предл)\.)/gu, "$1 ")
       // A letter suffix typed after a space: „чл. 209 а ал.1“, „чл. 68 Г от“, „чл. 210 в ЗЗП“ → „чл. 209а“ …
-      // Lower-case „и“, „с“, „о“ are words, and „в“ is one unless an acronym follows.
-      .replace(/((?:чл\.|член)\s*\d+)\s([а-яА-Я])(?=\s*(?:,|ал(?:\.|\s)|т\.|от\s|във?\s|вр\.|[А-Я][А-Яа-я]*[А-Я]|$))/gu, (m, head: string, letter: string, at: number, all: string) => {
+      // Lower-case „и“, „с“, „о“ are words, and „в“ is one unless an acronym follows. The first letter of a
+      // longer word is not a suffix: „чл. 53 ЗАНН“, „чл. 45 ЗЗД“.
+      .replace(/((?:чл\.|член)\s*\d+)\s([а-яА-Я])(?!\p{L})(?=\s*(?:,|ал(?:\.|\s)|т\.|от\s|във?\s|вр\.|[А-Я][А-Яа-я]*[А-Я]|$))/gu, (m, head: string, letter: string, at: number, all: string) => {
         if (/^[исо]$/u.test(letter)) return m;
         if (letter === "в" && !/^\s*[А-Я][А-Яа-я]*[А-Я]/u.test(all.slice(at + m.length))) return m;
         return `${head}${letter.toLowerCase()}`;

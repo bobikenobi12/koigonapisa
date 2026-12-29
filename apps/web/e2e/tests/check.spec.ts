@@ -129,7 +129,14 @@ test("check/decree-later: a text changed after the day is said, with both texts 
   await open(page, "/proveri/np");
   await field(page).fill(decreeText(site));
   await press(page);
-  await expect(page.locator(`main a[href="/akt/${site.provision.act}/izmenenia/mezhdu?ot=${site.provision.then.day}&do=${site.asOf}"]`).first()).toBeVisible();
+  const { act, slug, then } = site.provision;
+  const compare = page.locator(`main a[href="/akt/${act}/izmenenia/mezhdu?ot=${then.day}&do=${site.asOf}&tekst=${slug}"]`).first();
+  await expect(compare).toBeVisible();
+  // that provision and its parts, not every change of the act
+  await page.goto((await compare.getAttribute("href"))!);
+  const shown = page.getByTestId("changes").locator(":scope > li");
+  await expect(shown.first()).toBeVisible();
+  for (const id of await shown.evaluateAll((all) => all.map((li) => li.id))) expect(id === slug || id.startsWith(`${slug}/`), id).toBe(true);
 });
 
 test("check/decree-stale: a changed text or day marks the answer as old", async ({ page, site }) => {

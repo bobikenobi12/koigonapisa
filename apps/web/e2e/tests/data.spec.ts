@@ -38,7 +38,7 @@ test("data/counts: every page that counts the problems and the acts says what /a
   // its table of figures is on /danni: the last row is the index's totals
   await page.goto("/danni");
   const cells = (await hooks.main(page).locator("tfoot :is(th, td)").allTextContents()).map(digits);
-  expect(cells.slice(1)).toEqual([t.extracted, t.inScope, t.checked, t.outside, t.wholeAct, t.failedSteps, t.proven + t.probable, signals, t.deliberate].map(String));
+  expect(cells.slice(1)).toEqual([t.extracted, t.inScope, t.checked, t.outside, t.wholeAct, t.spent, t.failedSteps, t.proven + t.probable, signals, t.deliberate].map(String));
   expect(await seen("/"), "home").toMatch(number(signals));
   expect(await seen("/problemi"), "problems").toMatch(number(signals));
   expect(await seen("/metodologia"), "method").toMatch(number(signals));

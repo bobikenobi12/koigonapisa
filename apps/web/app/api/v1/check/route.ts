@@ -3,7 +3,7 @@
 
 import { getDataset, getIndex } from "@/lib/data";
 import { checkCitation, todayInSofia } from "@/lib/legal/check";
-import { checkTrustBoundary } from "@/lib/trust";
+import { beforeHistory, checkTrustBoundary } from "@/lib/trust";
 import { LIMITS, limited } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +27,10 @@ export const GET = limited(LIMITS.check, async (req: Request) => {
           return [l, `${tb.proves} ${tb.doesNotProve}`];
         }))
       : undefined;
+  // a day before our text of the act begins: in words, so that it is not read as „no such provision“
+  const note = result.type === "before-seed" ? { bg: beforeHistory(result, "bg"), en: beforeHistory(result, "en") } : undefined;
   return Response.json(
-    { demo: index.demo, ...(index.demo ? { notice: "DEMO DATA: every act in this dataset is fictional." } : {}), result, ...(trustBoundary ? { trustBoundary } : {}) },
+    { demo: index.demo, ...(index.demo ? { notice: "DEMO DATA: every act in this dataset is fictional." } : {}), result, ...(note ? { note } : {}), ...(trustBoundary ? { trustBoundary } : {}) },
     { headers: { "Cache-Control": "public, max-age=60" } },
   );
 });

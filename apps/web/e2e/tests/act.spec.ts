@@ -42,6 +42,20 @@ test("act/inspect: a citation in the text opens the panel, with a way on", async
   await expect(page.locator('dialog.k-insp a[href^="/akt/"], dialog.k-insp a[href^="/nahodka/"]').first()).toBeVisible();
 });
 
+test("act/text-from: an act whose history starts late says from which day, before a day is chosen", async ({ page, request }) => {
+  const { acts } = (await (await request.get("/api/v1/acts?izvor=seed&limit=500")).json()) as { acts: { slug: string; short: string; knownFrom: string | null }[] };
+  test.skip(!acts.length, "every act of this export starts from its promulgation");
+  const act = acts[0]!;
+  const day = act.knownFrom!.split("-").reverse().join(".");
+  await page.goto(`/akt/${act.slug}`);
+  await expect(page.locator("main")).toContainText(`Имаме текста от ${day}`);
+  await page.goto(`/aktove?vid=kurirani,avtomatichni&izvor=seed`);
+  await expect(page.locator("main")).toContainText(`текст от ${day}`);
+  const before = (await (await request.get(`/api/v1/check?q=${encodeURIComponent(`чл. 1 от ${act.short}`)}&date=1900-01-01`)).json()) as { result: { type: string; knownFrom?: string }; note?: { bg: string } };
+  expect(before.result).toMatchObject({ type: "before-seed", knownFrom: act.knownFrom });
+  expect(before.note?.bg).toContain(day);
+});
+
 test("act/no-gap-claims: a day we do not have shows no text and no problems", async ({ page, site }) => {
   for (const day of ["1960-01-01", "2099-01-01"]) {
     await page.goto(`/akt/${site.act.slug}?den=${day}`);

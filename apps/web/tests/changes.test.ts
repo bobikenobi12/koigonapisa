@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { Act } from "@murtvi/schema";
-import { amenderOf, articleSlug, bareAmender, changesBetween, changesInIssue, gather, issueKey, issueStats, parseIssueKey, rangeOf } from "@/lib/legal/changes";
+import { amenderOf, articleSlug, bareAmender, changesBetween, changesInIssue, changesUnder, gather, issueKey, issueStats, parseIssueKey, rangeOf } from "@/lib/legal/changes";
 import { tokens, wordDiff } from "@/lib/legal/diff";
 import { demoDataset } from "./helpers";
 
@@ -116,6 +116,17 @@ describe("changesBetween", () => {
         expect(r.diff.filter((x) => x.op !== "del").map((x) => x.text).join("")).toBe(r.after ?? "");
       }
     }
+  });
+});
+
+describe("changesUnder", () => {
+  it("keeps the changes of one provision and its parts, not of its neighbours", () => {
+    const at = (slug: string) => ({ unit: { slug } });
+    const all = ["chl-18", "chl-183", "chl-183/al-1", "chl-183/al-1/t-1", "chl-183/al-10", "chl-183a"].map(at);
+    const under = (slug: string) => changesUnder(all, slug).map((c) => c.unit.slug);
+    expect(under("chl-183")).toEqual(["chl-183", "chl-183/al-1", "chl-183/al-1/t-1", "chl-183/al-10"]);
+    expect(under("chl-183/al-1")).toEqual(["chl-183/al-1", "chl-183/al-1/t-1"]);
+    expect(under("chl-9")).toEqual([]);
   });
 });
 

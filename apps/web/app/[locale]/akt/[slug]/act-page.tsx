@@ -124,6 +124,8 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
     day !== asOf && !gap ? t("citation.onDay", { date: formatDate(day, lang) }) : null,
   ].filter(Boolean).join("; ")})`;
   const notes = [
+    // said before a day is chosen; on an earlier day the notice of the day says it
+    known && !gap ? t("textFrom", { date: formatDate(known, lang) }) : null,
     s.partial ? t("partialAct") : s.consolidation === "partial" ? t("partialNote") : null,
     getConsolidation(slug)?.annexes === "not-modelled" ? t("annexesNotModelled") : null,
     s.curation === "automatic" ? t("automaticNote") : null,

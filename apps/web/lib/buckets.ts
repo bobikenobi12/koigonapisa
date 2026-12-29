@@ -46,6 +46,28 @@ export function indexHeadline(index: Pick<Index, "totals">): { acts: number; ref
   return { acts: t.acts, references: t.references, confirmed: t.proven, probable: t.probable, defects: t.proven + t.probable, signals: t.signalRanges ?? t.signal, deliberate: t.deliberate ?? 0 };
 }
 
+/**
+ * How the figures of the site relate: every problem of the export (what /za-yuristi lists), and what of it stands
+ * in the headline. A list has a row for each provision of a range; the headline counts the range once.
+ */
+export function problemCounts(index: Pick<Index, "totals" | "totalsAutomatic">) {
+  const head = indexHeadline(index);
+  const { totals: t, totalsAutomatic: a } = index;
+  const automatic = a ? { acts: a.acts, problems: a.proven + a.probable + a.signal } : { acts: 0, problems: 0 };
+  return { total: t.proven + t.probable + t.signal + automatic.problems, acts: head.acts, confirmed: head.confirmed, probable: head.probable, listed: t.signal, signals: head.signals, automatic };
+}
+
+/** The problems as the headline counts them: a range of signals once, by its first member. */
+export function countedOnce(findings: Finding[]): Finding[] {
+  return [...findings.filter((f) => f.tier !== "signal"), ...onePerRange(findings)];
+}
+
+/** The problems an AI compared with ДВ and found to hold: in all the acts, and in those of the headline. */
+export function aiChecked(findings: Finding[], automatic: ReadonlySet<string>): { all: number; curated: number } {
+  const read = findings.filter((f) => f.review?.by === "ai" && f.review.verdict === "holds");
+  return { all: read.length, curated: read.filter((f) => !automatic.has(f.act)).length };
+}
+
 /** True for every kind: „работила“ says nothing about why, so it fits a renumbered and a doubled number too. */
 const TIMING: Record<TimingCase, { bg: string; en: string }> = {
   "ended-after-source": {
