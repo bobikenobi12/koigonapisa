@@ -32,6 +32,7 @@ each other. Reads by path are direct (no search index).
 |---|---|
 | `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key |
 | `holders/H-xxxxxxxxxxxxxxxx.json` | which account a КЕП holder key belongs to |
+| `apikeys/keys.json` | the API keys given by hand: id, SHA-256, whom it is for, dates (below „API keys“) |
 | `lawyers/live.json` | lawyers approved and answers given since the last daily collection, the numbers and states of requests, which letters were sent (docs/REVIEW-LAWYERS.md §4 „The live state“) |
 
 No email, no name, no ЕГН. Public keys are not secret, but the files are personal data
@@ -79,6 +80,27 @@ No email, no name, no ЕГН. Public keys are not secret, but the files are pers
    ```
 Until 3 is done the profile dialog says profiles are not on yet, and a КЕП sign-in still opens a lawyer
 session (with no account), as before.
+
+## API keys
+
+A key lifts the limits of the API and `/mcp` (docs/USING.md). There is no sign-up: a maintainer makes
+one and sends it.
+
+```sh
+export ACCOUNTS_REPO=bobikenobi12/koigonapisa-accounts   # with ACCOUNTS_TOKEN, or the token of `gh auth`
+node scripts/api-key.mjs mint --label "firm or project" --expires 2027-12-31   # prints the key once
+node scripts/api-key.mjs list
+node scripts/api-key.mjs revoke <id>                                          # stops within 5 minutes
+```
+
+- The store has only the SHA-256 of a key, whose secret is 32 random bytes. The label names a firm or a
+  project, never an e-mail address.
+- The server (`apps/web/lib/api-keys.ts`) reads the file when a request brings a key, and keeps it for five
+  minutes. When the store does not answer, a key it has not seen gets the ordinary limits, not an error.
+- `RATE_LIMIT_KEY=<per minute>` changes the budget of a key; `RATE_LIMIT_ACT_FILE=20/500` that of an
+  endpoint (per minute / per day; `apps/web/lib/rate-limit.ts` has the names). The table on `/danni`
+  is written at build time, so change the code when a new budget is to stay.
+- The counters are in each server's memory: a deploy starts them again.
 
 ## Mail
 

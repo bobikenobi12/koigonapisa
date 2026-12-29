@@ -33,9 +33,8 @@ benchmark ([`apps/web/bench/results.md`](../apps/web/bench/results.md)).
 
 ## REST API
 
-Base `https://koigonapisa.bg/api/v1`. OpenAPI: `/api/openapi.json`. Rate limits are per IP
-(check 60/min, check-decree 20/min, search 120/min). A limited request gets HTTP 429 with
-`Retry-After`.
+Base `https://koigonapisa.bg/api/v1`. OpenAPI: `/api/openapi.json`. Every endpoint has a
+[limit per IP](#limits-and-keys).
 
 ```sh
 # Is a citation good on a date?
@@ -58,6 +57,30 @@ curl https://koigonapisa.bg/api/v1/index.json
 curl https://koigonapisa.bg/api/v1/acts/zdvp.json
 curl https://koigonapisa.bg/api/v1/graph.json
 ```
+
+## Limits and keys
+
+Per IP address and server:
+
+| Endpoint | A minute | A day |
+|---|---|---|
+| `check` | 60 | – |
+| `check-decree` | 20 | – |
+| `search`, `digest` | 120 | – |
+| lists: `acts`, `findings`, and `schema.json` | 120 | – |
+| one finding: `findings/{id}.json` | 60 | – |
+| `/mcp` | 60 | – |
+| `index.json` | 10 | 200 |
+| one act as a file: `acts/{slug}.json` | 10 | 200 |
+| `graph.json` | 2 | 10 |
+
+Past a limit the answer is HTTP 429; `Retry-After` says in how many seconds to try again. For one
+provision or one reference use `check`, `search` or the MCP tools, not the act's file; for all of
+the data use a release (below), which has no limit.
+
+A key gives 600 requests a minute to each endpoint and no limit per day. Write to
+inquiry@koigonapisa.bg what it is for, and send it as `Authorization: Bearer kn_…` or
+`X-Api-Key: kn_…`. A wrong, expired or revoked key is answered with 401.
 
 ## Bulk data
 
