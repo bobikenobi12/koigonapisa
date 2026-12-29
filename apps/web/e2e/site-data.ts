@@ -19,6 +19,7 @@ export interface FindingItem {
   tgt: string;
   kind: string;
   tier: "proven" | "probable" | "signal";
+  brokenSince: { date: string; cause?: { dv?: { year: number; number: number; date: string } } } | null;
 }
 
 export interface SiteData {
@@ -42,6 +43,14 @@ export interface SiteData {
   struck: { act: string; slug: string; status: "repealed" | "voided" } | null;
   /** An article without words of its own whose алинеи have them, and some of those words. */
   hollow: { act: string; slug: string; text: string } | null;
+  /** An article that an issue of ДВ changed within the last year, and that issue. */
+  recent: { act: string; slug: string; label: string; short: string; issue: string } | null;
+  /** A provision that references stopped leading to within the last year, and the issue. */
+  broken: { act: string; slug: string; issue: string } | null;
+  /** An act an issue of that year rid of references to something repealed. */
+  solved: string | null;
+  /** An article no issue has changed within the last year. */
+  quiet: { act: string; slug: string } | null;
   probable: FindingItem[];
   signal: FindingItem[];
   proven: FindingItem[];
@@ -130,10 +139,30 @@ function shapes(act: Act, asOf: string): Pick<SiteData, "versions" | "struck" | 
   };
 }
 
+function changedLately(act: Act, asOf: string): SiteData["recent"] {
+  const from = `${Number(asOf.slice(0, 4)) - 1}${asOf.slice(4)}`;
+  for (const u of act.units) {
+    if (u.path.length !== 1 || u.path[0]!.t !== "art") continue;
+    const v = u.versions.at(-1);
+    const before = u.versions.at(-2);
+    if (!v?.cause.dv || v.cause.type !== "amended" || v.cause.dv.date < from || v.span.from > asOf || !live(v) || !before || !live(before) || !distinct(v.text!, before.text!)) continue;
+    return { act: act.summary.slug, slug: u.slug, label: u.label, short: act.summary.short, issue: `${v.cause.dv.year}-${v.cause.dv.number}` };
+  }
+  return null;
+}
+
 export async function collect(): Promise<SiteData> {
   const index = await json<Index>("/api/v1/index.json");
   const list = async (tier: string) => (await json<{ findings: FindingItem[] }>(`/api/v1/findings?vid=kurirani&problemi=${tier}&limit=500`)).findings;
   const [probable, signal, proven] = [await list("veroyatno"), await list("za-proverka"), await list("yurist")];
+  const yearAgo = `${Number(index.asOf.slice(0, 4)) - 1}${index.asOf.slice(4)}`;
+  let broken: SiteData["broken"] = null;
+  const newest = probable.filter((f) => (f.brokenSince?.cause?.dv?.date ?? "") > yearAgo && f.brokenSince!.date >= f.brokenSince!.cause!.dv!.date).sort((x, y) => y.brokenSince!.date.localeCompare(x.brokenSince!.date) || x.id.localeCompare(y.id))[0];
+  if (newest) {
+    const { tgt } = (await json<{ finding: { tgt: { act: string; slug: string } } }>(`/api/v1/findings/${newest.id}.json`)).finding;
+    const dv = newest.brokenSince!.cause!.dv!;
+    broken = { act: tgt.act, slug: tgt.slug, issue: `${dv.year}-${dv.number}` };
+  }
   const curated = index.acts.filter((a) => a.curation !== "automatic");
   const size = (a: ActSummary) => a.health.references;
   const few = curated.filter((a) => a.health.findings.probable >= 1 && a.health.findings.probable <= 8 && a.status === "in-force").sort((a, b) => size(a) - size(b));
@@ -150,10 +179,17 @@ export async function collect(): Promise<SiteData> {
     }
   }
   if (!act || !provision) throw new Error("no curated act with a problem and a changed provision: the site has no usable data");
+  let recent: SiteData["recent"] = null;
+  for (const a of curated.filter((x) => x.lastAmended.date <= index.asOf).sort((x, y) => y.lastAmended.date.localeCompare(x.lastAmended.date) || size(x) - size(y)).slice(0, 10))
+    if ((recent = changedLately(await json<Act>(`/api/v1/acts/${a.slug}.json`), index.asOf))) break;
   const problem = act.findings.find((f) => f.tier === "probable")!;
   const issues = act.timeline.filter((e) => e.dv.number && e.dv.date <= index.asOf);
   const issue = issues.at(-1)!.dv;
   const automatic = index.acts.filter((a) => a.curation === "automatic").sort((a, b) => b.health.findings.probable - a.health.findings.probable)[0];
+  const within = (slug: string, base: string) => slug === base || slug.startsWith(`${base}/`);
+  const still = act.units.find((u) => u.path.length === 1 && u.path[0]!.t === "art"
+    && act.units.every((x) => !within(x.slug, u.slug) || x.versions.every((v) => v.span.from < yearAgo && (v.cause.dv?.date ?? "") < yearAgo))
+    && !act.findings.some((f) => [f.src, f.tgt].some((e) => e.act === act.summary.slug && within(e.slug, u.slug))));
   const former = Object.entries(index.formerSlugs ?? {})[0] ?? null;
   const on = async (p: string) => (await get(p)).status === 200;
   const features = { forum: await on("/forum"), support: await on("/podkrepa"), stop: await on("/podkrepa/sprete") };
@@ -171,6 +207,11 @@ export async function collect(): Promise<SiteData> {
     provision,
     citing: { act: act.summary.slug, slug: problem.src.slug, finding: problem.id },
     ...shapes(act, index.asOf),
+    recent,
+    broken,
+    // ДВ, бр. 116 от 2026 г. took чл. 97 and 104 of ЗДДС, repealed since January, out of ППЗДДС
+    solved: index.asOf >= "2026-12-23" && index.asOf < "2027-12-23" && index.acts.some((a) => a.slug === "ppzdds") ? "ppzdds" : null,
+    quiet: still ? { act: act.summary.slug, slug: still.slug } : null,
     probable,
     signal,
     proven,
