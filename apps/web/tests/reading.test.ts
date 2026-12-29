@@ -68,7 +68,9 @@ describe("/metodologia: the example", () => {
 });
 
 describe("/danni", () => {
-  it("names every limit a reader of the data can meet", () => {
-    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(Object.keys(LIMITS).filter((k) => !k.startsWith("donate") && k !== "inspect").sort());
+  it("names every limit a program without a key can meet; the pages' own say so themselves", () => {
+    const named = Object.values(LIMITS).filter((l) => !("keyOnly" in l) && !/donate|inspect|-page$/.test(l.name)).length;
+    expect(named).toBe(Object.keys(bg.pages.data.limit).length);
+    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(["check", "checkDecree", "finding", "list", "search"]);
   });
 });
