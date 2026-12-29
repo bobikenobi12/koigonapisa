@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""What the curation checklist (docs/SCALE.md, „What „curated“ means“) needs to know about an
+act, read from a published export and the work data of the scale run that built it.
+
+Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
+  uv run python ../scripts/curation-audit.py facts  --export E --data W --index laws.jsonl --out F
+  uv run python ../scripts/curation-audit.py sample --export E --data W --acts "a b" --out DIR
+  uv run python ../scripts/curation-audit.py steps  --export E --acts "a b" --out FILE.md
+
+``facts``: one JSON line an act. (a) the ДВ issues its history notes and the law index name
+that no material of its recipe comes from, and the materials of the recipe that gave no step;
+(b) the amendment steps not applied and not superseded, each with a key; (c) where its history
+starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
+the ranking uses (references of other acts to it, amended provisions).
+
+``sample``: the provisions item (d) reads. The seed is the slug, so a second run draws the
+same. Ten provisions (articles and §§): seven among those ever amended, three among the others;
+and those a ДВ issue of the last three years changed, at most twenty, drawn at random. For
+each: the text on the day as rebuilt, the steps on it, and the ДВ lines that name it since it
+was last written whole (what came before does not reach today's text).
+Nothing here judges; the reader does.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import random
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from murtvi.bulk import census as census_mod
+from murtvi.bulk import recipes as recipes_mod
+from murtvi.bulk import scan as scan_mod
+from murtvi.export import aireview
+from murtvi.sources.fetcher import Fetcher
+from murtvi.sources.http import PoliteClient
+from murtvi.store import RawStore
+
+_spec = importlib.util.spec_from_file_location("dossiers", Path(__file__).with_name("dossiers.py"))
+assert _spec and _spec.loader
+ds = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ds)
+ps = ds.ps
+
+WHOLE = {"replace", "insert"}
+RECENT_YEARS = 3
+N_AMENDED, N_OTHER, N_RECENT = 7, 3, 20
+
+
+def step_key(s: dict[str, Any]) -> str:
+    """A failed step's name in data/curation/<act>.yaml: what it says, not why it failed."""
+    op = s["op"]
+    parts = [s["dv"], s["instruction"], op.get("kind") or "",
+             ",".join(t["slug"] for t in op.get("targets") or []),
+             op.get("old") or op.get("anchor") or "", op.get("raw") or ""]  # fmt: skip
+    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:10]
+
+
+def load(p: Path) -> Any:
+    return json.loads(p.read_text("utf-8"))
+
+
+def issue_of(dv: str) -> tuple[int, int] | None:
+    m = re.match(r"бр\. (\d+)/(\d{4})", dv)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def tops(act: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for u in act["units"]:
+        out[top_of(u["slug"])].append(u)
+    return out
+
+
+def top_of(slug: str) -> str:
+    """„chl-5/al-2“ → „chl-5“; a § keeps its zone: „pzr/par-5/t-1“ → „pzr/par-5“."""
+    parts = slug.split("/")
+    if parts[0].startswith(("chl-", "pril-")) or len(parts) == 1:
+        return parts[0]
+    return "/".join(parts[:2])
+
+
+def is_provision(top: str) -> bool:
+    return top.startswith("chl-") or "/par-" in top
+
+
+def changed_in(us: list[dict[str, Any]]) -> set[tuple[int, int]]:
+    out = set()
+    for u in us:
+        for v in u["versions"]:
+            dv = v["cause"].get("dv") or {}
+            if v["cause"]["type"] not in ("enacted", "seed") and dv.get("year"):
+                out.add((int(dv["year"]), int(dv["number"])))
+    return out
+
+
+def live(us: list[dict[str, Any]], day: str) -> bool:
+    return any((v := ps.at(u, day)) and v["status"] == "live" and v.get("text") for u in us)
+
+
+def cmd_facts(a: argparse.Namespace) -> None:
+    index = load(a.export / "index.json")
+    as_of = index["asOf"]
+    recs = [r for r in scan_mod.load(a.index) if (r.get("date") or "") <= as_of]
+    by = {r["id_mat"]: r for r in recs}
+    ks = [r for r in recs if r["kind"] == "ks"]
+    first = min((r for r in recs if r.get("date")), key=lambda r: r["date"])
+    html_from = (first["year"], first["number"])
+    acts = census_mod.build(recs)
+    registry = yaml.safe_load((a.data / "registry" / "acts.yaml").read_text("utf-8"))["acts"]
+    reg = {x["slug"]: x for x in registry}
+    recipes = yaml.safe_load((a.data / "registry" / "consolidation.yaml").read_text("utf-8"))["acts"]
+    batch = load(a.data / "batch.json") if (a.data / "batch.json").exists() else {}
+    ids = {x["slug"]: x.get("id") for x in batch.get("added") or []}
+    by_id = {x.id: x for x in acts}
+    verdicts = aireview.load(a.review)
+    cache: dict[str, Any] = {}
+
+    def act_of(slug: str) -> dict[str, Any]:
+        d = ps.load_act(a.export, slug, cache)
+        if d is not None and "_by_slug" not in d:
+            d["_by_slug"] = {u["slug"]: u for u in d["units"]}
+        return d
+
+    def units_of(slug: str) -> dict[str, Any] | None:
+        d = act_of(slug)
+        return d["_by_slug"] if d else None
+
+    cited: Counter[str] = Counter()
+    citers: dict[str, set[str]] = defaultdict(set)
+    for s in index["acts"]:
+        for r in act_of(s["slug"])["references"]:
+            t = (r.get("tgt") or {}).get("act")
+            if t and t != s["slug"]:
+                cited[t] += 1
+                citers[t].add(s["slug"])
+    recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
+    with a.out.open("w", encoding="utf-8") as out:
+        for s in index["acts"]:
+            slug = s["slug"]
+            act, con = act_of(slug), load(a.export / "consolidation" / f"{slug}.json")
+            rec, g = recipes.get(slug) or {}, reg.get(slug) or {}
+            seed = rec.get("seed")
+            # (a) what the notes and the index name, and what the recipe has
+            c = by_id.get(ids.get(slug) or "") or recipes_mod.find_act(
+                acts, s["title"], s.get("promulgated") or g.get("promulgated") or {})
+            have_mat = {int(x["idMat"]) for x in rec.get("amendments") or [] if x.get("idMat")}
+            have = {(by[i]["number"], by[i]["year"]) for i in have_mat if i in by}
+            have |= {(x["pdf"]["number"], x["pdf"]["year"]) for x in rec.get("amendments") or [] if x.get("pdf")}
+            log = con["steps"]
+            stepped = {i for x in log if (i := issue_of(x["dv"]))}
+            have |= stepped
+            lo = (0, 0)
+            if seed:
+                t = seed.get("through") or {}
+                lo = (int(t.get("year", 0)), int(t.get("number", 0)))
+            elif s.get("promulgated"):
+                lo = (int(s["promulgated"]["year"]), int(s["promulgated"]["number"]))
+            missing, before, extra = [], [], []
+            if c is not None:
+                gen = recipes_mod.generate(c, by, ks, through=as_of)
+                named = set(c.note_issues) | {(e["number"], e["year"]) for e in gen.amendments}
+                for n, y in sorted(named - have, key=lambda i: (i[1], i[0])):
+                    (missing if (y, n) > lo else before).append(f"{n}/{y}")
+                extra = [{"idMat": e["idMat"], "dv": f"{e['number']}/{e['year']}", "act": e["act"]}
+                         for e in gen.amendments
+                         if e["idMat"] not in have_mat and (e["year"], e["number"]) > lo]
+            silent = sorted({f"{n}/{y}" for (n, y) in have - stepped if (y, n) > lo})
+            # (b)
+            bad = [x for x in log if not x["ok"]]
+            opened = [x for x in bad if not x.get("superseded")]
+            # (c)
+            starts = [v["span"]["from"] for u in act["units"] for v in u["versions"][:1]
+                      if v["cause"]["type"] in ("enacted", "seed")]
+            # (e)
+            fs = []
+            for f in act["findings"]:
+                fp = aireview.finding_fingerprint(f, units_of)
+                got = verdicts.get(slug, {}).get(f["id"])
+                cur = aireview.current(got, fp) if got else None
+                fs.append({"id": f["id"], "tier": f["tier"], "kind": f["kind"],
+                           "range": bool(f.get("range")),
+                           "verdict": cur["verdict"] if cur else None, "stale": bool(got) and not cur})
+            groups = tops(act)
+            prov = [t for t in groups if is_provision(t)]
+            recent = [t for t in prov
+                      if any(v["span"]["from"] >= recent_from and v["cause"]["type"] not in ("enacted", "seed")
+                             for u in groups[t] for v in u["versions"])]
+            partial = sorted({top_of(u["slug"]) for u in act["units"]
+                              if (v := ps.at(u, as_of)) and v.get("consolidation") == "partial"})
+            ai = sorted({top_of(u["slug"]) for u in act["units"]
+                         if (v := ps.at(u, as_of)) and v.get("consolidation") == "ai"})
+            row = {
+                "slug": slug, "short": s["short"], "title": s["title"], "kind": s["kind"],
+                "curation": s.get("curation", "curated"), "partialAct": bool(s.get("partial")),
+                "promulgated": s.get("promulgated"), "lastAmended": s.get("lastAmended"),
+                "base": "seed" if seed else "unknown" if con.get("unknownBase")
+                        else "pdf" if (rec.get("base") or {}).get("pdf") else "html",
+                "seedThrough": (seed or {}).get("through"), "seedPublisher": (seed or {}).get("publisher"),
+                "start": min(starts, default=None), "inCensus": c is not None,
+                "issues": len({i for i in have if (i[1], i[0]) > lo}),
+                "missingIssues": missing, "beforeStart": before, "silentIssues": silent,
+                "missingMaterials": extra,
+                "steps": len(log), "failed": len(bad), "open": len(opened),
+                "openBody": sum(1 for x in opened if x["scope"] == "body"),
+                "openAnnex": sum(1 for x in opened if x["scope"] == "annex"),
+                "openKeys": sorted({step_key(x) for x in opened}),
+                "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
+                "annexesModelled": con.get("annexes"),
+                "annexes": sorted({t for t in groups if t.startswith("pril")}),
+                "partialTops": partial, "aiTops": ai,
+                "provisions": len(prov), "amendedProvisions": sum(1 for t in prov if changed_in(groups[t])),
+                "recentProvisions": len(recent),
+                "refs": len(act["references"]), "citedBy": cited[slug], "citingActs": len(citers[slug]),
+                "findings": fs, "rejected": len(act.get("rejected") or []),
+                "units": len(act["units"]),
+            }  # fmt: skip
+            out.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"{len(index['acts'])} acts, html from {html_from}", file=sys.stderr)
+
+
+def cmd_steps(a: argparse.Namespace) -> None:
+    """Every step not applied and not superseded of the acts, with its key and ДВ words."""
+    md = []
+    for slug in a.acts.split():
+        con = load(a.export / "consolidation" / f"{slug}.json")
+        opened = [s for s in con["steps"] if not s["ok"] and not s.get("superseded")]
+        md.append(f"\n# {slug}: {len(opened)} open of {len(con['steps'])}")
+        seen: set[str] = set()
+        for s in opened:
+            k = step_key(s)
+            if k in seen:
+                continue
+            seen.add(k)
+            op = s["op"]
+            ts = ",".join(t["slug"] for t in op.get("targets") or [])
+            ai = (s.get("ai") or {}).get("outcome")
+            md.append(f"\n## {k} {s['dv']} {s['instruction']} {op.get('kind')} [{ts}] {s['scope']} "
+                      f"in force {s['inForce']}" + (f" ai:{ai}" if ai else ""))  # fmt: skip
+            md.append(f"reason: {ps.cut(str(s['reason']), 300)}")
+            for q in ("old", "anchor", "new"):
+                if op.get(q):
+                    md.append(f"{q}: „{ps.cut(op[q], 200)}“")
+            md.append(f"> {ps.cut(op.get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
+    a.out.write_text("\n".join(md) + "\n", "utf-8")
+
+
+def since_whole(steps: list[dict[str, Any]], top: str) -> str:
+    """The day of the last applied step that wrote the provision whole ("" : none)."""
+    day = ""
+    for s in steps:
+        if s["ok"] and s["op"].get("kind") in WHOLE and not s["op"].get("heading"):
+            if any(t["slug"] == top for t in s["op"].get("targets") or []):
+                day = max(day, s["inForce"])
+    return day
+
+
+def pick(slug: str, act: dict[str, Any], as_of: str) -> list[tuple[str, str]]:
+    """(provision, why): ``amended``, ``unamended`` or ``recent``."""
+    groups = tops(act)
+    prov = sorted(t for t in groups if is_provision(t) and live(groups[t], as_of))
+    amended = [t for t in prov if changed_in(groups[t])]
+    other = [t for t in prov if not changed_in(groups[t])]
+    recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
+    recent = [t for t in amended
+              if any(v["span"]["from"] >= recent_from and v["cause"]["type"] not in ("enacted", "seed")
+                     for u in groups[t] for v in u["versions"])]  # fmt: skip
+    rng = random.Random(f"curation-{slug}")
+    first = rng.sample(amended, min(N_AMENDED, len(amended)))
+    first += rng.sample(other, min(N_AMENDED + N_OTHER - len(first), len(other)))
+    if len(first) < N_AMENDED + N_OTHER:
+        rest = [t for t in amended if t not in first]
+        first += rng.sample(rest, min(N_AMENDED + N_OTHER - len(first), len(rest)))
+    more = [t for t in recent if t not in first]
+    more = rng.sample(more, min(N_RECENT, len(more)))
+    return [(t, "amended" if t in amended else "unamended") for t in first] + [(t, "recent") for t in more]
+
+
+def cmd_sample(a: argparse.Namespace) -> None:
+    as_of = load(a.export / "index.json")["asOf"]
+    recipes = yaml.safe_load((a.data / "registry" / "consolidation.yaml").read_text("utf-8"))["acts"]
+    fx = Fetcher(RawStore(a.data / "raw"), a.data / "manifests", PoliteClient(min_interval=2.5),
+                 refetch_missing=True)  # fmt: skip
+    mats = ds.Materials(fx, a.data, a.live)
+    a.out.mkdir(parents=True, exist_ok=True)
+    manifest = []
+    for slug in a.acts.split():
+        act = load(a.export / "acts" / f"{slug}.json")
+        steps = load(a.export / "consolidation" / f"{slug}.json")["steps"]
+        rec, title = recipes[slug], act["summary"]["title"]
+        groups = tops(act)
+        md = [f"# {act['summary']['short']} ({slug}): {title}", f"as of {as_of}", ""]
+        for top, why in pick(slug, act, as_of):
+            us = groups[top]
+            label = next((u["label"] for u in us if u["slug"] == top), top)
+            since = since_whole(steps, top)
+            md += [f"## `{slug}/{top}` ({why}) {label}", "", f"### Rebuilt text on {as_of}", ""]
+            for u in us:
+                v = ps.at(u, as_of)
+                if not v or (v["status"] == "live" and not v.get("text")):
+                    continue
+                mark = "" if v["status"] == "live" else f" [{v['status']}]"
+                if v.get("consolidation") in ("partial", "ai"):
+                    mark += f" [{v['consolidation']}]"
+                dv = v["cause"].get("dv") or {}
+                md.append(f"- {u['label']}{mark} (от {v['span']['from']}, ДВ {dv.get('number')}/{dv.get('year')}): "
+                          + ps.cut(v.get("text") or "", 2500))
+            md += ["", "### Steps on it" + (f" since it was written whole ({since})" if since else ""), ""]
+            mine = [s for s in steps if s["inForce"] >= since and any(
+                t == top or t.startswith(top + "/")
+                for t in [*(x["slug"] for x in s["op"].get("targets") or []),
+                          *(x["slug"] for x in s["op"].get("to") or []), *s["touched"]])]
+            for s in mine[-40:]:
+                md.append(f"- {s['dv']} {s['instruction']} {s['op'].get('kind')} "
+                          f"[{', '.join(t['slug'] for t in s['op'].get('targets') or [])}] in force {s['inForce']}"
+                          + ("" if s["ok"] else f" — NOT APPLIED: {ps.cut(str(s['reason']), 160)}"))
+            md += ["", "### ДВ", ""]
+            md += evidence(mats, rec, title, label, since)
+            md.append("")
+            manifest.append({"act": slug, "provision": top, "why": why})
+        (a.out / f"{slug}.md").write_text("\n".join(md) + "\n", "utf-8")
+        print(slug, sum(len(x.encode()) for x in md), "bytes", file=sys.stderr)
+    (a.out / "manifest.jsonl").write_text(
+        "".join(json.dumps(m, ensure_ascii=False) + "\n" for m in manifest), "utf-8")
+
+
+def evidence(mats: Any, rec: dict[str, Any], title: str, label: str, since: str) -> list[str]:
+    """The ДВ blocks that name the provision: the text it was promulgated with (unless written
+    whole later) and every amending § since."""
+    pats = ps.art_patterns(label)
+    base = rec.get("base") or {}
+    entries = [("base", base)] if not since and (base.get("idMat") or base.get("pdf")) else []
+    entries += [("amend", x) for x in rec.get("amendments") or []]
+    hint = ps.name_hint(title)
+    is_sec = label.startswith("§")
+    out: list[str] = []
+    if not since and rec.get("seed"):
+        out.append(f"(starts from the consolidated text of {rec['seed'].get('publisher')}, not from ДВ)")
+    for role, e in entries:
+        got = mats.get(e, title)
+        if isinstance(got, str):
+            out.append(f"- (not read: {got})")
+            continue
+        lines, number, date, m_title, url = got
+        # a law in force later than it was promulgated: a year of slack before ``since``
+        if since and date < f"{int(since[:4]) - 1}{since[4:]}":
+            continue
+        own = role == "base" or title.split(" ", 2)[-1][:30] in (e.get("act") or "")
+        hits = []
+        for b in ps.blocks(lines, articles=role == "base"):
+            text = "\n".join(b)
+            if role == "base":
+                if any(p.match(b[0].replace("Чл.", "чл.")) for p in pats):
+                    hits.append(text)
+            elif any(p.search(text) for p in pats) and (own or hint in text):
+                hits.append(text)
+        if is_sec:  # „§ 5“ is in every law: only blocks that name a provision of this act's ПЗР, ДР
+            hits = [h for h in hits if role == "base" or re.search(r"разпоредб|ДР|ПЗР", h)]
+        for h in hits[:3]:
+            out += [f"#### ДВ бр. {number}/{date[:4]} от {date}: {m_title[:90]}", f"<{url}>", "",
+                    *ds.quote_block(excerpt(h, pats)), ""]
+    return out or ["(no ДВ material of the recipe names this provision)"]
+
+
+def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 3500) -> str:
+    """The block, or when it is long its head and the lines around each naming of the provision."""
+    if len(text) <= cap:
+        return text
+    lines = text.splitlines()
+    keep: set[int] = {0}
+    for i, ln in enumerate(lines):
+        if any(p.search(ln) for p in pats):
+            keep |= set(range(max(0, i - 1), min(len(lines), i + 14)))
+    out, last = [], -1
+    for i in sorted(keep):
+        if i != last + 1:
+            out.append("[…]")
+        out.append(lines[i])
+        last = i
+    return ps.cut("\n".join(out), 2 * cap)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("facts", "sample", "steps"):
+        p = sub.add_parser(name)
+        p.add_argument("--export", type=Path, required=True)
+        p.add_argument("--out", type=Path, required=True)
+        p.add_argument("--acts", default="")
+        if name != "steps":
+            p.add_argument("--data", type=Path, required=True)
+        if name == "facts":
+            p.add_argument("--index", type=Path, required=True)
+            p.add_argument("--review", type=Path, default=aireview.review_dir())
+        if name == "sample":
+            p.add_argument("--live", type=int, default=60)
+    a = ap.parse_args()
+    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps}[a.cmd](a)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
