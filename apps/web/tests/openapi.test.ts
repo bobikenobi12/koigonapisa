@@ -6,6 +6,7 @@ import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { listActs, listFindings } from "@/lib/api-lists";
+import { bulk } from "@/lib/file-budget";
 import { openApi } from "@/lib/openapi";
 import { REPO, readJson } from "./helpers";
 
@@ -44,13 +45,15 @@ describe("the OpenAPI description is the API's contract", () => {
     }
   });
 
-  it("documents every public route under /api/v1", () => {
+  it("documents every open route under /api/v1, and none of the closed ones", () => {
     const dir = path.join(REPO, "apps/web/app/api/v1");
     const documented = Object.keys(spec.paths);
     for (const name of readdirSync(dir)) {
       if (!statSync(path.join(dir, name)).isDirectory() || name.startsWith("[")) continue;
-      expect(documented.some((p) => p.startsWith(`/api/v1/${name}`)), name).toBe(true);
+      // the files in bulk are closed (lib/bulk-access.ts): the description does not offer them
+      expect(documented.some((p) => p.startsWith(`/api/v1/${name}`)), name).toBe(!bulk(`/api/v1/${name}`));
     }
+    expect(documented.filter((p) => bulk(p.replace(/[{}]/g, "")))).toEqual([]);
   });
 
   it("the acts list items validate as documented (ActSummary plus committee, url, json)", () => {
