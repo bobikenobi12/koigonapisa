@@ -39,6 +39,12 @@ test("data/counts: every page that counts the problems and the acts says what /a
   await page.goto("/danni");
   const cells = (await hooks.main(page).locator("tfoot :is(th, td)").allTextContents()).map(digits);
   expect(cells.slice(1)).toEqual([t.extracted, t.inScope, t.checked, t.outside, t.wholeAct, t.spent, t.failedSteps, t.proven + t.probable, signals, t.deliberate].map(String));
+  // and says how they relate to every problem of the site, the automatic acts' included
+  const { total } = (await (await request.get("/api/v1/findings?limit=1")).json()) as { total: number };
+  if (acts.some((a) => a.curation === "automatic")) {
+    const how = digits(await page.getByTestId("how-counted").innerText());
+    for (const n of [total, t.probable, t.signal, signals]) expect(how, "how we count").toMatch(number(n));
+  }
   expect(await seen("/"), "home").toMatch(number(signals));
   expect(await seen("/problemi"), "problems").toMatch(number(signals));
   expect(await seen("/metodologia"), "method").toMatch(number(signals));
