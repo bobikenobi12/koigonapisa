@@ -8,6 +8,8 @@ Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
   uv run python ../scripts/curation-audit.py facts  --export E --data W --index laws.jsonl --out F
   uv run python ../scripts/curation-audit.py sample --export E --data W --acts "a b" --out DIR
   uv run python ../scripts/curation-audit.py steps  --export E --acts "a b" --out FILE.md
+  uv run python ../scripts/curation-audit.py issues --export E --data W --index laws.jsonl \
+      --facts F [--acts "a b"] --out FILE.md
 
 ``facts``: one JSON line an act. (a) the ДВ issues its history notes and the law index name
 that no material of its recipe comes from, and the materials of the recipe that gave no step;
@@ -256,6 +258,59 @@ def cmd_steps(a: argparse.Namespace) -> None:
     a.out.write_text("\n".join(md) + "\n", "utf-8")
 
 
+def cmd_issues(a: argparse.Namespace) -> None:
+    """For each ДВ issue item (a) flags: what the index holds of it that names the act, and
+    the ДВ lines. ``a.facts`` is the facts file; ``a.acts`` empty means every act."""
+    recs = scan_mod.load(a.index)
+    by = {r["id_mat"]: r for r in recs}
+    of_issue: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
+    for r in recs:
+        of_issue[(r["number"], r["year"])].append(r)
+    acts = census_mod.build(recs)
+    batch = load(a.data / "batch.json")
+    ids = {x["slug"]: x.get("id") for x in batch.get("added") or []}
+    by_id = {x.id: x for x in acts}
+    fx = Fetcher(RawStore(a.data / "raw"), a.data / "manifests", PoliteClient(min_interval=2.5),
+                 refetch_missing=True)  # fmt: skip
+    mats = ds.Materials(fx, a.data, 40)
+    want = set(a.acts.split())
+    md: list[str] = []
+    for ln in a.facts.read_text("utf-8").splitlines():
+        row = json.loads(ln)
+        slug = row["slug"]
+        flagged = [("missing", i) for i in row["missingIssues"]] + [("silent", i) for i in row["silentIssues"]]
+        flagged += [("missing", m["dv"]) for m in row["missingMaterials"] if m["dv"] not in row["missingIssues"]]
+        if not flagged or (want and slug not in want):
+            continue
+        c = by_id.get(ids.get(slug) or "") or recipes_mod.find_act(
+            acts, row["title"], row.get("promulgated") or {})
+        md.append(f"\n# {row['short']} ({slug}): {row['title']}")
+        if c is not None and c.last_note:
+            md.append(f"latest note ({c.last_note[0]}): {ps.cut(str(c.last_note[1]), 900)}")
+        for what, i in flagged:
+            n, y = (int(x) for x in i.split("/"))
+            md.append(f"\n## {slug} {what} бр. {i}")
+            roles = {m: r for _, m, r in (c.seen if c else [])}
+            mine = [r for r in of_issue.get((n, y), []) if r["id_mat"] in roles]
+            if not mine:
+                titles = [r["title"][:80] for r in of_issue.get((n, y), [])]
+                md.append(f"no material of the index names the act; {len(titles)} laws and rulings in the issue: "
+                          + "; ".join(titles[:12]))
+            for r in mine[:4]:
+                md.append(f"- idMat {r['id_mat']} ({r['kind']}, role {roles[r['id_mat']]}): {r['title'][:160]}")
+                got = mats.get({"idMat": r["id_mat"]}, row["title"])
+                if isinstance(got, str):
+                    md.append(f"  {got}")
+                    continue
+                hint = ps.name_hint(row["title"])[:34]
+                hits = [b for b in ps.blocks(got[0], articles=False) if hint in "\n".join(b)]
+                for b in hits[:3]:
+                    at = "\n".join(b).find(hint)
+                    t = "\n".join(b)
+                    md.append(f"  > {ps.cut(t[:160] if at > 300 else '', 160)} … {ps.cut(t[max(0, at - 160):], 700)}")
+    a.out.write_text("\n".join(md) + "\n", "utf-8")
+
+
 def since_whole(steps: list[dict[str, Any]], top: str) -> str:
     """The day of the last applied step that wrote the provision whole ("" : none)."""
     day = ""
@@ -394,20 +449,24 @@ def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 3500) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("facts", "sample", "steps"):
+    for name in ("facts", "sample", "steps", "issues"):
         p = sub.add_parser(name)
         p.add_argument("--export", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--acts", default="")
         if name != "steps":
             p.add_argument("--data", type=Path, required=True)
-        if name == "facts":
+        if name in ("facts", "issues"):
             p.add_argument("--index", type=Path, required=True)
+        if name == "issues":
+            p.add_argument("--facts", type=Path, required=True)
+        if name == "facts":
             p.add_argument("--review", type=Path, default=aireview.review_dir())
         if name == "sample":
             p.add_argument("--live", type=int, default=60)
     a = ap.parse_args()
-    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps}[a.cmd](a)
+    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps,
+     "issues": cmd_issues}[a.cmd](a)
     return 0
 
 

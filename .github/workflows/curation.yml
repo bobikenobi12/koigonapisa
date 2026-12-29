@@ -6,6 +6,7 @@
 # and the scale-data of the run that built it. Nothing is published: one small artifact.
 #
 # facts  — every act: what each item of the checklist needs (facts.jsonl)
+# issues — with facts: the ДВ words behind each issue the facts flag (every act)
 # steps  — <acts>: each amendment step not applied, with its key and its ДВ words
 # sample — <acts>: the provisions to read against ДВ, one file an act
 #
@@ -19,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "facts, steps, sample (space-separated)"
+        description: "facts, issues, steps, sample (space-separated)"
         default: facts
       acts:
         description: "steps, sample: act slugs, space-separated"
@@ -98,6 +99,8 @@ jobs:
           mkdir -p "$W/out"
           case "$JOBS" in *facts*) uv run python ../scripts/curation-audit.py facts --export "$W/export" \
             --data "$W/data" --index "$W/index/laws.jsonl" --out "$W/out/facts.jsonl" ;; esac
+          case "$JOBS" in *issues*) uv run python ../scripts/curation-audit.py issues --export "$W/export" \
+            --data "$W/data" --index "$W/index/laws.jsonl" --facts "$W/out/facts.jsonl" --out "$W/out/issues.md" ;; esac
           case "$JOBS" in *steps*) uv run python ../scripts/curation-audit.py steps --export "$W/export" \
             --acts "$ACTS" --out "$W/out/steps.md" ;; esac
           case "$JOBS" in *sample*) uv run python ../scripts/curation-audit.py sample --export "$W/export" \
