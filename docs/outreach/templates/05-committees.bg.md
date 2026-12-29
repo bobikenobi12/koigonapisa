@@ -1,29 +1,34 @@
 # 05 · Писмо до постоянна комисия на Народното събрание
 
 Meaning: one case from a law your committee leads, and the full list; would you like it after every
-ДВ issue? Send to the committee's published address (`contacts.csv`, segment `parliament`), after
-the right-of-reply letter (08) to the same committee. Take the example and the counts from the
-committee's own list on https://koigonapisa.bg/komisii. Example below: Транспорт и съобщения.
+ДВ issue? Send from 25.01.2027 to the committee's published address (`contacts.csv`, segment
+`parliament`). A committee that has not had a right-of-reply letter (08) gets this one privately
+first: it is a letter to the body itself, not a publication. Take the case and the count from
+`https://koigonapisa.bg/komisii?komisia=<id>`. Example: Транспорт и съобщения (3808), 6 on 28.12.2026.
 
 ---
 
-**Тема:** [N] неработещи препратки в законите, които Комисията води
+**Тема:** 6 вероятно неработещи препратки в Закона за движението по пътищата
 
-Уважаеми г-н/г-жо Председател,
+До
+Комисията по транспорт и съобщения
+Народно събрание
+
+Уважаеми дами и господа,
 
 Чл. 189е, ал. 13 от Закона за движението по пътищата препраща към чл. 189, ал. 13, която
 Конституционният съд обяви за противоконституционна през 2012 г. (ДВ, бр. 20 от 2012 г.).
-Препратката е от 2018 г.
+Препратката е в сила от 2019 г.
 
-В законите, по които Комисията е водеща, такива препратки към [дата] са [N] в [M] акта. Всяка е с
-броя на ДВ, от който не работи, и с доказателство. Ниво „Вероятно“: машинно проверено и сверено с
-Държавен вестник, но още непотвърдено от юрист.
+В законите, по които Комисията е водеща, сайтът „Кой го написа?“ показва 6 такива препратки към
+28.12.2026. За всяка е посочен броят на „Държавен вестник“. Степента на сигурност е „Вероятно“: машинно проверено и сверено с „Държавен вестник“ от
+изкуствен интелект, но още непотвърдено от юрист.
 
-Списъкът: https://koigonapisa.bg/komisii
+Списъкът: https://koigonapisa.bg/komisii?komisia=3808
 
-Искате ли да го получавате след всеки брой на Държавен вестник? Ако някоя препратка е умишлена,
-ще го отбележим.
+Искате ли да получавате списъка след всеки брой на „Държавен вестник“, който го променя?
 
 С уважение,
 Борислав Борисов
-koigonapisa.bg · inquiry@koigonapisa.bg · [телефон]
+„Кой го написа?“ – https://koigonapisa.bg
+inquiry@koigonapisa.bg

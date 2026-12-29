@@ -10,6 +10,9 @@
 > fixed terms of the `bulgarian-copy` skill; use those terms in the final text. Timeline:
 > `docs/outreach/plan.md`; right-of-reply letter: `docs/outreach/templates/08-right-of-reply.bg.md`.
 
+> **29.12.2026:** publication moved to 25.02.2027; right-of-reply letters go on 08.02. Items 1, 2, 4, 6, 7, 8
+> and 10 were opened on the live site today and are still „Вероятно“; 5 was opened (200) as well.
+
 > **Не е за публикуване.** Всяка точка се нуждае от потвърждение от двама юристи и от право на отговор
 > на отговорната институция, преди да излезе (#66, #62). Текстовете „Какво е“ са генерирани от данните;
 > „Защо е важно“ се попълва от юрист. Данни: корпус с 10 акта (след ЗСВ).

@@ -2,34 +2,31 @@
 
 For the Lean Zulip (a public stream, no DMs), the Lexifina repositories (a discussion or issue
 only if the repo invites it), the Lean Law Map curator (public GitHub or X only), and
-legal-informatics groups. Post on or after 10.01.2027, 10:00. Update figures from
+legal-informatics groups. Post on or after 24.01.2027, 10:00. Update figures from
 `data/export.json`.
 
 ---
 
-**Subject:** A tax penalty whose deadline points to an article that never existed
+**Subject:** Bulgaria's traffic law cites a paragraph struck down six years earlier
 
 Hello,
 
-Art. 278d of the Bulgarian Tax and Social Insurance Procedure Code fines a platform operator up to
-BGN 10,000 for missing the deadline "under Art. 143¹¹". There is no Art. 143¹¹. The deadline is in
-Art. 143ya11: one letter was dropped in the official State Gazette (No. 100/2022), and the text has
-read that way since 1 January 2023.
-https://koigonapisa.bg/nahodka/dopk-chl-278d-al-1--r2
+Art. 189e(13) of the Bulgarian Road Traffic Act, passed in 2018, applies Art. 189(13) to penalties for
+unpaid road tolls. The Constitutional Court had struck Art. 189(13) down in 2012 (State Gazette No. 20/2012).
+https://koigonapisa.bg/nahodka/zdvp-chl-189e-al-13--r4
 
-koigonapisa.bg finds references like this across Bulgarian law: to repealed, renumbered,
-never-existing or unconstitutional provisions. It rebuilds each act day by day from the State
-Gazette and shows the issue from which each reference stopped working. Data as of 28 Dec 2026:
-178 such references in the 49 core acts; 670 across 395 acts, counting those built automatically.
+koigonapisa.bg finds references like this in Bulgarian law: to repealed, renumbered, never-existing
+or unconstitutional provisions. It rebuilds each act day by day from the State Gazette. Data as of
+28 Dec 2026: 178 in the 49 core acts; 670 across 395 acts, counting those built automatically.
 
-All are at tier "Probable": machine-checked and checked against the gazette, not yet confirmed by
-a lawyer.
+All are at tier "Probable": machine-checked, nearly all compared with the gazette by AI, none
+confirmed by a lawyer yet.
 
-For this community: each finding is one theorem checked by the Lean 4 kernel, and every fact
-links to the gazette text it came from; Lean proves the rule, the pipeline proves the reading
-(https://github.com/bobikenobi12/koigonapisa/blob/main/docs/METHODOLOGY.md). There is an MCP
-server (https://koigonapisa.bg/mcp) and a REST API; findings carry Lexifina's shared kinds.
+Each problem is one theorem checked by the Lean 4 kernel. Lean proves the rule, not that our pipeline
+read the gazette correctly: https://github.com/bobikenobi12/koigonapisa/blob/main/docs/METHODOLOGY.md.
+There is an MCP server (https://koigonapisa.bg/mcp) and a REST API.
 
-We would welcome comparisons with other jurisdictions, and corrections.
+Is anyone doing the same for another jurisdiction? I would like to compare.
 
-Borislav Borisov (in partnership with Alethia Labs), koigonapisa.bg
+Borislav Borisov, https://koigonapisa.bg
+inquiry@koigonapisa.bg

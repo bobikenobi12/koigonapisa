@@ -1,28 +1,31 @@
 # 06 · Бележка до неправителствена организация
 
-Meaning: a case in your field; help us find lawyers to review, co-host the review evening. Send
-to the organisation's published address (`contacts.csv`, segment `ngo`). Pick the case nearest
-to its field: ЗЗДН § 3 (domestic violence, below), ЗЗДет чл. 22б (children), ЗЗЛД чл. 85 (media
-freedom), ЗДвП чл. 189е (citizens and fines).
+Meaning: a case in your field; will you point one lawyer from your network to it? Send to the
+organisation's published address (`contacts.csv`, segment `ngo`). A-priority 06.01.2027
+(`../ready/09` – `15`), the others 13.01. Take the case nearest to the field from
+[README.md](README.md), only from acts whose committee has had its letter (08).
 
 ---
 
-**Тема:** Законът за домашното насилие сочи грешните мерки
+**Тема:** Семейният кодекс препраща към отменена алинея за непълнолетните
+
+До [организация]
 
 Здравейте,
 
-§ 3 от заключителните разпоредби на Закона за защита от домашното насилие се отнася за
-програмите за извършители и пострадали и препраща към „чл. 5, ал. 1, т. 5 и 6“. През 2023 г.
-точките са преномерирани (ДВ, бр. 66). Сега т. 5 е друга мярка, а програмите са в т. 6 и 7.
+Чл. 130, ал. 5 от Семейния кодекс казва, че за сделките на встъпилия в брак непълнолетен „се
+прилага само ограничението по чл. 6, ал. 4“. Тази алинея е отменена през 2023 г. (ДВ, бр. 106 от
+2023 г.). Днес брак може да сключи само лице, навършило 18 години.
 
-Сайтът koigonapisa.bg намира такива препратки в законите. Ниво „Вероятно“: машинно проверено и
-сверено с Държавен вестник, но още непотвърдено от юрист.
+Сайтът „Кой го написа?“ намира такива препратки в законите. Степента на сигурност е „Вероятно“: машинно проверено и сверено с „Държавен вестник“ от
+изкуствен интелект, но още непотвърдено от юрист.
 
-Ще насочите ли юристите от вашата мрежа да прегледат проблемите във вашата област? През януари
-правим и вечер за преглед в София – искате ли да сте сред домакините?
+Ще насочите ли юрист от вашия екип или мрежа да провери проблемите в [закона]? Влиза се с КЕП на
+https://koigonapisa.bg/za-yuristi
 
-https://koigonapisa.bg/nahodka/zzdn-zr-par-3--r1
+Случаят: https://koigonapisa.bg/nahodka/sk-chl-130-al-5--r1
 
 Поздрави,
 Борислав Борисов
-koigonapisa.bg · inquiry@koigonapisa.bg · [телефон]
+„Кой го написа?“ – https://koigonapisa.bg
+inquiry@koigonapisa.bg

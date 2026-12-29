@@ -1,29 +1,31 @@
 # 02 · Предложение до водещ или редактор
 
-Meaning: one striking case picked for your desk, a 15-minute briefing before 10.01. Send from
-04.01.2027 to one named person per newsroom, at the address the newsroom publishes
-(`contacts.csv`). Pick the example closest to the desk: ЗЗ (default, below); ЗДвП (transport,
-drivers); ДОПК чл. 278д (business, tech); ЗЗЛД чл. 85 (media); ИК чл. 14 (politics, Bulgarians
-abroad). Texts for each: the internal brief. Right of reply (08) first.
+Meaning: one case picked for your desk; do you have 15 minutes on 20 or 21 January? Send from
+13.01.2027 to one address per newsroom (`contacts.csv`). Take the case from the table in
+[README.md](README.md). The first ten are filled in: `../ready/16` – `25`. The committee behind the
+case must have had its right-of-reply letter (08) first; the pitch says so.
 
 ---
 
-**Тема:** Глоба от 1000 лв. за точки, които ги няма в закона
+**Тема:** Законът за съдебната власт препраща към член, който КС обяви за противоконституционен през 2011 г.
 
-Здравейте, [г-н/г-жо Фамилия],
+Здравейте,
 
-Чл. 213б от Закона за здравето налага глоба от 1000 лв. за нарушаване на „чл. 49, ал. 1, т. 1,
-4, 7 и 10“. Чл. 49, ал. 1 няма точки – от 2014 г. насам.
+Чл. 201, ал. 2 от Закона за съдебната власт се позовава на критерии и показатели за ръководна
+длъжност, „определени с наредбата по чл. 209а“. Конституционният съд обяви чл. 209а за
+противоконституционен през 2011 г. (Решение № 10, ДВ, бр. 93 от 2011 г.). Препратката стои и днес.
 
-Намерихме 178 такива препратки в 49-те акта, които проверяваме най-подробно,
-всяка с брой и дата от Държавен вестник.
-Ниво „Вероятно“: машинно проверено и сверено с ДВ, но още непотвърдено от юрист.
+Това е една от 178 вероятно неработещи препратки в 49 акта. Проверени са машинно, а почти всички са
+сверени с „Държавен вестник“ от изкуствен интелект. Нито една още не е потвърдена от юрист. Всички
+са на „Кой го написа?“ (koigonapisa.bg), личен проект, който ще представя на 24 януари. Комисията по
+правни въпроси е поканена да коментира до 19 януари.
 
-Сайтът тръгва на 10 януари. Имате ли 15 минути на 7 или 8 януари? Ще покажа случаите и ще
-изпратя материалите под ембарго.
+Имате ли 15 минути на 20 или 21 януари? Ще покажа случаите и ще изпратя материалите под ембарго до
+24 януари, 10:00 ч.
 
-https://koigonapisa.bg/nahodka/zz-chl-213b-al-1--r1
+https://koigonapisa.bg/nahodka/zsv-chl-201-al-2--r1
 
 Поздрави,
 Борислав Борисов
-koigonapisa.bg · inquiry@koigonapisa.bg · [телефон за медии]
+„Кой го написа?“ – https://koigonapisa.bg
+inquiry@koigonapisa.bg

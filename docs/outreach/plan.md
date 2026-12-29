@@ -1,109 +1,132 @@
-# Outreach plan: 22.12.2026 – 07.02.2027
+# Outreach plan: 30.12.2026 – 28.02.2027
 
-Launch: **Sunday 10.01.2027, 10:00** (embargo lift). Site: https://koigonapisa.bg (zakon.alethialabs.io redirects there).
+Public launch: **Sunday 24.01.2027, 10:00** (moved from 10.01; see „Working days“). The site is
+already live at https://koigonapisa.bg; the launch is the day we announce it and the embargo lifts.
 
-Files:
+Nothing planned for 28–30.12 was sent. This plan starts from there.
 
-- [`contacts.csv`](contacts.csv) – who, at which published address, segment, priority, status.
-- [`templates/`](templates/README.md) – the messages, the two hooks and the figures.
-- `docs/launch/top10-DRAFT.md` – the „Топ 10“ report draft (#66).
+## Who it is for, and what we say
 
-## Contacts
+„Кой го написа?“ checks whether each cross-reference in Bulgarian law leads to text in force, and
+shows the ones that do not. It is Борислав Борисов's personal project. It is most useful to people who
+read, write or apply statutes. It is not yet proof of anything for the general public: no lawyer has
+confirmed a problem. The most valuable reply to any message before the launch is a lawyer who checks one.
 
-`contacts.csv`: 217 rows, compiled 22.12.2026 from each organisation's own site. Columns:
-`segment, institution, unit, person, contact, source_url, priority, status, notes`.
+| Audience | One sentence |
+|---|---|
+| Journalist | В закона пише да се приложи алинея, която Конституционният съд е обявил за противоконституционна; ето случая, броя на „Държавен вестник“ и кой още не го е потвърдил. |
+| Lawyer | Вижте дали текстът, който цитирате, е в сила към деня на случая, и кажете дали сме прави за проблемите във вашата област. |
+| MP / committee staff | Ето списъка с вероятно неработещи препратки в законите, които комисията води, с броя на „Държавен вестник“ за всяка. |
+| Law faculty | Реални казуси по законодателна техника, които студентите могат да проверят по „Държавен вестник“. |
+| NGO | Проблеми в законите от вашата област, които един ваш юрист може да потвърди или да отхвърли. |
 
-| Segment | Rows | Of which A |
-|---|---:|---:|
-| faculty (9 universities with an accredited Право programme) | 35 | 22 |
-| media-national | 58 | 49 |
-| media-regional | 23 | 0 |
-| parliament (13 committees, НС units, МП, КС, strategy.bg) | 24 | 5 |
-| bar (ВАдвС, 27 колегии, other professional bodies) | 34 | 5 |
-| ngo | 17 | 7 |
-| civic-tech | 6 | 0 |
-| legal-tech | 2 | 0 |
-| international (Lean, Lexifina, Lean Law Map, rules-as-code) | 14 | 3 |
-| archives (the pre-1989 and ДВ бр. 20/1999 letters) | 4 | 3 |
+**What we must not claim**
 
-- `person` holds a public professional role only (78 rows), always with the newsroom's or
-  institution's published address, or the person's author page.
-- 26 rows say „not verified“ in `notes`: the site blocked reading or published no address. Their
-  `contact` is the contact page. Check them by hand before sending; the Plovdiv bar (A) is one.
-- Many колегии publish an abv.bg or gmail box as their official address on vas.bg; those are kept
-  and marked.
-- Committee 3621 belongs to the 51st НС; `/komisii` still lists it (#70).
-- Priority C: likely defunct or superseded (Legal World, Code for Bulgaria).
+- That a problem is proved or confirmed. All are „Вероятно“; lawyer-confirmed: 0. The program proves
+  that the reference fails *if* the facts were read correctly, not that they were.
+- That 178 were all checked against ДВ: it is 172, and an AI did it.
+- That a rule is void, a fine is invalid or someone broke the law. A bad reference is often a slip that
+  a court reads around. No legal advice.
+- That we cover all of Bulgarian law, or that 670 is as well checked as 178 (346 acts are built
+  automatically).
+- That it is an official source, or a product of Alethia Labs. Alethia Labs provides the hosting and
+  support, as the site says.
+- That any institution, faculty or bar supports it, until one says so in writing.
+- Users, impact or savings: we have no figures.
+
+## Working days: why 10.01 does not hold
+
+Working days, with 31.12 and 01.01 off: 30.12, 04, 05, 06, 07 and 08.01.
+
+- A letter sent on 30.12 has **5** full working days before Sunday 10.01 (04–08.01), or 6 with the day
+  it is sent. The rule is 7. Counting 31.12 as a working day still gives only 6 full days.
+- Those days do not really count either. **Parliament is in recess from 22 December to 10 January**
+  (чл. 39, ал. 2 of its Rules, ДВ, бр. 50/2026, [text](https://kik-info.com/normativna-baza/darzhaven-vestnik/2026/50/)),
+  unless it decided otherwise (ал. 3; we found no such decision). A committee asked on 30.12 to answer
+  by 08.01 has not had a fair chance.
+
+| Option | For | Against |
+|---|---|---|
+| **A. Move to Sun 24.01 (recommended)** | 7 working days after the recess: 11–15, 18 and 19.01. Pitches reach newsrooms after the holidays. Two more weeks for the first lawyers to check a problem | Two weeks later |
+| B. Keep 10.01, name no act | Keeps the date | Every problem is a line in a named act, so only totals would be left: no case, no story. No newsroom, faculty or lawyer has been written to yet, and briefings would fall in the first week after the holidays |
+
+**Recommendation: A.** The rule was made so that nobody can say we did not ask. Nothing outside depends
+on 10.01, because, as far as the repo records, nobody has been told that date. Letters go on 30.12 so that they are first in the queue;
+answers are due Tuesday 19.01.
+
+If the letters go out later than 08.01, count 7 full working days after the day of sending for the
+answers, and launch on the first Sunday that leaves two more working days for briefings.
 
 ## Rules
 
 1. **The owner sends every message.** Nothing is sent, posted or submitted by an agent. An agent
-   drafts, updates the figures and `contacts.csv`, and opens the step's checklist in its issue.
+   drafts, updates the figures and `contacts.csv`, and keeps the checklist in #65.
 2. **Right of reply first.** No message, post or report names an institution's act before the
-   right-of-reply letter (`templates/08-right-of-reply.bg.md`) has gone to it: 7 working days
-   before for launch material, 10 for the „Топ 10“.
-3. **Only findings at „Вероятно“ or better,** each with the sentence that says what the tier means.
-   „Топ 10“ items need two lawyer confirmations (#66). Marketing uses only lawyer-confirmed
-   findings once we have them (#65).
-4. **Figures from `data/export.json` and README.md on main,** re-read the day before each send.
-5. **Contacts only from each organisation's own site:** institutional addresses or contact pages,
-   no personal phones or home addresses. Update `status` in `contacts.csv` on the day:
-   `not contacted` → `contacted DD.MM.YYYY` → `replied DD.MM.YYYY`.
-
-Bulgarian holidays in the window: 24–26.12, 31.12–01.01. Working days before launch: 28–30.12 and
-04–08.01.
-
-Owner = the project owner, who decides and sends. Prep = the outreach lane (agent), which drafts
-and checks.
+   right-of-reply letter ([08](templates/08-right-of-reply.bg.md)) has gone to it: 7 working days
+   before launch material, 10 before the „Топ 10“, not counting Parliament's recess.
+3. **Only problems at „Вероятно“ or better,** each with the tier sentence. „Топ 10“ items need two
+   lawyer confirmations (#66).
+4. **Figures from `data/export.json` and the home page,** re-read the day before each send.
+5. **Contacts only from each organisation's own site:** institutional addresses or contact pages, no
+   personal phones or home addresses. Update `status` in `contacts.csv` the same day.
+6. **Nothing about money.** Donations are off; no message asks for financial support.
 
 ## Before the launch
 
-| Date | Step | Template | Who | Gate / done when |
-|---|---|---|---|---|
-| Tue 22.12 | Drafts, contacts and plan in a draft PR | – | Prep | PR open |
-| Wed 23.12 | Read the templates aloud, fix the Bulgarian, fill own name and media phone; approve the A-priority list | all | **Owner** | Templates approved in the PR |
-| Mon 28.12 | Right of reply on the two hooks: Комисия по транспорт и съобщения (ЗДвП), Комисия по правни въпроси (СК). Answer by Thu 07.01 | 08 | **Owner** sends; Prep fills the evidence | Sent; logged in `contacts.csv` |
-| Mon 28.12 – Wed 30.12 | Warm-up: deans of the A-priority faculties (СУ, ПУ, УНСС, ВТУ, НБУ) and the A-priority NGOs | 03, 06 | **Owner** | Sent; logged |
-| Mon 04.01 | Pitch the A-priority anchors and editors, one person per newsroom; offer briefings on 7–8.01 | 02 | **Owner** | Briefing slots booked |
-| Mon 04.01 | Warm-up to the B-priority faculties and NGOs; one follow-up to the A ones without a reply | 03, 06 | **Owner** | Sent |
-| Tue 05.01 | Bar: ВАдвС and the regional councils, inviting lawyer verifiers. Gate: `/za-yuristi` live; else point to `/pregled` | 04 | **Owner** | Sent |
-| Wed 06.01 | Launch check: figures refreshed from `data/export.json`; both hooks live and still „Вероятно“ or better; `/za-yuristi` live; press kit and one-pager on `/za-proekta#press` (#72) | – | Prep checks; **Owner** says go | Checklist in #65 ticked |
-| Thu 07.01 – Fri 08.01 | Embargo briefings (15 min each). After each, send the press release under embargo to 10.01, 10:00 | 01 | **Owner** | Each outlet logged |
-| Thu 07.01 | Right-of-reply answers due. Quote them with permission; drop or reword a hook if the institution shows it is wrong | – | **Owner** decides; Prep edits | Answers filed in the PR |
+Prep = an agent, who drafts and checks.
 
-## Launch day: Sunday 10.01
+| Date | Step | Drafts | Who |
+|---|---|---|---|
+| Wed 30.12 | Read and send the two right-of-reply letters. Everything below waits for them | [ready/01](ready/01-right-of-reply-transport.md), [02](ready/02-right-of-reply-legal.md) | **Owner** |
+| Mon 04.01 | Read the other drafts aloud and change what does not sound right | [ready/](ready/README.md) | **Owner** |
+| Tue 05.01 | Five deans; ВАдвС | ready/03–08 | **Owner** |
+| Wed 06.01 | Six A-priority NGOs (БХК when its address is found) | ready/09–14 | **Owner** |
+| Mon 11.01 | Parliament is back. Check that both committees have the letter; if there is no sign of it, send it once more | ready/01, 02 | **Owner** |
+| Tue 12.01 | Regional bar councils; B-priority faculties | 04, 03 | **Owner** |
+| Wed 13.01 | Ten media pitches, offering a briefing on 20 or 21.01; B-priority NGOs | ready/16–25; 06 | **Owner** |
+| Tue 19.01 | Answers due. Quote them word for word; drop or reword a case if the committee shows it is wrong. One follow-up to deans and NGOs without a reply | – | **Owner** decides; Prep edits |
+| Tue 19.01 | Launch check: figures, every link, every case still „Вероятно“ or better, the author's quote in the press release | 01 | Prep checks; **Owner** says go |
+| Wed 20.01 – Thu 21.01 | Briefings, 15 minutes each; after each, the press release under embargo | 01 | **Owner** |
+| Fri 22.01 | Press release under embargo to the pitched newsrooms that did not take a briefing but agreed to the embargo | 01 | **Owner** |
+
+**Go / no-go on 19.01.** Go if both letters went out by 08.01 and no committee has shown the lead case
+to be wrong. If the lead case falls, lead with ЗСВ чл. 201. Lawyer confirmations are not a condition:
+with none, every text already says so.
+
+## Launch day: Sunday 24.01
 
 | Time | Step | Template | Who |
 |---|---|---|---|
 | 10:00 | Embargo lifts. Press release to the B-priority and regional press | 01 | **Owner** |
-| 10:00 | Posts: Alethia Labs' own channels (short form of 01, one hook, link to the problem) | 01 | **Owner** |
-| 10:00 | International note: the Lean Zulip (public stream), Lexifina (only where the repo invites it), the Lean Law Map curator (public GitHub or X) | 07 | **Owner** |
-| all day | Answer press questions; log every piece in #65 | – | **Owner**; Prep keeps the log |
+| 10:00 | Post on the owner's own profile: one case, one link | short form of 01 | **Owner** |
+| 10:00 | International note: Lean Zulip, Lexifina (only where the repo invites it), Lean Law Map | 07 | **Owner** |
+| all day | Answer questions; log every piece in #65 | – | **Owner**; Prep keeps the log |
 
-## The four weeks after
+## The five weeks after
 
-| Date | Step | Template | Who | Gate / done when |
-|---|---|---|---|---|
-| Mon 11.01 | Committee letters, all 13 committees on `/komisii`, each with its own count and hook (after the right of reply where the letter names an act) | 05, 08 | **Owner** sends; Prep fills each committee's numbers | First 5 recipients done (#70) |
-| Mon 11.01 – Fri 15.01 | Book the guest lectures and student review events with the faculties that answered | 03 | **Owner** | Dates agreed |
-| Mon 11.01 – Fri 15.01 | „Топ 10“ refresh: replace the items no longer in the data (see #66), pick from lawyer-reviewed problems | – | Prep | Ten live items |
-| Thu 14.01 | Bug Bounty night: venue, date, partners, prizes, rules page (#69); invites to faculties, NGOs, bar, civic-tech | 03, 04, 06 | **Owner** decides; Prep drafts the rules page | Rules page live |
-| Mon 18.01 | „Топ 10“: every item with two lawyer confirmations. Right of reply to each institution named, answer within 10 working days (by Fri 29.01) | 08 | **Owner** | All sent; logged in `top10-DRAFT.md` |
-| Thu 28.01 (proposed) | **Bug Bounty night in Sofia.** A problem counts only after review | – | **Owner** hosts | Results posted |
-| Fri 29.01 | Right-of-reply answers for „Топ 10“ due; add them to the report | – | **Owner** decides; Prep edits | Report final |
-| Tue 02.02 – Wed 03.02 | „Топ 10“ embargo briefings with the outlets that covered the launch | 01 (as a model) | **Owner** | Embargo set |
-| Thu 04.02 | **Publish „Топ 10“** (#66) | – | **Owner** | Published with the answers |
-| after each ДВ issue | Updated list to each committee that asked for it | 05 | **Owner** | Sent |
-| Sun 07.02 | Review: who replied, coverage, lawyer reviews gained; update the issues and `contacts.csv` | – | Prep; **Owner** reads | #65 updated |
+| Date | Step | Template | Who |
+|---|---|---|---|
+| Mon 25.01 – Wed 27.01 | Committee letters: the first five (Правни въпроси, Бюджет и финанси, Здравеопазване, Транспорт и съобщения, Околна среда и води), then the rest (#70) | 05 | **Owner**; Prep fills the numbers |
+| Mon 25.01 – Fri 05.02 | Lectures and review evenings with the faculties that answered | – | **Owner** |
+| Fri 05.02 | „Топ 10“: choose from problems two lawyers have confirmed. Fewer than ten: publish fewer or move the date | – | Prep; **Owner** decides |
+| Mon 08.02 | Right of reply to each institution the report names; answers by Fri 19.02 (10 working days) | 08 | **Owner** |
+| Thu 11.02 (proposed) | Bug Bounty night in Sofia (#69), only if a faculty or NGO will host it. Decide by 28.01 | – | **Owner** |
+| Tue 23.02 – Wed 24.02 | „Топ 10“ embargo briefings | 01 as a model | **Owner** |
+| Thu 25.02 | Publish „Топ 10“ (#66) with the answers | – | **Owner** |
+| Sun 28.02 | Review: replies, coverage, lawyer checks gained; update #65 and `contacts.csv` | – | Prep; **Owner** reads |
 
-## What the owner must do, in order
+## Contacts
 
-1. **By 23.12:** review and approve the templates and the A-priority contacts in the PR; add his
-   name, address and media phone.
-2. **28.12:** send the two right-of-reply letters; send the A-priority warm-up letters (28–30.12).
-3. **04.01:** send the pitches and book briefings; **05.01:** send the bar letters.
-4. **06.01:** say go after the launch check.
-5. **07–08.01:** hold the briefings and send the press release under embargo.
-6. **10.01:** post at 10:00.
-7. **11.01:** send the committee letters. **14.01:** decide venue and date for the Bug Bounty
-   night. **18.01:** send the „Топ 10“ right-of-reply letters.
+[`contacts.csv`](contacts.csv): 217 rows from each organisation's own site, compiled 22.12.2026. Columns:
+`segment, institution, unit, person, contact, source_url, priority, status, notes`.
+
+On 29.12.2026 the first wave and the 26 „not verified“ rows were read again:
+
+- 10 of the 26 now have a usable route: the faculty mailbox for the ВТУ clinic and five ПУ units,
+  the general mailbox of МП for the Законодателен съвет, the new address of the Нотариална камара, and
+  two that publish only a form or a list (Free Law Project, JURIX).
+- 16 stay „not verified“; `notes` says why. The Plovdiv bar and БХК are the two that matter.
+- Three first-wave addresses (УНСС, Капитал, БТА) were read on 22.12, but on 29.12 their sites refused
+  a scripted check. Open the page before sending.
+- The archive and ministry rows now show the letters already sent (`docs/letters/README.md`).
+- One person per newsroom. Priority C: likely defunct.
