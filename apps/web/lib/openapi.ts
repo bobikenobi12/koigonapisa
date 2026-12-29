@@ -14,8 +14,11 @@ export function openApi(siteUrl: string, demo: boolean) {
     const l = inForce(LIMITS[k]);
     return `${l.perMinute}${l.perDay ? ` (and ${l.perDay} a day)` : ""}`;
   };
-  const perMinute = `check ${budget("check")}, check-decree ${budget("checkDecree")}, search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}, /mcp ${budget("mcp")}, index.json ${budget("index")}, one act's file ${budget("actFile")}, graph.json ${budget("graph")}`;
-  const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers"), "401": error("The key sent is unknown, expired or revoked") };
+  const perMinute = `search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}`;
+  const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers"), "401": error("`invalid_token`: a key or token is needed, or the one sent is unknown, expired or revoked"), "403": error("`no_access`: the account behind it has no access") };
+  /** Only with a key, or with the token of a linked application (docs/ACCESS.md). */
+  const closed = { security: [{ bearer: [] }, { apiKey: [] }] };
+  const body = (properties: object, required: string[]) => ({ required: true, content: { "application/json": { schema: { type: "object", required, properties } } } });
   return {
     openapi: "3.1.0",
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
@@ -25,15 +28,13 @@ export function openApi(siteUrl: string, demo: boolean) {
       summary: "Cross-references in Bulgarian legislation, checked with Lean 4 proofs.",
       description:
         (demo ? "DEMO DEPLOYMENT: every act is fictional. " : "") +
-        `Read-only static JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, no auth) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. A key, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, lifts them: ask inquiry@koigonapisa.bg. The dataset releases are not limited: use them for bulk access. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
-      license: { name: "CC0-1.0 (data)", identifier: "CC0-1.0" },
+        `Read-only JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP) is available, with a key, at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. The checks, /mcp and whole files need a key or the token of a linked application, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, which has the budget of its account: ask inquiry@koigonapisa.bg. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
       contact: { name: "Borislav Borisov", url: "https://github.com/bobikenobi12/koigonapisa", email: "inquiry@koigonapisa.bg" },
     },
     servers: [{ url: siteUrl }],
-    // a key is optional everywhere
+    // a credential is optional, but for the checks, whole files and what names it
     security: [{}, { bearer: [] }, { apiKey: [] }],
     paths: {
-      "/api/v1/index.json": { get: { operationId: "getIndex", summary: "Act index and totals", responses: { "200": json(schema("Index"), "Index"), ...limitedResponses } } },
       "/api/v1/acts": {
         get: {
           operationId: "listActs",
@@ -77,14 +78,6 @@ export function openApi(siteUrl: string, demo: boolean) {
           responses: { "200": json({ type: "object", required: ["total", "findings"], properties: { asOf: { type: "string" }, total: { type: "integer" }, findings: { type: "array", items: { type: "object", required: ["id", "act", "src", "tgt", "kind", "tier", "asOf", "url", "json"], properties: { id: { type: "string" }, act: { type: "string" }, src: { type: "string", description: "Label of the citing provision" }, tgt: { type: "string", description: "Label of the cited provision" }, kind: schema("DefectKind"), tier: schema("Tier"), asOf: schema("Date"), brokenSince: { type: ["object", "null"], properties: { date: schema("Date"), beforeHistory: { type: "boolean", description: "true: date is only the first day of the text we hold; since when the reference is broken is not known" } } }, theorem: { type: ["string", "null"] }, dv: { type: ["string", "null"], description: "URL of the ДВ issue the reference stopped working with" }, url: { type: "string", description: "Site path of the finding page" }, json: { type: "string", description: "Path of the finding's JSON" } } } } } }, "Findings"), ...limitedResponses },
         },
       },
-      "/api/v1/acts/{slug}.json": {
-        get: {
-          operationId: "getAct",
-          summary: "Full act: units with versions, references (each with its kernel-checked verdict on asOf, or why it has none), findings, ДВ timeline",
-          parameters: [{ name: "slug", in: "path", required: true, schema: schema("ActSlug") }],
-          responses: { "200": json(schema("Act"), "Act"), ...limitedResponses, "404": error("Unknown act"), "308": { description: "A former slug: redirect to the act's slug now" } },
-        },
-      },
       "/api/v1/findings/{id}.json": {
         get: {
           operationId: "getFinding",
@@ -117,9 +110,48 @@ export function openApi(siteUrl: string, demo: boolean) {
           },
         },
       },
+      "/api/v1/me": {
+        get: {
+          operationId: "whoAmI",
+          ...closed,
+          summary: "Whose credential this is and what it may do",
+          responses: {
+            "200": json({ type: "object", required: ["access", "plan", "limits", "account"], properties: { access: { const: true }, plan: { type: "string" }, limits: { type: "object", properties: { per_minute: { type: ["integer", "null"] }, per_day: { type: ["integer", "null"] } } }, account: { type: "object", properties: { handle: { type: "string" } } } } }, "It has access"),
+            ...limitedResponses,
+          },
+        },
+      },
+      "/api/v1/device/start": {
+        post: {
+          operationId: "startDevice",
+          summary: "An application asks for a code; its user confirms it at `verification_uri`",
+          requestBody: body({ client: { enum: ["word", "extension", "gdocs"] }, label: { type: "string", maxLength: 200 } }, ["client"]),
+          responses: {
+            "200": json({ type: "object", required: ["device_code", "user_code", "verification_uri", "verification_uri_complete", "interval", "expires_in"], properties: { device_code: { type: "string" }, user_code: { type: "string" }, verification_uri: { type: "string" }, verification_uri_complete: { type: "string" }, interval: { type: "integer" }, expires_in: { type: "integer" } } }, "The code"),
+            "400": error("Malformed body"),
+            "429": limitedResponses["429"],
+          },
+        },
+      },
+      "/api/v1/device/token": {
+        post: {
+          operationId: "takeDeviceToken",
+          summary: "The application asks, every `interval` seconds, whether its code was confirmed",
+          requestBody: body({ device_code: { type: "string" } }, ["device_code"]),
+          responses: {
+            "200": json({ type: "object", required: ["access_token", "token_type", "expires_in", "plan"], properties: { access_token: { type: "string" }, token_type: { const: "Bearer" }, expires_in: { type: "integer" }, plan: { type: "string" } } }, "Confirmed"),
+            "403": limitedResponses["403"],
+            "410": json({ type: "object", properties: { status: { const: "expired" } } }, "The code is no longer valid: start again"),
+            "428": json({ type: "object", properties: { status: { const: "pending" } } }, "Not confirmed yet"),
+            "429": limitedResponses["429"],
+          },
+        },
+        delete: { operationId: "endDevice", ...closed, summary: "The application ends its own token", responses: { "204": { description: "Ended" }, "401": limitedResponses["401"] } },
+      },
       "/api/v1/check": {
         get: {
           operationId: "checkCitation",
+          ...closed,
           summary: "Check one citation on one day („Проверка на препратка“)",
           description:
             "Parses a Bulgarian citation and applies the certified checker's rule on the given day. An act outside the corpus returns type 'uncovered', a day before the act's first known text 'before-seed' (with `knownFrom`, the first day we hold, and `note` in words) and a day after the data's (`asOf`) 'after-data', never a verdict. When the provision is in force, `text` is its own text and `parts` the text of the parts under it; `problems` lists the published problems on that day in its article or § (`own`: in the checked text itself), each with its tier and the id of its finding: the provision is still in force. A verdict carries its tier (the backing finding's, else 'signal') and the trust boundary. When the cited unit has a certified timeline, `kernel` names the Lean theorem that fixes the unit's verdict on every day (via Murtvi.timeline_at) and whether it agrees with this answer.",
@@ -156,6 +188,7 @@ export function openApi(siteUrl: string, demo: boolean) {
       "/api/v1/check-decree": {
         post: {
           operationId: "checkDecree",
+          ...closed,
           summary: "Check every citation in a penalty decree („Проверка на наказателно постановление“)",
           description:
             "Reads a pasted наказателно постановление (or any text), finds every provision it cites (chains such as „чл. 6, ал. 1 и ал. 2 вр. чл. 183 от …“, „от същия закон“), finds the violation and decree dates, and checks each provision on the violation date with the rule of /api/v1/check. `later` lists a different verdict on the decree date or today. Each result carries `problems` as in /api/v1/check. Acts outside the corpus are 'uncovered'; a day before our text of the act begins is 'before-seed', with `knownFrom`. The text is neither logged nor stored; send it in the body, never in a URL.",
@@ -289,7 +322,6 @@ export function openApi(siteUrl: string, demo: boolean) {
           },
         },
       },
-      "/api/v1/graph.json": { get: { operationId: "getGraph", summary: "Citation graph", responses: { "200": json(schema("Graph"), "Graph"), ...limitedResponses } } },
       "/api/v1/schema.json": { get: { operationId: "getSchema", summary: "JSON Schema 2020-12 of the export contract", responses: { "200": { description: "JSON Schema" }, ...limitedResponses } } },
     },
     components: {

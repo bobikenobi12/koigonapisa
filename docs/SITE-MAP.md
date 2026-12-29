@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-38 pages, 63 addresses and 131 states. Every address is opened by `smoke`, `a11y`, `design`,
+40 pages, 66 addresses and 133 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -37,12 +37,31 @@ Home: search, the three questions, one real problem shown whole, the map of the 
 | `state-profile-out-forum` | the profile, signed out, with the forum on |  |
 | `state-profile-failed` | the profile when the server fails |  |
 | `state-profile-reader` | a reader's profile |  |
+| `state-profile-devices` | a profile with linked applications |  |
 | `state-profile-lawyer` | a lawyer's profile, with the way to delete it open |  |
 | `state-profile-last-key` | removing a lawyer's last passkey |  |
 | `state-going` | another page is on its way |  |
 | `state-plain-404` | a missing file, outside the site's shell (app/not-found.tsx) |  |
 | `state-home-nojs` | the home page without JavaScript | no JavaScript |
-| `state-profile-follows` | the profile of a reader who may follow |  |
+
+### /dostup
+
+An invite code gives the account access (docs/ACCESS.md). Also in: `access`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `access` | `/dostup` | not indexed |
+| `state-access-code` | signed in, without access |  |
+| `state-access-have` | signed in, with access |  |
+
+### /svurzhi
+
+Links the Word pane, the extension or the Google Docs add-on to the account, by the code it shows. Also in: `access`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `connect` | `/svurzhi` | not indexed |
+| `connect-old` | `/svurzhi?code=AAAA-AAAA` | not indexed |
 
 ### /tarsene
 
@@ -497,6 +516,11 @@ Drawn under another address; asked for directly they redirect.
 | `/api/v1/search` | The search | search, states |
 | `/api/v1/check` | Is a citation in force | check, states |
 | `/api/v1/check-decree` | Every citation of a decree | check, states |
+| `/api/v1/me` | Whose token this is and what it may do | access |
+| `/api/v1/device/start` | An application asks for a code to show | access |
+| `/api/v1/device/token` | The application takes its token, or ends it | access |
+| `/api/proveri` | The pass of the check pages (the site's own) | access, check |
+| `/api/test/…` | What a person does with a passkey, for tests; 404 on production | access |
 | `/api/v1/digest` | What changed since a day, for a newsletter | scripts/smoke-api.mjs |
 | `/api/v1/index.json` | The figures of the export | data |
 | `/api/v1/graph.json` | Which act refers to which | scripts/smoke-api.mjs |

@@ -31,7 +31,7 @@ function put(key: string, data: unknown) {
 const cookie = (context: BrowserContext, name: string, value: string) => context.addCookies([{ name, value, url: BASE_URL, httpOnly: true }]);
 
 /** Signs in a lawyer (or, with `lawyer: false`, a reader) by ten hex digits of an id. */
-export async function signIn(context: BrowserContext, id: string, opts: { lawyer?: boolean; name?: string } = {}): Promise<void> {
+export async function signIn(context: BrowserContext, id: string, opts: { lawyer?: boolean; name?: string; access?: boolean } = {}): Promise<void> {
   const lawyer = opts.lawyer !== false;
   put(`accounts/U-${id}.json`, {
     v: 1,
@@ -39,18 +39,27 @@ export async function signIn(context: BrowserContext, id: string, opts: { lawyer
     created: "2026-12-24",
     passkeys: [],
     ...(opts.name ? { name: opts.name } : {}),
+    ...(opts.access ? { access: { on: true, plan: "invite", granted_at: "2026-12-29T00:00:00.000Z", source: "e2e" } } : {}),
     ...(lawyer ? { lawyer: { id: `L-${id}`, route: "advocate", holder: `H-${id}abcdef`, since: "2026-12-24" } } : {}),
   });
   await cookie(context, "kn_session", sealed({ a: `U-${id}`, ...(lawyer ? { l: `L-${id}`, r: "advocate" } : {}), g: 0 }, "account-v1"));
 }
 
 /**
- * Signs in a reader who may follow (WATCH_TEST_ACCOUNTS of scripts/serve.sh), with this
- * list already kept. `slug: ""` is a whole act.
+ * Signs in a reader with access (docs/ACCESS.md) and this list already kept. `slug: ""` is a whole act.
  */
 export async function watching(context: BrowserContext, id: string, items: { act: string; slug: string }[]): Promise<void> {
-  await signIn(context, id, { lawyer: false });
+  await signIn(context, id, { lawyer: false, access: true });
   put(`watches/U-${id}.json`, { v: 1, id: `U-${id}`, items: items.map(({ act, slug }) => ({ act, slug, since: "2026-12-28" })) });
+}
+
+/** A passkey of the browser itself, which answers at once. */
+export async function passkeys(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
 }
 
 /** A КЕП accepted a moment ago, whose sign-in is not finished (lib/kep-grant.ts). */

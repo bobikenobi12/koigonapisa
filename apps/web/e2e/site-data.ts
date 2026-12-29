@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Act, ActSummary, Index, Unit, Version } from "@murtvi/schema";
-import { BASE_URL, LOCAL } from "./env.ts";
+import { BASE_URL, LOCAL, withKey } from "./env.ts";
 
 /**
  * The example parameters of the tests, chosen from the site's own API before the run. Nothing is
@@ -66,7 +66,7 @@ async function get(p: string): Promise<Response> {
   let last: unknown;
   for (let i = 0; i < 3; i++) {
     try {
-      const res = await fetch(BASE_URL + p, { redirect: "manual", signal: AbortSignal.timeout(60_000), headers: { "User-Agent": "koigonapisa-e2e" } });
+      const res = await fetch(BASE_URL + p, { redirect: "manual", signal: AbortSignal.timeout(60_000), headers: { "User-Agent": "koigonapisa-e2e", ...withKey() } });
       if (res.status !== 429 && res.status < 500) return res;
       last = new Error(`${p}: ${res.status}`);
     } catch (e) {

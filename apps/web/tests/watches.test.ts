@@ -25,14 +25,14 @@ const MAY = "U-00000000aa";
 const NOT = "U-00000000bb";
 const dir = mkdtempSync(path.join(tmpdir(), "kn-watches-"));
 beforeAll(() => {
-  Object.assign(process.env, { LAWYER_SECRET: SECRET, ACCOUNTS_DIR: dir, WEBAUTHN_ORIGIN: ORIGIN, WATCH_TEST_ACCOUNTS: MAY });
+  Object.assign(process.env, { LAWYER_SECRET: SECRET, ACCOUNTS_DIR: dir, WEBAUTHN_ORIGIN: ORIGIN });
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 beforeEach(() => jar.clear());
 
 async function signIn(id: string, gen = 0) {
   const { store, update } = await import("@/lib/store");
-  await update(store()!, `accounts/${id}.json`, () => ({ v: 1, id, created: "2026-12-29", passkeys: [], gen: 0 }), "test");
+  await update(store()!, `accounts/${id}.json`, () => ({ v: 1, id, created: "2026-12-29", passkeys: [], gen: 0, ...(id === MAY ? { access: { on: true, plan: "invite", granted_at: "2026-12-29T00:00:00.000Z", source: "test" } } : {}) }), "test");
   const { startAccountSession } = await import("@/lib/accounts");
   await startAccountSession({ a: id, g: gen }, SECRET);
 }

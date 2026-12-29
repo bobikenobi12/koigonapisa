@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { accountSession, current, currentAccount, deleteAccount, endSession, relyingParty, removePasskey, setDisplayName } from "@/lib/accounts";
+import { accountSession, currentAccount, deleteAccount, endSession, presentAccount, relyingParty, removePasskey, setDisplayName } from "@/lib/accounts";
 import { AccountOp } from "@/lib/account-ops";
+import { approveDevice, deviceList, readUserCode, revokeDevice } from "@/lib/devices";
+import { accountsById } from "@/lib/entitlement";
+import { redeemInvite } from "@/lib/invites";
 import { accountView } from "@/lib/account-view";
 import { DisplayName, forumOn } from "@/lib/forum";
 import { clientIp } from "@/lib/lawyer-flow";
 import { createRateLimiter } from "@/lib/review";
 import { readCapped } from "@/lib/safe-fetch";
 import { store } from "@/lib/store";
-import { watchAccess } from "@/lib/watch-access";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +30,7 @@ async function view() {
     await endSession();
     return signedOutView();
   }
-  const follows = Boolean(session && account && current(session, account) && (await watchAccess(account.id).catch(() => undefined))?.access);
-  return accountView(session, account, { configured: Boolean(store()), forum: forumOn(), follows });
+  return accountView(session, account, { configured: Boolean(store()), forum: forumOn(), devices: deviceList(account) });
 }
 
 /**
@@ -37,7 +38,8 @@ async function view() {
  * cacheable: no page reads the session cookie for it.
  *
  * GET: who is signed in (lib/account-view.ts). POST JSON `{ op }` (lib/account-ops.ts): sign
- * out, delete the account (with `confirm: true`), set or clear the forum name, remove a passkey.
+ * out, delete the account (with `confirm: true`), set or clear the forum name, remove a passkey, use an
+ * invite code, link an application or end its link (docs/ACCESS.md).
  * Same origin only, JSON only, 4 KB, rate-limited per address; answers with the new view. `ok: true`
  * only when it was done. When the store does not answer, GET is 503: the dialog then says it could
  * not check, never „signed out“.
@@ -69,10 +71,25 @@ export async function POST(req: Request): Promise<Response> {
       return answer({ ok: true, view: signedOutView() });
     }
     if (op.op === "delete") {
+      const id = (await accountSession())?.a;
       if (!(await deleteAccount())) return answer({ ok: false, reason: "signed-out" }, 401);
+      if (id) accountsById.forget(id);
       return answer({ ok: true, view: signedOutView() });
     }
-    if (op.op === "drop-passkey") {
+    if (op.op === "redeem" || op.op === "connect" || op.op === "drop-device") {
+      const account = await presentAccount();
+      if (!account) return answer({ ok: false, reason: "signed-out" }, 401);
+      if (op.op === "redeem") {
+        if ((await redeemInvite(account, op.code)) !== "ok") return answer({ ok: false, reason: "bad-code", view: await view() }, 400);
+      } else if (op.op === "connect") {
+        if (!account.access?.on) return answer({ ok: false, reason: "no-access", view: await view() }, 403);
+        const asked = readUserCode(op.code);
+        if (!asked) return answer({ ok: false, reason: "bad-code", view: await view() }, 400);
+        await approveDevice(asked.code, account.id);
+      } else {
+        await revokeDevice(account.id, op.id);
+      }
+    } else if (op.op === "drop-passkey") {
       const r = await removePasskey(op.id, op.confirm);
       if (!r.ok && r.reason === "signed-out") return answer(r, 401);
       if (!r.ok) return answer({ ...r, view: await view() }, r.reason === "unknown" ? 404 : 409);

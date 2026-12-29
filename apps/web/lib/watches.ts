@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import "server-only";
-import { accountSession, current, currentAccount, watchKey } from "./accounts";
+import { presentAccount, watchKey } from "./accounts";
 import { getActLight, getChangeLog, getIndex, getSkeleton } from "./data";
+import { entitlementOf } from "./entitlement";
 import { parsePathSlug } from "./legal/path";
 import { placeOf, type ChangeLog, type Follow } from "./legal/watch";
 import { isDivision } from "./provision-text";
 import { store, update } from "./store";
-import { watchAccess } from "./watch-access";
 
 /**
  * What an account follows (docs/ACCOUNTS.md „Followed acts and provisions“): `watches/<account id>.json` in
@@ -26,12 +26,10 @@ export type Watcher = { ok: true; id: string; limit: number } | { ok: false; rea
 
 /** Who asks, checked against the store now. Throws when the store does not answer. */
 export async function watcher(): Promise<Watcher> {
-  const session = await accountSession();
-  const account = session?.a ? await currentAccount() : undefined;
-  // a session from before a passkey was removed reads nobody's list
-  if (!session || !account || !current(session, account)) return { ok: false, reason: "signed-out" };
-  const { access, limit } = await watchAccess(account.id);
-  return access ? { ok: true, id: account.id, limit } : { ok: false, reason: "no-access" };
+  const account = await presentAccount();
+  if (!account) return { ok: false, reason: "signed-out" };
+  const { access, limits } = entitlementOf(account);
+  return access ? { ok: true, id: account.id, limit: limits.follows } : { ok: false, reason: "no-access" };
 }
 
 export async function followsOf(id: string): Promise<Follow[]> {

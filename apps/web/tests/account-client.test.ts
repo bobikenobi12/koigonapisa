@@ -234,6 +234,6 @@ describe("the profile dialog (lib/account-client.ts)", () => {
   });
 
   it("every note has its Bulgarian text", () => {
-    expect(Object.keys(bg.account.note).sort()).toEqual(["deleteUnsure", "deleted", "failed", "lastPasskey", "name", "notDeleted", "offline", "passkeyRemoved", "rate", "saved", "signedOut"]);
+    expect(Object.keys(bg.account.note).sort()).toEqual(["badCode", "connected", "deleteUnsure", "deleted", "deviceEnded", "failed", "lastPasskey", "name", "notDeleted", "offline", "passkeyRemoved", "rate", "saved", "signedOut"]);
   });
 });

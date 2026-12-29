@@ -27,7 +27,7 @@ function Problem({ of: p }: { of: FollowProblem }) {
 export function FollowButton({ act, unit = "", name }: { act: string; /** The provision; without it the whole act. */ unit?: string; /** „чл. 92 от ЗДДС“, for the button's name. */ name: string }) {
   const t = useTranslations("account.follow");
   const who = useWho();
-  const may = who.at === "known" && who.view.signedIn && who.view.follows === true;
+  const may = who.at === "known" && who.view.signedIn && who.view.access === true;
   const [on, setOn] = useState<boolean>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FollowProblem>();

@@ -6,18 +6,24 @@ on:
   workflow_dispatch:
   # every branch: corpus branches change the export (data/export.json) without a PR, and the web parses it
   push:
-    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", "scripts/smoke-api.mjs", ".github/workflows/web.yml"]
+    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", "scripts/smoke-api.mjs", "scripts/smoke-pages.mjs", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", "scripts/smoke-api.mjs", ".github/workflows/web.yml"]
+    paths: ["apps/**", "packages/**", "data/demo/**", "data/export.json", "scripts/export-store.py", "pnpm-lock.yaml", "scripts/smoke-api.mjs", "scripts/smoke-pages.mjs", ".github/workflows/web.yml"]
 permissions:
   contents: read
 jobs:
   web:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: The certified export (a release asset named by data/export.json)
+        with:
+          persist-credentials: false
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -35,6 +41,8 @@ jobs:
       - run: pnpm --filter web build
       - name: Smoke-test the data contract on the built site (API, MCP, schema)
         run: |
+          export ACCOUNTS_DIR="$RUNNER_TEMP/accounts"
+          SMOKE_API_KEY=$(node scripts/api-key.mjs mint --label ci); export SMOKE_API_KEY
           (cd apps/web && PORT=3020 nohup pnpm start > ../../next-start.log 2>&1 &)
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3020/api/v1/index.json && break; sleep 2; done
-          node scripts/smoke-api.mjs http://localhost:3020 || { tail -50 next-start.log; exit 1; }
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3020/api/version && break; sleep 2; done
+          { node scripts/smoke-api.mjs http://localhost:3020 && SMOKE_API_KEY="" node scripts/smoke-api.mjs http://localhost:3020 && node scripts/smoke-pages.mjs http://localhost:3020; } || { tail -50 next-start.log; exit 1; }

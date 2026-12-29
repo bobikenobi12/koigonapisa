@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Page } from "@playwright/test";
-import { LOCAL } from "../env.ts";
+import { LOCAL, withKey } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { DECLINED, stopToken, stubStripe } from "../mocks.ts";
@@ -77,30 +77,39 @@ test("reading/data-examples: the addresses in the examples answer", async ({ pag
     // `curl -G` with its --data-urlencode parts: the values are beside the address
     const args = texts.find((t) => t.includes(u))!.matchAll(/--data-urlencode\s+"([^=]+)=([^"]*)"/g);
     for (const [, k, v] of args) at.searchParams.set(k!, v!);
-    const res = await request.get(new URL(at.pathname + at.search, baseURL).href);
+    const res = await request.get(new URL(at.pathname + at.search, baseURL).href, { headers: withKey() });
     expect(res.status(), at.href).toBe(200);
   }
 });
 
-test("reading/data-limits: a whole file has its budget, and past it the answer says when and why", async ({ request }) => {
+test("reading/data-closed: the data in bulk is not there for just anyone; the Word add-in checks with a credential", async ({ request }) => {
+  for (const p of ["/api/v1/index.json", "/api/v1/graph.json", "/api/v1/acts/zzd.json", "/llms-full.txt", "/akt/zzd.md", "/md/bg/akt/zzd"]) {
+    expect((await request.get(p)).status(), p).toBe(404);
+    expect((await request.get(p, { headers: { "X-Api-Key": "kn_none" } })).status(), p).toBe(p.startsWith("/api/") ? 401 : 404);
+    expect((await request.get(p, { headers: withKey() })).status(), p).toBe(200);
+  }
+  const headers = { Origin: "https://kgnaddinjmmj.z1.web.core.windows.net" };
+  const check = await request.get(`/api/v1/check?${new URLSearchParams({ q: "чл. 45 от ЗЗД" })}`, { headers });
+  const decree = await request.post("/api/v1/check-decree", { headers, data: { text: "чл. 45 от ЗЗД" } });
+  const withCheck = await request.get(`/api/v1/check?${new URLSearchParams({ q: "чл. 45 от ЗЗД" })}`, { headers: { ...headers, ...withKey() } });
+  const withDecree = await request.post("/api/v1/check-decree", { headers: { ...headers, ...withKey() }, data: { text: "чл. 45 от ЗЗД" } });
+  for (const [res, status] of [[check, 401], [decree, 401], [withCheck, 200], [withDecree, 200]] as const) {
+    expect(res.status()).toBe(status);
+    expect(res.headers()["access-control-allow-origin"]).toBe("*");
+  }
+});
+
+test("reading/pages-budget: far more pages of acts than a person opens, and the site asks to wait", async ({ request }) => {
   test.skip(!LOCAL, "would use up the runner's own budget on a real site");
   // an address of its own: on the runner nothing stands before the site, so it is the one counted
-  const headers = { "X-Forwarded-For": `192.0.2.${1 + Math.floor(Math.random() * 250)}` };
-  const ask = () => request.get("/api/v1/graph.json", { headers });
-  for (let i = 0; i < 2; i++) {
-    const res = await ask();
-    expect(res.status()).toBe(200);
-    expect(res.headers()["ratelimit-limit"]).toBe("2");
-    expect(res.headers()["cache-control"]).toContain("private");
-  }
-  const res = await ask();
-  expect(res.status()).toBe(429);
-  expect(Number(res.headers()["retry-after"])).toBeGreaterThan(0);
-  expect(res.headers()["access-control-allow-origin"]).toBe("*");
-  expect(((await res.json()) as { error: string }).error).toContain("/danni#limiti");
-  expect((await request.head("/api/v1/graph.json", { headers })).status()).toBe(200);
-  const wrong = await request.get("/api/v1/index.json", { headers: { ...headers, "X-Api-Key": "kn_none" } });
-  expect(wrong.status()).toBe(401);
+  const headers = { "X-Forwarded-For": `203.0.113.${1 + Math.floor(Math.random() * 250)}` };
+  const all = await Promise.all(Array.from({ length: 70 }, () => request.get("/akt/zzd/chast/1", { headers, maxRedirects: 0 })));
+  const last = all.find((r) => r.status() === 429)!;
+  expect(last, "one of 70 in a minute is refused").toBeTruthy();
+  expect(all.filter((r) => r.status() !== 429).length).toBeGreaterThanOrEqual(60);
+  expect(Number(last.headers()["retry-after"])).toBeGreaterThan(0);
+  expect(await last.text()).toContain("Твърде много страници");
+  expect((await request.get("/aktove", { headers })).status()).toBe(200);
 });
 
 test("reading/data-key-browser: a page of another origin may send a key; asking whether it may is never counted", async ({ request }) => {
@@ -116,7 +125,7 @@ test("reading/data-key-browser: a page of another origin may send a key; asking 
     for (const h of ["authorization", "x-api-key", "content-type"]) expect(allowed, p).toContain(h);
   }
   // a refusal can be read there too: without the header the browser would hide why
-  for (const p of ["/api/v1/check?q=x", "/api/v1/index.json"]) {
+  for (const p of ["/api/v1/check?q=x"]) {
     const res = await request.get(p, { headers: { ...headers, Authorization: "Bearer kn_none" } });
     expect(res.status(), p).toBe(401);
     expect(res.headers()["access-control-allow-origin"], p).toBe("*");

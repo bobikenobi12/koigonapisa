@@ -42,30 +42,29 @@ export interface Store {
 
 /** Keys are a few fixed folders and safe ids: nothing a client can steer outside them. */
 export function safeKey(key: string): boolean {
-  return /^(accounts|holders|forum|lawyers|apikeys|watches)\/[A-Za-z0-9_-]{1,80}\.json$/.test(key);
+  return /^(accounts|holders|forum|lawyers|apikeys|invites|devices|usage|watches)\/[A-Za-z0-9_-]{1,80}\.json$/.test(key);
 }
 
 function dirStore(dir: string): Store {
+  // at once, so that nothing comes between looking at the version and writing the next
+  const look = <T>(key: string): Stored<T> | undefined => {
+    if (!safeKey(key)) throw new Error("store: key");
+    const file = path.join(dir, key);
+    if (!existsSync(file)) return undefined;
+    const raw = readFileSync(file, "utf8");
+    return { data: JSON.parse(raw) as T, sha: createHash("sha1").update(raw).digest("hex") };
+  };
   return {
-    async get<T>(key: string) {
-      if (!safeKey(key)) throw new Error("store: key");
-      const file = path.join(dir, key);
-      if (!existsSync(file)) return undefined;
-      const raw = readFileSync(file, "utf8");
-      return { data: JSON.parse(raw) as T, sha: createHash("sha1").update(raw).digest("hex") };
-    },
+    get: async <T>(key: string) => look<T>(key),
     async put<T>(key: string, data: T, sha: string | undefined) {
-      if (!safeKey(key)) throw new Error("store: key");
-      const cur = await this.get(key);
-      if (cur?.sha !== sha) throw new StoreConflict();
+      if (look(key)?.sha !== sha) throw new StoreConflict();
       const file = path.join(dir, key);
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, JSON.stringify(data, null, 2));
-      return (await this.get(key))!.sha;
+      return look(key)!.sha;
     },
     async del(key: string, sha: string) {
-      if (!safeKey(key)) throw new Error("store: key");
-      if ((await this.get(key))?.sha !== sha) throw new StoreConflict();
+      if (look(key)?.sha !== sha) throw new StoreConflict();
       rmSync(path.join(dir, key));
     },
   };
@@ -79,15 +78,27 @@ function githubStore(repo: string, token: string, fetcher: typeof fetch = fetch)
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "koigonapisa-accounts",
   };
+  // What was read last, by key: asked again with its ETag, an unchanged file is a 304, which GitHub does
+  // not count toward the token's 5000 requests an hour. The text, not the value: nobody can change it.
+  const seen = new Map<string, { etag: string; text: string; sha: string }>();
   return {
     async get<T>(key: string) {
       if (!safeKey(key)) throw new Error("store: key");
-      const res = await fetcher(url(key), { headers, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+      const before = seen.get(key);
+      const res = await fetcher(url(key), { headers: { ...headers, ...(before ? { "If-None-Match": before.etag } : {}) }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+      if (res.status === 304 && before) return { data: JSON.parse(before.text) as T, sha: before.sha };
+      seen.delete(key);
       if (res.status === 404) return undefined;
       if (!res.ok) throw new Error(`store: GitHub ${res.status}`);
       const j = (await res.json()) as { content?: string; sha: string; encoding?: string };
       if (j.encoding !== "base64" || typeof j.content !== "string") throw new Error("store: encoding");
-      return { data: JSON.parse(Buffer.from(j.content, "base64").toString("utf8")) as T, sha: j.sha };
+      const text = Buffer.from(j.content, "base64").toString("utf8");
+      const etag = res.headers.get("etag");
+      if (etag) {
+        if (seen.size >= 500) seen.delete(seen.keys().next().value!);
+        seen.set(key, { etag, text, sha: j.sha });
+      }
+      return { data: JSON.parse(text) as T, sha: j.sha };
     },
     async put<T>(key: string, data: T, sha: string | undefined, message: string) {
       if (!safeKey(key)) throw new Error("store: key");

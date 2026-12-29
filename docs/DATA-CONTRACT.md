@@ -321,30 +321,33 @@ hit, and of everything when the query names a day, carries `?den=`.
 
 | Surface | URL | Returns | Cache | Limit / min |
 | --- | --- | --- | --- | --- |
-| Index | `/api/v1/index.json` | `Index` | static until deploy | none |
-| Act | `/api/v1/acts/<slug>.json` | `Act`; 404 `{error}` | static | none |
+| Index | `/api/v1/index.json` | `Index` | static until deploy | closed |
+| Act | `/api/v1/acts/<slug>.json` | `Act`; 404 `{error}` | static | closed |
 | Finding | `/api/v1/findings/<id>.json` | `{finding, demo, trustBoundary, permalink, opinions}`; 404 `{error}` | static | none |
-| Graph | `/api/v1/graph.json` | `Graph` | static | none |
+| Graph | `/api/v1/graph.json` | `Graph` | static | closed |
 | Schema | `/api/v1/schema.json` | JSON Schema 2020-12 | static | none |
 | OpenAPI | `/api/openapi.json` | OpenAPI 3.1 | static | none |
 | Acts list | `/api/v1/acts?q&vid&problemi&defekt&komisia&tip&izvor&ot&do&podredba&red&limit&offset` | `{demo, asOf, filter, total, limit, offset, acts}` + `Link` | 5 min / CDN 1 h | 120 |
 | Findings list | `/api/v1/findings?akt&komisia&vid&problemi&defekt&ot&do&limit&offset` | `{demo, asOf, filter, total, limit, offset, findings}` + `Link` | 5 min / CDN 1 h | 120 |
 | Search | `/api/v1/search` | see above | 5 min | 120 |
-| Check | `/api/v1/check` | see above | 1 min | 60 |
-| Decree | `POST /api/v1/check-decree` | see above | no-store | 20 |
+| Check | `/api/v1/check` | see above | 1 min | credential |
+| Decree | `POST /api/v1/check-decree` | see above | no-store | credential |
 | Digest | `/api/v1/digest?since&lang&format=md\|json&committee` | Markdown or `{since, entries: [{kind, id, date, title, summary, url}]}` | 5 min | 120 |
-| MCP | `/mcp` (Streamable HTTP, JSON-RPC, no auth) | 8 tools, below | none | 60 |
-| Markdown twins | `/akt/<slug>.md`, `/akt/<slug>/<unit>.md[?den=]`, `/nahodka/<id>.md` | `text/markdown` | CDN 1 day | none |
-| LLM files | `/llms.txt`, `/llms-full.txt` | plain text: totals, tiers, interfaces, acts (+ every finding) | static | none |
+| MCP | `/mcp` (Streamable HTTP, JSON-RPC) | 8 tools, below | none | credential |
+| Markdown twins | `/akt/<slug>.md`, `/akt/<slug>/<unit>.md[?den=]`, `/nahodka/<id>.md` | `text/markdown` | none | acts and provisions: closed; findings: none |
+| LLM files | `/llms.txt`, `/llms-full.txt` | plain text: totals, tiers, interfaces, acts (+ every finding) | static | `/llms-full.txt`: closed |
 | Feeds | `/feed.xml`, `/feed-en.xml` | Atom | — | none |
-| Bulk data | GitHub releases `data-vYYYY.MM.DD`: export tar, sources tar, SQLite (`acts, units, versions, refs, findings, meta`), `DATASET.md`, `SHA256SUMS`. Mirrored to Hugging Face `alethialabs/koigonapisa` (Parquet). `export-*` pre-releases are the store the site reads, not data releases | | | none |
+| Bulk data | Up to 28.12.2026: public GitHub releases `data-vYYYY.MM.DD` and a mirror on Hugging Face, CC0. Since then exports are draft releases, not published | | | none |
+
+„credential“: 401 without a key or the token of a linked application ([`ACCESS.md`](ACCESS.md)).
+„closed“: 404 for everyone `mayReadBulk` (`apps/web/lib/bulk-access.ts`) does not know.
 
 Common to all JSON endpoints: CORS `*` (preflight allows `Content-Type`; `Link`, `RateLimit-*`
-and `Retry-After` are exposed). Errors are `{"error": "<sentence>"}` with 400, 404, 413 or 429.
+and `Retry-After` are exposed). Errors are `{"error": "<sentence>"}` with 400, 404, 413 or 429; 401, 403 and 503 are `{"error": "<code>", "message": "<sentence>"}`.
 Unknown paths under `/api/v1` are also JSON 404s. Rate-limited answers carry `RateLimit-Limit`,
 `RateLimit-Remaining` and `RateLimit-Reset`. A refusal is 429 with `Retry-After`. List paging:
 `limit` 1–500 (default 100; invalid values fall back to the default), `offset` ≥ 0, and an RFC 8288
-`Link` header (`first, prev, next, last`). Act and finding pages advertise their twins with
+`Link` header (`first, prev, next, last`). Finding pages advertise their twins with
 `<link rel="alternate" type="application/json|text/markdown">`.
 
 ### MCP tools

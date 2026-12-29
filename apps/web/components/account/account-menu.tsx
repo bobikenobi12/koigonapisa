@@ -15,7 +15,7 @@ import { Rows } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { Disclosure } from "@/components/ui/navigation";
 import { SkeletonBlock } from "@/components/ui/states";
-import { RATE_WINDOW, believe, loadWho, runOp, type Note, type Who } from "@/lib/account-client";
+import { ACCOUNT_CHANGED, RATE_WINDOW, believe, loadWho, runOp, type Note, type Who } from "@/lib/account-client";
 import type { AccountOp } from "@/lib/account-ops";
 import { avatarLetter, bgDate, opensAccount } from "@/lib/account-view";
 import { publishWho } from "@/lib/who-store";
@@ -61,6 +61,13 @@ export function AccountMenu() {
 
   // the pages' own controls for whoever is signed in („Следете“) read it from here
   useEffect(() => publishWho(who), [who]);
+
+  // someone signed in on the page itself (/dostup, /svurzhi)
+  useEffect(() => {
+    const again = () => void load(true);
+    window.addEventListener(ACCOUNT_CHANGED, again);
+    return () => window.removeEventListener(ACCOUNT_CHANGED, again);
+  }, [load]);
 
   // `#profil` (and the old `#vhod`) opens the dialog, on arrival and on a click on such a link
   useEffect(() => {
@@ -195,7 +202,7 @@ export function AccountMenu() {
                   {view.lawyer ? null : `${t("notLawyer")} `}
                   <TextLink href="/za-yuristi" look="action" onClick={close}>{t(view.lawyer ? "toProblems" : "kepLink")}</TextLink>
                 </p>
-                {view.follows ? <p className="mt-2"><TextLink href="/sledeni" prefetch={false} look="action" onClick={close}>{t("follow.page")}</TextLink></p> : null}
+                {view.access ? <p className="mt-2"><TextLink href="/sledeni" prefetch={false} look="action" onClick={close}>{t("follow.page")}</TextLink></p> : null}
               </div>
 
               {view.id ? (
@@ -224,6 +231,25 @@ export function AccountMenu() {
                   ) : null}
                   {view.passkeys.length < 2 ? <p className="my-2 text-small text-ink-2">{t(view.passkeys.length ? "secondKey" : "noPasskey")}</p> : null}
                   <div className="mt-3"><PasskeyButton kind="add" label={t("add")} onDone={() => void changed()} onUnsure={() => void changed()} /></div>
+                </section>
+              ) : null}
+
+              {view.id && !view.access ? <p><TextLink href="/dostup" look="action" onClick={close}>{t("toAccess")}</TextLink></p> : null}
+
+              {view.devices?.length ? (
+                <section aria-labelledby="account-devices">
+                  <h3 id="account-devices" className="mb-1 text-item">{t("devices")}</h3>
+                  <Rows tight>
+                    {view.devices.map((d) => {
+                      const name = `${t(`client.${d.client}`)}${d.label ? `, ${d.label}` : ""}`;
+                      return (
+                        <li key={d.id} data-testid="device" className="flex items-center justify-between gap-x-4">
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{name} <span className="text-small text-ink-3">{t("deviceUsed", { date: bgDate(d.last) })}</span></span>
+                          <Button size="sm" variant="quiet" icon="bin" className="shrink-0" aria-label={`${t("deviceEnd")}: ${name}`} stateLabel={t("waiting")} {...button(d.id)} onClick={() => void act({ op: "drop-device", id: d.id }, d.id)}>{t("deviceEnd")}</Button>
+                        </li>
+                      );
+                    })}
+                  </Rows>
                 </section>
               ) : null}
 

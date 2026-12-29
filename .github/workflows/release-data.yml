@@ -18,7 +18,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: The certified export (a release asset named by data/export.json)
+        with:
+          persist-credentials: false
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - name: Refuse a demo export
         run: |
@@ -52,12 +56,12 @@ jobs:
           cp docs/DATASET.md dist/DATASET.md
           (cd dist && sha256sum * > SHA256SUMS)
           cat dist/SHA256SUMS
-      - name: Publish release
+      - name: Keep them in a draft release
         if: startsWith(github.ref, 'refs/tags/data-v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           AS_OF=$(python3 -c "import json; print(json.load(open('data/export/index.json'))['asOf'])")
-          gh release create "${GITHUB_REF_NAME}" dist/* \
+          gh release create "${GITHUB_REF_NAME}" dist/* --draft \
             --title "Data ${GITHUB_REF_NAME#data-v} (as of ${AS_OF})" \
             --notes-file docs/DATASET.md

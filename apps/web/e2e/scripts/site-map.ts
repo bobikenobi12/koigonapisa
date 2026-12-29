@@ -18,6 +18,8 @@ export const FILE = path.join(WEB, "../../docs/SITE-MAP.md");
 /** Page file under app/[locale] → what it is for, and the spec files that test it by name. */
 const PAGES: Record<string, [purpose: string, specs: string[]]> = {
   "": ["Home: search, the three questions, one real problem shown whole, the map of the curated acts", ["home", "data", "search", "keyboard"]],
+  dostup: ["An invite code gives the account access (docs/ACCESS.md)", ["access"]],
+  svurzhi: ["Links the Word pane, the extension or the Google Docs add-on to the account, by the code it shows", ["access"]],
   tarsene: ["Search results over acts, provisions, problems and issues of ДВ", ["search", "data", "nojs", "states"]],
   aktove: ["Every act, with filters and sorting", ["nojs", "states", "ui"]],
   "akt/[slug]": ["An act: its problems and its whole text, on any day, in parts", ["act", "data"]],
@@ -82,6 +84,11 @@ const HANDLERS: Record<string, [address: string, purpose: string, test: string]>
   "api/v1/search/route.ts": ["/api/v1/search", "The search", "search, states"],
   "api/v1/check/route.ts": ["/api/v1/check", "Is a citation in force", "check, states"],
   "api/v1/check-decree/route.ts": ["/api/v1/check-decree", "Every citation of a decree", "check, states"],
+  "api/v1/me/route.ts": ["/api/v1/me", "Whose token this is and what it may do", "access"],
+  "api/v1/device/start/route.ts": ["/api/v1/device/start", "An application asks for a code to show", "access"],
+  "api/v1/device/token/route.ts": ["/api/v1/device/token", "The application takes its token, or ends it", "access"],
+  "api/proveri/route.ts": ["/api/proveri", "The pass of the check pages (the site's own)", "access, check"],
+  "api/test/[op]/route.ts": ["/api/test/…", "What a person does with a passkey, for tests; 404 on production", "access"],
   "api/v1/digest/route.ts": ["/api/v1/digest", "What changed since a day, for a newsletter", "scripts/smoke-api.mjs"],
   "api/v1/index.json/route.ts": ["/api/v1/index.json", "The figures of the export", "data"],
   "api/v1/graph.json/route.ts": ["/api/v1/graph.json", "Which act refers to which", "scripts/smoke-api.mjs"],
