@@ -176,8 +176,8 @@ export interface SiteCard {
 
 /** What the home card says (tested apart from the drawing). */
 export function homeCardContent(lang: Lang): SiteCard {
-  const t = getIndex().totals;
-  const dead = indexHeadline(getIndex()).defects;
+  const t = indexHeadline(getIndex());
+  const dead = t.defects;
   const acts = lang === "en" ? `in ${t.acts} ${t.acts === 1 ? "act" : "acts"}` : `в ${t.acts} ${t.acts === 1 ? "акт" : "акта"}`;
   return {
     eyebrow: lang === "en" ? "Where does the law lead?" : bg.meta.tagline,

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { readFileSync } from "node:fs";
 import type { Finding } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
 import { actHeadline, allDeliberate, indexHeadline, onePerRange, signalRanges, timingText } from "@/lib/buckets";
@@ -48,6 +49,22 @@ describe("headline counts (docs/PEERS.md C)", () => {
     // the headline counts the curated acts only (docs/SCALE.md)
     const curated = getActsLight().filter((a) => a.summary.curation !== "automatic");
     if (index.totals.deliberate !== undefined) expect(allDeliberate(curated)).toHaveLength(index.totals.deliberate);
+  });
+});
+
+describe("one headline on every page", () => {
+  it("counts the references of the text today, not every verdict checked", () => {
+    const { totals } = getIndex();
+    expect(indexHeadline({ totals: { ...totals, references: 7, checked: 11 } }).references).toBe(7);
+  });
+
+  // /za-proekta once said 86 277 beside the home page's 62 604: it read `totals.checked` itself
+  it("is where the home page, „За проекта“ and the share card take their figures from", () => {
+    for (const file of ["app/[locale]/page.tsx", "app/[locale]/za-proekta/page.tsx", "lib/og-card.tsx"]) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      expect(source, file).toContain("indexHeadline(");
+      expect(source, file).not.toMatch(/totals\b/);
+    }
   });
 });
 

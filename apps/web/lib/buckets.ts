@@ -33,13 +33,16 @@ export function actHeadline(s: ActSummary): { defects: number; signals: number; 
 }
 
 /**
- * How many problems there are: the one place every page, card and text file takes the figure from.
+ * The site's headline: the curated acts, their references and their problems. The one place every page,
+ * card and text file takes these figures from.
+ * `references` are those in the text on the day of the data. `totals.checked` also counts references of
+ * earlier texts, so it is larger; only the table on /danni shows it, under its own name.
  * `signals` counts a range once („чл. 5–12“ is one problem); `totals.signal` counts each of its members,
  * so it is larger, and it is what the lists of the API are long.
  */
-export function indexHeadline(index: Pick<Index, "totals">): { confirmed: number; probable: number; defects: number; signals: number; deliberate: number } {
+export function indexHeadline(index: Pick<Index, "totals">): { acts: number; references: number; confirmed: number; probable: number; defects: number; signals: number; deliberate: number } {
   const t = index.totals;
-  return { confirmed: t.proven, probable: t.probable, defects: t.proven + t.probable, signals: t.signalRanges ?? t.signal, deliberate: t.deliberate ?? 0 };
+  return { acts: t.acts, references: t.references, confirmed: t.proven, probable: t.probable, defects: t.proven + t.probable, signals: t.signalRanges ?? t.signal, deliberate: t.deliberate ?? 0 };
 }
 
 /** True for every kind: „работила“ says nothing about why, so it fits a renumbered and a doubled number too. */
