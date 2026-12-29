@@ -493,7 +493,7 @@
     {"cat": "outside", "q": "закон за лихвите върху данъци, такси", "outside": "ЗЛДТДПДВ", "why": "in force, its text of 1957 not published yet (index.json heldBack)"},
     {"cat": "act", "q": "закон за собствеността", "act": ["zs1951"], "split": "holdout", "why": "in the corpus since 27 December 2026 (it was outside it before)"},
     {"cat": "citation", "q": "чл. 34 от Закона за собствеността", "jump": "zs1951/chl-34", "split": "holdout", "why": "in the corpus since 27 December 2026 (it was outside it before)"},
-    {"cat": "outside", "q": "закон за деноминация на лева", "outside": "ЗДЛ", "why": "the act is not in the corpus (index.json)"},
+    {"cat": "act", "q": "закон за деноминация на лева", "act": ["zdl"], "why": "in the corpus since 29 December 2026 (it was outside it before)"},
     {"cat": "phrase", "q": "„непозволено увреждане“", "art": ["zzd/chl-45"], "why": "zzd/chl-45: Всеки е длъжен да поправи вредите, които виновно е причинил другиму."},
     {"cat": "phrase", "q": "\"саморъчното завещание\"", "art": ["zn/chl-25"], "split": "holdout", "why": "zn/chl-25: Саморъчното завещание трябва да бъде изцяло написано ръкописно от самия завещател, да съдъ"},
     {"cat": "phrase", "q": "\"независимо дали представлява извънреден труд\"", "art": ["kt/chl-264"], "why": "kt/chl-264: За работа през дните на официалните празници, независимо дали представлява извънреден труд"},
