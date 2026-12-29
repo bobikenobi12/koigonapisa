@@ -163,3 +163,4 @@ curl -sS -X POST "$S/api/test/approve" -H "Content-Type: application/json" \
 
 `approve` confirms a code, `revoke` ends the account's links, `access` (`"access": true|false`) gives or takes
 access, `invite` makes a code, `key` an API key. `account` is `test-with-access` or `test-no-access`.
+None of them signs a browser in: for a page such as `/sledeni`, register a passkey there and enter a code made by `invite`.
