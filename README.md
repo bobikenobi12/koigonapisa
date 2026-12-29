@@ -18,7 +18,7 @@ and the Lean 4 kernel checks every finding.
 <!-- stats: update with each data release -->
 | Актове / Acts | Препратки / References | Неработещи препратки / Broken references | Медиана откога не работят / Median time broken | Над 10 години / Broken over 10 years |
 |---:|---:|---:|---:|---:|
-| **49** | **62 604** | **178** in 38 acts | **8,0** years | **81** (oldest 25,5 years) |
+| **49** | **62 604** | **178** in 38 acts | **7,9** years | **80** (oldest 25,5 years) |
 
 Data as of 28.12.2026. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
 Another 115 references are „За проверка“ and are not counted.

@@ -2591,9 +2591,15 @@ Of the 23 provisions of the sample that were wrong today, three are still wrong:
 (before 1995) and ЗЧРБ чл. 46, ал. 2 (a last sentence stands in т. 3).
 
 **Known limits.** The kernel's „broken since“ is the first day the citation led nowhere, also when
-the target came into force later and broke again: ППЗДДС ПЗР § 3 says 2006 where ДВ repealed the
-target in 2026 (8 findings). It counts among the curated ones broken for over 10 years (82, of which
-81 are right) and in the median (8,1 years, 8,0 without it). An insertion whose day was moved
+the target came into force later and broke again. Five curated findings show it wrong:
+
+| Citation | Shown | Broken since |
+|---|---|---|
+| ППЗДДС ПЗР § 3, ал. 1 → чл. 75, ал. 1 | 19.12.2006 | 27.12.2026 |
+| ЗМВР ПЗР § 30 → ЗСВ чл. 144, ал. 3 | 24.02.2015 | 27.07.2022 |
+| ЗЗО ПЗР § 19м → чл. 55а and 55б; § 19н → чл. 55в, ал. 1 | 14.12.2010 | 07.08.2012 |
+
+So the export counts 82 broken for over 10 years, median 8,1 years; 80 and 7,9 are right. An insertion whose day was moved
 lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
 before 1995.
 

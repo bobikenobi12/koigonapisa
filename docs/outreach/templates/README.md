@@ -50,7 +50,7 @@ on 04.01 (#182).
 | „За проверка“ (not counted) | 115 | 261 | 376 |
 | „Потвърдено от юрист“ | 0 | 0 | 0 |
 
-Curated acts only: median time not working 8,0 years; 81 for over 10 years. Lead with „178 в 49
+Curated acts only: median time not working 7,9 years; 80 for over 10 years. Lead with „178 в 49
 акта“; use 670 only with „заедно с автоматично изградените актове“.
 
 ## Before sending any template
