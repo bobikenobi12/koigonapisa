@@ -145,8 +145,12 @@ in `refutation`:
 | `quotation` | the words are an amending law's, not a live reference |
 | `rebuild-error` | our text of the citing provision is not the one in force |
 
-A transitional rule that can no longer apply to anyone is `unsettled` with `spent: true`: the text
-does not say whether that is a problem. A member of a range holds when it is really gone; that the
+A transitional paragraph is `spent` only when its own words limit it to a period that is over („за
+2012 г.“, „в срок една година от влизането в сила“) or to an act that is done; that it looks old, or
+is about old cases with no end term, is not enough. The reference is broken on paper, but nobody has
+to apply it. Such a finding leaves the findings and the counts, and stays in the act's `rejected`
+list with `verdict: "spent"` and `until`, the last day of the period. (The first read's rounds
+counted it as `holds`, docs/SCALE.md.) A member of a range holds when it is really gone; that the
 rest of the range works does not refute it.
 
 The reader's sentence, quotes and sources are not in this repository. Here is only the outcome, one
@@ -156,7 +160,7 @@ line per finding and read in `data/review/ai2/<act>.jsonl`:
 {"id": "…", "fingerprint": "…", "read": 2, "verdict": "holds", "date": "2026-12-30"}
 ```
 
-`read` is `2`; `3` for the read that settles a disagreement; `1` for the first of two new reads of a
+A `spent` line also has `until`. `read` is `2`; `3` for the read that settles a disagreement; `1` for the first of two new reads of a
 finding nobody had read before. Then the reads are compared (`aireview.settle`):
 
 1. Two reads that agree stand: `review.reads: 2, review.agree: true`.

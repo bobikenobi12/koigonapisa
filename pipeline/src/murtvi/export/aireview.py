@@ -23,8 +23,10 @@ The second read (docs/REVIEW-AI.md §4) is another reader's, who does not see th
 verdict. Here it is only its outcome, ``data/review/ai2/<act>.jsonl``: id, fingerprint, ``read``,
 verdict and date; the reasons and quotes are kept elsewhere. ``read`` is 2, or 3 for the read that
 settles a disagreement, or 1 for a first read that has no line in the first store. :func:`settle`
-says which verdict stands; ``review.reads`` and ``review.agree`` tell a finding two independent
-reads agree on from one read once.
+says which verdict stands. ``spent`` (the second store only): the citing paragraph limits itself, in
+its own words, to a period that is over (``until``: its last day) or to an act that is done. The
+finding goes to ``rejected`` too, with that verdict, so it can be listed apart. ``review.reads`` and
+``review.agree`` tell a finding two independent reads agree on from one read once.
 """
 
 from __future__ import annotations
@@ -42,11 +44,13 @@ from murtvi.export import wording
 from murtvi.model import Act, Finding, Review, Unit
 
 VERDICTS = ("holds", "false", "unsettled")
+#: the second store's: also a broken reference of a provision that has run out
+VERDICTS2 = (*VERDICTS, "spent")
 REVIEWERS = ("claude",)
 MAX_QUOTE = 200
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
 
-#: a line of the second store
+#: a line of the second store; a „spent“ one also has ``until``
 FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
@@ -183,7 +187,7 @@ def current(lines: Iterable[dict[str, Any]] | None, fp: str) -> dict[str, Any] |
     last = None
     for v in lines or []:
         last = v
-    if last is None or last.get("fingerprint") != fp or last.get("verdict") not in VERDICTS:
+    if last is None or last.get("fingerprint") != fp or last.get("verdict") not in VERDICTS2:
         return None
     return last
 
@@ -258,10 +262,10 @@ def apply(
             kept.append(f)
             continue
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],
-                          reason=v.get("reason") or None,
+                          reason=v.get("reason") or None, until=v.get("until"),
                           reads=reads if reads > 1 else None, agree=agree)  # fmt: skip
         changed += 1
-        if v["verdict"] == "false":
+        if v["verdict"] in ("false", "spent"):
             rejected.append(f)
             continue
         # a range member is a signal by design, whatever the reading (build: range)

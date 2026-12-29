@@ -184,8 +184,10 @@ export const Review = z
   .object({
     by: z.enum(["ai"]),
     date: DateStr,
-    verdict: z.enum(["holds", "false"]),
+    verdict: z.enum(["holds", "false", "spent"]),
     reason: z.string().optional(),
+    /** "spent": the citing paragraph limits itself to a period that ended on this day. */
+    until: DateStr.optional(),
     /** How many independent AI reads there are, when more than one; "agree": all gave this verdict. */
     reads: z.number().int().min(2).max(3).optional(),
     agree: z.boolean().optional(),
@@ -332,7 +334,7 @@ export const Act = z
     references: z.array(Reference),
     findings: z.array(Finding),
     deliberate: z.array(Deliberate).optional(),
-    /** Findings a review found false against ДВ: never counted; kept for the engine's fixes. */
+    /** Findings a review found false against ДВ, or "spent" (review.verdict): never counted; kept for the engine's fixes. */
     rejected: z.array(Finding).optional(),
   })
   .strict();

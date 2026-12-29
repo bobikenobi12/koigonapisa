@@ -192,6 +192,24 @@ def test_a_third_read_settles_a_disagreement(
     assert f["review"]["reads"] == (3 if third else 2) and f["review"]["agree"] is False
 
 
+def test_a_spent_provision_leaves_the_counts_and_is_kept_apart(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    """Only when a third read says so too: the first store counted such a finding as holding."""
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    first = [verdict(fid, fp, "holds")]
+    second = [{**outcome(fid, fp, 2, "spent"), "until": "2012-12-31"}]
+    a = rejudge(registry, tmp_path / "two", first, second=second)
+    assert fid in {f["id"] for f in a["findings"]}
+    second.append({**outcome(fid, fp, 3, "spent"), "until": "2012-12-31"})
+    a = rejudge(registry, tmp_path / "three", first, second=second)
+    [f] = a["rejected"]
+    assert f["id"] == fid and f["review"]["until"] == "2012-12-31"
+    assert f["review"]["verdict"] == "spent" and f["review"]["agree"] is False
+    assert a["summary"]["health"]["findings"] == {"proven": 0, "probable": 0, "signal": 1}
+
+
 def test_a_finding_nobody_had_read_gets_both_reads_from_the_second_store(
     registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
 ) -> None:
@@ -313,6 +331,8 @@ def test_a_second_read_line_is_checked() -> None:
     good = outcome("a", "0" * 16, 2, "false")
     assert ar.schema_errors(good) == []
     assert ar.schema_errors({**good, "read": 4})
+    assert ar.schema_errors({**good, "verdict": "spent"})
+    assert ar.schema_errors({**good, "verdict": "spent", "until": "2012-12-31"}) == []
     assert ar.schema_errors({**good, "reason": "Само изходът е тук."})
 
 

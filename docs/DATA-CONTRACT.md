@@ -192,7 +192,7 @@ renumbering. The page is `/nahodka/<id>`.
 | `proof?` | `Proof` | `{module, theorem, statement, source, axioms, checked, leanVersion}`: the Lean theorem |
 | `timing?` | `{case, enacted?}` | `ended-after-source`, `born-broken`, `before-coverage`, `undetermined` |
 | `basis?`, `lexifinaKind?`, `range?` | | How it is known. `range`: the shared key of a signal range, counted once |
-| `review?` | `Review` | AI check against ДВ: `{by:"ai", date, verdict, reason, reads?, agree?}`. `reads` (2 or 3) says how many independent AI reads there are, when more than one; `agree: true`: all gave this verdict, `false`: a third read settled it. Can only lift a finding to „Вероятно“ |
+| `review?` | `Review` | AI check against ДВ: `{by:"ai", date, verdict, reason, until?, reads?, agree?}`. `verdict` is `holds`; in the act's `rejected` list `false`, or `spent`: the reference is broken, but the citing paragraph limits itself to a period that ended on `until`. `reads` (2 or 3) says how many independent AI reads there are, when more than one; `agree: true`: all gave this verdict, `false`: a third read settled it. Can only lift a finding to „Вероятно“ |
 | `lawyers?` | `LawyerReview` | See Lawyer opinion |
 
 Lists (`/api/v1/findings`) return a flat form, oldest break first:

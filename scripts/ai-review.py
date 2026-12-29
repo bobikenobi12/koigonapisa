@@ -36,6 +36,8 @@ FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "dat
 #: the second store's lines (murtvi.export.aireview.FIELDS2): the outcome only
 FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 VERDICTS = ("holds", "false", "unsettled")
+#: the second store's: "spent" also has "until", the day the provision ran out
+VERDICTS2 = (*VERDICTS, "spent")
 ISSUE_RE = re.compile(r"ДВ бр\. (\d+)/(\d{4})")
 MAX_QUOTE = 200
 MAX_REASON = 600
@@ -50,7 +52,9 @@ def schema_errors(v: Any) -> list[str]:
         return ["not a JSON object"]
     errs = []
     second = "read" in v
-    fields = FIELDS2 if second else FIELDS
+    spent = second and v.get("verdict") == "spent"
+    fields = (FIELDS2 | {"until"} if spent else FIELDS2) if second else FIELDS
+    verdicts = VERDICTS2 if second else VERDICTS
     if set(v) != fields:
         missing, extra = fields - set(v), set(v) - fields
         errs += [f"missing {sorted(missing)}"] if missing else []
@@ -59,8 +63,8 @@ def schema_errors(v: Any) -> list[str]:
         errs.append("id: a finding id")
     if not isinstance(v.get("fingerprint"), str) or not re.fullmatch(r"[0-9a-f]{16}", v["fingerprint"]):
         errs.append("fingerprint: 16 hex digits, as the dossier gives it")
-    if v.get("verdict") not in VERDICTS:
-        errs.append(f"verdict: one of {', '.join(VERDICTS)}")
+    if v.get("verdict") not in verdicts:
+        errs.append(f"verdict: one of {', '.join(verdicts)}")
     if not second:
         r = v.get("reason")
         if not isinstance(r, str) or not r.strip() or len(r) > MAX_REASON:
@@ -88,6 +92,8 @@ def schema_errors(v: Any) -> list[str]:
             raise ValueError
     except ValueError:
         errs.append("date: YYYY-MM-DD, not in the future")
+    if spent and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(v.get("until"))):
+        errs.append("until: YYYY-MM-DD, the day the provision ran out")
     if second and v["read"] not in (1, 2, 3):
         errs.append("read: 1, 2, or 3 for the read that settles a disagreement")
     return errs
