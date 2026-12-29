@@ -42,6 +42,10 @@ export interface SiteData {
   struck: { act: string; slug: string; status: "repealed" | "voided" } | null;
   /** An article without words of its own whose алинеи have them, and some of those words. */
   hollow: { act: string; slug: string; text: string } | null;
+  /** An article that an issue of ДВ changed within the last year, and that issue. */
+  recent: { act: string; slug: string; label: string; short: string; issue: string } | null;
+  /** An article no issue has changed for years. */
+  quiet: { act: string; slug: string } | null;
   probable: FindingItem[];
   signal: FindingItem[];
   proven: FindingItem[];
@@ -130,6 +134,18 @@ function shapes(act: Act, asOf: string): Pick<SiteData, "versions" | "struck" | 
   };
 }
 
+function changedLately(act: Act, asOf: string): SiteData["recent"] {
+  const from = `${Number(asOf.slice(0, 4)) - 1}${asOf.slice(4)}`;
+  for (const u of act.units) {
+    if (u.path.length !== 1 || u.path[0]!.t !== "art") continue;
+    const v = u.versions.at(-1);
+    const before = u.versions.at(-2);
+    if (!v?.cause.dv || v.cause.type !== "amended" || v.cause.dv.date < from || v.span.from > asOf || !live(v) || !before || !live(before) || !distinct(v.text!, before.text!)) continue;
+    return { act: act.summary.slug, slug: u.slug, label: u.label, short: act.summary.short, issue: `${v.cause.dv.year}-${v.cause.dv.number}` };
+  }
+  return null;
+}
+
 export async function collect(): Promise<SiteData> {
   const index = await json<Index>("/api/v1/index.json");
   const list = async (tier: string) => (await json<{ findings: FindingItem[] }>(`/api/v1/findings?vid=kurirani&problemi=${tier}&limit=500`)).findings;
@@ -150,10 +166,14 @@ export async function collect(): Promise<SiteData> {
     }
   }
   if (!act || !provision) throw new Error("no curated act with a problem and a changed provision: the site has no usable data");
+  let recent: SiteData["recent"] = null;
+  for (const a of curated.filter((x) => x.lastAmended.date <= index.asOf).sort((x, y) => y.lastAmended.date.localeCompare(x.lastAmended.date) || size(x) - size(y)).slice(0, 10))
+    if ((recent = changedLately(await json<Act>(`/api/v1/acts/${a.slug}.json`), index.asOf))) break;
   const problem = act.findings.find((f) => f.tier === "probable")!;
   const issues = act.timeline.filter((e) => e.dv.number && e.dv.date <= index.asOf);
   const issue = issues.at(-1)!.dv;
   const automatic = index.acts.filter((a) => a.curation === "automatic").sort((a, b) => b.health.findings.probable - a.health.findings.probable)[0];
+  const still = act.units.find((u) => u.path.length === 1 && u.path[0]!.t === "art" && act.units.every((x) => (x.slug !== u.slug && !x.slug.startsWith(`${u.slug}/`)) || (x.versions.length === 1 && live(x.versions[0]!) && x.versions[0]!.span.from < "2020")) && !act.findings.some((f) => [f.src, f.tgt].some((e) => e.act === act.summary.slug && (e.slug === u.slug || e.slug.startsWith(`${u.slug}/`)))));
   const former = Object.entries(index.formerSlugs ?? {})[0] ?? null;
   const on = async (p: string) => (await get(p)).status === 200;
   const features = { forum: await on("/forum"), support: await on("/podkrepa"), stop: await on("/podkrepa/sprete") };
@@ -171,6 +191,8 @@ export async function collect(): Promise<SiteData> {
     provision,
     citing: { act: act.summary.slug, slug: problem.src.slug, finding: problem.id },
     ...shapes(act, index.asOf),
+    recent,
+    quiet: still ? { act: act.summary.slug, slug: still.slug } : null,
     probable,
     signal,
     proven,

@@ -21,7 +21,8 @@ import { verifyAssertion, verifyRegistration, type Alg, type AssertionInput, typ
  * by a КЕП sign-in that the register or a maintainer confirmed exists (lawyer-flow.ts finishKep).
  *
  * Kept in the private store (store.ts): `accounts/<id>.json` (public keys, the lawyer link) and
- * `holders/<H-…>.json` (which account a КЕП holder's key belongs to). No email, no name.
+ * `holders/<H-…>.json` (which account a КЕП holder's key belongs to) and `watches/<id>.json` (what it
+ * follows, watches.ts). No email, no name.
  *
  * The session is a sealed cookie (`kn_session`, purpose account-v1, 180 days): the account id and,
  * for a lawyer, the lawyer pseudonym and route. Without a configured store a КЕП sign-in still
@@ -76,6 +77,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 export const newAccountId = () => `U-${randomBytes(5).toString("hex")}`;
 const isAccountId = (s: unknown): s is string => typeof s === "string" && /^U-[0-9a-f]{10}$/.test(s);
 const accountKey = (id: string) => `accounts/${id}.json`;
+/** What the account follows (lib/watches.ts). */
+export const watchKey = (id: string) => `watches/${id}.json`;
 const holderKey = (h: string) => `holders/${h}.json`;
 
 /** The origin and RP ID passkeys are bound to (WEBAUTHN_ORIGIN, WEBAUTHN_RP_ID; else the site's). */
@@ -329,7 +332,7 @@ export async function currentAccount(): Promise<Account | undefined> {
 }
 
 /**
- * Deletes the signed-in account: its record and its holder index. Public records (answers under the
+ * Deletes the signed-in account: its record, its holder index and what it follows. Public records (answers under the
  * lawyer pseudonym, the registry issue) stay, as the privacy note says. Ends the session. False:
  * nobody is signed in to an account, nothing was deleted. Throws when the store does not answer: the
  * session stays, and asking again finishes what is left.
@@ -345,6 +348,8 @@ export async function deleteAccount(): Promise<boolean> {
       const h = await s.get<{ account: string }>(holderKey(holder));
       if (h && h.data.account === id) await s.del(holderKey(holder), h.sha, "holder: account deleted");
     }
+    const w = await s.get(watchKey(id));
+    if (w) await s.del(watchKey(id), w.sha, "watches: account deleted");
     await s.del(accountKey(id), got.sha, "account: deleted");
   }
   await endSession();

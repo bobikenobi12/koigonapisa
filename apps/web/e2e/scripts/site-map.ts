@@ -47,6 +47,7 @@ const PAGES: Record<string, [purpose: string, specs: string[]]> = {
   podkrepa: ["Donations by card (shown when Stripe's keys are set)", ["states"]],
   "podkrepa/blagodarim": ["What came of a donation", []],
   "podkrepa/sprete": ["Stops a monthly donation, by a mailed link", ["states"]],
+  sledeni: ["The acts and provisions an account follows, and what each issue of ДВ changed in them", ["watch"]],
   dizain: ["The design system, live; not linked, not indexed", ["ui"]],
   "[...rest]": ["The designed 404 of every unknown address", ["routes"]],
 };
@@ -91,6 +92,7 @@ const HANDLERS: Record<string, [address: string, purpose: string, test: string]>
   "api/versii/route.ts": ["/api/versii", "Two texts of a provision compared (the site's own)", "provision, states"],
   "api/version/route.ts": ["/api/version", "The commit the server runs, for deploys", "scripts/smoke-pages.mjs"],
   "api/account/route.ts": ["/api/account", "Who is signed in; sign out, name, delete", "accounts, states"],
+  "api/sledeni/route.ts": ["/api/sledeni", "What the signed-in account follows; follow, stop", "watch, states"],
   "api/account/passkey/route.ts": ["/api/account/passkey", "Passkey ceremonies", "accounts"],
   "api/lawyer/answer/route.ts": ["/api/lawyer/answer", "A signed-in lawyer's answer", "lawyers"],
   "api/lawyer/kep/route.ts": ["/api/lawyer/kep", "A statement signed with a КЕП", "states"],

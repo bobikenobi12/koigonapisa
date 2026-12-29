@@ -18,6 +18,7 @@ import { SkeletonBlock } from "@/components/ui/states";
 import { RATE_WINDOW, believe, loadWho, runOp, type Note, type Who } from "@/lib/account-client";
 import type { AccountOp } from "@/lib/account-ops";
 import { avatarLetter, bgDate, opensAccount } from "@/lib/account-view";
+import { publishWho } from "@/lib/who-store";
 import { PasskeyButton } from "./passkey-button";
 import { WaitError } from "./wait-error";
 import { Whole } from "@/components/ui/whole";
@@ -57,6 +58,9 @@ export function AccountMenu() {
       live = false;
     };
   }, []);
+
+  // the pages' own controls for whoever is signed in („Следете“) read it from here
+  useEffect(() => publishWho(who), [who]);
 
   // `#profil` (and the old `#vhod`) opens the dialog, on arrival and on a click on such a link
   useEffect(() => {
@@ -191,6 +195,7 @@ export function AccountMenu() {
                   {view.lawyer ? null : `${t("notLawyer")} `}
                   <TextLink href="/za-yuristi" look="action" onClick={close}>{t(view.lawyer ? "toProblems" : "kepLink")}</TextLink>
                 </p>
+                {view.follows ? <p className="mt-2"><TextLink href="/sledeni" prefetch={false} look="action" onClick={close}>{t("follow.page")}</TextLink></p> : null}
               </div>
 
               {view.id ? (

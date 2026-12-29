@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { accountSession, currentAccount, deleteAccount, endSession, relyingParty, removePasskey, setDisplayName } from "@/lib/accounts";
+import { accountSession, current, currentAccount, deleteAccount, endSession, relyingParty, removePasskey, setDisplayName } from "@/lib/accounts";
 import { AccountOp } from "@/lib/account-ops";
 import { accountView } from "@/lib/account-view";
 import { DisplayName, forumOn } from "@/lib/forum";
@@ -9,6 +9,7 @@ import { clientIp } from "@/lib/lawyer-flow";
 import { createRateLimiter } from "@/lib/review";
 import { readCapped } from "@/lib/safe-fetch";
 import { store } from "@/lib/store";
+import { watchAccess } from "@/lib/watch-access";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,8 @@ async function view() {
     await endSession();
     return signedOutView();
   }
-  return accountView(session, account, { configured: Boolean(store()), forum: forumOn() });
+  const follows = Boolean(session && account && current(session, account) && (await watchAccess(account.id).catch(() => undefined))?.access);
+  return accountView(session, account, { configured: Boolean(store()), forum: forumOn(), follows });
 }
 
 /**

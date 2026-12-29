@@ -18,6 +18,8 @@ export LAWYER_DRY_RUN=$out/dry
 export ACCOUNTS_DIR=$out/accounts
 # may hide and delete in the forum (e2e/people.ts MAINTAINER)
 export FORUM_MAINTAINERS=U-00000000ff
+# may follow acts and provisions until the access gate says who may (lib/watch-access.ts, e2e/people.ts watching)
+export WATCH_TEST_ACCOUNTS=U-00000000e1,U-00000000e2,U-00000000e3,U-00000000e4,U-00000000e5,U-00000000e6,U-00000000e7,U-00000000e8,U-00000000e9,U-00000000ea,U-00000000eb,U-00000000ec
 export WEBAUTHN_ORIGIN=http://localhost:$PORT
 # the card route, as in production: no such host, the tests answer in its place (e2e/people.ts fakeGateway)
 export KEP_GATEWAY_URL=https://kep.e2e.invalid

@@ -44,6 +44,15 @@ export async function signIn(context: BrowserContext, id: string, opts: { lawyer
   await cookie(context, "kn_session", sealed({ a: `U-${id}`, ...(lawyer ? { l: `L-${id}`, r: "advocate" } : {}), g: 0 }, "account-v1"));
 }
 
+/**
+ * Signs in a reader who may follow (WATCH_TEST_ACCOUNTS of scripts/serve.sh), with this
+ * list already kept. `slug: ""` is a whole act.
+ */
+export async function watching(context: BrowserContext, id: string, items: { act: string; slug: string }[]): Promise<void> {
+  await signIn(context, id, { lawyer: false });
+  put(`watches/U-${id}.json`, { v: 1, id: `U-${id}`, items: items.map(({ act, slug }) => ({ act, slug, since: "2026-12-28" })) });
+}
+
 /** A КЕП accepted a moment ago, whose sign-in is not finished (lib/kep-grant.ts). */
 export const provenKep = (context: BrowserContext) => cookie(context, "kn_kep_ok", sealed({ v: 1, nonce: "e2e", name: "АННА ИВАНОВА ПЕТРОВА", tsp: "e2e" }, "kep-proven"));
 

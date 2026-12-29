@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { BASE_URL } from "./env.ts";
 import { hooks, open } from "./hooks.ts";
 import { READER, STRANGER, account, api, fault, pageData, stopToken, stubStripe, type StripeAnswers } from "./mocks.ts";
-import { MAINTAINER, THREAD, provenKep, sealed, signIn } from "./people.ts";
+import { MAINTAINER, THREAD, provenKep, sealed, signIn, watching } from "./people.ts";
 import { WORDS, citation } from "./routes.ts";
 import type { SiteData } from "./site-data.ts";
 import { decreeText, fillVerdict } from "./widgets.ts";
@@ -28,6 +28,8 @@ export interface Surface {
   phone?: boolean;
   /** Also photographed on the narrowest phone. */
   narrow?: boolean;
+  /** In both themes on a desktop and a phone, as a page of routes.ts: it is a page with no address for a stranger. */
+  all?: boolean;
   /** As printed. */
   print?: boolean;
   /** Without JavaScript. */
@@ -266,6 +268,15 @@ export const SURFACES: Surface[] = [
   { id: "method-corrections", page: "metodologia", what: "the method with everything open", reach: async (page) => { await open(page, "/metodologia"); await page.locator("main details").evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true))); } },
   { id: "method-print", page: "metodologia", what: "the method on paper", print: true, reach: (page) => open(page, "/metodologia") },
   { id: "home-nojs", page: "", what: "the home page without JavaScript", nojs: true, reach: go("/") },
+  // --- following ---
+  { id: "profile-follows", page: "", what: "the profile of a reader who may follow", reach: (page) => profile(page, { ...READER, follows: true }) },
+  { id: "act-follow", page: "akt/[slug]", what: "an act for a reader who may follow it", local: true, reach: async (page, d) => { await watching(page.context(), "00000000e1", []); await open(page, `/akt/${d.act.slug}`); await expect(page.getByTestId("follow")).toBeVisible(); } },
+  { id: "provision-follow", page: "akt/[slug]/[...path]", what: "a provision that is followed", local: true, reach: async (page, d) => { await watching(page.context(), "00000000e2", [d.provision]); await open(page, provision(d)); await expect(page.getByTestId("follow")).toHaveAttribute("data-on", "true"); } },
+  { id: "provision-follow-full", page: "akt/[slug]/[...path]", what: "a provision that no longer fits in the list", local: true, reach: async (page, d) => { await watching(page.context(), "00000000e3", []); await page.route("**/api/sledeni", (r) => (r.request().method() === "POST" ? r.fulfill({ status: 409, json: { ok: false, reason: "limit" } }) : r.fallback())); await open(page, provision(d)); await page.getByTestId("follow").click(); await error(page); } },
+  { id: "followed", page: "sledeni", what: "what is followed, and what changed in it", local: true, all: true, when: (d) => d.recent !== null, reach: async (page, d) => { await watching(page.context(), "00000000e4", [d.recent!, { act: d.recent!.act, slug: "" }, { act: d.largest, slug: "" }, { act: d.act.slug, slug: "" }, d.citing]); await open(page, "/sledeni"); await expect(page.getByTestId("results")).toBeVisible(); } },
+  { id: "followed-quiet", page: "sledeni", what: "nothing changed in what is followed", local: true, reach: async (page, d) => { await watching(page.context(), "00000000e5", [{ act: d.quiet!.act, slug: d.quiet!.slug }]); await open(page, "/sledeni"); await expect(hooks.empty(page)).toBeVisible(); }, when: (d) => d.quiet !== null },
+  { id: "followed-empty", page: "sledeni", what: "nothing followed yet", local: true, reach: async (page) => { await watching(page.context(), "00000000e6", []); await open(page, "/sledeni"); await expect(hooks.empty(page)).toBeVisible(); } },
+  { id: "followed-failed", page: "sledeni", what: "the list when the store is silent", local: true, reach: async (page) => { await page.context().addCookies([{ name: "e2e-fault", value: "1", url: BASE_URL }]); await open(page, "/sledeni"); await error(page); } },
   // --- the design system ---
   { id: "window", page: "dizain", what: "a window that asks", reach: async (page) => { await open(page, "/dizain"); await page.locator("#prozortsi button").nth(1).click(); await expect(hooks.dialog(page)).toBeVisible(); } },
   { id: "law-table", page: "dizain", what: "a table in the law's text", narrow: true, reach: lawTable },
