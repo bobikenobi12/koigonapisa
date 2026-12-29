@@ -27,6 +27,8 @@ export interface ApiKey {
   expires?: string;
   /** Requests a minute to each endpoint, instead of the usual for a key. */
   perMinute?: number;
+  /** The account it belongs to: it works while that account has access (entitlement.ts). None: it works by itself. */
+  account?: string;
   revoked?: string;
 }
 export interface KeysFile {
@@ -34,7 +36,7 @@ export interface KeysFile {
   keys: Record<string, ApiKey>;
 }
 
-export type Found = { id: string; perMinute?: number } | "unknown" | "unavailable";
+export type Found = { id: string; perMinute?: number; account?: string } | "unknown" | "unavailable";
 
 export function keyFinder(open: () => Store | undefined, now: () => number = Date.now) {
   let kept: { at: number; keys: KeysFile["keys"] } | undefined;
@@ -65,7 +67,7 @@ export function keyFinder(open: () => Store | undefined, now: () => number = Dat
     const [given, right] = [createHash("sha256").update(token).digest(), Buffer.from(k.hash, "hex")];
     if (given.length !== right.length || !timingSafeEqual(given, right)) return "unknown";
     if (k.revoked || (k.expires && k.expires < new Date(now()).toISOString().slice(0, 10))) return "unknown";
-    return { id, ...(k.perMinute ? { perMinute: k.perMinute } : {}) };
+    return { id, ...(k.perMinute ? { perMinute: k.perMinute } : {}), ...(k.account ? { account: k.account } : {}) };
   };
 }
 

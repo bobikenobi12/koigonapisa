@@ -14,5 +14,9 @@ export const AccountOp = z.discriminatedUnion("op", [
     /** The lawyer was told that only the КЕП is left. */
     confirm: z.literal(true).optional(),
   }),
+  /** An invite code (lib/invites.ts), the code an application shows (lib/devices.ts), and the end of its link. */
+  z.object({ op: z.literal("redeem"), code: z.string().max(60) }),
+  z.object({ op: z.literal("connect"), code: z.string().max(60) }),
+  z.object({ op: z.literal("drop-device"), id: z.string().regex(/^[0-9a-f]{8}$/) }),
 ]);
 export type AccountOp = z.infer<typeof AccountOp>;

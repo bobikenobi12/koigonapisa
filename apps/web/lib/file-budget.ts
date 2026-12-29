@@ -9,7 +9,7 @@ import { LIMITS, type Limit } from "./rate-limit";
  * itself (`limited()` in the route). Any other address, also one that does not exist, has the budget
  * of the lists.
  */
-const OWN = new Set(["acts", "findings", "search", "check", "check-decree", "digest"]);
+const OWN = new Set(["acts", "findings", "search", "check", "check-decree", "digest", "me", "device/start", "device/token"]);
 
 export function fileBudget(pathname: string): Limit | undefined {
   let path = pathname;

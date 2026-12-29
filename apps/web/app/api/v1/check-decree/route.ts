@@ -4,7 +4,7 @@
 import { getDataset, getIndex } from "@/lib/data";
 import { todayInSofia } from "@/lib/legal/check";
 import { checkDecree, checkReading, MAX_DECREE_CHARS, parseReading } from "@/lib/legal/decree";
-import { LIMITS, limited } from "@/lib/rate-limit";
+import { deny, keyToken, LIMITS, limited } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,8 @@ const NO_STORE = { "Cache-Control": "no-store" };
  * POST /api/v1/check-decree {"text": "…", "date"?: "YYYY-MM-DD"} — „Провери наказателно
  * постановление“. Every provision the text cites, checked on the violation date. A decree holds
  * personal data: it travels in the body, never in a URL, and is neither logged nor stored. The
- * site's form sends only what the browser extracted (`reading`): the text stays on the device.
+ * site's form sends only what the browser extracted (`reading`): the text stays on the device, and
+ * reading a text here needs a credential (docs/ACCESS.md).
  */
 export const POST = limited(LIMITS.checkDecree, async (req: Request) => {
   let body: unknown;
@@ -36,6 +37,7 @@ export const POST = limited(LIMITS.checkDecree, async (req: Request) => {
     if (typeof r === "string") return Response.json({ error: r }, { status: 400, headers: NO_STORE });
     result = checkReading(ds, r, date ?? undefined, todayInSofia());
   } else {
+    if (!keyToken(req.headers)) return deny("invalid_token", false);
     if (typeof text !== "string") {
       return Response.json({ error: "Send `text` (the decree) or `reading` (from readDecree)." }, { status: 400, headers: NO_STORE });
     }

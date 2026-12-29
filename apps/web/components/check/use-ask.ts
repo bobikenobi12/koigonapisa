@@ -6,6 +6,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { reasonOf, type ErrorReason } from "@/components/ui/error-state";
 
+/** The pass that goes with a check of this page (lib/page-pass.ts), asked for with the first one. */
+let held: Promise<string> | undefined;
+function pass(anew: boolean): Promise<string> {
+  if (held && !anew) return held;
+  const mine = (async () => {
+    const res = await fetch("/api/proveri", { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) throw res;
+    return ((await res.json()) as { pass: string }).pass;
+  })();
+  held = mine;
+  mine.catch(() => {
+    if (held === mine) held = undefined;
+  });
+  return mine;
+}
+
 export interface Failure {
   reason: ErrorReason;
   retryAfter?: number;
@@ -59,7 +75,10 @@ export function useAsk<T>(onAnswer: (data: T) => void) {
       window.setTimeout(() => ctrl.abort(new DOMException("", "TimeoutError")), TIMEOUT_MS),
     ];
     try {
-      const res = await fetch(q.url, { ...q.init, signal: ctrl.signal });
+      const go = async (anew: boolean) => fetch(q.url, { ...q.init, headers: { ...(q.init?.headers as Record<string, string> | undefined), "X-Page": await pass(anew) }, signal: ctrl.signal });
+      let res = await go(false);
+      // the page was open for hours, or the site was deployed meanwhile
+      if (res.status === 401) res = await go(true);
       if (!res.ok) throw res;
       const data = (await res.json()) as T;
       if (!mine()) return;

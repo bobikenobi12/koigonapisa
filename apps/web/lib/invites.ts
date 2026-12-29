@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import "server-only";
+import { createHash } from "node:crypto";
+import { accountKey } from "./account-id";
+import type { Account } from "./accounts";
+import { plainCode } from "./codes";
+import { accountsById } from "./entitlement";
+import { DEFAULT_PLAN } from "./plans";
+import { store, update } from "./store";
+
+/**
+ * Invite codes (scripts/invite.mjs; docs/ACCESS.md): sixteen letters, 80 random bits, each good for one
+ * account. The store has only their SHA-256.
+ */
+export const INVITES_FILE = "invites/codes.json";
+export const INVITE_LENGTH = 16;
+
+export interface Invite {
+  hash: string;
+  /** Whom it is for, in the owner's words. */
+  label: string;
+  created: string;
+  used?: { account: string; at: string };
+  revoked?: string;
+}
+export interface InvitesFile {
+  v: 1;
+  codes: Record<string, Invite>;
+}
+
+/** Gives the account access for a code. Asked again after a lost answer it finishes what was begun. */
+export async function redeemInvite(account: Account, typed: string): Promise<"ok" | "bad-code"> {
+  if (account.access?.on) return "ok";
+  const code = plainCode(typed, INVITE_LENGTH);
+  const s = store();
+  if (!code || !s) return "bad-code";
+  const hash = createHash("sha256").update(code).digest("hex");
+  const at = new Date().toISOString();
+  let id: string | undefined;
+  await update<InvitesFile>(
+    s,
+    INVITES_FILE,
+    (cur) => {
+      const hit = Object.entries(cur?.codes ?? {}).find(([, c]) => c.hash === hash);
+      id = hit && !hit[1].revoked && (!hit[1].used || hit[1].used.account === account.id) ? hit[0] : undefined;
+      if (!id || hit![1].used) return undefined;
+      return { ...cur!, codes: { ...cur!.codes, [id]: { ...hit![1], used: { account: account.id, at } } } };
+    },
+    "invite: used",
+  );
+  if (!id) return "bad-code";
+  let given = false;
+  await update<Account>(
+    s,
+    accountKey(account.id),
+    (cur) => {
+      given = Boolean(cur?.access?.on);
+      // this code's access was taken back: the same code does not bring it again
+      if (!cur || given || cur.access?.source === id) return undefined;
+      given = true;
+      return { ...cur, access: { on: true, plan: DEFAULT_PLAN, granted_at: at, source: id! } };
+    },
+    "access: by invite",
+  );
+  accountsById.forget(account.id);
+  return given ? "ok" : "bad-code";
+}
