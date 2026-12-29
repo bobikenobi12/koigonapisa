@@ -2647,7 +2647,46 @@ The recipe's own field, `curation: curated | automatic` (Decisions, below), stil
 built and still decides the cap and the headline totals. Whether the headline should count acts that
 pass the checklist instead is open: see „The 49 against the checklist“.
 
-@@AUDIT@@
+### The 49 against the checklist
+
+Read on 29.12.2026 from export `export-2026-12-28-52294774896`. **None of the 49 acts with a recipe
+written by hand passes all six items.** The recipe was read; a sample of the text was never read and
+recorded, so item 4 is `unread` for all of them. Before that item:
+
+| item | pass | fail or unread | which |
+|---|---|---|---|
+| `issues` | 16 | 33 | not yet read: АПК, ГПК, КЗ, НПК, СК, ЗАНН, ЗБН, ЗДДС, ЗДДФЛ, ЗДвП, ЗЕУ, ЗКФН, ЗКИ, ЗКПО, ЗЛЗ, ЗМВР, ЗООС, ЗОП, ЗОВСРБ, ЗП, ЗПФИ, ЗППЦК, ЗПУО, ЗПУПС, ЗСч, ЗСВ, ЗУТ, ЗВО, ЗЗ, ЗЗДет, ЗЗО; not in the census of issues: ППЗДДС, ППЗОП |
+| `steps` | 17 | 32 | most open steps in the body: ЗППЦК 31, ЗКФН 22, ЗПФИ 22, ППЗДДС 17, ЗДвП 13, КЗ 10, ЗКПО 8, ЗЗО 8 |
+| `start` | 38 | 11 | the seven imported texts, and ДОПК, КСО, ЗДСл, ЗАНН |
+| `problems` | 43 | 6 | one finding each with no current verdict: КСО, КЗ, ТЗ, ЗМИП, ЗОВСРБ, ЗВПКИИП |
+| `annexes` | 38 | 11 | ППЗДДС, ППЗОП, ЗДДС, ЗДДФЛ, ЗДвП, ЗКФН, ЗКИ, ЗКПО, ЗООС, ЗПФИ, ЗЗО |
+
+Only the sample is left for ЗДАНС, ЗЕТ, ЗИКРСМП and ЗПФ. The page text „49 акта с проверена история“
+says more than this shows: what was checked is the recipe, the list of amending laws, and the failed
+steps, not the text of the acts.
+
+What the texts that start from an official consolidated copy need. dv.parliament.bg has the issues from
+3.1.1989 on, before 2003 as PDF only; earlier ones are scans in the digital libraries of НБКМ and
+Plovdiv (docs/research-pre1989.md).
+
+| act | history from | ДВ issues before that | 1989–2002 (PDF) | 2003 on (HTML) | before 1989 (scans) | promulgated |
+|---|---|---|---|---|---|---|
+| КРБ | 10.08.2024 | 8 | 0 | 8 | 0 | 56/1991 |
+| ЗНА | 31.03.2026 | 5 | 0 | 4 | 1 | 27/1973 |
+| ЗЗД | 2.06.2021 | 27 | 8 | 12 | 7 | 275/1950 |
+| ТЗ | 31.07.2026 | 92 | 28 | 64 | 0 | 48/1991 |
+| ЗУТ | 3.11.2026 | 111 | 3 | 108 | 0 | 1/2001 |
+| КТ | 3.11.2026 | 136 | 29 | 105 | 2 | 26 and 27/1986 |
+| НК | 20.06.2026 | 140 | 34 | 89 | 17 | 26/1968 |
+| ДОПК | 1.05.2021 | 83 | 0 | 83 | 0 | 105/2005 |
+| КСО | 8.07.2025 | 180 | 12 | 168 | 0 | 110/1999 |
+| ЗДСл | 22.12.2020 | 60 | 5 | 55 | 0 | 67/1999 |
+
+КРБ, ТЗ, ЗУТ, ДОПК, КСО and ЗДСл can be rebuilt from the first text with what dv.parliament.bg has.
+ЗНА, ЗЗД, КТ and НК pass the item once their history reaches 1989, and say so; their first texts wait
+for the scans.
+
+@@WAVE1@@
 
 ## as_of move (runbook)
 
