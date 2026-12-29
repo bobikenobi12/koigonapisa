@@ -9,3 +9,6 @@ sample:
     read: [chl-75, chl-16, chl-84, chl-71, chl-31, chl-38, chl-76, pzr/par-4, chl-47, chl-33]
     wrong:
       - {provision: chl-38, what: "заглавието още е „… на помощник-изпълнител“; ДВ бр. 64/2007, § 29, т. 2 заменя думите навсякъде. Текстът на члена е верен."}
+  - round: 2
+    export: run-52556254750
+    read: [chl-38, chl-75a, chl-68, chl-81, chl-19, chl-36, chl-78, chl-80, chl-1, pzr/par-22, chl-74]

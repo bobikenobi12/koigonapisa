@@ -7,4 +7,7 @@ sample:
   - round: 1
     export: export-2026-12-28-52294774896
     read: [chl-76, chl-19, chl-21, chl-28, chl-24, chl-121, chl-84, chl-93, chl-124, chl-26, chl-18a]
+  - round: 2
+    export: run-52556254750
+    read: [chl-23, chl-12, chl-14, chl-30, chl-63, chl-111, chl-35, chl-7, chl-78, chl-99]
 annexes: {}
