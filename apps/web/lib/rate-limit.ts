@@ -25,7 +25,7 @@ export interface Limit {
   perDay?: number;
 }
 
-/** Budgets per endpoint; documented in the OpenAPI description and on /danni#api. */
+/** Budgets per endpoint; documented in the OpenAPI description and on /danni#limiti. */
 export const LIMITS = {
   check: { name: "check", perMinute: 60 },
   checkDecree: { name: "check-decree", perMinute: 20 },
