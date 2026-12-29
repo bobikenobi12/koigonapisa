@@ -16,7 +16,7 @@ export interface UsageFile {
 }
 const EVERY = 5 * 60_000;
 
-export function usageCounter(open: () => Store | undefined, now: () => number = Date.now, every = EVERY) {
+export function usageCounter(open: () => Store | undefined, now: () => number = () => Date.now(), every = EVERY) {
   let day = "";
   let known: Record<string, number> = {};
   let own: Record<string, number> = {};
@@ -26,28 +26,29 @@ export function usageCounter(open: () => Store | undefined, now: () => number = 
 
   /** Adds what was counted here to the file and takes over everyone's sum. */
   function flush(): Promise<void> {
-    return (busy ??= (async () => {
-      const s = open();
-      const [share, d] = [own, day];
-      own = {};
-      readAt = now();
-      try {
-        if (!s || !d) throw new Error("no store");
-        const add = (cur: UsageFile | undefined): UsageFile | undefined => {
-          if (!Object.keys(share).length) return undefined;
-          const counts = { ...cur?.counts };
-          for (const [k, n] of Object.entries(share)) counts[k] = (counts[k] ?? 0) + n;
-          return { v: 1, counts };
-        };
-        const file = await update<UsageFile>(s, `usage/${d}.json`, add, "usage");
-        if (day === d) known = file?.counts ?? {};
-      } catch {
-        // not lost: it goes with the next one
-        if (day === d) for (const [k, n] of Object.entries(share)) own[k] = (own[k] ?? 0) + n;
-      } finally {
-        busy = undefined;
-      }
-    })());
+    return (busy ??= tell().finally(() => {
+      busy = undefined;
+    }));
+  }
+  async function tell(): Promise<void> {
+    const s = open();
+    const [share, d] = [own, day];
+    own = {};
+    readAt = now();
+    try {
+      if (!s || !d) throw new Error("no store");
+      const add = (cur: UsageFile | undefined): UsageFile | undefined => {
+        if (!Object.keys(share).length) return undefined;
+        const counts = { ...cur?.counts };
+        for (const [k, n] of Object.entries(share)) counts[k] = (counts[k] ?? 0) + n;
+        return { v: 1, counts };
+      };
+      const file = await update<UsageFile>(s, `usage/${d}.json`, add, "usage");
+      if (day === d) known = file?.counts ?? {};
+    } catch {
+      // not lost: it goes with the next one
+      if (day === d) for (const [k, n] of Object.entries(share)) own[k] = (own[k] ?? 0) + n;
+    }
   }
 
   async function turn(): Promise<void> {

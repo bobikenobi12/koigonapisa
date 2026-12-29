@@ -46,26 +46,25 @@ export function safeKey(key: string): boolean {
 }
 
 function dirStore(dir: string): Store {
+  // at once, so that nothing comes between looking at the version and writing the next
+  const look = <T>(key: string): Stored<T> | undefined => {
+    if (!safeKey(key)) throw new Error("store: key");
+    const file = path.join(dir, key);
+    if (!existsSync(file)) return undefined;
+    const raw = readFileSync(file, "utf8");
+    return { data: JSON.parse(raw) as T, sha: createHash("sha1").update(raw).digest("hex") };
+  };
   return {
-    async get<T>(key: string) {
-      if (!safeKey(key)) throw new Error("store: key");
-      const file = path.join(dir, key);
-      if (!existsSync(file)) return undefined;
-      const raw = readFileSync(file, "utf8");
-      return { data: JSON.parse(raw) as T, sha: createHash("sha1").update(raw).digest("hex") };
-    },
+    get: async <T>(key: string) => look<T>(key),
     async put<T>(key: string, data: T, sha: string | undefined) {
-      if (!safeKey(key)) throw new Error("store: key");
-      const cur = await this.get(key);
-      if (cur?.sha !== sha) throw new StoreConflict();
+      if (look(key)?.sha !== sha) throw new StoreConflict();
       const file = path.join(dir, key);
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, JSON.stringify(data, null, 2));
-      return (await this.get(key))!.sha;
+      return look(key)!.sha;
     },
     async del(key: string, sha: string) {
-      if (!safeKey(key)) throw new Error("store: key");
-      if ((await this.get(key))?.sha !== sha) throw new StoreConflict();
+      if (look(key)?.sha !== sha) throw new StoreConflict();
       rmSync(path.join(dir, key));
     },
   };

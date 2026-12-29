@@ -45,7 +45,7 @@ const OUTAGE = 60 * 60_000;
 const MAX_KEPT = 5000;
 
 /** Accounts by id, for requests with no browser session: kept for `maxAge`, asked for once at a time. */
-export function accountReader(open: () => Store | undefined, now: () => number = Date.now) {
+export function accountReader(open: () => Store | undefined, now: () => number = () => Date.now()) {
   const kept = new Map<string, { at: number; account: Account | undefined }>();
   const asking = new Map<string, { turn: symbol; account: Promise<Account | undefined> }>();
 

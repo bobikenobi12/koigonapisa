@@ -38,7 +38,7 @@ export interface KeysFile {
 
 export type Found = { id: string; perMinute?: number; account?: string } | "unknown" | "unavailable";
 
-export function keyFinder(open: () => Store | undefined, now: () => number = Date.now) {
+export function keyFinder(open: () => Store | undefined, now: () => number = () => Date.now()) {
   let kept: { at: number; keys: KeysFile["keys"] } | undefined;
   let tried = -Infinity;
   let asking: Promise<void> | undefined;
