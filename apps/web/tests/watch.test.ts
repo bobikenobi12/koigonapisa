@@ -128,6 +128,11 @@ describe("problems", () => {
     for (const f of quiet) expect(news("chl-2", none, [f])).toEqual([]);
   });
 
+  it("one that an issue made back to an earlier day is told", () => {
+    const f = finding("chl-7", "chl-2", A, { brokenSince: { date: "2026-01-01", cause: { type: "repealed", dv: A } } });
+    expect(news("chl-2", { changes: [{ dv: A, kind: "repealed", from: "2026-01-01", slug: "chl-2" }], mended: [] }, [f]).map((i) => i.follows[0]!.broke.length)).toEqual([1]);
+  });
+
   it("is told once, under the most exact place that is followed", () => {
     const f = finding("chl-7", "chl-2/al-4", A);
     const n = newsFor([{ act: "a", slug: "", since: SINCE }, { act: "a", slug: "chl-2", since: SINCE }], { log: () => none, findings: [f], asOf: ASOF, from: SINCE });

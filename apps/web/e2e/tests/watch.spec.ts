@@ -55,6 +55,16 @@ test("watch/act: a whole act is followed from its page, and the profile leads to
   await expect(page.getByTestId("followed").locator(`a[href="/akt/${site.act.slug}"]`)).toBeVisible();
 });
 
+test("watch/problems: what stopped working and what was put right, under the issue that did it", async ({ page, site }, info) => {
+  test.skip(!site.broken, "no reference broke within the year");
+  const { act, slug, issue } = site.broken!;
+  // where a dead reference leads, and an act an issue rid of such references
+  await watching(page.context(), own(info, "00000000ee", "00000000ef"), [{ act, slug }, ...(site.solved ? [{ act: site.solved, slug: "" }] : [])]);
+  await open(page, "/sledeni");
+  await expect(page.locator(`[data-issue="${issue}"] [data-testid="follow-broke"]`).first()).toBeVisible();
+  if (site.solved) await expect(page.getByTestId("follow-mended").first()).toBeVisible();
+});
+
 test("watch/no-access: nothing speaks of following to who may not", async ({ page, site }) => {
   const asked: string[] = [];
   page.on("request", (r) => void (new URL(r.url()).pathname === "/api/sledeni" && asked.push(r.url())));

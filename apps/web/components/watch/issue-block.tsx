@@ -6,14 +6,16 @@ import { getTranslations } from "next-intl/server";
 import { LawLink } from "@/components/act/law-link";
 import { ProblemRows } from "@/components/problem/problem-rows";
 import { under } from "@/components/provision/words";
+import { Disclosure } from "@/components/ui/navigation";
 import { ActName, CiteText } from "@/components/ui/cite";
 import { Meta, Rows } from "@/components/ui/layout";
 import { Badge, StateMark } from "@/components/ui/marks";
 import { Whole } from "@/components/ui/whole";
-import { getActLight } from "@/lib/data";
+import { automaticActs, getActLight } from "@/lib/data";
 import { formatDate, formatDv } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import { dayBefore, slugLabel, type ChangeLine, type FollowNews, type IssueNews, type LineKind } from "@/lib/legal/watch";
+import { oneRowPerRange } from "@/lib/problem-list";
 import { shortCitation } from "@/lib/ui/cite-words";
 
 /** Up to this many changed parts are named; more are counted. */
@@ -37,6 +39,22 @@ async function Marks({ base, lines }: { base: string; lines: ChangeLine[] }) {
   });
 }
 
+/** Up to this many problems are shown at once; the rest open. */
+const SHOWN = 4;
+
+/** The references that stopped working: those of one range („чл. 5 – 9“) in one row. */
+async function Broke({ findings }: { findings: Finding[] }) {
+  const t = await getTranslations("provision");
+  const auto = automaticActs();
+  const items = oneRowPerRange(findings.map((finding) => ({ act: getActLight(finding.act)!.summary, finding }))).map((r) => ({ finding: r.finding, more: r.more, automatic: auto.has(r.finding.act) }));
+  return (
+    <>
+      <ProblemRows tight testId="follow-broke" items={items.slice(0, SHOWN)} />
+      {items.length > SHOWN ? <Disclosure summary={t("moreProblems", { count: items.length - SHOWN })}><ProblemRows tight items={items.slice(SHOWN)} /></Disclosure> : null}
+    </>
+  );
+}
+
 /** One followed place in one issue: what changed in it, what no longer works because of that, what works again. */
 async function Row({ news: n, dv, asOf }: { news: FollowNews<Finding>; dv: IssueNews["dv"]; asOf: string }) {
   const t = await getTranslations("watch");
@@ -57,7 +75,7 @@ async function Row({ news: n, dv, asOf }: { news: FollowNews<Finding>; dv: Issue
       {n.broke.length ? (
         <div className="mt-2">
           <p className="text-small"><StateMark state="repealed">{tc("broke", { count: n.broke.length })}</StateMark></p>
-          <ProblemRows tight testId="follow-broke" items={n.broke.map((finding) => ({ finding }))} />
+          <Broke findings={n.broke} />
         </div>
       ) : null}
       {n.mended.length ? (

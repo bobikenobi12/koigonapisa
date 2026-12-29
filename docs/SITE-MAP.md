@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-38 pages, 63 addresses and 130 states. Every address is opened by `smoke`, `a11y`, `design`,
+38 pages, 63 addresses and 131 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -424,6 +424,7 @@ The acts and provisions an account follows, and what each issue of ДВ changed 
 | Id | Address or state | |
 | --- | --- | --- |
 | `state-followed` | what is followed, and what changed in it | runner only |
+| `state-followed-broken` | references that stopped leading to what is followed | runner only |
 | `state-followed-quiet` | nothing changed in what is followed | runner only |
 | `state-followed-empty` | nothing followed yet | runner only |
 | `state-followed-failed` | the list when the store is silent | runner only |

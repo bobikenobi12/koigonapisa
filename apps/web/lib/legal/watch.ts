@@ -228,9 +228,13 @@ export function newsFor<F extends NewsFinding>(follows: Follow[], data: { log: (
   };
   const broken = data.findings.filter((f) => {
     const dv = f.brokenSince?.cause?.dv;
-    // a break dated before the issue said to have made it is a mistake of ours
-    return dv && dv.date >= data.from && f.tier !== "signal" && !beforeHistory(f) && f.brokenSince!.date >= dv.date;
+    return dv && dv.date >= data.from && f.tier !== "signal" && !beforeHistory(f);
   });
+  // a break dated before the issue said to have made it is a mistake of ours, unless the issue wrote back to that day
+  const dated = (f: F, lines: ChangeLine[]) => {
+    const { date, cause } = f.brokenSince!;
+    return date >= cause!.dv!.date || lines.some((c) => c.from === date && issueKey(c.dv) === issueKey(cause!.dv!));
+  };
   const told = new Set<string>();
   // a point before its article, the act last
   const exact = follows.map((follow, i) => ({ follow, i })).sort((a, b) => b.follow.slug.split("/").length * Number(Boolean(b.follow.slug)) - a.follow.slug.split("/").length * Number(Boolean(a.follow.slug)) || a.i - b.i);
@@ -258,7 +262,7 @@ export function newsFor<F extends NewsFinding>(follows: Follow[], data: { log: (
     // cited by the number it had when it was followed: the reader of that citation is led to another text
     const misled = (f: F) => slug !== follow.slug && f.kind === "misdirected" && f.tgt.act === follow.act && under(f.tgt.slug, follow.slug);
     const once = (id: string) => !told.has(id) && Boolean(told.add(id));
-    for (const f of broken) if ((here(f.tgt) || here(f.src) || misled(f)) && once(f.id)) at(f.brokenSince!.cause!.dv!).broke.push(f);
+    for (const f of broken) if ((here(f.tgt) || here(f.src) || misled(f)) && dated(f, log.changes) && once(f.id)) at(f.brokenSince!.cause!.dv!).broke.push(f);
     for (const m of log.mended) if (m.dv.date >= data.from && (here(m.tgt) || here(m.src)) && once(`${m.src.act}/${m.src.slug}|${m.tgt.act}/${m.tgt.slug}|${m.from}`)) at(m.dv).mended.push(m);
   }
   for (const { dv, news } of found.sort((a, b) => a.i - b.i)) {
