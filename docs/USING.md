@@ -11,11 +11,11 @@ text. Keep both when you show an answer to people.
 
 ## MCP server (for AI assistants and agents)
 
-`https://koigonapisa.bg/mcp` (Streamable HTTP, read-only). Add it to Claude, Cursor or any
-MCP client:
+`https://koigonapisa.bg/mcp` (Streamable HTTP, read-only). It needs a
+[key](#limits-and-keys). Add it to Claude, Cursor or any MCP client:
 
 ```json
-{ "mcpServers": { "koigonapisa": { "url": "https://koigonapisa.bg/mcp" } } }
+{ "mcpServers": { "koigonapisa": { "url": "https://koigonapisa.bg/mcp", "headers": { "Authorization": "Bearer kn_…" } } } }
 ```
 
 | Tool | What it answers |
@@ -33,16 +33,16 @@ benchmark ([`apps/web/bench/results.md`](../apps/web/bench/results.md)).
 
 ## REST API
 
-Base `https://koigonapisa.bg/api/v1`. OpenAPI: `/api/openapi.json`. Every endpoint has a
-[limit per IP](#limits-and-keys).
+Base `https://koigonapisa.bg/api/v1`. OpenAPI: `/api/openapi.json`. `check` and
+`check-decree` need a [key](#limits-and-keys); the rest has a limit per IP.
 
 ```sh
 # Is a citation good on a date?
-curl -G https://koigonapisa.bg/api/v1/check \
+curl -G https://koigonapisa.bg/api/v1/check -H 'X-Api-Key: kn_…' \
   --data-urlencode 'q=чл. 189з от ЗДвП' --data-urlencode 'date=2025-06-01'
 
 # Every provision a penalty decree cites (the text is not logged or stored)
-curl https://koigonapisa.bg/api/v1/check-decree -H 'Content-Type: application/json' \
+curl https://koigonapisa.bg/api/v1/check-decree -H 'X-Api-Key: kn_…' -H 'Content-Type: application/json' \
   -d '{"text": "… в нарушение на чл. 21, ал. 1 от ЗДвП …", "date": "2025-03-12"}'
 
 # Full-text search over every version of every provision
@@ -55,24 +55,22 @@ curl 'https://koigonapisa.bg/api/v1/digest?since=2026-01-01&committee=3816&forma
 
 ## Limits and keys
 
-Per IP address and server:
+Without a key, per IP address and server:
 
 | Endpoint | A minute | A day |
 |---|---|---|
-| `check` | 60 | – |
-| `check-decree` | 20 | – |
 | `search`, `digest` | 120 | – |
 | lists: `acts`, `findings`, and `schema.json` | 120 | – |
 | one finding: `findings/{id}.json` | 60 | – |
-| `/mcp` | 60 | – |
 | the site's page of an act | 60 | 500 |
 | the site's pages of provisions and changes | 120 | 2,000 |
 
 Past a limit the answer is HTTP 429; `Retry-After` says in how many seconds to try again.
 
-A key gives 600 requests a minute to each endpoint and no limit per day. Write to
-inquiry@koigonapisa.bg what it is for, and send it as `Authorization: Bearer kn_…` or
-`X-Api-Key: kn_…`. A wrong, expired or revoked key is answered with 401.
+`check`, `check-decree` and `/mcp` need a key. It is bound to an account and gives 600 requests a minute and
+20,000 a day over all endpoints. Write to inquiry@koigonapisa.bg what it is for, and send it as
+`Authorization: Bearer kn_…` or `X-Api-Key: kn_…`. A wrong, expired or revoked key is answered with 401
+wherever it is sent. Applications that link to an account: [`ACCESS.md`](ACCESS.md).
 
 ## Bulk data
 
