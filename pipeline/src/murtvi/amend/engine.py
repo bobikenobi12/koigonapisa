@@ -2090,7 +2090,7 @@ class ActState:
                     self._words_once(vop, change, step)
                     found = True
                 except StepError:
-                    if v is not op and not found:
+                    if vop is not op and not found:
                         raise
             return
         self._words_once(op, change, step)
