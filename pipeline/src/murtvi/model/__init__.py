@@ -413,7 +413,8 @@ class Act(_Model):
     references: list[Reference]
     findings: list[Finding]
     deliberate: list[Deliberate] | None = None
-    #: findings a review found false against ДВ, or of a provision that has run out: out of the counts, kept for the engine's fixes
+    #: findings a review found false against ДВ, or of a provision that has run out: out of the
+    #: counts, kept for the engine's fixes
     rejected: list[Finding] | None = None
 
 

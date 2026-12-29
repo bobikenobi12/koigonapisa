@@ -6,7 +6,7 @@ from murtvi.legal.paths import path_slug
 from murtvi.model import DvIssue
 from murtvi.parse.amending import AmendOp, extract_in_force
 from murtvi.parse.structure import parse_structure
-from murtvi.timeline import Source
+from murtvi.timeline import Source, in_force_date
 
 
 def _clauses(*lines: str) -> list[AmendOp]:
@@ -27,6 +27,20 @@ def test_a_term_of_n_months_after_promulgation() -> None:
         ("promulgation+14m", 0),
         ("promulgation", 1),
     ]
+
+
+def test_a_term_of_n_days_after_promulgation() -> None:
+    """ДВ бр. 51/2020, § 13 (ЗУАВ): 14 days, not the default three; бр. 28/2004, § 12 (ЗОП)."""
+    got = _clauses(
+        "§ 13. Законът влиза в сила в 14-дневен срок след обнародването му в „Държавен вестник“."
+    )
+    assert [o.in_force_rule for o in got] == ["promulgation+14d"]
+    assert in_force_date("2020-06-05", got[0].in_force_rule, None)[0] == "2020-06-20"
+    got = _clauses(
+        "§ 12. Този закон влиза в сила от 1 октомври 2004 г., с изключение на § 3, който влиза в "
+        "сила от деня на обнародване на закона в „Държавен вестник“."
+    )
+    assert [(o.in_force_rule, len(o.targets)) for o in got] == [("date", 0), ("promulgation", 1)]
 
 
 def test_in_force_on_a_date() -> None:
