@@ -43,8 +43,14 @@ def main(sqlite_gz: str, card: str, tag: str, out: str) -> None:
         + ("\n  default: true" if t == "findings" else "")
         for t in TABLES
     )
+    # what was published up to 28.12.2026 is CC0; later data has the site's terms
+    licence = (
+        "license: cc0-1.0"
+        if meta.get("license", "CC0-1.0") == "CC0-1.0"
+        else f"license: other\nlicense_name: koigonapisa-terms\nlicense_link: {meta['license']}"
+    )
     front = f"""---
-license: cc0-1.0
+{licence}
 language:
 - bg
 pretty_name: "koigonapisa.bg: Bulgarian law, point in time, with Lean-checked cross-references"

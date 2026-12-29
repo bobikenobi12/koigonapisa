@@ -195,6 +195,8 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   );
   if (index.demo) out.push("**This deployment serves synthetic demo data: every act below is fictional. Do not cite it as Bulgarian law.**", "");
   out.push(`Data as of ${index.asOf}. ${head.acts} acts, ${head.references} references in the text in force, ${head.confirmed} proven, ${head.probable} probable findings, ${head.signals} ranges with a signal (each range once), ${head.deliberate} deliberate references to repealed text (listed apart, never counted).`, "");
+  out.push("## Terms", "");
+  out.push(`Read, quote and link freely, with the tier and a link to the page. Downloading, mirroring or commercially reusing the collection needs consent: ${SITE_URL}/usloviya (Bulgarian). Texts of laws are official acts and not restricted. Data published up to 28.12.2026 is CC0. The API and /mcp have rate limits (429 with Retry-After); a key lifts them: inquiry@koigonapisa.bg.`, "");
   out.push("## Trust boundary", "");
   out.push("Lean proves: given these facts, the rule returns the verdict. Lean does not prove: that the facts were read correctly. That is checked against the sources (link to ДВ) and by human review. Always quote the tier and this boundary with a finding.", "");
   out.push("## How to cite a finding", "");
@@ -219,7 +221,7 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
     out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug}.md)${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
   }
   out.push("", "## Docs", "");
-  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Downloads](${SITE_URL}/danni)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
+  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Data and API](${SITE_URL}/danni)`, `- [Terms of use](${SITE_URL}/usloviya)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
   out.push("", "## Contact", "", "- Questions: inquiry@koigonapisa.bg", "- Personal data: privacy@koigonapisa.bg", `- Security: security@koigonapisa.bg (${SITE_URL}/.well-known/security.txt)`);
   if (opts.full) {
     out.push("", "## All findings", "");

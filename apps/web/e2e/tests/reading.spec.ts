@@ -82,6 +82,35 @@ test("reading/data-examples: the addresses in the examples answer", async ({ pag
   }
 });
 
+test("reading/data-limits: a whole file has its budget, and past it the answer says when and why", async ({ request }) => {
+  test.skip(!LOCAL, "would use up the runner's own budget on a real site");
+  // an address of its own: on the runner nothing stands before the site, so it is the one counted
+  const headers = { "X-Forwarded-For": `192.0.2.${1 + Math.floor(Math.random() * 250)}` };
+  const ask = () => request.get("/api/v1/graph.json", { headers });
+  for (let i = 0; i < 2; i++) {
+    const res = await ask();
+    expect(res.status()).toBe(200);
+    expect(res.headers()["ratelimit-limit"]).toBe("2");
+    expect(res.headers()["cache-control"]).toContain("private");
+  }
+  const res = await ask();
+  expect(res.status()).toBe(429);
+  expect(Number(res.headers()["retry-after"])).toBeGreaterThan(0);
+  expect(res.headers()["access-control-allow-origin"]).toBe("*");
+  expect(((await res.json()) as { terms: string }).terms).toMatch(/\/usloviya$/);
+  expect((await request.head("/api/v1/graph.json", { headers })).status()).toBe(200);
+  const wrong = await request.get("/api/v1/index.json", { headers: { ...headers, "X-Api-Key": "kn_none" } });
+  expect(wrong.status()).toBe(401);
+});
+
+test("reading/terms: the foot of a page and /danni lead to the terms", async ({ page }) => {
+  await open(page, "/danni");
+  await expect(page.locator('main a[href="/usloviya"]').first()).toBeVisible();
+  await page.locator('footer a[href="/usloviya"]').click();
+  await expect(page).toHaveURL(/\/usloviya$/);
+  await expect(page.locator('main a[href="/danni#limiti"]')).toBeVisible();
+});
+
 test("reading/data-copy: an example is copied as it stands", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, "/danni");

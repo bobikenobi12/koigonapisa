@@ -128,7 +128,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       </Section>
 
       <p className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-1.5 border-t border-rule pt-5">
-        <span className="text-ink-2">{t("license")}</span>
+        <span className="text-ink-2">{t("license")} <TextLink href="/usloviya">{t("terms")}</TextLink></span>
         <TextLink href={REPO_URL}>{t("source")}</TextLink>
       </p>
     </Wrap>

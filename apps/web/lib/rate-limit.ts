@@ -1,12 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { SITE_URL } from "./format";
+
 /**
- * Rate limits for the free public tier (#58): the API and /mcp are open and unauthenticated, so
- * each client (by IP) gets a budget per minute per endpoint. Sliding window over the current and
- * previous minute, kept in memory per server instance: an Azure Container Apps replica is
- * long-lived, so this bounds bursts from one client; Cloudflare and ACA ingress are the outer layer.
- * Responses carry the IETF `RateLimit-*` headers; a refusal is 429 with `Retry-After`.
+ * Rate limits of the API and /mcp (#58), which need no key: each client (by IP) gets a budget per
+ * minute per endpoint, and a budget per day for the files that hold a whole act or the whole graph.
+ * Sliding window over the current and previous minute (or day), kept in memory per server instance:
+ * a deploy or a second replica starts from zero, so this slows copying down and does not prevent it.
+ * Responses carry the IETF `RateLimit-*` headers; a refusal is 429 with `Retry-After` and the terms.
+ * A key (lib/api-keys.ts, docs/USING.md) lifts the budgets.
+ *
+ * RATE_LIMIT_<NAME>=<per minute>[/<per day>] on the server replaces a budget, e.g.
+ * RATE_LIMIT_ACT_FILE=20/500; without the second number there is no budget per day. A value that
+ * does not read as such is ignored.
  */
 
 export interface Limit {
@@ -14,6 +21,8 @@ export interface Limit {
   name: string;
   /** Requests allowed per minute per client. */
   perMinute: number;
+  /** Requests allowed per day per client; none: only the minute counts. */
+  perDay?: number;
 }
 
 /** Budgets per endpoint; documented in the OpenAPI description and on /danni#api. */
@@ -23,6 +32,11 @@ export const LIMITS = {
   search: { name: "search", perMinute: 120 },
   list: { name: "list", perMinute: 120 },
   mcp: { name: "mcp", perMinute: 60 },
+  finding: { name: "finding", perMinute: 60 },
+  // whole files, prebuilt: counted in proxy.ts (lib/file-budget.ts)
+  index: { name: "index", perMinute: 10, perDay: 200 },
+  actFile: { name: "act-file", perMinute: 10, perDay: 200 },
+  graph: { name: "graph", perMinute: 2, perDay: 10 },
   // the site's own panel beside a text (app/api/inspect): one per citation pressed
   inspect: { name: "inspect", perMinute: 120 },
   // the card form (app/api/donate/intent): a person needs a few tries at most
@@ -32,7 +46,20 @@ export const LIMITS = {
   donateCancelConfirm: { name: "donate-cancel-confirm", perMinute: 10 },
 } as const satisfies Record<string, Limit>;
 
+/** A key's budget per minute for each endpoint (a key may carry its own); no budget per day. */
+const KEYED: Limit = { name: "key", perMinute: 600 };
+
+/** The budget in force: the server's own setting, else the one above. */
+export function inForce(limit: Limit, env: Record<string, string | undefined> = process.env): Limit {
+  const m = /^(\d{1,6})(?:\/(\d{1,7}))?$/.exec(env[`RATE_LIMIT_${limit.name.toUpperCase().replaceAll("-", "_")}`] ?? "");
+  const [perMinute, perDay] = [Number(m?.[1] ?? 0), Number(m?.[2] ?? 0)];
+  return perMinute > 0 ? { name: limit.name, perMinute, ...(perDay > 0 ? { perDay } : {}) } : limit;
+}
+
+export const TERMS_URL = `${SITE_URL}/usloviya`;
+
 const WINDOW = 60_000;
+const DAY = 24 * 60 * WINDOW;
 const MAX_KEYS = 50_000;
 
 interface Bucket {
@@ -45,32 +72,38 @@ interface Bucket {
 export class RateLimiter {
   private buckets = new Map<string, Bucket>();
 
-  constructor(private now: () => number = Date.now) {}
+  constructor(private now: () => number = Date.now, private window = WINDOW) {}
 
-  /** Count one request for `key`; says whether it is allowed and what remains. */
-  take(key: string, limit: Limit): { ok: boolean; remaining: number; reset: number } {
+  /** Count one request for `key`; says whether it is allowed, what remains and, refused, in how many seconds one is allowed again. */
+  take(key: string, max: number): { ok: boolean; remaining: number; reset: number } {
+    const w = this.window;
     const t = this.now();
-    const start = t - (t % WINDOW);
+    const start = t - (t % w);
     let b = this.buckets.get(key);
     if (!b) {
       if (this.buckets.size >= MAX_KEYS) this.prune(start);
       b = { start, current: 0, previous: 0 };
       this.buckets.set(key, b);
     } else if (b.start !== start) {
-      b.previous = start - b.start === WINDOW ? b.current : 0;
+      b.previous = start - b.start === w ? b.current : 0;
       b.current = 0;
       b.start = start;
     }
     // Sliding estimate: the previous window's count weighted by how much of it still overlaps.
-    const used = b.previous * (1 - (t - start) / WINDOW) + b.current;
-    const reset = Math.ceil((start + WINDOW - t) / 1000);
-    if (used + 1 > limit.perMinute) return { ok: false, remaining: 0, reset };
+    const used = b.previous * (1 - (t - start) / w) + b.current;
+    if (used + 1 > max) {
+      // When enough of the older window has slid out: in this window, or, when this one is full by
+      // itself, in the next, where it is the older one.
+      const free = max - 1 - b.current;
+      const at = free >= 0 ? start + w * (1 - free / b.previous) : start + w + w * (1 - (max - 1) / b.current);
+      return { ok: false, remaining: 0, reset: Math.max(1, Math.ceil((at - t) / 1000)) };
+    }
     b.current++;
-    return { ok: true, remaining: Math.max(0, Math.floor(limit.perMinute - used - 1)), reset };
+    return { ok: true, remaining: Math.max(0, Math.floor(max - used - 1)), reset: Math.ceil((start + w - t) / 1000) };
   }
 
   private prune(start: number) {
-    for (const [k, b] of this.buckets) if (start - b.start > WINDOW) this.buckets.delete(k);
+    for (const [k, b] of this.buckets) if (start - b.start > this.window) this.buckets.delete(k);
     // Still full (a flood of distinct clients): drop the oldest half rather than grow without bound.
     if (this.buckets.size >= MAX_KEYS) {
       let n = 0;
@@ -82,7 +115,12 @@ export class RateLimiter {
   }
 }
 
-const shared = new RateLimiter();
+export interface Limiters {
+  minute: RateLimiter;
+  day: RateLimiter;
+}
+export const limiters = (now?: () => number): Limiters => ({ minute: new RateLimiter(now), day: new RateLimiter(now, DAY) });
+const shared = limiters();
 
 /**
  * The client's address as the Azure ingress saw it: the ingress (Envoy) appends the address
@@ -108,21 +146,54 @@ export function clientKey(req: Request): string {
   return ingressClient(req.headers.get("x-forwarded-for"), req.headers.get("x-real-ip"));
 }
 
-/** Wrap a route handler with a per-client budget. */
-export function limited<A extends unknown[]>(limit: Limit, handler: (req: Request, ...rest: A) => Promise<Response> | Response, limiter = shared) {
-  return async (req: Request, ...rest: A): Promise<Response> => {
-    const r = limiter.take(`${limit.name}:${clientKey(req)}`, limit);
-    const headers = {
-      "RateLimit-Limit": String(limit.perMinute),
-      "RateLimit-Remaining": String(r.remaining),
-      "RateLimit-Reset": String(r.reset),
-    };
-    if (!r.ok) {
-      return Response.json(
-        { error: `Rate limit: at most ${limit.perMinute} requests a minute to ${limit.name}. The data is CC0: for bulk use, download the dataset instead.` },
-        { status: 429, headers: { ...headers, "Retry-After": String(r.reset), "Cache-Control": "no-store" } },
-      );
+/** The key a request carries, if it has the look of one of ours; any other token is not for us and is ignored. */
+export function keyToken(headers: Headers): string | undefined {
+  const t = headers.get("x-api-key")?.trim() || /^Bearer\s+(\S+)$/i.exec(headers.get("authorization")?.trim() ?? "")?.[1];
+  return t?.startsWith("kn_") ? t : undefined;
+}
+
+const refuse = (status: number, error: string, headers: Record<string, string>) =>
+  Response.json({ error, terms: TERMS_URL }, { status, headers: { ...headers, Link: `<${TERMS_URL}>; rel="terms-of-service"`, "Cache-Control": "no-store" } });
+
+/** Count one request against its budget: the headers of the answer and, when it is refused, the answer. */
+export async function spend(limit: Limit, req: Request, by: Limiters = shared): Promise<{ headers: Record<string, string>; refusal?: Response }> {
+  const token = keyToken(req.headers);
+  let budget = inForce(limit);
+  let who = clientKey(req);
+  if (token) {
+    // only a request with a key loads the store
+    const { findKey } = await import("./api-keys");
+    const found = await findKey(token);
+    if (found === "unknown") {
+      return { headers: {}, refusal: refuse(401, "This API key is not valid: unknown, expired or revoked. Without a key the ordinary limits apply. Write to inquiry@koigonapisa.bg.", { "WWW-Authenticate": 'Bearer error="invalid_token"' }) };
     }
+    // "unavailable" (the store does not answer): the ordinary budget, never an error
+    if (found !== "unavailable") {
+      who = `key:${found.id}`;
+      budget = { name: limit.name, perMinute: Math.max(budget.perMinute, found.perMinute ?? inForce(KEYED).perMinute) };
+    }
+  }
+  const key = `${limit.name}:${who}`;
+  const minute = by.minute.take(key, budget.perMinute);
+  const headers = { "RateLimit-Limit": String(budget.perMinute), "RateLimit-Remaining": String(minute.remaining), "RateLimit-Reset": String(minute.reset) };
+  const day = minute.ok && budget.perDay ? by.day.take(key, budget.perDay) : undefined;
+  if (minute.ok && day?.ok !== false) return { headers };
+  const wait = day ? day.reset : minute.reset;
+  return {
+    headers,
+    refusal: refuse(
+      429,
+      `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. For more, ask for a key: inquiry@koigonapisa.bg. Terms: ${TERMS_URL}`,
+      { ...headers, "RateLimit-Remaining": "0", "RateLimit-Reset": String(wait), "Retry-After": String(wait) },
+    ),
+  };
+}
+
+/** Wrap a route handler with a per-client budget. */
+export function limited<A extends unknown[]>(limit: Limit, handler: (req: Request, ...rest: A) => Promise<Response> | Response, by = shared) {
+  return async (req: Request, ...rest: A): Promise<Response> => {
+    const { headers, refusal } = await spend(limit, req, by);
+    if (refusal) return refusal;
     const res = await handler(req, ...rest);
     // Response headers may be immutable (e.g. from fetch); copy when needed.
     try {

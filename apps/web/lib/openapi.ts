@@ -2,14 +2,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { MAX_DECREE_CHARS } from "./legal/decree";
+import { LIMITS, inForce } from "./rate-limit";
 
 /** OpenAPI 3.1 description of the static JSON API. Schemas are $refs into the export contract. */
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
   const json = (s: object, description: string) => ({ description, content: { "application/json": { schema: s } } });
-  /** Every refusal (400, 404, 413, 429) is `{"error": "…"}` with a human-readable sentence. */
+  /** Every refusal (400, 401, 404, 413, 429) is `{"error": "…"}` with a human-readable sentence. */
   const error = (description: string) => json({ $ref: "#/components/schemas/Error" }, description);
-  const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers") };
+  const budget = (k: keyof typeof LIMITS) => {
+    const l = inForce(LIMITS[k]);
+    return `${l.perMinute}${l.perDay ? ` (and ${l.perDay} a day)` : ""}`;
+  };
+  const perMinute = `check ${budget("check")}, check-decree ${budget("checkDecree")}, search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}, /mcp ${budget("mcp")}, index.json ${budget("index")}, one act's file ${budget("actFile")}, graph.json ${budget("graph")}`;
+  const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers"), "401": error("The key sent is unknown, expired or revoked") };
   return {
     openapi: "3.1.0",
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
@@ -19,13 +25,16 @@ export function openApi(siteUrl: string, demo: boolean) {
       summary: "Cross-references in Bulgarian legislation, checked with Lean 4 proofs.",
       description:
         (demo ? "DEMO DEPLOYMENT: every act is fictional. " : "") +
-        "Read-only static JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, no auth) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON `{\"error\": \"…\"}` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: check 60, check-decree 20, search 120, acts and findings lists 120, /mcp 60; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. The static JSON files and the dataset releases are not limited: use them for bulk access. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).",
-      license: { name: "CC0-1.0 (data)", identifier: "CC0-1.0" },
+        `Read-only JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, no sign-in) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. A key, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, lifts them: ask inquiry@koigonapisa.bg. Terms: ${siteUrl}/usloviya. Reading, single checks, quoting and linking are open to everyone; downloading, mirroring or commercially reusing the collection needs our consent. Data published up to 28.12.2026 stays CC0-1.0. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
+      termsOfService: `${siteUrl}/usloviya`,
+      license: { name: "Terms of koigonapisa.bg; CC0-1.0 for data published up to 28.12.2026", url: `${siteUrl}/usloviya` },
       contact: { name: "Borislav Borisov", url: "https://github.com/bobikenobi12/koigonapisa", email: "inquiry@koigonapisa.bg" },
     },
     servers: [{ url: siteUrl }],
+    // a key is optional everywhere
+    security: [{}, { bearer: [] }, { apiKey: [] }],
     paths: {
-      "/api/v1/index.json": { get: { operationId: "getIndex", summary: "Act index and totals", responses: { "200": json(schema("Index"), "Index") } } },
+      "/api/v1/index.json": { get: { operationId: "getIndex", summary: "Act index and totals", responses: { "200": json(schema("Index"), "Index"), ...limitedResponses } } },
       "/api/v1/acts": {
         get: {
           operationId: "listActs",
@@ -74,7 +83,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           operationId: "getAct",
           summary: "Full act: units with versions, references (each with its kernel-checked verdict on asOf, or why it has none), findings, ДВ timeline",
           parameters: [{ name: "slug", in: "path", required: true, schema: schema("ActSlug") }],
-          responses: { "200": json(schema("Act"), "Act"), "404": error("Unknown act"), "308": { description: "A former slug: redirect to the act's slug now" } },
+          responses: { "200": json(schema("Act"), "Act"), ...limitedResponses, "404": error("Unknown act"), "308": { description: "A former slug: redirect to the act's slug now" } },
         },
       },
       "/api/v1/findings/{id}.json": {
@@ -105,6 +114,7 @@ export function openApi(siteUrl: string, demo: boolean) {
               "Finding",
             ),
             "404": error("Unknown finding"),
+            ...limitedResponses,
           },
         },
       },
@@ -279,12 +289,16 @@ export function openApi(siteUrl: string, demo: boolean) {
           },
         },
       },
-      "/api/v1/graph.json": { get: { operationId: "getGraph", summary: "Citation graph", responses: { "200": json(schema("Graph"), "Graph") } } },
-      "/api/v1/schema.json": { get: { operationId: "getSchema", summary: "JSON Schema 2020-12 of the export contract", responses: { "200": { description: "JSON Schema" } } } },
+      "/api/v1/graph.json": { get: { operationId: "getGraph", summary: "Citation graph", responses: { "200": json(schema("Graph"), "Graph"), ...limitedResponses } } },
+      "/api/v1/schema.json": { get: { operationId: "getSchema", summary: "JSON Schema 2020-12 of the export contract", responses: { "200": { description: "JSON Schema" }, ...limitedResponses } } },
     },
     components: {
+      securitySchemes: {
+        bearer: { type: "http", scheme: "bearer", description: "Optional: a key given by hand lifts the rate limits" },
+        apiKey: { type: "apiKey", in: "header", name: "X-Api-Key", description: "The same key in a header of its own" },
+      },
       schemas: {
-        Error: { type: "object", required: ["error"], properties: { error: { type: "string" } } },
+        Error: { type: "object", required: ["error"], properties: { error: { type: "string" }, terms: { type: "string", format: "uri", description: "The terms, with a 401 or 429" } } },
         ActListItem: {
           type: "object",
           description: `Every field of ${siteUrl}/api/v1/schema.json#/$defs/ActSummary, plus committee, source, url and json.`,

@@ -82,7 +82,7 @@ export function atomFeed(entries: DigestEntry[], lang: Lang, updated: string): s
     `  <link rel="alternate" href="${xml(`${SITE_URL}${localePath(lang, "/")}`)}"/>`,
     `  <updated>${xml(updated)}</updated>`,
     `  <author><name>Borislav Borisov</name></author>`,
-    `  <rights>CC0-1.0</rights>`,
+    `  <rights>${xml(`${SITE_URL}/usloviya`)}</rights>`,
   ];
   for (const e of entries) {
     lines.push(

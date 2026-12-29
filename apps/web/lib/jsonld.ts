@@ -189,7 +189,7 @@ export function glossaryLd(): Ld {
   };
 }
 
-/** /danni: the whole dataset, CC0, as JSON files, Markdown twins and the API. */
+/** /danni: the dataset as JSON files, Markdown twins and the API, under the terms of /usloviya. */
 export function datasetLd(index: Pick<Index, "generatedAt" | "asOf" | "demo" | "acts">): Ld {
   const example = index.acts[0]?.slug ?? "zzd";
   const json = (name: string, path: string) => ({ "@type": "DataDownload", name, encodingFormat: "application/json", contentUrl: abs(path) });
@@ -200,7 +200,7 @@ export function datasetLd(index: Pick<Index, "generatedAt" | "asOf" | "demo" | "
     description: `${bg.seo.danni.description}${index.demo ? " DEMO: synthetic data about fictional acts." : ""}`,
     url: abs("/danni"),
     sameAs: "https://github.com/bobikenobi12/koigonapisa",
-    license: "https://creativecommons.org/publicdomain/zero/1.0/",
+    license: abs("/usloviya"),
     isAccessibleForFree: true,
     creator: personLd(),
     publisher: PERSON_REF,
@@ -210,11 +210,10 @@ export function datasetLd(index: Pick<Index, "generatedAt" | "asOf" | "demo" | "
     temporalCoverage: `../${index.asOf}`,
     spatialCoverage: { "@type": "Country", name: "България", identifier: "BG" },
     inLanguage: "bg",
-    keywords: ["законодателство", "препратки", "Държавен вестник", "неработещи препратки", "отворени данни"],
+    keywords: ["законодателство", "препратки", "Държавен вестник", "неработещи препратки"],
     distribution: [
       json("index.json", "/api/v1/index.json"),
       json(`acts/${example}.json`, `/api/v1/acts/${example}.json`),
-      json("graph.json", "/api/v1/graph.json"),
       json("schema.json", "/api/v1/schema.json"),
       { "@type": "DataDownload", name: "llms-full.txt", encodingFormat: "text/markdown", contentUrl: abs("/llms-full.txt") },
       { "@type": "DataDownload", name: `${example}.md`, encodingFormat: "text/markdown", contentUrl: abs(`/akt/${example}.md`) },

@@ -9,6 +9,7 @@ import { matches, searchKey } from "@/lib/glossary/search";
 import { glossaryLd } from "@/lib/jsonld";
 import { EXAMPLE, KIND_TERM, exampleOf, kindsOf, spansOf } from "@/lib/method";
 import { LIMITS } from "@/lib/rate-limit";
+import { CC0_EXPORT, CC0_RELEASE, CC0_UNTIL, TERMS_FROM } from "@/lib/terms";
 import bg from "@/messages/bg.json";
 
 const find = (q: string) => glossary.terms.filter((t) => matches(searchKey(t), q)).map((t) => t.id);
@@ -64,6 +65,13 @@ describe("/metodologia: the example", () => {
     expect(spansOf(unit).map((s) => s.state)).toEqual(["soon", "live", "dead"]);
     expect(spansOf(unit, "по ал. 5").map((s) => s.state)).toEqual(["soon", "other", "cites", "dead"]);
     expect(spansOf(undefined)).toEqual([]);
+  });
+});
+
+describe("/usloviya", () => {
+  it("only what was published up to the day of the terms is offered as CC0", () => {
+    for (const r of [CC0_EXPORT, CC0_RELEASE]) expect(r.asOf <= CC0_UNTIL, r.url).toBe(true);
+    expect(CC0_UNTIL < TERMS_FROM).toBe(true);
   });
 });
 

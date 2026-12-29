@@ -42,8 +42,8 @@ Method, eval set and raw answers: [`apps/web/bench/`](apps/web/bench/results.md)
 |---|---|
 | **Fined?** (наказателно постановление, фиш) | [`/proveri/np`](https://koigonapisa.bg/proveri/np): paste the decree, and we check every provision it cites on the day of the violation. The text stays in your browser. |
 | **A lawyer, journalist or MP** | Findings with ДВ evidence on [`/za-yuristi`](https://koigonapisa.bg/za-yuristi). A cleanup list per parliamentary committee: `GET /api/v1/digest?committee=<id>`. |
-| **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (no key). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
-| **Working with data** | Versioned releases (JSON, SQLite, SHA256SUMS) under [Releases](../../releases), CC0. Dataset card: [`docs/DATASET.md`](docs/DATASET.md). |
+| **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (no key needed within the [limits](docs/USING.md#limits-and-keys)). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
+| **Working with data** | Data published up to 28.12.2026 is CC0 ([`data-v2026.12.15`](../../releases/tag/data-v2026.12.15)). For later data see the [terms](https://koigonapisa.bg/usloviya). Dataset card: [`docs/DATASET.md`](docs/DATASET.md). |
 | **Tracking a bill** | `murtvi blast <bill id> --slug <act>`: which references a draft bill on parliament.bg would break. See [`docs/BLAST-RADIUS.md`](docs/BLAST-RADIUS.md). |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md). Found a wrong finding? [Report it](../../issues/new?template=wrong-finding.yml): every correction is logged publicly at [`/metodologia#popravki`](https://koigonapisa.bg/metodologia#popravki). |
 
@@ -58,7 +58,7 @@ references extracted and resolved on every day            „чл. 6, ал. 1 о
         │  kernel/ (Lean 4)
         ▼
 one theorem per finding, checked by the kernel            no sorry, standard axioms only
-        │  data/export/ (CC0 JSON)
+        │  data/export/ (JSON)
         ▼
 apps/web/ (Next.js)   site · REST API · MCP server · fine checker
 ```
@@ -82,7 +82,9 @@ which, with the ДВ material it came from. Method: [`docs/METHODOLOGY.md`](docs
 | [`data`](data) | Registry, recipes, fetch manifests, the export | CC0-1.0 |
 | [`docs`](docs) | Method, dataset card, design notes ([index](docs/README.md)) | CC0-1.0 |
 
-The text of Bulgarian normative acts is not subject to copyright (ЗАПСП чл. 4, т. 1).
+The text of Bulgarian normative acts is not subject to copyright (ЗАПСП чл. 4, т. 1). The dataset has
+[terms of use](https://koigonapisa.bg/usloviya): what was published up to 28.12.2026 is CC0; later data is
+open to read, quote and link, and copying the collection needs consent.
 [REUSE](https://reuse.software) compliant: see [`REUSE.toml`](REUSE.toml).
 
 ## Quick start (developers)

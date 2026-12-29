@@ -3,7 +3,6 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import release from "../../../../../data/export.json";
 import { JsonLd } from "@/components/json-ld";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Copyable } from "@/components/reading/api-example";
@@ -16,13 +15,14 @@ import { Code } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
 import { COMMITTEES, actsOfCommittee } from "@/lib/committees";
 import { curatedFindings, getDataset, getIndex } from "@/lib/data";
-import { REPO_URL, SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
+import { SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
 import { datasetLd } from "@/lib/jsonld";
 import { checkCitation } from "@/lib/legal/check";
 import { staticPageMeta } from "@/lib/meta";
 import { exampleOf } from "@/lib/method";
 import { plainFinding } from "@/lib/plain";
-import { LIMITS } from "@/lib/rate-limit";
+import { LIMITS, inForce } from "@/lib/rate-limit";
+import { CC0_EXPORT, CC0_RELEASE, CC0_UNTIL } from "@/lib/terms";
 import { num } from "@/lib/ui/num";
 
 export function generateMetadata(): Metadata {
@@ -30,7 +30,7 @@ export function generateMetadata(): Metadata {
 }
 
 /** The limits a reader of the data can meet; the forms' own are not theirs to know. */
-const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "mcp"] as const;
+const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "finding", "mcp", "index", "actFile", "graph"] as const;
 
 export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -103,13 +103,13 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
           caption={t("files")}
           columns={[{ key: "file", label: t("file") }, { key: "what", label: t("what") }, { key: "size", label: t("size"), num: true }]}
           rows={[
-            { key: "all", cells: [<TextLink key="a" href={release.url}>{t("all")}</TextLink>, t("allText", { date: formatDate(release.asOf, "bg") }), t("mb", { size: num(Math.round(release.bytes / 1e6)) })] },
-            { key: "releases", cells: [<TextLink key="a" href={`${REPO_URL}/releases/latest`}>{t("releases")}</TextLink>, t("releasesText"), ""] },
+            { key: "all", cells: [<TextLink key="a" href={CC0_EXPORT.url}>{t("all", { date: formatDate(CC0_EXPORT.asOf, "bg") })}</TextLink>, t("allText"), t("mb", { size: num(Math.round(CC0_EXPORT.bytes / 1e6)) })] },
+            { key: "releases", cells: [<TextLink key="a" href={CC0_RELEASE.url}>{t("releases", { date: formatDate(CC0_RELEASE.asOf, "bg") })}</TextLink>, t("releasesText"), ""] },
             { key: "index", cells: [<TextLink key="a" href="/api/v1/index.json">index.json</TextLink>, t("index"), ""] },
-            { key: "graph", cells: [<TextLink key="a" href="/api/v1/graph.json">graph.json</TextLink>, t("graph"), ""] },
             { key: "schema", cells: [<TextLink key="a" href="/api/v1/schema.json">schema.json</TextLink>, t("schema"), ""] },
           ]}
         />
+        <p className="mt-3 max-w-[46em] text-ink-2">{t.rich("filesNote", { date: formatDate(CC0_UNTIL, "bg"), terms: (c) => <TextLink href="/usloviya">{c}</TextLink> })}</p>
       </Section>
 
       <Section id="api" title={t("api")} action={<TextLink href="/api/openapi.json">{t("openapi")}</TextLink>}>
@@ -123,12 +123,15 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
           }))}
         />
         <h3 id="limiti" className="mt-8 text-item">{t("limits")}</h3>
-        <p className="mt-1.5 mb-2 max-w-[46em] text-ink-2">{t("limitsText")}</p>
+        <p className="mt-1.5 mb-2 max-w-[46em] text-ink-2">{t.rich("limitsText", { mail: (c) => <TextLink href="mailto:inquiry@koigonapisa.bg">{c}</TextLink> })}</p>
         <Table
           testId="limits"
           caption={t("limits")}
-          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }]}
-          rows={PUBLIC_LIMITS.map((k) => ({ key: k, cells: [t(`limit.${k}`), num(LIMITS[k].perMinute)] }))}
+          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }, { key: "d", label: t("perDay"), num: true }]}
+          rows={PUBLIC_LIMITS.map((k) => {
+            const l = inForce(LIMITS[k]);
+            return { key: k, cells: [t(`limit.${k}`), num(l.perMinute), l.perDay ? num(l.perDay) : "–"] };
+          })}
         />
       </Section>
 

@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET, HEAD, POST, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Accept" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Accept, Authorization, X-Api-Key" },
           { key: "Access-Control-Expose-Headers", value: "Link, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, Server-Timing" },
           { key: "Access-Control-Max-Age", value: "86400" },
         ],
@@ -82,7 +82,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET, POST, DELETE, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Accept, Authorization, X-Api-Key, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID" },
           { key: "Access-Control-Expose-Headers", value: "Mcp-Session-Id, Mcp-Protocol-Version, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After" },
           { key: "Access-Control-Max-Age", value: "86400" },
         ],

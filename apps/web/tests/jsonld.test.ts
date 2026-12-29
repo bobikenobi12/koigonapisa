@@ -113,7 +113,7 @@ const schemas = {
       "@type": { const: "Dataset" },
       // Google: description between 50 and 5000 characters
       description: { type: "string", minLength: 50, maxLength: 5000 },
-      license: { const: "https://creativecommons.org/publicdomain/zero/1.0/" },
+      license: { const: `${SITE_URL}/usloviya` },
       creator: person,
       publisher: personRef,
       contributor: partner,
@@ -172,7 +172,7 @@ describe("JSON-LD (lib/jsonld.ts, docs/SEO.md)", () => {
     expect(items[0]!.item).toBe(SITE_URL);
   });
 
-  it("/danni: a CC0 Dataset with JSON, Markdown and API distributions", () => {
+  it("/danni: a Dataset under our terms with JSON, Markdown and API distributions", () => {
     expect(valid("dataset", datasetLd(index))).toEqual([]);
   });
 });

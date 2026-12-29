@@ -18,6 +18,9 @@ The normative definitions are machine-readable, and this document follows them:
 
 ## Ground rules
 
+- **Terms.** Data published up to 28.12.2026 is CC0. Later data is open to read, quote and link;
+  copying the collection needs consent ([`/usloviya`](https://koigonapisa.bg/usloviya)). Every
+  endpoint and `/mcp` have limits per IP, and a key lifts them ([`USING.md`](USING.md#limits-and-keys)).
 - **One dataset, one day.** Everything is read from the static export (`data/export/`, pinned by
   `data/export.json`). `index.json` gives `asOf`, the day every verdict is computed for (the
   "dataset date"), and `generatedAt`. Nothing changes between deploys, so data can be cached until
