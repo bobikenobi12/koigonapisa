@@ -22,7 +22,7 @@ import { checkCitation } from "@/lib/legal/check";
 import { staticPageMeta } from "@/lib/meta";
 import { exampleOf } from "@/lib/method";
 import { plainFinding } from "@/lib/plain";
-import { LIMITS } from "@/lib/rate-limit";
+import { LIMITS, inForce } from "@/lib/rate-limit";
 import { num } from "@/lib/ui/num";
 
 export function generateMetadata(): Metadata {
@@ -30,7 +30,7 @@ export function generateMetadata(): Metadata {
 }
 
 /** The limits a reader of the data can meet; the forms' own are not theirs to know. */
-const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "mcp"] as const;
+const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "finding", "mcp", "index", "actFile", "graph"] as const;
 
 export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -123,12 +123,15 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
           }))}
         />
         <h3 id="limiti" className="mt-8 text-item">{t("limits")}</h3>
-        <p className="mt-1.5 mb-2 max-w-[46em] text-ink-2">{t("limitsText")}</p>
+        <p className="mt-1.5 mb-2 max-w-[46em] text-ink-2">{t.rich("limitsText", { mail: (c) => <TextLink href="mailto:inquiry@koigonapisa.bg">{c}</TextLink> })}</p>
         <Table
           testId="limits"
           caption={t("limits")}
-          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }]}
-          rows={PUBLIC_LIMITS.map((k) => ({ key: k, cells: [t(`limit.${k}`), num(LIMITS[k].perMinute)] }))}
+          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }, { key: "d", label: t("perDay"), num: true }]}
+          rows={PUBLIC_LIMITS.map((k) => {
+            const l = inForce(LIMITS[k]);
+            return { key: k, cells: [t(`limit.${k}`), num(l.perMinute), l.perDay ? num(l.perDay) : "–"] };
+          })}
         />
       </Section>
 
