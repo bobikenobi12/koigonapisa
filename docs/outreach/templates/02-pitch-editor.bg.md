@@ -1,29 +1,26 @@
-# 02 · Предложение до водещ или редактор
+# 02 · Случай за водещ или редактор
 
-Meaning: one striking case picked for your desk, a 15-minute briefing before 10.01. Send from
-04.01.2027 to one named person per newsroom, at the address the newsroom publishes
-(`contacts.csv`). Pick the example closest to the desk: ЗЗ (default, below); ЗДвП (transport,
-drivers); ДОПК чл. 278д (business, tech); ЗЗЛД чл. 85 (media); ИК чл. 14 (politics, Bulgarians
-abroad). Texts for each: the internal brief. Right of reply (08) first.
+Meaning: here is one case for your desk, which I send to no other newsroom before 20 January; do you
+have 15 minutes to see the rest? Filled in: `../ready/16` – `25`, Wed 13.01.2027, 11:00. One case per
+newsroom, never the same one twice: the promise in the second paragraph must stay true, so the press
+release (01) goes to nobody before 20.01. The committee behind the case must have had its letter (08).
 
 ---
 
-**Тема:** Глоба от 1000 лв. за точки, които ги няма в закона
+**Тема:** Приложение № 14 към ЗОП препраща към точка, каквато чл. 144, ал. 1 няма
 
-Здравейте, [г-н/г-жо Фамилия],
+Здравейте,
 
-Чл. 213б от Закона за здравето налага глоба от 1000 лв. за нарушаване на „чл. 49, ал. 1, т. 1,
-4, 7 и 10“. Чл. 49, ал. 1 няма точки – от 2014 г. насам.
+Приложение № 14 към Закона за обществените поръчки изключва научните услуги „по чл. 144, ал. 1, т. 11“. Чл. 144, ал. 1 е едно изречение и няма точки, а бележката е такава от 2016 г.
 
-Намерихме 178 такива препратки в 49-те акта, които проверяваме най-подробно,
-всяка с брой и дата от Държавен вестник.
-Ниво „Вероятно“: машинно проверено и сверено с ДВ, но още непотвърдено от юрист.
+Това е един от 25 случая в 49 акта, в които не намираме посочената разпоредба в нито една редакция. До 20 януари от медиите изпращам този случай само на вас. Комисията по правни въпроси е поканена да коментира до 19 януари, а на 24 януари представям сайта.
 
-Сайтът тръгва на 10 януари. Имате ли 15 минути на 7 или 8 януари? Ще покажа случаите и ще
-изпратя материалите под ембарго.
+Имате ли 15 минути на 20 или 21 януари, за да видите и останалите? Ето страницата на случая:
+https://koigonapisa.bg/nahodka/zop-pril-14--r1
 
-https://koigonapisa.bg/nahodka/zz-chl-213b-al-1--r1
+Степента на сигурност е „Вероятно“: машинно проверено и сверено с „Държавен вестник“ от изкуствен интелект, но още непотвърдено от юрист.
 
 Поздрави,
 Борислав Борисов
-koigonapisa.bg · inquiry@koigonapisa.bg · [телефон за медии]
+автор на „Кой го написа?“
+inquiry@koigonapisa.bg

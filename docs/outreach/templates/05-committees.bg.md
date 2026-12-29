@@ -1,29 +1,30 @@
-# 05 · Писмо до постоянна комисия на Народното събрание
+# 05 · Бележка до постоянна комисия на Народното събрание
 
-Meaning: one case from a law your committee leads, and the full list; would you like it after every
-ДВ issue? Send to the committee's published address (`contacts.csv`, segment `parliament`), after
-the right-of-reply letter (08) to the same committee. Take the example and the counts from the
-committee's own list on https://koigonapisa.bg/komisii. Example below: Транспорт и съобщения.
+Meaning: here is your committee's list; to which expert should the updated one go after each ДВ issue?
+From Tue 26.01.2027, after the right-of-reply letter (08) to the same committee, or as a private first letter to
+one that has not had it. Better by hand: print the committee's page and give it to its staff. Take the case, the
+count and the link from `https://koigonapisa.bg/komisii?komisia=<id>`. Filled in: `../ready/26`.
 
 ---
 
-**Тема:** [N] неработещи препратки в законите, които Комисията води
+**Тема:** Списък на Комисията: чл. 151, ал. 1, т. 7 – 10 ЗДвП и още 2 препратки
 
-Уважаеми г-н/г-жо Председател,
+До
+Комисията по транспорт и съобщения
+Народно събрание
 
-Чл. 189е, ал. 13 от Закона за движението по пътищата препраща към чл. 189, ал. 13, която
-Конституционният съд обяви за противоконституционна през 2012 г. (ДВ, бр. 20 от 2012 г.).
-Препратката е от 2018 г.
+Уважаеми дами и господа,
 
-В законите, по които Комисията е водеща, такива препратки към [дата] са [N] в [M] акта. Всяка е с
-броя на ДВ, от който не работи, и с доказателство. Ниво „Вероятно“: машинно проверено и сверено с
-Държавен вестник, но още непотвърдено от юрист.
+Чл. 151, ал. 1, т. 7 – 10 от Закона за движението по пътищата препращат към наредбата за обучение на водачи по чл. 7б, ал. 5 от Закона за автомобилните превози. От 2019 г. под този номер стои правило за обезопасителните колани в автобусите, а наредбата е в ал. 9.
 
-Списъкът: https://koigonapisa.bg/komisii
+Това са четири от шестте вероятни проблема в законите, по които Комисията е водеща, към 28.12.2026. Ето целия списък:
+https://koigonapisa.bg/komisii?komisia=3808
 
-Искате ли да го получавате след всеки брой на Държавен вестник? Ако някоя препратка е умишлена,
-ще го отбележим.
+До кой експерт на Комисията да изпращам обновения списък след всеки брой на „Държавен вестник“?
+
+Степента на сигурност е „Вероятно“: машинно проверено и сверено с „Държавен вестник“ от изкуствен интелект, но още непотвърдено от юрист.
 
 С уважение,
 Борислав Борисов
-koigonapisa.bg · inquiry@koigonapisa.bg · [телефон]
+автор на „Кой го написа?“
+inquiry@koigonapisa.bg
