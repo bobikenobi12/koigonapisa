@@ -132,7 +132,7 @@ failures; the artifact `e2e-report` is Playwright's report with a trace for each
 Against a deployed site, reading only (tests that write, or need a feature that is off there, are skipped):
 
 ```sh
-gh workflow run e2e.yml --ref redesign -f base_url=https://<staging host>   # docs/runbook-staging.md
+gh workflow run e2e.yml --ref redesign -f base_url=https://<staging host>   # docs/runbook-staging.md; needs the secret E2E_API_KEY, a key of that site
 ```
 
 Production allows 120 list and 60 check requests a minute per address, so a remote run uses two workers.

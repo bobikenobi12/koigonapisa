@@ -4,15 +4,17 @@
 import { SITE_URL } from "./format";
 
 /**
- * Rate limits of the API and /mcp (#58), which need no key: each client (by IP) gets a budget per
- * minute per endpoint, and a budget per day for the files that hold a whole act or the whole graph.
+ * Rate limits of the API and of the acts' pages (#58): each client (by IP) gets a budget per minute per
+ * endpoint, and for the pages also one per day. What hands out the data in bulk (`keyOnly`: a whole act
+ * or the whole graph as a file, the Markdown of an act's texts, /mcp) needs a key.
  * Sliding window over the current and previous minute (or day), kept in memory per server instance:
- * a deploy or a second replica starts from zero, so this slows copying down and does not prevent it.
+ * a deploy or another replica (production runs one to four) starts from zero, and one person may have
+ * many addresses, so this slows copying down and does not prevent it.
  * Responses carry the IETF `RateLimit-*` headers; a refusal is 429 with `Retry-After`.
  * A key (lib/api-keys.ts, docs/USING.md) lifts the budgets.
  *
  * RATE_LIMIT_<NAME>=<per minute>[/<per day>] on the server replaces a budget, e.g.
- * RATE_LIMIT_ACT_FILE=20/500; without the second number there is no budget per day. A value that
+ * RATE_LIMIT_ACT_PAGE=60/500; without the second number there is no budget per day. A value that
  * does not read as such is ignored.
  */
 
@@ -23,6 +25,8 @@ export interface Limit {
   perMinute: number;
   /** Requests allowed per day per client; none: only the minute counts. */
   perDay?: number;
+  /** Only for a request with a key. */
+  keyOnly?: true;
 }
 
 /** Budgets per endpoint; documented in the OpenAPI description and on /danni#limiti. */
@@ -31,12 +35,17 @@ export const LIMITS = {
   checkDecree: { name: "check-decree", perMinute: 20 },
   search: { name: "search", perMinute: 120 },
   list: { name: "list", perMinute: 120 },
-  mcp: { name: "mcp", perMinute: 60 },
+  mcp: { name: "mcp", perMinute: 60, keyOnly: true },
   finding: { name: "finding", perMinute: 60 },
-  // whole files, prebuilt: counted in proxy.ts (lib/file-budget.ts)
-  index: { name: "index", perMinute: 10, perDay: 200 },
-  actFile: { name: "act-file", perMinute: 10, perDay: 200 },
-  graph: { name: "graph", perMinute: 2, perDay: 10 },
+  // whole files, prebuilt, and the texts as Markdown: counted in proxy.ts (lib/file-budget.ts)
+  index: { name: "index", perMinute: 10, keyOnly: true },
+  actFile: { name: "act-file", perMinute: 10, keyOnly: true },
+  graph: { name: "graph", perMinute: 2, keyOnly: true },
+  markdown: { name: "markdown", perMinute: 10, keyOnly: true },
+  // the acts' own pages (lib/page-budget.ts): far above what a person opens, also from an office behind
+  // one address; all 320 000 provision pages take one address months
+  actPage: { name: "act-page", perMinute: 60, perDay: 500 },
+  provisionPage: { name: "provision-page", perMinute: 120, perDay: 2000 },
   // the site's own panel beside a text (app/api/inspect): one per citation pressed
   inspect: { name: "inspect", perMinute: 120 },
   // the card form (app/api/donate/intent): a person needs a few tries at most
@@ -53,7 +62,7 @@ const KEYED: Limit = { name: "key", perMinute: 600 };
 export function inForce(limit: Limit, env: Record<string, string | undefined> = process.env): Limit {
   const m = /^(\d{1,6})(?:\/(\d{1,7}))?$/.exec(env[`RATE_LIMIT_${limit.name.toUpperCase().replaceAll("-", "_")}`] ?? "");
   const [perMinute, perDay] = [Number(m?.[1] ?? 0), Number(m?.[2] ?? 0)];
-  return perMinute > 0 ? { name: limit.name, perMinute, ...(perDay > 0 ? { perDay } : {}) } : limit;
+  return perMinute > 0 ? { name: limit.name, perMinute, ...(perDay > 0 ? { perDay } : {}), ...(limit.keyOnly ? { keyOnly: true } : {}) } : limit;
 }
 
 /** The limits, and how to ask for a key. */
@@ -168,11 +177,15 @@ export async function spend(limit: Limit, req: Request, by: Limiters = shared): 
     if (found === "unknown") {
       return { headers: {}, refusal: refuse(401, "This API key is not valid: unknown, expired or revoked. Without a key the ordinary limits apply. Write to inquiry@koigonapisa.bg.", { "WWW-Authenticate": 'Bearer error="invalid_token"' }) };
     }
-    // "unavailable" (the store does not answer): the ordinary budget, never an error
-    if (found !== "unavailable") {
+    // "unavailable" (the store does not answer): the ordinary budget, never an error; what needs a key waits
+    if (found === "unavailable") {
+      if (limit.keyOnly) return { headers: {}, refusal: refuse(503, "Keys cannot be checked at the moment. Try again in a minute.", { "Retry-After": "60" }) };
+    } else {
       who = `key:${found.id}`;
       budget = { name: limit.name, perMinute: Math.max(budget.perMinute, found.perMinute ?? inForce(KEYED).perMinute) };
     }
+  } else if (limit.keyOnly) {
+    return { headers: {}, refusal: refuse(401, `This address needs an API key: ask inquiry@koigonapisa.bg, and say what it is for. Single checks and search need none: ${LIMITS_URL}`, { "WWW-Authenticate": "Bearer" }) };
   }
   const key = `${limit.name}:${who}`;
   const minute = by.minute.take(key, budget.perMinute);
@@ -184,7 +197,7 @@ export async function spend(limit: Limit, req: Request, by: Limiters = shared): 
     headers,
     refusal: refuse(
       429,
-      `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. The data is CC0: for bulk use, download the dataset instead, or ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
+      `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. For more, ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
       { ...headers, "RateLimit-Remaining": "0", "RateLimit-Reset": String(wait), "Retry-After": String(wait) },
     ),
   };

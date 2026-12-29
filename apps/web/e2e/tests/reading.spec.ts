@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Page } from "@playwright/test";
-import { LOCAL } from "../env.ts";
+import { LOCAL, withKey } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { DECLINED, stopToken, stubStripe } from "../mocks.ts";
@@ -82,25 +82,35 @@ test("reading/data-examples: the addresses in the examples answer", async ({ pag
   }
 });
 
-test("reading/data-limits: a whole file has its budget, and past it the answer says when and why", async ({ request }) => {
+test("reading/data-keys: whole files need a key; single checks need none, the Word add-in's included", async ({ request }) => {
+  for (const p of ["/api/v1/index.json", "/api/v1/graph.json", "/api/v1/acts/zzd.json", "/llms-full.txt", "/akt/zzd.md", "/md/bg/akt/zzd"]) {
+    const without = await request.get(p);
+    expect(without.status(), p).toBe(401);
+    expect(((await without.json()) as { error: string }).error, p).toContain("inquiry@koigonapisa.bg");
+    expect((await request.get(p, { headers: { "X-Api-Key": "kn_none" } })).status(), p).toBe(401);
+    expect((await request.get(p, { headers: withKey() })).status(), p).toBe(200);
+  }
+  expect((await request.post("/mcp", { data: {} })).status()).toBe(401);
+  const headers = { Origin: "https://kgnaddinjmmj.z1.web.core.windows.net" };
+  const check = await request.get(`/api/v1/check?${new URLSearchParams({ q: "чл. 45 от ЗЗД" })}`, { headers });
+  const decree = await request.post("/api/v1/check-decree", { headers, data: { text: "чл. 45 от ЗЗД" } });
+  for (const res of [check, decree]) {
+    expect(res.status()).toBe(200);
+    expect(res.headers()["access-control-allow-origin"]).toBe("*");
+  }
+});
+
+test("reading/pages-budget: far more pages of acts than a person opens, and the site asks to wait", async ({ request }) => {
   test.skip(!LOCAL, "would use up the runner's own budget on a real site");
   // an address of its own: on the runner nothing stands before the site, so it is the one counted
-  const headers = { "X-Forwarded-For": `192.0.2.${1 + Math.floor(Math.random() * 250)}` };
-  const ask = () => request.get("/api/v1/graph.json", { headers });
-  for (let i = 0; i < 2; i++) {
-    const res = await ask();
-    expect(res.status()).toBe(200);
-    expect(res.headers()["ratelimit-limit"]).toBe("2");
-    expect(res.headers()["cache-control"]).toContain("private");
-  }
-  const res = await ask();
-  expect(res.status()).toBe(429);
-  expect(Number(res.headers()["retry-after"])).toBeGreaterThan(0);
-  expect(res.headers()["access-control-allow-origin"]).toBe("*");
-  expect(((await res.json()) as { error: string }).error).toContain("/danni#limiti");
-  expect((await request.head("/api/v1/graph.json", { headers })).status()).toBe(200);
-  const wrong = await request.get("/api/v1/index.json", { headers: { ...headers, "X-Api-Key": "kn_none" } });
-  expect(wrong.status()).toBe(401);
+  const headers = { "X-Forwarded-For": `203.0.113.${1 + Math.floor(Math.random() * 250)}` };
+  const all = await Promise.all(Array.from({ length: 70 }, () => request.get("/akt/zzd/chast/1", { headers, maxRedirects: 0 })));
+  const last = all.find((r) => r.status() === 429)!;
+  expect(last, "one of 70 in a minute is refused").toBeTruthy();
+  expect(all.filter((r) => r.status() !== 429).length).toBeGreaterThanOrEqual(60);
+  expect(Number(last.headers()["retry-after"])).toBeGreaterThan(0);
+  expect(await last.text()).toContain("Твърде много страници");
+  expect((await request.get("/aktove", { headers })).status()).toBe(200);
 });
 
 test("reading/data-key-browser: a page of another origin may send a key; asking whether it may is never counted", async ({ request }) => {

@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { fileBudget } from "@/lib/file-budget";
+import { bulkMarkdown, fileBudget } from "@/lib/file-budget";
+import { own, pageBudget, tooMany } from "@/lib/page-budget";
+import { TRAINING_CRAWLERS, trainingCrawler } from "@/lib/crawlers";
+import { verifiedSearchBot, type Dns } from "@/lib/search-bots";
 import { clientKey, inForce, ingressClient, keyToken, LIMITS, limited, limiters, LIMITS_URL, RateLimiter } from "@/lib/rate-limit";
 
 const L = { name: "t", perMinute: 5 };
@@ -53,9 +56,10 @@ describe("Retry-After is the truth", () => {
 
 describe("budgets", () => {
   it("a server may set its own; what does not read as a budget is ignored", () => {
-    expect(inForce(LIMITS.actFile, {})).toEqual({ name: "act-file", perMinute: 10, perDay: 200 });
-    expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: "20/500" })).toEqual({ name: "act-file", perMinute: 20, perDay: 500 });
-    expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: "600" })).toEqual({ name: "act-file", perMinute: 600 });
+    expect(inForce(LIMITS.actPage, {})).toEqual({ name: "act-page", perMinute: 60, perDay: 500 });
+    expect(inForce(LIMITS.actPage, { RATE_LIMIT_ACT_PAGE: "20/500" })).toEqual({ name: "act-page", perMinute: 20, perDay: 500 });
+    // a budget of the server's own never opens what needs a key
+    expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: "600" })).toEqual({ name: "act-file", perMinute: 600, keyOnly: true });
     for (const bad of ["", "0", "-1", "many", "0/5", "10/", "1e9"]) expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: bad }), bad).toBe(LIMITS.actFile);
   });
 
@@ -113,6 +117,46 @@ describe("limited", () => {
     expect(clientKey(req("9.9.9.9"))).toBe("9.9.9.9");
     expect(clientKey(new Request("https://x", { headers: { "x-forwarded-for": "6.6.6.6, 9.9.9.9" } }))).toBe("9.9.9.9");
     expect(clientKey(new Request("https://x"))).toBe("unknown");
+  });
+});
+
+describe("what needs a key, and the budget of the pages", () => {
+  it("a whole file is refused without a key", async () => {
+    for (const l of [LIMITS.index, LIMITS.actFile, LIMITS.graph, LIMITS.markdown, LIMITS.mcp]) {
+      const res = await limited(l, () => Response.json({}), limiters())(new Request("https://x/api"));
+      expect(res.status, l.name).toBe(401);
+      expect(((await res.json()) as { error: string }).error, l.name).toContain("needs an API key");
+    }
+  });
+
+  it("the Markdown of an act's texts, however written; a problem's stays open", () => {
+    for (const p of ["/akt/zpp.md", "/akt/zpp/chl-5/al-1.md", "/en/akt/zpp.md", "/akt/zpp%2Emd", "/AKT/zpp.MD", "/md/bg/akt/zpp", "/llms-full.txt"]) expect(bulkMarkdown(p), p).toBe(true);
+    for (const p of ["/nahodka/x--r1.md", "/md/bg/nahodka/x--r1", "/akt/zpp", "/llms.txt", "/%E0%A4%A"]) expect(bulkMarkdown(p), p).toBe(false);
+  });
+
+  it("an act's text and a provision have their own budgets, the rest of the site none", () => {
+    for (const p of ["/akt/zpp", "/akt/zpp/", "/en/akt/zpp", "/akt/zpp/den/2015-01-01", "/akt/zpp/chast/3"]) expect(pageBudget(p), p).toBe(LIMITS.actPage);
+    for (const p of ["/akt/zpp/chl-5", "/akt/zpp/chl-5/al-1", "/akt/zpp/izmenenia/2020-5", "/akt/zpp/den/2015-01-01/chl-5"]) expect(pageBudget(p), p).toBe(LIMITS.provisionPage);
+    for (const p of ["/", "/aktove", "/nahodka/x--r1", "/akt/zpp/opengraph-image"]) expect(pageBudget(p), p).toBeUndefined();
+    for (const a of ["unknown", "::1", "127.0.0.1", "::ffff:127.0.0.1", "172.17.0.1"]) expect(own(a), a).toBe(true);
+    for (const a of ["84.40.1.2", "172.32.0.1", "2a01::1"]) expect(own(a), a).toBe(false);
+    expect(tooMany(61)).toContain("след 2 мин");
+    expect(tooMany(7300)).toContain("след 3 ч");
+  });
+
+  it("training crawlers by their own names; search engines, assistants and browsers are none", () => {
+    for (const n of TRAINING_CRAWLERS) expect(trainingCrawler(`Mozilla/5.0 (compatible; ${n}/1.2; +https://example.org)`), n).toBe(true);
+    for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 (compatible; bingbot/2.0)", "ChatGPT-User/1.0", "Claude-User/1.0", "OAI-SearchBot/1.0", "Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1)", null]) expect(trainingCrawler(ua), String(ua)).toBe(false);
+  });
+
+  it("a search engine is the one its DNS says, not the one it calls itself", async () => {
+    const dns = (name: string, address: string): Dns => ({ reverse: async () => [name], forward: async () => [address] });
+    const google = "Mozilla/5.0 (compatible; Googlebot/2.1)";
+    expect(await verifiedSearchBot(google, "66.249.66.1", dns("crawl-66-249-66-1.googlebot.com", "66.249.66.1"))).toBe(true);
+    expect(await verifiedSearchBot(google, "203.0.113.1", dns("host.example.org", "203.0.113.1"))).toBe(false);
+    expect(await verifiedSearchBot(google, "203.0.113.2", dns("crawl.googlebot.com", "66.249.66.1"))).toBe(false);
+    expect(await verifiedSearchBot(google, "203.0.113.3", dns("googlebot.com.example.org", "203.0.113.3"))).toBe(false);
+    expect(await verifiedSearchBot("curl/8", "66.249.66.2", dns("x.googlebot.com", "66.249.66.2"))).toBe(false);
   });
 });
 

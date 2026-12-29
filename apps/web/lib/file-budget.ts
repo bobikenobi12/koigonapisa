@@ -11,6 +11,21 @@ import { LIMITS, type Limit } from "./rate-limit";
  */
 const OWN = new Set(["acts", "findings", "search", "check", "check-decree", "digest"]);
 
+/**
+ * The Markdown of an act's texts (`/akt/zpp.md`, `/akt/zpp/chl-5.md`, also by the internal address
+ * /md/… they are rewritten to) and every problem in one file. A problem's own Markdown stays open.
+ */
+export function bulkMarkdown(pathname: string): boolean {
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    // no file of ours has such an address
+  }
+  path = path.toLowerCase().replace(/\/+$/, "");
+  return path === "/llms-full.txt" || /^(?:\/(?:bg|en))?\/akt\/.+\.md$/.test(path) || /^\/md\/[^/]+\/akt(\/|$)/.test(path);
+}
+
 export function fileBudget(pathname: string): Limit | undefined {
   let path = pathname;
   try {

@@ -5,6 +5,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { Act, Finding, Index } from "@murtvi/schema";
 import { squash, type FindingItem, type SiteData } from "../site-data.ts";
 import { citation, WORDS } from "../routes.ts";
+import { withKey } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { digits, hooks, linked, PROBLEM } from "../hooks.ts";
 
@@ -23,7 +24,7 @@ test("data/home-figures: the home page's figures are the index's curated totals"
 });
 
 test("data/counts: every page that counts the problems and the acts says what /api/v1/index.json says", async ({ page, site, request }) => {
-  const { acts } = (await (await request.get("/api/v1/index.json")).json()) as Index;
+  const { acts } = (await (await request.get("/api/v1/index.json", { headers: withKey() })).json()) as Index;
   const t = site.totals;
   const signals = t.signalRanges ?? t.signal;
   const seen = async (path: string) => {
@@ -78,7 +79,7 @@ test("data/act-count: an act's number of problems is the API's", async ({ page, 
 });
 
 test("data/act-problems: an act links each of its problems", async ({ page, site, request }) => {
-  const act = (await (await request.get(`/api/v1/acts/${site.act.slug}.json`)).json()) as Act;
+  const act = (await (await request.get(`/api/v1/acts/${site.act.slug}.json`, { headers: withKey() })).json()) as Act;
   await page.goto(`/akt/${site.act.slug}`);
   const got = await linked(hooks.main(page), PROBLEM);
   const want = act.findings.filter((f) => f.tier !== "signal").map((f) => f.id);

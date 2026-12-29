@@ -337,7 +337,7 @@ hit, and of everything when the query names a day, carries `?den=`.
 | Markdown twins | `/akt/<slug>.md`, `/akt/<slug>/<unit>.md[?den=]`, `/nahodka/<id>.md` | `text/markdown` | CDN 1 day | none |
 | LLM files | `/llms.txt`, `/llms-full.txt` | plain text: totals, tiers, interfaces, acts (+ every finding) | static | none |
 | Feeds | `/feed.xml`, `/feed-en.xml` | Atom | — | none |
-| Bulk data | GitHub releases `data-vYYYY.MM.DD`: export tar, sources tar, SQLite (`acts, units, versions, refs, findings, meta`), `DATASET.md`, `SHA256SUMS`. Mirrored to Hugging Face `alethialabs/koigonapisa` (Parquet). `export-*` pre-releases are the store the site reads, not data releases | | | none |
+| Bulk data | Up to 28.12.2026: public GitHub releases `data-vYYYY.MM.DD` (export tar, sources tar, SQLite, `SHA256SUMS`) and a mirror on Hugging Face, CC0. Since then: drafts, not published; `index.json`, `acts/{slug}.json`, `graph.json`, `llms-full.txt`, the Markdown of acts and provisions, and `/mcp` need a key ([`USING.md`](USING.md#limits-and-keys)) |
 
 Common to all JSON endpoints: CORS `*` (preflight allows `Content-Type`; `Link`, `RateLimit-*`
 and `Retry-After` are exposed). Errors are `{"error": "<sentence>"}` with 400, 404, 413 or 429.

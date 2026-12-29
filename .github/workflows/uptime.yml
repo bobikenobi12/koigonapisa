@@ -45,7 +45,7 @@ jobs:
           /aktove?q=%D0%93%D0%9F%D0%9A|ГПК
           /akt/gpk|чл. 1
           /akt/zdvp/chl-166_1|166
-          /api/v1/index.json|"asOf"
+          /api/v1/acts?limit=1|"asOf"
           /api/v1/search?q=%D1%87%D0%BB.%2010%20%D0%93%D0%9F%D0%9A|"jump"
           /feed.xml|<feed
           /llms.txt|koigonapisa

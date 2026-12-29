@@ -14,8 +14,10 @@ export function openApi(siteUrl: string, demo: boolean) {
     const l = inForce(LIMITS[k]);
     return `${l.perMinute}${l.perDay ? ` (and ${l.perDay} a day)` : ""}`;
   };
-  const perMinute = `check ${budget("check")}, check-decree ${budget("checkDecree")}, search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}, /mcp ${budget("mcp")}, index.json ${budget("index")}, one act's file ${budget("actFile")}, graph.json ${budget("graph")}`;
+  const perMinute = `check ${budget("check")}, check-decree ${budget("checkDecree")}, search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}, /mcp ${budget("mcp")}`;
   const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers"), "401": error("The key sent is unknown, expired or revoked") };
+  /** The whole files: only with a key. */
+  const keyed = { security: [{ bearer: [] }, { apiKey: [] }] };
   return {
     openapi: "3.1.0",
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
@@ -25,15 +27,14 @@ export function openApi(siteUrl: string, demo: boolean) {
       summary: "Cross-references in Bulgarian legislation, checked with Lean 4 proofs.",
       description:
         (demo ? "DEMO DEPLOYMENT: every act is fictional. " : "") +
-        `Read-only static JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, no auth) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. A key, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, lifts them: ask inquiry@koigonapisa.bg. The dataset releases are not limited: use them for bulk access. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
-      license: { name: "CC0-1.0 (data)", identifier: "CC0-1.0" },
+        `Read-only JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, needs a key) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. A key, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, lifts them: ask inquiry@koigonapisa.bg. index.json, graph.json, acts/{slug}.json and /mcp need a key. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
       contact: { name: "Borislav Borisov", url: "https://github.com/bobikenobi12/koigonapisa", email: "inquiry@koigonapisa.bg" },
     },
     servers: [{ url: siteUrl }],
-    // a key is optional everywhere
+    // a key is optional except where an operation names it alone
     security: [{}, { bearer: [] }, { apiKey: [] }],
     paths: {
-      "/api/v1/index.json": { get: { operationId: "getIndex", summary: "Act index and totals", responses: { "200": json(schema("Index"), "Index"), ...limitedResponses } } },
+      "/api/v1/index.json": { get: { ...keyed, operationId: "getIndex", summary: "Act index and totals", responses: { "200": json(schema("Index"), "Index"), ...limitedResponses } } },
       "/api/v1/acts": {
         get: {
           operationId: "listActs",
@@ -79,6 +80,7 @@ export function openApi(siteUrl: string, demo: boolean) {
       },
       "/api/v1/acts/{slug}.json": {
         get: {
+          ...keyed,
           operationId: "getAct",
           summary: "Full act: units with versions, references (each with its kernel-checked verdict on asOf, or why it has none), findings, ДВ timeline",
           parameters: [{ name: "slug", in: "path", required: true, schema: schema("ActSlug") }],
@@ -289,12 +291,12 @@ export function openApi(siteUrl: string, demo: boolean) {
           },
         },
       },
-      "/api/v1/graph.json": { get: { operationId: "getGraph", summary: "Citation graph", responses: { "200": json(schema("Graph"), "Graph"), ...limitedResponses } } },
+      "/api/v1/graph.json": { get: { ...keyed, operationId: "getGraph", summary: "Citation graph", responses: { "200": json(schema("Graph"), "Graph"), ...limitedResponses } } },
       "/api/v1/schema.json": { get: { operationId: "getSchema", summary: "JSON Schema 2020-12 of the export contract", responses: { "200": { description: "JSON Schema" }, ...limitedResponses } } },
     },
     components: {
       securitySchemes: {
-        bearer: { type: "http", scheme: "bearer", description: "Optional: a key given by hand lifts the rate limits" },
+        bearer: { type: "http", scheme: "bearer", description: "A key given by hand: for the whole files and /mcp, and to lift the rate limits" },
         apiKey: { type: "apiKey", in: "header", name: "X-Api-Key", description: "The same key in a header of its own" },
       },
       schemas: {

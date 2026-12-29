@@ -105,7 +105,9 @@ jobs:
         with:
           name: watch-dv
           path: ${{ runner.temp }}/watch
-      - name: The certified export (a release asset named by data/export.json)
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       # The raw store (fetched bytes by sha256) is not in git; keep it between runs so a
       # rebuild reads ДВ only for what is new.

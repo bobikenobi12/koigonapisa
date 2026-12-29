@@ -7,13 +7,15 @@ import { actDayRedirect, actDayRewrite } from "./lib/act-day";
 import { actPartRedirect, actPartRewrite, readerRedirect } from "./lib/act-part";
 import { BROWSER_CACHE, CDN_CACHE, cdnCacheable } from "./lib/cdn-cache";
 import { isLocaleImage } from "./lib/locale-image";
-import { FILE_CACHE, fileBudget } from "./lib/file-budget";
+import { trainingCrawler, X_ROBOTS_NO_TRAINING } from "./lib/crawlers";
+import { bulkMarkdown, FILE_CACHE, fileBudget } from "./lib/file-budget";
+import { own, pageBudget, tooMany } from "./lib/page-budget";
 import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
 import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
-import { spend } from "./lib/rate-limit";
+import { clientKey, LIMITS, spend } from "./lib/rate-limit";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -24,7 +26,9 @@ const intl = createMiddleware(routing);
  * 2. An act on a chosen day (`/akt/{slug}?den=…`) is rewritten to its day route (lib/act-day.ts),
  *    so Next caches each day's page; so is a part of its text or of an issue's changes (lib/act-part.ts).
  * 3. Everything else that is a page goes through next-intl (bg unprefixed, en under /en).
-  * 5. The API's prebuilt files are counted here (lib/file-budget.ts); the rest of /api is not touched.
+ * 5. The API's prebuilt files are counted here (lib/file-budget.ts); the rest of /api is not touched.
+ * 6. Crawlers that collect pages for training are refused (lib/crawlers.ts), the Markdown of whole acts
+ *    needs a key, and the acts' pages have a budget per address (lib/page-budget.ts).
  */
 export default async function proxy(request: NextRequest) {
   // Staging (SITE_NOINDEX=1, lib/noindex.ts): disallow every crawler and mark every page noindex.
@@ -32,14 +36,38 @@ export default async function proxy(request: NextRequest) {
   if (hidden && request.nextUrl.pathname === "/robots.txt") {
     return new NextResponse(ROBOTS_DISALLOW_ALL, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": X_ROBOTS_NOINDEX } });
   }
-  const res = request.nextUrl.pathname.startsWith("/api/") ? await apiFile(request) : route(request);
+  const api = request.nextUrl.pathname.startsWith("/api/");
+  const res = api ? await apiFile(request) : ((await refusal(request)) ?? route(request));
   if (hidden) res.headers.set("X-Robots-Tag", X_ROBOTS_NOINDEX);
+  else if (!api) res.headers.append("X-Robots-Tag", X_ROBOTS_NO_TRAINING);
   // 4. Pages that only change with a deploy may be kept by a CDN and revalidated by the browser.
-  if (res.status === 200 && cdnCacheable(request.nextUrl.pathname)) {
+  if (res.status === 200 && cdnCacheable(request.nextUrl.pathname) && !bulkMarkdown(request.nextUrl.pathname)) {
     res.headers.set("CDN-Cache-Control", CDN_CACHE);
     res.headers.set("Cache-Control", BROWSER_CACHE);
   }
   return res;
+}
+
+/** The answer to someone who may not have this page (now), or undefined. */
+async function refusal(request: NextRequest): Promise<NextResponse | undefined> {
+  const { pathname } = request.nextUrl;
+  const agent = request.headers.get("user-agent");
+  if (pathname !== "/robots.txt" && trainingCrawler(agent)) {
+    return new NextResponse("Not for training or bulk collection: see /robots.txt. Write to inquiry@koigonapisa.bg.\n", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+  if (bulkMarkdown(pathname)) {
+    const no = (await spend(LIMITS.markdown, request)).refusal;
+    return no && new NextResponse(no.body, no);
+  }
+  const limit = pageBudget(pathname);
+  if (!limit || own(clientKey(request))) return undefined;
+  const no = (await spend(limit, request)).refusal;
+  if (!no) return undefined;
+  if (no.status !== 429) return new NextResponse(no.body, no);
+  const { verifiedSearchBot } = await import("./lib/search-bots");
+  if (await verifiedSearchBot(agent, clientKey(request))) return undefined;
+  const wait = no.headers.get("Retry-After") ?? "60";
+  return new NextResponse(tooMany(Number(wait)), { status: 429, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": wait } });
 }
 
 /** A prebuilt file of the API: within its budget it goes on as it is. HEAD and a preflight give away nothing and are free. */

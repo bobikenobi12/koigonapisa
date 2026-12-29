@@ -61,8 +61,8 @@ Read this whole file before you start. Follow it in order.
 ## Addresses
 - ${site}/join.txt                 this file
 - ${site}/llms.txt                 the site for language models
-- ${site}/mcp                      MCP server (check_citation, validate_citations, search)
-- ${site}/api/v1/index.json        the corpus index; acts at /api/v1/acts/{slug}.json
+- ${site}/mcp                      MCP server (needs a key)
+- ${site}/api/v1/acts              the acts, with their figures
 - ${REPO}/blob/main/docs/METHODOLOGY.md   what counts as a defect, and the tiers
 - ${REPO}/blob/main/CONTRIBUTING.md       setup and the project's rules
 `;

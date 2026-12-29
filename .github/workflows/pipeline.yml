@@ -24,14 +24,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 15
     defaults:
       run:
         working-directory: pipeline
     steps:
       - uses: actions/checkout@v4
-      - name: The certified export (a release asset named by data/export.json)
+        with:
+          persist-credentials: false
+      - name: The certified export (the release named by data/export.json)
         working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: astral-sh/setup-uv@v5
         with:

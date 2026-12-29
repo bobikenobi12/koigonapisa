@@ -44,19 +44,23 @@ concurrency:
   cancel-in-progress: true
 env:
   E2E_BASE_URL: ${{ inputs.base_url }}
+  E2E_API_KEY: ${{ secrets.E2E_API_KEY }} # for base_url only: a key of that site
   NEXT_TELEMETRY_DISABLED: 1
 jobs:
   build:
     if: ${{ !inputs.base_url }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 20
     strategy:
       matrix:
-        # `current`: the export of this commit. `pictures`: the data and the clock of e2e/baseline.
+        # `current`: the last public export (data/export-frozen.json). `pictures`: the data and the clock of e2e/baseline.
         data: ${{ fromJSON(inputs.baseline == 'record' && '["pictures"]' || '["current","pictures"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref || github.sha }}
       - name: The pictures' own data and clock
         if: ${{ matrix.data == 'pictures' }}
@@ -65,8 +69,11 @@ jobs:
         run: |
           if [ "$DATA" = current ]; then apps/web/e2e/scripts/pictures-data.sh pin; fi
           apps/web/e2e/scripts/pictures-data.sh use
-      - name: The certified export (a release asset named by data/export.json)
-        run: python3 scripts/export-store.py fetch
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # the built site becomes an artifact anyone may download: never with an export newer than the last public one
+        run: python3 scripts/export-store.py fetch ${{ matrix.data == 'current' && '--frozen' || '' }}
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
