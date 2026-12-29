@@ -15,7 +15,7 @@ function watch(done: () => void) {
   return () => o.disconnect();
 }
 
-/** Light or dark. Shows the one it leads to; until a choice is made the system decides. */
+/** Light or dark. Shows the one it leads to; until a choice is made the site is light. */
 export function ThemeButton({ words }: { /** With its name beside it, in the phone menu. */ words?: boolean }) {
   const t = useTranslations("ui.prefs");
   const dark = useSyncExternalStore(watch, () => currentTheme() === "dark", () => false);

@@ -65,9 +65,9 @@ paper, sheet, news (and the last three on their own soft) at 4.5; `line` on pape
 on the map greys at 3. A pair not in the test is not allowed: add it there first.
 
 **Themes.** `<html data-theme="light|dark">` is set before the first paint by a script in `<head>`
-(`lib/ui/prefs.ts`), from the reader's choice (localStorage `theme`) or the system. Pages are the same
-for everyone, so they stay cached; never read the theme on the server. Without JavaScript the
-system's theme applies. You never write a rule for dark: use the tokens. (`dark:` exists for a
+(`lib/ui/prefs.ts`), from the reader's choice (localStorage `theme`). Without a choice, and without
+JavaScript, the site is light, whatever the system's theme. Pages are the same for everyone, so they
+stay cached; never read the theme on the server. You never write a rule for dark: use the tokens. (`dark:` exists for a
 picture that has two versions.) `data-theme` on any element makes that part light or dark.
 
 ## Type

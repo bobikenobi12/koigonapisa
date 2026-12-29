@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Page } from "@playwright/test";
 import { expect, hydrated, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 
@@ -143,4 +144,65 @@ test("ui/law-table-reader: in the whole text of an act too", async ({ page }) =>
     else expect(seen.over).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+});
+
+const PAPER = { light: "rgb(250, 250, 248)", dark: "rgb(18, 20, 23)" };
+const BAR = { light: "#fafaf8", dark: "#121417" };
+type Theme = keyof typeof PAPER;
+
+/** The theme of the open page. */
+async function expectTheme(page: Page, theme: Theme) {
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  await expect(page.locator("body")).toHaveCSS("background-color", PAPER[theme]);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(theme);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", BAR[theme]);
+}
+/** Every theme the page has had since its <body> began: one, or there was a flash. */
+const seen = (page: Page) => page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+
+test("ui/theme: light without a choice, whatever the system says; a choice is kept", async ({ page }) => {
+  await page.addInitScript(() => {
+    const themes = new Set<string>();
+    (window as unknown as { seen: Set<string> }).seen = themes;
+    const note = () => document.body && themes.add(document.documentElement.dataset.theme ?? "none");
+    new MutationObserver(note).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-theme"] });
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  // React draws these two anew in the browser: the page outside the site's shell, and a missing thread
+  const drawnAnew = ["/nyama.txt", "/forum/t/nyama"];
+  for (const path of drawnAnew) {
+    await page.goto(path);
+    await expectTheme(page, "light");
+  }
+  await page.goto("/");
+  await expectTheme(page, "light");
+  expect(await seen(page)).toEqual(["light"]);
+  await hydrated(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectTheme(page, "light");
+
+  await page.getByRole("button", { name: "Тъмна тема" }).click();
+  await expectTheme(page, "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  for (const path of drawnAnew) {
+    await page.goto(path);
+    await expectTheme(page, "dark");
+  }
+  await page.goto("/aktove");
+  await expectTheme(page, "dark");
+  expect(await seen(page)).toEqual(["dark"]);
+  await hydrated(page);
+  // a page opened by the router keeps it too
+  await page.locator('a[href="/"]').first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await expectTheme(page, "dark");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Светла тема" }).click();
+  await expectTheme(page, "light");
+  await page.reload();
+  await expectTheme(page, "light");
+  expect(await seen(page)).toEqual(["light"]);
 });

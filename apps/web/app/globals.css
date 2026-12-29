@@ -19,8 +19,8 @@
 
 /* ── Colour ─────────────────────────────────────────────────────────────────────────────────────
    Red says one thing: „не работи“. Blue: works, link, focus, chosen. Amber: not yet, careful.
-   Everything else is ink on paper. tests/design-tokens.test.ts holds the contrast of every pair
-   and that the two dark blocks are the same. */
+   Everything else is ink on paper. tests/design-tokens.test.ts holds the contrast of every pair.
+   Light is the default, also without JavaScript; the system's theme is not asked (lib/ui/prefs.ts). */
 :root,
 [data-theme="light"] {
   color-scheme: light;
@@ -46,34 +46,6 @@
   --map-3: #c7ccc2;
   --veil: #14171c59;
   --float: 0 1px 2px #14171c14, 0 12px 32px #14171c1f;
-}
-@media screen and (prefers-color-scheme: dark) {
-  /* without JavaScript the system decides; with it, html always has data-theme */
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --paper: #121417;
-    --sheet: #1b1e23;
-    --news: #1a1d21;
-    --ink: #edede7;
-    --ink-2: #b7bbc1;
-    --ink-3: #9a9fa7;
-    --ink-hover: #ffffff;
-    --on-ink: #121417;
-    --rule: #343940;
-    --line: #747a83;
-    --red: #ff7a6e;
-    --red-soft: #371c1b;
-    --blue: #a0bfff;
-    --blue-soft: #1b2840;
-    --amber: #eeb25c;
-    --amber-soft: #33270f;
-    --mark: #524206;
-    --map-1: #23272d;
-    --map-2: #2b3037;
-    --map-3: #343a42;
-    --veil: #000000aa;
-    --float: 0 1px 2px #00000066, 0 12px 32px #00000099;
-  }
 }
 @media screen {
 [data-theme="dark"] {
