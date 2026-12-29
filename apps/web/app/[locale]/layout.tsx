@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -16,14 +16,6 @@ import { CLIENT_NAMESPACES } from "@/lib/client-messages";
 import { fontVariables } from "@/lib/fonts";
 import { SITE_URL } from "@/lib/format";
 import { PREFS_SCRIPT } from "@/lib/ui/prefs";
-
-/** The browser's own bar in the colour of the paper (globals.css --paper). */
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
-    { media: "(prefers-color-scheme: dark)", color: "#121417" },
-  ],
-};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

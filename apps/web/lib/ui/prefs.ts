@@ -9,10 +9,14 @@
 export type Theme = "light" | "dark";
 export const THEME_KEY = "theme";
 export const WORDS_KEY = "words";
-const DARK = "(prefers-color-scheme: dark)";
+/** The browser's own bar has the colour of the paper (globals.css --paper). */
+const PAPER: Record<Theme, string> = { light: "#fafaf8", dark: "#121417" };
 
-/** Runs in <head>, before anything is drawn. Without a stored choice the system decides, also when it changes. */
-export const PREFS_SCRIPT = `(function(){var h=document.documentElement,m=matchMedia("${DARK}");function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function f(){var t=g("${THEME_KEY}");h.dataset.theme=t==="light"||t==="dark"?t:m.matches?"dark":"light"}f();m.addEventListener("change",f);addEventListener("storage",f);if(g("${WORDS_KEY}")==="full")h.dataset.words="full"})()`;
+/**
+ * Runs in <head>, before anything is drawn. Light until the reader chooses dark, whatever the system's
+ * theme. It also makes the <meta name="theme-color">, for the server does not know the choice.
+ */
+export const PREFS_SCRIPT = `(function(){var h=document.documentElement,c=document.createElement("meta");c.name="theme-color";document.head.append(c);function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function f(){var d=g("${THEME_KEY}")==="dark";h.dataset.theme=d?"dark":"light";c.content=d?"${PAPER.dark}":"${PAPER.light}"}f();addEventListener("storage",f);if(g("${WORDS_KEY}")==="full")h.dataset.words="full"})()`;
 
 function store(key: string, value: string | undefined) {
   try {
@@ -25,10 +29,23 @@ function store(key: string, value: string | undefined) {
 
 export const currentTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
-/** A choice equal to the system's is not kept, so the site goes on following the system. */
-export function setTheme(theme: Theme) {
+function show(theme: Theme) {
   document.documentElement.dataset.theme = theme;
-  store(THEME_KEY, matchMedia(DARK).matches === (theme === "dark") ? undefined : theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PAPER[theme]);
+}
+
+export function setTheme(theme: Theme) {
+  show(theme);
+  store(THEME_KEY, theme);
+}
+
+/** For a page that React draws anew with its <html> (app/global-error.tsx): there PREFS_SCRIPT does not run. */
+export function restoreTheme() {
+  try {
+    show(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+  } catch {
+    // storage is blocked: light
+  }
 }
 
 export const fullWords = (): boolean => document.documentElement.dataset.words === "full";

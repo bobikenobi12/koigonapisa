@@ -3,16 +3,19 @@
 
 "use client";
 
+import { useLayoutEffect } from "react";
 import { SiteMark } from "@/components/site-mark";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
+import { restoreTheme } from "@/lib/ui/prefs";
 
 /**
  * The shell itself broke (app/[locale]/layout.tsx): no messages, no stylesheet, no router may be
  * counted on, so the words and the style are here and the button loads the address again.
  */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
+  useLayoutEffect(restoreTheme, []);
   return (
-    <html lang="bg">
+    <html lang="bg" suppressHydrationWarning>
       <head>
         <title>Страницата не се зареди</title>
         <meta name="robots" content="noindex" />
