@@ -9,7 +9,7 @@ from typing import Any
 
 from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.amend.instructions import ops_for_act, split_instructions
-from murtvi.legal.paths import Segment
+from murtvi.model import Segment
 from murtvi.parse.structure import parse_structure
 from tests.test_heldback_round1 import TITLE, _live, _ok
 
@@ -203,8 +203,7 @@ def test_an_orders_commencement_is_not_the_laws() -> None:
 
 def test_section_six_with_a_small_l() -> None:
     """ДВ бр. 55/2004, ЗА: „Раздел Vl“."""
-    from murtvi.legal.paths import path_slug
-    from murtvi.parse.structure import parse_heading
+    from murtvi.legal.paths import parse_heading, path_slug
 
     h = parse_heading("Раздел Vl")
     assert h is not None and path_slug((h[0],)) == "razdel-6"
