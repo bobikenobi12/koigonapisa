@@ -418,7 +418,8 @@ def evidence(mats: Any, rec: dict[str, Any], title: str, label: str, since: str)
             if role == "base":
                 if any(p.match(b[0].replace("Чл.", "чл.")) for p in pats):
                     hits.append(text)
-            elif (own or hint in text) and any(p.search(unquoted(text)) for p in pats):
+            elif (b[0].startswith("§") and (own or hint in text)
+                  and any(p.search(unquoted(text)) for p in pats)):  # fmt: skip
                 hits.append(text)
         if is_sec:  # „§ 5“ is in every law: only blocks that name a provision of this act's ПЗР, ДР
             hits = [h for h in hits if role == "base" or re.search(r"разпоредб|ДР|ПЗР", h)]

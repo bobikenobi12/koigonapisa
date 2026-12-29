@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""The curation register (docs/SCALE.md, „What „curated“ means“).
+
+    curation.py check                       every data/curation/<act>.yaml is well formed
+    curation.py status --facts facts.jsonl  data/curation/status.json: each act against the
+                                            six items, from the facts of an export
+                                            (scripts/curation-audit.py) and the register
+    curation.py table                       status.json as Markdown
+
+An act's file holds what a reader settled; nothing in it can pass an item the export's own
+figures fail. An act without a file has not been read.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+STORE = ROOT / "data" / "curation"
+ITEMS = ("issues", "steps", "start", "sample", "problems", "annexes")
+#: why a ДВ issue that names the act gives its recipe nothing
+ISSUE_KINDS = {"no-change", "corrigendum", "commencement", "other-act", "note-error", "ruling-rejects", "open"}
+#: why a step not applied leaves the text right
+STEP_KINDS = {"slip", "no-op", "replaced", "annex", "open"}
+#: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
+FIRST_ONLINE = "1989-02-01"
+SAMPLE_MIN = 10
+
+
+def load(slug: str) -> dict[str, Any]:
+    p = STORE / f"{slug}.yaml"
+    return (yaml.safe_load(p.read_text("utf-8")) or {}) if p.exists() else {}
+
+
+def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
+    """What is wrong with the file itself."""
+    bad: list[str] = []
+    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "start", "sample", "annexes", "notes"}
+    if extra:
+        bad.append(f"unknown fields {sorted(extra)}")
+    if d.get("act") != slug:
+        bad.append(f"act is {d.get('act')!r}")
+    for f in ("read", "export"):
+        if not d.get(f):
+            bad.append(f"no {f}")
+    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS)):
+        for k, v in (d.get(name) or {}).items():
+            if v.get("kind") not in kinds:
+                bad.append(f"{name} {k}: kind {v.get('kind')!r}")
+            if len(str(v.get("why") or "")) < 15:
+                bad.append(f"{name} {k}: no reason")
+            if name == "steps" and v.get("kind") != "open" and not re.search(r"\d+/\d{4}", str(v.get("why"))):
+                bad.append(f"steps {k}: the reason names no ДВ issue")
+            if name == "issues" and not re.fullmatch(r"\d+/\d{4}", str(k)):
+                bad.append(f"issues {k!r}: not number/year")
+    for i, r in enumerate(d.get("sample") or [], 1):
+        if set(r) - {"round", "export", "read", "wrong", "unsettled", "older"} or r.get("round") != i:
+            bad.append(f"sample round {i}: fields or number")
+        if not isinstance(r.get("read"), list) or not r["read"]:
+            bad.append(f"sample round {i}: nothing read")
+        for w in [*(r.get("wrong") or []), *(r.get("unsettled") or []), *(r.get("older") or [])]:
+            if w.get("provision") not in (r.get("read") or []) or not w.get("what"):
+                bad.append(f"sample round {i}: {w}")
+    if (s := d.get("start")) and not (s.get("from") and s.get("why") and s.get("needs")):
+        bad.append("start: from, why, needs")
+    return bad
+
+
+def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
+    """The six items for one act: ``pass``, ``fail`` or, where a reader is needed and there is
+    no record, ``unread``; with what is open."""
+    out: dict[str, Any] = {}
+    why: dict[str, Any] = {}
+
+    said = {k for k, v in (d.get("issues") or {}).items() if v["kind"] != "open"}
+    flagged = {*f["missingIssues"], *f["silentIssues"], *(m["dv"] for m in f["missingMaterials"])}
+    left = sorted(flagged - said)
+    known = f["inCensus"] or bool(d.get("issuesRead"))
+    out["issues"] = "pass" if not left and known else "fail" if d or not known else "unread"
+    if left or not known:
+        why["issues"] = left or "not in the law index: its history note was not compared"
+
+    said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] != "open"}
+    keys = [k for k in f["openKeys"] if k not in said]
+    out["steps"] = "pass" if not keys else "fail"
+    if keys:
+        why["steps"] = len(keys)
+
+    prom = (f.get("promulgated") or {}).get("date") or ""
+    if f["base"] in ("html", "pdf"):
+        out["start"] = "pass"
+    else:
+        reach = f["start"] and (f["start"] <= FIRST_ONLINE) and prom < FIRST_ONLINE
+        out["start"] = "pass" if reach else "fail"
+        if not reach:
+            why["start"] = f["start"]
+
+    rounds = d.get("sample") or []
+    if not rounds:
+        out["sample"] = "unread"
+    else:
+        last = rounds[-1]
+        clean = not last.get("wrong") and not last.get("unsettled")
+        need = min(SAMPLE_MIN, f["provisions"])
+        day = re.search(r"\d{4}-\d\d-\d\d", last["export"])
+        fresh = not day or (f["lastAmended"].get("date") or "") <= day.group(0)
+        out["sample"] = "pass" if clean and len(last["read"]) >= need and fresh else "fail"
+        if out["sample"] == "fail":
+            why["sample"] = {"wrong": [w["provision"] for w in last.get("wrong") or []],
+                             "unsettled": [w["provision"] for w in last.get("unsettled") or []],
+                             "read": len(last["read"]), "fresh": fresh}  # fmt: skip
+
+    none = [x["id"] for x in f["findings"] if x["verdict"] not in ("holds", "false")]
+    out["problems"] = "pass" if not none else "fail"
+    if none:
+        why["problems"] = none
+
+    marked = d.get("annexes") or {}
+    need_mark = {t for t in f["partialTops"] if t.startswith("pril")}
+    if f["openAnnex"] and not need_mark:
+        need_mark = {"*"}
+    if f["annexesModelled"] == "not-modelled":
+        need_mark |= set(f["annexes"])
+    lack = sorted(t for t in need_mark if t not in marked and "*" not in marked)
+    out["annexes"] = "pass" if not lack else "fail"
+    if lack:
+        why["annexes"] = lack
+    return {"curated": all(out[i] == "pass" for i in ITEMS), **{i: out[i] for i in ITEMS},
+            **({"open": why} if why else {})}  # fmt: skip
+
+
+def cmd_check() -> int:
+    n = 0
+    for p in sorted(STORE.glob("*.yaml")):
+        for e in problems_of(p.stem, yaml.safe_load(p.read_text("utf-8")) or {}):
+            print(f"{p.name}: {e}")
+            n += 1
+    print(f"{len(list(STORE.glob('*.yaml')))} files, {n} errors")
+    return 1 if n else 0
+
+
+def cmd_status(facts: Path, export: str) -> int:
+    rows = [json.loads(x) for x in facts.read_text("utf-8").splitlines()]
+    acts = {f["slug"]: {"recipe": f["curation"], **judge(f, load(f["slug"]))} for f in rows}
+    count = {i: dict(sorted(Counter(a[i] for a in acts.values()).items())) for i in ITEMS}
+    doc = {"$comment": "Generated by scripts/curation.py from an export; docs/SCALE.md, „What „curated“ means“.",
+           "export": export, "acts": len(acts), "curated": sum(a["curated"] for a in acts.values()),
+           "items": count}  # fmt: skip
+    head = json.dumps(doc, ensure_ascii=False, indent=1)[:-2]
+    lines = ",\n".join(f"  {json.dumps(s)}: {json.dumps(a, ensure_ascii=False)}" for s, a in sorted(acts.items()))
+    (STORE / "status.json").write_text(f'{head},\n "byAct": {{\n{lines}\n }}\n}}\n', "utf-8")
+    print(json.dumps({k: doc[k] for k in ("export", "acts", "curated", "items")}, ensure_ascii=False))
+    return 0
+
+
+def cmd_table() -> int:
+    doc = json.loads((STORE / "status.json").read_text("utf-8"))
+    print("| act | recipe | curated | " + " | ".join(ITEMS) + " |\n|---|---|---|" + "---|" * len(ITEMS))
+    for s, a in doc["byAct"].items():
+        print(f"| {s} | {a['recipe']} | {'yes' if a['curated'] else 'no'} | " + " | ".join(a[i] for i in ITEMS) + " |")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["check", "status", "table"])
+    ap.add_argument("--facts", type=Path)
+    ap.add_argument("--export", default=json.loads((ROOT / "data" / "export.json").read_text("utf-8"))["release"])
+    a = ap.parse_args()
+    if a.cmd == "status":
+        return cmd_status(a.facts, a.export)
+    return cmd_check() if a.cmd == "check" else cmd_table()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
