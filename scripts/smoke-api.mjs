@@ -162,6 +162,8 @@ const pre = async (p, headers) =>
   (await fetch(base + p, { method: "OPTIONS", headers: { ...UA, Origin: "https://example.org", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": headers } })).headers;
 const preDecree = await pre("/api/v1/check-decree", "content-type");
 ok(preDecree.get("access-control-allow-origin") === "*" && /content-type/i.test(preDecree.get("access-control-allow-headers") ?? ""), "CORS preflight: check-decree allows a JSON POST", preDecree.get("access-control-allow-headers"));
+const preKey = await pre("/api/v1/check", "authorization,x-api-key");
+ok(["authorization", "x-api-key"].every((h) => (preKey.get("access-control-allow-headers") ?? "").toLowerCase().includes(h)), "CORS preflight: a key may be sent from another origin", preKey.get("access-control-allow-headers"));
 const preMcp = await pre("/mcp", "content-type,mcp-session-id,mcp-protocol-version");
 ok(preMcp.get("access-control-allow-origin") === "*" && /mcp-session-id/i.test(preMcp.get("access-control-allow-headers") ?? ""), "CORS preflight: /mcp allows MCP headers", preMcp.get("access-control-allow-headers"));
 

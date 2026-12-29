@@ -103,6 +103,26 @@ test("reading/data-limits: a whole file has its budget, and past it the answer s
   expect(wrong.status()).toBe(401);
 });
 
+test("reading/data-key-browser: a page of another origin may send a key; asking whether it may is never counted", async ({ request }) => {
+  const headers = { Origin: "https://word.koigonapisa.bg", "X-Forwarded-For": `198.51.100.${1 + Math.floor(Math.random() * 250)}` };
+  const preflight = { ...headers, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization,content-type,x-api-key" };
+  // more often than any budget of the graph allows, then every other kind of address
+  const paths = [...Array<string>(4).fill("/api/v1/graph.json"), "/api/v1/check", "/api/v1/check-decree", "/api/v1/search", "/api/v1/index.json", "/api/v1/acts/zzd.json", "/mcp"];
+  for (const p of paths) {
+    const res = await request.fetch(p, { method: "OPTIONS", headers: preflight });
+    expect(res.ok(), `${p}: ${res.status()}`).toBe(true);
+    expect(res.headers()["access-control-allow-origin"], p).toBe("*");
+    const allowed = res.headers()["access-control-allow-headers"]!.toLowerCase().split(/,\s*/);
+    for (const h of ["authorization", "x-api-key", "content-type"]) expect(allowed, p).toContain(h);
+  }
+  // a refusal can be read there too: without the header the browser would hide why
+  for (const p of ["/api/v1/check?q=x", "/api/v1/index.json"]) {
+    const res = await request.get(p, { headers: { ...headers, Authorization: "Bearer kn_none" } });
+    expect(res.status(), p).toBe(401);
+    expect(res.headers()["access-control-allow-origin"], p).toBe("*");
+  }
+});
+
 test("reading/terms: the foot of a page and /danni lead to the terms", async ({ page }) => {
   await open(page, "/danni");
   await expect(page.locator('main a[href="/usloviya"]').first()).toBeVisible();
