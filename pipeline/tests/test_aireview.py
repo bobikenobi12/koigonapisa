@@ -167,17 +167,15 @@ def test_two_reads_that_agree_are_told_from_one(
 
 
 @pytest.mark.parametrize(
-    ("first", "third", "visible"),
-    [("holds", None, True), ("holds", "false", False), ("false", None, False),
-     ("false", "holds", True), ("holds", "holds", True)],
-)  # fmt: skip
+    ("first", "third"),
+    [("holds", None), ("holds", "false"), ("false", None), ("false", "holds"), ("holds", "holds")],
+)
 def test_a_third_read_settles_a_disagreement(
     registry: Registry,
     tmp_path: Path,
     judged: tuple[Path, dict[str, tuple[str, str]]],
     first: str,
     third: str | None,
-    visible: bool,
 ) -> None:
     """Without a third read the first stands: one reader alone never hides a finding, nor
     brings a rejected one back."""
@@ -188,6 +186,7 @@ def test_a_third_read_settles_a_disagreement(
     if third:
         second.append(outcome(fid, fp, 3, third))
     a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, first)], second=second)
+    visible = (third or first) == "holds"
     [f] = [f for f in a["findings" if visible else "rejected"] if f["id"] == fid]
     assert f["review"]["verdict"] == (third or first)
     assert f["review"]["reads"] == (3 if third else 2) and f["review"]["agree"] is False
