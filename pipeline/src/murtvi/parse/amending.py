@@ -3986,6 +3986,16 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # words narrow the unit before them and name no unit of their own
         # "§ 30 в частта относно чл. 123и3, ал. 1 и 2" (ДВ бр. 27/2026, § 197) names articles:
         # an "относно" span, read by export.build.split_by_clauses; not stripped here
+        # "§ 41 относно т. 17, буква „а“, която влиза в сила от 20 май 2019 г." (ДВ бр. 97/2017,
+        # § 52), "§ 37 относно т. 1 – 3" (бр. 41/2019): the points of the § itself, not the whole
+        # §; but "§ 16 относно т. 54, 55 … на § 1 от допълнителната разпоредба" (бр. 106/2008)
+        # are the amended act's
+        clause = regex.sub(
+            r"(?P<s>(?:§|\bпараграф)\s*\d+[а-я]?),?\s+относно\s+(?=т\.\s*\d)(?![^;§]*\sна\s+§)",
+            r"\g<s>, ",
+            clause,
+            flags=regex.I,
+        )
         clause = regex.sub(
             r"\s*(?:[–-]\s*|\bв\s+частта\s+)относно\s(?!\s*(?:чл\.|член))"
             r".*?(?=,\s*(?:и\s+)?(?:т\.|§|чл\.|ал\.|параграф|буква)|\s+и\s+(?:т\.|§|чл\.)|$)",

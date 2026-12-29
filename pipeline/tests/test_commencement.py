@@ -43,6 +43,20 @@ def test_a_term_of_n_days_after_promulgation() -> None:
     assert [(o.in_force_rule, len(o.targets)) for o in got] == [("date", 0), ("promulgation", 1)]
 
 
+def test_a_paragraph_as_to_some_of_its_points() -> None:
+    """ДВ бр. 97/2017, § 52: only т. 17, буква „а“ of § 41 waits, not the whole §."""
+    got = _clauses(
+        "§ 52. Законът влиза в сила от 1 януари 2018 г. с изключение на § 8 и 9, които влизат в "
+        "сила от 1 декември 2017 г., и § 41 относно т. 17, буква „а“, която влиза в сила от 20 "
+        "май 2019 г."
+    )
+    assert [(o.in_force, [path_slug(t) for t in o.targets]) for o in got] == [
+        ("2018-01-01", []),
+        ("2017-12-01", ["par-8", "par-9"]),
+        ("2019-05-20", ["par-41/t-17/b-a"]),
+    ]
+
+
 def test_in_force_on_a_date() -> None:
     """ДВ бр. 11/2023, § 23 (ППЗПП): „влиза в сила на“, not „от“."""
     got = _clauses("§ 23. Постановлението влиза в сила на 1 март 2023 г.")
