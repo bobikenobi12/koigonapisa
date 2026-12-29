@@ -98,6 +98,12 @@ describe("problemView", () => {
     const f = { src: ref("чл. 37, ал. 5", "chl-37/al-5"), tgt: { ...ref("чл. 6", "chl-6"), act: "zonpi" }, kind: "repealed" as const, asOf: "2026-12-19" };
     expect(problemView(f, undefined, act, undefined).target).toEqual({ label: "чл. 6 от ППЗПП (2019)", state: "never" });
   });
+
+  it("an act repealed as a whole and not held: the day and the law that repealed it", () => {
+    const cause = { type: "amended" as const, dv: { year: 2007, number: 59, date: "2007-07-20" } };
+    const f = { src: ref("чл. 37, ал. 5", "chl-37/al-5"), tgt: { act: "unresolved", path: [], slug: "", label: "Закона за банките" }, kind: "act-repealed" as const, asOf: "2026-12-28", brokenSince: { date: "2007-01-01", cause } };
+    expect(problemView(f, undefined, act, undefined).target).toEqual({ label: "Закона за банките", state: "repealed", since: "2007-01-01", cause });
+  });
 });
 
 describe("shortLabel", () => {

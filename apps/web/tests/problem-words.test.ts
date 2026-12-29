@@ -65,6 +65,11 @@ describe("the sentences of every problem in the export", () => {
       clean(what, f.id);
       clean(why, f.id);
       agrees(what, f.id);
+      if (f.kind === "act-repealed" && !f.tgt.path.length) {
+        // „Закона за банките“ is a whole act: the sentence names no provision
+        expect(what, f.id).toMatch(/препраща към Закона .+, но целият акт е отменен\.$/);
+        continue;
+      }
       const noun = nounOf(f.tgt.label);
       expect(noun, `${f.id}: ${f.tgt.label}`).toBeDefined();
       expect(unitNoun(f.tgt.path).one, `${f.id}: ${f.tgt.label}`).toBe(noun);

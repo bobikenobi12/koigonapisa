@@ -136,7 +136,7 @@ export function shortLabel(label: string, actShort: string): string {
 }
 
 export function problemView(
-  f: Pick<Finding, "src" | "tgt" | "kind" | "asOf">,
+  f: Pick<Finding, "src" | "tgt" | "kind" | "asOf"> & Partial<Pick<Finding, "brokenSince">>,
   ref: Pick<Reference, "quote" | "start" | "end" | "intended"> | undefined,
   srcAct: Pick<Act, "units"> | undefined,
   tgtAct: Pick<Act, "units"> | undefined,
@@ -153,7 +153,10 @@ export function problemView(
 
   const tgtUnit = tgtAct?.units.find((u) => u.slug === f.tgt.slug);
   let target: ProblemView["target"];
-  if (!tgtUnit) {
+  if (!tgtAct && f.kind === "act-repealed") {
+    // an act repealed as a whole and not held by us: its repeal is all we know of it
+    target = { label: f.tgt.label, state: "repealed", ...(f.brokenSince ? { since: f.brokenSince.date, cause: f.brokenSince.cause } : {}) };
+  } else if (!tgtUnit) {
     // the act never had it; link the nearest provision that exists, so the reader can look
     const near = tgtAct ? nearest(tgtAct.units, f.tgt.slug) : undefined;
     target = { label: f.tgt.label, state: "never", ...(near && near.slug !== f.tgt.slug ? { href: unitHref(f.tgt.act, near.slug) } : {}) };

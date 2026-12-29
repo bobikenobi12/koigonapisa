@@ -33,6 +33,8 @@ When several hold at once, the most fundamental is reported, in the order shown.
 
 **Never a defect:** a citation of an act outside the corpus. It is reported as *out of scope*, not as broken.
 
+**One exception: an act repealed as a whole that the corpus does not hold.** A law we hold says „Този закон отменя Закона за …“ or „Отменят се: 1. …“ (or `data/bulk/repealed-acts.yaml` records the repeal with its ДВ provision); another provision still cites the repealed act as if it were in force. The finding is „Отменен акт“ at „За проверка“, never higher: there is no text of the cited act, so no kernel proof. It is given only where the citing words were written before the repeal and have not changed since, and never for transitional provisions, for words that speak of the act as repealed („отменения Закон за …“, „до отмяната му“) or of the past (приватизирани, отчуждени по реда на …), or for a title a law in force bears too (`pipeline/src/murtvi/export/repealed_acts.py`).
+
 **Citations between acts of the corpus** (a provision of ЗОП citing an article of НК) are judged like citations within one act: against the cited act's own history, rebuilt the same way. The finding belongs to the citing act and links to the cited provision. When the cited act starts from a seed (an official consolidated text, §4), days before the seed's date are not judged: there the citation is unknown, not broken, so a reported breaking day is never earlier than that act's seed.
 
 **Not yet modelled** (planned): phrase-level Constitutional Court invalidation (`ks-partial`), expired deadlines, and blanket-referral cycles.

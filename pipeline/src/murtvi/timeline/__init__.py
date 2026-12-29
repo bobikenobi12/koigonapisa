@@ -22,7 +22,7 @@ import copy as _copy
 import datetime as dt
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from murtvi.amend.engine import ActState, Change, Node, Step, apply_group
 from murtvi.amend.instructions import Located
@@ -295,6 +295,38 @@ def _defer_held_slots(ordered: list[Group]) -> dict[int, str]:
     return out
 
 
+def _everywhere_again(groups: list[Group]) -> list[Group]:
+    """ "§ 52. Навсякъде в закона думите „Държавната агенция по стандартизация и метрология“ се
+    заменят с …", in force on 9.11.2002, in a law whose new чл. 30ж, in force on 2.12.2002, is
+    printed with the old name (ДВ бр. 93/2002, ЗТИП): the replacement holds for the texts the
+    same law puts in force later, so it runs again on their day."""
+    out: list[Group] = []
+    for g in groups:
+        ops = [
+            loc for loc in g.ops
+            if loc.op.everywhere and not loc.op.targets and loc.op.kind == "replace-words"
+            and loc.op.old and loc.op.new and len(loc.op.old) >= 8
+            and loc.op.old not in loc.op.new
+        ]  # fmt: skip
+        if not ops:
+            continue
+        late: dict[str, list[Group]] = {}
+        for h in groups:
+            if h.source.id == g.source.id and h.in_force > g.in_force:
+                late.setdefault(h.in_force, []).append(h)
+        for day, hs in sorted(late.items()):
+            text = " ".join(x for h in hs for loc in h.ops for x in loc.op.payload or [])
+            again = [
+                replace(loc, op=replace(loc.op)) for loc in ops
+                if loc.op.old and re.search(re.escape(loc.op.old), text, re.IGNORECASE)
+            ]  # fmt: skip
+            if again:
+                out.append(
+                    replace(g, ops=again, in_force=day, order=max(g.order, *(h.order for h in hs)))
+                )
+    return groups + out
+
+
 def run(
     base: ActState,
     base_source: Source,
@@ -308,6 +340,7 @@ def run(
     in force on: "Законът влиза в сила от 1 януари 2016 г., с изключение на чл. 48 – 52,
     които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ бр. 95/2015, § 29). Until that day
     they are pending."""
+    groups = _everywhere_again(groups)
     hist = History(sources={base_source.id: base_source}, groups=groups)
     hist.base_in_force = base_in_force
     for g in groups:
@@ -411,7 +444,7 @@ def run(
                         f"in force {was} by the law, but its new number is taken until a "
                         f"later point of the same § frees it; applied with that point"
                     )
-            hist.steps += [(owner[id(s.op)], s) for s in done]
+            hist.steps += [(owner[id(s.part_of or s.op)], s) for s in done]
             i += contiguous
         snaps.append((date, _snapshot(base)))
         held.append((date, _held_snapshot(base)))

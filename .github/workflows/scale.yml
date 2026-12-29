@@ -16,7 +16,8 @@
 #           unreviewed (default: findings without a current verdict in data/review/ai), files of
 #           25, sharded; artifact `dossiers` and release asset dossiers-<release>.tar.gz. The
 #           recipes and raw store are the scale-data of <data_run> (default <from_run>, else the
-#           run id the release's tag ends with)
+#           run id the release's tag ends with). release=run-<id>: the judged export of batch <id>,
+#           published or not (no release asset then)
 # batch   — every law in force with a ДВ HTML base: recipes generated from the law index of
 #           bulk run <from_run> (bulk.yml crawl), exported with the curated acts, certified;
 #           and every law promulgated before 2003 that data/bulk/pre2003.json cut from the PDFs
@@ -63,7 +64,7 @@ on:
         description: What to run
         required: true
         type: choice
-        options: [certify, export, batch, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep]
+        options: [certify, export, batch, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep, pages]
       acts:
         description: "export: act slugs, space-separated, in corpus order"
         required: false
@@ -260,6 +261,49 @@ jobs:
           name: precision-sample
           path: scalework/sample
           retention-days: 30
+
+  # The printed pages of ДВ issues, for reading a text against the page (docs/SCALE.md, „Sample
+  # read by eye“): show = idFileAtt …; the artifact pages-<k> has <idFileAtt>/p-NNN.jpg and the
+  # OCR of each page, to find a § by its words. Nothing is published.
+  pages:
+    needs: params
+    if: needs.params.outputs.job == 'pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3]
+    steps:
+      - name: Pages
+        env:
+          SHOW: ${{ needs.params.outputs.show }}
+          K: ${{ matrix.k }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-bul > /dev/null
+          mkdir -p "$W/pages"
+          read -ra ids <<< "$SHOW"
+          n=0
+          for id in "${ids[@]}"; do
+            [[ "$id" =~ ^[0-9]+$ ]] || { echo "not an idFileAtt: $id"; exit 1; }
+            if [ $((n++ % 4)) -ne "$K" ]; then continue; fi
+            d="$W/pages/$id"
+            mkdir -p "$d"
+            curl -fsS --retry 4 --retry-all-errors -A "polite-fetch/1.0" -o "$W/i.pdf" \
+              "https://dv.parliament.bg/DVWeb/fileUploadShowing.jsp?idFileAtt=$id&allowCache=true&openDirectly=false"
+            pdftoppm -r 130 -gray -jpeg -jpegopt quality=60 "$W/i.pdf" "$d/p"
+            find "$d" -name '*.jpg' -print0 \
+              | OMP_THREAD_LIMIT=1 xargs -0 -P 4 -I{} sh -c 'tesseract "$1" "${1%.jpg}" -l bul 2>/dev/null' _ {}
+            rm "$W/i.pdf"
+            echo "$id: $(find "$d" -name '*.jpg' | wc -l) pages"
+            sleep 5
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-${{ matrix.k }}
+          path: scalework/pages
+          retention-days: 14
 
   diagnose:
     needs: params
@@ -471,8 +515,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REL: ${{ needs.dossiers-plan.outputs.release }}
         run: |
-          gh release download "$REL" --repo "$GITHUB_REPOSITORY" -p koigonapisa-export.tar.gz -D "$W"
-          tar -xzf "$W/koigonapisa-export.tar.gz" -C "$W" && rm "$W/koigonapisa-export.tar.gz"
+          case "$REL" in
+            # the judged export of a batch that is not published: the verdicts come before it is
+            run-*) gh run download "${REL#run-}" --repo "$GITHUB_REPOSITORY" -n scale-export-uncertified -D "$W/up"
+                   mv "$W/up/export" "$W/export" ;;
+            *) gh release download "$REL" --repo "$GITHUB_REPOSITORY" -p koigonapisa-export.tar.gz -D "$W"
+               tar -xzf "$W/koigonapisa-export.tar.gz" -C "$W" && rm "$W/koigonapisa-export.tar.gz" ;;
+          esac
           jq -r '"\(.asOf), \(.acts | length) acts"' "$W/export/index.json"
       - name: Dossiers
         working-directory: pipeline
@@ -512,7 +561,7 @@ jobs:
           files=$(find dossiers -name 'batch-*.md' | wc -l)
           n=$(wc -l < dossiers/manifest.jsonl)
           tar -czf "dossiers-$REL.tar.gz" dossiers
-          gh release upload "$REL" "dossiers-$REL.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber
+          case "$REL" in run-*) ;; *) gh release upload "$REL" "dossiers-$REL.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber ;; esac
           { echo "$n dossiers in $files files (pool ${{ needs.params.outputs.pool }}), export $REL"
             echo "release asset dossiers-$REL.tar.gz ($(du -h "dossiers-$REL.tar.gz" | cut -f1))"
             echo; echo "largest batch files:"; echo '```'; find dossiers -name 'batch-*.md' -printf '%s %p\n' | sort -rn | head -3; echo '```'
@@ -706,6 +755,9 @@ jobs:
           mkdir -p "$W/data" data/raw
           ln -s "$GITHUB_WORKSPACE/data/raw" "$W/data/raw"
           for d in registry manifests seeds dvpdf demo; do [ -d "data/$d" ] && cp -r "data/$d" "$W/data/"; done
+          # the facts read in ДВ that the rebuild itself asks for (export.build._facts)
+          mkdir -p "$W/data/bulk"
+          cp data/bulk/{moved-commencements,text-readings,repealed-acts}.yaml "$W/data/bulk/"
           du -sh data/raw
       - name: The bulk index and its fetched bytes
         if: needs.params.outputs.job == 'batch'

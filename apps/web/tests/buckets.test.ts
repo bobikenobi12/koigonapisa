@@ -75,7 +75,9 @@ describe("timing in plain words (docs/PEERS.md B)", () => {
     const all = getActsLight().flatMap((a) => a.findings);
     if (!all.some((x) => x.timing)) return; // an export from before these fields
     for (const x of all) {
-      expect(x.timing).toBeDefined();
+      // an act repealed as a whole is not in the corpus: no version of its text to time, no proof
+      if (x.kind === "act-repealed") expect([x.timing, x.proof, x.tier], x.id).toEqual([undefined, undefined, "signal"]);
+      else expect(x.timing, x.id).toBeDefined();
       expect(x.lexifinaKind).toBeDefined();
       if (x.proof) expect(x.basis).toBe("proved");
     }

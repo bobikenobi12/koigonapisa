@@ -218,6 +218,7 @@ def apply(
             and f.tier == "signal"
             and not f.range
             and not provenance.capped(f)
+            and f.kind != "act-repealed"  # no kernel proof: the cited act is not in the corpus
         ):
             f.tier = "probable"
             f.explanation.bg = _swap(f.explanation.bg, "bg")

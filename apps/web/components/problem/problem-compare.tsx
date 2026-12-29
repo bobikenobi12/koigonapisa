@@ -50,6 +50,7 @@ export async function ProblemCompare({ f, view, srcAct, tgtAct }: { f: Finding; 
   const shown = text ? (clipped(text) ?? text) : undefined;
   const stamp = (() => {
     if (f.kind === "ambiguous") return t("stamp.two");
+    if (f.kind === "act-repealed") return `${t("stamp.act")}${dv}`;
     if (target.state === "repealed") return `${t("stamp.repealed", { g: noun.gender })}${dv}`;
     if (target.state === "voided") return `${t("stamp.voided", { g: noun.gender })}${dv}`;
     if (target.state === "pending") return t("stamp.pending", { date: target.since ? formatDate(target.since, "bg") : "" });

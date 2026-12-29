@@ -22,6 +22,7 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
   // „никога“ only when we know it: a provision that was there and is not any more is „вече няма“
   const stamp =
     kind === "ambiguous" ? t("stamp.two")
+    : kind === "act-repealed" ? t("stamp.act")
     : none || target.state === "absent" ? t(kind === "dangling" ? "stamp.none" : "stamp.gone")
     : kind === "misdirected" && target.state === "live" ? t("stamp.other")
     : t(`stamp.${target.state}`);

@@ -2515,6 +2515,94 @@ limits of чл. 21, ал. 1 ЗДвП were one run of numbers, and the steps of �
 47/2012 that change a row, a value and a column had failed: the text said 120 km/h on a
 motorway until 2025. The recipe writes the table out after each of the two (`reads`).
 
+## Forty acts read by eye, and the move to 28.12.2026 (`corpus-asof`)
+
+**The sample.** 40 automatic acts by age and size, among them the three laws added last and ten
+of before 2003; five provisions of each that have amendments, today's text and its versions
+compared with the amendments ДВ promulgated. 210 provisions chosen, 197 could be compared (13
+need an issue that has no readable text).
+
+| | before (`export-2026-12-19-52182638643`) |
+|---|---|
+| right, today and in every version | 160 |
+| wrong today | 23 (2 of them the known gap of ЗДТ before 1995) |
+| today right, an older version or its date wrong | 11 |
+| not settled | 3 |
+
+So 12 % of the provisions read were wrong today. They were chosen because they are hard (tables,
+words changed everywhere, renumbering), so this is not the rate of the whole corpus.
+
+**The classes**, each fixed in the engine with a test that names its ДВ issue
+(`pipeline/tests/test_sample_read.py`, `test_commencement.py`):
+
+| class | what went wrong | size in the corpus |
+|---|---|---|
+| „В X и в Y думите …“ | the units before the last „и в“ were dropped | about 48 instructions |
+| words changed in several units | a unit without the words was skipped and nobody told | 108 of 1,177 steps, 228 units |
+| words changed everywhere | clauses in the ПЗР or ДР of the amending law were lost | about 37 §§ |
+| everywhere, and a text in force later | the later text brought the old words back | 10 §§ |
+| „съюзът „и““, a sentence, a quote not closed | the wrong words, or the whole unit, replaced | about 14 |
+| commencement moved by a later law | the first date was kept | 17 laws, `data/bulk/moved-commencements.yaml` |
+| amendments absent from the curated recipes | not in the recipe | 11, in 6 acts |
+| „Точка ХІV се отменя“ of an annex | the whole annex was repealed or replaced | 5 annexes |
+| a new formula | it replaced the text around it | 4 provisions |
+
+An instruction that names a part we do not model (a row, a box of a form) is now logged as not
+applied, and its annex is marked partial. The count of failed steps can therefore rise where
+nothing got worse.
+
+**The facts read by hand reach the batch.** `data/bulk/text-readings.yaml` was read as empty by
+every batch before this one: the work copy of `data/` lacked the file and a missing file meant „no
+facts“. scale.yml copies the three files, and a missing one now stops the build.
+
+**A citation of an act repealed as a whole** (`export/repealed_acts.py`, signal `act-repealed`; НК
+чл. 225, ал. 3 → чл. 3 of the repealed ЗБС). The repeals are read from the provisions of the laws
+we hold („Този закон отменя …“); those no text of ours shows are in `data/bulk/repealed-acts.yaml`,
+each with its evidence. A finding needs the repeal in force before the day, and the citing words
+not amended after it. Transitional provisions that speak of the repealed act on purpose are left
+out („отменения закон“, „до отмяната му“, ПЗР). It is always „За проверка“, also when a review says
+it holds. 27 hits in 18 acts, all 27 read against ДВ, none false.
+
+**The review of the move** (dossiers run 52293340490 on scale run 52286283753): 70 findings new,
+changed or with a verdict gone stale: 59 hold, 8 false, 3 unsettled (ППЗСПД ПЗР § 5 – 7, a régime
+that ended on 1.1.2004). A verdict went stale mostly because a date moved: ЗТР to 1.1.2008, ЗСУ to
+1.7.2020, ЗАДС чл. 18, 30 and 40 to 1.1.2010. Left unreviewed, as on main: 106 older signals of
+ППЗАДС, ППЗЛОД, ППЗСПЗЗ and others.
+
+**Published:** `export-2026-12-28-52294774896` (scale run 52294774896, certified), compared with
+`export-2026-12-19-52182638643` in run 52408257687:
+
+| | 19.12.2026 | 28.12.2026 |
+|---|---:|---:|
+| Acts | 395 | 395 |
+| References, curated / automatic | 62 512 / 105 507 | 62 604 / 105 590 |
+| Curated „Вероятно“ / „За проверка“ | 190 / 106 | 178 / 115 |
+| Automatic „Вероятно“ / „За проверка“ | 486 / 244 | 492 / 261 |
+| Steps not applied, of them replaced later | 2 263 / 536 | 2 153 / 398 |
+
+17 findings are gone: 13 of ППЗДДС, healed by ДВ бр. 116/2026; 3 of ППЗСПД under new ids; ЗУО чл.
+11, ал. 11, whose text the engine had wrong. 37 are new: 27 citations of repealed acts and 10
+others. Steps not applied and never replaced: 1 727 before, 1 755 now. ППЗДДС has 129
+more, the other acts 101 fewer. Its distinct steps: 137 newly open, 14 closed. 89 of the 137 failed on 19.12 too, but a new row or field was
+taken for a whole new annex and marked them replaced; 48 were not logged as failures then, 13 of
+them of бр. 116/2026 (annex forms, not modelled).
+
+Of the 23 provisions of the sample that were wrong today, three are still wrong: ЗДТ чл. 4 and 5
+(before 1995) and ЗЧРБ чл. 46, ал. 2 (a last sentence stands in т. 3).
+
+**Known limits.** The kernel's „broken since“ is the first day the citation led nowhere, also when
+the target came into force later and broke again. Five curated findings show it wrong:
+
+| Citation | Shown | Broken since |
+|---|---|---|
+| ППЗДДС ПЗР § 3, ал. 1 → чл. 75, ал. 1 | 19.12.2006 | 27.12.2026 |
+| ЗМВР ПЗР § 30 → ЗСВ чл. 144, ал. 3 | 24.02.2015 | 27.07.2022 |
+| ЗЗО ПЗР § 19м → чл. 55а and 55б; § 19н → чл. 55в, ал. 1 | 14.12.2010 | 07.08.2012 |
+
+So the export counts 82 broken for over 10 years, median 8,1 years; 80 and 7,9 are right. An insertion whose day was moved
+lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
+before 1995.
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is

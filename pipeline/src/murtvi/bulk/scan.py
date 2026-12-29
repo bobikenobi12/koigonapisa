@@ -136,6 +136,13 @@ def dated_title(name: str) -> bool:
     return name.startswith(("Закон", "Кодекс")) and _DATE_IN_NAME.search(name) is not None
 
 
+def reread_title(name: str) -> bool:
+    """A title the crawl of the index cut and today's reading has whole: one with a date in
+    words (:func:`dated_title`), or „Закона за някои права на лицата, които са били президенти
+    на Република България“, whose verb ended it."""
+    return dated_title(name) or (name.startswith("Закон") and ", които са били " in name)
+
+
 #: a sentence, not a title: „Този закон отменя Закона за хазарта (…)“, „Законът влиза в сила …“
 _VERB_IN_NAME = re.compile(
     r"(?<![\w-])(?:се|е|са|отменя|отменят|влиза|влизат|изменя|допълва|прилага|прилагат|"
@@ -273,7 +280,9 @@ def _name_before(text: str, end: int) -> tuple[int, str] | None:
         # (обн., ДВ, бр. 28 от 2020 г.; …)“: a date in words is part of the title, its „г.“
         # no end of a sentence
         bare = _DATE_IN_NAME.sub("DATE", span) if span.startswith(("Закон", "Кодекс")) else span
-        if not span or _BAD_IN_NAME.search(bare) or _VERB_IN_NAME.search(span):
+        # „Закона за някои права на лицата, които са били президенти на Република България“
+        plain = re.sub(r"които\s+са\s+били", "бивши", span)
+        if not span or _BAD_IN_NAME.search(bare) or _VERB_IN_NAME.search(plain):
             continue
         if (
             span.startswith("Конституцията")

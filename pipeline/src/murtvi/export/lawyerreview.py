@@ -24,6 +24,7 @@ from murtvi.certify.lean import KIND_TO_LEAN
 from murtvi.export import wording
 from murtvi.export.aireview import finding_fingerprint
 from murtvi.model import Act, LawyerReview
+from murtvi.refs.extract import UNRESOLVED
 
 CONFIRMED_BG = wording.CONFIRMED
 CONFIRMED_EN = "Two lawyers checked this finding against the State Gazette and confirmed it."
@@ -64,6 +65,8 @@ def liftable(f: Any) -> bool:
     checks it (it has a proof, or ``murtvi certify`` will prove it: every finding of a kind the
     kernel models gets one, or certification fails), it is no range member and it rests on no
     AI-applied step."""
+    if f.kind == "act-repealed" and f.tgt.act == UNRESOLVED:
+        return False  # the cited act is not in the corpus: no proof (export.repealed_acts)
     kernel = f.proof is not None or f.kind in KIND_TO_LEAN
     return kernel and not f.range and not provenance.capped(f)
 

@@ -483,6 +483,48 @@ def repair_words(line: str, path: Path) -> str:
     return rx.sub(lambda m: words[m.group()], line)
 
 
+#: A running head the cut joined into a line at a page break: „СТР. 7“, „БРОЙ 18“, letter-spaced
+#: „БРО Й 62“, „С ТР . 1 2“ (a two-digit number spaced too; „СТР. 4 33, 34“ is page 4)
+_JOINED_HEAD_RE = re.compile(
+    r"\s*(?:С\s?Т\s?Р\s?\.\s*(?:\d{2,3}|\d(?:\s\d(?!\d)){0,2})|Б\s?Р\s?О\s?Й\s\s?\d{1,3})(?![\d.,])\s*"
+)
+
+
+def drop_joined_heads(line: str) -> str:
+    """The line without the page's running head read into it: „в съответстСТР. 7 вие с“ is
+    „в съответствие с“ (ДВ бр. 18/1994, ППЗТТИ чл. 33), „номеБРОЙ 18 рата“ „номерата“;
+    between whole words a space stays („ал. 1 СТР. 5 и“)."""
+
+    def join(m: re.Match[str]) -> str:
+        before, after = line[: m.start()], line[m.end() :]
+        broken = before[-1:].islower() and not m.group()[0].isspace() and after[:1].islower()
+        return "" if broken or not before or not after else " "
+
+    return _JOINED_HEAD_RE.sub(join, line)
+
+
+_BROI_LINE_RE = re.compile(r"^Б\s?Р\s?О\s?Й$")
+_PRICE_RE = re.compile(r"^Цена\s+[\d ,]+лв\.(?:\s*\([\d ,]+лв\.\))?\s*")
+
+
+def drop_heads(lines: list[str], number: int) -> list[str]:
+    """The lines of a cut from issue ``number`` without running heads: those joined into a
+    line (:func:`drop_joined_heads`) and „БРОЙ“ on a line of its own with the number, or the
+    first page's price, opening the next („БРОЙ“ / „101 манипулиран и …“, ДВ бр. 101/1993;
+    „БРОЙ“ / „Цена 20 лв.“, ДВ бр. 12/1996)."""
+    out: list[str] = []
+    head = False
+    for line in lines:
+        x = line
+        if head:
+            x = _PRICE_RE.sub("", re.sub(rf"^{number}(?!\S)\s*", "", x))
+        head = _BROI_LINE_RE.match(x.strip()) is not None
+        y = "" if head else drop_joined_heads(x)
+        if y.strip():
+            out.append(y)
+    return out
+
+
 def ocr_glue(line: str) -> str:
     """What the OCR of a pre-2003 issue glues or misreads in a citation: „Вчл. 60“, „вт. 1“
     (the preposition run into the designator), „чл. 18, ал. |ичл. 21“, „ал. Ге длъжен“, „ал.
@@ -609,7 +651,11 @@ _LEVA_RE = re.compile(rf"(?:(?P<a>{_NUM})(?P<mid>\s+до\s+))?(?P<b>{_NUM})(?P<t
 
 
 #: "300 млн. лв.": a whole number of thousands, millions or billions of leva
-_SCALED_LEVA_RE = re.compile(r"(?<![\d,])(?P<n>\d+)(?P<sp>\s+)(?P<unit>хил|млн|млрд)\.\s+лв\.")
+#: "от 50 хил. до 500 хил. лв." (ДВ бр. 101/1993, ЗТТСТИ): both ends of a range
+_SCALED_LEVA_RE = re.compile(
+    r"(?<![\d,])(?:(?P<a>\d+)\s+(?P<aunit>хил|млн|млрд)\.(?P<mid>\s+до\s+))?"
+    r"(?P<n>\d+)(?P<sp>\s+)(?P<unit>хил|млн|млрд)\.\s+лв\."
+)
 _SCALE_DOWN = {"хил": "", "млн": "хил. ", "млрд": "млн. "}
 
 
@@ -696,7 +742,12 @@ def denominate_leva(line: str, *, small: bool = False) -> str:
     # the first half of 1999 may already state amounts in new leva
     line = (_LEVA_SMALL_RE if small else _LEVA_RE).sub(one, line)
     line = _WORDS_LEVA_RE.sub(in_words, line)
-    return _SCALED_LEVA_RE.sub(lambda m: f"{m['n']}{m['sp']}{_SCALE_DOWN[m['unit']]}лв.", line)
+
+    def scaled(m: re.Match[str]) -> str:
+        a = f"{m['a']} {_SCALE_DOWN[m['aunit']]}".rstrip() + m["mid"] if m["a"] else ""
+        return f"{a}{m['n']}{m['sp']}{_SCALE_DOWN[m['unit']]}лв."
+
+    return _SCALED_LEVA_RE.sub(scaled, line)
 
 
 __all__ = [

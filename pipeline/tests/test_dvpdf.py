@@ -161,6 +161,9 @@ def test_denominate_scaled_leva() -> None:
     # 108/2000 quotes as „300 хил. лв.“
     assert denominate_leva("не повече от 300 млн. лв.") == "не повече от 300 хил. лв."
     assert denominate_leva("до 2 млрд. лв.") == "до 2 млн. лв."
+    # ЗТТСТИ чл. 42 (ДВ бр. 101/1993): both ends of a range
+    assert denominate_leva("от 50 хил. до 500 хил. лв.") == "от 50 до 500 лв."
+    assert denominate_leva("от 500 хил. до 2 млн. лв.") == "от 500 до 2 хил. лв."
     assert denominate_leva("до 5 хил. лв. и 5000 лв.") == "до 5 лв. и 5 лв."
 
 

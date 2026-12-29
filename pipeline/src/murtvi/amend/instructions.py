@@ -19,7 +19,13 @@ from dataclasses import dataclass, field, replace
 from murtvi.legal.alphabet import index_letter, letter_index
 from murtvi.legal.paths import parse_heading, parse_zone
 from murtvi.model import Path, Segment, Zone
-from murtvi.parse.amending import AmendOp, _Ctx, classify_text, follow_new_unit
+from murtvi.parse.amending import (
+    AmendOp,
+    _Ctx,
+    classify_text,
+    follow_new_unit,
+    part_of_annex,
+)
 from murtvi.parse.structure import (
     _CLOSING_RE,
     _INSTRUCTION_RE,
@@ -642,8 +648,22 @@ def act_genitive(title: str) -> str:
 
 _IN_THE_ACT_RE = re.compile(
     # "В останалите текстове от закона …" (ДВ бр. 94/2010, § 29, ЗДДС)
-    r"^(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+(?:в|на|от)\s+(?:закона|кодекса)\b"
+    r"^(?:\(\d+\)\s*)?(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
+    # "§ 4. Навсякъде в текста думите …" (ДВ бр. 20/2000, ЗСБТ)
+    r"(?:в|на|от)\s+(?:закона|кодекса|правилника|текста)\b"
 )
+#: "§ 8. (1) Навсякъде в закона думите … (2) Навсякъде в закона думата …" (ДВ бр. 81/2025, ЗЖТ)
+_EVERYWHERE_PARA_RE = re.compile(
+    r"(?:^|\s+)\(\d+\)\s*(?=(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
+    r"(?:в|на|от)\s+(?:закона|кодекса|правилника|текста)\b"
+    # "§ 3. (1) В чл. 6, … (2) В чл. 6, ал. 1, изречение първо думата …" (ДВ бр. 20/2000, ЗСБТ)
+    r"|В\s+чл\.\s*\d)"
+)
+
+
+#: "В Закона за арендата в земеделието (обн., ДВ, бр. 82 от 1996 г.; …) думите „поземлена/та
+#: комисия“ се заменят с …" (ДВ бр. 99/2002, § 38 and 39): no unit is named, so the whole act
+_ACT_WORDS_RE = re.compile(r"^В(?:ъв)?\s+[А-Я][^„()]+\((?:обн|ДВ|Обн)[^()]*\)\s*,?\s*думи\w*\s*„")
 
 
 _NEW_SEC_EVERYWHERE_RE = re.compile(
@@ -677,7 +697,17 @@ def _own_everywhere(o: AmendOp) -> list[AmendOp]:
 
 
 _DR_EDITS = ("replace-words", "insert-words", "delete-words", "append-words", "prepend-words")
-_DR_EDIT_RE = re.compile(r"^(?:В\s+чл\.\s*\d|Навсякъде\s+в\s+(?:глава|раздел|дял|чл\.))")
+_DR_EDIT_RE = re.compile(
+    r"^(?:В\s+чл\.\s*\d|Навсякъде\s+в\s+(?:глава|раздел|дял|чл\.)"
+    # "§ 45. В наименованията на глави втора и седма и навсякъде в глави първа, втора, … думите",
+    # "§ 46. В глава четвърта навсякъде думите" (ДВ бр. 101/2010, ЗЗВВХВС)
+    r"|В\s+(?:наименовани\w+\s+на\s+)?глав[аи]\s+[^„]*?\bнавсякъде\b)"
+)
+#: "§ 41. В § 5 от преходните и заключителните разпоредби ал. 1, 2 и 3 се отменят, …" in the ПЗР
+#: of the ЗИД (ДВ бр. 13/2003, ЗК)
+_PZR_REPEAL_RE = re.compile(
+    r"^В\s+§\s*\d+[а-я]?\s+от\s+(?:преходни|заключителни|допълнителни)[^„]*?\bсе\s+отменят?\b"
+)
 
 
 def ops_for_act(
@@ -700,9 +730,27 @@ def ops_for_act(
     in_force: list[Located] = []
 
     def visit(
-        ins: Instruction, ctx: _Ctx, top: Instruction, before: list[AmendOp] | None
+        ins: Instruction,
+        ctx: _Ctx,
+        top: Instruction,
+        before: list[AmendOp] | None,
+        in_act: bool = False,
     ) -> list[AmendOp]:
         text = ins.text[:1].upper() + ins.text[1:]
+        paras = _EVERYWHERE_PARA_RE.split(text) if own and text.startswith("(1)") else []
+        if (
+            len(paras) > 1
+            and not paras[0].strip()
+            and not ins.payload
+            and not ins.children
+            and all(x.count("„") <= x.count("“") + x.count("”") for x in paras[1:])
+            and not any(re.search(r"(?:^|\s)\(\d+\)\s*[А-Я]", x) for x in paras[1:])
+        ):
+            # each ал. of the § is an instruction of its own
+            got: list[AmendOp] = []
+            for x in paras[1:]:
+                got += visit(replace(ins, text=x), ctx, top, before)
+            return got
         if (
             ins.children
             and not ins.payload
@@ -720,6 +768,15 @@ def ops_for_act(
             payload=ins.payload,
             in_supplementary=ins.zone is not None,
         )
+        ops = [part_of_annex(o, text) for o in ops]
+        if not ops and ins.payload and not ins.children and _VERB_RE.search(text):
+            # new words the parser found no place for, and no points below: never lost in
+            # silence (ДВ бр. 88/2023, § 104, ЗЛПХМ; бр. 80/2023, § 25, ЗЕУ)
+            ops = [
+                AmendOp(kind="unparsed", unit=ins.label, raw=text, act=sub.act,
+                        targets=[sub.path] if sub.path else [], payload=ins.payload,
+                        note="instruction not understood")
+            ]  # fmt: skip
         follow_new_unit(ops, before)
         if (
             ins.children
@@ -736,6 +793,16 @@ def ops_for_act(
             # (ДВ бр. 80/2025, § 49 on ППЗНИ чл. 64): a new lead-in, then its points changed
             # below; the points are that алинея's
             sub = replace(sub, path=ops[0].targets[0], many=())
+        if _ACT_WORDS_RE.match(text) is not None:
+            ops = [
+                replace(o, everywhere=True)
+                if o.act is not None
+                and not o.targets
+                and not o.heading
+                and o.kind in ("replace-words", "delete-words")
+                else o
+                for o in ops
+            ]
         for o in ops:
             if o.kind == "set-in-force":
                 if o.act is None:
@@ -749,7 +816,9 @@ def ops_for_act(
                     o.act is None
                     and own
                     and o.everywhere
-                    and _IN_THE_ACT_RE.match(text) is not None
+                    # "§ 120. Навсякъде в закона: 1. Думите …" (ДВ бр. 65/2006, ЗВ): or in the
+                    # line above it
+                    and (in_act or _IN_THE_ACT_RE.match(text) is not None)
                 )
                 # "ДОПЪЛНИТЕЛНИ РАЗПОРЕДБИ § 133. В чл. 100, ал. 3 и 4 … след думата
                 # „регистъра“ се добавя …" (ДВ бр. 39/2005, ЗИД на ЗППЦК): a ЗИД's own ДР
@@ -761,13 +830,19 @@ def ops_for_act(
                     and o.kind in _DR_EDITS
                     and _DR_EDIT_RE.match(text) is not None
                 )
+                or (
+                    o.act is None
+                    and own
+                    and o.kind == "repeal"
+                    and _PZR_REPEAL_RE.match(text) is not None
+                )
             )
             if targets_us:
                 mine.append(Located(o, ins, top))
                 mine.extend(Located(e, ins, top) for e in _own_everywhere(o))
         prev: list[AmendOp] | None = None
         for c in ins.children:
-            prev = visit(c, sub, top, prev)
+            prev = visit(c, sub, top, prev, in_act or _IN_THE_ACT_RE.match(text) is not None)
         return ops
 
     prev_top: list[AmendOp] | None = None

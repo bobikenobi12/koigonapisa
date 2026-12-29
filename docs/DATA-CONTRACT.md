@@ -25,9 +25,9 @@ The normative definitions are machine-readable, and this document follows them:
 - **Curated and automatic acts.** `ActSummary.curation` is `curated` (a person wrote and checked
   the recipe) or `automatic` (generated, unchecked, findings capped at probable). **Headline counts
   are over curated acts only** (`index.totals`); automatic acts are counted in `totalsAutomatic`
-  and must be labelled wherever they appear. On 19.12.2026: **49** curated acts, **62 545**
-  references, **190** „Вероятно“, 106 „За проверка“ (`signal`; each range once they are **56**, `signalRanges`,
-  the number the site shows), 0 „Потвърдено от юрист“. The index lists 378
+  and must be labelled wherever they appear. On 28.12.2026: **49** curated acts, **62 604**
+  references, **178** „Вероятно“, 115 „За проверка“ (`signal`; each range once they are **65**, `signalRanges`,
+  the number the site shows), 0 „Потвърдено от юрист“. The index lists 395
   acts in all.
 - **Tiers.** Every finding has exactly one tier, and the tier is shown with it every time.
 

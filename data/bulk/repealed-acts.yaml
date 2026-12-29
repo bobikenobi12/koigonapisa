@@ -1,0 +1,30 @@
+# Acts repealed as a whole by a provision no act of the corpus holds: a § of an amending law, or
+# of a law since repealed. The repeals the corpus holds („Този закон отменя Закона за …“ in a
+# law in force) are read from it (murtvi.export.repealed_acts). For the signal „сочи към отменен
+# акт“.
+# inForce: the day the repeal took effect; text: ДВ's words.
+
+- title: Закон за противодействие на корупцията
+  promulgated: {number: 84, year: 2023}
+  repealedBy:
+    act: Закон за изменение и допълнение на Закона за Сметната палата
+    provision: "§ 25"
+    number: 16
+    year: 2026
+    date: "2026-02-10"
+    inForce: "2026-02-14"
+    url: https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=241044
+    text: "Този закон отменя Закона за противодействие на корупцията (обн., ДВ, бр. 84 от 2023 г.; изм., бр. 13 от 2024 г. и бр. 57 от 2025 г.)."
+
+- title: Закон за борба със спекулата
+  promulgated: {number: 81, year: 1990}
+  repealedBy:
+    act: Закон за защита на потребителите и за правилата за търговия
+    provision: "§ 4, т. 2"
+    number: 30
+    year: 1999
+    date: "1999-04-02"
+    # „три месеца след обнародването му“
+    inForce: "1999-07-02"
+    url: https://dv.parliament.bg/DVWeb/fileUploadShowing.jsp?idFileAtt=181631&allowCache=true&openDirectly=false
+    text: "Този закон влиза в сила три месеца след обнародването му в „Държавен вестник“ и отменя: … 2. Закона за борба със спекулата (обн., ДВ, бр. 81 от 1990 г.; изм., бр. 62 от 1997 г.);"
