@@ -194,7 +194,7 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
     "",
   );
   if (index.demo) out.push("**This deployment serves synthetic demo data: every act below is fictional. Do not cite it as Bulgarian law.**", "");
-  out.push(`Data as of ${index.asOf}. ${head.acts} acts, ${head.references} references, ${head.confirmed} proven, ${head.probable} probable findings, ${head.signals} ranges with a signal (each range once), ${head.deliberate} deliberate references to repealed text (listed apart, never counted).`, "");
+  out.push(`Data as of ${index.asOf}. ${head.acts} acts, ${head.references} references in the text in force, ${head.confirmed} proven, ${head.probable} probable findings, ${head.signals} ranges with a signal (each range once), ${head.deliberate} deliberate references to repealed text (listed apart, never counted).`, "");
   out.push("## Trust boundary", "");
   out.push("Lean proves: given these facts, the rule returns the verdict. Lean does not prove: that the facts were read correctly. That is checked against the sources (link to ДВ) and by human review. Always quote the tier and this boundary with a finding.", "");
   out.push("## How to cite a finding", "");

@@ -35,7 +35,8 @@ export function actHeadline(s: ActSummary): { defects: number; signals: number; 
 /**
  * The site's headline: the curated acts, their references and their problems. The one place every page,
  * card and text file takes these figures from.
- * `references` are those in the text on the day of the data. `totals.checked` also counts references of
+ * `references` are those in the text on the day of the data, never called „проверени“: some cite a whole act, or
+ * one we do not have, and those are not checked. `totals.checked` also counts references of
  * earlier texts, so it is larger; only the table on /danni shows it, under its own name.
  * `signals` counts a range once („чл. 5–12“ is one problem); `totals.signal` counts each of its members,
  * so it is larger, and it is what the lists of the API are long.

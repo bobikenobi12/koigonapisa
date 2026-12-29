@@ -66,6 +66,14 @@ describe("one headline on every page", () => {
       expect(source, file).not.toMatch(/totals\b/);
     }
   });
+
+  // it also counts references to whole acts and to acts we do not have, which nobody checked
+  it("never calls that count checked", () => {
+    for (const file of ["messages/bg.json", "lib/og-card.tsx", "app/[locale]/dizain/page.tsx"]) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      expect(source, file).not.toMatch(/проверен[аи] препратк|references\} проверени|references checked/);
+    }
+  });
 });
 
 describe("timing in plain words (docs/PEERS.md B)", () => {
