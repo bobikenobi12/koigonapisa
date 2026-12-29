@@ -47,29 +47,29 @@ const MAX_KEPT = 5000;
 /** Accounts by id, for requests with no browser session: kept for `maxAge`, asked for once at a time. */
 export function accountReader(open: () => Store | undefined, now: () => number = Date.now) {
   const kept = new Map<string, { at: number; account: Account | undefined }>();
-  const asking = new Map<string, Promise<Account | undefined>>();
+  const asking = new Map<string, { turn: symbol; account: Promise<Account | undefined> }>();
 
   async function read(id: string, maxAge = FRESH): Promise<Account | undefined> {
     if (!isAccountId(id)) return undefined;
     const k = kept.get(id);
     if (k && now() - k.at < maxAge) return k.account;
-    let ask = asking.get(id);
+    let ask = asking.get(id)?.account;
     if (!ask) {
-      const mine: Promise<Account | undefined> = (async () => {
+      const turn = Symbol(id);
+      ask = (async () => {
         const s = open();
         if (!s) throw new Error("accounts: no store");
         const account = (await s.get<Account>(accountKey(id)))?.data;
         // forgotten meanwhile: what was read may be from before the change
-        if (asking.get(id) === mine) {
+        if (asking.get(id)?.turn === turn) {
           if (kept.size >= MAX_KEPT) kept.delete(kept.keys().next().value!);
           kept.set(id, { at: now(), account });
         }
         return account;
       })().finally(() => {
-        if (asking.get(id) === mine) asking.delete(id);
+        if (asking.get(id)?.turn === turn) asking.delete(id);
       });
-      asking.set(id, mine);
-      ask = mine;
+      asking.set(id, { turn, account: ask });
     }
     try {
       return await ask;

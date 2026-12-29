@@ -14,7 +14,7 @@ export function openApi(siteUrl: string, demo: boolean) {
     const l = inForce(LIMITS[k]);
     return `${l.perMinute}${l.perDay ? ` (and ${l.perDay} a day)` : ""}`;
   };
-  const perMinute = `check ${budget("check")}, check-decree ${budget("checkDecree")}, search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}, /mcp ${budget("mcp")}`;
+  const perMinute = `search and digest ${budget("search")}, acts and findings lists ${budget("list")}, one finding ${budget("finding")}`;
   const limitedResponses = { "429": error("Rate limit; see Retry-After and RateLimit-* headers"), "401": error("`invalid_token`: a key or token is needed, or the one sent is unknown, expired or revoked"), "403": error("`no_access`: the account behind it has no access") };
   /** Only with a key, or with the token of a linked application (docs/ACCESS.md). */
   const closed = { security: [{ bearer: [] }, { apiKey: [] }] };
@@ -28,7 +28,7 @@ export function openApi(siteUrl: string, demo: boolean) {
       summary: "Cross-references in Bulgarian legislation, checked with Lean 4 proofs.",
       description:
         (demo ? "DEMO DEPLOYMENT: every act is fictional. " : "") +
-        `Read-only JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP, no auth) is available at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. A key, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, lifts them: ask inquiry@koigonapisa.bg. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
+        `Read-only JSON. Every finding carries a tier (proven, probable, signal). Lean proves that, given the recorded facts, the rule returns the verdict; it does not prove that the facts were read correctly. Quote the tier and this boundary with any finding. An MCP server (Streamable HTTP) is available, with a key, at /mcp with the tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding. Errors are JSON \`{"error": "…"}\` with a 4xx status. CORS: any origin. The data contract is described for humans in docs/DATA-CONTRACT.md of the repository. Rate limits per client and minute: ${perMinute}; responses carry RateLimit-* headers and a refusal is 429 with Retry-After. The checks, /mcp and whole files need a key or the token of a linked application, sent as \`Authorization: Bearer\` or \`X-Api-Key\`, which has the budget of its account: ask inquiry@koigonapisa.bg. The acts and findings lists page with limit and offset and carry an RFC 8288 Link header (first, prev, next, last).`,
       contact: { name: "Borislav Borisov", url: "https://github.com/bobikenobi12/koigonapisa", email: "inquiry@koigonapisa.bg" },
     },
     servers: [{ url: siteUrl }],

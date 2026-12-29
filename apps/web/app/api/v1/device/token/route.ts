@@ -29,10 +29,10 @@ export const POST = limited(LIMITS.deviceToken, async (req: Request) => {
   } catch {
     return deny("unavailable");
   }
+  if (got.status === "ok") return Response.json({ access_token: got.token, token_type: "Bearer", expires_in: got.expiresIn, plan: got.plan }, { headers: NO_STORE });
   if (got.status === "pending") return Response.json({ status: "pending" }, { status: 428, headers: { ...NO_STORE, "Retry-After": String(INTERVAL) } });
   if (got.status === "expired") return Response.json({ status: "expired", error: "expired" }, { status: 410, headers: NO_STORE });
-  if (got.status === "no_access") return deny("no_access");
-  return Response.json({ access_token: got.token, token_type: "Bearer", expires_in: got.expiresIn, plan: got.plan }, { headers: NO_STORE });
+  return deny("no_access");
 });
 
 /** DELETE with the token as Bearer: the application signs itself out. Without access too: a link may always be ended. */
