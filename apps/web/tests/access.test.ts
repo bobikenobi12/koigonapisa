@@ -25,6 +25,7 @@ import { checkCredential } from "@/lib/credential";
 import { approveDevice, CODE_TTL, deviceList, newUserCode, readUserCode, revokeDevice, startDevice, takeToken, TOKEN_TTL } from "@/lib/devices";
 import { accountsById, entitlement } from "@/lib/entitlement";
 import { INVITES_FILE, redeemInvite } from "@/lib/invites";
+import { drawsCheck } from "@/lib/page-budget";
 import { fromThisSite, givePass, hasPass } from "@/lib/page-pass";
 import { LIMITS, limited, limiters } from "@/lib/rate-limit";
 import { StoreConflict, type Store } from "@/lib/store";
@@ -242,6 +243,13 @@ describe("who may use a closed endpoint", () => {
     expect(await answer(closed, { "X-Page": givePass(), "Sec-Fetch-Site": "cross-site", Origin: "https://docs.google.com" })).toBe(401);
     expect(await answer(closed, {})).toBe(401);
     expect(await answer(only, { ...own, "X-Page": givePass() })).toBe(401);
+  });
+
+  it("a check drawn on the server is counted, however its address is written", () => {
+    const q = new URLSearchParams("q=x");
+    for (const p of ["/proveri", "/proveri/", "/bg/proveri", "/prov%65ri", "/PROVERI"]) expect(drawsCheck(p, q), p).toBe(true);
+    expect(drawsCheck("/proveri", new URLSearchParams("q=&q=x"))).toBe(true);
+    for (const [p, s] of [["/proveri", ""], ["/proveri", "q="], ["/proveri/np", "q=x"], ["/%E0%A4%A", "q=x"]] as const) expect(drawsCheck(p, new URLSearchParams(s)), `${p}?${s}`).toBe(false);
   });
 
   it("a pass ends, and cannot be made up", () => {

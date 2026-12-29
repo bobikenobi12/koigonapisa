@@ -28,7 +28,7 @@ export async function guard(request: NextRequest): Promise<NextResponse | undefi
     return NextResponse.json({ error: "Not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
 
-  const limit = pageBudget(pathname);
+  const limit = pageBudget(pathname, request.nextUrl.searchParams);
   if (!limit || own(clientKey(request))) return undefined;
   const { refusal } = await spend(limit, request);
   if (!refusal) return undefined;

@@ -63,6 +63,7 @@ Without a key, per IP address and server:
 | lists: `acts`, `findings`, and `schema.json` | 120 | – |
 | one finding: `findings/{id}.json` | 60 | – |
 | the site's page of an act | 60 | 500 |
+| the whole text of an act on one page (`?chast=vsichki`) | 6 | 40 |
 | the site's pages of provisions and changes | 120 | 2,000 |
 
 Past a limit the answer is HTTP 429; `Retry-After` says in how many seconds to try again.

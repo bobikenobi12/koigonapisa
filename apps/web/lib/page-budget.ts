@@ -1,17 +1,33 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { ALL } from "./act-part";
 import { LIMITS, type Limit } from "./rate-limit";
+
+/** The path as it is routed, however it was written. */
+function plain(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname).toLowerCase().replace(/\/+$/, "");
+  } catch {
+    // no page of ours has such an address
+    return pathname;
+  }
+}
 
 /**
  * The budget of an act's pages, counted in proxy.ts: an act's front page holds its text (also on a day,
- * or a part of it), every other page under it one provision or one change. Undefined for the rest of the site.
+ * or a part of it), every other page under it one provision or one change. The whole text on one page
+ * (`?chast=vsichki`, lib/act-part.ts) has a much smaller one. Undefined for the rest of the site.
  */
-export function pageBudget(pathname: string): Limit | undefined {
-  const m = /^(?:\/(?:bg|en))?\/akt\/[^/]+(\/.*)?$/.exec(pathname.replace(/\/+$/, ""));
+export function pageBudget(pathname: string, params = new URLSearchParams()): Limit | undefined {
+  const m = /^(?:\/(?:bg|en))?\/akt\/[^/]+(\/.*)?$/.exec(plain(pathname));
   if (!m || /\/(?:opengraph|twitter)-image/.test(m[1] ?? "")) return undefined;
-  return !m[1] || /^\/(?:den\/[^/]+(?:\/chast\/.*)?|chast\/.*)$/.test(m[1]) ? LIMITS.actPage : LIMITS.provisionPage;
+  if (m[1] && !/^\/(?:den\/[^/]+(?:\/chast\/.*)?|chast\/.*|tekst)$/.test(m[1])) return LIMITS.provisionPage;
+  return params.getAll("chast").includes(ALL) || m[1]?.endsWith(`/chast/${ALL}`) ? LIMITS.wholeAct : LIMITS.actPage;
 }
+
+/** Whether a page address is a check drawn on the server (`/proveri?q=…`). */
+export const drawsCheck = (pathname: string, params: URLSearchParams): boolean => /^(?:\/(?:bg|en))?\/proveri$/.test(plain(pathname)) && params.getAll("q").some(Boolean);
 
 /** The runner's or the server's own address: nothing of the internet stands behind it, so its pages are not counted. */
 export const own = (address: string) => address === "unknown" || /^(?:::1$|(?:::ffff:)?(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.))/.test(address);

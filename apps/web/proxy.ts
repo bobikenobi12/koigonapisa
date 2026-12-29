@@ -12,6 +12,7 @@ import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
 import { X_ROBOTS_NO_TRAINING } from "./lib/crawlers";
+import { drawsCheck } from "./lib/page-budget";
 import { guard } from "./lib/page-guard";
 import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
@@ -47,7 +48,7 @@ export default async function proxy(request: NextRequest) {
 
 /** A check drawn on the server (`/proveri?q=…`, the page without JavaScript) counts as one of the free checks of the address. */
 async function tooManyChecks(request: NextRequest): Promise<NextResponse | undefined> {
-  if (!/^(?:\/(?:bg|en))?\/proveri\/?$/.test(request.nextUrl.pathname) || !request.nextUrl.searchParams.get("q")) return undefined;
+  if (!drawsCheck(request.nextUrl.pathname, request.nextUrl.searchParams)) return undefined;
   const { refusal } = await spend(LIMITS.check, request, undefined, true);
   if (!refusal) return undefined;
   const wait = refusal.headers.get("Retry-After") ?? "60";

@@ -54,6 +54,8 @@ export const LIMITS = {
   // the acts' own pages (lib/page-budget.ts): far above what a person opens, also from an office behind
   // one address; the 320 000 pages of provisions and changes take one address months
   actPage: { name: "act-page", perMinute: 60, perDay: 500 },
+  // the whole text of an act on one page: there are some four hundred, and nobody reads forty a day
+  wholeAct: { name: "whole-act", perMinute: 6, perDay: 40 },
   provisionPage: { name: "provision-page", perMinute: 120, perDay: 2000 },
   // the site's own panel beside a text (app/api/inspect): one per citation pressed
   inspect: { name: "inspect", perMinute: 120 },

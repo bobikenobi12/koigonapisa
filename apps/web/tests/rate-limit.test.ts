@@ -136,11 +136,17 @@ describe("the data in bulk, and the budget of the pages", () => {
   });
 
   it("an act's text and a provision have their own budgets, the rest of the site none", () => {
-    for (const p of ["/akt/zpp", "/akt/zpp/", "/en/akt/zpp", "/akt/zpp/den/2015-01-01", "/akt/zpp/chast/3"]) expect(pageBudget(p), p).toBe(LIMITS.actPage);
+    for (const p of ["/akt/zpp", "/akt/zpp/", "/en/akt/zpp", "/akt/zpp/den/2015-01-01", "/akt/zpp/chast/3", "/%61kt/zpp", "/akt/zpp/tekst"]) expect(pageBudget(p), p).toBe(LIMITS.actPage);
     for (const p of ["/akt/zpp/chl-5", "/akt/zpp/chl-5/al-1", "/akt/zpp/izmenenia/2020-5", "/akt/zpp/den/2015-01-01/chl-5"]) expect(pageBudget(p), p).toBe(LIMITS.provisionPage);
     for (const p of ["/", "/aktove", "/nahodka/x--r1", "/akt/zpp/opengraph-image"]) expect(pageBudget(p), p).toBeUndefined();
     for (const a of ["unknown", "::1", "127.0.0.1", "::ffff:127.0.0.1", "172.17.0.1"]) expect(own(a), a).toBe(true);
     for (const a of ["84.40.1.2", "172.32.0.1", "2a01::1"]) expect(own(a), a).toBe(false);
+    // the whole text on one page, by every address that leads to it
+    const whole = new URLSearchParams("den=2015-01-01&chast=vsichki");
+    for (const p of ["/akt/zpp", "/akt/zpp/", "/bg/akt/zpp", "/%61kt/zpp", "/akt/zpp/tekst", "/akt/zpp/den/2015-01-01"]) expect(pageBudget(p, whole), p).toBe(LIMITS.wholeAct);
+    for (const p of ["/akt/zpp/chast/vsichki", "/bg/akt/zpp/den/2015-01-01/chast/vsichki"]) expect(pageBudget(p), p).toBe(LIMITS.wholeAct);
+    expect(pageBudget("/akt/zpp", new URLSearchParams("chast=3"))).toBe(LIMITS.actPage);
+    expect(LIMITS.wholeAct).toMatchObject({ perMinute: 6, perDay: 40 });
     expect(tooMany(61)).toContain("след 2 мин");
     expect(tooMany(7300)).toContain("след 3 ч");
   });
