@@ -51,6 +51,10 @@ def judged(
     return out, fingerprints(out)
 
 
+def outcome(fid: str, fp: str, read: int, v: str) -> dict[str, Any]:
+    return {"id": fid, "fingerprint": fp, "read": read, "verdict": v, "date": "2026-12-30"}
+
+
 def rejudge(
     registry: Registry,
     out: Path,
@@ -155,11 +159,11 @@ def test_two_reads_that_agree_are_told_from_one(
     _, fps = judged
     fid, fp = fps["chl-6>chl-9"]
     a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "holds")],
-                second=[verdict(fid, fp, "holds", read=2, reason="Втори прочит.")])  # fmt: skip
+                second=[outcome(fid, fp, 2, "holds")])  # fmt: skip
     f = next(f for f in a["findings"] if f["id"] == fid)
     assert f["tier"] == "probable"
-    assert f["review"] == {"by": "ai", "date": "2026-12-16", "verdict": "holds",
-                           "reason": "Втори прочит.", "reads": 2, "agree": True}  # fmt: skip
+    assert f["review"] == {"by": "ai", "date": "2026-12-30", "verdict": "holds",
+                           "reason": "Чл. 9 няма в ДВ.", "reads": 2, "agree": True}  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -180,13 +184,26 @@ def test_a_third_read_settles_a_disagreement(
     _, fps = judged
     fid, fp = fps["chl-6>chl-9"]
     other = {"holds": "false", "false": "holds"}[first]
-    second = [verdict(fid, fp, other, read=2)]
+    second = [outcome(fid, fp, 2, other)]
     if third:
-        second.append(verdict(fid, fp, third, read=3))
+        second.append(outcome(fid, fp, 3, third))
     a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, first)], second=second)
     [f] = [f for f in a["findings" if visible else "rejected"] if f["id"] == fid]
     assert f["review"]["verdict"] == (third or first)
     assert f["review"]["reads"] == (3 if third else 2) and f["review"]["agree"] is False
+
+
+def test_a_finding_nobody_had_read_gets_both_reads_from_the_second_store(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    reads = [outcome(fid, fp, 1, "holds"), outcome(fid, fp, 2, "holds")]
+    a = rejudge(registry, tmp_path / "after", [], second=reads)
+    f = next(f for f in a["findings"] if f["id"] == fid)
+    assert f["tier"] == "probable"
+    assert f["review"] == {"by": "ai", "date": "2026-12-30", "verdict": "holds",
+                           "reads": 2, "agree": True}  # fmt: skip
 
 
 def test_a_curated_finding_gets_the_review_only(
@@ -294,16 +311,10 @@ def test_the_store_is_valid() -> None:
 
 def test_a_second_read_line_is_checked() -> None:
     ar = _script("ai-review")
-    good = verdict("a", "0" * 16, "false", read=2, refutation="wrong-act", spent=False, meant="",
-                   now=None, since=None, source="dossier", model="claude-opus-5-6",
-                   evidence=[{"dv": "ДВ бр. 5/2020", "par": "§ 1", "quote": "Виж чл. 9.",
-                              "url": "https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=1"}])  # fmt: skip
+    good = outcome("a", "0" * 16, 2, "false")
     assert ar.schema_errors(good) == []
-    assert ar.schema_errors({**good, "refutation": None})
-    assert ar.schema_errors({**good, "read": 1})
-    assert ar.schema_errors(
-        {**good, "evidence": [{**good["evidence"][0], "url": "https://example.com/x"}]}
-    )
+    assert ar.schema_errors({**good, "read": 4})
+    assert ar.schema_errors({**good, "reason": "Само изходът е тук."})
 
 
 def test_the_reread_pool_is_blind(

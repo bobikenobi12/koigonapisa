@@ -20,9 +20,11 @@ The export (:func:`apply`): a current „holds“ makes a finding that involves 
 „unsettled“ changes nothing.
 
 The second read (docs/REVIEW-AI.md §4) is another reader's, who does not see the first
-verdict: ``data/review/ai2/<act>.jsonl``, with ``read`` 2, or 3 for the read that settles a
-disagreement between the two. :func:`settle` says which verdict stands; ``review.reads`` and
-``review.agree`` tell a finding two independent reads agree on from one read once.
+verdict. Here it is only its outcome, ``data/review/ai2/<act>.jsonl``: id, fingerprint, ``read``,
+verdict and date; the reasons and quotes are kept elsewhere. ``read`` is 2, or 3 for the read that
+settles a disagreement, or 1 for a first read that has no line in the first store. :func:`settle`
+says which verdict stands; ``review.reads`` and ``review.agree`` tell a finding two independent
+reads agree on from one read once.
 """
 
 from __future__ import annotations
@@ -44,12 +46,8 @@ REVIEWERS = ("claude",)
 MAX_QUOTE = 200
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
 
-#: a line of the second store: the verdict's own fields and what the reader found besides
-FIELDS2 = {"id", "fingerprint", "read", "verdict", "refutation", "spent", "reason", "evidence",
-           "meant", "now", "since", "source", "reviewer", "model", "date"}  # fmt: skip
-#: how a claim fails (or, for „unsettled“, may fail)
-REFUTATIONS = ("wrong-act", "wrong-unit", "target-exists", "still-reaches", "deliberate",
-               "transitional", "quotation", "rebuild-error")  # fmt: skip
+#: a line of the second store
+FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
 AI_HOLDS_BG = wording.AI_HOLDS
@@ -196,17 +194,19 @@ def settle(
     third: dict[str, Any] | None,
 ) -> tuple[dict[str, Any] | None, int, bool | None]:
     """The verdict line that stands, how many reads there are, and whether they all agree
-    (None with fewer than two). Two reads that agree stand together, in the second one's words;
-    the third decides between two that do not. Without it nothing changes: the first stands."""
+    (None with fewer than two). The third decides between two that do not agree. Without it
+    nothing changes: the first stands."""
     reads = [v for v in (first, second, third) if v is not None]
     if not reads:
         return None, 0, None
     agree = len({v["verdict"] for v in reads}) == 1 if len(reads) > 1 else None
-    if third is not None:
-        return third, len(reads), agree
-    if first is None:
-        return second, 1, None
-    return (second if agree and second is not None else first), len(reads), agree
+    last = reads[-1]
+    if third is None and agree is False:
+        return first, len(reads), agree
+    # the outcome's line has no reason of its own: the first read's, when it says the same
+    if "reason" not in last and first is not None and first["verdict"] == last["verdict"]:
+        last = {**last, "reason": first.get("reason")}
+    return last, len(reads), agree
 
 
 # --------------------------------------------------------------------------- the export
@@ -250,10 +250,10 @@ def apply(
     # fingerprint is everything the verdict rests on. Ids still in use keep theirs only
     ids = {f.id for f in a.findings}
     one = _finder(mine, ids)
-    two, three = _finder(_of_read(others, 2), ids), _finder(_of_read(others, 3), ids)
+    zero, two, three = (_finder(_of_read(others, n), ids) for n in (1, 2, 3))
     for f in a.findings:
         fp = finding_fingerprint(f, units_of)
-        v, reads, agree = settle(one(f.id, fp), two(f.id, fp), three(f.id, fp))
+        v, reads, agree = settle(one(f.id, fp) or zero(f.id, fp), two(f.id, fp), three(f.id, fp))
         if v is None or v["verdict"] == "unsettled":
             kept.append(f)
             continue

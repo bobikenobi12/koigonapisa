@@ -43,14 +43,13 @@ gh workflow run scale.yml --ref <branch> -f ref=<branch> -f job=dossiers \
 - The recipes and the raw ДВ store come from the `scale-data` artifact of the scale run that
   built the export. That is the run id at the end of the release tag, unless `from_run` names
   another. The artifact is kept for 14 days. After that, rebuild the export with `job=batch`.
-- The job writes the artifact `dossiers` and attaches `dossiers-<release>.tar.gz` to the
-  release. The tarball unpacks to `dossiers/`, which holds:
+- The job writes the artifact `dossiers`, kept for one day and never put on the release. It holds:
   - `batch-0001.md`, `batch-0002.md`, … sorted by citing act, each with at most 25
     findings and at most 150 kB, so one agent can read a whole file;
   - `manifest.jsonl`, with one line per finding: file, id, act, fingerprint.
 
 ```
-gh release download <release> -p 'dossiers-*.tar.gz' -D /tmp/review && tar -xzf /tmp/review/dossiers-*.tar.gz -C /tmp/review
+gh run download <run> -n dossiers -D /tmp/review/dossiers
 ```
 
 ## 2. What a reviewer agent does (one batch file)
@@ -150,26 +149,19 @@ A transitional rule that can no longer apply to anyone is `unsettled` with `spen
 does not say whether that is a problem. A member of a range holds when it is really gone; that the
 rest of the range works does not refute it.
 
-One line per finding and read in `data/review/ai2/<act>.jsonl`:
+The reader's sentence, quotes and sources are not in this repository. Here is only the outcome, one
+line per finding and read in `data/review/ai2/<act>.jsonl`:
 
-| Field | |
-|---|---|
-| `id`, `fingerprint`, `verdict`, `date` | as in the first store |
-| `read` | `2`, or `3` for the read that settles a disagreement |
-| `reason` | one Bulgarian sentence a lawyer can check in a minute |
-| `evidence` | `{dv, par, url, quote}`: the issue, the § (or `null`), the page of dv.parliament.bg, the words |
-| `meant`, `now` | what the reference was written to reach; where that rule is now, or `null` |
-| `since` | the reader's own date since which the reference has not worked, or `null` |
-| `source` | `live`: the reader opened the page on dv.parliament.bg; `dossier`: they read the text saved from it |
-| `refutation`, `spent` | see above |
-| `reviewer`, `model` | `claude` and the exact model |
+```json
+{"id": "…", "fingerprint": "…", "read": 2, "verdict": "holds", "date": "2026-12-30"}
+```
 
-Then the reads are compared (`aireview.settle`):
+`read` is `2`; `3` for the read that settles a disagreement; `1` for the first of two new reads of a
+finding nobody had read before. Then the reads are compared (`aireview.settle`):
 
-1. Two reads that agree stand, in the second one's words: `review.reads: 2, review.agree: true`.
+1. Two reads that agree stand: `review.reads: 2, review.agree: true`.
 2. When they do not, a third reader reads the finding, without either verdict, and that verdict
    stands: `reads: 3, agree: false`. Until there is a third read, the first one stands.
-3. A finding nobody had read before gets two new reads; the first of them goes to `data/review/ai`.
 
 A date is never corrected from here. A wrong `brokenSince` comes from a wrong effective date in an
 act's amendment list, and that is where it is fixed.

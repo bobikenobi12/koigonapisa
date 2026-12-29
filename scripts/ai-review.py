@@ -9,7 +9,7 @@
         the finding's dossier headed by the evidence's ДВ issue (an error if not; a warning when
         the finding's dossier is not there). --export: an id the export does not have, or a
         fingerprint that is not the finding's (stale), is a warning. A file of the second store
-        (data/review/ai2, lines with ``read``; also checked by default) has its own fields: docs/REVIEW-AI.md §4.
+        (data/review/ai2, lines with ``read``; also checked by default) holds outcomes only: docs/REVIEW-AI.md §4.
     ai-review.py merge --dossiers DIR FILE.jsonl …
         Check the files, then append their lines to data/review/ai/<act>.jsonl (the act from
         the dossiers' manifest), skipping lines already there. Nothing is written on an error.
@@ -33,11 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "data" / "review" / "ai"
 STORE2 = ROOT / "data" / "review" / "ai2"
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
-#: the second store's lines (murtvi.export.aireview.FIELDS2)
-FIELDS2 = FIELDS | {"read", "refutation", "spent", "meant", "now", "since", "source", "model"}
-REFUTATIONS = ("wrong-act", "wrong-unit", "target-exists", "still-reaches", "deliberate",
-               "transitional", "quotation", "rebuild-error")
-OFFICIAL_RE = re.compile(r"https://(dv\.parliament|www\.parliament|www\.constcourt)\.bg/\S+")
+#: the second store's lines (murtvi.export.aireview.FIELDS2): the outcome only
+FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 VERDICTS = ("holds", "false", "unsettled")
 ISSUE_RE = re.compile(r"ДВ бр\. (\d+)/(\d{4})")
 MAX_QUOTE = 200
@@ -64,57 +61,35 @@ def schema_errors(v: Any) -> list[str]:
         errs.append("fingerprint: 16 hex digits, as the dossier gives it")
     if v.get("verdict") not in VERDICTS:
         errs.append(f"verdict: one of {', '.join(VERDICTS)}")
-    r = v.get("reason")
-    if not isinstance(r, str) or not r.strip() or len(r) > MAX_REASON:
-        errs.append(f"reason: one or two plain sentences (1–{MAX_REASON} characters)")
-    ev = v.get("evidence")
-    if not isinstance(ev, list):
-        errs.append("evidence: a list")
-        ev = []
-    if v.get("verdict") in ("holds", "false") and not ev:
-        errs.append("evidence: at least one quote for holds or false")
-    for k, e in enumerate(ev):
-        if not isinstance(e, dict) or set(e) != {"dv", "quote"} | ({"par", "url"} if second else set()):
-            errs.append(f"evidence[{k}]: {{dv, quote}}" + (" and {par, url}" if second else ""))
-            continue
-        if second and not OFFICIAL_RE.fullmatch(str(e["url"])):
-            errs.append(f"evidence[{k}].url: a page of the gazette, the parliament or the Constitutional Court")
-        if not isinstance(e["dv"], str) or not ISSUE_RE.fullmatch(e["dv"]):
-            errs.append(f"evidence[{k}].dv: „ДВ бр. N/YYYY“, as the dossier's heading gives it")
-        q = e["quote"]
-        if not isinstance(q, str) or not q.strip() or len(q) > MAX_QUOTE:
-            errs.append(f"evidence[{k}].quote: 1–{MAX_QUOTE} characters")
-    if v.get("reviewer") != "claude":
-        errs.append("reviewer: \"claude\"")
+    if not second:
+        r = v.get("reason")
+        if not isinstance(r, str) or not r.strip() or len(r) > MAX_REASON:
+            errs.append(f"reason: one or two plain sentences (1–{MAX_REASON} characters)")
+        ev = v.get("evidence")
+        if not isinstance(ev, list):
+            errs.append("evidence: a list")
+            ev = []
+        if v.get("verdict") in ("holds", "false") and not ev:
+            errs.append("evidence: at least one quote for holds or false")
+        for k, e in enumerate(ev):
+            if not isinstance(e, dict) or set(e) != {"dv", "quote"}:
+                errs.append(f"evidence[{k}]: {{dv, quote}}")
+                continue
+            if not isinstance(e["dv"], str) or not ISSUE_RE.fullmatch(e["dv"]):
+                errs.append(f"evidence[{k}].dv: „ДВ бр. N/YYYY“, as the dossier's heading gives it")
+            q = e["quote"]
+            if not isinstance(q, str) or not q.strip() or len(q) > MAX_QUOTE:
+                errs.append(f"evidence[{k}].quote: 1–{MAX_QUOTE} characters")
+        if v.get("reviewer") != "claude":
+            errs.append("reviewer: \"claude\"")
     d = v.get("date")
     try:
         if not isinstance(d, str) or dt.date.fromisoformat(d) > dt.date.today() + dt.timedelta(days=1):
             raise ValueError
     except ValueError:
         errs.append("date: YYYY-MM-DD, not in the future")
-    if second:
-        errs += second_errors(v)
-    return errs
-
-
-def second_errors(v: dict[str, Any]) -> list[str]:
-    errs = []
-    if v["read"] not in (2, 3):
-        errs.append("read: 2, or 3 for the read that settles a disagreement")
-    if v.get("refutation") not in (None, *REFUTATIONS):
-        errs.append(f"refutation: null or one of {', '.join(REFUTATIONS)}")
-    if (v.get("verdict") == "false") > bool(v.get("refutation")):
-        errs.append("refutation: a false verdict says how the claim fails")
-    if v.get("verdict") == "holds" and v.get("refutation"):
-        errs.append("refutation: null when the claim holds")
-    if not isinstance(v.get("spent"), bool):
-        errs.append("spent: true or false")
-    if v.get("source") not in ("dossier", "live"):
-        errs.append("source: dossier or live")
-    if v.get("since") is not None and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(v["since"])):
-        errs.append("since: YYYY-MM-DD or null")
-    if not isinstance(v.get("model"), str) or not v.get("model"):
-        errs.append("model: the reader's model id")
+    if second and v["read"] not in (1, 2, 3):
+        errs.append("read: 1, 2, or 3 for the read that settles a disagreement")
     return errs
 
 
@@ -157,7 +132,7 @@ def quote_errors(v: dict, blocks: dict[str, list[tuple[str, str]]]) -> tuple[lis
     if v["id"] not in blocks:
         return [], [f"{v['id']}: no dossier among --dossiers; quotes not checked"]
     errs = []
-    for k, e in enumerate(v["evidence"]):
+    for k, e in enumerate(v.get("evidence") or []):
         want = norm(e["quote"])
         heads = [(h, t) for h, t in blocks[v["id"]] if e["dv"] in h]
         if not heads:

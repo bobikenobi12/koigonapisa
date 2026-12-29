@@ -14,7 +14,7 @@
 # dossiers — one dossier per finding of export release <release> (default: data/export.json's), for
 #           the AI review against ДВ (docs/REVIEW-AI.md): pool all | automatic | curated |
 #           unreviewed (default: findings without a current verdict in data/review/ai), files of
-#           25, sharded; artifact `dossiers` and release asset dossiers-<release>.tar.gz. The
+#           25, sharded; artifact `dossiers`, kept one day, never a release asset. The
 #           recipes and raw store are the scale-data of <data_run> (default <from_run>, else the
 #           run id the release's tag ends with). release=run-<id>: the judged export of batch <id>,
 #           published or not (no release asset then)
@@ -90,7 +90,7 @@ on:
         required: false
         default: ""
       pool:
-        description: "sample: probable | finer | signal; dossiers: all | automatic | curated | unreviewed"
+        description: "sample: probable | finer | signal; dossiers: all | automatic | curated | unreviewed | reread"
         required: false
         default: ""
       only:
@@ -537,40 +537,34 @@ jobs:
         with:
           name: dossiers-${{ matrix.shard }}
           path: scalework/dossiers
-          retention-days: 3
+          retention-days: 1
 
   dossiers-join:
     needs: [params, dossiers-plan, dossiers]
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           pattern: dossiers-*
           path: scalework/dossiers
           merge-multiple: true
-      - name: One tarball, as an artifact and a release asset
+      - name: One folder
         env:
-          GH_TOKEN: ${{ github.token }}
           REL: ${{ needs.dossiers-plan.outputs.release }}
         run: |
           cd "$W"
           cat dossiers/manifest-*.jsonl > dossiers/manifest.jsonl && rm dossiers/manifest-*.jsonl
           files=$(find dossiers -name 'batch-*.md' | wc -l)
           n=$(wc -l < dossiers/manifest.jsonl)
-          tar -czf "dossiers-$REL.tar.gz" dossiers
-          case "$REL" in run-*) ;; *) gh release upload "$REL" "dossiers-$REL.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber ;; esac
           { echo "$n dossiers in $files files (pool ${{ needs.params.outputs.pool }}), export $REL"
-            echo "release asset dossiers-$REL.tar.gz ($(du -h "dossiers-$REL.tar.gz" | cut -f1))"
             echo; echo "largest batch files:"; echo '```'; find dossiers -name 'batch-*.md' -printf '%s %p\n' | sort -rn | head -3; echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: dossiers
           path: scalework/dossiers
-          retention-days: 30
+          retention-days: 1
 
   # ------------------------------------------------------------------ laws before ДВ HTML
   pre2003:
