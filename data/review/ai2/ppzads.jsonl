@@ -69,8 +69,8 @@
 {"id": "ppzads-pril-9v--r11", "fingerprint": "297cf0b4792d0899", "read": 2, "verdict": "false", "date": "2026-12-29"}
 {"id": "ppzads-pril-9v--r9", "fingerprint": "1a53956c916ef669", "read": 1, "verdict": "false", "date": "2026-12-29"}
 {"id": "ppzads-pril-9v--r9", "fingerprint": "1a53956c916ef669", "read": 2, "verdict": "false", "date": "2026-12-29"}
-{"id": "ppzads-pzr-par-1--r2", "fingerprint": "c231e9d63bee2d81", "read": 1, "verdict": "spent", "date": "2026-12-29", "until": "2006-10-01"}
-{"id": "ppzads-pzr-par-1--r2", "fingerprint": "c231e9d63bee2d81", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-10-01"}
+{"id": "ppzads-pzr-par-1--r2", "fingerprint": "c231e9d63bee2d81", "read": 1, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "ppzads-pzr-par-1--r2", "fingerprint": "c231e9d63bee2d81", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "ppzads-pzr-par-1a-al-1--r1", "fingerprint": "039b39b1c930af32", "read": 1, "verdict": "holds", "date": "2026-12-29"}
 {"id": "ppzads-pzr-par-1a-al-1--r1", "fingerprint": "039b39b1c930af32", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "ppzads-pzr-par-1a-al-1--r2", "fingerprint": "22b586db73edd4ad", "read": 1, "verdict": "holds", "date": "2026-12-29"}

@@ -738,6 +738,10 @@
           "$ref": "#/$defs/Date",
           "description": "spent: the citing paragraph limits itself to a period that ended on this day."
         },
+        "lapsed": {
+          "const": true,
+          "description": "With holds: the citing paragraph sets a duty whose term has passed; whether it was done is not known. Never above signal."
+        },
         "reads": {
           "type": "integer",
           "minimum": 2,

@@ -2,8 +2,8 @@
 {"id": "zevi-chl-68-al-1--r22", "fingerprint": "aefa7bd1bda84665", "read": 2, "verdict": "false", "date": "2026-12-29"}
 {"id": "zevi-chl-68-al-1--r22", "fingerprint": "aefa7bd1bda84665", "read": 3, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zevi-chl-69-al-1-t-2--r3", "fingerprint": "6b4e34aba4ae23cd", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zevi-pzr-par-10-al-1-t-2--r1", "fingerprint": "2b23597fe6df9dd9", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2011-12-31"}
-{"id": "zevi-pzr-par-10-al-1-t-2--r1", "fingerprint": "2b23597fe6df9dd9", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2011-12-31"}
+{"id": "zevi-pzr-par-10-al-1-t-2--r1", "fingerprint": "2b23597fe6df9dd9", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zevi-pzr-par-10-al-1-t-2--r1", "fingerprint": "2b23597fe6df9dd9", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zevi-pzr-par-11--r1", "fingerprint": "420be6f328b0364a", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zevi-pzr-par-25-t-2--r4", "fingerprint": "cae1c74838ea1753", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-12-31"}
 {"id": "zevi-pzr-par-25-t-2--r4", "fingerprint": "cae1c74838ea1753", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-12-31"}
@@ -31,5 +31,5 @@
 {"id": "zevi-pzr-par-25-t-4--r8", "fingerprint": "7078bba9b340711b", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
 {"id": "zevi-pzr-par-25-t-4--r9", "fingerprint": "aca66ca4d4295445", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
 {"id": "zevi-pzr-par-25-t-4--r9", "fingerprint": "aca66ca4d4295445", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
-{"id": "zevi-pzr-par-6-al-2-t-1--r1", "fingerprint": "bd9fe54343bfce6e", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2011-07-03"}
-{"id": "zevi-pzr-par-6-al-2-t-1--r1", "fingerprint": "bd9fe54343bfce6e", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2011-07-03"}
+{"id": "zevi-pzr-par-6-al-2-t-1--r1", "fingerprint": "bd9fe54343bfce6e", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zevi-pzr-par-6-al-2-t-1--r1", "fingerprint": "bd9fe54343bfce6e", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

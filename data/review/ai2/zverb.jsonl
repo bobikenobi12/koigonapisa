@@ -1,5 +1,5 @@
 {"id": "zverb-chl-43--r1", "fingerprint": "33520377da68f3b4", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zverb-pzr-par-60--r37", "fingerprint": "c0bc1a377f3f0ff7", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2026-01-01"}
-{"id": "zverb-pzr-par-60--r37", "fingerprint": "c0bc1a377f3f0ff7", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2026-01-01"}
-{"id": "zverb-pzr-par-60--r39", "fingerprint": "a3c41edf4b2ed081", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2026-01-01"}
-{"id": "zverb-pzr-par-60--r39", "fingerprint": "a3c41edf4b2ed081", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2026-01-01"}
+{"id": "zverb-pzr-par-60--r37", "fingerprint": "c0bc1a377f3f0ff7", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zverb-pzr-par-60--r37", "fingerprint": "c0bc1a377f3f0ff7", "read": 3, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zverb-pzr-par-60--r39", "fingerprint": "a3c41edf4b2ed081", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zverb-pzr-par-60--r39", "fingerprint": "a3c41edf4b2ed081", "read": 3, "verdict": "holds", "date": "2026-12-29"}

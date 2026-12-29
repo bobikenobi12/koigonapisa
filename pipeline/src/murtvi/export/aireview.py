@@ -60,6 +60,14 @@ AI_HOLDS_EN = (
     "lawyer-confirmed."
 )
 
+LAPSED_BG = (
+    "Срокът по този параграф е изтекъл. Не сме проверили дали предвиденото в него е изпълнено."
+)
+LAPSED_EN = (
+    "The term set in this paragraph has passed. Whether what it requires was done has not been"
+    " checked."
+)
+
 #: per citing act: finding id -> its verdict lines, oldest first
 Verdicts = dict[str, dict[str, list[dict[str, Any]]]]
 
@@ -263,10 +271,19 @@ def apply(
             continue
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],
                           reason=v.get("reason") or None, until=v.get("until"),
+                          lapsed=v.get("lapsed") or None,
                           reads=reads if reads > 1 else None, agree=agree)  # fmt: skip
         changed += 1
         if v["verdict"] in ("false", "spent"):
             rejected.append(f)
+            continue
+        # a duty whose term has run out: whether it was carried out is not known, so the
+        # finding stays, but never above a signal
+        if v.get("lapsed"):
+            f.tier = "signal"
+            f.explanation.bg = f"{f.explanation.bg} {LAPSED_BG}"
+            f.explanation.en = f"{f.explanation.en} {LAPSED_EN}"
+            kept.append(f)
             continue
         # a range member is a signal by design, whatever the reading (build: range)
         # nor one that rests on an AI-applied step (docs/AI-STEPS.md): never lifted

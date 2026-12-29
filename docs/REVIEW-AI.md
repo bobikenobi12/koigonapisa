@@ -145,12 +145,24 @@ in `refutation`:
 | `quotation` | the words are an amending law's, not a live reference |
 | `rebuild-error` | our text of the citing provision is not the one in force |
 
-A transitional paragraph is `spent` only when its own words limit it to a period that is over („за
-2012 г.“, „в срок една година от влизането в сила“) or to an act that is done; that it looks old, or
-is about old cases with no end term, is not enough. The reference is broken on paper, but nobody has
-to apply it. Such a finding leaves the findings and the counts, and stays in the act's `rejected`
-list with `verdict: "spent"` and `until`, the last day of the period. (The first read's rounds
-counted it as `holds`, docs/SCALE.md.) A member of a range holds when it is really gone; that the
+A transitional paragraph can be `spent`: the reference is broken on paper, but nobody has to apply
+it. It leaves the findings and the counts, and stays in the act's `rejected` list with
+`verdict: "spent"` and `until`. When in doubt, the finding stays. Only two kinds are `spent`:
+
+- **A.** A clause that only says when something enters into force, when that day has passed and the
+  thing did enter into force. One repealed before that day, or on it, never did: it stays.
+- **B.** A rule whose own words confine it to a closed period or to an act that is complete by its
+  nature: a named year, a named election, „се прилага до 31 декември 2012 г.“.
+
+Not `spent`:
+
+- **C.** A duty with a term („наредбата се издава в 6-месечен срок“). The term has run out; whether
+  the duty was carried out is not known. The line is `holds` with `"lapsed": true`; the finding stays
+  at `signal`, never higher, and its explanation says that the term has passed.
+- **D.** What opens a period and does not close it („се осъществява от 1 януари 2001 г.“).
+- **E.** What is over only by a date that neither the paragraph nor ДВ gives, or whose effect goes on.
+
+(The first read's rounds counted all of these as `holds`, docs/SCALE.md.) A member of a range holds when it is really gone; that the
 rest of the range works does not refute it.
 
 The reader's sentence, quotes and sources are not in this repository. Here is only the outcome, one

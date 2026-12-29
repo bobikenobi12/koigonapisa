@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Export and certification split across runners (docs/SCALE.md). Nothing is pushed; the
-# certified export is an artifact (and, with publish=true, an asset of a draft release).
+# certified export is an artifact, kept one day like every artifact that holds it (and, with publish=true, an asset of a draft release).
 #
 # certify — certify <ref>'s export, sharded (with from_run: the uncertified export of that scale run)
 # export  — export <acts> (in corpus order) sharded by act, then certify it, sharded
@@ -267,7 +267,7 @@ jobs:
         with:
           name: precision-sample
           path: scalework/sample
-          retention-days: 30
+          retention-days: 1
 
   # The printed pages of ДВ issues, for reading a text against the page (docs/SCALE.md, „Sample
   # read by eye“): show = idFileAtt …; the artifact pages-<k> has <idFileAtt>/p-NNN.jpg and the
@@ -367,7 +367,7 @@ jobs:
         with:
           name: diagnose
           path: scalework/diag
-          retention-days: 14
+          retention-days: 1
 
   # ------------------------------------------------------------------ prepare again (engine round 6)
   reprep:
@@ -417,7 +417,7 @@ jobs:
         with:
           name: reprep-prep-${{ matrix.shard }}
           path: scalework/prep/*.pkl
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
           if-no-files-found: ignore
 
@@ -459,7 +459,7 @@ jobs:
         with:
           name: reprep
           path: scalework/reprep
-          retention-days: 14
+          retention-days: 1
 
   # ------------------------------------------------------------------ dossiers for the AI review
   dossiers-plan:
@@ -843,7 +843,7 @@ jobs:
         with:
           name: scale-data
           path: scalework/data
-          retention-days: 14
+          retention-days: 1
 
   export-prepare:
     needs: [params, export-plan]
@@ -891,7 +891,7 @@ jobs:
         with:
           name: scale-prep-${{ matrix.shard }}
           path: scalework/prep
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
 
   # every shard loads every act (the corpus is the whole list) and judges its own
@@ -939,7 +939,7 @@ jobs:
         with:
           name: scale-judged-${{ matrix.shard }}
           path: scalework/export
-          retention-days: 3
+          retention-days: 1
 
   export-judge:
     needs: [params, export-plan, export-judge-shard]
@@ -1000,14 +1000,14 @@ jobs:
         with:
           name: step-dossiers
           path: scalework/step-dossiers.tar.gz
-          retention-days: 30
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
           name: scale-export-uncertified
           path: |
             scalework/export
             scalework/judge.log
-          retention-days: 7
+          retention-days: 1
 
   # ------------------------------------------------------------------ certify, sharded by module
   certify-plan:
@@ -1096,7 +1096,7 @@ jobs:
           path: |
             scalework/cert
             kernel/Corpus
-          retention-days: 3
+          retention-days: 1
 
   certify-l1:
     needs: [params, certify-plan]
@@ -1167,7 +1167,7 @@ jobs:
         with:
           name: certify-l1-${{ matrix.shard }}
           path: scalework/out
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
 
   certify-facts:
@@ -1215,7 +1215,7 @@ jobs:
         with:
           name: certify-l2
           path: scalework/out
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
 
   certify-l3:
@@ -1268,7 +1268,7 @@ jobs:
         with:
           name: certify-l3-${{ matrix.shard }}
           path: scalework/out/result-*.json
-          retention-days: 3
+          retention-days: 1
 
   certify-join:
     needs: [params, certify-plan, certify-l1, certify-facts, certify-l3]
@@ -1367,7 +1367,7 @@ jobs:
             scalework/report.md
             scalework/compare.md
             scalework/join.log
-          retention-days: 14
+          retention-days: 1
 
   publish:
     needs: [params, certify-join]

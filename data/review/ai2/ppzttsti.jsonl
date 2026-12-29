@@ -1,4 +1,4 @@
-{"id": "ppzttsti-pzr-par-2--r3", "fingerprint": "1838f38514f8090c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "1994-03-31"}
-{"id": "ppzttsti-pzr-par-2--r3", "fingerprint": "1838f38514f8090c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "1994-03-31"}
+{"id": "ppzttsti-pzr-par-2--r3", "fingerprint": "1838f38514f8090c", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "ppzttsti-pzr-par-2--r3", "fingerprint": "1838f38514f8090c", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "ppzttsti-pzr-par-7--r1", "fingerprint": "adcfac14e549edbd", "read": 2, "verdict": "false", "date": "2026-12-29"}
 {"id": "ppzttsti-pzr-par-7--r1", "fingerprint": "adcfac14e549edbd", "read": 3, "verdict": "false", "date": "2026-12-29"}

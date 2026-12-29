@@ -210,6 +210,20 @@ def test_a_spent_provision_leaves_the_counts_and_is_kept_apart(
     assert a["summary"]["health"]["findings"] == {"proven": 0, "probable": 0, "signal": 1}
 
 
+def test_a_duty_whose_term_has_passed_stays_as_a_signal(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    """„Наредбата … се издава в 6-месечен срок“: whether it was issued is not known."""
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    second = [{**outcome(fid, fp, n, "holds"), "lapsed": True} for n in (2, 3)]
+    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "holds")], second=second)
+    f = next(f for f in a["findings"] if f["id"] == fid)
+    assert f["tier"] == "signal" and f["review"]["lapsed"] is True
+    assert f["explanation"]["bg"].endswith(aireview.LAPSED_BG)
+    assert aireview.AI_HOLDS_BG not in f["explanation"]["bg"]
+
+
 def test_a_finding_nobody_had_read_gets_both_reads_from_the_second_store(
     registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
 ) -> None:

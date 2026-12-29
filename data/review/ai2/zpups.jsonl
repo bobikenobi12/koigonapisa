@@ -2,5 +2,5 @@
 {"id": "zpups-chl-84-al-2--r4", "fingerprint": "a9fc5f036616fa8e", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zpups-chl-84-al-5--r3", "fingerprint": "00fb4bff8d5e05ce", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zpups-chl-87-al-7--r3", "fingerprint": "58f566b5890a7ef1", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zpups-pzr-par-7-al-2--r5", "fingerprint": "6ddb7c352521f754", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-09-06"}
-{"id": "zpups-pzr-par-7-al-2--r5", "fingerprint": "6ddb7c352521f754", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-09-06"}
+{"id": "zpups-pzr-par-7-al-2--r5", "fingerprint": "6ddb7c352521f754", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zpups-pzr-par-7-al-2--r5", "fingerprint": "6ddb7c352521f754", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

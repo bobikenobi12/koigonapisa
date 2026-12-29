@@ -1,5 +1,5 @@
 {"id": "zppm-chl-13-al-7--r2", "fingerprint": "8e60145ba8ed42aa", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zppm-pzr-par-6-al-1--r1", "fingerprint": "72f5b2aa239e7a56", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zppm-pzr-par-6-al-1--r1", "fingerprint": "72f5b2aa239e7a56", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
-{"id": "zppm-pzr-par-6-al-2--r1", "fingerprint": "37ee8a3e73cc49a3", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
-{"id": "zppm-pzr-par-6-al-2--r1", "fingerprint": "37ee8a3e73cc49a3", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zppm-pzr-par-6-al-2--r1", "fingerprint": "37ee8a3e73cc49a3", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zppm-pzr-par-6-al-2--r1", "fingerprint": "37ee8a3e73cc49a3", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

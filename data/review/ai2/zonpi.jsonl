@@ -1,41 +1,41 @@
 {"id": "zonpi-chl-10-al-6--r4", "fingerprint": "1501708d95c60b6c", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zonpi-chl-10-al-6--r7", "fingerprint": "082e45a086cf91e5", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zonpi-pzr-par-4-al-1--r2", "fingerprint": "72e1ad9bc8e02de0", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2020-01-01"}
-{"id": "zonpi-pzr-par-4-al-1--r2", "fingerprint": "72e1ad9bc8e02de0", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2020-01-01"}
-{"id": "zonpi-pzr-par-4-al-1--r3", "fingerprint": "acaef767b34b3354", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2020-01-01"}
-{"id": "zonpi-pzr-par-4-al-1--r3", "fingerprint": "acaef767b34b3354", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2020-01-01"}
+{"id": "zonpi-pzr-par-4-al-1--r2", "fingerprint": "72e1ad9bc8e02de0", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-1--r2", "fingerprint": "72e1ad9bc8e02de0", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-1--r3", "fingerprint": "acaef767b34b3354", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-1--r3", "fingerprint": "acaef767b34b3354", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zonpi-pzr-par-4-al-2--r2", "fingerprint": "bc52ad3d3e42cee9", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zonpi-pzr-par-4-al-3--r1", "fingerprint": "fd69b109deba17cf", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-08"}
-{"id": "zonpi-pzr-par-4-al-3--r1", "fingerprint": "fd69b109deba17cf", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-08"}
-{"id": "zonpi-pzr-par-4-al-3--r2", "fingerprint": "ba666ff98d3a4143", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-08"}
-{"id": "zonpi-pzr-par-4-al-3--r2", "fingerprint": "ba666ff98d3a4143", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-08"}
-{"id": "zonpi-pzr-par-4-al-3--r4", "fingerprint": "1d719158c1fe3543", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-08"}
-{"id": "zonpi-pzr-par-4-al-3--r4", "fingerprint": "1d719158c1fe3543", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-08"}
-{"id": "zonpi-pzr-par-6-al-6--r2", "fingerprint": "7a449a308fa54dad", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-01-23"}
-{"id": "zonpi-pzr-par-6-al-6--r2", "fingerprint": "7a449a308fa54dad", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-01-23"}
+{"id": "zonpi-pzr-par-4-al-3--r1", "fingerprint": "fd69b109deba17cf", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-3--r1", "fingerprint": "fd69b109deba17cf", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-3--r2", "fingerprint": "ba666ff98d3a4143", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-3--r2", "fingerprint": "ba666ff98d3a4143", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-3--r4", "fingerprint": "1d719158c1fe3543", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-4-al-3--r4", "fingerprint": "1d719158c1fe3543", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-6-al-6--r2", "fingerprint": "7a449a308fa54dad", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zonpi-pzr-par-6-al-6--r2", "fingerprint": "7a449a308fa54dad", "read": 3, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zonpi-pzr-par-6-al-7--r1", "fingerprint": "580d0b707283d22c", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zonpi-pzr-par-6-al-8--r1", "fingerprint": "ce5e7ffbd7c3b889", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zonpi-pzr-par-67-al-1--r1", "fingerprint": "01fc168e6a8ee408", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-1--r1", "fingerprint": "01fc168e6a8ee408", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-3--r1", "fingerprint": "6f5bd59e64ab9902", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-3--r1", "fingerprint": "6f5bd59e64ab9902", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-3--r2", "fingerprint": "1f12622d1802a6a2", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-3--r2", "fingerprint": "1f12622d1802a6a2", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-4--r2", "fingerprint": "c90294359ec0e02b", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-4--r2", "fingerprint": "c90294359ec0e02b", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-4--r3", "fingerprint": "2fd5469dec8f25d5", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-4--r3", "fingerprint": "2fd5469dec8f25d5", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-4--r4", "fingerprint": "f10d96fb0b570308", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-4--r4", "fingerprint": "f10d96fb0b570308", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-7--r1", "fingerprint": "acb7e704091fe76a", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-7--r1", "fingerprint": "acb7e704091fe76a", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-7--r2", "fingerprint": "4f5f5f7de9b498e6", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-7--r2", "fingerprint": "4f5f5f7de9b498e6", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-7--r3", "fingerprint": "c9728656025e0324", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-7--r3", "fingerprint": "c9728656025e0324", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-67-al-8--r1", "fingerprint": "d8314edab04108b2", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-23"}
-{"id": "zonpi-pzr-par-67-al-8--r1", "fingerprint": "d8314edab04108b2", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-23"}
-{"id": "zonpi-pzr-par-67-al-8--r2", "fingerprint": "4716c852a238f6c8", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-23"}
-{"id": "zonpi-pzr-par-67-al-8--r2", "fingerprint": "4716c852a238f6c8", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-06-23"}
-{"id": "zonpi-pzr-par-8--r2", "fingerprint": "ea95bb378a76b007", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
-{"id": "zonpi-pzr-par-8--r2", "fingerprint": "ea95bb378a76b007", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2018-04-23"}
+{"id": "zonpi-pzr-par-67-al-1--r1", "fingerprint": "01fc168e6a8ee408", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-1--r1", "fingerprint": "01fc168e6a8ee408", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-3--r1", "fingerprint": "6f5bd59e64ab9902", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-3--r1", "fingerprint": "6f5bd59e64ab9902", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-3--r2", "fingerprint": "1f12622d1802a6a2", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-3--r2", "fingerprint": "1f12622d1802a6a2", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-4--r2", "fingerprint": "c90294359ec0e02b", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-4--r2", "fingerprint": "c90294359ec0e02b", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-4--r3", "fingerprint": "2fd5469dec8f25d5", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-4--r3", "fingerprint": "2fd5469dec8f25d5", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-4--r4", "fingerprint": "f10d96fb0b570308", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-4--r4", "fingerprint": "f10d96fb0b570308", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-7--r1", "fingerprint": "acb7e704091fe76a", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-7--r1", "fingerprint": "acb7e704091fe76a", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-7--r2", "fingerprint": "4f5f5f7de9b498e6", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-7--r2", "fingerprint": "4f5f5f7de9b498e6", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-7--r3", "fingerprint": "c9728656025e0324", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-7--r3", "fingerprint": "c9728656025e0324", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-8--r1", "fingerprint": "d8314edab04108b2", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-8--r1", "fingerprint": "d8314edab04108b2", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-8--r2", "fingerprint": "4716c852a238f6c8", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-67-al-8--r2", "fingerprint": "4716c852a238f6c8", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-8--r2", "fingerprint": "ea95bb378a76b007", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zonpi-pzr-par-8--r2", "fingerprint": "ea95bb378a76b007", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

@@ -3,5 +3,5 @@
 {"id": "zls-chl-159-al-3--r1", "fingerprint": "c8e222d5102c1ec6", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zls-chl-161--r1", "fingerprint": "724542aeef032bbc", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zls-chl-162--r2", "fingerprint": "fafc05360e0c2e91", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zls-pr-par-1-al-1--r1", "fingerprint": "b452cc0e5413b745", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "1994-05-22"}
-{"id": "zls-pr-par-1-al-1--r1", "fingerprint": "b452cc0e5413b745", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "1994-05-22"}
+{"id": "zls-pr-par-1-al-1--r1", "fingerprint": "b452cc0e5413b745", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zls-pr-par-1-al-1--r1", "fingerprint": "b452cc0e5413b745", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

@@ -1,2 +1,2 @@
-{"id": "zz2001-pzr-par-5--r2", "fingerprint": "d3b206c2164a3d20", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2001-11-28"}
-{"id": "zz2001-pzr-par-5--r2", "fingerprint": "d3b206c2164a3d20", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2001-11-28"}
+{"id": "zz2001-pzr-par-5--r2", "fingerprint": "d3b206c2164a3d20", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zz2001-pzr-par-5--r2", "fingerprint": "d3b206c2164a3d20", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

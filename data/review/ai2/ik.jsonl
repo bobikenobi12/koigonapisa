@@ -16,8 +16,8 @@
 {"id": "ik-chl-51-al-2-t-7--r1", "fingerprint": "f0222d8848040334", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "ik-chl-61-al-10--r3", "fingerprint": "e96c30fb3380c198", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "ik-chl-76-al-10--r3", "fingerprint": "15d9fa7b69ccad34", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "ik-pzr-par-10-al-3--r2", "fingerprint": "3e2e0e6b424e0042", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2016-11-06"}
-{"id": "ik-pzr-par-10-al-3--r2", "fingerprint": "3e2e0e6b424e0042", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2016-11-06"}
+{"id": "ik-pzr-par-10-al-3--r2", "fingerprint": "3e2e0e6b424e0042", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2016-12-31"}
+{"id": "ik-pzr-par-10-al-3--r2", "fingerprint": "3e2e0e6b424e0042", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2016-12-31"}
 {"id": "ik-pzr-par-17-al-1--r1", "fingerprint": "b6e791f4725e3760", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "ik-pzr-par-17-al-2--r1", "fingerprint": "49cc1471b330fc80", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2015-10-25"}
-{"id": "ik-pzr-par-17-al-2--r1", "fingerprint": "49cc1471b330fc80", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2015-10-25"}
+{"id": "ik-pzr-par-17-al-2--r1", "fingerprint": "49cc1471b330fc80", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "ik-pzr-par-17-al-2--r1", "fingerprint": "49cc1471b330fc80", "read": 3, "verdict": "holds", "date": "2026-12-29"}

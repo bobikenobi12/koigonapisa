@@ -261,13 +261,16 @@ class Review(_Model):
     „Потвърдено от юрист“. ``reads``: how many independent AI reads there are, when more than
     one (``data/review/ai2``); ``agree``: whether they all gave this verdict. Three reads that
     do not agree: the third settled it. ``spent``: the reference is broken, but the citing
-    paragraph limits itself to a period that ran out ``until``."""
+    paragraph only dates an entry into force, or limits itself to a period that ran out
+    ``until``. ``lapsed`` (with ``holds``): the paragraph sets a duty whose term has passed;
+    whether it was carried out is not known, so the finding stays, as a signal."""
 
     by: Literal["ai"]
     date: Date
     verdict: Literal["holds", "false", "spent"]
     reason: str | None = None
     until: Date | None = None
+    lapsed: Literal[True] | None = None
     reads: int | None = Field(default=None, ge=2, le=3)
     agree: bool | None = None
 

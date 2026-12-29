@@ -54,6 +54,8 @@ def schema_errors(v: Any) -> list[str]:
     second = "read" in v
     spent = second and v.get("verdict") == "spent"
     fields = (FIELDS2 | {"until"} if spent else FIELDS2) if second else FIELDS
+    if second and v.get("verdict") == "holds" and v.get("lapsed") is True:
+        fields = fields | {"lapsed"}  # a duty whose term has passed (docs/REVIEW-AI.md §4)
     verdicts = VERDICTS2 if second else VERDICTS
     if set(v) != fields:
         missing, extra = fields - set(v), set(v) - fields

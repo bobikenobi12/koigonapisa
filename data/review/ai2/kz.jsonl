@@ -8,5 +8,5 @@
 {"id": "kz-chl-622-al-2--r24", "fingerprint": "dce32ad122d55205", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "kz-chl-622-al-2--r25", "fingerprint": "e0455ce86dd582a7", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "kz-dr-par-1-t-35--r1", "fingerprint": "67306a165ea15a10", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "kz-pzr-par-16--r1", "fingerprint": "c1ed80b598eddaae", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2017-01-01"}
-{"id": "kz-pzr-par-16--r1", "fingerprint": "c1ed80b598eddaae", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2017-01-01"}
+{"id": "kz-pzr-par-16--r1", "fingerprint": "c1ed80b598eddaae", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "kz-pzr-par-16--r1", "fingerprint": "c1ed80b598eddaae", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

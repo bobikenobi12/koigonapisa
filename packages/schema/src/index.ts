@@ -188,6 +188,8 @@ export const Review = z
     reason: z.string().optional(),
     /** "spent": the citing paragraph limits itself to a period that ended on this day. */
     until: DateStr.optional(),
+    /** With "holds": the citing paragraph sets a duty whose term has passed; whether it was done is not known. Never above "signal". */
+    lapsed: z.literal(true).optional(),
     /** How many independent AI reads there are, when more than one; "agree": all gave this verdict. */
     reads: z.number().int().min(2).max(3).optional(),
     agree: z.boolean().optional(),

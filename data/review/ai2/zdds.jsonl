@@ -7,8 +7,8 @@
 {"id": "zdds-chl-21-al-5-t-2-b-n--r10", "fingerprint": "2102e05d58df423c", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zdds-chl-21-al-5-t-2-b-n--r8", "fingerprint": "f91bdaa0b4818a4f", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zdds-chl-21-al-5-t-2-b-n--r9", "fingerprint": "c6d7bf5d1efc5f2f", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zdds-pzr-par-15b--r3", "fingerprint": "21c7e80eb60c805d", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2013-04-30"}
-{"id": "zdds-pzr-par-15b--r3", "fingerprint": "21c7e80eb60c805d", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2013-04-30"}
-{"id": "zdds-pzr-par-15b--r5", "fingerprint": "5527a39de2ac6f98", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2013-04-30"}
-{"id": "zdds-pzr-par-15b--r5", "fingerprint": "5527a39de2ac6f98", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2013-04-30"}
+{"id": "zdds-pzr-par-15b--r3", "fingerprint": "21c7e80eb60c805d", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zdds-pzr-par-15b--r3", "fingerprint": "21c7e80eb60c805d", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zdds-pzr-par-15b--r5", "fingerprint": "5527a39de2ac6f98", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zdds-pzr-par-15b--r5", "fingerprint": "5527a39de2ac6f98", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zdds-pzr-par-15e--r1", "fingerprint": "b555bfc8e4af66cb", "read": 2, "verdict": "false", "date": "2026-12-29"}
