@@ -66,7 +66,6 @@ export async function provisionMetadata(locale: string, slug: string, path: stri
     description: text ? (text.length > 180 ? `${text.slice(0, 177).trimEnd()}…` : text) : t("provision", { label: unit.label, title: actTitle(act, lang) }),
     path: `/akt/${slug}/${unitSlug}`,
     type: "article",
-    alternates: { "text/markdown": localePath(lang, `/akt/${slug}/${unitSlug}.md`) },
     image: cardImage(`/akt/${slug}`),
     imageAlt: `${SITE_NAME} · ${act.summary.short}`,
   });
@@ -350,13 +349,6 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
               </Section>
             </>
           )}
-
-          <Section id="formati" title={t("formats")}>
-            <Meta className="mt-4">
-              <TextLink href={localePath(lang, `${page}.md${dayQuery}`)}>Markdown</TextLink>
-              <TextLink href={`/api/v1/acts/${slug}.json`}>{t("json")}</TextLink>
-            </Meta>
-          </Section>
 
           {checked.length ? (
             <div className="mt-6">

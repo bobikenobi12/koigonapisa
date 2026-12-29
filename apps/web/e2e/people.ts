@@ -31,7 +31,7 @@ function put(key: string, data: unknown) {
 const cookie = (context: BrowserContext, name: string, value: string) => context.addCookies([{ name, value, url: BASE_URL, httpOnly: true }]);
 
 /** Signs in a lawyer (or, with `lawyer: false`, a reader) by ten hex digits of an id. */
-export async function signIn(context: BrowserContext, id: string, opts: { lawyer?: boolean; name?: string } = {}): Promise<void> {
+export async function signIn(context: BrowserContext, id: string, opts: { lawyer?: boolean; name?: string; access?: boolean } = {}): Promise<void> {
   const lawyer = opts.lawyer !== false;
   put(`accounts/U-${id}.json`, {
     v: 1,
@@ -39,9 +39,19 @@ export async function signIn(context: BrowserContext, id: string, opts: { lawyer
     created: "2026-12-24",
     passkeys: [],
     ...(opts.name ? { name: opts.name } : {}),
+    ...(opts.access ? { access: { on: true, plan: "invite", granted_at: "2026-12-29T00:00:00.000Z", source: "e2e" } } : {}),
     ...(lawyer ? { lawyer: { id: `L-${id}`, route: "advocate", holder: `H-${id}abcdef`, since: "2026-12-24" } } : {}),
   });
   await cookie(context, "kn_session", sealed({ a: `U-${id}`, ...(lawyer ? { l: `L-${id}`, r: "advocate" } : {}), g: 0 }, "account-v1"));
+}
+
+/** A passkey of the browser itself, which answers at once. */
+export async function passkeys(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
 }
 
 /** A КЕП accepted a moment ago, whose sign-in is not finished (lib/kep-grant.ts). */

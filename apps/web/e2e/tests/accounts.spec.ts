@@ -6,6 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { LOCAL } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
+import { passkeys } from "../people.ts";
 import bg from "../../messages/bg.json" with { type: "json" };
 
 /**
@@ -13,14 +14,6 @@ import bg from "../../messages/bg.json" with { type: "json" };
  * on the runner's own site (ACCOUNTS_DIR is a folder there).
  */
 test.skip(!LOCAL, "writes: only on the runner's own site");
-
-async function passkeys(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
-  });
-}
 
 const button = (page: Page, testid: string, label: string) => {
   const d = hooks.dialog(page);

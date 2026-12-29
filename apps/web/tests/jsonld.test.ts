@@ -108,12 +108,11 @@ const schemas = {
   },
   dataset: {
     type: "object",
-    required: ["@context", "@type", "name", "description", "url", "license", "creator", "distribution"],
+    required: ["@context", "@type", "name", "description", "url", "creator", "distribution"],
     properties: {
       "@type": { const: "Dataset" },
       // Google: description between 50 and 5000 characters
       description: { type: "string", minLength: 50, maxLength: 5000 },
-      license: { const: "https://creativecommons.org/publicdomain/zero/1.0/" },
       creator: person,
       publisher: personRef,
       contributor: partner,
@@ -123,7 +122,6 @@ const schemas = {
         items: { type: "object", required: ["@type", "encodingFormat", "contentUrl"], properties: { "@type": { const: "DataDownload" }, contentUrl: site } },
         allOf: [
           { contains: { properties: { encodingFormat: { const: "application/json" } } } },
-          { contains: { properties: { encodingFormat: { const: "text/markdown" } } } },
           { contains: { properties: { encodingFormat: { const: "application/vnd.oai.openapi+json" } } } },
         ],
       },
@@ -172,7 +170,7 @@ describe("JSON-LD (lib/jsonld.ts, docs/SEO.md)", () => {
     expect(items[0]!.item).toBe(SITE_URL);
   });
 
-  it("/danni: a CC0 Dataset with JSON, Markdown and API distributions", () => {
+  it("/danni: a Dataset with its schema and its API, and no download of the data", () => {
     expect(valid("dataset", datasetLd(index))).toEqual([]);
   });
 });

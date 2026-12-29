@@ -34,6 +34,10 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
+      packages: write
+      id-token: write
     timeout-minutes: 40
     env:
       # the day the card form opens on production; `off` once it is taken down (docs/runbook-launch.md)
@@ -43,11 +47,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref || github.sha }}
       - name: The commit being deployed
         id: rev
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: The certified export (a release asset named by data/export.json)
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: docker/setup-buildx-action@v3
         with:

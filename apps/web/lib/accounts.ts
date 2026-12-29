@@ -4,8 +4,10 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import type { Device } from "./devices";
+import type { AccessRecord } from "./entitlement";
 import type { Route } from "./lawyer";
-import { SITE_URL } from "./format";
+import { accountKey, isAccountId, relyingParty } from "./account-id";
 import { dropGrant } from "./kep-grant";
 import { REGISTRY } from "./lawyer-data";
 import { NonceLedger } from "./lawyer-kep";
@@ -60,6 +62,9 @@ export interface Account {
   name?: string;
   /** Session generation: bumped when a passkey is removed or the lawyer link changes; older sessions lose their powers. */
   gen?: number;
+  /** What the owner gave this account (entitlement.ts), and the applications linked to it (devices.ts). */
+  access?: AccessRecord;
+  devices?: Device[];
 }
 
 export interface AccountSession {
@@ -74,15 +79,9 @@ export interface AccountSession {
 
 const today = () => new Date().toISOString().slice(0, 10);
 export const newAccountId = () => `U-${randomBytes(5).toString("hex")}`;
-const isAccountId = (s: unknown): s is string => typeof s === "string" && /^U-[0-9a-f]{10}$/.test(s);
-const accountKey = (id: string) => `accounts/${id}.json`;
 const holderKey = (h: string) => `holders/${h}.json`;
 
-/** The origin and RP ID passkeys are bound to (WEBAUTHN_ORIGIN, WEBAUTHN_RP_ID; else the site's). */
-export function relyingParty(env: NodeJS.ProcessEnv = process.env): { origin: string; rpId: string } {
-  const origin = new URL(env.WEBAUTHN_ORIGIN || SITE_URL).origin;
-  return { origin, rpId: env.WEBAUTHN_RP_ID || new URL(origin).hostname };
-}
+export { relyingParty };
 
 const cookieOptions = (maxAgeMs: number) => ({
   httpOnly: true,
@@ -349,6 +348,13 @@ export async function deleteAccount(): Promise<boolean> {
   }
   await endSession();
   return true;
+}
+
+/** The signed-in account, when its session is still of the current generation: for what an old session may not do. */
+export async function presentAccount(): Promise<Account | undefined> {
+  const session = await accountSession();
+  const a = session?.a ? await currentAccount() : undefined;
+  return a && current(session!, a) ? a : undefined;
 }
 
 /** Sets (or, with undefined, removes) the name shown instead of the pseudonym. False: there is no account to change. */

@@ -14,10 +14,16 @@ permissions:
 jobs:
   memory:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: The certified export (a release asset named by data/export.json)
+        with:
+          persist-credentials: false
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4

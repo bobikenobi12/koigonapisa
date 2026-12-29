@@ -21,7 +21,7 @@ const [shard, shards] = option("--shard", "1/1").split("/").map(Number);
 const atOnce = Number(option("--at-once", 8));
 
 /** Addresses that were linked or public but never in the sitemap (lib/redirects.ts, docs/DATA-CONTRACT.md). */
-const LINKED = ["/pregled", "/pregled?target=zdvp/chl-189", "/popravki", "/prinos", "/vklyuchete-se", "/za-ai", "/profil", "/vhod", "/labirint", "/labirint?from=zzd", "/akt/zdvp/tekst", "/akt/zdvp/tekst?den=2015-01-01", "/akt/zdvp?den=2015-01-01", "/akt/zdvp.md", "/akt/zdvp/chl-189z.md", "/tarsene", "/feed.xml", "/feed-en.xml", "/llms.txt", "/llms-full.txt", "/join.txt", "/robots.txt", "/sitemap.xml", "/api/openapi.json", "/api/v1/index.json", "/.well-known/security.txt", "/en", "/en/akt/zdvp", "/opengraph-image", "/podkrepa"];
+const LINKED = ["/pregled", "/pregled?target=zdvp/chl-189", "/popravki", "/prinos", "/vklyuchete-se", "/za-ai", "/profil", "/vhod", "/labirint", "/labirint?from=zzd", "/akt/zdvp/tekst", "/akt/zdvp/tekst?den=2015-01-01", "/akt/zdvp?den=2015-01-01", "/tarsene", "/feed.xml", "/feed-en.xml", "/llms.txt", "/join.txt", "/robots.txt", "/sitemap.xml", "/api/openapi.json", "/.well-known/security.txt", "/en", "/en/akt/zdvp", "/opengraph-image", "/podkrepa"];
 
 const UA = { "User-Agent": "koigonapisa-old-urls" };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,10 +30,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ask(url) {
   let last;
   for (let i = 0; i < 4; i++) {
-    if (i) await wait(1000 * 3 ** i);
+    // past the budget of the pages (lib/page-budget.ts) the site says how long to wait
+    if (i) await wait(Math.max(1000 * 3 ** i, last.after ?? 0));
     try {
       const res = await fetch(url, { redirect: "manual", headers: UA, signal: AbortSignal.timeout(60_000) });
-      last = { status: res.status, to: res.headers.get("location") };
+      last = { status: res.status, to: res.headers.get("location"), after: Math.min(120, Number(res.headers.get("retry-after")) || 0) * 1000 };
       if (res.status !== 429 && res.status < 500) {
         // read to the end, so that a page that breaks halfway is not called whole
         await res.arrayBuffer();

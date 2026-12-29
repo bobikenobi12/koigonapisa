@@ -37,7 +37,7 @@ describe("markdown twins", () => {
   it("llms.txt flags demo data and lists every act", () => {
     const txt = llmsTxt(ds.index, ds.acts);
     expect(txt).toMatch(/synthetic demo data/);
-    for (const a of ds.acts) expect(txt).toContain(`/akt/${a.summary.slug}.md`);
+    for (const a of ds.acts) expect(txt).toContain(`/akt/${a.summary.slug})`);
     expect(llmsTxt(ds.index, ds.acts, { full: true })).toContain("kdp-chl-14--r1");
   });
 });

@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { MetadataRoute } from "next";
+import { ROBOTS_ONLY, TRAINING_CRAWLERS } from "@/lib/crawlers";
 import { SITE_URL } from "@/lib/format";
 
-/** Every crawler is welcome, AI crawlers included: the data is CC0 and statute text is public domain. */
-const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "anthropic-ai", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot", "Meta-ExternalAgent", "Amazonbot", "cohere-ai", "Bytespider", "DuckAssistBot", "MistralAI-User"];
-
+/** Search engines are welcome; crawlers that collect pages for training are not (lib/crawlers.ts). */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/" }, ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: "/" }))],
+    rules: [
+      { userAgent: "*", allow: "/" },
+      { userAgent: [...TRAINING_CRAWLERS, ...ROBOTS_ONLY], disallow: "/" },
+    ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };

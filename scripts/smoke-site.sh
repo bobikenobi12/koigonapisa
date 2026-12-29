@@ -27,7 +27,7 @@ if [ -n "${SMOKE_REV:-}" ]; then
   done
 fi
 fail=0
-for p in / /akt/zdvp /akt/zdvp/chl-189z /api/v1/index.json /opengraph-image /za-proekta /join.txt /za-yuristi /aktove /api/v1/acts /llms.txt; do
+for p in / /akt/zdvp /akt/zdvp/chl-189z /opengraph-image /za-proekta /join.txt /za-yuristi /aktove /api/v1/acts /llms.txt; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$base$p"); echo "$code $p"
   [ "$code" = 200 ] || fail=1
 done
@@ -42,7 +42,7 @@ if [ -n "$mode" ]; then
     echo "$robots" | grep -qx 'Disallow: /' || { echo "robots.txt does not disallow /"; fail=1; }
     echo "$page" | grep -qi noindex || { echo "pages are not marked noindex"; fail=1; }
   else
-    echo "$robots" | grep -qx 'Disallow: /' && { echo "robots.txt disallows / on an indexed site"; fail=1; }
+    echo "$robots" | tr -d '\r' | awk 'tolower($0) == "user-agent: *" { getline; print }' | grep -qx 'Disallow: /' && { echo "robots.txt disallows / on an indexed site"; fail=1; }
     echo "$page" | grep -qi noindex && { echo "an indexed site sends noindex"; fail=1; }
   fi
 fi

@@ -14,5 +14,5 @@ export function generateStaticParams() {
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const act = file.endsWith(".json") ? getAct(file.slice(0, -5)) : undefined;
-  return act ? Response.json(act) : Response.json({ error: "Unknown act. See /api/v1/index.json." }, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
+  return act ? Response.json(act) : Response.json({ error: "Unknown act. See /api/v1/acts." }, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
 }
