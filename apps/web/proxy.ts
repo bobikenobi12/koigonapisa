@@ -44,8 +44,11 @@ export default async function proxy(request: NextRequest) {
 
 /** A prebuilt file of the API: within its budget it goes on as it is. HEAD and a preflight give away nothing and are free. */
 async function apiFile(request: NextRequest): Promise<NextResponse> {
+  // A preflight (a page of another origin asks whether it may send a key): Next answers 405 for a prebuilt
+  // file. What is allowed is in the headers of next.config.ts.
+  if (request.method === "OPTIONS") return new NextResponse(null, { status: 204 });
   const limit = fileBudget(request.nextUrl.pathname);
-  if (!limit || request.method === "HEAD" || request.method === "OPTIONS") return NextResponse.next();
+  if (!limit || request.method === "HEAD") return NextResponse.next();
   const { headers, refusal } = await spend(limit, request);
   if (refusal) return new NextResponse(refusal.body, refusal);
   return NextResponse.next({ headers: { ...headers, "Cache-Control": FILE_CACHE } });
