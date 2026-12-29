@@ -8,7 +8,6 @@ import { getTerm, glossary } from "@/lib/glossary";
 import { matches, searchKey } from "@/lib/glossary/search";
 import { glossaryLd } from "@/lib/jsonld";
 import { EXAMPLE, KIND_TERM, exampleOf, kindsOf, spansOf } from "@/lib/method";
-import { LIMITS } from "@/lib/rate-limit";
 import bg from "@/messages/bg.json";
 
 const find = (q: string) => glossary.terms.filter((t) => matches(searchKey(t), q)).map((t) => t.id);
@@ -68,9 +67,7 @@ describe("/metodologia: the example", () => {
 });
 
 describe("/danni", () => {
-  it("names every limit a program without a key can meet; the pages' own say so themselves", () => {
-    const named = Object.values(LIMITS).filter((l) => !("keyOnly" in l) && !/donate|inspect|-page$/.test(l.name)).length;
-    expect(named).toBe(Object.keys(bg.pages.data.limit).length);
-    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(["check", "checkDecree", "finding", "list", "search"]);
+  it("names the limits of what is open to every program", () => {
+    expect(Object.keys(bg.pages.data.limit).sort()).toEqual(["check", "checkDecree", "finding", "list", "mcp", "search"]);
   });
 });

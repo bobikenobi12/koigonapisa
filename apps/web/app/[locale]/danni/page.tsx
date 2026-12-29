@@ -29,7 +29,7 @@ export function generateMetadata(): Metadata {
 }
 
 /** The limits a reader of the data can meet; the forms' own are not theirs to know. */
-const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "finding"] as const;
+const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "finding", "mcp"] as const;
 
 export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -122,7 +122,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
         <Columns split="half">
           <div>
             <h3 className="mb-2 text-item">{ta("mcpClaude")}</h3>
-            <Copyable label={ta("mcpClaude")} copy={t("copyCommand")}>{`claude mcp add --transport http koigonapisa ${SITE_URL}/mcp \\\n  --header "X-Api-Key: ${ta("yourKey")}"`}</Copyable>
+            <Copyable label={ta("mcpClaude")} copy={t("copyCommand")}>{`claude mcp add --transport http koigonapisa ${SITE_URL}/mcp`}</Copyable>
           </div>
           <div>
             <h3 className="mb-2 text-item">{ta("mcpConfig")}</h3>

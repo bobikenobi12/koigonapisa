@@ -12,7 +12,7 @@ export const BASE_URL = (process.env.E2E_BASE_URL || "http://localhost:3020").re
 export const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(BASE_URL);
 
 /**
- * What needs a key (whole files, /mcp) is read with one: made by scripts/serve.sh on the runner, or
+ * The data in bulk (lib/bulk-access.ts) is read with one: made by scripts/serve.sh on the runner, or
  * E2E_API_KEY for a deployed site.
  */
 const made = path.join(path.dirname(fileURLToPath(import.meta.url)), ".out/api-key");

@@ -12,10 +12,11 @@ import { LIMITS, type Limit } from "./rate-limit";
 const OWN = new Set(["acts", "findings", "search", "check", "check-decree", "digest"]);
 
 /**
- * The Markdown of an act's texts (`/akt/zpp.md`, `/akt/zpp/chl-5.md`, also by the internal address
- * /md/… they are rewritten to) and every problem in one file. A problem's own Markdown stays open.
+ * The data in bulk: a whole act, the index or the graph as JSON, the Markdown of an act's texts
+ * (`/akt/zpp.md`, `/akt/zpp/chl-5.md`, also by the internal address /md/… they are rewritten to) and every
+ * problem in one file. Who may read it: lib/bulk-access.ts. A problem's own JSON and Markdown stay open.
  */
-export function bulkMarkdown(pathname: string): boolean {
+export function bulk(pathname: string): boolean {
   let path = pathname;
   try {
     path = decodeURIComponent(pathname);
@@ -23,7 +24,7 @@ export function bulkMarkdown(pathname: string): boolean {
     // no file of ours has such an address
   }
   path = path.toLowerCase().replace(/\/+$/, "");
-  return path === "/llms-full.txt" || /^(?:\/(?:bg|en))?\/akt\/.+\.md$/.test(path) || /^\/md\/[^/]+\/akt(\/|$)/.test(path);
+  return /^\/api\/v1\/(?:index\.json|graph\.json|acts\/.+)$/.test(path) || path === "/llms-full.txt" || /^(?:\/(?:bg|en))?\/akt\/.+\.md$/.test(path) || /^\/md\/[^/]+\/akt(?:\/|$)/.test(path);
 }
 
 export function fileBudget(pathname: string): Limit | undefined {

@@ -29,7 +29,7 @@ export STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-pk_test_e2e}
 case "$STRIPE_SECRET_KEY" in sk_test_* | rk_test_*) ;; *) echo "not a test key: refusing to start" >&2; exit 1 ;; esac
 # every test comes from one address
 export RATE_LIMIT_FINDING=6000 RATE_LIMIT_LIST=6000
-# for what needs a key (e2e/env.ts withKey)
+# for the data in bulk (e2e/env.ts withKey)
 node "$repo/scripts/api-key.mjs" mint --label e2e --per-minute 6000 > "$out/api-key"
 cd "$repo/apps/web"
 NODE_OPTIONS="${NODE_OPTIONS:-} --import $repo/apps/web/e2e/scripts/silent-register.mjs" nohup pnpm start > "$out/server.log" 2>&1 &

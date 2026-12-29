@@ -9,8 +9,8 @@ Bulgarian acts rebuilt point in time from the official Държавен вест
 cross-references between their provisions, and the references that lead nowhere, checked
 by the Lean 4 kernel.
 
-Data published up to 28.12.2026 was released under CC0-1.0. New exports are no longer published for
-download; for access, write to inquiry@koigonapisa.bg.
+Data published up to 28.12.2026 is CC0-1.0. New exports are not published for download: write to
+inquiry@koigonapisa.bg.
 
 ## Files of an export
 

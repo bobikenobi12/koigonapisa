@@ -205,8 +205,8 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   out.push("## Tiers", "");
   for (const t of TIERS) out.push(`- ${TIER_LABEL[t].en} / ${TIER_LABEL[t].bg}: ${TIER_DEFINITION[t].en}`);
   out.push("", "## Machine interfaces", "");
-  out.push(`- [MCP server (Streamable HTTP, needs a key)](${SITE_URL}/mcp): tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding`);
-  out.push(`- [OpenAPI 3.1](${SITE_URL}/api/openapi.json). Checks, search and lists need no key; whole files and the MCP server do: inquiry@koigonapisa.bg`);
+  out.push(`- [MCP server (Streamable HTTP)](${SITE_URL}/mcp): tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding`);
+  out.push(`- [OpenAPI 3.1](${SITE_URL}/api/openapi.json)`);
   out.push(`- [Acts, filtered](${SITE_URL}/api/v1/acts?vid=kurirani&problemi=veroyatno): the filters of /aktove (vid, problemi, defekt, komisia, tip, izvor, ot, do), several values comma-separated`);
   out.push(`- [Findings, filtered](${SITE_URL}/api/v1/findings?problemi=veroyatno&defekt=repealed): by act, committee, tier, kind and the year the reference stopped working`);
   out.push(

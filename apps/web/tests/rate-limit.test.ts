@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { bulkMarkdown, fileBudget } from "@/lib/file-budget";
+import { mayReadBulk } from "@/lib/bulk-access";
+import { bulk, fileBudget } from "@/lib/file-budget";
 import { own, pageBudget, tooMany } from "@/lib/page-budget";
 import { TRAINING_CRAWLERS, trainingCrawler } from "@/lib/crawlers";
 import { verifiedSearchBot, type Dns } from "@/lib/search-bots";
@@ -56,10 +57,9 @@ describe("Retry-After is the truth", () => {
 
 describe("budgets", () => {
   it("a server may set its own; what does not read as a budget is ignored", () => {
-    expect(inForce(LIMITS.actPage, {})).toEqual({ name: "act-page", perMinute: 60, perDay: 500 });
-    expect(inForce(LIMITS.actPage, { RATE_LIMIT_ACT_PAGE: "20/500" })).toEqual({ name: "act-page", perMinute: 20, perDay: 500 });
-    // a budget of the server's own never opens what needs a key
-    expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: "600" })).toEqual({ name: "act-file", perMinute: 600, keyOnly: true });
+    expect(inForce(LIMITS.actFile, {})).toEqual({ name: "act-file", perMinute: 10, perDay: 200 });
+    expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: "20/500" })).toEqual({ name: "act-file", perMinute: 20, perDay: 500 });
+    expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: "600" })).toEqual({ name: "act-file", perMinute: 600 });
     for (const bad of ["", "0", "-1", "many", "0/5", "10/", "1e9"]) expect(inForce(LIMITS.actFile, { RATE_LIMIT_ACT_FILE: bad }), bad).toBe(LIMITS.actFile);
   });
 
@@ -120,18 +120,15 @@ describe("limited", () => {
   });
 });
 
-describe("what needs a key, and the budget of the pages", () => {
-  it("a whole file is refused without a key", async () => {
-    for (const l of [LIMITS.index, LIMITS.actFile, LIMITS.graph, LIMITS.markdown, LIMITS.mcp]) {
-      const res = await limited(l, () => Response.json({}), limiters())(new Request("https://x/api"));
-      expect(res.status, l.name).toBe(401);
-      expect(((await res.json()) as { error: string }).error, l.name).toContain("needs an API key");
-    }
+describe("the data in bulk, and the budget of the pages", () => {
+  it("the whole files and the Markdown of an act's texts, however written; a problem's own stay open", () => {
+    for (const p of ["/api/v1/index.json", "/api/v1/graph.json", "/api/v1/acts/zpp.json", "/api/v1/%61cts/zpp%2Ejson", "/akt/zpp.md", "/akt/zpp/chl-5/al-1.md", "/en/akt/zpp.md", "/akt/zpp%2Emd", "/AKT/zpp.MD", "/md/bg/akt/zpp", "/llms-full.txt"]) expect(bulk(p), p).toBe(true);
+    for (const p of ["/api/v1/acts", "/api/v1/check", "/api/v1/findings/x.json", "/nahodka/x--r1.md", "/md/bg/nahodka/x--r1", "/akt/zpp", "/llms.txt", "/%E0%A4%A"]) expect(bulk(p), p).toBe(false);
   });
 
-  it("the Markdown of an act's texts, however written; a problem's stays open", () => {
-    for (const p of ["/akt/zpp.md", "/akt/zpp/chl-5/al-1.md", "/en/akt/zpp.md", "/akt/zpp%2Emd", "/AKT/zpp.MD", "/md/bg/akt/zpp", "/llms-full.txt"]) expect(bulkMarkdown(p), p).toBe(true);
-    for (const p of ["/nahodka/x--r1.md", "/md/bg/nahodka/x--r1", "/akt/zpp", "/llms.txt", "/%E0%A4%A"]) expect(bulkMarkdown(p), p).toBe(false);
+  it("is for nobody without a key", async () => {
+    expect(await mayReadBulk(new Request("https://x/"))).toBe(false);
+    expect(await mayReadBulk(new Request("https://x/", { headers: { "x-api-key": "made up" } }))).toBe(false);
   });
 
   it("an act's text and a provision have their own budgets, the rest of the site none", () => {

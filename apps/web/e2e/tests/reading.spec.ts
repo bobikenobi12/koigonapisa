@@ -82,15 +82,12 @@ test("reading/data-examples: the addresses in the examples answer", async ({ pag
   }
 });
 
-test("reading/data-keys: whole files need a key; single checks need none, the Word add-in's included", async ({ request }) => {
+test("reading/data-closed: the data in bulk is not there for just anyone; single checks are, for the Word add-in too", async ({ request }) => {
   for (const p of ["/api/v1/index.json", "/api/v1/graph.json", "/api/v1/acts/zzd.json", "/llms-full.txt", "/akt/zzd.md", "/md/bg/akt/zzd"]) {
-    const without = await request.get(p);
-    expect(without.status(), p).toBe(401);
-    expect(((await without.json()) as { error: string }).error, p).toContain("inquiry@koigonapisa.bg");
-    expect((await request.get(p, { headers: { "X-Api-Key": "kn_none" } })).status(), p).toBe(401);
+    expect((await request.get(p)).status(), p).toBe(404);
+    expect((await request.get(p, { headers: { "X-Api-Key": "kn_none" } })).status(), p).toBe(404);
     expect((await request.get(p, { headers: withKey() })).status(), p).toBe(200);
   }
-  expect((await request.post("/mcp", { data: {} })).status()).toBe(401);
   const headers = { Origin: "https://kgnaddinjmmj.z1.web.core.windows.net" };
   const check = await request.get(`/api/v1/check?${new URLSearchParams({ q: "чл. 45 от ЗЗД" })}`, { headers });
   const decree = await request.post("/api/v1/check-decree", { headers, data: { text: "чл. 45 от ЗЗД" } });
@@ -126,7 +123,7 @@ test("reading/data-key-browser: a page of another origin may send a key; asking 
     for (const h of ["authorization", "x-api-key", "content-type"]) expect(allowed, p).toContain(h);
   }
   // a refusal can be read there too: without the header the browser would hide why
-  for (const p of ["/api/v1/check?q=x", "/api/v1/index.json"]) {
+  for (const p of ["/api/v1/check?q=x"]) {
     const res = await request.get(p, { headers: { ...headers, Authorization: "Bearer kn_none" } });
     expect(res.status(), p).toBe(401);
     expect(res.headers()["access-control-allow-origin"], p).toBe("*");

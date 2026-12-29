@@ -46,8 +46,8 @@ Method, eval set and raw answers: [`apps/web/bench/`](apps/web/bench/results.md)
 |---|---|
 | **Fined?** (наказателно постановление, фиш) | [`/proveri/np`](https://koigonapisa.bg/proveri/np): paste the decree, and we check every provision it cites on the day of the violation. The text stays in your browser. |
 | **A lawyer, journalist or MP** | Findings with ДВ evidence on [`/za-yuristi`](https://koigonapisa.bg/za-yuristi). A cleanup list per parliamentary committee: `GET /api/v1/digest?committee=<id>`. |
-| **Building legal AI** | Citation checks and search over REST need no key. The MCP server at `https://koigonapisa.bg/mcp` and whole files need one: write to inquiry@koigonapisa.bg. How to: [`docs/USING.md`](docs/USING.md). |
-| **Working with data** | Data published up to 28.12.2026 was released under CC0. New exports are no longer published for download; for access, write to inquiry@koigonapisa.bg. What the data is: [`docs/DATASET.md`](docs/DATASET.md). |
+| **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (no key). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
+| **Working with data** | Data published up to 28.12.2026 is CC0. New exports are not published for download: write to inquiry@koigonapisa.bg. What the data is: [`docs/DATASET.md`](docs/DATASET.md). |
 | **Tracking a bill** | `murtvi blast <bill id> --slug <act>`: which references a draft bill on parliament.bg would break. See [`docs/BLAST-RADIUS.md`](docs/BLAST-RADIUS.md). |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md). Found a wrong finding? [Report it](../../issues/new?template=wrong-finding.yml): every correction is logged publicly at [`/metodologia#popravki`](https://koigonapisa.bg/metodologia#popravki). |
 

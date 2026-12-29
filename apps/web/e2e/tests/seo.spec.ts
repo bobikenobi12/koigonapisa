@@ -108,10 +108,10 @@ for (const id of ["problem"]) {
   });
 }
 
-test("seo/twin-provision: a provision's Markdown twin answers with a key, on a day too", async ({ request, site }) => {
+test("seo/twin-provision: a provision's Markdown twin is closed, and answers who may read it, on a day too", async ({ request, site }) => {
   const p = `/akt/${site.provision.act}/${site.provision.slug}.md`;
   for (const u of [p, `${p}?den=${site.provision.then.day}`]) {
-    expect((await request.get(u)).status(), u).toBe(401);
+    expect((await request.get(u)).status(), u).toBe(404);
     const res = await request.get(u, { headers: withKey() });
     expect(res.status(), u).toBe(200);
     expect(res.headers()["content-type"]).toContain("text/markdown");

@@ -19,7 +19,7 @@ import {
   type Dataset,
 } from "@/lib/mcp-tools";
 
-/** Read-only MCP server over Streamable HTTP at /mcp. It needs an API key (lib/rate-limit.ts). */
+/** Read-only MCP server over Streamable HTTP at /mcp. No auth: the data is CC0. */
 export const dynamic = "force-dynamic";
 
 const dataset = (): Dataset => getDataset();
