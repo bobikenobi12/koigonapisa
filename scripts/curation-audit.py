@@ -98,8 +98,8 @@ def is_provision(top: str) -> bool:
     return top.startswith("chl-") or "/par-" in top
 
 
-#: „й“ is left out of a lettered run as often as not (чл. 9и, чл. 9к)
-SKIPPED_LETTER = "й"
+#: letters ДВ leaves out of a lettered run (чл. 9и, чл. 9к; чл. 260щ, чл. 260ю)
+SKIPPED_LETTERS = "йъь"
 
 
 def gaps(act: dict[str, Any]) -> list[str]:
@@ -124,7 +124,7 @@ def gaps(act: dict[str, Any]) -> list[str]:
         for n in nums:
             suffix = {s for m, s in have if m == n and s}
             out += [f"{lead}{pre}-{n}{suffix_slug(s)}" for s in range(1, max(suffix, default=0))
-                    if s not in suffix and index_letter(s) != SKIPPED_LETTER]
+                    if s not in suffix and index_letter(s) not in SKIPPED_LETTERS]
     return sorted(out)
 
 
