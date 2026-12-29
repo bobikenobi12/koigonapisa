@@ -206,23 +206,22 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   for (const t of TIERS) out.push(`- ${TIER_LABEL[t].en} / ${TIER_LABEL[t].bg}: ${TIER_DEFINITION[t].en}`);
   out.push("", "## Machine interfaces", "");
   out.push(`- [MCP server (Streamable HTTP)](${SITE_URL}/mcp): tools search, get_act, get_provision, resolve_citation, check_decree, validate_citations, list_findings, get_finding`);
-  out.push(`- [JSON index](${SITE_URL}/api/v1/index.json)`, `- [Citation graph](${SITE_URL}/api/v1/graph.json)`, `- [OpenAPI 3.1](${SITE_URL}/api/openapi.json)`);
+  out.push(`- [OpenAPI 3.1](${SITE_URL}/api/openapi.json)`);
   out.push(`- [Acts, filtered](${SITE_URL}/api/v1/acts?vid=kurirani&problemi=veroyatno): the filters of /aktove (vid, problemi, defekt, komisia, tip, izvor, ot, do), several values comma-separated`);
   out.push(`- [Findings, filtered](${SITE_URL}/api/v1/findings?problemi=veroyatno&defekt=repealed): by act, committee, tier, kind and the year the reference stopped working`);
   out.push(
     `- [Search](${SITE_URL}/api/v1/search?q=189з+здвп): the site's one search engine. GET ?q=&limit=&offset= (or &page=), &mode=instant to complete the last word. One call answers four groups: \`jump\` (a citation in any order or spelling: „чл. 189з ЗДвП“, „189з здвп“, „ЗДвП 189з ал. 2“, „§ 5 ПЗР ЗППЦК“, „chl 45 zzd“; \`exact: false\` when the act lacks that provision and the jump goes to the one above it), \`acts\` (abbreviation, title, nickname; typos and Latin letters), \`findings\` and \`hits\` (BM25 over the stemmed text of every version of every provision, \`marks\` are [start, end) offsets of the matched words in \`snippet\`, \`historic\` when only an earlier version matches). \`understood\` is the query as transliterated from Latin letters, \`suggestion\` a spelling that finds more, \`within\` the act a query was limited to („ЗДвП глоба“). Every item has a \`url\`. Prefer it to scraping /tarsene.`,
   );
   out.push(`- [Check a citation](${SITE_URL}/api/v1/check?q=чл.+78а+от+ГПК&date=2025-01-15) and POST ${SITE_URL}/api/v1/check-decree {"text": "…"} for a whole penalty decree`);
-  out.push(`- Full text of an act on a date: ${SITE_URL}/akt/<act>?den=YYYY-MM-DD&chast=vsichki; what one ДВ issue changed: ${SITE_URL}/akt/<act>/izmenenia/<year>-<number>`);
-  out.push(`- [JSON Schema](${SITE_URL}/api/v1/schema.json)`, `- Markdown twin of an act, provision or finding page: append \`.md\` (e.g. ${SITE_URL}/akt/${acts[0]?.summary.slug ?? "zpp"}.md; a provision's twin takes ?den=YYYY-MM-DD)`);
-  out.push(`- [Full text for LLMs](${SITE_URL}/llms-full.txt)`);
+  out.push(`- An act on a date: ${SITE_URL}/akt/<act>?den=YYYY-MM-DD; what one ДВ issue changed: ${SITE_URL}/akt/<act>/izmenenia/<year>-<number>`);
+  out.push(`- [JSON Schema](${SITE_URL}/api/v1/schema.json)`, `- Markdown twin of a finding page: append \`.md\``);
   out.push("", "## Acts", "");
   for (const a of acts) {
     const s = a.summary;
-    out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug}.md)${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
+    out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug})${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
   }
   out.push("", "## Docs", "");
-  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Downloads](${SITE_URL}/danni)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
+  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
   out.push("", "## Contact", "", "- Questions: inquiry@koigonapisa.bg", "- Personal data: privacy@koigonapisa.bg", `- Security: security@koigonapisa.bg (${SITE_URL}/.well-known/security.txt)`);
   if (opts.full) {
     out.push("", "## All findings", "");

@@ -51,6 +51,10 @@ export const LIMITS = {
   index: { name: "index", perMinute: 10, perDay: 200 },
   actFile: { name: "act-file", perMinute: 10, perDay: 200 },
   graph: { name: "graph", perMinute: 2, perDay: 10 },
+  // the acts' own pages (lib/page-budget.ts): far above what a person opens, also from an office behind
+  // one address; the 320 000 pages of provisions and changes take one address months
+  actPage: { name: "act-page", perMinute: 60, perDay: 500 },
+  provisionPage: { name: "provision-page", perMinute: 120, perDay: 2000 },
   // the site's own panel beside a text (app/api/inspect): one per citation pressed
   inspect: { name: "inspect", perMinute: 120 },
   // the card form (app/api/donate/intent): a person needs a few tries at most
@@ -215,7 +219,7 @@ export async function spend(limit: Limit, req: Request, by: Limiters = shared, o
     refusal: refuse(
       429,
       {
-        error: `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. The data is CC0: for bulk use, download the dataset instead, or ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
+        error: `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. For more, ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
       },
       { ...headers, "RateLimit-Remaining": "0", "RateLimit-Reset": String(wait), "Retry-After": String(wait) },
     ),

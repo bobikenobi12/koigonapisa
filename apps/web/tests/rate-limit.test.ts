@@ -1,9 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { describe, expect, it } from "vitest";
-import { fileBudget } from "@/lib/file-budget";
+import { describe, expect, it, vi } from "vitest";
+import { mayReadBulk } from "@/lib/bulk-access";
+import { bulk, fileBudget } from "@/lib/file-budget";
+import { own, pageBudget, tooMany } from "@/lib/page-budget";
+import { TRAINING_CRAWLERS, trainingCrawler } from "@/lib/crawlers";
+import { verifiedSearchBot, type Dns } from "@/lib/search-bots";
 import { clientKey, inForce, ingressClient, keyToken, LIMITS, limited, limiters, LIMITS_URL, RateLimiter } from "@/lib/rate-limit";
+
+vi.mock("server-only", () => ({}));
 
 const L = { name: "t", perMinute: 5 };
 
@@ -80,13 +86,15 @@ describe("budgets", () => {
     expect(fileBudget("/api/v1/index.json")).toBe(LIMITS.index);
     expect(fileBudget("/api/v1/findings/x--r1.json")).toBe(LIMITS.finding);
     for (const p of ["/api/v1/schema.json", "/api/v1/nothing", "/api/v1/%E0%A4%A", "/api/v1"]) expect(fileBudget(p), p).toBe(LIMITS.list);
-    for (const p of ["acts", "findings", "search", "check", "check-decree", "digest"]) expect(fileBudget(`/api/v1/${p}`), p).toBeUndefined();
+    for (const p of ["acts", "findings", "search", "check", "check-decree", "digest", "me", "device/start", "device/token"]) expect(fileBudget(`/api/v1/${p}`), p).toBeUndefined();
   });
 
-  it("only a token of ours is a key", () => {
+  it("whatever is sent as a key or a token is taken for one, to be refused if it is not", () => {
     expect(keyToken(new Headers({ authorization: "Bearer kn_x" }))).toBe("kn_x");
     expect(keyToken(new Headers({ "x-api-key": "kn_y" }))).toBe("kn_y");
-    expect(keyToken(new Headers({ authorization: "Bearer someone-elses" }))).toBeUndefined();
+    expect(keyToken(new Headers({ authorization: "Bearer someone-elses" }))).toBe("someone-elses");
+    expect(keyToken(new Headers({ "x-api-key": "bogus" }))).toBe("bogus");
+    expect(keyToken(new Headers({ authorization: "Basic eDp5" }))).toBeUndefined();
     expect(keyToken(new Headers())).toBeUndefined();
   });
 });
@@ -113,6 +121,43 @@ describe("limited", () => {
     expect(clientKey(req("9.9.9.9"))).toBe("9.9.9.9");
     expect(clientKey(new Request("https://x", { headers: { "x-forwarded-for": "6.6.6.6, 9.9.9.9" } }))).toBe("9.9.9.9");
     expect(clientKey(new Request("https://x"))).toBe("unknown");
+  });
+});
+
+describe("the data in bulk, and the budget of the pages", () => {
+  it("the whole files and the Markdown of an act's texts, however written; a problem's own stay open", () => {
+    for (const p of ["/api/v1/index.json", "/api/v1/graph.json", "/api/v1/acts/zpp.json", "/api/v1/%61cts/zpp%2Ejson", "/akt/zpp.md", "/akt/zpp/chl-5/al-1.md", "/en/akt/zpp.md", "/akt/zpp%2Emd", "/AKT/zpp.MD", "/md/bg/akt/zpp", "/llms-full.txt"]) expect(bulk(p), p).toBe(true);
+    for (const p of ["/api/v1/acts", "/api/v1/check", "/api/v1/findings/x.json", "/nahodka/x--r1.md", "/md/bg/nahodka/x--r1", "/akt/zpp", "/llms.txt", "/%E0%A4%A"]) expect(bulk(p), p).toBe(false);
+  });
+
+  it("is for nobody without a key", async () => {
+    expect(await mayReadBulk(new Request("https://x/"))).toBe(false);
+    expect(await mayReadBulk(new Request("https://x/", { headers: { "x-api-key": "made up" } }))).toBe(false);
+  });
+
+  it("an act's text and a provision have their own budgets, the rest of the site none", () => {
+    for (const p of ["/akt/zpp", "/akt/zpp/", "/en/akt/zpp", "/akt/zpp/den/2015-01-01", "/akt/zpp/chast/3"]) expect(pageBudget(p), p).toBe(LIMITS.actPage);
+    for (const p of ["/akt/zpp/chl-5", "/akt/zpp/chl-5/al-1", "/akt/zpp/izmenenia/2020-5", "/akt/zpp/den/2015-01-01/chl-5"]) expect(pageBudget(p), p).toBe(LIMITS.provisionPage);
+    for (const p of ["/", "/aktove", "/nahodka/x--r1", "/akt/zpp/opengraph-image"]) expect(pageBudget(p), p).toBeUndefined();
+    for (const a of ["unknown", "::1", "127.0.0.1", "::ffff:127.0.0.1", "172.17.0.1"]) expect(own(a), a).toBe(true);
+    for (const a of ["84.40.1.2", "172.32.0.1", "2a01::1"]) expect(own(a), a).toBe(false);
+    expect(tooMany(61)).toContain("след 2 мин");
+    expect(tooMany(7300)).toContain("след 3 ч");
+  });
+
+  it("training crawlers by their own names; search engines, assistants and browsers are none", () => {
+    for (const n of TRAINING_CRAWLERS) expect(trainingCrawler(`Mozilla/5.0 (compatible; ${n}/1.2; +https://example.org)`), n).toBe(true);
+    for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 (compatible; bingbot/2.0)", "ChatGPT-User/1.0", "Claude-User/1.0", "OAI-SearchBot/1.0", "Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1)", null]) expect(trainingCrawler(ua), String(ua)).toBe(false);
+  });
+
+  it("a search engine is the one its DNS says, not the one it calls itself", async () => {
+    const dns = (name: string, address: string): Dns => ({ reverse: async () => [name], forward: async () => [address] });
+    const google = "Mozilla/5.0 (compatible; Googlebot/2.1)";
+    expect(await verifiedSearchBot(google, "66.249.66.1", dns("crawl-66-249-66-1.googlebot.com", "66.249.66.1"))).toBe(true);
+    expect(await verifiedSearchBot(google, "203.0.113.1", dns("host.example.org", "203.0.113.1"))).toBe(false);
+    expect(await verifiedSearchBot(google, "203.0.113.2", dns("crawl.googlebot.com", "66.249.66.1"))).toBe(false);
+    expect(await verifiedSearchBot(google, "203.0.113.3", dns("googlebot.com.example.org", "203.0.113.3"))).toBe(false);
+    expect(await verifiedSearchBot("curl/8", "66.249.66.2", dns("x.googlebot.com", "66.249.66.2"))).toBe(false);
   });
 });
 

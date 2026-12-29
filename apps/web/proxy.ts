@@ -11,6 +11,8 @@ import { FILE_CACHE, fileBudget } from "./lib/file-budget";
 import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
+import { X_ROBOTS_NO_TRAINING } from "./lib/crawlers";
+import { guard } from "./lib/page-guard";
 import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
 import { LIMITS, spend } from "./lib/rate-limit";
@@ -32,8 +34,9 @@ export default async function proxy(request: NextRequest) {
   if (hidden && request.nextUrl.pathname === "/robots.txt") {
     return new NextResponse(ROBOTS_DISALLOW_ALL, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": X_ROBOTS_NOINDEX } });
   }
-  const res = request.nextUrl.pathname.startsWith("/api/") ? await apiFile(request) : ((await tooManyChecks(request)) ?? route(request));
+  const res = (await guard(request)) ?? (request.nextUrl.pathname.startsWith("/api/") ? await apiFile(request) : ((await tooManyChecks(request)) ?? route(request)));
   if (hidden) res.headers.set("X-Robots-Tag", X_ROBOTS_NOINDEX);
+  else res.headers.append("X-Robots-Tag", X_ROBOTS_NO_TRAINING);
   // 4. Pages that only change with a deploy may be kept by a CDN and revalidated by the browser.
   if (res.status === 200 && cdnCacheable(request.nextUrl.pathname)) {
     res.headers.set("CDN-Cache-Control", CDN_CACHE);

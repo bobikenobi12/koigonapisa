@@ -9,7 +9,10 @@ Bulgarian acts rebuilt point in time from the official Държавен вест
 cross-references between their provisions, and the references that lead nowhere, checked
 by the Lean 4 kernel.
 
-## Files in a release
+Data published up to 28.12.2026 is CC0-1.0. New exports are not published for download: write to
+inquiry@koigonapisa.bg.
+
+## Files of an export
 
 | File | What it is |
 | --- | --- |
@@ -68,5 +71,5 @@ after an act's recorded completeness date may be missing. See `/pokritie` on the
 
 ## License
 
-Data: CC0-1.0. Statute texts are not subject to copyright (ЗАПСП чл. 4). Code: AGPL-3.0 (web),
+Data published up to 28.12.2026: CC0-1.0. Statute texts are not subject to copyright (ЗАПСП чл. 4). Code: AGPL-3.0 (web),
 Apache-2.0 (pipeline, kernel).

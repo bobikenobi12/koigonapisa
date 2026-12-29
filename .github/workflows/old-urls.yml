@@ -41,7 +41,7 @@ jobs:
         run: |
           # as on production: /podkrepa is there
           docker run -d --name site -p 3000:3000 -e SUPPORT_GITHUB_SPONSORS=1 "$IMAGE"
-          for _ in $(seq 120); do curl -sf -o /dev/null http://localhost:3000/api/v1/index.json && exit 0; sleep 1; done
+          for _ in $(seq 120); do curl -sf -o /dev/null http://localhost:3000/api/version && exit 0; sleep 1; done
           docker logs site | tail -50; exit 1
       - name: Ask for the addresses
         run: |

@@ -4,6 +4,7 @@
 import type { Page } from "@playwright/test";
 import { ACT, PROBLEM, hooks, linked } from "../hooks.ts";
 import { COMMITTEE, WORDS, citation } from "../routes.ts";
+import { withKey } from "../env.ts";
 import { expect, test } from "../fixtures.ts";
 
 /** Without JavaScript (the project turns it off): links and forms only. */
@@ -175,7 +176,7 @@ test("nojs/committees-digest: the file to download holds every problem of the li
 });
 
 test("nojs/coverage-held: the laws we do not show are rows with a reason", async ({ page, request }) => {
-  const { heldBack } = (await (await request.get("/api/v1/index.json")).json()) as { heldBack?: { short: string }[] };
+  const { heldBack } = (await (await request.get("/api/v1/index.json", { headers: withKey() })).json()) as { heldBack?: { short: string }[] };
   test.skip(!heldBack?.length, "nothing held back");
   await page.goto("/pokritie?vid=zadarzhani");
   await expect(page.getByTestId("results").locator("tr")).toHaveCount(Math.min(50, heldBack!.length));

@@ -27,6 +27,8 @@ permissions:
 jobs:
   qa:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -35,10 +37,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref || github.sha }}
           sparse-checkout: ${{ matrix.target != 'build' && 'scripts' || '' }}
-      - name: The certified export (a release asset named by data/export.json)
+      - name: The certified export (the release named by data/export.json)
         if: matrix.target == 'build'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: pnpm/action-setup@v4
         if: matrix.target == 'build'

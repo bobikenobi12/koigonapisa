@@ -11,6 +11,22 @@ import { LIMITS, type Limit } from "./rate-limit";
  */
 const OWN = new Set(["acts", "findings", "search", "check", "check-decree", "digest", "me", "device/start", "device/token"]);
 
+/**
+ * The data in bulk: a whole act, the index or the graph as JSON, the Markdown of an act's texts
+ * (`/akt/zpp.md`, `/akt/zpp/chl-5.md`, also by the internal address /md/… they are rewritten to) and every
+ * problem in one file. Who may read it: lib/bulk-access.ts. A problem's own JSON and Markdown stay open.
+ */
+export function bulk(pathname: string): boolean {
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    // no file of ours has such an address
+  }
+  path = path.toLowerCase().replace(/\/+$/, "");
+  return /^\/api\/v1\/(?:index\.json|graph\.json|acts\/.+)$/.test(path) || path === "/llms-full.txt" || /^(?:\/(?:bg|en))?\/akt\/.+\.md$/.test(path) || /^\/md\/[^/]+\/akt(?:\/|$)/.test(path);
+}
+
 export function fileBudget(pathname: string): Limit | undefined {
   let path = pathname;
   try {

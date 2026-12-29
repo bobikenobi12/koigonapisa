@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # Using the data, API and MCP server
 
-Everything is free, needs no key, and is CC0. Every answer carries its **tier** and a
+Every answer carries its **tier** and a
 **trust-boundary sentence**: what the Lean kernel proved and what rests on our reading of the
 text. Keep both when you show an answer to people.
 
@@ -51,11 +51,6 @@ curl -G https://koigonapisa.bg/api/v1/search --data-urlencode 'q=фиш' -d limi
 # What changed since a day, for one parliamentary committee (Markdown or JSON)
 curl 'https://koigonapisa.bg/api/v1/digest?committees'
 curl 'https://koigonapisa.bg/api/v1/digest?since=2026-01-01&committee=3816&format=json'
-
-# Whole files
-curl https://koigonapisa.bg/api/v1/index.json
-curl https://koigonapisa.bg/api/v1/acts/zdvp.json
-curl https://koigonapisa.bg/api/v1/graph.json
 ```
 
 ## Limits and keys
@@ -70,13 +65,10 @@ Per IP address and server:
 | lists: `acts`, `findings`, and `schema.json` | 120 | – |
 | one finding: `findings/{id}.json` | 60 | – |
 | `/mcp` | 60 | – |
-| `index.json` | 10 | 200 |
-| one act as a file: `acts/{slug}.json` | 10 | 200 |
-| `graph.json` | 2 | 10 |
+| the site's page of an act | 60 | 500 |
+| the site's pages of provisions and changes | 120 | 2,000 |
 
-Past a limit the answer is HTTP 429; `Retry-After` says in how many seconds to try again. For one
-provision or one reference use `check`, `search` or the MCP tools, not the act's file; for all of
-the data use a release (below), which has no limit.
+Past a limit the answer is HTTP 429; `Retry-After` says in how many seconds to try again.
 
 A key gives 600 requests a minute to each endpoint and no limit per day. Write to
 inquiry@koigonapisa.bg what it is for, and send it as `Authorization: Bearer kn_…` or
@@ -84,16 +76,10 @@ inquiry@koigonapisa.bg what it is for, and send it as `Authorization: Bearer kn_
 
 ## Bulk data
 
-Each release under [Releases](https://github.com/bobikenobi12/koigonapisa/releases)
-(`data-vYYYY.MM.DD`) contains:
-- the JSON export
-- a SQLite file
-- the source manifests, which carry the URL and sha256 of every fetched document
-- `SHA256SUMS`
-
-A release is published only if the Lean kernel re-certifies its export byte for byte. The
-dataset card ([`DATASET.md`](DATASET.md)) has the files, the schema and example queries.
-The schema is [`packages/schema/murtvi.schema.json`](../packages/schema/murtvi.schema.json).
+Data published up to 28.12.2026 is CC0. New exports are not published for download, and the whole files
+(`index.json`, `graph.json`, `acts/{slug}.json`, `llms-full.txt`, the Markdown of acts and provisions) are
+closed: write to inquiry@koigonapisa.bg. What the data holds: [`DATASET.md`](DATASET.md); its schema:
+[`packages/schema/murtvi.schema.json`](../packages/schema/murtvi.schema.json).
 
 ## Command line
 

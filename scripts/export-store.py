@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
-"""The certified export lives in a GitHub release asset, not in git (docs/SCALE.md). Git
-holds ``data/export.json``: which release, the tarball's sha256, and per act its file's
+"""The certified export lives in an asset of a draft GitHub release, not in git (docs/SCALE.md):
+only who may write to the repository sees a draft, so a job that reads it needs ``contents: write``
+and GH_TOKEN on the step, and a laptop needs ``gh auth login``. Exports up to 29.12.2026 were public
+releases; they are read the same way whether they are still public or drafts. Git holds ``data/export.json``: which release, the tarball's sha256, and per act its file's
 sha256 and finding counts, so a diff shows which acts changed.
 
-    export-store.py fetch [--dir data/export]          download, verify, unpack
+    export-store.py fetch [--dir data/export]          download, verify, unpack; --frozen: the
+                                                       export of data/export-frozen.json
     export-store.py pack <dir> <tarball>               deterministic tar.gz of an export
     export-store.py pointer <dir> <tarball> <tag>      write data/export.json for them
-    export-store.py publish <dir> <tag> [--notes …]    pack, create the release, upload,
+    export-store.py publish <dir> <tag> [--notes …]    pack, create the draft, upload,
                                                        write data/export.json (needs gh)
 
 Standard library only; runs on any runner (and on a laptop, where nothing heavy is done:
@@ -27,11 +30,14 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POINTER = ROOT / "data" / "export.json"
+# the last public export: for a run whose artifacts anyone may download (e2e.yml)
+FROZEN = ROOT / "data" / "export-frozen.json"
 ASSET = "koigonapisa-export.tar.gz"
 REPO = os.environ.get("GITHUB_REPOSITORY", "bobikenobi12/koigonapisa")
 
@@ -121,8 +127,20 @@ def fetch(dest: Path, path: Path = POINTER) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         tarball = Path(tmp) / ASSET
         req = urllib.request.Request(str(doc["url"]), headers={"User-Agent": "koigonapisa-ci"})
-        with urllib.request.urlopen(req, timeout=600) as r, tarball.open("wb") as f:  # noqa: S310
-            shutil.copyfileobj(r, f)
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r, tarball.open("wb") as f:  # noqa: S310
+                shutil.copyfileobj(r, f)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            # a draft: gh finds it by its tag, for who may write to the repository
+            done = subprocess.run(
+                ["gh", "release", "download", str(doc["release"]), "--repo", REPO, "--pattern", ASSET, "--dir", tmp],
+                check=False,
+            )  # fmt: skip
+            if done.returncode:
+                print(f"{doc['release']} is not public: needs GH_TOKEN with contents: write", file=sys.stderr)
+                return 1
         got = sha256(tarball)
         if got != doc["sha256"]:
             print(f"{doc['url']}: sha256 {got} != {doc['sha256']}", file=sys.stderr)
@@ -148,8 +166,8 @@ def publish(src: Path, tag: str, notes: str) -> int:
             "data/export.json (docs/SCALE.md)."
         )
         subprocess.run(
-            ["gh", "release", "create", tag, str(tarball), "--repo", REPO, "--prerelease",
-             "--latest=false", "--title", f"Export {index['asOf']} ({tag})", "--notes", body],
+            ["gh", "release", "create", tag, str(tarball), "--repo", REPO, "--draft",
+             "--title", f"Export {index['asOf']} ({tag})", "--notes", body],
             check=True,
         )  # fmt: skip
         write_pointer(doc)
@@ -163,6 +181,7 @@ def main() -> int:
     f = sub.add_parser("fetch")
     f.add_argument("--dir", type=Path, default=ROOT / "data" / "export")
     f.add_argument("--pointer", type=Path, default=POINTER)
+    f.add_argument("--frozen", action="store_const", dest="pointer", const=FROZEN)
     k = sub.add_parser("pack")
     k.add_argument("src", type=Path)
     k.add_argument("out", type=Path)

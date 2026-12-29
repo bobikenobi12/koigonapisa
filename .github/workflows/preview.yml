@@ -37,10 +37,13 @@ jobs:
   shots:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shots') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.ref || github.sha }}
       - name: What to photograph
         env:
@@ -50,7 +53,9 @@ jobs:
           if [ -z "$PAGES" ]; then PAGES=$(printf '%s' "$MESSAGE" | tr '\n' ' ' | sed -nE 's/.*\[shots([^]]*)\].*/\1/p'); fi
           printf 'E2E_SHOTS=%s\n' "$(printf '%s' "$PAGES" | xargs -r)" >> "$GITHUB_ENV"
           printf 'Pages: %s\n' "${PAGES:-all}" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: The certified export (a release asset named by data/export.json)
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
