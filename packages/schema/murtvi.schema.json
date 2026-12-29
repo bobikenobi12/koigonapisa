@@ -196,7 +196,12 @@
     "TextTable": {
       "type": "object",
       "description": "A table inside a version's text (docs/DATA-CONTRACT.md): rows are lines of the text, cells stand between bars.",
-      "required": ["line", "rows", "columns", "header"],
+      "required": [
+        "line",
+        "rows",
+        "columns",
+        "header"
+      ],
       "additionalProperties": false,
       "properties": {
         "line": {
@@ -204,8 +209,14 @@
           "minimum": 0,
           "description": "Its first row's place among the lines of the text, from 0."
         },
-        "rows": { "type": "integer", "minimum": 2 },
-        "columns": { "type": "integer", "minimum": 2 },
+        "rows": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 2
+        },
         "header": {
           "type": "integer",
           "minimum": 0,
@@ -249,7 +260,9 @@
         "tables": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/TextTable" }
+          "items": {
+            "$ref": "#/$defs/TextTable"
+          }
         },
         "consolidation": {
           "enum": [
@@ -727,11 +740,15 @@
           "type": "string",
           "enum": [
             "holds",
-            "false"
+            "false",
+            "spent"
           ]
         },
         "reason": {
           "type": "string"
+        },
+        "until": {
+          "$ref": "#/$defs/Date"
         },
         "reads": {
           "type": "integer",

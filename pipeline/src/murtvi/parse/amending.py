@@ -3967,6 +3967,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         if all(not (a <= mw.start() < b) for a, b, _, _ in found):
             op("unparsed", targets=here, note="words instruction not understood")
             break
+    before_it = 0  # where the clause before ends
     for m in RE_IN_FORCE.finditer(rest):
         subject = rest[: m.start()]
         # Only the clause right before "влиза в сила" names its subject.
@@ -3974,6 +3975,10 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         stops = [x.start() for x in regex.finditer(r"(?<!\b(?:чл|ал|т|б|бр|г|изр))\.\s", subject)]
         cut = max(stops[-1] if stops else -1, subject.rfind("с изключение на"),
                   subject.rfind(", а "))  # fmt: skip
+        # "§ 8 и 9, които влизат в сила от 1 декември 2017 г., и § 41 …, която влиза в сила
+        # от 20 май 2019 г." (ДВ бр. 97/2017, § 52): § 8 and 9 have their day already
+        cut = max(cut, before_it - 1)
+        before_it = m.end()
         clause = subject[cut + 1 :] if cut >= 0 else subject
         # "т. 9, 10 (относно думите „след думите „глава първа“ се поставя запетая и се добавя
         # „глава първа „а“), т. 11 и 16, …, буква „аа“ относно думите „в текста преди т. 1 …“;
