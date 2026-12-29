@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
+import { brokenOn } from "@/lib/broken-since";
 import { COMMITTEES } from "@/lib/committees";
 import { committeeLists, committeeMarkdown, committeeRows, rowsByAct } from "@/lib/committee-list";
 import { getActsLight } from "@/lib/data";
@@ -28,7 +29,7 @@ describe("committee cleanup lists (#70)", () => {
     expect(lists.reduce((n, l) => n + l.total, 0)).toBe(breaks);
     for (const a of lists.flatMap((l) => l.acts)) {
       expect(a.breaks.every((f) => f.tier !== "signal")).toBe(true);
-      const d = a.breaks.map((f) => f.brokenSince?.date ?? "9999");
+      const d = a.breaks.map((f) => brokenOn(f) ?? "9999");
       expect([...d].sort()).toEqual(d);
     }
   });
