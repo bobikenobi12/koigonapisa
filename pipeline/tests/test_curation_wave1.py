@@ -60,8 +60,8 @@ def test_the_comma_after_the_words_added() -> None:
     st, steps = _run(
         ["Чл. 1. В процеса страните разполагат с равни права.",
          "Чл. 2. Молба подава настойник, попечител или приемен родител."],
-        ["§ 1. В чл. 1 след думата „страните“ се поставя запетая и се добавя „както и лицата, посочени в чл. 13, ал. "
-         "2, т. 1 и 2“ и се поставя запетая.",
+        ["§ 1. В чл. 1 след думата „страните“ се поставя запетая и се добавя „както и лицата, "
+         "посочени в чл. 13, ал. 2, т. 1 и 2“ и се поставя запетая.",
          "§ 2. В чл. 2 думите „или приемен родител“ се заменят с „лице, на което са възложени "
          "грижи за детето, или лице, на което детето е поверено“ и пред тях се поставя запетая."],
     )  # fmt: skip
@@ -118,7 +118,9 @@ def test_everywhere_whatever_the_first_letter() -> None:
          "добавя „оказващ съдействие“."],
     )  # fmt: skip
     _ok(steps)
-    assert _live(st)["chl-1/al-2"] == "Чуждестранният адвокат, оказващ съдействие упражнява действия."
+    assert (
+        _live(st)["chl-1/al-2"] == "Чуждестранният адвокат, оказващ съдействие упражнява действия."
+    )
 
 
 def test_words_added_once_where_the_words_stand_twice() -> None:
@@ -337,3 +339,75 @@ def test_the_year_with_a_space_before_its_full_stop() -> None:
         "Заключителна разпоредба", "§ 5. Законът влиза в сила от 1 юли 2011 г .",
     ])[0]  # fmt: skip
     assert [o.in_force for o in extract_in_force(act)] == ["2011-07-01"]
+
+
+_LSG = "Закон за местното самоуправление и местната администрация"
+
+
+def _of_ours(lines: list[str]) -> list[tuple[str, list[str]]]:
+    from murtvi.legal.paths import path_slug
+
+    tops = split_instructions([
+        "ЗАКОН", "за общинските бюджети", "Чл. 1. Текст.",
+        "ПРЕХОДНИ И ЗАКЛЮЧИТЕЛНИ РАЗПОРЕДБИ", *lines,
+        "Законът е приет от 38-ото Народно събрание.",
+    ])  # fmt: skip
+    located, _ = ops_for_act(tops, own=False, target_title=_LSG)
+    return [(x.op.kind, [path_slug(t) for t in x.op.targets]) for x in located]
+
+
+def test_this_law_repeals_units_of_another() -> None:
+    """ДВ бр. 33/1998, § 4, and бр. 130/1998, § 9, on ЗМСМА: whole articles and глава девета
+    „Област“ stayed in force, and no step was reported missed."""
+    genitive = "Закона за местното самоуправление и местната администрация"
+    assert _of_ours([
+        "§ 4. Този закон отменя:",
+        f"1. Член 51, ал. 2, чл. 52, ал. 2 и 3, чл. 53 и 58 от {genitive} (обн., ДВ, бр. 77 от "
+        "1991 г.; изм. и доп., бр. 24, 49 и 65 от 1995 г.).",
+        "2. Член 5, ал. 3 от Закона за пътищата (обн., ДВ, бр. 93 от 1969 г.).",
+        "§ 9. Този закон отменя глава девета „Област“ от " + genitive + " (обн., ДВ, бр. 77 от "
+        "1991 г.).",
+    ]) == [
+        ("repeal", ["chl-51/al-2", "chl-52/al-2", "chl-52/al-3", "chl-53", "chl-58"]),
+        ("repeal", ["glava-9"]),
+    ]  # fmt: skip
+
+
+def test_another_law_named_without_its_note() -> None:
+    """ДВ бр. 33/1998, § 5."""
+    assert _of_ours([
+        "§ 5. В чл. 22, ал. 2 от Закона за местното самоуправление и местната администрация "
+        "числото „50 000“ се заменя с „500 000“.",
+    ]) == [("replace-words", ["chl-22/al-2"])]  # fmt: skip
+
+
+def test_an_article_written_anew_with_paragraphs_that_wait() -> None:
+    """ДВ бр. 105/2016, §§ 39 and 54 on ЗОЗ чл. 37: ал. 3 and 4 of the new text later."""
+    from murtvi.export.build import split_by_clauses
+    from murtvi.parse.amending import extract_in_force
+
+    lines = [
+        "ЗАКОН", "за изменение на Закона за примерните препратки",
+        "§ 1. Член 1 се изменя така:", "„Чл. 1. (1) Ново едно.", "(2) Ново две:", "1. точка;",
+        "(3) Ново три.“",
+        "Заключителна разпоредба",
+        "§ 2. Законът влиза в сила от 1 януари 2017 г., с изключение на § 1 относно чл. 1, ал. 2 "
+        "и 3, които влизат в сила от 1 септември 2018 г.",
+    ]  # fmt: skip
+    clauses = extract_in_force(parse_structure(lines)[0])
+    located, _ = ops_for_act(split_instructions(lines), own=True, target_title=TITLE)
+    located = [x for x in located if x.op.kind != "set-in-force"]
+    ops = split_by_clauses(located, clauses, "2016-12-30")
+    assert [(x.in_force or ("",))[0] for x in ops] == ["2017-01-01", "2018-09-01", "2018-09-01"]
+    st, _ = _run(["Чл. 1. (1) Старо едно.", "(2) Старо две."], [])
+    change = Change("amended", "zid1", (Segment(t="sec", n=1),), "§ 1")
+    assert st.apply(ops[0].op, change).ok
+    assert _live(st) == {
+        "chl-1": "", "chl-1/al-1": "Ново едно.", "chl-1/al-2": "Старо две.",
+    }  # fmt: skip
+    for x in ops[1:]:
+        assert st.apply(x.op, change).ok
+    assert _live(st) == {
+        "chl-1": "", "chl-1/al-1": "Ново едно.", "chl-1/al-2": "Ново две:",
+        "chl-1/al-2/t-1": "точка;", "chl-1/al-3": "Ново три.",
+    }  # fmt: skip

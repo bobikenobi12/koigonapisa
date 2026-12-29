@@ -111,6 +111,11 @@ class AmendOp:
     #: The row of an annex's table right after the numbered row this path names („Точки 1 –
     #: 9 след досегашната т. 68 се отменят“, the same §): the targets hold :data:`NAMED_ROW`
     row_after: Path | None = None
+    #: Paragraphs of an article written anew whose new text waits for a later day (a clause
+    #: „§ 39 относно чл. 37, ал. 3, 4, 5 и 6, които влизат в сила от …“): the old ones stay
+    keep: list[Path] = field(default_factory=list)
+    #: That later part: it takes the place of the old paragraph, or is new where there is none
+    late: bool = False
 
     def to_json(self) -> dict[str, Any]:
         def p(path: Path) -> dict[str, str]:
@@ -3176,6 +3181,20 @@ _LAW_AFTER_UNIT_RE = regex.compile(
 )
 
 
+#: "§ 5. В чл. 22, ал. 2 от Закона за местното самоуправление и местната администрация числото
+#: „50 000“ се заменя с „500 000“." (ДВ бр. 33/1998): another law named with no „(обн., …)“
+#: after it. The words after its name were read as part of it and the act was lost, with the
+#: change, in silence (curation, wave 1). A bare „(ДВ)“ is put where the note belongs.
+_LAW_WITHOUT_NOTE_RE = regex.compile(
+    r"^(?P<head>(?:В|Във)\s+(?:(?:чл\.|§)\s*\d[^„“()]{0,80}?\s+(?:от|на)\s+)?"
+    r"(?:Закона\s+за\s+(?!изменение|допълнение)|Кодекса\s+(?:за|на)\s+)[^„“().;:,]{3,220}?)"
+    r"(?=\s*,?\s+(?:в\s+(?:чл\.|§)|чл\.|ал\.|т\.|числото|числата|думите|думата|изречение|"
+    r"(?:след|преди|пред)\s+(?:думите|думата|чл\.)|накрая|навсякъде|"
+    r"се\s+(?:създава|създават|отменя|отменят|правят|изменя|изменят|добавя|добавят|заличава"
+    r"|заличават))(?![а-я]))"
+)
+
+
 def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                    in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
@@ -3211,6 +3230,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         r"\g<h> изречение \g<w>",
         text,
     )
+    if (mb := _LAW_WITHOUT_NOTE_RE.match(text)) is not None:
+        text = f"{mb['head']} (ДВ){text[mb.end('head') :]}"
     text = _LAW_AFTER_UNIT_RE.sub(
         lambda m: f"В {m['act']}{m['note'] or ''} {m['u'][:1].lower()}{m['u'][1:]} {m['verb']}",
         text,
@@ -3798,7 +3819,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                     )
                 )
                 and (ha := parse_heading(mn["a"])) is not None
-                and (hb := parse_heading(mn["b"])) is not None
+                and parse_heading(mn["b"]) is not None
             ):
                 # "След чл. 10 се създават наименования „Глава трета „а“ Адвокати от
                 # Европейския съюз“ и „Раздел I Общи положения“." (ДВ бр. 97/2012, § 4, ЗА):
@@ -4287,12 +4308,12 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # "В чл. 93, ал. 1 и 2 в текста преди т. 1 думите …" (ДВ бр. 110/2026, § 22, ЗДДС): the
         # lead-in of each алинея of the list; read as the last one's т. 1, the others were lost
         if (many := _LEAD_OF_LIST_RE.search(mask_quotes(text))) is not None:
-            named = [p[-1] for p in _expand(_citations(many["list"])) if p]
+            listed = [p[-1] for p in _expand(_citations(many["list"])) if p]
             for o in ops:
-                if len(o.targets) == 1 and len(o.targets[0]) > 1 and len(named) > 1:
+                if len(o.targets) == 1 and len(o.targets[0]) > 1 and len(listed) > 1:
                     t = o.targets[0]
-                    if t[-2] in (named[0], named[-1]):
-                        o.targets = [(*t[:-2], seg, t[-1]) for seg in named]
+                    if t[-2] in (listed[0], listed[-1]):
+                        o.targets = [(*t[:-2], seg, t[-1]) for seg in listed]
         lead_pt = regex.search(r"в\s+текста\s+преди\s+(?:т\.|точка)\s*(\d+)\b", text, regex.I)
         for o in ops:
             if id(o) not in points and lead_pt and o.kind == "prepend-words" and o.targets:

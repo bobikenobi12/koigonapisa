@@ -6092,6 +6092,22 @@
       "text": "dvpdf/auto/2002-054-0.txt",
       "textSha256": "efe20ccc9f23867c9c3fa97c7eb550a99f97dae4e42b4d1715aaf763ad576040"
      }
+    },
+    {
+     "short": "ЗИД на ЗЧРБ",
+     "act": "Закон за изменение и допълнение на Закона за чужденците в Република България",
+     "insteadOf": 14778,
+     "pdf": {
+      "idFileAtt": 82972,
+      "sha256": "ca88d3303f8fa0a9a2a261298ec664df62c371c6d660b32acd87220d3317f059",
+      "year": 2005,
+      "number": 11,
+      "date": "2005-02-01",
+      "idObj": 1021,
+      "text": "dvpdf/zid-zchrb-2005-11.txt",
+      "textSha256": "f3ecce87dc31d523c1de2b509504b3809f5eab64b56e3c4284194bde5a7521f4",
+      "denominate": false
+     }
     }
    ],
    "unresolved": [],

@@ -389,6 +389,47 @@ def _heading_after_colon(lines: list[str]) -> list[str]:
     return out
 
 
+_THIS_LAW_REPEALS_RE = re.compile(
+    r"^(?P<n>§\s*\d+[а-я]?\.\s+(?:\(\d+\)\s+)?)(?:Този|Настоящият)\s+закон\s+отменя\s*(?P<rest>:|\S.*)$"
+)
+#: „Член 70, т. 4, 5 и 7 от Закона за общинската собственост (обн., …)“: units of a named law
+_UNITS_OF_LAW_RE = re.compile(
+    r"^(?P<n>\d+[а-я]?\.\s+)?(?P<u>(?:[Чч]лен(?:ове)?|[Пп]араграфи?|[Гг]лава|[Рр]аздел|[Аа]линея|чл\.|§)\s"
+    r"(?:[^„“();]|„[^“]*“){0,240}?)\s+(?:от|на)\s+(?P<a>(?:Закона|Кодекса)\s(?:[^„“().;]|„[^“]*“)+?)"
+    r"(?P<note>\s*\((?:[^()]|\([^()]*\))*\))?\s*[.;]?\s*$"
+)
+
+
+def _this_law_repeals(lines: list[str]) -> list[str]:
+    """„§ 4. Този закон отменя: / 1. Член 51, ал. 2, чл. 52, ал. 2 и 3, чл. 53, … от Закона за
+    местното самоуправление … (обн., …).“ (ДВ бр. 33/1998), „§ 9. Този закон отменя глава
+    девета „Област“ от Закона за …“ (бр. 130/1998), бр. 56/1999, § 2 on ЗОбС чл. 70: units of
+    another law repealed in a list, as „В Закона за … член 51, … се отменят“. No step was
+    made and none was missed: the ЗМСМА kept its whole глава „Област“ (curation, wave 1)."""
+
+    def one(num: str, text: str) -> str | None:
+        m = _UNITS_OF_LAW_RE.match(text)
+        if m is None or re.search(r"Закона\s+за\s+(?:изменение|допълнение)", m["a"]):
+            return None
+        u = m["u"]
+        if not u.startswith("Глава"):
+            u = u[:1].lower() + u[1:]
+        return f"{num}{m['n'] or ''}В {m['a']}{m['note'] or ''} {u} се отменят."
+
+    out: list[str] = []
+    listed = False
+    for line in lines:
+        m = _THIS_LAW_REPEALS_RE.match(line)
+        if m is not None:
+            listed = m["rest"] == ":"
+            out.append((None if listed else one(m["n"], m["rest"])) or line)
+            continue
+        if re.match(r"^§\s*\d", line):
+            listed = False
+        out.append((one("", line) if listed and re.match(r"^\d", line) else None) or line)
+    return out
+
+
 def split_instructions(lines: list[str]) -> list[Instruction]:
     """Top-level § instructions of every act in a material, in document order.
 
@@ -421,7 +462,7 @@ def split_instructions(lines: list[str]) -> list[Instruction]:
         _LATIN_SUFFIX_RE.sub(lambda m: m[1] + m[2].translate(_LATIN_TO_CYR) + m[3], x)
         for x in lines
     ]
-    lines = _heading_after_colon(lines)
+    lines = _this_law_repeals(_heading_after_colon(lines))
     tops: list[Instruction] = []
     stack: list[Instruction] = []  # sec, item, letter, subletter
     zone: Zone | None = None

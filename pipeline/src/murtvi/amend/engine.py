@@ -540,7 +540,8 @@ def _first_para(nodes: list[PNode]) -> list[PNode]:
     paras = {(p.path[-1].n, p.path[-1].s, p.path[:-1]) for p in nodes
              if p.path and p.path[-1].t == "para"}  # fmt: skip
     out: list[PNode] = []
-    for p in nodes:
+    for node in nodes:
+        p = node
         for a in arts:
             if (2, 0, a) not in paras or (1, 0, a) in paras or p.path[: len(a)] != a:
                 continue
@@ -1106,6 +1107,9 @@ class ActState:
             # ДВ бр. 33/1999, § 2 (ЗДПНЗРБ): an annex's image to be redrawn, no words changed
             step.warnings.append("an image of an annex to be redrawn: no words change")
             return step
+        if op.late and op.kind == "replace" and self.live(op.targets[0]) is None:
+            op = replace(op, kind="insert")
+        kept = [replace(n) for p in op.keep for n in self.subtree(p) if n.status == "live"]
         tabled = op
         try:
             tabled = self._tabled(op, change)
@@ -1127,6 +1131,11 @@ class ActState:
                 self._needs_words(zoned)
             resolved = self._resolved(zoned, step)
             handler(self, resolved, change, step)
+            for kn in kept:
+                # "§ 39 относно чл. 37, ал. 3, 4, 5 и 6 … от 1 септември 2018 г." (ДВ бр.
+                # 105/2016, § 54, ЗОЗ): the article is new today, those of its paragraphs
+                # that wait keep the words they had
+                self.nodes[kn.slug] = kn
             self._each_named(resolved, change, step)
             if self.held and resolved.kind in ("replace", "repeal") and not resolved.sentence:
                 self.drop_held_under(list(resolved.targets), step)
@@ -2076,9 +2085,9 @@ class ActState:
             # 53/2010, § 9, ЗА) also reaches ал. 2, which starts with them (curation, wave 1)
             cap = op.anchor[:1].upper() + op.anchor[1:]
             found = False
-            for v in (op, replace(op, anchor=cap)):
+            for vop in (op, replace(op, anchor=cap)):
                 try:
-                    self._words_once(v, change, step)
+                    self._words_once(vop, change, step)
                     found = True
                 except StepError:
                     if v is not op and not found:
