@@ -25,6 +25,9 @@ on:
       acts:
         description: "steps, sample: act slugs, space-separated"
         default: ""
+      also:
+        description: "sample, a later round: act/provision to read again besides what was wrong"
+        default: ""
       release:
         description: "the export release (default: data/export.json's), or run-<scale run>"
         default: ""
@@ -49,6 +52,7 @@ jobs:
             scripts
             data/review
             data/bulk
+            data/curation
             data/export.json
             .github/curation-request.json
           sparse-checkout-cone-mode: false
@@ -62,6 +66,7 @@ jobs:
           rel=$(jq -r '.release // ""' "$src"); [ -n "$rel" ] || rel=$(jq -r .release data/export.json)
           { echo "jobs=$(jq -r '.jobs // "facts"' "$src")"
             echo "acts=$(jq -r '.acts // ""' "$src")"
+            echo "also=$(jq -r '.also // ""' "$src")"
             echo "index_run=$(jq -r '.index_run // "52251901950"' "$src")"
             echo "release=$rel"; echo "data_run=${rel##*-}"; } | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
@@ -95,6 +100,7 @@ jobs:
         env:
           JOBS: ${{ steps.p.outputs.jobs }}
           ACTS: ${{ steps.p.outputs.acts }}
+          ALSO: ${{ steps.p.outputs.also }}
         run: |
           mkdir -p "$W/out"
           case "$JOBS" in *facts*) uv run python ../scripts/curation-audit.py facts --export "$W/export" \
@@ -104,7 +110,7 @@ jobs:
           case "$JOBS" in *steps*) uv run python ../scripts/curation-audit.py steps --export "$W/export" \
             --acts "$ACTS" --out "$W/out/steps.md" ;; esac
           case "$JOBS" in *sample*) uv run python ../scripts/curation-audit.py sample --export "$W/export" \
-            --data "$W/data" --acts "$ACTS" --out "$W/out/sample" ;; esac
+            --data "$W/data" --acts "$ACTS" --also "$ALSO" --out "$W/out/sample" ;; esac
           du -ah "$W/out" | sort -k2
       - uses: actions/upload-artifact@v4
         with:

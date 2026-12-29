@@ -22,6 +22,8 @@ same. Ten provisions (articles and §§): seven among those ever amended, three 
 and those a ДВ issue of the last three years changed, at most twenty, drawn at random. For
 each: the text on the day as rebuilt, the steps on it, and the ДВ lines that name it since it
 was last written whole (what came before does not reach today's text).
+An act that has rounds in data/curation/<act>.yaml gets its next one: what an earlier round found
+wrong, older or unsettled, what ``--also`` names (act/provision), and ten provisions not read yet.
 Nothing here judges; the reader does.
 """
 
@@ -375,6 +377,23 @@ def pick(slug: str, act: dict[str, Any], as_of: str) -> list[tuple[str, str]]:
     return [(t, "amended" if t in amended else "unamended") for t in first] + [(t, "recent") for t in more]
 
 
+def pick_again(slug: str, act: dict[str, Any], rounds: list[dict[str, Any]], also: list[str], as_of: str) -> list[tuple[str, str]]:
+    """The next round: ``again`` (was not right, or named) and ten ``amended``/``unamended`` more."""
+    groups = tops(act)
+    redo = [str(w["provision"]) for r in rounds for k in ("wrong", "older", "unsettled") for w in r.get(k) or []]
+    redo = [t for t in dict.fromkeys([*redo, *also]) if t in groups]
+    seen = {t for r in rounds for t in r["read"]} | set(redo)
+    prov = sorted(t for t in groups if is_provision(t) and live(groups[t], as_of) and t not in seen)
+    amended = [t for t in prov if changed_in(groups[t])]
+    other = [t for t in prov if not changed_in(groups[t])]
+    rng = random.Random(f"curation-{slug}-{len(rounds) + 1}")
+    new = rng.sample(amended, min(N_AMENDED, len(amended)))
+    new += rng.sample(other, min(N_AMENDED + N_OTHER - len(new), len(other)))
+    rest = [t for t in amended if t not in new]
+    new += rng.sample(rest, min(N_AMENDED + N_OTHER - len(new), len(rest)))
+    return [(t, "again") for t in redo] + [(t, "amended" if t in amended else "unamended") for t in new]
+
+
 def cmd_sample(a: argparse.Namespace) -> None:
     as_of = load(a.export / "index.json")["asOf"]
     recipes = yaml.safe_load((a.data / "registry" / "consolidation.yaml").read_text("utf-8"))["acts"]
@@ -389,7 +408,10 @@ def cmd_sample(a: argparse.Namespace) -> None:
         rec, title = recipes[slug], act["summary"]["title"]
         groups = tops(act)
         md = [f"# {act['summary']['short']} ({slug}): {title}", f"as of {as_of}", ""]
-        for top, why in pick(slug, act, as_of):
+        store = a.curation / f"{slug}.yaml"
+        rounds = ((yaml.safe_load(store.read_text("utf-8")) or {}).get("sample") or []) if store.exists() else []
+        also = [x.split("/", 1)[1] for x in a.also.split() if x.split("/", 1)[0] == slug]
+        for top, why in pick_again(slug, act, rounds, also, as_of) if rounds else pick(slug, act, as_of):
             us = groups[top]
             label = next((u["label"] for u in us if u["slug"] == top), top)
             since = since_whole(steps, top)
@@ -512,6 +534,8 @@ def main() -> int:
             p.add_argument("--review", type=Path, default=aireview.review_dir())
         if name == "sample":
             p.add_argument("--live", type=int, default=60)
+            p.add_argument("--also", default="")
+            p.add_argument("--curation", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "curation")
     a = ap.parse_args()
     {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps,
      "issues": cmd_issues}[a.cmd](a)
