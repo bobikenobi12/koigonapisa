@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copies every release asset to the private blob container and checks each copy by reading it back
+# (scripts/backup-releases.py). Deletes nothing; copies only what is missing, so it can run again.
+name: backup-releases
+on:
+  push:
+    branches: [lock-backup]
+permissions:
+  contents: read
+concurrency:
+  group: backup-releases
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: python3 scripts/backup-releases.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOB_CONTAINER_URL: ${{ secrets.BACKUP_CONTAINER_URL }}
+          BLOB_SAS: ${{ secrets.BACKUP_BLOB_SAS }}
