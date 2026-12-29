@@ -32,6 +32,8 @@ ITEMS = ("issues", "steps", "start", "sample", "problems", "annexes")
 ISSUE_KINDS = {"no-change", "corrigendum", "commencement", "other-act", "note-error", "ruling-rejects", "open"}
 #: why a step not applied leaves the text right
 STEP_KINDS = {"slip", "no-op", "replaced", "annex", "open"}
+#: why a number missing from a run of units is right
+GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
 #: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
 FIRST_ONLINE = "1989-02-01"
 SAMPLE_MIN = 10
@@ -53,14 +55,14 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     for f in ("read", "export"):
         if not d.get(f):
             bad.append(f"no {f}")
-    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS)):
+    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS), ("gaps", GAP_KINDS)):
         for k, v in (d.get(name) or {}).items():
             if v.get("kind") not in kinds:
                 bad.append(f"{name} {k}: kind {v.get('kind')!r}")
             if len(str(v.get("why") or "")) < 15:
                 bad.append(f"{name} {k}: no reason")
-            if name == "steps" and v.get("kind") != "open" and not re.search(r"\d+/\d{4}", str(v.get("why"))):
-                bad.append(f"steps {k}: the reason names no ДВ issue")
+            if name != "issues" and v.get("kind") != "open" and not re.search(r"\d+/\d{4}", str(v.get("why"))):
+                bad.append(f"{name} {k}: the reason names no ДВ issue")
             if name == "issues" and not re.fullmatch(r"\d+/\d{4}", str(k)):
                 bad.append(f"issues {k!r}: not number/year")
     for i, r in enumerate(d.get("sample") or [], 1):
@@ -92,7 +94,7 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
 
     said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] != "open"}
     keys = [k for k in f["openKeys"] if k not in said]
-    holes = [g for g in f.get("gaps") or [] if g not in (d.get("gaps") or {})]
+    holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
     out["steps"] = "pass" if not keys and not holes else "fail"
     if keys or holes:
         why["steps"] = {"notApplied": len(keys), **({"missingUnits": holes[:20]} if holes else {})}

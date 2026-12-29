@@ -1641,6 +1641,17 @@ _WORDS_COMMA_WORDS_DEL_RE = regex.compile(
 
 #: Commas and dashes named beside the quoted words (curation, wave 1), each as plain words:
 _CURATION_REWRITES: list[tuple[regex.Pattern[str], str]] = [
+    # "след думата „търговец“ се добавя „или юридическо лице …“ и текстът докрая се заличава"
+    # (ДВ бр. 74/2016, § 27, т. 30 and 31, ЗТРРЮЛНЦ чл. 36 and 37): the old end stayed after
+    # the new words
+    (
+        regex.compile(
+            r"(?P<a>[Сс]лед\s+(?:думите|думата)\s+„(?:[^„“]|„[^„“]*“)+“)\s+"
+            r"(?P<add>се\s+добавя(?:т)?\s+(?:(?:думите|думата)\s+)?„(?:[^„“]|„[^„“]*“)+“),?\s+"
+            r"(?:и|а)\s+текстът\s+(?:докрая|до\s+края)\s+се\s+заличава\b"
+        ),
+        r"\g<a> текстът до края се заличава и \g<a> \g<add>",
+    ),
     # "в ал. 3 текстът след думите “по чл. 35а” се заличава" (ДВ бр. 29/2006, § 7, ЗКИР чл.
     # 16): the text to the end goes, not the words (it was read as "думите … се заличават")
     (

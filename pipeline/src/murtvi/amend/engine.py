@@ -315,6 +315,17 @@ def strip_outer_quotes(lines: list[str]) -> list[str]:
     if not lines:
         return []
     out = list(lines)
+    for k in range(1, len(out)):
+        # "…, за които е създаден.“ | „45. „Процедура за алтернативно решаване …“ (ДВ бр.
+        # 57/2015, § 27, т. 2, ЗЗП ДР § 13): the quotes closed after one new unit and opened
+        # again before the next; т. 45 was read as words of т. 44
+        a, b = out[k - 1].rstrip(), out[k]
+        if (
+            re.match(r"„(?:\(\d+[а-я]?\)|\d+[а-я]?\.|[а-я]{1,2}\))\s", b)
+            and a.endswith("“")
+            and a.count("“") - a.count("„") == (0 if k == 1 and a.startswith("„") else 1)
+        ):
+            out[k - 1], out[k] = a[:-1], b[1:]
     if out[0].startswith("„"):
         out[0] = out[0][1:]
     last = out[-1]
