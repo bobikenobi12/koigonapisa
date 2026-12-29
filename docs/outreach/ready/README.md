@@ -42,3 +42,17 @@ each named case carries the site's „проверено от ИИ“ note. Befo
 - the link still opens and still says „Вероятно“; if two lawyers have confirmed it, say so instead;
 - „178“ and „49“ still match the home page (media pitches only). The data moves in January;
 - the committees' answers, if any have come: a corrected case leaves every draft that uses it.
+
+## Sales drafts: not scheduled, owner decides
+
+None of these has a date. They are not part of the first wave and nothing above depends on them.
+
+| File | For | Offer | Status |
+|---|---|---|---|
+| [sales/a](sales/a-law-firm-pilot.md) | A mid-size Sofia law firm | Up to 10 templates or 50 pages, written report in 5 working days, 300 евро без ДДС | not scheduled: owner decides |
+| [sales/b](sales/b-publisher-ai.md) | A legal-information publisher or legal-AI company | 500 citations from the product's answers, confidential report in 3 weeks, 3 000 евро без ДДС | not scheduled: owner decides |
+| [sales/c](sales/c-committee-pilot.md) | A committee's legal staff | Free for three months: updated list after each ДВ issue | not scheduled: owner decides; only after that committee's right-of-reply letter |
+
+(a) and (b) would be invoiced by a company, and which one is not decided. The invoicing line is a
+placeholder on purpose: do not send either before it is filled. The recipient's name and address are
+placeholders too; no firm or company has been chosen. Asking price only: nobody has agreed to it.

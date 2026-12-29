@@ -69,7 +69,8 @@ answers, and launch on the first Sunday that leaves two more working days for br
 4. **Figures from `data/export.json` and the home page,** re-read the day before each send.
 5. **Contacts only from each organisation's own site:** institutional addresses or contact pages, no
    personal phones or home addresses. Update `status` in `contacts.csv` the same day.
-6. **Nothing about money.** Donations are off; no message asks for financial support.
+6. **No donations.** No message asks for financial support. The paid offers in `ready/sales/` are apart from
+   this plan: not scheduled, owner decides, and never in the same message as a request to check problems.
 
 ## Before the launch
 
