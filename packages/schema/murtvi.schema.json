@@ -732,6 +732,16 @@
         },
         "reason": {
           "type": "string"
+        },
+        "reads": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 3,
+          "description": "How many independent AI reads there are, when more than one (data/review/ai2, docs/REVIEW-AI.md §4)."
+        },
+        "agree": {
+          "type": "boolean",
+          "description": "Whether all the reads gave this verdict; false: a third read settled it."
         }
       }
     },

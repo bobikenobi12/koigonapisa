@@ -258,12 +258,16 @@ class Timing(_Model):
 class Review(_Model):
     """A recorded check of a finding against the official ДВ text (``data/review/ai``,
     docs/REVIEW-AI.md). ``ai``: an AI reviewer; it may make a finding „Вероятно“, never
-    „Потвърдено от юрист“."""
+    „Потвърдено от юрист“. ``reads``: how many independent AI reads there are, when more than
+    one (``data/review/ai2``); ``agree``: whether they all gave this verdict. Three reads that
+    do not agree: the third settled it."""
 
     by: Literal["ai"]
     date: Date
     verdict: Literal["holds", "false"]
     reason: str | None = None
+    reads: int | None = Field(default=None, ge=2, le=3)
+    agree: bool | None = None
 
 
 class LawyerReview(_Model):

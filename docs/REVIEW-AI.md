@@ -30,11 +30,13 @@ gh workflow run scale.yml --ref <branch> -f ref=<branch> -f job=dossiers \
   -f pool=unreviewed [-f release=export-YYYY-MM-DD-<run>] [-f from_run=<scale run>]
 ```
 
-- `pool` takes one of four values:
+- `pool` takes one of five values:
   - `unreviewed` (default): findings without a current verdict in `<branch>`'s `data/review/ai`;
   - `automatic`: findings that involve an automatic act;
   - `curated`: the other findings;
   - `all`: every finding.
+  - `reread`: every finding and every rejected one, for the second read (§4). These dossiers give
+    neither the tier nor the explanation, nor whether the first read rejected the finding.
 - `release` defaults to the one named in `data/export.json`. `release=run-<id>` takes the judged
   export of scale run `<id>` before it is certified or published: the verdicts can then go into
   the batch that publishes. The dossiers are only the job's artifact then.
@@ -122,3 +124,54 @@ of a finding is a new line, never an edit. The pipeline's tests check the store'
 The next export (heavy.yml, or scale.yml `export`/`batch`) reads the store and applies the
 verdicts. Its judge shards check out `data/review`. Then run `job=dossiers` again with the
 default pool to get what is left: new findings, and findings whose verdict went stale.
+
+## 4. The second read (`data/review/ai2`)
+
+The first read asks whether the text supports the finding. The second one is another reader's, and
+it starts from the other end: it tries to refute the finding, and it does not know what the first
+read said. Its dossiers (`pool=reread`) hold the findings the first read rejected among the others,
+because a wrong rejection hides a real problem.
+
+For each finding the reader goes through the ways a claim can fail, and names the one that succeeds
+in `refutation`:
+
+| `refutation` | The claim fails because |
+|---|---|
+| `wrong-act` | the words cite another act (one named before or after a list, an EU act, an annex) |
+| `wrong-unit` | another алинея, точка, буква or § is meant |
+| `target-exists` | the target is there on the day; the rebuild missed it |
+| `still-reaches` | the words were written for the new numbering, or the text under the number still is the rule meant |
+| `deliberate` | the text names the repealed provision on purpose |
+| `transitional` | the citing rule is about a past moment and refers to the text as it then stood |
+| `quotation` | the words are an amending law's, not a live reference |
+| `rebuild-error` | our text of the citing provision is not the one in force |
+
+A transitional rule that can no longer apply to anyone is `unsettled` with `spent: true`: the text
+does not say whether that is a problem. A member of a range holds when it is really gone; that the
+rest of the range works does not refute it.
+
+One line per finding and read in `data/review/ai2/<act>.jsonl`:
+
+| Field | |
+|---|---|
+| `id`, `fingerprint`, `verdict`, `date` | as in the first store |
+| `read` | `2`, or `3` for the read that settles a disagreement |
+| `reason` | one Bulgarian sentence a lawyer can check in a minute |
+| `evidence` | `{dv, par, url, quote}`: the issue, the § (or `null`), the page of dv.parliament.bg, the words |
+| `meant`, `now` | what the reference was written to reach; where that rule is now, or `null` |
+| `since` | the reader's own date since which the reference has not worked, or `null` |
+| `source` | `live`: the reader opened the page on dv.parliament.bg; `dossier`: they read the text saved from it |
+| `refutation`, `spent` | see above |
+| `reviewer`, `model` | `claude` and the exact model |
+
+Then the reads are compared (`aireview.settle`):
+
+1. Two reads that agree stand, in the second one's words: `review.reads: 2, review.agree: true`.
+2. When they do not, a third reader reads the finding, without either verdict, and that verdict
+   stands: `reads: 3, agree: false`. Until there is a third read, the first one stands.
+3. A finding nobody had read before gets two new reads; the first of them goes to `data/review/ai`.
+
+A date is never corrected from here. A wrong `brokenSince` comes from a wrong effective date in an
+act's amendment list, and that is where it is fixed.
+
+`python3 scripts/ai-review.py check` checks both stores.

@@ -4,11 +4,12 @@
 """Check and merge AI review verdicts (docs/REVIEW-AI.md).
 
     ai-review.py check [FILE.jsonl …] [--dossiers DIR] [--export DIR]
-        Every line of the given files (default: data/review/ai/*.jsonl) against the schema.
+        Every line of the given files (default: data/review/ai/*.jsonl and ai2/*.jsonl) against the schema.
         --dossiers: each evidence quote must occur, verbatim up to white space, in a block of
         the finding's dossier headed by the evidence's ДВ issue (an error if not; a warning when
         the finding's dossier is not there). --export: an id the export does not have, or a
-        fingerprint that is not the finding's (stale), is a warning.
+        fingerprint that is not the finding's (stale), is a warning. A file of the second store
+        (data/review/ai2, lines with ``read``; also checked by default) has its own fields: docs/REVIEW-AI.md §4.
     ai-review.py merge --dossiers DIR FILE.jsonl …
         Check the files, then append their lines to data/review/ai/<act>.jsonl (the act from
         the dossiers' manifest), skipping lines already there. Nothing is written on an error.
@@ -30,7 +31,13 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "data" / "review" / "ai"
+STORE2 = ROOT / "data" / "review" / "ai2"
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
+#: the second store's lines (murtvi.export.aireview.FIELDS2)
+FIELDS2 = FIELDS | {"read", "refutation", "spent", "meant", "now", "since", "source", "model"}
+REFUTATIONS = ("wrong-act", "wrong-unit", "target-exists", "still-reaches", "deliberate",
+               "transitional", "quotation", "rebuild-error")
+OFFICIAL_RE = re.compile(r"https://(dv\.parliament|www\.parliament|www\.constcourt)\.bg/\S+")
 VERDICTS = ("holds", "false", "unsettled")
 ISSUE_RE = re.compile(r"ДВ бр\. (\d+)/(\d{4})")
 MAX_QUOTE = 200
@@ -45,8 +52,10 @@ def schema_errors(v: Any) -> list[str]:
     if not isinstance(v, dict):
         return ["not a JSON object"]
     errs = []
-    if set(v) != FIELDS:
-        missing, extra = FIELDS - set(v), set(v) - FIELDS
+    second = "read" in v
+    fields = FIELDS2 if second else FIELDS
+    if set(v) != fields:
+        missing, extra = fields - set(v), set(v) - fields
         errs += [f"missing {sorted(missing)}"] if missing else []
         errs += [f"unknown fields {sorted(extra)}"] if extra else []
     if not isinstance(v.get("id"), str) or not v.get("id"):
@@ -65,9 +74,11 @@ def schema_errors(v: Any) -> list[str]:
     if v.get("verdict") in ("holds", "false") and not ev:
         errs.append("evidence: at least one quote for holds or false")
     for k, e in enumerate(ev):
-        if not isinstance(e, dict) or set(e) != {"dv", "quote"}:
-            errs.append(f"evidence[{k}]: {{dv, quote}}")
+        if not isinstance(e, dict) or set(e) != {"dv", "quote"} | ({"par", "url"} if second else set()):
+            errs.append(f"evidence[{k}]: {{dv, quote}}" + (" and {par, url}" if second else ""))
             continue
+        if second and not OFFICIAL_RE.fullmatch(str(e["url"])):
+            errs.append(f"evidence[{k}].url: a page of the gazette, the parliament or the Constitutional Court")
         if not isinstance(e["dv"], str) or not ISSUE_RE.fullmatch(e["dv"]):
             errs.append(f"evidence[{k}].dv: „ДВ бр. N/YYYY“, as the dossier's heading gives it")
         q = e["quote"]
@@ -81,6 +92,29 @@ def schema_errors(v: Any) -> list[str]:
             raise ValueError
     except ValueError:
         errs.append("date: YYYY-MM-DD, not in the future")
+    if second:
+        errs += second_errors(v)
+    return errs
+
+
+def second_errors(v: dict[str, Any]) -> list[str]:
+    errs = []
+    if v["read"] not in (2, 3):
+        errs.append("read: 2, or 3 for the read that settles a disagreement")
+    if v.get("refutation") not in (None, *REFUTATIONS):
+        errs.append(f"refutation: null or one of {', '.join(REFUTATIONS)}")
+    if (v.get("verdict") == "false") > bool(v.get("refutation")):
+        errs.append("refutation: a false verdict says how the claim fails")
+    if v.get("verdict") == "holds" and v.get("refutation"):
+        errs.append("refutation: null when the claim holds")
+    if not isinstance(v.get("spent"), bool):
+        errs.append("spent: true or false")
+    if v.get("source") not in ("dossier", "live"):
+        errs.append("source: dossier or live")
+    if v.get("since") is not None and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(v["since"])):
+        errs.append("since: YYYY-MM-DD or null")
+    if not isinstance(v.get("model"), str) or not v.get("model"):
+        errs.append("model: the reader's model id")
     return errs
 
 
@@ -176,7 +210,7 @@ def check(files: list[Path], dossiers: Path | None, export: Path | None) -> tupl
                 act, fp = fps[v["id"]]
                 if fp != v["fingerprint"]:
                     warnings.append(f"{where}: {v['id']} stale (the export's fingerprint is {fp})")
-                if Path(path).parent.resolve() == STORE.resolve() and Path(path).stem != act:
+                if Path(path).parent.resolve() in (STORE.resolve(), STORE2.resolve()) and Path(path).stem != act:
                     errors.append(f"{where}: {v['id']} belongs in {act}.jsonl")
     return errors, warnings
 
@@ -238,7 +272,7 @@ def main() -> int:
     m.add_argument("--dossiers", type=Path, required=True)
     m.add_argument("--store", type=Path, default=STORE)
     a = ap.parse_args()
-    files = a.files or sorted(STORE.glob("*.jsonl"))
+    files = a.files or sorted([*STORE.glob("*.jsonl"), *STORE2.glob("*.jsonl")])
     errors, warnings = check(files, a.dossiers, getattr(a, "export", None))
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)

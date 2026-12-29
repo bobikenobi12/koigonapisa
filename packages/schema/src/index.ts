@@ -186,6 +186,9 @@ export const Review = z
     date: DateStr,
     verdict: z.enum(["holds", "false"]),
     reason: z.string().optional(),
+    /** How many independent AI reads there are, when more than one; "agree": all gave this verdict. */
+    reads: z.number().int().min(2).max(3).optional(),
+    agree: z.boolean().optional(),
   })
   .strict();
 

@@ -18,6 +18,11 @@ The export (:func:`apply`): a current „holds“ makes a finding that involves 
 „Вероятно“ (never „Потвърдено от юрист“) and records ``review``; a curated finding only gets
 ``review``. „false“ moves the finding to the act's ``rejected`` list, out of the counts.
 „unsettled“ changes nothing.
+
+The second read (docs/REVIEW-AI.md §4) is another reader's, who does not see the first
+verdict: ``data/review/ai2/<act>.jsonl``, with ``read`` 2, or 3 for the read that settles a
+disagreement between the two. :func:`settle` says which verdict stands; ``review.reads`` and
+``review.agree`` tell a finding two independent reads agree on from one read once.
 """
 
 from __future__ import annotations
@@ -39,6 +44,13 @@ REVIEWERS = ("claude",)
 MAX_QUOTE = 200
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
 
+#: a line of the second store: the verdict's own fields and what the reader found besides
+FIELDS2 = {"id", "fingerprint", "read", "verdict", "refutation", "spent", "reason", "evidence",
+           "meant", "now", "since", "source", "reviewer", "model", "date"}  # fmt: skip
+#: how a claim fails (or, for „unsettled“, may fail)
+REFUTATIONS = ("wrong-act", "wrong-unit", "target-exists", "still-reaches", "deliberate",
+               "transitional", "quotation", "rebuild-error")  # fmt: skip
+
 #: an automatic finding a review found to hold: what replaces the cap's sentence
 AI_HOLDS_BG = wording.AI_HOLDS
 AI_HOLDS_EN = (
@@ -53,6 +65,11 @@ Verdicts = dict[str, dict[str, list[dict[str, Any]]]]
 def review_dir() -> Path:
     env = os.environ.get("MURTVI_AI_REVIEW")
     return Path(env) if env else config.repo_root() / "data" / "review" / "ai"
+
+
+def second_dir() -> Path:
+    env = os.environ.get("MURTVI_AI_REVIEW2")
+    return Path(env) if env else config.repo_root() / "data" / "review" / "ai2"
 
 
 # --------------------------------------------------------------------------- fingerprint
@@ -173,7 +190,42 @@ def current(lines: Iterable[dict[str, Any]] | None, fp: str) -> dict[str, Any] |
     return last
 
 
+def settle(
+    first: dict[str, Any] | None,
+    second: dict[str, Any] | None,
+    third: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, int, bool | None]:
+    """The verdict line that stands, how many reads there are, and whether they all agree
+    (None with fewer than two). Two reads that agree stand together, in the second one's words;
+    the third decides between two that do not. Without it nothing changes: the first stands."""
+    reads = [v for v in (first, second, third) if v is not None]
+    if not reads:
+        return None, 0, None
+    agree = len({v["verdict"] for v in reads}) == 1 if len(reads) > 1 else None
+    if third is not None:
+        return third, len(reads), agree
+    if first is None:
+        return second, 1, None
+    return (second if agree and second is not None else first), len(reads), agree
+
+
 # --------------------------------------------------------------------------- the export
+
+
+def _finder(
+    lines_of: Mapping[str, list[dict[str, Any]]], ids: set[str]
+) -> Callable[[str, str], dict[str, Any] | None]:
+    """(finding id, fingerprint) -> its current line among ``lines_of``."""
+    by_fp: dict[str, dict[str, Any]] = {}
+    for fid, lines in lines_of.items():
+        if fid not in ids and (v := current(lines, (lines or [{}])[-1].get("fingerprint", ""))):
+            by_fp[v["fingerprint"]] = v
+    return lambda fid, fp: current(lines_of[fid], fp) if fid in lines_of else by_fp.get(fp)
+
+
+def _of_read(lines_of: Mapping[str, list[dict[str, Any]]], n: int) -> dict[str, Any]:
+    out = {fid: [v for v in lines if v.get("read") == n] for fid, lines in lines_of.items()}
+    return {fid: lines for fid, lines in out.items() if lines}
 
 
 def apply(
@@ -181,11 +233,13 @@ def apply(
     verdicts: Verdicts,
     units_of: Callable[[str], Mapping[str, Any] | None],
     automatic: set[str],
+    second: Verdicts | None = None,
 ) -> int:
-    """Apply the current verdicts on ``a``'s findings (module doc). Returns how many findings
-    changed (tier, review or list)."""
-    mine = verdicts.get(a.summary.slug)
-    if not mine:
+    """Apply the current verdicts on ``a``'s findings (module doc); ``second``: the second
+    store's lines. Returns how many findings changed (tier, review or list)."""
+    mine = verdicts.get(a.summary.slug) or {}
+    others = (second or {}).get(a.summary.slug) or {}
+    if not mine and not others:
         return 0
     kept: list[Finding] = []
     rejected = list(a.rejected or [])
@@ -195,18 +249,17 @@ def apply(
     # laws cut from pre-2003 PDFs were built) keeps the verdict whose fingerprint it has; the
     # fingerprint is everything the verdict rests on. Ids still in use keep theirs only
     ids = {f.id for f in a.findings}
-    by_fp: dict[str, dict[str, Any]] = {}
-    for fid, lines in mine.items():
-        if fid not in ids and (v := current(lines, (lines or [{}])[-1].get("fingerprint", ""))):
-            by_fp[v["fingerprint"]] = v
+    one = _finder(mine, ids)
+    two, three = _finder(_of_read(others, 2), ids), _finder(_of_read(others, 3), ids)
     for f in a.findings:
         fp = finding_fingerprint(f, units_of)
-        v = current(mine.get(f.id), fp) if f.id in mine else by_fp.get(fp)
+        v, reads, agree = settle(one(f.id, fp), two(f.id, fp), three(f.id, fp))
         if v is None or v["verdict"] == "unsettled":
             kept.append(f)
             continue
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],
-                          reason=v.get("reason") or None)  # fmt: skip
+                          reason=v.get("reason") or None,
+                          reads=reads if reads > 1 else None, agree=agree)  # fmt: skip
         changed += 1
         if v["verdict"] == "false":
             rejected.append(f)
