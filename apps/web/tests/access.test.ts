@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -270,6 +270,35 @@ describe("who may use a closed endpoint", () => {
     expect(await answer(closed, bearer(t))).toBe(403);
     // a good pass does not cover for a bad credential
     expect(await answer(closed, { ...own, "X-Page": givePass(), "X-Api-Key": "bogus" })).toBe(401);
+  });
+
+  it("a key of an account that is not there, or was not a minute ago, is good but opens nothing yet", async () => {
+    const id = person(true);
+    const key = script("api-key", "mint", "--label", "Рано", "--account", id);
+    const kept = readFileSync(file(id), "utf8");
+    rmSync(file(id));
+    accountsById.forget(id);
+    later(6 * 60_000);
+    expect(await checkCredential(key)).toEqual({ status: 403, error: "no_access" });
+    writeFileSync(file(id), kept);
+    later(6000);
+    expect(await checkCredential(key)).toMatchObject({ who: id });
+  });
+
+  it("an address cannot get a new budget by naming another in X-Forwarded-For", async () => {
+    const h = limited({ name: "x", perMinute: 3, ownPage: true }, () => Response.json({}), limiters());
+    const pass = givePass();
+    const got = [];
+    // what the client claims comes first, the address the ingress saw last
+    for (let i = 0; i < 5; i++) got.push(await answer(h, { ...own, "X-Page": pass, "X-Forwarded-For": `203.0.113.${i}, 198.51.100.${i}, 84.40.1.2`, "X-Real-IP": `203.0.113.${i}` }));
+    expect(got).toEqual([200, 200, 200, 429, 429]);
+    // the same through a route itself
+    const from = (i: number) => start(ask("/api/v1/device/start", { client: "word" }, { "X-Forwarded-For": `203.0.113.${i}, 84.40.1.3` }));
+    const codes = [];
+    for (let i = 0; i <= LIMITS.deviceStart.perMinute; i++) codes.push((await from(i)).status);
+    expect(codes.slice(0, -1).every((c) => c === 200)).toBe(true);
+    expect(codes.at(-1)).toBe(429);
+    expect((await start(ask("/api/v1/device/start", { client: "word" }, { "X-Forwarded-For": "84.40.1.4" }))).status).toBe(200);
   });
 
   it("the account has one budget over every endpoint", async () => {

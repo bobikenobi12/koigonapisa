@@ -65,6 +65,29 @@ account has no access, and presses „Свържете“. The profile lists the
 A token lasts 90 days from the last day it was used. It works on all of `/api/v1/*` and `/mcp`; of the whole
 files it opens only `/api/v1/index.json` (`apps/web/lib/bulk-access.ts`).
 
+## What an application sends to `check-decree`
+
+`reading` is a supported field, not only the site's own: the Word pane, the extension and the Docs add-on send
+it, so its shape does not change without them. The application finds the citations on the device and sends
+only them; the text around them stays there. (`text` is the other way: the server finds them.)
+
+```json
+{ "date": "2024-01-01",
+  "reading": {
+    "citations": [{ "raw": "чл. 45, ал. 2 от ЗЗД", "path": [{ "t": "art", "n": 45 }, { "t": "para", "n": 2 }], "actText": "ЗЗД" }],
+    "dates": [{ "iso": "2023-03-01", "kind": "violation" }] } }
+```
+
+- `citations`, at most 1000: `raw` (up to 400 characters) and `path` (1 to 8 steps) are required. A step has a
+  type `t` (`part`, `division`, `chapter`, `section`, `art`, `para`, `item`, `letter`, `sec`, `annex`, `row`,
+  `col`), a number `n`, and may have `s` (a letter's number), `sup`, `zone`. A citation may have `act` (the
+  act's id here), `actText` (as written), `role` (`violation`, `basis`), `start` and `end`.
+- `dates`, at most 200: `iso` and `kind` (`violation`, `decree`, `other`); may be empty. `strong` is optional.
+- `unread` and `truncated` are optional. `date` is the day to check on; without it the violation's, else today.
+
+What makes a `reading` is `readDecree` and `strippedReading` in `apps/web/lib/legal/decree.ts`; what is
+accepted, `parseReading` there.
+
 ## API keys
 
 ```sh
@@ -109,7 +132,9 @@ subscription's id; when it ends, `on: false` and `revoked_at`. No route, page or
 
 - **A program that imitates the page.** The pass and `Sec-Fetch-Site` stop other sites and careless scripts.
   A program that sets both headers gets the free checks. Then only the budget of its address holds, and
-  someone with many addresses has many budgets. The counters are in memory: a deploy empties them.
+  someone with many addresses has many budgets. One decree may hold up to 1000 citations, so such a program
+  gets more from `check-decree` than from `check`. The counters are in memory: a deploy empties them. The
+  address is the one Azure's ingress saw; an `X-Forwarded-For` of the client's own changes nothing.
 - **A stranger's code.** Someone could send a person a link to `/svurzhi` with the stranger's own code. If
   the person presses „Свържете“, the stranger's application works as theirs until it is ended in the
   profile. The page names the application and asks to compare the code; it shows nothing of the account to

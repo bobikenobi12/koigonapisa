@@ -44,8 +44,9 @@ export async function checkCredential(token: string): Promise<Caller | Refused> 
     if (key === "unknown") return INVALID;
     if (key === "unavailable") return { status: 503, error: "unavailable" };
     if (!key.account) return { who: `key:${key.id}`, key: key.id, plan: "key", ...(key.perMinute ? { limits: { perMinute: key.perMinute } } : {}) };
-    const a = await accountsById.read(key.account);
-    if (!a) return INVALID;
+    // not there: looked for a moment before it was made, or deleted. The key is good either way
+    const a = (await accountsById.read(key.account)) ?? (await accountsById.read(key.account, 5000));
+    if (!a) return NO_ACCESS;
     const e = entitlementOf(a);
     if (!e.access) return NO_ACCESS;
     return { who: a.id, key: key.id, account: { id: a.id, name: a.name }, plan: e.plan, limits: { ...e.limits, ...(key.perMinute ? { perMinute: key.perMinute } : {}) } };
