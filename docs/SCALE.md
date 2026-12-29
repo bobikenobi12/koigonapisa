@@ -2690,8 +2690,9 @@ Rules that keep it honest:
 - The gates do not move: 10 % for held-back acts, the cap on automatic acts, no verdict above
   „Вероятно“. Passing the checklist changes none of them.
 
-**Where it is kept.** `data/curation/<act>.yaml` holds what a reader settled: reasons, rounds, annexes
-left out. `data/curation/status.json` is generated: each act against the six items, from the figures of
+**Where it is kept.** `data/curation/<act>.yaml` holds what a reader settled: reasons, which provisions
+each round read and which were wrong, annexes left out. The reading records themselves (what was wrong,
+the ДВ words) are in the private repository `koigonapisa-products`, `curation/`. `data/curation/status.json` is generated: each act against the six items, from the figures of
 one export. The site and the docs count from `status.json` (`curated`), never from a list in a page. A
 reader's file cannot pass an item the figures fail.
 
@@ -2731,7 +2732,7 @@ Plovdiv (docs/research-pre1989.md).
 | act | history from | ДВ issues before that | 1989–2002 (PDF) | 2003 on (HTML) | before 1989 (scans) | promulgated |
 |---|---|---|---|---|---|---|
 | КРБ | 10.08.2024 | 8 | 0 | 8 | 0 | 56/1991 |
-| ЗНА | 31.03.2026 | 5 | 0 | 4 | 1 | 27/1973 |
+| ЗНА | 31.03.2026 | 5 | 1 | 4 | 0 | 27/1973 |
 | ЗЗД | 2.06.2021 | 27 | 8 | 12 | 7 | 275/1950 |
 | ТЗ | 31.07.2026 | 92 | 28 | 64 | 0 | 48/1991 |
 | ЗУТ | 3.11.2026 | 111 | 3 | 108 | 0 | 1/2001 |

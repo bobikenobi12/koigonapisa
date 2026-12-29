@@ -1160,6 +1160,8 @@ class ActState:
                 # that wait keep the words they had
                 self.nodes[kn.slug] = kn
             self._each_named(resolved, change, step)
+            if resolved.kind == "insert":
+                self._closing_sentences(resolved, change, step)
             if self.held and resolved.kind in ("replace", "repeal") and not resolved.sentence:
                 self.drop_held_under(list(resolved.targets), step)
             if any(h.aside for h in self.held):
@@ -1198,6 +1200,29 @@ class ActState:
                 and n.change.type in ("inserted", "renumbered")
             )  # fmt: skip
         return step
+
+    def _closing_sentences(self, op: AmendOp, change: Change, step: Step) -> None:
+        """A new last буква where the one before it carried the sentences that close the whole
+        point: „в) … на друго лице или. Публичноправна организация е и …“ with буква „г“
+        added after „или“ (ДВ бр. 82/2023, § 26 on ЗДОИ ДР § 1, т. 4). They go to the new
+        last one."""
+        for t in op.targets:
+            if not t or t[-1].t != "letter" or t[-1].n < 2:
+                continue
+            at = t[-1].n
+            new = self.live(t)
+            prev = self.live((*t[:-1], t[-1].model_copy(update={"n": at - 1})))
+            after = (
+                self.live((*t[:-1], t[-1].model_copy(update={"n": at + 1}))) if at < 30 else None
+            )
+            if new is None or not new.text.strip() or prev is None or after is not None:
+                continue
+            m = re.fullmatch(r"(.*\s(?:или|и))\.\s+([А-Я„].*)", prev.text.strip(), re.S)
+            if m is None:
+                continue
+            prev.text = m[1]
+            new.text = f"{new.text.rstrip()} {m[2]}"
+            self._touch(prev, change, step)
 
     def _form_point(self, op: AmendOp, change: Change) -> AmendOp:
         """„В т. 1 думите „свидетелство за съдимост …“ се заменят …“ in a form with two

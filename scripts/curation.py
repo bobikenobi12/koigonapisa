@@ -71,7 +71,7 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
         if not isinstance(r.get("read"), list) or not r["read"]:
             bad.append(f"sample round {i}: nothing read")
         for w in [*(r.get("wrong") or []), *(r.get("unsettled") or []), *(r.get("older") or [])]:
-            if w.get("provision") not in (r.get("read") or []) or not w.get("what"):
+            if w not in (r.get("read") or []):
                 bad.append(f"sample round {i}: {w}")
     if (s := d.get("start")) and not (s.get("from") and s.get("why") and s.get("needs")):
         bad.append("start: from, why, needs")
@@ -119,8 +119,8 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
         fresh = not day or (f["lastAmended"].get("date") or "") <= day.group(0)
         out["sample"] = "pass" if clean and len(last["read"]) >= need and fresh else "fail"
         if out["sample"] == "fail":
-            why["sample"] = {"wrong": [w["provision"] for w in last.get("wrong") or []],
-                             "unsettled": [w["provision"] for w in last.get("unsettled") or []],
+            why["sample"] = {"wrong": last.get("wrong") or [],
+                             "unsettled": last.get("unsettled") or [],
                              "read": len(last["read"]), "fresh": fresh}  # fmt: skip
 
     none = [x["id"] for x in f["findings"] if x["verdict"] not in ("holds", "false")]

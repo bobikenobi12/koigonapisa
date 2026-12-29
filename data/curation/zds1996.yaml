@@ -7,7 +7,7 @@ issues:
   27/2014: {kind: note-error, why: "Бележката има предвид бр. 27/2013 (приложен); никой закон в бр. 27/2014 не изменя този акт."}
 steps:
   "2f6b18ad33": {kind: replaced, why: "чл. 15 е изцяло нов с ДВ бр. 32/2005, § 10; днешният текст е верен."}
-sample:
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zds1996.yaml
   - round: 1
     export: export-2026-12-28-52294774896
     read: [chl-20, chl-56, chl-82b, chl-2, chl-82a, chl-1, chl-43, chl-4, pzr/par-5, chl-86, chl-48, chl-38, chl-47, chl-15, dr/par-1, dr/par-1a, chl-45, chl-16]

@@ -104,3 +104,11 @@
       reason: >-
         чл. 32, ал. 1: what ДВ calls sentence one is the words before the oath; the oath, after
         their colon, stays.
+21291:  # ДВ бр. 29/2004, § 67 (ЗННД чл. 8, ал. 2)
+  overrides:
+    - instruction: "§ 67"
+      quoted: "прокурор"
+      anchor: "младши прокурор"
+      reason: >-
+        The text has „прокурор“ twice; ДВ бр. 39/2006, § 71 quotes it afterwards as „младши
+        съдия, младши прокурор, младши следовател“.

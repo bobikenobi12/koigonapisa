@@ -3,13 +3,11 @@
 act: zzld
 read: "2026-12-29"
 export: export-2026-12-28-52294774896
-sample:
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zzld.yaml
   - round: 1
     export: export-2026-12-28-52294774896
     read: [chl-12, chl-14, chl-17b, chl-14a, chl-8, chl-7, chl-37b, pzr/par-2, pzr/par-4, pzr/par-5, chl-85]
-    wrong:
-      - {provision: chl-8, what: "ал. 4, т. 2: буква „б“ е залепена в буква „а“ като „6)“ (грешка от разпознаването на ДВ бр. 1/2002)."}
-      - {provision: pzr/par-4, what: "т. 2: „В 1 г. 2 се изменя така:“ вместо „В § 1 т. 2 се изменя така:“ и новият текст в кавички липсва (ДВ бр. 1/2002)."}
+    wrong: [chl-8, pzr/par-4]
   - round: 2
     export: run-52556254750
     read: [chl-8, pzr/par-4, chl-83, chl-25e, chl-81, chl-38a, chl-1, chl-25n, chl-71, pzr/par-3, chl-12a, chl-25zh]

@@ -3,14 +3,12 @@
 act: za
 read: "2026-12-29"
 export: export-2026-12-28-52294774896
-sample:
+sample:  # what was wrong and how: koigonapisa-products, curation/records/za.yaml
   - round: 1
     export: export-2026-12-28-52294774896
     read: [chl-118, chl-27, chl-56, chl-140, chl-107, chl-4, chl-36a, chl-101, chl-9, chl-124, chl-36, chl-44a, chl-42a, chl-41, chl-99, chl-132, chl-19a, chl-42, chl-38, chl-108, chl-106, dr/par-1, chl-122, chl-5, chl-10, chl-134, chl-105, chl-81]
-    older:
-      - {provision: chl-19a, what: "ал. 2 от 17.07.2010 до 11.12.2012: ДВ бр. 53/2010, § 9 добавя „, оказващ съдействие и защита по определен случай“ навсякъде в члена; при нас е само в ал. 1."}
+    older: [chl-19a]
   - round: 2
     export: run-52556254750
     read: [chl-19a, chl-11, chl-52, chl-133, chl-76, chl-130, chl-137, chl-59, chl-33, chl-100, chl-121, chl-115]
-    older:
-      - {provision: chl-19a, what: "ал. 1 и 2 са действащи у нас от 4.2.2006 г.; ДВ бр. 10/2006, § 11 (нова ал. 3 на § 7 от ПЗР) поставя чл. 11–19а в сила от присъединяването към Европейския съюз, 1.1.2007 г. Чл. 11–19 при нас са от 1.1.2007 г. Днешният текст е верен."}
+    older: [chl-19a]

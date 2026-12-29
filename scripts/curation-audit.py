@@ -380,7 +380,7 @@ def pick(slug: str, act: dict[str, Any], as_of: str) -> list[tuple[str, str]]:
 def pick_again(slug: str, act: dict[str, Any], rounds: list[dict[str, Any]], also: list[str], as_of: str) -> list[tuple[str, str]]:
     """The next round: ``again`` (was not right, or named) and ten ``amended``/``unamended`` more."""
     groups = tops(act)
-    redo = [str(w["provision"]) for r in rounds for k in ("wrong", "older", "unsettled") for w in r.get(k) or []]
+    redo = [str(w) for r in rounds for k in ("wrong", "older", "unsettled") for w in r.get(k) or []]
     redo = [t for t in dict.fromkeys([*redo, *also]) if t in groups]
     seen = {t for r in rounds for t in r["read"]} | set(redo)
     prov = sorted(t for t in groups if is_provision(t) and live(groups[t], as_of) and t not in seen)

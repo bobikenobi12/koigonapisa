@@ -1641,13 +1641,19 @@ _WORDS_COMMA_WORDS_DEL_RE = regex.compile(
 
 #: Commas and dashes named beside the quoted words (curation, wave 1), each as plain words:
 _CURATION_REWRITES: list[tuple[regex.Pattern[str], str]] = [
+    # "след думата „отчуждават“ съюзът „и“ се заличава, поставя се запетая и накрая се добавя"
+    # (ДВ бр. 96/1999, § 5, т. 2, ЗОбС чл. 7, ал. 2): the comma was left out
+    (
+        regex.compile(r"(?P<h>съюзът\s+„[^„“]+“\s+се\s+заличава),\s+поставя\s+се\s+запетая\b"),
+        r"\g<h> и се поставя запетая",
+    ),
     # "след думата „търговец“ се добавя „или юридическо лице …“ и текстът докрая се заличава"
     # (ДВ бр. 74/2016, § 27, т. 30 and 31, ЗТРРЮЛНЦ чл. 36 and 37): the old end stayed after
     # the new words
     (
         regex.compile(
             r"(?P<a>[Сс]лед\s+(?:думите|думата)\s+„(?:[^„“]|„[^„“]*“)+“)\s+"
-            r"(?P<add>се\s+добавя(?:т)?\s+(?:(?:думите|думата)\s+)?„(?:[^„“]|„[^„“]*“)+“),?\s+"
+            r"(?P<add>се\s+добавя(?:т)?\s+(?:(?:думите|думата|текстът)\s+)?„(?:[^„“]|„[^„“]*“)+“),?\s+"
             r"(?:и|а)\s+текстът\s+(?:докрая|до\s+края)\s+се\s+заличава\b"
         ),
         r"\g<a> текстът до края се заличава и \g<a> \g<add>",
@@ -1719,7 +1725,29 @@ _CURATION_REWRITES: list[tuple[regex.Pattern[str], str]] = [
 ]
 
 
+#: "изречение първо думата „едномесечен“ се заменя с „двумесечен“ и изречение трето се отменя"
+#: (ДВ бр. 18/2003, § 8, т. 2, ЗННД чл. 14, ал. 4): the repealed sentence was dropped
+_WORDS_THEN_SENTENCE_RE = regex.compile(
+    r",?\s+(?:изречение\s+(?P<n>[а-я]+)\s+)?(?P<e>(?:думите|думата)\s+„(?:[^„“]|„[^„“]*“)+“\s+"
+    r"се\s+заменя(?:т)?\s+(?:с|със)\s+„(?:[^„“]|„[^„“]*“)+“),?\s+(?:и|а)\s+изречение\s+"
+    r"(?P<d>[а-я]+)\s+се\s+(?P<v>отменя|заличава)\b"
+)
+_SENTENCE_ORDER = ("първо", "второ", "трето", "четвърто", "пето", "шесто", "седмо")
+
+
+def _sentence_first(m: regex.Match[str]) -> str:
+    """The same two orders, the repealed sentence named first: that form is read. Only where
+    it comes after the sentence whose words change, whose number then stays."""
+    n, d = m["n"], m["d"]
+    if d not in _SENTENCE_ORDER or (
+        n and (n not in _SENTENCE_ORDER or _SENTENCE_ORDER.index(n) >= _SENTENCE_ORDER.index(d))
+    ):
+        return str(m[0])
+    return f" изречение {d} се {m['v']} и {f'в изречение {n} ' if n else ''}{m['e']}"
+
+
 def _punctuation_as_words(text: str) -> str:
+    text = _WORDS_THEN_SENTENCE_RE.sub(_sentence_first, text)
     for rx, repl in _CURATION_REWRITES:
         text = rx.sub(repl, text)
     text = _WORDS_COMMA_WORDS_DEL_RE.sub(

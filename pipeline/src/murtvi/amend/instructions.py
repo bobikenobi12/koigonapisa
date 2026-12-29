@@ -866,6 +866,13 @@ def ops_for_act(
                 else o
                 for o in ops
             ]
+        if len(ops) > 1 and all(
+            o.kind == "delete-words" and not o.targets and o.old and o.note is None for o in ops
+        ):
+            # "Навсякъде в закона думите „стажант-нотариус“, „или стажант-нотариус“ … се
+            # заличават" (ДВ бр. 18/2003, § 47, ЗННД): the longer words first, or the shorter
+            # ones leave "помощник-нотариус или е достатъчно"
+            ops = sorted(ops, key=lambda o: -len(o.old or ""))
         for o in ops:
             if o.kind == "set-in-force":
                 if o.act is None:
