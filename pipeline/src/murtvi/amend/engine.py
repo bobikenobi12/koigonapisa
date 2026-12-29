@@ -705,6 +705,18 @@ def _tidy(text: str) -> str:
 # --------------------------------------------------------------------------- state
 
 
+def _without_mark(op: AmendOp) -> AmendOp:
+    """The op without the mark the instruction orders beside the words, for a text that has
+    another there: „тирето и думите „второстепенен разпоредител …“ се заличават“ (ДВ бр.
+    15/2013, § 88) where ЗАвП чл. 2, ал. 3 has a comma, not a dash; „… и пред тях се поставя
+    запетая“ (ДВ бр. 24/2019, § 12, ЗНЗ). The op itself when it orders none."""
+    if op.kind == "delete-words" and op.old and op.old.startswith("– "):
+        return replace(op, old=op.old[2:])
+    if op.kind == "replace-words" and op.new and op.new.startswith(", "):
+        return replace(op, new=op.new[2:])
+    return op
+
+
 @dataclass
 class ActState:
     nodes: dict[str, Node] = field(default_factory=dict)
@@ -1142,11 +1154,29 @@ class ActState:
             if any(h.aside for h in self.held):
                 self._settle_aside(step)
         except StepError as e:
-            if self.ai is None or not self.ai.rescue(
-                self, op, resolved=resolved, change=change, step=step, reason=str(e)
+            reason, asked = str(e), op
+            done = False
+            if (
+                resolved is not None
+                and handler is not None
+                and reason.startswith("text not found")
+                and (plain := _without_mark(op)) is not op
+            ):
+                asked, resolved = plain, _without_mark(resolved)
+                try:
+                    handler(self, resolved, change, step)
+                    step.warnings.append(f"read without the mark: {reason}")
+                    done = True
+                except StepError as e2:
+                    reason = str(e2)
+            if not done and (
+                self.ai is None
+                or not self.ai.rescue(
+                    self, asked, resolved=resolved, change=change, step=step, reason=reason
+                )
             ):
                 step.ok = False
-                step.reason = str(e)
+                step.reason = reason
                 # the op as its table resolved it (an annex's column read as before tables
                 # were modelled is marked as then)
                 self.mark_partial(tabled, change, step)

@@ -1218,7 +1218,15 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
         # "Създават се ал. 3а – 3ж" with ал. 3а, 3б, 3г and 3ж dated (ДВ бр. 105/2018, § 14,
         # т. 2; ЗДвП чл. 179): the range's ends are gone, ал. 3в, 3д and 3е stay
         targets = [t for t in left if path_slug(t) not in gone]
-    out = [replace(loc, op=replace(loc.op, payload=rest, targets=targets))] if targets else []
+    ranges = loc.op.ranges
+    if not targets and (arts := [h for line in rest if (h := _ART_LINE_RE.match(line))]):
+        # "Създават се чл. 47а – 47е" with чл. 47а, 47д and 47е dated later (ДВ бр. 82/2023,
+        # § 21, ЗУЕС): the range's ends are gone, чл. 47б – 47г stay; they were lost
+        targets, ranges = [(_art_seg(h),) for h in arts], []
+    out = (
+        [replace(loc, op=replace(loc.op, payload=rest, targets=targets, ranges=ranges))]
+        if targets else []
+    )  # fmt: skip
     for target, date, lines in later.values():
         out.append(replace(loc, op=replace(loc.op, payload=lines, targets=[target]), in_force=date))
     return out
@@ -1275,8 +1283,17 @@ def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
         # „§ 24 относно § 4, ал. 7 …, която влиза в сила от 1 януари 2008 г.“ (ДВ бр. 50/2008,
         # § 30, ЗТР): a paragraph of a § written anew, before the rest of it
         para = parse_slug(e["para"])
-        k = next(k for k, x in enumerate(out) if x.instruction.label == e["unit"]
-                 and x.op.payload and para[: len(x.op.targets[0])] == x.op.targets[0])  # fmt: skip
+        k = next(
+            (
+                k for k, x in enumerate(out)
+                if x.instruction.label == e["unit"]
+                and x.op.payload
+                and para[: len(x.op.targets[0])] == x.op.targets[0]
+            ),
+            -1,
+        )  # fmt: skip
+        if k < 0:
+            continue  # another act the same law amends
         heads = [i for i, y in enumerate(out[k].op.payload) if _PARA_LINE_RE.match(y)]
         a = next(i for i in heads if out[k].op.payload[i].startswith(f"({para[-1].n})"))
         b = next((i for i in heads if i > a), len(out[k].op.payload))
@@ -1285,6 +1302,8 @@ def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
     for w in _waiting_words().get(src.id_mat, []) if src.id_mat else []:
         hits = [k for k, x in enumerate(out) if x.instruction.label == w["unit"]
                 and any(w["words"] in y for y in x.op.payload)]  # fmt: skip
+        if not any(x.instruction.label == w["unit"] for x in out):
+            continue  # another act the same law amends (ДВ бр. 82/2023 on the ЗЕ)
         if len(hits) != 1:
             raise ValueError(f"moved-commencements.yaml: {src.id_mat}, {w['unit']}: the words "
                              f"stand in {len(hits)} new texts")  # fmt: skip

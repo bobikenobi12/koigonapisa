@@ -410,3 +410,41 @@ def test_an_article_written_anew_with_paragraphs_that_wait() -> None:
         "chl-1": "", "chl-1/al-1": "Ново едно.", "chl-1/al-2": "Ново две:",
         "chl-1/al-2/t-1": "точка;", "chl-1/al-3": "Ново три.",
     }  # fmt: skip
+
+
+def test_a_range_whose_ends_come_later() -> None:
+    """ДВ бр. 82/2023, §§ 21 and 32 on ЗУЕС: чл. 47б – 47г of „чл. 47а – 47е“ were lost."""
+    from murtvi.export.build import split_by_clauses
+    from murtvi.parse.amending import extract_in_force
+
+    lines = [
+        "ЗАКОН", "за изменение на Закона за примерните препратки",
+        "§ 1. Създават се чл. 2а – 2г:", "„Чл. 2а. Едно.", "Чл. 2б. Две.", "Чл. 2в. Три.",
+        "Чл. 2г. Четири.“",
+        "Заключителна разпоредба",
+        "§ 2. Законът влиза в сила от 1 януари 2023 г., с изключение на § 1 относно чл. 2а и "
+        "чл. 2г, които влизат в сила от 31 декември 2024 г.",
+    ]  # fmt: skip
+    clauses = extract_in_force(parse_structure(lines)[0])
+    located, _ = ops_for_act(split_instructions(lines), own=True, target_title=TITLE)
+    located = [x for x in located if x.op.kind != "set-in-force"]
+    st, _ = _run(["Чл. 1. А.", "Чл. 2. Б.", "Чл. 3. В."], [])
+    change = Change("amended", "zid1", (Segment(t="sec", n=1),), "§ 1")
+    ops = split_by_clauses(located, clauses, "2022-12-30")
+    first = [x for x in ops if x.in_force and x.in_force[0] == "2023-01-01"]
+    assert all(st.apply(x.op, change).ok for x in first)
+    assert [k for k in _live(st) if k.startswith("chl-2")] == ["chl-2", "chl-2b", "chl-2v"]
+    assert all(st.apply(x.op, change).ok for x in ops if x not in first)
+    assert "chl-2a" in _live(st) and "chl-2g" in _live(st)
+
+
+def test_a_dash_ordered_away_where_the_text_has_a_comma() -> None:
+    """ДВ бр. 15/2013, § 88 on ЗАвП чл. 2, ал. 3: the act has „, второстепенен …“, no dash."""
+    st, steps = _run(
+        ["Чл. 1. Агенцията е юридическо лице към министерството, второстепенен разпоредител "
+         "с бюджетни средства, със седалище София."],
+        ["§ 1. В чл. 1 тирето и думите „второстепенен разпоредител с бюджетни средства“ се "
+         "заличават."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps)
+    assert "второстепенен" not in _live(st)["chl-1"]
