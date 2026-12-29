@@ -26,6 +26,8 @@ be checked against them (scripts/ai-review.py). Nothing here judges; the reader 
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import importlib.util
 import json
 import re
@@ -306,6 +308,33 @@ def pool(export: Path, kind: str, review: Path, cache: dict) -> list[tuple[dict,
     return sorted(out, key=lambda x: (x[0]["act"], x[0]["id"]))
 
 
+def write_materials(mats: Materials, recipes: dict, acts: set[str], cache: dict, export: Path,
+                    out: Path, shard: int) -> int:
+    """The whole text of every ДВ material in the recipes of ``acts``, one gzipped file each
+    (``materials/<idMat>.gz``, a PDF's by its URL's hash), and what each file is: a dossier shows
+    only the blocks that name the article."""
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for act in sorted(acts):
+        rec = recipes.get(act) or {}
+        title = ((ps.load_act(export, act, cache) or {}).get("summary") or {}).get("title", act)
+        base = rec.get("base") or {}
+        for e in [*([base] if base.get("idMat") or base.get("pdf") else []), *(rec.get("amendments") or [])]:
+            got = mats.get(e, title)
+            if isinstance(got, str):
+                rows.append({"act": act, "missing": got})
+                continue
+            lines, number, date, m_title, url = got
+            key = str(e["idMat"]) if "pdf" not in e else hashlib.sha1(url.encode()).hexdigest()[:12]
+            f = out / f"{key}.gz"
+            if not f.exists():
+                f.write_bytes(gzip.compress("\n".join(lines).encode("utf-8"), mtime=0))
+            rows.append({"act": act, "key": key, "dv": f"{number}/{date[:4]}", "date": date, "title": m_title, "url": url})
+    (out / f"index-{shard:02d}.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+    return len(rows)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--export", type=Path, required=True)
@@ -363,6 +392,10 @@ def main() -> int:
         (a.out / name).write_text("\n".join(out) + "\n", "utf-8")
         print(f"{name}: {len(files[k])} dossiers", file=sys.stderr)
     (a.out / f"manifest-{a.shard:02d}.jsonl").write_text("".join(m + "\n" for m in manifest), "utf-8")
+    if a.pool == "reread":
+        acts = {x for k in range(lo, hi) for f, _, _ in files[k] for x in (f["act"], f["tgt"]["act"])}
+        n = write_materials(mats, recipes, acts, cache, a.export, a.out / "materials", a.shard)
+        print(f"{n} recipe entries of {len(acts)} acts written whole", file=sys.stderr)
     print(f"{a.live - mats.live} pages fetched live", file=sys.stderr)
     return 0
 
