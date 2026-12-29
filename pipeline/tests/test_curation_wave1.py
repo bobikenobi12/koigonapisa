@@ -524,3 +524,14 @@ def test_closing_sentences_go_after_the_new_last_letter() -> None:
     assert all(s.ok for s in steps)
     assert _live(st)["chl-1/t-1/b-b"] == "две на друго лице или"
     assert _live(st)["chl-1/t-1/b-v"] == "над 50 на сто от капитала. Организация е и болницата."
+
+
+def test_the_paragraph_named_in_full_at_the_head_of_the_text() -> None:
+    """ДВ бр. 38/2018, § 36, т. 4 on ЗЕ чл. 100: „ал. 3“ where the text has „Алинея 3“."""
+    st, steps = _run(
+        ["Чл. 1. (1) Едно.", "(2) Алинея 1 не се прилага за сделки."],
+        ["§ 1. В чл. 1:", "1. Досегашната ал. 2 става ал. 3 и в нея думите „ал. 1“ се заменят "
+         "с „ал. 2“.", "2. Създава се нова ал. 2:", "„(2) Две.“"],
+    )  # fmt: skip
+    assert all(s.ok for s in steps)
+    assert _live(st)["chl-1/al-3"] == "Алинея 2 не се прилага за сделки."

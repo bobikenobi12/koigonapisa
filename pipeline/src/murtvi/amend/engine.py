@@ -1917,6 +1917,21 @@ class ActState:
                 return
             if (
                 op.kind == "replace-words"
+                and (ao := re.fullmatch(r"ал\.\s*(\d+[а-я]?)", (op.old or "").strip()))
+                and (an := re.fullmatch(r"ал\.\s*(\d+[а-я]?)", (op.new or "").strip()))
+                and len(op.targets) == 1
+                and (one := self.live(op.targets[0])) is not None
+                and re.match(rf"Алинея\s+{ao[1]}\b", one.text)
+            ):
+                # "Досегашната ал. 4 става ал. 5 и в нея думите „ал. 3“ се заменят с „ал. 4“"
+                # (ДВ бр. 38/2018, § 36, т. 4, ЗЕ чл. 100) in "Алинея 3 не се прилага …": the
+                # word written out at the head of the sentence
+                one.text = re.sub(r"^Алинея\s+\d+[а-я]?", f"Алинея {an[1]}", one.text)
+                self._touch(one, change, step)
+                step.warnings.append(f"„{op.old}“ read as „Алинея {ao[1]}“ (opens the text)")
+                return
+            if (
+                op.kind == "replace-words"
                 and op.old
                 and op.new
                 and (mo := re.fullmatch(r"(ал|т|чл)\.\s*(\d+[а-я]?)", op.old.strip()))
