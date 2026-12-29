@@ -185,7 +185,7 @@ renumbering. The page is `/nahodka/<id>`.
 | `kind` | `DefectKind` | `dangling absent repealed act-repealed pending ks-voided ks-partial misdirected ambiguous orphan-delegation expired-deadline cycle`. Labels `kind.*` |
 | `tier` | `proven \| probable \| signal` | Always shown |
 | `asOf` | Date | |
-| `brokenSince?` | `{date, cause?}` | The day the reference stopped working, and the ДВ change that did it (`cause.dv`, `cause.by`) |
+| `brokenSince?` | `{date, cause?}` | The day since which the reference has not worked without a break (the last break, when it worked again in between), and the ДВ change that did it (`cause.dv`, `cause.by`) |
 | `explanation` | `{bg, en}` | One-paragraph plain explanation |
 | `anchors` | `Anchor[]` | Where each fact was read: `{source: dv\|parliament\|constcourt\|derived, url, sha256?, quote?, fact?}` |
 | `proof?` | `Proof` | `{module, theorem, statement, source, axioms, checked, leanVersion}`: the Lean theorem |

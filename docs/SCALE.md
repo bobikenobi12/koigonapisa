@@ -1713,7 +1713,7 @@ No older name: the law has had one title since 1997.
   (the § 32 points of an article the cut does not place), бр. 112/2003 8 of 28, бр. 98/2018 7 of
   47. These are for the engine lane; no seed is needed or available.
 
-**ЗДЛ: no source.** ДВ бр. 20 of 5.03.1999 has no file on dv.parliament.bg (unchanged). mjs.bg
+**ЗДЛ: no source** (wrong, and corrected on 29.12.2026: „ДВ бр. 20/1999“ below)**.** ДВ бр. 20 of 5.03.1999 has no file on dv.parliament.bg (unchanged). mjs.bg
 „Нормативни актове → Закони“ lists 20 laws, „Кодекси“ 6; neither the ЗДЛ nor the ЗМДТ is among
 them. caa.bg's search finds nothing for „деноминация“. No other approved source holds it, so the
 ЗДЛ stays held back with its reason („base issue бр. 20/1999: the issue list gives no PDF for
@@ -2492,7 +2492,7 @@ Each law added by hand is in `data/bulk/census-facts.yaml` under `laws`, with it
 | Promulgated before ДВ's PDFs begin | the consolidated text its authority publishes, as a seed (Decisions, 18.12.2026) | ЗС, КТК, ЗА (1988), ЗОСИ, ЗБСППМН; ППЗСПЗЗ, ППЗДвП, ППЗУПГМЖСВ |
 | No official text found, amendments enough to show some articles | published partial | ЗДТ |
 | No official text found | held back, until the ДВ issue or its authority's text arrives | ЗЛДТДПДВ (91/1957), ЗЖСК (55/1978) |
-| ДВ has no PDF of the issue | held back | ЗДЛ (#183) |
+| ДВ files several PDFs under the issue | read from the download window since 29.12.2026 | ЗДЛ (#183) |
 
 `data/bulk/coverage.jsonl` (`bulk coverage`) is a row a law: status, what its text rests on,
 why not. `data/bulk/regs-in-force.jsonl` (`bulk regs-coverage`) does it for the правилници and

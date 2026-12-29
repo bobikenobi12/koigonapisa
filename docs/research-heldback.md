@@ -253,7 +253,9 @@ The 44 E laws fail on reading, with the problems `pre2003.json` records:
   (already on), 400 dpi, page segmentation per column (`--psm 4` on each column crop rather than
   `--psm 3` on the page), and the same order check. The SCALE note on round 2 says the OCR text is
   good; the losses are the УКАЗ finder and the order, not the characters.
-- **No PDF** (ЗДЛ, бр. 20/1999): the issue list gives no file. Try the issue's other
+- **No PDF** (ЗДЛ, бр. 20/1999): solved on 29.12.2026, the issue has two files and the site
+  answers with a window of links (docs/SCALE.md, „ДВ бр. 20/1999“). As written then: the issue
+  list gives no file. Try the issue's other
   `idFileAtt` entries; if none, a hard reason.
 
 Expected: of 44, about 30 cut; at the historical rate (31 of 44 cut laws cleared the bar in
