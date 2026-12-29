@@ -13,6 +13,7 @@ import { SITE_URL, formatDate, formatDv, localePath } from "./format";
 import { issueKey } from "./legal/changes";
 import { onePerRange } from "./buckets";
 import { TIER_LABEL, VERDICT, trustBoundary, type Lang } from "./trust";
+import { beforeHistory } from "@/lib/broken-since";
 
 export interface DigestEntry {
   /** A ДВ issue; a finding that is not a signal; a range with a signal, once per range. */
@@ -63,7 +64,7 @@ function findingEntry(f: Finding, lang: Lang): DigestEntry {
     id: `finding:${f.id}`,
     date: f.brokenSince?.date ?? f.asOf,
     title: `${f.src.label} → ${f.tgt.label}: ${VERDICT[f.kind][lang]}`,
-    summary: `${TIER_LABEL[f.tier][lang]}. ${L ? "Не работи от" : "Broken since"} ${formatDate(f.brokenSince?.date ?? f.asOf, lang)}. ${tb.proves} ${tb.doesNotProve}`,
+    summary: `${TIER_LABEL[f.tier][lang]}. ${beforeHistory(f) ? (L ? "Не знаем откога не работи" : "Since when it is broken is not known") : `${L ? "Не работи от" : "Broken since"} ${formatDate(f.brokenSince?.date ?? f.asOf, lang)}`}. ${tb.proves} ${tb.doesNotProve}`,
     url: `${SITE_URL}${localePath(lang, `/nahodka/${f.id}`)}`,
   };
 }
@@ -82,7 +83,7 @@ export function atomFeed(entries: DigestEntry[], lang: Lang, updated: string): s
     `  <link rel="alternate" href="${xml(`${SITE_URL}${localePath(lang, "/")}`)}"/>`,
     `  <updated>${xml(updated)}</updated>`,
     `  <author><name>Borislav Borisov</name></author>`,
-    `  <rights>${xml(`${SITE_URL}/usloviya`)}</rights>`,
+    `  <rights>CC0-1.0</rights>`,
   ];
   for (const e of entries) {
     lines.push(

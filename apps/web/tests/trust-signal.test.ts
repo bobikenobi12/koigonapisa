@@ -1,7 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
-import { trustBoundary } from "@/lib/trust";
+import { beforeHistory, trustBoundary } from "@/lib/trust";
+
+describe("a day before our text of the act begins", () => {
+  const r = { act: { short: "НК" }, label: "чл. 5", knownFrom: "2026-06-20" };
+  it("says from when we have the text, and claims nothing about the law", () => {
+    expect(beforeHistory(r, "bg")).toBe("Не е проверено. Имаме текста на НК от 20.06.2026 нататък. За по-ранна дата не знаем дали чл. 5 е в сила.");
+    expect(beforeHistory(r, "en")).toContain("begins on 2026-06-20");
+    expect(beforeHistory({ ...r, reason: "unknown-unit" }, "bg")).toContain("Нямаме първоначалния текст на НК");
+  });
+});
 
 describe("trust boundary of a signal", () => {
   it("without a proof says Lean proves nothing", () => {

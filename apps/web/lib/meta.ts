@@ -61,7 +61,6 @@ export const STATIC_SEO = {
   metodologia: "/metodologia",
   rechnik: "/rechnik",
   danni: "/danni",
-  usloviya: "/usloviya",
   pokritie: "/pokritie",
   problemi: "/problemi",
   komisii: "/komisii",

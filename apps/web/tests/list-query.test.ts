@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { hashQuery } from "@/components/hash-to-query";
+import { brokenOn } from "@/lib/broken-since";
 import { actHeadline } from "@/lib/buckets";
 import { committeeLists, committeeRows, filterCommitteeRows } from "@/lib/committee-list";
 import { COMMITTEES } from "@/lib/committees";
@@ -108,7 +109,7 @@ describe("/komisii rows", () => {
 
   it("hold every problem of every list once, oldest first", () => {
     expect(rows.length).toBe(lists.reduce((n, l) => n + l.total, 0));
-    const dates = rows.map((r) => r.finding.brokenSince?.date ?? "9999");
+    const dates = rows.map((r) => brokenOn(r.finding) ?? "9999");
     expect([...dates].sort()).toEqual(dates);
   });
 
@@ -118,8 +119,8 @@ describe("/komisii rows", () => {
     expect(filterCommitteeRows(rows, { komisia: [l.id] }).length).toBe(l.total);
     const r = rows.find((x) => x.committee === l.id)!;
     expect(filterCommitteeRows(rows, { akt: [r.act] }).every((x) => x.act === r.act)).toBe(true);
-    const y = r.finding.brokenSince?.date.slice(0, 4);
-    if (y) expect(filterCommitteeRows(rows, { ot: Number(y), do: Number(y) }).every((x) => x.finding.brokenSince?.date.startsWith(y))).toBe(true);
+    const y = brokenOn(r.finding)?.slice(0, 4);
+    if (y) expect(filterCommitteeRows(rows, { ot: Number(y), do: Number(y) }).every((x) => brokenOn(x.finding)?.startsWith(y))).toBe(true);
   });
 });
 

@@ -9,6 +9,7 @@
 import type { Act, ActSummary, Finding } from "@murtvi/schema";
 import { COMMITTEES } from "./committees";
 import { CURATION, DEFECT_KINDS, committeeOf, inRange, many, one, yearRange, type CurationParam, type RawQuery } from "./list-query";
+import { brokenOn } from "@/lib/broken-since";
 
 export const TIER_PARAM = { yurist: "proven", veroyatno: "probable", "za-proverka": "signal" } as const;
 export type TierParam = keyof typeof TIER_PARAM;
@@ -61,7 +62,7 @@ export type ProblemFacet = "akt" | "komisia" | "vid" | "problemi" | "defekt" | "
 
 export const vidOf = (a: Pick<ActSummary, "curation">): CurationParam => (a.curation === "automatic" ? "avtomatichni" : "kurirani");
 export const tierParam = (f: Pick<Finding, "tier">): TierParam => TIERS.find((p) => TIER_PARAM[p] === f.tier)!;
-const brokenYear = (f: Finding) => (f.brokenSince ? Number(f.brokenSince.date.slice(0, 4)) : undefined);
+const brokenYear = (f: Finding) => (brokenOn(f) ? Number(brokenOn(f)!.slice(0, 4)) : undefined);
 
 /** OR within a filter, AND across; `except` leaves one out, for its options' counts. */
 export function filterProblems(rows: readonly ProblemRow[], f: ProblemFilter, except?: ProblemFacet): ProblemRow[] {
@@ -79,11 +80,11 @@ export function filterProblems(rows: readonly ProblemRow[], f: ProblemFilter, ex
 
 export function sortProblems(rows: readonly ProblemRow[], order: ProblemOrder): ProblemRow[] {
   // a reference broken before our oldest text did not break on that text's day: it is not „new“
-  const known = (r: ProblemRow) => (r.finding.timing?.case === "before-coverage" ? undefined : r.finding.brokenSince?.date);
+  const known = (r: ProblemRow) => brokenOn(r.finding);
   const id = (x: ProblemRow, y: ProblemRow) => x.finding.id.localeCompare(y.finding.id);
   return [...rows].sort((x, y) => {
     if (order === "akt") return x.act.short.localeCompare(y.act.short, "bg") || x.finding.id.localeCompare(y.finding.id, "en", { numeric: true });
-    return (order === "novi" ? (known(y) ?? "").localeCompare(known(x) ?? "") : (x.finding.brokenSince?.date ?? "9999").localeCompare(y.finding.brokenSince?.date ?? "9999")) || id(x, y);
+    return (order === "novi" ? (known(y) ?? "").localeCompare(known(x) ?? "") : (known(x) ?? "9999").localeCompare(known(y) ?? "9999")) || id(x, y);
   });
 }
 

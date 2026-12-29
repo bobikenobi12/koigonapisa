@@ -1713,7 +1713,7 @@ No older name: the law has had one title since 1997.
   (the § 32 points of an article the cut does not place), бр. 112/2003 8 of 28, бр. 98/2018 7 of
   47. These are for the engine lane; no seed is needed or available.
 
-**ЗДЛ: no source.** ДВ бр. 20 of 5.03.1999 has no file on dv.parliament.bg (unchanged). mjs.bg
+**ЗДЛ: no source** (wrong, and corrected on 29.12.2026: „ДВ бр. 20/1999“ below)**.** ДВ бр. 20 of 5.03.1999 has no file on dv.parliament.bg (unchanged). mjs.bg
 „Нормативни актове → Закони“ lists 20 laws, „Кодекси“ 6; neither the ЗДЛ nor the ЗМДТ is among
 them. caa.bg's search finds nothing for „деноминация“. No other approved source holds it, so the
 ЗДЛ stays held back with its reason („base issue бр. 20/1999: the issue list gives no PDF for
@@ -2492,7 +2492,7 @@ Each law added by hand is in `data/bulk/census-facts.yaml` under `laws`, with it
 | Promulgated before ДВ's PDFs begin | the consolidated text its authority publishes, as a seed (Decisions, 18.12.2026) | ЗС, КТК, ЗА (1988), ЗОСИ, ЗБСППМН; ППЗСПЗЗ, ППЗДвП, ППЗУПГМЖСВ |
 | No official text found, amendments enough to show some articles | published partial | ЗДТ |
 | No official text found | held back, until the ДВ issue or its authority's text arrives | ЗЛДТДПДВ (91/1957), ЗЖСК (55/1978) |
-| ДВ has no PDF of the issue | held back | ЗДЛ (#183) |
+| ДВ files several PDFs under the issue | read from the download window since 29.12.2026 | ЗДЛ (#183) |
 
 `data/bulk/coverage.jsonl` (`bulk coverage`) is a row a law: status, what its text rests on,
 why not. `data/bulk/regs-in-force.jsonl` (`bulk regs-coverage`) does it for the правилници and
@@ -2590,18 +2590,77 @@ them of бр. 116/2026 (annex forms, not modelled).
 Of the 23 provisions of the sample that were wrong today, three are still wrong: ЗДТ чл. 4 and 5
 (before 1995) and ЗЧРБ чл. 46, ал. 2 (a last sentence stands in т. 3).
 
-**Known limits.** The kernel's „broken since“ is the first day the citation led nowhere, also when
-the target came into force later and broke again. Five curated findings show it wrong:
+**Known limits.** Five curated findings of this export show a „broken since“ day that is too early;
+corrected on 29.12.2026 (next section). An insertion whose day was moved
+lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
+before 1995.
 
-| Citation | Shown | Broken since |
+## ДВ бр. 20/1999, and „broken since“ (`heldback-dv20`, 29.12.2026)
+
+**The file was there.** The ДВ editorial office answered (docs/letters): the issue can be downloaded.
+The issue list's „Изтегли броя“ answers with a redirect when an issue has one file. When it has
+several, it answers with the list again and a „Сваляне“ window of links. Two are filed under бр.
+20/1999: `20_1999.pdf` (idFileAtt 173575) and, by mistake, a supplement of 2023. The reader took the
+window for „no PDF“. `Reader.files_of` now reads it, puts the file named after the issue first, and
+takes only a file that prints the issue's number. The sweep of every issue of 1989 – 2002 had no
+other issue without a file.
+
+**ЗДЛ is in**, automatic. Base бр. 20/1999, amended by бр. 30/1999 (§ 5 of the Закон за защита на
+потребителите и за правилата за търговия), бр. 65/1999 and бр. 70/2024 (§ 9 of the ЗВЕРБ repeals чл. 4
+from 1.1.2026): 4 steps, all applied. The base was read against the page image. Its amounts are not
+denominated: it states the old and the new lev itself. ДВ prints „до 5 юли 1998 г.“ in чл. 3, ал. 2;
+it is kept as printed.
+
+**ЗЖСК and ЗЛДТДПДВ are not in.** The same search finds nothing before 3.1.1989 (бр. 1/1989): asked for
+бр. 55/1978, 102/1981, 45/1984 and 75/1988 (ЗЖСК), 91/1957 and 52/1965 (ЗЛДТДПДВ) and for everything up
+to 31.12.1988, it returned 0 results each time. They wait for МРРБ and МФ (about 11.1.2027).
+
+**„Broken since“ is the last break.** The kernel now proves `brokenSince`: the reference is broken on
+every day from the day shown to the day judged, and was not on the day before. Until now a finding
+showed the first broken day, also when the target worked again in between. Five findings move:
+
+| Citation | Was | Is |
 |---|---|---|
 | ППЗДДС ПЗР § 3, ал. 1 → чл. 75, ал. 1 | 19.12.2006 | 27.12.2026 |
 | ЗМВР ПЗР § 30 → ЗСВ чл. 144, ал. 3 | 24.02.2015 | 27.07.2022 |
-| ЗЗО ПЗР § 19м → чл. 55а and 55б; § 19н → чл. 55в, ал. 1 | 14.12.2010 | 07.08.2012 |
+| ЗЗО ПЗР § 19м → чл. 55а | 14.12.2010 | 07.08.2012 |
+| ЗЗО ПЗР § 19м → чл. 55б | 14.12.2010 | 07.08.2012 |
+| ЗЗО ПЗР § 19н → чл. 55в, ал. 1 | 14.12.2010 | 07.08.2012 |
 
-So the export counts 82 broken for over 10 years, median 8,1 years; 80 and 7,9 are right. An insertion whose day was moved
-lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
-before 1995.
+ЗМВР § 30 is of another kind than the rest: its target worked, was repealed, was written anew in 2021
+and repealed again. No other finding's day moves. A deliberate reference (ЗКИ ПЗР § 9а → ЗПФИ чл. 5,
+ал. 3, not a finding) moves too.
+
+**The first day of our text is not a break.** The text we hold of 24 acts starts from an official
+consolidated text of a later day. A reference already broken in it was shown broken since (or „at
+least since“) that day: ТЗ чл. 47, ал. 5 and чл. 262р, ал. 2 since 31.07.2026. Such a finding now
+carries `brokenSince.beforeHistory`, and the site says that it does not know since when. The median
+time broken and the count over 10 years leave them out. A day stays where the change itself fell on
+it: the КРБ after Решение № 13/2024 (ДВ бр. 66/2024), or words written that day. Read against ДВ:
+
+- ТЗ чл. 47, ал. 5 → чл. 4: ДВ бр. 38/2006, § 1 repealed чл. 3 – 6; by its § 167 the repeal took
+  effect with the ЗТР, on 1.01.2008 (бр. 80/2006, бр. 53/2007).
+- ТЗ чл. 262р, ал. 2 → чл. 488а ГПК: the ГПК of 1952 (ДВ бр. 104/1996), today чл. 593. ГПК 2007, ПЗР
+  § 58, т. 3 corrected чл. 232, ал. 4 ТЗ and missed this one. Broken since 1.03.2008.
+- ЗСВ чл. 360з, ал. 5 and ал. 10: 01.07.2025 is right. ДВ бр. 67/2024, § 2 replaced „1 юли 2024 г.“
+  in § 25 of ДВ бр. 11/2023 with „1 юли 2025 г.“. The review notes that doubted the day are corrected.
+
+**Published:** `export-2026-12-28-52526399589` (batch 52526399589, `as_of` 28.12.2026), against main
+(`export-2026-12-28-52294774896`, compare 52568854305):
+
+| | main | this export |
+|---|---:|---:|
+| Curated: acts · „Вероятно“ · „За проверка“ | 49 · 178 · 115 | 49 · 178 · 115 |
+| Automatic: acts · „Вероятно“ · „За проверка“ | 346 · 492 · 261 | 347 · 493 · 263 |
+| Laws held back | 3 | 2 |
+| Findings new · healed · changed | | 3 · 0 · 0 |
+| Findings whose day moved | | 5 |
+| Findings with `beforeHistory` | not marked | 109 (35 „Вероятно“, 74 „За проверка“) |
+| Median time broken, curated „Вероятно“ | 7,9 years (178) | 8,7 years (the 168 whose day is known) |
+| … over 10 years | 80 | 80 |
+
+The 3 new findings are the ЗДЛ's, read against ДВ, all hold: ПЗР § 6 → чл. 4 (repealed) is „Вероятно“;
+чл. 6, ал. 1 and ал. 2 → the repealed ЗЗППТ (ДВ бр. 99/2005) stay „За проверка“.
 
 ## as_of move (runbook)
 

@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 # koigonapisa.bg: dataset card
 
 Bulgarian acts rebuilt point in time from the official Държавен вестник (ДВ), the
-cross-references between their provisions, and the references that lead nowhere, each checked
+cross-references between their provisions, and the references that lead nowhere, checked
 by the Lean 4 kernel.
 
 ## Files in a release
@@ -49,11 +49,14 @@ were read correctly from ДВ; that is checked against the sources (each finding
 material and the sha256 of the bytes read) and by human review. Always quote a finding's tier
 with it:
 
-- **Доказано / Proven:** kernel-checked, every fact anchored to an official text, the finding's
-  class at ≥ 98% precision in independent review.
-- **Вероятно / Probable:** kernel-checked, but a fact comes from our consolidation or the class
-  precision is below the threshold.
-- **Сигнал / Signal:** heuristic, not kernel-checked.
+- **Потвърдено от юрист / Proven:** kernel-checked, and two independent lawyers, each checked against a
+  public register, confirmed the finding against ДВ, with no dissent left unsettled. No finding has
+  this tier yet (28.12.2026).
+- **Вероятно / Probable:** kernel-checked, but a fact comes from our consolidation, and two lawyers
+  have not yet confirmed it.
+- **За проверка / Signal:** weaker evidence: a provision inside a range that otherwise works, or a
+  reading we are less sure of. 349 of the 376 are kernel-checked; the 27 that cite an act repealed as
+  a whole, whose text we do not hold, have no proof (28.12.2026).
 
 The consolidated texts are ours, not official. When in doubt, check ДВ.
 
@@ -65,7 +68,5 @@ after an act's recorded completeness date may be missing. See `/pokritie` on the
 
 ## License
 
-Data published up to 28.12.2026: CC0-1.0. Later data: open to read, quote and link; downloading,
-mirroring or commercially reusing the collection needs consent (https://koigonapisa.bg/usloviya,
-inquiry@koigonapisa.bg). Statute texts are not subject to copyright (ЗАПСП чл. 4). Code: AGPL-3.0 (web),
+Data: CC0-1.0. Statute texts are not subject to copyright (ЗАПСП чл. 4). Code: AGPL-3.0 (web),
 Apache-2.0 (pipeline, kernel).

@@ -19,7 +19,7 @@ import {
   type Dataset,
 } from "@/lib/mcp-tools";
 
-/** Read-only MCP server over Streamable HTTP at /mcp. No sign-in; a key (lib/api-keys.ts) lifts the limit. */
+/** Read-only MCP server over Streamable HTTP at /mcp. No auth: the data is CC0. */
 export const dynamic = "force-dynamic";
 
 const dataset = (): Dataset => getDataset();
@@ -136,7 +136,7 @@ const handler = createMcpHandler(
   {
     serverInfo: { name: "koigonapisa", version: "0.2.0" },
     instructions:
-      "koigonapisa.bg: checks cross-references in Bulgarian legislation. When you quote a finding, always state its tier (Proven / Probable / Signal; on the site „Потвърдено от юрист“ / „Вероятно“ / „За проверка“) and its trust boundary: Lean proves the rule given the facts, not that the facts were read correctly. Answers may be quoted with a link; copying the dataset in bulk needs consent, see https://koigonapisa.bg/usloviya. If a result says demo: true, the acts are fictional.",
+      "koigonapisa.bg: checks cross-references in Bulgarian legislation. When you quote a finding, always state its tier (Proven / Probable / Signal; on the site „Потвърдено от юрист“ / „Вероятно“ / „За проверка“) and its trust boundary: Lean proves the rule given the facts, not that the facts were read correctly. If a result says demo: true, the acts are fictional.",
   },
 );
 

@@ -82,6 +82,30 @@ example : ∃ v ∈ corpus.records, v.unit = chl7 ∧ v.span.contains (ymd 2019 
 example : ∀ k, ¬ Defect corpus toPending (ymd 2028 1 1) k :=
   (ok_iff_no_defect corpus_wf (by decide) ⟨_, List.Mem.head _, rfl⟩).mp pending_2028
 
+-- A target that waited, worked and went (as ЗЗО ПЗР § 19м → чл. 55б: ДВ бр. 98/2010, in force
+-- from 2011, repealed by бр. 60/2012): first broken while it waited, broken since the repeal.
+def chl55b : UnitId := ⟨zpp, [.art 55 2]⟩
+def waited : Corpus where
+  acts := [⟨zpp, ⟨ymd 2001 1 1, none⟩, .inForce⟩]
+  records := [
+    ⟨chl55b, ⟨ymd 2010 12 14, some (ymd 2011 1 1)⟩, .pending, 552⟩,
+    ⟨chl55b, ⟨ymd 2011 1 1, some (ymd 2012 8 7)⟩, .live, 552⟩,
+    ⟨chl55b, ⟨ymd 2012 8 7, none⟩, .repealed, 552⟩ ]
+def toWaited : Reference :=
+  ⟨⟨zpp, [.art 90 0]⟩, chl55b, .explicit, ⟨ymd 2010 12 14, none⟩, some 552⟩
+theorem waited_first : firstBreak waited toWaited = some (ymd 2010 12 14) := by decide
+theorem waited_since : brokenSince waited toWaited today = some (ymd 2012 8 7) := by decide
+-- on a day of the wait it is broken since the wait began; on a day it works, since never
+theorem waited_2010 : brokenSince waited toWaited (ymd 2010 12 20) = some (ymd 2010 12 14) := by
+  decide
+theorem waited_2011 : brokenSince waited toWaited (ymd 2011 6 1) = none := by decide
+-- a citing text in force before its target ever was, which never worked: the first day stands
+theorem since_basis : brokenSince corpus basis today = firstBreak corpus basis := by decide
+theorem since_phantom : brokenSince corpus toPhantom today = some (ymd 2001 1 1) := by decide
+theorem since_renum : brokenSince corpus toRenumbered today = some (ymd 2023 7 1) := by decide
+example : ∀ d', ymd 2012 8 7 ≤ d' → d' ≤ today → (check waited toWaited d').isBroken = true :=
+  (brokenSince_spec waited_since).1
+
 -- Many references at once, as the pipeline certifies the references judged in order: one
 -- verdict list, and each entry read back as a statement about the specification.
 def someRefs : List Reference := [basis, toRenumbered]

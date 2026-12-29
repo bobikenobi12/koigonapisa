@@ -5,7 +5,7 @@
 ``sample`` draws items from an export: findings stratified by defect kind, plus references that
 are judged in order (to measure what we miss). ``score`` computes per-kind precision with Wilson
 95% intervals, the false-negative rate, Cohen's κ between the first two reviewers, and which kinds
-meet the Доказано bar (docs/METHODOLOGY.md §4).
+meet the 98% precision bar. No tier follows from it (docs/METHODOLOGY.md §4).
 """
 
 from __future__ import annotations

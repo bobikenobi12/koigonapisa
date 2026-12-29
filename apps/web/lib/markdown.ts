@@ -20,6 +20,7 @@ import { historyOf } from "./provision-history";
 import { hasTable, tableMarkdown, versionText } from "./legal/text-table";
 import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
+import { beforeHistory } from "@/lib/broken-since";
 
 const DEMO_NOTE: Record<Lang, string> = {
   bg: "> **Демонстрационни данни: измислени актове.** Нищо тук не е твърдение за действащото българско право.",
@@ -49,7 +50,9 @@ export function findingMarkdown(f: Finding, lang: Lang, opts: { demo?: boolean; 
   lines.push(`- ${L ? "Данни към" : "As of"}: ${L ? formatDate(f.asOf, lang) : f.asOf}`);
   if (f.brokenSince) {
     const cause = f.brokenSince.cause ? ` (${formatCause(f.brokenSince.cause, lang)})` : "";
-    lines.push(`- ${L ? (f.timing?.case === "before-coverage" ? "Не работи поне от" : "Не работи от") : "Broken since"}: ${L ? formatDate(f.brokenSince.date, lang) : f.brokenSince.date}${cause}`);
+    const day = L ? formatDate(f.brokenSince.date, lang) : f.brokenSince.date;
+    if (beforeHistory(f)) lines.push(L ? `- Не знаем откога не работи, текстът ни започва от ${day}${cause}` : `- Broken since: not known, our text starts on ${day}${cause}`);
+    else lines.push(`- ${L ? "Не работи от" : "Broken since"}: ${day}${cause}`);
   }
   const when = timingText(f, lang);
   if (when) lines.push(L ? `- Кога: ${when}` : `- Timing (${f.timing!.case}): ${when}`);
@@ -195,8 +198,6 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   );
   if (index.demo) out.push("**This deployment serves synthetic demo data: every act below is fictional. Do not cite it as Bulgarian law.**", "");
   out.push(`Data as of ${index.asOf}. ${head.acts} acts, ${head.references} references in the text in force, ${head.confirmed} proven, ${head.probable} probable findings, ${head.signals} ranges with a signal (each range once), ${head.deliberate} deliberate references to repealed text (listed apart, never counted).`, "");
-  out.push("## Terms", "");
-  out.push(`Read, quote and link freely, with the tier and a link to the page. Downloading, mirroring or commercially reusing the collection needs consent: ${SITE_URL}/usloviya (Bulgarian). Texts of laws are official acts and not restricted. Data published up to 28.12.2026 is CC0. The API and /mcp have rate limits (429 with Retry-After); a key lifts them: inquiry@koigonapisa.bg.`, "");
   out.push("## Trust boundary", "");
   out.push("Lean proves: given these facts, the rule returns the verdict. Lean does not prove: that the facts were read correctly. That is checked against the sources (link to ДВ) and by human review. Always quote the tier and this boundary with a finding.", "");
   out.push("## How to cite a finding", "");
@@ -221,7 +222,7 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
     out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug}.md)${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
   }
   out.push("", "## Docs", "");
-  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Data and API](${SITE_URL}/danni)`, `- [Terms of use](${SITE_URL}/usloviya)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
+  out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Downloads](${SITE_URL}/danni)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
   out.push("", "## Contact", "", "- Questions: inquiry@koigonapisa.bg", "- Personal data: privacy@koigonapisa.bg", `- Security: security@koigonapisa.bg (${SITE_URL}/.well-known/security.txt)`);
   if (opts.full) {
     out.push("", "## All findings", "");

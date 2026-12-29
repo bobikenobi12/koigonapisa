@@ -8,15 +8,16 @@ import { TextLink } from "@/components/ui/link";
 import { Badge } from "@/components/ui/marks";
 import { Table } from "@/components/ui/table";
 import { actHeadline } from "@/lib/buckets";
+import { knownFrom } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { totals, type ActCol } from "@/lib/leaderboard";
 import type { Lang } from "@/lib/trust";
 import { num } from "@/lib/ui/num";
 
 /** The name of an act in a list: the title in words, its abbreviation, what sets it apart. */
-export async function ActCell({ act, href, automatic }: { act: Pick<ActSummary, "short" | "title"> & Partial<Pick<ActSummary, "status" | "partial">>; href?: string; automatic?: boolean }) {
+export async function ActCell({ act, href, automatic, from }: { act: Pick<ActSummary, "short" | "title"> & Partial<Pick<ActSummary, "status" | "partial">>; href?: string; automatic?: boolean; /** The first day we have its text, when its history starts late. */ from?: string }) {
   const t = await getTranslations("acts");
-  const marks = [act.status === "repealed" ? t("repealedAct") : "", automatic ? t("automatic") : "", act.partial ? t("partialLabel") : ""].filter(Boolean);
+  const marks = [act.status === "repealed" ? t("repealedAct") : "", automatic ? t("automatic") : "", act.partial ? t("partialLabel") : "", from ? t("textFrom", { date: formatDate(from, "bg") }) : ""].filter(Boolean);
   return (
     <>
       {href ? <TextLink look="quiet" href={href} className="font-semibold">{act.title}</TextLink> : <span className="font-semibold">{act.title}</span>}{" "}
@@ -42,7 +43,7 @@ export async function ActsTable({ rows, matched, cols, sort, sortHref, lang }: {
   const label = (c: ActCol): string => (c === "act" || c === "references" || c === "lastDv" ? t(c) : tt(c as "proven" | "probable" | "signal"));
 
   const cell = (a: ActSummary, c: ActCol): ReactNode => {
-    if (c === "act") return <ActCell act={a} href={`/akt/${a.slug}`} automatic={a.curation === "automatic"} />;
+    if (c === "act") return <ActCell act={a} href={`/akt/${a.slug}`} automatic={a.curation === "automatic"} from={knownFrom(a.slug)} />;
     if (c === "lastDv") return formatDate(a.lastAmended.date, lang);
     if (c === "references") return num(a.health.references);
     const n = c === "signal" ? actHeadline(a).signals : a.health.findings[c as "proven" | "probable"];

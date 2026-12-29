@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-38 pages, 64 addresses and 122 states. Every address is opened by `smoke`, `a11y`, `design`,
+37 pages, 63 addresses and 122 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -255,19 +255,11 @@ How the problems are found, what is not proved, corrections. Also in: `reading`.
 
 ### /danni
 
-The data, the API and its limits, the machine-readable files, use with an AI. Also in: `reading`.
+Open data, the API, the machine-readable files, use with an AI. Also in: `reading`.
 
 | Id | Address or state | |
 | --- | --- | --- |
 | `data` | `/danni` |  |
-
-### /usloviya
-
-Terms of use: what is free for everyone, what needs our consent, the limits for programs. Also in: `reading`.
-
-| Id | Address or state | |
-| --- | --- | --- |
-| `terms` | `/usloviya` |  |
 
 ### /rechnik
 

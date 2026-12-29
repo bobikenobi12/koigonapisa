@@ -90,7 +90,6 @@ export const ROUTES: Route[] = [
   { id: "coverage-empty", page: "pokritie", path: () => `/pokritie?q=${q(NONE)}`, canonical: () => "/pokritie" },
   { id: "method", page: "metodologia", ...same("/metodologia") },
   { id: "data", page: "danni", ...same("/danni") },
-  { id: "terms", page: "usloviya", ...same("/usloviya") },
   { id: "glossary", page: "rechnik", ...same("/rechnik") },
   { id: "about", page: "za-proekta", ...same("/za-proekta") },
   { id: "lawyers", page: "za-yuristi", ...same("/za-yuristi") },

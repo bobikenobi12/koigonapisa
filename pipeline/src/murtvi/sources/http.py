@@ -4,7 +4,7 @@
 
 Etiquette, enforced here rather than by convention:
 
-* a fixed, generic User-Agent naming the project (:data:`USER_AGENT`);
+* a fixed, generic User-Agent that names neither the project nor a person (:data:`USER_AGENT`);
 * at most one request per host every ``min_interval`` seconds (default 2 s,
   i.e. ≤ 0.5 req/s), including robots.txt and retries; ``MURTVI_MIN_INTERVAL`` raises the
   default (runners of one sharded job share the budget: docs/SCALE.md);
@@ -26,8 +26,8 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
-USER_AGENT = "koigonapisa/0.1 (+https://github.com/bobikenobi12/koigonapisa)"
-ROBOTS_AGENT = "koigonapisa"
+USER_AGENT = "polite-fetch/1.0"
+ROBOTS_AGENT = "polite-fetch"
 
 #: Never contacted, under any flag. See docs/RESEARCH.md §4 (robots + database right).
 BLOCKED_HOSTS: tuple[str, ...] = ("lex.bg",)

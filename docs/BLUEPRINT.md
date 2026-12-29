@@ -194,9 +194,9 @@ Every finding page shows "Счупено от ДВ, бр. 98 от 2019 г., § 1
 
 | Tier (bg / en) | Status mark (no color) | Requirements |
 |---|---|---|
-| **Доказано** / Proven | solid dot | (a) kernel-checked via `check_sound`; (b) every input fact is anchored to an **official** ДВ or КС byte span (sha256 + offsets); (c) the finding's extraction class has measured precision ≥ 98% (Wilson lower bound ≥ 95%) in **human** double-blind review |
-| **Вероятно** / Probable | haloed dot | kernel-checked, but at least one fact is *derived* (from our consolidation, not read verbatim), or the class precision is below the threshold |
-| **Сигнал** / Signal | ring | heuristic only, not in Lean: implicit references ("посочения закон"), likely-misdirected text, suspected cycles awaiting a certificate |
+| **Потвърдено от юрист** / Proven | solid dot | kernel-checked via `check_sound`, and two independent lawyers, each checked against a public register, confirmed the finding against ДВ (the rule since December 2026: METHODOLOGY §4) |
+| **Вероятно** / Probable | haloed dot | kernel-checked, but at least one fact is *derived* (from our consolidation, not read verbatim), or two lawyers have not yet confirmed it |
+| **Сигнал** / Signal | ring | weaker evidence (METHODOLOGY §4; most are kernel-checked): a provision inside a range that otherwise works, implicit references ("посочения закон"), likely-misdirected text, suspected cycles awaiting a certificate |
 
 On every finding page, the boundary is spelled out:
 
@@ -263,7 +263,7 @@ fetch ─► store ─► parse ─► amend ─► timeline ─► refs ─► 
 - **Ethics and limits.**
   - Honor robots.txt.
   - Make no lex.bg requests at all.
-  - Use a fixed, generic User-Agent with a project URL.
+  - Use a fixed, generic User-Agent (`polite-fetch/1.0`).
   - Never re-fetch: every request is cached immutably.
   - Exclude person-naming individual acts for GDPR reasons.
 
@@ -277,7 +277,7 @@ The design language is Alethia Labs': grayscale OKLCH ink, hairline borders, tig
 
 | Route | Screen |
 |---|---|
-| `/` | Hero figure ("**N** доказано мъртви препратки в **18** акта"), the leaderboard top 5, the latest breaks by ДВ issue |
+| `/` | Hero figure ("**N** неработещи препратки в **18** акта"), the leaderboard top 5, the latest breaks by ДВ issue |
 | `/aktove` | **Act Health Leaderboard**: sortable table of H, findings by tier, Λ median/p90, latest ДВ, consolidation completeness. Columns use mono numerals |
 | `/akt/[slug]` | Act page: structure tree, health breakdown, and an **amendment timeline strip** listing every ДВ issue that touched the act |
 | `/akt/[slug]/[...path]` | **Proof Inspector**. Left: the provision text as of the scrubbed day, with references underlined (solid = ok, dashed = defective, dotted = signal). Right: the Lean theorem, the certificate facts, each fact's ДВ anchor (deep link to `showMaterialDV.jsp?idMat=` plus quoted span), `#print axioms` output, and the trust-boundary box |
@@ -294,7 +294,7 @@ The design language is Alethia Labs': grayscale OKLCH ink, hairline borders, tig
 
 ### 4.1 Legal review channel ("Провери като юрист")
 
-Lean checks the reasoning. Law-trained readers check the reading. The two together make a finding **Доказано**. Every finding, provision and act page carries a **„Оспори / потвърди“** (dispute / confirm) action, and `/pregled` has a general form.
+Lean checks the reasoning. Law-trained readers check the reading. The two together make a finding **Потвърдено от юрист**. Every finding, provision and act page carries a **„Оспори / потвърди“** (dispute / confirm) action, and `/pregled` has a general form.
 
 - **Fields:**
   - verdict: `confirm` | `dispute` | `unclear`
@@ -305,7 +305,7 @@ Lean checks the reasoning. Law-trained readers check the reading. The two togeth
   - email (optional, never published)
 - **Transport.** A server action files a **public GitHub issue** in `alethialabs-io/murtvichlenove`, labeled `legal-review` plus `confirm`, `dispute` or `unclear`. The issue includes the finding JSON, so the review trail is public and auditable. The email, when given, goes privately to the team through Amazon SES (the existing Alethia Labs mail stack). It is never written to the issue.
 - **Abuse.** A honeypot field, a per-IP rate limit and a length cap. A bot check (e.g. Cloudflare Turnstile, which is invisible to most visitors) can be added once traffic justifies it.
-- **Feedback into the methodology.** Adjudicated reviews feed `review/`. Each class's precision and κ, and therefore which findings may be shown as Доказано, are computed from these reviews and published on `/metodologia`.
+- **Feedback into the methodology.** Adjudicated reviews feed `review/`. Each class's precision and κ are computed from these reviews and published on `/metodologia`.
 
 ### 4.2 AI-readiness: built for readers who are machines
 
@@ -381,6 +381,6 @@ Chosen to exercise every defect class:
 1. **Domain and spelling.** The repo is `alethialabs-io/murtvichlenove` and the proposed domain is `murtvichlenove.bg`. The message said "murtvichelnove". We read it as мъртви членове → *murtvi-chlenove*. Please confirm.
 2. **Licensing split** (AGPL web, Apache-2.0 engine, CC0 data). Alternative: AGPL everywhere, like the other Alethia repos.
 3. **Pipeline language.** Python (recommended) or TypeScript, to keep a single toolchain.
-4. **Human reviewers.** Who are the 2–3 law-trained reviewers for κ? This determines when "Доказано" can be used publicly.
+4. **Human reviewers.** Who are the 2–3 law-trained reviewers for κ? This determines when „Потвърдено от юрист“ can be used publicly.
 5. **ЗНА provisions to encode** for in-force and delegation. These need confirmation by a lawyer against the current text before M1 closes.
 6. **Branding weight.** "Мъртви членове · Изградено от Alethia Labs" (product-first, recommended), or an Alethia Labs-first lockup.

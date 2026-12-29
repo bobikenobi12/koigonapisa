@@ -2,13 +2,19 @@
 SPDX-FileCopyrightText: 2026 Borislav Borisov
 SPDX-License-Identifier: Apache-2.0
 
-Blame: on which day did a reference first break?
+Blame: on which day did a reference first break, and since when is it broken now?
 
 A verdict can only change on a *breakpoint*: a day on which some relevant interval starts
 or ends (`check_stable`). So scanning breakpoints suffices, and `firstBreak_spec` proves
 the day found is the earliest: the reference was never broken on any day before it,
 including all the days between breakpoints that were never examined. The pipeline maps
 the day back to the ДВ issue whose record starts there.
+
+A reference can break more than once. ЗЗО ПЗР § 19м (2010) cites чл. 55б, in force from
+2011 and repealed in 2012: it is first broken in 2010, while the target waits, it works in
+2011, and it is broken *since* 2012. `brokenSince` is the start of the run of broken days
+that holds the day judged, and it is the day a finding shows; `firstBreak` is the same day
+for a reference that never worked again.
 -/
 import Murtvi.Defects.Soundness
 
@@ -232,5 +238,165 @@ theorem firstBreak_none {c : Corpus} {r : Reference} (h : firstBreak c r = none)
     obtain ⟨x, hx⟩ := minOpt_isSome hne
     simp only [firstBreak] at h
     rw [hx] at h; cases h
+
+/-! ### Broken since -/
+
+/-- The last breakpoint up to a day: it judges `r` as that day does. -/
+theorem last_breakpoint (c : Corpus) (r : Reference) {d : Nat} (hs : r.live.start ≤ d) :
+    ∃ m ∈ c.breakpoints r, r.live.start ≤ m ∧ m ≤ d ∧
+      (∀ b ∈ c.breakpoints r, b ≤ d → b ≤ m) ∧ check c r m = check c r d := by
+  let S := (c.breakpoints r).filter fun b => decide (b ≤ d)
+  have hstart : r.live.start ∈ S := by
+    simp only [S, List.mem_filter, decide_eq_true_eq]
+    refine ⟨?_, hs⟩
+    simp only [Corpus.breakpoints, List.mem_append]
+    exact Or.inl (Or.inl (Interval.start_mem_endpoints _))
+  obtain ⟨m, hm⟩ := maxOpt_isSome (List.ne_nil_of_mem hstart)
+  obtain ⟨hmS, hmax⟩ := maxOpt_spec hm
+  simp only [S, List.mem_filter, decide_eq_true_eq] at hmS
+  obtain ⟨hmbp, hmle⟩ := hmS
+  have hlast : ∀ b ∈ c.breakpoints r, b ≤ d → b ≤ m := fun b hb h =>
+    hmax b (by simp only [S, List.mem_filter, decide_eq_true_eq]; exact ⟨hb, h⟩)
+  refine ⟨m, hmbp, hmax _ hstart, hmle, hlast, check_stable c r hmle ?_⟩
+  rintro b hb ⟨h1, h2⟩
+  have := hlast b hb h2
+  omega
+
+/-- The breakpoints, from the citing text's start up to day `d`, on which `r` is not broken. -/
+def Corpus.workingPoints (c : Corpus) (r : Reference) (d : Nat) : List Nat :=
+  (c.breakpoints r).filter fun b =>
+    decide (r.live.start ≤ b) && decide (b ≤ d) && !(check c r b).isBroken
+
+/-- The first breakpoint up to day `d` after `lo` (from the citing text's start, without one). -/
+def Corpus.pointAfter (c : Corpus) (r : Reference) (d : Nat) : Option Nat → Option Nat
+  | none => minOpt ((c.breakpoints r).filter fun b => decide (r.live.start ≤ b) && decide (b ≤ d))
+  | some g => minOpt ((c.breakpoints r).filter fun b => decide (g < b) && decide (b ≤ d))
+
+/-- The day since which `r`, broken on day `d`, has been broken without a break: the first
+breakpoint after the last one on which it was not. `none` when it is not broken on `d`. -/
+def brokenSince (c : Corpus) (r : Reference) (d : Nat) : Option Nat :=
+  if (check c r d).isBroken then c.pointAfter r d (maxOpt (c.workingPoints r d)) else none
+
+/-- `brokenSince` depends on a corpus only through the breakpoints and the verdicts. -/
+theorem brokenSince_congr {c₁ c₂ : Corpus} {r : Reference}
+    (hb : c₁.breakpoints r = c₂.breakpoints r) (hc : ∀ d, check c₁ r d = check c₂ r d)
+    (d : Nat) : brokenSince c₁ r d = brokenSince c₂ r d := by
+  have hw : c₁.workingPoints r d = c₂.workingPoints r d := by
+    simp only [Corpus.workingPoints, hb, hc]
+  have hp : ∀ g, c₁.pointAfter r d g = c₂.pointAfter r d g := by
+    intro g
+    cases g <;> simp only [Corpus.pointAfter, hb]
+  simp only [brokenSince, hc, hw, hp]
+
+theorem maxOpt_none {l : List Nat} (h : maxOpt l = none) : l = [] := by
+  cases l with
+  | nil => rfl
+  | cons x xs => simp [maxOpt] at h
+
+theorem mem_workingPoints {c : Corpus} {r : Reference} {d b : Nat} :
+    b ∈ c.workingPoints r d ↔
+      b ∈ c.breakpoints r ∧ r.live.start ≤ b ∧ b ≤ d ∧ (check c r b).isBroken = false := by
+  simp only [Corpus.workingPoints, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq,
+    Bool.not_eq_true', and_assoc]
+
+/-- **Broken since is exact.** If `brokenSince` returns `s` for day `d`, then `r` is broken on
+*every* day from `s` to `d`, `s` is a breakpoint, and `r` was not broken on the day before `s`
+(or `s` is the first day of the citing text). -/
+theorem brokenSince_spec {c : Corpus} {r : Reference} {d s : Nat}
+    (h : brokenSince c r d = some s) :
+    (∀ d', s ≤ d' → d' ≤ d → (check c r d').isBroken = true) ∧
+    s ∈ c.breakpoints r ∧ r.live.start ≤ s ∧ s ≤ d ∧
+    (r.live.start < s → (check c r (s - 1)).isBroken = false) := by
+  by_cases hbr : (check c r d).isBroken = true
+  case neg => rw [brokenSince, if_neg hbr] at h; cases h
+  rw [brokenSince, if_pos hbr] at h
+  cases hg : maxOpt (c.workingPoints r d) with
+  | none =>
+    rw [hg] at h
+    simp only [Corpus.pointAfter] at h
+    have hnil := maxOpt_none hg
+    obtain ⟨hmem, hmin⟩ := minOpt_spec h
+    simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at hmem
+    obtain ⟨hbp, hs, hd⟩ := hmem
+    refine ⟨?_, hbp, hs, hd, ?_⟩
+    · intro d' h1 h2
+      obtain ⟨m, hmbp, hms, hmd, _, heq⟩ := last_breakpoint c r (Nat.le_trans hs h1)
+      rw [← heq]
+      cases hb : (check c r m).isBroken
+      · have : m ∈ c.workingPoints r d :=
+          mem_workingPoints.mpr ⟨hmbp, hms, Nat.le_trans hmd h2, hb⟩
+        rw [hnil] at this
+        cases this
+      · rfl
+    · intro hlt
+      have := hmin r.live.start (by
+        simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
+        refine ⟨?_, Nat.le_refl _, Nat.le_trans hs hd⟩
+        simp only [Corpus.breakpoints, List.mem_append]
+        exact Or.inl (Or.inl (Interval.start_mem_endpoints _)))
+      omega
+  | some g =>
+    rw [hg] at h
+    simp only [Corpus.pointAfter] at h
+    obtain ⟨hgmem, hgmax⟩ := maxOpt_spec hg
+    obtain ⟨hgbp, hgs, _, hgok⟩ := mem_workingPoints.mp hgmem
+    obtain ⟨hmem, hmin⟩ := minOpt_spec h
+    simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at hmem
+    obtain ⟨hbp, hgt, hd⟩ := hmem
+    refine ⟨?_, hbp, by omega, hd, ?_⟩
+    · intro d' h1 h2
+      obtain ⟨m, hmbp, hms, hmd, hlast, heq⟩ :=
+        last_breakpoint c r (d := d') (by omega)
+      have hsm : s ≤ m := hlast s hbp h1
+      rw [← heq]
+      cases hb : (check c r m).isBroken
+      · have := hgmax m (mem_workingPoints.mpr ⟨hmbp, hms, Nat.le_trans hmd h2, hb⟩)
+        omega
+      · rfl
+    · intro _
+      obtain ⟨m, hmbp, _, hmd, hlast, heq⟩ :=
+        last_breakpoint c r (d := s - 1) (by omega)
+      have hgm : g ≤ m := hlast g hgbp (by omega)
+      have hmg : m = g := by
+        by_cases hc : g < m
+        · have := hmin m (by
+            simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
+            exact ⟨hmbp, hc, by omega⟩)
+          omega
+        · omega
+      rw [← heq, hmg]
+      exact hgok
+
+/-- A reference broken on a day of its text's life is broken since some day. -/
+theorem brokenSince_none {c : Corpus} {r : Reference} {d : Nat} (hs : r.live.start ≤ d)
+    (h : brokenSince c r d = none) : (check c r d).isBroken = false := by
+  cases hb : (check c r d).isBroken
+  · rfl
+  · exfalso
+    obtain ⟨m, hmbp, hms, hmd, hlast, heq⟩ := last_breakpoint c r hs
+    rw [brokenSince, if_pos hb] at h
+    cases hg : maxOpt (c.workingPoints r d) with
+    | none =>
+      rw [hg] at h
+      obtain ⟨x, hx⟩ := minOpt_isSome (List.ne_nil_of_mem (show m ∈
+          (c.breakpoints r).filter fun b => decide (r.live.start ≤ b) && decide (b ≤ d) by
+        simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
+        exact ⟨hmbp, hms, hmd⟩))
+      simp only [Corpus.pointAfter] at h
+      rw [hx] at h; cases h
+    | some g =>
+      rw [hg] at h
+      obtain ⟨hgbp, _, hgd, hgok⟩ := mem_workingPoints.mp (maxOpt_spec hg).1
+      have hgm : g ≤ m := hlast g hgbp hgd
+      have hne : g ≠ m := by
+        intro he
+        rw [he, heq, hb] at hgok
+        cases hgok
+      obtain ⟨x, hx⟩ := minOpt_isSome (List.ne_nil_of_mem (show m ∈
+          (c.breakpoints r).filter fun b => decide (g < b) && decide (b ≤ d) by
+        simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
+        exact ⟨hmbp, by omega, hmd⟩))
+      simp only [Corpus.pointAfter] at h
+      rw [hx] at h; cases h
 
 end Murtvi

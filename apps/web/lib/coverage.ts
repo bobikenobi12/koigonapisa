@@ -96,6 +96,8 @@ export interface DenominatorRow {
   checked?: number;
   outside?: number;
   wholeAct?: number;
+  /** In a § that only amended another act and has done its work: kept, not judged. */
+  spent?: number;
   steps?: number;
   failedSteps?: number;
   /** Findings that are not signals. */
@@ -111,7 +113,7 @@ export function denominatorRow(s: ActSummary): DenominatorRow {
   return {
     slug: s.slug,
     short: s.short,
-    ...(c ? { extracted: c.extracted, inScope: c.inScope, outside: c.outside, wholeAct: c.wholeAct, steps: c.steps, failedSteps: c.failedSteps } : {}),
+    ...(c ? { extracted: c.extracted, inScope: c.inScope, outside: c.outside, wholeAct: c.wholeAct, spent: c.spent ?? 0, steps: c.steps, failedSteps: c.failedSteps } : {}),
     ...(s.kernel ? { checked: s.kernel.checked } : {}),
     defects: h.defects,
     signals: h.signals,

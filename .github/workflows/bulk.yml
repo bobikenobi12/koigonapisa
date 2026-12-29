@@ -5,7 +5,7 @@
 # Nothing is pushed; every result is an artifact. Start from the Actions tab, or:
 #
 # crawl    — read the ДВ issue list and every law and КС decision since <since> into the law
-#            index (one request every <interval> s, the project's User-Agent, robots.txt
+#            index (one request every <interval> s, a generic User-Agent, robots.txt
 #            honoured; stops cleanly after <budget> minutes). Continue a crawl with
 #            from_run=<run id>: its index and fetched bytes are downloaded first.
 #   gh workflow run bulk.yml -f ref=bulk-ingest -f job=crawl

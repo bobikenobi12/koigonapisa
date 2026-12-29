@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
 #
-# Mirror a data release to the Hugging Face Hub as the dataset alethialabs/koigonapisa (#57):
+# Mirror a data release to the Hugging Face Hub as the CC0 dataset alethialabs/koigonapisa (#57):
 # Parquet tables for the Dataset Viewer, the dataset card, and the release files unchanged.
 # Runs after every successful release-data run on a data-v* tag, or by hand for any tag.
 name: mirror-hf

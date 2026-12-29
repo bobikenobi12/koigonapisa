@@ -3,7 +3,7 @@
 
 import type { ActSummary } from "@murtvi/schema";
 import { actFacts } from "./act-facets";
-import { getActsLight, getIndex } from "./data";
+import { getActsLight, getIndex, knownFrom } from "./data";
 import { actColumns, sortActs, type ActCol } from "./leaderboard";
 import { committeeOf, filterActsBy, one, parseActFilter, type RawQuery } from "./list-query";
 import { TIER_PARAM, allProblems, filterProblems, parseOrder, parseProblemFilter, sortProblems } from "./problem-list";
@@ -69,7 +69,7 @@ export function listActs(raw: RawQuery) {
     total: matched.length,
     limit,
     offset,
-    acts: matched.slice(offset, offset + limit).map((a: ActSummary) => ({ ...a, committee: committeeOf(a.slug) ?? null, source: facts.sourceOf(a.slug), url: `/akt/${a.slug}`, json: `/api/v1/acts/${a.slug}.json` })),
+    acts: matched.slice(offset, offset + limit).map((a: ActSummary) => ({ ...a, committee: committeeOf(a.slug) ?? null, source: facts.sourceOf(a.slug), knownFrom: knownFrom(a.slug) ?? null, url: `/akt/${a.slug}`, json: `/api/v1/acts/${a.slug}.json` })),
   };
 }
 

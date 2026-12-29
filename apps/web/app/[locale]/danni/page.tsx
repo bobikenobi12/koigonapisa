@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import release from "../../../../../data/export.json";
 import { JsonLd } from "@/components/json-ld";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Copyable } from "@/components/reading/api-example";
@@ -15,14 +16,13 @@ import { Code } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
 import { COMMITTEES, actsOfCommittee } from "@/lib/committees";
 import { curatedFindings, getDataset, getIndex } from "@/lib/data";
-import { SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
+import { REPO_URL, SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
 import { datasetLd } from "@/lib/jsonld";
 import { checkCitation } from "@/lib/legal/check";
 import { staticPageMeta } from "@/lib/meta";
 import { exampleOf } from "@/lib/method";
 import { plainFinding } from "@/lib/plain";
 import { LIMITS, inForce } from "@/lib/rate-limit";
-import { CC0_EXPORT, CC0_RELEASE, CC0_UNTIL } from "@/lib/terms";
 import { num } from "@/lib/ui/num";
 
 export function generateMetadata(): Metadata {
@@ -103,13 +103,13 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
           caption={t("files")}
           columns={[{ key: "file", label: t("file") }, { key: "what", label: t("what") }, { key: "size", label: t("size"), num: true }]}
           rows={[
-            { key: "all", cells: [<TextLink key="a" href={CC0_EXPORT.url}>{t("all", { date: formatDate(CC0_EXPORT.asOf, "bg") })}</TextLink>, t("allText"), t("mb", { size: num(Math.round(CC0_EXPORT.bytes / 1e6)) })] },
-            { key: "releases", cells: [<TextLink key="a" href={CC0_RELEASE.url}>{t("releases", { date: formatDate(CC0_RELEASE.asOf, "bg") })}</TextLink>, t("releasesText"), ""] },
+            { key: "all", cells: [<TextLink key="a" href={release.url}>{t("all")}</TextLink>, t("allText", { date: formatDate(release.asOf, "bg") }), t("mb", { size: num(Math.round(release.bytes / 1e6)) })] },
+            { key: "releases", cells: [<TextLink key="a" href={`${REPO_URL}/releases/latest`}>{t("releases")}</TextLink>, t("releasesText"), ""] },
             { key: "index", cells: [<TextLink key="a" href="/api/v1/index.json">index.json</TextLink>, t("index"), ""] },
+            { key: "graph", cells: [<TextLink key="a" href="/api/v1/graph.json">graph.json</TextLink>, t("graph"), ""] },
             { key: "schema", cells: [<TextLink key="a" href="/api/v1/schema.json">schema.json</TextLink>, t("schema"), ""] },
           ]}
         />
-        <p className="mt-3 max-w-[46em] text-ink-2">{t.rich("filesNote", { date: formatDate(CC0_UNTIL, "bg"), terms: (c) => <TextLink href="/usloviya">{c}</TextLink> })}</p>
       </Section>
 
       <Section id="api" title={t("api")} action={<TextLink href="/api/openapi.json">{t("openapi")}</TextLink>}>

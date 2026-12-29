@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import type { Finding } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
-import { actHeadline, allDeliberate, indexHeadline, onePerRange, signalRanges, timingText } from "@/lib/buckets";
+import { actHeadline, aiChecked, allDeliberate, countedOnce, indexHeadline, onePerRange, problemCounts, signalRanges, timingText } from "@/lib/buckets";
 import { eachAct, getActsLight, getIndex } from "@/lib/data";
 
 const base: Omit<Finding, "id" | "tier"> = {
@@ -49,6 +49,24 @@ describe("headline counts (docs/PEERS.md C)", () => {
     // the headline counts the curated acts only (docs/SCALE.md)
     const curated = getActsLight().filter((a) => a.summary.curation !== "automatic");
     if (index.totals.deliberate !== undefined) expect(allDeliberate(curated)).toHaveLength(index.totals.deliberate);
+  });
+});
+
+describe("how the counts relate (/danni#broene)", () => {
+  it("adds up to every published problem", () => {
+    const index = getIndex();
+    const all = getActsLight().flatMap((a) => a.findings);
+    const p = problemCounts(index);
+    expect(p.total).toBe(all.length);
+    expect(p.confirmed + p.probable + p.listed + p.automatic.problems).toBe(p.total);
+    const curated = getActsLight().filter((a) => a.summary.curation !== "automatic").flatMap((a) => a.findings);
+    expect(countedOnce(curated)).toHaveLength(p.confirmed + p.probable + p.signals);
+  });
+
+  it("tells the AI's checks in all the acts from those in the headline's", () => {
+    const review = { by: "ai" as const, verdict: "holds" as const, model: "m", date: "2026-12-14", rationale: "" } as unknown as NonNullable<Finding["review"]>;
+    const fs = [{ ...f("a", "probable"), review }, { ...f("b", "signal"), act: "auto", review }, { ...f("c", "probable"), review: { ...review, verdict: "rejected" } as never }, f("d", "probable")];
+    expect(aiChecked(fs, new Set(["auto"]))).toEqual({ all: 2, curated: 1 });
   });
 });
 

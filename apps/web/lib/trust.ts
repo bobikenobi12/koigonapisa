@@ -57,11 +57,11 @@ export const TIER_DEFINITION: Record<Tier, Record<Lang, string>> = {
   },
   probable: {
     bg: "Проверено е машинно и източникът е посочен. Двама юристи още не са го потвърдили.",
-    en: "Kernel-checked in Lean, but at least one fact is derived from our consolidation rather than read verbatim, or the class precision is below the threshold.",
+    en: "Kernel-checked in Lean, but at least one fact is derived from our consolidation rather than read verbatim, and two lawyers have not yet confirmed it.",
   },
   signal: {
     bg: "Възможен проблем. Вижте източника, преди да разчитате на него.",
-    en: "Heuristic only, not checked in Lean: implicit references, likely misdirected text, suspected cycles awaiting a certificate.",
+    en: "Weaker evidence: a provision inside a range that otherwise works, or a reading we are less sure of. The verdict is checked in Lean, except where the cited act is repealed as a whole and we do not hold its text: those carry no proof. Open the source before relying on it.",
   },
 };
 
@@ -193,6 +193,19 @@ export function refTrustBoundary(state: RefKernelState, lang: Lang): TrustBounda
 export function trustSentence(f: Pick<Finding, "kind" | "tier" | "proof">, lang: Lang): string {
   const t = trustBoundary(f.kind, f.tier, lang, Boolean(f.proof));
   return `${t.proves} ${t.doesNotProve}`;
+}
+
+/** Why a citation was not checked on a day before our text of the act begins: an answer about us, never about the law. */
+export function beforeHistory(r: { act: { short: string }; label: string; knownFrom: string; reason?: "unknown-unit" }, lang: Lang): string {
+  const from = lang === "bg" ? formatDate(r.knownFrom, lang) : r.knownFrom;
+  if (r.reason) {
+    return lang === "bg"
+      ? `Не е проверено. Нямаме първоначалния текст на ${r.act.short}, а ${r.label} не се среща в промените, които имаме.`
+      : `Not checked. We do not hold the earliest text of ${r.act.short}, and no amendment we hold names ${r.label}.`;
+  }
+  return lang === "bg"
+    ? `Не е проверено. Имаме текста на ${r.act.short} от ${from} нататък. За по-ранна дата не знаем дали ${r.label} е в сила.`
+    : `Not checked. Our text of ${r.act.short} begins on ${from}. For an earlier day we do not know whether ${r.label} was in force; this does not mean that it was not.`;
 }
 
 /**

@@ -7,22 +7,26 @@ SPDX-License-Identifier: CC0-1.0
 
 **Проверяваме всяка препратка в българското законодателство.** Кой член сочи към отменена,
 несъществуваща или обявена за противоконституционна разпоредба, от кога, и кой брой на
-Държавен вестник я е счупил. Текстовете възстановяваме само от официалния ДВ, а всяка находка
-е проверена от ядрото на Lean 4.
+Държавен вестник я е счупил. Текстовете сглобяваме от ДВ, а където първата публикация не е достъпна,
+от официален консолидиран текст. Всеки вероятен проблем е проверен от ядрото на Lean 4.
 
 **We check every cross-reference in Bulgarian law.** For each one we show which article points
 to a repealed, non-existent or unconstitutional provision, since when, and which issue of the
-official gazette (Държавен вестник) broke it. Texts are rebuilt only from the official gazette,
-and the Lean 4 kernel checks every finding.
+official gazette (Държавен вестник) broke it. Texts are rebuilt from the official gazette or, where the
+original publication is not available, from an official consolidated text. The Lean 4 kernel checks every
+probable finding.
 
 <!-- stats: update with each data release -->
 | Актове / Acts | Препратки / References | Неработещи препратки / Broken references | Медиана откога не работят / Median time broken | Над 10 години / Broken over 10 years |
 |---:|---:|---:|---:|---:|
-| **49** | **62 604** | **178** in 38 acts | **7,9** years | **80** (oldest 25,5 years) |
+| **49** | **62 604** | **178** in 38 acts | **8,7** years | **80** (oldest 25,5 years) |
 
 Data as of 28.12.2026. The references are those in the text in force that day; the ones to a whole act, or to an act we do not have, are counted but not checked. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
+For 10 of the 178 we do not know since when: they were already broken where the text we hold begins. The median leaves them out.
 Another 115 references are „За проверка“ and are not counted.
-These are the 49 acts we rebuild and check by hand. Another **303 laws in force** and **43 implementing regulations** (правилници за прилагане) are built automatically from ДВ (105 590 references). Of their findings, 492 were checked against ДВ by AI and are „Вероятно“, and 261 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
+For these 49 acts the list of amendments was written and reviewed act by act, with AI assistance; no separate human check is on record.
+Seven of them are an official consolidated text with no amendment applied to it, and are known only from its date: КРБ (10.08.2024), НК (20.06.2026), КТ (03.11.2026), ТЗ (31.07.2026), ЗУТ (03.11.2026), ЗЗД (02.06.2021), ЗНА (31.03.2026). ДОПК (01.05.2021), КСО (08.07.2025) and ЗДСл (22.12.2020) start from one too, with the later amendments applied. ЗАНН is pieced together from its amendments since 23.11.1990, without its original text.
+Another **304 laws in force** and **43 implementing regulations** (правилници за прилагане) are built by a program (105 601 references). Of their findings, 493 were checked against ДВ by AI and are „Вероятно“, and 263 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
 
 ## Why it matters
 
@@ -42,8 +46,8 @@ Method, eval set and raw answers: [`apps/web/bench/`](apps/web/bench/results.md)
 |---|---|
 | **Fined?** (наказателно постановление, фиш) | [`/proveri/np`](https://koigonapisa.bg/proveri/np): paste the decree, and we check every provision it cites on the day of the violation. The text stays in your browser. |
 | **A lawyer, journalist or MP** | Findings with ДВ evidence on [`/za-yuristi`](https://koigonapisa.bg/za-yuristi). A cleanup list per parliamentary committee: `GET /api/v1/digest?committee=<id>`. |
-| **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (no key needed within the [limits](docs/USING.md#limits-and-keys)). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
-| **Working with data** | Data published up to 28.12.2026 is CC0 ([`data-v2026.12.15`](../../releases/tag/data-v2026.12.15)). For later data see the [terms](https://koigonapisa.bg/usloviya). Dataset card: [`docs/DATASET.md`](docs/DATASET.md). |
+| **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (no key). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
+| **Working with data** | Versioned releases (JSON, SQLite, SHA256SUMS) under [Releases](../../releases), CC0. Dataset card: [`docs/DATASET.md`](docs/DATASET.md). |
 | **Tracking a bill** | `murtvi blast <bill id> --slug <act>`: which references a draft bill on parliament.bg would break. See [`docs/BLAST-RADIUS.md`](docs/BLAST-RADIUS.md). |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md). Found a wrong finding? [Report it](../../issues/new?template=wrong-finding.yml): every correction is logged publicly at [`/metodologia#popravki`](https://koigonapisa.bg/metodologia#popravki). |
 
@@ -57,15 +61,15 @@ every act rebuilt point in time from its amending laws    data/registry/consolid
 references extracted and resolved on every day            „чл. 6, ал. 1 от ЗДвП“ → unit
         │  kernel/ (Lean 4)
         ▼
-one theorem per finding, checked by the kernel            no sorry, standard axioms only
-        │  data/export/ (JSON)
+one theorem per probable finding, by the kernel           no sorry, standard axioms only
+        │  data/export/ (CC0 JSON)
         ▼
 apps/web/ (Next.js)   site · REST API · MCP server · fine checker
 ```
 
 **It stays current.** Every morning a watcher on GitHub Actions reads the new ДВ issue. When a
 law amends an act of the corpus, it adds the law to the act's recipe, rebuilds and re-certifies
-the act, and opens a pull request that says which findings appeared or healed. A person checks it
+the act, and opens a pull request that says which findings appeared or healed, to be reviewed
 against the ДВ before it is merged ([`watch-dv.yml`](.github/workflows/watch-dv.yml)).
 
 **Lean proves the rule; the pipeline proves the reading.** Every finding says which part rests on
@@ -82,9 +86,7 @@ which, with the ДВ material it came from. Method: [`docs/METHODOLOGY.md`](docs
 | [`data`](data) | Registry, recipes, fetch manifests, the export | CC0-1.0 |
 | [`docs`](docs) | Method, dataset card, design notes ([index](docs/README.md)) | CC0-1.0 |
 
-The text of Bulgarian normative acts is not subject to copyright (ЗАПСП чл. 4, т. 1). The dataset has
-[terms of use](https://koigonapisa.bg/usloviya): what was published up to 28.12.2026 is CC0; later data is
-open to read, quote and link, and copying the collection needs consent.
+The text of Bulgarian normative acts is not subject to copyright (ЗАПСП чл. 4, т. 1).
 [REUSE](https://reuse.software) compliant: see [`REUSE.toml`](REUSE.toml).
 
 ## Quick start (developers)

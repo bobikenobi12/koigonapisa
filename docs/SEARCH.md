@@ -135,8 +135,8 @@ free). Texts are read from disk for the hits shown.
 ## Engine choice
 
 The constraints: one Azure Container App with 1 vCPU and 2 GiB, Node with a 1 GiB heap that the
-page cache and the act LRU already share, the web-memory budget (docs/RENDERING.md), ~356 acts and
-~280 000 provisions with every historical version, the index built in CI and shipped in the image,
+page cache and the act LRU already share, the web-memory budget (docs/RENDERING.md), 396 acts and
+315 279 provisions with every historical version (28.12.2026), the index built in CI and shipped in the image,
 no service and no spend. And the quality bar above: Bulgarian stemming, citations, transliteration,
 typos.
 
@@ -154,7 +154,7 @@ same queries (the golden set's 61 at the time, the last word completed as in a s
 | Orama 3 | 6 GB | 49 s | 416 MB serialised | 1 547 MB | 2 807 MB | 60 ms | 71 s | 53/61 |
 | FlexSearch 0.7 | 1 GB | 38 s | 169 MB exported | 593 MB | 1 622 MB | 0.3 ms | 63 ms | 44/61 |
 
-289 213 documents (every searchable unit of 356 acts). Peak RSS includes reading the export's
+289 213 documents (every searchable unit of the 356 acts of that day; the export of 28.12.2026 has 396). Peak RSS includes reading the export's
 acts, which every engine does once. „Queries answered“ counts golden queries with at least one
 result; the others are citations and act names, which only ours reads — FTS5, MiniSearch and
 FlexSearch get the same stemmed words and still miss the typos and Latin spellings. Run
@@ -190,7 +190,7 @@ the warm-path latency: p95 of the best of three rounds, within 75 ms on
 the usual runner (scaled by a calibration loop, never over 112 ms). A case is skipped only when an act it names is not in the
 export.
 
-On the certified export (356 acts, run [51487257482](https://github.com/bobikenobi12/koigonapisa/actions/runs/51487257482)):
+On the certified export of 24.12.2026 (356 acts then, 396 now; run [51487257482](https://github.com/bobikenobi12/koigonapisa/actions/runs/51487257482)):
 **all pass**; the whole engine (all four groups, the ranked-list cache off) answers in
 7–9 ms at the median and 20–50 ms at p95 over every query plain and as typed (runner to runner).
 On the site's one vCPU expect about twice that.
@@ -205,7 +205,7 @@ kind falls under its floor (`FLOOR`); a floor is raised when the engine improves
 A third of the queries are a holdout: tune on the others, look only at the holdout's rate.
 `node bench/search-eval.ts <site> <cache dir>` (through jiti) asks a running site instead.
 
-On the certified export (380 acts), the same 854 queries against the engine before the lawyer-first
+On the certified export of 27.12.2026 (380 acts then, 396 now), the same 854 queries against the engine before the lawyer-first
 work ([52100323657](https://github.com/bobikenobi12/koigonapisa/actions/runs/52100323657)) and now
 ([52101681353](https://github.com/bobikenobi12/koigonapisa/actions/runs/52101681353)):
 

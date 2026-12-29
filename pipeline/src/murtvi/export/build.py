@@ -3339,7 +3339,7 @@ def build_findings(
         lexi = LEXIFINA_KIND[kind]
         if r.kind == "delegation":
             kind = "orphan-delegation"
-        fb = sem.first_break(corpus, sr)
+        fb = sem.broken_since(corpus, sr, d)
         broken = None if fb is None else (sem.EPOCH + dt.timedelta(days=fb)).isoformat()
         src_rec = origin[r.id]
         tgt_unit = target_slugs[r.tgt.act].get(r.tgt.slug)
@@ -3369,9 +3369,9 @@ def build_findings(
             and (cut_v := _version_at(tgt_unit, as_of)) is not None
             and cut_v.status in ("repealed", "voided")
         ):
-            # first broken while the cited unit was not yet in force (ЗЗО ПЗР § 19м, of 14.12.2010,
-            # cites чл. 55б, in force from 1.01.2011): the repeal that ends it is the cause
-            # (ДВ бр. 60/2012, § 9), not the act that created it (AI review round 4)
+            # broken since a day the cited unit was not yet in force, and repealed before it ever
+            # was: the repeal that ends it is the cause, not the act that created it (AI review
+            # round 4; a unit that worked in between has the repeal's day, sem.broken_since)
             tgt_v = cut_v
         if kind == "absent" and tgt_v is None and broken:
             # gone with its parent's old text: the rewrite that left it out is the cause
@@ -3457,10 +3457,17 @@ def build_findings(
             ).model_copy(
                 update={
                     "lexifinaKind": lexi,
-                    "timing": timing(c, tc, r, src_unit, broken=broken, as_of=as_of),
+                    "timing": timing(c, tc, r, src_unit, broken=broken, as_of=as_of, tgt_v=tgt_v),
                 }
             )
         )
+        since = out[-1].brokenSince
+        if since is not None and _before_history(
+            c, tc, broken=since.date, enacted=text_enacted(c, r, src_unit, as_of), tgt_v=tgt_v
+        ):
+            out[-1] = out[-1].model_copy(
+                update={"brokenSince": since.model_copy(update={"beforeHistory": True})}
+            )
     got = _range_members_as_signals(out, refs, kept)
     return [
         f.model_copy(update={"timing": _never_worked(f.timing, targets[f.tgt.act][0])})
@@ -3581,6 +3588,7 @@ def timing(
     *,
     broken: str | None,
     as_of: str,
+    tgt_v: Version | None = None,
 ) -> Timing:
     """The VLRS timing case of a finding (METHODOLOGY §2a): whether the target broke after
     the citing words were enacted, on or before that day (born broken), or before the
@@ -3588,10 +3596,50 @@ def timing(
     enacted = text_enacted(c, r, src_unit, as_of)
     if broken is None or enacted is None:
         return Timing(case="undetermined", enacted=enacted)
-    if tc.seed is not None and broken <= tc.history.base_in_force and enacted < broken:
+    if _on_first_day(tc, broken, tgt_v) and enacted < broken:
         return Timing(case="before-coverage", enacted=enacted)
+    if _on_first_day(c, broken) and tgt_v is not None and tgt_v.status != "live":
+        # the citing words are older than the text we hold of their act; the cited act's own
+        # history says when its provision ended
+        broken = min(broken, tgt_v.span.from_)
     case: TimingCase = "ended-after-source" if broken > enacted else "born-broken"
     return Timing(case=case, enacted=enacted)
+
+
+def _on_first_day(c: Consolidated, day: str, v: Version | None = None) -> bool:
+    """Whether ``day`` is the first of the text we hold of ``c``, when that text starts later
+    than the act: a seed, or an act whose earliest text is not available (#138). Not when the
+    seed's own last ДВ issue made the change ``v`` that day (КРБ after Решение № 13/2024 of
+    the Constitutional Court, ДВ бр. 66/2024): then the day is the change's own."""
+    if c.seed is None and not unknown_base(c):
+        return False
+    if day > c.history.base_in_force:
+        return False
+    dv = v.cause.dv if v is not None else None
+    if c.seed is not None and dv is not None and c.seed.history:
+        last = c.seed.last
+        return (dv.year, dv.number) != (last.year, last.number)
+    return True
+
+
+def _before_history(
+    c: Consolidated,
+    tc: Consolidated,
+    *,
+    broken: str,
+    enacted: str | None,
+    tgt_v: Version | None,
+) -> bool:
+    """Whether ``brokenSince`` is only the day our text of the citing or the cited act starts,
+    not the day the reference stopped working (ТЗ чл. 47, ал. 5: чл. 4 was repealed by ДВ бр.
+    38/2006, our text of ТЗ starts on 31.07.2026). A reference written that very day, and one
+    whose target ended that very day by the cited act's own history, really broke then."""
+    if enacted is not None and enacted >= broken:
+        return False
+    if _on_first_day(tc, broken, tgt_v):
+        return True
+    ended_then = tgt_v is not None and tgt_v.status != "live" and tgt_v.span.from_ == broken
+    return _on_first_day(c, broken) and not (ended_then and c is not tc)
 
 
 def _never_worked(t: Timing, tc: Consolidated) -> Timing:

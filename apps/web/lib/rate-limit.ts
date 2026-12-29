@@ -8,7 +8,7 @@ import { SITE_URL } from "./format";
  * minute per endpoint, and a budget per day for the files that hold a whole act or the whole graph.
  * Sliding window over the current and previous minute (or day), kept in memory per server instance:
  * a deploy or a second replica starts from zero, so this slows copying down and does not prevent it.
- * Responses carry the IETF `RateLimit-*` headers; a refusal is 429 with `Retry-After` and the terms.
+ * Responses carry the IETF `RateLimit-*` headers; a refusal is 429 with `Retry-After`.
  * A key (lib/api-keys.ts, docs/USING.md) lifts the budgets.
  *
  * RATE_LIMIT_<NAME>=<per minute>[/<per day>] on the server replaces a budget, e.g.
@@ -56,7 +56,8 @@ export function inForce(limit: Limit, env: Record<string, string | undefined> = 
   return perMinute > 0 ? { name: limit.name, perMinute, ...(perDay > 0 ? { perDay } : {}) } : limit;
 }
 
-export const TERMS_URL = `${SITE_URL}/usloviya`;
+/** The limits, and how to ask for a key. */
+export const LIMITS_URL = `${SITE_URL}/danni#limiti`;
 
 const WINDOW = 60_000;
 const DAY = 24 * 60 * WINDOW;
@@ -153,7 +154,7 @@ export function keyToken(headers: Headers): string | undefined {
 }
 
 const refuse = (status: number, error: string, headers: Record<string, string>) =>
-  Response.json({ error, terms: TERMS_URL }, { status, headers: { ...headers, Link: `<${TERMS_URL}>; rel="terms-of-service"`, "Cache-Control": "no-store" } });
+  Response.json({ error }, { status, headers: { ...headers, "Cache-Control": "no-store" } });
 
 /** Count one request against its budget: the headers of the answer and, when it is refused, the answer. */
 export async function spend(limit: Limit, req: Request, by: Limiters = shared): Promise<{ headers: Record<string, string>; refusal?: Response }> {
@@ -183,7 +184,7 @@ export async function spend(limit: Limit, req: Request, by: Limiters = shared): 
     headers,
     refusal: refuse(
       429,
-      `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. For more, ask for a key: inquiry@koigonapisa.bg. Terms: ${TERMS_URL}`,
+      `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. The data is CC0: for bulk use, download the dataset instead, or ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
       { ...headers, "RateLimit-Remaining": "0", "RateLimit-Reset": String(wait), "Retry-After": String(wait) },
     ),
   };

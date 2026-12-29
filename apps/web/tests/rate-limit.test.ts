@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { fileBudget } from "@/lib/file-budget";
-import { clientKey, inForce, ingressClient, keyToken, LIMITS, limited, limiters, RateLimiter, TERMS_URL } from "@/lib/rate-limit";
+import { clientKey, inForce, ingressClient, keyToken, LIMITS, limited, limiters, LIMITS_URL, RateLimiter } from "@/lib/rate-limit";
 
 const L = { name: "t", perMinute: 5 };
 
@@ -102,8 +102,9 @@ describe("limited", () => {
     expect(res.status).toBe(429);
     // 60 s to the next window, and 12 s more until one of the five has slid out of it
     expect(res.headers.get("Retry-After")).toBe("72");
-    expect(res.headers.get("Link")).toContain(TERMS_URL);
-    expect(await res.json()).toMatchObject({ terms: TERMS_URL, error: expect.stringContaining("Try again in 72 s") });
+    const { error } = (await res.json()) as { error: string };
+    expect(error).toContain("Try again in 72 s");
+    expect(error).toContain(LIMITS_URL);
     expect(res.headers.get("RateLimit-Limit")).toBe("5");
     expect((await h(req("5.6.7.8"))).headers.get("RateLimit-Remaining")).toBe("4");
   });

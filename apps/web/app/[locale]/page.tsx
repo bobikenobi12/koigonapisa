@@ -78,6 +78,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <p className="mt-3 flex flex-wrap gap-x-4 text-small text-ink-2">
         <span>{t("asOf", { date: formatDate(index.asOf, "bg") })}</span>
         <TextLink href="/metodologia">{t("ctaMethod")}</TextLink>
+        <TextLink href="/danni#broene">{t("ctaCount")}</TextLink>
       </p>
 
       {lead ? (

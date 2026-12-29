@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 Scaling: a verdict depends only on the cited act's records.
 
 Generated corpora store unit records in per-act *parts*. `check_parts` and
-`firstBreak_parts` prove that judging a reference against the whole corpus is the same as
+`firstBreak_parts` / `brokenSince_parts` prove that judging a reference against the whole corpus is the same as
 judging it against the cited act's part alone. Each finding's ground proof then evaluates
 one act, not the entire statute book, while the theorem is still stated about the whole
 corpus.
@@ -130,18 +130,29 @@ theorem filter_flatMap_parts {parts : Parts} (h : PartsOk parts) {a : ActId}
       simp only [hp, decide_false, hnil, List.nil_append, ih hps]
       rfl
 
+/-- The days that matter to `r` are the same on the cited act's records alone. -/
+theorem breakpoints_parts {acts : List ActRecord} {parts : Parts} (h : PartsOk parts)
+    (r : Reference) :
+    (Corpus.ofParts acts parts).breakpoints r =
+      (Corpus.forAct acts parts r.tgt.act).breakpoints r := by
+  have hrec : ((Corpus.ofParts acts parts).records.filter fun v => decide (v.unit = r.tgt)) =
+      ((Corpus.forAct acts parts r.tgt.act).records.filter fun v => decide (v.unit = r.tgt)) :=
+    filter_flatMap_parts h _ fun v hv => by simp only [decide_eq_true_eq] at hv; rw [hv]
+  simp only [Corpus.breakpoints, hrec]; rfl
+
 /-- **Restriction for blame.** The first break computed on the whole corpus equals the
 first break computed on the cited act's records alone. -/
 theorem firstBreak_parts {acts : List ActRecord} {parts : Parts} (h : PartsOk parts)
     (r : Reference) :
     firstBreak (Corpus.ofParts acts parts) r =
       firstBreak (Corpus.forAct acts parts r.tgt.act) r := by
-  have hrec : ((Corpus.ofParts acts parts).records.filter fun v => decide (v.unit = r.tgt)) =
-      ((Corpus.forAct acts parts r.tgt.act).records.filter fun v => decide (v.unit = r.tgt)) :=
-    filter_flatMap_parts h _ fun v hv => by simp only [decide_eq_true_eq] at hv; rw [hv]
-  have hbp : (Corpus.ofParts acts parts).breakpoints r =
-      (Corpus.forAct acts parts r.tgt.act).breakpoints r := by
-    simp only [Corpus.breakpoints, hrec]; rfl
-  simp only [firstBreak, hbp, check_parts h]
+  simp only [firstBreak, breakpoints_parts h, check_parts h]
+
+/-- So does the day since which it is broken. -/
+theorem brokenSince_parts {acts : List ActRecord} {parts : Parts} (h : PartsOk parts)
+    (r : Reference) (d : Nat) :
+    brokenSince (Corpus.ofParts acts parts) r d =
+      brokenSince (Corpus.forAct acts parts r.tgt.act) r d :=
+  brokenSince_congr (breakpoints_parts h r) (check_parts h r) d
 
 end Murtvi

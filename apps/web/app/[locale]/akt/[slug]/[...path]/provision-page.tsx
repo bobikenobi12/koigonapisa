@@ -113,7 +113,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const { asOf, demo } = getIndex();
   const on = day ?? asOf;
   const date = (d: string) => formatDate(d, lang);
-  const gap = dayGap(on, { asOf, knownFrom: knownFrom(slug), first: firstDay(act) });
+  const known = knownFrom(slug);
+  const gap = dayGap(on, { asOf, knownFrom: known, first: firstDay(act) });
   const dayQuery = on === asOf ? "" : `?den=${on}`;
   const page = `/akt/${slug}/${unitSlug}`;
   const url = `${SITE_URL}${localePath(lang, page)}${dayQuery}`;
@@ -261,6 +262,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
             {division || !version ? null : (
               <p className="mb-2 flex flex-wrap items-baseline gap-x-4 text-small text-ink-2">
                 <span>{on === asOf ? t("textToday", { date: date(on) }) : t("textOn", { date: date(on) })}</span>
+                {known ? <span>{ta("textFrom", { date: date(known) })}</span> : null}
                 {byDay.length > 1 ? <a href="#vreme" className="k-link">{t("otherDay")}</a> : null}
               </p>
             )}

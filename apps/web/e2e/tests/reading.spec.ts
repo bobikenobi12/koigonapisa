@@ -97,7 +97,7 @@ test("reading/data-limits: a whole file has its budget, and past it the answer s
   expect(res.status()).toBe(429);
   expect(Number(res.headers()["retry-after"])).toBeGreaterThan(0);
   expect(res.headers()["access-control-allow-origin"]).toBe("*");
-  expect(((await res.json()) as { terms: string }).terms).toMatch(/\/usloviya$/);
+  expect(((await res.json()) as { error: string }).error).toContain("/danni#limiti");
   expect((await request.head("/api/v1/graph.json", { headers })).status()).toBe(200);
   const wrong = await request.get("/api/v1/index.json", { headers: { ...headers, "X-Api-Key": "kn_none" } });
   expect(wrong.status()).toBe(401);
@@ -121,14 +121,6 @@ test("reading/data-key-browser: a page of another origin may send a key; asking 
     expect(res.status(), p).toBe(401);
     expect(res.headers()["access-control-allow-origin"], p).toBe("*");
   }
-});
-
-test("reading/terms: the foot of a page and /danni lead to the terms", async ({ page }) => {
-  await open(page, "/danni");
-  await expect(page.locator('main a[href="/usloviya"]').first()).toBeVisible();
-  await page.locator('footer a[href="/usloviya"]').click();
-  await expect(page).toHaveURL(/\/usloviya$/);
-  await expect(page.locator('main a[href="/danni#limiti"]')).toBeVisible();
 });
 
 test("reading/data-copy: an example is copied as it stands", async ({ page, context }) => {
