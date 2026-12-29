@@ -7,11 +7,13 @@ import { actDayRedirect, actDayRewrite } from "./lib/act-day";
 import { actPartRedirect, actPartRewrite, readerRedirect } from "./lib/act-part";
 import { BROWSER_CACHE, CDN_CACHE, cdnCacheable } from "./lib/cdn-cache";
 import { isLocaleImage } from "./lib/locale-image";
+import { FILE_CACHE, fileBudget } from "./lib/file-budget";
 import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
 import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
+import { spend } from "./lib/rate-limit";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -22,14 +24,15 @@ const intl = createMiddleware(routing);
  * 2. An act on a chosen day (`/akt/{slug}?den=…`) is rewritten to its day route (lib/act-day.ts),
  *    so Next caches each day's page; so is a part of its text or of an issue's changes (lib/act-part.ts).
  * 3. Everything else that is a page goes through next-intl (bg unprefixed, en under /en).
+  * 5. The API's prebuilt files are counted here (lib/file-budget.ts); the rest of /api is not touched.
  */
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   // Staging (SITE_NOINDEX=1, lib/noindex.ts): disallow every crawler and mark every page noindex.
   const hidden = noindex();
   if (hidden && request.nextUrl.pathname === "/robots.txt") {
     return new NextResponse(ROBOTS_DISALLOW_ALL, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": X_ROBOTS_NOINDEX } });
   }
-  const res = route(request);
+  const res = request.nextUrl.pathname.startsWith("/api/") ? await apiFile(request) : route(request);
   if (hidden) res.headers.set("X-Robots-Tag", X_ROBOTS_NOINDEX);
   // 4. Pages that only change with a deploy may be kept by a CDN and revalidated by the browser.
   if (res.status === 200 && cdnCacheable(request.nextUrl.pathname)) {
@@ -37,6 +40,18 @@ export default function proxy(request: NextRequest) {
     res.headers.set("Cache-Control", BROWSER_CACHE);
   }
   return res;
+}
+
+/** A prebuilt file of the API: within its budget it goes on as it is. HEAD and a preflight give away nothing and are free. */
+async function apiFile(request: NextRequest): Promise<NextResponse> {
+  // A preflight (a page of another origin asks whether it may send a key): Next answers 405 for a prebuilt
+  // file. What is allowed is in the headers of next.config.ts.
+  if (request.method === "OPTIONS") return new NextResponse(null, { status: 204 });
+  const limit = fileBudget(request.nextUrl.pathname);
+  if (!limit || request.method === "HEAD") return NextResponse.next();
+  const { headers, refusal } = await spend(limit, request);
+  if (refusal) return new NextResponse(refusal.body, refusal);
+  return NextResponse.next({ headers: { ...headers, "Cache-Control": FILE_CACHE } });
 }
 
 function route(request: NextRequest): NextResponse {
@@ -96,6 +111,7 @@ function isPassThrough(pathname: string): boolean {
 }
 
 export const config = {
-  // Everything but API/MCP handlers and Next internals; the function sorts out the rest.
-  matcher: ["/((?!api|mcp|_next).*)"],
+  // Everything but API/MCP handlers and Next internals, and the public API for its files' budgets;
+  // the function sorts out the rest.
+  matcher: ["/((?!api|mcp|_next).*)", "/api/v1/:path*"],
 };

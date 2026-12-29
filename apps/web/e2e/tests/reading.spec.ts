@@ -82,6 +82,47 @@ test("reading/data-examples: the addresses in the examples answer", async ({ pag
   }
 });
 
+test("reading/data-limits: a whole file has its budget, and past it the answer says when and why", async ({ request }) => {
+  test.skip(!LOCAL, "would use up the runner's own budget on a real site");
+  // an address of its own: on the runner nothing stands before the site, so it is the one counted
+  const headers = { "X-Forwarded-For": `192.0.2.${1 + Math.floor(Math.random() * 250)}` };
+  const ask = () => request.get("/api/v1/graph.json", { headers });
+  for (let i = 0; i < 2; i++) {
+    const res = await ask();
+    expect(res.status()).toBe(200);
+    expect(res.headers()["ratelimit-limit"]).toBe("2");
+    expect(res.headers()["cache-control"]).toContain("private");
+  }
+  const res = await ask();
+  expect(res.status()).toBe(429);
+  expect(Number(res.headers()["retry-after"])).toBeGreaterThan(0);
+  expect(res.headers()["access-control-allow-origin"]).toBe("*");
+  expect(((await res.json()) as { error: string }).error).toContain("/danni#limiti");
+  expect((await request.head("/api/v1/graph.json", { headers })).status()).toBe(200);
+  const wrong = await request.get("/api/v1/index.json", { headers: { ...headers, "X-Api-Key": "kn_none" } });
+  expect(wrong.status()).toBe(401);
+});
+
+test("reading/data-key-browser: a page of another origin may send a key; asking whether it may is never counted", async ({ request }) => {
+  const headers = { Origin: "https://word.koigonapisa.bg", "X-Forwarded-For": `198.51.100.${1 + Math.floor(Math.random() * 250)}` };
+  const preflight = { ...headers, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization,content-type,x-api-key" };
+  // more often than any budget of the graph allows, then every other kind of address
+  const paths = [...Array<string>(4).fill("/api/v1/graph.json"), "/api/v1/check", "/api/v1/check-decree", "/api/v1/search", "/api/v1/index.json", "/api/v1/acts/zzd.json", "/mcp"];
+  for (const p of paths) {
+    const res = await request.fetch(p, { method: "OPTIONS", headers: preflight });
+    expect(res.ok(), `${p}: ${res.status()}`).toBe(true);
+    expect(res.headers()["access-control-allow-origin"], p).toBe("*");
+    const allowed = res.headers()["access-control-allow-headers"]!.toLowerCase().split(/,\s*/);
+    for (const h of ["authorization", "x-api-key", "content-type"]) expect(allowed, p).toContain(h);
+  }
+  // a refusal can be read there too: without the header the browser would hide why
+  for (const p of ["/api/v1/check?q=x", "/api/v1/index.json"]) {
+    const res = await request.get(p, { headers: { ...headers, Authorization: "Bearer kn_none" } });
+    expect(res.status(), p).toBe(401);
+    expect(res.headers()["access-control-allow-origin"], p).toBe("*");
+  }
+});
+
 test("reading/data-copy: an example is copied as it stands", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, "/danni");
