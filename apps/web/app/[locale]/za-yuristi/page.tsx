@@ -139,6 +139,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
       ) : null}
 
       <Section id="queue" title={t("queueTitle", { count: work.items.length })}>
+        {chosen ? null : <p className="mb-4 text-small text-ink-2">{t("queueNote")} <TextLink href="/danni#broene">{t("queueNoteLink")}</TextLink></p>}
         <div className="mb-3">
           <FilterBar action="/za-yuristi" label={t("choose")} count={Number(chosen)}>
             <Select key={`a-${scope.akt[0] ?? ""}`} name="akt" aria-label={t("chooseAct")} defaultValue={scope.akt[0] ?? ""} className="sm:!w-auto">

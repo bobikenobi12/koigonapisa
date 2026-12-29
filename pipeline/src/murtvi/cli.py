@@ -542,7 +542,7 @@ def review_score(
         Path, typer.Argument(help="Answers, JSON Lines: item, reviewer, verdict, role, conflict.")
     ],
 ) -> None:
-    """Precision per kind (Wilson 95%), misses, Cohen's κ and the Доказано bar for a round."""
+    """Precision per kind (Wilson 95%), misses, Cohen's κ and the 98% bar for a round."""
     items = [review.Item(**json.loads(x)) for x in sample_file.read_text().splitlines() if x]
     ans = [review.Answer(**json.loads(x)) for x in answers.read_text().splitlines() if x]
     _emit(review.score(items, ans))

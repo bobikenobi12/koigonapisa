@@ -28,6 +28,21 @@ describe("extractCitations", () => {
     expect(cites("чл. 5, т. 1 - 3 от ЗПП")).toEqual(["чл. 5, т. 1 | zpp", "чл. 5, т. 2 | zpp", "чл. 5, т. 3 | zpp"]);
   });
 
+  it("does not take the first letter of the act's acronym for a suffix", () => {
+    expect(cites("на основание чл. 53 ЗАНН")).toEqual(["чл. 53 | ЗАНН"]);
+    expect(cites("вреди по чл. 45 ЗЗД, във вр. с чл. 5 ЗДвП")).toEqual(["чл. 45 | ЗЗД", "чл. 5 | ЗДвП"]);
+    expect(cites("чл. 7 ЗПП")).toEqual(["чл. 7 | zpp"]);
+  });
+
+  it("keeps a real suffix, joined or spaced", () => {
+    expect(cites("чл. 189з ЗДвП")).toEqual(["чл. 189з | ЗДвП"]);
+    expect(cites("чл. 25з от ЗДвП")).toEqual(["чл. 25з | ЗДвП"]);
+    expect(cites("чл. 53 з, ал. 1 от ЗАНН")).toEqual(["чл. 53з, ал. 1 | ЗАНН"]);
+    expect(cites("чл. 53 з ЗАНН")).toEqual(["чл. 53з | ЗАНН"]);
+    expect(cites("чл. 210 в ЗЗП")).toEqual(["чл. 210в | ЗЗП"]);
+    expect(cites("чл. 68 Г ал. 1 от ЗЗП")).toEqual(["чл. 68г, ал. 1 | ЗЗП"]);
+  });
+
   it("does not read a year after an article as a sibling", () => {
     expect(cites("чл. 7, 2024 г. от ЗПП")).toEqual(["чл. 7 | -"]);
   });
