@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { TextLink } from "@/components/ui/link";
 import { Meta, Rows } from "@/components/ui/layout";
 import { Badge, TierMark } from "@/components/ui/marks";
+import { beforeHistory } from "@/lib/broken-since";
 import { formatDate } from "@/lib/format";
 import { sentenceStart, unbroken } from "@/lib/legal/unit-noun";
 
@@ -32,7 +33,7 @@ export async function ProblemRows({ items, short, testId, tight }: { items: read
           <Meta className="mt-1">
             <TierMark tier={f.tier} />
             <span>{tk(f.kind)}</span>
-            {f.brokenSince ? <span>{t(f.timing?.case === "before-coverage" ? "sinceAtLeast" : "since", { date: formatDate(f.brokenSince.date, "bg") })}</span> : null}
+            {f.brokenSince ? <span>{t(beforeHistory(f) ? "sinceUnknown" : "since", { date: formatDate(f.brokenSince.date, "bg") })}</span> : null}
             {more ? <span>{t("more", { count: more })}</span> : null}
             {automatic ? <Badge>{t("automatic")}</Badge> : null}
           </Meta>

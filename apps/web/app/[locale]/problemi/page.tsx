@@ -11,6 +11,7 @@ import { ListHead, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { ActiveFilters, Pagination } from "@/components/ui/navigation";
 import { EmptyState } from "@/components/ui/states";
+import { brokenOn } from "@/lib/broken-since";
 import { indexHeadline } from "@/lib/buckets";
 import { getActsLight, getIndex } from "@/lib/data";
 import { formatDate } from "@/lib/format";
@@ -84,7 +85,7 @@ export default async function ProblemsPage({ params, searchParams }: { params: P
   if (asked.ot !== undefined) chips.push({ key: "ot", label: t("yearFrom", { year: String(asked.ot) }), href: hrefWith(PATH, query, { ot: undefined }) });
   if (asked.do !== undefined) chips.push({ key: "do", label: t("yearTo", { year: String(asked.do) }), href: hrefWith(PATH, query, { do: undefined }) });
 
-  const years = [...new Set(all.map((r) => r.finding.brokenSince?.date.slice(0, 4)).filter((y): y is string => Boolean(y)))].sort().reverse();
+  const years = [...new Set(all.map((r) => brokenOn(r.finding)?.slice(0, 4)).filter((y): y is string => Boolean(y)))].sort().reverse();
   const head = indexHeadline(index);
   const apiQuery = queryString({ ...query, vid: filter.vid, podredba: order });
 

@@ -27,6 +27,7 @@ import { TIER_LABEL } from "./trust";
 import { num } from "./ui/num";
 import { layoutMap } from "./ui/ref-map";
 import { curatedMap } from "./ui/ref-map-data";
+import { brokenOn } from "@/lib/broken-since";
 
 export const CARD_SIZE = { width: 1200, height: 630 };
 
@@ -114,8 +115,9 @@ export function cardContent(f: Finding, demo: boolean) {
   const glue = (s: string) => s.replace(/(^|\s)(чл\.|ал\.|т\.|б\.|§) /g, "$1$2\u00a0");
   // the names of the acts in words; the citations stand under them
   const claim = headline(f, new Map(getIndex().acts.map((a) => [a.slug, a])));
-  // a day, not an issue; where our history begins later than the problem, only „at least“ is known
-  const blame = f.brokenSince ? `Не работи ${f.timing?.case === "before-coverage" ? "поне " : ""}от ${formatDate(f.brokenSince.date, "bg")}` : undefined;
+  // a day, not an issue; where our text begins later than the problem, the day is not known
+  const day = brokenOn(f);
+  const blame = day ? `Не работи от ${formatDate(day, "bg")}` : undefined;
   return { claim, from: glue(f.src.label), to: glue(f.tgt.label), blame, kind: bg.kind[f.kind], tier: f.tier, tierLabel: TIER_LABEL[f.tier].bg, permalink: `${HOST}/nahodka/${f.id}`, demo };
 }
 

@@ -170,7 +170,9 @@ def write_back(
             p = em.proofs.get(f.id)
             if p and p["brokenSince"]:
                 cause = f.brokenSince.cause if f.brokenSince else None
-                f.brokenSince = BrokenSince(date=p["brokenSince"], cause=cause)
+                # the kernel's day; whether it is only the first of our text is the export's fact
+                opens = f.brokenSince.beforeHistory if f.brokenSince else None
+                f.brokenSince = BrokenSince(date=p["brokenSince"], cause=cause, beforeHistory=opens)
         rows = em.timelines.get(a.summary.slug, [])
         if rows:
             tl = export / "timelines" / f"{a.summary.slug}.json"

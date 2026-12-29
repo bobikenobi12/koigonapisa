@@ -7,6 +7,7 @@ import { CiteText } from "@/components/ui/cite";
 import { Meta, Rows, Section } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { TierMark } from "@/components/ui/marks";
+import { brokenOn } from "@/lib/broken-since";
 import { headline } from "@/lib/striking";
 
 /** A few problems of other kinds, from other acts (lib/striking.ts), and the way to all of them. */
@@ -23,7 +24,7 @@ export function MoreProblems({ findings, acts, all }: { findings: Finding[]; act
             <Meta className="mt-1.5">
               <TierMark tier={f.tier} />
               <span><CiteText label={f.src.label} act={acts.get(f.src.act)} /></span>
-              {f.brokenSince ? <span>{t(f.timing?.case === "before-coverage" ? "sinceYearAtLeast" : "sinceYear", { year: f.brokenSince.date.slice(0, 4) })}</span> : null}
+              {brokenOn(f) ? <span>{t("sinceYear", { year: brokenOn(f)!.slice(0, 4) })}</span> : null}
             </Meta>
           </li>
         ))}

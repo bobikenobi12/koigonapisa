@@ -42,16 +42,16 @@ What „Вероятно“ means, in one sentence for every template: *маши
 Re-read `data/export.json` and the home page the day before sending. The data moves to ~05.01.2027
 on 04.01 (#182).
 
-| | 49 curated acts (the site's headline) | 346 acts built automatically | Together |
+| | 49 curated acts (the site's headline) | 347 acts built automatically | Together |
 |---|---:|---:|---:|
-| Acts | 49 | 346 | 395 |
-| References | 62 604 | 105 590 | 168 194 |
-| „Вероятно“ | 178 | 492 (checked against ДВ by AI) | 670 |
-| „За проверка“ (not counted) | 115 | 261 | 376 |
+| Acts | 49 | 347 | 396 |
+| References | 62 604 | 105 601 | 168 205 |
+| „Вероятно“ | 178 | 493 (checked against ДВ by AI) | 671 |
+| „За проверка“ (not counted) | 115 | 263 | 378 |
 | „Потвърдено от юрист“ | 0 | 0 | 0 |
 
-Curated acts only: median time not working 7,9 years; 80 for over 10 years. Lead with „178 в 49
-акта“; use 670 only with „заедно с автоматично изградените актове“.
+Curated acts only: median time not working 8,7 years over the 168 whose start is known; 80 for over 10 years. Lead with „178 в 49
+акта“; use 671 only with „заедно с автоматично изградените актове“.
 
 ## Before sending any template
 

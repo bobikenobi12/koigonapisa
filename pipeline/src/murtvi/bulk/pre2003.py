@@ -8,8 +8,10 @@ than the HTML materials (issue #137, phase 3):
 
 1. **The issue.** ДВ's own issue list (:mod:`murtvi.bulk.issues`) gives the issue's contents
    page (``materiali.faces?idObj=``); for an issue before 2003 the page links the PDF of the
-   whole issue (``fileUploadShowing.jsp?idFileAtt=``). The PDF must name the issue („БРОЙ
-   92“) on its first page, or it is not taken.
+   whole issue (``fileUploadShowing.jsp?idFileAtt=``). An issue whose contents page is empty
+   may still have its PDF behind the issue list's „Изтегли броя“, or two of them
+   (:meth:`Reader.files_of`). The PDF must name the issue („БРОЙ 92“) on its first page, or
+   it is not taken.
 2. **The text layer.** ``pdftotext`` as :func:`murtvi.parse.dvpdf.issue_text` reads it. An
    issue whose text has too few Cyrillic letters is a scan; OCR (:mod:`murtvi.bulk.ocr`) reads
    it only when :data:`OCR` is on, and its text is used only if the checks below pass.
@@ -44,6 +46,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import httpx
+from lxml import html as lhtml
 
 from murtvi.bulk import issues as issues_mod
 from murtvi.bulk.census import Act, InForce
@@ -55,6 +58,7 @@ from murtvi.parse.normalize import normalize_inline
 from murtvi.sources import dv
 from murtvi.sources.discover import acronym
 from murtvi.sources.fetcher import Fetcher
+from murtvi.sources.xml import elems
 from murtvi.store import sha256_hex
 
 #: the first issue dv.parliament.bg lists (broeveList.faces, 2026-12-15: бр. 1/1989)
@@ -63,6 +67,9 @@ FIRST_YEAR = 1989
 DENOMINATION = "1999-07-05"
 #: a law is held back when more than this share of its pre-2003 amending issues is unresolved
 MAX_UNRESOLVED = 1 / 3
+#: an act that states amounts in new leva itself: ЗДЛ, „1000 стари лева се заменят за 1 нов
+#: лев“, „думите „1000 лева“ се заменят с „1 лев““ (ДВ бр. 20/1999, чл. 1, § 3)
+_NEW_LEVA_RE = re.compile(r"\bнов(?:и\s+лев(?:а|ове)|\s+лев)\b")
 
 _PDF_LINK_RE = re.compile(r"fileUploadShowing\.jsp\?&?idFileAtt=(\d+)")
 _VIEWSTATE_RE = re.compile(
@@ -171,6 +178,21 @@ class IssuePdf:
 def pdf_links(html: str) -> list[int]:
     """The idFileAtt of every file an issue's contents page links, in order, once each."""
     return list(dict.fromkeys(int(m) for m in _PDF_LINK_RE.findall(html)))
+
+
+def dialog_files(html: str) -> list[tuple[int, str]]:
+    """(idFileAtt, file name) of every file the „Сваляне“ window of the issue list links."""
+    doc = lhtml.fromstring(html)
+    out: dict[int, str] = {}
+    for a in elems(doc, '//a[contains(@href, "idFileAtt=")]'):
+        if m := _PDF_LINK_RE.search(a.get("href", "")):
+            out.setdefault(int(m.group(1)), " ".join(a.text_content().split()))
+    return list(out.items())
+
+
+def _issue_file(name: str, number: int | None) -> bool:
+    """Whether a file's name is the issue's own („20_1999.pdf“), not a supplement's."""
+    return number is not None and re.match(rf"0*{number}(?!\d)", name) is not None
 
 
 def text_stats(text: str) -> tuple[int, float]:
@@ -900,7 +922,7 @@ def pdf_spec(ip: IssuePdf, c: Cut, text: str) -> dict[str, Any]:
         "text": text_path(c.issue, c.block, c.annexed),
         "textSha256": sha256_hex(text.encode("utf-8")),
     }
-    if ip.date < DENOMINATION:
+    if ip.date < DENOMINATION and not _NEW_LEVA_RE.search(text):
         spec["denominate"] = True
     if ip.ocr:
         spec["ocr"] = True
@@ -983,13 +1005,18 @@ class Reader:
         )
         return ip
 
-    def file_of(self, id_obj: int) -> int | None:
-        """The idFileAtt of an issue's PDF: the issue list's „Изтегли броя“ is a JSF postback
-        (``oamSubmitForm('broi_form', …, [['id_', idObj]])``) that answers with a redirect to
-        ``fileUploadShowing.jsp?idFileAtt=…``; the redirect is read, not followed (observed
-        2026-12-16: бр. 92/2002, idObj 3864 → idFileAtt 138024, as ЗБН's recipe pins)."""
+    def files_of(self, id_obj: int, number: int | None = None) -> list[int]:
+        """The idFileAtt of every PDF of an issue, the issue itself first: the issue list's
+        „Изтегли броя“ is a JSF postback
+        (``oamSubmitForm('broi_form', …, [['id_', idObj]])``). An issue with one file is
+        answered with a redirect to ``fileUploadShowing.jsp?idFileAtt=…``; the redirect is
+        read, not followed (observed 2026-12-16: бр. 92/2002, idObj 3864 → idFileAtt 138024,
+        as ЗБН's recipe pins). An issue with several files is answered with the list again and
+        a „Сваляне“ window that links them (observed 2026-12-29: бр. 20/1999, idObj 4650 →
+        „20_1999.pdf“ and a „Притурка“ of 2023 filed under it by mistake). Read as no answer,
+        that window kept the Закон за деноминация на лева out until then."""
         if id_obj in self.known:
-            return self.known[id_obj]
+            return [self.known[id_obj]]
         for _ in range(2):
             if self._list is None:
                 session = httpx.Cookies()
@@ -1012,15 +1039,16 @@ class Reader:
             m = re.search(r"idFileAtt=(\d+)", resp.headers.get("location", ""))
             if m:
                 self.known[id_obj] = int(m.group(1))
-                return self.known[id_obj]
+                return [self.known[id_obj]]
+            files = dialog_files(dv.decode_html(resp.content, resp.headers.get("content-type")))
+            if files:
+                files.sort(key=lambda f: not _issue_file(f[1], number))
+                return [att for att, _ in files]
             self._list = None  # the session expired: once more in a new one
-        return None
+        return []
 
     def _read(self, ip: IssuePdf, cands: list[Issue]) -> None:
-        for cand in cands:
-            att = self.file_of(cand.id_obj)
-            if att is None:
-                continue
+        for cand, att in ((c, a) for c in cands for a in self.files_of(c.id_obj, ip.number)):
             f = self.fx.get(dv.issue_pdf_url(att))
             if not f.content.startswith(b"%PDF"):
                 continue
@@ -1032,6 +1060,7 @@ class Reader:
                 ip.error = f"idFileAtt={att} does not name бр. {ip.number}"
                 continue  # another issue's file, or not an issue at all
             ip.error = None
+            self.known[cand.id_obj] = att
             ip.id_obj, ip.date = cand.id_obj, cand.date
             ip.id_file_att, ip.sha256 = att, f.sha256
             ip.letters, ip.cyrillic, ip.text_layer = cyr, round(share, 3), layer
@@ -1296,6 +1325,7 @@ def write(
         before = json.loads(manifest.read_text(encoding="utf-8"))
         others = {k: v for k, v in before.get("acts", {}).items() if k not in rows}
         kept = _texts_of(others.values())
+        _free_names(rows.values(), rd, root, kept)
         new = rows
         rows = {k: new.get(k, v) for k, v in before.get("acts", {}).items()}
         rows |= {k: v for k, v in new.items() if k not in rows}
@@ -1307,12 +1337,6 @@ def write(
         if f"dvpdf/auto/{old.name}" not in used | kept:
             old.unlink()
     for p in sorted(used):
-        if p in kept and (root / p).exists() and (root / p).read_text("utf-8") != rd.texts[p]:
-            # a text another law's entry pins by sha256: a new cut of it goes in a file of
-            # its own name only when the bytes agree; otherwise the run must cover both laws
-            raise ValueError(
-                f"{p}: cut anew differs from the text another law pins; run on both laws"
-            )
         (root / p).write_text(rd.texts[p], encoding="utf-8")
     doc = {
         "about": (
@@ -1323,6 +1347,28 @@ def write(
         "issues": issues,
     }
     manifest.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def _free_names(rows: Iterable[dict[str, Any]], rd: Reader, root: Path, kept: set[str]) -> None:
+    """A text another law's entry pins by sha256 keeps its file: a different cut under the same
+    name goes in a file of its own. The two may be two acts: the blocks are numbered in each
+    reading of an issue, and ДВ бр. 30/1999 has the ЗКНВП fifth in pdftotext's order and the
+    Закон за защита на потребителите, § 5 of which amends the ЗДЛ, fifth in column order."""
+
+    def held(path: str, text: str) -> bool:
+        f = root / path
+        return path in kept and f.exists() and f.read_text("utf-8") != text
+
+    for row in rows:
+        for m in [row.get("base") or {}, *(row.get("amendments") or [])]:
+            spec = m.get("pdf")
+            if spec is None or not held(spec["text"], text := rd.texts[spec["text"]]):
+                continue
+            stem, k = spec["text"].removesuffix(".txt"), 2
+            while held(p := f"{stem}-{k}.txt", text) or rd.texts.get(p, text) != text:
+                k += 1
+            spec["text"] = p
+            rd.texts[p] = text
 
 
 def _row(r: Result) -> dict[str, Any]:
@@ -1425,6 +1471,7 @@ __all__ = [
     "blocks",
     "build_one",
     "check",
+    "dialog_files",
     "hand_texts",
     "hand_variant",
     "has_text_layer",

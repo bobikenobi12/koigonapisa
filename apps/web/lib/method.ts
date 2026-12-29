@@ -3,6 +3,7 @@
 
 import type { DefectKind, Finding, Unit, Version } from "@murtvi/schema";
 import type { SpanState } from "@/components/ui/in-force-strip";
+import { brokenOn } from "@/lib/broken-since";
 
 /**
  * /metodologia shows the method on one real problem. This one is short, its issue of ДВ is a
@@ -12,7 +13,7 @@ export const EXAMPLE = "zlz-chl-101-al-6--r2";
 
 /** The example problem, or the first that can stand in for it: with a day, an issue of ДВ and a proof. */
 export function exampleOf(findings: readonly Finding[]): Finding | undefined {
-  const fits = (f: Finding) => Boolean(f.brokenSince?.cause?.dv && f.proof && f.tier !== "signal");
+  const fits = (f: Finding) => Boolean(brokenOn(f) && f.brokenSince?.cause?.dv && f.proof && f.tier !== "signal");
   return findings.find((f) => f.id === EXAMPLE && fits(f)) ?? findings.find((f) => fits(f) && f.review) ?? findings.find(fits);
 }
 

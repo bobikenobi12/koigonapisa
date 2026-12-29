@@ -3,6 +3,7 @@
 
 import type { Finding } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
+import { beforeHistory } from "@/lib/broken-since";
 import { formatDate } from "@/lib/format";
 import { plainFinding } from "@/lib/plain";
 import { trustBoundary } from "@/lib/trust";
@@ -22,7 +23,7 @@ function Problem({ f, more }: { f: Finding; more: number }) {
       <TextLink href={`/nahodka/${f.id}`} look="quiet" className="font-serif text-item">{up(plainFinding(f, "bg").what)}</TextLink>
       <Meta className="mt-1.5">
         <TierMark tier={f.tier} />
-        {f.brokenSince ? <span>{t("since", { date: formatDate(f.brokenSince.date, "bg") })}</span> : null}
+        {f.brokenSince ? <span>{t(beforeHistory(f) ? "sinceUnknown" : "since", { date: formatDate(f.brokenSince.date, "bg") })}</span> : null}
         {f.review?.by === "ai" && f.review.verdict === "holds" ? <span>{t("byAi")}</span> : null}
         {more ? <span>{t("inRange", { count: more })}</span> : null}
       </Meta>

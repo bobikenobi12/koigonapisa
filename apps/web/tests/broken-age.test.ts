@@ -4,6 +4,7 @@
 import type { Finding } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
 import { brokenAge } from "@/lib/broken-age";
+import { beforeHistory, brokenOn } from "@/lib/broken-since";
 import { curatedFindings, getIndex } from "@/lib/data";
 
 const f = (tier: string, date?: string) => ({ tier, brokenSince: date ? { date } : undefined }) as unknown as Finding;
@@ -21,11 +22,19 @@ describe("how long the dead references have been dead", () => {
     expect(brokenAge([f("probable")], "2026-01-01")).toBeNull();
   });
 
-  it("dates every headline finding in the export", () => {
+  it("leaves out a reference broken before the text we hold begins", () => {
+    const unknown = { ...f("probable", "2025-12-01"), brokenSince: { date: "2025-12-01", beforeHistory: true } } as Finding;
+    expect(brokenAge([f("probable", "2017-01-01"), unknown], "2026-01-01")!.count).toBe(1);
+    expect(brokenOn(unknown)).toBeUndefined();
+    expect(brokenOn(f("probable", "2017-01-01"))).toBe("2017-01-01");
+  });
+
+  it("dates every headline finding in the export, but those older than our text", () => {
     const index = getIndex();
     // the headline counts curated acts only; an automatic act's finding a review lifted to
     // „Вероятно“ is outside them
     const a = brokenAge(curatedFindings(), index.asOf)!;
-    expect(a.count).toBe(index.totals.proven + index.totals.probable);
+    const unknown = curatedFindings().filter((x) => x.tier !== "signal" && beforeHistory(x)).length;
+    expect(a.count).toBe(index.totals.proven + index.totals.probable - unknown);
   });
 });

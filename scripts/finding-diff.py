@@ -6,7 +6,7 @@
 Usage: python3 scripts/finding-diff.py OLD_EXPORT NEW_EXPORT [SLUG ...]
 
 Per act: findings that appeared, findings that healed (gone from the new export), findings
-whose tier or kind changed, and provisions with a new version."""
+whose tier or kind changed, or whose „broken since“ day moved, and provisions with a new version."""
 
 from __future__ import annotations
 
@@ -22,6 +22,10 @@ def load(export: Path, slug: str) -> dict | None:
 
 def line(f: dict) -> str:
     return f"`{f['id']}` {f['src']['label']} → {f['tgt']['label']} ({f['kind']}, {f['tier']})"
+
+
+def since(f: dict) -> str:
+    return (f.get("brokenSince") or {}).get("date") or "—"
 
 
 def diff(old: dict | None, new: dict) -> list[str]:
@@ -40,6 +44,9 @@ def diff(old: dict | None, new: dict) -> list[str]:
             out.append(f"\n{title}:\n" + "\n".join(f"- {line(f)}" for f in items))
     if moved:
         out.append("\nChanged:\n" + "\n".join(f"- {line(b)} (was {a['kind']}, {a['tier']})" for a, b in moved))
+    days = [(of[i], nf[i]) for i in nf if i in of and since(of[i]) != since(nf[i])]
+    if days:
+        out.append("\n„Broken since“ moved:\n" + "\n".join(f"- {line(b)}: {since(a)} → {since(b)}" for a, b in days))
     if changed:
         shown = ", ".join(changed[:40]) + (f" and {len(changed) - 40} more" if len(changed) > 40 else "")
         out.append(f"\nProvisions with a new version: {shown}")

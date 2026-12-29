@@ -205,8 +205,8 @@ jobs:
           python3 scripts/same-certificate.py --ignore generatedAt cmp/data/export "$W/export" | tail -60 || true
           diff -rq cmp/data/export "$W/export" | head -60 || true
           echo "$(diff -rq cmp/data/export "$W/export" | wc -l) files differ in bytes"
-          # the acts of the compared export: their findings, before and after
-          slugs=$(jq -r '.acts[].slug' cmp/data/export/index.json | tr '\n' ' ')
+          # the acts of both exports: their findings, before and after (an act new here has only an after)
+          slugs=$(jq -r '.acts[].slug' cmp/data/export/index.json "$W/export/index.json" | awk '!seen[$0]++' | tr '\n' ' ')
           # shellcheck disable=SC2086
           python3 scripts/finding-diff.py cmp/data/export "$W/export" $slugs || true
           for e in cmp/data/export "$W/export"; do echo "=== articles without words: $e"; python3 scripts/textless.py "$e" | cut -c1-600; done || true

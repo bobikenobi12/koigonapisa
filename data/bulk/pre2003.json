@@ -6116,8 +6116,52 @@
   "1999-20:закон за деноминация на лева": {
    "id": "1999-20:закон за деноминация на лева",
    "title": "Закон за деноминация на лева",
-   "status": "held",
-   "reason": "base issue бр. 20/1999: the issue list gives no PDF for it",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 173575,
+     "sha256": "75c8de36cf1bf11ea33ac482e88ff95323edd3467c211b8fac1e6a6bff7f0218",
+     "year": 1999,
+     "number": 20,
+     "date": "1999-03-05",
+     "idObj": 4650,
+     "text": "dvpdf/auto/1999-020-0.txt",
+     "textSha256": "4f80480ac0fdf305ecde7828cff14de87ce9dc8dca38951a8d716d7d2c5e18c3"
+    }
+   },
+   "amendments": [
+    {
+     "short": "ЗЗППТ",
+     "act": "Закон за защита на потребителите и за правилата за търговия",
+     "pdf": {
+      "idFileAtt": 181631,
+      "sha256": "a0c0209525b164e26aa9e139429b3993767d0e4b193845a84166ea23e2abf64d",
+      "year": 1999,
+      "number": 30,
+      "date": "1999-04-02",
+      "idObj": 4763,
+      "text": "dvpdf/auto/1999-030-5-2.txt",
+      "textSha256": "a50ca79c8cb1d2c49e165bf8a6de494d0d36e93e868edc5c53dd95f559cbdd33",
+      "denominate": true,
+      "order": "columns"
+     }
+    },
+    {
+     "short": "ЗИД на ЗДЛ",
+     "act": "Закон за допълнение на Закона за деноминация на лева",
+     "pdf": {
+      "idFileAtt": 192165,
+      "sha256": "ea008a04e4339bbc040454d05e1f031c5154c554401f450a0922d639a0da3422",
+      "year": 1999,
+      "number": 65,
+      "date": "1999-07-20",
+      "idObj": 5090,
+      "text": "dvpdf/auto/1999-065-2.txt",
+      "textSha256": "00ad0316c42937dad2c80015b3d5e06e36bc81cc97992bd9f3ff74aa2947c000"
+     }
+    }
+   ],
    "unresolved": [],
    "problems": {}
   },
@@ -13347,15 +13391,18 @@
    "year": 1999,
    "date": "1999-03-05",
    "id_obj": 4650,
-   "id_file_att": null,
-   "sha256": null,
-   "letters": 0,
-   "cyrillic": 0.0,
-   "text_layer": false,
+   "id_file_att": 173575,
+   "sha256": "75c8de36cf1bf11ea33ac482e88ff95323edd3467c211b8fac1e6a6bff7f0218",
+   "letters": 398302,
+   "cyrillic": 0.998,
+   "text_layer": true,
    "ocr": false,
    "hand": false,
-   "error": "the issue list gives no PDF for it",
-   "blocks": []
+   "error": null,
+   "blocks": [
+    "Законът за деноминация на лева",
+    "Законът за движението по пътищата"
+   ]
   },
   "2001-108": {
    "number": 108,
@@ -14083,6 +14130,25 @@
    "error": null,
    "blocks": [
     "Законът за преобразуване на Държавната спестовна каса"
+   ]
+  },
+  "1999-65": {
+   "number": 65,
+   "year": 1999,
+   "date": "1999-07-20",
+   "id_obj": 5090,
+   "id_file_att": 192165,
+   "sha256": "ea008a04e4339bbc040454d05e1f031c5154c554401f450a0922d639a0da3422",
+   "letters": 445279,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null,
+   "blocks": [
+    "Законът за ратифициране на Втория факултативен протокол към Международния пакт за граждански и политически права, целящ премахване на смъртното наказание, и на Протокол № 6 към Конвенцията за защита на правата на човека и основните свободи относно премахването на смъртното наказание",
+    "Законът за допълнително доброволно пенсионно осигуряване",
+    "Законът за допълнение на Закона за деноминация на лева"
    ]
   }
  }

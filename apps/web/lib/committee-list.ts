@@ -11,6 +11,7 @@ import { signalRanges } from "./buckets";
 import { COMMITTEES, actsOfCommittee, committeeLabel } from "./committees";
 import { SITE_URL, formatDate, formatDv, localePath } from "./format";
 import { TIER_LABEL, type Lang } from "./trust";
+import { brokenOn } from "@/lib/broken-since";
 
 export interface CommitteeList {
   id: string;
@@ -23,7 +24,7 @@ export interface CommitteeList {
 }
 
 const byBroken = (a: Finding, b: Finding) =>
-  (a.brokenSince?.date ?? "9999").localeCompare(b.brokenSince?.date ?? "9999") || a.id.localeCompare(b.id);
+  (brokenOn(a) ?? "9999").localeCompare(brokenOn(b) ?? "9999") || a.id.localeCompare(b.id);
 
 /** One list per committee, in the registry's order; signals are counted (each range once), not listed. */
 export function committeeLists(acts: Pick<Act, "summary" | "findings">[]): CommitteeList[] {
@@ -71,13 +72,10 @@ export function committeeMarkdown(list: Pick<CommitteeList, "id" | "name" | "act
   return out.join("\n");
 }
 
-/** Our history of the cited text starts after it had already ended: the date is only „at least since“. */
-export const sinceAtLeast = (f: Pick<Finding, "timing">): boolean => f.timing?.case === "before-coverage";
-
 function sinceWords(f: Finding, lang: Lang): string {
-  const day = formatDate(f.brokenSince!.date, lang);
-  if (lang === "bg") return sinceAtLeast(f) ? `не работи поне от ${day}` : `не работи от ${day}`;
-  return sinceAtLeast(f) ? `since ${day} at the latest` : `since ${day}`;
+  const day = brokenOn(f);
+  if (lang === "bg") return day ? `не работи от ${formatDate(day, lang)}` : "не знаем откога не работи";
+  return day ? `since ${formatDate(day, lang)}` : "since when is not known";
 }
 
 /** The problems of a filtered list under their acts: the act with the most first, inside an act the oldest first. */
@@ -123,7 +121,7 @@ export type CommitteeFacet = "komisia" | "akt" | "tier" | "defekt" | "godini";
 /** OR within a filter, AND across; `except` leaves one out (for its option counts). */
 export function filterCommitteeRows(rows: CommitteeRow[], f: CommitteeRowFilter, except?: CommitteeFacet): CommitteeRow[] {
   const year = (r: CommitteeRow) => {
-    const y = r.finding.brokenSince?.date.slice(0, 4);
+    const y = brokenOn(r.finding)?.slice(0, 4);
     return y ? Number(y) : undefined;
   };
   return rows.filter(

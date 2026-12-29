@@ -22,6 +22,7 @@ import { bareLabel } from "./ui/cite-words";
 import { stateOfVersion } from "./ui/state";
 import { targetsFor, unitsUnder } from "./view";
 import type { InspectItem } from "@/components/ui/inspector";
+import { beforeHistory } from "@/lib/broken-since";
 
 /** The words around the numbers: messages `provision.inspect`. */
 export type InspectWords = (key: string, values?: Record<string, string>) => string;
@@ -60,7 +61,7 @@ export function inspectCitation(act: string, id: string, day: string, t: Inspect
 
   if (finding?.brokenSince) {
     const dv = finding.brokenSince.cause?.dv;
-    facts.push({ label: t("since"), value: `${formatDate(finding.brokenSince.date, "bg")}${dv ? `, ${formatDv(dv, "bg")}` : ""}` });
+    facts.push({ label: t("since"), value: `${beforeHistory(finding) ? t("sinceUnknown") : formatDate(finding.brokenSince.date, "bg")}${dv ? `, ${formatDv(dv, "bg")}` : ""}` });
   }
   if (version && version.status !== "live" && !finding) {
     // nothing is claimed about the reference, but the cited text itself does not apply that day

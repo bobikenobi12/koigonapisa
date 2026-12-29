@@ -15,7 +15,8 @@ import { NoJs } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
 import { GlossaryTerm } from "@/components/ui/term";
 import { brokenAge } from "@/lib/broken-age";
-import { committeeMarkdown, filterCommitteeRows, rowsByAct, sinceAtLeast, type CommitteeList } from "@/lib/committee-list";
+import { brokenOn } from "@/lib/broken-since";
+import { committeeMarkdown, filterCommitteeRows, rowsByAct, type CommitteeList } from "@/lib/committee-list";
 import { COMMITTEES } from "@/lib/committees";
 import { getActLight, getIndex } from "@/lib/data";
 import { formatDate, localePath } from "@/lib/format";
@@ -48,7 +49,7 @@ export async function CommitteeSheet({ list, ...view }: CommitteeView & { list: 
   const withProblems = list.acts.filter((a) => a.breaks.length).length;
   const signals = list.acts.reduce((n, a) => n + a.signals, 0);
   const age = brokenAge(mine.map((r) => r.finding), asOf);
-  const years = [...new Set(mine.map((r) => Number(r.finding.brokenSince?.date.slice(0, 4))).filter(Boolean))].sort((a, b) => b - a);
+  const years = [...new Set(mine.map((r) => Number(brokenOn(r.finding)?.slice(0, 4))).filter(Boolean))].sort((a, b) => b - a);
   const copy = committeeMarkdown({ id: list.id, name: list.name, acts: acts.map((a) => ({ ...a, breaks: a.rows.map((r) => r.finding), signals: 0 })) }, lang, asOf, (k) => tk(k), rest);
 
   return (
@@ -122,8 +123,8 @@ export async function CommitteeSheet({ list, ...view }: CommitteeView & { list: 
   );
 
   function sinceOf(f: Finding): string {
-    if (!f.brokenSince) return t("sinceUnknown");
-    return t(sinceAtLeast(f) ? "sinceAtLeast" : "since", { date: formatDate(f.brokenSince.date, lang) });
+    const day = brokenOn(f);
+    return day ? t("since", { date: formatDate(day, lang) }) : t("sinceUnknown");
   }
 }
 

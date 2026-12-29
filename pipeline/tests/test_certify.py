@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import shutil
@@ -109,9 +110,9 @@ def test_mirror_predicts_and_mismatch_is_rejected(tmp_path: Path) -> None:
     exp = fictional_export(tmp_path / "export")
     em = certify(exp, tmp_path / "kernel", build=False)
     assert set(em.proofs) == {"zpp-renum", "zpp-phantom", "ppzpp-basis"}
-    assert (
-        "firstBreak corpus r_zpp_renum = some (ymd 2023 7 1)" in em.proofs["zpp-renum"]["statement"]
-    )
+    statement = em.proofs["zpp-renum"]["statement"]
+    assert "brokenSince corpus r_zpp_renum (ymd " in statement
+    assert statement.endswith(" = some (ymd 2023 7 1)")
     assert "orphanDelegation" in em.proofs["ppzpp-basis"]["source"]
     # Claiming a kind the data does not imply must fail loudly.
     act = json.loads((exp / "acts" / "zpp.json").read_text(encoding="utf-8"))
@@ -241,3 +242,54 @@ def test_the_repeal_of_a_unit_that_took_the_cited_number_is_a_misdirection() -> 
     # without an intended lineage, the repeal of whatever holds the number still counts
     plain = sem.Ref("r", ("zsv", ()), al3, "explicit", sem.Span(sem.day("2007-08-11"), None), None)
     assert sem.check(c, plain, sem.day("2026-12-13")) == ("defect", "repealed")
+
+
+def _broken_since(
+    live_from: str, runs: list[tuple[str, str | None, str]], as_of: str = "2026-12-28"
+) -> tuple[str | None, str | None]:
+    """(first broken day, broken since) of a citation of one unit with these records."""
+    unit = ("x", (("art", 55, 2, 0, ""),))
+    recs = tuple(
+        sem.Rec(unit, sem.Span(sem.day(a), None if b is None else sem.day(b)), st, 1)  # type: ignore[arg-type]
+        for a, b, st in runs
+    )
+    c = sem.Corpus((sem.ActRec("x", sem.Span(sem.day("1998-01-01"), None), "inForce"),), recs)
+    ref = sem.Ref("r", ("y", ()), unit, "explicit", sem.Span(sem.day(live_from), None), None)
+
+    def iso(n: int | None) -> str | None:
+        return None if n is None else (sem.EPOCH + dt.timedelta(days=n)).isoformat()
+
+    return iso(sem.first_break(c, ref)), iso(sem.broken_since(c, ref, sem.day(as_of)))
+
+
+def test_broken_since_is_the_last_break_of_a_target_that_waited_and_worked() -> None:
+    # ППЗДДС ПЗР § 3 → чл. 75, ал. 1: promulgated 19.12.2006, in force 1.01.2007, repealed by
+    # ДВ бр. 116/2026
+    assert _broken_since("2006-12-19", [
+        ("2006-12-19", "2007-01-01", "pending"), ("2007-01-01", "2026-12-27", "live"),
+        ("2026-12-27", None, "repealed")]) == ("2006-12-19", "2026-12-27")  # fmt: skip
+    # ЗЗО ПЗР § 19м → чл. 55а, 55б; § 19н → чл. 55в, ал. 1: ДВ бр. 98/2010, repealed by 60/2012
+    assert _broken_since("2010-12-14", [
+        ("2010-12-14", "2011-01-01", "pending"), ("2011-01-01", "2012-08-07", "live"),
+        ("2012-08-07", None, "repealed")]) == ("2010-12-14", "2012-08-07")  # fmt: skip
+    # ЗМВР ПЗР § 30 → ЗСВ чл. 144, ал. 3: repealed, written anew in 2021, repealed again
+    assert _broken_since("2014-07-01", [
+        ("2009-01-01", "2015-02-24", "live"), ("2015-02-24", "2021-02-27", "repealed"),
+        ("2021-02-27", "2022-07-27", "live"), ("2022-07-27", None, "repealed")]
+    ) == ("2015-02-24", "2022-07-27")  # fmt: skip
+
+
+def test_broken_since_stands_when_the_target_never_worked() -> None:
+    # words in force retroactively, before the act that writes their target: the first day of
+    # the citing text is right and does not move, however the target went on
+    assert _broken_since("2006-01-01", [
+        ("2006-06-01", "2007-01-01", "pending"), ("2007-01-01", None, "repealed")]
+    ) == ("2006-01-01", "2006-01-01")  # fmt: skip
+    # not yet in force on the day: broken since the words were written
+    assert _broken_since("2026-12-01", [("2026-12-01", "2027-01-01", "pending"),
+                                        ("2027-01-01", None, "live")]) == (
+        "2026-12-01", "2026-12-01")  # fmt: skip
+    # working on the day: broken since never
+    assert _broken_since("2010-12-14", [
+        ("2010-12-14", "2011-01-01", "pending"), ("2011-01-01", None, "live")]
+    ) == ("2010-12-14", None)  # fmt: skip

@@ -601,6 +601,10 @@
             },
             "cause": {
               "$ref": "#/$defs/Cause"
+            },
+            "beforeHistory": {
+              "const": true,
+              "description": "date is only the first day of the text held of the citing or the cited act, and the citing words are older: when the reference stopped working is not known."
             }
           }
         },
