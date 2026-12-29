@@ -1,7 +1,7 @@
 """Days in force of an amending law: clauses ДВ words in ways that were misread, and clauses
 a later law moved (data/bulk/moved-commencements.yaml)."""
 
-from murtvi.export.build import move_commencement
+from murtvi.export.build import _text_readings, apply_reads, move_commencement
 from murtvi.legal.paths import path_slug
 from murtvi.model import DvIssue
 from murtvi.parse.amending import AmendOp, extract_in_force
@@ -141,3 +141,12 @@ def test_the_day_of_an_order_is_not_the_laws() -> None:
         "§ 60. Законът влиза в сила от 1 август 2016 г.",
     )
     assert [o.in_force for o in got] == ["2016-08-01"]
+
+
+def test_the_day_of_an_event_is_read_for_every_act_the_law_amends() -> None:
+    """ЗИД на ЗЛПХМ, ДВ бр. 84/2018, § 78: six months after a notice of the Commission; the day is
+    in data/bulk/text-readings.yaml, so ЗЛПХМ, assembled without a recipe of ours, gets it too."""
+    reads = _text_readings("reads")[130493]
+    got = _clauses(*apply_reads([str(reads[0]["line"])], {"idMat": 130493, "reads": reads}))
+    dated = [o for o in got if o.targets]
+    assert [(o.in_force, len(o.targets)) for o in dated] == [("2022-01-31", 43)]

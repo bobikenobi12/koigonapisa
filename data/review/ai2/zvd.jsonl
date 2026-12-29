@@ -1,12 +1,12 @@
 {"id": "zvd-chl-32-al-4--r1", "fingerprint": "6dd2967b3e46bd5f", "read": 2, "verdict": "holds", "date": "2026-12-29"}
-{"id": "zvd-pzr-par-27-t-2--r10", "fingerprint": "0b514fa4c7f71641", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
-{"id": "zvd-pzr-par-27-t-2--r10", "fingerprint": "0b514fa4c7f71641", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
+{"id": "zvd-pzr-par-27-t-2--r10", "fingerprint": "1b068e6eca85fa69", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
+{"id": "zvd-pzr-par-27-t-2--r10", "fingerprint": "1b068e6eca85fa69", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
 {"id": "zvd-pzr-par-27-t-2--r16", "fingerprint": "f3fc570c48a311fb", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
 {"id": "zvd-pzr-par-27-t-2--r16", "fingerprint": "f3fc570c48a311fb", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
-{"id": "zvd-pzr-par-27-t-2--r2", "fingerprint": "201e291e555d50b3", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
-{"id": "zvd-pzr-par-27-t-2--r2", "fingerprint": "201e291e555d50b3", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
-{"id": "zvd-pzr-par-27-t-2--r3", "fingerprint": "419304e913521a8f", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
-{"id": "zvd-pzr-par-27-t-2--r3", "fingerprint": "419304e913521a8f", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
+{"id": "zvd-pzr-par-27-t-2--r2", "fingerprint": "a7a11e72b2a6b516", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
+{"id": "zvd-pzr-par-27-t-2--r2", "fingerprint": "a7a11e72b2a6b516", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
+{"id": "zvd-pzr-par-27-t-2--r3", "fingerprint": "c149fe76d928bcb8", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
+{"id": "zvd-pzr-par-27-t-2--r3", "fingerprint": "c149fe76d928bcb8", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r105", "fingerprint": "48a1d7bc08402300", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r105", "fingerprint": "48a1d7bc08402300", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r107", "fingerprint": "9ba9317669991c70", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
@@ -47,10 +47,10 @@
 {"id": "zvd-pzr-par-27-t-4--r128", "fingerprint": "f54ae40c829b0315", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r129", "fingerprint": "b071f580bf3a6a0f", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r129", "fingerprint": "b071f580bf3a6a0f", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
-{"id": "zvd-pzr-par-27-t-4--r69", "fingerprint": "c2e4f9f07170a5e5", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
-{"id": "zvd-pzr-par-27-t-4--r69", "fingerprint": "c2e4f9f07170a5e5", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
-{"id": "zvd-pzr-par-27-t-4--r70", "fingerprint": "ca107b478a7d3106", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
-{"id": "zvd-pzr-par-27-t-4--r70", "fingerprint": "ca107b478a7d3106", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zvd-pzr-par-27-t-4--r69", "fingerprint": "589b01007874eb29", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zvd-pzr-par-27-t-4--r69", "fingerprint": "589b01007874eb29", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zvd-pzr-par-27-t-4--r70", "fingerprint": "63c6141f42869614", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zvd-pzr-par-27-t-4--r70", "fingerprint": "63c6141f42869614", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r93", "fingerprint": "2d11ce021371a8cc", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-27-t-4--r93", "fingerprint": "2d11ce021371a8cc", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zvd-pzr-par-9-al-2--r2", "fingerprint": "6044a5768c82a74a", "read": 2, "verdict": "holds", "date": "2026-12-29"}

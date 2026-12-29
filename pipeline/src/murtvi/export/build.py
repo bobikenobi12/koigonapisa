@@ -270,7 +270,9 @@ def _load_lines(
     if "pdf" in spec:
         return _load_pdf(fetcher, spec, short, slug)
     src, mat = _load(fetcher, spec, short, slug)
-    return src, with_pdf_annexes(int(spec["idMat"]), apply_reads(mat.lines, spec))
+    id_mat = int(spec["idMat"])
+    shared = {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)}
+    return src, with_pdf_annexes(id_mat, apply_reads(apply_reads(mat.lines, shared), spec))
 
 
 #: "(Забележка на редакцията: виж приложението в PDF-а на броя)" (ДВ бр. 106/2006, ЗУЗСО):
@@ -1876,11 +1878,12 @@ def voided_before(
 
 
 @cache
-def _text_readings() -> dict[int, list[dict[str, Any]]]:
+def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/text-readings.yaml``: slips of ДВ's own texts that change automatic acts, by
-    idMat, in the form of a recipe's ``overrides`` (:func:`_override`)."""
+    idMat, in the form of a recipe's ``overrides`` (:func:`_override`) or ``reads``
+    (:func:`apply_reads`)."""
     raw = _facts("text-readings.yaml") or {}
-    return {int(k): list(v["overrides"]) for k, v in raw.items()}
+    return {int(k): list(v[form]) for k, v in raw.items() if form in v}
 
 
 def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
