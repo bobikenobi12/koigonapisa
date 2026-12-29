@@ -24,7 +24,7 @@ export async function DayGapNotice({ gap, day, asOf, act, href, lang }: { gap: D
         <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
           <ButtonLink href={gap.nearest === asOf ? href : `${href}?den=${gap.nearest}`} variant="primary">{t("gapLink", at)}</ButtonLink>
           <form action={href} method="get" className="flex flex-wrap items-end gap-2">
-            <DateField inline label={t("gapDay")} name="den" required defaultDay={day} max={asOf} className="text-small text-ink-2" />
+            <DateField inline label={t("gapDay")} name="den" required defaultDay={day} min={gap.kind === "after-data" ? undefined : gap.nearest} max={asOf} className="text-small text-ink-2" />
             <Button type="submit">{t("gapShow")}</Button>
           </form>
         </div>

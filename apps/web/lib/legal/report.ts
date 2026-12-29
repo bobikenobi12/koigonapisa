@@ -39,6 +39,8 @@ export interface ReportRow {
   cite: string;
   /** The act, when it is one we have. */
   act?: { slug: string; short: string; title: string };
+  /** The provision in the act's address, when there is a verdict on it. */
+  slug?: string;
   role?: CitationRole;
   count: number;
   status: ReportStatus;
@@ -131,6 +133,7 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
   const theorem = r.kernel?.agrees ? { id: r.kernel.theorem, lemma: r.kernel.lemma, lean: r.kernel.lean } : undefined;
   return {
     ...base,
+    slug: r.slug,
     // two texts under one number: we cannot say which one the decree means
     status: r.verdict === "ok" ? "ok" : r.verdict === "ambiguous" ? "unchecked" : r.finding && r.tier !== "signal" ? "defect" : "signal",
     outcome: { type: "verdict", verdict: r.verdict },
@@ -173,6 +176,10 @@ export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang
     coverageUrl: `${SITE_URL}${localePath(lang, "/pokritie")}`,
   };
 }
+
+/** Where the texts of the row's provision on the two days stand side by side: that provision, not the whole act. */
+export const compareHref = (r: Pick<ReportRow, "act" | "slug">, from: string, to: string): string | undefined =>
+  r.act ? `/akt/${r.act.slug}/izmenenia/mezhdu?ot=${from}&do=${to}${r.slug ? `&tekst=${r.slug}` : ""}` : undefined;
 
 /** The address of a problem's page. */
 export const problemUrl = (id: string, lang: Lang): string => `${SITE_URL}${localePath(lang, `/nahodka/${id}`)}`;

@@ -16,7 +16,7 @@ import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { formatDate, formatDv } from "@/lib/format";
 import { stateOfVerdict } from "@/lib/legal/answer";
 import { MAX_DECREE_CHARS, type DecreeCheck } from "@/lib/legal/decree";
-import { dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, versionLine, type ReportRow } from "@/lib/legal/report";
+import { compareHref, dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, versionLine, type ReportRow } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
 import { checkHref } from "./check-result";
 import { ProblemLine } from "./problem-line";
@@ -92,7 +92,7 @@ function RowItem({ row: r, date, lang }: { row: ReportRow; date: string; lang: L
       {r.later.map((x) => (
         <p key={x.when} className="mt-2 border-l-2 border-line pl-3 text-small">
           {laterLine(x, t, tc, lang)}.{" "}
-          {r.act ? <TextLink look="action" href={`/akt/${r.act.slug}/izmenenia/mezhdu?ot=${date}&do=${x.date}`}>{t("compare")}</TextLink> : null}
+          {r.act ? <TextLink look="action" href={compareHref(r, date, x.date)!}>{t("compare")}</TextLink> : null}
         </p>
       ))}
     </li>

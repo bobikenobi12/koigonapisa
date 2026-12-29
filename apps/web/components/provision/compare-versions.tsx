@@ -22,7 +22,7 @@ const HASH = /^#sravni=(\d{4}-\d{2}-\d{2}),(\d{4}-\d{2}-\d{2})$/;
 /**
  * Any two of the days the provision changed on, word by word. The choice is kept in the address
  * after #, so that it can be sent; the page itself stays one cached copy. Without JavaScript the
- * form opens the act's page of changes between the two days.
+ * form opens the page of changes between the two days, for this provision.
  */
 export function CompareVersions({ act, slug, options, self }: { act: string; slug: string; /** Oldest first. */ options: { day: string; label: string }[]; /** The provision's own label, left out before its parts. */ self: string }) {
   const t = useTranslations("compareVersions");
@@ -73,6 +73,7 @@ export function CompareVersions({ act, slug, options, self }: { act: string; slu
   return (
     <div className="mt-6" data-testid="compare">
       <form ref={box} action={`/akt/${act}/izmenenia/mezhdu`} method="get" onSubmit={submit} className="flex scroll-mt-24 flex-wrap items-end gap-x-4 gap-y-3">
+        <input type="hidden" name="tekst" value={slug} />
         <Field label={t("from")} className="min-w-0 max-sm:w-full">{(ids) => <Select {...ids} name="ot" value={from} onChange={(e) => setFrom(e.target.value)}>{options.map(choice)}</Select>}</Field>
         <Field label={t("to")} className="min-w-0 max-sm:w-full">{(ids) => <Select {...ids} name="do" value={to} onChange={(e) => setTo(e.target.value)}>{options.map(choice)}</Select>}</Field>
         <Button type="submit" state={shown.at === "loading" ? "pending" : "idle"} stateLabel={t("pending")}>{t("show")}</Button>
