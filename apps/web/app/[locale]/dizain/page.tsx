@@ -334,7 +334,7 @@ export default async function DesignPage({ params }: { params: Promise<{ locale:
         </Section>
 
         <Section id="chisla" title="Числа, карти, вход">
-          <Figures><Figure value={62545} href="/aktove">проверени препратки</Figure><Figure value={263} tone="dead" href="/aktove">вероятни проблема</Figure><Figure value={49}>акта, проверени изцяло</Figure><Figure value="0,4 %">от препратките</Figure></Figures>
+          <Figures><Figure value={62545} href="/aktove">препратки в действащия текст</Figure><Figure value={263} tone="dead" href="/aktove">вероятни проблема</Figure><Figure value={49}>акта, проверени изцяло</Figure><Figure value="0,4 %">от препратките</Figure></Figures>
           <div className="mt-7 grid gap-3.5 md:grid-cols-3">
             <EntryTile href="/proveri/np" icon="doc" title="Получихте ли глоба?">Проверете наказателното постановление</EntryTile>
             <EntryTile href="/proveri" icon="quote" title="Цитирате ли закон?">Проверете препратката</EntryTile>

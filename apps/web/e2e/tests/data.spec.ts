@@ -44,6 +44,19 @@ test("data/counts: every page that counts the problems and the acts says what /a
   expect(await seen("/metodologia"), "method").toMatch(number(signals));
 });
 
+test("data/about-figures: „За проекта“ gives the press the home page's figures", async ({ page, site }) => {
+  await page.goto("/");
+  const home = digits(await hooks.main(page).innerText());
+  await page.goto("/za-proekta");
+  const press = digits(await page.locator("#press").innerText());
+  const t = site.totals;
+  for (const n of [t.acts, t.references, t.proven + t.probable]) {
+    expect(home, "home").toMatch(number(n));
+    expect(press, "about").toMatch(number(n));
+  }
+  if (t.checked && t.checked !== t.references) expect(press, "about").not.toMatch(number(t.checked));
+});
+
 test("data/home-day: the home page says the day of the data", async ({ page, site }) => {
   await page.goto("/");
   const [y, m, d] = site.asOf.split("-").map(Number) as [number, number, number];

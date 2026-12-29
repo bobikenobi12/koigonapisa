@@ -20,7 +20,7 @@ and the Lean 4 kernel checks every finding.
 |---:|---:|---:|---:|---:|
 | **49** | **62 604** | **178** in 38 acts | **7,9** years | **80** (oldest 25,5 years) |
 
-Data as of 28.12.2026. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
+Data as of 28.12.2026. The references are those in the text in force that day; the ones to a whole act, or to an act we do not have, are counted but not checked. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
 Another 115 references are „За проверка“ and are not counted.
 These are the 49 acts we rebuild and check by hand. Another **303 laws in force** and **43 implementing regulations** (правилници за прилагане) are built automatically from ДВ (105 590 references). Of their findings, 492 were checked against ДВ by AI and are „Вероятно“, and 261 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
 

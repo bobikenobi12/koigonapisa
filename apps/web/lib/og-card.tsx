@@ -176,13 +176,13 @@ export interface SiteCard {
 
 /** What the home card says (tested apart from the drawing). */
 export function homeCardContent(lang: Lang): SiteCard {
-  const t = getIndex().totals;
-  const dead = indexHeadline(getIndex()).defects;
+  const t = indexHeadline(getIndex());
+  const dead = t.defects;
   const acts = lang === "en" ? `in ${t.acts} ${t.acts === 1 ? "act" : "acts"}` : `в ${t.acts} ${t.acts === 1 ? "акт" : "акта"}`;
   return {
     eyebrow: lang === "en" ? "Where does the law lead?" : bg.meta.tagline,
     title: `${deadRefs(dead, lang)} ${acts}`,
-    text: lang === "en" ? `${n(t.references, lang)} cross-references in Bulgarian law, compared with the State Gazette.` : `Проверихме ${n(t.references, lang)} препратки по текстовете от „Държавен вестник“.`,
+    text: lang === "en" ? `${n(t.references, lang)} cross-references in the text in force, rebuilt from the State Gazette.` : `${n(t.references, lang)} препратки в действащия текст, възстановен от „Държавен вестник“.`,
     path: "",
     figures: [],
   };
@@ -194,7 +194,7 @@ export function actCardContent(slug: string, lang: Lang): SiteCard | undefined {
   if (!a) return undefined;
   const h = a.health;
   const dead = h.findings.proven + h.findings.probable;
-  const refs = lang === "en" ? `${n(h.references, lang)} references checked` : `${n(h.references, lang)} ${h.references === 1 ? "проверена препратка" : "проверени препратки"}`;
+  const refs = lang === "en" ? `${n(h.references, lang)} ${h.references === 1 ? "reference" : "references"} in the text in force` : `${n(h.references, lang)} ${h.references === 1 ? "препратка" : "препратки"} в действащия текст`;
   const split = (s: string): [string, string] => [s.slice(0, s.search(/\s\p{L}/u)), s.slice(s.search(/\s\p{L}/u) + 1)];
   const [deadN, deadLabel] = split(deadRefs(dead, lang));
   const [refsN, refsLabel] = split(refs);
