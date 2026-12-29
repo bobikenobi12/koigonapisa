@@ -69,8 +69,60 @@ answers, and launch on the first Sunday that leaves two more working days for br
 4. **Figures from `data/export.json` and the home page,** re-read the day before each send.
 5. **Contacts only from each organisation's own site:** institutional addresses or contact pages, no
    personal phones or home addresses. Update `status` in `contacts.csv` the same day.
-6. **No donations.** No message asks for financial support. The paid offers in `ready/sales/` are apart from
-   this plan: not scheduled, owner decides, and never in the same message as a request to check problems.
+6. **We show; we do not sell.** No message mentions money, price, funding or an offer. What the product might
+   be is not decided; two old drafts wait in [`later/`](later/README.md) and are not part of this plan.
+7. **Nothing but the two right-of-reply letters goes out before Mon 04.01,** and in fact nothing else before
+   Tue 12.01 („When to send“).
+
+## When to send, and when not to write an email
+
+The right-of-reply letters are the exception: they start a deadline, so being first in the queue helps.
+Everything else waits for the second week of January. This is reasoning, not data: we have not measured when
+these people open mail.
+
+- **Not 04–08.01.** People come back to two weeks of mail and delete fast. Around 06 and 07.01 many are away
+  or celebrating a name day. A note from a stranger is the easiest thing to skip.
+- **Not a Monday.** 11.01 is the first full week and Parliament's first day back.
+- **Tuesday to Thursday, 10:30 – 11:00.** After the first clearing of the inbox and after the morning
+  editorial meeting. One segment per day, so that the owner can answer the replies the same day.
+- **It still fits 24.01.** Media get a week before the briefings, and the committees' deadline (19.01) does
+  not move. The cost: fewer days for a lawyer to confirm a problem before the launch. That was never a condition.
+
+| Better than an email | For | How |
+|---|---|---|
+| A printed page | Committee staff, from 26.01 | Print `/komisii?komisia=<id>` and `ready/26`; hand them to the committee's expert or leave them at the registry. Look at the print-out first: the list for Правни въпроси is long, so print only one act |
+| A phone call to the faculty office | Deans | Ask who teaches legislative drafting or the subject of the case; then write to that person |
+| A screen film of 40 – 60 seconds, no voice | Media, and anyone who answers „покажете ми“ | The case, the two texts, the gazette issue. Sent as a link in the **reply**, never attached to the first note |
+| In person, on the listener's own law | Law firms the owner already knows | [`positioning.md`](positioning.md), „Show it in one minute“ |
+
+## What each segment gets, and why
+
+| Segment | Choice | Why |
+|---|---|---|
+| Committees, before the launch | A formal letter with every link; no other ask | It is evidence and a deadline, not a pitch. The subject names the provision |
+| Deans | A case from the dean's own subject; „нека студентите ни опровергаят“ | A task for a seminar is of use to them. Being asked to prove us wrong is not what a pitch asks |
+| Bar | A case any administrative lawyer knows; „прави ли сме?“ | Lawyers correct mistakes readily, and a correction is what we need most |
+| NGOs | A case from their field; the same question; under 100 words | They know the law better than we do. The question takes a minute |
+| Media | One case per desk, sent to no other newsroom before 20.01, and one number from its field | The exclusive is of the case, and it is honest: the page itself is public, and the note does not say otherwise |
+| Committees, after the launch | Their list and one question: which expert? | It asks for a name, not for a decision |
+| International | One case, then the method; „is anyone doing the same?“ | The only audience for which the technology is the story |
+
+## Where the links land
+
+Pages that exist today and open on exactly the case:
+
+| Page | Shows | Used for |
+|---|---|---|
+| `/nahodka/<id>` | One problem: both texts, since when, the ДВ issue | Every first note |
+| `/komisii?komisia=<id>` | One committee's problems, with a list to copy | Committees |
+| `/problemi?akt=<act>` | One act's problems | A reply that asks for more |
+| `/akt/<act>/chl-…/al-…?den=<date>` | A provision on a chosen day | A demonstration |
+| `/za-yuristi/proverka/<id>` | The check a lawyer signs with КЕП | A lawyer who answers „прави сте“ |
+
+**Proposed, not built.** (1) A field filter, `/problemi?oblast=…`, so that an NGO or a dean gets one link for the
+whole field instead of one act. (2) A one-page print layout for a committee's list. (3) A seminar page: five
+cases from one subject with the answers hidden. Only (2) has a date that matters (26.01). We do not propose
+pages with a recipient's name in the address: they look like tracking and would be public.
 
 ## Before the launch
 
@@ -79,13 +131,12 @@ Prep = an agent, who drafts and checks.
 | Date | Step | Drafts | Who |
 |---|---|---|---|
 | Wed 30.12 | Read and send the two right-of-reply letters. Everything below waits for them | [ready/01](ready/01-right-of-reply-transport.md), [02](ready/02-right-of-reply-legal.md) | **Owner** |
-| Mon 04.01 | Read the other drafts aloud and change what does not sound right | [ready/](ready/README.md) | **Owner** |
-| Tue 05.01 | Five deans; ВАдвС | ready/03–08 | **Owner** |
-| Wed 06.01 | Six A-priority NGOs (БХК when its address is found) | ready/09–14 | **Owner** |
+| Mon 04.01 – Fri 08.01 | Send nothing. Read the other drafts aloud, change what does not sound right; record the short screen film | [ready/](ready/README.md) | **Owner** |
 | Mon 11.01 | Parliament is back. Check that both committees have the letter; if there is no sign of it, send it once more | ready/01, 02 | **Owner** |
-| Tue 12.01 | Regional bar councils; B-priority faculties | 04, 03 | **Owner** |
-| Wed 13.01 | Ten media pitches, offering a briefing on 20 or 21.01; B-priority NGOs | ready/16–25; 06 | **Owner** |
-| Tue 19.01 | Answers due. Quote them word for word; drop or reword a case if the committee shows it is wrong. One follow-up to deans and NGOs without a reply | – | **Owner** decides; Prep edits |
+| Tue 12.01, 10:30 | Five deans; ВАдвС; the other faculties and the regional bar councils | ready/03–08; 03, 04 | **Owner** |
+| Wed 13.01, 11:00 | Ten media notes, one case each, asking for 15 minutes on 20 or 21.01 | ready/16–25 | **Owner** |
+| Thu 14.01, 10:30 | Six A-priority NGOs (БХК when its address is found); B-priority NGOs | ready/09–14; 06 | **Owner** |
+| Tue 19.01 | Answers due. Quote them word for word; drop or reword a case if the committee shows it is wrong | – | **Owner** decides; Prep edits |
 | Tue 19.01 | Launch check: figures, every link, every case still „Вероятно“ or better, the author's quote in the press release | 01 | Prep checks; **Owner** says go |
 | Wed 20.01 – Thu 21.01 | Briefings, 15 minutes each; after each, the press release under embargo | 01 | **Owner** |
 | Fri 22.01 | Press release under embargo to the pitched newsrooms that did not take a briefing but agreed to the embargo | 01 | **Owner** |
@@ -107,7 +158,8 @@ with none, every text already says so.
 
 | Date | Step | Template | Who |
 |---|---|---|---|
-| Mon 25.01 – Wed 27.01 | Committee letters: the first five (Правни въпроси, Бюджет и финанси, Здравеопазване, Транспорт и съобщения, Околна среда и води), then the rest (#70) | 05 | **Owner**; Prep fills the numbers |
+| Tue 26.01, 10:30 | The list to Транспорт и съобщения, on paper if possible; then Правни въпроси, Бюджет и финанси, Здравеопазване, Околна среда и води, and the rest by Thu 28.01 (#70). A committee that has had no right-of-reply letter gets the list as a private first letter | ready/26, 05 | **Owner**; Prep fills the numbers |
+| Tue 26.01 | One follow-up to deans, the bar and NGOs without a reply: two sentences and the same link | – | **Owner** |
 | Mon 25.01 – Fri 05.02 | Lectures and review evenings with the faculties that answered | – | **Owner** |
 | Fri 05.02 | „Топ 10“: choose from problems two lawyers have confirmed. Fewer than ten: publish fewer or move the date | – | Prep; **Owner** decides |
 | Mon 08.02 | Right of reply to each institution the report names; answers by Fri 19.02 (10 working days) | 08 | **Owner** |

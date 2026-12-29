@@ -1,14 +1,13 @@
-# 05 · Писмо до постоянна комисия на Народното събрание
+# 05 · Бележка до постоянна комисия на Народното събрание
 
-Meaning: one case from a law your committee leads, and the full list; would you like it after every
-ДВ issue? Send from 25.01.2027 to the committee's published address (`contacts.csv`, segment
-`parliament`). A committee that has not had a right-of-reply letter (08) gets this one privately
-first: it is a letter to the body itself, not a publication. Take the case and the count from
-`https://koigonapisa.bg/komisii?komisia=<id>`. Example: Транспорт и съобщения (3808), 6 on 28.12.2026.
+Meaning: here is your committee's list; to which expert should the updated one go after each ДВ issue?
+From Tue 26.01.2027, after the right-of-reply letter (08) to the same committee, or as a private first letter to
+one that has not had it. Better by hand: print the committee's page and give it to its staff. Take the case, the
+count and the link from `https://koigonapisa.bg/komisii?komisia=<id>`. Filled in: `../ready/26`.
 
 ---
 
-**Тема:** 6 вероятно неработещи препратки в Закона за движението по пътищата
+**Тема:** Списък на Комисията: чл. 189е, ал. 13 ЗДвП и още 5 препратки
 
 До
 Комисията по транспорт и съобщения
@@ -16,19 +15,16 @@ first: it is a letter to the body itself, not a publication. Take the case and t
 
 Уважаеми дами и господа,
 
-Чл. 189е, ал. 13 от Закона за движението по пътищата препраща към чл. 189, ал. 13, която
-Конституционният съд обяви за противоконституционна през 2012 г. (ДВ, бр. 20 от 2012 г.).
-Препратката е в сила от 2019 г.
+Чл. 151, ал. 1, т. 7 – 10 от Закона за движението по пътищата препращат към наредбата за обучение на водачи по чл. 7б, ал. 5 от Закона за автомобилните превози. От 2019 г. под този номер стои правило за обезопасителните колани в автобусите, а наредбата е в ал. 9.
 
-В законите, по които Комисията е водеща, сайтът „Кой го написа?“ показва 6 такива препратки към
-28.12.2026. За всяка е посочен броят на „Държавен вестник“. Степента на сигурност е „Вероятно“: машинно проверено и сверено с „Държавен вестник“ от
-изкуствен интелект, но още непотвърдено от юрист.
+Това са четири от шестте вероятни проблема в законите, по които Комисията е водеща, към 28.12.2026. Ето целия списък:
+https://koigonapisa.bg/komisii?komisia=3808
 
-Списъкът: https://koigonapisa.bg/komisii?komisia=3808
+До кой експерт на Комисията да изпращам обновения списък след всеки брой на „Държавен вестник“?
 
-Искате ли да получавате списъка след всеки брой на „Държавен вестник“, който го променя?
+Степента на сигурност е „Вероятно“: машинно проверено и сверено с „Държавен вестник“ от изкуствен интелект, но още непотвърдено от юрист.
 
 С уважение,
 Борислав Борисов
-„Кой го написа?“ – https://koigonapisa.bg
+автор на „Кой го написа?“
 inquiry@koigonapisa.bg

@@ -3,22 +3,30 @@
 Drafts only. The owner sends every message ([`../plan.md`](../plan.md)). The first wave is already
 filled in: [`../ready/`](../ready/README.md).
 
-**Approach:** one concrete case in the first two lines, one ask, short. No „безплатен“, no open
-source, CC0 or Lean in the opening; „неработеща препратка“ and „проблем“, the site's own words. Facts
-only: no adjectives about the law or its authors. The sender is Борислав Борисов, in the first person;
-the site is his personal project. The reply address is inquiry@koigonapisa.bg. Nothing asks for money.
-Address an office as „Уважаеми дами и господа“, an editor as „Здравейте“.
+**Approach (29.12.2026):** we show what we have; we offer nothing for sale and say nothing about price,
+funding or business. In every message:
 
-| File | For | Case it leads with |
+- the subject line is the recipient's own provision, not our name;
+- the first paragraph is the case, in two sentences, with nothing about technology;
+- one question, one link, and the link opens a page that shows exactly that case;
+- the tier sentence, always; under 120 words where possible (media about 130, because of the right of
+  reply); no attachments;
+- facts only: no adjectives about the law, its authors or other sites.
+
+The words are the site's: „неработеща препратка“, „проблем“. The sender is Борислав Борисов, in the first
+person, from inquiry@koigonapisa.bg. The right-of-reply letters (08) are the exception: they are formal, and
+give every link as evidence. How we describe the site: [`../positioning.md`](../positioning.md).
+
+| File | For | The one question |
 |---|---|---|
-| [01-press-release.bg.md](01-press-release.bg.md) | Press release under embargo to 24.01.2027, 10:00 | ЗДвП чл. 189е |
-| [02-pitch-editor.bg.md](02-pitch-editor.bg.md) | A short pitch to an anchor or editor | ЗСВ чл. 201, or the one closest to the desk |
-| [03-deans.bg.md](03-deans.bg.md) | Deans of law faculties: a guest lecture | СК чл. 106 |
-| [04-bar.bg.md](04-bar.bg.md) | ВАдвС and the regional bar councils | ЗДвП чл. 189е |
-| [05-committees.bg.md](05-committees.bg.md) | Standing committees: the per-committee list (#70) | one from the committee's own list |
-| [06-ngo.bg.md](06-ngo.bg.md) | NGOs: a lawyer to check a problem | СК чл. 130, or the one nearest the field |
-| [07-international.en.md](07-international.en.md) | International Lean and legal-tech community | ЗДвП чл. 189е |
-| [08-right-of-reply.bg.md](08-right-of-reply.bg.md) | Right of reply before anything names an institution | the problems that name it |
+| [01-press-release.bg.md](01-press-release.bg.md) | Press release under embargo to 24.01.2027, 10:00 | – |
+| [02-pitch-editor.bg.md](02-pitch-editor.bg.md) | An anchor or editor | 15 minutes on 20 or 21 January? |
+| [03-deans.bg.md](03-deans.bg.md) | Deans of law faculties | Will a seminar group try to prove us wrong? |
+| [04-bar.bg.md](04-bar.bg.md) | ВАдвС and the regional bar councils | Will you pass the case on? |
+| [05-committees.bg.md](05-committees.bg.md) | Standing committees (#70) | Which expert should get the updated list? |
+| [06-ngo.bg.md](06-ngo.bg.md) | NGOs | Are we right? |
+| [07-international.en.md](07-international.en.md) | International Lean and legal-tech community | Is anyone doing the same elsewhere? |
+| [08-right-of-reply.bg.md](08-right-of-reply.bg.md) | An institution, before anything names its act | A comment by the date? |
 
 ## The cases
 
@@ -38,6 +46,8 @@ own canonical link is the same address, the problem is „Вероятно“ an
 | ЗСВ чл. 360з, ал. 5 → ал. 3 (renumbered, ДВ, бр. 11/2023) | [zsv-chl-360z-al-5--r1](https://koigonapisa.bg/nahodka/zsv-chl-360z-al-5--r1) | 3816 |
 | НПК чл. 239, ал. 6 → ал. 3 (renumbered, ДВ, бр. 98/2020) | [npk-chl-239-al-6--r1](https://koigonapisa.bg/nahodka/npk-chl-239-al-6--r1) | 3816 |
 | АПК чл. 137, ал. 5 → ал. 3 (renumbered, ДВ, бр. 15/2021) | [apk-chl-137-al-5--r5](https://koigonapisa.bg/nahodka/apk-chl-137-al-5--r5) | 3816 |
+| ГПК чл. 536, ал. 3 → чл. 19, ал. 6 ЗТРРЮЛНЦ (renumbered, ДВ, бр. 82/2024) | [gpk-chl-536-al-3--r4](https://koigonapisa.bg/nahodka/gpk-chl-536-al-3--r4) | 3816 |
+| ЗОП, приложение № 14 → чл. 144, ал. 1, т. 11 (no such point since 2016) | [zop-pril-14--r1](https://koigonapisa.bg/nahodka/zop-pril-14--r1) | 3816 |
 
 Do not quote a start date for ЗСВ чл. 360з: the site says 01.07.2025, and its own review note says the
 law may say 01.07.2024. Quote the ДВ issue.
@@ -62,6 +72,8 @@ law may say 01.07.2024. Quote the ДВ issue.
 - ТЗ чл. 47, ал. 5 and чл. 262р, ал. 2: the site dates both 31.07.2026, which is where our text of the
   ТЗ begins, not when they stopped working (чл. 4 was repealed in ДВ, бр. 38/2006), and чл. 262р has
   no review note.
+- ЗНА ПЗР § 2 and ЗСВ ПЗР § 31: the site's own review note calls them spent transitional provisions. A
+  lawyer would say so in the first reply.
 
 ## The tier sentence
 
@@ -80,6 +92,10 @@ Re-read `data/export.json` and the home page the day before sending.
 | „Вероятно“ | 178 | 492 | 670 |
 | „За проверка“ (not counted) | 115 | 261 | 376 |
 | „Потвърдено от юрист“ | 0 | 0 | 0 |
+
+Counts used in the media drafts, all „Вероятно“ in the 49 curated acts (from `/api/v1/findings`,
+29.12.2026): ЗСВ 16, ЗДвП 6, НПК 1; to a repealed provision 68, to another provision under the same number 47, to
+one we find in no version 25, to one struck down by the КС 9.
 
 Curated acts only: median time not working 7,9 years; 80 for over 10 years. Leave both out of messages
 until the five start dates above are corrected. Lead with „178 в 49 акта“; use 670 only with „заедно с
