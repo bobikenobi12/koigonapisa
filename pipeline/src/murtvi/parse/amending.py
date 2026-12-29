@@ -860,6 +860,12 @@ class _Ctx:
     row: str | None = None
 
 
+#: "ал. 1 и 2 в текста преди т. 1": a list of units before the words for their lead-ins
+_LEAD_OF_LIST_RE = regex.compile(
+    r"(?P<list>(?:ал\.|алинеи|т\.|точки)\s*\d+[а-я]?(?:\s*(?:,|и|-|–)\s*\d+[а-я]?)+)"
+    r"\s*,?\s+в\s+текста\s+преди\s",
+    regex.I,
+)
 _ANNEX_CTX_RE = regex.compile(r"^(?:Във|В)\s+приложени", regex.I)
 #: What an annex is attached to: "към закона", "към чл. 3, ал. 1 и 3", "към глава
 #: деветнадесета „а“"; it names the annex, no unit inside it.
@@ -4139,6 +4145,15 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             for o in ops:
                 if o.targets == [ctx.path]:
                     o.targets = [(*ctx.path, Segment(t="letter", n=1))]
+        # "В чл. 93, ал. 1 и 2 в текста преди т. 1 думите …" (ДВ бр. 110/2026, § 22, ЗДДС): the
+        # lead-in of each алинея of the list; read as the last one's т. 1, the others were lost
+        if (many := _LEAD_OF_LIST_RE.search(mask_quotes(text))) is not None:
+            named = [p[-1] for p in _expand(_citations(many["list"])) if p]
+            for o in ops:
+                if len(o.targets) == 1 and len(o.targets[0]) > 1 and len(named) > 1:
+                    t = o.targets[0]
+                    if t[-2] in (named[0], named[-1]):
+                        o.targets = [(*t[:-2], seg, t[-1]) for seg in named]
         lead_pt = regex.search(r"в\s+текста\s+преди\s+(?:т\.|точка)\s*(\d+)\b", text, regex.I)
         for o in ops:
             if id(o) not in points and lead_pt and o.kind == "prepend-words" and o.targets:

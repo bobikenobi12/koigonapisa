@@ -261,7 +261,7 @@ def cmd_steps(a: argparse.Namespace) -> None:
 def cmd_issues(a: argparse.Namespace) -> None:
     """For each ДВ issue item (a) flags: what the index holds of it that names the act, and
     the ДВ lines. ``a.facts`` is the facts file; ``a.acts`` empty means every act."""
-    recs = scan_mod.load(a.index)
+    recs = list(scan_mod.load(a.index))
     by = {r["id_mat"]: r for r in recs}
     of_issue: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for r in recs:
@@ -418,7 +418,7 @@ def evidence(mats: Any, rec: dict[str, Any], title: str, label: str, since: str)
             if role == "base":
                 if any(p.match(b[0].replace("Чл.", "чл.")) for p in pats):
                     hits.append(text)
-            elif any(p.search(text) for p in pats) and (own or hint in text):
+            elif (own or hint in text) and any(p.search(unquoted(text)) for p in pats):
                 hits.append(text)
         if is_sec:  # „§ 5“ is in every law: only blocks that name a provision of this act's ПЗР, ДР
             hits = [h for h in hits if role == "base" or re.search(r"разпоредб|ДР|ПЗР", h)]
@@ -428,7 +428,21 @@ def evidence(mats: Any, rec: dict[str, Any], title: str, label: str, since: str)
     return out or ["(no ДВ material of the recipe names this provision)"]
 
 
-def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 3500) -> str:
+def unquoted(text: str) -> str:
+    """An instruction without the new text it quotes: „Чл. 5 …“ inside a new article is no
+    amendment of чл. 5."""
+    out, depth = [], 0
+    for ch in text:
+        if ch == "„":
+            depth += 1
+        elif ch in "“”" and depth:
+            depth -= 1
+        elif not depth:
+            out.append(ch)
+    return "".join(out)
+
+
+def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 1800) -> str:
     """The block, or when it is long its head and the lines around each naming of the provision."""
     if len(text) <= cap:
         return text
