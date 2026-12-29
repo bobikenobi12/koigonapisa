@@ -5,9 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
-  other-address:
+  with-write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: An export kept as a draft is read by its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/export-store.py fetch --dir "$RUNNER_TEMP/x" --pointer tmp/pointer.json && ls "$RUNNER_TEMP/x" | head
+  without:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Are the budgets counted per address, seen from another one
-        run: for i in $(seq 8); do curl -s -o /dev/null -D - https://koigonapisa.bg/api/v1/index.json | grep -i '^ratelimit-remaining'; done
+      - uses: actions/checkout@v4
+      - name: Without the right to write it is refused
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: "! python3 scripts/export-store.py fetch --dir \"$RUNNER_TEMP/x\" --pointer tmp/pointer.json"
