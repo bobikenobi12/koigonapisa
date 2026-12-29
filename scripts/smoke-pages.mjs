@@ -45,15 +45,20 @@ if (want) ok(version.text.includes(`"${want}"`), `/api/version names ${want}`, `
 else console.log(`     /api/version: ${version.status} ${version.text.slice(0, 80)}`);
 
 // --- home: the four figures are the API's ---------------------------------------------------------
-const { totals, acts } = await json("/api/v1/index.json");
+// index.json needs a key: the same figures from the lists, which do not
+const { acts } = await json("/api/v1/acts?limit=500");
+const curated = acts.filter((a) => (a.curation ?? "curated") === "curated");
+const sum = (f) => curated.reduce((n, a) => n + f(a), 0);
+const totals = { acts: curated.length, references: sum((a) => a.health.references), probable: sum((a) => a.health.findings.probable) };
 const home = await html("/");
 const figure = (href) => number(new RegExp(`<a class="k-fig"[^>]*href="${href.replace(/[?/]/g, "\\$&")}"[^>]*>\\s*<b>([^<]+)</b>`).exec(home.text)?.[1]);
 for (const [href, n, what] of [
   ["/problemi?problemi=veroyatno", totals.probable, "probable"],
-  ["/problemi?problemi=za-proverka", totals.signalRanges ?? totals.signal, "signalRanges"],
   ["#karta", totals.references, "references"],
   ["/aktove?vid=kurirani", totals.acts, "acts"],
 ]) ok(figure(href) === n, `home: the figure to ${href} = totals.${what} (${n})`, figure(href));
+
+ok(figure("/problemi?problemi=za-proverka") > 0, "home: the figure to /problemi?problemi=za-proverka is a number", figure("/problemi?problemi=za-proverka"));
 
 // --- lists --------------------------------------------------------------------------------------
 const count = (text, noun) => number(new RegExp(`([\\d\\s]+) ${noun}`).exec(words(text.slice(text.indexOf("<h1"))))?.[1]);

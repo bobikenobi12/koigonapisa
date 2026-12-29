@@ -11,9 +11,12 @@ import { FILE_CACHE, fileBudget } from "./lib/file-budget";
 import { englishRedirect } from "./lib/single-locale";
 import { lowercaseRedirect, removedPageRedirect } from "./lib/redirects";
 import { markdownRewrite } from "./lib/md-route";
+import { X_ROBOTS_NO_TRAINING } from "./lib/crawlers";
+import { drawsCheck } from "./lib/page-budget";
+import { guard } from "./lib/page-guard";
 import { isoDays } from "./lib/ui/day-text";
 import { noindex, ROBOTS_DISALLOW_ALL, X_ROBOTS_NOINDEX } from "./lib/noindex";
-import { spend } from "./lib/rate-limit";
+import { LIMITS, spend } from "./lib/rate-limit";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -32,14 +35,28 @@ export default async function proxy(request: NextRequest) {
   if (hidden && request.nextUrl.pathname === "/robots.txt") {
     return new NextResponse(ROBOTS_DISALLOW_ALL, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": X_ROBOTS_NOINDEX } });
   }
-  const res = request.nextUrl.pathname.startsWith("/api/") ? await apiFile(request) : route(request);
+  const res = (await guard(request)) ?? (request.nextUrl.pathname.startsWith("/api/") ? await apiFile(request) : ((await tooManyChecks(request)) ?? route(request)));
   if (hidden) res.headers.set("X-Robots-Tag", X_ROBOTS_NOINDEX);
+  else res.headers.append("X-Robots-Tag", X_ROBOTS_NO_TRAINING);
   // 4. Pages that only change with a deploy may be kept by a CDN and revalidated by the browser.
   if (res.status === 200 && cdnCacheable(request.nextUrl.pathname)) {
     res.headers.set("CDN-Cache-Control", CDN_CACHE);
     res.headers.set("Cache-Control", BROWSER_CACHE);
   }
   return res;
+}
+
+/** A check drawn on the server (`/proveri?q=…`, the page without JavaScript) counts as one of the free checks of the address. */
+async function tooManyChecks(request: NextRequest): Promise<NextResponse | undefined> {
+  if (!drawsCheck(request.nextUrl.pathname, request.nextUrl.searchParams)) return undefined;
+  const { refusal } = await spend(LIMITS.check, request, undefined, true);
+  if (!refusal) return undefined;
+  const wait = refusal.headers.get("Retry-After") ?? "60";
+  const minutes = Math.max(1, Math.ceil(Number(wait) / 60));
+  return new NextResponse(
+    `<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Опитайте по-късно · koigonapisa.bg</title><body style="font:1rem/1.6 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 1.25rem"><h1 style="font-size:1.5rem">Опитайте отново след ${minutes} ${minutes === 1 ? "минута" : "минути"}.</h1></body></html>`,
+    { status: refusal.status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...(refusal.status === 429 ? { "Retry-After": wait } : {}) } },
+  );
 }
 
 /** A prebuilt file of the API: within its budget it goes on as it is. HEAD and a preflight give away nothing and are free. */

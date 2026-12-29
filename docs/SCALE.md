@@ -3085,8 +3085,8 @@ heals ЗСПЗЗ ПЗР § 3, ал. 3.
   layer-3 shard audits its theorems' axioms; `join` checks every shard reported and writes
   the proofs through the same code as `murtvi certify --write`. Layer-1 shards keep their own
   build cache (`kl1-<kernel>-<shard>-<sources>`).
-- **The export is not in git.** It is a prerelease asset (`export-<asOf>-<run>`; data
-  releases stay `data-v*`), named by `data/export.json` (tarball sha256, and per act its
+- **The export is not in git.** It is an asset of a draft release (`export-<asOf>-<run>`; public
+  prereleases up to 29.12.2026), which only who may write to the repository sees, named by `data/export.json` (tarball sha256, and per act its
   file's sha256 and finding counts, one line per act). `scripts/export-store.py fetch` is the
   first step of deploy-azure, web, pipeline, release-data and heavy; heavy, the ДВ watcher
   and `scale.yml publish=true` publish a new asset and push `data/export.json`.

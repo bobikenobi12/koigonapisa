@@ -76,7 +76,7 @@ describe("the profile dialog (components/account/account-menu.tsx)", () => {
     expect(bgDate("2026-12-24T10:00:00Z")).toBe("24.12.2026");
   });
 
-  it("the server takes only the four operations, delete only when confirmed", () => {
+  it("the server takes only its own operations, delete only when confirmed", () => {
     expect(AccountOp.safeParse({ op: "sign-out" }).success).toBe(true);
     expect(AccountOp.safeParse({ op: "delete", confirm: true }).success).toBe(true);
     expect(AccountOp.safeParse({ op: "delete" }).success).toBe(false);

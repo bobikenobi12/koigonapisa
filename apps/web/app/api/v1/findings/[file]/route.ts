@@ -18,7 +18,7 @@ export function generateStaticParams() {
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const f = file.endsWith(".json") ? getFinding(file.slice(0, -5)) : undefined;
-  if (!f) return Response.json({ error: "Unknown finding. See /api/v1/index.json." }, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
+  if (!f) return Response.json({ error: "Unknown finding. See /api/v1/findings." }, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
   return Response.json({
     finding: f,
     demo: getIndex().demo,

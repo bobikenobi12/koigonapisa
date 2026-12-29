@@ -28,12 +28,18 @@ env:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
         if: ${{ !inputs.url }}
-      - name: The certified export (a release asset named by data/export.json)
+      - name: The certified export (the release named by data/export.json)
         if: ${{ !inputs.url }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - uses: pnpm/action-setup@v4
         if: ${{ !inputs.url }}

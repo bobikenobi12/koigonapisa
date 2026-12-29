@@ -27,12 +27,16 @@ export E2E_FAULTS=on
 export STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-sk_test_e2e}
 export STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-pk_test_e2e}
 case "$STRIPE_SECRET_KEY" in sk_test_* | rk_test_*) ;; *) echo "not a test key: refusing to start" >&2; exit 1 ;; esac
-# every test comes from one address: only the budget of the graph is left as it is, for its own test
-export RATE_LIMIT_ACT_FILE=6000 RATE_LIMIT_INDEX=6000 RATE_LIMIT_FINDING=6000 RATE_LIMIT_LIST=6000
+# every test comes from one address
+export RATE_LIMIT_FINDING=6000 RATE_LIMIT_LIST=6000 RATE_LIMIT_CHECK=6000 RATE_LIMIT_CHECK_DECREE=6000 RATE_LIMIT_PAGE_PASS=6000
+# what a person does with a passkey, for the tests (lib/test-hook.ts); production has no such address
+export TEST_HOOK_SECRET=e2e-only-hook-not-a-secret-0000000000000
+# for the data in bulk (e2e/env.ts withKey)
+node "$repo/scripts/api-key.mjs" mint --label e2e --per-minute 6000 > "$out/api-key"
 cd "$repo/apps/web"
 NODE_OPTIONS="${NODE_OPTIONS:-} --import $repo/apps/web/e2e/scripts/silent-register.mjs" nohup pnpm start > "$out/server.log" 2>&1 &
 for _ in $(seq 120); do
-  curl -sf -o /dev/null "http://localhost:$PORT/api/v1/index.json" && exit 0
+  curl -sf -o /dev/null "http://localhost:$PORT/api/version" && exit 0
   sleep 1
 done
 tail -50 "$out/server.log"

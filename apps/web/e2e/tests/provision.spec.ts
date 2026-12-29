@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Act } from "@murtvi/schema";
+import { withKey } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
 import { squash } from "../site-data.ts";
@@ -32,7 +33,7 @@ test("provision/inspect: a citation shows where it leads; Esc gives the focus ba
 
 test("provision/many-in-one: words that name several provisions are drawn as the one that does not work", async ({ page, request, site }) => {
   // чл. 189е, ал. 13 of ЗДвП cites „чл. 189, ал. 1 – 3 и ал. 13 – 16“, where only ал. 13 is void
-  const answer = await request.get("/api/v1/acts/zdvp.json");
+  const answer = await request.get("/api/v1/acts/zdvp.json", { headers: withKey() });
   test.skip(!answer.ok(), "ЗДвП is not in this data");
   const act = (await answer.json()) as Act;
   const on = (r: Act["references"][number]) => r.live.from <= site.asOf && (!r.live.to || site.asOf < r.live.to);
@@ -53,12 +54,12 @@ test("provision/hollow: an article made of алинеи shows their text", async
   test.skip(!site.hollow, "no such provision in the act");
   await page.goto(`/akt/${site.hollow!.act}/${site.hollow!.slug}`);
   expect(squash((await hooks.provisionText(page).textContent()) ?? "")).toContain(site.hollow!.text);
-  const twin = await (await page.request.get(`/akt/${site.hollow!.act}/${site.hollow!.slug}.md`)).text();
+  const twin = await (await page.request.get(`/akt/${site.hollow!.act}/${site.hollow!.slug}.md`, { headers: withKey() })).text();
   expect(squash(twin)).toContain(site.hollow!.text);
 });
 
 test("provision/cited-by: the references that lead here are the data's", async ({ page, site, request }) => {
-  const act = (await (await request.get(`/api/v1/acts/${site.act.slug}.json`)).json()) as Act;
+  const act = (await (await request.get(`/api/v1/acts/${site.act.slug}.json`, { headers: withKey() })).json()) as Act;
   const on = (r: Act["references"][number]) => r.live.from <= site.asOf && (!r.live.to || site.asOf < r.live.to);
   const ref = act.references.find((r) => on(r) && r.tgt.act === site.act.slug && r.tgt.slug && r.src.slug !== r.tgt.slug && act.units.some((u) => u.slug === r.tgt.slug && u.versions.some((v) => !v.span.to)));
   test.skip(!ref, "no reference inside the act");

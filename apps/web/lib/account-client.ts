@@ -14,7 +14,7 @@ export type Who = { at: "loading" } | { at: "unknown"; /** Asked too often: the 
 
 /** What to say after an action; the text is `account.note.<key>`. `good`: it is done. */
 export interface Note {
-  key: "offline" | "failed" | "rate" | "signedOut" | "name" | "lastPasskey" | "notDeleted" | "deleteUnsure" | "deleted" | "saved" | "passkeyRemoved";
+  key: "offline" | "failed" | "rate" | "signedOut" | "name" | "lastPasskey" | "notDeleted" | "deleteUnsure" | "deleted" | "saved" | "passkeyRemoved" | "badCode" | "connected" | "deviceEnded";
   good?: boolean;
   /** Too many requests: the seconds to wait. */
   retryAfter?: number;
@@ -38,6 +38,9 @@ export async function loadWho(opts?: CallOptions): Promise<Who> {
   return { at: "unknown", ...(limited ? { retryAfter: r.retryAfter ?? RATE_WINDOW } : {}) };
 }
 
+/** Said by a page where someone signed in or out (components/account/access-panel.tsx), for the avatar in the bar. */
+export const ACCOUNT_CHANGED = "kn:account";
+
 /**
  * What to believe after asking again. A failed look keeps what we knew, unless something has just
  * changed (a sign-in finished): then the old answer is wrong for certain.
@@ -53,7 +56,7 @@ export async function runOp(op: AccountOp, opts?: CallOptions): Promise<Outcome>
   );
   if (r.ok && r.data.ok) {
     const note: Note | undefined =
-      op.op === "delete" ? { key: "deleted", good: true } : op.op === "name" ? { key: "saved", good: true } : op.op === "drop-passkey" ? { key: "passkeyRemoved", good: true } : undefined;
+      op.op === "delete" ? { key: "deleted", good: true } : op.op === "name" ? { key: "saved", good: true } : op.op === "drop-passkey" ? { key: "passkeyRemoved", good: true } : op.op === "connect" ? { key: "connected", good: true } : op.op === "drop-device" ? { key: "deviceEnded", good: true } : undefined;
     // done, but without a view to show: ask for it
     return { who: r.data.view ? { at: "known", view: r.data.view } : await loadWho(opts), ...(note ? { note } : {}) };
   }
@@ -66,6 +69,11 @@ export async function runOp(op: AccountOp, opts?: CallOptions): Promise<Outcome>
       return { note: { key: "rate", retryAfter: r.retryAfter ?? RATE_WINDOW } };
     case "name":
       return { ...view, note: { key: "name" } };
+    case "bad-code":
+      return { ...view, note: { key: "badCode" } };
+    // taken away meanwhile: the view says so, and the page asks for a code
+    case "no-access":
+      return view;
     case "last-passkey":
       return { ...view, note: { key: "lastPasskey" } };
     case "confirm-last":

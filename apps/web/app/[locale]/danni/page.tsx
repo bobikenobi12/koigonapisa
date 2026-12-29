@@ -3,7 +3,6 @@
 
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import release from "../../../../../data/export.json";
 import { JsonLd } from "@/components/json-ld";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { Copyable } from "@/components/reading/api-example";
@@ -16,7 +15,7 @@ import { Code } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
 import { COMMITTEES, actsOfCommittee } from "@/lib/committees";
 import { curatedFindings, getDataset, getIndex } from "@/lib/data";
-import { REPO_URL, SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
+import { SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
 import { datasetLd } from "@/lib/jsonld";
 import { checkCitation } from "@/lib/legal/check";
 import { staticPageMeta } from "@/lib/meta";
@@ -29,8 +28,8 @@ export function generateMetadata(): Metadata {
   return staticPageMeta("danni");
 }
 
-/** The limits a reader of the data can meet; the forms' own are not theirs to know. */
-const PUBLIC_LIMITS = ["check", "checkDecree", "search", "list", "finding", "mcp", "index", "actFile", "graph"] as const;
+/** The limits someone without a key can meet; the forms' own are not theirs to know. */
+const PUBLIC_LIMITS = ["search", "list", "finding"] as const;
 
 export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -41,13 +40,12 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
   const tt = await getTranslations("tier");
   const index = getIndex();
   const asOf = formatDate(index.asOf, "bg");
-  const act = index.acts[0]?.slug ?? "zzd";
   const f = exampleOf(curatedFindings());
   const committee = Object.entries(COMMITTEES.committees).find(([id, c]) => c.current && actsOfCommittee(id).size > 0)?.[0] ?? "{id}";
 
   // the command and its real answer, on the day of the data so that both stay true
   const asked = f?.tgt.label ?? "чл. 45 от ЗЗД";
-  const curl = `curl -G ${SITE_URL}/api/v1/check \\\n  --data-urlencode "q=${asked}" \\\n  --data-urlencode "den=${index.asOf}"`;
+  const curl = `curl -G ${SITE_URL}/api/v1/check \\\n  -H "X-Api-Key: kn_…" \\\n  --data-urlencode "q=${asked}" \\\n  --data-urlencode "den=${index.asOf}"`;
   const r = checkCitation(getDataset(), asked, index.asOf, index.asOf);
   const answer = r.type === "verdict"
     ? JSON.stringify({ result: { label: r.label, date: r.date, verdict: r.verdict, tier: r.tier, ...(r.source?.dv ? { source: { dv: { year: r.source.dv.year, number: r.source.dv.number, date: r.source.dv.date } } } : {}), href: r.href } }, null, 2)
@@ -58,7 +56,6 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
     ["POST", "/api/v1/check-decree", t("ep.decree")],
     ["GET", "/api/v1/search?q=срок за обжалване", t("ep.search")],
     ["GET", "/api/v1/acts?problemi=veroyatno&tip=kodeks,zakon", t("ep.acts")],
-    ["GET", `/api/v1/acts/${act}.json`, t("ep.act")],
     ["GET", "/api/v1/findings?problemi=veroyatno&ot=2015", t("ep.findings")],
     ["GET", f ? `/api/v1/findings/${f.id}.json` : "/api/v1/findings/{id}.json", t("ep.finding")],
     ["GET", `/api/v1/digest?committee=${committee}`, t("ep.digest")],
@@ -98,21 +95,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
         </Columns>
       </Section>
 
-      <Section id="izteglyane" title={t("files")}>
-        <Table
-          caption={t("files")}
-          columns={[{ key: "file", label: t("file") }, { key: "what", label: t("what") }, { key: "size", label: t("size"), num: true }]}
-          rows={[
-            { key: "all", cells: [<TextLink key="a" href={release.url}>{t("all")}</TextLink>, t("allText", { date: formatDate(release.asOf, "bg") }), t("mb", { size: num(Math.round(release.bytes / 1e6)) })] },
-            { key: "releases", cells: [<TextLink key="a" href={`${REPO_URL}/releases/latest`}>{t("releases")}</TextLink>, t("releasesText"), ""] },
-            { key: "index", cells: [<TextLink key="a" href="/api/v1/index.json">index.json</TextLink>, t("index"), ""] },
-            { key: "graph", cells: [<TextLink key="a" href="/api/v1/graph.json">graph.json</TextLink>, t("graph"), ""] },
-            { key: "schema", cells: [<TextLink key="a" href="/api/v1/schema.json">schema.json</TextLink>, t("schema"), ""] },
-          ]}
-        />
-      </Section>
-
-      <Section id="api" title={t("api")} action={<TextLink href="/api/openapi.json">{t("openapi")}</TextLink>}>
+      <Section id="api" title={t("api")} action={<span className="flex flex-wrap gap-x-5"><TextLink href="/api/openapi.json">{t("openapi")}</TextLink><TextLink href="/api/v1/schema.json">{t("schema")}</TextLink></span>}>
         <p className="mb-3 max-w-[46em] text-ink-2">{t("apiText")}</p>
         <Table
           caption={t("endpoints")}
@@ -127,10 +110,9 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
         <Table
           testId="limits"
           caption={t("limits")}
-          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }, { key: "d", label: t("perDay"), num: true }]}
+          columns={[{ key: "service", label: t("service") }, { key: "n", label: t("perMinute"), num: true }]}
           rows={PUBLIC_LIMITS.map((k) => {
-            const l = inForce(LIMITS[k]);
-            return { key: k, cells: [t(`limit.${k}`), num(l.perMinute), l.perDay ? num(l.perDay) : "–"] };
+            return { key: k, cells: [t(`limit.${k}`), num(inForce(LIMITS[k]).perMinute)] };
           })}
         />
       </Section>
@@ -140,7 +122,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
         <Columns split="half">
           <div>
             <h3 className="mb-2 text-item">{ta("mcpClaude")}</h3>
-            <Copyable label={ta("mcpClaude")} copy={t("copyCommand")}>{`claude mcp add --transport http koigonapisa ${SITE_URL}/mcp`}</Copyable>
+            <Copyable label={ta("mcpClaude")} copy={t("copyCommand")}>{`claude mcp add --transport http koigonapisa ${SITE_URL}/mcp --header "Authorization: Bearer kn_…"`}</Copyable>
           </div>
           <div>
             <h3 className="mb-2 text-item">{ta("mcpConfig")}</h3>
@@ -154,10 +136,9 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
         <Rows tight>
           <li>
             <p className="font-semibold">{ta("md")}</p>
-            <p className="text-ink-2">{ta("mdText")} <TextLink href={`/akt/${act}.md`}>/akt/{act}.md</TextLink></p>
+            <p className="text-ink-2">{ta("mdText")}{f ? <> <TextLink href={`/nahodka/${f.id}.md`}>/nahodka/{f.id}.md</TextLink></> : null}</p>
           </li>
           <li><p><TextLink href="/llms.txt">llms.txt</TextLink> <span className="text-ink-2">{ta("llms")}</span></p></li>
-          <li><p><TextLink href="/llms-full.txt">llms-full.txt</TextLink> <span className="text-ink-2">{ta("llmsFull")}</span></p></li>
           <li className="text-ink-2">{ta("jsonld")}</li>
         </Rows>
       </Section>

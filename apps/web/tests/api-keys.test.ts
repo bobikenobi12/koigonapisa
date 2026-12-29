@@ -96,6 +96,7 @@ describe("a request with a key", () => {
   it("with a wrong key is told so", async () => {
     const res = await ask({ authorization: `Bearer kn_${"0".repeat(10)}_${"C".repeat(43)}` });
     expect(res.status).toBe(401);
-    expect(await res.json()).toMatchObject({ error: expect.stringContaining("not valid") });
+    expect(await res.json()).toMatchObject({ error: "invalid_token", message: expect.stringContaining("not valid") });
+    for (const made of ["bogus", "kn_bogus", "knd_bogus"]) expect((await ask({ "x-api-key": made })).status, made).toBe(401);
   });
 });
