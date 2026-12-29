@@ -41,6 +41,8 @@ knows the markup from before the redesign, so nothing breaks until a page is red
 | `compare`, `compare-answer` | on a provision with three texts or more: the form that compares two, and its answer |
 | `problem-count` | on an act: the number of its problems, every tier, each range once |
 | `trust-boundary` | on a problem: what Lean proved and what it did not; visible without a click |
+| `follow` | „Следете“ / „Спрете“ on an act or a provision; `data-on` says which. Not there for whoever may not follow |
+| `followed` | on `/sledeni`: the list of what is followed; its news have `data-issue` and `data-follow` |
 | `dynamic` | whatever differs between two runs on the same data (relative times, forum lists): masked in pictures |
 
 ## Handles that are not test ids

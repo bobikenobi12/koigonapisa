@@ -99,6 +99,7 @@ container share it, waiting on a lock while the first one builds it):
 | `catalog.json` | always: per act summary, ДВ timeline, findings, deliberate references, the references findings name, the days its versions start; span and status of every unit a finding cites | feeds, digest, committees, coverage, sitemap, llms.txt, scrubber stops, citation checks across acts |
 | `skeleton/<act>.json` | 16 acts at most | sitemap, links to cited units |
 | `incoming/<act>.jsonl`: who cites its provisions, a short line for each reference | the acts read last, 8 MB of lines | the provision's page, `/api/inspect` |
+| `changes/<act>.json`: what the ДВ issues of the last year did to each provision, without the texts (`lib/legal/watch.ts`) | never kept: read when needed, at most 0.2 MB each | /sledeni, `/api/sledeni` |
 | `search/` (postings, documents, offsets, lengths, unit lists: docs/SEARCH.md) | the term dictionary, vocabulary, lengths and offsets | /tarsene, the home search, the palette, /api/v1/search, MCP search |
 
 A full act is parsed when a page or a check needs it and kept in an LRU cache of

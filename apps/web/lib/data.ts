@@ -13,8 +13,9 @@
  *   start (lib/catalog.ts);
  * - a full act is parsed when a page or a check asks for it, and kept in a small LRU cache
  *   (MURTVI_ACT_CACHE_MB of JSON, default 64; the newest act always stays);
- * - an act's unit list (slugs, spans, statuses), the references that lead to it (lib/incoming.ts)
- *   and the full-text index live on disk.
+ * - an act's unit list (slugs, spans, statuses), the references that lead to it (lib/incoming.ts),
+ *   what the ДВ issues of the last year did to it (lib/legal/watch.ts) and the full-text index live
+ *   on disk.
  *
  * The light layer, the unit lists and the search index come from one pass over the acts, one
  * act in memory at a time, and are kept in a cache directory (MURTVI_CACHE_DIR, default
@@ -32,6 +33,7 @@ import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Sk
 import { incomingLines, incomingRef, incomingTo, type IncomingLine, type IncomingRef } from "./incoming";
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
+import { changeLines, endedRefs, mendsOf, watchedFrom, type ChangeLog, type EndedRef, type MendLine } from "./legal/watch";
 import { Lru } from "./lru";
 import type { SearchIndex } from "./search";
 import { searchAll, type EngineOptions, type EngineResult } from "./search-engine";
@@ -75,7 +77,7 @@ function readJson(file: string): unknown {
 }
 
 /** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 10;
+const CACHE_FORMAT = 11;
 
 interface CatalogFile {
   format: number;
@@ -106,6 +108,8 @@ export interface Store {
   skeleton(slug: string): Skeleton | undefined;
   /** The references of every act that lead to a provision of this one. */
   incoming(act: string): IncomingLine[];
+  /** What the ДВ issues of the last year did to an act (lib/legal/watch.ts), read from disk each time. */
+  changeLog(act: string): ChangeLog;
   targets: Record<string, Pick<Unit, "versions">>;
   findings: Map<string, Finding>;
   /** References named by findings, by id. */
@@ -157,6 +161,10 @@ function buildCache(dir: string, index: Index, out: string): void {
     incoming.clear();
     held = 0;
   };
+  const changesFile = (slug: string) => path.join(/* turbopackIgnore: true */ out, "changes", `${slug}.json`);
+  mkdirSync(path.join(/* turbopackIgnore: true */ out, "changes"), { recursive: true });
+  const since = watchedFrom(index.asOf);
+  const ended: EndedRef[] = [];
   const acts: ActLight[] = [];
   for (const s of index.acts) {
     const file = actFile(dir, s.slug);
@@ -172,6 +180,8 @@ function buildCache(dir: string, index: Index, out: string): void {
     if (held > 20_000) flush();
     acts.push(lightOf(act));
     writeFileSync(path.join(/* turbopackIgnore: true */ out, "skeleton", `${s.slug}.json`), JSON.stringify(skeletonOf(act)));
+    writeFileSync(changesFile(s.slug), JSON.stringify({ changes: changeLines(act, since), mended: [] } satisfies ChangeLog));
+    for (const r of endedRefs(act, since)) ended.push(r);
     writer.add(act);
   }
   flush();
@@ -192,6 +202,14 @@ function buildCache(dir: string, index: Index, out: string): void {
       if (u) targets[`${act}/${slug}`] = { versions: u.versions as Unit["versions"] };
     }
   }
+  // the citing and the cited provision may be in two acts: joined when every unit list is on disk
+  const mended = new Map<string, MendLine[]>();
+  for (const act of new Set(ended.map((r) => r.tgt.act))) {
+    if (!have.has(act)) continue;
+    const sk = readJson(path.join(/* turbopackIgnore: true */ out, "skeleton", `${act}.json`)) as Skeleton;
+    for (const m of mendsOf(ended.filter((r) => r.tgt.act === act), sk.units)) for (const end of new Set([m.src.act, m.tgt.act])) mended.set(end, [...(mended.get(end) ?? []), m]);
+  }
+  for (const [slug, list] of mended) writeFileSync(changesFile(slug), JSON.stringify({ ...(readJson(changesFile(slug)) as ChangeLog), mended: list }));
   const consolidation: CatalogFile["consolidation"] = {};
   for (const a of acts) {
     const file = path.join(/* turbopackIgnore: true */ dir, "consolidation", `${a.summary.slug}.json`);
@@ -320,6 +338,9 @@ export function createStore(opts: StoreOptions): Store {
         incoming.set(act, l, raw.length);
       }
       return l;
+    },
+    changeLog(act) {
+      return have.has(act) ? (readJson(path.join(/* turbopackIgnore: true */ cache, "changes", `${act}.json`)) as ChangeLog) : { changes: [], mended: [] };
     },
     search() {
       search ??= openSearchIndex(
@@ -489,6 +510,11 @@ export function childUnits(act: Act, slug: string): Unit[] {
 /** The references of all acts that lead to a provision or to a part of it, the citing act's order kept. */
 export function incomingRefs(act: string, slug: string): IncomingRef[] {
   return incomingTo(load().incoming(act), slug).map((l) => incomingRef(act, l));
+}
+
+/** What the ДВ issues of the last year did to an act. A small file, not kept in memory. */
+export function getChangeLog(act: string): ChangeLog {
+  return load().changeLog(act);
 }
 
 /** The problem recorded against a reference, by the reference's id. */

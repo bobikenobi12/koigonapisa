@@ -120,6 +120,7 @@ export const NOT_LISTED: Record<string, string> = {
   "akt/[slug]/chast/[part]": "internal: `?chast=` is rewritten to it",
   "akt/[slug]/den/[day]/chast/[part]": "internal, as above",
   "akt/[slug]/izmenenia/[issue]/str/[page]": "internal: `?str=` is rewritten to it",
+  sledeni: "needs a reader who may follow: surfaces.ts, watch.spec.ts",
   "forum/novo": "needs a signed-in reader: surfaces.ts, accounts.spec.ts",
   "forum/t/[id]": "needs a thread: surfaces.ts, accounts.spec.ts",
 };
@@ -153,6 +154,8 @@ export const REDIRECTS: { id: string; from: (d: SiteData) => string; to: (d: Sit
   { id: "support-thanks-claimed", from: () => "/podkrepa/blagodarim?redirect_status=succeeded", to: () => "/podkrepa", status: 307, when: (d) => d.features.support },
   { id: "support-thanks-bare", from: () => "/podkrepa/blagodarim", to: () => "/podkrepa", status: 307, when: (d) => d.features.support },
   { id: "profil", from: () => "/profil", to: () => "/#profil" },
+  // whoever may not follow is led to the page about access
+  { id: "followed-signed-out", from: () => "/sledeni", to: () => "/dostup", status: 307 },
   { id: "vhod", from: () => "/vhod", to: () => "/#profil" },
   { id: "pregled", from: () => "/pregled", to: () => "/za-yuristi" },
   { id: "pregled-problem", from: (d) => `/pregled?target=${d.probable[0]!.id}`, to: (d) => `/za-yuristi/proverka/${d.probable[0]!.id}` },

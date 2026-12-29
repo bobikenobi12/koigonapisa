@@ -16,6 +16,7 @@ import { UnitList } from "@/components/provision/unit-list";
 import { provisionName, provisionTitle, shortIssue, under } from "@/components/provision/words";
 import { ActName, Words } from "@/components/ui/cite";
 import { Label } from "@/components/provision/label";
+import { FollowButton } from "@/components/watch/follow-button";
 import { ButtonLink } from "@/components/ui/button";
 import { CopyButton, ShareButton } from "@/components/ui/copy-button";
 import { Inspect } from "@/components/ui/inspector";
@@ -251,6 +252,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
             {version || division ? <CopyButton text={citation} variant="primary">{t("copyCite")}</CopyButton> : null}
             <ShareButton url={`${localePath(lang, page)}${dayQuery}`} title={`${name.short} · ${SITE_NAME}`} />
             <ButtonLink variant="quiet" icon="book" href={readerHrefOf(act, on, unitSlug, asOf)}>{t("inText")}</ButtonLink>
+            {division ? null : <FollowButton act={slug} unit={unitSlug} name={name.short} />}
           </div>
         </PageHead>
       </Wrap>

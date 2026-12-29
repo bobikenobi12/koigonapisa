@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-39 pages, 66 addresses and 125 states. Every address is opened by `smoke`, `a11y`, `design`,
+40 pages, 66 addresses and 133 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -119,6 +119,7 @@ An act: its problems and its whole text, on any day, in parts. Also in: `act`, `
 | `state-act-print` | an act on paper | paper |
 | `state-act-nojs` | an act without JavaScript | no JavaScript |
 | `state-act-words` | an act with „Без съкращения“ |  |
+| `state-act-follow` | an act for a reader who may follow it | runner only |
 
 ### /akt/[slug]/[...path]
 
@@ -140,6 +141,8 @@ A provision: its text on any day, every citation in it, what cites it, its versi
 | `state-provision-print` | a provision on paper | paper |
 | `state-provision-nojs` | a provision without JavaScript | no JavaScript |
 | `state-provision-words` | a provision with „Без съкращения“ |  |
+| `state-provision-follow` | a provision that is followed | runner only |
+| `state-provision-follow-full` | a provision that no longer fits in the list | runner only |
 
 ### /akt/[slug]/izmenenia
 
@@ -433,6 +436,18 @@ Stops a monthly donation, by a mailed link. Also in: `states`.
 | `state-support-stop-confirm` | stopping a monthly donation | runner only |
 | `state-support-stop-sent` | the letter that stops a donation is sent |  |
 
+### /sledeni
+
+The acts and provisions an account follows, and what each issue of ДВ changed in them. Also in: `watch`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `state-followed` | what is followed, and what changed in it | runner only |
+| `state-followed-broken` | references that stopped leading to what is followed | runner only |
+| `state-followed-quiet` | nothing changed in what is followed | runner only |
+| `state-followed-empty` | nothing followed yet | runner only |
+| `state-followed-failed` | the list when the store is silent | runner only |
+
 ### /dizain
 
 The design system, live; not linked, not indexed. Also in: `ui`.
@@ -516,6 +531,7 @@ Drawn under another address; asked for directly they redirect.
 | `/api/versii` | Two texts of a provision compared (the site's own) | provision, states |
 | `/api/version` | The commit the server runs, for deploys | scripts/smoke-pages.mjs |
 | `/api/account` | Who is signed in; sign out, name, delete | accounts, states |
+| `/api/sledeni` | What the signed-in account follows; follow, stop | watch, states |
 | `/api/account/passkey` | Passkey ceremonies | accounts |
 | `/api/lawyer/answer` | A signed-in lawyer's answer | lawyers |
 | `/api/lawyer/kep` | A statement signed with a КЕП | states |
@@ -539,6 +555,7 @@ Each leads to the page that took over (`redirect/<id>`).
 | `support-thanks-claimed` | `/podkrepa/blagodarim?redirect_status=succeeded` | `/podkrepa` |
 | `support-thanks-bare` | `/podkrepa/blagodarim` | `/podkrepa` |
 | `profil` | `/profil` | `/#profil` |
+| `followed-signed-out` | `/sledeni` | `/dostup` |
 | `vhod` | `/vhod` | `/#profil` |
 | `pregled` | `/pregled` | `/za-yuristi` |
 | `pregled-problem` | `/pregled?target=zdvp-chl-189--r1` | `/za-yuristi/proverka/zdvp-chl-189--r1` |

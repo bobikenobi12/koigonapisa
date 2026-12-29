@@ -32,11 +32,12 @@ each other. Reads by path are direct (no search index).
 |---|---|
 | `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key |
 | `holders/H-xxxxxxxxxxxxxxxx.json` | which account a КЕП holder key belongs to |
+| `watches/U-xxxxxxxxxx.json` | the acts and provisions an account follows, and since which day of the data (below „Followed acts and provisions“) |
 | `apikeys/keys.json` | the API keys given by hand: id, SHA-256, whom it is for, dates (below „API keys“) |
 | `lawyers/live.json` | lawyers approved and answers given since the last daily collection, the numbers and states of requests, which letters were sent (docs/REVIEW-LAWYERS.md §4 „The live state“) |
 
 No email, no name, no ЕГН. Public keys are not secret, but the files are personal data
-(pseudonymous), so the repository is private. The profile dialog deletes an account and its holder entry
+(pseudonymous), so the repository is private. The profile dialog deletes an account, its holder entry and its list
 (the public answers stay under the lawyer pseudonym).
 
 ## Sessions and checks
@@ -86,6 +87,23 @@ session (with no account), as before.
 In [`ACCESS.md`](ACCESS.md). `RATE_LIMIT_KEY=<per minute>` changes the budget of a key without an account;
 `RATE_LIMIT_ACT_FILE=20/500` that of an endpoint (per minute / per day; `apps/web/lib/rate-limit.ts` has the
 names). The table on `/danni` is written at build time, so change the code when a new budget is to stay.
+
+## Followed acts and provisions
+
+`/sledeni` shows what an account follows and what each issue of ДВ changed in it over the last year. „Следете“
+stands on the pages of acts and provisions only for an account with access ([`ACCESS.md`](ACCESS.md));
+others see nothing of it, and `/sledeni` sends them to `/dostup`.
+
+- **Kept**: `{ v: 1, id, items: [{ act, slug, since }] }`; `slug: ""` is the whole act. At most 200 places,
+  or what the plan says. The list shows what a lawyer works on: it is in no log and no commit message.
+- **Computed when the page is opened** by `newsFor` (`apps/web/lib/legal/watch.ts`), from the ДВ issue every
+  version names, never by comparing two exports: a correction of our own reading is no news. It reads the small
+  `changes/<act>.json` of the followed acts (docs/RENDERING.md „Memory“) and the problems already in memory.
+- **A renumbered provision is followed to its new number**: `since` tells which numbering the slug is of.
+- **Solved** is said only of a citation the issue took out of a text while the provision it led to was already
+  repealed or voided. A repealed provision that was written anew, or a wrong number put right, shows as a change.
+- **No letters.** A job that sends them would call `newsFor` for the issues after the last one sent and keep that
+  issue and a confirmed address in the same file, beside `items`.
 
 ## Mail
 
