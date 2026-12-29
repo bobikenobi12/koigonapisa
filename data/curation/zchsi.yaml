@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zchsi
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+sample:
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-75, chl-16, chl-84, chl-71, chl-31, chl-38, chl-76, pzr/par-4, chl-47, chl-33]
+    wrong:
+      - {provision: chl-38, what: "заглавието още е „… на помощник-изпълнител“; ДВ бр. 64/2007, § 29, т. 2 заменя думите навсякъде. Текстът на члена е верен."}

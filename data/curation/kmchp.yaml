@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: kmchp
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+sample:
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-76, chl-19, chl-21, chl-28, chl-24, chl-121, chl-84, chl-93, chl-124, chl-26, chl-18a]
+annexes: {}

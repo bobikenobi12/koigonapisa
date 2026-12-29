@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zzp
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+steps:
+  "28bb5dfec4": {kind: open, why: "ДВ бр. 23/2021, § 8, т. 4 отменя чл. 104 – 121 от 1.1.2022 г.; у нас те още стоят като действащи (без чл. 120, отменен с ДВ бр. 18/2011)."}
+  "bcc55ef5d5": {kind: open, why: "ДВ бр. 20/2022, § 36 изменя първото тире на приложение № 6 от 28.5.2022 г.; у нас стои старият текст."}
+sample:
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-74, chl-198, pzr/par-35, chl-165, chl-161, chl-68d, chl-184, chl-140, pzr/par-22, chl-145, chl-207, chl-47b, chl-230a, chl-59d, chl-222, chl-210a, chl-59b, dr/par-1g, chl-76, chl-186a, chl-213, chl-207a, chl-210d, chl-210e, chl-19, chl-31, chl-59a, chl-225b, chl-181ts, chl-92]
+    wrong:
+      - {provision: chl-165, what: "ал. 1: остава излишно тире „на бюджетна издръжка -, със седалище София“; ДВ бр. 15/2013, § 83 заличава и тирето."}

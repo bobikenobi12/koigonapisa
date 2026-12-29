@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zzdn
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+issues:
+  101/2019: {kind: commencement, why: "ЗИ на Закона за социалните услуги отлага § 45 от него (ДВ бр. 24/2019) от 1.1.2020 г. на 1.7.2020 г.; нашите дати за промените от бр. 24/2019 са 1.7.2020 г."}
+sample:
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-4, chl-8, zr/par-4, chl-6d, chl-6i, chl-14, chl-11a, zr/par-3, zr/par-5, chl-20, chl-21, dr/par-1, chl-13, chl-1a, chl-6z, chl-22, chl-24, chl-15, chl-11, chl-5, chl-12, chl-9, chl-17, zr/par-1a, chl-1, chl-23, chl-2, chl-16, chl-3, chl-6g]
+    wrong:
+      - {provision: chl-3, what: "т. 9: липсва краят „или в интимна връзка“; ДВ бр. 69/2023, § 4 отменя § 4, т. 2 от ЗИД в бр. 66/2023, преди да влезе в сила, а ние сме го приложили. В т. 8 липсва запетая след „попечител“ (бр. 66/2023, § 4, т. 1)."}
+      - {provision: chl-14, what: "ал. 1: липсва запетаята след „чл. 13, ал. 2, т. 1 и 2“, която ДВ бр. 66/2023, § 17 поставя."}

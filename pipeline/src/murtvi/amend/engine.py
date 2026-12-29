@@ -37,7 +37,7 @@ from murtvi.legal.paths import (
     path_slug,
 )
 from murtvi.model import DvIssue, Path, Segment, Zone
-from murtvi.parse.amending import EXCEPTED_NOTE, NAMED_ROW, AmendOp
+from murtvi.parse.amending import EXCEPTED_NOTE, NAMED_ROW, AmendOp, mask_quotes
 from murtvi.parse.dvpdf import denominate_leva, denominated_number
 from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
@@ -529,7 +529,30 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
             nodes[-1].text = add_line(nodes[-1].text, line).strip()
         else:
             nodes.append(PNode((), line))
-    return nodes
+    return _first_para(nodes)
+
+
+def _first_para(nodes: list[PNode]) -> list[PNode]:
+    """„Чл. 17. При определяне … / (2) За нарушения …“ (ДВ бр. 49/2025, ЗМСФТРОМУ): the new
+    article's text before its „(2)“ is ал. 1, printed without the number; as
+    :func:`murtvi.parse.structure.number_first_paras` in a base text."""
+    arts = {p.path for p in nodes if p.path and p.path[-1].t == "art"}
+    paras = {(p.path[-1].n, p.path[-1].s, p.path[:-1]) for p in nodes
+             if p.path and p.path[-1].t == "para"}  # fmt: skip
+    out: list[PNode] = []
+    for p in nodes:
+        for a in arts:
+            if (2, 0, a) not in paras or (1, 0, a) in paras or p.path[: len(a)] != a:
+                continue
+            first = (*a, Segment(t="para", n=1))
+            if p.path == a and p.text:
+                out.append(PNode(a, "", p.heading))
+                p = PNode(first, p.text)
+            elif len(p.path) > len(a) and p.path[len(a)].t != "para":
+                p = PNode((*first, *p.path[len(a) :]), p.text, p.heading)
+            break
+        out.append(p)
+    return out
 
 
 _TABLE_ANEW_RE = re.compile(r"\bтаблицата\s+се\s+изменя", re.I)
@@ -554,7 +577,12 @@ _EDITED_WORDS_RE = re.compile(
 #: "ал. 1 т. 1": a designator followed by a deeper one without the comma between.
 _COMMALESS_RE = re.compile(r"(\b(?:чл|ал|т)\.\s*\d+[а-я]?)\s+(?=(?:ал|т|б)\.\s*[\dа-я„])")
 
-_SENTENCE_ORD = {"първо": 1, "второ": 2, "трето": 3, "четвърто": 4, "пето": 5, "шесто": 6}
+_SENTENCE_ORD = {
+    "първо": 1, "второ": 2, "трето": 3, "четвърто": 4, "пето": 5, "шесто": 6,
+    # "В ал. 2 изречение седмо се изменя така:" (ДВ бр. 33/2024, § 3, ЗСПЗЗ чл. 37в): read as no
+    # sentence, it replaced the whole ал. 2 (curation, wave 1)
+    "седмо": 7, "осмо": 8, "девето": 9, "десето": 10,
+}  # fmt: skip
 #: Where a sentence ends: a full stop before a capital, not the stop of a place's
 #: abbreviation („… и гр. Банкя, за които …“, ЗУЗСО, приложение, т. 6, колона 6; „ж.к.
 #: Младост“, „бул. Цар Борис III“)
@@ -586,6 +614,13 @@ def _sentence_span(text: str, which: str) -> tuple[int, int] | None:
     k = len(spans) if which == "последно" else _SENTENCE_ORD[which]
     return spans[k - 1] if 0 < k <= len(spans) else None
 
+
+#: two sentences, or a run of them, written anew together
+_TWO_SENTENCES_RE = re.compile(
+    rf"изречения\s+(?P<a>{'|'.join(_SENTENCE_ORD)})\s*(?:и|–|-)\s*(?P<b>{'|'.join(_SENTENCE_ORD)})\s+"
+    r"се\s+изменят\s+така",
+    re.I,
+)
 
 _NUMBER_RE = re.compile(r"\d+[а-я]?(?:\s*(?:[–-]|и)\s*\d+[а-я]?)?")
 _DESIGNATOR = r"(?<![\w.])(?:чл\.|ал\.|т\.|§|алинея|алинеи|точка|точки|член|параграф)"
@@ -661,6 +696,8 @@ def _tidy(text: str) -> str:
     # невнесена вноска“ replaced with „500 до 1000 лв.“ (ДВ бр. 110/1999, § 18, т. 19, ЗЗО
     # чл. 104) reads "… от 500 до 1000 лв.", one dot
     t = re.sub(r"\b(лв|г|хил|млн|млрд|бр|т|ал|чл)\.\.(?!\.)", r"\1.", t)
+    # new words with a full stop of their own at the end of a sentence (ЗСПЗЗ чл. 15, ал. 3)
+    t = re.sub(r"(?<=[а-яa-z)“])\.\.(?!\.)", ".", t)
     return t.strip()
 
 
@@ -2034,9 +2071,66 @@ class ActState:
                 if not found:
                     raise
             return
+        if op.everywhere and op.kind == "insert-words" and op.anchor and op.anchor[:1].islower():
+            # "В чл. 19а навсякъде след думите „чуждестранният адвокат“ … се добавя" (ДВ бр.
+            # 53/2010, § 9, ЗА) also reaches ал. 2, which starts with them (curation, wave 1)
+            cap = op.anchor[:1].upper() + op.anchor[1:]
+            found = False
+            for v in (op, replace(op, anchor=cap)):
+                try:
+                    self._words_once(v, change, step)
+                    found = True
+                except StepError:
+                    if v is not op and not found:
+                        raise
+            return
         self._words_once(op, change, step)
 
+    def _headings_everywhere(self, op: AmendOp, change: Change, step: Step) -> bool:
+        """„Навсякъде думите „помощник-изпълнител“ … се заменят“ (ДВ бр. 64/2007, § 29, т. 2,
+        ЗЧСИ) in the headings too: чл. 38, 39 and глава втора, раздел IV kept the old words
+        (curation, wave 1). Annexes' titles have their own rule."""
+        old, new = op.old, op.new or ""
+        if not old or op.sentence or op.note or op.kind not in ("replace-words", "delete-words"):
+            return False
+        done = False
+        for n in self._scope(op, change):
+            h = n.heading
+            if not h or n.path[0].t == "annex":
+                continue
+            caps = _capitals(h)
+            was, now = (old.upper(), new.upper()) if caps else (old, new)
+            i, out = h.find(was), h
+            while i != -1:
+                more = _OFFICE_RE.search(old) and _MORE_OF_OFFICE_RE.match(out[i + len(was) :])
+                if (
+                    _cuts_word(out, i, was)
+                    or _cuts_number(out, i + len(was), was)
+                    or (now.startswith(was) and out.startswith(now, i))
+                    or more
+                ):
+                    i = out.find(was, i + len(was))
+                    continue
+                out = out[:i] + now + out[i + len(was) :]
+                i = out.find(was, i + len(now))
+            if out != h:
+                n.heading = _tidy(out)
+                self._touch(n, change, step)
+                done = True
+        return done
+
     def _words_once(self, op: AmendOp, change: Change, step: Step) -> None:
+        if not op.everywhere or op.heading:
+            self._words_in_texts(op, change, step)
+            return
+        in_headings = self._headings_everywhere(op, change, step)
+        try:
+            self._words_in_texts(op, change, step)
+        except StepError as e:
+            if not in_headings or not str(e).startswith("text not found"):
+                raise
+
+    def _words_in_texts(self, op: AmendOp, change: Change, step: Step) -> None:
         if op.everywhere and op.kind == "replace-words" and op.old and op.targets:
             self._first_only_meant_all(op, step)
         if any(x and re.search(r"\s,", x) for x in (op.old, op.new, op.anchor)):
@@ -2898,7 +2992,9 @@ class ActState:
                     continue
                 if slug in again:
                     del self.nodes[slug]
-                elif n.status == "live":
+                elif n.status == "live" or t[-1].t == "art":
+                    # (a repealed one too when the whole article is written anew: ЗКИР чл. 52,
+                    # ДВ бр. 49/2014, § 45, kept „ал. 6 (отм.)“ under two new алинеи)
                     # "Алинея 1 се изменя така: „(1) Пълно осиновяване се допуска, когато
                     # …“" (СК чл. 82, ДВ бр. 106/2023, § 6): the points the new text leaves
                     # out are gone with the old text. They were not repealed ("… се
@@ -3154,6 +3250,15 @@ class ActState:
             # Взаимодействие за защита, …“." (ДВ бр. 74/2024, § 6 on ППЗЗДН): the heading's
             # designator on a line of its own, then its title
             payload = ["„" + payload[1].strip()]
+        if (
+            len(payload) == 2
+            and payload[0].startswith("„")
+            and "“" not in payload[0]
+            and all(re.sub(r"[„“”.]", "", x).isupper() for x in payload)
+        ):
+            # "Заглавието на глава осма се изменя така: / „ИЗПЪЛНЕНИЕ ВЪРХУ ЦЕННА КНИГА, /
+            # ВЗЕМАНЕ И ДЯЛ …“" (ДВ бр. 42/1999, § 18, ЗОЗ): a title on two lines
+            payload = [f"{payload[0].strip()} {payload[1].strip()}"]
         if len(op.targets) != 1 or len(payload) != 1:
             raise StepError("heading replacement needs one unit and one line of new text")
         n = self.live(op.targets[0])
@@ -3200,6 +3305,14 @@ class ActState:
         span = _sentence_span(n.text, op.sentence)
         if span is None:
             raise StepError(f"sentence '{op.sentence}' not found in {n.slug}")
+        two = _TWO_SENTENCES_RE.search(mask_quotes(op.raw))
+        if two is not None and two["a"].lower() == op.sentence:
+            # "изречения първо и второ се изменят така: „…“" (ДВ бр. 52/2025, § 29, т. 7, ЗЧРБ
+            # чл. 33п, ал. 15): both go; the second stayed under the new text (curation, wave 1)
+            last = _sentence_span(n.text, two["b"].lower())
+            if last is None:
+                raise StepError(f"sentence '{two['b']}' not found in {n.slug}")
+            span = (span[0], last[1])
         if len(payload) > 1:
             self._replace_last_sentence_with_points(n, span, payload, change, step)
             return
@@ -4166,6 +4279,17 @@ class ActState:
             if gone and len(gone) < len(op.targets):
                 step.missed.extend(gone)
                 op = replace(op, targets=[t for t in op.targets if t not in gone])
+        if len(op.targets) > 2 and re.search(r"\d[а-я]?\s*[–-]\s*\d", mask_quotes(op.raw)):
+            # "Членове 104 – 121 се отменят." (ДВ бр. 23/2021, § 8, т. 4, ЗЗП), where чл. 120
+            # went in 2011: a unit already repealed inside a range is no reason to keep the
+            # rest (curation, wave 1). An end already repealed still stops the step.
+            inner = [t for t in op.targets[1:-1]
+                     if (x := self.get(t)) is not None and x.status != "live"]  # fmt: skip
+            if inner:
+                step.warnings.append(
+                    ", ".join(path_slug(t) for t in inner) + " already repealed within the range"
+                )
+                op = replace(op, targets=[t for t in op.targets if t not in inner])
         for t in op.targets:
             n = self.get(t)
             if n is None:

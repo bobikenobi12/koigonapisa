@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zzld
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+sample:
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-12, chl-14, chl-17b, chl-14a, chl-8, chl-7, chl-37b, pzr/par-2, pzr/par-4, pzr/par-5, chl-85]
+    wrong:
+      - {provision: chl-8, what: "ал. 4, т. 2: буква „б“ е залепена в буква „а“ като „6)“ (грешка от разпознаването на ДВ бр. 1/2002)."}
+      - {provision: pzr/par-4, what: "т. 2: „В 1 г. 2 се изменя така:“ вместо „В § 1 т. 2 се изменя така:“ и новият текст в кавички липсва (ДВ бр. 1/2002)."}

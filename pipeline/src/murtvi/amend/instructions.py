@@ -368,6 +368,27 @@ def _sublist_parent(stack: list[Instruction], n: int, s: int) -> Instruction | N
     return None
 
 
+_HEADING_AFTER_RE = re.compile(
+    r"^(?P<head>[^„“]*\bсе\s+(?:изменя|създава)\b[^„“]*:)\s+(?P<title>„[А-Я][^„“]{3,200})$"
+)
+
+
+def _heading_after_colon(lines: list[str]) -> list[str]:
+    """„§ 39. Член 80 се изменя така: „Обжалване и влизане в сила на решението“ and below it
+    „Чл. 80. (1) …“ (ДВ бр. 18/2003, ЗННД): the new article's heading on the instruction's
+    line. The heading was taken for the whole new text and the three алинеи were lost
+    (curation, wave 1)."""
+    out: list[str] = []
+    for i, line in enumerate(lines):
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        m = _HEADING_AFTER_RE.match(line)
+        if m is not None and re.match(r"^Чл\.\s*\d+[а-я]?\.", nxt):
+            out += [m["head"], m["title"]]
+        else:
+            out.append(line)
+    return out
+
+
 def split_instructions(lines: list[str]) -> list[Instruction]:
     """Top-level § instructions of every act in a material, in document order.
 
@@ -400,6 +421,7 @@ def split_instructions(lines: list[str]) -> list[Instruction]:
         _LATIN_SUFFIX_RE.sub(lambda m: m[1] + m[2].translate(_LATIN_TO_CYR) + m[3], x)
         for x in lines
     ]
+    lines = _heading_after_colon(lines)
     tops: list[Instruction] = []
     stack: list[Instruction] = []  # sec, item, letter, subletter
     zone: Zone | None = None

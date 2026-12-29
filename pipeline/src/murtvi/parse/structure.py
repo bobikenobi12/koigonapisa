@@ -744,6 +744,21 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             if not title and i + 1 < n and not _is_unit_start(lines[i + 1]):
                 title = lines[i + 1]
                 i += 1
+            if (
+                len(title) > 3
+                and title.isupper()
+                and i + 1 < n
+                and lines[i + 1].isupper()
+                and 3 < len(lines[i + 1]) < 160
+                # not „А) СКЛЮЧВАНЕ НА ДОГОВОРИТЕ“, the heading of the articles below (ЗЗД)
+                and not re.match(r"^[А-Я]\)", lines[i + 1])
+                and not _is_unit_start(lines[i + 1])
+            ):
+                # "ГЛАВА ЕДИНАДЕСЕТА / ОСПОРВАНЕ НА ВПИСВАНЕ. / ПОПРАВКА И ЗАЛИЧАВАНЕ НА
+                # ИЗВЪРШЕНО ВПИСВАНЕ" (ДВ бр. 34/2000, ЗКИР): a title on two lines (curation,
+                # wave 1); the second was lost
+                title = f"{title} {lines[i + 1]}"
+                i += 1
             b.heading(seg, title, i)
             mode = "body"
             last_line_open = False
@@ -815,7 +830,31 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             if units and units[0].slug not in taken:
                 act.units.extend(units)
                 taken.update(u.slug for u in units)
+    for a in acts:
+        number_first_paras(a)
     return acts
+
+
+def number_first_paras(act: ParsedAct) -> None:
+    """„Чл. 7. Имотите … не могат да се придобиват по давност. / (2) …“ (ДВ бр. 44/1996,
+    ЗОбС; also ЗПФ (1996) чл. 18): an article's text before its „(2)“ is its ал. 1, printed
+    without the number. Later laws amend it as ал. 1, and three such changes of ЗОбС чл. 7
+    were lost (curation, wave 1)."""
+    tops = {u.slug: u for u in act.units if len(u.path) == 1 and u.path[0].t == "art"}
+    for slug, top in tops.items():
+        under = [u for u in act.units if len(u.path) > 1 and u.path[:1] == top.path]
+        paras = [u.path[1] for u in under if len(u.path) == 2 and u.path[1].t == "para"]
+        if not top.text_lines or not paras or (paras[0].n, paras[0].s) != (2, 0):
+            continue
+        seg = Segment(t="para", n=1)
+        first = ParsedUnit(path=(*top.path, seg), text_lines=top.text_lines, parent=slug,
+                           line=top.line)  # fmt: skip
+        top.text_lines = []
+        for u in under:
+            if u.path[1].t != "para":
+                u.path = (*first.path, *u.path[1:])
+                u.parent = path_slug(u.path[:-1])
+        act.units.insert(act.units.index(top) + 1, first)
 
 
 def _heads_article(line: str, after: list[str]) -> bool:
