@@ -2645,7 +2645,22 @@ it: the КРБ after Решение № 13/2024 (ДВ бр. 66/2024), or words w
 - ЗСВ чл. 360з, ал. 5 and ал. 10: 01.07.2025 is right. ДВ бр. 67/2024, § 2 replaced „1 юли 2024 г.“
   in § 25 of ДВ бр. 11/2023 with „1 юли 2025 г.“. The review notes that doubted the day are corrected.
 
-@@PUBLISHED@@
+**Published:** `export-2026-12-28-52526399589` (batch 52526399589, `as_of` 28.12.2026), against main
+(`export-2026-12-28-52294774896`, compare 52568854305):
+
+| | main | this export |
+|---|---:|---:|
+| Curated: acts · „Вероятно“ · „За проверка“ | 49 · 178 · 115 | 49 · 178 · 115 |
+| Automatic: acts · „Вероятно“ · „За проверка“ | 346 · 492 · 261 | 347 · 493 · 263 |
+| Laws held back | 3 | 2 |
+| Findings new · healed · changed | | 3 · 0 · 0 |
+| Findings whose day moved | | 5 |
+| Findings with `beforeHistory` | not marked | 109 (35 „Вероятно“, 74 „За проверка“) |
+| Median time broken, curated „Вероятно“ | 7,9 years (178) | 8,7 years (the 168 whose day is known) |
+| … over 10 years | 80 | 80 |
+
+The 3 new findings are the ЗДЛ's, read against ДВ, all hold: ПЗР § 6 → чл. 4 (repealed) is „Вероятно“;
+чл. 6, ал. 1 and ал. 2 → the repealed ЗЗППТ (ДВ бр. 99/2005) stay „За проверка“.
 
 ## as_of move (runbook)
 
