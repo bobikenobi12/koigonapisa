@@ -395,10 +395,10 @@ def test_the_lead_in_of_each_paragraph_of_a_list() -> None:
         "„чл. 92, ал. 3“.",
         _Ctx(),
     )
-    assert [path_slug(t) for o in ops for t in o.targets] == ["chl-93/al-1/t-1", "chl-93/al-2/t-1"]
+    assert [format_path(t) for o in ops for t in o.targets] == ["чл. 93, ал. 1, т. 1", "чл. 93, ал. 2, т. 1"]
     assert all("lead text" in (o.note or "") for o in ops)
     ops, _ = classify_text(
         "В чл. 10, ал. 1 – 3 в текста преди т. 1 думите „а“ се заменят с „б“.", _Ctx()
     )
-    assert [path_slug(t) for o in ops for t in o.targets] == [
-        "chl-10/al-1/t-1", "chl-10/al-2/t-1", "chl-10/al-3/t-1"]  # fmt: skip
+    assert [format_path(t) for o in ops for t in o.targets] == [
+        "чл. 10, ал. 1, т. 1", "чл. 10, ал. 2, т. 1", "чл. 10, ал. 3, т. 1"]  # fmt: skip
