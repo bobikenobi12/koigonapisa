@@ -52,7 +52,11 @@ def judged(
 
 
 def rejudge(
-    registry: Registry, out: Path, lines: list[dict[str, Any]], *, curated: bool = False,
+    registry: Registry,
+    out: Path,
+    lines: list[dict[str, Any]],
+    *,
+    curated: bool = False,
     second: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     p = automatic(registry)
@@ -164,8 +168,12 @@ def test_two_reads_that_agree_are_told_from_one(
      ("false", "holds", True), ("holds", "holds", True)],
 )  # fmt: skip
 def test_a_third_read_settles_a_disagreement(
-    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]],
-    first: str, third: str | None, visible: bool,
+    registry: Registry,
+    tmp_path: Path,
+    judged: tuple[Path, dict[str, tuple[str, str]]],
+    first: str,
+    third: str | None,
+    visible: bool,
 ) -> None:
     """Without a third read the first stands: one reader alone never hides a finding, nor
     brings a rejected one back."""
@@ -308,7 +316,10 @@ def test_the_reread_pool_is_blind(
     rejudge(registry, out, [verdict(fid, fp, "false")])
     ds = _script("dossiers")
     items = ds.pool(out, "reread", tmp_path / "none", {})
-    assert fid in {f["id"] for f, _ in items} and len(items) == len(ds.pool(out, "all", tmp_path, {})) + 1
+    assert (
+        fid in {f["id"] for f, _ in items}
+        and len(items) == len(ds.pool(out, "all", tmp_path, {})) + 1
+    )
     f = next(f for f, _ in items if f["id"] == fid)
     md = "\n".join(ds.dossier(f, out, {}, {}, None, fp, blind=True))
     assert "tier:" not in md and "explanation" not in md and "review" not in md
