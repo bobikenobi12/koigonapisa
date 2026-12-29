@@ -7,6 +7,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DemoBanner } from "@/components/demo-banner";
+import { KeepPrefs } from "@/components/keep-prefs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/toast";
@@ -50,6 +51,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col antialiased">
+        <KeepPrefs />
         <NextIntlClientProvider messages={messages}>
           {index.demo ? <DemoBanner /> : null}
           <SiteHeader />

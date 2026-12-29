@@ -31,7 +31,13 @@ export const currentTheme = (): Theme => (document.documentElement.dataset.theme
 
 function show(theme: Theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PAPER[theme]);
+  let bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!bar) {
+    bar = document.createElement("meta");
+    bar.name = "theme-color";
+    document.head.append(bar);
+  }
+  bar.content = PAPER[theme];
 }
 
 export function setTheme(theme: Theme) {
@@ -39,13 +45,18 @@ export function setTheme(theme: Theme) {
   store(THEME_KEY, theme);
 }
 
-/** For a page that React draws anew with its <html> (app/global-error.tsx): there PREFS_SCRIPT does not run. */
-export function restoreTheme() {
+/** What PREFS_SCRIPT does, for a page React draws anew with its <html>: there the script does not run (components/keep-prefs.tsx). */
+export function restorePrefs() {
+  let theme: string | null = null;
+  let words: string | null = null;
   try {
-    show(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+    theme = localStorage.getItem(THEME_KEY);
+    words = localStorage.getItem(WORDS_KEY);
   } catch {
-    // storage is blocked: light
+    return; // storage is blocked: what the page has now holds
   }
+  show(theme === "dark" ? "dark" : "light");
+  if (words === "full") document.documentElement.dataset.words = "full";
 }
 
 export const fullWords = (): boolean => document.documentElement.dataset.words === "full";

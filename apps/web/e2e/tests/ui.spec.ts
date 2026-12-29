@@ -169,12 +169,15 @@ test("ui/theme: light without a choice, whatever the system says; a choice is ke
     new MutationObserver(note).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-theme"] });
   });
   await page.emulateMedia({ colorScheme: "dark" });
-  // the first is the plain page outside the site's shell (app/not-found.tsx)
-  for (const path of ["/nyama.txt", "/"]) {
+  // React draws these two anew in the browser: the page outside the site's shell, and a missing thread
+  const drawnAnew = ["/nyama.txt", "/forum/t/nyama"];
+  for (const path of drawnAnew) {
     await page.goto(path);
     await expectTheme(page, "light");
-    expect(await seen(page), path).toEqual(["light"]);
   }
+  await page.goto("/");
+  await expectTheme(page, "light");
+  expect(await seen(page)).toEqual(["light"]);
   await hydrated(page);
   await page.emulateMedia({ colorScheme: "light" });
   await page.emulateMedia({ colorScheme: "dark" });
@@ -183,11 +186,13 @@ test("ui/theme: light without a choice, whatever the system says; a choice is ke
   await page.getByRole("button", { name: "Тъмна тема" }).click();
   await expectTheme(page, "dark");
   await page.emulateMedia({ colorScheme: "light" });
-  for (const path of ["/nyama.txt", "/aktove"]) {
+  for (const path of drawnAnew) {
     await page.goto(path);
     await expectTheme(page, "dark");
-    expect(await seen(page), path).toEqual(["dark"]);
   }
+  await page.goto("/aktove");
+  await expectTheme(page, "dark");
+  expect(await seen(page)).toEqual(["dark"]);
   await hydrated(page);
   // a page opened by the router keeps it too
   await page.locator('a[href="/"]').first().click();

@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { KeepPrefs } from "@/components/keep-prefs";
 import { SiteMark } from "@/components/site-mark";
 import { PLAIN_PAGE_CSS } from "@/lib/ui/plain-page";
 import { PREFS_SCRIPT } from "@/lib/ui/prefs";
@@ -18,6 +19,7 @@ export default function GlobalNotFound() {
         <style dangerouslySetInnerHTML={{ __html: PLAIN_PAGE_CSS }} />
       </head>
       <body>
+        <KeepPrefs />
         <main>
           <Link className="b" href="/"><SiteMark className="" /><span>Кой го написа?</span></Link>
           <h1>Няма такава страница</h1>
