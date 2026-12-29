@@ -238,9 +238,9 @@ export function AccountMenu() {
                     {view.devices.map((d) => {
                       const name = `${t(`client.${d.client}`)}${d.label ? `, ${d.label}` : ""}`;
                       return (
-                        <li key={d.id} data-testid="device" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                          <span>{name} <span className="text-small text-ink-3">{t("deviceUsed", { date: bgDate(d.last) })}</span></span>
-                          <Button size="sm" variant="quiet" icon="bin" className="max-sm:-ml-2.5" aria-label={`${t("deviceEnd")}: ${name}`} stateLabel={t("waiting")} {...button(d.id)} onClick={() => void act({ op: "drop-device", id: d.id }, d.id)}>{t("deviceEnd")}</Button>
+                        <li key={d.id} data-testid="device" className="flex items-center justify-between gap-x-4">
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{name} <span className="text-small text-ink-3">{t("deviceUsed", { date: bgDate(d.last) })}</span></span>
+                          <Button size="sm" variant="quiet" icon="bin" className="shrink-0" aria-label={`${t("deviceEnd")}: ${name}`} stateLabel={t("waiting")} {...button(d.id)} onClick={() => void act({ op: "drop-device", id: d.id }, d.id)}>{t("deviceEnd")}</Button>
                         </li>
                       );
                     })}
