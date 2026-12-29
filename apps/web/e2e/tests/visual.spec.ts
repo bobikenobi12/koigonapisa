@@ -13,7 +13,7 @@ import { SURFACES } from "../surfaces.ts";
 /**
  * The site as it was accepted (docs/TESTING.md „The freeze“) against e2e/baseline: every page of routes.ts,
  * light and dark, desktop and phone; every state of surfaces.ts on a light desktop and a dark phone, for all
- * four were 71 MB of pictures. The data and the clock are the pictures' own (scripts/pictures-data.sh, scripts/clock.ts), so only a change of the site moves one.
+ * four were 71 MB of pictures; a page only a signed-in reader has (`all`) in all four. The data and the clock are the pictures' own (scripts/pictures-data.sh, scripts/clock.ts), so only a change of the site moves one.
  */
 const RECORD = process.env.E2E_BASELINE === "record";
 /** Names of what was photographed: a recording deletes the pictures of what is no longer there. */
