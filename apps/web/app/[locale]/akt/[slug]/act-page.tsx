@@ -26,7 +26,7 @@ import { TimelineScrubber, type TimeStop } from "@/components/ui/timeline-scrubb
 import { contentsHtml, contentsOf } from "@/lib/act-contents";
 import { DELIBERATE_RULE, actHeadline } from "@/lib/buckets";
 import { getAct, getConsolidation, getIndex, knownFrom } from "@/lib/data";
-import { formatDate, formatDv, localePath } from "@/lib/format";
+import { formatDate, formatDv } from "@/lib/format";
 import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
 import { issueKey, issueStats, type IssueStat } from "@/lib/legal/changes";
 import { dayGap, firstDay, type DayGap } from "@/lib/legal/day-scope";
@@ -57,7 +57,6 @@ export async function actMetadata(locale: string, slug: string): Promise<Metadat
     description: t("act", { short: s.short, defects: s.health.findings.proven + s.health.findings.probable, signals: head.signals, references: s.health.references }),
     path: `/akt/${slug}`,
     type: "article",
-    alternates: { "text/markdown": localePath(lang, `/akt/${slug}.md`), "application/json": `/api/v1/acts/${slug}.json` },
     // the day route (den/[day]) has no card file of its own
     image: cardImage(`/akt/${slug}`),
     imageAlt: `${SITE_NAME} · ${s.short}`,
@@ -221,8 +220,6 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
             </Disclosure>
           ) : null}
           <p className="flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-4 text-small">
-            <TextLink href={`/api/v1/acts/${slug}.json`} rel="nofollow">{t("json")}</TextLink>
-            <TextLink href={localePath(lang, `/akt/${slug}.md`)}>Markdown</TextLink>
             <TextLink href={`/akt/${slug}/opengraph-image`}>{t("card")}</TextLink>
             <TextLink href="/za-yuristi">{t("lawyers")}</TextLink>
           </p>

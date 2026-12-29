@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { SITE_URL } from "./format";
+import { hasPass } from "./page-pass";
 
 /**
- * Rate limits of the API and /mcp (#58), which need no key: each client (by IP) gets a budget per
- * minute per endpoint, and a budget per day for the files that hold a whole act or the whole graph.
+ * Rate limits of the API and /mcp (#58), and who may use what (docs/ACCESS.md). Without a credential each
+ * client (by IP) gets a budget per minute per endpoint, and a budget per day for the files that hold a whole act or the whole graph.
  * Sliding window over the current and previous minute (or day), kept in memory per server instance:
  * a deploy or a second replica starts from zero, so this slows copying down and does not prevent it.
  * Responses carry the IETF `RateLimit-*` headers; a refusal is 429 with `Retry-After`.
- * A key (lib/api-keys.ts, docs/USING.md) lifts the budgets.
+ * A credential (lib/credential.ts) has the budget of its account instead.
  *
  * RATE_LIMIT_<NAME>=<per minute>[/<per day>] on the server replaces a budget, e.g.
  * RATE_LIMIT_ACT_FILE=20/500; without the second number there is no budget per day. A value that
@@ -23,20 +24,39 @@ export interface Limit {
   perMinute: number;
   /** Requests allowed per day per client; none: only the minute counts. */
   perDay?: number;
+  /** Only for a request with a credential (lib/credential.ts). */
+  keyOnly?: true;
+  /** Without a credential only for the site's own page (lib/page-pass.ts). */
+  ownPage?: true;
+  /** The route looks at the credential itself, if at all: here only the address counts. */
+  byAddress?: true;
 }
 
 /** Budgets per endpoint; documented in the OpenAPI description and on /danni#limiti. */
 export const LIMITS = {
-  check: { name: "check", perMinute: 60 },
-  checkDecree: { name: "check-decree", perMinute: 20 },
+  // free on /proveri: above what a person checks by hand, below what a program that checks documents needs
+  check: { name: "check", perMinute: 40, perDay: 400, ownPage: true },
+  checkDecree: { name: "check-decree", perMinute: 10, perDay: 50, ownPage: true },
+  pagePass: { name: "page-pass", perMinute: 30 },
+  // an application that links itself to an account (lib/devices.ts); an office may share an address
+  deviceStart: { name: "device-start", perMinute: 20, perDay: 300, byAddress: true },
+  deviceToken: { name: "device-token", perMinute: 240, byAddress: true },
+  deviceEnd: { name: "device-end", perMinute: 20, byAddress: true },
+  me: { name: "me", perMinute: 120, keyOnly: true },
   search: { name: "search", perMinute: 120 },
   list: { name: "list", perMinute: 120 },
-  mcp: { name: "mcp", perMinute: 60 },
+  mcp: { name: "mcp", perMinute: 60, keyOnly: true },
   finding: { name: "finding", perMinute: 60 },
   // whole files, prebuilt: counted in proxy.ts (lib/file-budget.ts)
   index: { name: "index", perMinute: 10, perDay: 200 },
   actFile: { name: "act-file", perMinute: 10, perDay: 200 },
   graph: { name: "graph", perMinute: 2, perDay: 10 },
+  // the acts' own pages (lib/page-budget.ts): far above what a person opens, also from an office behind
+  // one address; the 320 000 pages of provisions and changes take one address months
+  actPage: { name: "act-page", perMinute: 60, perDay: 500 },
+  // the whole text of an act on one page: there are some four hundred, and nobody reads forty a day
+  wholeAct: { name: "whole-act", perMinute: 6, perDay: 40 },
+  provisionPage: { name: "provision-page", perMinute: 120, perDay: 2000 },
   // the site's own panel beside a text (app/api/inspect): one per citation pressed
   inspect: { name: "inspect", perMinute: 120 },
   // the card form (app/api/donate/intent): a person needs a few tries at most
@@ -46,14 +66,14 @@ export const LIMITS = {
   donateCancelConfirm: { name: "donate-cancel-confirm", perMinute: 10 },
 } as const satisfies Record<string, Limit>;
 
-/** A key's budget per minute for each endpoint (a key may carry its own); no budget per day. */
+/** The budget per minute of a key without an account (it may carry its own); an account's is its plan's (lib/plans.ts). */
 const KEYED: Limit = { name: "key", perMinute: 600 };
 
 /** The budget in force: the server's own setting, else the one above. */
 export function inForce(limit: Limit, env: Record<string, string | undefined> = process.env): Limit {
   const m = /^(\d{1,6})(?:\/(\d{1,7}))?$/.exec(env[`RATE_LIMIT_${limit.name.toUpperCase().replaceAll("-", "_")}`] ?? "");
   const [perMinute, perDay] = [Number(m?.[1] ?? 0), Number(m?.[2] ?? 0)];
-  return perMinute > 0 ? { name: limit.name, perMinute, ...(perDay > 0 ? { perDay } : {}) } : limit;
+  return perMinute > 0 ? { name: limit.name, perMinute, ...(perDay > 0 ? { perDay } : {}), ...(limit.keyOnly ? { keyOnly: true } : {}), ...(limit.ownPage ? { ownPage: true } : {}), ...(limit.byAddress ? { byAddress: true } : {}) } : limit;
 }
 
 /** The limits, and how to ask for a key. */
@@ -121,7 +141,9 @@ export interface Limiters {
   day: RateLimiter;
 }
 export const limiters = (now?: () => number): Limiters => ({ minute: new RateLimiter(now), day: new RateLimiter(now, DAY) });
-const shared = limiters();
+// one for the process: the proxy and the routes are separate bundles, and an account has one budget over all of them
+const everywhere = globalThis as unknown as { knLimiters?: Limiters };
+const shared = (everywhere.knLimiters ??= limiters());
 
 /**
  * The client's address as the Azure ingress saw it: the ingress (Envoy) appends the address
@@ -147,44 +169,60 @@ export function clientKey(req: Request): string {
   return ingressClient(req.headers.get("x-forwarded-for"), req.headers.get("x-real-ip"));
 }
 
-/** The key a request carries, if it has the look of one of ours; any other token is not for us and is ignored. */
+/** The key or token a request carries. Whatever is sent is checked: one that is not ours is refused, never ignored. */
 export function keyToken(headers: Headers): string | undefined {
-  const t = headers.get("x-api-key")?.trim() || /^Bearer\s+(\S+)$/i.exec(headers.get("authorization")?.trim() ?? "")?.[1];
-  return t?.startsWith("kn_") ? t : undefined;
+  return headers.get("x-api-key")?.trim() || /^Bearer\s+(\S.*)$/i.exec(headers.get("authorization")?.trim() ?? "")?.[1];
 }
 
-const refuse = (status: number, error: string, headers: Record<string, string>) =>
-  Response.json({ error }, { status, headers: { ...headers, "Cache-Control": "no-store" } });
+const refuse = (status: number, body: { error: string; message?: string }, headers: Record<string, string>) =>
+  Response.json(body, { status, headers: { ...headers, "Cache-Control": "no-store" } });
 
-/** Count one request against its budget: the headers of the answer and, when it is refused, the answer. */
-export async function spend(limit: Limit, req: Request, by: Limiters = shared): Promise<{ headers: Record<string, string>; refusal?: Response }> {
-  const token = keyToken(req.headers);
+/** The answer to a missing or wrong credential (docs/ACCESS.md „Answers“): `error` is for programs, `message` for people. */
+export function deny(error: "invalid_token" | "no_access" | "unavailable", sent = true): Response {
+  if (error === "unavailable") return refuse(503, { error, message: "Credentials cannot be checked at the moment. Try again in a minute." }, { "Retry-After": "60" });
+  if (error === "no_access") return refuse(403, { error, message: `This account has no access: ${SITE_URL}/dostup` }, {});
+  return refuse(
+    401,
+    { error, message: sent ? "This API key or token is not valid: unknown, expired or revoked. Write to inquiry@koigonapisa.bg." : "This address needs an API key or a token: ask inquiry@koigonapisa.bg." },
+    { "WWW-Authenticate": sent ? 'Bearer error="invalid_token"' : "Bearer" },
+  );
+}
+
+/**
+ * Count one request against its budget: the headers of the answer and, when it is refused, the answer.
+ * With a credential the budget is its account's, one over every endpoint. `open`: whoever asks may, within
+ * the budget of the address (a page of the site drawn on the server).
+ */
+export async function spend(limit: Limit, req: Request, by: Limiters = shared, open = false): Promise<{ headers: Record<string, string>; refusal?: Response }> {
+  const token = limit.byAddress ? undefined : keyToken(req.headers);
   let budget = inForce(limit);
-  let who = clientKey(req);
+  let key = `${limit.name}:${clientKey(req)}`;
+  let dayLeft = true;
   if (token) {
-    // only a request with a key loads the store
-    const { findKey } = await import("./api-keys");
-    const found = await findKey(token);
-    if (found === "unknown") {
-      return { headers: {}, refusal: refuse(401, "This API key is not valid: unknown, expired or revoked. Without a key the ordinary limits apply. Write to inquiry@koigonapisa.bg.", { "WWW-Authenticate": 'Bearer error="invalid_token"' }) };
-    }
-    // "unavailable" (the store does not answer): the ordinary budget, never an error
-    if (found !== "unavailable") {
-      who = `key:${found.id}`;
-      budget = { name: limit.name, perMinute: Math.max(budget.perMinute, found.perMinute ?? inForce(KEYED).perMinute) };
-    }
+    // only a request with a credential loads the store
+    const { checkCredential } = await import("./credential");
+    const caller = await checkCredential(token);
+    if ("error" in caller) return { headers: {}, refusal: deny(caller.error) };
+    budget = { name: "account", ...(caller.limits ?? { perMinute: inForce(KEYED).perMinute }) };
+    key = caller.who;
+    const { usage } = await import("./usage");
+    // the day of an account is counted across servers, that of an address in this one's memory
+    dayLeft = await usage.take([caller.who, ...(caller.key && caller.account ? [`key:${caller.key}`] : [])], budget.perDay);
+  } else if (!open && (limit.keyOnly || (limit.ownPage && !hasPass(req.headers)))) {
+    return { headers: {}, refusal: deny("invalid_token", false) };
   }
-  const key = `${limit.name}:${who}`;
   const minute = by.minute.take(key, budget.perMinute);
   const headers = { "RateLimit-Limit": String(budget.perMinute), "RateLimit-Remaining": String(minute.remaining), "RateLimit-Reset": String(minute.reset) };
-  const day = minute.ok && budget.perDay ? by.day.take(key, budget.perDay) : undefined;
+  const day = minute.ok && budget.perDay && !token ? by.day.take(key, budget.perDay) : dayLeft ? undefined : { ok: false, reset: Math.ceil((DAY - (Date.now() % DAY)) / 1000) };
   if (minute.ok && day?.ok !== false) return { headers };
   const wait = day ? day.reset : minute.reset;
   return {
     headers,
     refusal: refuse(
       429,
-      `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. The data is CC0: for bulk use, download the dataset instead, or ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
+      {
+        error: `Rate limit: at most ${day ? `${budget.perDay} requests a day` : `${budget.perMinute} requests a minute`} to ${limit.name}. Try again in ${wait} s. For more, ask for a key: inquiry@koigonapisa.bg. Limits: ${LIMITS_URL}`,
+      },
       { ...headers, "RateLimit-Remaining": "0", "RateLimit-Reset": String(wait), "Retry-After": String(wait) },
     ),
   };

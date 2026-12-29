@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { withKey } from "../env.ts";
 import { expect, hydrated, test } from "../fixtures.ts";
 
 /** The act's page (app/[locale]/akt/[slug]): its text by parts, its days, and what each ДВ issue changed. */
@@ -51,7 +52,7 @@ test("act/text-from: an act whose history starts late says from which day, befor
   await expect(page.locator("main")).toContainText(`Имаме текста от ${day}`);
   await page.goto(`/aktove?vid=kurirani,avtomatichni&izvor=seed`);
   await expect(page.locator("main")).toContainText(`текст от ${day}`);
-  const before = (await (await request.get(`/api/v1/check?q=${encodeURIComponent(`чл. 1 от ${act.short}`)}&date=1900-01-01`)).json()) as { result: { type: string; knownFrom?: string }; note?: { bg: string } };
+  const before = (await (await request.get(`/api/v1/check?q=${encodeURIComponent(`чл. 1 от ${act.short}`)}&date=1900-01-01`, { headers: withKey() })).json()) as { result: { type: string; knownFrom?: string }; note?: { bg: string } };
   expect(before.result).toMatchObject({ type: "before-seed", knownFrom: act.knownFrom });
   expect(before.note?.bg).toContain(day);
 });

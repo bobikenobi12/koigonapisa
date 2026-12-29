@@ -30,7 +30,10 @@ export type Purpose =
   | "account-v1"
   | "webauthn"
   /** The link that stops a monthly donation (donate-cancel.ts). */
-  | "donate-cancel";
+  | "donate-cancel"
+  /** An application asking to be linked to an account (devices.ts), and the pass of the /proveri page (page-pass.ts). */
+  | "device-code"
+  | "page";
 
 /** A key for `label`, derived from `secret`. */
 export const sealKey = (secret: string, label: string) => createHash("sha256").update(`${label}\u0000${secret}`).digest();

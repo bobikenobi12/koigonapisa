@@ -3,7 +3,7 @@
 
 /**
  * Pages whose output changes only with a deploy: unit pages (`/akt/{slug}/{unit…}`, `/en/…`),
- * act pages and Markdown twins (`….md`). The server keeps act and unit pages in Next's page cache
+ * act pages. The server keeps act and unit pages in Next's page cache
  * (docs/RENDERING.md „The page cache“); a CDN, when there is one, caches them for a day;
  * a deploy purges the CDN anyway. Act-level subpages (izmenenia) are excluded. The list
  * pages (/aktove, /problemi, /komisii, /pokritie) are cached per query string too.
@@ -26,5 +26,5 @@ const LISTS = new Set(["/aktove", "/problemi", "/komisii", "/pokritie"]);
 const ACT = /^(\/en)?\/akt\/[^/.]+$/;
 
 export function cdnCacheable(pathname: string): boolean {
-  return UNIT.test(pathname) || ACT.test(pathname) || pathname.endsWith(".md") || LISTS.has(pathname);
+  return (UNIT.test(pathname) && !pathname.endsWith(".md")) || ACT.test(pathname) || LISTS.has(pathname);
 }

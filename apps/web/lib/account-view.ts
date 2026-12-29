@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Account, AccountSession } from "./accounts";
+import type { Client } from "./devices";
 
 /**
  * The profile dialog in the top bar (components/account/account-menu.tsx) and the JSON it reads
@@ -28,10 +29,14 @@ export type AccountView =
       passkeys: { id: string; created: string }[];
       /** The forum name field is shown only when the forum is on. */
       forum: boolean;
+      /** The account may use the paid features (lib/entitlement.ts). */
+      access?: true;
+      /** The applications linked to it. */
+      devices?: { id: string; client: Client; label?: string; last: string }[];
     };
 
 /** What the dialog may show of a session and its record: never a public key, a holder or a generation. */
-export function accountView(session: AccountSession | undefined, account: Account | undefined, opts: { configured: boolean; forum: boolean }): AccountView {
+export function accountView(session: AccountSession | undefined, account: Account | undefined, opts: { configured: boolean; forum: boolean; devices?: { id: string; client: Client; label?: string; last: string }[] }): AccountView {
   if (!session) return { signedIn: false, configured: opts.configured, ...(opts.forum ? { forum: true as const } : {}) };
   return {
     signedIn: true,
@@ -41,6 +46,8 @@ export function accountView(session: AccountSession | undefined, account: Accoun
     ...(account?.name ? { name: account.name } : {}),
     passkeys: (account?.passkeys ?? []).map((p) => ({ id: p.id, created: p.created })),
     forum: opts.forum && Boolean(session.a),
+    ...(account?.access?.on ? { access: true as const } : {}),
+    ...(opts.devices?.length ? { devices: opts.devices } : {}),
   };
 }
 

@@ -22,10 +22,10 @@ describe("share-image paths pass the locale proxy as they are", () => {
 });
 
 describe("cdnCacheable", () => {
-  it("covers act and unit pages and markdown twins, not act subpages", () => {
+  it("covers act and unit pages, not Markdown twins and act subpages", () => {
     expect(cdnCacheable("/akt/zdvp/chl-189z")).toBe(true);
     expect(cdnCacheable("/en/akt/gpk/chl-47/al-7")).toBe(true);
-    expect(cdnCacheable("/akt/zpp.md")).toBe(true);
+    for (const p of ["/akt/zpp.md", "/akt/zpp/chl-5.md"]) expect(cdnCacheable(p), p).toBe(false); // lib/bulk-access.ts
     expect(cdnCacheable("/akt/gpk/izmenenia/12225")).toBe(false);
     expect(cdnCacheable("/akt/gpk")).toBe(true);
     expect(cdnCacheable("/problemi")).toBe(true);

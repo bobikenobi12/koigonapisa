@@ -51,8 +51,10 @@ jobs:
           cache-dependency-path: apps/film/pnpm-lock.yaml
       - name: Install (standalone, outside the workspace)
         run: pnpm install --ignore-workspace --frozen-lockfile
-      - name: The certified export (a release asset named by data/export.json)
+      - name: The certified export (the release named by data/export.json)
         working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/export-store.py fetch
       - name: Facts from data/export, and captions
         run: |

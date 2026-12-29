@@ -60,14 +60,15 @@ const nextConfig: NextConfig = {
           },
         ],
       })),
-      // The public API and MCP server are open to any origin (no cookies are read or set there):
+      // The public API and MCP server answer any origin (no cookies are read or set there; who may use them
+      // is decided by the credential, docs/ACCESS.md):
       // a preflight for a JSON POST must name the headers, and a browser may read the paging and
       // rate-limit headers only when they are exposed.
       {
         source: "/api/v1/:path*",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET, HEAD, POST, OPTIONS" },
+          { key: "Access-Control-Allow-Methods", value: "GET, HEAD, POST, DELETE, OPTIONS" },
           { key: "Access-Control-Allow-Headers", value: "Content-Type, Accept, Authorization, X-Api-Key" },
           { key: "Access-Control-Expose-Headers", value: "Link, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, Server-Timing" },
           { key: "Access-Control-Max-Age", value: "86400" },
