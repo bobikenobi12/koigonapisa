@@ -97,7 +97,8 @@ node scripts/api-key.mjs usage [2026-12-29]     # requests of each key that day
 node scripts/api-key.mjs revoke <id>
 ```
 
-Sent as `Authorization: Bearer kn_…` or `X-Api-Key: kn_…`. A key works while its account has access. A key
+Sent as `Authorization: Bearer kn_…` or `X-Api-Key: kn_…`. A key works while its account has access. One
+that was just made can be 401 for up to a minute: each server reads the list of keys that often. A key
 without `--account` works by itself and has no daily budget: only for our own tests.
 
 ## Answers

@@ -278,7 +278,8 @@ describe("who may use a closed endpoint", () => {
     const kept = readFileSync(file(id), "utf8");
     rmSync(file(id));
     accountsById.forget(id);
-    later(6 * 60_000);
+    // past every hour an earlier test set the clock to: the keys are read anew
+    later(3_600_000);
     expect(await checkCredential(key)).toEqual({ status: 403, error: "no_access" });
     writeFileSync(file(id), kept);
     later(6000);
