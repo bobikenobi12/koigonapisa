@@ -35,6 +35,7 @@ import random
 import re
 import sys
 from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,7 @@ from murtvi.bulk import census as census_mod
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
 from murtvi.export import aireview
+from murtvi.legal.alphabet import index_letter, suffix_slug
 from murtvi.sources.fetcher import Fetcher
 from murtvi.sources.http import PoliteClient
 from murtvi.store import RawStore
@@ -94,6 +96,36 @@ def top_of(slug: str) -> str:
 
 def is_provision(top: str) -> bool:
     return top.startswith("chl-") or "/par-" in top
+
+
+#: „й“ is left out of a lettered run as often as not (чл. 9и, чл. 9к)
+SKIPPED_LETTER = "й"
+
+
+def gaps(act: dict[str, Any]) -> list[str]:
+    """The units missing from a numbered run: чл. 48а and 48в with no чл. 48б, ал. 2 with no
+    ал. 1. A repealed unit keeps its place in the rebuild, so a hole is a unit that a step not
+    read should have made (ЗЧРБ чл. 48б: ДВ бр. 108/2026, § 23 amends it and we had none)."""
+    runs: dict[tuple[str, str], dict[tuple[int, int], str]] = defaultdict(dict)
+    for u in act["units"]:
+        last = u["path"][-1]
+        if last["t"] in ("art", "para", "item", "sec") and not last.get("sup"):
+            parent = u["slug"].rpartition("/")[0]
+            runs[(parent, last["t"])][(last["n"], last["s"])] = u["slug"].rpartition("/")[2]
+    out = []
+    for (parent, t), have in runs.items():
+        pre = {"art": "chl", "para": "al", "item": "t", "sec": "par"}[t]
+        lead = f"{parent}/" if parent else ""
+        nums = sorted({n for n, _ in have})
+        if t in ("para", "item") and nums[0] > 1:
+            out += [f"{lead}{pre}-{n}" for n in range(1, nums[0])][:3]
+        for x, y in pairwise(nums):
+            out += [f"{lead}{pre}-{n}" for n in range(x + 1, y)][:3]
+        for n in nums:
+            suffix = {s for m, s in have if m == n and s}
+            out += [f"{lead}{pre}-{n}{suffix_slug(s)}" for s in range(1, max(suffix, default=0))
+                    if s not in suffix and index_letter(s) != SKIPPED_LETTER]
+    return sorted(out)
 
 
 def changed_in(us: list[dict[str, Any]]) -> set[tuple[int, int]]:
@@ -217,6 +249,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "openBody": sum(1 for x in opened if x["scope"] == "body"),
                 "openAnnex": sum(1 for x in opened if x["scope"] == "annex"),
                 "openKeys": sorted({step_key(x) for x in opened}),
+                "gaps": gaps(act),
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
                 "annexes": sorted({t for t in groups if t.startswith("pril")}),

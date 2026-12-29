@@ -45,7 +45,7 @@ def load(slug: str) -> dict[str, Any]:
 def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     """What is wrong with the file itself."""
     bad: list[str] = []
-    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "start", "sample", "annexes", "notes"}
+    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "gaps", "start", "sample", "annexes", "notes"}
     if extra:
         bad.append(f"unknown fields {sorted(extra)}")
     if d.get("act") != slug:
@@ -92,9 +92,10 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
 
     said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] != "open"}
     keys = [k for k in f["openKeys"] if k not in said]
-    out["steps"] = "pass" if not keys else "fail"
-    if keys:
-        why["steps"] = len(keys)
+    holes = [g for g in f.get("gaps") or [] if g not in (d.get("gaps") or {})]
+    out["steps"] = "pass" if not keys and not holes else "fail"
+    if keys or holes:
+        why["steps"] = {"notApplied": len(keys), **({"missingUnits": holes[:20]} if holes else {})}
 
     prom = (f.get("promulgated") or {}).get("date") or ""
     if f["base"] in ("html", "pdf"):

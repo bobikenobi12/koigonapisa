@@ -2603,6 +2603,52 @@ So the export counts 82 broken for over 10 years, median 8,1 years; 80 and 7,9 a
 lands in a paragraph rewritten in between (ЗЕДЕУУ чл. 27, ал. 3, т. 5). Not read: tables of ЗКФН's tariff, most forms of ППЗДДС, ЗДТ
 before 1995.
 
+## What „curated“ means
+
+„Curated“ used to mean: a recipe written act by act, in `data/registry/consolidation.yaml`, not
+generated. It said how an act was built, not what was checked, and the 49 were checked unevenly.
+Since 29.12.2026 there is one checklist for all 395 acts, and an act passes it or does not. The
+checking is done by AI agents against Държавен вестник. **It is not a lawyer's review**, and it lifts
+nothing above „Вероятно“.
+
+| | Item | Passes when |
+|---|---|---|
+| 1 | `issues` | every ДВ issue that the act's history notes or the ДВ law index name as amending it is in the recipe, and every material of the recipe gave at least one step; each exception has a reason |
+| 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
+| 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues |
+| 4 | `sample` | a reader compared at least ten provisions, drawn by the act's name so that nobody picks them (seven amended, three not), and up to twenty more of those changed in the last three years, with ДВ. The last round found nothing wrong today and left nothing unsettled |
+| 5 | `problems` | every problem shown in the act has a current verdict „holds“ or „false“ against ДВ (docs/REVIEW-AI.md) |
+| 6 | `annexes` | every annex is rebuilt without a gap, or named as out of scope with the reason |
+
+Rules that keep it honest:
+
+- An act is curated only when all six pass. There is no „nearly“.
+- A wrong provision is fixed in the rebuild, then a new round is read on the new export: the ones
+  that were wrong, and ten new ones. A round is a record and is never edited.
+- An amendment after the last round opens item 4 again, until its provisions are read.
+- An older version that was wrong while today's text is right is recorded (`older`) and does not fail
+  the act. The site shows history, so these are fixed too, in the engine's rounds.
+- The gates do not move: 10 % for held-back acts, the cap on automatic acts, no verdict above
+  „Вероятно“. Passing the checklist changes none of them.
+
+**Where it is kept.** `data/curation/<act>.yaml` holds what a reader settled: reasons, rounds, annexes
+left out. `data/curation/status.json` is generated: each act against the six items, from the figures of
+one export. The site and the docs count from `status.json` (`curated`), never from a list in a page. A
+reader's file cannot pass an item the figures fail.
+
+```
+# on Actions: figures of the published export, the ДВ words behind what they flag, the provisions to read
+gh workflow run curation.yml -f jobs="facts issues steps sample" -f acts="zobs zues"
+python scripts/curation.py check                         # the files are well formed
+python scripts/curation.py status --facts facts.jsonl    # writes status.json
+```
+
+The recipe's own field, `curation: curated | automatic` (Decisions, below), still says how an act was
+built and still decides the cap and the headline totals. Whether the headline should count acts that
+pass the checklist instead is open: see „The 49 against the checklist“.
+
+@@AUDIT@@
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is
