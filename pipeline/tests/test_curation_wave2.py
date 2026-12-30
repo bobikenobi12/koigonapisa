@@ -7,6 +7,10 @@ from __future__ import annotations
 
 import pytest
 
+from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.model import Segment
+from murtvi.parse.amending import AmendOp
+from murtvi.parse.structure import parse_structure
 from tests.test_curation_wave1 import _run
 from tests.test_heldback_round1 import _live
 
@@ -472,3 +476,41 @@ def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPa
     spec = {"idMat": 7}
     assert build._load_lines(None, spec, "ЗИД", None)[1] == ["нов текст", "грешка"]  # type: ignore[arg-type]
     assert build._load_lines(None, spec, "ЗВЕРБ", "zverb")[1] == ["стар текст", "грешка"]  # type: ignore[arg-type]
+
+
+def test_a_part_of_an_annex_with_its_points() -> None:
+    """ДВ бр. 101/2013, § 28 and бр. 18/2020, § 63, т. 2 on приложение № 2 of ЗДДС: a part of
+    the annex set anew keeps its points as units, and a new part is made with its own."""
+    st = ActState.from_parsed(
+        parse_structure(
+            [
+                "ЗАКОН",
+                "за примерните препратки",
+                "Чл. 1. Текст.",
+                "Приложение № 2 към чл. 1",
+                "I. Част първа",
+                "1. Битови отпадъци по закона.",
+                "2. Услуги по т. 1.",
+                "II. Част втора",
+                "1. Ечемик.",
+            ]  # fmt: skip
+        )[0],
+        "base",
+    )
+    ch = Change("amended", "zid1", (Segment(t="sec", n=1),), "§ 1")
+    annex = Segment(t="annex", n=2)
+    steps = apply_group(st, [
+        (AmendOp(kind="replace", unit="x", targets=[(annex, Segment(t="section", n=1))],
+                 payload=["„I. Част първа:", "1. Битови отпадъци.", "2. Опасни отпадъци.",
+                          "3. Услуги по т. 1 – 2.“"],
+                 raw="В приложение № 2 част първа се изменя така:"), ch),
+        (AmendOp(kind="insert", unit="y", targets=[(annex, Segment(t="section", n=3))],
+                 payload=["„III. Част трета:", "1. Доставки на квоти.“"],
+                 raw="В приложение № 2 се създава част трета:"), ch),
+    ])  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    text = {n.slug: n.text for n in st.nodes.values() if n.status == "live"}
+    assert text["pril-2/razdel-1/t-2"] == "Опасни отпадъци."
+    assert text["pril-2/razdel-1/t-3"] == "Услуги по т. 1 – 2."
+    assert text["pril-2/razdel-2/t-1"] == "Ечемик."
+    assert text["pril-2/razdel-3/t-1"] == "Доставки на квоти."
