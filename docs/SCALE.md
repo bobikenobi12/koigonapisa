@@ -2746,7 +2746,43 @@ Plovdiv (docs/research-pre1989.md).
 ЗНА, ЗЗД, КТ and НК pass the item once their history reaches 1989, and say so; their first texts wait
 for the scans.
 
-@@WAVE1@@
+### Wave 1 (29–30.12.2026, `curate-wave-1`)
+
+Eighteen automatic acts, read by AI agents in two or three rounds: 692 provisions compared with ДВ,
+each round on a new rebuild (dry batches 52556254750 and 52601830898). **13 of the 18 pass all six
+items**; before the wave no act did.
+
+| act | steps not applied | provisions read, by round | wrong today, by round | checklist |
+|---|---|---|---|---|
+| ЗА | 1 → 0 | 28, 12 | 0, 0 | passes |
+| ЗЧСИ | 0 → 0 | 10, 11 | 1, 0 | passes |
+| ЗДОИ | 3 → 0 | 19, 12, 20 | 0, 3, 0 | passes |
+| ЗДС (1996) | 7 → 1 | 18, 17 | 0, 0 | passes; the one step was replaced later |
+| ЗКИР | 2 → 1 | 30, 20 | 3, 0 | passes; the one step quotes a word the act does not have |
+| ЗУЕС | 0 → 0 | 15, 16 | 0, 0 | passes |
+| ЗЗДН | 0 → 0 | 30, 12 | 2, 0 | passes |
+| ЗЗЛД | 0 → 0 | 11, 12 | 2, 0 | passes |
+| ЗЗП | 2 → 0 | 30, 14 | 1, 0 | passes |
+| ЗОбС | 8 → 0 | 10, 14, 13 | 1, 0, 0 | passes |
+| ЗЮЛНЦ | 0 → 0 | 11, 14 | 2, 0 | passes |
+| ЗОЗ | 1 → 0 | 12, 13 | 1, 0 | passes |
+| КМЧП | 0 → 0 | 11, 10 | 0, 0 | passes |
+| ЗННД | 6 → 0 | 10, 22, 17 | 1, 2, 1 | not yet: thirteen articles lack their own heading; fixed, waits for the next batch and one more round |
+| ЗТРРЮЛНЦ | 1 → 0 | 30, 16, 17 | 0, 1, 0 | no: ДВ бр. 105/2023 and 72/2024 add words at the same place in чл. 6, ал. 3 and do not say which come first |
+| ЗМСМА | 12 → 4 | 26, 29 | 5, 0 | no: Решение № 4/2011 of the Constitutional Court (ДВ бр. 36/2011) voids changes of чл. 19, 37а, 37б and 39; which words came back is a legal question |
+| ЗСПЗЗ | 15 → 7 | 20, 13 | 2, 0 | no: the rulings in ДВ бр. 64/1993, 59/1995 and 103/1996 are not applied |
+| ЗЧРБ | 5 → 0 | 30, 17 | 3, 0 | no: changes in ДВ бр. 56/2018 wait for a day set by the Council of the EU that ДВ does not print; one unsettled problem |
+
+In the whole corpus: failed steps in the body 940 → 878, units missing from a numbered run 295 → 266;
+no act has more failed steps than before, 70 acts have at least one provision with a new version. The
+errors had general causes, so the fixes are in the engine and the parser, with a test for each
+(`pipeline/tests/test_curation_wave1.py`), and the rest are readings of a ДВ text with the reason
+(`data/dvpdf/readings.yaml`, `data/bulk/text-readings.yaml`, `data/bulk/moved-commencements.yaml`).
+
+Older versions known to be wrong while today's text is right: ЗМСМА, the changes of ДВ бр. 69/2003 (in
+force the day after the local elections of 2003) and of ДВ бр. 9/2011 (after those of 2011), dated too
+early, because the day of the elections is not in ДВ; ЗННД чл. 12, ал. 4 (one sentence from 1.01.2019);
+ЗКИР чл. 18, ал. 2 and чл. 51; ЗЧРБ чл. 9м, 26, 40 and 44в.
 
 ## as_of move (runbook)
 
