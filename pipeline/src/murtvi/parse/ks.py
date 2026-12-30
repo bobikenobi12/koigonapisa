@@ -35,6 +35,7 @@ from typing import Any
 
 from murtvi.amend.engine import is_prefix
 from murtvi.legal.alphabet import BG_ALPHABET
+from murtvi.legal.paths import parse_heading
 from murtvi.parse.amending import AmendOp, _citations, _expand
 from murtvi.parse.normalize import normalize_inline
 
@@ -364,6 +365,13 @@ def _added_to_ours(what: str, names: list[str], k: int) -> list[AmendOp]:
     return out
 
 
+#: "… и раздел ІІ „Обезщетение за ползване на имот – частна собственост“ в глава трета" (КС
+#: Решение № 6/2013, ДВ бр. 65/2013, ЗДС): a whole раздел, by its heading; чл. 41а – 41д
+#: stayed in force (curation, wave 1)
+_SECTION_VOID_RE = re.compile(
+    r"\bраздел\s+(?P<sec>[IVXІ]+[а-я]?)(?:\s+„[^“]*“)?\s+(?:в|от|на)\s+глава\s+(?P<chap>[а-я]+)\b"
+)
+
 _ZONES = {
     "ПЗР": "преходните и заключителните разпоредби",
     "ДР": "допълнителните разпоредби",
@@ -501,6 +509,12 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
                     ops.append(AmendOp(kind="unparsed", unit=f"т. {k}", raw=raw, targets=t,
                                        note="partial unconstitutionality"))  # fmt: skip
                 continue
+            for hs in _SECTION_VOID_RE.finditer(whole if after is None else ""):
+                chap = parse_heading(f"Глава {hs['chap']}")
+                sect = parse_heading(f"Раздел {hs['sec']}")
+                if chap is not None and sect is not None:
+                    ops.append(AmendOp(kind="repeal", unit=f"т. {k}", raw=raw,
+                                       targets=[(chap[0], sect[0])], note="ks-voided"))  # fmt: skip
             if targets := wt:
                 if after is not None:
                     # the qualifier follows the act's name: it covers the whole list

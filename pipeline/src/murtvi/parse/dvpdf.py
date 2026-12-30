@@ -662,7 +662,7 @@ _SCALE_DOWN = {"хил": "", "млн": "хил. ", "млрд": "млн. "}
 #: An amount under 1000 old leva, whole or with стотинки ("от 50 до 150 лв.", "12,50 лв.")
 _SMALL = r"(?<![\d,.])\d{1,3}(?:,\d{1,2})?(?![\d])"
 _LEVA_SMALL_RE = re.compile(
-    rf"(?:(?P<a>{_NUM}|{_SMALL})(?P<mid>\s+до\s+))?(?P<b>{_NUM}|{_SMALL})(?P<tail>\s+лв\.|\s+лева)"
+    rf"(?:(?P<a>{_NUM}|{_SMALL})(?P<mid>\s+до\s+))?(?P<b>{_NUM}|{_SMALL})(?P<tail>\s+лв\.|\s+лева|(?<=\s1)\s+лев\b)"
 )
 
 

@@ -215,6 +215,25 @@ def _source_slug(short: str, dv: DvIssue) -> str:
     return f"{s}-{dv.year}-{dv.number}"
 
 
+def _read_as(where: str, text: str, readings: list[dict[str, Any]]) -> str:
+    """Each reading's ``was``, once in the text, as its ``read``."""
+    for r in readings:
+        if (n := text.count(r["was"])) != 1:
+            raise ValueError(f"{where}: „{r['was'][:60]}“ stands {n} times")
+        text = text.replace(r["was"], r["read"])
+    return text
+
+
+def _pdf_readings(name: str, text: str) -> str:
+    """``data/dvpdf/readings.yaml``: places of a committed cut that a slip of the OCR, or ДВ's
+    own shorthand, makes unreadable, by the cut's file: ``was``, once in the text, is read as
+    ``read``, with the reason. The cut and its recorded sha256 stay as they were made."""
+    p = config.data_dir() / "dvpdf" / "readings.yaml"
+    raw = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return _read_as(f"readings.yaml: {name}", text,
+                    (raw or {}).get(name.removeprefix("dvpdf/"), []))  # fmt: skip
+
+
 def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     """Committed text of one act cut from a pre-2003 ДВ issue PDF (parse.dvpdf),
     checked against its recorded sha256. With ``denominate: true`` amounts in old leva
@@ -224,6 +243,7 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     text: str = path.read_text(encoding="utf-8")
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"ДВ PDF text {path}: sha256 {got} != recorded {spec['textSha256']}")
+    text = _pdf_readings(str(spec["text"]), text)
     fixes = config.data_dir() / "dvpdf/repairs.json"
     # a § whose sign the OCR read as a digit („61. По смисъла на този закон:“, ДВ бр. 1/2002,
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
@@ -272,7 +292,10 @@ def _load_lines(
     src, mat = _load(fetcher, spec, short, slug)
     id_mat = int(spec["idMat"])
     shared = {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)}
-    return src, with_pdf_annexes(id_mat, apply_reads(apply_reads(mat.lines, shared), spec))
+    lines = apply_reads(apply_reads(mat.lines, shared), spec)
+    if reads := _material_reads().get(id_mat):
+        lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
+    return src, with_pdf_annexes(id_mat, lines)
 
 
 #: "(Забележка на редакцията: виж приложението в PDF-а на броя)" (ДВ бр. 106/2006, ЗУЗСО):
@@ -802,6 +825,39 @@ def split_by_clauses(
             out += [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
                     for x in pieces]  # fmt: skip
             continue
+        if (
+            loc.op.kind == "replace"
+            and loc.op.payload
+            and len(loc.op.targets) == 1
+            and len(loc.op.targets[0]) == 1
+            and loc.op.targets[0][0].t == "art"
+            and (late := [(u, d) for u, d in spec if d[0] > rest[0]])
+            and all(len(u) == 2 and u[1].t == "para" and u[1].n > 1 for u, _ in late)
+            and all(u[:1] == loc.op.targets[0] for u, _ in late)
+        ):
+            # "Член 37 се изменя така: …" with "§ 39 относно чл. 37, ал. 3, 4, 5 и 6" a later
+            # day (ДВ бр. 105/2016, §§ 39 and 54, ЗОЗ): the whole article was given one date
+            frame, *parts = _split_insert(loc, late)
+            held = [p.op.targets[0] for p in parts]
+            out.append(replace(frame, op=replace(frame.op, keep=held), in_force=rest))
+            out += [replace(p, op=replace(p.op, late=True)) for p in parts]
+            continue
+        if (
+            loc.op.kind == "replace"
+            and loc.op.payload
+            and len(loc.op.targets) == 1
+            and len(loc.op.targets[0]) == 1
+            and loc.op.targets[0][0].t == "art"
+            and all(d[0] < rest[0] and len(u) == 2 and u[1].t == "para" and u[1].n > 1
+                    and u[:1] == loc.op.targets[0] for u, d in spec)
+        ):  # fmt: skip
+            # "§ 4 относно чл. 37и, ал. 6 и 13 … от деня на обнародването" on "Член 37и се
+            # изменя така" (ДВ бр. 33/2024, § 11, ЗСПЗЗ): those paragraphs first, the whole
+            # article on the day of the law
+            _, *parts = _split_insert(loc, spec)
+            out += [replace(p, op=replace(p.op, late=True)) for p in parts]
+            out.append(replace(loc, in_force=rest))
+            continue
         # a clause added later ("… се добавя „която влиза в сила …“") overrides
         hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
         out.append(replace(loc, in_force=hit[-1] if hit else rest))
@@ -1162,7 +1218,15 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
         # "Създават се ал. 3а – 3ж" with ал. 3а, 3б, 3г and 3ж dated (ДВ бр. 105/2018, § 14,
         # т. 2; ЗДвП чл. 179): the range's ends are gone, ал. 3в, 3д and 3е stay
         targets = [t for t in left if path_slug(t) not in gone]
-    out = [replace(loc, op=replace(loc.op, payload=rest, targets=targets))] if targets else []
+    ranges = loc.op.ranges
+    if not targets and (arts := [h for line in rest if (h := _ART_LINE_RE.match(line))]):
+        # "Създават се чл. 47а – 47е" with чл. 47а, 47д and 47е dated later (ДВ бр. 82/2023,
+        # § 21, ЗУЕС): the range's ends are gone, чл. 47б – 47г stay; they were lost
+        targets, ranges = [(_art_seg(h),) for h in arts], []
+    out = (
+        [replace(loc, op=replace(loc.op, payload=rest, targets=targets, ranges=ranges))]
+        if targets else []
+    )  # fmt: skip
     for target, date, lines in later.values():
         out.append(replace(loc, op=replace(loc.op, payload=lines, targets=[target]), in_force=date))
     return out
@@ -1182,7 +1246,73 @@ def _moved_commencements() -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/moved-commencements.yaml``: laws whose own commencement clause a later law
     moved before the day came (ЗТР: 1.10.2006, then 1.7.2007, then 1.1.2008), by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["moves"]) for k, v in raw.items()}
+    return {int(k): list(v.get("moves") or []) for k, v in raw.items()}
+
+
+@cache
+def _clause_readings() -> dict[int, list[dict[str, Any]]]:
+    """The ``clauses`` of ``data/bulk/moved-commencements.yaml``: a commencement clause no rule
+    reads as ДВ means it (exceptions inside exceptions, a day tied to an event), written out in
+    the plain form with its reason, by idMat."""
+    raw = _facts("moved-commencements.yaml") or {}
+    return {int(k): list(v["clauses"]) for k, v in raw.items() if v.get("clauses")}
+
+
+@cache
+def _waiting_words() -> dict[int, list[dict[str, Any]]]:
+    """The ``words`` of ``data/bulk/moved-commencements.yaml``: words of a new text a clause
+    puts in force later than the rest of it („§ 4 относно думите „…““), by idMat."""
+    raw = _facts("moved-commencements.yaml") or {}
+    return {int(k): list(v["words"]) for k, v in raw.items() if v.get("words")}
+
+
+@cache
+def _early_paras() -> dict[int, list[dict[str, Any]]]:
+    """The ``early`` of ``data/bulk/moved-commencements.yaml``: a paragraph of a new text in
+    force before the rest of it, by idMat."""
+    raw = _facts("moved-commencements.yaml") or {}
+    return {int(k): list(v["early"]) for k, v in raw.items() if v.get("early")}
+
+
+def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
+    """„§ 4 относно думите „който адрес е задължително да бъде вписан в регистъра …“, които
+    влизат в сила от 31 декември 2024 г.“ (ДВ бр. 82/2023, § 32, ЗУЕС чл. 13, ал. 7): the new
+    text stands without the words on the day of its §, and with them from the later day."""
+    out = list(located)
+    for e in _early_paras().get(src.id_mat, []) if src.id_mat else []:
+        # „§ 24 относно § 4, ал. 7 …, която влиза в сила от 1 януари 2008 г.“ (ДВ бр. 50/2008,
+        # § 30, ЗТР): a paragraph of a § written anew, before the rest of it
+        para = parse_slug(e["para"])
+        k = next(
+            (
+                k for k, x in enumerate(out)
+                if x.instruction.label == e["unit"]
+                and x.op.payload
+                and para[: len(x.op.targets[0])] == x.op.targets[0]
+            ),
+            -1,
+        )  # fmt: skip
+        if k < 0:
+            continue  # another act the same law amends
+        heads = [i for i, y in enumerate(out[k].op.payload) if _PARA_LINE_RE.match(y)]
+        a = next(i for i in heads if out[k].op.payload[i].startswith(f"({para[-1].n})"))
+        b = next((i for i in heads if i > a), len(out[k].op.payload))
+        op = replace(out[k].op, payload=out[k].op.payload[a:b], targets=[para], late=True)
+        out.insert(k, replace(out[k], op=op, in_force=(e["date"], "date")))
+    for w in _waiting_words().get(src.id_mat, []) if src.id_mat else []:
+        hits = [k for k, x in enumerate(out) if x.instruction.label == w["unit"]
+                and any(w["words"] in y for y in x.op.payload)]  # fmt: skip
+        if not any(x.instruction.label == w["unit"] for x in out):
+            continue  # another act the same law amends (ДВ бр. 82/2023 on the ЗЕ)
+        if len(hits) != 1:
+            raise ValueError(f"moved-commencements.yaml: {src.id_mat}, {w['unit']}: the words "
+                             f"stand in {len(hits)} new texts")  # fmt: skip
+        k = hits[0]
+        loc = out[k]
+        short = [y.replace(w["words"], "") for y in loc.op.payload]
+        full = replace(loc, op=replace(loc.op, kind="replace"), in_force=(w["date"], "date"))
+        out[k : k + 1] = [replace(loc, op=replace(loc.op, payload=short)), full]
+    return out
 
 
 def _clause_unit(unit: str) -> str:
@@ -1196,6 +1326,18 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
     law itself and every act its transitional §§ amend: the law that moved the day amends
     neither, so the recipe of an amended act does not list it."""
     out = list(ops)
+    for c in _clause_readings().get(src.id_mat, []) if src.id_mat else []:
+        # the clause of that § in the form the reading gives it
+        of = c["unit"]
+        out = [
+            o for o in out
+            if o.kind != "set-in-force"
+            or (_clause_unit(o.unit) != of and not _clause_unit(o.unit).startswith(f"{of}, "))
+        ]  # fmt: skip
+        n = re.sub(r"\D", "", c["unit"])
+        for text in c["reads"]:
+            got, _ = classify_text(text, _Ctx(), unit=f"par-{n}", in_supplementary=True)
+            out += [o for o in got if o.kind == "set-in-force"]
     for mv in _moved_commencements().get(src.id_mat, []) if src.id_mat else []:
         for k, o in enumerate(out):
             if (
@@ -1738,6 +1880,7 @@ def consolidate_sources(
         located = rest_excludes([_override(loc, src, recipe) for loc in located])
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
+        located = words_that_wait(src, located)
         seen[(src.dv.number, src.dv.year)] = located
         groups += build_groups(src, located, ops, order0=i * 100_000)
     if base_later:
@@ -1883,7 +2026,23 @@ def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
     idMat, in the form of a recipe's ``overrides`` (:func:`_override`) or ``reads``
     (:func:`apply_reads`)."""
     raw = _facts("text-readings.yaml") or {}
-    return {int(k): list(v[form]) for k, v in raw.items() if form in v}
+    rows = {int(k): list(v.get(form) or []) for k, v in raw.items()}
+    # words, not a whole line: _material_reads
+    return {
+        k: kept
+        for k, v in rows.items()
+        if (kept := [x for x in v if form != "reads" or "line" in x])
+    }
+
+
+@cache
+def _material_reads() -> dict[int, list[dict[str, Any]]]:
+    """The ``reads`` of ``data/bulk/text-readings.yaml`` that give words (``was``, ``read``), not
+    a line: read otherwise before the text is parsed, by idMat (as ``data/dvpdf/readings.yaml``
+    for the PDFs)."""
+    raw = _facts("text-readings.yaml") or {}
+    rows = {int(k): [x for x in v.get("reads") or [] if "was" in x] for k, v in raw.items()}
+    return {k: v for k, v in rows.items() if v}
 
 
 def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:

@@ -727,7 +727,8 @@ def parse_heading(text: str) -> tuple[Segment, str] | None:
     kind = {"част": "part", "дял": "division", "глава": "chapter", "раздел": "section"}[
         m.group(1).lower()
     ]
-    rest = m.group(2)
+    # "Раздел Vl" (ДВ бр. 55/2004, ЗА): the last I of the numeral set as a small L
+    rest = re.sub(r"^([IVXІХ]+)(l{1,3})(?=\s|$)", lambda x: x[1] + "I" * len(x[2]), m.group(2))
     n: int | None = None
     s = 0
     if mr := _ROMAN_RE.match(rest):

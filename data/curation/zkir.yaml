@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zkir
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+issues:
+  101/2015: {kind: other-act, why: "§ 56 от ЗИД на ЗУТ изменя § 72 от преходните и заключителните разпоредби на ЗИД на ЗКИР (ДВ бр. 49/2014), а не самия ЗКИР."}
+steps:
+  "aa618871d4": {kind: slip, why: "ДВ бр. 91/2008, § 72 цитира „министъра на земеделието и продоволствието“, но ДВ бр. 36/2008, § 94 е заменил само наименованието на министерството, не и „министъра“. Добавеното за председателя на ДАГ е заличено с ДВ бр. 80/2009, § 68; днешният текст е верен."}
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zkir.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-74, pzr/par-10, chl-56v, chl-53, chl-33, chl-20, chl-44a, pzr/par-15, chl-25, chl-24, chl-16, chl-28, chl-56a, chl-49b, chl-39, chl-82, chl-17, chl-54g, chl-55a, chl-55, dr/par-1, pzr/par-6, chl-53a, chl-19, chl-57, chl-18, chl-56b, chl-52, chl-44, chl-49a]
+    wrong: [chl-16, dr/par-1, chl-52]
+    older: [chl-20, chl-18, chl-49a, chl-53, chl-53a, chl-55, pzr/par-6]
+  - round: 2
+    export: run-52556254750
+    read: [chl-16, dr/par-1, chl-52, chl-20, chl-18, chl-49a, chl-53, chl-53a, chl-55, pzr/par-6, chl-3, chl-6, chl-31a, chl-78, chl-51, chl-7, chl-43, chl-81, chl-62, dr/par-2]
+    older: [chl-52, chl-18, chl-51]

@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zzdn
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+issues:
+  101/2019: {kind: commencement, why: "ЗИ на Закона за социалните услуги отлага § 45 от него (ДВ бр. 24/2019) от 1.1.2020 г. на 1.7.2020 г.; нашите дати за промените от бр. 24/2019 са 1.7.2020 г."}
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zzdn.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-4, chl-8, zr/par-4, chl-6d, chl-6i, chl-14, chl-11a, zr/par-3, zr/par-5, chl-20, chl-21, dr/par-1, chl-13, chl-1a, chl-6z, chl-22, chl-24, chl-15, chl-11, chl-5, chl-12, chl-9, chl-17, zr/par-1a, chl-1, chl-23, chl-2, chl-16, chl-3, chl-6g]
+    wrong: [chl-3, chl-14]
+  - round: 2
+    export: run-52556254750
+    read: [chl-3, chl-14, chl-6a, chl-25, chl-18, chl-7, chl-6v, chl-19, chl-26, zr/par-2, chl-6e, chl-6k]

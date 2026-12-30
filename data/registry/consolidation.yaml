@@ -1017,6 +1017,10 @@ acts:
       # бр. 51/2026, § 29: чл. 91, ал. 3
       - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
          act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
+      # бр. 117/2026 (29.12.2026, #258), § 19: ПЗР § 12а, in force 1.01.2027. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248617, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИД на ЗГ,
+         act: "Закон за изменение и допълнение на Закона за горите"}
     complete:
       through: "2026-12-23"
       evidence: >-
@@ -1405,7 +1409,11 @@ acts:
       # (ЗНА чл. 40, ал. 1); the latest "в сила от" in the seed's own notes is 31.01.2026
       inForce: "2026-06-20"
     base: {}
-    amendments: []
+    amendments:
+      # бр. 117/2026 (29.12.2026, #258), § 17, in force 1.01.2027. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248617, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИД на ЗГ,
+         act: "Закон за изменение и допълнение на Закона за горите"}
     complete:
       through: "2026-12-23"
       evidence: >-
@@ -1723,7 +1731,11 @@ acts:
       # days after promulgation (ЗНА чл. 40, ал. 1); every "в сила от" in the seed is earlier
       inForce: "2026-11-03"
     base: {}
-    amendments: []
+    amendments:
+      # бр. 117/2026 (29.12.2026, #258), § 17, in force 1.01.2027. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248542, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИД на ЗРР,
+         act: "Закон за изменение и допълнение на Закона за регионалното развитие"}
     complete:
       through: "2026-12-23"
       evidence: >-
@@ -2568,6 +2580,10 @@ acts:
       # бр. 59/2026
       - {idMat: 244229, idObj: 12566, parliament: 167016, short: ЗИД на НПК,
          act: "Закон за изменение и допълнение на Наказателно-процесуалния кодекс"}
+      # бр. 117/2026 (29.12.2026, #258), § 1: чл. 151, ал. 1. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248619, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИ на НПК,
+         act: "Закон за изменение на Наказателно-процесуалния кодекс"}
     complete:
       through: "2026-12-23"
       evidence: >-
@@ -4410,6 +4426,10 @@ acts:
       # бр. 55/2026
       - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
          act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
+      # бр. 117/2026 (29.12.2026, #258), in force 1.01.2027, § 49 on the day, §§ 28, 30, 32, 33, 37, 38, 48 and others 1.01.2028. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248591, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИД на ЗОВСРБ,
+         act: "Закон за изменение и допълнение на Закона за отбраната и въоръжените сили на Република България"}
     complete:
       through: "2026-12-23"
       evidence: >-
@@ -8005,6 +8025,10 @@ acts:
       # бр. 51/2026
       - {idMat: 243769, idObj: 12559, parliament: 166967, short: ЗПКСЛЗПД,
          act: "Закон за противодействие на корупцията сред лица, заемащи публични длъжности"}
+      # бр. 117/2026 (29.12.2026, #258), § 49, т. 1, in force 1.01.2027 (т. 2 changes § 41 of the ЗИД of 2025). Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248563, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИД на ЗВ,
+         act: "Закон за изменение и допълнение на Закона за водите"}
     complete:
       through: "2026-12-23"
       evidence: >-
@@ -8138,6 +8162,10 @@ acts:
       # бр. 55/2026
       - {idMat: 243857, idObj: 12562, parliament: 167004, short: ЗИД на ЗНИ,
          act: "Закон за изменение и допълнение на Закона за насърчаване на инвестициите"}
+      # бр. 117/2026 (29.12.2026, #258), § 8: чл. 5, ал. 2. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248577, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗЕПЦС,
+         act: "Закон за Европейския портфейл за цифрова самоличност"}
     complete:
       through: "2026-12-23"
       evidence: >-

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zchsi
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zchsi.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-75, chl-16, chl-84, chl-71, chl-31, chl-38, chl-76, pzr/par-4, chl-47, chl-33]
+    wrong: [chl-38]
+  - round: 2
+    export: run-52556254750
+    read: [chl-38, chl-75a, chl-68, chl-81, chl-19, chl-36, chl-78, chl-80, chl-1, pzr/par-22, chl-74]
