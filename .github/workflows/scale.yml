@@ -21,6 +21,9 @@
 # batch   — every law in force with a ДВ HTML base: recipes generated from the law index of
 #           bulk run <from_run> (bulk.yml crawl), exported with the curated acts, certified;
 #           and every law promulgated before 2003 that data/bulk/pre2003.json cut from the PDFs
+# dry     — a batch up to the judged export (artifact `scale-export-uncertified`, some 50 minutes):
+#           for reading the rebuilt texts (curation.yml, release=run-<id>); never certified,
+#           never published
 # diagnose — the amendment steps not applied of the held-back acts of scale run <from_run>
 #           (scripts/failed-steps.py over its prepare pickles; <acts>: these acts instead)
 # pre2003 — the laws in force promulgated before ДВ HTML (2003), not curated: base and
@@ -64,7 +67,7 @@ on:
         description: What to run
         required: true
         type: choice
-        options: [certify, export, batch, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep, pages]
+        options: [certify, export, batch, dry, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep, pages]
       acts:
         description: "export: act slugs, space-separated, in corpus order"
         required: false
@@ -123,6 +126,7 @@ jobs:
     outputs:
       ref: ${{ steps.p.outputs.ref }}
       job: ${{ steps.p.outputs.job }}
+      dry: ${{ steps.p.outputs.dry }}
       acts: ${{ steps.p.outputs.acts }}
       as_of: ${{ steps.p.outputs.as_of }}
       compare: ${{ steps.p.outputs.compare }}
@@ -154,7 +158,7 @@ jobs:
         run: |
           if [ -f .github/scale-request.json ]; then src=.github/scale-request.json; else echo "$INPUTS" > /tmp/in.json; src=/tmp/in.json; fi
           jq -r --arg ref "$REF" '
-            {ref: (.ref // $ref), job: .job, acts: (.acts // ""), as_of: (.as_of // ""),
+            {ref: (.ref // $ref), job: (if .job == "dry" then "batch" else .job end), dry: ((.job == "dry") | tostring), acts: (.acts // ""), as_of: (.as_of // ""),
              compare: (.compare // ""), from_run: (.from_run // ""), shards: (.shards // "16"),
              exclude: (.exclude // ""), limit: (.limit // "0"), publish: ((.publish // false) | tostring),
              data_run: ((.data_run // "") as $d | if $d != "" then $d else (.from_run // "") end), seed: (.seed // "20261215" | tostring), n: (.n // "40" | tostring),
@@ -1016,7 +1020,8 @@ jobs:
   certify-plan:
     needs: [params, export-judge]
     if: >-
-      always() && (needs.params.outputs.job == 'certify' || needs.export-judge.result == 'success')
+      always() && needs.params.outputs.dry != 'true' &&
+      (needs.params.outputs.job == 'certify' || needs.export-judge.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write # sees the draft that holds the export (scripts/export-store.py)
