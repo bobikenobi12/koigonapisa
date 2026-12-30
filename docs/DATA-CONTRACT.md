@@ -338,7 +338,7 @@ hit, and of everything when the query names a day, carries `?den=`.
 | Markdown twins | `/akt/<slug>.md`, `/akt/<slug>/<unit>.md[?den=]`, `/nahodka/<id>.md` | `text/markdown` | none | acts and provisions: closed; findings: none |
 | LLM files | `/llms.txt`, `/llms-full.txt` | plain text: totals, tiers, interfaces, acts (+ every finding) | static | `/llms-full.txt`: closed |
 | Feeds | `/feed.xml`, `/feed-en.xml` | Atom | — | none |
-| Bulk data | Up to 28.12.2026: public GitHub releases `data-vYYYY.MM.DD` and a mirror on Hugging Face, CC0. Since then exports are draft releases, not published | | | none |
+| Bulk data | Up to 28.12.2026: public GitHub releases `data-vYYYY.MM.DD` and a mirror on Hugging Face, CC0. Since then exports are draft releases, not published. Data published after 29.12.2026: all rights reserved, no bulk reuse without permission | | | none |
 
 „credential“: 401 without a key or the token of a linked application ([`ACCESS.md`](ACCESS.md)).
 „closed“: 404 for everyone `mayReadBulk` (`apps/web/lib/bulk-access.ts`) does not know.
