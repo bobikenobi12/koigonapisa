@@ -183,3 +183,9 @@ A date is never corrected from here. A wrong `brokenSince` comes from a wrong ef
 act's amendment list, and that is where it is fixed.
 
 `python3 scripts/ai-review.py check` checks both stores.
+
+**The read of 29.12.2026** covered all 1,049 findings and the 102 rejected ones. In the export of scale
+run 52641031707: 859 findings, 97 of them with a term that has passed; 144 `spent` (A 104, B 40); 149
+`false`. Four rejections were wrong and came back. The two reads differed on 50 of 1,045 findings when
+`spent`, new with this read, is left out. Five findings are unsettled, and one, found by a corrected
+date, has a single read. All readers are the same model.
