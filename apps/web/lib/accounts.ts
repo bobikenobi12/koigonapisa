@@ -350,9 +350,9 @@ export async function deleteAccount(before?: (a: Account) => Promise<void>): Pro
     const got: Stored<Account> | undefined = await s.get<Account>(accountKey(id));
     if (!got) break;
     await before?.(got.data);
-    const holder = got.data.lawyer?.holder;
+    const holder: string | undefined = got.data.lawyer?.holder;
     if (holder) {
-      const h = await s.get<{ account: string }>(holderKey(holder));
+      const h: Stored<{ account: string }> | undefined = await s.get<{ account: string }>(holderKey(holder));
       if (h && h.data.account === id) await s.del(holderKey(holder), h.sha, "holder: account deleted");
     }
     const w = await s.get(watchKey(id));
