@@ -9,7 +9,9 @@ Usage (from pipeline/, for murtvi's fetcher; scale.yml ``job=dossiers`` runs it 
 
 The pool (``--pool``): ``all`` findings of the export; ``automatic``, those that involve an
 automatic act (citing or cited); ``curated``, the others; ``unreviewed`` (default), those
-without a current verdict in ``data/review/ai`` (``--review``). Sorted by citing act and id,
+without a current verdict in ``data/review/ai`` (``--review``); ``reread``, every finding and every
+rejected one, for the second, blind read (docs/REVIEW-AI.md §4): the dossier then gives neither
+the tier nor the explanation, nor whether the first read rejected it. Sorted by citing act and id,
 cut into files of ``--per-file`` (``batch-0001.md`` …, numbered over the whole pool) and the
 files cut into ``--shards`` contiguous runs; this shard writes its run, and
 ``manifest-<shard>.jsonl`` (file, id, act, fingerprint per finding).
@@ -24,6 +26,8 @@ be checked against them (scripts/ai-review.py). Nothing here judges; the reader 
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import importlib.util
 import json
 import re
@@ -170,7 +174,8 @@ def evidence(mats: Materials, recipe: dict, title: str, label: str,
 
 
 def dossier(
-    f: dict, export: Path, cache: dict, recipes: dict, mats: Materials, fp: str, seen: dict | None = None
+    f: dict, export: Path, cache: dict, recipes: dict, mats: Materials, fp: str, seen: dict | None = None,
+    blind: bool = False,
 ) -> list[str]:
     """One finding's dossier. ``seen``: per batch file, which finding first showed a citing
     provision or a target article; a later one says „same as `<id>`“ instead (ai-review.py
@@ -182,18 +187,20 @@ def dossier(
     ref = next((r for r in src_act["references"] if r["id"] == f["reference"]), None)
     kernel = (ref or {}).get("kernel") or {}
     md = [f"## `{f['id']}`", ""]
-    md.append(f"- kind: **{f['kind']}**; tier: {f['tier']}; date (asOf): {day}; broken since: "
+    md.append(f"- kind: **{f['kind']}**; " + ("" if blind else f"tier: {f['tier']}; ")
+              + f"date (asOf): {day}; broken since: "
               f"{(f.get('brokenSince') or {}).get('date', '—')}")
     md.append(f"- Lean: verdict `{kernel.get('verdict', '—')}`"
               + (f", theorem `{f['proof']['theorem']}`" if f.get("proof") else ", no proof in this export"))
-    md.append(f"- fingerprint: `{fp}`; verdicts go to `data/review/ai/{f['act']}.jsonl`")
+    md.append(f"- fingerprint: `{fp}`" + ("" if blind else f"; verdicts go to `data/review/ai/{f['act']}.jsonl`"))
     md.append(f"- citation: {f['src']['label']} ({src_act['summary']['short']}) → {f['tgt']['label']}"
               f" ({tgt_act['summary']['short'] if tgt_act else f['tgt']['act'] + ', not in the export'})")
     if ref:
         md.append(f"- quote: „{ref['quote']}“")
     if f.get("range"):
         md.append(f"- range member: {f['range']}")
-    md.append(f"- explanation: {f['explanation']['bg']}")
+    if not blind:
+        md.append(f"- explanation: {f['explanation']['bg']}")
     if f.get("timing"):
         md.append(f"- timing: {f['timing']}")
     for an in f.get("anchors") or []:
@@ -257,6 +264,8 @@ def dossier(
                 }
                 md += evidence(mats, rec, tgt_act["summary"]["title"], lbl, gone)
                 md.append("")
+    if blind:
+        return md
     md.append("### Checklist")
     md.append("")
     md += [c.format(day=day) for c in CHECKLIST]
@@ -287,7 +296,8 @@ def pool(export: Path, kind: str, review: Path, cache: dict) -> list[tuple[dict,
 
     out: list[tuple[dict, str]] = []
     for s in sorted(x["slug"] for x in index["acts"]):
-        for f in (ps.load_act(export, s, cache) or {}).get("findings", []):
+        act = ps.load_act(export, s, cache) or {}
+        for f in [*act.get("findings", []), *((act.get("rejected") or []) if kind == "reread" else [])]:
             involves = bool({f["src"]["act"], f["tgt"]["act"]} & auto)
             if (kind == "automatic" and not involves) or (kind == "curated" and involves):
                 continue
@@ -298,12 +308,39 @@ def pool(export: Path, kind: str, review: Path, cache: dict) -> list[tuple[dict,
     return sorted(out, key=lambda x: (x[0]["act"], x[0]["id"]))
 
 
+def write_materials(mats: Materials, recipes: dict, acts: set[str], cache: dict, export: Path,
+                    out: Path, shard: int) -> int:
+    """The whole text of every ДВ material in the recipes of ``acts``, one gzipped file each
+    (``materials/<idMat>.gz``, a PDF's by its URL's hash), and what each file is: a dossier shows
+    only the blocks that name the article."""
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for act in sorted(acts):
+        rec = recipes.get(act) or {}
+        title = ((ps.load_act(export, act, cache) or {}).get("summary") or {}).get("title", act)
+        base = rec.get("base") or {}
+        for e in [*([base] if base.get("idMat") or base.get("pdf") else []), *(rec.get("amendments") or [])]:
+            got = mats.get(e, title)
+            if isinstance(got, str):
+                rows.append({"act": act, "missing": got})
+                continue
+            lines, number, date, m_title, url = got
+            key = str(e["idMat"]) if "pdf" not in e else hashlib.sha1(url.encode()).hexdigest()[:12]
+            f = out / f"{key}.gz"
+            if not f.exists():
+                f.write_bytes(gzip.compress("\n".join(lines).encode("utf-8"), mtime=0))
+            rows.append({"act": act, "key": key, "dv": f"{number}/{date[:4]}", "date": date, "title": m_title, "url": url})
+    (out / f"index-{shard:02d}.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+    return len(rows)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--export", type=Path, required=True)
     ap.add_argument("--data", type=Path, required=True, help="work data dir: registry/, raw/, manifests/")
     ap.add_argument("--review", type=Path, default=aireview.review_dir())
-    ap.add_argument("--pool", choices=["all", "automatic", "curated", "unreviewed"], default="unreviewed")
+    ap.add_argument("--pool", choices=["all", "automatic", "curated", "unreviewed", "reread"], default="unreviewed")
     ap.add_argument("--per-file", type=int, default=25)
     ap.add_argument("--max-bytes", type=int, default=150_000, help="a file closes before this size")
     ap.add_argument("--shard", type=int, default=0)
@@ -327,14 +364,14 @@ def main() -> int:
     size = 0
     for f, fp in items:
         if files and len(files[-1]) < a.per_file:
-            md = dossier(f, a.export, cache, recipes, mats, fp, seen)
+            md = dossier(f, a.export, cache, recipes, mats, fp, seen, a.pool == "reread")
             n = sum(len(x.encode("utf-8")) + 1 for x in md)
             if size + n <= a.max_bytes:
                 files[-1].append((f, fp, md))
                 size += n
                 continue
         seen = {}
-        md = dossier(f, a.export, cache, recipes, mats, fp, seen)
+        md = dossier(f, a.export, cache, recipes, mats, fp, seen, a.pool == "reread")
         files.append([(f, fp, md)])
         size = sum(len(x.encode("utf-8")) + 1 for x in md)
     lo, hi = a.shard * len(files) // a.shards, (a.shard + 1) * len(files) // a.shards
@@ -355,6 +392,10 @@ def main() -> int:
         (a.out / name).write_text("\n".join(out) + "\n", "utf-8")
         print(f"{name}: {len(files[k])} dossiers", file=sys.stderr)
     (a.out / f"manifest-{a.shard:02d}.jsonl").write_text("".join(m + "\n" for m in manifest), "utf-8")
+    if a.pool == "reread":
+        acts = {x for k in range(lo, hi) for f, _, _ in files[k] for x in (f["act"], f["tgt"]["act"])}
+        n = write_materials(mats, recipes, acts, cache, a.export, a.out / "materials", a.shard)
+        print(f"{n} recipe entries of {len(acts)} acts written whole", file=sys.stderr)
     print(f"{a.live - mats.live} pages fetched live", file=sys.stderr)
     return 0
 

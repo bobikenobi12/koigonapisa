@@ -270,7 +270,9 @@ def _load_lines(
     if "pdf" in spec:
         return _load_pdf(fetcher, spec, short, slug)
     src, mat = _load(fetcher, spec, short, slug)
-    return src, with_pdf_annexes(int(spec["idMat"]), apply_reads(mat.lines, spec))
+    id_mat = int(spec["idMat"])
+    shared = {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)}
+    return src, with_pdf_annexes(id_mat, apply_reads(apply_reads(mat.lines, shared), spec))
 
 
 #: "(Забележка на редакцията: виж приложението в PDF-а на броя)" (ДВ бр. 106/2006, ЗУЗСО):
@@ -1876,11 +1878,12 @@ def voided_before(
 
 
 @cache
-def _text_readings() -> dict[int, list[dict[str, Any]]]:
+def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/text-readings.yaml``: slips of ДВ's own texts that change automatic acts, by
-    idMat, in the form of a recipe's ``overrides`` (:func:`_override`)."""
+    idMat, in the form of a recipe's ``overrides`` (:func:`_override`) or ``reads``
+    (:func:`apply_reads`)."""
     raw = _facts("text-readings.yaml") or {}
-    return {int(k): list(v["overrides"]) for k, v in raw.items()}
+    return {int(k): list(v[form]) for k, v in raw.items() if form in v}
 
 
 def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
@@ -5138,6 +5141,7 @@ def judge_all(
     only: set[str] | None = None,
     write_index: bool = True,
     verdicts: aireview.Verdicts | None = None,
+    reread: aireview.Verdicts | None = None,
     lawyer_store: lawyerreview.Store | None = None,
 ) -> ExportResult:
     """Judge every act's references against all the prepared acts (#112) and write the
@@ -5145,7 +5149,8 @@ def judge_all(
     steps are held back (``hold_back``); ``extra_held`` lists laws not built at all. With
     ``only``, just those acts are judged and written (one shard of the judging; every act is
     still in the corpus); ``write_index=False`` leaves the index and graph to the last shard.
-    ``verdicts``: the AI review's (default: ``data/review/ai``, :mod:`murtvi.export.aireview`);
+    ``verdicts``: the AI review's (default: ``data/review/ai``, :mod:`murtvi.export.aireview`),
+    ``reread``: the second read's (default, with the default ``verdicts``: ``data/review/ai2``);
     ``lawyer_store``: the lawyers' (default: ``data/reviews``, docs/REVIEW-LAWYERS.md)."""
     acts: list[Act] = []
     cons: list[Consolidated] = []
@@ -5169,7 +5174,9 @@ def judge_all(
     by_slug = {p.c.slug: p for p in prepared}
     gone = find_repealed_acts(prepared, load_registry(), as_of)
     print(f"export: {len(gone.known)} acts repealed as a whole, looked for in every act")
-    verdicts = aireview.load() if verdicts is None else verdicts
+    if verdicts is None:
+        verdicts = aireview.load()
+        reread = aireview.load(aireview.second_dir()) if reread is None else reread
     lawyer_store = lawyerreview.load() if lawyer_store is None else lawyer_store
     auto = {s for s, p in by_slug.items() if p.summary.curation == "automatic"}
     # docs/AI-STEPS.md: the units AI-applied steps wrote, per act
@@ -5189,7 +5196,7 @@ def judge_all(
         a = finish_act(p, as_of, corpus=corpus, targets=targets, gone=gone)
         changed = cap_automatic(a, by_slug)
         changed += provenance.cap(a, ai_units)  # at most „За проверка“, never lifted
-        changed += aireview.apply(a, verdicts, units_of, auto)  # docs/REVIEW-AI.md
+        changed += aireview.apply(a, verdicts, units_of, auto, reread)  # docs/REVIEW-AI.md
         changed += lawyerreview.apply(a, lawyer_store, units_of)  # docs/REVIEW-LAWYERS.md
         if changed:
             a.summary.health = health(sum(1 for r in p.refs if _live_at(r, as_of)), a.findings)

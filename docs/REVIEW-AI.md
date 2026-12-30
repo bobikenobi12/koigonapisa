@@ -30,25 +30,26 @@ gh workflow run scale.yml --ref <branch> -f ref=<branch> -f job=dossiers \
   -f pool=unreviewed [-f release=export-YYYY-MM-DD-<run>] [-f from_run=<scale run>]
 ```
 
-- `pool` takes one of four values:
+- `pool` takes one of five values:
   - `unreviewed` (default): findings without a current verdict in `<branch>`'s `data/review/ai`;
   - `automatic`: findings that involve an automatic act;
   - `curated`: the other findings;
   - `all`: every finding.
+  - `reread`: every finding and every rejected one, for the second read (§4). These dossiers give
+    neither the tier nor the explanation, nor whether the first read rejected the finding.
 - `release` defaults to the one named in `data/export.json`. `release=run-<id>` takes the judged
   export of scale run `<id>` before it is certified or published: the verdicts can then go into
   the batch that publishes. The dossiers are only the job's artifact then.
 - The recipes and the raw ДВ store come from the `scale-data` artifact of the scale run that
   built the export. That is the run id at the end of the release tag, unless `from_run` names
   another. The artifact is kept for 14 days. After that, rebuild the export with `job=batch`.
-- The job writes the artifact `dossiers` and attaches `dossiers-<release>.tar.gz` to the
-  release. The tarball unpacks to `dossiers/`, which holds:
+- The job writes the artifact `dossiers`, kept for one day and never put on the release. It holds:
   - `batch-0001.md`, `batch-0002.md`, … sorted by citing act, each with at most 25
     findings and at most 150 kB, so one agent can read a whole file;
   - `manifest.jsonl`, with one line per finding: file, id, act, fingerprint.
 
 ```
-gh release download <release> -p 'dossiers-*.tar.gz' -D /tmp/review && tar -xzf /tmp/review/dossiers-*.tar.gz -C /tmp/review
+gh run download <run> -n dossiers -D /tmp/review/dossiers
 ```
 
 ## 2. What a reviewer agent does (one batch file)
@@ -122,3 +123,69 @@ of a finding is a new line, never an edit. The pipeline's tests check the store'
 The next export (heavy.yml, or scale.yml `export`/`batch`) reads the store and applies the
 verdicts. Its judge shards check out `data/review`. Then run `job=dossiers` again with the
 default pool to get what is left: new findings, and findings whose verdict went stale.
+
+## 4. The second read (`data/review/ai2`)
+
+The first read asks whether the text supports the finding. The second one is another reader's, and
+it starts from the other end: it tries to refute the finding, and it does not know what the first
+read said. Its dossiers (`pool=reread`) hold the findings the first read rejected among the others,
+because a wrong rejection hides a real problem.
+
+For each finding the reader goes through the ways a claim can fail, and names the one that succeeds
+in `refutation`:
+
+| `refutation` | The claim fails because |
+|---|---|
+| `wrong-act` | the words cite another act (one named before or after a list, an EU act, an annex) |
+| `wrong-unit` | another алинея, точка, буква or § is meant |
+| `target-exists` | the target is there on the day; the rebuild missed it |
+| `still-reaches` | the words were written for the new numbering, or the text under the number still is the rule meant |
+| `deliberate` | the text names the repealed provision on purpose |
+| `transitional` | the citing rule is about a past moment and refers to the text as it then stood |
+| `quotation` | the words are an amending law's, not a live reference |
+| `rebuild-error` | our text of the citing provision is not the one in force |
+
+A transitional paragraph can be `spent`: the reference is broken on paper, but nobody has to apply
+it. It leaves the findings and the counts, and stays in the act's `rejected` list with
+`verdict: "spent"` and `until`. When in doubt, the finding stays. Only two kinds are `spent`:
+
+- **A.** A clause that only says when something enters into force, when that day has passed and the
+  thing did enter into force. One repealed before that day, or on it, never did: it stays.
+- **B.** A rule whose own words confine it to a closed period or to an act that is complete by its
+  nature: a named year, a named election, „се прилага до 31 декември 2012 г.“.
+
+Not `spent`:
+
+- **C.** A duty with a term („наредбата се издава в 6-месечен срок“). The term has run out; whether
+  the duty was carried out is not known. The line is `holds` with `"lapsed": true`; the finding stays
+  at `signal`, never higher, and its explanation says that the term has passed.
+- **D.** What opens a period and does not close it („се осъществява от 1 януари 2001 г.“).
+- **E.** What is over only by a date that neither the paragraph nor ДВ gives, or whose effect goes on.
+
+(The first read's rounds counted all of these as `holds`, docs/SCALE.md.) A member of a range holds when it is really gone; that the
+rest of the range works does not refute it.
+
+The reader's sentence, quotes and sources are not in this repository. Here is only the outcome, one
+line per finding and read in `data/review/ai2/<act>.jsonl`:
+
+```json
+{"id": "…", "fingerprint": "…", "read": 2, "verdict": "holds", "date": "2026-12-30"}
+```
+
+A `spent` line also has `until`. `read` is `2`; `3` for the read that settles a disagreement; `1` for the first of two new reads of a
+finding nobody had read before. Then the reads are compared (`aireview.settle`):
+
+1. Two reads that agree stand: `review.reads: 2, review.agree: true`.
+2. When they do not, a third reader reads the finding, without either verdict, and that verdict
+   stands: `reads: 3, agree: false`. Until there is a third read, the first one stands.
+
+A date is never corrected from here. A wrong `brokenSince` comes from a wrong effective date in an
+act's amendment list, and that is where it is fixed.
+
+`python3 scripts/ai-review.py check` checks both stores.
+
+**The read of 29.12.2026** covered all 1,049 findings and the 102 rejected ones. In the export of scale
+run 52641031707: 859 findings, 97 of them with a term that has passed; 144 `spent` (A 104, B 40); 149
+`false`. Four rejections were wrong and came back. The two reads differed on 50 of 1,045 findings when
+`spent`, new with this read, is left out. Five findings are unsettled, and one, found by a corrected
+date, has a single read. All readers are the same model.

@@ -1,0 +1,35 @@
+{"id": "zevi-chl-27-al-5--r2", "fingerprint": "1a1f5f6ff5292aef", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zevi-chl-68-al-1--r22", "fingerprint": "aefa7bd1bda84665", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zevi-chl-68-al-1--r22", "fingerprint": "aefa7bd1bda84665", "read": 3, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zevi-chl-69-al-1-t-2--r3", "fingerprint": "6b4e34aba4ae23cd", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zevi-pzr-par-10-al-1-t-2--r1", "fingerprint": "2b23597fe6df9dd9", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zevi-pzr-par-10-al-1-t-2--r1", "fingerprint": "2b23597fe6df9dd9", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zevi-pzr-par-11--r1", "fingerprint": "420be6f328b0364a", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zevi-pzr-par-25-t-2--r4", "fingerprint": "cae1c74838ea1753", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-12-31"}
+{"id": "zevi-pzr-par-25-t-2--r4", "fingerprint": "cae1c74838ea1753", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-12-31"}
+{"id": "zevi-pzr-par-25-t-4--r1", "fingerprint": "3d9869fc8036df1c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r1", "fingerprint": "3d9869fc8036df1c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r10", "fingerprint": "09ec2cc4e54569ef", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r10", "fingerprint": "09ec2cc4e54569ef", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r11", "fingerprint": "9124e38d7ab6c29c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r11", "fingerprint": "9124e38d7ab6c29c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r12", "fingerprint": "1d4e9ab3ac9cef7c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r12", "fingerprint": "1d4e9ab3ac9cef7c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r2", "fingerprint": "7ad6f3d6e976fe00", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r2", "fingerprint": "7ad6f3d6e976fe00", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r3", "fingerprint": "525fac9368ab3b93", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r3", "fingerprint": "525fac9368ab3b93", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r4", "fingerprint": "688c619601702a1c", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r4", "fingerprint": "688c619601702a1c", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r5", "fingerprint": "a4b3b1466eba06c2", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r5", "fingerprint": "a4b3b1466eba06c2", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r6", "fingerprint": "04f3005d18e32169", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r6", "fingerprint": "04f3005d18e32169", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r7", "fingerprint": "f83394c505ee9bc3", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r7", "fingerprint": "f83394c505ee9bc3", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r8", "fingerprint": "7078bba9b340711b", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r8", "fingerprint": "7078bba9b340711b", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r9", "fingerprint": "aca66ca4d4295445", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-25-t-4--r9", "fingerprint": "aca66ca4d4295445", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2012-07-01"}
+{"id": "zevi-pzr-par-6-al-2-t-1--r1", "fingerprint": "bd9fe54343bfce6e", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zevi-pzr-par-6-al-2-t-1--r1", "fingerprint": "bd9fe54343bfce6e", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

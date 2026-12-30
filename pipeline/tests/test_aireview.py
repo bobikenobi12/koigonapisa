@@ -51,16 +51,26 @@ def judged(
     return out, fingerprints(out)
 
 
+def outcome(fid: str, fp: str, read: int, v: str) -> dict[str, Any]:
+    return {"id": fid, "fingerprint": fp, "read": read, "verdict": v, "date": "2026-12-30"}
+
+
 def rejudge(
-    registry: Registry, out: Path, lines: list[dict[str, Any]], *, curated: bool = False
+    registry: Registry,
+    out: Path,
+    lines: list[dict[str, Any]],
+    *,
+    curated: bool = False,
+    second: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     p = automatic(registry)
     if curated:
         p.summary.curation = None
-    verdicts: aireview.Verdicts = {}
-    for v in lines:
-        verdicts.setdefault("zpp", {}).setdefault(v["id"], []).append(v)
-    judge_all([p], out=out, as_of="2026-12-15", verdicts=verdicts)
+    stores: list[aireview.Verdicts] = [{}, {}]
+    for store, vs in zip(stores, (lines, second or []), strict=True):
+        for v in vs:
+            store.setdefault("zpp", {}).setdefault(v["id"], []).append(v)
+    judge_all([p], out=out, as_of="2026-12-15", verdicts=stores[0], reread=stores[1])
     return load(out)
 
 
@@ -141,6 +151,90 @@ def test_a_later_line_supersedes(
     a = rejudge(registry, tmp_path / "after", lines)
     f = next(f for f in a["findings"] if f["id"] == fid)
     assert f["review"]["verdict"] == "holds" and f["review"]["date"] == "2026-12-17"
+
+
+def test_two_reads_that_agree_are_told_from_one(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "holds")],
+                second=[outcome(fid, fp, 2, "holds")])  # fmt: skip
+    f = next(f for f in a["findings"] if f["id"] == fid)
+    assert f["tier"] == "probable"
+    assert f["review"] == {"by": "ai", "date": "2026-12-30", "verdict": "holds",
+                           "reason": "Чл. 9 няма в ДВ.", "reads": 2, "agree": True}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("first", "third"),
+    [("holds", None), ("holds", "false"), ("false", None), ("false", "holds"), ("holds", "holds")],
+)
+def test_a_third_read_settles_a_disagreement(
+    registry: Registry,
+    tmp_path: Path,
+    judged: tuple[Path, dict[str, tuple[str, str]]],
+    first: str,
+    third: str | None,
+) -> None:
+    """Without a third read the first stands: one reader alone never hides a finding, nor
+    brings a rejected one back."""
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    other = {"holds": "false", "false": "holds"}[first]
+    second = [outcome(fid, fp, 2, other)]
+    if third:
+        second.append(outcome(fid, fp, 3, third))
+    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, first)], second=second)
+    visible = (third or first) == "holds"
+    [f] = [f for f in a["findings" if visible else "rejected"] if f["id"] == fid]
+    assert f["review"]["verdict"] == (third or first)
+    assert f["review"]["reads"] == (3 if third else 2) and f["review"]["agree"] is False
+
+
+def test_a_spent_provision_leaves_the_counts_and_is_kept_apart(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    """Only when a third read says so too: the first store counted such a finding as holding."""
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    first = [verdict(fid, fp, "holds")]
+    second = [{**outcome(fid, fp, 2, "spent"), "until": "2012-12-31"}]
+    a = rejudge(registry, tmp_path / "two", first, second=second)
+    assert fid in {f["id"] for f in a["findings"]}
+    second.append({**outcome(fid, fp, 3, "spent"), "until": "2012-12-31"})
+    a = rejudge(registry, tmp_path / "three", first, second=second)
+    [f] = a["rejected"]
+    assert f["id"] == fid and f["review"]["until"] == "2012-12-31"
+    assert f["review"]["verdict"] == "spent" and f["review"]["agree"] is False
+    assert a["summary"]["health"]["findings"] == {"proven": 0, "probable": 0, "signal": 1}
+
+
+def test_a_duty_whose_term_has_passed_stays_as_a_signal(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    """„Наредбата … се издава в 6-месечен срок“: whether it was issued is not known."""
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    second = [{**outcome(fid, fp, n, "holds"), "lapsed": True} for n in (2, 3)]
+    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "holds")], second=second)
+    f = next(f for f in a["findings"] if f["id"] == fid)
+    assert f["tier"] == "signal" and f["review"]["lapsed"] is True
+    assert f["explanation"]["bg"].endswith(aireview.LAPSED_BG)
+    assert aireview.AI_HOLDS_BG not in f["explanation"]["bg"]
+
+
+def test_a_finding_nobody_had_read_gets_both_reads_from_the_second_store(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    reads = [outcome(fid, fp, 1, "holds"), outcome(fid, fp, 2, "holds")]
+    a = rejudge(registry, tmp_path / "after", [], second=reads)
+    f = next(f for f in a["findings"] if f["id"] == fid)
+    assert f["tier"] == "probable"
+    assert f["review"] == {"by": "ai", "date": "2026-12-30", "verdict": "holds",
+                           "reads": 2, "agree": True}  # fmt: skip
 
 
 def test_a_curated_finding_gets_the_review_only(
@@ -240,9 +334,39 @@ def test_dossiers_check_and_merge(
 
 def test_the_store_is_valid() -> None:
     ar = _script("ai-review")
-    files = sorted(ar.STORE.glob("*.jsonl"))
+    files = sorted([*ar.STORE.glob("*.jsonl"), *ar.STORE2.glob("*.jsonl")])
     errors, _ = ar.check(files, None, None)
     assert not errors
+    assert ar.FIELDS == aireview.FIELDS and ar.FIELDS2 == aireview.FIELDS2
+
+
+def test_a_second_read_line_is_checked() -> None:
+    ar = _script("ai-review")
+    good = outcome("a", "0" * 16, 2, "false")
+    assert ar.schema_errors(good) == []
+    assert ar.schema_errors({**good, "read": 4})
+    assert ar.schema_errors({**good, "verdict": "spent"})
+    assert ar.schema_errors({**good, "verdict": "spent", "until": "2012-12-31"}) == []
+    assert ar.schema_errors({**good, "reason": "Само изходът е тук."})
+
+
+def test_the_reread_pool_is_blind(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    """The second reader gets the rejected ones too, and neither verdict, tier nor explanation."""
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    out = tmp_path / "after"
+    rejudge(registry, out, [verdict(fid, fp, "false")])
+    ds = _script("dossiers")
+    items = ds.pool(out, "reread", tmp_path / "none", {})
+    assert (
+        fid in {f["id"] for f, _ in items}
+        and len(items) == len(ds.pool(out, "all", tmp_path, {})) + 1
+    )
+    f = next(f for f, _ in items if f["id"] == fid)
+    md = "\n".join(ds.dossier(f, out, {}, {}, None, fp, blind=True))
+    assert "tier:" not in md and "explanation" not in md and "review" not in md
 
 
 def test_a_dossier_that_says_same_as_reads_the_first_ones_blocks(tmp_path: Path) -> None:

@@ -18,6 +18,15 @@ The export (:func:`apply`): a current „holds“ makes a finding that involves 
 „Вероятно“ (never „Потвърдено от юрист“) and records ``review``; a curated finding only gets
 ``review``. „false“ moves the finding to the act's ``rejected`` list, out of the counts.
 „unsettled“ changes nothing.
+
+The second read (docs/REVIEW-AI.md §4) is another reader's, who does not see the first
+verdict. Here it is only its outcome, ``data/review/ai2/<act>.jsonl``: id, fingerprint, ``read``,
+verdict and date; the reasons and quotes are kept elsewhere. ``read`` is 2, or 3 for the read that
+settles a disagreement, or 1 for a first read that has no line in the first store. :func:`settle`
+says which verdict stands. ``spent`` (the second store only): the citing paragraph limits itself, in
+its own words, to a period that is over (``until``: its last day) or to an act that is done. The
+finding goes to ``rejected`` too, with that verdict, so it can be listed apart. ``review.reads`` and
+``review.agree`` tell a finding two independent reads agree on from one read once.
 """
 
 from __future__ import annotations
@@ -35,15 +44,28 @@ from murtvi.export import wording
 from murtvi.model import Act, Finding, Review, Unit
 
 VERDICTS = ("holds", "false", "unsettled")
+#: the second store's: also a broken reference of a provision that has run out
+VERDICTS2 = (*VERDICTS, "spent")
 REVIEWERS = ("claude",)
 MAX_QUOTE = 200
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
+
+#: a line of the second store; a „spent“ one also has ``until``
+FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
 AI_HOLDS_BG = wording.AI_HOLDS
 AI_HOLDS_EN = (
     "Checked against the State Gazette text by an AI reviewer, not a lawyer: probable, never "
     "lawyer-confirmed."
+)
+
+LAPSED_BG = (
+    "Срокът по този параграф е изтекъл. Не сме проверили дали предвиденото в него е изпълнено."
+)
+LAPSED_EN = (
+    "The term set in this paragraph has passed. Whether what it requires was done has not been"
+    " checked."
 )
 
 #: per citing act: finding id -> its verdict lines, oldest first
@@ -53,6 +75,11 @@ Verdicts = dict[str, dict[str, list[dict[str, Any]]]]
 def review_dir() -> Path:
     env = os.environ.get("MURTVI_AI_REVIEW")
     return Path(env) if env else config.repo_root() / "data" / "review" / "ai"
+
+
+def second_dir() -> Path:
+    env = os.environ.get("MURTVI_AI_REVIEW2")
+    return Path(env) if env else config.repo_root() / "data" / "review" / "ai2"
 
 
 # --------------------------------------------------------------------------- fingerprint
@@ -168,12 +195,49 @@ def current(lines: Iterable[dict[str, Any]] | None, fp: str) -> dict[str, Any] |
     last = None
     for v in lines or []:
         last = v
-    if last is None or last.get("fingerprint") != fp or last.get("verdict") not in VERDICTS:
+    if last is None or last.get("fingerprint") != fp or last.get("verdict") not in VERDICTS2:
         return None
     return last
 
 
+def settle(
+    first: dict[str, Any] | None,
+    second: dict[str, Any] | None,
+    third: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, int, bool | None]:
+    """The verdict line that stands, how many reads there are, and whether they all agree
+    (None with fewer than two). The third decides between two that do not agree. Without it
+    nothing changes: the first stands."""
+    reads = [v for v in (first, second, third) if v is not None]
+    if not reads:
+        return None, 0, None
+    agree = len({v["verdict"] for v in reads}) == 1 if len(reads) > 1 else None
+    last = reads[-1]
+    if third is None and agree is False:
+        return first, len(reads), agree
+    # the outcome's line has no reason of its own: the first read's, when it says the same
+    if "reason" not in last and first is not None and first["verdict"] == last["verdict"]:
+        last = {**last, "reason": first.get("reason")}
+    return last, len(reads), agree
+
+
 # --------------------------------------------------------------------------- the export
+
+
+def _finder(
+    lines_of: Mapping[str, list[dict[str, Any]]], ids: set[str]
+) -> Callable[[str, str], dict[str, Any] | None]:
+    """(finding id, fingerprint) -> its current line among ``lines_of``."""
+    by_fp: dict[str, dict[str, Any]] = {}
+    for fid, lines in lines_of.items():
+        if fid not in ids and (v := current(lines, (lines or [{}])[-1].get("fingerprint", ""))):
+            by_fp[v["fingerprint"]] = v
+    return lambda fid, fp: current(lines_of[fid], fp) if fid in lines_of else by_fp.get(fp)
+
+
+def _of_read(lines_of: Mapping[str, list[dict[str, Any]]], n: int) -> dict[str, Any]:
+    out = {fid: [v for v in lines if v.get("read") == n] for fid, lines in lines_of.items()}
+    return {fid: lines for fid, lines in out.items() if lines}
 
 
 def apply(
@@ -181,11 +245,13 @@ def apply(
     verdicts: Verdicts,
     units_of: Callable[[str], Mapping[str, Any] | None],
     automatic: set[str],
+    second: Verdicts | None = None,
 ) -> int:
-    """Apply the current verdicts on ``a``'s findings (module doc). Returns how many findings
-    changed (tier, review or list)."""
-    mine = verdicts.get(a.summary.slug)
-    if not mine:
+    """Apply the current verdicts on ``a``'s findings (module doc); ``second``: the second
+    store's lines. Returns how many findings changed (tier, review or list)."""
+    mine = verdicts.get(a.summary.slug) or {}
+    others = (second or {}).get(a.summary.slug) or {}
+    if not mine and not others:
         return 0
     kept: list[Finding] = []
     rejected = list(a.rejected or [])
@@ -195,21 +261,29 @@ def apply(
     # laws cut from pre-2003 PDFs were built) keeps the verdict whose fingerprint it has; the
     # fingerprint is everything the verdict rests on. Ids still in use keep theirs only
     ids = {f.id for f in a.findings}
-    by_fp: dict[str, dict[str, Any]] = {}
-    for fid, lines in mine.items():
-        if fid not in ids and (v := current(lines, (lines or [{}])[-1].get("fingerprint", ""))):
-            by_fp[v["fingerprint"]] = v
+    one = _finder(mine, ids)
+    zero, two, three = (_finder(_of_read(others, n), ids) for n in (1, 2, 3))
     for f in a.findings:
         fp = finding_fingerprint(f, units_of)
-        v = current(mine.get(f.id), fp) if f.id in mine else by_fp.get(fp)
+        v, reads, agree = settle(one(f.id, fp) or zero(f.id, fp), two(f.id, fp), three(f.id, fp))
         if v is None or v["verdict"] == "unsettled":
             kept.append(f)
             continue
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],
-                          reason=v.get("reason") or None)  # fmt: skip
+                          reason=v.get("reason") or None, until=v.get("until"),
+                          lapsed=v.get("lapsed") or None,
+                          reads=reads if reads > 1 else None, agree=agree)  # fmt: skip
         changed += 1
-        if v["verdict"] == "false":
+        if v["verdict"] in ("false", "spent"):
             rejected.append(f)
+            continue
+        # a duty whose term has run out: whether it was carried out is not known, so the
+        # finding stays, but never above a signal
+        if v.get("lapsed"):
+            f.tier = "signal"
+            f.explanation.bg = f"{f.explanation.bg} {LAPSED_BG}"
+            f.explanation.en = f"{f.explanation.en} {LAPSED_EN}"
+            kept.append(f)
             continue
         # a range member is a signal by design, whatever the reading (build: range)
         # nor one that rests on an AI-applied step (docs/AI-STEPS.md): never lifted

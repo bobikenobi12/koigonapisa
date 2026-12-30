@@ -258,12 +258,21 @@ class Timing(_Model):
 class Review(_Model):
     """A recorded check of a finding against the official ДВ text (``data/review/ai``,
     docs/REVIEW-AI.md). ``ai``: an AI reviewer; it may make a finding „Вероятно“, never
-    „Потвърдено от юрист“."""
+    „Потвърдено от юрист“. ``reads``: how many independent AI reads there are, when more than
+    one (``data/review/ai2``); ``agree``: whether they all gave this verdict. Three reads that
+    do not agree: the third settled it. ``spent``: the reference is broken, but the citing
+    paragraph only dates an entry into force, or limits itself to a period that ran out
+    ``until``. ``lapsed`` (with ``holds``): the paragraph sets a duty whose term has passed;
+    whether it was carried out is not known, so the finding stays, as a signal."""
 
     by: Literal["ai"]
     date: Date
-    verdict: Literal["holds", "false"]
+    verdict: Literal["holds", "false", "spent"]
     reason: str | None = None
+    until: Date | None = None
+    lapsed: Literal[True] | None = None
+    reads: int | None = Field(default=None, ge=2, le=3)
+    agree: bool | None = None
 
 
 class LawyerReview(_Model):
@@ -407,7 +416,8 @@ class Act(_Model):
     references: list[Reference]
     findings: list[Finding]
     deliberate: list[Deliberate] | None = None
-    #: findings a review found false against ДВ: out of the counts, kept for the engine's fixes
+    #: findings a review found false against ДВ, or of a provision that has run out: out of the
+    #: counts, kept for the engine's fixes
     rejected: list[Finding] | None = None
 
 

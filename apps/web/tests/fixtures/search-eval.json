@@ -531,7 +531,7 @@
     {"cat": "date", "q": "чл. 446 ГПК през 2018 г.", "day": "2018-12-31", "jump": "gpk/chl-446", "why": "the day the query names, on the act or provision beside it"},
     {"cat": "finding", "q": "zlz-chl-101-al-6--r2", "finding": "zlz-chl-101-al-6--r2", "split": "holdout", "why": "the problem or the act whose problems are asked for"},
     {"cat": "finding", "q": "zppck-chl-124-al-3--r1", "finding": "zppck-chl-124-al-3--r1", "why": "the problem or the act whose problems are asked for"},
-    {"cat": "finding", "q": " zoos-pzr-par-18-al-1--r6 ", "finding": "zoos-pzr-par-18-al-1--r6", "split": "holdout", "why": "the problem or the act whose problems are asked for"},
+    {"cat": "finding", "q": " zvo-chl-42-al-9-t-1--r1 ", "finding": "zvo-chl-42-al-9-t-1--r1", "split": "holdout", "why": "the problem or the act whose problems are asked for"},
     {"cat": "finding", "q": "https://koigonapisa.bg/nahodka/zlz-chl-101-al-6--r2", "finding": "zlz-chl-101-al-6--r2", "split": "holdout", "why": "the problem or the act whose problems are asked for"},
     {"cat": "finding", "q": "проблеми в здвп", "act": ["zdvp"], "findings": "zdvp", "split": "holdout", "why": "the problem or the act whose problems are asked for"},
     {"cat": "finding", "q": "неработещи препратки ЗППЦК", "act": ["zppck"], "findings": "zppck", "why": "the problem or the act whose problems are asked for"},

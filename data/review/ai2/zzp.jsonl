@@ -1,0 +1,17 @@
+{"id": "zzp-chl-165-al-5-t-4--r1", "fingerprint": "d57ea8db1e86ca7e", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zzp-chl-170a-al-5--r1", "fingerprint": "6d2daf00e6c5426b", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zzp-chl-230--r1", "fingerprint": "4149d94ae80e55cc", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zzp-dr-par-1k--r1", "fingerprint": "4f12c2bb9cd39cbe", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zzp-dr-par-1k--r2", "fingerprint": "9664c18d31a3605d", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zzp-pzr-par-18-al-1--r2", "fingerprint": "ff17ee0d35559515", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zzp-pzr-par-18-al-1--r2", "fingerprint": "ff17ee0d35559515", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zzp-pzr-par-18-al-1--r3", "fingerprint": "722482a017fd23ea", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zzp-pzr-par-18-al-1--r3", "fingerprint": "722482a017fd23ea", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zzp-pzr-par-34--r29", "fingerprint": "9a7ccd4ef7f05557", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r29", "fingerprint": "9a7ccd4ef7f05557", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r33", "fingerprint": "c692303e174a5e4a", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r33", "fingerprint": "c692303e174a5e4a", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r34", "fingerprint": "19166c1081a62cfa", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r34", "fingerprint": "19166c1081a62cfa", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r36", "fingerprint": "241f981db727fff3", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
+{"id": "zzp-pzr-par-34--r36", "fingerprint": "241f981db727fff3", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
