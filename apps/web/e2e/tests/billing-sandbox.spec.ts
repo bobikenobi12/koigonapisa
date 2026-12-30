@@ -49,18 +49,23 @@ async function person(page: Page): Promise<string> {
 async function pay(page: Page): Promise<void> {
   await billing(page).click();
   await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, LONG);
-  const card = page.locator("#cardNumber");
-  await expect(card).toBeVisible(LONG);
-  const email = page.locator("#email");
-  if (await email.isVisible()) await email.fill("proba@example.com");
-  await card.fill("4242424242424242");
-  await page.locator("#cardExpiry").fill("1234");
-  await page.locator("#cardCvc").fill("123");
-  const name = page.locator("#billingName");
-  if (await name.isVisible()) await name.fill("Проба");
-  const save = page.locator("#enableStripePass");
-  if (await save.isChecked().catch(() => false)) await save.uncheck({ force: true });
-  await page.getByTestId("hosted-payment-submit-button").click();
+  // Stripe draws its form in the page or in a frame of it
+  const NUMBER = '#cardNumber, [autocomplete="cc-number"]';
+  let form = page.mainFrame();
+  await expect(async () => {
+    for (const f of page.frames()) if (await f.locator(NUMBER).first().isVisible()) return void (form = f);
+    throw new Error("no card fields on Stripe's page");
+  }).toPass(LONG);
+  await form.locator(NUMBER).first().fill("4242424242424242");
+  await form.locator('#cardExpiry, [autocomplete="cc-exp"]').first().fill("1234");
+  await form.locator('#cardCvc, [autocomplete="cc-csc"]').first().fill("123");
+  for (const [field, value] of [['#email, [type="email"]', "proba@example.com"], ['#billingName, [autocomplete="cc-name"]', "Проба"]] as const) {
+    const f = form.locator(field).first();
+    if (await f.isVisible()) await f.fill(value);
+  }
+  const save = form.locator("#enableStripePass");
+  if (await save.isVisible().catch(() => false)) await save.uncheck({ force: true });
+  await form.locator('[data-testid="hosted-payment-submit-button"], button[type="submit"]').first().click();
 }
 
 async function customerOf(account: string, since: number): Promise<string> {
@@ -90,9 +95,11 @@ test.beforeEach(() => {
 test.afterEach(async ({ page }) => {
   if (test.info().status !== test.info().expectedStatus) {
     console.log(`stopped at ${new URL(page.url()).host}${back(new URL(page.url())) ? "/dostup" : ""}`);
-    // what is on the page, by role and name: no address, no key
-    const seen = await page.locator("body").ariaSnapshot().catch(() => "");
-    console.log(seen.split("\n").filter((l) => !/\/url:/.test(l)).join("\n").slice(0, 6000));
+    // what is on the page and in its frames, by role and name: no address, no key
+    for (const f of page.frames()) {
+      const seen = await f.locator("body").ariaSnapshot({ timeout: 3000 }).catch(() => "");
+      if (seen.trim()) console.log(`${new URL(f.url()).host} ${f.name()}\n${seen.split("\n").filter((l) => !/\/url:/.test(l)).join("\n").slice(0, 5000)}`);
+    }
   }
   // leave nothing that charges again
   if (customer) for (const s of await subscription(customer)) if (!["canceled", "incomplete_expired"].includes(s.status)) await api().subscriptions.cancel(s.id);
