@@ -454,3 +454,21 @@ def test_the_text_before_a_law_of_the_acts_own_first_day() -> None:
     assert _text_before(snaps, "2008-03-01") is first  # type: ignore[arg-type]
     assert _text_before(snaps, "2008-07-19") is after  # type: ignore[arg-type]
     assert _text_before(snaps, "2008-01-01") is None  # type: ignore[arg-type]
+
+
+def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ДВ бр. 63/2025, § 99 on § 15 of the euro law (бр. 70/2024): the acts the paragraph amends
+    get it as changed; the euro law itself keeps its promulgated text."""
+    from types import SimpleNamespace
+
+    from murtvi.export import build
+
+    rows = [{"was": "стар", "read": "нов", "amended": True}, {"was": "грешк", "read": "грешка"}]
+    monkeypatch.setattr(build, "_material_reads", lambda: {7: rows})
+    monkeypatch.setattr(build, "_text_readings", lambda form="overrides": {})
+    mat = SimpleNamespace(lines=["стар текст", "грешк"])
+    monkeypatch.setattr(build, "_load", lambda *a: (SimpleNamespace(), mat))
+    monkeypatch.setattr(build, "pdf_annexes", dict)
+    spec = {"idMat": 7}
+    assert build._load_lines(None, spec, "ЗИД", None)[1] == ["нов текст", "грешка"]  # type: ignore[arg-type]
+    assert build._load_lines(None, spec, "ЗВЕРБ", "zverb")[1] == ["стар текст", "грешка"]  # type: ignore[arg-type]

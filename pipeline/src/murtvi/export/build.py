@@ -293,7 +293,12 @@ def _load_lines(
     id_mat = int(spec["idMat"])
     shared = {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)}
     lines = apply_reads(apply_reads(mat.lines, shared), spec)
-    if reads := _material_reads().get(id_mat):
+    # ``amended: true``: how a later law wrote an amending paragraph anew before it was in force
+    # (ДВ бр. 63/2025, § 99 on § 15 of the euro law, бр. 70/2024): for the acts the paragraph
+    # amends; the law itself keeps its text, and is amended by the later law
+    if reads := [
+        r for r in _material_reads().get(id_mat) or [] if slug is None or not r.get("amended")
+    ]:
         lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
     return src, with_pdf_annexes(id_mat, lines)
 
