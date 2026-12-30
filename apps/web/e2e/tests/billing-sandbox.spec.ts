@@ -61,10 +61,13 @@ async function pay(page: Page): Promise<void> {
   await form.locator('#cardCvc, [autocomplete="cc-csc"]').first().fill("123");
   await form.getByRole("textbox", { name: "Имейл" }).fill("proba@example.com");
   await form.getByRole("textbox", { name: "Име върху картата" }).fill("Проба");
-  await form.getByRole("combobox", { name: "Държава" }).selectOption("BG");
-  const save = form.locator("#enableStripePass");
-  if (await save.isVisible().catch(() => false)) await save.uncheck({ force: true });
-  await form.locator('[data-testid="hosted-payment-submit-button"], button[type="submit"]').first().click();
+  await form.getByRole("combobox", { name: "Държава", exact: true }).selectOption("BG");
+  const zip = form.getByRole("textbox", { name: "Пощенски код" });
+  if (await zip.isVisible()) await zip.fill("1000");
+  // no account at Link: it wants a telephone
+  const save = form.getByRole("checkbox", { name: /^Запазете моята информация/ });
+  if (await save.isVisible()) await save.uncheck({ force: true });
+  await form.getByRole("button", { name: "Абониране", exact: true }).click();
 }
 
 async function customerOf(account: string, since: number): Promise<string> {
