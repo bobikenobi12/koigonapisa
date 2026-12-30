@@ -112,3 +112,10 @@
       reason: >-
         The text has „прокурор“ twice; ДВ бр. 39/2006, § 71 quotes it afterwards as „младши
         съдия, младши прокурор, младши следовател“.
+35536:  # Закон за изменение и допълнение на ЗСПЗЗ, ДВ бр. 62/2010, § 11
+  overrides:
+    - instruction: "§ 11"
+      old: "Министерството на земеделието и общинските служби по земеделие"
+      reason: >-
+        чл. 26 reads „Министерството на земеделието“ since ДВ бр. 28/1992; the later renamings
+        quote another full name and passed it by. The § quotes the name of 2010.
