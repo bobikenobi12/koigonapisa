@@ -2748,9 +2748,9 @@ for the scans.
 
 ### Wave 1 (29–30.12.2026, `curate-wave-1`)
 
-Eighteen automatic acts, read by AI agents in two or three rounds: 692 provisions compared with ДВ,
-each round on a new rebuild (dry batches 52556254750 and 52601830898). **13 of the 18 pass all six
-items**; before the wave no act did.
+Eighteen automatic acts, read by AI agents in two to four rounds: 720 provisions compared with ДВ,
+each round on a new rebuild (dry batches 52556254750 and 52601830898, publishing batch 52756887371).
+**13 of the 18 pass all six items**; before the wave no act did.
 
 | act | steps not applied | provisions read, by round | wrong today, by round | checklist |
 |---|---|---|---|---|
@@ -2767,14 +2767,19 @@ items**; before the wave no act did.
 | ЗЮЛНЦ | 0 → 0 | 11, 14 | 2, 0 | passes |
 | ЗОЗ | 1 → 0 | 12, 13 | 1, 0 | passes |
 | КМЧП | 0 → 0 | 11, 10 | 0, 0 | passes |
-| ЗННД | 6 → 0 | 10, 22, 17 | 1, 2, 1 | not yet: thirteen articles lack their own heading; fixed, waits for the next batch and one more round |
+| ЗННД | 6 → 0 | 10, 22, 17, 28 | 1, 2, 1, 1 | no: чл. 69, ал. 1 keeps a sentence that ДВ бр. 18/2003, § 32 repealed; the program let the instruction go without a word, so the fix and a search for the same form are in wave 2 |
 | ЗТРРЮЛНЦ | 1 → 0 | 30, 16, 17 | 0, 1, 0 | no: ДВ бр. 105/2023 and 72/2024 add words at the same place in чл. 6, ал. 3 and do not say which come first |
 | ЗМСМА | 12 → 4 | 26, 29 | 5, 0 | no: Решение № 4/2011 of the Constitutional Court (ДВ бр. 36/2011) voids changes of чл. 19, 37а, 37б and 39; which words came back is a legal question |
 | ЗСПЗЗ | 15 → 7 | 20, 13 | 2, 0 | no: the rulings in ДВ бр. 64/1993, 59/1995 and 103/1996 are not applied |
 | ЗЧРБ | 5 → 0 | 30, 17 | 3, 0 | no: changes in ДВ бр. 56/2018 wait for a day set by the Council of the EU that ДВ does not print; one unsettled problem |
 
-In the whole corpus: failed steps in the body 940 → 878, units missing from a numbered run 295 → 266;
-no act has more failed steps than before, 70 acts have at least one provision with a new version. The
+In the whole corpus: failed steps in the body 940 → 876, units missing from a numbered run 295 → 266.
+Against main's export (52641031707): 6 new problems, 2 gone, 4 changed, 460 provisions with a new
+version in 70 acts, the same 396 acts. ЗЗБ has three failed steps more than on 29.12, from the corrected
+day of ЗПУО (ДВ бр. 79/2015, § 60), not from this wave: § 52 now comes after ДВ бр. 51/2016 rewrote
+чл. 16, and today's text is right. A first publishing batch (52717797701) left out five acts, because
+one reading of ДВ бр. 104/1996 was written twice; its export is not used, and each reading is now
+tested against its text (`test_every_reading_of_a_cut_is_in_it_once`). The
 errors had general causes, so the fixes are in the engine and the parser, with a test for each
 (`pipeline/tests/test_curation_wave1.py`), and the rest are readings of a ДВ text with the reason
 (`data/dvpdf/readings.yaml`, `data/bulk/text-readings.yaml`, `data/bulk/moved-commencements.yaml`).
