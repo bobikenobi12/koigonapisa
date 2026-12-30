@@ -43,6 +43,9 @@ export function billingOpen(now = new Date(), env: NodeJS.ProcessEnv = process.e
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(now) >= from;
 }
 
+/** The day from which subscriptions are taken, once it has come: /usloviya and /poveritelnost speak of them only then. */
+export const billingSince = (): string | undefined => (billingOpen() ? process.env.BILLING_FROM!.trim() : undefined);
+
 /** Whether the page has anything to show this account. */
 export const hasBilling = (a: Account | undefined): boolean => Boolean(a && proPrice() && (a.billing?.subscription || (billingOpen() && !entitlementOf(a).access)));
 

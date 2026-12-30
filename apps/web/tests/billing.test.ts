@@ -76,8 +76,9 @@ import { GET as words, POST as ask } from "@/app/api/billing/route";
 import { POST as hook } from "@/app/api/stripe/webhook/route";
 import type { Account } from "@/lib/accounts";
 import { accountView } from "@/lib/account-view";
-import { billingOpen, endBilling, hasBilling, PURPOSE, subscribeUrl } from "@/lib/billing";
+import { billingOpen, billingSince, endBilling, hasBilling, PURPOSE, subscribeUrl } from "@/lib/billing";
 import { entitlement, entitlementOf } from "@/lib/entitlement";
+import { TERMS_FROM, termsFrom } from "@/lib/terms";
 
 const file = (id: string) => path.join(dir, `accounts/${id}.json`);
 const read = (id: string) => JSON.parse(readFileSync(file(id), "utf8")) as Account;
@@ -141,6 +142,16 @@ describe("the switch", () => {
     vi.stubEnv("BILLING_FROM", "2027-01-11");
     expect(billingOpen(new Date("2027-01-10T21:59:00Z"))).toBe(false);
     expect(billingOpen(new Date("2027-01-10T22:01:00Z"))).toBe(true);
+  });
+
+  it("the terms and the privacy page speak of it only while it is on, and are dated by it", () => {
+    vi.stubEnv("BILLING_FROM", "2027-01-05");
+    expect(termsFrom(billingSince())).toBe("2027-01-05");
+    vi.stubEnv("BILLING_FROM", "2027-01-11");
+    expect(billingSince()).toBeUndefined();
+    expect(termsFrom(undefined)).toBe(TERMS_FROM);
+    vi.stubEnv("BILLING_FROM", "2026-12-01");
+    expect(termsFrom(billingSince())).toBe(TERMS_FROM);
   });
 
   it("off: the page is told nothing, and nothing can be started", async () => {

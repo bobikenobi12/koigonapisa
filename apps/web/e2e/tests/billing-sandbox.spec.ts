@@ -189,6 +189,60 @@ test("billing/renewal: renewed after a month, refused after two, paid after all,
   }
 });
 
+test("billing/portal: stopped with the button on Stripe's own page; the site hears of it without the person coming back", async ({ page }) => {
+  const id = await person(page);
+  await pay(page);
+  await page.waitForURL(back, LONG);
+  await expect(page.locator("main")).toContainText(bg.access.have, LONG);
+  customer = await customerOf(id, since);
+  await expect(billing(page)).toHaveText(bg.billing.manage, LONG);
+  await billing(page).click();
+  await page.waitForURL(/^https:\/\/billing\.stripe\.com\//, LONG);
+  const stop = /^(Анулиране|Анулирайте|Отказ|Откажете|Прекратяване|Прекратете)/;
+  await page.getByRole("link", { name: stop }).or(page.getByRole("button", { name: stop })).first().click(LONG);
+  await page.waitForURL(/\/cancel/, LONG);
+  await page.getByRole("button", { name: stop }).first().click(LONG);
+  await expect.poll(async () => (await subscription(customer!)).some((s) => s.cancel_at_period_end || s.cancel_at !== null), LONG).toBe(true);
+
+  // GET only reads what is written on the account; the browser is still at Stripe
+  const told = async () => ((await (await page.request.get(`${BASE_URL}/api/billing`)).json()) as { ends?: string }).ends;
+  await expect.poll(told, LONG).toMatch(/^До \d\d\.\d\d\.\d{4}$/);
+  expect(new URL(page.url()).host).toBe("billing.stripe.com");
+  const { access } = (await (await page.request.get(`${BASE_URL}/api/account`)).json()) as { access?: true };
+  expect(access).toBe(true);
+});
+
+test("billing/refused: a renewal the bank refuses ends access without the person coming back", async ({ page }) => {
+  const id = await person(page);
+  await pay(page);
+  await page.waitForURL(back, LONG);
+  await expect(page.locator("main")).toContainText(bg.access.have, LONG);
+  customer = await customerOf(id, since);
+  const token = await word(page);
+  await page.goto("about:blank");
+
+  const sub = (await subscription(customer))[0]!;
+  const broken = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer });
+  // the period ends in a moment, and the next one is invoiced
+  await api().subscriptions.update(sub.id, { default_payment_method: broken.id, trial_end: Math.floor(Date.now() / 1000) + 10, proration_behavior: "none" });
+  const renewal = async () => (await api().invoices.list({ customer: customer!, limit: 10 })).data.find((i) => i.billing_reason === "subscription_cycle");
+  await expect.poll(async () => Boolean(await renewal()), { timeout: 180_000, intervals: [5000] }).toBe(true);
+  expect(await status(page, token)()).toBe(200);
+  // Stripe would charge it an hour later
+  const invoice = (await renewal())!;
+  if (invoice.status === "draft") await api().invoices.finalizeInvoice(invoice.id!, { auto_advance: false });
+  await api().invoices.pay(invoice.id!).then(() => { throw new Error("the refused card was charged"); }, (e: { type?: string }) => expect(e.type).toBe("StripeCardError"));
+  expect((await subscription(customer))[0]!.status).toBe("past_due");
+  await expect.poll(status(page, token), LONG).toBe(403);
+});
+
+test("billing/words: /usloviya and /poveritelnost speak of the subscription", async ({ page }) => {
+  await go(page, "/usloviya");
+  await expect(page.locator("main")).toContainText(bg.billing.termsRenew);
+  await go(page, "/poveritelnost");
+  await expect(page.locator("main")).toContainText(bg.billing.privacyCard);
+});
+
 test("billing/return: a new person subscribes, comes back with access, links Word and opens Stripe's page to manage it", async ({ page }) => {
   const id = await person(page);
   await expect(billing(page)).toContainText("10,00", LONG);

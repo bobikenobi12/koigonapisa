@@ -50,7 +50,11 @@ The endpoint: `<site>/api/stripe/webhook` with `checkout.session.completed`, `cu
 `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`. `/api/donate/webhook` is the same
 handler: one endpoint is enough for donations too.
 
-While `BILLING_FROM` is empty, `/dostup` is as without billing, and no page or script has a word about it.
+The secret of a new endpoint goes straight into the container app, never on a screen or in a file.
+
+While `BILLING_FROM` is empty, `/dostup` is as without billing, and no page or script has a word about it. While
+it is on, `/usloviya` has a short part about the subscription and `/poveritelnost` a line about Stripe (texts in
+`billing` of `messages/bg.json`), and their date moves to `BILLING_FROM`. Both are drawn by the running server.
 Emptying it later stops new subscriptions only: those already made are renewed, managed and ended as before, as
 long as `STRIPE_PRICE_PRO` stays.
 
@@ -69,22 +73,23 @@ A restricted key needs to write Customers, Checkout Sessions, Subscriptions and 
 `gh workflow run stripe-e2e.yml --ref <branch> -f what=billing` builds the site on a runner, brings the sandbox's
 events to it with `stripe listen` (whose signing secret lives only in that run) and walks: paid without coming
 back, stopped, ended; and, on Stripe's test clock, renewed after a month, refused after two, paid after all. `-f what=billing-staging` walks staging: paid, back,
-Word linked, the portal, ended. `apps/web/tests/billing.test.ts` has the transitions without Stripe.
+Word linked, stopped with the button in Stripe's portal, a refused renewal; the last two reach the site
+through the sandbox's endpoint for staging alone. `apps/web/tests/billing.test.ts` has the transitions without Stripe.
 
 Staging and CI share a sandbox with another product, so each site ignores customers that are not its own. The
 price there is a placeholder. Staging forgets its accounts at every deploy; their test subscriptions stay in the sandbox.
 
 ## Not tested
 
-- The webhook on staging: the sandbox has no endpoint for it. There only coming back to the page moves the state.
 - Live mode, a real card, 3-D Secure in Checkout, Apple Pay and Google Pay.
 - Refunds and disputes: they do not change access by themselves; end the subscription in Stripe.
-- Stopping by pressing the buttons of Stripe's portal; the walk stops the subscription through the API.
 
 ## Open, for the owner
 
 - The price, and whether there is a yearly one or a trial.
 - Who the seller is: whose Stripe account, and what name stands on the page, the receipt and the card statement.
 - VAT and invoices: whether tax is added or included, what document the buyer gets, whether a firm's name and ЕИК are asked for.
-- The terms the buyer accepts, and refunds. Checkout asks for no agreement now.
+- Refunds, and whether the buyer must accept the terms. Checkout asks for no agreement now.
 - One subscription per firm or per person.
+- The terms say it renews every month: a yearly price needs another sentence. If new subscriptions are switched off
+  while old ones go on, the two pages stop mentioning them: keep the switch on, or keep the sentences.
