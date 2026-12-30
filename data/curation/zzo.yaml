@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zzo
 read: "2026-12-30"
-export: run-52829776849
+export: run-52850367364
 issues:
   31/2000: {kind: note-error, why: "В броя няма закон. Част от бележките пишат „бр. 1, 31 и 64 от 2000 г.“, другите – „бр. 1 и 64 от 2000 г.“; ДВ бр. 1/2000 и 64/2000 са приложени."}
   10/2017: {kind: note-error, why: "В броя няма закон. Някои бележки в ДВ пишат „бр. 85, 10 и 103 от 2017 г.“, а останалите – „бр. 85, 101 и 103 от 2017 г.“; има се предвид ДВ бр. 101/2017, който е приложен."}
@@ -34,3 +34,7 @@ sample:
     read: [chl-45, chl-24, chl-56, chl-15, chl-40, chl-59, chl-41, chl-23, chl-55a, chl-68, pzr/par-19e, chl-26, pzr/par-3, chl-105, chl-62, pzr/par-19a, chl-4a, chl-103, pzr/par-18, pzr/par-9, pzr/par-2]
     wrong: [chl-45]
     older: [chl-24, chl-56, chl-15, chl-40]
+  - round: 3
+    export: run-52850367364
+    read: [chl-45, chl-40, chl-59, chl-41, chl-24, chl-56, chl-15, chl-23, chl-55a, chl-68, chl-47, chl-5, chl-64a, chl-76v, chl-106a, chl-80b, chl-69, pzr/par-14, pzr/par-16, pzr/par-15]
+    older: [chl-45, chl-24, chl-56, chl-15, chl-40]

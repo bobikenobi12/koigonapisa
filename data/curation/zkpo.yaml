@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zkpo
 read: "2026-12-30"
-export: run-52812640573
+export: run-52850367364
 issues:
   28/2020: {kind: no-change, why: "ЗМДВИП (ДВ бр. 28/2020, § 25 по бележката на рецептата) само удължава за 2020 г. срокове по ЗКПО, без да променя текста му; материала не съм отварял."}
   101/2019: {kind: commencement, why: "ЗИ на ЗСУ (ДВ бр. 101/2019) отлага ЗСУ (бр. 24/2019), а с него и § 18 за чл. 31 от ЗКПО, на 1.07.2020 г.; при нас чл. 31, ал. 1, т. 2 е с тази дата."}
@@ -26,3 +26,7 @@ sample:
   - round: 1
     export: run-52812640573
     read: [chl-96, chl-172, pzr/par-30, chl-219, chl-184, chl-27, chl-215a, chl-99, chl-153, chl-205, chl-277v, chl-79, chl-260ya6, chl-260o1, chl-260ya21, chl-260e, chl-217, chl-277, chl-260ya, chl-260n, chl-218a, chl-260v, chl-260l1, chl-260ya8, chl-117, chl-260ya30, chl-55, chl-5, chl-260ya34, chl-260h]
+  - round: 2
+    export: run-52850367364
+    read: [dr/par-1, chl-189b, pril-3, pril-4, chl-190, chl-260ya20, chl-236, chl-87, chl-32a, chl-260ya12, chl-26, chl-36, chl-143, chl-19]
+    wrong: [pril-4, dr/par-1]

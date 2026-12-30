@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zpuo
 read: "2026-12-30"
-export: run-52812640573
+export: run-52850367364
 issues:
   101/2019: {kind: commencement, why: "ЗИ на ЗСУ (ДВ бр. 101/2019) отлага ЗСУ (бр. 24/2019), а с него и § 9 за ЗПУО, от 1.01.2020 на 1.07.2020 г.; при нас чл. 195, 264 и 283, ал. 7 са с датата 1.07.2020 г."}
 sample:
@@ -10,4 +10,8 @@ sample:
     export: run-52812640573
     read: [chl-282, chl-283, chl-164, chl-93, chl-298, chl-231, chl-94, chl-68a, chl-269, chl-99, pzr/par-13, pzr/par-16, chl-135a, chl-11, chl-76, chl-300, chl-200, dr/par-1, chl-289, chl-141, chl-49, chl-145, chl-242, chl-26, chl-34]
     wrong: [chl-282]
+    older: [chl-283]
+  - round: 2
+    export: run-52850367364
+    read: [chl-282, chl-283, chl-168, dr/par-3, chl-9, chl-309a, chl-308, chl-254, chl-263, chl-161, pzr/par-47, pzr/par-41]
     older: [chl-283]

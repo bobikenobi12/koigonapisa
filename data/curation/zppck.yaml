@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zppck
 read: "2026-12-30"
-export: run-52829776849
+export: run-52850367364
 issues:
   103/2013: {kind: note-error, why: "Бележките (напр. ДВ бр. 71/2026, § 68) пишат „бр. 103 и 109 от 2013 г.“; става дума за бр. 103/2012, който изменя ЗППЦК и е приложен. В бр. 103/2013 има само ЗИД на Закона за водите."}
   28/2020: {kind: no-change, why: "§ 45 от Закона за мерките и действията по време на извънредното положение само удължава срокове по ЗППЦК за 2020 г., без да променя текста му."}
@@ -40,3 +40,6 @@ sample:
     export: run-52829776849
     read: [pzr/par-4, chl-222, chl-155, chl-126d, chl-119, chl-126g, chl-197, chl-114, chl-114a, chl-221, chl-125, chl-126e, chl-130, chl-148a, dr/par-1g, chl-215, chl-89n, chl-111a, chl-89ts, chl-92, chl-120, chl-100p, pzr/par-15, pzr/par-9, chl-3]
     wrong: [chl-155, chl-114]
+  - round: 3
+    export: run-52850367364
+    read: [pzr/par-4, chl-222, chl-155, chl-126d, chl-119, chl-114, chl-89v, chl-147, chl-100i1, chl-165, chl-110v, chl-100o1, chl-123, pzr/par-11, pzr/par-2, pzr/par-13]

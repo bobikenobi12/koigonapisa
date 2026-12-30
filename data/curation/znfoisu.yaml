@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: znfoisu
+read: "2026-12-30"
+export: run-52850367364
+issues:
+  28/2020: {kind: no-change, why: "ДВ бр. 28/2020 обнародва Закона за мерките и действията по време на извънредното положение (idMat 147150). Той само удължава за 2020 г. сроковете по чл. 62, ал. 3 (до 31 юли) и чл. 108, ал. 1, т. 9 (до 30 септември) и разрешава електронен подпис върху доклада, без да променя текста на закона."}
+  52/2022: {kind: no-change, why: "ДВ бр. 52/2022, § 27, idMat 174605 изменя § 65 от преходните и заключителните разпоредби на закона за изменение от ДВ бр. 18/2020 („30 юни 2022 г.“ става „31 декември 2026 г.“), а не разпоредба на самия закон."}
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [dr/par-1, chl-63, chl-110v, dr/par-2, chl-2a, chl-58, chl-51a, pzr/par-10, chl-106, pzr/par-5, chl-54, chl-74, chl-25, chl-100, chl-69, chl-95a, chl-72, chl-44a, chl-5, chl-59, chl-42, chl-71, chl-40, chl-23, chl-103, chl-1, chl-67, chl-44, chl-90, chl-64]
+    wrong: [dr/par-1]
