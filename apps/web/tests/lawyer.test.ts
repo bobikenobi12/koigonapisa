@@ -313,10 +313,10 @@ describe("messages", () => {
     expect(JSON.stringify(bg.lawyers)).not.toMatch(/мъртв|находк/i);
   });
 
-  it("name Борислав Борисов as the data controller, with only the privacy@ address", () => {
+  it("name Борислав Борисов as the data controller, with only the inquiry@ address", () => {
     const privacy = (bg.lawyers.privacy as string[]).join("\n");
     expect(privacy).toContain("Администратор на личните данни е Борислав Борисов");
-    expect(privacy).toContain("privacy@koigonapisa.bg");
+    expect(privacy).toContain("inquiry@koigonapisa.bg");
     expect(privacy).not.toMatch(/Alethia/);
     const emails = privacy.match(/[\w.+-]+@[\w.-]+\.\w+/g) ?? [];
     for (const e of emails) expect(e).toMatch(/@koigonapisa\.bg$/);

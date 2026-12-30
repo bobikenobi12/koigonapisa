@@ -42,7 +42,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           description: "The site's act filters. Each filter takes several values, comma-separated or repeated; values of one filter are ORed, filters are ANDed. Figures that stand for the corpus are over curated acts only (`vid=kurirani`).",
           parameters: [
             { name: "q", in: "query", schema: { type: "string", maxLength: 200 }, description: "Abbreviation or title" },
-            { name: "vid", in: "query", schema: { type: "string" }, description: "Curation: kurirani, avtomatichni" },
+            { name: "vid", in: "query", schema: { type: "string" }, description: "kurirani: the acts the headline totals count; provereni: the acts that pass the curation checklist; avtomatichni: built from a generated recipe" },
             { name: "problemi", in: "query", schema: { type: "string" }, description: "da (any), yurist, veroyatno, za-proverka, ne" },
             { name: "defekt", in: "query", schema: { type: "string" }, description: "Kind of problem: dangling, absent, repealed, act-repealed, pending, ks-voided, ks-partial, misdirected, ambiguous, orphan-delegation, expired-deadline, cycle" },
             { name: "komisia", in: "query", schema: { type: "string" }, description: "Committee id of the National Assembly (parliament.bg)" },

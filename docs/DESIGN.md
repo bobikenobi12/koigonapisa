@@ -359,7 +359,7 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 | Page | What happens to it |
 |---|---|
 | `/` | What the site does, the search, the three questions, four figures; one problem shown whole and four more, chosen by rule (`lib/striking.ts`); the map |
-| `/aktove` | List; the 49 curated acts by default, the automatic ones by a filter |
+| `/aktove` | List; the acts of the headline totals by default, the automatic ones by a filter |
 | `/problemi` | **New**: the list of all problems, in the bar |
 | `/akt/<act>` | Act page and full-text reader become one page; `/akt/<act>/tekst` → 308 |
 | `/akt/<act>/<provision>`, `…/izmenenia…` | Reading template |
@@ -389,7 +389,7 @@ link from before the redo keeps working.
 | Parameter | Meaning | Values | Multi | Pages |
 |---|---|---|---|---|
 | `q` | name of the act (lists) or words (search) | text | – | /aktove, /pokritie, /tarsene |
-| `vid` | curation | `kurirani`, `avtomatichni`; on /pokritie also `zadarzhani` (held back) | yes | /aktove (without it: the curated acts), /problemi (without it: the curated acts, unless `akt` names an act), /pokritie (without it: all) |
+| `vid` | curation | `kurirani` (in the headline totals), `avtomatichni`; in lists of acts also `provereni` („проверена история“: passes the curation checklist, `data/curation/status.json`); on /pokritie also `zadarzhani` (held back) | yes | /aktove (without it: the curated acts), /problemi (without it: the curated acts, unless `akt` names an act), /pokritie (without it: all) |
 | `problemi` | problems by tier | `da` (any), `yurist`, `veroyatno`, `za-proverka`, `ne` | yes | /aktove, /pokritie, /problemi and /komisii (tiers only) |
 | `defekt` | kind of problem | `dangling`, `repealed`, `pending`, `ks-voided`, … (the export's kinds) | yes | /aktove, /problemi, /komisii |
 | `komisia` | committee of the National Assembly | registry id | yes | /aktove, /problemi, /pokritie, /komisii |

@@ -66,7 +66,11 @@ export async function SiteFooter() {
               <AlethiaLockup tag="labs" size={22} />
             </a>
           </p>
-          <p>{t("license")}</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>{t("license")}</span>
+            <TextLink href="/usloviya">{t("terms")}</TextLink>
+            <TextLink href="/poveritelnost">{t("privacy")}</TextLink>
+          </p>
         </div>
       </div>
     </footer>

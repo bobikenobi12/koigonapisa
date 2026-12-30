@@ -9,6 +9,7 @@
 
 import type { Act, Finding, Index, Reference, Unit } from "@murtvi/schema";
 import { SITE_URL, formatCause, formatDate, formatDv, localePath } from "./format";
+import { isAutomatic } from "./curation";
 import { sourceWords } from "./legal/source-words";
 import { dayGap } from "./legal/day-scope";
 import { actHeadline, indexHeadline, timingText } from "./buckets";
@@ -218,11 +219,11 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   out.push("", "## Acts", "");
   for (const a of acts) {
     const s = a.summary;
-    out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug})${s.titleEn ? `: ${s.titleEn}` : ""}${s.curation === "automatic" ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
+    out.push(`- [${s.title} (${s.short})](${SITE_URL}/akt/${s.slug})${s.titleEn ? `: ${s.titleEn}` : ""}${isAutomatic(s) ? " (automatic)" : ""}: ${actHeadline(s).defects} findings, ${actHeadline(s).signals} signals`);
   }
   out.push("", "## Docs", "");
   out.push(`- [Methodology](${SITE_URL}/metodologia)`, `- [Using the data from AI assistants](${SITE_URL}/danni#ai)`, `- [Source code](https://github.com/bobikenobi12/koigonapisa)`);
-  out.push("", "## Contact", "", "- Questions: inquiry@koigonapisa.bg", "- Personal data: privacy@koigonapisa.bg", `- Security: security@koigonapisa.bg (${SITE_URL}/.well-known/security.txt)`);
+  out.push("", "## Contact", "", "- Questions: inquiry@koigonapisa.bg", "- Personal data: inquiry@koigonapisa.bg", `- Security: security@koigonapisa.bg (${SITE_URL}/.well-known/security.txt)`);
   if (opts.full) {
     out.push("", "## All findings", "");
     for (const a of acts) for (const f of a.findings) out.push(findingMarkdown(f, "en", { heading: 3 }), "", findingMarkdown(f, "bg", { heading: 3 }), "");

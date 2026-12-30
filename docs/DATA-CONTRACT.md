@@ -29,7 +29,8 @@ The normative definitions are machine-readable, and this document follows them:
   and must be labelled wherever they appear. On 28.12.2026: **49** curated acts, **62 604**
   references, **178** „Вероятно“, 115 „За проверка“ (`signal`; each range once they are **65**, `signalRanges`,
   the number the site shows), 0 „Потвърдено от юрист“. The index lists 396
-  acts in all.
+  acts in all. „Проверена история“ on the site is something else: the acts that pass the curation checklist,
+  `curated` in `data/curation/status.json` (`?vid=provereni`; docs/SCALE.md).
 - **Tiers.** Every finding has exactly one tier, and the tier is shown with it every time.
 
   | `tier` | Label on the site | URL filter value (`problemi=`) | Meaning |
@@ -337,7 +338,7 @@ hit, and of everything when the query names a day, carries `?den=`.
 | Markdown twins | `/akt/<slug>.md`, `/akt/<slug>/<unit>.md[?den=]`, `/nahodka/<id>.md` | `text/markdown` | none | acts and provisions: closed; findings: none |
 | LLM files | `/llms.txt`, `/llms-full.txt` | plain text: totals, tiers, interfaces, acts (+ every finding) | static | `/llms-full.txt`: closed |
 | Feeds | `/feed.xml`, `/feed-en.xml` | Atom | — | none |
-| Bulk data | Up to 28.12.2026: public GitHub releases `data-vYYYY.MM.DD` and a mirror on Hugging Face, CC0. Since then exports are draft releases, not published | | | none |
+| Bulk data | Up to 28.12.2026: public GitHub releases `data-vYYYY.MM.DD` and a mirror on Hugging Face, CC0. Since then exports are draft releases, not published. Data published after 29.12.2026: all rights reserved, no bulk reuse without permission | | | none |
 
 „credential“: 401 without a key or the token of a linked application ([`ACCESS.md`](ACCESS.md)).
 „closed“: 404 for everyone `mayReadBulk` (`apps/web/lib/bulk-access.ts`) does not know.

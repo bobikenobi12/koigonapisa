@@ -24,7 +24,7 @@ probable finding.
 Data as of 28.12.2026. The references are those in the text in force that day; the ones to a whole act, or to an act we do not have, are counted but not checked. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
 For 10 of the 178 we do not know since when: they were already broken where the text we hold begins. The median leaves them out.
 Another 115 references are „За проверка“ and are not counted.
-For these 49 acts the list of amendments was written and reviewed act by act, with AI assistance; no separate human check is on record.
+For these acts the list of amendments was written and reviewed act by act, with AI assistance; no separate human check is on record. Which acts pass the whole curation checklist, the ones the site calls „проверени“, is counted in [`data/curation/status.json`](data/curation/status.json) (`curated`; what it means: [docs/SCALE.md](docs/SCALE.md)).
 Seven of them are an official consolidated text with no amendment applied to it, and are known only from its date: КРБ (10.08.2024), НК (20.06.2026), КТ (03.11.2026), ТЗ (31.07.2026), ЗУТ (03.11.2026), ЗЗД (02.06.2021), ЗНА (31.03.2026). ДОПК (01.05.2021), КСО (08.07.2025) and ЗДСл (22.12.2020) start from one too, with the later amendments applied. ЗАНН is pieced together from its amendments since 23.11.1990, without its original text.
 Another **304 laws in force** and **43 implementing regulations** (правилници за прилагане) are built by a program (105 601 references). Of their findings, 493 were checked against ДВ by AI and are „Вероятно“, and 263 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
 
@@ -47,7 +47,7 @@ Method, eval set and raw answers: [`apps/web/bench/`](apps/web/bench/results.md)
 | **Fined?** (наказателно постановление, фиш) | [`/proveri/np`](https://koigonapisa.bg/proveri/np): paste the decree, and we check every provision it cites on the day of the violation. The text stays in your browser. |
 | **A lawyer, journalist or MP** | Findings with ДВ evidence on [`/za-yuristi`](https://koigonapisa.bg/za-yuristi). A cleanup list per parliamentary committee: `GET /api/v1/digest?committee=<id>`. |
 | **Building legal AI** | An MCP server at `https://koigonapisa.bg/mcp` (needs a key: inquiry@koigonapisa.bg). Add it to any MCP client: `{"mcpServers":{"koigonapisa":{"url":"https://koigonapisa.bg/mcp"}}}`. REST and OpenAPI: [`docs/USING.md`](docs/USING.md). |
-| **Working with data** | Data published up to 28.12.2026 is CC0. New exports are not published for download: write to inquiry@koigonapisa.bg. What the data is: [`docs/DATASET.md`](docs/DATASET.md). |
+| **Working with data** | Data published up to 29.12.2026 is CC0. After that all rights are reserved: no bulk reuse without permission. New exports are not published for download: write to inquiry@koigonapisa.bg. What the data is: [`docs/DATASET.md`](docs/DATASET.md). |
 | **Tracking a bill** | `murtvi blast <bill id> --slug <act>`: which references a draft bill on parliament.bg would break. See [`docs/BLAST-RADIUS.md`](docs/BLAST-RADIUS.md). |
 | **Contributing** | [`CONTRIBUTING.md`](CONTRIBUTING.md). Found a wrong finding? [Report it](../../issues/new?template=wrong-finding.yml): every correction is logged publicly at [`/metodologia#popravki`](https://koigonapisa.bg/metodologia#popravki). |
 
@@ -83,7 +83,7 @@ which, with the ДВ material it came from. Method: [`docs/METHODOLOGY.md`](docs
 | [`pipeline`](pipeline) | Fetch, rebuild, extract, judge, certify (`murtvi` CLI) | Apache-2.0 |
 | [`kernel`](kernel) | Lean 4 semantics and proofs | Apache-2.0 |
 | [`packages/schema`](packages/schema) | JSON Schema of the export | Apache-2.0 |
-| [`data`](data) | Registry, recipes, fetch manifests | CC0-1.0 |
+| [`data`](data) | Registry, recipes, fetch manifests | Up to 29.12.2026: CC0-1.0; later: [all rights reserved](LICENSES/LicenseRef-koigonapisa-data.txt) |
 | [`docs`](docs) | Method, dataset card, design notes ([index](docs/README.md)) | CC0-1.0 |
 
 The text of Bulgarian normative acts is not subject to copyright (ЗАПСП чл. 4, т. 1).
@@ -108,4 +108,4 @@ See [`CITATION.cff`](CITATION.cff), or use GitHub's "Cite this repository" butto
 
 Made by **Borislav Borisov**, in partnership with [Alethia Labs](https://alethialabs.io) (hosting and support).
 
-Contact: inquiry@koigonapisa.bg · personal data: privacy@koigonapisa.bg · security: security@koigonapisa.bg ([`SECURITY.md`](SECURITY.md)).
+Contact and personal data: inquiry@koigonapisa.bg · security: security@koigonapisa.bg ([`SECURITY.md`](SECURITY.md)).

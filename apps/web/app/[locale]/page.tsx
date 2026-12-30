@@ -14,6 +14,7 @@ import { TextLink } from "@/components/ui/link";
 import { RefMap } from "@/components/ui/ref-map";
 import { Explained } from "@/components/ui/term";
 import { indexHeadline } from "@/lib/buckets";
+import { checkedCount } from "@/lib/curation";
 import { curatedFindings, findReference, getAct, getIndex } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { websiteLd } from "@/lib/jsonld";
@@ -47,6 +48,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const ts = await getTranslations("search");
   const index = getIndex();
   const head = indexHeadline(index);
+  const checked = checkedCount(index.acts);
   const acts = new Map(index.acts.map((a) => [a.slug, a]));
   const findings = curatedFindings();
   const lead = pickLead(findings, (f) => problemView(f, findReference(f.reference), getAct(f.src.act), getAct(f.tgt.act)));
@@ -73,7 +75,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <Figure value={head.probable} tone="dead" href={`${all}?problemi=veroyatno`}>{t("probable", { count: head.probable })}</Figure>
         <Figure value={head.signals} href={`${all}?problemi=za-proverka`}>{t("check")}</Figure>
         <Figure value={head.references} href="#karta">{t("references", { count: head.references })}</Figure>
-        <Figure value={head.acts} href="/aktove?vid=kurirani">{t("acts", { count: head.acts })}</Figure>
+        <Figure value={checked} href="/aktove?vid=provereni">{t("acts", { count: checked })}</Figure>
       </Figures>
       <p className="mt-3 flex flex-wrap gap-x-4 text-small text-ink-2">
         <span>{t("asOf", { date: formatDate(index.asOf, "bg") })}</span>

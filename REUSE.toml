@@ -12,8 +12,15 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Borislav Borisov"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Data published up to 29.12.2026 stays CC0-1.0; the licence text says so. A file of data/ with an SPDX
+# header of its own keeps what the header says.
 [[annotations]]
-path = ["data/**", "docs/**", ".claude/skills/**", "review/**", "README.md", "REUSE.toml", ".gitignore", ".nvmrc", "package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "turbo.json", "Makefile", ".github/**"]
+path = ["data/**"]
+SPDX-FileCopyrightText = "2026 Borislav Borisov"
+SPDX-License-Identifier = "LicenseRef-koigonapisa-data"
+
+[[annotations]]
+path = ["docs/**", ".claude/skills/**", "review/**", "README.md", "REUSE.toml", ".gitignore", ".nvmrc", "package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "turbo.json", "Makefile", ".github/**"]
 SPDX-FileCopyrightText = "2026 Borislav Borisov"
 SPDX-License-Identifier = "CC0-1.0"
 

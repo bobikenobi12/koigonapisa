@@ -10,6 +10,7 @@ import { Facts } from "@/components/ui/figure";
 import { Columns, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { indexHeadline } from "@/lib/buckets";
+import { checkedCount } from "@/lib/curation";
 import { getIndex } from "@/lib/data";
 import { REPO_URL, SITE_URL, formatDate } from "@/lib/format";
 import { staticPageMeta } from "@/lib/meta";
@@ -19,7 +20,7 @@ import { num } from "@/lib/ui/num";
 /** Public addresses; Cloudflare Email Routing forwards them to the maintainer (docs/ACCOUNTS.md „Mail“). */
 const CONTACTS = [
   ["contactGeneral", "inquiry@koigonapisa.bg"],
-  ["contactPrivacy", "privacy@koigonapisa.bg"],
+  ["contactPrivacy", "inquiry@koigonapisa.bg"],
   ["contactSecurity", "security@koigonapisa.bg"],
 ] as const;
 /** Screenshots of the live site, taken by .github/workflows/screenshots.yml (#72). */
@@ -89,7 +90,8 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         </div>
         <p className="mt-5 max-w-[46em]">
           {t("pressNumbers", {
-            acts: num(head.acts),
+            acts: checkedCount(index.acts),
+            counted: num(head.acts),
             references: num(head.references),
             problems: num(head.defects),
             confirmed: head.confirmed,

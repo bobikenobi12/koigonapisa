@@ -29,8 +29,8 @@ describe("coverage", () => {
   });
 
   it("says how many amendments are missing, and which acts a program put together", () => {
-    const s = { ...ds.index.acts[0]!, curation: "automatic" as const, consolidation: "partial" as const, coverage: { extracted: 1, inScope: 1, outside: 0, wholeAct: 0, steps: 40, failedSteps: 3, failedAnnexSteps: 0, signalRanges: 0, deliberate: 0 } };
-    expect(coveredRow(s, undefined)).toMatchObject({ automatic: true, complete: false, steps: 40, failedSteps: 3 });
+    const s = { ...ds.index.acts[0]!, slug: "no-such-act", curation: "automatic" as const, consolidation: "partial" as const, coverage: { extracted: 1, inScope: 1, outside: 0, wholeAct: 0, steps: 40, failedSteps: 3, failedAnnexSteps: 0, signalRanges: 0, deliberate: 0 } };
+    expect(coveredRow(s, undefined)).toMatchObject({ history: "automatic", complete: false, steps: 40, failedSteps: 3 });
   });
 
   it("every held-back law is a row with a reason in words, a reason we do not know yet too", () => {

@@ -32,6 +32,7 @@ import path from "node:path";
 import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Skeleton } from "./catalog";
 import { incomingLines, incomingRef, incomingTo, type IncomingLine, type IncomingRef } from "./incoming";
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
+import { isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
 import { changeLines, endedRefs, mendsOf, watchedFrom, type ChangeLog, type EndedRef, type MendLine } from "./legal/watch";
 import { Lru } from "./lru";
@@ -539,6 +540,11 @@ export function automaticActs(): Set<string> {
   let set = automatic.get(s);
   if (!set) automatic.set(s, (set = new Set(s.light.filter((a) => a.summary.curation === "automatic").map((a) => a.summary.slug))));
   return set;
+}
+
+/** Acts with the label „автоматично“ (lib/curation.ts): fewer than `automaticActs`, once some pass the checklist. */
+export function labelledAutomatic(): Set<string> {
+  return new Set(load().light.filter((a) => isAutomatic(a.summary)).map((a) => a.summary.slug));
 }
 
 /** Findings of the curated acts: the headline counts leave automatic acts out. */
