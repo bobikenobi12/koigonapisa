@@ -2518,6 +2518,19 @@ class ActState:
                 else:
                     op = replace(op, old=got)
                 needle = got
+        if (
+            op.kind == "delete-words"
+            and len(hits) == 1
+            and not to_end
+            and needle[-1:].isalpha()
+            and (tail := re.match(r"(?:та|то|те|ът|ят|а|я)(?![^\W\d_])",
+                                  hits[0][0].text[hits[0][1] + len(needle):]))
+        ):  # fmt: skip
+            # "чл. 2, ал. 4 в частта „… и благоустройство“" of "… и благоустройството" (КС
+            # Решение № 3/2025, ДВ бр. 37/2025, ЗОЗЗ): the last word goes with its article
+            whole = needle + tail.group(0)
+            step.warnings.append(f"„{needle}“ read as „{whole}“ (the last word whole)")
+            needle, op = whole, replace(op, old=whole)
         if not hits:
             raise StepError(f"text not found: „{needle}“")
         if op.kind == "insert-words" and len(hits) > 1:

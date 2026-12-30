@@ -10,6 +10,7 @@ import pytest
 from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.model import Segment
 from murtvi.parse.amending import AmendOp
+from murtvi.parse.dvpdf import drop_heads
 from murtvi.parse.structure import parse_structure
 from tests.test_curation_wave1 import _run
 from tests.test_heldback_round1 import _live
@@ -514,3 +515,21 @@ def test_a_part_of_an_annex_with_its_points() -> None:
     assert text["pril-2/razdel-1/t-3"] == "Услуги по т. 1 – 2."
     assert text["pril-2/razdel-2/t-1"] == "Ечемик."
     assert text["pril-2/razdel-3/t-1"] == "Доставки на квоти."
+
+
+def test_the_last_word_struck_goes_whole() -> None:
+    """КС Решение № 3/2025 (ДВ бр. 37/2025) on ЗОЗЗ чл. 2, ал. 4 quotes „благоустройство“."""
+    st, steps = _run(
+        ["Чл. 1. Строи се за обекти на земята и за агроцентрали по ред на благоустройството."],
+        ["§ 1. В чл. 1 думите „и за агроцентрали по ред на благоустройство“ се заличават."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Строи се за обекти на земята."
+
+
+def test_the_masthead_of_an_extraordinary_issue() -> None:
+    """ДВ бр. 35/1996, ЗОЗЗ чл. 3."""
+    lines = ["Чл. 3. Поддържат качествата им.", "ИЗВЪНРЕДЕН БРОЙ", "Цена 20 лв.", "Чл. 4. Текст."]
+    assert drop_heads(lines, 35) == [lines[0], lines[3]]
+    glued = ["Чл. 3. Поддържат качествата им. ИЗВЪНРЕДЕН БРОЙ Цена 20 лв."]
+    assert drop_heads(glued, 35) == [lines[0]]
