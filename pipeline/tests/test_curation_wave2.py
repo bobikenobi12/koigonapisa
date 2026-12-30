@@ -720,3 +720,15 @@ def test_a_law_added_after_a_quoted_name() -> None:
     )
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert "„Национална сигурност“ Закона за отбраната" in _live(st)["chl-1"]
+
+
+def test_words_put_at_the_start_of_a_lead_in() -> None:
+    """ДВ бр. 62/2017, § 30 on ЗППЦК чл. 114, ал. 3, т. 1."""
+    st, steps = _run(
+        ["Чл. 1. (1) Не може да:", "1. прехвърля активи над:", "а) една трета;", "б) две."],
+        ["§ 1. В чл. 1, ал. 1, т. 1 в текста преди буква „а“ в началото се добавя „придобива“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1/al-1/t-1"] == "придобива прехвърля активи над:"
+    assert live["chl-1/al-1/t-1/b-a"] == "една трета;"
