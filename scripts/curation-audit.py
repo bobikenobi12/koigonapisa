@@ -48,6 +48,7 @@ from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
 from murtvi.export import aireview
 from murtvi.legal.alphabet import index_letter, suffix_slug
+from murtvi.parse.amending import mask_quotes
 from murtvi.sources.fetcher import Fetcher
 from murtvi.sources.http import PoliteClient
 from murtvi.store import RawStore
@@ -294,6 +295,39 @@ def cmd_steps(a: argparse.Namespace) -> None:
     a.out.write_text("\n".join(md) + "\n", "utf-8")
 
 
+#: the commands of an instruction, outside its quotes
+_VERB = re.compile(
+    r"\bсе\s+(?:отменят?|заличават?|изменят?|заменят?|добавят?|създават?|поставят?|прави|правят)\b"
+    r"|\bстават?\b"
+)
+_ONLY_HEAD = re.compile(r"\bсе\s+правят?\s+следн\w+\s+(?:изменени|допълнени|поправк)")
+
+
+def cmd_silent(a: argparse.Namespace) -> None:
+    """Instructions with more commands than the operations read from them: a part dropped without
+    a failed step (ДВ бр. 18/2003, § 32, т. 1 on ЗННД чл. 69). A list to read, not a count of
+    errors: „и съответно се заменят“ says one thing twice."""
+    acts = a.acts.split() or [x["slug"] for x in load(a.export / "index.json")["acts"]]
+    rows = []
+    for slug in acts:
+        by: dict[tuple[str, str, str], list[Any]] = defaultdict(list)
+        for s in load(a.export / "consolidation" / f"{slug}.json")["steps"]:
+            by[s["source"], s["instruction"], s["op"].get("raw") or ""].append(s)
+        for (_, ins, raw), steps in by.items():
+            verbs = [m[0] for m in _VERB.finditer(_ONLY_HEAD.sub(" ", mask_quotes(raw)))]
+            ops = {json.dumps({k: v for k, v in s["op"].items() if k != "raw"}, sort_keys=True,
+                              ensure_ascii=False) for s in steps}  # fmt: skip
+            if len(verbs) > len(ops):
+                s = steps[0]
+                kinds = ", ".join(sorted(x["op"]["kind"] for x in steps))
+                at = ",".join(dict.fromkeys(t for x in steps for t in x["touched"][:2]))
+                rows.append(f"- {slug} {s['dv']} {ins} [{at}] {len(verbs)}>{len(ops)} read: {kinds}"
+                            f"{'' if all(x['ok'] for x in steps) else ' (a step failed)'}\n"
+                            f"  > {ps.cut(raw, 420)}")  # fmt: skip
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + "\n", "utf-8")
+    print(f"{len(rows)} instructions with a command not read", file=sys.stderr)
+
+
 def cmd_issues(a: argparse.Namespace) -> None:
     """For each ДВ issue item (a) flags: what the index holds of it that names the act, and
     the ДВ lines. ``a.facts`` is the facts file; ``a.acts`` empty means every act."""
@@ -520,12 +554,12 @@ def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 1800) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("facts", "sample", "steps", "issues"):
+    for name in ("facts", "sample", "steps", "issues", "silent"):
         p = sub.add_parser(name)
         p.add_argument("--export", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--acts", default="")
-        if name != "steps":
+        if name not in ("steps", "silent"):
             p.add_argument("--data", type=Path, required=True)
         if name in ("facts", "issues"):
             p.add_argument("--index", type=Path, required=True)
@@ -538,7 +572,7 @@ def main() -> int:
             p.add_argument("--also", default="")
             p.add_argument("--curation", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "curation")
     a = ap.parse_args()
-    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps,
+    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps, "silent": cmd_silent,
      "issues": cmd_issues}[a.cmd](a)
     return 0
 

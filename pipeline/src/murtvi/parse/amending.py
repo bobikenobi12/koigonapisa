@@ -1351,6 +1351,9 @@ def extract_in_force(act: ParsedAct) -> list[AmendOp]:
 # --------------------------------------------------------------------------- classify
 
 
+#: a sentence of a unit by its number
+_SENT = "(?:първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)"
+
 #: Punctuation edits spelled out around quoted words, rewritten as plain word edits
 #: (Council of Ministers' decrees, ДВ бр. 17/2019, 29/2020, 35/2021).
 #: A conjunction put after a list item's new comma: the item no longer ends the list
@@ -1492,6 +1495,21 @@ _PUNCT_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
         # last sentence of the алинея with its points)
         regex.compile(r"\b(първото|второто|третото|четвъртото|петото)\s+изречение\b"),
         lambda m: "изречение " + m[1][:-2],
+    ),
+    # "Досегашният текст става ал. 1 и в нея изречение второ се отменя." (ДВ бр. 18/2003, § 32,
+    # ЗННД чл. 69): after a renumbering the repeal of a sentence was dropped in silence, and
+    # "последното изречение се отменя" repealed the whole алинея. A sentence is struck out
+    # either way, and „се заличава“ is read in every place
+    (
+        regex.compile(
+            rf"\b(?P<s>изречени[ея]\s+{_SENT}(?:(?:,|\s+и)\s+{_SENT})*|последното\s+изречение)\s+"
+            r"се\s+отменя(?P<t>т?)\b"
+        ),
+        lambda m: (
+            (regex.sub(r"^изречение", "изречения", m["s"]) if m["t"] else m["s"])
+            + " се заличава"
+            + m["t"]
+        ),
     ),
     # "се добавя “ - за физическите лица …“" (ДВ бр. 92/2002 on ЗМ (1998)), "се заменя
     # със“Sabanejewia“": a closing quote opens the words
