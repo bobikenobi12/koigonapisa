@@ -606,6 +606,9 @@ def _revive_point(
         return step
     change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
+    # the points the voided wording dropped come back too (чл. 130а, ал. 2, т. 1–8 of the
+    # Конституция: rewritten by § 16 of ДВ бр. 106/2023, voided by КС Решение № 13/2024)
+    under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
     for slug in sorted(under, key=lambda k: k.count("/")):
         if slug in before:
             old = _copy.copy(before[slug].node)

@@ -3715,8 +3715,14 @@ class ActState:
         nest = op.targets[0] if op.targets else ()
         if len(nest) > 1 and all(RANK[x.t] < 0 for x in nest):
             # "В част втора се създава дял шести …" (ДВ бр. 64/2020, § 46, ЗПФИ): the new
-            # text's "Дял шести" heading goes in its част, as the act's other дялове do
-            pnodes = [replace(q, path=nest) if q.path == nest[-1:] else q for q in pnodes]
+            # text's "Дял шести" heading goes in its част, as the act's other дялове do; the
+            # разделите of a new глава go with it (НК, глава първа „а“, ДВ бр. 61/2025, § 9)
+            pnodes = [
+                replace(q, path=(*nest, *q.path[1:]))
+                if q.path[:1] == nest[-1:] and all(RANK[x.t] < 0 for x in q.path)
+                else q
+                for q in pnodes
+            ]
         if any(p.path == () for p in pnodes):
             raise StepError("new text has no designator")
         roots = [

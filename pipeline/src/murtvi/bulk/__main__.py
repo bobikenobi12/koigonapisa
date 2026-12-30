@@ -592,9 +592,9 @@ def pre2003(
     pre.write(results, rd, repo_data, manifest, keep_others=bool(only))
     if texts is not None:
         texts.mkdir(parents=True, exist_ok=True)
-        for (n, y), vs in rd._variants.items():
-            for v, (raw, _, _) in enumerate(vs):
-                name = f"{y}-{n:03}{'c' if v else ''}.txt"
+        for (num, year), vs in rd._variants.items():
+            for col, (raw, _, _) in enumerate(vs):
+                name = f"{year}-{num:03}{'c' if col else ''}.txt"
                 (texts / name).write_text("\n".join(raw) + "\n", encoding="utf-8")
     st = Counter(r.status for r in results)
     typer.echo(f"{len(results)} laws: {dict(st)}; {len(rd.pdfs)} issues; "

@@ -130,7 +130,7 @@ from murtvi.refs.extract import (
     extract_refs,
     previous_article,
 )
-from murtvi.refs.registry import Registry, load_registry
+from murtvi.refs.registry import Registry, RegistryAct, load_registry
 from murtvi.sources.discover import acronym
 from murtvi.sources.dv import Material, fetch_material, issue_pdf_url, material_url
 from murtvi.sources.fetcher import Fetcher
@@ -581,7 +581,7 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             recipe=recipe,
             seed=doc,
             genitive=ract.genitive,
-            ks_names=list(ract.forms),
+            ks_names=act_forms(ract),
             voided_before=voided,
             ai=ai,
             whole_annexes=recipe.annexes != "not-modelled",
@@ -611,7 +611,7 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             amendments=amendments,
             recipe=recipe,
             genitive=ract.genitive,
-            ks_names=list(ract.forms),
+            ks_names=act_forms(ract),
             ai=ai,
             whole_annexes=recipe.annexes != "not-modelled",
         )
@@ -625,7 +625,7 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
         amendments=amendments,
         recipe=recipe,
         genitive=ract.genitive,
-        ks_names=list(ract.forms),
+        ks_names=act_forms(ract),
         ai=ai,
         whole_annexes=recipe.annexes != "not-modelled",
     )
@@ -1697,6 +1697,19 @@ def apply_zid_rewrites(
                             notes.setdefault((n, y), []).append((m.group("new"), by))
                             break
     return out, notes
+
+
+def act_forms(ract: RegistryAct) -> list[str]:
+    """The names amending acts cite the act by: its inflected forms, and those of the titles it
+    was published under before a rename („В Кодекса за задължително обществено осигуряване“,
+    ДВ бр. 1/2002, КСО)."""
+    former = [
+        w
+        for t in ract.former
+        if " " in t
+        for w in (act_genitive(t), f"{t.split()[0]}ът {t.split(maxsplit=1)[1]}")
+    ]
+    return [*ract.forms, *former]
 
 
 def consolidate_sources(
