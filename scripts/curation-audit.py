@@ -593,6 +593,7 @@ def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 1800) -> str:
 def cmd_look(a: argparse.Namespace) -> None:
     """The lines of ДВ materials that match ``--grep``, each with its neighbours: what a reader
     needs of a material the run's own store does not hold."""
+    from murtvi.export.build import _material_reads
     from murtvi.sources.dv import fetch_material
 
     a.data.mkdir(parents=True, exist_ok=True)
@@ -610,6 +611,13 @@ def cmd_look(a: argparse.Namespace) -> None:
             out.append(f"## {i}: {type(e).__name__} {str(e)[:120]}\n")
             continue
         out.append(f"## {i}: бр. {m.issue_number}, {m.issue_date}: {' '.join(m.lines[:3])[:200]}\n")
+        # the readings this repo gives the material, each of which must find its words once
+        text = "\n".join(m.lines)
+        for r in _material_reads().get(i) or []:
+            if (n := text.count(r["was"])) != 1:
+                out.append(f"!! reading found {n} times: {r['was'][:300]}")
+            else:
+                text = text.replace(r["was"], r["read"])
         hit = [k for k, x in enumerate(m.lines) if re.search(a.grep, x)]
         keep = sorted({j for k in hit for j in range(max(0, k - 1), min(len(m.lines), k + a.after + 1))})
         out += [m.lines[j][:4000] for j in keep]
