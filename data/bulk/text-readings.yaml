@@ -787,7 +787,7 @@
       reason: "The rows of the list are one text here."
 79440:  # Закон за изменение и допълнение на Закона за корпоративното подоходно облагане, ДВ бр. 91/2013
   reads:
-    - was: "се създава буква „я“:\n„(я) дружества"
+    - was: "се създава буква „(я)“:\n„(я) дружества"
       read: "се създава буква „я“:\n„я) дружества"
       for_amended: true
       reason: "The letter is printed in two brackets (приложение № 3)."
