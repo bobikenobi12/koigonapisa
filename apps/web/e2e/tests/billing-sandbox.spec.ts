@@ -59,10 +59,9 @@ async function pay(page: Page): Promise<void> {
   await form.locator(NUMBER).first().fill("4242424242424242");
   await form.locator('#cardExpiry, [autocomplete="cc-exp"]').first().fill("1234");
   await form.locator('#cardCvc, [autocomplete="cc-csc"]').first().fill("123");
-  for (const [field, value] of [['#email, [type="email"]', "proba@example.com"], ['#billingName, [autocomplete="cc-name"]', "Проба"]] as const) {
-    const f = form.locator(field).first();
-    if (await f.isVisible()) await f.fill(value);
-  }
+  await form.getByRole("textbox", { name: "Имейл" }).fill("proba@example.com");
+  await form.getByRole("textbox", { name: "Име върху картата" }).fill("Проба");
+  await form.getByRole("combobox", { name: "Държава" }).selectOption("BG");
   const save = form.locator("#enableStripePass");
   if (await save.isVisible().catch(() => false)) await save.uncheck({ force: true });
   await form.locator('[data-testid="hosted-payment-submit-button"], button[type="submit"]').first().click();
@@ -98,7 +97,7 @@ test.afterEach(async ({ page }) => {
     // what is on the page and in its frames, by role and name: no address, no key
     for (const f of page.frames()) {
       const seen = await f.locator("body").ariaSnapshot({ timeout: 3000 }).catch(() => "");
-      if (seen.trim()) console.log(`${new URL(f.url()).host} ${f.name()}\n${seen.split("\n").filter((l) => !/\/url:/.test(l)).join("\n").slice(0, 5000)}`);
+      if (seen.trim()) console.log(`${new URL(f.url()).host} ${f.name()}\n${seen.split("\n").filter((l) => !/\/url:|- option /.test(l)).join("\n").slice(0, 5000)}`);
     }
   }
   // leave nothing that charges again
