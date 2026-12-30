@@ -16,3 +16,8 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/ztrryu
     read: [pzr/par-4, chl-11, chl-31g, chl-31e, chl-6, chl-28, pzr/par-5b, chl-31a, chl-40, chl-35, chl-31b, chl-36, chl-29, pzr/par-26, pzr/par-36, pzr/par-42]
     wrong: [chl-36]
     unsettled: [chl-6]
+  - round: 3
+    export: run-52601830898
+    read: [pzr/par-4, chl-11, chl-31g, chl-31e, chl-6, chl-36, chl-37, chl-15, chl-30, chl-14a, chl-16, chl-4, chl-10, chl-33, pzr/par-33, pzr/par-35, pzr/par-47]
+    older: [pzr/par-4, chl-6]
+    unsettled: [chl-6]

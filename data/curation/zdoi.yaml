@@ -14,3 +14,6 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zdoi.y
     read: [dr/par-1, chl-41zh, chl-8, chl-24, chl-41v, chl-4, chl-31, chl-37, chl-41d, chl-20, chl-44, chl-23]
     wrong: [dr/par-1, chl-20, chl-24]
     older: [chl-24]
+  - round: 3
+    export: run-52601830898
+    read: [dr/par-1, chl-20, chl-24, chl-1, chl-9, chl-12, chl-17, chl-28, chl-37, chl-40, chl-36, chl-3a, chl-15a, chl-41k, chl-41b, chl-41a2, chl-19, chl-38, chl-21, chl-29]

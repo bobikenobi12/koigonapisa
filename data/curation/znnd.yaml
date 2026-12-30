@@ -15,4 +15,9 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/znnd.y
     wrong: [chl-14, chl-8]
     older: [chl-12]
     unsettled: [chl-46]
+  - round: 3
+    export: run-52601830898
+    read: [zr/par-14, chl-34b, chl-14, chl-8, chl-12, chl-46, chl-16, chl-63, chl-2, chl-77, chl-76, chl-30, chl-74, pr/par-4, zr/par-23, zr/par-20, chl-6]
+    wrong: [chl-8]
+    older: [chl-12]
 annexes: {}
