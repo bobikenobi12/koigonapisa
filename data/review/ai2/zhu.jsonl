@@ -6,3 +6,8 @@
 {"id": "zhu-pzr-par-6-al-4--r2", "fingerprint": "55a8f4ddf28897d2", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2019-03-31"}
 {"id": "zhu-pzr-par-6-al-6--r1", "fingerprint": "57c655967e29c7a2", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2019-03-31"}
 {"id": "zhu-pzr-par-6-al-6--r1", "fingerprint": "57c655967e29c7a2", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2019-03-31"}
+{"id": "zhu-pzr-par-28-t-3--r2", "fingerprint": "3dedf04d20dd7cb9", "read": 2, "verdict": "spent", "date": "2026-12-30", "until": "2022-07-01"}
+{"id": "zhu-pzr-par-6-al-1--r1", "fingerprint": "d7f6588479c5cf59", "read": 2, "verdict": "spent", "date": "2026-12-30", "until": "2019-03-31"}
+{"id": "zhu-pzr-par-6-al-6--r1", "fingerprint": "88f67fc947d09753", "read": 2, "verdict": "holds", "date": "2026-12-30", "lapsed": true}
+{"id": "zhu-pzr-par-28-t-3--r2", "fingerprint": "3dedf04d20dd7cb9", "read": 3, "verdict": "spent", "date": "2026-12-30", "until": "2022-07-01"}
+{"id": "zhu-pzr-par-6-al-1--r1", "fingerprint": "d7f6588479c5cf59", "read": 3, "verdict": "spent", "date": "2026-12-30", "until": "2019-03-31"}
