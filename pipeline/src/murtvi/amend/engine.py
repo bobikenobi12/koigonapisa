@@ -2827,6 +2827,10 @@ class ActState:
                 # "преди думите „глава пета“ се добавя „глава трета, раздел III“" in "…, глава
                 # пета, …" (ДВ бр. 39/2016, § 146): an item of the list
                 return text[:i] + new + ", " + text[i:]
+            if _comma_put(op.raw, op.anchor or needle, op.new or "") == "after":
+                # "преди думите „безплатната храна“ се добавя „храна и ободряващи напитки …“ и се
+                # поставя запетая" (ДВ бр. 60/2020, § 94, ЗДДФЛ чл. 24)
+                return text[:i] + new + ", " + text[i:]
             return text[:i] + new + " " + text[i:]
         if re.search(r"\s(?:и|или)$", new) and re.match(r",\s", text[j:]):
             # "след думите „свидетелство за управление“ се добавя „контролен талон и“" in

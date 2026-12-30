@@ -720,3 +720,30 @@ def test_a_law_added_after_a_quoted_name() -> None:
     )
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert "„Национална сигурност“ Закона за отбраната" in _live(st)["chl-1"]
+
+
+def test_a_ruling_on_a_sentence_called_a_clause() -> None:
+    """КС Решение № 11/2021, ДВ бр. 84/2021, on ЗДвП чл. 143, ал. 1."""
+    from murtvi.parse.ks import ks_ops
+
+    (op,) = ks_ops(
+        [
+            "РЕШИ:",
+            "Обявява за противоконституционна разпоредбата на чл. 143, ал. 1, предл. второ от "
+            "Закона за движението по пътищата.",
+        ],
+        ["Закона за движението по пътищата"],
+    )
+    assert [path_slug(t) for t in op.targets] == ["chl-143/al-1"]
+    assert (op.note, op.sentence) == ("ks-voided-words", "второ")
+
+
+def test_words_put_before_others_with_a_comma() -> None:
+    """ДВ бр. 60/2020, § 94 on ЗДДФЛ чл. 24."""
+    st, steps = _run(
+        ["Чл. 1. Не се облага безплатната храна на служителите."],
+        ["§ 1. В чл. 1 преди думите „безплатната храна“ се добавя „храна и напитки“ и се "
+         "поставя запетая."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Не се облага храна и напитки, безплатната храна на служителите."

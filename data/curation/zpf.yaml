@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zpf
+read: "2026-12-30"
+export: run-52812640573
+sample:
+  - round: 1
+    export: run-52812640573
+    read: [chl-130b, chl-92, chl-52, chl-130e, chl-130a, chl-112, chl-151, chl-95, chl-17, chl-46, chl-37, chl-166, chl-21, chl-28, chl-164, chl-152b, chl-29, chl-75, chl-10, chl-26, chl-82, chl-152v, chl-25, chl-23, chl-76, dr/par-3, chl-22, chl-72, chl-154, chl-57]

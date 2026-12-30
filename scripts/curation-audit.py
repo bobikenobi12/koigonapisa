@@ -590,6 +590,33 @@ def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 1800) -> str:
     return ps.cut("\n".join(out), 2 * cap)
 
 
+def cmd_look(a: argparse.Namespace) -> None:
+    """The lines of ДВ materials that match ``--grep``, each with its neighbours: what a reader
+    needs of a material the run's own store does not hold."""
+    from murtvi.sources.dv import fetch_material
+
+    a.data.mkdir(parents=True, exist_ok=True)
+    fx = Fetcher(RawStore(a.data / "raw"), a.data / "man", PoliteClient(min_interval=2.5),
+                 refetch_missing=True)  # fmt: skip
+    ids: list[int] = []
+    for w in a.mats.split():
+        lo, _, hi = w.partition("-")
+        ids += range(int(lo), int(hi or lo) + 1)
+    out: list[str] = []
+    for i in ids:
+        try:
+            m = fetch_material(fx, i)[1]
+        except Exception as e:  # a number with no material behind it
+            out.append(f"## {i}: {type(e).__name__} {str(e)[:120]}\n")
+            continue
+        out.append(f"## {i}: бр. {m.issue_number}, {m.issue_date}: {' '.join(m.lines[:3])[:200]}\n")
+        hit = [k for k, x in enumerate(m.lines) if re.search(a.grep, x)]
+        keep = sorted({j for k in hit for j in range(max(0, k - 1), min(len(m.lines), k + a.after + 1))})
+        out += [m.lines[j][:4000] for j in keep]
+        out.append("")
+    a.out.write_text("\n".join(out), encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -610,9 +637,15 @@ def main() -> int:
             p.add_argument("--live", type=int, default=60)
             p.add_argument("--also", default="")
             p.add_argument("--curation", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "curation")
+    p = sub.add_parser("look")
+    p.add_argument("--mats", required=True, help="idMat numbers and ranges, space-separated")
+    p.add_argument("--grep", required=True)
+    p.add_argument("--after", type=int, default=6)
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps, "silent": cmd_silent,
-     "issues": cmd_issues}[a.cmd](a)
+     "issues": cmd_issues, "look": cmd_look}[a.cmd](a)
     return 0
 
 

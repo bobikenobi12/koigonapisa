@@ -9,6 +9,7 @@
 # issues — with facts: the ДВ words behind each issue the facts flag (every act)
 # steps  — <acts>: each amendment step not applied, with its key and its ДВ words
 # silent — every act: instructions with a part no operation read from them holds
+# look   — <mats>: the lines of ДВ materials that match <grep>, with those around them
 # sample — <acts>: the provisions to read against ДВ, one file an act
 #
 # Before the workflow is on the default branch: a push to curate-* that changes
@@ -69,6 +70,9 @@ jobs:
             echo "acts=$(jq -r '.acts // ""' "$src")"
             echo "also=$(jq -r '.also // ""' "$src")"
             echo "index_run=$(jq -r '.index_run // "52251901950"' "$src")"
+            echo "mats=$(jq -r '.mats // ""' "$src")"
+            echo "grep=$(jq -r '.grep // "."' "$src")"
+            echo "after=$(jq -r '.after // 6' "$src")"
             echo "release=$rel"; echo "data_run=${rel##*-}"; } | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         if: contains(steps.p.outputs.jobs, 'facts') || contains(steps.p.outputs.jobs, 'sample')
@@ -85,6 +89,7 @@ jobs:
           run-id: ${{ steps.p.outputs.index_run }}
           github-token: ${{ github.token }}
       - name: The export
+        if: steps.p.outputs.jobs != 'look'
         env:
           GH_TOKEN: ${{ github.token }}
           REL: ${{ steps.p.outputs.release }}
@@ -102,6 +107,9 @@ jobs:
           JOBS: ${{ steps.p.outputs.jobs }}
           ACTS: ${{ steps.p.outputs.acts }}
           ALSO: ${{ steps.p.outputs.also }}
+          MATS: ${{ steps.p.outputs.mats }}
+          GREP: ${{ steps.p.outputs.grep }}
+          AFTER: ${{ steps.p.outputs.after }}
         run: |
           mkdir -p "$W/out"
           case "$JOBS" in *facts*) uv run python ../scripts/curation-audit.py facts --export "$W/export" \
@@ -114,6 +122,8 @@ jobs:
             --out "$W/out/silent.md" ;; esac
           case "$JOBS" in *sample*) uv run python ../scripts/curation-audit.py sample --export "$W/export" \
             --data "$W/data" --acts "$ACTS" --also "$ALSO" --out "$W/out/sample" ;; esac
+          case "$JOBS" in *look*) uv run python ../scripts/curation-audit.py look --mats "$MATS" --grep "$GREP" \
+            --after "$AFTER" --data "$W/look" --out "$W/out/look.md" ;; esac
           du -ah "$W/out" | sort -k2
       - uses: actions/upload-artifact@v4
         with:

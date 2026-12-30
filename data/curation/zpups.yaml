@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zpups
+read: "2026-12-30"
+export: run-52812640573
+issues:
+  42/2022: {kind: note-error, why: "Бележките в ДВ бр. 66/2023 и 84/2023 сочат „бр. 25 и 42 от 2022 г.“, а ДВ бр. 54/2025 и следващите – „бр. 25 и 45“. Има се предвид бр. 45/2022 (idMat 174009), който е приложен; в бр. 42/2022 има само закони за ЗЕВИ и ЗООС."}
+sample:
+  - round: 1
+    export: run-52812640573
+    read: [chl-31, chl-187b, dr/par-1, chl-29, chl-185, chl-19, chl-153, pzr/par-25, chl-131, chl-127, chl-119, chl-188, chl-80, chl-9, chl-167, chl-87, chl-187a, chl-38, chl-98, chl-74, chl-41, chl-99, chl-83, chl-182b, chl-121, chl-48, chl-141a, chl-10, chl-2, chl-130a]

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: sk
+read: "2026-12-30"
+export: run-52812640573
+issues:
+  101/2019: {kind: commencement, why: "Законът за изменение на ЗСУ (ДВ бр. 101/2019) отлага ЗСУ (бр. 24/2019), а с него и § 2 за СК, на 1.07.2020 г.; при нас промените от бр. 24/2019 са с тази дата."}
+sample:
+  - round: 1
+    export: run-52812640573
+    read: [chl-39, chl-134, chl-94, chl-82, chl-137, chl-47, chl-152, chl-138, chl-132, chl-61, chl-59, chl-127b, chl-127, chl-128, chl-126, chl-96, chl-51, chl-127a, dr/par-2a, chl-138b]

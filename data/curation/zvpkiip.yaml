@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zvpkiip
+read: "2026-12-30"
+export: run-52812640573
+sample:
+  - round: 1
+    export: run-52812640573
+    read: [chl-135, chl-21, chl-93, chl-123, dr/par-4a, chl-106, chl-3, chl-9, chl-99, chl-15, chl-126, chl-28b, chl-69e, chl-91, chl-10, chl-72b, chl-68, chl-122, chl-134, chl-145, chl-124, dr/par-1, dr/par-4, chl-43, chl-67, chl-69, chl-46, chl-38, chl-70, chl-6]
+    wrong: [chl-68]
+    older: [chl-3, chl-67, chl-68, chl-123, chl-134, chl-135, dr/par-4a]
