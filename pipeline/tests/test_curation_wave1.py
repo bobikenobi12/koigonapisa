@@ -7,8 +7,13 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+import yaml
+
+from murtvi import config
 from murtvi.amend.engine import ActState, Change, Step, apply_group
 from murtvi.amend.instructions import ops_for_act, split_instructions
+from murtvi.export.build import _pdf_readings
 from murtvi.model import Segment
 from murtvi.parse.structure import parse_structure
 from tests.test_heldback_round1 import TITLE, _live, _ok
@@ -535,3 +540,16 @@ def test_the_paragraph_named_in_full_at_the_head_of_the_text() -> None:
     )  # fmt: skip
     assert all(s.ok for s in steps)
     assert _live(st)["chl-1/al-3"] == "Алинея 2 не се прилага за сделки."
+
+
+def _read_cuts() -> list[str]:
+    p = config.data_dir() / "dvpdf" / "readings.yaml"
+    return sorted(yaml.safe_load(p.read_text(encoding="utf-8")))
+
+
+@pytest.mark.parametrize("cut", _read_cuts())
+def test_every_reading_of_a_cut_is_in_it_once(cut: str) -> None:
+    """A place read twice in ``data/dvpdf/readings.yaml`` stopped five acts in a batch, hours
+    after it was written (ДВ бр. 104/1996, the heading of ЗННД чл. 46)."""
+    text = (config.data_dir() / "dvpdf" / cut).read_text(encoding="utf-8")
+    assert _pdf_readings(f"dvpdf/{cut}", text) != text
