@@ -2018,336 +2018,60 @@ acts:
         is in the list above.
 
   nk:
-    # The code (ДВ бр. 26/1968) and its amendments up to 2002 are before the ДВ HTML archive
-    # (#266). Starts from the text through бр. 55/2018 published by the Държавна агенция за
-    # бежанците; every later amendment is applied from ДВ. Checked at both ends: 170 of the 171
-    # new texts of бр. 95/2016 and 101/2017 stand in the start text (the other differs by a
-    # Latin „e“), and the result of the replay is the Ministry of Justice's text of 2026
-    # (data/seeds/nk.txt): 2772 units the same, the others differ by spelling or as ДВ has them.
+    # Seed (issue #15). The ДВ HTML archive starts in 2005: the act (ДВ бр. 26/1968) and
+    # its amendments of 1968–2004 are not there. НК starts from the consolidated text the
+    # Ministry of Justice publishes on its own site (a ministry publishing an act of its
+    # domain, #34), current through ДВ бр. 55/2026. Nothing amends НК after it (see
+    # complete). The HTML and the text are pinned by sha256.
     seed:
-      url: https://aref.government.bg/sites/default/files/uploads/docs2018-12/%D0%9D%D0%90%D0%9A%D0%90%D0%97%D0%90%D0%A2%D0%95%D0%9B%D0%95%D0%9D%20%D0%9A%D0%9E%D0%94%D0%95%D0%9A%D0%A1.pdf
-      original: https://aref.government.bg/sites/default/files/uploads/docs2018-12/%D0%9D%D0%90%D0%9A%D0%90%D0%97%D0%90%D0%A2%D0%95%D0%9B%D0%95%D0%9D%20%D0%9A%D0%9E%D0%94%D0%95%D0%9A%D0%A1.pdf
-      publisher: Държавна агенция за бежанците
-      origin: Consolidated text on the site of the Държавна агенция за бежанците, through ДВ бр. 55/2018.
-        The points of чл. 152, ал. 3, printed „1)“, are written „1.“; the heading „Особена разпоредба“
-        before чл. 161 is on its own line.
-      captured: "2026-12-30"
-      fetched: "2026-12-30"
-      format: application/pdf
-      converter: pdftotext 26.09.0 -layout, then murtvi.parse.seed.ciela_pdf_layout_text
-      sha256: a59977183cc1d1133fc324e139f2f5d63f95eb2532c7a046a052944107c3ead8
-      text: seeds/nk-2018-055.txt
-      textSha256: 88d2fb392006397dba2632db394bab9ade803714f6f5aedfc49bd527adc20cc1
-      through:
-        year: 2018
-        number: 55
-      inForce: "2018-07-07"
+      url: "https://mjs.bg/home/normdoc/1589654529"
+      original: "https://mjs.bg/home/normdoc/1589654529"
+      publisher: "Министерство на правосъдието"
+      origin: >-
+        Consolidated text served by the Ministry of Justice at mjs.bg ("Нормативни актове →
+        Кодекси"). Its layout is an APIS HTML export (body id "LatestEditionRepealed",
+        div classes Article / Section / HistoryOfDocument, "Препратки от практика"
+        buttons, APIS-style notes "(Изм. - ДВ, бр. … от … г.)"), the same lineage as the
+        ЗАНН seed (#6); the difference is that the publisher is the responsible ministry,
+        on its own domain. Converted by murtvi.parse.seed.apis_html_text.
+      captured: "2026-12-13"
+      fetched: "2026-12-13"
+      sha256: ab82432ee255a165fb33996598470488ee1ad266b705e0872f9a0f5ba5a017a9
+      format: "text/html"
+      converter: "murtvi.parse.seed.apis_html_text (lxml 6.2.1)"
+      text: seeds/nk.txt
+      textSha256: 85e6c989c67a79361e812dde1e7a5a3150e72e2af0b571b28ba8afdfb54ad309
+      through: {year: 2026, number: 55}
+      # бр. 55/2026 (ЗИД на ЗНИ, no in-force clause) is in force 3 days after promulgation
+      # (ЗНА чл. 40, ал. 1); the latest "в сила от" in the seed's own notes is 31.01.2026
+      inForce: "2026-06-20"
     base: {}
     amendments:
-      - idMat: 133335
-        idObj: 8820
-        parliament: null
-        short: ЗИД на ЗКН
-        act: Закон за изменение и допълнение на Закона за културното наследство
-      - idMat: 134075
-        idObj: 8898
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-      - idMat: 134676
-        idObj: 8999
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-      - idMat: 142052
-        idObj: 9800
-        parliament: null
-        short: ЗИД на НПК
-        act: Закон за допълнение на Наказателно-процесуалния кодекс
-      - idMat: 145830
-        idObj: 10000
-        parliament: null
-        short: ЗИД на ЗПУПС
-        act: Закон за изменение и допълнение на Закона за платежните услуги и платежните системи
-      - idMat: 146942
-        idObj: 10023
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-      - idMat: 147150
-        idObj: 10039
-        parliament: null
-        short: ЗМДВИПОРНСМГ
-        act: Закон за мерките и действията по време на извънредното положение, обявено с решение на Народното
-          събрание от 13 март 2020 г.
-      - idMat: 152235
-        idObj: 10243
-        parliament: null
-        short: ЗИД на ИК
-        act: Закон за изменение и допълнение на Изборния кодекс
-      - idMat: 153950
-        idObj: 10279
-        parliament: null
-        short: ЗИД на НПК
-        act: Закон за изменение и допълнение на Наказателно-процесуалния кодекс
-      - idMat: 154060
-        idObj: 10279
-        parliament: null
-        short: ЗБДООГ
-        act: Закон за бюджета на държавното обществено осигуряване за 2021 г.
-      - idMat: 154522
-        idObj: 10284
-        parliament: null
-        short: ЗИД на КТК
-        act: Закон за изменение и допълнение на Кодекса на търговското корабоплаване
-      - idMat: 155333
-        idObj: 10338
-        parliament: null
-        short: ЗБЖЕ
-        act: Закон за българския жестов език
-      - idMat: 162511
-        idObj: 10520
-        parliament: null
-        short: Решение № 12 на КС
-        act: Решение № 12 от 30 септември 2021 г. по конституционно дело № 10 от 2021 г.
-        ks: true
-      - idMat: 174622
-        idObj: 10861
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-      - idMat: 178500
-        idObj: 10938
-        parliament: null
-        short: Решение № 13 на КС
-        act: Решение № 13 от 27 септември 2022 г. по конституционно дело № 8 от 2022 г.
-        ks: true
-      - idMat: 185100
-        idObj: 11078
-        parliament: null
-        short: Решение № 1 на КС
-        act: Решение № 1 от 24 януари 2023 г. по конституционно дело № 17 от 2022 г.
-        ks: true
-      - idMat: 198063
-        idObj: 11300
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-        reads:
-          - line: в) в т. 4 след думите „функцията му“ запетаята се заменя с точка и запетая;
-            as: в) в т. 4 думите „функцията му, наказанието е глоба от три хиляди до десет хиляди лева
-              и обществено порицание.“ се заменят с „функцията му;“;
-            reason: общият край на изречението (наказанието) стои в официалния текст в последната точка;
-              ДВ добавя точка след нея
-          - line: „5. нанесена по расистки или ксенофобски подбуди,“;
-            as: „5. нанесена по расистки или ксенофобски подбуди, наказанието е глоба от три хиляди до
-              десет хиляди лева и обществено порицание.“;
-            reason: общият край на изречението (наказанието) стои в официалния текст в последната точка;
-              ДВ добавя точка след нея
-        overrides:
-          - instruction: § 34, т. 1
-            targets:
-              - chl-325a/al-1
-              - chl-325a/al-2
-            everywhere: true
-            reason: „пет“ стои на две места в ал. 2; официалният текст на Министерството на правосъдието
-              замества и двете
-          - instruction: § 27
-            kind: insert
-            targets:
-              - chast-2/glava-3/razdel-9
-              - chl-174b
-            reason: '„глава трета“ е на особената част: там е чл. 174а'
-          - instruction: § 31, т. 2, б. „а“
-            kind: replace-words
-            old: от една до десет години
-            new: от три до десет години
-            reason: в текста пише „от една до десет години“, ДВ цитира „от една до шест години“
-      - idMat: 199800
-        idObj: 11339
-        parliament: null
-        short: ЗИД на ВЗ
-        act: Закон за изменение и допълнение на Валутния закон
-      - idMat: 199877
-        idObj: 11359
-        parliament: null
-        short: ЗИД на ЗМСИП
-        act: Закон за изменение и допълнение на Закона за мерките срещу изпирането на пари
-      - idMat: 209083
-        idObj: 11502
-        parliament: null
-        short: ЗИД на ЗВД
-        act: Закон за изменение и допълнение на Закона за ветеринарномедицинската дейност
-      - idMat: 214104
-        idObj: 11598
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-        reads:
-          - line: 5. чрез употреба на сила или заплашване.“;
-            as: 5. чрез употреба на сила или заплашване, наказанието е лишаване от свобода от три до десет
-              години.“;
-            reason: общият край на изречението (наказанието) стои в официалния текст в последната точка;
-              ДВ добавя точка след нея
-          - line: б) досегашният текст след т. 3 става текст след т. 5 и в него думите „от две до осем
-              години“ се заменят с „от три до десет години“.
-            as: б) в т. 3 думите „повече лица, наказанието е лишаване от свобода от две до осем години.“
-              се заменят с „повече лица;“.
-            reason: общият край на изречението (наказанието) стои в официалния текст в последната точка;
-              ДВ добавя точка след нея
-        overrides:
-          - instruction: § 1
-            anchor: без замяна, доживотен затвор
-            reason: в чл. 80, ал. 1, т. 1 думите стоят два пъти; допълнението е след второто място
-      - idMat: 214561
-        idObj: 11638
-        parliament: null
-        short: ЗИД на ЗЕКПСОИТДУ
-        act: Закон за изменение и допълнение на Закона за експортния контрол на продукти, свързани с отбраната,
-          и на изделия и технологии с двойна употреба
-      - idMat: 214700
-        idObj: 11658
-        parliament: null
-        short: ЗИД на ЗХ
-        act: Закон за изменение и допълнение на Закона за хазарта
-      - idMat: 235308
-        idObj: 12022
-        parliament: null
-        short: ЗИД на ЗМСФТ
-        act: Закон за изменение и допълнение на Закона за мерките срещу финансирането на тероризма
-      - idMat: 235485
-        idObj: 12023
-        parliament: null
-        short: Решение № 7 на КС
-        act: Решение № 7 от 12 юни 2025 г. по конституционно дело № 26 от 2024 г.
-        ks: true
-        reads:
-          - line: Обявява разпоредбата на чл. 343в, ал. 3 от Наказателния кодекс (обн., ДВ, бр. 26 от
-              1968 г.; посл. изм., бр. 42 от 2024 г.) за противоконституционна.
-            as: Обявява за противоконституционна разпоредбата на чл. 343в, ал. 3 от Наказателния кодекс
-              (обн., ДВ, бр. 26 от 1968 г.; посл. изм., бр. 42 от 2024 г.).
-            reason: същото решение, думите в обичайния им ред
-      - idMat: 235619
-        idObj: 12039
-        parliament: null
-        short: ЗНФЛ
-        act: Закон за несъстоятелност на физическите лица
-      - idMat: 236152
-        idObj: 12045
-        parliament: null
-        short: Решение № 8 на КС
-        act: Решение № 8 от 17 юли 2025 г. по конституционно дело № 15 от 2024 г.
-        ks: true
-      - idMat: 236209
-        idObj: 12046
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-        reads:
-          - line: а) в текста преди буква „а“ след думите „алкохол и/или наркотични вещества или техните
-              аналози“ се добавя „или не изпълни предписание на контролен орган за изследване по надлежния
-              ред“, думите „50 км/ч“ се заменят с „20 км/ч“, а след думите „пешеходна пътека“ се добавя
-              „тротоар или друга площ, извън границите на платното за движение, банкетите и островите
-              на платното за движение“;
-            as: а) в текста преди буква „а“ след думите „алкохол и/или наркотични вещества, или техните
-              аналози“ се добавя „или не изпълни предписание на контролен орган за изследване по надлежния
-              ред“, думите „50 км/ч“ се заменят с „20 км/ч“, а след думите „пешеходна пътека“ се добавя
-              „тротоар или друга площ, извън границите на платното за движение, банкетите и островите
-              на платното за движение“;
-            reason: в чл. 343, ал. 3 запетаята стои от ДВ бр. 67/2023
-          - line: § 22. В чл. 253, ал. 5 думите „от десет до тридесет хиляди лева“ се заменят с „от тридесет
-              хиляди до сто хиляди лева“.
-            as: § 22. В чл. 253, ал. 5 думите „от десет хиляди до тридесет хиляди лева“ се заменят с „от
-              тридесет хиляди до сто хиляди лева“.
-            reason: текстът на чл. 253, ал. 5 е „от десет хиляди до тридесет хиляди лева“
-          - line: 1. В ал. 1 думите „намиращо се на земята или в полет“ и запетаите пред и след тях се
-              заличават, а предлогът „на“ пред думата „неподвижна“ се заличава.
-            as: 1. В ал. 1 думите „въздухоплавателно средство, намиращо се на земята или в полет, или“
-              се заменят с „въздухоплавателно средство или“, а думите „на неподвижна“ се заменят с „неподвижна“.
-            reason: същото изменение, изписано с думите от текста
-          - line: § 42. В чл. 356а думите „чл. 341а“ се заличават.
-            as: § 42. В чл. 356а думите „341а, “ се заличават.
-            reason: чл. 341а е в изброяване без „чл.“ пред номера
-        overrides:
-          - instruction: § 9
-            kind: insert
-            targets:
-              - chast-2/glava-1a
-              - chl-114a
-              - chl-114u
-            reason: главата е в особената част
-      - idMat: 236331
-        idObj: 12059
-        parliament: null
-        short: ЗИД на ЗДП
-        act: Закон за изменение и допълнение на Закона за движението по пътищата
-      - idMat: 236503
-        idObj: 12060
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за допълнение на Наказателния кодекс
-      - idMat: 237772
-        idObj: 12122
-        parliament: null
-        short: ЗИД на ЗГВ
-        act: Закон за изменение и допълнение на Закона за гражданското въздухоплаване
-      - idMat: 240236
-        idObj: 12225
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-      - idMat: 241833
-        idObj: 12441
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-      - idMat: 242222
-        idObj: 12478
-        parliament: null
-        short: ЗИД на НК
-        act: Закон за изменение и допълнение на Наказателния кодекс
-        reads:
-          - line: „6. повторно,“;
-            as: „6. повторно, наказанието е лишаване от свобода от три до петнадесет години.“;
-            reason: общият край на изречението (наказанието) стои в официалния текст в последната точка;
-              ДВ добавя точка след нея
-          - line:
-              - в) думите „десет години“ се заменят с „петнадесет години“.
-              - '2. Създава се нова ал. 4:'
-            as:
-              - в) в т. 5 думите „заплашване, наказанието е лишаване от свобода от три до десет години.“
-                се заменят с „заплашване;“.
-              - '2. Създава се нова ал. 4:'
-            reason: общият край на изречението (наказанието) стои в официалния текст в последната точка;
-              ДВ добавя точка след нея
-      - idMat: 243857
-        idObj: 12562
-        parliament: null
-        short: ЗИД на ЗНИ
-        act: Закон за изменение и допълнение на Закона за насърчаване на инвестициите
-      - idMat: 248617
-        idObj: 12766
-        parliament: null
-        short: ЗИД на ЗГ
-        act: Закон за изменение и допълнение на Закона за горите
-        published: "2026-12-29"
+      # бр. 117/2026 (29.12.2026, #258), § 17, in force 1.01.2027. Read for the move of ~5.1.2027:
+      # `published` keeps it out of an export judged before that day
+      - {idMat: 248617, idObj: 12766, parliament: null, published: "2026-12-29", short: ЗИД на ЗГ,
+         act: "Закон за изменение и допълнение на Закона за горите"}
     complete:
       through: "2026-12-23"
-      evidence: 'The seed''s history line ends with бр. 55/2026; the history note of ДВ бр. 115/2025 (idMat=240236)
-        lists the same issues up to бр. 87/2025, and бр. 115/2025, 27/2026 (idMat=241833), 32/2026 (idMat=242222)
-        and 55/2026 (idMat=243857, ЗИД на ЗНИ) were found with `murtvi discover`. Checked against ДВ:
-        848 ops of the 58 post-2005 amending materials that `murtvi discover` resolves; every new text
-        either appears in the seed or was replaced by a later op (the 23 issues of 2005–2009 that parliament.bg
-        does not list were not checked). After бр. 55/2026 (#121): every one of the 56 issues from бр.
-        56/2026 to бр. 111/2026 (11.12.2026) was read on dv.parliament.bg, from the ДВ issue list (broeveList.faces)
-        and every page of each issue''s contents, and every law of the Народно събрание in them (63 laws,
-        19 of them ratifications) and every Constitutional Court act (15) was searched for the act''s
-        name: 2 laws name НК and neither amends it. КС: 3 acts name НК; none voids a provision (Решение
-        № 18/2026, бр. 100/2026, rejects on чл. 53, ал. 1, б. „а“). Voided units are taken from the seed''s
-        own notes (РКС № 14/2000, 12/2016, 13/2022, 7/2025 whole units; partial voids are printed in full).
-        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and every КС act
-        in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material of each issue (ДВ
-        watcher, run 52251897701) read for the name of the act; what amends it is in the list above.'
+      evidence: >-
+        The seed's history line ends with бр. 55/2026; the history note of ДВ бр. 115/2025
+        (idMat=240236) lists the same issues up to бр. 87/2025, and бр. 115/2025, 27/2026
+        (idMat=241833), 32/2026 (idMat=242222) and 55/2026 (idMat=243857, ЗИД на ЗНИ) were
+        found with `murtvi discover`. Checked against ДВ: 848 ops of the 58 post-2005
+        amending materials that `murtvi discover` resolves; every new text either appears
+        in the seed or was replaced by a later op (the 23 issues of 2005–2009 that
+        parliament.bg does not list were not checked). After бр. 55/2026 (#121): every one of
+        the 56 issues from бр. 56/2026 to бр. 111/2026 (11.12.2026) was read on
+        dv.parliament.bg, from the ДВ issue list (broeveList.faces) and every page of each
+        issue's contents, and every law of the Народно събрание in them (63 laws, 19 of them
+        ratifications) and every Constitutional Court act (15) was searched for the act's
+        name: 2 laws name НК and neither amends it. КС: 3 acts name НК; none voids a
+        provision (Решение № 18/2026, бр. 100/2026, rejects on чл. 53, ал. 1, б. „а“). Voided units are taken from the seed's own notes (РКС № 14/2000,
+        12/2016, 13/2022, 7/2025 whole units; partial voids are printed in full).
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   konstitutsiya:
     # Rebuilt from the promulgated text (ДВ бр. 56/1991, 13.07.1991, idObj=7201, scan) through
@@ -2469,271 +2193,126 @@ acts:
         (crawl 52251901950) and, from 8.12.2026, every material of each issue (ДВ watcher, run 52251897701)
         read for the name of the act; what amends it is in the list above.'
   zzd:
-    # The act (ДВ бр. 275/1950) and its amendments up to 2000 are before the ДВ HTML archive
-    # (#266). Starts from the text through бр. 42/2018 published by the Агенция по вписванията,
-    # whose PDF has lost the spaces between words: they are taken from the Ministry of Justice's
-    # text, equal to it letter by letter apart from бр. 102/2020. The two later amendments are
-    # applied from ДВ. Checked at both ends: the texts of бр. 43/2005, 59/2007, 50/2008, 96/2017
-    # and 42/2018 stand in the start text, and the result of the replay is the Ministry of
-    # Justice's text (data/seeds/zzd.txt), all 828 units. The 1950 layout is read by
-    # murtvi.parse.seed.old_layout.
+    # Seed (issue #12). The act (ДВ бр. 275/1950) and its amendments up to 1990 predate
+    # the ДВ archive, so ЗЗД starts from the consolidated text the Ministry of Justice
+    # publishes on its own site (a ministry publishing an act of its domain, #34; as for НК
+    # and ЗНА), current through ДВ бр. 35/2021 (КС Решение № 4/2021). Nothing amends ЗЗД
+    # after it (see complete). The HTML and the text are pinned by sha256. The 1950 layout
+    # (алинеи without numbers, "I." / "1." headings) is read by murtvi.parse.seed.old_layout.
     seed:
-      url: https://www.registryagency.bg/media/filer_public/2018/11/27/zakon_za_zadlzheniiata_i_dogovorite.pdf
-      original: https://www.registryagency.bg/media/filer_public/2018/11/27/zakon_za_zadlzheniiata_i_dogovorite.pdf
-      publisher: Агенция по вписванията
-      origin: Consolidated text on the site of the Агенция по вписванията, through ДВ бр. 42/2018. Its
-        text layer has no spaces between words; compared letter by letter with the Ministry of Justice's
-        text, which differs only by ДВ бр. 102/2020.
-      captured: "2026-12-30"
-      fetched: "2026-12-30"
-      format: application/pdf
-      converter: letters of the PDF, spaces between words from data/seeds/zzd.txt
-      sha256: 5e6f2888f0fc5e055a4070a16df4a70a57be18bb7177cac47da50e9688ca555c
-      text: seeds/zzd-2018-042.txt
-      textSha256: ec5ad898655555fb0dcfe0c7f59edf1062052623aee06a9bb157bd9920f02328
-      through:
-        year: 2018
-        number: 42
-      inForce: "2018-05-26"
-      layout: '1950'
+      url: "https://mjs.bg/home/normdoc/2121934337"
+      original: "https://mjs.bg/home/normdoc/2121934337"
+      publisher: "Министерство на правосъдието"
+      origin: >-
+        Consolidated text served by the Ministry of Justice at mjs.bg ("Нормативни актове →
+        Закони"; also at justice.government.bg/home/normdoc/2121934337), in the same HTML
+        export layout as the НК and ЗНА seeds (body id "LatestEditionRepealed", history
+        line "Попр. ДВ. бр.2 от 5 Декември 1950г., обн. ДВ. бр.275 …"; the page declares an
+        xmlns:ciela namespace and the site's script renders these pages with a function
+        named PutCiela, so the export is from a commercial database's software, as the
+        manifests of НК and ЗНА say of theirs). Converted by
+        murtvi.parse.seed.apis_html_text.
+      captured: "2026-12-14"
+      fetched: "2026-12-14"
+      sha256: b4257078662e0fbc84e41e6b4668603aed9affa8402c406be292952ecc842fd8
+      format: "text/html"
+      converter: "murtvi.parse.seed.apis_html_text (lxml 6.2.1)"
+      text: seeds/zzd.txt
+      textSha256: 1569f3fe2d1ff4c4c396563c6bf075298fea9300ba6fddd0c0b5901dec42af89
+      layout: "1950"
+      through: {year: 2021, number: 35}
+      # бр. 35/2021 prints КС Решение № 4/2021 on § 2 of the ПЗР of the ЗД на ЗЗД (бр.
+      # 102/2020), not a provision of ЗЗД; that law is in force six months after its
+      # promulgation (its § 3): 2.06.2021, the latest "в сила от" in the seed's notes
+      inForce: "2021-06-02"
     base: {}
-    amendments:
-      - idMat: 153952
-        idObj: 10278
-        parliament: null
-        short: ЗИД на ЗЗД
-        act: Закон за допълнение на Закона за задълженията и договорите
-        reads:
-          - line: „112. С изтичането на десетгодишна давност се погасяват парични вземания срещу физически
-              лица, независимо от прекъсването й, освен когато задължението е отсрочено или разсрочено.
-            as: „Чл. 112. (1) С изтичането на десетгодишна давност се погасяват парични вземания срещу
-              физически лица, независимо от прекъсването й, освен когато задължението е отсрочено или
-              разсрочено.
-            reason: ДВ е отпечатал члена без „Чл.“ и без номера на алинеите; ал. 1 и 3 се сочат в самия
-              текст
-          - line:
-              - „Чл. 112. (1) С изтичането на десетгодишна давност се погасяват парични вземания срещу
-                физически лица, независимо от прекъсването й, освен когато задължението е отсрочено или
-                разсрочено.
-              - 'Давността по ал. 1 не се прилага за вземания:'
-            as:
-              - „Чл. 112. (1) С изтичането на десетгодишна давност се погасяват парични вземания срещу
-                физически лица, независимо от прекъсването й, освен когато задължението е отсрочено или
-                разсрочено.
-              - '(2) Давността по ал. 1 не се прилага за вземания:'
-            reason: ДВ е отпечатал члена без „Чл.“ и без номера на алинеите; ал. 1 и 3 се сочат в самия
-              текст
-          - line:
-              - 8. по повод имущество, реституирано по реда на нормативен акт.
-              - За давността по ал. 1 се прилагат чл. 115 и 118.“
-            as:
-              - 8. по повод имущество, реституирано по реда на нормативен акт.
-              - (3) За давността по ал. 1 се прилагат чл. 115 и 118.“
-            reason: ДВ е отпечатал члена без „Чл.“ и без номера на алинеите; ал. 1 и 3 се сочат в самия
-              текст
-      - idMat: 157744
-        idObj: 10386
-        parliament: null
-        short: Решение № 4 на КС
-        act: Решение № 4 от 20 април 2021 г. по конституционно дело № 1 от 2021 г.
-        ks: true
+    amendments: []
     complete:
       through: "2026-12-23"
-      evidence: 'The seed''s history line: бр. 275/1950 … 50/2008, 96/2017, 42/2018, 102/2020, 35/2021.
-        Checked against ДВ: every text that the ДВ archive''s amending materials give ЗЗД (72 texts in
-        10 materials: бр. 19/2003 idMat=101659, 42/2005 idMat=292, 43/2005 idMat=298, 36/2006 idMat=1746,
-        59/2007 idMat=3951, 92/2007 idMat=4394, 50/2008 idMat=5259, 96/2017 idMat=120044, 42/2018 idMat=126432,
-        102/2020 idMat=153952) is in the seed, or was repealed or replaced by a later one (Част трета
-        of 2003, repealed by the КМЧП in 2005; the words of 2006 in чл. 136, т. 2, replaced in 2017);
-        the pre-2009 issues were found on the ДВ issue list (broeveList.faces), not on parliament.bg.
-        Spelling aside ("прекъсването й" in ДВ, "ѝ" in the seed), the texts are equal. After бр. 35/2021
-        (#121): every one of the 624 issues from бр. 36/2021 to бр. 111/2026 (11.12.2026) was read on
-        dv.parliament.bg, from the ДВ issue list (broeveList.faces) and every page of each issue''s contents,
-        and every law of the Народно събрание in them (544 laws, 147 of them ratifications) and every
-        Constitutional Court act (151) was searched for the act''s name: 8 laws name ЗЗД and none amends
-        it. КС: 3 acts after the seed name ЗЗД only in their reasons (Решение № 8/2021, 11/2024, Определение
-        № 1/2025); none voids a provision. The only ruling on ЗЗД, Решение № 4/2021, is on § 2 of the
-        ПЗР of the ЗД на ЗЗД, which the seed prints and the seed reader cuts as the amending law''s own
-        provisions. From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
-        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material of each
-        issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it is in the list
-        above.'
+      evidence: >-
+        The seed's history line: бр. 275/1950 … 50/2008, 96/2017, 42/2018, 102/2020,
+        35/2021. Checked against ДВ: every text that the ДВ archive's amending materials
+        give ЗЗД (72 texts in 10 materials: бр. 19/2003 idMat=101659, 42/2005 idMat=292,
+        43/2005 idMat=298, 36/2006 idMat=1746, 59/2007 idMat=3951, 92/2007 idMat=4394,
+        50/2008 idMat=5259, 96/2017 idMat=120044, 42/2018 idMat=126432, 102/2020
+        idMat=153952) is in the seed, or was repealed or replaced by a later one (Част трета
+        of 2003, repealed by the КМЧП in 2005; the words of 2006 in чл. 136, т. 2, replaced
+        in 2017); the pre-2009 issues were found on the ДВ issue list (broeveList.faces),
+        not on parliament.bg. Spelling aside ("прекъсването й" in ДВ, "ѝ" in the seed),
+        the texts are equal. After бр. 35/2021 (#121): every one of the 624 issues from бр.
+        36/2021 to бр. 111/2026 (11.12.2026) was read on dv.parliament.bg, from the ДВ issue
+        list (broeveList.faces) and every page of each issue's contents, and every law of the
+        Народно събрание in them (544 laws, 147 of them ratifications) and every
+        Constitutional Court act (151) was searched for the act's name: 8 laws name ЗЗД and
+        none amends it. КС: 3 acts after the seed name ЗЗД only in their reasons (Решение №
+        8/2021, 11/2024, Определение № 1/2025); none voids a provision. The only ruling on
+        ЗЗД, Решение № 4/2021, is on § 2 of the ПЗР of the ЗД на ЗЗД, which the seed prints
+        and the seed reader cuts as the amending law's own provisions.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   kt:
-    # The code (ДВ бр. 26 and 27/1986) and its amendments up to 2002 are before the ДВ HTML
-    # archive (#266). Starts from the text in force on 1.01.2021 published by the Изпълнителна
-    # агенция „Главна инспекция по труда“, through бр. 109/2020; every later amendment is
-    # applied from ДВ. чл. 53, ал. 3 and чл. 54, ал. 3, swapped in that copy, stand as ДВ бр.
-    # 107/2020, § 5 (idMat=154367) and the text of the Министерство на труда и социалната
-    # политика have them. Checked at both ends: the 58 new texts of бр. 107 and 109/2020 stand
-    # in the start text, and the result of the replay is the Ministry of Justice's text of 2026
-    # (data/seeds/kt.txt): 2136 units the same, 1 differs by a mark.
+    # Seed (issue #17). The code (ДВ бр. 26 and 27/1986) and its amendments up to 2002 are on
+    # dv.parliament.bg only as issue files: the contents lists of бр. 94/1990, 100/1992 and
+    # 120/2002 hold no materials (HTML materials start in 2003). КТ starts from the
+    # consolidated text the Ministry of Justice publishes on its own site (as for НК, ЗНА and
+    # ЗЗД), current through ДВ бр. 99/2026 (КС Решение № 17/2026). The responsible ministry
+    # (МТСП) publishes its own text only as a PDF printed from an APIS .rtf, current through
+    # бр. 89/2026 and without paragraph structure; it served as a cross-check (see
+    # complete). Nothing amends КТ after the seed. The HTML and the text are pinned.
     seed:
-      url: https://www.gli.government.bg/sites/default/files/upload/documents/2021-01/kodeks-na-truda.pdf
-      original: https://www.gli.government.bg/sites/default/files/upload/documents/2021-01/kodeks-na-truda.pdf
-      publisher: Изпълнителна агенция „Главна инспекция по труда“
-      origin: 'Consolidated text on the site of the Изпълнителна агенция „Главна инспекция по труда“,
-        through ДВ бр. 109/2020. Corrected against ДВ and the text of the Министерство на труда и социалната
-        политика: a bracket missing in the note of чл. 351, ал. 2; чл. 53, ал. 3 and чл. 54, ал. 3, printed
-        one in the place of the other; headings of repealed articles left out.'
-      captured: "2026-12-30"
-      fetched: "2026-12-30"
-      format: application/pdf
-      converter: pdftotext 26.09.0 -layout, then murtvi.parse.seed.ciela_pdf_layout_text
-      sha256: 70aeb44f1f27a2c85fd7ead1b5f7d1643a53dc183e70fea12c65d11df557d878
-      text: seeds/kt-2020-109.txt
-      textSha256: 11739638f6d8503e0583186e20d3d90fa3e365083dccf84e4f41afd75236ad14
-      through:
-        year: 2020
-        number: 109
-      inForce: "2021-01-01"
+      url: "https://mjs.bg/home/normdoc/1594373121"
+      original: "https://mjs.bg/home/normdoc/1594373121"
+      publisher: "Министерство на правосъдието"
+      origin: >-
+        Consolidated text served by the Ministry of Justice at mjs.bg ("Нормативни актове →
+        Кодекси"; also at portal.justice.government.bg/home/normdoc/1594373121), in the HTML
+        export layout of the НК, ЗНА and ЗЗД seeds (xmlns:ciela, rendered by the site's
+        PutCiela). КТ is not the Ministry of Justice's act: the responsible ministry is МТСП,
+        whose only text (mlsp.government.bg/uploads/37/politiki/trud/zakonodatelstvo/2026/
+        kt-0926.pdf, sha256 96e266e1…a5bf, through бр. 89/2026) is a "Microsoft: Print To PDF"
+        of an APIS .rtf that loses the line structure (article headings run into the
+        paragraph before them); this text keeps one provision per line. It prints no
+        article headings ("Предмет и цел"): КТ's units carry none. Converted by
+        murtvi.parse.seed.apis_html_text.
+      captured: "2026-12-14"
+      fetched: "2026-12-14"
+      sha256: c30414b120861acce1cfee7aab7543da44e06b16670df5cf67de3cfcf4340597
+      format: "text/html"
+      converter: "murtvi.parse.seed.apis_html_text (lxml 6.2.1)"
+      text: seeds/kt.txt
+      textSha256: d1bfdf70428099e65587718961a4c592377d3768f42dc861d6f7ca446f21ec2b
+      through: {year: 2026, number: 99}
+      # КС Решение № 17/2026 (ДВ бр. 99 of 30.10.2026) is in force three days after its
+      # promulgation (Конституция чл. 151, ал. 2); every "в сила от" in the seed is earlier
+      inForce: "2026-11-03"
     base: {}
-    amendments:
-      - idMat: 171270
-        idObj: 10785
-        parliament: null
-        short: ЗИД на ЗПФИ
-        act: Закон за изменение и допълнение на Закона за пазарите на финансови инструменти
-      - idMat: 174424
-        idObj: 10859
-        parliament: null
-        short: ЗИД на ЗППЦК
-        act: Закон за изменение и допълнение на Закона за публичното предлагане на ценни книжа
-      - idMat: 174960
-        idObj: 10878
-        parliament: null
-        short: ЗИД на ЗЗ
-        act: Закон за изменение на Закона за здравето
-      - idMat: 175303
-        idObj: 10898
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение и допълнение на Кодекса на труда
-      - idMat: 182628
-        idObj: 11018
-        parliament: null
-        short: ЗПРЗДБРБГЗБДООГЗБНЗКГ
-        act: Закон за прилагане на разпоредби на Закона за държавния бюджет на Република България за 2022
-          г., Закона за бюджета на държавното обществено осигуряване за 2022 г. и Закона за бюджета на
-          Националната здравноосигурителна каса за 2022 г.
-      - idMat: 185263
-        idObj: 11098
-        parliament: null
-        short: ЗИД на ЗМ
-        act: Закон за изменение и допълнение на Закона за медиацията
-      - idMat: 185824
-        idObj: 11101
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение и допълнение на Кодекса на труда
-      - idMat: 198020
-        idObj: 11299
-        parliament: null
-        short: ЗДБРБГ
-        act: Закон за държавния бюджет на Република България за 2023 г.
-      - idMat: 199935
-        idObj: 11359
-        parliament: null
-        short: ЗПК
-        act: Закон за противодействие на корупцията
-      - idMat: 199995
-        idObj: 11360
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение и допълнение на Кодекса на труда
-      - idMat: 201801
-        idObj: 11404
-        parliament: null
-        short: ЗИД на ДОПК
-        act: Закон за изменение на Данъчно-осигурителния процесуален кодекс
-      - idMat: 209841
-        idObj: 11518
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение и допълнение на Кодекса на труда
-      - idMat: 214103
-        idObj: 11598
-        parliament: null
-        short: ЗИД на ЗСОМСААМСЗПФ
-        act: Закон за изменение и допълнение на Закона за съсловните организации на медицинските сестри,
-          акушерките и асоциираните медицински специалисти, на зъботехниците и на помощник-фармацевтите
-      - idMat: 223522
-        idObj: 11739
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение на Кодекса на труда
-      - idMat: 224247
-        idObj: 11740
-        parliament: null
-        short: ЗИД на КСО
-        act: Закон за изменение и допълнение на Кодекса за социално осигуряване
-      - idMat: 224950
-        idObj: 11743
-        parliament: null
-        short: ЗВЕРБ
-        act: Закон за въвеждане на еврото в Република България
-      - idMat: 240168
-        idObj: 12225
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение на Кодекса на труда
-      - idMat: 241044
-        idObj: 12381
-        parliament: null
-        short: ЗИД на ЗСП
-        act: Закон за изменение и допълнение на Закона за Сметната палата
-      - idMat: 243769
-        idObj: 12559
-        parliament: null
-        short: ЗПКСЛЗПД
-        act: Закон за противодействие на корупцията сред лица, заемащи публични длъжности
-      - idMat: 245041
-        idObj: 12606
-        parliament: null
-        short: ЗДБРБГ
-        act: Закон за държавния бюджет на Република България за 2026 г.
-      - idMat: 246111
-        idObj: 12646
-        parliament: null
-        short: ЗИД на КТ
-        act: Закон за изменение и допълнение на Кодекса на труда
-      - idMat: 247167
-        idObj: 12707
-        parliament: null
-        short: Решение № 17 на КС
-        act: Решение № 17 от 20 октомври 2026 г. по конституционно дело № 15 от 2026 г.
-        ks: true
-        reads:
-          - line: Обявява за противоконституционни чл. 355, ал. 1 в частта „часове,“; ал. 2; ал. 3 в частта
-              „всички работни дни за съответния месец“ и ал. 4 от Кодекса на труда (обн., ДВ, бр. 26 от
-              1986 г.; посл. изм. и доп., бр. 89 от 2026 г.), както са изменени с § 11, т. 1 – 4 от преходните
-              и заключителните разпоредби на Закона за държавния бюджет на Република България за 2026
-              г. (ДВ, бр. 69 от 2026 г.).
-            as: Обявява за противоконституционни чл. 355, ал. 1 в частта „часове,“; чл. 355, ал. 2; чл.
-              355, ал. 3 в частта „всички работни дни за съответния месец“; чл. 355, ал. 4 от Кодекса
-              на труда (обн., ДВ, бр. 26 от 1986 г.; посл. изм. и доп., бр. 89 от 2026 г.), както са изменени
-              с § 11, т. 1 – 4 от преходните и заключителните разпоредби на Закона за държавния бюджет
-              на Република България за 2026 г. (ДВ, бр. 69 от 2026 г.).
-            reason: членът, повторен пред всяка алинея
+    amendments: []
     complete:
       through: "2026-12-23"
-      evidence: 'The seed''s history line ends with бр. 89/2026 (ЗИД на КТ, idMat=246111) and бр. 99/2026
-        (КС Решение № 17/2026 on чл. 355, printed in the seed''s notes). Checked against ДВ: 1499 texts
-        that 101 amending materials of 2003–2026 give КТ (28 before 2009, found on the ДВ issue list;
-        73 found with `murtvi discover`): 1104 are in the seed, 326 are in units a later material changed,
-        40 are article headings (the seed prints none) and 29 differ by a renumbered point, a later change
-        the checker does not attribute to КТ (бр. 44/2020) or punctuation; none is a seed error. In бр.
-        105/2005 and 30/2006 no law that names КТ was found. Cross-check with МТСП''s PDF: of 30 provisions
-        sampled from the six most amended chapters, 28 read the same, 1 differs by commas МТСП added (чл.
-        333, ал. 5; the seed has ДВ бр. 103/2009''s words) and 1 by a note left in МТСП''s text (чл. 360,
-        ал. 2). After the seed (#121): every one of the 12 issues from бр. 100/2026 to бр. 111/2026 (11.12.2026)
-        was read on dv.parliament.bg, from the ДВ issue list (broeveList.faces) and every page of each
-        issue''s contents, and every law of the Народно събрание in them (15 laws, 4 of them ratifications)
-        and every Constitutional Court act (3) was searched for the act''s name: none names КТ. КС: Решения
-        № 18–21/2026 do not concern КТ. From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the
-        Народно събрание and every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026,
-        every material of each issue (ДВ watcher, run 52251897701) read for the name of the act; what
-        amends it is in the list above.'
+      evidence: >-
+        The seed's history line ends with бр. 89/2026 (ЗИД на КТ, idMat=246111) and бр.
+        99/2026 (КС Решение № 17/2026 on чл. 355, printed in the seed's notes). Checked against
+        ДВ: 1499 texts that 101 amending materials of 2003–2026 give КТ (28 before 2009, found
+        on the ДВ issue list; 73 found with `murtvi discover`): 1104 are in the seed, 326 are
+        in units a later material changed, 40 are article headings (the seed prints none) and
+        29 differ by a renumbered point, a later change the checker does not attribute to КТ
+        (бр. 44/2020) or punctuation; none is a seed error. In бр. 105/2005 and 30/2006 no law
+        that names КТ was found. Cross-check with МТСП's PDF: of 30 provisions sampled from
+        the six most amended chapters, 28 read the same, 1 differs by commas МТСП added (чл.
+        333, ал. 5; the seed has ДВ бр. 103/2009's words) and 1 by a note left in МТСП's text
+        (чл. 360, ал. 2). After the seed (#121): every one of the 12 issues from бр. 100/2026
+        to бр. 111/2026 (11.12.2026) was read on dv.parliament.bg, from the ДВ issue list
+        (broeveList.faces) and every page of each issue's contents, and every law of the
+        Народно събрание in them (15 laws, 4 of them ratifications) and every Constitutional
+        Court act (3) was searched for the act's name: none names КТ. КС: Решения № 18–21/2026
+        do not concern КТ.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   tz:
     # Rebuilt from the promulgated text (ДВ бр. 48/1991, 18.06.1991, idObj=7118, scan) through
@@ -6790,75 +6369,48 @@ acts:
         the act; what amends it is in the list above.'
 
   zna:
-    # The act (ДВ бр. 27/1973) and бр. 65/1995 are before the ДВ HTML archive (#266). Starts
-    # from the text in force on 1.01.2008, as amended through бр. 46/2007, published on the site
-    # of the Районен съд Кърджали; every later amendment is applied from ДВ. Checked at both
-    # ends: the 43 new texts of бр. 46/2007 (idMat=3788) stand in the start text, and the result
-    # of the replay is the Ministry of Justice's text of 2026 (data/seeds/zna.txt): 160 units
-    # the same, 2 differ by one letter.
+    # Seed (issue #11). The act (ДВ бр. 27/1973) and its amendments of 1995 and 2003 are
+    # not in the ДВ HTML archive. ЗНА starts from the Ministry of Justice's consolidated text
+    # on mjs.bg (#34), current through ДВ бр. 30/2026. The HTML and the text are pinned.
     seed:
-      url: https://kardzhali-rs.justice.bg/upload/11585/%D0%97%D0%90%D0%9A%D0%9E%D0%9D%20%D0%97%D0%90%20%D0%9D%D0%9E%D0%A0%D0%9C%D0%90%D0%A2%D0%98%D0%92%D0%9D%D0%98%D0%A2%D0%95%20%D0%90%D0%9A%D0%A2%D0%9E%D0%92%D0%95.docx
-      original: https://kardzhali-rs.justice.bg/upload/11585/%D0%97%D0%90%D0%9A%D0%9E%D0%9D%20%D0%97%D0%90%20%D0%9D%D0%9E%D0%A0%D0%9C%D0%90%D0%A2%D0%98%D0%92%D0%9D%D0%98%D0%A2%D0%95%20%D0%90%D0%9A%D0%A2%D0%9E%D0%92%D0%95.docx
-      publisher: Районен съд – Кърджали
-      origin: Consolidated text on the site of the Районен съд – Кърджали, through ДВ бр. 46/2007. The
-        notes in it have the form of a commercial legal database's export; used because both ends are
-        checked against ДВ and the Ministry of Justice's text.
-      captured: "2026-12-30"
-      fetched: "2026-12-30"
-      format: application/vnd.openxmlformats-officedocument.wordprocessingml.document
-      converter: python-docx paragraphs, one a line
-      sha256: 9635ac0e9d6accaa427236f8d2611ed5658fe7a161c4f3eb084638a861ce6ebf
-      text: seeds/zna-2007-046.txt
-      textSha256: 5a7454903e3e2fd48787bcdd2df22744cd82c3329c232f36bd31418a61d75270
-      through:
-        year: 2007
-        number: 46
-      inForce: "2008-01-01"
+      url: "https://mjs.bg/home/normdoc/2127837184"
+      original: "https://mjs.bg/home/normdoc/2127837184"
+      publisher: "Министерство на правосъдието"
+      origin: >-
+        Consolidated text served by the Ministry of Justice at mjs.bg ("Нормативни актове →
+        Закони"), in the APIS HTML export layout (as for НК). Converted by
+        murtvi.parse.seed.apis_html_text.
+      captured: "2026-12-13"
+      fetched: "2026-12-13"
+      sha256: e0ccfb6308ff55265737726d39e87ef8fce9c92b5075fc7b65163ec968dc2960
+      format: "text/html"
+      converter: "murtvi.parse.seed.apis_html_text (lxml 6.2.1)"
+      text: seeds/zna.txt
+      textSha256: 9bce014416eef35372392b61731d159eeac3cc32346e58b0ec1dab0c49620509
+      through: {year: 2026, number: 30}
+      # бр. 30/2026 (Закон за прозрачност при представителство на интереси, § 6) is in
+      # force 3 days after promulgation: its § 8 dates other provisions only
+      inForce: "2026-03-31"
     base: {}
-    amendments:
-      - idMat: 103215
-        idObj: 5759
-        parliament: null
-        short: ЗИД на ЗНА
-        act: Закон за изменение и допълнение на Закона за нормативните актове
-        reads:
-          - line:
-              - '§ 3. Създава се нова глава втора с нови чл. 19 – 23:'
-              - „Глава втора
-              - ОЦЕНКА НА ВЪЗДЕЙСТВИЕТО НА НОРМАТИВНИ АКТОВЕ
-              - Чл. 19. (1) Съставителят на проект на нормативен акт извършва оценка на въздействието
-                на нормативния акт, когато това е предвидено в този закон.
-            as:
-              - '§ 2а. Наименованието на глава втора се изменя така: „ОЦЕНКА НА ВЪЗДЕЙСТВИЕТО НА НОРМАТИВНИ
-                АКТОВЕ“.'
-              - '§ 3. Създават се нови чл. 19 – 23:'
-              - „Чл. 19. (1) Съставителят на проект на нормативен акт извършва оценка на въздействието
-                на нормативния акт, когато това е предвидено в този закон.
-            reason: глава втора стои в текста като отменена с ДВ, бр. 46 от 2007 г.; новото ѝ наименование
-              и новите членове са записани поотделно
-        overrides:
-          - instruction: § 9
-            redundant: true
-            reason: разпоредба на самия изменителен закон
-      - idMat: 242221
-        idObj: 12444
-        parliament: null
-        short: ЗППИ
-        act: Закон за прозрачност при представителство на интереси
+    amendments: []
     complete:
       through: "2026-12-23"
-      evidence: 'The seed''s history line: бр. 27/1973, 65/1995, 55/2003, 46/2007, 34/2016, 30/2026. Checked
-        against ДВ: the 20 ops of бр. 34/2016 (idMat=103215, ЗИД на ЗНА) and § 6 of бр. 30/2026 (idMat=242221,
-        found by reading every law of the issue: parliament.bg does not list it as amending ЗНА) appear
-        in the seed. After бр. 30/2026 (#121): every one of the 81 issues from бр. 31/2026 to бр. 111/2026
-        (11.12.2026) was read on dv.parliament.bg, from the ДВ issue list (broeveList.faces) and every
-        page of each issue''s contents, and every law of the Народно събрание in them (72 laws, 20 of
-        them ratifications) and every Constitutional Court act (21) was searched for the act''s name:
-        3 laws name ЗНА and none amends it. КС: 8 acts name ЗНА only in their reasons; none voids a provision,
-        and the court''s index (fetched 2026-12-13) has no ruling on ЗНА. From 2026-12-11 to бр. 116/2026
-        (23.12.2026): every law of the Народно събрание and every КС act in the ДВ law index (crawl 52251901950)
-        and, from 8.12.2026, every material of each issue (ДВ watcher, run 52251897701) read for the name
-        of the act; what amends it is in the list above.'
+      evidence: >-
+        The seed's history line: бр. 27/1973, 65/1995, 55/2003, 46/2007, 34/2016, 30/2026.
+        Checked against ДВ: the 20 ops of бр. 34/2016 (idMat=103215, ЗИД на ЗНА) and § 6 of
+        бр. 30/2026 (idMat=242221, found by reading every law of the issue: parliament.bg
+        does not list it as amending ЗНА) appear in the seed. After бр. 30/2026 (#121): every
+        one of the 81 issues from бр. 31/2026 to бр. 111/2026 (11.12.2026) was read on
+        dv.parliament.bg, from the ДВ issue list (broeveList.faces) and every page of each
+        issue's contents, and every law of the Народно събрание in them (72 laws, 20 of them
+        ratifications) and every Constitutional Court act (21) was searched for the act's
+        name: 3 laws name ЗНА and none amends it. КС: 8 acts name ЗНА only in their reasons;
+        none voids a provision, and the court's index (fetched 2026-12-13) has no ruling on
+        ЗНА.
+        From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
+        every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material
+        of each issue (ДВ watcher, run 52251897701) read for the name of the act; what amends it
+        is in the list above.
 
   sk:
     # Rebuilt from ДВ alone (issue #27): the promulgated text (ДВ бр. 47/2009, in force
