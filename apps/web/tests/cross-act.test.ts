@@ -124,16 +124,14 @@ describe("cross-act findings", { timeout: 30_000 }, () => {
     expect(zpfi.units.some((u) => u.slug === "chast-2/dyal-6")).toBe(true);
   });
 
-  it("КЗ чл. 304, ал. 5 cites a number two ЗКФН points hold: an ambiguous finding", () => {
+  it("КЗ чл. 304, ал. 5 → ЗКФН чл. 30, ал. 1, т. 11 is not a problem: one т. 11 is in force", () => {
+    // ДВ бр. 102/2015, § 44, т. 5 made the schemes т. 10 and moved the repealed т. 10 to 11, so the „нова т. 11“ of
+    // бр. 63/2025, § 98 is the only one. The rebuild still has the schemes at т. 11; both new reads of ДВ reject it
     const kz = getAct("kz")!;
-    const zkfn = getAct("zkfn")!;
-    // ДВ бр. 63/2025, § 98 creates „нова т. 11“ where т. 11 has stood since бр. 102/2015
-    const t11 = zkfn.units.find((u) => u.slug === "chl-30/al-1/t-11")!;
-    expect(t11.parallel?.at(-1)?.status).toBe("live");
-    const f = kz.findings.find((x) => x.kind === "ambiguous" && x.tgt.slug === "chl-30/al-1/t-11");
-    expect(f, "КЗ → ЗКФН чл. 30, ал. 1, т. 11").toBeDefined();
-    expect(f!.tier).toBe("probable");
-    expect(f!.anchors.length).toBeGreaterThanOrEqual(3);
+    expect(kz.findings.find((x) => x.tgt.act === "zkfn" && x.tgt.slug === "chl-30/al-1/t-11")).toBeUndefined();
+    const f = kz.rejected?.find((x) => x.tgt.act === "zkfn" && x.tgt.slug === "chl-30/al-1/t-11");
+    expect(f?.review?.verdict).toBe("false");
+    expect(f?.review?.agree).toBe(false); // the first read left it unsettled
   });
 
   it("ТЗ's citations of the workers' information act resolve to ЗИКРСМП's own provisions", () => {
