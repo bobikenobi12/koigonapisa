@@ -26,6 +26,7 @@ import { Explained } from "@/components/ui/term";
 import { TimelineScrubber, type TimeStop } from "@/components/ui/timeline-scrubber";
 import { contentsHtml, contentsOf } from "@/lib/act-contents";
 import { DELIBERATE_RULE, actHeadline } from "@/lib/buckets";
+import { isAutomatic } from "@/lib/curation";
 import { getAct, getConsolidation, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv } from "@/lib/format";
 import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
@@ -128,7 +129,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
     known && !gap ? t("textFrom", { date: formatDate(known, lang) }) : null,
     s.partial ? t("partialAct") : s.consolidation === "partial" ? t("partialNote") : null,
     getConsolidation(slug)?.annexes === "not-modelled" ? t("annexesNotModelled") : null,
-    s.curation === "automatic" ? t("automaticNote") : null,
+    isAutomatic(s) ? t("automaticNote") : null,
   ].filter((x): x is string => x !== null);
 
   return (
@@ -142,7 +143,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
                 <b>{s.short}</b>
                 <StateMark state={s.status === "repealed" ? "repealed" : s.status === "pending" ? "pending" : "live"}>{t(s.status === "repealed" ? "repealed" : s.status === "pending" ? "pendingAct" : "inForce")}</StateMark>
                 {s.lastAmended.number ? <LawLink href={`/akt/${slug}/izmenenia/${issueKey(s.lastAmended)}`}>{t("lastChange", { issue: formatDv(s.lastAmended, lang) })}</LawLink> : null}
-                {s.curation === "automatic" ? <Badge>{t("automatic")}</Badge> : null}
+                {isAutomatic(s) ? <Badge>{t("automatic")}</Badge> : null}
               </Meta>
               <form action="/tarsene" method="get" role="search" className="mt-5 max-w-[34rem] print:hidden">
                 <input type="hidden" name="act" value={slug} />

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { DefectKind } from "@murtvi/schema";
+import { isChecked } from "./curation";
 import { getActLight, getConsolidation, getIndex } from "./data";
 import type { ActFacts, Source } from "./list-query";
 
@@ -17,6 +18,7 @@ export function actFacts(): ActFacts {
   const sources = new Map<string, Source>();
   const kinds = new Map<string, ReadonlySet<DefectKind>>();
   const facts: ActFacts = {
+    checked: isChecked,
     sourceOf(slug) {
       let s = sources.get(slug);
       if (!s) {

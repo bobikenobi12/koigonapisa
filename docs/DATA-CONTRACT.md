@@ -29,7 +29,8 @@ The normative definitions are machine-readable, and this document follows them:
   and must be labelled wherever they appear. On 28.12.2026: **49** curated acts, **62 604**
   references, **178** „Вероятно“, 115 „За проверка“ (`signal`; each range once they are **65**, `signalRanges`,
   the number the site shows), 0 „Потвърдено от юрист“. The index lists 396
-  acts in all.
+  acts in all. „Проверена история“ on the site is something else: the acts that pass the curation checklist,
+  `curated` in `data/curation/status.json` (`?vid=provereni`; docs/SCALE.md).
 - **Tiers.** Every finding has exactly one tier, and the tier is shown with it every time.
 
   | `tier` | Label on the site | URL filter value (`problemi=`) | Meaning |

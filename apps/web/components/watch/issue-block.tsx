@@ -11,7 +11,7 @@ import { ActName, CiteText } from "@/components/ui/cite";
 import { Meta, Rows } from "@/components/ui/layout";
 import { Badge, StateMark } from "@/components/ui/marks";
 import { Whole } from "@/components/ui/whole";
-import { automaticActs, getActLight } from "@/lib/data";
+import { labelledAutomatic, getActLight } from "@/lib/data";
 import { formatDate, formatDv } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import { dayBefore, slugLabel, type ChangeLine, type FollowNews, type IssueNews, type LineKind } from "@/lib/legal/watch";
@@ -45,7 +45,7 @@ const SHOWN = 4;
 /** The references that stopped working: those of one range („чл. 5 – 9“) in one row. */
 async function Broke({ findings }: { findings: Finding[] }) {
   const t = await getTranslations("provision");
-  const auto = automaticActs();
+  const auto = labelledAutomatic();
   const items = oneRowPerRange(findings.map((finding) => ({ act: getActLight(finding.act)!.summary, finding }))).map((r) => ({ finding: r.finding, more: r.more, automatic: auto.has(r.finding.act) }));
   return (
     <>

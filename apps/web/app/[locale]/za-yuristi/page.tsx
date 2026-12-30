@@ -18,7 +18,7 @@ import { TextLink } from "@/components/ui/link";
 import { Disclosure } from "@/components/ui/navigation";
 import { GlossaryTerm } from "@/components/ui/term";
 import { Whole } from "@/components/ui/whole";
-import { actShort, automaticActs, getAllFindings } from "@/lib/data";
+import { actShort, labelledAutomatic, getAllFindings } from "@/lib/data";
 import { mailConfigured } from "@/lib/lawyer-config";
 import { acknowledged } from "@/lib/lawyer-data";
 import { CARD_SIGN_IN } from "@/lib/lawyer-form-ids";
@@ -157,7 +157,7 @@ export default async function ForLawyersPage({ params, searchParams }: { params:
             {chosen ? <TextLink look="action" href="/za-yuristi#queue" className="inline-flex min-h-11 items-center">{t("clear")}</TextLink> : null}
           </FilterBar>
         </div>
-        <LawyerQueueList paged={paginate(work.items, page)} href={(p) => `${hrefWith("/za-yuristi", scopeQuery(scope), { str: p })}#queue`} scope={scope} mine={mine} automatic={automaticActs()} />
+        <LawyerQueueList paged={paginate(work.items, page)} href={(p) => `${hrefWith("/za-yuristi", scopeQuery(scope), { str: p })}#queue`} scope={scope} mine={mine} automatic={labelledAutomatic()} />
       </Section>
 
       {/* The detail a lawyer needs only once: how to sign, and what we keep. Links to #podpis and #danni open them. */}

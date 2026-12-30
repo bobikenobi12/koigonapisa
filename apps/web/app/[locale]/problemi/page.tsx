@@ -13,6 +13,7 @@ import { ActiveFilters, Pagination } from "@/components/ui/navigation";
 import { EmptyState } from "@/components/ui/states";
 import { brokenOn } from "@/lib/broken-since";
 import { indexHeadline } from "@/lib/buckets";
+import { isAutomatic } from "@/lib/curation";
 import { getActsLight, getIndex } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { CURATION, DEFECT_KINDS, committeeOf, committeeOptions, hrefWith, hrefWithout, listCanonical, pageParam, paginate, queryString, type CurationParam, type Query, type RawQuery } from "@/lib/list-query";
@@ -107,7 +108,7 @@ export default async function ProblemsPage({ params, searchParams }: { params: P
       </ListHead>
       <div className="mt-3">
         {rows.length ? (
-          <ProblemRows testId="results" items={paged.rows.map((r) => ({ finding: r.finding, more: r.more, automatic: vidOf(r.act) === "avtomatichni" }))} />
+          <ProblemRows testId="results" items={paged.rows.map((r) => ({ finding: r.finding, more: r.more, automatic: isAutomatic(r.act) }))} />
         ) : (
           <EmptyState
             title={t("empty")}
