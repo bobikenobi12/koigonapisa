@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zdans
+read: "2026-12-30"
+export: run-52756887371
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-124g, chl-93, chl-132a, chl-42g, chl-124d, chl-17a, chl-65, pzr/par-30, pzr/par-9, pzr/par-17, chl-42z, chl-124b, chl-51, chl-8, chl-117, dr/par-1, chl-54, chl-110, chl-42zh, chl-124v, chl-16, pzr/par-20, chl-124e, chl-74, chl-42a]

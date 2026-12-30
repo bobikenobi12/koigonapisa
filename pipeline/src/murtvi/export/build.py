@@ -2118,8 +2118,11 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             anchor=ov.get("anchor", loc.op.anchor),
             old=ov.get("old", loc.op.old),
             new=ov.get("new", loc.op.new),
+            sentence=ov.get("sentence", loc.op.sentence),
             note=note,
-        ))  # fmt: skip
+        # „§ 46, т. 3 относно думите …, които влизат в сила от 1 юли 2028 г.“ (ДВ бр. 110/2026,
+        # ЗДДС): the day of one op of an instruction whose clause names only other words of it
+        ), in_force=(ov["in_force"], "date") if "in_force" in ov else loc.in_force)  # fmt: skip
     return loc
 
 

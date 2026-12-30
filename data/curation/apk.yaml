@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: apk
+read: "2026-12-30"
+export: run-52756887371
+issues:
+  102/2023: {kind: other-act, why: "§ 79 от ЗИД на Закона за защита на растенията (ДВ бр. 102/2023) изменя § 19, ал. 1 от преходните и заключителните разпоредби на ЗИД на АПК (ДВ бр. 39/2011), а не самия АПК."}
+  58/2017: {kind: other-act, why: "§ 34 от Закона за изменение на Закона за БАБХ (ДВ бр. 58/2017) изменя § 19, ал. 1 от преходните и заключителните разпоредби на ЗИД на АПК (ДВ бр. 39/2011), а не самия АПК."}
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-227a, chl-158, chl-1, chl-204, chl-138, dr/par-1, chl-217, chl-103, chl-190, chl-140, chl-18a, chl-29a, chl-212, chl-172a, chl-150, chl-251, chl-152, chl-142b, chl-29v, chl-60, chl-304, chl-163, chl-149, chl-176a, chl-178, chl-29b, chl-12, chl-254, chl-154a, chl-26]

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zovsrb
+read: "2026-12-30"
+export: run-52756887371
+issues:
+steps:
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-319, chl-213, chl-96, chl-227, dr/par-1b, chl-19, chl-298, pzr/par-36, chl-241, pzr/par-24, chl-216, chl-185, chl-130, chl-20, chl-198b, chl-285a, chl-260a, chl-86, chl-160, chl-6, chl-224, chl-204, chl-286, chl-85, chl-53, chl-233, chl-66, chl-141, chl-297, chl-98]
+    wrong: [chl-98, chl-260a, chl-160]

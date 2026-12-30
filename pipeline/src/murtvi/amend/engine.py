@@ -2579,7 +2579,7 @@ class ActState:
             # first occurrence
             step.warnings.append(f"{len(hits)} occurrences of „{needle}“; comma after the first")
             hits = hits[:1]
-        if _BARE_DESIGNATOR_RE.match(needle) and not op.everywhere:
+        if _BARE_DESIGNATOR_RE.match(needle) and not op.everywhere and not op.near:
             # (with „навсякъде“, every one: "В чл. 34в навсякъде думите „ал. 8“ се заменят с
             # „ал. 10“" in "по чл. 34б, ал. 8, т. 3", ДВ бр. 21/2024, § 19, ЗФ; sample 9)
             # "в нея думите „ал. 2“ се заменят с „ал. 3“" in "документите по чл. 39, ал. 2 и

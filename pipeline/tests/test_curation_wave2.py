@@ -398,3 +398,47 @@ def test_a_new_article_in_the_place_of_a_repealed_one() -> None:
     assert {k for k in st.nodes if k.startswith("chl-2")} == {
         "chl-2", "chl-2/al-1", "chl-2/al-1/t-1"
     }  # fmt: skip
+
+
+def test_words_struck_after_the_place_named() -> None:
+    """ЗПФИ чл. 290 (ДВ бр. 65/2023, § 11) and § 4 ДР (бр. 16/2022, § 40), ЗКИ чл. 104 (бр.
+    105/2011, § 33) and § 4 ДР (бр. 94/2010, § 21)."""
+    for was, order, want in (
+        ("Който наруши член 14, ал. 2, чл. 68, ал. 1, чл. 130, ал. 2, чл. 133.",
+         "след думите „член 14, ал. 2“ се добавя „чл. 63, ал. 4“ и се поставя запетая, а след "
+         "думите „чл. 130“ думите „ал. 2“ се заличават",
+         "Който наруши член 14, ал. 2, чл. 63, ал. 4, чл. 68, ал. 1, чл. 130, чл. 133."),
+        ("По чл. 64, ал. 2, чл. 76, чл. 82, ал. 2, чл. 85 и по чл. 86, ал. 2 от закона.",
+         "след думите „чл. 76“ се поставя запетая и се добавя „чл. 77“, след думите „чл. 82“ "
+         "запетаята и думите „ал. 2“ се заличават, а след думите „по чл. 86, ал. 2“ се поставя "
+         "запетая и се добавя „т. 2 – 4“",
+         "По чл. 64, ал. 2, чл. 76, чл. 77, чл. 82, чл. 85 и по чл. 86, ал. 2, т. 2 – 4 от "
+         "закона."),
+        ("Поканата се обнародва в „Държавен вестник“ в първия брой или в следващия. Друго.",
+         "в изречение първо думите „обнародва в „Държавен вестник“ се заменят с „обявява в "
+         "търговския регистър“ и се поставя точка, а текстът докрая на изречението се заличава",
+         "Поканата се обявява в търговския регистър. Друго."),
+        ("Директива 89/117/ЕЕС, Директива 2000/46/ЕС и Директива 85/611/ЕЕС.",
+         "навсякъде абревиатурите „ЕЕС“ и „ЕС“ се заменят съответно с „ЕИО“ и „ЕО“",
+         "Директива 89/117/ЕИО, Директива 2000/46/ЕО и Директива 85/611/ЕИО."),
+    ):  # fmt: skip
+        st, steps = _run([f"Чл. 1. (1) {was}", "(2) Б."], [f"§ 9. В чл. 1, ал. 1 {order}."])
+        assert all(s.ok for s in steps), order
+        assert _live(st)["chl-1/al-1"] == want
+
+
+def test_one_order_of_an_instruction_on_its_own_day() -> None:
+    """ДВ бр. 110/2026, § 106, т. 1 on § 46, т. 3 (ЗДДС чл. 126б): the clause puts off only the
+    words it names, so a reading gives the other order of the same point its day."""
+    from types import SimpleNamespace
+
+    from murtvi.amend.instructions import ops_for_act, split_instructions
+    from murtvi.export.build import _override
+
+    lines = ["§ 46. В чл. 126б се правят следните изменения:",
+             "3. В ал. 9 думите „51 130 евро“ се заменят с „прага“ и думите „по чл. 124“ се "
+             "заличават."]  # fmt: skip
+    located, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон")
+    src = SimpleNamespace(id_mat=248036, url="", title="")
+    out = {x.op.kind: _override(x, src, None).in_force for x in located}  # type: ignore[arg-type]
+    assert out == {"replace-words": ("2027-01-01", "date"), "delete-words": None}
