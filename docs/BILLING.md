@@ -68,7 +68,7 @@ A restricted key needs to write Customers, Checkout Sessions, Subscriptions and 
 
 `gh workflow run stripe-e2e.yml --ref <branch> -f what=billing` builds the site on a runner, brings the sandbox's
 events to it with `stripe listen` (whose signing secret lives only in that run) and walks: paid without coming
-back, a refused renewal, paid after all, stopped, ended. `-f what=billing-staging` walks staging: paid, back,
+back, stopped, ended; and, on Stripe's test clock, renewed after a month, refused after two, paid after all. `-f what=billing-staging` walks staging: paid, back,
 Word linked, the portal, ended. `apps/web/tests/billing.test.ts` has the transitions without Stripe.
 
 Staging and CI share a sandbox with another product, so each site ignores customers that are not its own. The
@@ -77,7 +77,7 @@ price there is a placeholder. Staging forgets its accounts at every deploy; thei
 ## Not tested
 
 - The webhook on staging: the sandbox has no endpoint for it. There only coming back to the page moves the state.
-- Live mode, a real card, a real renewal after a month, 3-D Secure in Checkout, Apple Pay and Google Pay.
+- Live mode, a real card, 3-D Secure in Checkout, Apple Pay and Google Pay.
 - Refunds and disputes: they do not change access by themselves; end the subscription in Stripe.
 - Stopping by pressing the buttons of Stripe's portal; the walk stops the subscription through the API.
 

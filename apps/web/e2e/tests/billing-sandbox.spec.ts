@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import Stripe from "stripe";
@@ -88,6 +88,11 @@ async function word(page: Page): Promise<string> {
 }
 const status = (page: Page, token: string) => async () => (await page.request.get(`${BASE_URL}/api/v1/me`, bearer(token))).status();
 
+/** The account's file on the runner. */
+interface Stored { access?: { on: boolean; plan: string; until?: string }; billing?: { customer?: string; ends?: string } }
+const fileOf = (id: string) => path.join(import.meta.dirname, `../.out/accounts/accounts/${id}.json`);
+const stored = (id: string) => JSON.parse(readFileSync(fileOf(id), "utf8")) as Stored;
+
 let since = 0;
 let customer: string | undefined;
 test.beforeEach(() => {
@@ -107,11 +112,10 @@ test.afterEach(async ({ page }) => {
   if (customer) for (const s of await subscription(customer)) if (!["canceled", "incomplete_expired"].includes(s.status)) await api().subscriptions.cancel(s.id);
 });
 
-test("billing/webhook: paid, renewal refused, paid again, stopped, ended; only Stripe's events say so", async ({ page }) => {
+test("billing/webhook: paid, stopped, ended; only Stripe's events say so", async ({ page }) => {
   test.skip(!LOCAL, "the events come only to the runner");
   const id = await person(page);
-  const file = path.join(import.meta.dirname, `../.out/accounts/accounts/${id}.json`);
-  const record = () => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as { access?: { on: boolean; plan: string }; billing?: { ends?: string } }) : {});
+  const record = () => stored(id);
   await expect(billing(page)).toContainText("10,00", LONG);
 
   // the browser never comes back from Stripe
@@ -129,19 +133,6 @@ test("billing/webhook: paid, renewal refused, paid again, stopped, ended; only S
   expect(await status(page, token)()).toBe(200);
 
   const sub = (await subscription(customer))[0]!;
-  const broken = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer });
-  await api().subscriptions.update(sub.id, { default_payment_method: broken.id });
-  // a new period begins now, and its invoice is refused
-  await api().subscriptions.update(sub.id, { billing_cycle_anchor: { type: "now" }, proration_behavior: "none", payment_behavior: "allow_incomplete" });
-  await expect.poll(status(page, token), LONG).toBe(403);
-  expect((await subscription(customer))[0]!.status).toBe("past_due");
-
-  const good = await api().paymentMethods.attach("pm_card_visa", { customer });
-  await api().subscriptions.update(sub.id, { default_payment_method: good.id });
-  const { data: unpaid } = await api().invoices.list({ customer, status: "open" });
-  for (const i of unpaid) await api().invoices.pay(i.id!, { payment_method: good.id });
-  await expect.poll(status(page, token), LONG).toBe(200);
-
   await api().subscriptions.update(sub.id, { cancel_at_period_end: true });
   await expect.poll(() => record().billing?.ends, LONG).toBeTruthy();
   expect(await status(page, token)()).toBe(200);
@@ -153,6 +144,49 @@ test("billing/webhook: paid, renewal refused, paid again, stopped, ended; only S
   await go(page, "/dostup");
   await expect(page.locator('main [name="code"]')).toBeVisible();
   await expect(billing(page)).toContainText("10,00", LONG);
+});
+
+test("billing/renewal: renewed after a month, refused after two, paid after all, on Stripe's own clock", async ({ page }) => {
+  test.skip(!LOCAL, "the events come only to the runner");
+  const id = await person(page);
+  const price = process.env.STRIPE_PRICE_PRO!;
+  const clock = await api().testHelpers.testClocks.create({ frozen_time: Math.floor(Date.now() / 1000), name: "koigonapisa e2e" });
+  const forward = async (days: number) => {
+    const { frozen_time } = await api().testHelpers.testClocks.retrieve(clock.id);
+    await api().testHelpers.testClocks.advance(clock.id, { frozen_time: frozen_time + days * 86_400 });
+    await expect.poll(async () => (await api().testHelpers.testClocks.retrieve(clock.id)).status, { timeout: 120_000, intervals: [3000] }).toBe("ready");
+  };
+  try {
+    // as lib/billing.ts makes them, but living by the clock
+    const metadata = { purpose: PURPOSE, account: id };
+    const cus = (await api().customers.create({ metadata, test_clock: clock.id })).id;
+    writeFileSync(fileOf(id), JSON.stringify({ ...stored(id), billing: { customer: cus } }));
+    const good = await api().paymentMethods.attach("pm_card_visa", { customer: cus });
+    const sub = await api().subscriptions.create({ customer: cus, items: [{ price }], default_payment_method: good.id, metadata });
+    await expect.poll(() => stored(id).access, LONG).toMatchObject({ on: true, plan: "pro" });
+    const token = await word(page);
+    const first = stored(id).access!.until!;
+
+    await forward(32);
+    await expect.poll(() => stored(id).access!.until! > first, LONG).toBe(true);
+    expect(await status(page, token)()).toBe(200);
+
+    const broken = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: cus });
+    await api().subscriptions.update(sub.id, { default_payment_method: broken.id });
+    await forward(31);
+    expect((await api().subscriptions.retrieve(sub.id)).status).toBe("past_due");
+    await expect.poll(status(page, token), LONG).toBe(403);
+    // still theirs to put right
+    await go(page, "/dostup");
+    await expect(billing(page)).toHaveText(bg.billing.manage, LONG);
+
+    await api().subscriptions.update(sub.id, { default_payment_method: good.id });
+    for (const i of (await api().invoices.list({ customer: cus, status: "open" })).data) await api().invoices.pay(i.id!, { payment_method: good.id });
+    await expect.poll(status(page, token), LONG).toBe(200);
+  } finally {
+    // its customer and subscription go with it
+    await api().testHelpers.testClocks.del(clock.id);
+  }
 });
 
 test("billing/return: a new person subscribes, comes back with access, links Word and opens Stripe's page to manage it", async ({ page }) => {

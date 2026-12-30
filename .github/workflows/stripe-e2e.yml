@@ -38,6 +38,7 @@ concurrency:
   cancel-in-progress: true
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  PRICE: price_1UsUBzK0OzDeA1yU4yvjd9Cu # the sandbox's, a placeholder (docs/BILLING.md)
 jobs:
   staging:
     if: ${{ inputs.what == 'billing-staging' }}
@@ -95,6 +96,7 @@ jobs:
           STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }}
           SUPPORT_STRIPE_FROM: "2026-12-01"
           BILLING: ${{ inputs.what == 'billing' }}
+          STRIPE_PRICE_PRO: ${{ inputs.what == 'billing' && env.PRICE || '' }}
         run: |
           [ -n "$STRIPE_SECRET_KEY" ] && [ -n "$STRIPE_PUBLISHABLE_KEY" ] || { echo "::error::the sandbox's keys are not set"; exit 1; }
           if [ "$BILLING" = true ]; then
@@ -107,7 +109,7 @@ jobs:
             STRIPE_WEBHOOK_SECRET=$("$RUNNER_TEMP/stripe-cli/stripe" listen --print-secret)
             echo "::add-mask::$STRIPE_WEBHOOK_SECRET"
             export STRIPE_WEBHOOK_SECRET
-            export BILLING_FROM=2026-12-01 STRIPE_PRICE_PRO=price_1UsUBzK0OzDeA1yU4yvjd9Cu STRIPE_PORTAL_CONFIG=bpc_1UsUC1K0OzDeA1yU8le36LmL
+            export BILLING_FROM=2026-12-01 STRIPE_PORTAL_CONFIG=bpc_1UsUC1K0OzDeA1yU8le36LmL
             # those of docs/BILLING.md
             events=checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed,invoice.paid,invoice.payment_failed
             nohup "$RUNNER_TEMP/stripe-cli/stripe" listen --events "$events" --forward-to localhost:3020/api/stripe/webhook > "$RUNNER_TEMP/listen.log" 2>&1 &
@@ -120,6 +122,7 @@ jobs:
         if: ${{ inputs.what == 'billing' }}
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          STRIPE_PRICE_PRO: ${{ env.PRICE }}
         run: |
           pnpm --filter web exec playwright test --project=billing --reporter=list,github || {
             grep -E "^(billing|stripe webhook)|Error" apps/web/e2e/.out/server.log | tail -40
