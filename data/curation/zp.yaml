@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 act: zp
 read: "2026-12-30"
-export: run-52756887371
+export: run-52829776849
 issues:
   88/2004: {kind: note-error, why: "Историческата бележка в ЗИД на ЗП (ДВ бр. 104/2005) пише „бр. 6, 14 и 88 от 2004 г.“; става дума за бр. 88/2005, както пишат следващите бележки. Бр. 88/2005 е приложен."}
   104/2004: {kind: note-error, why: "Бележките в прочетените закони (напр. ДВ бр. 80/2018 и бр. 105/2018, § 21) пишат „бр. 88 и 104 от 2005 г.“; става дума за бр. 104/2005, който е приложен. В бр. 104/2004 няма закон, който да изменя ЗП."}
@@ -17,3 +17,7 @@ sample:
     read: [chl-35, dr/par-1, chl-36g, chl-36b, chl-50, chl-57, chl-44, pzr/par-4, chl-43, pzr/par-9, chl-10b, chl-10a, chl-31, chl-10m, chl-20, chl-27, chl-10v, chl-37, chl-10, dr/par-1a, chl-10k, chl-10l, chl-10g, chl-10z, chl-3, chl-28, chl-10zh, pzr/par-11, chl-10e, chl-10i]
     wrong: [dr/par-1]
     older: [chl-10, chl-10a]
+  - round: 2
+    export: run-52829776849
+    read: [dr/par-1, chl-10, chl-10a, chl-36i, chl-21a, chl-36z1, chl-29, chl-22, chl-55b, chl-11, chl-18, pzr/par-6, chl-34]
+    older: [chl-10a]

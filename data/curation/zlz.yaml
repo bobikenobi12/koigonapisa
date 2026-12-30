@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 act: zlz
 read: "2026-12-30"
-export: run-52756887371
+export: run-52829776849
 issues:
   8/2003: {kind: note-error, why: "Бележката в § 107 от ЗИД на ЗЗ (ДВ бр. 98/2010) пише „бр. 8, 102 и 114 от 2003 г.“ вместо бр. 83, 102 и 114. Има се предвид ДВ бр. 83/2003 (ЗТОТК, § 4), който е приложен."}
   62/2003: {kind: note-error, why: "Бележката в Закона за публичните финанси (ДВ бр. 15/2013) пише „бр. 28 от 2002 г., бр. 62, 83, 102 и 114 от 2003 г.“; бр. 62 е от 2002 г. ДВ бр. 62/2002 е приложен."}
@@ -21,3 +21,6 @@ sample:
     read: [chl-28, pzr/par-4, chl-18a, pzr/par-14, chl-7zh, chl-55, chl-79, pzr/par-10, chl-60, chl-104, chl-20, chl-6b, chl-27, dr/par-1, chl-35, chl-40, chl-44, chl-17a, chl-15, chl-10, chl-65, chl-105a, chl-19, chl-5]
     wrong: [chl-65]
     older: [chl-7zh, chl-40, chl-44, chl-19]
+  - round: 2
+    export: run-52829776849
+    read: [chl-7zh, chl-12, chl-19, chl-39, chl-40, chl-44, chl-49, chl-57, chl-58, chl-65, chl-66, chl-75, chl-103, chl-106a, pzr/par-7]

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 act: zzo
 read: "2026-12-30"
-export: run-52756887371
+export: run-52829776849
 issues:
   31/2000: {kind: note-error, why: "В броя няма закон. Част от бележките пишат „бр. 1, 31 и 64 от 2000 г.“, другите – „бр. 1 и 64 от 2000 г.“; ДВ бр. 1/2000 и 64/2000 са приложени."}
   10/2017: {kind: note-error, why: "В броя няма закон. Някои бележки в ДВ пишат „бр. 85, 10 и 103 от 2017 г.“, а останалите – „бр. 85, 101 и 103 от 2017 г.“; има се предвид ДВ бр. 101/2017, който е приложен."}
@@ -21,9 +21,16 @@ steps:
   "8d21665cf8": {kind: replaced, why: "Глава трета, раздели II – V са отменени изцяло с ДВ бр. 60/2012, § 22; днес раздел от ДВ бр. 107/2002 няма."}
   "4d17d00268": {kind: replaced, why: "Глава трета, раздели II – V са отменени изцяло с ДВ бр. 60/2012, § 22; днес раздел от ДВ бр. 107/2002 няма."}
   "1031e1baf1": {kind: replaced, why: "Ал. 4 на чл. 40 е отменена с ДВ бр. 102/2012, § 68, т. 1, преди тази промяна да влезе в сила."}
+gaps:
+  pzr/par-19zh: {kind: never-written, why: "Законодателят е прескочил буквата: § 19е е създаден с ДВ бр. 102/2005 и бр. 103/2005, а следващият е § 19з, създаден с ДВ бр. 100/2007 (§ 6, т. 2)."}
 sample:
   - round: 1
     export: run-52756887371
     read: [chl-41, chl-39, chl-105i, chl-76, chl-44a, chl-80zh, chl-70, chl-38, pzr/par-5, pzr/par-13, chl-75, chl-59, chl-56, chl-2, chl-24, chl-79, dr/par-1, chl-45, chl-40, chl-29, chl-34, chl-33, chl-71, chl-68, chl-54, chl-21, chl-55a, chl-66, chl-23, chl-15]
     wrong: [chl-45, chl-40, chl-59]
     older: [chl-41, chl-24, chl-56, chl-15, chl-23, chl-55a, chl-68]
+  - round: 2
+    export: run-52829776849
+    read: [chl-45, chl-24, chl-56, chl-15, chl-40, chl-59, chl-41, chl-23, chl-55a, chl-68, pzr/par-19e, chl-26, pzr/par-3, chl-105, chl-62, pzr/par-19a, chl-4a, chl-103, pzr/par-18, pzr/par-9, pzr/par-2]
+    wrong: [chl-45]
+    older: [chl-24, chl-56, chl-15, chl-40]

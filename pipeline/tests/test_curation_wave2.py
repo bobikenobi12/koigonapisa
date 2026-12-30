@@ -746,3 +746,17 @@ def test_a_word_changed_in_both_sentences() -> None:
     assert _live(st)["chl-1/al-1"] == (
         "По ал. 31 се сключват до 1 април. По ал. 32 те важат до 1 април."
     )
+
+
+def test_words_an_order_quotes_after_a_quoted_name() -> None:
+    """ДВ бр. 99/2025, § 66 on ЗКФН: „навсякъде … „Комисията““ is not of § 11 of the ПЗР."""
+    from murtvi.amend.engine import _quoted_in_an_order
+
+    order = (
+        "Навсякъде в закона думите „агенцията“ се заменят със „заместник-председателят, "
+        "ръководещ управление „Осигурителен надзор“ на комисията“."
+    )
+    assert _quoted_in_an_order(order, "комисията")
+    assert not _quoted_in_an_order(
+        "Думите „агенция“ се заменят с „друго“ от комисията.", "комисията"
+    )

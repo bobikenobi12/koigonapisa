@@ -4832,6 +4832,9 @@ def _quoted_in_an_order(text: str, old: str | None) -> bool:
         return False
     return all(
         text.rfind("„", 0, m.start() + 1) > text.rfind("“", 0, m.start())
+        # "…, ръководещ управление „Осигурителен надзор“ на комисията“" (ДВ бр. 8/2003, § 11 of
+        # the ЗКФН's ПЗР): a name in quotes inside the words quoted
+        or text.count("„", 0, m.start() + 1) > text.count("“", 0, m.start())
         for m in re.finditer(re.escape(old), text)
     )
 
