@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: za
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+sample:  # what was wrong and how: koigonapisa-products, curation/records/za.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-118, chl-27, chl-56, chl-140, chl-107, chl-4, chl-36a, chl-101, chl-9, chl-124, chl-36, chl-44a, chl-42a, chl-41, chl-99, chl-132, chl-19a, chl-42, chl-38, chl-108, chl-106, dr/par-1, chl-122, chl-5, chl-10, chl-134, chl-105, chl-81]
+    older: [chl-19a]
+  - round: 2
+    export: run-52556254750
+    read: [chl-19a, chl-11, chl-52, chl-133, chl-76, chl-130, chl-137, chl-59, chl-33, chl-100, chl-121, chl-115]
+    older: [chl-19a]

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zmsma
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+issues:
+  "36/2011": {kind: open, why: "Решение № 4/2011 на Конституционния съд обявява за противоконституционен § 19, т. 2, 4 и 7 от Изборния кодекс (ДВ бр. 9/2011). Измененията в чл. 19, 37а, 37б и 39, ал. 1 стоят като действащи."}
+  "21/2018": {kind: note-error, why: "Двата закона в ДВ бр. 21/2018 са прочетени и не изменят този закон. Кой брой е имала предвид бележката, не е установено; бр. 7, 24 и 47/2018 са приложени."}
+  "9/2021": {kind: no-change, why: "§ 32 отменя § 7 от преходните разпоредби на закона за изменение в ДВ бр. 70/2020 (студен резерв в енергетиката), не разпоредба на самия закон."}
+steps:
+  "8fc2661ace": {kind: no-op, why: "В ДВ бр. 65/1995, § 38, т. 1 редът „Алинея 1 се изменя, както следва:“ само въвежда букви „а“ – „д“. Те са приложени една по една; нов текст на цялата алинея няма."}
+  "949293385a": {kind: replaced, why: "Замяната от ДВ бр. 30/2006, § 79 е в сила от 1.03.2007, а ДВ бр. 69/2006, § 13 вече е отменил ал. 3 и е сменил ал. 5; днешният текст е верен."}
+  "48bfc1b7d1": {kind: replaced, why: "ДВ бр. 69/2006, § 14, т. 3 отменя чл. 32, ал. 3 преди замяната от ДВ бр. 30/2006 да влезе в сила на 1.03.2007."}
+  "f967a37e38": {kind: replaced, why: "ДВ бр. 69/2006, § 14, т. 3 отменя чл. 32, ал. 3 преди замяната от ДВ бр. 30/2006 да влезе в сила на 1.03.2007."}
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zmsma.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-17, chl-32, chl-64, chl-26, chl-69, chl-55, chl-4, pzr/par-6, chl-14, chl-68, chl-37g, chl-22, chl-24, chl-48, chl-42, chl-21, chl-28, chl-27, chl-15, chl-34, chl-48a, chl-29, chl-36, chl-28a, chl-37v, chl-30]
+    wrong: [chl-32, chl-22, chl-55, chl-68, chl-69]
+    older: [chl-17, chl-26, chl-4, chl-24, chl-48, chl-21, chl-28, chl-27, chl-15, chl-34, chl-36, chl-30, chl-42]
+    unsettled: [pzr/par-6]
+  - round: 2
+    export: run-52601830898
+    read: [chl-32, chl-22, chl-55, chl-68, chl-69, chl-17, chl-26, chl-4, chl-24, chl-48, chl-21, chl-28, chl-27, chl-15, chl-34, chl-36, chl-30, chl-42, pzr/par-6, chl-43, chl-21a, chl-46a, chl-58a, chl-37, chl-46, chl-54, pzr/par-1, chl-16, chl-1]
+    older: [chl-32, chl-22, chl-17, chl-26, chl-4, chl-24, chl-48, chl-21, chl-28, chl-27, chl-15, chl-34, chl-36, chl-30, chl-42, chl-21a, chl-46a, chl-37, chl-46, chl-54]

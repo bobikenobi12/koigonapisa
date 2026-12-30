@@ -64,12 +64,19 @@ class Generated:
     def with_pdf(self, base: dict[str, Any], amendments: list[dict[str, Any]]) -> Generated:
         """The act with its base and its amending acts before 2003 cut from the issue PDFs
         (bulk.pre2003); the issues they explain are no longer unresolved."""
-        pdf_am = [{**a, "date": a["pdf"]["date"]} for a in amendments]
+        # ``insteadOf``: a material whose HTML page ДВ left empty, read from its issue's PDF
+        # (idMat 14778, ДВ бр. 11/2005, ЗЧРБ)
+        empty = {a["insteadOf"] for a in amendments if "insteadOf" in a}
+        pdf_am = [{k: x for k, x in a.items() if k != "insteadOf"} | {"date": a["pdf"]["date"]}
+                  for a in amendments]  # fmt: skip
         read = {(a["pdf"]["number"], a["pdf"]["year"]) for a in amendments}
         return Generated(
             act=self.act,
             base=base,
-            amendments=sorted([*pdf_am, *self.amendments], key=lambda e: e["date"] or ""),
+            amendments=sorted(
+                [*pdf_am, *(e for e in self.amendments if e.get("idMat") not in empty)],
+                key=lambda e: e["date"] or "",
+            ),
             zid=self.zid,
             unresolved=[i for i in self.unresolved if i not in read],
             through=self.through,

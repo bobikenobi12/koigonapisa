@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zds1996
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+issues:
+  27/2014: {kind: note-error, why: "Бележката има предвид бр. 27/2013 (приложен); никой закон в бр. 27/2014 не изменя този акт."}
+steps:
+  "2f6b18ad33": {kind: replaced, why: "чл. 15 е изцяло нов с ДВ бр. 32/2005, § 10; днешният текст е верен."}
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zds1996.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-20, chl-56, chl-82b, chl-2, chl-82a, chl-1, chl-43, chl-4, pzr/par-5, chl-86, chl-48, chl-38, chl-47, chl-15, dr/par-1, dr/par-1a, chl-45, chl-16]
+  - round: 2
+    export: run-52556254750
+    read: [chl-10, chl-21, chl-83, chl-84, chl-85, chl-41a, chl-41b, chl-9, chl-18, dr/par-2, chl-48b, chl-26, chl-68, chl-19a, chl-62, chl-88, pzr/par-8]

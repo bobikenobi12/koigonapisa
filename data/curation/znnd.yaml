@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: znnd
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+sample:  # what was wrong and how: koigonapisa-products, curation/records/znnd.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-4, pr/par-3, chl-75, chl-34b, chl-19, chl-48, chl-47, zr/par-28, zr/par-14, chl-27]
+    wrong: [zr/par-14]
+    older: [chl-34b]
+  - round: 2
+    export: run-52556254750
+    read: [zr/par-14, chl-34b, chl-12, chl-14, chl-28, chl-36, chl-46, chl-80, chl-83, chl-96, dr/par-2, pr/par-5, chl-37, chl-8, chl-62, chl-50, chl-41, chl-78, chl-34a, zr/par-22, chl-97, chl-3]
+    wrong: [chl-14, chl-8]
+    older: [chl-12]
+    unsettled: [chl-46]
+  - round: 3
+    export: run-52601830898
+    read: [zr/par-14, chl-34b, chl-14, chl-8, chl-12, chl-46, chl-16, chl-63, chl-2, chl-77, chl-76, chl-30, chl-74, pr/par-4, zr/par-23, zr/par-20, chl-6]
+    wrong: [chl-8]
+    older: [chl-12]
+  - round: 4
+    export: run-52756887371
+    read: [zr/par-14, chl-34b, chl-14, chl-8, chl-12, chl-46, chl-17, chl-35, chl-40, chl-49, chl-51, chl-54, chl-62, chl-69, chl-71, chl-85, chl-90, chl-96, chl-80b, chl-79, chl-28b, chl-67, pr/par-7, chl-55, chl-25, chl-33, chl-66, dr/par-1]
+    wrong: [chl-69]
+    older: [chl-12]
+annexes: {}

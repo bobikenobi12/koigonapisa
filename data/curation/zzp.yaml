@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zzp
+read: "2026-12-29"
+export: export-2026-12-28-52294774896
+gaps:
+  dr/par-13a/al-1/t-3: {kind: repealed, why: "Отменена с ДВ бр. 61/2014, § 81, т. 5, буква „а“, преди ДВ бр. 13/2026 да направи текста ал. 1."}
+  dr/par-13a/al-1/t-5: {kind: repealed, why: "Отменена с ДВ бр. 61/2014, § 81, т. 5, буква „в“, преди ДВ бр. 13/2026 да направи текста ал. 1."}
+  dr/par-13a/al-1/t-7: {kind: repealed, why: "Отменена с ДВ бр. 23/2021, § 8, т. 20, буква „в“, преди ДВ бр. 13/2026 да направи текста ал. 1."}
+sample:  # what was wrong and how: koigonapisa-products, curation/records/zzp.yaml
+  - round: 1
+    export: export-2026-12-28-52294774896
+    read: [chl-74, chl-198, pzr/par-35, chl-165, chl-161, chl-68d, chl-184, chl-140, pzr/par-22, chl-145, chl-207, chl-47b, chl-230a, chl-59d, chl-222, chl-210a, chl-59b, dr/par-1g, chl-76, chl-186a, chl-213, chl-207a, chl-210d, chl-210e, chl-19, chl-31, chl-59a, chl-225b, chl-181ts, chl-92]
+    wrong: [chl-165]
+  - round: 2
+    export: run-52556254750
+    read: [chl-165, chl-104, chl-121, pril-6, chl-233, chl-190z, chl-181z, chl-129a, chl-153, dr/par-6, chl-214, chl-232, pzr/par-30, pzr/par-27]

@@ -113,6 +113,11 @@ class AmendOp:
     #: The row of an annex's table right after the numbered row this path names („Точки 1 –
     #: 9 след досегашната т. 68 се отменят“, the same §): the targets hold :data:`NAMED_ROW`
     row_after: Path | None = None
+    #: Paragraphs of an article written anew whose new text waits for a later day (a clause
+    #: „§ 39 относно чл. 37, ал. 3, 4, 5 и 6, които влизат в сила от …“): the old ones stay
+    keep: list[Path] = field(default_factory=list)
+    #: That later part: it takes the place of the old paragraph, or is new where there is none
+    late: bool = False
 
     def to_json(self) -> dict[str, Any]:
         def p(path: Path) -> dict[str, str]:
@@ -306,7 +311,7 @@ RE_DELETE_WORDS_LIST = _rx(
 #: проекти“ и изречение второ се заличават." (ДВ бр. 10/2015, § 1, ЗП чл. 30)
 RE_DELETE_WORDS_AND_SENTENCE = _rx(
     _WORDS + r"\s+(?P<old>" + _Q + r")\s+и\s+изречение\s+"
-    r"(?P<w>първо|второ|трето|четвърто|пето|шесто|последно)\s+се\s+заличават"
+    r"(?P<w>първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)\s+се\s+заличават"
 )
 RE_DELETE_WORDS = _rx(
     _WORDS + r"\s+(?P<old>" + _Q + r")(?:\s+и\s+[^„“]{0,40}?)?\s+се\s+заличава(?:т)?"
@@ -406,16 +411,16 @@ RE_FINAL_MARK = _rx(
 )
 #: "В ал. 1 изречение второ се заличава" (a whole sentence, no quoted words).
 RE_DELETE_SENTENCE = _rx(
-    r"(?:изречение\s+(?P<w>първо|второ|трето|четвърто|пето|шесто|последно)"
+    r"(?:изречение\s+(?P<w>първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)"
     # "В ал. 2 последното изречение се заличава." (ДВ бр. 98/1997, § 12, ЗСПЗЗ чл. 12)
     r"|(?P<w>последно)то\s+изречение)\s+се\s+заличава\b"
 )
 #: "В чл. 167, ал. 3 изречения второ и трето се заличават." (ДВ бр. 49/2018, § 4)
 RE_DELETE_SENTENCES = _rx(
     # "изречения второ, трето и четвърто се заличават" (ДВ бр. 85/2023, § 87, КЗ)
-    r"изречения\s+(?P<a>(?:(?:първо|второ|трето|четвърто|пето|шесто),\s+)*"
-    r"(?:първо|второ|трето|четвърто|пето|шесто))\s+и\s+"
-    r"(?P<b>второ|трето|четвърто|пето|шесто|последно)\s+се\s+заличават\b"
+    r"изречения\s+(?P<a>(?:(?:първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето),\s+)*"
+    r"(?:първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето))\s+и\s+"
+    r"(?P<b>второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)\s+се\s+заличават\b"
 )
 #: "Наименованието на глава трета се изменя така:", "Заглавието на чл. 5 се изменя така:".
 _HEADING_OF_RE = regex.compile(
@@ -459,7 +464,7 @@ RE_IN_FORCE = _rx(
     r"(?:"
     # "от 1март 2019г." (ДВ бр. 17/2019, ПМС № 30, § 4): the space may be missing
     # "влиза в сила на 1 март 2023 г." (ДВ бр. 11/2023, § 23)
-    r"(?:от|на)\s+(?P<d>\d{1,2})\s*(?P<mon>" + "|".join(_MONTHS) + r")\s+(?P<y>\d{4})\s*г\."
+    r"(?:от|на)\s+(?P<d>\d{1,2})\s*(?P<mon>" + "|".join(_MONTHS) + r")\s+(?P<y>\d{4})\s*г\s?\."
     r"|от\s+(?P<dd>\d{1,2})\.(?P<mm>\d{1,2})\.(?P<yy>\d{4})"
     r"|от\s+(?:деня|датата)\s+на\s+обнародването"
     # "…, които влизат в сила от деня на обнародване на закона в „Държавен вестник“" (ДВ бр.
@@ -545,10 +550,10 @@ _ZONE_OF_DECREE_RE = regex.compile(
 #: a правилник за прилагане by its abbreviation („от ППЗОЗЗ“), never followed by its note
 _PPZ_ABBR_RE = regex.compile(r"^от\s+(?P<ab>ПП[А-Я]{2,}[а-я]?[А-Я]*)(?![\w-])(?!\s*\()")
 _SENT_MENTION_RE = regex.compile(
-    r"изречени[ея]\s+(?P<w>първо|второ|трето|четвърто|пето|шесто|последно)"
+    r"изречени[ея]\s+(?P<w>първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)"
     # "в изречение първо и второ думите „6 месеца“ се заменят с „18 месеца“" (ДВ бр.
     # 115/2026, § 17, т. 5, б. „з“, ЗЗО чл. 45, ал. 29д): the words in both sentences
-    r"(?:\s+и\s+(?P<w2>второ|трето|четвърто|пето|шесто|последно))?",
+    r"(?:\s+и\s+(?P<w2>второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно))?",
     regex.IGNORECASE,
 )
 _KW_START = regex.compile(
@@ -795,7 +800,10 @@ def _apply_zone(path: Path, zone: Zone | None) -> Path:
                  for s in path)  # fmt: skip
 
 
-_ORD = {"първо": 1, "второ": 2, "трето": 3, "четвърто": 4, "пето": 5, "шесто": 6}
+_ORD = {
+    "първо": 1, "второ": 2, "трето": 3, "четвърто": 4, "пето": 5, "шесто": 6,
+    "седмо": 7, "осмо": 8, "девето": 9, "десето": 10,
+}  # fmt: skip
 
 
 def _sentence_deletes_last(ops: list[AmendOp], first: int) -> None:
@@ -873,6 +881,12 @@ class _Ctx:
     row: str | None = None
 
 
+#: "ал. 1 и 2 в текста преди т. 1": a list of units before the words for their lead-ins
+_LEAD_OF_LIST_RE = regex.compile(
+    r"(?P<list>(?:ал\.|алинеи|т\.|точки)\s*\d+[а-я]?(?:\s*(?:,|и|-|–)\s*\d+[а-я]?)+)"
+    r"\s*,?\s+в\s+текста\s+преди\s",
+    regex.I,
+)
 _ANNEX_CTX_RE = regex.compile(r"^(?:Във|В)\s+приложени", regex.I)
 #: What an annex is attached to: "към закона", "към чл. 3, ал. 1 и 3", "към глава
 #: деветнадесета „а“"; it names the annex, no unit inside it.
@@ -1638,7 +1652,117 @@ _WORDS_COMMA_WORDS_DEL_RE = regex.compile(
 )
 
 
+#: Commas and dashes named beside the quoted words (curation, wave 1), each as plain words:
+_CURATION_REWRITES: list[tuple[regex.Pattern[str], str]] = [
+    # "след думата „отчуждават“ съюзът „и“ се заличава, поставя се запетая и накрая се добавя"
+    # (ДВ бр. 96/1999, § 5, т. 2, ЗОбС чл. 7, ал. 2): the comma was left out
+    (
+        regex.compile(r"(?P<h>съюзът\s+„[^„“]+“\s+се\s+заличава),\s+поставя\s+се\s+запетая\b"),
+        r"\g<h> и се поставя запетая",
+    ),
+    # "след думата „търговец“ се добавя „или юридическо лице …“ и текстът докрая се заличава"
+    # (ДВ бр. 74/2016, § 27, т. 30 and 31, ЗТРРЮЛНЦ чл. 36 and 37): the old end stayed after
+    # the new words
+    (
+        regex.compile(
+            r"(?P<a>[Сс]лед\s+(?:думите|думата)\s+„(?:[^„“]|„[^„“]*“)+“)\s+"
+            r"(?P<add>се\s+добавя(?:т)?\s+(?:(?:думите|думата|текстът)\s+)?„(?:[^„“]|„[^„“]*“)+“),?\s+"
+            r"(?:и|а)\s+текстът\s+(?:докрая|до\s+края)\s+се\s+заличава\b"
+        ),
+        r"\g<a> текстът до края се заличава и \g<a> \g<add>",
+    ),
+    # "в ал. 3 текстът след думите “по чл. 35а” се заличава" (ДВ бр. 29/2006, § 7, ЗКИР чл.
+    # 16): the text to the end goes, not the words (it was read as "думите … се заличават")
+    (
+        regex.compile(
+            r"(?<a>[Тт])екстът\s+след\s+(?P<w>думите|думата)\s+(?P<q>„(?:[^„“]|„[^„“]*“)+“)"
+            r"(?:\s+(?:докрая|до\s+края))?\s+се\s+заличава\b"
+        ),
+        r"след \g<w> \g<q> текстът до края се заличава",
+    ),
+    # "се поставя запетая и се добавя „както и лицата, …“ и се поставя запетая" (ДВ бр.
+    # 66/2023, § 17, ЗЗДН чл. 14, ал. 1): a comma on each side
+    (
+        regex.compile(
+            r"се\s+поставя\s+запетая\s+и\s+се\s+добавя(?P<t>т)?\s+(?P<w>(?:думите|думата)\s+)?"
+            r"„(?P<y>(?:[^„“]|„[^„“]*“)*[^„“,.;])“\s+и\s+(?:след\s+(?:тях|нея|него)\s+)?"
+            r"се\s+поставя\s+запетая\b"
+        ),
+        r"се поставя запетая и се добавя „\g<y>,“",
+    ),
+    # "думите „или приемен родител“ се заменят с „лице, …“ и пред тях се поставя запетая" (ДВ
+    # бр. 66/2023, § 4, т. 1, ЗЗДН чл. 3, т. 8)
+    (
+        regex.compile(
+            r"(?P<h>се\s+заменя(?:т)?\s+(?:с|със)\s+)„(?P<y>(?:[^„“]|„[^„“]*“)+)“\s+и\s+пред\s+"
+            r"(?:тях|нея|него)\s+се\s+поставя\s+запетая\b"
+        ),
+        r"\g<h>„, \g<y>“",
+    ),
+    # the same with "се добавя"
+    (
+        regex.compile(
+            r"(?P<h>(?:думите|думата)\s+„(?:[^„“]|„[^„“]*“)+“\s+)се\s+добавя(?:т)?\s+"
+            r"„(?P<y>(?:[^„“]|„[^„“]*“)+)“\s+и\s+пред\s+(?:тях|нея|него)\s+се\s+поставя\s+"
+            r"запетая\b"
+        ),
+        r"\g<h>се поставя запетая и се добавя „\g<y>“",
+    ),
+    # "се заменят с „…, при който са регистрирани ценните книжа“ и се поставя запетая" (ДВ бр.
+    # 83/2019, § 66, т. 2, ЗОЗ чл. 18, ал. 5)
+    (
+        regex.compile(
+            r"(?P<h>се\s+заменя(?:т)?\s+(?:с|със)\s+)„(?P<y>(?:[^„“]|„[^„“]*“)*[^„“,.;])“\s+и\s+"
+            r"се\s+поставя\s+запетая\b"
+        ),
+        r"\g<h>„\g<y>,“",
+    ),
+    # "накрая се поставя тире и се добавя „по реда на чл. 24н“" (ДВ бр. 24/2018, § 47, т. 1,
+    # ЗЧРБ чл. 24, ал. 1, т. 17): the dash was left out
+    (
+        regex.compile(
+            r"се\s+поставя\s+тире\s+и\s+(?P<h>се\s+добавя(?:т)?\s+(?:(?:думите|думата)\s+)?)"
+            r"„(?=[^–—-])"
+        ),
+        r"\g<h>„– ",
+    ),
+    # "тирето и думите „второстепенен разпоредител …“ се заличават" (ДВ бр. 15/2013, § 83, ЗЗП
+    # чл. 165, ал. 1): the dash before the words goes with them
+    (
+        regex.compile(
+            r"(?<!„)тирето\s+и\s+(?P<w>думите|думата)\s+„(?P<y>(?:[^„“]|„[^„“]*“)+)“\s+се\s+"
+            r"заличава(?:т)?\b"
+        ),
+        r"\g<w> „– \g<y>“ се заличават",
+    ),
+]
+
+
+#: "изречение първо думата „едномесечен“ се заменя с „двумесечен“ и изречение трето се отменя"
+#: (ДВ бр. 18/2003, § 8, т. 2, ЗННД чл. 14, ал. 4): the repealed sentence was dropped
+_WORDS_THEN_SENTENCE_RE = regex.compile(
+    r",?\s+(?:изречение\s+(?P<n>[а-я]+)\s+)?(?P<e>(?:думите|думата)\s+„(?:[^„“]|„[^„“]*“)+“\s+"
+    r"се\s+заменя(?:т)?\s+(?:с|със)\s+„(?:[^„“]|„[^„“]*“)+“),?\s+(?:и|а)\s+изречение\s+"
+    r"(?P<d>[а-я]+)\s+се\s+(?P<v>отменя|заличава)\b"
+)
+_SENTENCE_ORDER = ("първо", "второ", "трето", "четвърто", "пето", "шесто", "седмо")
+
+
+def _sentence_first(m: regex.Match[str]) -> str:
+    """The same two orders, the repealed sentence named first: that form is read. Only where
+    it comes after the sentence whose words change, whose number then stays."""
+    n, d = m["n"], m["d"]
+    if d not in _SENTENCE_ORDER or (
+        n and (n not in _SENTENCE_ORDER or _SENTENCE_ORDER.index(n) >= _SENTENCE_ORDER.index(d))
+    ):
+        return str(m[0])
+    return f" изречение {d} се {m['v']} и {f'в изречение {n} ' if n else ''}{m['e']}"
+
+
 def _punctuation_as_words(text: str) -> str:
+    text = _WORDS_THEN_SENTENCE_RE.sub(_sentence_first, text)
+    for rx, repl in _CURATION_REWRITES:
+        text = rx.sub(repl, text)
     text = _WORDS_COMMA_WORDS_DEL_RE.sub(
         lambda m: (
             f"думите „{m['x']}“ и запетаята {m['w']} {m['p']} се заличават, а думите "
@@ -1682,6 +1806,16 @@ PARTIAL_NOTE = "по отношение на"
 _PARTIAL_RE = regex.compile(
     r"\s+по\s+отношение\s+на\s+(?P<what>.+?)"
     r"(?=,\s*(?:и\s+)?(?:т\.|§|чл\.|ал\.|параграф|буква|б\.)|\s+и\s+(?:т\.|§|чл\.|буква|б\.)|$)"
+)
+
+
+#: "Изпълнителният директор … издава заповед за одобряване на кадастралната карта …, която
+#: влиза в сила от деня на обнародването й" (ДВ бр. 57/2016, § 33, ал. 2, ЗИД на ЗКИР): what
+#: comes into force is an order, not the law. The whole law was dated four days early.
+_OF_AN_ORDER_RE = regex.compile(
+    r"\b(?:заповед(?:та|и|ите)?|разрешени(?:е|ето|я|ята)|решени(?:е|ето|я|ята))\b"
+    r"(?:(?!\b[Зз]аконът\b|\b[Пп]остановлението\b)[^§])*(?:,\s*ко(?:я|е|и)то\s*|^)$",
+    regex.I,
 )
 
 
@@ -2114,7 +2248,7 @@ def _heading_and_text(text: str) -> tuple[str, str, str | None] | None:
     return body[:1].upper() + body[1:], art or "", sub
 
 
-_ORD_SENT = r"(?:първо|второ|трето|четвърто|пето|шесто|седмо|осмо|последно)"
+_ORD_SENT = r"(?:първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)"
 _UNIT_RANK = {"чл": 0, "§": 0, "па": 0, "ал": 1, "т.": 2, "то": 2, "бу": 3, "б.": 3}
 _LEAD_UNIT_RE = regex.compile(
     rf"(?P<named>{_UNIT_NAMED}|(?:буква|букви|б\.)\s*„[а-я]+“)|(?P<num>\d+[а-я]*\d*|„[а-я]+“)",
@@ -2509,7 +2643,7 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
     # "В чл. 14, ал. 3 … последното изречение се изменя така: „…“" (ДВ бр. 59/1998, § 11,
     # ЗСПЗЗ): the sentence alone, never the whole алинея
     text = regex.sub(
-        r"\b(първо|второ|трето|четвърто|пето|шесто|последно)то\s+изречение\s+(?=се\s+изменя\s+така)",
+        r"\b(първо|второ|трето|четвърто|пето|шесто|седмо|осмо|девето|десето|последно)то\s+изречение\s+(?=се\s+изменя\s+така)",
         lambda m: f"изречение {m[1].lower()} ",
         text,
         flags=regex.IGNORECASE,
@@ -3088,6 +3222,31 @@ _NAMED_HEADING_RE = regex.compile(
 _NEW_SEC_RE = regex.compile(r"^„?\s*(?:§\s*(\d+)([а-я])?|Параграф\s+единствен)\.")
 
 
+#: "Членове 10 и 11 от Закона за държавната собственост (обн., …) се отменят." (ДВ бр.
+#: 117/1997, ЗМДТ, ПЗР § 8): the law named after its articles, as "В Закона … членове 10 и 11
+#: се отменят". The act was lost and the repeal never made (curation, wave 1)
+_LAW_AFTER_UNIT_RE = regex.compile(
+    r"^(?P<u>(?:Член|Членове|Алинея|Алинеи|Точка|Точки)\s+\d[^„“()]{0,80}?)\s+от\s+"
+    r"(?P<act>(?:Закона\s+за\s+(?!изменение|допълнение)|Кодекса\s|[А-Я][а-я-]+\s+кодекс\b"
+    r"|[А-Я][а-я-]+\s+процесуален\s+кодекс\b)[^„“()]{0,200}?)"
+    r"(?P<note>\s*\((?:[^()]|\([^()]*\))*\))?\s+(?P<verb>се\s+(?:отменя|отменят|изменя|изменят)\b)"
+)
+
+
+#: "§ 5. В чл. 22, ал. 2 от Закона за местното самоуправление и местната администрация числото
+#: „50 000“ се заменя с „500 000“." (ДВ бр. 33/1998): another law named with no „(обн., …)“
+#: after it. The words after its name were read as part of it and the act was lost, with the
+#: change, in silence (curation, wave 1). A bare „(ДВ)“ is put where the note belongs.
+_LAW_WITHOUT_NOTE_RE = regex.compile(
+    r"^(?P<head>(?:В|Във)\s+(?:(?:чл\.|§)\s*\d[^„“()]{0,80}?\s+(?:от|на)\s+)?"
+    r"(?:Закона\s+за\s+(?!изменение|допълнение)|Кодекса\s+(?:за|на)\s+)[^„“().;:,]{3,220}?)"
+    r"(?=\s*,?\s+(?:в\s+(?:чл\.|§)|чл\.|ал\.|т\.|числото|числата|думите|думата|изречение|"
+    r"(?:след|преди|пред)\s+(?:думите|думата|чл\.)|накрая|навсякъде|"
+    r"се\s+(?:създава|създават|отменя|отменят|правят|изменя|изменят|добавя|добавят|заличава"
+    r"|заличават))(?![а-я]))"
+)
+
+
 def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                    in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
@@ -3114,6 +3273,19 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             if m["a"]
             else "Заглавието се изменя така: "
         ),
+        text,
+    )
+    # "в чл. 46, ал. 1, т. 8 се създава второ изречение: „…“" (ДВ бр. 122/1997, § 3, ЗМСМА)
+    text = regex.sub(
+        r"(?P<h>\bсе\s+(?:създава|добавя))\s+(?P<w>първо|второ|трето|четвърто|пето|шесто)\s+"
+        r"изречение(?=\s*:)",
+        r"\g<h> изречение \g<w>",
+        text,
+    )
+    if (mb := _LAW_WITHOUT_NOTE_RE.match(text)) is not None:
+        text = f"{mb['head']} (ДВ){text[mb.end('head') :]}"
+    text = _LAW_AFTER_UNIT_RE.sub(
+        lambda m: f"В {m['act']}{m['note'] or ''} {m['u'][:1].lower()}{m['u'][1:]} {m['verb']}",
         text,
     )
     # "В чл. 67 текстът става ал. 1." (ДВ бр. 96/2001 on ЗРТ): the article's text, as
@@ -3689,6 +3861,23 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 names = [*regex.split(r",\s*", mh.group(1)), mh.group(2)]
                 hs = [parse_heading(f"раздел {x}") for x in names]
                 headings = [h for h in hs if h is not None] if all(hs) else []
+            if (
+                not payload
+                and (
+                    mn := regex.match(
+                        r"^\s*наименования\s+„(?P<a>Глава\s(?:[^„“]|„[^„“]*“)+)“\s+и\s+"
+                        r"„(?P<b>Раздел\s(?:[^„“]|„[^„“]*“)+)“\s*\.?\s*$",
+                        what,
+                    )
+                )
+                and (ha := parse_heading(mn["a"])) is not None
+                and parse_heading(mn["b"]) is not None
+            ):
+                # "След чл. 10 се създават наименования „Глава трета „а“ Адвокати от
+                # Европейския съюз“ и „Раздел I Общи положения“." (ДВ бр. 97/2012, § 4, ЗА):
+                # the глава and its first раздел, over the articles that follow
+                payload = [f"„{mn['a']}", f"{mn['b']}“"]
+                headings, tgts = [ha], []
             named = regex.match(
                 r"^наименование(?:\s+(?P<h>(?:раздел|глава)\s+\S+))?$", what.strip(), regex.I
             )
@@ -3898,6 +4087,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
     prev_targets: list[Path] | None = None
     prev_sentence: str | None = None
     prev_heading = False
+    prev_kind: str | None = None
     first = len(ops)
     for start, end, kind, kw in sorted(found, key=lambda f: f[0]):
         seg = mask_quotes(rest[prev_end:start]) if start >= prev_end else ""
@@ -3912,6 +4102,18 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 # (бр. 107/2020): "т. 1" of the renumbered unit; "Досегашният чл. 152г става
                 # чл. 152д и в него, в ал. 5 думите …" (бр. 85/2023, § 89, ЗКИ)
                 kw["targets"] = [_merge(prev_targets[-1], p) for p in _expand(cits)]
+            elif (
+                prev_kind == "renumber"
+                and cits
+                and prev_targets
+                and len(prev_targets) == 1
+                and prev_targets[0][-1].t == "para"
+                and cits[0].start[0].t == "item"
+                and regex.match(r"\s*,?\s*и\s+в\s+(?:т\.|точка)", seg)
+            ):
+                # "Досегашната ал. 5 става ал. 6 и в т. 1 след думите …" (ДВ бр. 82/2023, §
+                # 22, т. 6, ЗДОИ чл. 41ж): т. 1 of the renumbered алинея (curation, wave 1)
+                kw["targets"] = [_merge(prev_targets[0], p) for p in _expand(cits)]
         elif kind == "insert" and "targets" not in kw:
             kw["targets"] = []
         also: str | None = None  # a second sentence named with the first
@@ -3963,6 +4165,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             # sentences' numbering as it was
             op(kind, **{**kw, "sentence": also})
         prev_targets = list(o.to) if kind == "renumber" else list(o.targets)
+        prev_kind = kind
         prev_sentence = o.sentence
         prev_heading = o.heading
         prev_end = max(prev_end, end)
@@ -4055,6 +4258,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 clause,
             )
         tg = _citations(clause)
+        if not tg and _OF_AN_ORDER_RE.search(clause):
+            continue
         iso = rule = None
         if m.group("rn"):
             # only of provisions named, and only from the day the first clause gives the law
@@ -4201,6 +4406,15 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             for o in ops:
                 if o.targets == [ctx.path]:
                     o.targets = [(*ctx.path, Segment(t="letter", n=1))]
+        # "В чл. 93, ал. 1 и 2 в текста преди т. 1 думите …" (ДВ бр. 110/2026, § 22, ЗДДС): the
+        # lead-in of each алинея of the list; read as the last one's т. 1, the others were lost
+        if (many := _LEAD_OF_LIST_RE.search(mask_quotes(text))) is not None:
+            listed = [p[-1] for p in _expand(_citations(many["list"])) if p]
+            for o in ops:
+                if len(o.targets) == 1 and len(o.targets[0]) > 1 and len(listed) > 1:
+                    t = o.targets[0]
+                    if t[-2] in (listed[0], listed[-1]):
+                        o.targets = [(*t[:-2], seg, t[-1]) for seg in listed]
         lead_pt = regex.search(r"в\s+текста\s+преди\s+(?:т\.|точка)\s*(\d+)\b", text, regex.I)
         for o in ops:
             if id(o) not in points and lead_pt and o.kind == "prepend-words" and o.targets:

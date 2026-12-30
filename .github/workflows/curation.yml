@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# The curation checklist's figures and reading material (docs/SCALE.md, „What „curated“ means“;
+# scripts/curation-audit.py). Reads a published export (or a batch's judged one, release=run-<id>)
+# and the scale-data of the run that built it. Nothing is published: one small artifact.
+#
+# facts  — every act: what each item of the checklist needs (facts.jsonl)
+# issues — with facts: the ДВ words behind each issue the facts flag (every act)
+# steps  — <acts>: each amendment step not applied, with its key and its ДВ words
+# sample — <acts>: the provisions to read against ДВ, one file an act
+#
+# Before the workflow is on the default branch: a push to curate-* that changes
+# .github/curation-request.json, with the inputs' keys.
+name: curation
+on:
+  push:
+    branches: ["curate-*"]
+    paths: [.github/curation-request.json]
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "facts, issues, steps, sample (space-separated)"
+        default: facts
+      acts:
+        description: "steps, sample: act slugs, space-separated"
+        default: ""
+      also:
+        description: "sample, a later round: act/provision to read again besides what was wrong"
+        default: ""
+      release:
+        description: "the export release (default: data/export.json's), or run-<scale run>"
+        default: ""
+      index_run:
+        description: "the bulk crawl whose law index the batch used"
+        default: "52251901950"
+permissions:
+  contents: read
+  actions: read
+env:
+  W: ${{ github.workspace }}/scalework
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            pipeline
+            packages/schema
+            scripts
+            data/review
+            data/bulk
+            data/curation
+            data/export.json
+            .github/curation-request.json
+          sparse-checkout-cone-mode: false
+      - uses: astral-sh/setup-uv@v5
+      - id: p
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ]; then src=.github/curation-request.json; else echo "$INPUTS" > /tmp/in.json; src=/tmp/in.json; fi
+          rel=$(jq -r '.release // ""' "$src"); [ -n "$rel" ] || rel=$(jq -r .release data/export.json)
+          { echo "jobs=$(jq -r '.jobs // "facts"' "$src")"
+            echo "acts=$(jq -r '.acts // ""' "$src")"
+            echo "also=$(jq -r '.also // ""' "$src")"
+            echo "index_run=$(jq -r '.index_run // "52251901950"' "$src")"
+            echo "release=$rel"; echo "data_run=${rel##*-}"; } | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: contains(steps.p.outputs.jobs, 'facts') || contains(steps.p.outputs.jobs, 'sample')
+        with:
+          name: scale-data
+          path: scalework/data
+          run-id: ${{ steps.p.outputs.data_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: contains(steps.p.outputs.jobs, 'facts')
+        with:
+          name: bulk-index
+          path: scalework/index
+          run-id: ${{ steps.p.outputs.index_run }}
+          github-token: ${{ github.token }}
+      - name: The export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REL: ${{ steps.p.outputs.release }}
+        run: |
+          mkdir -p "$W"
+          case "$REL" in
+            run-*) gh run download "${REL#run-}" --repo "$GITHUB_REPOSITORY" -n scale-export-uncertified -D "$W/up"
+                   mv "$W/up/export" "$W/export" ;;
+            *) gh release download "$REL" --repo "$GITHUB_REPOSITORY" -p koigonapisa-export.tar.gz -D "$W"
+               tar -xzf "$W/koigonapisa-export.tar.gz" -C "$W" && rm "$W/koigonapisa-export.tar.gz" ;;
+          esac
+      - name: Audit
+        working-directory: pipeline
+        env:
+          JOBS: ${{ steps.p.outputs.jobs }}
+          ACTS: ${{ steps.p.outputs.acts }}
+          ALSO: ${{ steps.p.outputs.also }}
+        run: |
+          mkdir -p "$W/out"
+          case "$JOBS" in *facts*) uv run python ../scripts/curation-audit.py facts --export "$W/export" \
+            --data "$W/data" --index "$W/index/laws.jsonl" --out "$W/out/facts.jsonl" ;; esac
+          case "$JOBS" in *issues*) uv run python ../scripts/curation-audit.py issues --export "$W/export" \
+            --data "$W/data" --index "$W/index/laws.jsonl" --facts "$W/out/facts.jsonl" --out "$W/out/issues.md" ;; esac
+          case "$JOBS" in *steps*) uv run python ../scripts/curation-audit.py steps --export "$W/export" \
+            --acts "$ACTS" --out "$W/out/steps.md" ;; esac
+          case "$JOBS" in *sample*) uv run python ../scripts/curation-audit.py sample --export "$W/export" \
+            --data "$W/data" --acts "$ACTS" --also "$ALSO" --out "$W/out/sample" ;; esac
+          du -ah "$W/out" | sort -k2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curation
+          path: scalework/out
+          retention-days: 1

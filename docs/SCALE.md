@@ -2662,6 +2662,133 @@ it: the КРБ after Решение № 13/2024 (ДВ бр. 66/2024), or words w
 The 3 new findings are the ЗДЛ's, read against ДВ, all hold: ПЗР § 6 → чл. 4 (repealed) is „Вероятно“;
 чл. 6, ал. 1 and ал. 2 → the repealed ЗЗППТ (ДВ бр. 99/2005) stay „За проверка“.
 
+## What „curated“ means
+
+„Curated“ used to mean: a recipe written act by act, in `data/registry/consolidation.yaml`, not
+generated. It said how an act was built, not what was checked, and the 49 were checked unevenly.
+Since 29.12.2026 there is one checklist for all 395 acts, and an act passes it or does not. The
+checking is done by AI agents against Държавен вестник. **It is not a lawyer's review**, and it lifts
+nothing above „Вероятно“.
+
+| | Item | Passes when |
+|---|---|---|
+| 1 | `issues` | every ДВ issue that the act's history notes or the ДВ law index name as amending it is in the recipe, and every material of the recipe gave at least one step; each exception has a reason |
+| 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
+| 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues |
+| 4 | `sample` | a reader compared at least ten provisions, drawn by the act's name so that nobody picks them (seven amended, three not), and up to twenty more of those changed in the last three years, with ДВ. The last round found nothing wrong today and left nothing unsettled |
+| 5 | `problems` | every problem shown in the act has a current verdict against ДВ, „holds“, „false“ or „spent“ (docs/REVIEW-AI.md) |
+| 6 | `annexes` | every annex is rebuilt without a gap, or named as out of scope with the reason |
+
+Rules that keep it honest:
+
+- An act is curated only when all six pass. There is no „nearly“.
+- A wrong provision is fixed in the rebuild, then a new round is read on the new export: the ones
+  that were wrong, and ten new ones. A round is a record and is never edited.
+- An amendment after the last round opens item 4 again, until its provisions are read.
+- An older version that was wrong while today's text is right is recorded (`older`) and does not fail
+  the act. The site shows history, so these are fixed too, in the engine's rounds.
+- The gates do not move: 10 % for held-back acts, the cap on automatic acts, no verdict above
+  „Вероятно“. Passing the checklist changes none of them.
+
+**Where it is kept.** `data/curation/<act>.yaml` holds what a reader settled: reasons, which provisions
+each round read and which were wrong, annexes left out. The reading records themselves (what was wrong,
+the ДВ words) are in the private repository `koigonapisa-products`, `curation/`. `data/curation/status.json` is generated: each act against the six items, from the figures of
+one export. The site and the docs count from `status.json` (`curated`), never from a list in a page. A
+reader's file cannot pass an item the figures fail.
+
+```
+# on Actions: figures of the published export, the ДВ words behind what they flag, the provisions to read
+gh workflow run curation.yml -f jobs="facts issues steps sample" -f acts="zobs zues"
+python scripts/curation.py check                         # the files are well formed
+python scripts/curation.py status --facts facts.jsonl    # writes status.json
+```
+
+The recipe's own field, `curation: curated | automatic` (Decisions, below), still says how an act was
+built and still decides the cap and the headline totals. Whether the headline should count acts that
+pass the checklist instead is open: see „The 49 against the checklist“.
+
+### The 49 against the checklist
+
+Read on 29.12.2026 from export `export-2026-12-28-52294774896`. **None of the 49 acts with a recipe
+written by hand passes all six items.** The recipe was read; a sample of the text was never read and
+recorded, so item 4 is `unread` for all of them. Before that item:
+
+| item | pass | fail or unread | which |
+|---|---|---|---|
+| `issues` | 16 | 33 | not yet read: АПК, ГПК, КЗ, НПК, СК, ЗАНН, ЗБН, ЗДДС, ЗДДФЛ, ЗДвП, ЗЕУ, ЗКФН, ЗКИ, ЗКПО, ЗЛЗ, ЗМВР, ЗООС, ЗОП, ЗОВСРБ, ЗП, ЗПФИ, ЗППЦК, ЗПУО, ЗПУПС, ЗСч, ЗСВ, ЗУТ, ЗВО, ЗЗ, ЗЗДет, ЗЗО; not in the census of issues: ППЗДДС, ППЗОП |
+| `steps` | 17 | 32 | most open steps in the body: ЗППЦК 31, ЗКФН 22, ЗПФИ 22, ППЗДДС 17, ЗДвП 13, КЗ 10, ЗКПО 8, ЗЗО 8 |
+| `start` | 38 | 11 | the seven imported texts, and ДОПК, КСО, ЗДСл, ЗАНН |
+| `problems` | 43 | 6 | one finding each with no current verdict: КСО, КЗ, ТЗ, ЗМИП, ЗОВСРБ, ЗВПКИИП |
+| `annexes` | 38 | 11 | ППЗДДС, ППЗОП, ЗДДС, ЗДДФЛ, ЗДвП, ЗКФН, ЗКИ, ЗКПО, ЗООС, ЗПФИ, ЗЗО |
+
+Only the sample is left for ЗДАНС, ЗЕТ, ЗИКРСМП and ЗПФ. The page text „49 акта с проверена история“
+says more than this shows: what was checked is the recipe, the list of amending laws, and the failed
+steps, not the text of the acts.
+
+What the texts that start from an official consolidated copy need. dv.parliament.bg has the issues from
+3.1.1989 on, before 2003 as PDF only; earlier ones are scans in the digital libraries of НБКМ and
+Plovdiv (docs/research-pre1989.md).
+
+| act | history from | ДВ issues before that | 1989–2002 (PDF) | 2003 on (HTML) | before 1989 (scans) | promulgated |
+|---|---|---|---|---|---|---|
+| КРБ | 10.08.2024 | 8 | 0 | 8 | 0 | 56/1991 |
+| ЗНА | 31.03.2026 | 5 | 1 | 4 | 0 | 27/1973 |
+| ЗЗД | 2.06.2021 | 27 | 8 | 12 | 7 | 275/1950 |
+| ТЗ | 31.07.2026 | 92 | 28 | 64 | 0 | 48/1991 |
+| ЗУТ | 3.11.2026 | 111 | 3 | 108 | 0 | 1/2001 |
+| КТ | 3.11.2026 | 136 | 29 | 105 | 2 | 26 and 27/1986 |
+| НК | 20.06.2026 | 140 | 34 | 89 | 17 | 26/1968 |
+| ДОПК | 1.05.2021 | 83 | 0 | 83 | 0 | 105/2005 |
+| КСО | 8.07.2025 | 180 | 12 | 168 | 0 | 110/1999 |
+| ЗДСл | 22.12.2020 | 60 | 5 | 55 | 0 | 67/1999 |
+
+КРБ, ТЗ, ЗУТ, ДОПК, КСО and ЗДСл can be rebuilt from the first text with what dv.parliament.bg has.
+ЗНА, ЗЗД, КТ and НК pass the item once their history reaches 1989, and say so; their first texts wait
+for the scans.
+
+### Wave 1 (29–30.12.2026, `curate-wave-1`)
+
+Eighteen automatic acts, read by AI agents in two to four rounds: 720 provisions compared with ДВ,
+each round on a new rebuild (dry batches 52556254750 and 52601830898, publishing batch 52756887371).
+**13 of the 18 pass all six items**; before the wave no act did.
+
+| act | steps not applied | provisions read, by round | wrong today, by round | checklist |
+|---|---|---|---|---|
+| ЗА | 1 → 0 | 28, 12 | 0, 0 | passes |
+| ЗЧСИ | 0 → 0 | 10, 11 | 1, 0 | passes |
+| ЗДОИ | 3 → 0 | 19, 12, 20 | 0, 3, 0 | passes |
+| ЗДС (1996) | 7 → 1 | 18, 17 | 0, 0 | passes; the one step was replaced later |
+| ЗКИР | 2 → 1 | 30, 20 | 3, 0 | passes; the one step quotes a word the act does not have |
+| ЗУЕС | 0 → 0 | 15, 16 | 0, 0 | passes |
+| ЗЗДН | 0 → 0 | 30, 12 | 2, 0 | passes |
+| ЗЗЛД | 0 → 0 | 11, 12 | 2, 0 | passes |
+| ЗЗП | 2 → 0 | 30, 14 | 1, 0 | passes |
+| ЗОбС | 8 → 0 | 10, 14, 13 | 1, 0, 0 | passes |
+| ЗЮЛНЦ | 0 → 0 | 11, 14 | 2, 0 | passes |
+| ЗОЗ | 1 → 0 | 12, 13 | 1, 0 | passes |
+| КМЧП | 0 → 0 | 11, 10 | 0, 0 | passes |
+| ЗННД | 6 → 0 | 10, 22, 17, 28 | 1, 2, 1, 1 | no: чл. 69, ал. 1 keeps a sentence that ДВ бр. 18/2003, § 32 repealed; the program let the instruction go without a word, so the fix and a search for the same form are in wave 2 |
+| ЗТРРЮЛНЦ | 1 → 0 | 30, 16, 17 | 0, 1, 0 | no: ДВ бр. 105/2023 and 72/2024 add words at the same place in чл. 6, ал. 3 and do not say which come first |
+| ЗМСМА | 12 → 4 | 26, 29 | 5, 0 | no: Решение № 4/2011 of the Constitutional Court (ДВ бр. 36/2011) voids changes of чл. 19, 37а, 37б and 39; which words came back is a legal question |
+| ЗСПЗЗ | 15 → 7 | 20, 13 | 2, 0 | no: the rulings in ДВ бр. 64/1993, 59/1995 and 103/1996 are not applied |
+| ЗЧРБ | 5 → 0 | 30, 17 | 3, 0 | no: changes in ДВ бр. 56/2018 wait for a day set by the Council of the EU that ДВ does not print; one unsettled problem |
+
+In the whole corpus: failed steps in the body 940 → 876, units missing from a numbered run 295 → 266.
+Against main's export (52641031707): 6 new problems, 2 gone, 4 changed, 460 provisions with a new
+version in 70 acts, the same 396 acts. ЗЗБ has three failed steps more than on 29.12, from the corrected
+day of ЗПУО (ДВ бр. 79/2015, § 60), not from this wave: § 52 now comes after ДВ бр. 51/2016 rewrote
+чл. 16, and today's text is right. A first publishing batch (52717797701) left out five acts, because
+one reading of ДВ бр. 104/1996 was written twice; its export is not used, and each reading is now
+tested against its text (`test_every_reading_of_a_cut_is_in_it_once`). The
+errors had general causes, so the fixes are in the engine and the parser, with a test for each
+(`pipeline/tests/test_curation_wave1.py`), and the rest are readings of a ДВ text with the reason
+(`data/dvpdf/readings.yaml`, `data/bulk/text-readings.yaml`, `data/bulk/moved-commencements.yaml`).
+
+Older versions known to be wrong while today's text is right: ЗМСМА, the changes of ДВ бр. 69/2003 (in
+force the day after the local elections of 2003) and of ДВ бр. 9/2011 (after those of 2011), dated too
+early, because the day of the elections is not in ДВ; ЗННД чл. 12, ал. 4 (one sentence from 1.01.2019);
+ЗКИР чл. 18, ал. 2 and чл. 51; ЗЧРБ чл. 9м, 26, 40 and 44в.
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is
