@@ -56,6 +56,7 @@ jobs:
       - run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
       - name: Subscribe on staging
         env:
+          E2E_NO_DATA: "1"
           E2E_BASE_URL: https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
         run: |

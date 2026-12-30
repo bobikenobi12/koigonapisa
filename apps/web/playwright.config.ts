@@ -16,7 +16,8 @@ export default defineConfig({
   testDir: "./e2e/tests",
   outputDir: "./e2e/.out/results",
   snapshotPathTemplate: "e2e/baseline/{arg}{ext}",
-  globalSetup: "./e2e/global-setup.ts",
+  // the example data; the walk of a subscription on staging needs none (stripe-e2e.yml)
+  globalSetup: process.env.E2E_NO_DATA ? undefined : "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: CI,
   // One retry separates a flake from a failure; the report names both.
