@@ -787,3 +787,55 @@ def test_words_an_order_quotes_after_a_quoted_name() -> None:
     assert not _quoted_in_an_order(
         "Думите „агенция“ се заменят с „друго“ от комисията.", "комисията"
     )
+
+
+def test_a_new_point_has_none_of_the_old_ones_letters() -> None:
+    """ДВ бр. 95/2017, § 12 and бр. 15/2018, § 16 on ЗКФН чл. 17, ал. 1, т. 14."""
+    st, steps = _run(
+        ["Чл. 1. Комисията:", "1. издава:", "а) първо;", "б) второ;", "2. пази."],
+        ["§ 1. В чл. 1 т. 1 се отменя."],
+        ["§ 1. В чл. 1 се създава нова т. 1:", "„1. налага глоби;“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/t-1"] == "налага глоби;"
+    assert "chl-1/t-1/b-a" not in st.nodes
+
+
+def test_words_put_everywhere_but_where_they_stand() -> None:
+    """ДВ бр. 75/2016, §§ 11 and 12 on ЗКПО."""
+    st, steps = _run(
+        ["Чл. 1. По чл. 204, т. 1 се плаща.", "Чл. 2. По чл. 9 и по чл. 204, т. 4 се плаща."],
+        ["§ 1. В чл. 2 думите „чл. 204, т. 4“ се заменят с „чл. 204, ал. 1, т. 4“.",
+         "§ 2. В останалите текстове на закона след думите „чл. 204“ се добавя „ал. 1“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1"] == "По чл. 204, ал. 1, т. 1 се плаща."
+    assert live["chl-2"] == "По чл. 9 и по чл. 204, ал. 1, т. 4 се плаща."
+
+
+def test_a_sentence_that_opens_with_words_in_quotes() -> None:
+    """ДВ бр. 95/2009, § 38 on ЗКПО ДР § 1, т. 8: one opening quote does for both."""
+    st, steps = _run(
+        ["Чл. 1. Първо. Второ."],
+        ["§ 1. В чл. 1 се създава изречение трето: „Научно оборудване“ са всички движими вещи.“"],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Първо. Второ. „Научно оборудване“ са всички движими вещи."
+
+
+def test_a_point_with_two_lists_of_letters() -> None:
+    """ДВ бр. 106/2023, § 14 on ЗКПО ДР § 1, т. 153."""
+    st, steps = _run(
+        ["Чл. 1. В закона:", "1. едно."],
+        ["§ 1. В чл. 1 се създава т. 2:",
+         "„2. „Данък“ не е данък, който:", "а) се връща; или", "б) се намалява.",
+         "Включен е данък, начислен:", "а) от едно лице;", "б) от друго;", "в) от трето.“"],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1/t-2/b-a"] == "се връща; или"
+    assert live["chl-1/t-2/b-b"] == (
+        "се намалява. Включен е данък, начислен: а) от едно лице; б) от друго; в) от трето."
+    )
+    assert "chl-1/t-2/b-v" not in live

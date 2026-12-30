@@ -453,6 +453,11 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
     #: the last number of a list nested in a т. ("64. „Юрисдикции …“ са: / 1. … / 2. …",
     #: ЗКПО ДР § 1, ДВ бр. 94/2010, § 22): its lines are the point's own text
     nested = 0
+    #: the unit a second list of букви began in: „а) данъчно прозрачно образувание …; б) … . За
+    #: целите на тази точка … доколкото: а) …“ (ЗКПО ДР § 1, т. 130, 153 and 155а, ДВ бр. 106/2023,
+    #: § 14 and бр. 26/2025, § 27). A буква has one place in a point: the lines from the second „а)“
+    #: on are the text that follows the first list
+    relisted: Path | None = None
     for i, line in enumerate(body):
         nxt = body[i + 1] if i + 1 < len(body) else ""
         if m := _ART_RE.match(line):
@@ -499,7 +504,12 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
             nodes.append(PNode(item, m.group(3)))
         elif m := _LETTER_RE.match(cyrillic_letter(line)):
             parent = item or para or art or anchor
-            letter = (*parent, Segment(t="letter", n=letter_index(m.group(1))))
+            new = (*parent, Segment(t="letter", n=letter_index(m.group(1))))
+            if parent == relisted or any(q.path == new for q in nodes):
+                relisted = parent
+                nodes[-1].text = add_line(nodes[-1].text, line).strip()
+                continue
+            letter = new
             nodes.append(PNode(letter, m.group(2)))
         elif (m := SUBLETTER_RE.match(line)) and (
             letter is not None or (anchor and anchor[-1].t == "letter" and not anchor[-1].s)
@@ -2321,6 +2331,14 @@ class ActState:
         # one occurrence once, though two targets reach it (ЗВЕРБ § 37, т. 16 named ЗДДС чл.
         # 152, ал. 5, т. 1 twice: its lead-in and the point)
         hits = list({(n.slug, i): (n, i) for n, i in self._occurrences(scope, needle, op)}.values())
+        if op.everywhere and op.kind == "insert-words" and op.new and not op.heading:
+            # "В останалите текстове на закона след думите „чл. 204“ се добавя „ал. 1“" (ДВ бр.
+            # 75/2016, § 12, ЗКПО): a text the same law gave with „чл. 204, ал. 1“ has them
+            there = re.compile(r",?\s*" + re.escape(op.new) + r"(?!\w)")
+            has = [h for h in hits if there.match(h[0].text, h[1] + len(needle))]
+            if has and len(has) < len(hits):
+                hits = [h for h in hits if h not in has]
+                step.warnings.append(f"{len(has)} places already have „{op.new}“ after the words")
         if op.note and "decimal point" in op.note.split("; ") and len(hits) > 1:
             # words of a point „2.5.“ read in its т. 2: only where т. 2 has them once
             raise StepError(f"„{needle}“ found {len(hits)}× in the point")
@@ -3726,6 +3744,16 @@ class ActState:
         m2 = re.search(r"изречени[ея]\s+[\w\s,]+?:\s*„(.*)“\W*$", op.raw) if m is None else None
         if m is not None:
             new = m.group(1)[1:-1].strip()
+            rest = op.raw[m.end() :].rstrip(" ;.")
+            if (
+                re.match(r"\s+[а-я]", rest)
+                and rest.endswith("“")
+                and rest.count("“") == rest.count("„") + 1
+            ):
+                # "създава изречение трето: „Промишлено, търговско или научно оборудване“ са
+                # всички движими вещи …“" (ДВ бр. 95/2009, § 38, ЗКПО ДР § 1, т. 8): one opening
+                # quote for the sentence and for the words it opens with
+                new = m.group(1) + rest[:-1]
         elif m2 is not None and m2.group(1).count("„") == m2.group(1).count("“") + 1:
             # "… на Национална агенция „Пътна инфраструктура.“" (ДВ бр. 69/2008, § 35, ЗДвП
             # чл. 167, ал. 3): the inner quote closes after the final mark; it closes before
@@ -4045,6 +4073,19 @@ class ActState:
                 for x in self.subtree(r.path) if o.status != "live" else []:
                     if x.path not in fresh:
                         del self.nodes[x.slug]
+            elif (
+                r.path[-1:]
+                and r.path[-1].t in ("para", "item", "letter")
+                and (o := self.get(r.path)) is not None
+                and o.status != "live"
+            ):
+                # "Създава се нова т. 14" (ДВ бр. 15/2018, § 16, ЗКФН чл. 17, ал. 1), where the т.
+                # 14 repealed before (бр. 95/2017, § 12) had букви „а“ – „в“: none of the new one
+                fresh = {q.path for q in pnodes}
+                for x in self.subtree(r.path):
+                    if x.path not in fresh:
+                        del self.nodes[x.slug]
+                        step.touched.append(x.slug)
         for p in pnodes:
             if len(p.path) == 1 and RANK[p.path[0].t] < 0 and p.path[0].t != "annex":
                 prev_parent = self._heading_parent(p.path, prev_parent)
@@ -4824,7 +4865,7 @@ _A_BODY_RE = re.compile(
     # § 152, ЗДДФЛ чл. 24), in "чл. … от Закона за Държавна агенция „Национална сигурност“"
     r"|Закона\s+за\b"
 )
-_ORDER_ON_WORDS_RE = re.compile(r"\bдумите\s+„.*\sсе\s+заменят\b", re.S)
+_ORDER_ON_WORDS_RE = re.compile(r"\bдум(?:ите|ата)\s+„.*\sсе\s+заменят?\b", re.S)
 
 
 def _quoted_in_an_order(text: str, old: str | None) -> bool:
