@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Export and certification split across runners (docs/SCALE.md). Nothing is pushed; the
-# certified export is an artifact (and, with publish=true, an asset of a draft release).
+# certified export is an artifact, kept one day like every artifact that holds it (and, with publish=true, an asset of a draft release).
 #
 # certify — certify <ref>'s export, sharded (with from_run: the uncertified export of that scale run)
 # export  — export <acts> (in corpus order) sharded by act, then certify it, sharded
@@ -14,7 +14,7 @@
 # dossiers — one dossier per finding of export release <release> (default: data/export.json's), for
 #           the AI review against ДВ (docs/REVIEW-AI.md): pool all | automatic | curated |
 #           unreviewed (default: findings without a current verdict in data/review/ai), files of
-#           25, sharded; artifact `dossiers` and release asset dossiers-<release>.tar.gz. The
+#           25, sharded; artifact `dossiers`, kept one day, never a release asset. The
 #           recipes and raw store are the scale-data of <data_run> (default <from_run>, else the
 #           run id the release's tag ends with). release=run-<id>: the judged export of batch <id>,
 #           published or not (no release asset then)
@@ -90,7 +90,7 @@ on:
         required: false
         default: ""
       pool:
-        description: "sample: probable | finer | signal; dossiers: all | automatic | curated | unreviewed"
+        description: "sample: probable | finer | signal; dossiers: all | automatic | curated | unreviewed | reread"
         required: false
         default: ""
       only:
@@ -267,7 +267,7 @@ jobs:
         with:
           name: precision-sample
           path: scalework/sample
-          retention-days: 30
+          retention-days: 1
 
   # The printed pages of ДВ issues, for reading a text against the page (docs/SCALE.md, „Sample
   # read by eye“): show = idFileAtt …; the artifact pages-<k> has <idFileAtt>/p-NNN.jpg and the
@@ -367,7 +367,7 @@ jobs:
         with:
           name: diagnose
           path: scalework/diag
-          retention-days: 14
+          retention-days: 1
 
   # ------------------------------------------------------------------ prepare again (engine round 6)
   reprep:
@@ -417,7 +417,7 @@ jobs:
         with:
           name: reprep-prep-${{ matrix.shard }}
           path: scalework/prep/*.pkl
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
           if-no-files-found: ignore
 
@@ -459,7 +459,7 @@ jobs:
         with:
           name: reprep
           path: scalework/reprep
-          retention-days: 14
+          retention-days: 1
 
   # ------------------------------------------------------------------ dossiers for the AI review
   dossiers-plan:
@@ -548,40 +548,34 @@ jobs:
         with:
           name: dossiers-${{ matrix.shard }}
           path: scalework/dossiers
-          retention-days: 3
+          retention-days: 1
 
   dossiers-join:
     needs: [params, dossiers-plan, dossiers]
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           pattern: dossiers-*
           path: scalework/dossiers
           merge-multiple: true
-      - name: One tarball, as an artifact and a release asset
+      - name: One folder
         env:
-          GH_TOKEN: ${{ github.token }}
           REL: ${{ needs.dossiers-plan.outputs.release }}
         run: |
           cd "$W"
           cat dossiers/manifest-*.jsonl > dossiers/manifest.jsonl && rm dossiers/manifest-*.jsonl
           files=$(find dossiers -name 'batch-*.md' | wc -l)
           n=$(wc -l < dossiers/manifest.jsonl)
-          tar -czf "dossiers-$REL.tar.gz" dossiers
-          case "$REL" in run-*) ;; *) gh release upload "$REL" "dossiers-$REL.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber ;; esac
           { echo "$n dossiers in $files files (pool ${{ needs.params.outputs.pool }}), export $REL"
-            echo "release asset dossiers-$REL.tar.gz ($(du -h "dossiers-$REL.tar.gz" | cut -f1))"
             echo; echo "largest batch files:"; echo '```'; find dossiers -name 'batch-*.md' -printf '%s %p\n' | sort -rn | head -3; echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: dossiers
           path: scalework/dossiers
-          retention-days: 30
+          retention-days: 1
 
   # ------------------------------------------------------------------ laws before ДВ HTML
   pre2003:
@@ -849,7 +843,7 @@ jobs:
         with:
           name: scale-data
           path: scalework/data
-          retention-days: 14
+          retention-days: 1
 
   export-prepare:
     needs: [params, export-plan]
@@ -897,7 +891,7 @@ jobs:
         with:
           name: scale-prep-${{ matrix.shard }}
           path: scalework/prep
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
 
   # every shard loads every act (the corpus is the whole list) and judges its own
@@ -945,7 +939,7 @@ jobs:
         with:
           name: scale-judged-${{ matrix.shard }}
           path: scalework/export
-          retention-days: 3
+          retention-days: 1
 
   export-judge:
     needs: [params, export-plan, export-judge-shard]
@@ -1006,14 +1000,14 @@ jobs:
         with:
           name: step-dossiers
           path: scalework/step-dossiers.tar.gz
-          retention-days: 30
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
           name: scale-export-uncertified
           path: |
             scalework/export
             scalework/judge.log
-          retention-days: 7
+          retention-days: 1
 
   # ------------------------------------------------------------------ certify, sharded by module
   certify-plan:
@@ -1102,7 +1096,7 @@ jobs:
           path: |
             scalework/cert
             kernel/Corpus
-          retention-days: 3
+          retention-days: 1
 
   certify-l1:
     needs: [params, certify-plan]
@@ -1173,7 +1167,7 @@ jobs:
         with:
           name: certify-l1-${{ matrix.shard }}
           path: scalework/out
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
 
   certify-facts:
@@ -1221,7 +1215,7 @@ jobs:
         with:
           name: certify-l2
           path: scalework/out
-          retention-days: 3
+          retention-days: 1
           compression-level: 1
 
   certify-l3:
@@ -1274,7 +1268,7 @@ jobs:
         with:
           name: certify-l3-${{ matrix.shard }}
           path: scalework/out/result-*.json
-          retention-days: 3
+          retention-days: 1
 
   certify-join:
     needs: [params, certify-plan, certify-l1, certify-facts, certify-l3]
@@ -1373,7 +1367,7 @@ jobs:
             scalework/report.md
             scalework/compare.md
             scalework/join.log
-          retention-days: 14
+          retention-days: 1
 
   publish:
     needs: [params, certify-join]

@@ -17,7 +17,7 @@ export interface Caller {
   account?: Pick<Account, "id" | "name">;
   plan: string;
   /** A key without an account: the usual budget of a key (rate-limit.ts). */
-  limits?: PlanLimits;
+  limits?: Omit<PlanLimits, "follows">;
 }
 export interface Refused {
   status: 401 | 403 | 503;

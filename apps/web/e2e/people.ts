@@ -45,6 +45,14 @@ export async function signIn(context: BrowserContext, id: string, opts: { lawyer
   await cookie(context, "kn_session", sealed({ a: `U-${id}`, ...(lawyer ? { l: `L-${id}`, r: "advocate" } : {}), g: 0 }, "account-v1"));
 }
 
+/**
+ * Signs in a reader with access (docs/ACCESS.md) and this list already kept. `slug: ""` is a whole act.
+ */
+export async function watching(context: BrowserContext, id: string, items: { act: string; slug: string }[]): Promise<void> {
+  await signIn(context, id, { lawyer: false, access: true });
+  put(`watches/U-${id}.json`, { v: 1, id: `U-${id}`, items: items.map(({ act, slug }) => ({ act, slug, since: "2026-12-28" })) });
+}
+
 /** A passkey of the browser itself, which answers at once. */
 export async function passkeys(page: Page) {
   const cdp = await page.context().newCDPSession(page);

@@ -29,6 +29,8 @@ and must quarantine the consolidation step (BLUEPRINT §3).
 
 from __future__ import annotations
 
+import calendar
+import datetime as dt
 import itertools
 import re
 from dataclasses import dataclass, field, replace
@@ -465,6 +467,9 @@ RE_IN_FORCE = _rx(
     r"(?:от|на)\s+(?P<d>\d{1,2})\s*(?P<mon>" + "|".join(_MONTHS) + r")\s+(?P<y>\d{4})\s*г\s?\."
     r"|от\s+(?P<dd>\d{1,2})\.(?P<mm>\d{1,2})\.(?P<yy>\d{4})"
     r"|от\s+(?:деня|датата)\s+на\s+обнародването"
+    # "…, които влизат в сила от деня на обнародване на закона в „Държавен вестник“" (ДВ бр.
+    # 28/2004, § 12; бр. 37/2004, § 34)
+    r"|от\s+(?:деня|датата)\s+на\s+обнародване\s+на\s+(?:закона|кодекса|постановлението)"
     # "от датата, определена в Решение на Съвета на Европейския съюз за приемането на еврото
     # от Република България" (ЗВЕРБ, ДВ бр. 70/2024, § 60); "от датата на въвеждане на
     # еврото в Република България": the euro day, see EURO_DAY
@@ -480,10 +485,18 @@ RE_IN_FORCE = _rx(
     # "една година след обнародването" (ДВ бр. 46/2007, ЗЕУ § 7)
     r"(?P<n>\d+|една|един|два|две|три|четири|пет|шест|седем|осем|девет|десет|дванадесет)\s+"
     r"(?P<unit>дни|ден|месеца|месец|години|година)\s+(?:след|от)\s+обнародването"
+    # "Законът влиза в сила в 14-дневен срок след обнародването му" (ДВ бр. 51/2020, § 13;
+    # бр. 32/2026, § 10): read before as no clause at all, so in force three days after ДВ
+    r"|в\s+(?P<dn>\d+-|три|седем|десет)\s*дневен\s+срок\s+(?:от|след)\s+(?:деня\s+на\s+)?обнародването"
     # "в едномесечен срок от обнародването", "в 12-месечен срок …" (ЗК, ДВ бр. 96/2017)
     r"|в\s+(?P<mn>\d+-|едно|дву|три|четири|пет|шест|девет|дванадесет)месечен\s+срок\s+"
     # "в 14-месечен срок след обнародването му" (ДВ бр. 94/2020, § 11)
     r"(?:от|след)\s+(?:деня\s+на\s+)?обнародването"
+    # "§ 22, който влиза в сила една година след влизането в сила на този закон" (ДВ бр.
+    # 31/2007, § 37; бр. 66/2002, § 46; бр. 32/2026, § 10): a term from the law's own day
+    r"|(?P<rn>\d+|една|един|два|две|три|четири|пет|шест|девет|десет|дванадесет)\s+"
+    r"(?P<ru>месеца|месец|години|година)\s+(?:след|от)\s+влизането\s+в\s+сила\s+на\s+"
+    r"(?:този\s+)?закона?(?!\s+за\b)"
     r")"
 )
 #: The day the euro was introduced in Bulgaria: "1 януари 2026 г. – датата, определена в
@@ -4164,6 +4177,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         if all(not (a <= mw.start() < b) for a, b, _, _ in found):
             op("unparsed", targets=here, note="words instruction not understood")
             break
+    before_it = 0  # where the clause before ends
+    general: tuple[str | None, str | None] | None = None  # the law's own day: (ISO, rule)
     for m in RE_IN_FORCE.finditer(rest):
         subject = rest[: m.start()]
         # Only the clause right before "влиза в сила" names its subject.
@@ -4171,7 +4186,15 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         stops = [x.start() for x in regex.finditer(r"(?<!\b(?:чл|ал|т|б|бр|г|изр))\.\s", subject)]
         cut = max(stops[-1] if stops else -1, subject.rfind("с изключение на"),
                   subject.rfind(", а "))  # fmt: skip
+        # "§ 8 и 9, които влизат в сила от 1 декември 2017 г., и § 41 …, която влиза в сила
+        # от 20 май 2019 г." (ДВ бр. 97/2017, § 52): § 8 and 9 have their day already
+        cut = max(cut, before_it - 1)
+        before_it = m.end()
         clause = subject[cut + 1 :] if cut >= 0 else subject
+        # "Заповедта се обнародва в „Държавен вестник“ и влиза в сила от деня на обнародването
+        # й" (ЗПУО, ДВ бр. 79/2015, § 16, ал. 10): the order's day, not the law's (§ 60)
+        if regex.match(r"\W*(?:Заповед(?:та|ите)|Договор(?:ът|ите)|Решени(?:ето|ята))\b", clause):
+            continue
         # "т. 9, 10 (относно думите „след думите „глава първа“ се поставя запетая и се добавя
         # „глава първа „а“), т. 11 и 16, …, буква „аа“ относно думите „в текста преди т. 1 …“;
         # § 48, …, 53 – 57" (ДВ бр. 61/2025, § 61): a quoted instruction whose quotes ДВ does
@@ -4183,6 +4206,16 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # words narrow the unit before them and name no unit of their own
         # "§ 30 в частта относно чл. 123и3, ал. 1 и 2" (ДВ бр. 27/2026, § 197) names articles:
         # an "относно" span, read by export.build.split_by_clauses; not stripped here
+        # "§ 41 относно т. 17, буква „а“, която влиза в сила от 20 май 2019 г." (ДВ бр. 97/2017,
+        # § 52), "§ 37 относно т. 1 – 3" (бр. 41/2019): the points of the § itself, not the whole
+        # §; but "§ 16 относно т. 54, 55 … на § 1 от допълнителната разпоредба" (бр. 106/2008)
+        # are the amended act's
+        clause = regex.sub(
+            r"(?P<s>(?:§|\bпараграф)\s*\d+[а-я]?),?\s+относно\s+(?=т\.\s*\d)(?![^;§]*\sна\s+§)",
+            r"\g<s>, ",
+            clause,
+            flags=regex.I,
+        )
         clause = regex.sub(
             r"\s*(?:[–-]\s*|\bв\s+частта\s+)относно\s(?!\s*(?:чл\.|член))"
             r".*?(?=,\s*(?:и\s+)?(?:т\.|§|чл\.|ал\.|параграф|буква)|\s+и\s+(?:т\.|§|чл\.)|$)",
@@ -4215,11 +4248,35 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             pt = _ABOUT_END_POINT_RE.match(clause, hi)
             if sec and pt is not None:
                 clause = f"{clause[:hi]}, § {sec[-1]}, {clause[pt.end() :]}"
+        # "§§ 26, 27 (т. 1, буква „б“, т. 2, 4, 5 и 6), 28, 29" (ДВ бр. 101/2009, § 77): the
+        # points in parentheses are of the § before them, and the list of §§ goes on
+        if regex.match(r"\W*(?:\d+\.\s*)?(?:параграфи|§)\s*\d", clause, regex.I):
+            clause = regex.sub(
+                r"(?<![\w„])(\d+[а-я]?)\s*\((?:(относно)\s+)?((?:т|чл|ал)\.[^()]*)\)"
+                r"(\s*,|\s+и)\s+(?=\d)",
+                lambda x: f"§ {x[1]}{' относно ' if x[2] else ', '}{x[3]}{x[4]} § ",
+                clause,
+            )
         tg = _citations(clause)
         if not tg and _OF_AN_ORDER_RE.search(clause):
             continue
         iso = rule = None
-        if m.group("euro"):
+        if m.group("rn"):
+            # only of provisions named, and only from the day the first clause gives the law
+            if not tg or general is None:
+                continue
+            k = m.group("rn").lower()
+            num = int(k) if k.isdigit() else _NUM_WORDS[k]
+            u = "m" if m.group("ru").lower().startswith("м") else "y"
+            if general[0] is not None:
+                day = dt.date.fromisoformat(general[0])
+                months = day.month - 1 + num * (1 if u == "m" else 12)
+                year, month = day.year + months // 12, months % 12 + 1
+                last = calendar.monthrange(year, month)[1]
+                iso, rule = dt.date(year, month, min(day.day, last)).isoformat(), "date"
+            else:
+                rule = f"{general[1]}+{num}{u}"
+        elif m.group("euro"):
             iso, rule = EURO_DAY, "date"
         elif m.group("eu"):
             iso, rule = ACCESSION_DAY, "date"
@@ -4233,6 +4290,9 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             k = m.group("mn").rstrip("-").lower()
             num = int(k) if k.isdigit() else _MONTH_PREFIX[k]
             rule = f"promulgation+{num}m"
+        elif m.group("dn"):
+            k = m.group("dn").rstrip("-").lower()
+            rule = f"promulgation+{int(k) if k.isdigit() else _NUM_WORDS[k]}d"
         elif m.group("unit"):
             k = m.group("n").lower()
             num = int(k) if k.isdigit() else _NUM_WORDS[k]
@@ -4246,6 +4306,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             if (h := parse_heading(clause[hm.start() :])) is not None:
                 heads.append((h[0],))
         whole = [p for p in heads + _expand(tg) if all(p != nq for nq, _ in narrowed)]
+        if general is None and not whole and not narrowed:
+            general = (iso, rule)
         o = AmendOp(kind="set-in-force", unit=unit, raw=text, act=None,
                     targets=whole, in_force=iso, in_force_rule=rule)  # fmt: skip
         ops.append(o)

@@ -11,6 +11,7 @@ import { DayScope } from "@/components/day";
 import { DayGapNotice } from "@/components/day-gap";
 import { JsonLd } from "@/components/json-ld";
 import { MissingPage, missingMeta } from "@/components/missing-page";
+import { FollowButton } from "@/components/watch/follow-button";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CiteText } from "@/components/ui/cite";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -152,6 +153,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
               <div className="mt-4 flex flex-wrap items-start gap-2.5 print:hidden">
                 {gap ? null : <ButtonLink href="#tekst" variant="primary" icon="down">{t("toText")}</ButtonLink>}
                 <CopyButton text={cite}>{t("cite")}</CopyButton>
+                <FollowButton act={slug} name={s.short} />
               </div>
               {notes.length ? <Notice className="mt-5">{notes.map((n) => <p key={n} className="not-first:mt-1.5"><Explained text={n} seen={seen} /></p>)}</Notice> : null}
             </div>

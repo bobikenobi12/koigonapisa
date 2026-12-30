@@ -224,9 +224,10 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 fp = aireview.finding_fingerprint(f, units_of)
                 got = verdicts.get(slug, {}).get(f["id"])
                 cur = aireview.current(got, fp) if got else None
+                stands = (f.get("review") or {}).get("verdict")  # of both stores, at the build
                 fs.append({"id": f["id"], "tier": f["tier"], "kind": f["kind"],
                            "range": bool(f.get("range")),
-                           "verdict": cur["verdict"] if cur else None, "stale": bool(got) and not cur})
+                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got) and not cur and not stands})
             groups = tops(act)
             prov = [t for t in groups if is_provision(t)]
             recent = [t for t in prov

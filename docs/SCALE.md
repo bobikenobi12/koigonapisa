@@ -2676,7 +2676,7 @@ nothing above „Вероятно“.
 | 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
 | 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues |
 | 4 | `sample` | a reader compared at least ten provisions, drawn by the act's name so that nobody picks them (seven amended, three not), and up to twenty more of those changed in the last three years, with ДВ. The last round found nothing wrong today and left nothing unsettled |
-| 5 | `problems` | every problem shown in the act has a current verdict „holds“ or „false“ against ДВ (docs/REVIEW-AI.md) |
+| 5 | `problems` | every problem shown in the act has a current verdict against ДВ, „holds“, „false“ or „spent“ (docs/REVIEW-AI.md) |
 | 6 | `annexes` | every annex is rebuilt without a gap, or named as out of scope with the reason |
 
 Rules that keep it honest:

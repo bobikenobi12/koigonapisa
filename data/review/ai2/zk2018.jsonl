@@ -1,0 +1,9 @@
+{"id": "zk2018-pril-1--r1", "fingerprint": "8c57e60e8d0e76ed", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zk2018-pril-1-t-2-b-v--r9", "fingerprint": "58d578c17ab1aec5", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zk2018-pril-1-t-2-b-v--r9", "fingerprint": "58d578c17ab1aec5", "read": 3, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zk2018-pzr-par-14--r4", "fingerprint": "30dee006b9f9a6c2", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2023-12-31"}
+{"id": "zk2018-pzr-par-14--r4", "fingerprint": "30dee006b9f9a6c2", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2023-12-31"}
+{"id": "zk2018-pzr-par-14--r5", "fingerprint": "4a1a346892c0bcf7", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2023-12-31"}
+{"id": "zk2018-pzr-par-14--r5", "fingerprint": "4a1a346892c0bcf7", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2023-12-31"}
+{"id": "zk2018-pzr-par-4-t-1--r2", "fingerprint": "d08441c9f766f8a7", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zk2018-pzr-par-4-t-1--r2", "fingerprint": "d08441c9f766f8a7", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}

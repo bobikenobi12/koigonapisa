@@ -727,11 +727,30 @@
           "type": "string",
           "enum": [
             "holds",
-            "false"
+            "false",
+            "spent"
           ]
         },
         "reason": {
           "type": "string"
+        },
+        "until": {
+          "$ref": "#/$defs/Date",
+          "description": "spent: the citing paragraph limits itself to a period that ended on this day."
+        },
+        "lapsed": {
+          "const": true,
+          "description": "With holds: the citing paragraph sets a duty whose term has passed; whether it was done is not known. Never above signal."
+        },
+        "reads": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 3,
+          "description": "How many independent AI reads there are, when more than one (data/review/ai2, docs/REVIEW-AI.md §4)."
+        },
+        "agree": {
+          "type": "boolean",
+          "description": "Whether all the reads gave this verdict; false: a third read settled it."
         }
       }
     },

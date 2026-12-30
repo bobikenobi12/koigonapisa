@@ -40,7 +40,7 @@ goes on.
 ## Plans
 
 `apps/web/lib/plans.ts`: `invite` is 600 requests a minute and 20 000 a day, for the account as a whole,
-over every endpoint and application. `access.limits` on the account replaces them.
+over every endpoint and application, and 200 followed acts and provisions. `access.limits` on the account replaces them.
 
 - The minute is counted in each server's memory, so with four servers it can reach four times as much.
 - The day is counted across servers in `usage/<day>.json` (UTC) in the private store. Each server adds its
@@ -163,3 +163,4 @@ curl -sS -X POST "$S/api/test/approve" -H "Content-Type: application/json" \
 
 `approve` confirms a code, `revoke` ends the account's links, `access` (`"access": true|false`) gives or takes
 access, `invite` makes a code, `key` an API key. `account` is `test-with-access` or `test-no-access`.
+None of them signs a browser in: for a page such as `/sledeni`, register a passkey there and enter a code made by `invite`.

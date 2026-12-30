@@ -13,7 +13,7 @@ import { SURFACES } from "../surfaces.ts";
 /**
  * The site as it was accepted (docs/TESTING.md „The freeze“) against e2e/baseline: every page of routes.ts,
  * light and dark, desktop and phone; every state of surfaces.ts on a light desktop and a dark phone, for all
- * four were 71 MB of pictures. The data and the clock are the pictures' own (scripts/pictures-data.sh, scripts/clock.ts), so only a change of the site moves one.
+ * four were 71 MB of pictures; a page only a signed-in reader has (`all`) in all four. The data and the clock are the pictures' own (scripts/pictures-data.sh, scripts/clock.ts), so only a change of the site moves one.
  */
 const RECORD = process.env.E2E_BASELINE === "record";
 /** Names of what was photographed: a recording deletes the pictures of what is no longer there. */
@@ -97,6 +97,9 @@ for (const [size, device] of SIZES)
 const LOOKS = [
   ["light", ...SIZES[0]],
   ["dark", ...SIZES[1]],
+  // the other two, for what is a page of its own (`all`)
+  ["dark", ...SIZES[0]],
+  ["light", ...SIZES[1]],
   ["dark", "narrow", phone(320, 568)],
   // as printed; on a dark screen, for paper must be white all the same
   ["dark", "paper", { viewport: { width: 680, height: 960 } }],
@@ -112,6 +115,6 @@ for (const [theme, size, device] of LOOKS)
         if (s.print) await page.emulateMedia({ media: "print", colorScheme: theme });
         await compare(page, `state-${s.id}-${theme}-${size}`);
       },
-      SURFACES.filter((s) => (s.print ? size === "paper" : size === "desktop" ? !s.phone : size === "narrow" ? s.narrow : size === "phone")),
+      SURFACES.filter((s) => (theme === "light") === (size === "desktop") || size === "narrow" || size === "paper" || s.all).filter((s) => (s.print ? size === "paper" : size === "desktop" ? !s.phone : size === "narrow" ? s.narrow : size === "phone")),
     );
   });

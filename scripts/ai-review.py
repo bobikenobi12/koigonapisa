@@ -4,11 +4,12 @@
 """Check and merge AI review verdicts (docs/REVIEW-AI.md).
 
     ai-review.py check [FILE.jsonl …] [--dossiers DIR] [--export DIR]
-        Every line of the given files (default: data/review/ai/*.jsonl) against the schema.
+        Every line of the given files (default: data/review/ai/*.jsonl and ai2/*.jsonl) against the schema.
         --dossiers: each evidence quote must occur, verbatim up to white space, in a block of
         the finding's dossier headed by the evidence's ДВ issue (an error if not; a warning when
         the finding's dossier is not there). --export: an id the export does not have, or a
-        fingerprint that is not the finding's (stale), is a warning.
+        fingerprint that is not the finding's (stale), is a warning. A file of the second store
+        (data/review/ai2, lines with ``read``; also checked by default) holds outcomes only: docs/REVIEW-AI.md §4.
     ai-review.py merge --dossiers DIR FILE.jsonl …
         Check the files, then append their lines to data/review/ai/<act>.jsonl (the act from
         the dossiers' manifest), skipping lines already there. Nothing is written on an error.
@@ -30,8 +31,13 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "data" / "review" / "ai"
+STORE2 = ROOT / "data" / "review" / "ai2"
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
+#: the second store's lines (murtvi.export.aireview.FIELDS2): the outcome only
+FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 VERDICTS = ("holds", "false", "unsettled")
+#: the second store's: "spent" also has "until", the day the provision ran out
+VERDICTS2 = (*VERDICTS, "spent")
 ISSUE_RE = re.compile(r"ДВ бр\. (\d+)/(\d{4})")
 MAX_QUOTE = 200
 MAX_REASON = 600
@@ -45,42 +51,53 @@ def schema_errors(v: Any) -> list[str]:
     if not isinstance(v, dict):
         return ["not a JSON object"]
     errs = []
-    if set(v) != FIELDS:
-        missing, extra = FIELDS - set(v), set(v) - FIELDS
+    second = "read" in v
+    spent = second and v.get("verdict") == "spent"
+    fields = (FIELDS2 | {"until"} if spent else FIELDS2) if second else FIELDS
+    if second and v.get("verdict") == "holds" and v.get("lapsed") is True:
+        fields = fields | {"lapsed"}  # a duty whose term has passed (docs/REVIEW-AI.md §4)
+    verdicts = VERDICTS2 if second else VERDICTS
+    if set(v) != fields:
+        missing, extra = fields - set(v), set(v) - fields
         errs += [f"missing {sorted(missing)}"] if missing else []
         errs += [f"unknown fields {sorted(extra)}"] if extra else []
     if not isinstance(v.get("id"), str) or not v.get("id"):
         errs.append("id: a finding id")
     if not isinstance(v.get("fingerprint"), str) or not re.fullmatch(r"[0-9a-f]{16}", v["fingerprint"]):
         errs.append("fingerprint: 16 hex digits, as the dossier gives it")
-    if v.get("verdict") not in VERDICTS:
-        errs.append(f"verdict: one of {', '.join(VERDICTS)}")
-    r = v.get("reason")
-    if not isinstance(r, str) or not r.strip() or len(r) > MAX_REASON:
-        errs.append(f"reason: one or two plain sentences (1–{MAX_REASON} characters)")
-    ev = v.get("evidence")
-    if not isinstance(ev, list):
-        errs.append("evidence: a list")
-        ev = []
-    if v.get("verdict") in ("holds", "false") and not ev:
-        errs.append("evidence: at least one quote for holds or false")
-    for k, e in enumerate(ev):
-        if not isinstance(e, dict) or set(e) != {"dv", "quote"}:
-            errs.append(f"evidence[{k}]: {{dv, quote}}")
-            continue
-        if not isinstance(e["dv"], str) or not ISSUE_RE.fullmatch(e["dv"]):
-            errs.append(f"evidence[{k}].dv: „ДВ бр. N/YYYY“, as the dossier's heading gives it")
-        q = e["quote"]
-        if not isinstance(q, str) or not q.strip() or len(q) > MAX_QUOTE:
-            errs.append(f"evidence[{k}].quote: 1–{MAX_QUOTE} characters")
-    if v.get("reviewer") != "claude":
-        errs.append("reviewer: \"claude\"")
+    if v.get("verdict") not in verdicts:
+        errs.append(f"verdict: one of {', '.join(verdicts)}")
+    if not second:
+        r = v.get("reason")
+        if not isinstance(r, str) or not r.strip() or len(r) > MAX_REASON:
+            errs.append(f"reason: one or two plain sentences (1–{MAX_REASON} characters)")
+        ev = v.get("evidence")
+        if not isinstance(ev, list):
+            errs.append("evidence: a list")
+            ev = []
+        if v.get("verdict") in ("holds", "false") and not ev:
+            errs.append("evidence: at least one quote for holds or false")
+        for k, e in enumerate(ev):
+            if not isinstance(e, dict) or set(e) != {"dv", "quote"}:
+                errs.append(f"evidence[{k}]: {{dv, quote}}")
+                continue
+            if not isinstance(e["dv"], str) or not ISSUE_RE.fullmatch(e["dv"]):
+                errs.append(f"evidence[{k}].dv: „ДВ бр. N/YYYY“, as the dossier's heading gives it")
+            q = e["quote"]
+            if not isinstance(q, str) or not q.strip() or len(q) > MAX_QUOTE:
+                errs.append(f"evidence[{k}].quote: 1–{MAX_QUOTE} characters")
+        if v.get("reviewer") != "claude":
+            errs.append("reviewer: \"claude\"")
     d = v.get("date")
     try:
         if not isinstance(d, str) or dt.date.fromisoformat(d) > dt.date.today() + dt.timedelta(days=1):
             raise ValueError
     except ValueError:
         errs.append("date: YYYY-MM-DD, not in the future")
+    if spent and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(v.get("until"))):
+        errs.append("until: YYYY-MM-DD, the day the provision ran out")
+    if second and v["read"] not in (1, 2, 3):
+        errs.append("read: 1, 2, or 3 for the read that settles a disagreement")
     return errs
 
 
@@ -123,7 +140,7 @@ def quote_errors(v: dict, blocks: dict[str, list[tuple[str, str]]]) -> tuple[lis
     if v["id"] not in blocks:
         return [], [f"{v['id']}: no dossier among --dossiers; quotes not checked"]
     errs = []
-    for k, e in enumerate(v["evidence"]):
+    for k, e in enumerate(v.get("evidence") or []):
         want = norm(e["quote"])
         heads = [(h, t) for h, t in blocks[v["id"]] if e["dv"] in h]
         if not heads:
@@ -176,7 +193,7 @@ def check(files: list[Path], dossiers: Path | None, export: Path | None) -> tupl
                 act, fp = fps[v["id"]]
                 if fp != v["fingerprint"]:
                     warnings.append(f"{where}: {v['id']} stale (the export's fingerprint is {fp})")
-                if Path(path).parent.resolve() == STORE.resolve() and Path(path).stem != act:
+                if Path(path).parent.resolve() in (STORE.resolve(), STORE2.resolve()) and Path(path).stem != act:
                     errors.append(f"{where}: {v['id']} belongs in {act}.jsonl")
     return errors, warnings
 
@@ -238,7 +255,7 @@ def main() -> int:
     m.add_argument("--dossiers", type=Path, required=True)
     m.add_argument("--store", type=Path, default=STORE)
     a = ap.parse_args()
-    files = a.files or sorted(STORE.glob("*.jsonl"))
+    files = a.files or sorted([*STORE.glob("*.jsonl"), *STORE2.glob("*.jsonl")])
     errors, warnings = check(files, a.dossiers, getattr(a, "export", None))
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)

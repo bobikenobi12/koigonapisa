@@ -66,7 +66,7 @@ export function issuesOf(timeline: Act["timeline"]): Act["timeline"] {
 }
 
 /** What one issue did to one provision, before the words are compared. */
-interface Step {
+export interface Step {
   kind: ChangeKind;
   version: Version;
   before?: string;
@@ -74,7 +74,7 @@ interface Step {
 }
 
 /** `versions` oldest first, `mine` those of the issue. Undefined when the reader would see nothing change. */
-function stepOf(versions: Version[], mine: Version[]): Step | undefined {
+export function stepOf(versions: Version[], mine: Version[]): Step | undefined {
   const first = mine[0]!;
   const dv = first.cause.dv!;
   const before = versions.findLast((v) => v.span.from < first.span.from && !fromIssue(v, dv));
@@ -88,7 +88,7 @@ function stepOf(versions: Version[], mine: Version[]): Step | undefined {
   return { kind: kindOf(version, before), version, ...(beforeText ? { before: beforeText } : {}), ...(afterText ? { after: afterText } : {}) };
 }
 
-const byStart = (u: Pick<Unit, "versions">) => [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from));
+export const byStart = (u: Pick<Unit, "versions">) => [...u.versions].sort((x, y) => x.span.from.localeCompare(y.span.from));
 
 /** What `dv` changed in `act`, in document order; null when the act has no such issue. `compare: false` leaves the word diffs out: comparing hundreds of texts is slow, and a page shows some of them. */
 export function changesInIssue(act: Act, dv: { year: number; number: number }, compare = true): IssueChanges | null {

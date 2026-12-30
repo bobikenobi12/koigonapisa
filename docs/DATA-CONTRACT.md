@@ -192,7 +192,7 @@ renumbering. The page is `/nahodka/<id>`.
 | `proof?` | `Proof` | `{module, theorem, statement, source, axioms, checked, leanVersion}`: the Lean theorem |
 | `timing?` | `{case, enacted?}` | `ended-after-source`, `born-broken`, `before-coverage`, `undetermined` |
 | `basis?`, `lexifinaKind?`, `range?` | | How it is known. `range`: the shared key of a signal range, counted once |
-| `review?` | `Review` | AI check against ДВ: `{by:"ai", date, verdict, reason}`. Can only lift a finding to „Вероятно“ |
+| `review?` | `Review` | AI check against ДВ: `{by:"ai", date, verdict, reason, until?, lapsed?, reads?, agree?}`. `verdict` is `holds`; in the act's `rejected` list `false`, or `spent`: the reference is broken, but the citing paragraph limits itself to a period that ended on `until`. `reads` (2 or 3) says how many independent AI reads there are, when more than one; `agree: true`: all gave this verdict, `false`: a third read settled it. Can only lift a finding to „Вероятно“ |
 | `lawyers?` | `LawyerReview` | See Lawyer opinion |
 
 Lists (`/api/v1/findings`) return a flat form, oldest break first:
@@ -223,7 +223,7 @@ Two separate things. Neither is private.
 Accounts, passkeys, lawyer sessions, КЕП certificates, register numbers and forum identities are
 private. They are not in the export, the API or MCP. `/api/account`, `/api/account/passkey` and
 `/api/lawyer/*` serve the site's own forms and are not part of this contract (no CORS).
-The same holds for `/api/inspect` (the panel beside a citation) and `/api/versii` (two texts of a
+The same holds for `/api/sledeni` (what an account follows), `/api/inspect` (the panel beside a citation) and `/api/versii` (two texts of a
 provision compared): their form follows the page and may change any day.
 
 ### ДВ issue (`DvIssue`) and act timeline
@@ -413,6 +413,7 @@ each page's data.
 | `/rechnik` | `lib/glossary/terms.json` | none: the file in the repository |
 | `/za-proekta`, `/podkrepa[/blagodarim\|/sprete]` | static, `lib/support`, `lib/donate-cancel` | none |
 | `/za-yuristi`, `/za-yuristi/vhod`, `/za-yuristi/odobri`, `/za-yuristi/proverka/<id>` | lawyer sign-in and review (private: `lib/lawyer*`, `accounts`); the public part is `getAllFindings`/`getFinding` | none (private) |
+| `/sledeni` | the account's list (private: `lib/watches`), `getChangeLog`, `getAllFindings` (`legal/watch`) | none (private) |
 | `/forum`, `/forum/novo`, `/forum/t/<id>`, `/forum/problem/<id>` | forum store (accounts), `getFinding` for the problem thread | none (private, `NEXT_PUBLIC_FORUM`) |
 | `/opengraph-image` and per-page images | totals, act and finding summaries | none |
 
