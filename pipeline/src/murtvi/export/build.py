@@ -3497,6 +3497,17 @@ def build_findings(
     by_slug = {u.slug: u for u in units}
     target_slugs = {a: {u.slug: u for u in us} for a, (_, us) in targets.items()}
     out: list[Finding] = []
+
+    def keep(r: Reference, kind: str, rule: DeliberateRule, broken: str | None) -> bool:
+        """Keep the reference as deliberate by ``rule``, unless two blind reads found this one
+        broken all the same (docs/REVIEW-AI.md §5): then it goes on as a finding."""
+        entry = _deliberate(r, kind, rule, broken)
+        fd = {**entry.model_dump(mode="json", by_alias=True, exclude_none=True), "asOf": as_of}
+        if aireview.lifted(r.id, rule, lambda: aireview.finding_fingerprint(fd, target_slugs.get)):
+            return False
+        kept.append(entry)
+        return True
+
     spent = spent_refs(units, refs, as_of)
     for r in refs:
         if r.tgt.act not in targets or not r.tgt.path:
@@ -3534,23 +3545,26 @@ def build_findings(
         broken = None if fb is None else (sem.EPOCH + dt.timedelta(days=fb)).isoformat()
         src_rec = origin[r.id]
         tgt_unit = target_slugs[r.tgt.act].get(r.tgt.slug)
-        if predecessor:
-            kept.append(_deliberate(r, kind, "predecessor-act", broken))
+        if predecessor and keep(r, kind, "predecessor-act", broken):
             continue
-        if kind == "pending" and _never_meets(r, tgt_unit):
-            kept.append(_deliberate(r, kind, "no-overlap", broken))
+        if kind == "pending" and _never_meets(r, tgt_unit) and keep(r, kind, "no-overlap", broken):
             continue
-        if kind == "repealed" and _references_struck_too(tc, r.tgt.slug):
-            kept.append(_deliberate(r, kind, "repealed-together", broken))
+        if (
+            kind == "repealed"
+            and _references_struck_too(tc, r.tgt.slug)
+            and keep(r, kind, "repealed-together", broken)
+        ):
             continue
-        if kind == "misdirected" and _moved_within_range(r, tunits, as_of):
-            kept.append(_deliberate(r, kind, "moved-within-range", broken))
+        if (
+            kind == "misdirected"
+            and _moved_within_range(r, tunits, as_of)
+            and keep(r, kind, "moved-within-range", broken)
+        ):
             continue
         if kind == "pending" and _deferred_together(
             r, by_slug.get(r.src.slug), tgt_unit,
             target_slugs[r.tgt.act].get(r.tgt.slug.split("/")[0]),
-        ):  # fmt: skip
-            kept.append(_deliberate(r, kind, "deferred-together", broken))
+        ) and keep(r, kind, "deferred-together", broken):  # fmt: skip
             continue
         tgt_v = _version_at(tgt_unit, broken) if broken else None
         if (
@@ -3589,8 +3603,7 @@ def build_findings(
             # repealed чл. 78: the range was written across a unit already gone; the new чл.
             # 78 of бр. 55/2018 is no unit the range meant (AI review round 5)
             rule = "range-gap"
-        if rule is not None:
-            kept.append(_deliberate(r, kind, rule, broken))
+        if rule is not None and keep(r, kind, rule, broken):
             continue
         facts: list[str | None] = [src_rec.node.consolidation]
         if src_unit is not None:  # every version of the citing text up to asOf
@@ -3652,6 +3665,17 @@ def build_findings(
                 }
             )
         )
+        if predecessor:
+            # lifted: the words named the former act and worked while it was in force; the day
+            # judged from is not the day they stopped (ТЗ чл. 262р, ал. 2, чл. 488а ГПК)
+            since = out[-1].brokenSince
+            out[-1] = out[-1].model_copy(
+                update={
+                    "timing": Timing(case="undetermined", enacted=_words_enacted(c, r, src_unit)),
+                    "brokenSince": since and since.model_copy(update={"beforeHistory": True}),
+                }
+            )
+            continue
         since = out[-1].brokenSince
         if since is not None and _before_history(
             c, tc, broken=since.date, enacted=text_enacted(c, r, src_unit, as_of), tgt_v=tgt_v
