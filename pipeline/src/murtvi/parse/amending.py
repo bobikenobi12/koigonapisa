@@ -1340,6 +1340,10 @@ def _resolve(ctx: _Ctx, targets: list[Target]) -> list[Path]:
     return [_merge(ctx.path, _apply_zone(p, ctx.zone)) for p in _expand(targets)]
 
 
+#: Quoted words, with quotes inside them
+_QUOTED_WORDS = regex.compile(r"„(?:[^„“]|(?R))*“")
+
+
 def extract_in_force(act: ParsedAct) -> list[AmendOp]:
     """ "… влиза в сила …" clauses of any act (base or amending), from its § units."""
     out: list[AmendOp] = []
@@ -1347,7 +1351,10 @@ def extract_in_force(act: ParsedAct) -> list[AmendOp]:
         if not u.path or u.path[0].t != "sec":
             continue
         text = " ".join(u.text_lines)
-        if "в сила" not in text:
+        # „§ 5. В § 23 … на Закона за акцизите … накрая се добавя „и на § 21 …, които влизат в
+        # сила от 1 април 2014 г.““ (ДВ бр. 1/2014): words put into another law are no clause
+        # of this one
+        if "в сила" not in _QUOTED_WORDS.sub("", text):
             continue
         ops, _ = classify_text(text, _Ctx(), unit=u.slug, in_supplementary=True)
         out.extend(o for o in ops if o.kind == "set-in-force")

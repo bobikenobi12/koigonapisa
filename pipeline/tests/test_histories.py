@@ -9,7 +9,8 @@ from dataclasses import replace
 
 from murtvi.export.build import act_forms, consolidate_sources
 from murtvi.export.spent import amends_only
-from murtvi.parse.amending import _Ctx, classify_text
+from murtvi.parse.amending import _Ctx, classify_text, extract_in_force
+from murtvi.parse.structure import parse_structure
 from murtvi.refs.registry import Registry
 from tests.test_sample_round5 import ZID_HEAD, ZID_TAIL, _consolidate, _src
 
@@ -137,3 +138,15 @@ def test_a_decree_named_by_its_number_is_another_act() -> None:
         "В Указ № 2472 за административноправното обслужване на населението (обн., ДВ, бр. 61 от"
         " 1985 г.; изм., бр. 36 от 1986 г.) се правят следните изменения и допълнения:"
     )
+
+
+def test_words_put_into_another_law_are_no_commencement_clause_of_this_one() -> None:
+    """ДВ бр. 1/2014: § 5 adds „…, които влизат в сила от 1 април 2014 г.“ to the ЗИД на ЗАДС;
+    the law itself takes effect on 1.01.2014 (§ 8)."""
+    lines = [*ZID_HEAD, "§ 1. Член 1 се отменя.",
+             "§ 5. В § 23 от заключителните разпоредби на Закона за акцизите (ДВ, бр. 101 от"
+             " 2013 г.) накрая се добавя „и на § 21 относно ал. 10 и 11 и § 22, които влизат в"
+             " сила от 1 април 2014 г.“.",
+             "§ 8. Законът влиза в сила от 1 януари 2014 г.", *ZID_TAIL]  # fmt: skip
+    clauses = extract_in_force(parse_structure(lines)[0])
+    assert (clauses[0].in_force, clauses[0].targets) == ("2014-01-01", [])
