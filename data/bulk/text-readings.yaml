@@ -407,15 +407,9 @@
       for_amended: true
       reason: "ДВ бр. 63/2025, § 99 (idMat 236329), before the paragraph was in force: т. 6 and 8 written anew, т. 7 and 9 repealed, т. 7а created (read here as т. 7)."
     - was: "1. В чл. 224, ал. 1:\nа) в т. 1 думите „левовата му равностойност“ се заменят с „равностойността му в евро“;\nб) в т. 3 думите „левовата им равностойност“ се заменят с „равностойността им в евро“."
-<<<<<<< HEAD
       read: "1а. В чл. 142, ал. 2, т. 1, буква „з“ думите „равностойността им в левове“ се заменят с „равностойността им в евро“.\n1. В чл. 224, ал. 1:\nа) в т. 1 думите „левовата му равностойност“ се заменят с „равностойността му в евро“;\nб) в т. 3 думите „левовата им равностойност“ се заменят с „равностойността им в евро“."
-      amended: true
-      reason: "ДВ бр. 100/2025, § 82 (idMat 239105), before the paragraph was in force, creates a point on чл. 142 (the new т. 1); it quotes „в лева“, the text of the same law has „в левове“."
-=======
-      read: "1а. В чл. 142, ал. 2, т. 1, буква „з“ думите „равностойността им в лева“ се заменят с „равностойността им в евро“.\n1. В чл. 224, ал. 1:\nа) в т. 1 думите „левовата му равностойност“ се заменят с „равностойността му в евро“;\nб) в т. 3 думите „левовата им равностойност“ се заменят с „равностойността им в евро“."
       for_amended: true
-      reason: "ДВ бр. 100/2025, § 82 (idMat 239105), before the paragraph was in force, creates a point on чл. 142 (the new т. 1)."
->>>>>>> 4ab93007 (wave 4: the first reading of eleven acts and what it found)
+      reason: "ДВ бр. 100/2025, § 82 (idMat 239105), before the paragraph was in force, creates a point on чл. 142 (the new т. 1); it quotes „в лева“, the text of the same law has „в левове“."
     - was: "7. В чл. 96, ал. 1 думите „166 000 лв.“ се заменят с „84 874 евро“.\n"
       read: ""
       for_amended: true
