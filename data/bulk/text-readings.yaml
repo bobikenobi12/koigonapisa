@@ -130,3 +130,127 @@
       reason: >-
         The notice is Commission Decision (EU) 2021/1240 (OJ, 31.7.2021, eur-lex.europa.eu,
         CELEX 32021D1240): six months after it is 31.01.2022.
+52297:  # ДВ бр. 48/2011, § 7 (ЗЗКИ)
+  reads:
+    - was: "в § 1, т. 2 от допълнителните разпоредби и в приложение № 1 към чл. 25, раздел II, т. 4 думите „на Министерството на отбраната“ се заменят с „към министъра на отбраната“."
+      read: "се правят следните изменения:\n1. В § 1, т. 2 от допълнителните разпоредби думите „на Министерството на отбраната“ се заменят с „към министъра на отбраната“.\n2. В приложение № 1 към чл. 25, раздел II, т. 4 думите „на Министерството на отбраната“ се заменят с „към министъра на отбраната“."
+      reason: "Two places in one sentence; the т. 4 of the annex was looked for in § 1."
+4032:  # Закон за изменение и допълнение на Закона за горите, ДВ бр. 64/2007, § 29 (ЗЛОД)
+  reads:
+    - was: "„председателя на „Държавната агенция по горите“"
+      read: "„председателя на Държавната агенция по горите“"
+      reason: "A stray quotation mark; the next буква „в“ prints the same words without it."
+14852:  # ДВ бр. 6/2009, § 14 (ЗЛОД)
+  overrides:
+    - was: [pril-4/t-18]
+      quoted: "от 1 октомври до 31 януари"
+      old: "Фермерно произведени от 1 октомври до 31 януари"
+      new: "Фермерно произведени от 1 октомври до 28 февруари"
+      reason: "„т. 18.1“ is the second line of т. 18, „18.1. Фермерно произведени“; the first keeps 31 януари."
+26817:  # Закон за изменение и допълнение на ЗЛОД, ДВ бр. 92/2009
+  reads:
+    - was: "т. 3.2 се изменя така:\n„\n3.2.\nГрупов лов на дива свиня\nот 1 октомври до втората неделя на месец януари\n“"
+      read: "т. 3 думите „Групов лов от 1 октомври до 31 декември“ се заменят с „Групов лов на дива свиня от 1 октомври до втората неделя на месец януари“."
+      reason: "„3.2.“ is a line of т. 3 of the annex; given by its words."
+9959:  # Закон за изменение и допълнение на ЗЛОД, ДВ бр. 91/2008, § 61 (приложение № 4)
+  reads:
+    - was: "1 8.1. Фермерно произведени"
+      read: "18.1. Фермерно произведени"
+      reason: "A space inside the number."
+    - was: "- мъжки - селекционно от 1 май\nи трофейно до 30 октомври"
+      read: "- мъжки - селекционно и трофейно от 1 май до 30 октомври"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+    - was: "интензивно стопанис- от 1 октомври до\nване на дивеча - мъжки последния ден\nи приплоди на февруари"
+      read: "интензивно стопанисване на дивеча - мъжки и приплоди от 1 октомври до последния ден на февруари"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+    - was: "8.1. Групов лов на чакал от 1 януари до\nизвън горския фонд последния ден\nна февруари"
+      read: "8.1. Групов лов на чакал извън горския фонд от 1 януари до последния ден на февруари"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+    - was: "Голяма белочела - от 1 октомври\nгъска до 31 януари"
+      read: "Голяма белочела гъска - от 1 октомври до 31 януари"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+    - was: "24. Диви патици - - от 1 октомври\nобект на лов до 31 януари"
+      read: "24. Диви патици - обект на лов - от 1 октомври до 31 януари"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+    - was: "Черна качулата - от 1 октомври\nпотапница до 31 януари"
+      read: "Черна качулата потапница - от 1 октомври до 31 януари"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+    - was: "Горски бекас и обик- - от втората събота\nновена бекасина на август до последния\nден на февруари"
+      read: "Горски бекас и обикновена бекасина - от втората събота на август до последния ден на февруари"
+      reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
+101575:  # Закон за мерките срещу финансирането на тероризма, ДВ бр. 16/2003
+  reads:
+    - was: "държа-вата"
+      read: "държавата"
+      reason: "A hyphen of a line's end left in the page."
+103893:  # Закон за изменение и допълнение на Закона за насърчаване на заетостта, ДВ бр. 26/2003
+  reads:
+    - was: "\nЗ.по т. 8 и 9 - на"
+      read: "\n3. по т. 8 и 9 - на"
+      reason: "The letter „З“ printed for the number 3, between т. 2 and т. 4."
+    - was: "на тру-даи в"
+      read: "на труда и в"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "мо-тивационно"
+      read: "мотивационно"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "моти-вационно"
+      read: "мотивационно"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "корабособст-веник (оператор),"
+      read: "корабособственик (оператор),"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "корабособст-веник (оператор)."
+      read: "корабособственик (оператор)."
+      reason: "A hyphen of a line's end left in the page."
+    - was: "квали-фикация-за"
+      read: "квалификация - за"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "здравнооси-гурителна"
+      read: "здравноосигурителна"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "здрав-ноосигурителна"
+      read: "здравноосигурителна"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "29-го-дишна"
+      read: "29-годишна"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "със „7дневен“"
+      read: "със „7-дневен“"
+      reason: "A hyphen lost."
+80401:  # Закон за изменение и допълнение на Закона за акцизите и данъчните складове, ДВ бр. 101/2013
+  reads:
+    - was: "продук- ти"
+      read: "продукти"
+      reason: "A hyphen of a line's end left in the page."
+21122:  # Закон за изменение и допълнение на Закона за насърчаване на инвестициите, ДВ бр. 37/2004
+  reads:
+    - was: "Продажба на недвижим имот - частна и общинска собственост"
+      read: "Продажба на недвижим имот - частна общинска собственост"
+      reason: "Corrected in ДВ бр. 40/2004 (idMat 68674): „в § 17 в чл. 18, ал. 4 текстът „частна и общинска собственост“ да се чете „частна общинска собственост“.“"
+72906:  # Закон за публичните финанси, ДВ бр. 15/2013 (ЗНИ)
+  overrides:
+    - instruction: "§ 98"
+      was: [chl-15/al-3]
+      targets: [chl-15/al-5]
+      reason: "Adopted while the words stood in ал. 3 of чл. 15; ДВ бр. 16/2013, § 11, т. 4 made it ал. 5 before this § took effect (1.01.2014), and no other paragraph has them."
+4450:  # Закон за изменение и допълнение на Закона за филмовата индустрия, ДВ бр. 98/2007
+  reads:
+    - was: "дву-странна"
+      read: "двустранна"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "кинемато-графската"
+      read: "кинематографската"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "кинематограф-ската"
+      read: "кинематографската"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "сине-плекс"
+      read: "синеплекс"
+      reason: "A hyphen of a line's end left in the page."
+    - was: "дейносттана"
+      read: "дейността на"
+      reason: "A space lost."
+    - was: "ибългарските"
+      read: "и българските"
+      reason: "A space lost."

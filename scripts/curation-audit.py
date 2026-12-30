@@ -319,7 +319,7 @@ def _quotes(raw: str) -> list[tuple[str, str]]:
 def not_read(raw: str, ops: list[dict[str, Any]]) -> list[str]:
     """What an instruction orders and no operation read from it holds: quoted words that are in
     none, a repeal more than the operations repeal, an end of the text not struck out."""
-    bare = lambda x: re.sub(r"\W+", "", x).lower()  # noqa: E731
+    bare = lambda x: re.sub(r"\W+", "", x).lower()
     held = "|".join(bare(json.dumps(o.get(k), ensure_ascii=False)) for o in ops
                     for k in ("old", "new", "anchor", "payload", "note") if o.get(k))  # fmt: skip
     if any(o["kind"] in ("insert", "replace", "unparsed", "set-heading") for o in ops):
@@ -365,7 +365,6 @@ def cmd_issues(a: argparse.Namespace) -> None:
     """For each ДВ issue item (a) flags: what the index holds of it that names the act, and
     the ДВ lines. ``a.facts`` is the facts file; ``a.acts`` empty means every act."""
     recs = list(scan_mod.load(a.index))
-    by = {r["id_mat"]: r for r in recs}
     of_issue: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for r in recs:
         of_issue[(r["number"], r["year"])].append(r)

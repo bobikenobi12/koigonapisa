@@ -871,6 +871,10 @@ _AMOUNT_WORDS_RE = re.compile(
 _EURO_AMOUNT_RE = re.compile(r"(?:\d[\d ]*(?:,\d+)?\s+до\s+)?\d[\d ]*(?:,\d+)?\s*евро\b")
 
 
+#: "относно думите „12 месеца“" (ДВ бр. 21/2006, § 15, ЗСПД)
+_ABOUT_WORDS_RE = re.compile(r"думите\s+„(?P<w>[^„“]+)“(?:,.*)?$")
+
+
 def _early_amount(op: AmendOp, what: str) -> tuple[AmendOp | None, bool]:
     """What of ``op`` a clause "по отношение на промяната на размера на глобата …" puts in
     force early, and whether the rest stays for the act's own date: a change of the words
@@ -916,6 +920,18 @@ def split_partial(
         what = (c.note or "").removeprefix(PARTIAL_NOTE).strip()
         main = resolve_in_force(promulgated, rest, loc.instruction.path)
         early = in_force_date(promulgated, c.in_force_rule, c.in_force)
+        if (mw := _ABOUT_WORDS_RE.match(what)) is not None:
+            # "§ 9, т. 2 - относно думите “12 месеца”" (ДВ бр. 21/2006, § 15, ЗСПД): the change
+            # of those words waits, „Досегашната ал. 2 става ал. 3“ beside it does not. In a
+            # new text, which no words can be cut out of here, the whole text
+            mine = [x.op for x in located if x.instruction is loc.instruction]
+            has = [
+                o for o in mine if o.kind.endswith("-words") and mw["w"] in (o.new or o.old or "")
+            ]
+            late = not has or any(o is loc.op for o in has)
+            day = (early[0], f"{early[1]} ({c.note})") if late else main
+            out.append(replace(loc, in_force=day))
+            continue
         op, keep = _early_amount(loc.op, what)
         if op is not None and early[0] < main[0]:
             out.append(replace(loc, op=op, in_force=(early[0], f"{early[1]} ({c.note})")))
@@ -1762,7 +1778,7 @@ def consolidate_sources(
         for c in own_clauses:
             day, _ = in_force_date(base_src.promulgated, c.in_force_rule, c.in_force)
             if c.targets and day > base_in_force:
-                for t in c.targets:
+                for t in (own_section(x, state) for x in c.targets):
                     if t and path_slug(t) in state.nodes:
                         base_later[path_slug(t)] = max(day, base_later.get(path_slug(t), day))
     amendments = adoption_order(apply_corrections(amendments))
@@ -1941,6 +1957,19 @@ def _words_date(words: str) -> str | None:
     """„1 януари 2022 г.“ → "2022-01-01", read as an in-force clause reads it."""
     ops, _ = classify_text(f"Законът влиза в сила от {words.strip()}.", _Ctx())
     return next((o.in_force for o in ops if o.kind == "set-in-force" and o.in_force), None)
+
+
+def own_section(t: Path, state: ActState) -> Path:
+    """„… с изключение на: 1. чл. 73, ал. 3 и § 16 и 18, които влизат в сила от 1 януари 2020 г.“
+    in the act's own last § (ДВ бр. 105/2018, § 28, ЗХУ): § 16 of the ПЗР the clause stands in;
+    a § of the ДР is named with them."""
+    if not t or t[0].t != "sec" or t[0].zone is not None:
+        return t
+    for zone in ("pzr", "zr", "pr", "dzr"):
+        at = (t[0].model_copy(update={"zone": zone}), *t[1:])
+        if path_slug(at[:1]) in state.nodes:
+            return at
+    return t
 
 
 def _postpone_base_later(base_later: dict[str, str], groups: list[Group]) -> None:

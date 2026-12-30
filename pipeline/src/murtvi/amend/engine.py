@@ -279,6 +279,9 @@ def _slash_form(text: str, k: int) -> str:
         if a[-1:] == s[:1] or (a[-1:] == "а" and s == "ът"):
             # "лиценза/ът" → "лицензът" (ДВ бр. 39/2005, § 137): the full article for the short
             return a[:-1] + s
+        if s in ("а", "я") and a.endswith(("ът", "ят")):
+            # "министърът/а на земеделието" (ДВ бр. 14/2000, § 22, ЗОЗЗ): the short article
+            return a[:-2] + s
         return a + s
 
     return _SLASH_FORM_RE.sub(one, text)
@@ -2055,7 +2058,49 @@ class ActState:
                     raise
                 step.warnings.append(f"no occurrence in the act, nothing changed: {e}")
             return
-        self._words_any(op, change, step)
+        self._words_or_heading(op, change, step)
+
+    def _words_or_heading(self, op: AmendOp, change: Change, step: Step) -> None:
+        """ "В глава единадесета, раздел І думата „рецидива“ се заменя с „риска от рецидив“" (ДВ
+        бр. 103/2012, § 45, ЗИНЗС): the words stand in no article of the раздел, only in its
+        heading."""
+        try:
+            self._words_any(op, change, step)
+        except StepError as e:
+            if (
+                op.kind == "insert-words"
+                and op.anchor
+                and "“ и „" in op.anchor
+                and str(e).startswith("text not found")
+            ):
+                # "Навсякъде в закона след думите „министърът на икономиката“ и „министъра на
+                # икономиката“ се добавя „и енергетиката“" (ДВ бр. 42/2007, § 34, ЗНИ)
+                anchors = re.split(r"“(?:,| и) „", op.anchor)
+                missing = 0
+                for x in anchors:
+                    try:
+                        self._words_any(replace(op, anchor=x), change, step)
+                    except StepError:
+                        missing += 1
+                if missing == len(anchors) or (missing and not op.everywhere):
+                    raise
+                return
+            heads = [self.nodes.get(path_slug(t)) for t in op.targets]
+            needle = _fold(op.old or "")
+            if (
+                op.kind not in ("replace-words", "delete-words")
+                or op.heading
+                or op.sentence
+                or not needle
+                or not str(e).startswith("text not found")
+                or len(heads) != 1
+                or op.targets[0][-1].t not in ("part", "division", "chapter", "section")
+                or (n := heads[0]) is None
+                or n.status != "live"
+                or _fold(n.heading or "").count(needle) != 1
+            ):
+                raise
+            self._words_any(replace(op, heading=True), change, step)
 
     def _words_any(self, op: AmendOp, change: Change, step: Step) -> None:
         if op.kind == "replace-words" and op.old and op.new and "/" in op.old + op.new:
@@ -2319,6 +2364,16 @@ class ActState:
         put = self._put.setdefault(key, [])
         if put:
             hits = [(n, i) for n, i in hits if not _inside_put(n, i, needle, put)]
+            clear = [
+                (n, i) for n, i in hits
+                if not any(sl == n.slug and i < st + len(w) and st < i + len(needle)
+                           for sl, st, w in put)
+            ]  # fmt: skip
+            if op.kind == "delete-words" and len(clear) == 1:
+                # "думите „придобили право на“ се заменят с „получаващи“, а думите „лица,
+                # получаващи“ се заличават" (ДВ бр. 41/2022, § 6, ЗНЗ чл. 18): the words that
+                # stood there, not „лица, “ and the new „получаващи“
+                hits = clear
         if not hits and op.sentence and not op.heading:
             # "В ал. 1, т. 1, буква „в“, изречение второ думите „…“" where ДВ counts the
             # part after ";" as a sentence (бр. 90/2017, § 10), or a sentence named for the
@@ -2547,7 +2602,13 @@ class ActState:
                             (n, i) for n, i in mine
                             if op.near and 0 <= _fold(n.text).find(_fold(op.near)) <= i
                         ]  # fmt: skip
-                        mine = (past or mine)[:1]
+                        # "след думите „на хартиен и“ предлогът „на“ се заличава" (ДВ бр.
+                        # 21/2021, § 30, ЗЕЕ чл. 46): not the „на“ of the words themselves
+                        beyond = [
+                            (n, i) for n, i in past
+                            if op.near and _fold(n.text).find(_fold(op.near)) + len(op.near) <= i
+                        ]  # fmt: skip
+                        mine = (beyond or past or mine)[:1]
                 chosen += [h for h in mine if h not in chosen]
             if op.targets:
                 hits = chosen
@@ -2612,6 +2673,11 @@ class ActState:
                 return text[: before.start()] + text[j + 1 :]
             if after is not None:
                 return text[: i - 1] + text[j + 1 + after.end() :]
+        if quoted and op.kind == "replace-words" and re.match(r"(?:на|към|при)\s", op.new or ""):
+            # "думата „Полиция“ се заменя с „на Министерството на вътрешните работи“" in
+            # "областната дирекция „Полиция“" (ДВ бр. 69/2008, § 139, ЗЛОД чл. 16): the quotes
+            # were of the old name
+            return text[: i - 1] + (op.new or "") + text[j + 1 :]
         if op.kind == "replace-words":
             new = _balance_quotes(op.new or "")
             if _comma_to_conj(text, i, needle, op):
@@ -2622,7 +2688,20 @@ class ActState:
                 # "думите „когато …“ и запетаята пред тях се заменят със „само когато …“"
                 # (ДВ бр. 96/2019, § 30): the comma goes with the words
                 return text[: mc.start()] + " " + new + text[j:]
+            if re.match(r"[\s,;]", needle) and re.match(r"\w", new) and re.search(r"\w$", text[:i]):
+                # "думите „А“ се заменят с „Б“ и запетаята пред тях се заличава" (ДВ бр.
+                # 26/2025, § 26, ЗДДФЛ чл. 66): „, А“ gives way to „Б“, a space stays
+                return text[:i] + " " + new + text[j:]
             return text[:i] + new + text[j:]
+        if (
+            op.kind == "delete-words"
+            and " " in needle
+            and re.search(r"\w$", needle)
+            and (tail := re.match(r"(?:то|та|те|ът|ят)\b", text[j:])) is not None
+        ):
+            # "… и министъра на регионалното развитие и благоустройство" (Решение № 3 на КС, ДВ
+            # бр. 37/2025, ЗОЗЗ чл. 2): the last word quoted without its article
+            j += tail.end()
         if op.kind == "delete-words" and op.note == "to end":
             # "след думите „X“ се поставя точка и текстът докрая се заличава": the text ends
             # after X, with the mark put, or else with the unit's own final mark
@@ -2922,6 +3001,27 @@ class ActState:
         ]
         return bool(sibs) and max((p.n, p.s) for p in sibs) == (last.n - 1, 0)
 
+    def _articles_at(self, chapter: Path) -> list[Node]:
+        """The live articles that stand, by their numbers, between those of the chapter before
+        ``chapter`` and those of the one after it."""
+        of: dict[Path, list[Node]] = {}
+        arts = [n for n in self.nodes.values()
+                if n.status == "live" and len(n.path) == 1 and n.path[0].t == "art"]  # fmt: skip
+        for n in arts:
+            up = self.nodes.get(n.parent or "")
+            while up is not None and up.path[-1].t != "chapter":
+                up = self.nodes.get(up.parent or "")
+            if up is not None:
+                of.setdefault(up.path, []).append(n)
+        here = order_key(chapter)
+        before = [k for k in of if order_key(k) < here]
+        after = [k for k in of if order_key(k) > here]
+        if not before or not after:
+            return []
+        lo = max(order_key(n.path) for n in of[max(before, key=order_key)])
+        hi = min(order_key(n.path) for n in of[min(after, key=order_key)])
+        return [n for n in arts if lo < order_key(n.path) < hi]
+
     def _replace(self, op: AmendOp, change: Change, step: Step) -> None:
         if op.heading and not op.targets and op.note == "zone heading":
             # a zone renamed within its kind ("Допълнителна разпоредба" → "Допълнителни
@@ -2970,6 +3070,24 @@ class ActState:
                 # ЗППЦК чл. 110), where ал. 5 went in 2007: a range's new text enacts anew
                 # the repealed unit inside it
                 step.warnings.append(f"{n.slug} enacted anew within the range")
+            elif (
+                n is not None
+                and n.status == "repealed"
+                and op.heading
+                and len(op.targets) == 1
+                and len(t) == 1
+                and t[0].t == "chapter"
+                and (mine := self._articles_at(t))
+            ):
+                # "Наименованието на глава пета се изменя така: …" (ДВ бр. 43/2025, § 23, ЗНИ):
+                # глава пета with чл. 23 – 26 went in 2004, and чл. 23, 24 and 25 were made
+                # anew in 2007 with no глава named
+                n.status = "live"
+                for x in mine:
+                    x.parent = n.slug
+                step.warnings.append(
+                    f"{n.slug} enacted anew over " + ", ".join(x.slug for x in mine)
+                )
             elif self.live(t) is None:
                 if (
                     len(op.targets) == 1
