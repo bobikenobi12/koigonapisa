@@ -577,3 +577,88 @@ def test_the_masthead_of_an_extraordinary_issue() -> None:
     assert drop_heads(lines, 35) == [lines[0], lines[3]]
     glued = ["Чл. 3. Поддържат качествата им. ИЗВЪНРЕДЕН БРОЙ Цена 20 лв."]
     assert drop_heads(glued, 35) == [lines[0]]
+
+
+def test_a_number_taken_over_without_the_repealed_points() -> None:
+    """ДВ бр. 99/2017, § 10 on ЗПУО чл. 282: ал. 19 repealed with its points, ал. 14 renumbered."""
+    st, steps = _run(
+        ["Чл. 1. (1) Първа.", "(2) Втора.", "(3) Определя се:", "1. едно;", "2. две."],
+        [
+            "§ 1. В чл. 1 се правят следните изменения:",
+            "1. Досегашната ал. 3 се отменя.",
+            "2. Досегашната ал. 2 става ал. 3.",
+        ],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-3"] == "Втора."
+    assert "chl-1/al-3/t-1" not in st.nodes
+
+
+def test_the_void_unit_moves_on_not_the_one_put_in_its_place() -> None:
+    """ДВ бр. 62/2022, § 2 on ЗСВ чл. 136: ал. 11 was void when ал. 10 took its number."""
+    st, steps = _run(
+        ["Чл. 1. (1) Първа.", "(2) Втора.", "(3) Трета."],
+        ["§ 1. В чл. 1, ал. 3 се отменя."],
+        [
+            "§ 1. В чл. 1 се правят следните изменения:",
+            "1. Създава се нова ал. 2:",
+            "„(2) Нова.“",
+            "2. Досегашната ал. 2 става ал. 3.",
+            "3. Досегашната ал. 3 става ал. 4.",
+        ],
+    )
+    live = _live(st)
+    assert live["chl-1/al-2"] == "Нова."
+    assert live["chl-1/al-3"] == "Втора."
+    assert "chl-1/al-4" not in live
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+
+
+def test_the_lead_in_before_point_one_in_other_words() -> None:
+    """ДВ бр. 113/2007, § 22 on ЗДДФЛ чл. 37."""
+    st, steps = _run(
+        ["Чл. 1. (1) Облагат се доходи:", "1. неустойки;", "2. наеми."],
+        [
+            "§ 1. В чл. 1, ал. 1, в текста пред т. 1 накрая се поставя запетая и се добавя "
+            "„когато не са реализирани в страната“.",
+        ],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-1"] == "Облагат се доходи, когато не са реализирани в страната:"
+    assert _live(st)["chl-1/al-1/t-1"] == "неустойки;"
+
+
+def test_a_sentence_struck_in_several_paragraphs() -> None:
+    """ДВ бр. 101/2016, § 18 on ЗДвП чл. 154."""
+    st, steps = _run(
+        ["Чл. 1. (1) Първа. Втора.", "(2) Трета. Четвърта.", "(3) Пета. Шеста."],
+        ["§ 1. В чл. 1, ал. 1 и 3 изречение второ се заличава."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert [live[f"chl-1/al-{i}"] for i in (1, 2, 3)] == ["Първа.", "Трета. Четвърта.", "Пета."]
+
+
+def test_two_forms_of_a_phrase_in_a_lead_in() -> None:
+    """ДВ бр. 12/2021, § 31 on ЗВПКИИП чл. 68: both stand in the text before т. 1."""
+    st, steps = _run(
+        ["Чл. 1. (1) Когато изключи приемливо задължение или клас от приемливи задължения:",
+         "1. едно;", "2. две."],
+        ["§ 1. В чл. 1, ал. 1, в текста преди т. 1 думите „приемливо задължение“ се заменят със "
+         "„задължение със загуби“ и думите „приемливи задължения“ се заменят със „задължения "
+         "със загуби“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-1"] == (
+        "Когато изключи задължение със загуби или клас от задължения със загуби:"
+    )
+
+
+def test_a_law_added_after_a_quoted_name() -> None:
+    """ДВ бр. 16/2010, § 152 on ЗДДФЛ чл. 24, ал. 2, т. 1, б. „д“."""
+    st, steps = _run(
+        ["Чл. 1. Суми по Закона за Държавна агенция „Национална сигурност“, Закона за охраната."],
+        ["§ 1. В чл. 1 след думите „Национална сигурност“ се добавя „Закона за отбраната“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert "„Национална сигурност“ Закона за отбраната" in _live(st)["chl-1"]

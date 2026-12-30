@@ -3546,6 +3546,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                    in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
     payload = payload or []
+    # "а) в текста пред т. 1 накрая се поставя запетая …" (ДВ бр. 113/2007, § 22, ЗДДФЛ чл. 37)
+    text = regex.sub(r"(\b[Тт]екст(?:а|ът))\s+пред\s+(?=т\.\s*\d|букв|б\.)", r"\1 преди ", text)
     # (not inside quoted words: "думите „за целите на чл. 24, ал. 2, т. 1, буква „в“ се
     # заличават", ДВ бр. 32/2009, § 4 on ЗДДФЛ, are words)
     text = _UNITS_STRUCK_RE.sub(

@@ -744,6 +744,9 @@ class ActState:
     today: str = ""
     #: Units kept aside because their number was taken (see :class:`Held`).
     held: list[Held] = field(default_factory=list)
+    #: void or repealed units whose number a renumbering has taken over, by slug, with the law,
+    #: the day and the § (:meth:`_renumber`)
+    under: dict[str, tuple[tuple[str, str | None, str], list[Node]]] = field(default_factory=dict)
     #: The act's earliest text is not available (ЗАНН: ДВ бр. 92/1969 and its amendments to
     #: 1987 are not online). A unit an op names that is not in the state, under a parent
     #: whose words are not known either, stood in the act before its first amendment we
@@ -3542,6 +3545,17 @@ class ActState:
 
     def _delete_sentence(self, op: AmendOp, change: Change, step: Step) -> None:
         """ "В ал. 1 изречение второ се заличава"."""
+        if len(op.targets) > 1:
+            # "В чл. 154, ал. 2, 6 и 7 изречение второ се заличава." (ДВ бр. 101/2016, § 18,
+            # ЗДвП): in every one of them, or in none
+            for t in op.targets:
+                if (n := self.live(t)) is None:
+                    raise StepError(f"target {path_slug(t)} does not exist")
+                if _sentence_span(n.text, op.sentence or "") is None:
+                    raise StepError(f"sentence '{op.sentence}' not found in {n.slug}")
+            for t in op.targets:
+                self._delete_sentence(replace(op, targets=[t]), change, step)
+            return
         if len(op.targets) != 1:
             raise StepError("sentence deletion needs exactly one unit")
         n = self.live(op.targets[0])
@@ -4287,15 +4301,49 @@ class ActState:
                 # the list, so the new т. 2 – 6 find their places free
                 step.warnings.append(f"{path_slug(src)} is repealed; moved with the list")
             moving.append((src, dst, self.subtree(src)))
+        overwritten, said = False, ("", None, "")
+        if len(moving) == 1:
+            # "2. Досегашната ал. 10 става ал. 11 … 3. Досегашната ал. 11 става ал. 12" (ДВ бр.
+            # 62/2022, § 2, ЗСВ чл. 136), where ал. 11 was void (Решение № 7/2021 на КС): the
+            # one that т. 3 names is the void one, not the one that т. 2 has just put there
+            src, dst, ns = moving[0]
+            said = (change.source, self.today, op.unit.split(",")[0])
+            under = self.under.pop(path_slug(src), None)
+            here = ns[0].change
+            if (
+                under is not None
+                and under[0] == said
+                and here is not None
+                and here.type == "renumbered"
+                and here.source == change.source
+            ):
+                step.warnings.append(f"{path_slug(src)} that was there before is void or repealed")
+                moving = [(src, dst, under[1])]
+                overwritten = True
         leaving = {n.slug for _, _, ns in moving for n in ns}
         for _, dst, _ in moving:
             occ = self.get(dst)
+            if (
+                occ is not None
+                and occ.status != "live"
+                and occ.slug not in leaving
+                and len(moving) == 1
+            ):
+                self.under[occ.slug] = (said, self.subtree(dst))
             if occ is not None and occ.status == "live" and occ.slug not in leaving:
                 if self.aside and len(moving) == 1:
                     self._renumber_aside(moving[0], occ, change, step)
                     return
                 raise StepError(f"{occ.slug} is occupied")
-        for _, _, ns in moving:
+            if occ is not None and occ.status != "live" and occ.slug not in leaving:
+                # "досегашните ал. 18 и 19 се отменят" and "Досегашната ал. 14 става ал. 19"
+                # (ДВ бр. 99/2017, § 10, ЗПУО чл. 282): the points of the ал. repealed are none
+                # of the one that takes its number
+                for n in self.subtree(dst):
+                    if n.path != dst and n.status != "live" and n.slug not in leaving:
+                        del self.nodes[n.slug]
+                        step.touched.append(n.slug)
+        for _, _, ns in moving if not overwritten else ():
             for n in ns:
                 del self.nodes[n.slug]
         renamed: dict[str, str] = {}
@@ -4756,6 +4804,9 @@ def _takes_comma_before(op: AmendOp, needle: str) -> bool:
 _A_BODY_RE = re.compile(
     r"(?:Националната|Държавната|Изпълнителната|Главната)\s+(?:агенция|комисия|дирекция|инспекция)\b"
     r"|(?:Комисията|Министерството|Агенцията)\s+(?:за|на|по)\b"
+    # "след думите „Национална сигурност“ се добавя „Закона за отбраната …“" (ДВ бр. 16/2010,
+    # § 152, ЗДДФЛ чл. 24), in "чл. … от Закона за Държавна агенция „Национална сигурност“"
+    r"|Закона\s+за\b"
 )
 _ORDER_ON_WORDS_RE = re.compile(r"\bдумите\s+„.*\sсе\s+заменят\b", re.S)
 
@@ -5491,7 +5542,12 @@ def _absent_form(
     if not others:
         return False
     try:
-        nodes = state._scope(state._zoned(op, change), change)
+        zoned = state._zoned(op, change)
+        if op.note and "lead text" in op.note:
+            # "В текста преди т. 1 думите …" (ДВ бр. 12/2021, § 31, ЗВПКИИП чл. 68): the words
+            # stand in the unit that holds т. 1
+            zoned = replace(zoned, targets=[t[:-1] if len(t) > 1 else t for t in zoned.targets])
+        nodes = state._scope(zoned, change)
     except StepError:
         return False
     text = _word_run(" ".join(x for n in nodes for x in (n.heading, n.text) if x))
