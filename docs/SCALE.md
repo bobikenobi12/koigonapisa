@@ -2799,7 +2799,7 @@ wait for the proof certificates.
 
 | act | steps not applied | provisions read, by round | wrong today, by round | checklist |
 |---|---|---|---|---|
-| ЗАДС | 3 → 1 | 30, 13 | 0, 0 | no: чл. 90а, a date that hangs on an event outside ДВ |
+| ЗАДС | 3 → 1 | 30, 13 | 0, 0 | no: the day чл. 90а, ал. 2, т. 9 takes effect hangs on an EC notification (ДВ бр. 54/2025, § 32) and is not in ДВ |
 | ЗТМТМ | 0 → 0 | 26, 12 | 1, 0 | passes |
 | ЗМСФТРОМУ | 3 → 1 | 30, 14, 19 | 3, 1, 0 | passes |
 | ЗФВС | 0 → 0 | 12 | 0 | passes |
@@ -2812,8 +2812,8 @@ wait for the proof certificates.
 | ЗНИ | 4 → 1 | 30, 14 | 0, 0 | passes |
 | ЗСПД | 2 → 1 | 10 | 0 | passes |
 | ЗННД | 0 → 0 | 10, 22, 17, 28, 17, 18 | 1, 2, 1, 1, 0, 2 | no: two words keep the line hyphens of ДВ’s page („инспектор-но-тариус“, чл. 46 and 80в); a reading is on the next branch |
-| ЗЗКИ | 10 → 8 | 12 | 1 | no: ДВ бр. 5/2003 and § 1 от ДР |
-| ЗФИ | 2 → 2 | 17 | 0 | no: ДВ бр. 31/2011 names it in a list and changes nothing we can place |
+| ЗЗКИ | 10 → 8 | 12 | 1 | no: a correction in ДВ бр. 5/2003 that dv.parliament.bg does not carry; § 1, т. 2 от ДР keeps words changed by ДВ бр. 48/2011, § 7 |
+| ЗФИ | 2 → 2 | 17 | 0 | no: Решение № 1/2011 (ДВ бр. 31/2011) voids a change of чл. 17 and is not applied; today’s чл. 17 is of 2021 and right |
 | АПК | 0 → 0 | 30 | 0 | passes |
 | ГПК | 0 → 0 | 30, 13 | 2, 0 | passes |
 | ЗМИП | 0 → 0 | 30, 12 | 2, 0 | no: one unsettled problem (чл. 46, ал. 1, т. 5: which алинея is meant is a legal question) |
