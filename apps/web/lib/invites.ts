@@ -34,6 +34,8 @@ export interface InvitesFile {
 /** Gives the account access for a code. Asked again after a lost answer it finishes what was begun. */
 export async function redeemInvite(account: Account, typed: string): Promise<"ok" | "bad-code"> {
   if (accessBy(account)) return "ok";
+  // what a maintainer took away only a maintainer gives back; the code stays unused
+  if (account.access?.blocked) return "bad-code";
   const code = plainCode(typed, INVITE_LENGTH);
   const s = store();
   if (!code || !s) return "bad-code";
@@ -59,7 +61,7 @@ export async function redeemInvite(account: Account, typed: string): Promise<"ok
     (cur) => {
       given = Boolean(accessBy(cur));
       // this code has given what it gives: whatever came after, the same code does not bring it again
-      if (!cur || cur.codes?.includes(id!)) return undefined;
+      if (!cur || cur.access?.blocked || cur.codes?.includes(id!)) return undefined;
       const codes = [...(cur.codes ?? []), id!];
       if (given) return { ...cur, codes };
       given = true;

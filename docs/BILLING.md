@@ -38,11 +38,15 @@ production; test mode only, on staging and in CI.**
   is not written into `access`, so it neither takes over nor ends what an invite or a maintainer gave.
   `access.mjs revoke` blocks the account: no access although it pays, and no new subscription. Then end the
   subscription in Stripe as well; it is not ended for you. `revoke --given` takes only what was given, and whoever
-  pays goes on. `unblock`, `grant` or a new invite code lift the block.
+  pays goes on. Only `unblock` and `grant` lift the block, no invite code. Whoever was revoked before 2027 is not
+  marked as blocked: `revoke` them once more.
 - **Deleting an account** first marks the customer at Stripe `closed`, closes the open page to pay on, ends every
-  subscription at once and voids what is unpaid. If Stripe does not answer, the account is not deleted. If someone
+  subscription at once and voids what is unpaid. If Stripe does not answer, the account is not deleted: it keeps what
+  Stripe says of its subscription, and the mark is taken off at the next news after an hour. If someone
   still pays after that, the webhook ends it and logs `was deleted and then paid`: refund it by hand.
 - **A customer deleted at Stripe** counts as no subscription; the next one makes a new customer.
+- **A customer Stripe has never heard of** means a key of another account or mode. The log says `Stripe does not know`;
+  an account with a subscription is then left as it is, and cannot be managed or deleted until the key is right.
 - **One page to pay on per account**, by an idempotency key, and whoever has a live subscription is led to the
   portal. If there are two paid ones all the same, the log says `pays for 2 subscriptions`: end one and refund it.
 
@@ -62,7 +66,7 @@ invoices and payments stay; `closed` marks it.
 
 | Name | What | Secret |
 |---|---|---|
-| `BILLING_FROM` | the day from which subscriptions are taken (Sofia time). Empty: none | no |
+| `BILLING_FROM` | the first day of subscriptions (Sofia time). Empty: no new ones, and no page speaks of them | no |
 | `STRIPE_PRICE_PRO` | the price (`price_…`): active, every month or year. Empty: no new subscriptions | no |
 | `STRIPE_PORTAL_CONFIG` | the portal's settings (`bpc_…`), without changing plans. Required: empty, there are no new subscriptions and no portal | no |
 | `STRIPE_SECRET_KEY` | the key donations use | yes |
@@ -75,11 +79,11 @@ handler: one endpoint is enough for donations too.
 
 The secret of a new endpoint goes straight into the container app, never on a screen or in a file.
 
-While `BILLING_FROM` is empty, `/dostup` is as without billing, and no page or script has a word about it. While
-it is on, `/usloviya` has a short part about the subscription and `/poveritelnost` a line about Stripe (texts in
+While `BILLING_FROM` is empty, `/dostup` is as without billing, and no page or script has a word about it. From
+that day on `/usloviya` has a short part about the subscription and `/poveritelnost` a line about Stripe (texts in
 `billing` of `messages/bg.json`), and their date moves to `BILLING_FROM`. Both are drawn by the running server.
-Emptying it later stops new subscriptions only: those already made are renewed, managed and ended as before, also
-without `STRIPE_PRICE_PRO`. They need `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `STRIPE_PORTAL_CONFIG`.
+To stop only new subscriptions, take `STRIPE_PRICE_PRO` away: those already made are renewed, managed and ended as
+before, and the two pages go on speaking of them. They need `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `STRIPE_PORTAL_CONFIG`.
 
 ## Switching it on
 
@@ -87,7 +91,13 @@ without `STRIPE_PRICE_PRO`. They need `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRE
 2. The endpoint's secret with `scripts/set-stripe-keys.sh <app>`.
 3. `az containerapp update -g koigonapisa -n <app> --set-env-vars STRIPE_PRICE_PRO=… STRIPE_PORTAL_CONFIG=… BILLING_FROM=…`
 
-Off again: `--remove-env-vars BILLING_FROM`.
+No new ones: `--remove-env-vars STRIPE_PRICE_PRO`. `BILLING_FROM` goes only when no subscription is left.
+
+**The portal's settings must not allow changing plans** (`features.subscription_update.enabled: false`): a changed plan
+would give the same access at another price.
+
+**Before changing `STRIPE_SECRET_KEY` to another account or from test to live**, end or move every subscription: the
+new key does not know the old customers.
 
 A restricted key needs to write Customers, Checkout Sessions, Subscriptions, Invoices and Customer portal, and to read Prices.
 
@@ -114,5 +124,4 @@ price there is a placeholder. Staging forgets its accounts at every deploy; thei
 - VAT and invoices: whether tax is added or included, what document the buyer gets, whether a firm's name and ЕИК are asked for.
 - Refunds, and whether the buyer must accept the terms. Checkout asks for no agreement now.
 - One subscription per firm or per person.
-- The terms say it renews every month: a yearly price needs another sentence. If new subscriptions are switched off
-  while old ones go on, the two pages stop mentioning them: keep the switch on, or keep the sentences.
+- The terms say it renews every month: a yearly price needs another sentence.

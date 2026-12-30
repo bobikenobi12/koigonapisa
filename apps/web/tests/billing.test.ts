@@ -37,6 +37,8 @@ const at = vi.hoisted(() => ({
   /** How often a client was asked for. */
   clients: 0,
   down: false,
+  /** The one call Stripe does not answer. */
+  broken: "",
   /** Done once, after Stripe has answered about the subscriptions and before the answer arrives. */
   meanwhile: undefined as (() => void | Promise<void>) | undefined,
   /** Done once, before the next write to the store. */
@@ -80,7 +82,7 @@ vi.mock("@/lib/stripe-donate", async (original) => {
   const none = () => Object.assign(new Error("no such thing"), { code: "resource_missing" });
   const call = (name: string) => {
     at.calls.push(name);
-    if (at.down) throw new Error("down");
+    if (at.down || at.broken === name) throw new Error("down");
   };
   const customer = (id: string) => {
     const c = (at.customers as Record<string, Customer>)[id];
@@ -106,7 +108,7 @@ vi.mock("@/lib/stripe-donate", async (original) => {
         call("customers.update");
         const c = customer(id);
         if (c.deleted) throw none();
-        Object.assign(c.metadata, p.metadata);
+        for (const [k, v] of Object.entries(p.metadata)) if (v) c.metadata[k] = v; else delete c.metadata[k];
         return c;
       },
     },
@@ -224,6 +226,7 @@ const errors = () => vi.mocked(console.error).mock.calls.flat().join("\n");
 beforeEach(() => {
   subs.length = sessions.length = at.created.length = at.invoices.length = at.calls.length = at.clients = 0;
   at.down = false;
+  at.broken = "";
   at.meanwhile = at.beforePut = at.beforeDel = undefined;
   at.jar.clear();
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_unit");
@@ -258,6 +261,10 @@ describe("the switch", () => {
   it("the terms and the privacy page speak of it only while it is on, and are dated by it", () => {
     vi.stubEnv("BILLING_FROM", "2027-01-05");
     expect(termsFrom(billingSince())).toBe("2027-01-05");
+    // no new ones are taken, and those there are go on
+    vi.stubEnv("STRIPE_PRICE_PRO", "");
+    expect(billingOpen()).toBe(false);
+    expect(billingSince()).toBe("2027-01-05");
     vi.stubEnv("BILLING_FROM", "2027-01-11");
     expect(billingSince()).toBeUndefined();
     expect(termsFrom(undefined)).toBe(TERMS_FROM);
@@ -277,9 +284,23 @@ describe("the switch", () => {
     expect((await words()).status).toBe(404);
     for (const o of ["subscribe", "manage"]) expect((await op(o)).status).toBe(404);
     expect((await op("check")).status).toBe(200);
+    expect(billingSince()).toBeUndefined();
     expect((await remove()).status).toBe(200);
     expect(existsSync(file(who))).toBe(false);
     expect([at.clients, at.calls]).toEqual([0, []]);
+  });
+
+  it("the webhook, with neither a day nor a price: signatures are checked, others' events ask nothing, one of ours is followed", async () => {
+    const who = person();
+    const s = await pay(who);
+    vi.stubEnv("BILLING_FROM", undefined);
+    vi.stubEnv("STRIPE_PRICE_PRO", undefined);
+    at.calls.length = 0;
+    expect(await tell("customer.subscription.updated", { id: "sub_x", object: "subscription", customer: "cus_x", metadata: {} })).toBe(200);
+    expect(await tell("customer.subscription.updated", { id: s.id, customer: s.customer, metadata: s.metadata }, "whsec_other")).toBe(400);
+    expect(at.calls).toEqual([]);
+    expect(await updated(s)).toBe(200);
+    expect(entitlementOf(read(who)).access).toBe(true);
   });
 
   it("other people's events ask Stripe nothing", async () => {
@@ -497,6 +518,11 @@ describe("a subscription beside an invite and a maintainer", () => {
     script("access", "revoke", who);
     s.status = "canceled";
     await updated(s);
+    // no code lifts it, and the code stays unused
+    const code = script("invite", "mint", "--label", "Спрян");
+    expect(await redeemInvite(read(who), code)).toBe("bad-code");
+    expect(entitlementOf(read(who)).access).toBe(false);
+    expect(await redeemInvite(read(person()), code)).toBe("ok");
     expect(hasBilling(read(who))).toBe(false);
     expect((await op("subscribe")).status).toBe(404);
     script("access", "grant", who);
@@ -530,12 +556,45 @@ describe("a customer deleted at Stripe", () => {
     expect(again.customer).not.toBe(s.customer);
     await updated(again);
     expect(await entitlement(who)).toMatchObject({ access: true, source: again.id });
-    delete customers[again.customer];
+    customers[again.customer]!.deleted = true;
+    again.status = "canceled";
     signIn(who);
     expect((await op("manage")).status).toBe(404);
     expect(await entitlement(who)).toMatchObject({ access: false });
     expect((await remove()).status).toBe(200);
     expect(existsSync(file(who))).toBe(false);
+  });
+});
+
+describe("a customer Stripe has never heard of: the key is of another account or mode", () => {
+  it("whoever pays keeps what is written, and is not deleted; it is logged", async () => {
+    const who = person();
+    const s = await pay(who);
+    await updated(s);
+    const before = readFileSync(file(who), "utf8");
+    const kept = customers[s.customer]!;
+    delete customers[s.customer];
+    signIn(who);
+    for (const o of ["check", "manage"]) expect((await op(o)).status, o).toBe(502);
+    expect((await remove()).status).toBe(502);
+    expect(await updated(s)).toBe(500);
+    expect(readFileSync(file(who), "utf8")).toBe(before);
+    expect(entitlementOf(read(who)).access).toBe(true);
+    expect(errors()).toContain(`Stripe does not know ${s.customer} with ${s.id}`);
+    // the right key again
+    customers[s.customer] = kept;
+    expect((await remove()).status).toBe(200);
+    expect(s.status).toBe("canceled");
+  });
+
+  it("without a subscription nothing is lost: a new customer, or a deletion", async () => {
+    const who = person({ billing: { customer: "cus_unknown" } });
+    signIn(who);
+    expect((await op("subscribe")).status).toBe(200);
+    expect(read(who).billing!.customer).not.toBe("cus_unknown");
+    const other = person({ billing: { customer: "cus_unknown" } });
+    signIn(other);
+    expect((await remove()).status).toBe(200);
   });
 });
 
@@ -646,6 +705,45 @@ describe("deleting an account", () => {
     expect(at.jar.has("kn_session")).toBe(true);
     at.down = false;
     expect((await remove()).status).toBe(200);
+  });
+
+  it.each(["subscriptions.list", "subscriptions.cancel", "sessions.list"])("stops halfway, at %s, after the customer was marked: the account goes on paying, with access, and can be managed and deleted", async (step) => {
+    const who = person();
+    const s = await pay(who);
+    await updated(s);
+    signIn(who);
+    at.broken = step;
+    expect((await remove()).status).toBe(502);
+    at.broken = "";
+    expect(customers[s.customer]!.metadata.closed).toBeTruthy();
+    expect(s.status).toBe("active");
+    await updated(s);
+    expect(entitlementOf(read(who))).toMatchObject({ access: true, plan: "pro" });
+    expect(await (await words()).json()).toMatchObject({ op: "manage" });
+    // the mark does not stay for good
+    vi.setSystemTime(Date.now() + 2 * 3_600_000);
+    await updated(s);
+    expect(customers[s.customer]!.metadata.closed).toBeUndefined();
+    signIn(who);
+    expect((await remove()).status).toBe(200);
+    expect(s.status).toBe("canceled");
+  });
+
+  it("everything ended at Stripe, but the store does not delete: no access, no debt, and one can subscribe again", async () => {
+    const who = person();
+    const s = await pay(who);
+    await updated(s);
+    signIn(who);
+    at.beforeDel = () => {
+      throw new Error("store: GitHub 502");
+    };
+    expect((await remove()).status).not.toBe(200);
+    await updated(s);
+    expect(entitlementOf(read(who)).access).toBe(false);
+    const again = await pay(who);
+    await updated(again);
+    expect(again.status).toBe("active");
+    expect(entitlementOf(read(who)).access).toBe(true);
   });
 
   it("the webhook of the end writes to the account at the same moment: it is deleted all the same", async () => {

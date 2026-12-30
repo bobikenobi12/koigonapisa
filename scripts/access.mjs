@@ -4,9 +4,9 @@
 //
 // Who may use the paid features (docs/ACCESS.md), by hand. The account's id is in its holder's profile.
 //   node scripts/access.mjs grant <account> [--plan invite] [--per-minute 600] [--per-day 20000]
-//   node scripts/access.mjs revoke <account>       everywhere within five minutes: applications, keys, /mcp; a subscription gives none either
+//   node scripts/access.mjs revoke <account>       everywhere within five minutes: applications, keys, /mcp; no code and no subscription gives any after that
 //   node scripts/access.mjs revoke <account> --given   only what a code or „grant“ gave: whoever pays goes on
-//   node scripts/access.mjs unblock <account>      a subscription gives access again
+//   node scripts/access.mjs unblock <account>      codes and a subscription give access again
 //   node scripts/access.mjs list                   with today's requests and the linked applications
 // Where the store is: scripts/private-store.mjs.
 import { die, isAccount, names, number, option, read, today, write } from "./private-store.mjs";
@@ -27,7 +27,7 @@ if (cmd === "grant" || cmd === "revoke" || cmd === "unblock") {
     delete a.access.blocked;
   } else {
     const given = args.includes("--given");
-    if (!a.access?.on && (given || !a.billing || a.access?.blocked)) die(`${id} has no access${given ? " from a code or a grant" : ""}.`);
+    if (given ? !a.access?.on : a.access?.blocked) die(given ? `${id} has no access from a code or a grant.` : `${id} is blocked already.`);
     a.access = { ...(a.access ?? { plan: "invite", granted_at: now, source: "script" }), on: false, revoked_at: now, ...(given ? {} : { blocked: true }) };
     if (!given && a.billing?.subscription) console.error(`It still pays: end ${a.billing.subscription} in Stripe.`);
   }

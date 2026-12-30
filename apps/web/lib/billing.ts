@@ -45,13 +45,16 @@ const portalSettings = (): string | undefined => (/^bpc_\w+$/.test(setting("STRI
 
 /** Whether new subscriptions are taken. */
 export function billingOpen(now = new Date()): boolean {
+  return begun(now) && proPrice() !== undefined && portalSettings() !== undefined && stripeClient() !== null;
+}
+/** BILLING_FROM has come. */
+function begun(now: Date): boolean {
   const from = setting("BILLING_FROM");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !proPrice() || !portalSettings()) return false;
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(now) >= from && stripeClient() !== null;
+  return /^\d{4}-\d{2}-\d{2}$/.test(from) && new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(now) >= from;
 }
 
-/** The day from which subscriptions are taken, once it has come: /usloviya and /poveritelnost speak of them only then. */
-export const billingSince = (): string | undefined => (billingOpen() ? setting("BILLING_FROM") : undefined);
+/** The first day of subscriptions, once it has come: /usloviya and /poveritelnost speak of them from then on, also when no new ones are taken (no price). */
+export const billingSince = (now = new Date()): string | undefined => (begun(now) ? setting("BILLING_FROM") : undefined);
 
 /** Whether this account may start a subscription. */
 export const maySubscribe = (a: Account): boolean => !accessBy(a) && !a.access?.blocked && billingOpen();
@@ -83,10 +86,22 @@ const over = (s: Stripe.Subscription) => s.status === "canceled" || s.status ===
 const paid = (s: Stripe.Subscription) => s.status === "active" || s.status === "trialing";
 const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
 
-/** The customer's own subscriptions that are not over, a paid one first; undefined when there is no such customer, or its account was deleted. */
-async function subscriptions(stripe: Stripe, customer: string): Promise<Stripe.Subscription[] | undefined> {
-  const c = await orGone(stripe.customers.retrieve(customer));
-  if (!c || c.deleted || c.metadata.closed) return undefined;
+/**
+ * An account's customer; undefined when it was deleted. Stripe says so of a deleted one; one it has never heard of
+ * means another account or mode of Stripe's (the key was changed). Then nothing is known of a subscription we have
+ * written down: it throws, and what is written stays.
+ */
+async function customerAt(stripe: Stripe, b: BillingRecord): Promise<Stripe.Customer | undefined> {
+  const c = await orGone(stripe.customers.retrieve(b.customer));
+  if (c) return c.deleted ? undefined : c;
+  if (b.gone) return undefined;
+  console.error(`billing: Stripe does not know ${b.customer}${b.subscription ? ` with ${b.subscription}` : ""}: is STRIPE_SECRET_KEY of another account or mode?`);
+  if (b.subscription) throw new Error("billing: unknown customer");
+  return undefined;
+}
+
+/** The customer's own subscriptions that are not over, a paid one first. */
+async function subscriptions(stripe: Stripe, customer: string): Promise<Stripe.Subscription[]> {
   const { data } = await stripe.subscriptions.list({ customer, status: "all", limit: 100, expand: ["data.latest_invoice"] });
   return data.filter((s) => mine(s.metadata) && !over(s) && s.status !== "incomplete").sort((a, b) => Number(paid(b)) - Number(paid(a)));
 }
@@ -103,6 +118,9 @@ export function recordOf(was: BillingRecord, s: Stripe.Subscription | undefined)
   return { customer: was.customer, subscription: s.id, on: paid(s), until: settled ? iso(end) : known, ...(paid(s) && stop ? { ends: iso(stop) } : {}) };
 }
 
+/** A deletion takes seconds. */
+const STALE = 60 * 60_000;
+
 /**
  * Brings the account to what Stripe says now. It ends only on a look that changes nothing, at a version
  * that is still the last one: so neither an answer of Stripe's from before a change nor a write from
@@ -117,10 +135,13 @@ export async function syncBilling(id: string, customer?: string): Promise<"done"
     const was = cur.data.billing;
     if (!was) return customer ? "other" : "done";
     if (customer && customer !== was.customer) return "other";
-    const subs = await subscriptions(client(), was.customer);
+    const c = await customerAt(client(), was);
+    const subs = c && (await subscriptions(client(), c.id));
     const billing: BillingRecord = subs ? recordOf(was, subs[0]) : { customer: was.customer, gone: true };
     if (JSON.stringify(billing) === JSON.stringify(was)) {
       if ((await s.get(accountKey(id)))?.sha !== cur.sha) continue;
+      // a deletion that failed left its mark on a customer whose account stays (`endBilling`)
+      if (c?.metadata.closed && Date.parse(c.metadata.closed) < Date.now() - STALE) await client().customers.update(c.id, { metadata: { closed: "" } });
       const twice = (subs ?? []).filter(paid);
       if (twice.length > 1) console.error(`billing: ${id} pays for ${twice.length} subscriptions: ${twice.map((x) => x.id).join(" ")}`);
       return "done";
@@ -167,7 +188,7 @@ async function stray(account: string, customer: string): Promise<void> {
     if (ended.length) console.error(`billing: ${account} was deleted and then paid; ended ${ended.join(" ")}, to be refunded by hand`);
     return;
   }
-  const live = (await subscriptions(stripe, customer)) ?? [];
+  const live = await subscriptions(stripe, customer);
   if (live.length) console.error(`billing: no account ${account} with customer ${customer} for ${live.map((s) => s.id).join(" ")}`);
 }
 
@@ -184,8 +205,7 @@ async function stop(stripe: Stripe, customer: string): Promise<string[]> {
 /** The account's customer, made when there is none (any more), and its subscriptions. */
 async function customerOf(stripe: Stripe, account: Account): Promise<{ customer: string; subs: Stripe.Subscription[] }> {
   const had = account.billing?.customer;
-  const subs = had ? await subscriptions(stripe, had) : undefined;
-  if (had && subs) return { customer: had, subs };
+  if (had && (await customerAt(stripe, account.billing!))) return { customer: had, subs: await subscriptions(stripe, had) };
   // no address and no name: Checkout asks for what it needs, and it stays at Stripe
   const made = await stripe.customers.create({ metadata: tag(account.id) }, { idempotencyKey: `${PURPOSE}-customer-${site()}-${account.id}-${had ?? "first"}` });
   const a = await update<Account>(store()!, accountKey(account.id), (cur) => (cur && cur.billing?.customer === had ? { ...cur, billing: { customer: made.id } } : undefined), "billing: customer");
@@ -255,13 +275,16 @@ export async function manageUrl(a: Account): Promise<string | undefined> {
 
 /**
  * Before an account is deleted (accounts.ts `deleteAccount`): its subscription stops at once. Throws when Stripe
- * does not answer, and then nothing is deleted. The customer is marked first, so what is paid after that is ended too.
+ * does not answer or does not know the customer, and then nothing is deleted. The customer is marked first, so what is
+ * paid after that is ended too. The mark counts only once the account is gone (`stray`): a deletion that fails halfway
+ * leaves the account with what Stripe says of its subscription, to be managed or deleted again.
  */
 export async function endBilling(account: Account): Promise<void> {
   if (!account.billing) return;
   const stripe = client();
   const { customer } = account.billing;
-  if (!(await orGone(stripe.customers.update(customer, { metadata: { closed: new Date().toISOString() } })))) return;
+  if (!(await customerAt(stripe, account.billing))) return;
+  await stripe.customers.update(customer, { metadata: { closed: new Date().toISOString() } });
   for (const s of (await stripe.checkout.sessions.list({ customer, status: "open", limit: 100 })).data) await stripe.checkout.sessions.expire(s.id);
   await stop(stripe, customer);
 }

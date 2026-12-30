@@ -21,7 +21,7 @@ export interface AccessRecord {
   /** The invite code's id, or `script`. */
   source: string;
   revoked_at?: string;
-  /** Taken away by a maintainer: a subscription gives none either. A new grant or a new code replaces this record. */
+  /** Taken away by a maintainer: a subscription and a new code give none either, until `grant` or `unblock`. */
   blocked?: true;
 }
 

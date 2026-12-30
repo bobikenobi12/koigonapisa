@@ -26,13 +26,14 @@ node scripts/invite.mjs mint --label "Кантора Х" --count 3   # prints ea
 node scripts/invite.mjs list                                 # who used which
 node scripts/invite.mjs revoke <id>                          # a code nobody used yet
 node scripts/access.mjs grant U-0123456789 [--plan invite] [--per-minute 600] [--per-day 20000]
-node scripts/access.mjs revoke U-0123456789 [--given]        # --given: whoever pays goes on
-node scripts/access.mjs unblock U-0123456789                 # a subscription gives access again
+node scripts/access.mjs revoke U-0123456789 [--given]        # blocks; --given: takes only what was given
+node scripts/access.mjs unblock U-0123456789                 # codes and a subscription give access again
 node scripts/access.mjs list                                 # with today's requests and linked applications
 ```
 
 A person signs in, opens `/dostup` and enters the code. A code is for one account and gives access
-once, whatever came after: once access was taken away, use `grant` or a new code. The label is for the maintainer; no e-mail addresses.
+once, whatever came after: once it was taken away with `revoke --given`, use `grant` or a new code. `revoke` blocks the account, also one
+without access: no code and no subscription gives it any until `grant` or `unblock`. The label is for the maintainer; no e-mail addresses.
 
 Access that is taken away stops within five minutes on every server (an account is read again after one
 minute, a key after five). The exception: while GitHub does not answer, an account read in the last hour

@@ -235,11 +235,26 @@ describe("invite codes", () => {
     await redeemInvite(read(id), code);
     script("access", "revoke", id);
     script("access", "grant", id);
-    script("access", "revoke", id);
+    script("access", "revoke", id, "--given");
     expect(await redeemInvite(read(id), code)).toBe("bad-code");
     // a new one does
     expect(await redeemInvite(read(id), script("invite", "mint", "--label", "Нов"))).toBe("ok");
     expect(await entitlement(id)).toMatchObject({ access: true });
+  });
+
+  it("a revoke blocks also whoever has no access, or lost it before there were blocks", async () => {
+    const none = person(false);
+    script("access", "revoke", none);
+    const lost = person(true);
+    writeFileSync(file(lost), JSON.stringify({ ...read(lost), access: { ...read(lost).access, on: false, revoked_at: "2026-12-29T00:00:00.000Z" } }));
+    script("access", "revoke", lost);
+    for (const id of [none, lost]) {
+      expect(read(id).access).toMatchObject({ on: false, blocked: true });
+      const code = script("invite", "mint", "--label", "Нов");
+      expect(await redeemInvite(read(id), code)).toBe("bad-code");
+      script("access", "unblock", id);
+      expect(await redeemInvite(read(id), code)).toBe("ok");
+    }
   });
 
   it("finishes what was begun when the first answer was lost, once; a use from before accounts noted their codes is finished", async () => {
