@@ -2283,7 +2283,7 @@ acts:
       format: "text/html"
       converter: "murtvi.parse.seed.apis_html_text (lxml 6.2.1)"
       text: seeds/kt.txt
-      textSha256: d1bfdf70428099e65587718961a4c592377d3768f42dc861d6f7ca446f21ec2b
+      textSha256: 58e67cfe9667522537753beef5c87f5ec4d61cd980a72f106169531a43956c98
       through: {year: 2026, number: 99}
       # КС Решение № 17/2026 (ДВ бр. 99 of 30.10.2026) is in force three days after its
       # promulgation (Конституция чл. 151, ал. 2); every "в сила от" in the seed is earlier

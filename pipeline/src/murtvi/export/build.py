@@ -53,7 +53,7 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, lawyerreview, repealed_acts, wording
+from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, wording
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
@@ -5443,6 +5443,7 @@ def judge_all(
         return ExportResult(acts, cons, out)
     present = sorted((out / "acts").glob("*.json"))
     all_acts = [Act.model_validate_json(p.read_text(encoding="utf-8")) for p in present]
+    furniture.check(all_acts)
     built = build_index(all_acts, as_of)
     built.heldBack = [*held, *(extra_held or [])] or None
     built.formerSlugs = former_slugs(load_registry(), {a.summary.slug for a in all_acts}) or None
