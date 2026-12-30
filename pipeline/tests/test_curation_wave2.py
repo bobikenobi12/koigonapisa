@@ -311,3 +311,15 @@ def test_a_new_end_and_words_struck_out_for_others() -> None:
         st, steps = _run([f"Чл. 1. (1) {was}", "(2) Б."], [f"§ 1. В чл. 1, ал. 1 {order}."])
         assert all(s.ok for s in steps), order
         assert _live(st)["chl-1/al-1"] == want
+
+
+def test_everywhere_said_after_the_second_words() -> None:
+    """ДВ бр. 42/2015 on ЗСРС чл. 29, ал. 1: „а думите „чл. 13, ал. 2“ навсякъде се заменят“."""
+    st, steps = _run(
+        ["Чл. 1. (1) Органът по чл. 13, ал. 1 или 2. Органът по чл. 13, ал. 2 може. Екземпляр за "
+         "органа по чл. 13, ал. 2.", "(2) Б."],
+        ["§ 1. В чл. 1, ал. 1 думите „чл. 13, ал. 1 или 2“ се заменят с „чл. 13, ал. 1, 2 или 3“, "
+         "а думите „чл. 13, ал. 2“ навсякъде се заменят с „чл. 13, ал. 2 или 3“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps)
+    assert _live(st)["chl-1/al-1"].count("чл. 13, ал. 2 или 3") == 2

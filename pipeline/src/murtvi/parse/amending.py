@@ -4674,7 +4674,9 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
     # own words, inside the instruction
     for o in ops:
         if o.old and regex.search(
-            r"навсякъде\s+(?:думите|думата|числото|числата)\s+„" + regex.escape(o.old) + "“",
+            rf"навсякъде\s+(?:думите|думата|числото|числата)\s+„{regex.escape(o.old)}“"
+            # "а думите „чл. 13, ал. 2“ навсякъде се заменят" (ДВ бр. 42/2015, ЗСРС чл. 29)
+            rf"|(?:думите|думата|числото|числата)\s+„{regex.escape(o.old)}“\s+навсякъде\s+се\s",
             text,
         ):
             o.everywhere = True

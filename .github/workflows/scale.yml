@@ -392,6 +392,7 @@ jobs:
             pipeline
             packages/schema
             data/registry
+            data/bulk
             data/review/applier
       - uses: astral-sh/setup-uv@v5
       - uses: actions/download-artifact@v4
@@ -400,6 +401,8 @@ jobs:
           path: scalework/data
           run-id: ${{ needs.params.outputs.from_run }}
           github-token: ${{ github.token }}
+      - name: The ref's own facts read in ДВ, not the batch's
+        run: cp data/bulk/*.yaml "$W/data/bulk/"
       - name: Rebuild this shard's acts
         working-directory: pipeline
         env:
