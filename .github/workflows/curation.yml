@@ -8,7 +8,7 @@
 # facts  — every act: what each item of the checklist needs (facts.jsonl)
 # issues — with facts: the ДВ words behind each issue the facts flag (every act)
 # steps  — <acts>: each amendment step not applied, with its key and its ДВ words
-# silent — every act: instructions with more commands than the operations read from them
+# silent — every act: instructions with a part no operation read from them holds
 # sample — <acts>: the provisions to read against ДВ, one file an act
 #
 # Before the workflow is on the default branch: a push to curate-* that changes
