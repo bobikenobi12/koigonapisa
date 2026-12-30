@@ -109,6 +109,9 @@ jobs:
             export STRIPE_WEBHOOK_SECRET
             export BILLING_FROM=2026-12-01 STRIPE_PRICE_PRO=price_1UsUBzK0OzDeA1yU4yvjd9Cu STRIPE_PORTAL_CONFIG=bpc_1UsUC1K0OzDeA1yU8le36LmL
             nohup "$RUNNER_TEMP/stripe-cli/stripe" listen --forward-to localhost:3020/api/stripe/webhook > "$RUNNER_TEMP/listen.log" 2>&1 &
+            for _ in $(seq 30); do grep -q "Ready" "$RUNNER_TEMP/listen.log" && break; sleep 1; done
+            sed -E 's/whsec_[A-Za-z0-9]+/whsec_…/g' "$RUNNER_TEMP/listen.log"
+            grep -q "Ready" "$RUNNER_TEMP/listen.log" || { echo "::error::stripe listen is not ready"; exit 1; }
           fi
           apps/web/e2e/scripts/serve.sh
       - name: Walk the subscription
@@ -118,7 +121,7 @@ jobs:
         run: |
           pnpm --filter web exec playwright test --project=billing --reporter=list,github || {
             grep -E "^(billing|stripe webhook)|Error" apps/web/e2e/.out/server.log | tail -40
-            grep -oE "(-->|<--).*" "$RUNNER_TEMP/listen.log" | tail -60
+            sed -E 's/whsec_[A-Za-z0-9]+/whsec_…/g' "$RUNNER_TEMP/listen.log" | tail -60
             exit 1
           }
       - name: Walk the donation
