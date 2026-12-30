@@ -470,6 +470,10 @@ def pre2003(
     ocr: Annotated[bool, typer.Option(help="Read scans with OCR (bulk.ocr).")] = False,
     only: Annotated[str, typer.Option(help="Census ids or shorts, comma-separated.")] = "",
     exclude: Annotated[str, typer.Option(help="Titles curated elsewhere, comma-separated.")] = "",
+    texts: Annotated[
+        Path | None,
+        typer.Option(help="Every issue's lines as read, for repairing a cut by hand (not kept)."),
+    ] = None,
     probe: Annotated[int, typer.Option(help="Print where an issue page links files; exit.")] = 0,
     show: Annotated[
         str, typer.Option(help="YEAR-NUMBER[:REGEX] …: print an issue's acts and lines; exit.")
@@ -559,6 +563,11 @@ def pre2003(
     if only:
         want = set(only.split(","))
         todo = [a for a in todo if a.id in want or a.short in want]
+        # a curated act promulgated before ДВ HTML, asked for by its census id: its base and
+        # its amending acts are cut the same way, for the recipe a person writes from them
+        # (docs/SCALE.md, „Histories from the first text“)
+        have = {a.id for a in todo}
+        todo += [a for a in keep if a.id in want - have and not a.base.get("idMat")]
     ocr_fn = None
     if ocr:
         from murtvi.bulk.ocr import ocr_texts  # noqa: PLC0415
@@ -581,6 +590,12 @@ def pre2003(
         for k, v in r.problems.items():
             typer.echo(f"     {k}: {'; '.join(v)[:700]}")
     pre.write(results, rd, repo_data, manifest, keep_others=bool(only))
+    if texts is not None:
+        texts.mkdir(parents=True, exist_ok=True)
+        for (n, y), vs in rd._variants.items():
+            for v, (raw, _, _) in enumerate(vs):
+                name = f"{y}-{n:03}{'c' if v else ''}.txt"
+                (texts / name).write_text("\n".join(raw) + "\n", encoding="utf-8")
     st = Counter(r.status for r in results)
     typer.echo(f"{len(results)} laws: {dict(st)}; {len(rd.pdfs)} issues; "
                f"{rd.fx.client.requests_sent} requests, {time.monotonic() - t0:.0f} s")  # fmt: skip

@@ -647,7 +647,7 @@ jobs:
           uv run python -m murtvi.bulk pre2003 --index "$W/index/laws.jsonl" --census "$W/in-force.jsonl" \
             --issues "$W/index/issues.jsonl" --data "$W/data" --repo-data ../data \
             --manifest ../data/bulk/pre2003.json --exclude "${{ needs.params.outputs.exclude }}" \
-            --only "${{ needs.params.outputs.only }}" "${ocr[@]}" 2>&1 | tee "$W/pre2003.log"
+            --only "${{ needs.params.outputs.only }}" --texts "$W/issue-texts" "${ocr[@]}" 2>&1 | tee "$W/pre2003.log"
           fi
           # the fetches of the issue PDFs, for the batch's manifests (the bytes are in the raw store)
           tail -n +"$((before + 1))" "$W/data/manifests/dv.jsonl" | grep 'fileUploadShowing' \
@@ -672,6 +672,13 @@ jobs:
             data/dvpdf/regs
             scalework/pre2003.log
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always() && needs.params.outputs.only != ''
+        with:
+          name: issue-texts
+          path: scalework/issue-texts
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always() && needs.params.outputs.show != '' && needs.params.outputs.ocr == 'true'
         with:
