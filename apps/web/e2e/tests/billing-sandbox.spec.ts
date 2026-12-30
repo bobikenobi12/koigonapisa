@@ -199,10 +199,9 @@ test("billing/portal: stopped with the button on Stripe's own page; the site hea
   await billing(page).click();
   await page.waitForURL(/^https:\/\/billing\.stripe\.com\//, LONG);
   await page.getByRole("link", { name: /koigonapisa\.bg/ }).click(LONG);
-  const stop = /^(Анулиране|Анулирайте|Отказ|Откажете|Прекратяване|Прекратете)/;
-  await page.getByRole("link", { name: stop }).or(page.getByRole("button", { name: stop })).first().click(LONG);
+  await page.getByRole("link", { name: "Отмяна на план" }).click(LONG);
   await page.waitForURL(/\/cancel/, LONG);
-  await page.getByRole("button", { name: stop }).first().click(LONG);
+  await page.getByRole("button", { name: /^(Отмяна|Отменете|Потвърд)/ }).first().click(LONG);
   await expect.poll(async () => (await subscription(customer!)).some((s) => s.cancel_at_period_end || s.cancel_at !== null), LONG).toBe(true);
 
   // GET only reads what is written on the account; the browser is still at Stripe
