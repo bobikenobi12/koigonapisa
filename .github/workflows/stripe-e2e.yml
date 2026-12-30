@@ -108,7 +108,9 @@ jobs:
             echo "::add-mask::$STRIPE_WEBHOOK_SECRET"
             export STRIPE_WEBHOOK_SECRET
             export BILLING_FROM=2026-12-01 STRIPE_PRICE_PRO=price_1UsUBzK0OzDeA1yU4yvjd9Cu STRIPE_PORTAL_CONFIG=bpc_1UsUC1K0OzDeA1yU8le36LmL
-            nohup "$RUNNER_TEMP/stripe-cli/stripe" listen --forward-to localhost:3020/api/stripe/webhook > "$RUNNER_TEMP/listen.log" 2>&1 &
+            # those of docs/BILLING.md
+            events=checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed,invoice.paid,invoice.payment_failed
+            nohup "$RUNNER_TEMP/stripe-cli/stripe" listen --events "$events" --forward-to localhost:3020/api/stripe/webhook > "$RUNNER_TEMP/listen.log" 2>&1 &
             for _ in $(seq 30); do grep -q "Ready" "$RUNNER_TEMP/listen.log" && break; sleep 1; done
             sed -E 's/whsec_[A-Za-z0-9]+/whsec_…/g' "$RUNNER_TEMP/listen.log"
             grep -q "Ready" "$RUNNER_TEMP/listen.log" || { echo "::error::stripe listen is not ready"; exit 1; }
