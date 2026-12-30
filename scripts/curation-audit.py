@@ -298,7 +298,11 @@ def cmd_steps(a: argparse.Namespace) -> None:
 _REPEAL = re.compile(r"\bсе\s+отменят?\b")
 _TO_END = re.compile(r"\bтекст\w*\s+до\s*кра\w*\s+се\s+заличава")
 #: before a quote that names something instead of giving words: a letter, a title, a new text
-_NAMES = re.compile(r"(?:\bбукв[аи]|\bб\.|\bглав\w+\s+\w+|\bраздел\s+\w+|:|\bЗакона?\s\S*|\d[а-я]?)\s*$")
+_NAMES = re.compile(r"(?:\bбукв[аи]|\bб\.|\bподбукв[аи]|\bфонд|\b(?:глав|част|дял)\w*\s+\w+|\bраздел\s+\w+|:|\bЗакона?\s\S*|\d[а-я]?)\s*$")
+
+
+_AFTER = re.compile(r"\bслед\s+(?:дум\w+|числото|цифрата|абревиатурата|съкращението)\s*$")
+_WHICH = re.compile(r"\s*(?:думите|думата|числото|цифрата|съюзът|предлогът|тирето)\s+„")
 
 
 def _quotes(raw: str) -> list[tuple[str, str]]:
@@ -312,7 +316,10 @@ def _quotes(raw: str) -> list[tuple[str, str]]:
         elif ch == "“" and depth:
             depth -= 1
             if depth == 0:
-                out.append((raw[max(0, at - 30) : at], raw[at + 1 : i]))
+                # "след думите „А“ съюзът „и“ се заменя": „А“ only says which „и“ is meant, and
+                # the log does not keep it
+                if not (_AFTER.search(raw[max(0, at - 30) : at]) and _WHICH.match(raw, i + 1)):
+                    out.append((raw[max(0, at - 30) : at], raw[at + 1 : i]))
     return out
 
 
