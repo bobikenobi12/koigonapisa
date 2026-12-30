@@ -1732,7 +1732,8 @@ class ActState:
         if op.everywhere and not op.targets:
             left = {n.slug for e in op.exclude for n in [*self.subtree(e), *self._members(e)]}
             return [n for n in self.ordered() if n.status == "live" and n.slug not in left
-                    and not _written_by(n, change)]  # fmt: skip
+                    and not _written_by(n, change)
+                    and not _quoted_in_an_order(n.text, op.old)]  # fmt: skip
         if not op.targets:
             raise StepError("no target unit")
         out: list[Node] = []
@@ -1995,6 +1996,10 @@ class ActState:
             return False
         if n.text[:i].endswith(" и ") and n.text[j:].lstrip().startswith(","):
             i -= 2
+        if tail_ := re.match(r"(?:то|та|те|ът|ят)\b", n.text[j:]):
+            # "… и благоустройство“" of "… и благоустройството" (КС Решение № 3/2025, ДВ бр.
+            # 37/2025, ЗОЗЗ чл. 2, ал. 4): the last word goes with its article
+            j += tail_.end()
         n.text = _tidy(n.text[:i] + n.text[j:])
         self._touch(n, change, step)
         step.warnings.append("the voided words quoted loosely: the span from their first words "
@@ -2853,7 +2858,14 @@ class ActState:
             # a name of its own in quotes is never a continuation of the name: "след думите
             # „Вътрешна сигурност“ се добавя „дирекция „Международно оперативно
             # сътрудничество“" (ДВ бр. 56/2015, § 30, ЗМВР чл. 57, ал. 1)
-            and (comma or re.match(r"(?:или|и|както|а|но)\s", new) or "„" in new)
+            # nor is another body: "след думите „Национална сигурност“ се добавя „Националната
+            # агенция за приходите“" (ДВ бр. 69/2020, § 96, т. 2, ЗМСФТРОМУ чл. 16)
+            and (
+                comma
+                or re.match(r"(?:или|и|както|а|но)\s", new)
+                or "„" in new
+                or _A_BODY_RE.match(new)
+            )
         ):
             # "след думите „Електронен подател“ се поставя запетая" in "услугата „Електронен
             # подател“ при …" (ДВ бр. 29/2020, § 16): the comma follows the quoted name; so
@@ -4749,6 +4761,27 @@ def _takes_comma_before(op: AmendOp, needle: str) -> bool:
             op.raw,
         )
         is not None
+    )
+
+
+#: a state body named with its article, which opens no continuation of another's name
+_A_BODY_RE = re.compile(
+    r"(?:Националната|Държавната|Изпълнителната|Главната)\s+(?:агенция|комисия|дирекция|инспекция)\b"
+    r"|(?:Комисията|Министерството|Агенцията)\s+(?:за|на|по)\b"
+)
+_ORDER_ON_WORDS_RE = re.compile(r"\bдумите\s+„.*\sсе\s+заменят\b", re.S)
+
+
+def _quoted_in_an_order(text: str, old: str | None) -> bool:
+    """„§ 8. Навсякъде в закона думите „министърът на правосъдието“ … се заменят съответно с
+    „министърът на правосъдието и правната евроинтеграция“ …“ (ЗННД, ДВ бр. 123/1997): a later
+    „навсякъде в закона“ (бр. 18/2003, § 46) changes the law's own words, not the ones such an
+    order quotes."""
+    if not old or old not in text or _ORDER_ON_WORDS_RE.search(text) is None:
+        return False
+    return all(
+        text.rfind("„", 0, m.start() + 1) > text.rfind("“", 0, m.start())
+        for m in re.finditer(re.escape(old), text)
     )
 
 

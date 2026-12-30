@@ -11,6 +11,7 @@ from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.legal.paths import path_slug
 from murtvi.model import Segment
 from murtvi.parse.amending import AmendOp
+from murtvi.parse.dvpdf import drop_heads
 from murtvi.parse.structure import parse_structure
 from tests.test_curation_wave1 import _run
 from tests.test_heldback_round1 import _live
@@ -551,7 +552,7 @@ def test_a_part_of_an_annex_with_its_points() -> None:
                 "2. Услуги по т. 1.",
                 "II. Част втора",
                 "1. Ечемик.",
-            ]  # fmt: skip
+            ]
         )[0],
         "base",
     )
@@ -572,3 +573,65 @@ def test_a_part_of_an_annex_with_its_points() -> None:
     assert text["pril-2/razdel-1/t-3"] == "Услуги по т. 1 – 2."
     assert text["pril-2/razdel-2/t-1"] == "Ечемик."
     assert text["pril-2/razdel-3/t-1"] == "Доставки на квоти."
+
+
+def test_a_body_added_after_a_quoted_name() -> None:
+    """ДВ бр. 69/2020, § 96, т. 2 on ЗМСФТРОМУ чл. 16, ал. 1."""
+    st, steps = _run(
+        ["Чл. 1. Актовете съставят Държавна агенция „Национална сигурност“ или други лица."],
+        [
+            "§ 1. В чл. 1 след думите „Национална сигурност“ се добавя „Националната агенция за "
+            "приходите“."
+        ],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert (
+        "агенция „Национална сигурност“ Националната агенция за приходите или"
+        in (_live(st)["chl-1"])
+    )
+
+
+def test_words_an_order_quotes_are_not_the_laws() -> None:
+    """ЗННД § 8 ПР (ДВ бр. 123/1997) under ДВ бр. 18/2003, § 46."""
+    order = (
+        "Навсякъде в закона думите „министърът на правосъдието“ се заменят с „министърът на "
+        "правосъдието и правната евроинтеграция“."
+    )
+    st, steps = _run(
+        ["Чл. 1. Решава министърът на правосъдието и правната евроинтеграция.", f"Чл. 2. {order}"],
+        [
+            "§ 1. Навсякъде в закона думите „министърът на правосъдието и правната "
+            "евроинтеграция“ се заменят с „министърът на правосъдието“."
+        ],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Решава министърът на правосъдието."
+    assert _live(st)["chl-2"] == order
+
+
+def test_the_last_word_a_ruling_strikes_goes_whole() -> None:
+    """КС Решение № 3/2025 (ДВ бр. 37/2025) on ЗОЗЗ чл. 2, ал. 4 quotes „земеделието“ for
+    „земеделието и храните“ and „благоустройство“ for „благоустройството“."""
+    base = (
+        "Чл. 1. Строи се за обекти на земята и за агрофотоволтаици – при условия и по ред, "
+        "определени с наредба на министъра на земеделието и храните и министъра на "
+        "регионалното развитие и благоустройството."
+    )
+    old = (
+        "и за агрофотоволтаици – при условия и по ред, определени с наредба на министъра на "
+        "земеделието и министъра на регионалното развитие и благоустройство"
+    )
+    st, _ = _run([base])
+    op = AmendOp(kind="delete-words", unit="т. 1", targets=[(Segment(t="art", n=1),)], old=old,
+                 note="ks-voided-words", raw="Обявява")  # fmt: skip
+    (step,) = apply_group(st, [(op, Change("amended", "ks", (), "т. 1"))])
+    assert step.ok, step.reason
+    assert _live(st)["chl-1"] == "Строи се за обекти на земята."
+
+
+def test_the_masthead_of_an_extraordinary_issue() -> None:
+    """ДВ бр. 35/1996, ЗОЗЗ чл. 3."""
+    lines = ["Чл. 3. Поддържат качествата им.", "ИЗВЪНРЕДЕН БРОЙ", "Цена 20 лв.", "Чл. 4. Текст."]
+    assert drop_heads(lines, 35) == [lines[0], lines[3]]
+    glued = ["Чл. 3. Поддържат качествата им. ИЗВЪНРЕДЕН БРОЙ Цена 20 лв."]
+    assert drop_heads(glued, 35) == [lines[0]]

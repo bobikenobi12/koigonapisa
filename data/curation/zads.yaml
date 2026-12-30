@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 act: zads
 read: "2026-12-30"
-export: run-52717797701
+export: run-52812640573
 issues:
   80/2006: {kind: commencement, why: "Законът за изменение на ЗТР мести деня по § 56 от ПЗР на ЗТР (ДВ бр. 34/2006) на 1 юли 2007 г. и не изменя ЗАДС. Денят е местен още веднъж с ДВ бр. 53/2007."}
   53/2007: {kind: commencement, why: "Законът за изменение на ЗТР мести деня по § 56 от ПЗР на ЗТР (ДВ бр. 34/2006) на 1 януари 2008 г. и не изменя ЗАДС. Промените в ЗАДС от ДВ бр. 34/2006 при нас са от 1 януари 2008 г."}
@@ -18,4 +18,9 @@ sample:
     export: run-52717797701
     read: [chl-123b, chl-38, chl-2, chl-126, chl-55v, chl-102a, chl-78, pzr/par-10, chl-98, chl-42, chl-64v, chl-73p, chl-76z, chl-93, chl-6, chl-24v, chl-34a, chl-76zh, chl-91b, chl-12g, chl-81v, chl-83k, chl-76s, chl-90a, chl-20, chl-28, chl-115v, chl-73z, chl-112b, chl-83]
     older: [chl-20, pzr/par-10]
+    unsettled: [chl-90a]
+  - round: 2
+    export: run-52812640573
+    read: [chl-20, pzr/par-10, chl-90a, chl-76r, chl-107zh, chl-116, chl-35, chl-23a, chl-97, chl-24, pzr/par-7, pzr/par-3, chl-5]
+    older: [pzr/par-10, chl-24]
     unsettled: [chl-90a]
