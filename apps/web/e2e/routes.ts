@@ -92,6 +92,8 @@ export const ROUTES: Route[] = [
   { id: "data", page: "danni", ...same("/danni") },
   { id: "glossary", page: "rechnik", ...same("/rechnik") },
   { id: "about", page: "za-proekta", ...same("/za-proekta") },
+  { id: "terms", page: "usloviya", ...same("/usloviya") },
+  { id: "privacy", page: "poveritelnost", ...same("/poveritelnost") },
   { id: "lawyers", page: "za-yuristi", ...same("/za-yuristi") },
   { id: "lawyers-act", page: "za-yuristi", path: (d) => `/za-yuristi?akt=${d.act.slug}`, canonical: () => "/za-yuristi" },
   { id: "lawyers-done", page: "za-yuristi", path: () => "/za-yuristi?gotovo=1", canonical: () => "/za-yuristi" },
