@@ -3155,7 +3155,13 @@ class ActState:
         if op.note == "whole annex":
             self._whole_annex(op, change, step, payload)
             return
-        if op.note == "whole heading":
+        if op.note == "whole heading" or (
+            # "В приложение № 2 … част първа се изменя така: „I. Част първа: 1. …“" (ДВ бр.
+            # 101/2013, § 28, ЗДДС): the раздел with the points under it, not one text
+            not (op.note or op.heading or op.sentence)
+            and len(op.targets) == 1
+            and self._annex_section(op.targets[0], payload)
+        ):
             self._replace_whole_heading(op, change, step, payload)
             return
         if op.heading:
@@ -3420,6 +3426,14 @@ class ActState:
                 under = node.slug
             step.touched.append(node.slug)
         self._release_held(change.source, step)
+
+    @staticmethod
+    def _annex_section(t: Path, payload: list[str]) -> bool:
+        """Whether ``t`` is a раздел of an annex and the new text opens with its number."""
+        if len(t) != 2 or t[0].t != "annex" or t[1].t != "section" or not payload:
+            return False
+        first = payload[0].strip().lstrip("„").strip()
+        return bool(t[1].n) and first.startswith(f"{to_roman(t[1].n)}.")
 
     def _annex_part(
         self, annex: Segment, payload: list[str], want: Segment | None = None
@@ -3895,8 +3909,13 @@ class ActState:
             head = (f"Глава {ordinal_word(last.n, 'f')}" if last.t == "chapter"
                     else f"Раздел {to_roman(last.n)}")  # fmt: skip
             payload = ["„" + head, payload[0].lstrip("„")]
-        pnodes = _drop_bare_parent(parse_payload(payload, anchor, zone), anchor, op.targets)
         nest = op.targets[0] if op.targets else ()
+        if len(op.targets) == 1 and self._annex_section(nest, payload):
+            # "В приложение № 2 … се създава част трета: „III. Част трета: 1. …“" (ДВ бр.
+            # 18/2020, § 63, ЗДДС)
+            pnodes = self._annex_part(nest[0], payload, nest[-1])
+        else:
+            pnodes = _drop_bare_parent(parse_payload(payload, anchor, zone), anchor, op.targets)
         if len(nest) > 1 and all(RANK[x.t] < 0 for x in nest):
             # "В част втора се създава дял шести …" (ДВ бр. 64/2020, § 46, ЗПФИ): the new
             # text's "Дял шести" heading goes in its част, as the act's other дялове do
