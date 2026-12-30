@@ -2370,7 +2370,7 @@ acts:
         idObj: 7201
         text: dvpdf/history/konstitutsiya-1991-056.txt
         ocr: true
-        textSha256: fd11405caa6704d935144b3432bab8a0d3cd94e124b87a8070dc69c26daf879d
+        textSha256: bda3675c9435420c6797a758fa0a59644055cddd01a1a784fae6ca6fb47a84c9
     amendments:
       - idMat: 118702
         idObj: 3235
