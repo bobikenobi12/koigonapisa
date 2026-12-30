@@ -13,8 +13,9 @@ import { Columns, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/la
 import { TextLink } from "@/components/ui/link";
 import { StateMark, TierMark } from "@/components/ui/marks";
 import { EmptyState } from "@/components/ui/states";
-import { aiChecked, countedOnce, indexHeadline, onePerRange, problemCounts } from "@/lib/buckets";
+import { aiChecked, countedOnce, onePerRange, problemCounts } from "@/lib/buckets";
 import { CORRECTIONS } from "@/lib/corrections";
+import { checkedCount } from "@/lib/curation";
 import { automaticActs, curatedFindings, findReference, getAct, getActLight, getActsLight, getAllFindings, getConsolidation, getIndex, knownFrom } from "@/lib/data";
 import { REPO_URL, formatDate } from "@/lib/format";
 import { getTerm } from "@/lib/glossary";
@@ -91,7 +92,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
           ) : null}
         </Rows>
         <div id="istoria" className="mt-3 max-w-[46em] space-y-2 text-ink-2">
-          <p>{t("curated", { count: indexHeadline(index).acts })} {automatic.size ? t("automatic") : null}</p>
+          <p>{t("curated", { count: checkedCount(index.acts) })} {automatic.size ? t("automatic") : null}</p>
           {seeded.length ? <p>{t("seeded", { count: seeded.length, list: seeded.map((s) => `${s.short} (${formatDate(s.from, "bg")})`).join(", ") })} <TextLink href="/pokritie">{t("sourcesLink")}</TextLink></p> : null}
         </div>
       </Section>

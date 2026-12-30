@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Locator, Page } from "@playwright/test";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import type { Act, Finding, Index } from "@murtvi/schema";
 import { squash, type FindingItem, type SiteData } from "../site-data.ts";
 import { citation, WORDS } from "../routes.ts";
@@ -14,12 +14,15 @@ import { digits, hooks, linked, PROBLEM } from "../hooks.ts";
 const text = async (page: Page) => (await hooks.main(page).textContent()) ?? "";
 const number = (n: number) => new RegExp(`(?<!\\d)${n}(?!\\d)`);
 
-test("data/home-figures: the home page's figures are the index's curated totals", async ({ page, site }) => {
+/** The acts with „проверена история“: those that pass the curation checklist (data/curation/status.json). */
+const checkedActs = async (request: APIRequestContext) => ((await (await request.get("/api/v1/acts?vid=provereni&limit=1")).json()) as { total: number }).total;
+
+test("data/home-figures: the home page's figures are the index's curated totals", async ({ page, site, request }) => {
   await page.goto("/");
   const seen = digits(await hooks.main(page).innerText());
   const t = site.totals;
   expect(seen, "problems").toMatch(number(t.proven + t.probable));
-  expect(seen, "acts").toMatch(number(t.acts));
+  expect(seen, "acts").toMatch(number(await checkedActs(request)));
   expect(seen, "references").toMatch(number(t.references));
 });
 
@@ -35,6 +38,7 @@ test("data/counts: every page that counts the problems and the acts says what /a
   await page.goto("/pokritie");
   const tab = async (vid: string) => digits(await hooks.main(page).locator(`a[href="/pokritie?vid=${vid}"]`).first().innerText());
   expect(await tab("kurirani")).toMatch(number(t.acts));
+  expect(await tab("provereni")).toMatch(number(await checkedActs(request)));
   expect(await tab("avtomatichni")).toMatch(number(acts.filter((a) => a.curation === "automatic").length));
   // its table of figures is on /danni: the last row is the index's totals
   await page.goto("/danni");
@@ -51,13 +55,13 @@ test("data/counts: every page that counts the problems and the acts says what /a
   expect(await seen("/metodologia"), "method").toMatch(number(signals));
 });
 
-test("data/about-figures: „За проекта“ gives the press the home page's figures", async ({ page, site }) => {
+test("data/about-figures: „За проекта“ gives the press the home page's figures", async ({ page, site, request }) => {
   await page.goto("/");
   const home = digits(await hooks.main(page).innerText());
   await page.goto("/za-proekta");
   const press = digits(await page.locator("#press").innerText());
   const t = site.totals;
-  for (const n of [t.acts, t.references, t.proven + t.probable]) {
+  for (const n of [await checkedActs(request), t.references, t.proven + t.probable]) {
     expect(home, "home").toMatch(number(n));
     expect(press, "about").toMatch(number(n));
   }

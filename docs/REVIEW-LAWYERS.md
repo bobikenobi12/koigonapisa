@@ -267,9 +267,9 @@ token (`GITHUB_REVIEW_TOKEN`, as the open review form does), and the daily
 
 | What | Where | Public? |
 |---|---|---|
-| Verdict: finding, answer, legal reading, note, pseudonym, fingerprint | issue labelled `lawyer-verdict` → `data/reviews/lawyer-verdicts.json` | yes, CC0 |
-| Verified lawyer: pseudonym, route, date, how checked, name if opted in | issue labelled `lawyer-registry` → `data/reviews/lawyers.json` | yes, CC0 |
-| κ, per-kind precision (Wilson 95%), statuses, legal readings | `review/rounds/lawyers/score.json` (`murtvi review lawyers`) | yes, CC0 |
+| Verdict: finding, answer, legal reading, note, pseudonym, fingerprint | issue labelled `lawyer-verdict` → `data/reviews/lawyer-verdicts.json` | yes |
+| Verified lawyer: pseudonym, route, date, how checked, name if opted in | issue labelled `lawyer-registry` → `data/reviews/lawyers.json` | yes |
+| κ, per-kind precision (Wilson 95%), statuses, legal readings | `review/rounds/lawyers/score.json` (`murtvi review lawyers`) | yes |
 | Name, register, number, email, the opt-in | the team's mailbox only (`REVIEW_NOTIFY_TO`), and only when a maintainer must check | no |
 | What happened since the last collection (above) | `lawyers/live.json` in the private accounts repository | no |
 | The signed file, the certificate, the ЕГН in it | nowhere: read in memory during the check | no |
@@ -346,8 +346,8 @@ register, by hand or by one automatic search for that lawyer. With a КЕП, the
 checked and only the name is taken from it; the signed file, the certificate and the ЕГН in it
 are not kept. To recognise the same person next time we keep only a keyed hash of the personal
 number in the certificate (and the name), never the number itself. Public: the answer, the note and the pseudonym; the name only with consent. The
-CC0 data has no personal data. The cookie holds only the sealed pseudonym. We write to a
+public data has no personal data. The cookie holds only the sealed pseudonym. We write to a
 lawyer only if they give an address: that we got the request, and what we decided; the list of the
 day's answers only when asked. The address is not in the site's store. For 60 days we keep the
 request's number, pseudonym, register, КЕП hash and decision. Deletion: from the profile; the answers stay under the pseudonym. Controller: Borislav Borisov
-personally (privacy@koigonapisa.bg); basis: consent (GDPR Art. 6(1)(a)).
+personally (inquiry@koigonapisa.bg); basis: consent (GDPR Art. 6(1)(a)).

@@ -13,6 +13,15 @@ import { DECLINED, stopToken, stubStripe } from "../mocks.ts";
 
 const word = (page: Page, id: string) => page.locator(`main [id="${id}"]`);
 
+test("reading/terms: the foot of a page leads to the terms and to what we keep", async ({ page }) => {
+  for (const href of ["/usloviya", "/poveritelnost"]) {
+    await open(page, "/danni");
+    await page.locator(`footer a[href="${href}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+  }
+});
+
 test("reading/glossary-search: typing leaves only the words that match, and says how many", async ({ page }) => {
   await open(page, "/rechnik");
   const all = await page.locator("main [data-term]:visible").count();

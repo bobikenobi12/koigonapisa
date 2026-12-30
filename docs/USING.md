@@ -75,7 +75,7 @@ wherever it is sent. Applications that link to an account: [`ACCESS.md`](ACCESS.
 
 ## Bulk data
 
-Data published up to 28.12.2026 is CC0. New exports are not published for download, and the whole files
+Data published up to 29.12.2026 is CC0. After that all rights are reserved: no bulk reuse without permission. New exports are not published for download, and the whole files
 (`index.json`, `graph.json`, `acts/{slug}.json`, `llms-full.txt`, the Markdown of acts and provisions) are
 closed: write to inquiry@koigonapisa.bg. What the data holds: [`DATASET.md`](DATASET.md); its schema:
 [`packages/schema/murtvi.schema.json`](../packages/schema/murtvi.schema.json).

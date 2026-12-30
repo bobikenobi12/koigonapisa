@@ -27,5 +27,5 @@ Language models invent and misquote Bulgarian articles. A deterministic, kernel-
 
 ## Sustainability
 
-- **Public core:** open source (AGPL / Apache-2.0) and open data (CC0), funded by non-dilutive civic and deep-tech grants.
+- **Public core:** open source (AGPL / Apache-2.0) and data published up to 29.12.2026 as CC0, funded by non-dilutive civic and deep-tech grants.
 - **Open-core B2B:** Regulatory Radar & Blast-Radius API for firms that need alerts, watchlists, SLAs and integrations. It never charges for the public facts themselves.

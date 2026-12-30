@@ -55,7 +55,7 @@ const figure = (href) => number(new RegExp(`<a class="k-fig"[^>]*href="${href.re
 for (const [href, n, what] of [
   ["/problemi?problemi=veroyatno", totals.probable, "probable"],
   ["#karta", totals.references, "references"],
-  ["/aktove?vid=kurirani", totals.acts, "acts"],
+  ["/aktove?vid=provereni", (await json("/api/v1/acts?vid=provereni&limit=1")).total, "checked acts"],
 ]) ok(figure(href) === n, `home: the figure to ${href} = totals.${what} (${n})`, figure(href));
 
 ok(figure("/problemi?problemi=za-proverka") > 0, "home: the figure to /problemi?problemi=za-proverka is a number", figure("/problemi?problemi=za-proverka"));

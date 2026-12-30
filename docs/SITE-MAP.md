@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-40 pages, 66 addresses and 133 states. Every address is opened by `smoke`, `a11y`, `design`,
+42 pages, 68 addresses and 133 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -278,7 +278,7 @@ How the problems are found, what is not proved, corrections. Also in: `reading`.
 
 ### /danni
 
-Open data, the API, the machine-readable files, use with an AI. Also in: `reading`.
+The data, the API, the machine-readable files, use with an AI. Also in: `reading`.
 
 | Id | Address or state | |
 | --- | --- | --- |
@@ -301,6 +301,22 @@ Who makes it, contact, how to help, press kit.
 | Id | Address or state | |
 | --- | --- | --- |
 | `about` | `/za-proekta` |  |
+
+### /usloviya
+
+Terms of use: what is free for everyone, profiles and access by invitation, what needs our consent. Also in: `reading`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `terms` | `/usloviya` |  |
+
+### /poveritelnost
+
+Privacy: what is kept about a person, where and for how long. Also in: `reading`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `privacy` | `/poveritelnost` |  |
 
 ### /za-yuristi
 
