@@ -759,3 +759,31 @@ def test_words_put_at_the_start_of_a_lead_in() -> None:
     live = _live(st)
     assert live["chl-1/al-1/t-1"] == "придобива прехвърля активи над:"
     assert live["chl-1/al-1/t-1/b-a"] == "една трета;"
+
+
+def test_a_word_changed_in_both_sentences() -> None:
+    """ДВ бр. 103/2020, § 18 on ЗЗО чл. 45, ал. 33."""
+    st, steps = _run(
+        ["Чл. 1. (1) По ал. 29 се сключват до 1 март. По ал. 30 те важат до 1 март."],
+        ["§ 1. В чл. 1, ал. 1 в изречение първо думите „ал. 29“ се заменят с „ал. 31“, в "
+         "изречение второ думите „ал. 30“ се заменят с „ал. 32“, а в двете изречения думата "
+         "„март“ се заменя с „април“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-1"] == (
+        "По ал. 31 се сключват до 1 април. По ал. 32 те важат до 1 април."
+    )
+
+
+def test_words_an_order_quotes_after_a_quoted_name() -> None:
+    """ДВ бр. 99/2025, § 66 on ЗКФН: „навсякъде … „Комисията““ is not of § 11 of the ПЗР."""
+    from murtvi.amend.engine import _quoted_in_an_order
+
+    order = (
+        "Навсякъде в закона думите „агенцията“ се заменят със „заместник-председателят, "
+        "ръководещ управление „Осигурителен надзор“ на комисията“."
+    )
+    assert _quoted_in_an_order(order, "комисията")
+    assert not _quoted_in_an_order(
+        "Думите „агенция“ се заменят с „друго“ от комисията.", "комисията"
+    )

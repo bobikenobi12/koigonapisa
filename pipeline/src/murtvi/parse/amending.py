@@ -4849,6 +4849,18 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 "replace-words", "delete-words", "insert-words", "append-words", "prepend-words"
             ) or (o.kind == "replace" and o.sentence):  # fmt: skip
                 o.note = "; ".join(x for x in (o.note, "lead text") if x)
+    # "в изречение първо думите … се заменят с …, в изречение второ думите … се заменят с …, а в
+    # двете изречения думата „март“ се заменя с „април“" (ДВ бр. 103/2020, § 18, ЗЗО чл. 45, ал.
+    # 33; read as „а навсякъде“): the last words are not of the sentence named before them
+    for o in ops:
+        if (
+            o.sentence
+            and o.old
+            and regex.search(
+                r",\s+а\s+навсякъде\s+(?:думите|думата|числото)\s+„" + regex.escape(o.old), text
+            )
+        ):
+            o.sentence, o.everywhere = None, True
     # "текстът преди т. 1 се изменя така: „…“" replaces the lead-in alone (ДВ бр. 86/2018)
     # "основният текст се изменя така: „Последният ден от срока по ал. 1 изтича:“" (ДВ бр.
     # 62/2024, § 11): the same, in the wording of the Council of Ministers' decrees
