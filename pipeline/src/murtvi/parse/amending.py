@@ -1344,6 +1344,13 @@ def _resolve(ctx: _Ctx, targets: list[Target]) -> list[Path]:
 _QUOTED_WORDS = regex.compile(r"„(?:[^„“]|(?R))*“")
 
 
+def says_in_force(text: str) -> bool:
+    """The words „в сила“ stand outside the quotes: „§ 5. В § 23 … на Закона за акцизите …
+    накрая се добавя „и на § 21 …, които влизат в сила от 1 април 2014 г.““ (ДВ бр. 1/2014)
+    puts words into another law and is no clause of its own."""
+    return "в сила" in _QUOTED_WORDS.sub("", text)
+
+
 def extract_in_force(act: ParsedAct) -> list[AmendOp]:
     """ "… влиза в сила …" clauses of any act (base or amending), from its § units."""
     out: list[AmendOp] = []
@@ -1351,10 +1358,7 @@ def extract_in_force(act: ParsedAct) -> list[AmendOp]:
         if not u.path or u.path[0].t != "sec":
             continue
         text = " ".join(u.text_lines)
-        # „§ 5. В § 23 … на Закона за акцизите … накрая се добавя „и на § 21 …, които влизат в
-        # сила от 1 април 2014 г.““ (ДВ бр. 1/2014): words put into another law are no clause
-        # of this one
-        if "в сила" not in _QUOTED_WORDS.sub("", text):
+        if not says_in_force(text):
             continue
         ops, _ = classify_text(text, _Ctx(), unit=u.slug, in_supplementary=True)
         out.extend(o for o in ops if o.kind == "set-in-force")
@@ -4727,4 +4731,5 @@ __all__ = [
     "classify_text",
     "extract_in_force",
     "follow_new_unit",
+    "says_in_force",
 ]

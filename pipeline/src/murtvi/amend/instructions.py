@@ -25,6 +25,7 @@ from murtvi.parse.amending import (
     classify_text,
     follow_new_unit,
     part_of_annex,
+    says_in_force,
 )
 from murtvi.parse.structure import (
     _CLOSING_RE,
@@ -882,7 +883,7 @@ def ops_for_act(
             ops = sorted(ops, key=lambda o: -len(o.old or ""))
         for o in ops:
             if o.kind == "set-in-force":
-                if o.act is None:
+                if o.act is None and says_in_force(text):
                     in_force.append(Located(o, ins, top))
                 continue
             targets_us = (
