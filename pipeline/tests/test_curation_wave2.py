@@ -442,3 +442,15 @@ def test_one_order_of_an_instruction_on_its_own_day() -> None:
     src = SimpleNamespace(id_mat=248036, url="", title="")
     out = {x.op.kind: _override(x, src, None).in_force for x in located}  # type: ignore[arg-type]
     assert out == {"replace-words": ("2027-01-01", "date"), "delete-words": None}
+
+
+def test_the_text_before_a_law_of_the_acts_own_first_day() -> None:
+    """КС, ДВ бр. 63/2008 on § 1 of the ЗИД of бр. 50/2008 (ГПК чл. 84): both the ЗИД and the
+    code are in force from 1.03.2008, and the words struck stand in the promulgated text."""
+    from murtvi.timeline import _text_before
+
+    first, after = {"chl-1": 1}, {"chl-1": 2}
+    snaps = [("2008-03-01", first), ("2008-03-01", after), ("2008-07-19", {})]
+    assert _text_before(snaps, "2008-03-01") is first  # type: ignore[arg-type]
+    assert _text_before(snaps, "2008-07-19") is after  # type: ignore[arg-type]
+    assert _text_before(snaps, "2008-01-01") is None  # type: ignore[arg-type]

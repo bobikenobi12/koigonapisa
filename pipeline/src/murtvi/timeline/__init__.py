@@ -470,6 +470,15 @@ def run(
     return hist
 
 
+def _text_before(snaps: list[tuple[str, dict[str, Snap]]], first: str) -> dict[str, Snap] | None:
+    """The text the day before ``first``; for a law in force from the act's own first day (ДВ бр.
+    50/2008 on the ГПК, both from 1.03.2008) the text as promulgated."""
+    before = next((snap for day, snap in reversed(snaps) if day < first), None)
+    if before is None and snaps and snaps[0][0] == first:
+        return snaps[0][1]
+    return before
+
+
 def _revive(
     st: ActState,
     op: AmendOp,
@@ -501,7 +510,7 @@ def _revive(
         step.reason = f"no steps of the amending law of ДВ бр. {number}/{year} to undo"
         return step
     first = min(h.in_force for h in law)
-    before = next((snap for day, snap in reversed(snaps) if day < first), None)
+    before = _text_before(snaps, first)
     if before is None:
         step.reason = "no text before the voided law"
         return step
@@ -584,7 +593,7 @@ def _revive_point(
         step.reason = "the voided § renumbered units: its changes cannot be undone"
         return step
     first = min(h.in_force for h, _ in mine)
-    before = next((snap for day, snap in reversed(snaps) if day < first), None)
+    before = _text_before(snaps, first)
     if before is None:
         step.reason = "no text before the voided law"
         return step
