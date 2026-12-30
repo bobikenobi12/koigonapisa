@@ -4843,9 +4843,11 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 continue
             # "в текста преди т. 1 изречение второ се изменя така" (ДВ бр. 29/2019, § 17):
             # a sentence of the lead-in
-            if o.kind in ("replace-words", "delete-words", "insert-words", "append-words") or (
-                o.kind == "replace" and o.sentence
-            ):
+            # "в текста преди буква „а“ в началото се добавя „придобива“" (ДВ бр. 62/2017, § 30,
+            # ЗППЦК чл. 114, ал. 3, т. 1)
+            if o.kind in (
+                "replace-words", "delete-words", "insert-words", "append-words", "prepend-words"
+            ) or (o.kind == "replace" and o.sentence):  # fmt: skip
                 o.note = "; ".join(x for x in (o.note, "lead text") if x)
     # "текстът преди т. 1 се изменя така: „…“" replaces the lead-in alone (ДВ бр. 86/2018)
     # "основният текст се изменя така: „Последният ден от срока по ал. 1 изтича:“" (ДВ бр.
