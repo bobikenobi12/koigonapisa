@@ -3547,6 +3547,22 @@ class ActState:
         elif 1 <= k <= len(starts):
             i = starts[k - 1]
             n.text = _tidy(n.text[:i] + new + " " + n.text[i:])
+        elif (
+            re.search(r"\bнакрая\s+се\s+създава", op.raw)
+            and (
+                kids := [
+                    x for x in self.subtree(n.path) if x is not n and x.status == "live" and x.text
+                ]
+            )
+            and k > len(starts)
+        ):
+            # "В т. 38 накрая се създава изречение пето: „…“" (ДВ бр. 12/2022, § 2, т. 11, ЗАДС
+            # чл. 4): the sentences after the letters are kept at the end of the last letter
+            # (:meth:`_closing_sentences`), and the new one closes them
+            last = kids[-1]
+            last.text = _tidy(last.text + " " + new)
+            step.warnings.append(f"sentence {k} of {n.slug} put after its last {last.slug}")
+            self._touch(last, change, step)
         else:
             raise StepError(f"{n.slug} has {len(starts)} sentences; cannot create sentence {k}")
         if k:

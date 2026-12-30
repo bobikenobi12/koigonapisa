@@ -1496,6 +1496,24 @@ _PUNCT_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
         regex.compile(r"\b(първото|второто|третото|четвъртото|петото)\s+изречение\b"),
         lambda m: "изречение " + m[1][:-2],
     ),
+    # "съюзът „и“ след думата „сигурност“ се заличава, поставя се запетая" (ДВ бр. 53/2014, § 51,
+    # ЗЗКИ, приложение № 1): the conjunction only, not the word it stands after
+    (
+        regex.compile(
+            r"съюзът\s+„(?P<c>и|или)“\s+след\s+(?:думите|думата)\s+„(?P<x>[^„“]+)“\s+се\s+заличава\b"
+            r"(?P<k>\s*(?:,|и)\s+(?:се\s+поставя|поставя\s+се)\s+запетая)?"
+        ),
+        lambda m: f"думите „{m['x']} {m['c']}“ се заменят с „{m['x']}{',' if m['k'] else ''}“",
+    ),
+    # "думата „А“ се заменя с „Б“, а думите „В“ с „Г“" (ДВ бр. 109/2007, § 10, т. 14, ЗЗКИ чл.
+    # 134): the second verb left out
+    (
+        regex.compile(
+            r"(?<=се\s+заменят?\s+с(?:ъс)?\s+„[^„“]+“)(?P<s>,?\s+(?:а|и)\s+(?:думите|думата)\s+„[^„“]+“)"
+            r"(?=\s+с(?:ъс)?\s+„)"
+        ),
+        r"\g<s> се заменят",
+    ),
     # "Досегашният текст става ал. 1 и в нея изречение второ се отменя." (ДВ бр. 18/2003, § 32,
     # ЗННД чл. 69): after a renumbering the repeal of a sentence was dropped in silence, and
     # "последното изречение се отменя" repealed the whole алинея. A sentence is struck out
@@ -3990,9 +4008,15 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             # "Досегашната ал. 2 става ал. 3 и в нея т. 1 се отменя." (ДВ бр. 70/2024, § 1, т.
             # 2, ЗКИ чл. 1): the points of the renumbered unit; the op takes them from the
             # words before it, as "в нея" says
+            # The same after any other command, the clause naming units only: „думите „…“ се
+            # заличават и т. 4 се отменя“ (ДВ бр. 105/2005, § 79, ЗРТ), „…, а буква „б“ се
+            # отменя“ (бр. 20/2014, § 1, ППЗИНЗС), „става ал. 1 и в нея в т. 2 буква „в“ се
+            # отменя“ (бр. 56/2002, § 6, ЗМДТ): the repeal was dropped (curation, wave 2)
             mv = regex.search(
-                r"\s+и\s+в\s+(?:нея|него)\s+(?:(?:т|ал)\.\s*[\dа-я,\s]+?|точки\s+[\dа-я,\s]+?)"
-                r"(?P<verb>\s*се\s+отменя(?:т)?\b)",
+                r"(?:\s+и|,\s+(?:а|и))\s+(?:в\s+(?:нея|него),?\s+)?(?:в\s+)?"
+                r"(?:(?:(?:т|ал|б)\.|точк[аи]|алине[яи]|букв[аи])\s*"
+                r"(?:\d+[а-я]?|„[а-я]+“|\s+и\s+|\s*,\s*|\s*[–-]\s*)+[\s,]*(?:(?:и|в)\s+)?)+"
+                r"(?P<verb>\s*се\s+отменя(?:т)?\b)$",
                 rest[m.start() : m.end()],
             )
             if mv is not None and all(
@@ -4182,6 +4206,16 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             # the same words in the other sentence: words changed in one sentence leave the
             # sentences' numbering as it was
             op(kind, **{**kw, "sentence": also})
+        if (
+            kind == "insert"
+            and prev_kind == "renumber"
+            and len(prev_targets or []) == 1
+            and regex.search(r"\bв\s+(?:нея|него)\b", seg)
+            and all(t and seg_rank(t[0]) > seg_rank(prev_targets[0][-1]) for t in o.targets)
+        ):
+            # "Досегашният чл. 24а става чл. 24ж и в него се създава ал. 8:" (ДВ бр. 54/2012, §
+            # 8, ЗАДС): the new ал. 8 is of the article under its new number
+            o.targets = [_merge(prev_targets[0], t) for t in o.targets]
         prev_targets = list(o.to) if kind == "renumber" else list(o.targets)
         prev_kind = kind
         prev_sentence = o.sentence
