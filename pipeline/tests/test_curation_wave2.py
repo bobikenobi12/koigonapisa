@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 
+from murtvi.legal.paths import path_slug
 from tests.test_curation_wave1 import _run
 from tests.test_heldback_round1 import _live
 
@@ -472,3 +473,60 @@ def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPa
     spec = {"idMat": 7}
     assert build._load_lines(None, spec, "ЗИД", None)[1] == ["нов текст", "грешка"]  # type: ignore[arg-type]
     assert build._load_lines(None, spec, "ЗВЕРБ", "zverb")[1] == ["стар текст", "грешка"]  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("text", "order", "left"),
+    [
+        # ДВ бр. 83/2019, § 60, т. 27, ЗППЦК чл. 139: the new words ended after the name
+        ("По Централния депозитар.", "думите „Централния депозитар“ се заменят с „Централен "
+         "депозитар“ – АД, по водене на регистъра“", "По „Централен депозитар“ – АД, по водене "
+         "на регистъра."),
+        # ДВ бр. 103/2020, § 18, ЗЗО чл. 45, ал. 33
+        ("До 1 март. От 1 март.", "в двете изречения думата „март“ се заменя с „април“",
+         "До 1 април. От 1 април."),
+        # ДВ бр. 79/2015, § 8, ЗЗО чл. 40, ал. 2
+        ("Служители; други.", "след думата „Служители“ се поставя точка и запетая и се добавя "
+         "„пострадали“", "Служители; пострадали; други."),
+        # ДВ бр. 85/2023, § 84, ЗКФН чл. 1, ал. 2, т. 5
+        ("Регламент А, наричан „А“ и Регламент Б и В.", "след думите „наричан „А“ съюзът „и“ се "
+         "заменя със запетая", "Регламент А, наричан „А“, Регламент Б и В."),
+        # ДВ бр. 52/2007, § 7, т. 57, ЗППЦК чл. 155
+        ("Член 151, ал. 1 и 2, чл. 152 се прилагат.", "думите „чл. 151, ал. 1 и 2“ се заменят с "
+         "„чл. 151, ал. 1 и 3“", "Член 151, ал. 1 и 3, чл. 152 се прилагат."),
+        # ДВ бр. 62/2015, § 14, т. 6, ЗКФН чл. 18: a list of titles with a comma missing
+        ("По Закона за целта Закона за пазара, Закона за пазара.", "навсякъде след думите „Закона "
+         "за пазара“ се добавя „Закона за банките“", "По Закона за целта Закона за пазара Закона "
+         "за банките, Закона за пазара Закона за банките."),
+    ],
+)  # fmt: skip
+def test_words_as_the_fourth_wave_found_them(text: str, order: str, left: str) -> None:
+    st, steps = _run([f"Чл. 1. {text}"], [f"§ 1. В чл. 1 {order}."])
+    assert [s.reason for s in steps if not s.ok] == []
+    assert _live(st)["chl-1"] == left
+
+
+def test_everywhere_in_the_paragraph_renumbered() -> None:
+    """ДВ бр. 102/2018, § 29, т. 9, ЗЗО чл. 45: „навсякъде в нея“, not „в нея навсякъде“."""
+    st, steps = _run(
+        ["Чл. 1. (1) Едно.", "(2) По ал. 9 и ал. 9."],
+        ["§ 1. В чл. 1 се правят следните изменения:", "1. Създава се нова ал. 2:", "„(2) Нова.“",
+         "2. Досегашната ал. 2 става ал. 3 и навсякъде в нея думите „ал. 9“ се заменят с „ал. "
+         "8“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps)
+    assert _live(st)["chl-1/al-3"] == "По ал. 8 и ал. 8."
+
+
+def test_a_limit_in_brackets_and_a_lettered_range_in_a_commencement() -> None:
+    """ДВ бр. 101/2009, § 77, ЗЗО; бр. 59/2010, § 77, ЗЛЗ; бр. 14/2023, § 6, ЗП."""
+    from murtvi.export.build import _units_of
+    from murtvi.parse.amending import about_in_brackets
+
+    text = "параграфи 9 (относно чл. 19, ал. 4), 53 и 66 (относно чл. 98, ал. 5), които влизат"
+    want = "§ 9 относно чл. 19, ал. 4, § 53 и § 66 относно чл. 98, ал. 5, които влизат"
+    assert about_in_brackets(text) == want
+    point = "§ 3, т. 5 (относно чл. 24), т. 6, които"
+    assert about_in_brackets(point) == "§ 3, т. 5 относно чл. 24, т. 6, които"
+    got = [path_slug(u) for u in _units_of("чл. 10, ал. 2а – 2г")]
+    assert got == [f"chl-10/al-2{x}" for x in "abvg"]

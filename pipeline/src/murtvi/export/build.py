@@ -1050,6 +1050,15 @@ def _units_of(text: str) -> list[Path]:
         a, b = (ends[0], ends[-1]) if ends else ((), ())
         if len(a) == len(b) == 1 and a[0].t == b[0].t == "art" and a[0].n == b[0].n:
             out += [(Segment(t="art", n=a[0].n, s=k),) for k in range(a[0].s, b[0].s + 1)]
+        elif (
+            # "чл. 10, ал. 2а – 2д" (ДВ бр. 14/2023, § 6, ЗП): only the two ends took the day
+            len(a) == len(b) > 1
+            and a[:-1] == b[:-1]
+            and (a[-1].t, a[-1].n) == (b[-1].t, b[-1].n)
+            and not (a[-1].sup or b[-1].sup)
+        ):
+            z = a[-1]
+            out += [(*a[:-1], Segment(t=z.t, n=z.n, s=k)) for k in range(z.s, b[-1].s + 1)]
         else:
             out += _expand([t])
     return out

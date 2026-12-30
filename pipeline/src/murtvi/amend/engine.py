@@ -2501,7 +2501,11 @@ class ActState:
                     op = replace(op, anchor=got)
                 else:
                     cased = op.new
-                    if cased and got[:1].isupper() and needle[:1].islower() and cased[:1].islower():
+                    if cased and got.startswith("Член ") and cased.startswith("чл. "):
+                        cased = f"Член {cased[4:]}"
+                    elif (
+                        cased and got[:1].isupper() and needle[:1].islower() and cased[:1].islower()
+                    ):
                         # the words open a sentence there: so do the new ones
                         cased = cased[:1].upper() + cased[1:]
                     op = replace(op, old=got, new=cased)
@@ -2532,7 +2536,10 @@ class ActState:
             if keep and len(keep) < len(hits):
                 step.warnings.append(f"„{needle}“ inside words edited by the same instruction kept")
                 hits = keep
-        if op.kind == "insert-words" and len(hits) > 1:
+        # "В чл. 18 навсякъде след думите „Закона за пазарите на финансови инструменти“ се добавя"
+        # (ДВ бр. 62/2015, § 14, ЗКФН): the anchor is a title, after another with no comma
+        a_title = re.match(r"(?:Закона|Кодекса|Наредба\w*|Правилника)\s", needle) is not None
+        if op.kind == "insert-words" and len(hits) > 1 and not a_title:
             # "В чл. 76, ал. 1 след думите „финансов одит“ се добавя „или ангажимент …“" in
             # "… независим финансов одит … по реда на Закона за независимия финансов одит"
             # (ДВ бр. 72/2024, § 27, ЗСч): words inside the title of a cited act are not the
@@ -5139,6 +5146,12 @@ def _case_otherwise(scope: list[Node], needle: str, op: AmendOp) -> str | None:
     if len(needle.split()) < 2 or not re.search(r"\w{3}", needle):
         # one word may be a name of its own in capitals: „Комисията“ is not „комисията“
         return None
+    if needle.startswith("чл. ") and not op.heading:
+        # "думите „чл. 151, ал. 1 и 2“ се заменят" in "Член 151, ал. 1 и 2, чл. 152 …" (ДВ бр.
+        # 52/2007, § 7, т. 57, ЗППЦК чл. 155): „чл.“ is written in full where it opens a text
+        opens = f"Член {needle[4:]}"
+        if sum(n.text.startswith(opens) for n in scope) == 1:
+            return opens
     low = needle.lower()
     found: list[str] = []
     for n in scope:

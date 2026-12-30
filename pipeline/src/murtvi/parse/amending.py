@@ -577,6 +577,25 @@ def _unquote(q: str) -> str:
     return inner
 
 
+#: "… се заменят с „Централен депозитар“ – АД, по поддържане и водене на …“" (ДВ бр. 83/2019,
+#: § 60, ЗППЦК): new words that open with a company's name have one opening mark for two
+#: closing ones, and ended after the name
+_COMPANY_OPENS_RE = regex.compile(
+    r"(?P<h>\bсе\s+(?:заменя(?:т)?\s+(?:с|със)|добавя(?:т)?|създава(?:т)?\s+(?:ново\s+)?изречени"
+    r"\w+(?:\s+\w+)?\s*:)\s+)(?=„[^„“]+“\s*[–-]\s*Е?(?:АД|ООД)\b[^„“]*“)"
+)
+#: "досегашната ал. 23 става ал. 28 и навсякъде в нея думите …" (ДВ бр. 102/2018, § 29, ЗЗО
+#: чл. 45): as "в нея навсякъде"
+_EVERYWHERE_IN_IT_RE = regex.compile(
+    r"\bнавсякъде\s+(в\s+(?:нея|него))(?=\s+(?:думите|думата|числото|числата)\s)"
+)
+#: "а в двете изречения думата „март“ се заменя с „април“" (ДВ бр. 103/2020, § 18, ЗЗО чл. 45,
+#: ал. 33): the change stayed in the sentence named before
+_IN_BOTH_SENTENCES_RE = regex.compile(
+    r"\bв\s+(?:двете|трите)\s+изречения(?=\s+(?:думите|думата|числото|числата)\s)"
+)
+
+
 _NEXT_CLAUSE_RE = regex.compile(
     r"\s*(?:,\s*)?(?:и|а)\s+"
     # "…“, а в т. 3 думата „получила“ се заменя …" (ДВ бр. 64/2006, § 24): a unit first
@@ -606,6 +625,9 @@ _NEXT_CLAUSE_RE = regex.compile(
     # "след думите „Главна дирекция „Борба с организираната престъпност“ запетаята се заменя
     # със съюза „и“" (ДВ бр. 105/2011, § 9, ЗКИ чл. 62)
     r"|\s+запетаята\s+се\s+заменя\b"
+    # "след думите „наричан по-нататък „Регламент (ЕС) 2019/2033“ съюзът „и“ се заменя със
+    # запетая" (ДВ бр. 85/2023, § 84, ЗКФН чл. 1, ал. 2, т. 5)
+    r"|\s+съюзът\s+„и“\s+се\s+(?:заменя|заличава)\b"
 )
 #: "… се добавя „или на Агенция „Митници“." (ДВ бр. 93/2011, § 4): the end of the text
 _END_CLOSE_RE = regex.compile(r"[.;]?\s*$")
@@ -1690,6 +1712,15 @@ _WORDS_COMMA_WORDS_DEL_RE = regex.compile(
 
 #: Commas and dashes named beside the quoted words (curation, wave 1), each as plain words:
 _CURATION_REWRITES: list[tuple[regex.Pattern[str], str]] = [
+    # "след думите „Министерството на вътрешните работи“ се поставя точка и запетая и се добавя
+    # „пострадалите при …“" (ДВ бр. 79/2015, § 8, ЗЗО чл. 40, ал. 2): the mark was left out
+    (
+        regex.compile(
+            r"след\s+(?:думите|думата)\s+„(?P<x>[^„“]+)“\s+се\s+поставя\s+точка\s+и\s+запетая\s+и\s+"
+            r"се\s+добавят?\s+(?:думите\s+)?„(?P<y>(?:[^„“]|„[^„“]*“)+)“"
+        ),
+        r"думите „\g<x>“ се заменят с „\g<x>; \g<y>“",
+    ),
     # "след думата „отчуждават“ съюзът „и“ се заличава, поставя се запетая и накрая се добавя"
     # (ДВ бр. 96/1999, § 5, т. 2, ЗОбС чл. 7, ал. 2): the comma was left out
     (
@@ -2112,6 +2143,25 @@ _OF_AN_ORDER_RE = regex.compile(
     r"(?:(?!\b[Зз]аконът\b|\b[Пп]остановлението\b)[^§])*(?:,\s*ко(?:я|е|и)то\s*|^)$",
     regex.I,
 )
+
+
+_ABOUT_IN_BRACKETS_RE = regex.compile(r"\s*\((?:само\s+)?относно\s+((?:чл\.|член)[^()]*)\)")
+
+
+def about_in_brackets(text: str) -> str:
+    """ "параграфи 9 (относно чл. 19, ал. 4), 53, 60 и 66 (относно чл. 98, ал. 5 и 6)" (ДВ бр.
+    59/2010, § 77, ЗЛЗ; бр. 101/2009, § 77, ЗЗО): as "§ 9 относно чл. 19, ал. 4, § 53, …". The
+    limit was dropped and the whole § waited for the later day."""
+    while (m := _ABOUT_IN_BRACKETS_RE.search(text)) is not None:
+        head, tail = text[: m.start()], text[m.end() :]
+        # a number of the list of §§, not of a point's
+        kws = regex.findall(r"(?:§+|[Пп]араграф\w*|т\.|точк\w+|ал\.|чл\.|буква)(?=\s)", head)
+        num = regex.search(r"(?:§+\s*|[Пп]араграф\w*\s+)?(\d+[а-я]?)$", head)
+        if num is not None and kws and (kws[-1][0] == "§" or kws[-1][1:4] == "ара"):
+            head = f"{head[: num.start()]}§ {num[1]}"
+            tail = regex.sub(r"^(\s*,|\s+и)\s+(?=\d)", r"\1 § ", tail)
+        text = f"{head} относно {m[1]}{tail}"
+    return text
 
 
 def about_spans(clause: str) -> list[tuple[int, int]]:
@@ -2794,6 +2844,11 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         lambda m: m[0] if regex.search(r"\p{L}{4,}$", m[1]) else f"{m[1]} думите ",
         text,
     )
+    if "в сила" in text:
+        text = about_in_brackets(text)
+    text = _COMPANY_OPENS_RE.sub(r"\g<h>„", text)
+    text = _EVERYWHERE_IN_IT_RE.sub(r"\1 навсякъде", text)
+    text = _IN_BOTH_SENTENCES_RE.sub("навсякъде", text)
     # "В§ 12 от преходните …" (ДВ бр. 80/2009, § 61, ЗЛОД), "навсякъдедумите „…“" (бр. 24/2018,
     # § 17, ЗППЦК): the space ДВ left out
     text = regex.sub(r"\b([Вв]ъ?в?)(?=§)", r"\1 ", text)
@@ -4588,9 +4643,14 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # points in parentheses are of the § before them, and the list of §§ goes on
         if regex.match(r"\W*(?:\d+\.\s*)?(?:параграфи|§)\s*\d", clause, regex.I):
             clause = regex.sub(
-                r"(?<![\w„])(\d+[а-я]?)\s*\((?:(относно)\s+)?((?:т|чл|ал)\.[^()]*)\)"
-                r"(\s*,|\s+и)\s+(?=\d)",
-                lambda x: f"§ {x[1]}{' относно ' if x[2] else ', '}{x[3]}{x[4]} § ",
+                r"(?<![\w„])(\d+[а-я]?)\s*\(((?:т|чл|ал)\.[^()]*)\)(\s*,|\s+и)\s+(?=\d)",
+                lambda x: f"§ {x[1]}, {x[2]}{x[3]} § ",
+                clause,
+            )
+            # "параграфи 31 и 43 (т. 1), които …" (the same §, т. 5): the last of the list
+            clause = regex.sub(
+                r"(?<![\w„])(\d+[а-я]?)\s*\((т\.[^()]*)\)(?=\s*(?:,\s*ко(?:й|я|е|и)то\b|$))",
+                r"§ \1, \2",
                 clause,
             )
         tg = _citations(clause)
@@ -4668,6 +4728,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             and prev_op.anchor
             and next_op.kind == "replace-words"
             and next_op.old
+            # its own place named ("след думите „Б“ съюзът „и“ се заменя …") goes before
+            and not next_op.near
         ):
             next_op.near = prev_op.anchor
     # "Досегашният текст става ал. 1 и в нея се създават т. 4 и 5:" (ДВ бр. 63/2017, § 2,
