@@ -48,7 +48,11 @@ export function Subscription({ onChange }: { onChange: () => Promise<void> }) {
     setState("pending");
     const { url } = await billingOp(words.op);
     if (url) window.location.assign(url);
-    else setState("failed");
+    else {
+      setState("failed");
+      // perhaps there is no longer anything to manage
+      void onChange();
+    }
   };
   return (
     <div className="grid grid-cols-1 gap-3" data-testid="billing">

@@ -89,7 +89,7 @@ async function word(page: Page): Promise<string> {
 const status = (page: Page, token: string) => async () => (await page.request.get(`${BASE_URL}/api/v1/me`, bearer(token))).status();
 
 /** The account's file on the runner. */
-interface Stored { access?: { on: boolean; plan: string; until?: string }; billing?: { customer?: string; ends?: string } }
+interface Stored { billing?: { customer?: string; on?: boolean; until?: string; ends?: string } }
 const fileOf = (id: string) => path.join(import.meta.dirname, `../.out/accounts/accounts/${id}.json`);
 const stored = (id: string) => JSON.parse(readFileSync(fileOf(id), "utf8")) as Stored;
 
@@ -122,7 +122,7 @@ test("billing/webhook: paid, stopped, ended; only Stripe's events say so", async
   await page.route((url) => back(url) && url.searchParams.has("obnovi"), (r) => r.fulfill({ contentType: "text/html", body: "<title>lost</title>" }));
   await pay(page);
   await page.waitForURL(back, LONG);
-  await expect.poll(() => record().access, LONG).toMatchObject({ on: true, plan: "pro" });
+  await expect.poll(() => record().billing?.on, LONG).toBe(true);
   customer = await customerOf(id, since);
   await page.unrouteAll();
 
@@ -158,17 +158,17 @@ test("billing/renewal: renewed after a month, refused after two, paid after all,
   };
   try {
     // as lib/billing.ts makes them, but living by the clock
-    const metadata = { purpose: PURPOSE, account: id };
+    const metadata = { purpose: PURPOSE, site: new URL(BASE_URL).host, account: id };
     const cus = (await api().customers.create({ metadata, test_clock: clock.id })).id;
     writeFileSync(fileOf(id), JSON.stringify({ ...stored(id), billing: { customer: cus } }));
     const good = await api().paymentMethods.attach("pm_card_visa", { customer: cus });
     const sub = await api().subscriptions.create({ customer: cus, items: [{ price }], default_payment_method: good.id, metadata });
-    await expect.poll(() => stored(id).access, LONG).toMatchObject({ on: true, plan: "pro" });
+    await expect.poll(() => stored(id).billing?.on, LONG).toBe(true);
     const token = await word(page);
-    const first = stored(id).access!.until!;
+    const first = stored(id).billing!.until!;
 
     await forward(32);
-    await expect.poll(() => stored(id).access!.until! > first, LONG).toBe(true);
+    await expect.poll(() => stored(id).billing!.until! > first, LONG).toBe(true);
     expect(await status(page, token)()).toBe(200);
 
     const broken = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer: cus });
@@ -198,6 +198,7 @@ test("billing/portal: stopped with the button on Stripe's own page; the site hea
   await expect(billing(page)).toHaveText(bg.billing.manage, LONG);
   await billing(page).click();
   await page.waitForURL(/^https:\/\/billing\.stripe\.com\//, LONG);
+  await page.getByRole("link", { name: /koigonapisa\.bg/ }).click(LONG);
   const stop = /^(Анулиране|Анулирайте|Отказ|Откажете|Прекратяване|Прекратете)/;
   await page.getByRole("link", { name: stop }).or(page.getByRole("button", { name: stop })).first().click(LONG);
   await page.waitForURL(/\/cancel/, LONG);
@@ -234,13 +235,22 @@ test("billing/refused: a renewal the bank refuses ends access without the person
   await api().invoices.pay(invoice.id!).then(() => { throw new Error("the refused card was charged"); }, (e: { type?: string }) => expect(e.type).toBe("StripeCardError"));
   expect((await subscription(customer))[0]!.status).toBe("past_due");
   await expect.poll(status(page, token), LONG).toBe(403);
+
+  // deleted with a debt: nothing is left that Stripe could charge
+  await go(page, "/dostup");
+  const gone = await page.request.post(`${BASE_URL}/api/account`, { headers: { Origin: new URL(BASE_URL).origin }, data: { op: "delete", confirm: true } });
+  expect(gone.status()).toBe(200);
+  expect((await subscription(customer)).map((s) => s.status)).toEqual(["canceled"]);
+  expect((await api().invoices.list({ customer, status: "open" })).data).toEqual([]);
 });
 
 test("billing/words: /usloviya and /poveritelnost speak of the subscription", async ({ page }) => {
   await go(page, "/usloviya");
   await expect(page.locator("main")).toContainText(bg.billing.termsRenew);
+  await expect(page.locator("main")).toContainText(bg.billing.termsLost.replace(/<\/?mail>/g, ""));
   await go(page, "/poveritelnost");
   await expect(page.locator("main")).toContainText(bg.billing.privacyCard);
+  await expect(page.locator("main")).toContainText(bg.billing.privacyLeft);
 });
 
 test("billing/return: a new person subscribes, comes back with access, links Word and opens Stripe's page to manage it", async ({ page }) => {

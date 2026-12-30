@@ -27,5 +27,13 @@ export const limitsOf = (plan: string, own: Partial<PlanLimits> = {}): PlanLimit
 /** A renewal whose news is late does not lock anybody out: Stripe repeats a webhook for three days. */
 export const LATE = 3 * 24 * 60 * 60_000;
 
-/** Whether a record of access holds now. A subscription's ends by itself some days after what was paid for. */
-export const accessOn = (r: { on: boolean; until?: string } | undefined, now = Date.now()): boolean => r?.on === true && !(r.until && now > Date.parse(r.until) + LATE);
+/**
+ * Where an account's access comes from now (docs/ACCESS.md). `given`: an invite code or a maintainer. `paid`: a
+ * subscription, while it is paid (lib/billing.ts). They are kept apart, so the end of one never touches the other;
+ * only a maintainer's block stops both.
+ */
+export function accessBy(a: { access?: { on: boolean; blocked?: true }; billing?: { on?: boolean; until?: string } } | undefined, now = Date.now()): "given" | "paid" | undefined {
+  if (!a || a.access?.blocked) return undefined;
+  if (a.access?.on) return "given";
+  return a.billing?.on && a.billing.until && now <= Date.parse(a.billing.until) + LATE ? "paid" : undefined;
+}

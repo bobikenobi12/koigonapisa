@@ -50,6 +50,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
             <Rows tight>
               {lines.map((k) => <li key={k}>{t.rich(k, links)}</li>)}
               {id === "profil" && billing ? <li>{tb("privacyCard")}</li> : null}
+              {id === "dokoga" && billing ? <li>{tb("privacyLeft")}</li> : null}
             </Rows>
           </Section>
         ))}

@@ -26,12 +26,13 @@ node scripts/invite.mjs mint --label "Кантора Х" --count 3   # prints ea
 node scripts/invite.mjs list                                 # who used which
 node scripts/invite.mjs revoke <id>                          # a code nobody used yet
 node scripts/access.mjs grant U-0123456789 [--plan invite] [--per-minute 600] [--per-day 20000]
-node scripts/access.mjs revoke U-0123456789
+node scripts/access.mjs revoke U-0123456789 [--given]        # --given: whoever pays goes on
+node scripts/access.mjs unblock U-0123456789                 # a subscription gives access again
 node scripts/access.mjs list                                 # with today's requests and linked applications
 ```
 
-A person signs in, opens `/dostup` and enters the code. A code is for one account. It cannot bring back
-access that was taken away: use `grant` or a new code. The label is for the maintainer; no e-mail addresses.
+A person signs in, opens `/dostup` and enters the code. A code is for one account and gives access
+once, whatever came after: once access was taken away, use `grant` or a new code. The label is for the maintainer; no e-mail addresses.
 
 Access that is taken away stops within five minutes on every server (an account is read again after one
 minute, a key after five). The exception: while GitHub does not answer, an account read in the last hour
@@ -126,9 +127,9 @@ it found on the device.
 
 ## A subscription
 
-It writes the same record ([`BILLING.md`](BILLING.md)): `on: true`, `plan: "pro"`, `source` the subscription's
-id, `until` the end of what is paid; when it ends, `on: false` and `revoked_at`. `access.mjs revoke` takes the
-access and leaves the subscription: stop that in Stripe as well.
+It is kept apart from the record above ([`BILLING.md`](BILLING.md)), on the account's `billing`: while it is paid,
+`entitlement` answers `pro`. `access.mjs revoke` holds against it too, and leaves the subscription to be ended in
+Stripe; `revoke --given` takes only what a code or `grant` gave.
 
 ## What this does and does not stop
 

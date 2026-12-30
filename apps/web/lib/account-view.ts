@@ -3,7 +3,7 @@
 
 import type { Account, AccountSession } from "./accounts";
 import type { Client } from "./devices";
-import { accessOn } from "./plans";
+import { accessBy } from "./plans";
 
 /**
  * The profile dialog in the top bar (components/account/account-menu.tsx) and the JSON it reads
@@ -49,7 +49,7 @@ export function accountView(session: AccountSession | undefined, account: Accoun
     ...(account?.name ? { name: account.name } : {}),
     passkeys: (account?.passkeys ?? []).map((p) => ({ id: p.id, created: p.created })),
     forum: opts.forum && Boolean(session.a),
-    ...(accessOn(account?.access) ? { access: true as const } : {}),
+    ...(accessBy(account) ? { access: true as const } : {}),
     ...(opts.billing ? { billing: true as const } : {}),
     ...(opts.devices?.length ? { devices: opts.devices } : {}),
   };

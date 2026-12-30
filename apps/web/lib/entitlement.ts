@@ -4,14 +4,13 @@
 import "server-only";
 import { accountKey, isAccountId } from "./account-id";
 import type { Account } from "./accounts";
-import { accessOn, DEFAULT_PLAN, limitsOf, type PlanLimits } from "./plans";
+import { accessBy, DEFAULT_PLAN, limitsOf, PRO_PLAN, type PlanLimits } from "./plans";
 import { store, type Store } from "./store";
 
 /**
  * Who may use the paid features (docs/ACCESS.md): the Word add-in, the browser extension, the Google
- * Docs add-on, API keys, /mcp and watchlists. One record on the account says so, and `entitlement()` is
- * the one place that reads it. Invite codes (invites.ts), scripts/access.mjs and a subscription
- * (billing.ts) write it.
+ * Docs add-on, API keys, /mcp and watchlists. This record on the account says so (invites.ts and scripts/access.mjs
+ * write it), or a paid subscription (billing.ts); `entitlement()` is the one place that reads them.
  */
 export interface AccessRecord {
   on: boolean;
@@ -19,11 +18,11 @@ export interface AccessRecord {
   /** Instead of the plan's own. */
   limits?: Partial<PlanLimits>;
   granted_at: string;
-  /** The invite code's id, the subscription's, or `script`. */
+  /** The invite code's id, or `script`. */
   source: string;
   revoked_at?: string;
-  /** The end of what a subscription has paid for (plans.ts `accessOn`). */
-  until?: string;
+  /** Taken away by a maintainer: a subscription gives none either. A new grant or a new code replaces this record. */
+  blocked?: true;
 }
 
 export interface Entitlement {
@@ -34,10 +33,12 @@ export interface Entitlement {
   source?: string;
 }
 
-export function entitlementOf(a: Pick<Account, "access"> | undefined): Entitlement {
+export function entitlementOf(a: Pick<Account, "access" | "billing"> | undefined): Entitlement {
+  const by = accessBy(a);
+  if (by === "paid") return { access: true, plan: PRO_PLAN, limits: limitsOf(PRO_PLAN), source: a!.billing!.subscription };
   const r = a?.access;
   const plan = r?.plan ?? DEFAULT_PLAN;
-  return { access: accessOn(r), plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
+  return { access: by === "given", plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
 }
 
 /** An account is read again after this long: what was revoked elsewhere stops within a minute. */

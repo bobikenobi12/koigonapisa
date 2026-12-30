@@ -69,6 +69,7 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
               <li>{tb("termsRenew")}</li>
               <li>{tb("termsCancel")}</li>
               <li>{tb("termsDelete")}</li>
+              <li>{tb.rich("termsLost", { mail: to("mailto:inquiry@koigonapisa.bg") })}</li>
             </Rows>
           </Section>
         ) : null}

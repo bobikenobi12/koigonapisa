@@ -5,9 +5,8 @@ import { createTranslator } from "next-intl";
 import { z } from "zod";
 import { bgDate } from "@/lib/account-view";
 import { presentAccount, relyingParty } from "@/lib/accounts";
-import { billingOpen, hasBilling, portalUrl, price, subscribeUrl, syncBilling } from "@/lib/billing";
+import { hasBilling, manageUrl, maySubscribe, price, subscribeUrl, syncBilling } from "@/lib/billing";
 import type { BillingWords } from "@/lib/billing-client";
-import { entitlementOf } from "@/lib/entitlement";
 import { clientIp } from "@/lib/lawyer-flow";
 import { createRateLimiter } from "@/lib/review";
 import { readCapped } from "@/lib/safe-fetch";
@@ -61,9 +60,8 @@ export async function POST(req: Request): Promise<Response> {
       if (a.billing) await syncBilling(a.id);
       return answer({ ok: true });
     }
-    if (op === "manage") return a.billing ? answer({ ok: true, url: await portalUrl(a.billing.customer) }) : answer({ ok: false }, 404);
-    if (!billingOpen() || entitlementOf(a).access) return answer({ ok: false }, 404);
-    return answer({ ok: true, url: await subscribeUrl(a) });
+    const url = op === "manage" ? await manageUrl(a) : maySubscribe(a) ? await subscribeUrl(a) : undefined;
+    return url ? answer({ ok: true, url }) : answer({ ok: false }, 404);
   } catch (e) {
     return failed(e);
   }
