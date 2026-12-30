@@ -2358,6 +2358,10 @@ class ActState:
             # 44, ЗНС) beside "министъра на икономиката и енергетиката": another office
             hits = [(n, i) for n, i in hits
                     if not _MORE_OF_OFFICE_RE.match(n.text[i + len(needle) :])]  # fmt: skip
+        if op.everywhere and needle == "Комисията":
+            # "Навсякъде в закона думата „комисията“ се заменя" (ДВ бр. 8/2003, § 8, ЗППЦК) beside
+            # "Комисията по ценните книжа и фондовите борси" of its § 4: another body's name
+            hits = [(n, i) for n, i in hits if not _BODY_OF_ITS_OWN_RE.match(n.text[i:])]
         # "думите „възложителите …“ се заменят с „органите по приложение № 3“ и думите
         # „приложение № 3“ се заменят с „приложението“" (ДВ бр. 35/2021, § 33): the second
         # edit does not touch the words the first one put in
@@ -4698,6 +4702,7 @@ def _preposition_repeated(scope: list[Node], needle: str, op: AmendOp) -> str | 
 
 
 #: The name of a ministry or its minister, and the words that would make it another one's
+_BODY_OF_ITS_OWN_RE = re.compile(r"Комисията\s+(?:по\s+ценните\s+книжа|за\s+защита\s+на)\s")
 _OFFICE_RE = re.compile(r"[Мм]инист(?:ър|ъра|ърът|ерство|ерството)\s+на\s+[^,„“]*$")
 _MORE_OF_OFFICE_RE = re.compile(
     r"(?:,\s*(?:на\s+)?|\s+и\s+(?:на\s+)?)(?:икономиката|енергетиката|енергийните\s+ресурси|"

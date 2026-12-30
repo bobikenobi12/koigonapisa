@@ -464,7 +464,7 @@ def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPa
 
     from murtvi.export import build
 
-    rows = [{"was": "стар", "read": "нов", "amended": True}, {"was": "грешк", "read": "грешка"}]
+    rows = [{"was": "стар", "read": "нов", "for_amended": True}, {"was": "грешк", "read": "грешка"}]
     monkeypatch.setattr(build, "_material_reads", lambda: {7: rows})
     monkeypatch.setattr(build, "_text_readings", lambda form="overrides": {})
     mat = SimpleNamespace(lines=["стар текст", "грешк"])

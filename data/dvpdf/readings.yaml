@@ -227,3 +227,8 @@
 - "was": "§ 29. Създава се чл. 42а.\nЧл. 42а. (1)"
   "read": "§ 29. Създава се чл. 42а:\n„Чл. 42а. (1)"
   "reason": "ДВ prints a full stop for the colon and no opening quote; the closing one stands (ЗЛОД)."
+"zkfn-2003-8.txt":
+- "was": "14. След чл. 111 се създава глава четиринадесета: “ Г л а в а ч е т и р и н а д е с е т а"
+  "read": "14. След чл. 111 се създава глава четиринадесета:\n„Глава четиринадесета"
+  "reason": "§ 11: чл. 112 – 114 are quoted, a new chapter of the ЗДДПО; without the opening mark\
+    \ they stood as articles of the ЗКФН."

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: CC0-1.0
+act: zzdet
+read: "2026-12-30"
+export: run-52756887371
+issues:
+  101/2019: {kind: commencement, why: "Премества влизането в сила на Закона за социалните услуги (бр. 24/2019) от 1.01.2020 на 1.07.2020. Измененията на ЗЗДет с § 4 на бр. 24/2019 са при нас от 1.07.2020."}
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-5b, chl-21, chl-29, chl-34, chl-27, chl-36g, chl-32, chl-14, pzr/par-4, chl-11, dr/par-1, chl-22a, chl-28b, chl-22g, chl-22b, chl-6a, chl-25, chl-22d, chl-28a, chl-22v, chl-17a, chl-43a, chl-4]
+    wrong: [chl-27, chl-4, chl-21]
+    unsettled: [chl-5b, dr/par-1]
