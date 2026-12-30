@@ -2114,6 +2114,15 @@ _KS_AMENDING_RE = re.compile(
 )
 
 
+#: „… чл. 84а, ал. 1, т. 1 … от Закона за държавния служител (…) в редакция след промените,
+#: осъществени с § 14, т. 1, 2 … от Закона за държавния бюджет … (обн., ДВ, бр. 103 от
+#: 13.12.2018 г., …)“ (КС Решение № 3/2019, ДВ бр. 23/2019): the wording that law gave the
+#: units, not the units
+_KS_WORDING_RE = re.compile(
+    r"\bв\s+редакция(?:та)?(?:\s+(?:им|му|ѝ))?\s+след\s+промените,?\s+осъществени\s+с\s+§[^()]*"
+    r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?:\d{1,2}\.\d{1,2}\.)?(?P<y>\d{4})\s*г\."
+)
+
 #: „точки 2 и 3 от § 6 от заключителните разпоредби на Закона за държавния бюджет за 2014 г.
 #: (ДВ, бр. 109 от 2013 г.), с които са създадени чл. 35а …“ (КС Решение № 13/2014, ДВ бр.
 #: 65/2014, ЗЕВИ): points of a § of another act, which only created units
@@ -2198,6 +2207,13 @@ def _ks_amending(
         if mw is None or (int(mw["n"]), int(mw["y"])) not in seen:
             return op
         return replace(op, kind="revive", anchor=f"{int(mw['n'])}/{int(mw['y'])}")
+    if op.kind == "unparsed" and op.note == "voids a wording" and op.targets:
+        # only the wording a law gave the named units: they take back their words of the day
+        # before it, and a unit it created is voided (:func:`murtvi.timeline._revive`)
+        mr = _KS_WORDING_RE.search(ks_sentence(lines, op.unit))
+        if mr is None or (int(mr["n"]), int(mr["y"])) not in seen:
+            return op
+        return replace(op, kind="revive", anchor=f"{int(mr['n'])}/{int(mr['y'])}")
     if op.kind != "unparsed" or op.note != "voids an amending provision":
         return op
     # in the ruling's sentence the op comes from, the § the op names („… чл. 33, ал. 2 и § 52

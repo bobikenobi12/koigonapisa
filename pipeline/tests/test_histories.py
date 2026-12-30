@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from murtvi.export.build import act_forms, consolidate_sources
+from murtvi.export.spent import amends_only
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.refs.registry import Registry
 from tests.test_sample_round5 import ZID_HEAD, ZID_TAIL, _consolidate, _src
@@ -92,3 +93,47 @@ def test_a_voided_wording_gives_back_the_points_it_dropped() -> None:
     assert v["chl-1/al-1"][-1].node.text == "Съветът:"
     assert v["chl-1/al-1/t-2"][-1].status == "live"
     assert v["chl-1/al-1/t-2"][-1].node.text == "назначава."
+
+
+def test_a_ruling_on_the_wording_an_amendment_gave_restores_the_words_before_it() -> None:
+    """„Обявява за противоконституционни разпоредбите на чл. 7, ал. 2, т. 8, чл. 84а, ал. 1, т.
+    1 и чл. 103, ал. 1, т. 4 от Закона за държавния служител (…) в редакция след промените,
+    осъществени с § 14, т. 1, 2 и т. 3, буква „а“ от Закона за държавния бюджет … (обн., ДВ,
+    бр. 103 от 13.12.2018 г., …)“ (КС Решение № 3/2019, ДВ бр. 23/2019): т. 8, which that law
+    created, is voided; the other two take back their words; its other changes stay."""
+    title = "Закон за примерните препратки"
+    zid = "Закон за изменение на Закона за примерните препратки"
+    base = ["ЗАКОН", "за примерните препратки", "Чл. 1. Директорите решават.",
+            "Чл. 2. Друго правило.", "Заключителни разпоредби",
+            "§ 1. Законът влиза в сила от деня на обнародването му."]  # fmt: skip
+    law = ["ЗАКОН", "за изменение на Закона за примерните препратки",
+           "§ 1. В чл. 1 думата „Директорите“ се заменя с „Министрите“.",
+           "§ 2. В чл. 2 думата „Друго“ се заменя с „Ново“.",
+           "§ 3. Създава се чл. 3:", "„Чл. 3. Създаден.“",
+           "Законът е приет от 44-то Народно събрание."]  # fmt: skip
+    ruling = ["Р Е Ш Е Н И Е № 3", "Конституционният съд РЕШИ:",
+              "Обявява за противоконституционни разпоредбите на чл. 1 и чл. 3 от Закона за"
+              " примерните препратки (обн., ДВ, бр. 12 от 8.02.2009 г.) в редакция след"
+              " промените, осъществени с § 1 и 3 от Закона за държавния бюджет (обн., ДВ,"
+              " бр. 103 от 13.12.2018 г., в сила от 1.01.2019 г.).",
+              "Председател: Борис Велчев"]  # fmt: skip
+    c = consolidate_sources(
+        slug="zpp", short="ЗПП", title=title, kind="zakon",
+        base=(_src("zpp", 12, "2009-02-08", title), base),
+        amendments=[(_src("zid103", 103, "2018-12-13", zid), law),
+                    (replace(_src("ks23", 23, "2019-03-19", "Решение № 3 от 2019 г."),
+                             ks=True), ruling)],
+    )  # fmt: skip
+    assert c.failed == []
+    v = c.history.versions
+    assert (v["chl-1"][-1].status, v["chl-1"][-1].node.text) == ("live", "Директорите решават.")
+    assert (v["chl-2"][-1].status, v["chl-2"][-1].node.text) == ("live", "Ново правило.")
+    assert v["chl-3"][-1].status == "voided"
+
+
+def test_a_decree_named_by_its_number_is_another_act() -> None:
+    """ЗДСл ПЗР § 15: spent once in force."""
+    assert amends_only(
+        "В Указ № 2472 за административноправното обслужване на населението (обн., ДВ, бр. 61 от"
+        " 1985 г.; изм., бр. 36 от 1986 г.) се правят следните изменения и допълнения:"
+    )
