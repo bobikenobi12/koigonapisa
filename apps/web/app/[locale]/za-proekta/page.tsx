@@ -20,7 +20,7 @@ import { num } from "@/lib/ui/num";
 /** Public addresses; Cloudflare Email Routing forwards them to the maintainer (docs/ACCOUNTS.md „Mail“). */
 const CONTACTS = [
   ["contactGeneral", "inquiry@koigonapisa.bg"],
-  ["contactPrivacy", "privacy@koigonapisa.bg"],
+  ["contactPrivacy", "inquiry@koigonapisa.bg"],
   ["contactSecurity", "security@koigonapisa.bg"],
 ] as const;
 /** Screenshots of the live site, taken by .github/workflows/screenshots.yml (#72). */

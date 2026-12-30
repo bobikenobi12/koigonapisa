@@ -111,9 +111,8 @@ Set up on 25.12.2026, when the site moved to koigonapisa.bg.
 
 - **Receiving.** Cloudflare Email Routing forwards `inquiry@`, `privacy@`, `security@`, `abuse@`,
   `postmaster@` and `noreply@koigonapisa.bg` to the maintainer's inbox. Nothing is stored at
-  Cloudflare. The site and the repository name three of them: `inquiry@` (general, /za-proekta,
-  README, llms.txt, the OpenAPI contact, the outreach templates), `privacy@` (personal data, the
-  privacy text on /za-yuristi) and `security@` (SECURITY.md and `/.well-known/security.txt`,
+  Cloudflare. The site and the repository name two of them: `inquiry@` (general and personal data: /za-proekta,
+  /poveritelnost, /za-yuristi, README, llms.txt, the OpenAPI contact, the outreach templates) and `security@` (SECURITY.md and `/.well-known/security.txt`,
   served by `app/.well-known/security.txt/route.ts`, Expires a year after each deploy).
 - **Sending.** Amazon SES in eu-central-1 (Frankfurt), production access granted, domain identity
   `koigonapisa.bg` with Easy DKIM, custom MAIL FROM `mail.koigonapisa.bg`, SPF and DMARC

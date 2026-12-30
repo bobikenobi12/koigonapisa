@@ -33,7 +33,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
   const to = (href: string) => function To(words: ReactNode) {
     return <TextLink href={href}>{words}</TextLink>;
   };
-  const links = { mail: to("mailto:privacy@koigonapisa.bg"), more: to("/za-yuristi#danni"), kzld: to("https://cpdp.bg") };
+  const links = { mail: to("mailto:inquiry@koigonapisa.bg"), more: to("/za-yuristi#danni"), kzld: to("https://cpdp.bg") };
   return (
     <Wrap className="pb-16">
       <PageHead title={t("title")} deck={t("deck", { date: formatDate(TERMS_FROM, "bg") })} />

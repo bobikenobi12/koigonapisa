@@ -350,4 +350,4 @@ public data has no personal data. The cookie holds only the sealed pseudonym. We
 lawyer only if they give an address: that we got the request, and what we decided; the list of the
 day's answers only when asked. The address is not in the site's store. For 60 days we keep the
 request's number, pseudonym, register, КЕП hash and decision. Deletion: from the profile; the answers stay under the pseudonym. Controller: Borislav Borisov
-personally (privacy@koigonapisa.bg); basis: consent (GDPR Art. 6(1)(a)).
+personally (inquiry@koigonapisa.bg); basis: consent (GDPR Art. 6(1)(a)).
