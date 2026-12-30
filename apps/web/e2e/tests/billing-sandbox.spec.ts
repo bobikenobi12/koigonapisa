@@ -88,7 +88,12 @@ test.beforeEach(() => {
   customer = undefined;
 });
 test.afterEach(async ({ page }) => {
-  if (test.info().status !== test.info().expectedStatus) console.log(`stopped at ${new URL(page.url()).host}${back(new URL(page.url())) ? "/dostup" : ""}`);
+  if (test.info().status !== test.info().expectedStatus) {
+    console.log(`stopped at ${new URL(page.url()).host}${back(new URL(page.url())) ? "/dostup" : ""}`);
+    // what is on the page, by role and name: no address, no key
+    const seen = await page.locator("body").ariaSnapshot().catch(() => "");
+    console.log(seen.split("\n").filter((l) => !/\/url:/.test(l)).join("\n").slice(0, 6000));
+  }
   // leave nothing that charges again
   if (customer) for (const s of await subscription(customer)) if (!["canceled", "incomplete_expired"].includes(s.status)) await api().subscriptions.cancel(s.id);
 });
