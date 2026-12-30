@@ -2220,6 +2220,12 @@ def _ks_amending(
     # от Закона за изменение и допълнение …“, КС Решение № 11/2011 on ЗДС: not a § named
     # elsewhere in the ruling)
     ruling = ks_sentence(lines, op.unit)
+    # "§ 1 и § 2 от Закона за изменение … (ДВ, бр. 13 от 2010 г.)" (КС Решение № 15/2010, ГПК чл.
+    # 519 and 520): the law named after the second is the law of both
+    ruling = re.sub(
+        r"(§\s*\d+)\s+и\s+(§\s*\d+)(\s+от\s+Закона\s+за\s+изменение[^()]*\([^()]*\))",
+        r"\1\3 и \2\3", ruling,
+    )  # fmt: skip
     if mp := _KS_POINTS_RE.search(ruling):
         # the units those points created, by the points: the ruling's own list has a slip („чл.
         # 35, ал. 1, 2 и 3“ for чл. 35в)

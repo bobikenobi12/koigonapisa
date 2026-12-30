@@ -586,7 +586,8 @@ def _before_table(text: str) -> str:
 #: The words an instruction replaces or deletes: "думите „X“ се заменят …", "думата „X“ се
 #: заличава".
 _EDITED_WORDS_RE = re.compile(
-    r"(?:думите|думата)\s+„((?:[^„“]|„[^„“]*“)*)“\s+(?:се\s+)?(?:заменя|заличава)"
+    r"(?:думите|думата)\s+„((?:[^„“]|„[^„“]*“)*)“\s+"
+    r"(?:и\s+запетаята\s+(?:пред|след)\s+(?:тях|нея)\s+)?(?:се\s+)?(?:заменя|заличава)"
 )
 
 #: "ал. 1 т. 1": a designator followed by a deeper one without the comma between.
@@ -2542,6 +2543,36 @@ class ActState:
             if bare and len(bare) < len(hits):
                 step.warnings.append(f"„{needle}“ inside the title of a cited act left unchanged")
                 hits = bare
+        if (
+            op.kind.endswith("-words")
+            and len(hits) > 1
+            and not op.sentence
+            and re.search(r"\bпоследното\s+изречение\b", re.sub(r"„[^„“]*“", "", op.raw))
+        ):
+            # "в последното изречение след думите „Комисията за финансов надзор“ …" (ДВ бр.
+            # 84/2023, § 47, ЗМИП чл. 108, ал. 6): the sentence after the points, not т. 2
+            node, at = hits[-1]
+            cut = [m.end() for m in _SPLIT_RE.finditer(node.text) if m.end() <= at]
+            hits = [(n, i) for n, i in hits if n is node and i >= (cut[-1] if cut else 0)]
+        if (
+            op.kind == "insert-words"
+            and op.new
+            and len(hits) > 1
+            and not op.everywhere
+            and re.search(rf"„{re.escape(op.new)}“\s+и\s+се\s+поставя\s+запетая", op.raw)
+        ):
+            # "след думите „ал. 1“ се добавя „включително …“ и се поставя запетая" (ДВ бр.
+            # 67/2026, § 46, ЗКИ чл. 73, ал. 7) in "по ал. 1, т. 4, и … процедурите по ал. 1, се
+            # определят"; "след думите „органите на съдебната власт“ …" (бр. 63/2025, § 15, АПК
+            # чл. 137) at the end of the last sentence too: the comma ordered has no place
+            # inside a citation, nor before a full stop
+            fits = [
+                (n, i) for n, i in hits
+                if not re.match(r"\s*(?:$|[.;:]|,\s*(?:ал|т|б)\.)", n.text[i + len(needle) :])
+            ]  # fmt: skip
+            if fits and len(fits) < len(hits):
+                step.warnings.append(f"„{needle}“ where no comma can follow left unchanged")
+                hits = fits
         if op.kind == "insert-words" and op.new == "," and len(hits) > 1:
             # "след думата „договаряне“ се поставя запетая, а думите „или процедура на
             # договаряне …“ се заменят с …" (ДВ бр. 86/2018, § 48): one comma, after the
@@ -2673,6 +2704,10 @@ class ActState:
                 return text[: before.start()] + text[j + 1 :]
             if after is not None:
                 return text[: i - 1] + text[j + 1 + after.end() :]
+        if quoted and op.kind == "replace-words" and f"„{needle}“" in (op.new or ""):
+            # "думите „полковник/капитан I ранг“ се заменят с „до „полковник/капитан I ранг“
+            # включително“" (ДВ бр. 100/2025, § 33, ЗОВСРБ чл. 160): the new words have the quotes
+            return text[: i - 1] + (op.new or "") + text[j + 1 :]
         if quoted and op.kind == "replace-words" and re.match(r"(?:на|към|при)\s", op.new or ""):
             # "думата „Полиция“ се заменя с „на Министерството на вътрешните работи“" in
             # "областната дирекция „Полиция“" (ДВ бр. 69/2008, § 139, ЗЛОД чл. 16): the quotes
@@ -2735,7 +2770,7 @@ class ActState:
             return text[: i - 1] + text[j:]
         if (
             op.kind == "delete-words"
-            and re.search(r"запетаята\s+пред\s+и\s+след\s+(?:тях|нея|него)", op.raw)
+            and re.search(r"запета(?:ята|ите)\s+пред\s+и\s+след\s+(?:тях|нея|него)", op.raw)
             and (mb := re.search(r",\s*$", text[:i])) is not None
             and (ma := re.match(r"\s*,", text[j:])) is not None
         ):
@@ -3653,6 +3688,10 @@ class ActState:
         k = _SENTENCE_ORD.get(op.sentence or "", 0)
         starts = [0, *(x.end() for x in _SPLIT_RE.finditer(n.text))]
         if op.sentence == "последно" or k == len(starts) + 1:
+            if re.search(r"накрая\s+се\s+поставя\s+точка\s+и\s+запетая\s+и\s+се\s+създава", op.raw):
+                # "в т. 2 накрая се поставя точка и запетая и се създава изречение второ: „от
+                # деня на публикуване …“" (ДВ бр. 86/2018, § 54, ЗОП чл. 100, ал. 7)
+                n.text = re.sub(r"[.;,]?\s*$", ";", n.text)
             n.text = _tidy(n.text + " " + new)
         elif k == len(starts) + 2 and not n.text.rstrip().endswith(":"):
             # "В ал. 9 се създава изречение четвърто" (ДВ бр. 63/2025, § 2, ЗП чл. 10), in
@@ -3938,6 +3977,14 @@ class ActState:
                        for q in pnodes if len(q.path) == 2):  # fmt: skip
                     raise StepError(f"{path_slug(pnodes[0].path)} already exists")
         aside: dict[Path, list[Node]] = {r: [] for r in clash}
+        for r in roots:
+            if r.path[-1:] and r.path[-1].t == "art" and (o := self.get(r.path)) is not None:
+                # "Създава се нов чл. 140а" (ДВ бр. 55/2025, § 7, ГПК) after КС Решение № 11/2024
+                # voided the old one: its т. 8 – 12 are not points of the new article
+                fresh = {q.path for q in pnodes}
+                for x in self.subtree(r.path) if o.status != "live" else []:
+                    if x.path not in fresh:
+                        del self.nodes[x.slug]
         for p in pnodes:
             if len(p.path) == 1 and RANK[p.path[0].t] < 0 and p.path[0].t != "annex":
                 prev_parent = self._heading_parent(p.path, prev_parent)
