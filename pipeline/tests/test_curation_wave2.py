@@ -493,7 +493,7 @@ def test_a_part_of_an_annex_with_its_points() -> None:
                 "2. Услуги по т. 1.",
                 "II. Част втора",
                 "1. Ечемик.",
-            ]  # fmt: skip
+            ]
         )[0],
         "base",
     )
