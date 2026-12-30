@@ -8,6 +8,7 @@ import { TextLink } from "@/components/ui/link";
 import { Badge } from "@/components/ui/marks";
 import { Table } from "@/components/ui/table";
 import { actHeadline } from "@/lib/buckets";
+import { isAutomatic } from "@/lib/curation";
 import { knownFrom } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { totals, type ActCol } from "@/lib/leaderboard";
@@ -43,7 +44,7 @@ export async function ActsTable({ rows, matched, cols, sort, sortHref, lang }: {
   const label = (c: ActCol): string => (c === "act" || c === "references" || c === "lastDv" ? t(c) : tt(c as "proven" | "probable" | "signal"));
 
   const cell = (a: ActSummary, c: ActCol): ReactNode => {
-    if (c === "act") return <ActCell act={a} href={`/akt/${a.slug}`} automatic={a.curation === "automatic"} from={knownFrom(a.slug)} />;
+    if (c === "act") return <ActCell act={a} href={`/akt/${a.slug}`} automatic={isAutomatic(a)} from={knownFrom(a.slug)} />;
     if (c === "lastDv") return formatDate(a.lastAmended.date, lang);
     if (c === "references") return num(a.health.references);
     const n = c === "signal" ? actHeadline(a).signals : a.health.findings[c as "proven" | "probable"];

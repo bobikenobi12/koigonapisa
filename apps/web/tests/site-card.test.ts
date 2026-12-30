@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
+import { isAutomatic } from "@/lib/curation";
 import { getIndex } from "@/lib/data";
 import { actCardContent, deadRefs, homeCardContent } from "@/lib/og-card";
 
@@ -17,7 +18,7 @@ describe("site cards", () => {
   it("every act has a card in both languages; unknown acts have none", () => {
     for (const a of getIndex().acts) {
       const c = actCardContent(a.slug, "bg")!;
-      expect(c.eyebrow).toBe(a.curation === "automatic" ? `${a.short} · автоматично` : a.short);
+      expect(c.eyebrow).toBe(isAutomatic(a) ? `${a.short} · автоматично` : a.short);
       expect(c.text).not.toContain("здраве");
       expect(c.text).toContain("препратки");
       expect(actCardContent(a.slug, "en")!.path).toBe(`/akt/${a.slug}`);

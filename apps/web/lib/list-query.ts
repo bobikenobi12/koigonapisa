@@ -24,6 +24,9 @@ export const PAGE_SIZE = 50;
 
 export const CURATION = { kurirani: "curated", avtomatichni: "automatic" } as const;
 export type CurationParam = keyof typeof CURATION;
+/** `vid` in a list of acts: also `provereni`, the acts that pass the curation checklist (lib/curation.ts), however built. */
+export const ACT_VID = ["kurirani", "provereni", "avtomatichni"] as const;
+export type ActVid = (typeof ACT_VID)[number];
 
 export const PROBLEMS = ["da", "yurist", "veroyatno", "za-proverka", "ne"] as const;
 export type ProblemsParam = (typeof PROBLEMS)[number];
@@ -41,7 +44,7 @@ export type Source = (typeof SOURCES)[number];
 
 export interface ActFilter {
   q: string;
-  vid: CurationParam[];
+  vid: ActVid[];
   problemi: ProblemsParam[];
   komisia: string[];
   tip: ActKind[];
@@ -56,6 +59,8 @@ export interface ActFilter {
 export interface ActFacts {
   sourceOf(slug: string): Source;
   kindsOf(slug: string): ReadonlySet<DefectKind>;
+  /** Passes the curation checklist. */
+  checked(slug: string): boolean;
 }
 
 /** The first value of a parameter, trimmed and bounded. */
@@ -147,7 +152,7 @@ const isCommittee = (s: string) => Object.hasOwn(COMMITTEES.committees, s);
 export function parseActFilter(raw: RawQuery): ActFilter {
   return {
     q: one(raw.q),
-    vid: many(raw.vid, Object.keys(CURATION) as CurationParam[]),
+    vid: many(raw.vid, ACT_VID),
     problemi: many(raw.problemi, PROBLEMS),
     komisia: many(raw.komisia, Object.keys(COMMITTEES.committees)).filter(isCommittee),
     tip: many(raw.tip, ACT_KINDS),
@@ -169,7 +174,7 @@ export const PAGE_PARAMS: Record<string, (s: string) => boolean> = {
 const oneOf = (known: readonly string[]) => (s: string) => known.includes(s);
 export const ACT_PARAMS: Record<string, (s: string) => boolean> = {
   ...PAGE_PARAMS,
-  vid: oneOf(Object.keys(CURATION)),
+  vid: oneOf(ACT_VID),
   problemi: oneOf(PROBLEMS),
   komisia: isCommittee,
   tip: oneOf(ACT_KINDS),
@@ -192,7 +197,7 @@ export function unknownParams(raw: RawQuery, known: Record<string, (s: string) =
 export const ALL_ACTS: CurationParam[] = ["kurirani", "avtomatichni"];
 
 /** Which acts a list shows: the curated ones unless the address says otherwise (owner, 27.12.2026). */
-export function actScope(f: Pick<ActFilter, "vid">): CurationParam[] {
+export function actScope(f: Pick<ActFilter, "vid">): ActVid[] {
   return f.vid.length ? f.vid : ["kurirani"];
 }
 
@@ -230,7 +235,7 @@ export type ActFacet = "vid" | "problemi" | "komisia" | "tip" | "izvor" | "defek
 function passes(a: ActSummary, f: ActFilter, facet: ActFacet, facts?: ActFacts): boolean {
   switch (facet) {
     case "vid":
-      return !f.vid.length || f.vid.some((v) => (a.curation ?? "curated") === CURATION[v]);
+      return !f.vid.length || f.vid.some((v) => (v === "provereni" ? !!facts?.checked(a.slug) : (a.curation ?? "curated") === CURATION[v]));
     case "problemi":
       return !f.problemi.length || f.problemi.some((p) => hasProblems(a, p));
     case "komisia":

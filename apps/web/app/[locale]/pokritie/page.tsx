@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { ActSummary } from "@murtvi/schema";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HashToQuery } from "@/components/hash-to-query";
@@ -15,9 +16,10 @@ import { EmptyState } from "@/components/ui/states";
 import { actFacts } from "@/lib/act-facets";
 import { actFilterUi } from "@/lib/act-filter-ui";
 import { coveredRow, heldBackRows, lawsCovered } from "@/lib/coverage";
+import { isAutomatic, isChecked } from "@/lib/curation";
 import { getConsolidation, getIndex } from "@/lib/data";
 import { formatDate, localePath } from "@/lib/format";
-import { ACT_PARAMS, ALL_ACTS, PAGE_SIZE, actFilterQuery, facetCounts, filterActsBy, hrefWith, isFiltered, listCanonical, matchesName, one, pageParam, paginate, parseActFilter, unknownParams, type CurationParam, type RawQuery } from "@/lib/list-query";
+import { ACT_PARAMS, ACT_VID, PAGE_SIZE, actFilterQuery, facetCounts, filterActsBy, hrefWith, isFiltered, listCanonical, matchesName, one, pageParam, paginate, parseActFilter, unknownParams, type ActVid, type RawQuery } from "@/lib/list-query";
 import { staticPageMeta } from "@/lib/meta";
 import type { Lang } from "@/lib/trust";
 import { num } from "@/lib/ui/num";
@@ -55,8 +57,8 @@ export default async function CoveragePage({ params, searchParams }: { params: P
   const query = { ...actFilterQuery(filter), vid };
 
   const byShort = (a: { short: string }, b: { short: string }) => a.short.localeCompare(b.short, "bg");
-  const auto = (a: { curation?: string }) => Number(a.curation === "automatic");
-  const acts = onlyHeld ? [] : filterActsBy(all, filter, facts).sort((a, b) => auto(a) - auto(b) || byShort(a, b));
+  const place = (a: ActSummary) => (isChecked(a.slug) ? 0 : isAutomatic(a) ? 2 : 1);
+  const acts = onlyHeld ? [] : filterActsBy(all, filter, facts).sort((a, b) => place(a) - place(b) || byShort(a, b));
   // of a law we do not show we know only its name: any other filter leaves it out
   const byNameOnly = !isFiltered(actFilterQuery(filter), ["q", "vid"]);
   const held = byNameOnly ? heldBackRows(index.heldBack).filter((h) => matchesName({ ...h, slug: h.short }, filter.q)) : [];
@@ -65,9 +67,10 @@ export default async function CoveragePage({ params, searchParams }: { params: P
 
   const ui = await actFilterUi(all, filter, facts, "/pokritie", query, ["tip", "komisia", "izvor"]);
   const clearHref = hrefWith("/pokritie", { vid }, {});
-  const counts = facetCounts(all, filter, "vid", ALL_ACTS, facts);
+  const counts = facetCounts(all, filter, "vid", ACT_VID, facts);
   const tabs = [
     { key: "vsichki", count: counts.kurirani + counts.avtomatichni + held.length },
+    { key: "provereni", count: counts.provereni },
     { key: "kurirani", count: counts.kurirani },
     { key: "avtomatichni", count: counts.avtomatichni },
     ...(index.heldBack?.length ? [{ key: HELD, count: held.length }] : []),
@@ -89,7 +92,7 @@ export default async function CoveragePage({ params, searchParams }: { params: P
         <FilterBar action={localePath(lang, "/pokritie")} label={tl("filters")} count={ui.chips.filter((c) => c.key !== "q").length} lead={<NameField value={filter.q} />}>
           <Fields facets={ui.facets} hidden={{ vid, ot: filter.ot === undefined ? undefined : String(filter.ot), do: filter.do === undefined ? undefined : String(filter.do) }} q={filter.q} />
         </FilterBar>
-        <TabLinks label={t("scope.label")} current={scope} items={tabs.map((x) => ({ ...x, href: hrefWith("/pokritie", query, { vid: x.key === "vsichki" ? undefined : (x.key as CurationParam) }), label: t(`scope.${x.key}`) }))} />
+        <TabLinks label={t("scope.label")} current={scope} items={tabs.map((x) => ({ ...x, href: hrefWith("/pokritie", query, { vid: x.key === "vsichki" ? undefined : (x.key as ActVid) }), label: t(`scope.${x.key}`) }))} />
       </ListHead>
       <div className="mb-3 empty:hidden">
         <AddressNotice unknown={unknownParams(raw, { ...ACT_PARAMS, vid: (s) => s === HELD || ACT_PARAMS.vid!(s) })} asked={pageParam(raw)} page={paged.page} />
