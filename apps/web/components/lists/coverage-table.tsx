@@ -43,7 +43,7 @@ export async function CoverageTable({ rows, lang }: { rows: Drawn[]; lang: Lang 
       rows={rows.map((e) =>
         "held" in e
           ? { key: `held-${e.held.short}-${e.held.title}`, cells: [<ActCell key="a" act={e.held} />, t("history.held"), e.held.reason, <span key="s" className="text-ink-3">{t("none")}</span>] }
-          : { key: e.act.slug, cells: [<ActCell key="a" act={e.act} href={`/akt/${e.act.slug}`} />, t(e.row.automatic ? "history.automatic" : "history.curated"), text(e.row), source(e.row)] },
+          : { key: e.act.slug, cells: [<ActCell key="a" act={e.act} href={`/akt/${e.act.slug}`} />, t(`history.${e.row.history}`), text(e.row), source(e.row)] },
       )}
     />
   );

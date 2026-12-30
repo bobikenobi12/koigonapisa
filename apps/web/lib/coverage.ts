@@ -8,6 +8,7 @@
 
 import type { ActSummary, HeldBack, Index, StepLogEntry } from "@murtvi/schema";
 import { actHeadline } from "./buckets";
+import { isAutomatic, isChecked } from "./curation";
 
 /** The parts of `consolidation/<act>.json` the coverage page shows. */
 export interface ConsolidationFile {
@@ -60,7 +61,8 @@ export interface CoveredRow {
   completeThrough?: string;
   /** The act's annexes (forms, tables, file layouts) are not consolidated. */
   annexesNotModelled?: boolean;
-  automatic: boolean;
+  /** „Проверена“: passes the curation checklist; „automatic“: built by a program only; else neither yet. */
+  history: "checked" | "automatic" | "unchecked";
   /** Every amendment we know of is in the text. */
   complete: boolean;
   /** Amendments we read, and those of them that are not in the text. */
@@ -79,7 +81,7 @@ export function coveredRow(s: ActSummary, c: ConsolidationSummary | undefined): 
     ...(c?.seed ? { seed: { publisher: c.seed.publisher, through: c.seed.through, url: c.seed.original ?? c.seed.url } } : {}),
     ...(c?.complete?.through ? { completeThrough: c.complete.through } : {}),
     ...(c?.annexes === "not-modelled" ? { annexesNotModelled: true } : {}),
-    automatic: s.curation === "automatic",
+    history: isChecked(s.slug) ? "checked" : isAutomatic(s) ? "automatic" : "unchecked",
     complete: s.consolidation === "complete",
     steps: s.coverage?.steps ?? c?.steps ?? 0,
     failedSteps: s.coverage?.failedSteps ?? 0,

@@ -69,6 +69,8 @@ export const STATIC_SEO = {
   zaProekta: "/za-proekta",
   zaYuristi: "/za-yuristi",
   podkrepa: "/podkrepa",
+  usloviya: "/usloviya",
+  poveritelnost: "/poveritelnost",
 } as const;
 
 /**
