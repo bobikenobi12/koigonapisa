@@ -34,6 +34,7 @@ import { incomingLines, incomingRef, incomingTo, type IncomingLine, type Incomin
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
 import { isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
+import { mayHavePrintFooter, withoutPrintFooters } from "./legal/print-footer";
 import { changeLines, endedRefs, mendsOf, watchedFrom, type ChangeLog, type EndedRef, type MendLine } from "./legal/watch";
 import { Lru } from "./lru";
 import type { SearchIndex } from "./search";
@@ -78,7 +79,7 @@ function readJson(file: string): unknown {
 }
 
 /** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 11;
+const CACHE_FORMAT = 12;
 
 interface CatalogFile {
   format: number;
@@ -124,8 +125,11 @@ export interface Store {
 
 const actFile = (dir: string, slug: string) => path.join(/* turbopackIgnore: true */ dir, "acts", `${slug}.json`);
 
-function readAct(file: string): Act {
-  return ActSchema.parse(readJson(file));
+/** Every act comes in here, so what is cut from its text is cut for every page, search and API. */
+function readAct(file: string, parse = (json: unknown) => json as Act): Act {
+  const raw = readFileSync(file, "utf8");
+  const act = parse(JSON.parse(raw));
+  return mayHavePrintFooter(raw) ? withoutPrintFooters(act) : act;
 }
 
 /**
@@ -170,7 +174,7 @@ function buildCache(dir: string, index: Index, out: string): void {
   for (const s of index.acts) {
     const file = actFile(dir, s.slug);
     if (!existsSync(file)) continue;
-    const act = readAct(file);
+    const act = readAct(file, (json) => ActSchema.parse(json));
     for (const [slug, lines] of incomingLines(act)) {
       if (!known.has(slug)) continue;
       let list = incoming.get(slug);
@@ -318,7 +322,7 @@ export function createStore(opts: StoreOptions): Store {
       const file = actFile(dir, slug);
       // Validated against the schema when the cache was built from this very export (the
       // fingerprint), and the schema neither strips nor transforms: plain JSON.parse suffices.
-      const act = readJson(file) as Act;
+      const act = readAct(file);
       actLoads++;
       acts.set(slug, act, statSync(file).size);
       return act;
