@@ -118,7 +118,7 @@ test("billing/webhook: paid, renewal refused, paid again, stopped, ended; only S
   const broken = await api().paymentMethods.attach("pm_card_chargeCustomerFail", { customer });
   await api().subscriptions.update(sub.id, { default_payment_method: broken.id });
   // a new period begins now, and its invoice is refused
-  await api().subscriptions.update(sub.id, { billing_cycle_anchor: "now", proration_behavior: "none", payment_behavior: "allow_incomplete" });
+  await api().subscriptions.update(sub.id, { billing_cycle_anchor: { type: "now" }, proration_behavior: "none", payment_behavior: "allow_incomplete" });
   await expect.poll(status(page, token), LONG).toBe(403);
   expect((await subscription(customer))[0]!.status).toBe("past_due");
 

@@ -153,7 +153,9 @@ export async function subscribeUrl(account: Account): Promise<string> {
     customer,
     client_reference_id: account.id,
     line_items: [{ price, quantity: 1 }],
-    payment_method_types: ["card"],
+    allowed_payment_method_types: ["card"],
+    // the amount on our page is the amount on Stripe's, wherever the browser is
+    adaptive_pricing: { enabled: false },
     locale: "bg",
     success_url: back(),
     cancel_url: `${relyingParty().origin}/dostup`,
