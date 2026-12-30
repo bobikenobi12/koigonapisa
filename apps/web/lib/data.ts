@@ -346,7 +346,7 @@ export function createStore(opts: StoreOptions): Store {
     search() {
       search ??= openSearchIndex(
         path.join(/* turbopackIgnore: true */ cache, "search"),
-        light.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, kind: a.summary.kind, ...(isAutomatic(a.summary) ? { automatic: true } : {}), ...(a.summary.status === "repealed" ? { repealed: true } : {}) })),
+        light.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, kind: a.summary.kind, ...(a.summary.curation === "automatic" ? { automatic: true } : {}), ...(a.summary.status === "repealed" ? { repealed: true } : {}) })),
       );
       return search;
     },

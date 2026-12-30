@@ -21,6 +21,7 @@
  */
 
 import type { DvIssue, Finding } from "@murtvi/schema";
+import { isChecked } from "./curation";
 import { matchActs, resolveAct, type ActEntry } from "./search-acts";
 import { AMENDING, parseBarePath } from "./search-cite";
 import { pathSlug } from "./legal/path";
@@ -149,7 +150,8 @@ export interface EngineContext {
 
 const TIER_ORDER: Record<Finding["tier"], number> = { proven: 0, probable: 1, signal: 2 };
 
-const asAct = (a: ActEntry): EngineAct => ({ slug: a.slug, short: a.short, title: a.title, automatic: !!a.automatic });
+// the label; the order of the results still goes by how the recipe was made
+const asAct = (a: ActEntry): EngineAct => ({ slug: a.slug, short: a.short, title: a.title, automatic: !!a.automatic && !isChecked(a.slug) });
 const findingOf = (f: Finding): EngineFinding => ({ id: f.id, act: f.act, label: `${f.src.label} → ${f.tgt.label}`, tier: f.tier, kind: f.kind });
 const byTier = (a: Finding, b: Finding) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || a.id.localeCompare(b.id);
 

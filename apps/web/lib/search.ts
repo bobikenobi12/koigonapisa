@@ -17,7 +17,6 @@
  */
 
 import type { Act, Unit } from "@murtvi/schema";
-import { isAutomatic } from "./curation";
 import type { ActEntry } from "./search-acts";
 import { pathLabel, pathSlug, type Seg } from "./legal/path";
 import { latinLookalikes } from "./legal/homoglyph";
@@ -215,7 +214,7 @@ export function searchIndex(acts: Act[], asOf: string): SearchIndex {
     vocabulary: () => (vocab ??= [...typed.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))),
     forms: (t) => (typed.has(t) ? (surfaces.get(t) ?? t).split(" ") : []),
     doc: (id) => docs[id]!,
-    acts: acts.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, kind: a.summary.kind, ...(isAutomatic(a.summary) ? { automatic: true } : {}), ...(a.summary.status === "repealed" ? { repealed: true } : {}) })),
+    acts: acts.map((a) => ({ slug: a.summary.slug, short: a.summary.short, title: a.summary.title, kind: a.summary.kind, ...(a.summary.curation === "automatic" ? { automatic: true } : {}), ...(a.summary.status === "repealed" ? { repealed: true } : {}) })),
     units: (slug) => units.get(slug),
     firsts: [...units].map(([slug, u]) => [slug, u.first] as const),
     meta: meta.finish([...units].map(([slug, u]) => ({ slug, first: u.first, units: u.list.map(([x]) => x) }))),
