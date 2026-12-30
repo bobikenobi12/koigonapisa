@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 act: zeu
 read: "2026-12-30"
-export: run-52756887371
+export: run-52812640573
 issues:
   62/2016: {kind: other-act, why: "Законът за допълнение на ЗЕУ допълва § 46, ал. 3 от преходните и заключителните разпоредби на ЗИД на ЗЕУ (ДВ бр. 50/2016), а не самия ЗЕУ."}
 steps:
@@ -11,4 +11,8 @@ sample:
     export: run-52756887371
     read: [chl-49, chl-7g, chl-63, chl-57, chl-52v, chl-7t, chl-16, chl-39, chl-9, chl-33, chl-52a, chl-65, chl-7zh, chl-7i, chl-58v, dr/par-1, chl-26, chl-17, chl-13, chl-62, chl-7z, chl-5, pzr/par-6, chl-60b, chl-48, chl-60a, pzr/par-5, chl-7d, chl-26a, chl-47]
     wrong: [chl-26]
+    older: [pzr/par-5]
+  - round: 2
+    export: run-52812640573
+    read: [chl-26, pzr/par-5, chl-30, chl-7v, chl-19, chl-11, chl-64b, chl-34, chl-10a, chl-31, chl-35, chl-25]
     older: [pzr/par-5]

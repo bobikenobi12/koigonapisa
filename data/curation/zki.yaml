@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 act: zki
 read: "2026-12-30"
-export: run-52756887371
+export: run-52812640573
 issues:
   38/2013: {kind: note-error, why: "Бележките в ДВ бр. 77/2018, 98/2018 и 106/2018 слагат бр. 38 и 44 под 2013 г.; верните бележки (ДВ бр. 54/2025, 67/2025) дават бр. 38 и 44 от 2012 г."}
   44/2013: {kind: note-error, why: "Бележките в ДВ бр. 77/2018, 98/2018 и 106/2018 слагат бр. 38 и 44 под 2013 г.; верните бележки (ДВ бр. 54/2025, 67/2025) дават бр. 38 и 44 от 2012 г."}
@@ -18,3 +18,7 @@ sample:
     read: [chl-80a, chl-90, chl-36, chl-60, chl-69b, chl-28n, dr/par-4, chl-129, chl-138, pzr/par-25, chl-23a, chl-151b, chl-103, chl-106, chl-41, chl-79, chl-87b, chl-71, chl-1, chl-28, chl-6b, chl-28o, chl-89, chl-62, chl-104, chl-103b, chl-28g, chl-128, chl-75, chl-152b]
     wrong: [chl-103, chl-104, chl-152b, dr/par-4]
     older: [chl-87b, chl-1]
+  - round: 2
+    export: run-52812640573
+    read: [chl-104, chl-152b, dr/par-4, dr/par-1a, chl-37, chl-28b, chl-91, chl-65a, chl-45, chl-77, pzr/par-13, pzr/par-20, chl-143, chl-103, chl-87b, chl-1]
+    older: [chl-103, chl-87b, chl-1]
