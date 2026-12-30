@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
 #
 # Slips of Държавен вестник's own texts that change an automatic act: an amendment that quotes
 # words the act does not have, or names a provision it does not mean. By the idMat of the
@@ -883,3 +883,18 @@
       read: "на Комисията (ОВ, L 193/1 от 1 юли 2014 г.)“"
       for_amended: true
       reason: "The text has „L 193/1“."
+101650:  # Закон за изменение и допълнение на Закона за нотариусите и нотариалната дейност, ДВ бр. 18/2003
+  reads:
+    - was: "инспектор-но-тариус"
+      read: "инспектор-нотариус"
+      for_amended: true
+      reason: "The hyphen of a line's end stayed in the word (чл. 46, ал. 4)."
+    - was: "инспек-тор-нотариусите"
+      read: "инспектор-нотариусите"
+      for_amended: true
+      reason: "The hyphen of a line's end stayed in the word (чл. 80в, ал. 3)."
+102200:  # Закон за мерките срещу финансирането на тероризма, ДВ бр. 16/2003
+  reads:
+    - was: "посочениот компетентните"
+      read: "посочени от компетентните"
+      reason: "Two words the page prints apart, in two spans (чл. 5, ал. 2, т. 5)."

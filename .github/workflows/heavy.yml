@@ -342,3 +342,4 @@ jobs:
         with:
           name: probe
           path: ${{ runner.temp }}/probe/
+          retention-days: 1

@@ -16,7 +16,7 @@ import { TextLink } from "@/components/ui/link";
 import { TierMark } from "@/components/ui/marks";
 import { Breadcrumb, Disclosure } from "@/components/ui/navigation";
 import { NoJs, TrustBoundary } from "@/components/ui/notice";
-import { automaticActs, getFinding } from "@/lib/data";
+import { labelledAutomatic, getFinding } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { adjudicating } from "@/lib/lawyer";
 import { buildDossier, buildFacts } from "@/lib/lawyer-dossier";
@@ -85,7 +85,7 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
         <Meta className="mt-3">
           <TierMark tier={f.tier} />
           <span>{tk(f.kind)}</span>
-          {automaticActs().has(f.act) ? <span>{t("automatic")}</span> : null}
+          {labelledAutomatic().has(f.act) ? <span>{t("automatic")}</span> : null}
         </Meta>
       </header>
 

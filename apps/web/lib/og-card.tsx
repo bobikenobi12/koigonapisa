@@ -26,6 +26,7 @@ import { headline } from "./striking";
 import { TIER_LABEL } from "./trust";
 import { num } from "./ui/num";
 import { layoutMap } from "./ui/ref-map";
+import { isAutomatic } from "./curation";
 import { curatedMap } from "./ui/ref-map-data";
 import { brokenOn } from "@/lib/broken-since";
 
@@ -201,7 +202,7 @@ export function actCardContent(slug: string, lang: Lang): SiteCard | undefined {
   const [deadN, deadLabel] = split(deadRefs(dead, lang));
   const [refsN, refsLabel] = split(refs);
   return {
-    eyebrow: a.curation === "automatic" ? `${a.short} · ${lang === "en" ? "automatic" : "автоматично"}` : a.short,
+    eyebrow: isAutomatic(a) ? `${a.short} · ${lang === "en" ? "automatic" : "автоматично"}` : a.short,
     title: lang === "en" ? (a.titleEn ?? a.title) : a.title,
     text: [deadRefs(dead, lang), refs].join(" · "),
     path: `/akt/${slug}`,

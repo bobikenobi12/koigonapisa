@@ -1,0 +1,18 @@
+Data of koigonapisa.bg
+Copyright and database rights 2026 Borislav Borisov
+
+Data published after 29 December 2026: all rights reserved. No bulk reuse
+without permission: copying the collection or a substantial part of it,
+publishing or mirroring it elsewhere, and commercial reuse need consent in
+writing (inquiry@koigonapisa.bg). What the law allows without consent is not
+limited by this notice.
+
+Data published up to and including 29 December 2026 was released under
+CC0-1.0 and stays under it. So does any version of a file that was published
+with a CC0-1.0 declaration, whenever that was.
+
+The texts of Bulgarian normative acts are not subject to copyright
+(Закон за авторското право и сродните му права, чл. 4, т. 1). No right in them
+is claimed here.
+
+The code in this repository has its own licences (REUSE.toml).

@@ -17,3 +17,7 @@
 {"id": "zzp-pzr-par-34--r36", "fingerprint": "241f981db727fff3", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-01-01"}
 {"id": "zzp-pzr-par-34--r36", "fingerprint": "7b714ebec8d37acd", "read": 2, "verdict": "spent", "date": "2026-12-30", "until": "2007-01-01"}
 {"id": "zzp-pzr-par-34--r36", "fingerprint": "7b714ebec8d37acd", "read": 3, "verdict": "spent", "date": "2026-12-30", "until": "2007-01-01"}
+{"id": "zzp-chl-68d-al-2-t-7--r1", "fingerprint": "cbc9a6f491e72615", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zzp-chl-68d-al-2-t-7--r2", "fingerprint": "760fd8d379c3bc9e", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zzp-chl-68d-al-2-t-7--r3", "fingerprint": "5fce6f8be3ecdc04", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zzp-chl-68d-al-2-t-7--r4", "fingerprint": "36cc2b93851eecd8", "read": 2, "verdict": "holds", "date": "2026-12-31"}

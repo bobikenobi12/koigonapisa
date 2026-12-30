@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zmsftromu
 read: "2026-12-30"
-export: run-52812640573
+export: run-52840079161
 steps:
   "bf8a373a62": {kind: slip, why: "ДВ бр. 54/2025, § 19, т. 2, буква „в“ изменя чл. 15, ал. 10, която вече е отменена с ДВ бр. 49/2025, § 20, т. 6."}
 sample:
@@ -15,4 +15,8 @@ sample:
     export: run-52812640573
     read: [chl-6, chl-9, chl-11, chl-3, chl-15, chl-14b, dr/par-1a, chl-5, chl-11a, chl-4, chl-9a, chl-16, pzr/par-2, dr/par-1v]
     wrong: [chl-16]
+    older: [chl-15]
+  - round: 3
+    export: run-52840079161
+    read: [chl-6, chl-9, chl-11, chl-3, chl-15, chl-16, chl-1, chl-2, chl-4, chl-4a, chl-4b, chl-4v, chl-5, chl-5a, chl-5b, chl-7, chl-8, chl-12, chl-13]
     older: [chl-15]
