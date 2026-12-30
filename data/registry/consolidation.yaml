@@ -4836,10 +4836,9 @@ acts:
     # by the sha256 of the ДВ file and of the text; slips of the reading are corrected in
     # `reads`, each with its reason. Compared unit by unit with НОИ's consolidated text
     # (8.07.2025): 4216 units the same, 89 differ, which is now a check and no longer the
-    # source. Four steps stay open: бр. 105/2005, § 10 (two: the points of чл. 33 it changes
-    # were made by a law of 2002–2003 not identified); бр. 51/2022, § 28 (in force three days
-    # before the unit it changes); бр. 85/2023, § 83 (т. 38 was also made by бр. 84/2023 on the
-    # same day).
+    # source. Two steps stay open: бр. 51/2022, § 28 (in force three days before the unit it
+    # changes) and бр. 85/2023, § 83 (its т. 38 has the number бр. 84/2023 gave another point
+    # the same day; the official text prints both).
     base:
       pdf:
         idFileAtt: 205256
@@ -5046,6 +5045,18 @@ acts:
           idObj: 3991
           text: dvpdf/history/kso-2002-120.txt
           textSha256: 6e7f5fad9be94acc2c04437ca6f1f96c382bd7c0438b5f3bb91abba7741da63c
+      - short: ЗИД на КТ
+        act: Закон за изменение и допълнение на Кодекса на труда
+        pdf:
+          idFileAtt: 142392
+          sha256: ffd13b338f739b6e100ff0940483951eb11154217ef7b97346d5b120ebd965d5
+          year: 2002
+          number: 120
+          date: "2002-12-29"
+          idObj: 3991
+          text: dvpdf/history/kso-2002-120-1.txt
+          denominate: true
+          textSha256: fa3bfd17c77c32a10cda33e81910880018b13ab5bad57e7ded3dd9160912eaa5
       - idMat: 100317
         idObj: 3149
         parliament: null
@@ -6014,18 +6025,6 @@ acts:
               - б) досегашната ал. 4 става ал. 2;
             as: а) досегашните ал. 2, 3 и 4 стават съответно ал. 3, 4 и 2;
             reason: размяна на местата в една стъпка
-          - line:
-              - 'б) точка 10 се изменя така:'
-              - „10. поддържа информационна система за изплащаните пенсии, обезщетения и помощи по този
-                кодекс и за гарантираните вземания по Закона за гарантираните вземания на работниците
-                и служителите при несъстоятелност на работодателя;“
-            as:
-              - 'б) създава се т. 10:'
-              - „10. поддържа информационна система за изплащаните пенсии, обезщетения и помощи по този
-                кодекс и за гарантираните вземания по Закона за гарантираните вземания на работниците
-                и служителите при несъстоятелност на работодателя;“
-            reason: законът, с който е създадена предишната т. 10, още не е открит в „Държавен вестник“;
-              новият текст е целият
         overrides:
           - instruction: § 4, т. 10
             redundant: true
