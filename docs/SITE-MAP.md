@@ -538,6 +538,8 @@ Drawn under another address; asked for directly they redirect.
 | `/api/lawyer/kep-tls` | The card gateway's answer | unit tests |
 | `/api/donate/intent` | Starts a payment | states |
 | `/api/donate/webhook` | Stripe's messages | unit tests |
+| `/api/stripe/webhook` | Stripe's messages | unit tests, billing-sandbox |
+| `/api/billing` | The account's subscription (docs/BILLING.md) | unit tests, billing-sandbox |
 | `/api/donate/cancel` | Mails the link that stops a donation | states |
 | `/api/donate/cancel/confirm` | Stops it | states |
 | `/api/donate/font/…` | Our typeface for Stripe's card fields | seo |

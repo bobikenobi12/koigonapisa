@@ -4,7 +4,8 @@
 import { accountSession, currentAccount, deleteAccount, endSession, presentAccount, relyingParty, removePasskey, setDisplayName } from "@/lib/accounts";
 import { AccountOp } from "@/lib/account-ops";
 import { approveDevice, deviceList, readUserCode, revokeDevice } from "@/lib/devices";
-import { accountsById } from "@/lib/entitlement";
+import { endBilling, hasBilling } from "@/lib/billing";
+import { accountsById, entitlementOf } from "@/lib/entitlement";
 import { redeemInvite } from "@/lib/invites";
 import { accountView } from "@/lib/account-view";
 import { DisplayName, forumOn } from "@/lib/forum";
@@ -30,7 +31,7 @@ async function view() {
     await endSession();
     return signedOutView();
   }
-  return accountView(session, account, { configured: Boolean(store()), forum: forumOn(), devices: deviceList(account) });
+  return accountView(session, account, { configured: Boolean(store()), forum: forumOn(), billing: hasBilling(account), devices: deviceList(account) });
 }
 
 /**
@@ -72,6 +73,8 @@ export async function POST(req: Request): Promise<Response> {
     }
     if (op.op === "delete") {
       const id = (await accountSession())?.a;
+      // first: nobody goes on paying for an account that is gone
+      await endBilling(await currentAccount());
       if (!(await deleteAccount())) return answer({ ok: false, reason: "signed-out" }, 401);
       if (id) accountsById.forget(id);
       return answer({ ok: true, view: signedOutView() });
@@ -82,7 +85,7 @@ export async function POST(req: Request): Promise<Response> {
       if (op.op === "redeem") {
         if ((await redeemInvite(account, op.code)) !== "ok") return answer({ ok: false, reason: "bad-code", view: await view() }, 400);
       } else if (op.op === "connect") {
-        if (!account.access?.on) return answer({ ok: false, reason: "no-access", view: await view() }, 403);
+        if (!entitlementOf(account).access) return answer({ ok: false, reason: "no-access", view: await view() }, 403);
         const asked = readUserCode(op.code);
         if (!asked) return answer({ ok: false, reason: "bad-code", view: await view() }, 400);
         await approveDevice(asked.code, account.id);

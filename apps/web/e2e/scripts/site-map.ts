@@ -106,6 +106,8 @@ const HANDLERS: Record<string, [address: string, purpose: string, test: string]>
   "api/lawyer/kep-tls/route.ts": ["/api/lawyer/kep-tls", "The card gateway's answer", "unit tests"],
   "api/donate/intent/route.ts": ["/api/donate/intent", "Starts a payment", "states"],
   "api/donate/webhook/route.ts": ["/api/donate/webhook", "Stripe's messages", "unit tests"],
+  "api/stripe/webhook/route.ts": ["/api/stripe/webhook", "Stripe's messages", "unit tests, billing-sandbox"],
+  "api/billing/route.ts": ["/api/billing", "The account's subscription (docs/BILLING.md)", "unit tests, billing-sandbox"],
   "api/donate/cancel/route.ts": ["/api/donate/cancel", "Mails the link that stops a donation", "states"],
   "api/donate/cancel/confirm/route.ts": ["/api/donate/cancel/confirm", "Stops it", "states"],
   "api/donate/font/[file]/route.ts": ["/api/donate/font/…", "Our typeface for Stripe's card fields", "seo"],

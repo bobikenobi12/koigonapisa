@@ -4,14 +4,14 @@
 import "server-only";
 import { accountKey, isAccountId } from "./account-id";
 import type { Account } from "./accounts";
-import { DEFAULT_PLAN, limitsOf, type PlanLimits } from "./plans";
+import { accessOn, DEFAULT_PLAN, limitsOf, type PlanLimits } from "./plans";
 import { store, type Store } from "./store";
 
 /**
  * Who may use the paid features (docs/ACCESS.md): the Word add-in, the browser extension, the Google
  * Docs add-on, API keys, /mcp and watchlists. One record on the account says so, and `entitlement()` is
- * the one place that reads it. Invite codes (invites.ts) and scripts/access.mjs write it; a payment
- * would write the same record with another `plan` and `source`.
+ * the one place that reads it. Invite codes (invites.ts), scripts/access.mjs and a subscription
+ * (billing.ts) write it.
  */
 export interface AccessRecord {
   on: boolean;
@@ -19,9 +19,11 @@ export interface AccessRecord {
   /** Instead of the plan's own. */
   limits?: Partial<PlanLimits>;
   granted_at: string;
-  /** The invite code's id, or `script`. */
+  /** The invite code's id, the subscription's, or `script`. */
   source: string;
   revoked_at?: string;
+  /** The end of what a subscription has paid for (plans.ts `accessOn`). */
+  until?: string;
 }
 
 export interface Entitlement {
@@ -35,7 +37,7 @@ export interface Entitlement {
 export function entitlementOf(a: Pick<Account, "access"> | undefined): Entitlement {
   const r = a?.access;
   const plan = r?.plan ?? DEFAULT_PLAN;
-  return { access: r?.on === true, plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
+  return { access: accessOn(r), plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
 }
 
 /** An account is read again after this long: what was revoked elsewhere stops within a minute. */

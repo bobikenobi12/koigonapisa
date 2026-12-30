@@ -5,6 +5,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Device } from "./devices";
+import type { BillingRecord } from "./billing";
 import type { AccessRecord } from "./entitlement";
 import type { Route } from "./lawyer";
 import { accountKey, isAccountId, relyingParty } from "./account-id";
@@ -66,6 +67,8 @@ export interface Account {
   /** What the owner gave this account (entitlement.ts), and the applications linked to it (devices.ts). */
   access?: AccessRecord;
   devices?: Device[];
+  /** Its customer and subscription at Stripe (billing.ts). */
+  billing?: BillingRecord;
 }
 
 export interface AccountSession {

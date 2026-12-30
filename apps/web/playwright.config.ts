@@ -36,7 +36,7 @@ export default defineConfig({
     contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
-    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /shots\.spec/, /responsive\.spec/, /stripe-live-sandbox\.spec/] },
+    { name: "desktop", use: desktop, testIgnore: [/nojs\.spec/, /visual\.spec/, /shots\.spec/, /responsive\.spec/, /-sandbox\.spec/] },
     { name: "mobile", use: mobile, testMatch: [/smoke\.spec/, /a11y\.spec/, /design\.spec/, /responsive\.spec/, /keyboard\.spec/] },
     { name: "nojs", use: { ...desktop, javaScriptEnabled: false }, testMatch: [/nojs\.spec/] },
     // The browser itself in Bulgarian: `locale` alone leaves a date field as MM/DD/YYYY.
@@ -46,5 +46,7 @@ export default defineConfig({
     // stripe-e2e.yml, never part of the suite: Stripe's own fields and sandbox. No traces: they would keep the payments' secrets.
     // The windows hold the whole form, and the phone has one pixel per point: with more, Chromium misplaces clicks and pictures in frames of other sites.
     ...([["stripe-desktop", { ...desktop, viewport: { width: 1440, height: 1300 } }], ["stripe-phone", { ...mobile, viewport: { width: 390, height: 1500 }, deviceScaleFactor: 1 }]] as const).map(([name, use]) => ({ name, use: { ...use, trace: "off" as const, screenshot: "off" as const }, testMatch: [/stripe-live-sandbox\.spec/], timeout: 150_000 })),
+    // stripe-e2e.yml too: the subscription, on Stripe's own pages.
+    { name: "billing", use: { ...desktop, trace: "off" as const, screenshot: "off" as const, navigationTimeout: 90_000 }, testMatch: [/billing-sandbox\.spec/], timeout: 420_000, retries: 0 },
   ],
 });

@@ -6,8 +6,8 @@ SPDX-License-Identifier: CC0-1.0
 # Access to the paid features
 
 The Word add-in, the browser extension, the Google Docs add-on, API keys, `/mcp` and watchlists are for
-accounts that were given access. Nothing is sold yet: access comes from an invite code or from a
-maintainer. Reading the site and checking by hand on `/proveri` need no account.
+accounts that were given access: by an invite code, by a maintainer, or by a subscription, which is
+switched off ([`BILLING.md`](BILLING.md)). Reading the site and checking by hand on `/proveri` need no account.
 
 One record on the account says it, in the private store ([`ACCOUNTS.md`](ACCOUNTS.md)):
 
@@ -39,7 +39,7 @@ goes on.
 
 ## Plans
 
-`apps/web/lib/plans.ts`: `invite` is 600 requests a minute and 20 000 a day, for the account as a whole,
+`apps/web/lib/plans.ts`: `invite` and `pro` (a subscription) are each 600 requests a minute and 20 000 a day, for the account as a whole,
 over every endpoint and application, and 200 followed acts and provisions. `access.limits` on the account replaces them.
 
 - The minute is counted in each server's memory, so with four servers it can reach four times as much.
@@ -124,10 +124,11 @@ without `--account` works by itself and has no daily budget: only for our own te
 day. `check-decree` with a whole `text` always needs a credential: the site's page sends only the citations
 it found on the device.
 
-## A payment later
+## A subscription
 
-A paid plan writes the same record: `on: true`, its own `plan` (add it to `PLANS`), `source` the
-subscription's id; when it ends, `on: false` and `revoked_at`. No route, page or application changes.
+It writes the same record ([`BILLING.md`](BILLING.md)): `on: true`, `plan: "pro"`, `source` the subscription's
+id, `until` the end of what is paid; when it ends, `on: false` and `revoked_at`. `access.mjs revoke` takes the
+access and leaves the subscription: stop that in Stripe as well.
 
 ## What this does and does not stop
 

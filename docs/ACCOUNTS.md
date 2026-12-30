@@ -30,7 +30,7 @@ each other. Reads by path are direct (no search index).
 
 | File | Holds |
 |---|---|
-| `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key |
+| `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key; for a subscription, the ids of its customer and subscription at Stripe ([`BILLING.md`](BILLING.md)) |
 | `holders/H-xxxxxxxxxxxxxxxx.json` | which account a КЕП holder key belongs to |
 | `watches/U-xxxxxxxxxx.json` | the acts and provisions an account follows, and since which day of the data (below „Followed acts and provisions“) |
 | `apikeys/keys.json` | the API keys given by hand: id, SHA-256, whom it is for, dates (below „API keys“) |
