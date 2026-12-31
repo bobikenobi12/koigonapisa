@@ -4440,8 +4440,3 @@
       quoted: "ограничен ресурс"
       place: {chl-81/al-1: 1}
       reason: "ЗЕС чл. 81, ал. 1. A comma follows the words added, so the sentence goes on after them; the ministry's text of the law (mtc.government.bg) has them at the first place only."
-3789:  # Закон, изменящ ЗЗКИ, ДВ бр. 46/2007, § 71
-  reads:
-    - was: "чл. 11, ал. 3, т. 1 думите „наборници“ и „наборна“ се заличават"
-      read: "чл. 11, ал. 3, т. 1 думите „наборници,“ и „наборна“ се заличават"
-      reason: "ЗЗКИ чл. 11, ал. 3, т. 1. „български граждани – наборници, военнослужещи на …“: the first of a list goes with its comma."
