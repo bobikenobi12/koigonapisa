@@ -289,7 +289,7 @@ def test_a_second_unit_under_one_number_counts_as_applied_only_when_held_and_rea
     def version(number: int, year: int) -> dict[str, Any]:
         return {"cause": {"type": "inserted", "dv": {"number": number, "year": year}}}
 
-    step = {
+    step: dict[str, Any] = {
         "ok": False,
         "dv": "бр. 17/2026",
         "instruction": "§ 52",
@@ -327,3 +327,47 @@ def _script(name: str) -> Any:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def test_a_ruling_on_the_amending_section_that_the_history_note_names() -> None:
+    """КС Решение № 1/2011 (idMat 48075) on § 83 of the budget law, which rewrote чл. 17 ЗФИ."""
+    from murtvi.bulk import census, recipes
+    from murtvi.export.build import _KS_WORDING_RE, _material_reads
+    from murtvi.parse.ks import ks_ops
+
+    line = (
+        "Установява противоконституционността на § 83 от Закона за държавния бюджет на Република "
+        "България за 2011 г. (ДВ, бр. 99 от 17 декември 2010 г.)."
+    )
+    a = census.Act(key="закон за филмовата индустрия", base=(105, 2003), kind="zakon")
+    a.names.add("Закона за филмовата индустрия")
+    a.seen.append(("2011-04-15", 48075, "ref"))
+    r = {
+        "id_mat": 48075,
+        "id_obj": 1,
+        "date": "2011-04-15",
+        "number": 31,
+        "year": 2011,
+        "kind": "ks",
+        "title": "Решение № 1 от 31 март 2011 г. по конституционно дело № 22 от 2010 г.",
+        "dispositive": [line],
+    }
+
+    def got() -> list[int]:
+        return [
+            e["idMat"]
+            for e in recipes.generate(a, {48075: r}, [r], through="2026-12-28").amendments
+        ]
+
+    assert got() == []  # the note does not count it among the act's changes
+    a.note_issues.add((31, 2011))
+    assert got() == [48075]
+    r["dispositive"] = ["Отхвърля искането за противоконституционност на § 83."]
+    assert got() == []
+
+    (reading,) = _material_reads()[48075]
+    assert reading["was"] == line
+    (op,) = ks_ops(["Р Е Ш И :", reading["read"]], ["Закона за филмовата индустрия"])
+    assert op.note == "voids a wording" and [p[0].n for p in op.targets] == [17]
+    m = _KS_WORDING_RE.search(reading["read"])
+    assert m and (m["n"], m["y"]) == ("99", "2010")

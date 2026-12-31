@@ -119,6 +119,13 @@ def _bare(s: str) -> str:
     return re.sub(r"(?<=\w\w\w)(?:та|то|те|ът|ят)\b", "", s)
 
 
+#: an operative line that declares something unconstitutional („Отхвърля искането …“ does not)
+_VOIDS_LINE_RE = re.compile(
+    r"^\s*(?:[\dIVXІХ]+\.\s*)?(?:Обявява|ОБЯВЯВА|Установява)\b.*противоконституцион",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
 def voids(dispositive: list[str], a: Act) -> bool:
     """Does a Constitutional Court decision declare a provision of ``a`` unconstitutional?
     Only its operative lines that do so count („Обявява за противоконституционен чл. 5 от
@@ -134,12 +141,7 @@ def voids(dispositive: list[str], a: Act) -> bool:
         # before the index has no title there: its names give the abbreviation too
         names = names | {s for n in [a.title or "", *names] if len(s := acronym(n)) > 3}
     said = re.compile("|".join(rf"(?<!\w){re.escape(n)}(?!\w)" for n in names) or r"(?!)")
-    for ln in dispositive:
-        if not re.match(r"^\s*(?:[\dIVXІХ]+\.\s*)?(?:Обявява|ОБЯВЯВА|Установява)\b", ln):
-            continue
-        if "противоконституцион" in ln.lower() and said.search(ln):
-            return True
-    return False
+    return any(_VOIDS_LINE_RE.match(ln) and said.search(ln) for ln in dispositive)
 
 
 def generate(
@@ -165,6 +167,21 @@ def generate(
     for r in ks:
         if (r.get("date") or "") >= after and voids(r.get("dispositive") or [], a):
             amend[r["id_mat"]] = _entry(r, ks=True)
+    found = {(e["number"], e["year"]) for e in [*amend.values(), *zid.values()]}
+    # a ruling the act's own history note counts among its changes, though the operative part
+    # names only the amending § („Установява противоконституционността на § 83 от Закона за
+    # държавния бюджет …“, КС Решение № 1/2011, ДВ бр. 31/2011, on ЗФИ чл. 17)
+    for date, id_mat, role in a.seen:
+        r = records.get(id_mat)
+        if role != "ref" or r is None or r.get("kind") != "ks" or (after and date < after):
+            continue
+        issue = (r["number"], r["year"])
+        if (
+            issue in a.note_issues
+            and issue not in found
+            and any(_VOIDS_LINE_RE.match(ln) for ln in r.get("dispositive") or [])
+        ):
+            amend[id_mat] = _entry(r, ks=True)
     found = {(e["number"], e["year"]) for e in [*amend.values(), *zid.values()]}
     # an issue of the history note that no act of it amends by role: an act of that issue that
     # names the law with its note is the one („§ 12. В § 21 от преходните и заключителните
