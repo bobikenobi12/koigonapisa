@@ -5841,7 +5841,11 @@ def _comma_put(raw: str, anchor: str, new: str) -> Literal["before", "after"] | 
             return "before"
         return "after" if any(m.group("b") for m in hits) else None
     put = r"[“\s]*се\s+поставя\s+запетая"
-    ends = [m.end() for m in re.finditer(re.escape(anchor), raw)]
+    # not where the new words themselves have the anchor: "след думите „мониторингова дейност“ се
+    # поставя запетая и се добавя „с изключение на мониторинговата дейност …“" (ДВ бр. 74/2005, §
+    # 8, ЗООС чл. 147), where the text has „мониторинговата дейност“ too
+    told = raw.replace(new, "\x00" * len(new)) if new else raw
+    ends = [m.end() for m in re.finditer(re.escape(anchor), told)]
     if not ends:
         # the anchor as the text has it, not as ДВ quotes it: „Закона за публично предлагане …“
         # for „Закона за публичното предлагане …“ (ДВ бр. 77/2011, § 8, ЗКФН чл. 18)
