@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zub
+read: "2026-12-31"
+export: run-52850367364
+issues:
+  101/2019: {kind: commencement, why: "Законът за изменение на Закона за социалните услуги (ДВ бр. 101/2019) отлага влизането в сила на ЗСУ (бр. 24/2019), а с него и § 14 за ЗУБ, от 1.01.2020 на 1.07.2020 г.; при нас чл. 29, ал. 10, т. 1 е с датата 1.07.2020 г."}
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [chl-63, chl-29, chl-9, chl-80, chl-61, chl-86, chl-45d, pzr/par-10, chl-28, pzr/par-9, chl-34, dr/par-1]

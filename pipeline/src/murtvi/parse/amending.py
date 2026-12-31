@@ -2793,6 +2793,12 @@ def part_of_annex(op: AmendOp, text: str) -> AmendOp:
 def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | None = None,
                   in_supplementary: bool = False) -> tuple[list[AmendOp], _Ctx]:  # fmt: skip
     """Classify one § / точка / буква of an amending act."""
+    # "думите „…“ се заменят с „карта за пребиваване …“ на продължително пребиваващ …“" (ДВ бр.
+    # 21/2012, § 26, ЗБЛД чл. 59): one opening mark for the new words and for the name they open
+    # with; cut at the first closing mark, they would lose the rest without a word
+    text = regex.sub(
+        r"(\bсе\s+заменят?\s+с(?:ъс)?\s+)(„[^„“]+“\s+[а-я][^„“]*“)(?=\s*[;.]?\s*$)", r"\1„\2", text
+    )
     if (
         ctx.path
         and ctx.path[0].t == "annex"

@@ -988,3 +988,17 @@ def test_an_amount_quoted_with_the_comma_after_it(have: str) -> None:
     )
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert _live(st)["chl-1"] == "Глоба от 2500 до 10 000 евро, а при повторно – по-висока."
+
+
+def test_new_words_that_open_with_a_name_in_quotes() -> None:
+    """ДВ бр. 21/2012, § 26 on ЗБЛД чл. 59, ал. 3: one opening mark for the new words and for the
+    name they open with; they were cut at the name's closing mark."""
+    st, steps = _run(
+        ["Чл. 1. Издава се карта на пребиваващ член на семейство."],
+        ["§ 1. В чл. 1 думите „карта на пребиваващ“ се заменят с „„карта за пребиваване“ на "
+         "продължително пребиваващ“.".replace("„„", "„")],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == (
+        "Издава се „карта за пребиваване“ на продължително пребиваващ член на семейство."
+    )

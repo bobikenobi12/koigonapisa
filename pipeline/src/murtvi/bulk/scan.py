@@ -364,7 +364,7 @@ def dispositive(lines: list[str]) -> list[str]:
         if re.match(r"^\s*(?:Р\s*Е\s*Ш\s*И|РЕШИ)\s*:?\s*$", ln):
             on = True
             continue
-        if on or re.match(r"^\s*(?:Обявява|ОБЯВЯВА)\s+", ln):
+        if on or re.match(r"^\s*(?:\d+\.\s*)?(?:Обявява|ОБЯВЯВА)\s+", ln):
             out.append(ln)
             if len(out) > 40:
                 break

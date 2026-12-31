@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zbld
+read: "2026-12-31"
+export: run-52850367364
+issues:
+  110/2008: {kind: other-act, why: "ДВ бр. 110/2008, § 94 от закона за бюджета за 2009 г. променя § 28 от преходните разпоредби на закона за изменение от ДВ бр. 105/2006 (за таксите), а не текст на самия закон."}
+  101/2019: {kind: commencement, why: "ДВ бр. 101/2019 само отлага от 1 януари на 1 юли 2020 г. промяната на този закон, направена с ДВ бр. 24/2019, § 45. Датите при нас следват отлагането."}
+  98/2020: {kind: other-act, why: "ДВ бр. 98/2020, § 5 променя срок в § 29 от закона за изменение от ДВ бр. 58/2019 – задача на Министерството на вътрешните работи за паспортите с 10-годишен срок, а не текст на самия закон."}
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [chl-43, chl-76b, chl-45, chl-27, chl-41a, pzr/par-6, chl-28, chl-52, chl-82, pzr/par-20, chl-80, chl-48, chl-51, chl-31, chl-47, chl-5, chl-32b, chl-38, chl-39, chl-49, chl-81, chl-55, chl-76, chl-18, chl-14, chl-30, chl-59, chl-16, chl-34, dr/par-1]
+    wrong: [chl-18, chl-14, chl-30, chl-59]
+    older: [chl-16, chl-18, chl-30, chl-34, dr/par-1, chl-59]
