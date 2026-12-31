@@ -41,6 +41,10 @@ CLASSES = ("dv", "supported", "copy")
 #: a second text: printed in ДВ; the bill as adopted in plenary, which is not the promulgated
 #: text; a text a state body publishes
 KINDS = ("promulgated", "adopted", "published")
+#: what a difference touches: only how it is said, or also what it means
+ABOUT = ("wording", "sense")
+#: a word settled on the image: the printer's slip that makes no word, or OCR's
+SETTLED = ("misprint", "ocr")
 STRUCTURE = ("chast-", "dyal-", "glava-", "razdel-", "podrazdel-")
 FIRST_YEAR = 1989
 
@@ -198,11 +202,16 @@ def problems(slug: str, d: dict[str, Any]) -> list[str]:
     for u in d.get("settled") or {}:
         if u not in (d.get("units") or {}):
             bad.append(f"settled {u}: not in the table")
+        x = d["settled"][u] or {}
+        if not (x.get("ours") and x.get("theirs") and x.get("why") in SETTLED):
+            bad.append(f"settled {u}: ours, theirs, why ({' or '.join(SETTLED)})")
     for u, x in diffs.items():
         if u not in (d.get("units") or {}):
             bad.append(f"differences {u}: not in the table")
         if not (x.get("with") and x.get("ours") is not None and x.get("theirs") is not None):
             bad.append(f"differences {u}: with, ours, theirs")
+        if x.get("about") not in ABOUT:
+            bad.append(f"differences {u}: about is {' or '.join(ABOUT)}")
     return bad
 
 

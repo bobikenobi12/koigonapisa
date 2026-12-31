@@ -150,7 +150,7 @@ def test_wrong_tables_are_named() -> None:
     assert "no source" in bad(units={"chl-1": f"supported x {fp}"})
     assert "not a line" in bad(units={"chl-1": f"copy ns-1950 {fp}"})
     assert "class is copy" in bad(
-        differences={"chl-1": {"with": "ns-1950", "ours": "а", "theirs": "б"}}
+        differences={"chl-1": {"with": "ns-1950", "ours": "а", "theirs": "б", "about": "wording"}}
     )
     assert "no source" in bad(units={"chl-1": f"supported ns-1950+12/1973 {fp}"})
     assert bad(units={"chl-1": f"supported ns-1950+12/1993 {fp}"}) == ""
@@ -226,7 +226,12 @@ def test_a_settled_word_names_a_provision_of_the_table() -> None:
     assert d is not None
     assert tb.problems("zzd", d) == []
     assert "settled chl-9999: not in the table" in tb.problems(
-        "zzd", {**d, "settled": {"chl-9999": "x"}}
+        "zzd", {**d, "settled": {"chl-9999": {"ours": "а", "theirs": "б", "why": "ocr"}}}
+    )
+    u = next(iter(d["differences"]))
+    x = {k: v for k, v in d["differences"][u].items() if k != "about"}
+    assert f"differences {u}: about is wording or sense" in tb.problems(
+        "zzd", {**d, "differences": {u: x}}
     )
 
 
