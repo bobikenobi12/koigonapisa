@@ -2881,3 +2881,8 @@
       reason: >-
         The formula of чл. 4, ал. 1 is a fraction: the page lists its parts one under another and
         leaves out the bar, so nothing says that „Количество л/кг за барел“ divides.
+101572:  # ЗИД на Закона за горите, ДВ бр. 16/2003 (ЗВСГЗГФ чл. 13)
+  reads:
+    - was: "думите „председател, заместникпредседател“ се заменят"
+      read: "думите „председател, заместник-председател“ се заменят"
+      reason: "The act has the word with its hyphen, „заместник-председател“ (ДВ бр. 49/1999)."
