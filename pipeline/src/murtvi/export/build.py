@@ -1835,7 +1835,10 @@ def consolidate_sources(
             if c.targets and day > base_in_force:
                 for t in (own_section(x, state) for x in c.targets):
                     if t and path_slug(t) in state.nodes:
-                        base_later[path_slug(t)] = max(day, base_later.get(path_slug(t), day))
+                        # „глава седма, която влиза в сила от 1.01.2010 г.“ (ЗОБ, ДВ бр.
+                        # 42/2009, § 12): its articles stand under it, not in its path
+                        for slug in [path_slug(t), *_standing_under(state, path_slug(t))]:
+                            base_later[slug] = max(day, base_later.get(slug, day))
         for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
             # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
             if (node := state.nodes.get(w["unit"])) is not None:
@@ -2109,6 +2112,16 @@ def voided_before(
                 if pn.path and k not in have and m and re.search(issue, note[: m.start()]):
                     out[k] = (ks_src, pn.path)
     return out
+
+
+def _standing_under(state: ActState, head: str) -> list[str]:
+    """The articles that stand under a heading of the act (глава, раздел), which their own
+    path does not name."""
+    under = {head}
+    for n in state.nodes.values():  # headings come before what stands under them
+        if n.parent in under:
+            under.add(n.slug)
+    return [s for s in state.nodes if s in under and s != head and len(state.nodes[s].path) == 1]
 
 
 @cache

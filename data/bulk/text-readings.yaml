@@ -2208,3 +2208,35 @@
         т. 3 was written anew by ДВ бр. 93/2005, § 3, in force from 1.01.2007; this later law adds
         its words to the wording already published. On 31.12.2006 they would go into the old
         т. 3 and be lost with it the next day.
+196462:  # ДВ бр. 54/2023, § 14, т. 12, б. „б“ (ЗЗНН чл. 17, ал. 3, т. 3)
+  overrides:
+    - quoted: "с приемателен акт"
+      old: "Европейския съюз с приемателен акт"
+      new: "Европейския съюз"
+      kind: delete-words
+      reason: >-
+        т. 3 has „с приемателен акт“ twice: for the agency's own stocks (ДВ бр. 15/2013) and after
+        „Европейския съюз“ (added by ДВ бр. 65/2020, § 14). The § undoes the wording of 2020 and
+        orders the deletion last, without „навсякъде“, which the same law writes where it means
+        every place: the second one is meant. OUR READING.
+18862:  # ЗИД на Закона за камарите на архитектите и инженерите в инвестиционното проектиране, ДВ бр. 28/2009
+  overrides:
+    - quoted: "архитект"
+      kind: insert-words
+      anchor: "„архитект“"
+      new: ", „ландшафтен архитект“, „урбанист“"
+      reason: >-
+        §§ 4, 7 and 17 add two names, „ландшафтен архитект“ and „урбанист“, after „архитект“, which
+        the act writes in quotes (чл. 7, 10 and ДР § 1, т. 1): a list of names, each in its quotes.
+237771:  # ДВ бр. 87/2025, § 26, т. 1 (ЗКАИИП чл. 1)
+  overrides:
+    - quoted: "архитект"
+      kind: insert-words
+      new: "„ландшафтен архитект“, „урбанист“"
+      reason: "Two names are added to the list, each in its quotes, as the act writes them."
+156335:  # ДВ бр. 21/2021, § 9 (ЗППК чл. 40)
+  overrides:
+    - quoted: "медицинска сестра"
+      kind: insert-words
+      new: "„ветеринарен лекар“, „акушерка“"
+      reason: "Two professions are added to the list, each in its quotes, as the act writes them."
