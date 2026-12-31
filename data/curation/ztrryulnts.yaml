@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ztrryulnts
-read: "2026-12-29"
-export: export-2026-12-28-52294774896
+read: "2026-12-31"
+export: run-53024480370
 issues:
   105/2011: {kind: commencement, why: "Добавя в § 16 на ЗИД от ДВ бр. 34/2011, че § 3 (новият чл. 11) влиза в сила от 1 януари 2013 г.; нашата дата вече е тази."}
 sample:  # what was wrong and how: koigonapisa-products, curation/records/ztrryulnts.yaml
@@ -21,3 +21,6 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/ztrryu
     read: [pzr/par-4, chl-11, chl-31g, chl-31e, chl-6, chl-36, chl-37, chl-15, chl-30, chl-14a, chl-16, chl-4, chl-10, chl-33, pzr/par-33, pzr/par-35, pzr/par-47]
     older: [pzr/par-4, chl-6]
     unsettled: [chl-6]
+  - round: 4
+    export: run-53024480370
+    read: [pzr/par-4, chl-11, chl-31g, chl-31e, chl-6, chl-36, chl-20, pzr/par-5v, chl-34, chl-3, pzr/par-5d, chl-25, chl-18, pzr/par-45, chl-9, pzr/par-20]

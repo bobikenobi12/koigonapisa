@@ -2,10 +2,15 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zvops
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
+issues:
+  27/2006: {kind: commencement, why: "§ 6 отлага чл. 19, ал. 2, т. 4 и чл. 20 спрямо влизането в сила на наредбата по чл. 53. Тя е Наредба № Н-6 от 2006 г. (ДВ бр. 57/2006), без собствен срок, тоест в сила от 18.07.2006 г. Чл. 20 и изискването за одиторите са от 18.07.2008 г., а за служителите на Централното звено – от 18.10.2006 г. Засяга само показаното за времето преди тези дни; днешният текст е верен."}
 sample:
   - round: 1
     export: run-52948460569
     read: [chl-39, chl-55, chl-33, chl-34, chl-31, chl-50, chl-41, chl-20, pzr/par-5, chl-2, chl-18]
     wrong: [chl-18, chl-31]
     older: [chl-55, chl-34, chl-39, chl-41]
+  - round: 2
+    export: run-53024480370
+    read: [chl-18, chl-31, chl-55, chl-34, chl-39, chl-41, chl-16, chl-43, chl-7, chl-32, chl-44, chl-14, chl-4, chl-1, chl-54, chl-6]

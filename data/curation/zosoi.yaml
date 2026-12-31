@@ -2,15 +2,20 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zosoi
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 issues:
   10/2000: {kind: corrigendum, why: "Поправка на ДВ бр. 9/2000: новият член е чл. 10, а не чл. 11. Прочетено е в самия § 5, затова отделна стъпка няма."}
 steps:
   "ad8679cdd9": {kind: no-op, why: "ДВ бр. 45/1998, § 4 сменя годината 1962 с 1989 в текста, който § 1 дава на чл. 2, ал. 2 от друг закон (ЗВСОНИ). В самия закон този текст не стои."}
   "10e6d4ba9c": {kind: no-op, why: "ДВ бр. 101/2004, § 79 изрежда „или общинско“ два пъти за чл. 8, ал. 1, т. 6; думите вече са заличени от първото."}
+places:
+  "10e6d4ba9c": {kind: all, why: "ДВ бр. 101/2004, § 79 (chl-8/al-1/t-6): ДВ изрежда „или общинско“ два пъти в § 79: по веднъж за всяко от двете места."}
 sample:
   - round: 1
     export: run-52948460569
     read: [chl-8, pzr/par-3a, chl-6, chl-7, chl-5, pzr/par-2, chl-2, chl-3, pzr/par-3, chl-1, chl-4]
     wrong: [chl-8, chl-4]
     older: [chl-6]
+  - round: 2
+    export: run-53024480370
+    read: [chl-8, chl-4, chl-6, pzr/par-5, pzr/par-1, chl-10, chl-9, pzr/par-4, pzr/par-3a, chl-7]

@@ -818,6 +818,8 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             b.top_unit(seg, m.group(4), i)
         elif b.top is not None and (m := _PARA_RE.match(line)):
             b.para_unit(m, i)
+        elif _heads_in_capitals(line, nxt):
+            b.pending_heading = line
         elif b.top is not None and (m := _ITEM_RE.match(line)):
             b.item_unit(m, i)
         elif b.top is not None and (m := _LETTER_RE.match(cyrillic_letter(line))):
@@ -918,12 +920,32 @@ def _may_head(line: str) -> bool:
     return len(line) < 250 and not line.endswith((".", ";", ":", ","))
 
 
+#: „2. ФОРМА НА ЗАВЕЩАНИЕТО“, „ИЗМЕНЕНИЯ В ДРУГИ ЗАКОНИ“
+_CAPITALS_RE = re.compile(r"^(?:\d{1,2}\.\s+)?[А-Я]{4,}(?:[\s,–-]+[А-Я]+)+$")
+
+
+def _heads_in_capitals(line: str, after: str) -> bool:
+    """„2. ФОРМА НА ЗАВЕЩАНИЕТО“ over „Чл. 23.“ (ЗН: a numbered subtitle of a chapter, read as
+    т. 2 of чл. 22, ал. 2, and five more like it), „ИЗМЕНЕНИЯ В ДРУГИ ЗАКОНИ“ over „§ 1.“ after
+    the last article (НК, read as words of чл. 426): the heading of what follows, whatever
+    stands before it."""
+    if not _CAPITALS_RE.match(line):
+        return False
+    if line[0].isdigit():
+        return _ART_RE.match(after) is not None
+    return re.match(r"^§\s*1\.", after) is not None
+
+
 def _is_last_row(lines: list[str], i: int) -> bool:
     """„Я, я Ya, ya“ over „Чл. 5.“, „България Bulgaria“ over „Чл. 7.“ (ДВ бр. 19/2009, Закон за
     транслитерацията), „Генерал Адмирал“ over „Чл. 139.“ (ДВ бр. 35/2009, ЗОВСРБ): the last row
     of the table or list of the article before, whose own lines end without a mark or with the
     colon that announces it. The text of an article ends with a full stop before a heading."""
     before = lines[i - 1] if i else ""
+    if before.endswith("⟨отм.⟩"):
+        # „32. (…, отм. – ДВ, бр. 61 от 2025 г.)“ / „Особена разпоредба“ / „Чл. 94.“ (НК, a
+        # consolidated text): a repealed point has no rows; the line is the article's heading
+        return False
     return before.endswith(":") or (
         _may_head(before) and not before.endswith(("“", ")")) and not before.isupper()
     )

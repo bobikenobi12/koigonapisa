@@ -41,7 +41,8 @@ GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
 OVERWRITTEN_KINDS = {"contained", "old-wording-only", "open"}
 #: a step that changed the first of several places of ДВ's words: ``first`` when a reader found the
 #: first to be the one meant. Another place is a reading in data/bulk/text-readings.yaml instead.
-PLACE_KINDS = {"first", "open"}
+#: ``all`` settles a step that struck out or added words at every one of the places, and only that.
+PLACE_KINDS = {"first", "all", "open"}
 #: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
 FIRST_ONLINE = "1989-02-01"
 SAMPLE_MIN = 10
@@ -53,6 +54,13 @@ LIMITED = "pass-limited"
 def load(slug: str) -> dict[str, Any]:
     p = STORE / f"{slug}.yaml"
     return (yaml.safe_load(p.read_text("utf-8")) or {}) if p.exists() else {}
+
+
+def place_kind(said: list[str]) -> str:
+    """The kind of record that settles a step of ``firstPlaces``: what the engine did. Both under
+    one key: no record settles it."""
+    every = {w.endswith("; all changed") for w in said}
+    return "mixed" if len(every) > 1 else "all" if True in every else "first"
 
 
 def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
@@ -174,8 +182,8 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
     kept = {k for k, v in (d.get("overwritten") or {}).items() if v["kind"] != "open"}
     lost = [f"{r['key']} {r['units'][0]}" for r in f.get("overwritten") or [] if r["key"] not in kept]
-    firsts = [k for k in f.get("firstPlaces") or {}
-              if (d.get("places") or {}).get(k, {}).get("kind", "open") == "open"]  # fmt: skip
+    firsts = [k for k, said_of in (f.get("firstPlaces") or {}).items()
+              if (d.get("places") or {}).get(k, {}).get("kind", "open") != place_kind(said_of)]
     # applied „everywhere“ with nothing changed, while the act of that day has the words: as a step
     # not applied, until the record says why nothing had to change
     stand = [k for k in f.get("wordsLeft") or {} if k not in said and k not in keys]
@@ -214,7 +222,7 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
                              "unsettled": last.get("unsettled") or [],
                              "read": len(last["read"]), "fresh": fresh}  # fmt: skip
 
-    none = [x["id"] for x in f["findings"] if x["verdict"] not in ("holds", "false", "spent")]
+    none = [x["id"] for x in f["findings"] if x["verdict"] not in ("holds", "false", "spent") or x.get("refuted")]
     out["problems"] = "pass" if not none else "fail"
     if none:
         why["problems"] = none

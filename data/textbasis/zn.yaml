@@ -18,7 +18,6 @@ differences:
   chl-14/al-2: {with: ns-1949, ours: "накърняват", theirs: "накърнят", about: wording}
   chl-27/al-3: {with: ns-1949, ours: "завещанието, и от нотариуса", theirs: "завещанието от нотариуса", about: wording}
   chl-70: {with: ns-1949, ours: "към съставяне", theirs: "към съставянето", about: wording}
-  chl-44/al-3/t-7: {with: ns-1949, ours: "Изпълнител на завещанията", theirs: "Изпълнители по завещанията", about: wording}
   chl-5/al-3: {with: ns-1949, ours: "При осиновяване по чл. 102 от Семейния кодекс осиновените …", theirs: "Осиновените …", about: sense}
   chl-6: {with: ns-1949, ours: "по равно", theirs: "поравно", about: wording}
   chl-7: {with: ns-1949, ours: "по равно", theirs: "поравно", about: wording}
@@ -103,7 +102,6 @@ units:
   chl-21/al-2: supported ns-1949 6d4d19cc5c
   chl-22/al-1: supported ns-1949 81bab0dac1
   chl-22/al-2: copy 344daeb8f3
-  chl-22/al-2/t-2: supported ns-1949 199894f875
   chl-23: supported ns-1949 2637b9496d
   chl-24/al-1: supported ns-1949 f8eb0c0107
   chl-24/al-2: supported ns-1949+104/1996+59/2007 da0702fc9f
@@ -116,13 +114,11 @@ units:
   chl-27/al-2: copy f7d35dc0d4
   chl-27/al-3: copy 10024fe583
   chl-27/al-4: copy 4392a2e5fc
-  chl-27/al-4/t-3: supported ns-1949 81f8745a99
   chl-28/al-1: supported ns-1949 0ac0041c61
   chl-28/al-2: supported ns-1949 8e3b4e8034
   chl-29/al-1: supported ns-1949 a950eea5f2
   chl-29/al-2: supported ns-1949 7af0315022
   chl-29/al-3: supported ns-1949 487ff3d647
-  chl-29/al-3/t-4: supported ns-1949 5574c52599
   chl-30/al-1: supported ns-1949 d4c20b1743
   chl-30/al-2: supported ns-1949 38802e56c1
   chl-31: copy d35e13f406
@@ -139,13 +135,11 @@ units:
   chl-37/al-1: supported ns-1949 bd88d9d0ad
   chl-37/al-2: supported ns-1949 6d5eb1123f
   chl-37/al-3: supported ns-1949 293371f7e2
-  chl-37/al-3/t-5: supported ns-1949 f45f5ac068
   chl-38: supported ns-1949 b6134e48ea
   chl-39: supported ns-1949 25bc7c98c7
   chl-40: supported ns-1949 92d0b5edc4
   chl-41/al-1: supported ns-1949 680894503b
   chl-41/al-2: supported ns-1949 a965b567c9
-  chl-41/al-2/t-6: supported ns-1949 8600d9e313
   chl-42: supported ns-1949 0565e3c9e7
   chl-42/b-a: supported ns-1949 fbfebb6cb9
   chl-42/b-b: copy 5eda014411
@@ -157,7 +151,6 @@ units:
   chl-44/al-1: supported ns-1949 bd6d6cf3ae
   chl-44/al-2: supported ns-1949 23ef03a8a9
   chl-44/al-3: supported ns-1949 e603679546
-  chl-44/al-3/t-7: copy ab4669d537
   chl-45/al-1: supported ns-1949 990664b3b2
   chl-45/al-2: copy 428d768e9a
   chl-46/al-1: supported ns-1949 025a5fa40b

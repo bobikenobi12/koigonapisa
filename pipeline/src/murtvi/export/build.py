@@ -105,6 +105,7 @@ from murtvi.parse.amending import (
     _MONTHS,
     EVERY_NOTE,
     PARTIAL_NOTE,
+    PLACE_NOTE,
     AmendOp,
     _citations,
     _Ctx,
@@ -132,7 +133,7 @@ from murtvi.parse.normalize import (
     text_tables,
 )
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
-from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
+from murtvi.parse.structure import ParsedAct, join_lines, parse_structure, text_sha256
 from murtvi.refs.extract import (
     PREVIOUS_ARTICLE_RE,
     UNRESOLVED,
@@ -324,7 +325,7 @@ def _load_lines(
 _SEE_PDF_RE = re.compile(r"^\(?Забележка на редакцията:\s*виж\s+приложени\w*\s+в\s+PDF", re.I)
 
 
-def pdf_annexes(path: FsPath | None = None) -> dict[int, dict[str, Any]]:
+def pdf_annexes(path: FsPath | None = None) -> dict[int, list[dict[str, Any]]]:
     """``data/dvpdf/annexes.yaml``: annexes ДВ's HTML leaves to the issue's PDF, written out
     by hand from the page images (a table in the markup of
     :data:`murtvi.parse.structure.TABLE_OPEN`), by the material's idMat."""
@@ -332,23 +333,35 @@ def pdf_annexes(path: FsPath | None = None) -> dict[int, dict[str, Any]]:
     if not p.exists():
         return {}
     raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    return {int(a["idMat"]): a for a in raw.get("annexes") or []}
+    out: dict[int, list[dict[str, Any]]] = {}
+    for a in raw.get("annexes") or []:
+        out.setdefault(int(a["idMat"]), []).append(a)
+    return out
 
 
 def with_pdf_annexes(id_mat: int, lines: list[str]) -> list[str]:
-    """A material's lines with the annex its HTML leaves to the issue's PDF put in where
-    the page says so (:func:`pdf_annexes`); the text is checked against its sha256."""
-    spec = pdf_annexes().get(id_mat)
-    if spec is None:
-        return lines
-    path = config.data_dir() / str(spec["text"])
-    text = path.read_text(encoding="utf-8")
-    if (got := sha256_text(text)) != spec["textSha256"]:
-        raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
-    hits = [i for i, x in enumerate(lines) if _SEE_PDF_RE.match(x.strip())]
-    if len(hits) != 1:
-        raise ValueError(f"idMat={id_mat}: the note on the PDF's annex found {len(hits)}×")
-    return [*lines[: hits[0]], *(x for x in text.splitlines() if x.strip()), *lines[hits[0] + 1 :]]
+    """A material's lines with the annexes its HTML leaves to the issue's PDF put in
+    (:func:`pdf_annexes`): where the page says so, or after the line the entry names (ДВ бр.
+    77/2005, ЗООС: one note for two annexes, under the first). Each text is checked against
+    its sha256."""
+    for spec in pdf_annexes().get(id_mat) or []:
+        path = config.data_dir() / str(spec["text"])
+        text = path.read_text(encoding="utf-8")
+        if (got := sha256_text(text)) != spec["textSha256"]:
+            raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
+        after = spec.get("after")
+        hits = [
+            i
+            for i, x in enumerate(lines)
+            if (x.strip() == after if after else _SEE_PDF_RE.match(x.strip()))
+        ]
+        if len(hits) != 1:
+            what = f"„{after}“" if after else "the note on the PDF's annex"
+            raise ValueError(f"idMat={id_mat}: {what} found {len(hits)}×")
+        put = [x for x in text.splitlines() if x.strip()]
+        head = lines[: hits[0] + 1] if after else lines[: hits[0]]
+        lines = [*head, *put, *lines[hits[0] + 1 :]]
+    return lines
 
 
 def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
@@ -477,6 +490,10 @@ def load_seed(spec: dict[str, Any], kind: str) -> tuple[Source, SeedDoc]:
     text = path.read_text(encoding="utf-8")
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"seed {path}: sha256 {got} != recorded {spec['textSha256']}")
+    # words of the consolidator's where ДВ has others (ЗГВ чл. 122а, ал. 2, т. 4: „обучение и
+    # квалификация“ for „обучение, квалификация“): put right here, each with ДВ's issue; the
+    # committed text stays as it was published
+    text = _read_as(str(spec["text"]), text, spec.get("reads") or [])
     doc = read_seed(text, type_word=_TYPE_WORD.get(kind, "ЗАКОН"), layout=spec.get("layout"))
     last = doc.last
     want = spec.get("through") or {}
@@ -530,6 +547,19 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
         owner[u.line] = u.slug
     for u in parsed.units:
         n = st.nodes[u.slug]
+        if REPEALED_MARK in u.text_lines[:1] and len(u.text_lines) > 1 and u.parent:
+            # „г) (отм. – ДВ, бр. 15 от 2010 г.)“ / „Когато в периодите по букви „а“ – „в“ …“
+            # (КТ, ДР § 1, т. 9): the sentence after a repealed letter is not the letter's; it
+            # closes the point (ДВ бр. 52/2004, § 36 puts it after the letters), and stands
+            # after the last letter in force, as every sentence that closes a point does
+            before = [
+                st.nodes[x.slug]
+                for x in parsed.units[: parsed.units.index(u)]
+                if x.parent == u.parent and st.nodes[x.slug].status == "live"
+            ]
+            up = before[-1] if before else st.nodes[u.parent]
+            up.text = join_lines(x for x in (up.text, *u.text_lines[1:]) if x)
+            n.text = ""
         n.text = n.text.replace(REPEALED_MARK, "").strip()
         n.consolidation = "derived"
         n.change = Change("seed", src.id)
@@ -2340,6 +2370,11 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             # "В чл. 51, ал. 1, т. 2 и ал. 2 думите …" (ДВ бр. 18/2006, § 17, ППЗП): every place
             # in т. 2; ``everywhere`` would pass over an ал. 2 without the words in silence
             note = "; ".join(x for x in (note, EVERY_NOTE + " ".join(ov["every"])) if x)
+        if ov.get("place"):
+            # "след думата „приема“ се добавя „и изменя“" in "приема годишния бюджет …, и приема
+            # отчета" (ДВ бр. 69/2003, § 14, ЗМСМА чл. 21): {unit: which of the places}
+            at = PLACE_NOTE + " ".join(f"{k}={int(v)}" for k, v in ov["place"].items())
+            note = "; ".join(x for x in (note, at) if x)
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         return replace(loc, op=replace(

@@ -2,10 +2,15 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzekpsoitdu
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
+places:
+  "4b2ca52df8": {kind: all, why: "ДВ бр. 66/2026, § 25 (chl-38/al-1/t-3): Сертификатът и декларацията са еднакво описани („от крайния потребител за крайната употреба“) и думите са излишни и при двата документа."}
 sample:
   - round: 1
     export: run-52948460569
     read: [chl-13, chl-43, chl-20, chl-4, chl-7, chl-11, chl-5, zr/par-4, chl-46, chl-45, chl-9, chl-25, chl-16, chl-42, chl-31, chl-44, chl-28, chl-33, chl-6, chl-23, chl-24, chl-39, chl-17, chl-38, chl-15, chl-36, chl-21, chl-18, chl-22, chl-34]
     wrong: [zr/par-4]
+  - round: 2
+    export: run-53024480370
+    read: [zr/par-4, chl-10, chl-30, chl-1a, chl-32, dr/par-2, chl-27, chl-37, chl-26, zr/par-3, chl-51]
