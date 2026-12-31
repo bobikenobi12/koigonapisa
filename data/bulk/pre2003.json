@@ -3791,8 +3791,8 @@
      }
     },
     {
-     "short": "ЗОЗОИСБОДК",
-     "act": "Закон за отменяне на Закона за откриване на извънбюджетна сметка на Бюрото за обслужване на дипломатическия корпус",
+     "short": "ЗИЗНЧ",
+     "act": "Закон за изменение на Закона за народните читалища",
      "pdf": {
       "idFileAtt": 201555,
       "sha256": "955c3f95fb9c99b137bdcbc83c70f4436c3d46c9fbe38301b26b550dd2f8a99c",
@@ -3800,8 +3800,9 @@
       "number": 90,
       "date": "1999-10-15",
       "idObj": 5372,
-      "text": "dvpdf/auto/1999-090-5.txt",
-      "textSha256": "e67d6a5a7799586629c30a931a96b961c8f996739b77ad1b150a770a2a471c8d"
+      "text": "dvpdf/auto/1999-090-20.txt",
+      "textSha256": "84c40bfaf5d9c3b02aa9a21bdeba0993bc3d53e9aba2e3519f5e215da1df70f1",
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     }
    ],
@@ -8915,6 +8916,29 @@
    "amendments": [],
    "unresolved": [],
    "problems": {}
+  },
+  "2003-9:закон за държавните резерви и военновременните запаси": {
+   "title": "Закон за държавните резерви и военновременните запаси",
+   "short": "ЗДРВЗ",
+   "status": "html",
+   "reason": null,
+   "amendments": [
+    {
+     "short": "Поправка ЗДРВЗ",
+     "act": "Поправка в Закона за държавните резерви и военновременните запаси",
+     "pdf": {
+      "idFileAtt": 124073,
+      "sha256": "d60c6989817741a1127f0283e590745603fd7ff2d9e2a8844d3416ad50593070",
+      "year": 2003,
+      "number": 37,
+      "date": "2003-04-22",
+      "idObj": 3177,
+      "text": "dvpdf/popr-zdrvz-2003-37.txt",
+      "textSha256": "257f53baeba08c14c0abe00c77af5a1ec2e8d31695fe9d6b4a59b676e5b3b91b"
+     }
+    }
+   ],
+   "unresolved": []
   }
  },
  "issues": {

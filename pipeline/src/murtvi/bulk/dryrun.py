@@ -291,6 +291,10 @@ def add_acts(
         g = generate(acts_by_id[a.id], records, ks, through=through)
         if row is not None:
             g = g.with_pdf(row.get("base") or {}, row["amendments"])
+        elif (more := (pdf or {}).get(a.id)) is not None and more.get("status") == "html":
+            # an act of ДВ HTML with a „Поправка“ that only the issue's PDF has (ДВ бр. 37/2003,
+            # ЗДРВЗ: the HTML contents of the issue leave it out)
+            g = g.with_pdf(g.base or {}, more["amendments"])
         if seed is not None:
             # the seed is the text through its last issue; the ДВ amendments after it apply
             t = (seed["through"]["year"], seed["through"]["number"])

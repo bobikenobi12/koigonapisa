@@ -150,6 +150,9 @@ def voids(dispositive: list[str], a: Act) -> bool:
     Закона за X“); „Отхвърля искането …“ does not. Every decision names the Constitution,
     so for the Constitution only an amending law of it counts."""
     names = {n for n in a.names if len(n) > 12}
+    # „Закона за Конституционния съд“ of a law titled „Закон за Конституционен съд“ (КС Решение
+    # № 1/2006, ДВ бр. 23/2006): the adjective that opens the name, with its article
+    names |= {re.sub(r"^(Закона за \w+)ен(?= \w)", r"\1ния", n) for n in names}
     if a.kind == "konstitutsiya":
         names = {"Закона за изменение и допълнение на Конституцията"}
     elif any(_bare(n) in _bare(ln) for ln in dispositive for n in names):

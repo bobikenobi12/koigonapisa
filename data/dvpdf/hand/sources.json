@@ -847,5 +847,15 @@
   ],
   "title": "Законът за възстановяване собствеността върху конфискуваните с Указ № 88 на Президиума на Народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти, принадлежащи на Католическата черква в пределите на Народна република България",
   "from": "the scan's OCR, checked word by word against the page images and mended"
+ },
+ "1999-090-zid-znch.txt": {
+  "issue": "бр. 90/1999",
+  "idFileAtt": 201555,
+  "sha256": "955c3f95fb9c99b137bdcbc83c70f4436c3d46c9fbe38301b26b550dd2f8a99c",
+  "pages": [
+   10
+  ],
+  "title": "Законът за изменение на Закона за народните читалища",
+  "from": "the PDF's text layer, whose three columns the cut had joined: the decree of this law with the body of another of the same page (Закон за отменяне на Закона за откриване на извънбюджетна сметка на Бюрото за обслужване на дипломатическия корпус)"
  }
 }
