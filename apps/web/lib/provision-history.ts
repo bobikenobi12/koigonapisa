@@ -14,6 +14,7 @@ import { issueKey, type ChangeKind } from "./legal/changes";
 import type { DiffRun } from "./legal/diff";
 import { textDiff, type DiffBlock } from "./legal/text-diff";
 import { sameText } from "./legal/text-table";
+import { historiesOf, isSecond } from "./legal/second-unit";
 import { versionAt } from "./legal/timeline";
 import { wordsOf } from "./provision-text";
 
@@ -41,7 +42,7 @@ const keyOf = (day: string, c: Cause) => `${day}|${c.dv ? issueKey(c.dv) : c.typ
 export function historyOf(units: readonly Unit[]): HistoryEvent[] {
   const events = new Map<string, HistoryEvent>();
   const first = units.flatMap((u) => u.versions.filter((v) => v.status !== "pending").map((v) => v.span.from)).sort()[0];
-  for (const u of units) {
+  for (const u of historiesOf(units)) {
     const versions = [...u.versions].sort((a, b) => a.span.from.localeCompare(b.span.from));
     let prev: (typeof versions)[number] | undefined;
     versions.forEach((v, i) => {
@@ -107,7 +108,8 @@ export function neighbours(all: readonly Unit[], unit: Unit, day: string): { pre
   const wide = seg.t === "art" || seg.t === "annex";
   const row = all.filter((u) => {
     const s = u.path.at(-1);
-    if (s?.t !== seg.t) return false;
+    // the second text under a number is on the page of the first
+    if (s?.t !== seg.t || isSecond(u.slug)) return false;
     if (!wide && (seg.t === "sec" ? s.zone !== seg.zone || u.path.length !== unit.path.length : u.parent !== unit.parent)) return false;
     return u === unit || versionAt(u, day) !== undefined;
   });

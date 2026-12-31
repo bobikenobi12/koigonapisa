@@ -12,10 +12,11 @@ import { dayGap, type DayGap } from "./legal/day-scope";
 import { parseCitation, type ActName } from "./legal/citation";
 import { checkDecree, checkReading, readDecree } from "./legal/decree";
 import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
+import { firstSlug, isSecond, secondUnder } from "./legal/second-unit";
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
 import { SITE_URL } from "./format";
-import { search, searchIndex, type SearchIndex } from "./search";
+import { hitHref, search, searchIndex, type SearchIndex } from "./search";
 import { findingUrl, unitUrl } from "./markdown";
 import { TIER_DEFINITION, TIER_LABEL, trustSentence } from "./trust";
 import { beforeHistory, brokenOn } from "@/lib/broken-since";
@@ -111,6 +112,9 @@ const pastNote = (ds: Dataset, d: string) =>
 
 function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
   const v = versionAt(unit, d);
+  // another unit under the same number, while the Gazette has two
+  const [second] = secondUnder(act, unit.slug);
+  const other = second && versionAt(second, d);
   const refs = act.references.filter((r) => r.src.slug === unit.slug && referenceLiveAt(r, d));
   const findings = act.findings.filter((f) => f.src.slug === unit.slug && isActive(ds, f, d));
   const citedBy = ds.acts.flatMap((a) => a.findings).filter((f) => f.tgt.act === act.summary.slug && f.tgt.slug === unit.slug && isActive(ds, f, d));
@@ -124,6 +128,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     status: v?.status ?? "absent",
     text: v?.text ?? null,
     versionSpan: v?.span ?? null,
+    ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
     references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind })),
     findings: findings.map((f) => presentFinding(f)),
     findingsCitingThis: citedBy.map((f) => presentFinding(f)),
@@ -134,7 +139,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
 
 /** Resolve a path given as slug (`chl-5/al-1`) or citation words (`чл. 5, ал. 1`). */
 function pathFrom(input: string): Seg[] | null {
-  const bySlug = parsePathSlug(input.trim());
+  const bySlug = parsePathSlug(firstSlug(input.trim()));
   if (bySlug) return bySlug;
   return parseCitation(input)?.path ?? null;
 }
@@ -143,7 +148,7 @@ function pathFrom(input: string): Seg[] | null {
 function deepestUnit(act: Act, path: Seg[]): { unit: Unit; exact: boolean } | undefined {
   for (let n = path.length; n > 0; n--) {
     const prefix = path.slice(0, n);
-    const unit = act.units.find((u) => samePath(u.path, prefix));
+    const unit = act.units.find((u) => !isSecond(u.slug) && samePath(u.path, prefix));
     if (unit) return { unit, exact: n === path.length };
   }
   return undefined;
@@ -173,7 +178,7 @@ export function toolSearch(ds: Dataset, query: string, limit = 10) {
     results.unshift({ type: "provision", id: `${found.jump.act}/${found.jump.slug}`, title: found.jump.label, url: unitUrl("bg", found.jump.act, found.jump.slug) });
   }
   for (const h of found.hits) {
-    results.push({ type: "provision", id: `${h.act}/${h.slug}`, title: `${h.label} от ${h.short}${h.historic ? " (earlier version)" : ""}`, snippet: plainBars(h.snippet), url: `${unitUrl("bg", h.act, h.slug)}${h.day ? `?den=${h.day}` : ""}` });
+    results.push({ type: "provision", id: `${h.act}/${firstSlug(h.slug)}`, title: `${h.label} от ${h.short}${h.historic ? " (earlier version)" : ""}`, snippet: plainBars(h.snippet), url: `${SITE_URL}${hitHref(h)}` });
   }
   return envelope(ds, { query, results: results.slice(0, limit), total: results.length - found.hits.length + found.total });
 }
@@ -188,7 +193,8 @@ export function toolGetAct(ds: Dataset, slug: string, date?: string) {
     summary: act.summary,
     date: d,
     timeline: act.timeline,
-    provisions: act.units.map((u) => ({ slug: u.slug, label: u.label, heading: u.heading, status: versionAt(u, d)?.status ?? "absent" })),
+    // both units under one number have its slug; the label of the second names its issue
+    provisions: act.units.map((u) => ({ slug: firstSlug(u.slug), label: u.label, heading: u.heading, status: versionAt(u, d)?.status ?? "absent" })),
     findings: act.findings.filter((f) => isActive(ds, f, d)).map((f) => presentFinding(f)),
     ...pastNote(ds, d),
     url: unitUrl("bg", slug, ""),

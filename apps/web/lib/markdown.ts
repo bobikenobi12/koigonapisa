@@ -14,6 +14,7 @@ import { sourceWords } from "./legal/source-words";
 import { dayGap } from "./legal/day-scope";
 import { actHeadline, indexHeadline, timingText } from "./buckets";
 import { refKernel } from "./legal/ref-kernel";
+import { secondUnder } from "./legal/second-unit";
 import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
 import { plainFinding } from "./plain";
@@ -168,7 +169,10 @@ export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo
     // a paragraph per part, so that „1.“ is not read as a list that renumbers itself
     out.push(text ? tableMarkdown(text, (s) => s.split("\n").map((l) => l.replace(/^(\d+[а-я]?)\. /, "$1\\. ")).join("\n\n")) : L ? "_Няма текст към тази дата._" : "_No text on this day._", "");
   }
-  const events = isDivision(unit) ? [] : historyOf(units);
+  const second = isDivision(unit) ? [] : secondUnder(act, unit.slug);
+  const other = gap || !second.length ? undefined : plainTextOn(second, day);
+  if (other) out.push(`### ${second[0]!.label}`, "", tableMarkdown(other), "");
+  const events = isDivision(unit) ? [] : historyOf([...units, ...second]);
   if (events.length) {
     out.push(`## ${L ? "Редакции" : "Versions"}`, "");
     for (const e of events) {
