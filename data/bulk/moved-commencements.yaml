@@ -4,7 +4,8 @@
 # Compiled on 28.12.2026 from every law text of the crawl (bulk run 52251901950): each
 # „думите „<day>“ се заменят с „<day>“ aimed at the § that holds the clause.
 # By the idMat of the moved law. unit: the clause (§, т.); old: the day (or the rule) moved,
-# new: the day it was moved to; dv: the issue of the move, idMat its text.
+# new: the day it was moved to; dv: the issue of the move, idMat its text. A law read from its
+# issue's PDF, without a page of its own, is „pdf-<idFileAtt>“.
 #
 # clauses: a commencement clause no rule reads as ДВ means it (exceptions inside exceptions, a
 # day tied to an event or to another law), by its §: `reads` gives it in the plain form, in place
@@ -544,3 +545,24 @@
         „(1) Параграфи 45 – 54 … се прилагат от 1 декември 2004 г. (2) Параграф 73, т. 2, § 81 и
         § 83, т. 2, буква „б“ се прилагат от 1 декември 2004 г.“; § 81 and 83 change nothing in
         this law.
+1474:  # Закон за изменение и допълнение на Закона за подпомагане на земеделските производители, ДВ бр. 18/2006
+  clauses:
+    - unit: "§ 32"
+      reads:
+        - "Параграф 2 относно чл. 2б, ал. 2 и чл. 2в, ал. 1 и 4 влиза в сила от 1 януари 2007 г."
+        - "Параграф 3 влиза в сила от 1 януари 2007 г."
+        - "Параграф 9 влиза в сила от 1 януари 2007 г."
+        - "Параграф 15 влиза в сила от 1 януари 2007 г."
+        - "Параграф 18 относно чл. 20а, ал. 2 влиза в сила от 1 януари 2007 г."
+        - "Параграфи 22 и 23 влизат в сила от 1 януари 2007 г."
+        - "Параграф 24 относно чл. 28а влиза в сила от 1 януари 2007 г."
+        - "Параграф 25 относно чл. 32, ал. 1 – 4, чл. 35, ал. 2, чл. 36, чл. 37 и чл. 38 влиза в сила от 1 януари 2007 г."
+        - "Параграф 26 относно чл. 39, ал. 1, чл. 41, чл. 43, чл. 44, ал. 3, чл. 46 и чл. 47 влиза в сила от 1 януари 2007 г."
+      reason: >-
+        „Разпоредбите на чл. 2б, ал. 2, чл. 2в, ал. 1 и 4, чл. 3а, чл. 7ж, ал. 3, т. 4, чл. 11а,
+        чл. 17а, чл. 20а, ал. 2, чл. 26а, чл. 26б, чл. 27, ал. 3, чл. 28а, чл. 32, ал. 1 - 4, …
+        влизат в сила от 1 януари 2007 г.“ names provisions of the law, not the §§ that write them.
+        чл. 7ж, ал. 3, т. 4 is left out: ДВ бр. 96/2006, § 5, т. 7 struck it from the list.
+pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
+  moves:
+    - {unit: "§ 14", old: "promulgation+6m", new: "1999-01-01", dv: "89/1998"}

@@ -2121,3 +2121,9 @@
       read: "бб) думите „3. не предоставя на един и същи оператор, включително и чрез конкурс, едновременно повече от две външни продукции.“ се заличават;\nк) в т. 25"
       for_amended: true
       reason: "ДР § 1, т. 24: its points 1 – 3 stand inside the text of the definition; the third one goes."
+1224:  # Закон за държавния бюджет за 2006 г., ДВ бр. 105/2005, § 87 (ЗЛЗ чл. 106)
+  reads:
+    - was: "Чл. 106. (l) Държавата и общините"
+      read: "Чл. 106. (1) Държавата и общините"
+      for_amended: true
+      reason: "ДВ prints the number of ал. 1 with the letter „l“ for the digit."

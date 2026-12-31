@@ -4915,12 +4915,27 @@ _A_BODY_RE = re.compile(
 _ORDER_ON_WORDS_RE = re.compile(r"\bдум(?:ите|ата)\s+„.*\sсе\s+заменят?\b", re.S)
 
 
+_ORDER_ON_ACT_RE = re.compile(
+    r"В\s.*\sсе\s+(?:отменят?|изменят?|създават?|добавят?|заменят?|заличават?|правят?)\b", re.S
+)
+_PROMULGATED_RE = re.compile(r"\s*\((?:обн|Обн)\.")
+
+
 def _quoted_in_an_order(text: str, old: str | None) -> bool:
     """„§ 8. Навсякъде в закона думите „министърът на правосъдието“ … се заменят съответно с
     „министърът на правосъдието и правната евроинтеграция“ …“ (ЗННД, ДВ бр. 123/1997): a later
     „навсякъде в закона“ (бр. 18/2003, § 46) changes the law's own words, not the ones such an
     order quotes."""
-    if not old or old not in text or _ORDER_ON_WORDS_RE.search(text) is None:
+    if not old or old not in text:
+        return False
+    if _ORDER_ON_ACT_RE.match(text) and all(
+        _PROMULGATED_RE.match(text, m.end()) for m in re.finditer(re.escape(old), text)
+    ):
+        # „§ 7. В чл. 34 от Закона за административното производство (обн., ДВ, бр. 90 от
+        # 1979 г.; …) т. 3 се отменя.“ (ПЗР на ЗМ): the act that order amended, not the АПК of
+        # „навсякъде думите … се заменят с „Административнопроцесуалния кодекс““ (бр. 30/2006)
+        return True
+    if _ORDER_ON_WORDS_RE.search(text) is None:
         return False
     return all(
         text.rfind("„", 0, m.start() + 1) > text.rfind("“", 0, m.start())

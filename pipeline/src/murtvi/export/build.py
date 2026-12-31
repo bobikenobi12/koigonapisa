@@ -1289,12 +1289,19 @@ def _facts(name: str) -> Any:
     return yaml.safe_load(p.read_text(encoding="utf-8"))
 
 
+def _material(key: int | str) -> int:
+    """A material of moved-commencements.yaml: its idMat, or „pdf-<idFileAtt>“ (kept negative)
+    for one that is read from its issue's PDF and has no page."""
+    k = str(key)
+    return -int(k.removeprefix("pdf-")) if k.startswith("pdf-") else int(k)
+
+
 @cache
 def _moved_commencements() -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/moved-commencements.yaml``: laws whose own commencement clause a later law
     moved before the day came (ЗТР: 1.10.2006, then 1.7.2007, then 1.1.2008), by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v.get("moves") or []) for k, v in raw.items()}
+    return {_material(k): list(v.get("moves") or []) for k, v in raw.items()}
 
 
 @cache
@@ -1303,7 +1310,7 @@ def _clause_readings() -> dict[int, list[dict[str, Any]]]:
     reads as ДВ means it (exceptions inside exceptions, a day tied to an event), written out in
     the plain form with its reason, by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["clauses"]) for k, v in raw.items() if v.get("clauses")}
+    return {_material(k): list(v["clauses"]) for k, v in raw.items() if v.get("clauses")}
 
 
 @cache
@@ -1311,7 +1318,7 @@ def _waiting_words() -> dict[int, list[dict[str, Any]]]:
     """The ``words`` of ``data/bulk/moved-commencements.yaml``: words of a new text a clause
     puts in force later than the rest of it („§ 4 относно думите „…““), by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["words"]) for k, v in raw.items() if v.get("words")}
+    return {_material(k): list(v["words"]) for k, v in raw.items() if v.get("words")}
 
 
 @cache
@@ -1319,7 +1326,7 @@ def _early_paras() -> dict[int, list[dict[str, Any]]]:
     """The ``early`` of ``data/bulk/moved-commencements.yaml``: a paragraph of a new text in
     force before the rest of it, by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["early"]) for k, v in raw.items() if v.get("early")}
+    return {_material(k): list(v["early"]) for k, v in raw.items() if v.get("early")}
 
 
 def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
@@ -1386,7 +1393,9 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
         for text in c["reads"]:
             got, _ = classify_text(text, _Ctx(), unit=f"par-{n}", in_supplementary=True)
             out += [o for o in got if o.kind == "set-in-force"]
-    for mv in _moved_commencements().get(src.id_mat, []) if src.id_mat else []:
+    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
+    key = src.id_mat or (-int(att[1]) if att else 0)
+    for mv in _moved_commencements().get(key, []):
         for k, o in enumerate(out):
             if (
                 o.kind == "set-in-force"

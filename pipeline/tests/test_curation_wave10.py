@@ -179,3 +179,48 @@ def test_a_verdict_on_words_of_the_second_unit_expires_with_its_text() -> None:
     own = {**f, "parallel": None}  # a reference of the first unit: the other way round
     assert fingerprint(own, second, tgt) == fingerprint(own, src, tgt)
     assert fingerprint(own, first, tgt) != fingerprint(own, src, tgt)
+
+
+def test_a_law_read_from_a_pdf_whose_first_day_was_moved() -> None:
+    """ЗМ, ДВ бр. 15/1998, § 14: ДВ бр. 89/1998 moved „шест месеца след обнародването“."""
+    from murtvi.model import DvIssue
+    from murtvi.parse.amending import extract_in_force
+    from murtvi.parse.structure import parse_structure
+    from murtvi.timeline import Source, resolve_in_force
+
+    act = parse_structure(
+        ["ЗАКОН", "за митниците", "Чл. 1. Текст.", "ПРЕХОДНИ И ЗАКЛЮЧИТЕЛНИ РАЗПОРЕДБИ",
+         "§ 14. Този закон влиза в сила шест месеца след обнародването му в „Държавен "
+         "вестник“ и отменя:",
+         "1. Закона за митниците."]
+    )[0]  # fmt: skip
+    base = "https://dv.parliament.bg/DVWeb/fileUploadShowing.jsp?idFileAtt={}&allowCache=true"
+
+    def day(att: int) -> str:
+        src = Source(
+            id="zm",
+            title="Закон за митниците",
+            short="ЗМ",
+            dv=DvIssue(year=1998, number=15, date="1998-02-06"),
+            url=base.format(att),
+            sha256="",
+            id_mat=0,
+        )
+        ops = build.move_commencement(src, extract_in_force(act))
+        return resolve_in_force(src.promulgated, ops, ())[0]
+
+    assert day(190343) == "1999-01-01"
+    assert day(1) == "1998-08-07"
+
+
+def test_an_order_on_a_named_act_keeps_its_name() -> None:
+    """ПЗР на ЗМ, § 7, under „навсякъде думите … се заменят“ of ДВ бр. 30/2006, § 84."""
+    from murtvi.amend.engine import _quoted_in_an_order
+
+    old = "Закона за административното производство"
+    order = (
+        f"В чл. 34 от {old} (обн., ДВ, бр. 90 от 1979 г.; изм., бр. 9 от 1983 г.) т. 3 се отменя."
+    )
+    assert _quoted_in_an_order(order, old)
+    assert not _quoted_in_an_order(f"Заповедта се обжалва по реда на {old}.", old)
+    assert not _quoted_in_an_order(f"В чл. 5 по реда на {old} срокът се заменя с глоба.", old)
