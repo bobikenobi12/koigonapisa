@@ -1823,6 +1823,12 @@ class ActState:
                 ):
                     hits.append((n, i))
                 i = text.find(ndl, i + len(ndl))
+        if needle[:1].isalpha():
+            # „думите „дентален център“ се заличават“ (ДВ бр. 59/2010, § 5, ЗЛЗ чл. 8) of
+            # „дентален център и медико-дентален център“: the words themselves, not the end
+            # of a compound; a compound alone is what the instruction means
+            alone = [(n, i) for n, i in hits if not re.search(r"[^\W\d]-$", n.text[:i])]
+            hits = alone or hits
         return hits
 
     @staticmethod
