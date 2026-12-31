@@ -155,6 +155,9 @@ def test_a_ruling_that_voids_by_the_abbreviation_of_the_act() -> None:
     assert recipes.voids([void + "ЗМПВВПП.", named.replace("пристанищата", "пристанища")], a)
     assert not recipes.voids([void + "ЗМПВВПП."], a)  # the act is named nowhere in full
     assert not recipes.voids([void + "ЗИДЗМПВВПП.", named], a)
+    a.title = None  # promulgated before the index: only its names are known
+    assert recipes.voids([void + "ЗМПВВПП.", named], a)
+    assert not recipes.voids([void + "ЗМПВВПП."], a)
 
 
 def test_a_verdict_on_words_of_the_second_unit_expires_with_its_text() -> None:
