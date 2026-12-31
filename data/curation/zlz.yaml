@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zlz
 read: "2026-12-30"
-export: run-52932659346
+export: run-52948460569
 issues:
   8/2003: {kind: note-error, why: "Бележката в § 107 от ЗИД на ЗЗ (ДВ бр. 98/2010) пише „бр. 8, 102 и 114 от 2003 г.“ вместо бр. 83, 102 и 114. Има се предвид ДВ бр. 83/2003 (ЗТОТК, § 4), който е приложен."}
   62/2003: {kind: note-error, why: "Бележката в Закона за публичните финанси (ДВ бр. 15/2013) пише „бр. 28 от 2002 г., бр. 62, 83, 102 и 114 от 2003 г.“; бр. 62 е от 2002 г. ДВ бр. 62/2002 е приложен."}
@@ -32,3 +32,6 @@ sample:
     export: run-52932659346
     read: [chl-65, chl-7zh, chl-40, chl-44, chl-19, chl-8, chl-16, chl-11, chl-30, chl-116, chl-106, chl-9, chl-69, chl-28a, chl-26g, pzr/par-12, chl-85, pzr/par-11]
     wrong: [chl-106]
+  - round: 5
+    export: run-52948460569
+    read: [chl-106, chl-60a, chl-82, chl-7, chl-48, chl-92, chl-94a, chl-98, chl-99, chl-53, chl-118, chl-19/al-2/t-1]

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zvsgzgf
 read: "2026-12-31"
-export: run-52932659346
+export: run-52948460569
 issues:
   36/2004: {kind: no-change, why: "ЗИД на ЗКИР (ДВ бр. 36/2004): § 60 заменя думи в § 10 от преходните разпоредби на ЗИД на ЗВСВГЗГФ (ДВ бр. 26/2001), а не в § 10 или друг текст на самия закон; § 18, 37 и 38 са за ЗКИР."}
 sample:
@@ -14,3 +14,6 @@ sample:
     export: run-52932659346
     read: [chl-13, chl-4, chl-6, dr/par-1a, pzr/par-3, pzr/par-11, chl-18, chl-11, pzr/par-4, chl-22, chl-10, chl-13/al-3]
     wrong: [chl-13/al-3]
+  - round: 3
+    export: run-52948460569
+    read: [chl-13/al-1, chl-13/al-3, chl-13/al-15, pzr/par-5a, chl-16, pzr/par-4a, chl-3, chl-19, chl-9, chl-13b, chl-5, chl-23, chl-1]
