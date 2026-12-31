@@ -129,7 +129,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     text: v?.text ?? null,
     versionSpan: v?.span ?? null,
     ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
-    references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind })),
+    references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind, ...(r.parallel && other ? { parallel: true } : {}) })),
     findings: findings.map((f) => presentFinding(f)),
     findingsCitingThis: citedBy.map((f) => presentFinding(f)),
     ...pastNote(ds, d),

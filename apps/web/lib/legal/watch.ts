@@ -132,7 +132,8 @@ export function endedRefs(act: Pick<Act, "units" | "references">, since: string)
   const out = new Map<string, EndedRef>();
   for (const r of ended) {
     const from = r.live.to!;
-    const dv = units.get(r.src.slug)?.versions.find((v) => v.span.from === from)?.cause.dv;
+    const unit = units.get(r.src.slug);
+    const dv = ((r.parallel ? unit?.parallel : undefined) ?? unit?.versions)?.find((v) => v.span.from === from)?.cause.dv;
     if (!dv || dv.date < since || moved.has(`${r.src.slug}|${from}`)) continue;
     if (same.get(key(r))!.some((x) => x.live.from <= from && (!x.live.to || from < x.live.to))) continue;
     const end = ({ act, slug, label }: End): End => ({ act, slug, label });

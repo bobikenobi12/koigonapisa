@@ -30,6 +30,7 @@ import { findReference, getAct, getAllFindings, getFinding, getIndex, knownFrom 
 import { formatDate, formatDv, localePath } from "@/lib/format";
 import { ACTS_CRUMB, breadcrumbLd, claimLd } from "@/lib/jsonld";
 import { buildDossier } from "@/lib/lawyer-dossier";
+import { citingHistory } from "@/lib/legal/second-unit";
 import { sourceWords } from "@/lib/legal/source-words";
 import { sentenceStart, unbroken } from "@/lib/legal/unit-noun";
 import { committeeOf } from "@/lib/list-query";
@@ -132,7 +133,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     .filter(Boolean)
     .join("\n");
 
-  const strip = problemStrip(f, ref, act.units.find((u) => u.slug === f.src.slug), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
+  const strip = problemStrip(f, ref, citingHistory(act.units, { src: f.src, parallel: ref?.parallel }), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
   const markAt = strip?.day && !unknownSince ? dayPlace(strip.day, strip.from, strip.to) : 0;
   const place = placeInAct(act.findings, act.units, f.id);
   const { range, sameTarget } = relatives(f, getAllFindings());

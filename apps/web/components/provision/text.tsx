@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { splitRuns } from "@/lib/legal/highlight";
-import { isSecond } from "@/lib/legal/second-unit";
+import { citingSlug, isSecond } from "@/lib/legal/second-unit";
 import { hasTable, sliceRuns, versionText } from "@/lib/legal/text-table";
 import type { RefMark } from "@/lib/legal/ref-mark";
 import { partsOn, tableOn, wordsOf, type Part } from "@/lib/provision-text";
@@ -36,7 +36,7 @@ interface Props {
   /** The provision and its parts (lib/view.ts unitsUnder). */
   units: Unit[];
   day: string;
-  /** The references in force on the day. */
+  /** The references in force on the day; those of other texts are left out. */
   refs: MarkedRef[];
   /** The words are no longer law: struck through. */
   dead?: { text: string };
@@ -99,7 +99,10 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
   const shown = parts.filter((p, i) => wordsOf(p.version) || (i > 0 && !table && gone(p) && !under(p)));
   const days = shown.map((p) => p.version!.span.from);
   const byUnit = new Map<string, MarkedRef[]>();
-  for (const r of refs) byUnit.set(r.ref.src.slug, [...(byUnit.get(r.ref.src.slug) ?? []), r]);
+  for (const r of refs) {
+    const at = citingSlug(units, r.ref, day);
+    if (at !== undefined) byUnit.set(at, [...(byUnit.get(at) ?? []), r]);
+  }
 
   const blameOf = (p: Part, above: Part | undefined): Blame => {
     const v = p.version!;

@@ -8,7 +8,7 @@ import { inOrder } from "@/lib/legal/doc-order";
 import { splitRuns } from "@/lib/legal/highlight";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { refMarkAt } from "@/lib/legal/ref-mark";
-import { unitHref, withoutIssue } from "@/lib/legal/second-unit";
+import { citingSlug, unitHref, withoutIssue } from "@/lib/legal/second-unit";
 import { fullRows, headLayout, sliceRuns, tableWidth, textBlocks, versionText, type Cell, type LawTable } from "@/lib/legal/text-table";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { groupProblems, shortLabel } from "@/lib/problem";
@@ -186,16 +186,18 @@ const TIER_ICON: Record<Finding["tier"], string> = {
   signal: `<path d='${DIAMOND}' stroke-dasharray='3.2 2.6'/>`,
 };
 
-/** Every problem of the act that holds on `day`, by the provision it is in. */
+/** Every problem of the act that holds on `day`, by the provision its words are in. */
 export function problemsOn(act: Act, day: string): Map<string, Finding[]> {
   const refs = new Map(act.references.map((r) => [r.id, r]));
   const targets = targetsFor(act.findings);
   const out = new Map<string, Finding[]>();
   for (const f of act.findings) {
     if (!findingActiveAt(f, refs.get(f.reference), targets[key(f.tgt)], day)) continue;
-    const list = out.get(f.src.slug);
+    const ref = refs.get(f.reference);
+    const at = (ref && citingSlug(act.units, ref, day)) ?? f.src.slug;
+    const list = out.get(at);
     if (list) list.push(f);
-    else out.set(f.src.slug, [f]);
+    else out.set(at, [f]);
   }
   return out;
 }
@@ -227,10 +229,12 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
   const here = new Set(list.map((x) => x.unit.slug));
   const refsBySrc = new Map<string, typeof act.references>();
   for (const r of act.references) {
-    if (!here.has(r.src.slug) || !referenceLiveAt(r, day)) continue;
-    const of = refsBySrc.get(r.src.slug);
+    if (!referenceLiveAt(r, day)) continue;
+    const at = citingSlug(act.units, r, day);
+    if (at === undefined || !here.has(at)) continue;
+    const of = refsBySrc.get(at);
     if (of) of.push(r);
-    else refsBySrc.set(r.src.slug, [r]);
+    else refsBySrc.set(at, [r]);
   }
   const cited = [...refsBySrc.values()].flat();
   // On a past day, or without a certificate, a reference works only if its target was in force: read
