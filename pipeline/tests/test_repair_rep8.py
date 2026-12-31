@@ -123,6 +123,22 @@ def test_a_conjunction_added_before_the_last_member_takes_the_place_of_the_comma
     ) == "Облагат се по глава първа и глава втора."  # fmt: skip
 
 
+def test_the_first_number_struck_from_a_list_takes_its_comma() -> None:
+    """ДВ бр. 59/2024, § 42 on ППЗАДС прил. 10."""
+    assert _text(
+        ["Чл. 1. Лице по чл. 76в, чл. 76у, 76ц и 76л от закона."],
+        ["§ 1. В чл. 1 думите „чл. 76в“ се заличават."],
+    ) == "Лице по чл. 76у, 76ц и 76л от закона."  # fmt: skip
+
+
+def test_a_new_first_number_of_a_list_has_a_comma_after_it() -> None:
+    """ДВ бр. 61/2025, § 45 on НПК чл. 172, ал. 2."""
+    assert _text(
+        ["Чл. 1. Прилага се за престъпления по чл. 219, ал. 4 и чл. 220."],
+        ["§ 1. В чл. 1 след думите „за престъпления по“ се добавя „чл. 193, ал. 4“."],
+    ) == "Прилага се за престъпления по чл. 193, ал. 4, чл. 219, ал. 4 и чл. 220."  # fmt: skip
+
+
 def test_the_place_named_for_a_conjunction_holds_after_words_were_added() -> None:
     """ДВ бр. 85/2023, § 84 on ЗКФН чл. 1, ал. 2, т. 5."""
     text = _text(

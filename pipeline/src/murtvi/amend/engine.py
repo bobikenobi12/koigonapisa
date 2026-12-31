@@ -3023,6 +3023,13 @@ class ActState:
                 j += mc.end()
             elif _comma_to_conj(text, i, needle, op):
                 start = i - 2
+            elif re.search(r"(?<!\w)(?:по|от|на|за|с|със|в|във)\s$", text[:i]) and (
+                mc := re.match(r",(?=\s(?:чл|ал|т)\.)", text[j:])
+            ):
+                # "Навсякъде думите „чл. 76в“ се заличават" in "лице по чл. 76в, чл. 76у, 76ц …"
+                # (ДВ бр. 59/2024, § 42, ППЗАДС прил. 10): the first of the numbers cited goes
+                # with the comma after it
+                j += mc.end()
             return text[:start] + " " + text[j:]
         # insert-words
         new = _balance_quotes(op.new or "")
@@ -3113,6 +3120,17 @@ class ActState:
             # (ДВ бр. 15/2018, § 13, КСО чл. 345), "след „чл. 104“ се добавя „105а – 105ж““ (ДВ
             # бр. 101/2009, § 62, ЗЗО чл. 106): two numbers cited in a row are a list
             sep = ", "
+        if (
+            sep == " "
+            and re.search(r"(?<!\w)(?:по|от|на|за|с|със|в|във)$", text[:j])
+            and re.match(r"(?:чл|ал|т)\.\s", new)
+            and re.search(r"(?:\d[а-я]?\d*|“)$", new)
+            and re.match(r"\s(?:(?:чл|ал|т)\.|глава|част)\s", text[j:])
+        ):
+            # "след думите „и за престъпления по“ се добавя „чл. 193, ал. 4“" in "престъпления по
+            # чл. 219, ал. 4 …" (ДВ бр. 61/2025, § 45, НПК чл. 172, ал. 2), "за целите на глава
+            # девета „а““ (ДВ бр. 14/2022, § 4, ЗКПО ДР § 1): the new first number of the list
+            return text[:j] + " " + new + "," + text[j:]
         if new in ("и", "или") and text[j : j + 2] == ", " and "запета" not in op.raw:
             # "след думите „глава девета „а““ се добавя „и“" in "глава девета „а“, глава девета
             # „б“ …" (ДВ бр. 26/2025, § 27, ЗКПО ДР § 1, т. 85), "след думите „Агенция Митници“ се
