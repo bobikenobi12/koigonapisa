@@ -400,7 +400,7 @@ promulgated before 1989, 16 with no promulgation found in ДВ. What changed:
 
 Batch of scale run 49963538539 (`export-2026-12-16-49963538539`, on main 92e787f): of the 44,
 **31 are published** (12 before), 13 held back with more than 10 % of steps not applied
-(ЗДПНЗРБ, ЗЕЗ, ЗИ, ЗННД, ЗОСОИ, ЗПСК, ЗПЗП, ЗСКИ, ЗСОЛЛДМ, ЗВСГЗГФ, ЗВВ (1998), ЗЗКИ,
+(ЗДПНЗРБ, ЗЕЗ, ЗИ, ЗННД, ЗОСОИ, ЗПСК, ЗПЗП, ЗСКИ, ЗСОЛЛДМ, ЗВСВГЗГФ, ЗВВ (1998), ЗЗКИ,
 ЗЗВВХВС): their failures are engine cases (chapters renumbered, „досегашният § 1 става
 параграф единствен“, a zone's heading renamed, annexes) left to the engine lane. 217
 automatic laws published (198 on main), 39 curated. Against main (compare run 49973806838):
@@ -480,7 +480,7 @@ Batch on main 21359f3 (scale run 50640954026, `export-2026-12-19-50640954026`, a
 published (285), held back 34 (57)**. 25 laws newly published, all automatic, 60 findings,
 all „За проверка“: ВЗ, ЗАТУРБ, ЗБЧК, ЗБЖИРБ, ЗДВ, ЗЕДЕУУ, ЗГР, ЗИОНК, ЗКИР, ЗКС (1991), ЗЛОД,
 ЗЛР, ЗМПВВППРБ, ЗМСМА, ЗНАП, ЗНИ, ЗОСОИ, ЗПУ, ЗСН, ЗСПД, ЗЗ (2001), ЗЗБУТ, ЗЗДПДПОРДМУ,
-ЗЗХОКТХВТП, ЗЖТ. Held back now that were published: ЗВСГЗГФ (16 of 108 steps: its бр.
+ЗЗХОКТХВТП, ЗЖТ. Held back now that were published: ЗВСВГЗГФ (16 of 108 steps: its бр.
 26/2001, a scan, now read, its OCR „В чл. Шал. 4“, „чл. За“ not parsed) and ЗДТ (a partial
 act before 1989: its amendments of 1995 – 2002, cut for the first time, leave a § 2 outside
 a zone). Curated acts: headline 188 „Вероятно“ as before; 2 new „За проверка“ (ЗДвП чл. 91,
@@ -892,7 +892,7 @@ amendment steps not applied, 2 build errors, 4 with no promulgation, 69 promulga
   the instruction's own line („се създава т. 15: „15. …““); a zone created in quotes („се
   създават „Допълнителни разпоредби“ с нови § 1 и 2“) beside a ПЗР with the same §§, and
   „досегашните § 1 и 2“ then the ones the law found (ЗСКИ); „Параграф 3 се изменя така:“ over
-  lettered changes, read as „се правят следните изменения“ (ЗВСГЗГФ); „параграф единствен“ is
+  lettered changes, read as „се правят следните изменения“ (ЗВСВГЗГФ); „параграф единствен“ is
   the zone's § 1, and a point named under a zone in the singular („В допълнителната
   разпоредба: … Точка 2 се изменя така“) is of it (ЗЕЗ); a глава's heading struck (its
   articles go on in the глава before) and a zone's title struck (nothing to apply); a глава or
@@ -911,7 +911,7 @@ Final batch: scale run 50338893673, `export-2026-12-17-50338893673`, on main 322
 17.12.2026. **Held back 92 → 81**: failed steps 17 → 7, not cut 69 → 68 (ЗОДОВ's duplicate).
 Newly published (9, all „автоматично“, every finding „За проверка“): ЗБЛД (8.5 % of 610 steps;
 8 dangling, 1 misdirected), ЗЕЗ (1.5 %; 11 dangling), ЗИ (2.0 %), ЗСКИ (0 %), ЗСОЛЛДМ (1.1 %),
-ЗВСГЗГФ (8.4 %), ЗВВ (1998) (4.2 %), ЗЗКИ (9.0 %; 1 repealed), ЗЗВВХВС (9.9 %; 21 dangling,
+ЗВСВГЗГФ (8.4 %), ЗВВ (1998) (4.2 %), ЗЗКИ (9.0 %; 1 repealed), ЗЗВВХВС (9.9 %; 21 dangling,
 2 misdirected, 17 repealed). 226 automatic laws published (217), 49 curated. Still held back:
 ЗУЗСО, ЗПК, ЗМСМА, ЗННД, ЗОСОИ, ЗДПНЗРБ, ЗПСК (failed steps), ЗПГРРЛ, ЗВ (a § outside any zone).
 
@@ -1161,7 +1161,7 @@ Final batch on main eccf9b9f: scale run 50675006119, release
 `export-2026-12-19-50675006119` (as of 2026-12-19), compare run 50688609246 against
 `export-2026-12-19-50640954026`: **317 published** (49 curated, 268 automatic; main 308),
 held back or not built **24** (main 34): 19 failed steps, 1 build error (ЗЗРН), 4 without an
-HTML base. Published here and held back on main: ЗБГ, ЗВ, ЗВСГЗГФ, ЗДТ, ЗМДВИПОРНСМГПП, ЗОЗЗ,
+HTML base. Published here and held back on main: ЗБГ, ЗВ, ЗВСВГЗГФ, ЗДТ, ЗМДВИПОРНСМГПП, ЗОЗЗ,
 ЗПГРРЛ, ЗПИПИАОИ, ЗПК, ЗСА (`zntsan` is now `zsa`, under the ЗСА rename). Curated acts: no
 finding new, healed or changed except ЗП ПЗР § 4 → ЗМСМА ПЗР § 7, т. 4 (dangling, signal),
 healed by the spent rule (ЗП § 4 only amends ЗМСМА); new versions only in КСО, ЗКИ and ЗКПО,
@@ -2959,7 +2959,7 @@ in ДВ that is wrong). „Wrong“: provisions wrong **today**, by round; the l
 
 - *Repaired on the next branch, wrong today:* КСО (чл. 5, ал. 10; чл. 176, ал. 1, т. 11, б. „а“), ДОПК
   (ДР § 1а, т. 6, б. „б“), ЗЛЗ (чл. 8, 11 and 16: „дентален център“ replaced inside „медико-дентален
-  център“), ЗДСИЦДС, ЗТИП, ЗМ (1998), ИК, ЗАП, ЗМПВВППРБ, ЗПБ, ЗПЗП, ЗРТ, ЗТ (2013), ЗУПГМЖСВ, ЗВСГЗГФ,
+  център“), ЗДСИЦДС, ЗТИП, ЗМ (1998), ИК, ЗАП, ЗМПВВППРБ, ЗПБ, ЗПЗП, ЗРТ, ЗТ (2013), ЗУПГМЖСВ, ЗВСВГЗГФ,
   ЗЗК, ЗЗВВХВС, ЗПСК. ТЗ: only past versions (ДВ бр. 25/1992).
 - *Two units under one number* (issue #266, „Parallel units“): ЗЕС чл. 21, ал. 6; КСО ДР § 1, ал. 2, т. 38.
 - *„Държавен вестник“ or the export does not settle it:* ЗАДС, ЗФИ, ЗМИП, ЗЧРБ, ЗМСМА, ЗСПЗЗ, ЗСВ, ЗТРРЮЛНЦ,
@@ -3000,7 +3000,7 @@ an item a program checks and are not read either, 22 were read and do not pass.
 | ЗТ (2013) | 59 | 1 | 35, 17 | 7, 0 |
 | ЗДСИЦДС | 50 | 0 | 23, 11, 11 | 1, 1, 0 |
 | ЗРТ | 46 | 1 | 47, 50, 11 | 40, 1, 0 |
-| ЗВСГЗГФ | 42 | 0 | 11, 12, 13 | 1, 1, 0 |
+| ЗВСВГЗГФ | 42 | 0 | 11, 12, 13 | 1, 1, 0 |
 | ИК | 40 | 10 | 32, 15 | 2, 0 |
 | ЗАП | 36 | 2 | 25, 16 | 5, 0 |
 | ЗЗК | 30 | 0 | 32, 12 | 1, 0 |
