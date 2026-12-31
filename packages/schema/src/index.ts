@@ -308,6 +308,14 @@ export const Coverage = z
   })
   .strict();
 
+/**
+ * A second official text the provisions of an act were compared with. "adopted": the bill as adopted in
+ * plenary, which is not the promulgated text; a page that shows the act says so.
+ */
+export const SecondText = z
+  .object({ kind: z.enum(["promulgated", "adopted", "published"]), date: z.string(), url: z.string() })
+  .strict();
+
 /** What the provisions in force rest on, for an act that starts from a consolidated copy: each counts once. */
 export const TextBasis = z
   .object({
@@ -321,6 +329,8 @@ export const TextBasis = z
     copyOnly: z.number().int().min(0),
     /** In force, but we do not have the words. */
     noText: z.number().int().min(0).optional(),
+    /** The texts "supported" was compared with. */
+    secondTexts: z.array(SecondText).optional(),
   })
   .strict();
 
@@ -539,6 +549,7 @@ export type Deliberate = z.infer<typeof Deliberate>;
 export type Review = z.infer<typeof Review>;
 export type LawyerReview = z.infer<typeof LawyerReview>;
 export type Coverage = z.infer<typeof Coverage>;
+export type SecondText = z.infer<typeof SecondText>;
 export type TextBasis = z.infer<typeof TextBasis>;
 export type Health = z.infer<typeof Health>;
 export type ActKernel = z.infer<typeof ActKernel>;

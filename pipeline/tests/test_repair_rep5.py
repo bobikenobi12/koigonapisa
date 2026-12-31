@@ -41,6 +41,20 @@ UNITS = [
 ]
 
 
+ADOPTED = {
+    "kind": "adopted",
+    "what": "стенографски дневник",
+    "date": "1950-11-03",
+    "url": "https://www.parliament.bg/x",
+    "sha256": "0" * 64,
+    "read": "2026-12-31",
+    "independent": "печатан през 1950 г., преди копието",
+    "compared": "бележки, печатни грешки и долни редове: общи няма",
+}
+PRINTED = {**ADOPTED, "kind": "promulgated", "what": "препечатан в ДВ"}
+FIRST = 'Първи - "текст".'
+
+
 def table(**over: Any) -> dict[str, Any]:
     d: dict[str, Any] = {
         "act": "a",
@@ -48,18 +62,11 @@ def table(**over: Any) -> dict[str, Any]:
         "export": "e",
         "start": {"day": "2021-06-02", "why": "w"},
         "latest": {"matches": True},
-        "sources": {
-            "ns-1950": {
-                "what": "дневник",
-                "url": "https://www.parliament.bg/x",
-                "sha256": "0" * 64,
-                "independent": "печатан през 1950 г., преди копието",
-            }
-        },
+        "sources": {"ns-1950": dict(ADOPTED)},
         "units": {
-            "chl-1": f"dv 12/1993 {tb.mark('Първи - "текст".')}",
+            "chl-1": f"dv 12/1993 {tb.mark(FIRST)}",
             "chl-2/al-1": f"supported ns-1950 {tb.mark('Втори')}",
-            "chl-2/al-2": f"supported ns-1950 {tb.mark('Трети')}",
+            "chl-2/al-2": f"supported ns-1950+12/1993 {tb.mark('Трети')}",
         },
     }
     return {**d, **over}
@@ -98,7 +105,7 @@ def test_every_provision_in_force_in_one_class() -> None:
     assert tb.problems("a", table()) == []
     j = tb.judge(table(), UNITS, DAY)
     assert (j["dv"], j["supported"], j["copy"], j["stale"], j["unlisted"]) == (1, 2, 0, [], [])
-    assert start(facts(table())) == "pass"
+    assert start(facts(table(sources={"ns-1950": PRINTED}))) == "pass"
 
 
 def test_no_table_judged_as_before() -> None:
@@ -145,22 +152,54 @@ def test_wrong_tables_are_named() -> None:
     assert "class is copy" in bad(
         differences={"chl-1": {"with": "ns-1950", "ours": "а", "theirs": "б"}}
     )
-    src = {**table()["sources"]["ns-1950"]}
-    del src["independent"]
-    assert "independent" in bad(sources={"ns-1950": src})
+    assert "no source" in bad(units={"chl-1": f"supported ns-1950+12/1973 {fp}"})
+    assert bad(units={"chl-1": f"supported ns-1950+12/1993 {fp}"}) == ""
+
+
+@pytest.mark.parametrize("field", ["url", "read", "independent", "compared", "kind", "sha256"])
+def test_a_second_text_is_stated_in_full(field: str) -> None:
+    x = {k: v for k, v in ADOPTED.items() if k != field}
+    assert tb.source_problems("s", ADOPTED) == []
+    assert tb.source_problems("s", x)
+    start = {"from": "f", "why": "w", "needs": "n", "sources": {"s": x}}
+    rec = {"act": "a", "read": "d", "export": "e", "start": start}
+    assert any(field in e for e in curation.problems_of("a", rec))
+
+
+def test_an_adopted_bill_is_a_pass_with_a_limitation() -> None:
+    f = facts(table())
+    assert start(f) == curation.LIMITED
+    read = {"round": 1, "export": "2026-12-31", "read": ["chl-1", "chl-2", "chl-3"]}
+    got = curation.judge(f, {"sample": [read]})
+    assert got["curated"] is False
+    assert got["limited"] is True
+    assert got["open"] == {"start": {"adopted": 2}}
+    assert curation.said(got) == "passes, with a stated limitation"
+    plain = curation.judge(facts(table(sources={"ns-1950": PRINTED})), {"sample": [read]})
+    assert plain["curated"] is True
+    assert "limited" not in plain
 
 
 def test_summary_counts_a_stale_line_as_the_copy(tmp_path: Path) -> None:
-    assert tb.summary("a", UNITS, DAY, tmp_path) is None
-    (tmp_path / "a.yaml").write_text(yaml.safe_dump(table(), allow_unicode=True), "utf-8")
+    root = tmp_path / "textbasis"
+    assert tb.summary("a", UNITS, DAY, root) is None
+    (tmp_path / "curation").mkdir()
+    root.mkdir()
+    d = table()
+    rec = {"start": {"sources": d.pop("sources")}}
+    (root / "a.yaml").write_text(yaml.safe_dump(d, allow_unicode=True), "utf-8")
+    (tmp_path / "curation" / "a.yaml").write_text(yaml.safe_dump(rec), "utf-8")
     us = [unit("chl-1", "Друго") if u["slug"] == "chl-1" else u for u in UNITS]
-    got = tb.summary("a", us, DAY, tmp_path)
+    got = tb.summary("a", us, DAY, root)
     assert got is not None
     assert got.model_dump(exclude_none=True) == {
         "start": "2021-06-02",
         "dv": 0,
         "supported": 2,
         "copyOnly": 1,
+        "secondTexts": [
+            {"kind": "adopted", "date": "1950-11-03", "url": "https://www.parliament.bg/x"}
+        ],
     }
 
 
@@ -171,4 +210,6 @@ def test_old_spelling_only_by_the_list() -> None:
 
 def test_the_tables_kept() -> None:
     for p in sorted(tb.basis_dir().glob("*.yaml")):
-        assert tb.problems(p.stem, yaml.safe_load(p.read_text("utf-8"))) == [], p.name
+        d = tb.load(p.stem)
+        assert d is not None
+        assert tb.problems(p.stem, d) == [], p.name

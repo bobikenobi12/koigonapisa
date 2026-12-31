@@ -387,6 +387,15 @@ class Coverage(_Model):
     spent: int | None = Field(default=None, ge=0)
 
 
+class SecondText(_Model):
+    """A second official text the provisions of an act were compared with. ``adopted``: the bill
+    as adopted in plenary, which is not the promulgated text: the page says so."""
+
+    kind: Literal["promulgated", "adopted", "published"]
+    date: str
+    url: str
+
+
 class TextBasis(_Model):
     """What the provisions in force of an act that starts from a consolidated copy rest on
     (data/textbasis): each counts once."""
@@ -396,6 +405,7 @@ class TextBasis(_Model):
     supported: int = Field(ge=0)
     copyOnly: int = Field(ge=0)  # noqa: N815
     noText: int | None = Field(default=None, ge=0)  # noqa: N815
+    secondTexts: list[SecondText] | None = None  # noqa: N815
 
 
 class ActSummary(_Model):
@@ -603,6 +613,7 @@ SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "Timing": Timing,
     "Deliberate": Deliberate,
     "Coverage": Coverage,
+    "SecondText": SecondText,
     "TextBasis": TextBasis,
     "Health": Health,
     "ActKernel": ActKernel,
@@ -644,6 +655,7 @@ __all__ = [
     "Reference",
     "ReferenceKind",
     "Review",
+    "SecondText",
     "SegType",
     "Segment",
     "StepLogEntry",

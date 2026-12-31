@@ -975,6 +975,39 @@
           "type": "integer",
           "minimum": 0,
           "description": "In force, but we do not have the words."
+        },
+        "secondTexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecondText"
+          },
+          "description": "The texts „supported“ was compared with."
+        }
+      }
+    },
+    "SecondText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "date",
+        "url"
+      ],
+      "description": "A second official text the provisions of an act were compared with. adopted: the bill as adopted in plenary, which is not the promulgated text; a page that shows the act says so.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "promulgated",
+            "adopted",
+            "published"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "description": "The day of that text."
+        },
+        "url": {
+          "type": "string"
         }
       }
     },

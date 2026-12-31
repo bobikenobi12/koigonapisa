@@ -46,6 +46,7 @@ SUMMARY = m.ActSummary(
     coverage=m.Coverage(extracted=44, inScope=40, outside=3, wholeAct=1, steps=12,
                         failedSteps=1, failedAnnexSteps=0, signalRanges=0, deliberate=1),
 )  # fmt: skip
+SECOND = m.SecondText(kind="adopted", date="1950-11-03", url="https://www.parliament.bg/x")
 SRC = ref("gpk", "чл. 388ц, ал. 1")
 TGT = ref("gpk", "чл. 388т, ал. 3")
 REFERENCE = m.Reference(
@@ -134,7 +135,9 @@ SAMPLES: dict[str, Any] = {
     "Timing": FINDING.timing,
     "Deliberate": DELIBERATE,
     "Coverage": SUMMARY.coverage,
-    "TextBasis": m.TextBasis(start="2021-06-02", dv=3, supported=2, copyOnly=1, noText=1),
+    "SecondText": SECOND,
+    "TextBasis": m.TextBasis(start="2021-06-02", dv=3, supported=2, copyOnly=1, noText=1,
+                             secondTexts=[SECOND]),
     "Health": HEALTH,
     "ActSummary": SUMMARY,
     "ActKernel": m.ActKernel(
