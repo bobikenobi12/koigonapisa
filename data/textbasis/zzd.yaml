@@ -1,0 +1,647 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗЗД: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст. Вторият текст (ns-1950) е описан в data/curation/zzd.yaml, start.sources.
+act: zzd
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2021-06-02', why: "Показваме закона от 2.06.2021 г.: консолидираният текст на Министерството на правосъдието включва промените до ДВ бр. 35/2021."}
+latest: {matches: true, with: "консолидирания текст на Министерството на правосъдието (mjs.bg), от който тръгваме; след ДВ бр. 35/2021 законът не е изменян до бр. 116/2026"}
+notes:
+- "Сравнено дума по дума с пет разчитания на сканирания дневник; където разчитанията не стигат, думите са прочетени на изображението на страницата."
+- "„чл. чл.“, „т. т.“, номер на алинея с римска цифра и „10.000“ в дневника са само начин на печатане и не са разлика."
+- "„10 000 лева“ в чл. 156, ал. 2 и чл. 162 е „5000“ по ДВ бр. 12/1993, §§ 22 и 24, и „5 лв.“ след деноминацията (ДВ бр. 20/1999)."
+settled:
+  chl-115/al-1/b-b: "с. 10: „межу“ вместо „между“ (печатна грешка в дневника)"
+  chl-115/al-1/b-d: "с. 10: „юрдически“ (печатна грешка)"
+  chl-132/al-1: "с. 10: „изор“ вместо „избор“ (печатна грешка)"
+  chl-24/al-2: "с. 6: „превхвърля“ (печатна грешка)"
+  chl-259: "с. 16: „дължен“ вместо „длъжен“ (печатна грешка)"
+  chl-260/al-1: "с. 16: „дължен“, „правлното“ (печатни грешки)"
+  chl-265/al-5: "с. 16: „месца“ (печатна грешка)"
+  chl-283/al-4: "с. 17: „Доверник“ (печатна грешка)"
+  chl-136/al-2: "ДВ 12/1993, § 19: разчитането дава „9 иб“, на изображението е „5 и 6“"
+differences:
+  chl-22/al-1: {with: ns-1950, ours: "Може да се договаря", theirs: "Може да се отговаря"}
+  chl-68/b-b: {with: ns-1950, ours: "на задължението ѝ", theirs: "на задължението и"}
+  chl-69/al-2: {with: ns-1950, ours: "районния съд", theirs: "околийския съд"}
+  chl-76/al-1: {with: ns-1950, ours: "кое от тях погасява", theirs: "кое от тях е погасено"}
+  chl-87/al-2: {with: ns-1950, ours: "задължението е трябвало да се изпълни", theirs: "задължението трябва да се изпълни"}
+  chl-87/al-5: {with: ns-1950, ours: "да се разваля договорът", theirs: "да се развали договора"}
+  chl-97/al-1: {with: ns-1950, ours: "районния съд", theirs: "околийския съд"}
+  chl-97/al-2: {with: ns-1950, ours: "районния съд", theirs: "околийския съд"}
+  chl-134/al-3: {with: ns-1950, ours: "за да извърши действието", theirs: "за да се извърши действието"}
+  chl-136/al-1/t-4: {with: ns-1950, ours: "на задържания имот", theirs: "на подържания имот"}
+  chl-154: {with: ns-1950, ours: "реда на предпочитане, който са имали", theirs: "реда на предпочитане, които са имали"}
+  chl-158: {with: ns-1950, ours: "районния съд", theirs: "околийския съд"}
+  chl-161: {with: ns-1950, ours: "не отменяват", theirs: "не отменят"}
+  chl-167/al-3: {with: ns-1950, ours: "Ипотека може", theirs: "Ипотеката може"}
+  chl-170: {with: ns-1950, ours: "Учредяването на ипотека", theirs: "Учредяването на ипотеката"}
+  chl-173/al-2: {with: ns-1950, ours: "съгласно Гражданския процесуален кодекс", theirs: "съгласно със Закона за гражданското съдопроизводство"}
+  chl-175/al-1: {with: ns-1950, ours: "на публична продан", theirs: "на публичната продан"}
+  chl-176: {with: ns-1950, ours: "съобразно реда", theirs: "съобразно с реда"}
+  chl-186/al-2: {with: ns-1950, ours: "Разноските по предаването", theirs: "Разноските по продаването"}
+  chl-195/al-2: {with: ns-1950, ours: "съгласно общите правила", theirs: "съгласно с общите правила"}
+  chl-198/al-2: {with: ns-1950, ours: "районния съд", theirs: "околийския съд"}
+  chl-200/al-3: {with: ns-1950, ours: "лихви върху цената", theirs: "лихва върху цената"}
+  chl-201/al-1: {with: ns-1950, ours: "на движима вещ … без спазване изискванията", theirs: "на движимата вещ … без спазване на изискванията"}
+  chl-223: {with: ns-1950, ours: "при замяната", theirs: "при замяна"}
+  chl-226/al-3: {with: ns-1950, ours: "Нищожно е и дарението", theirs: "Нищожно е дарението"}
+  chl-227/al-1/b-a: {with: ns-1950, ours: "или негово дете", theirs: "или неговото дете"}
+  chl-227/al-1/b-v: {with: ns-1950, ours: "отказва да даде", theirs: "отказа да даде"}
+  chl-227/al-3: {with: ns-1950, ours: "откакто", theirs: "откато"}
+  chl-227/al-4: {with: ns-1950, ours: "от този иск", theirs: "от тоя иск"}
+  chl-250/al-1: {with: ns-1950, ours: "със задължение да я пази", theirs: "със задължението да я пази"}
+  chl-255/al-2: {with: ns-1950, ours: "районния съд", theirs: "околийския съд"}
+  chl-263: {with: ns-1950, ours: "погиване или повреда", theirs: "погиване или повреди"}
+  pr/par-4/t-4: {with: ns-1950, ours: "от 15 декември 1948 г.", theirs: "от 15. XII. 1948 г."}
+  chl-148: {with: ns-1950, ours: "отказът му от изтекла давност няма действие спрямо поръчителя", theirs: "отказът му от изтеклата давност няма действие спрямо поръчителя"}
+units:
+  chl-8/al-1: dv 12/1993 9f193ef8c5
+  chl-8/al-2: dv 12/1993 68f96f4441
+  chl-9/al-1: supported ns-1950+12/1993 d914b017e2
+  chl-10/al-2: supported ns-1950 2490c5a1fe
+  chl-10/al-3: supported ns-1950 bac330db8f
+  chl-12: supported ns-1950+12/1993 a434264665
+  chl-13/al-1: supported ns-1950 4a6049317d
+  chl-13/al-2: supported ns-1950 a49f39579e
+  chl-13/al-3: supported ns-1950 095e7a16bd
+  chl-13/al-4: supported ns-1950 c29af550aa
+  chl-13/al-5: supported ns-1950 b8b94abf79
+  chl-14/al-1: supported ns-1950 c07acdc46d
+  chl-14/al-2: supported ns-1950 3c45428e6c
+  chl-14/al-3: supported ns-1950 8701e0e60f
+  chl-16/al-1: dv 12/1993 a91e3b2d52
+  chl-16/al-2: supported ns-1950 70cca05bb4
+  chl-16/al-3: supported ns-1950 821174adc3
+  chl-17/al-1: supported ns-1950 18cba1567a
+  chl-17/al-2: supported ns-1950 552306287f
+  chl-17/al-3: supported ns-1950 a2ec4ea0d6
+  chl-18: supported ns-1950 81e00ccf85
+  chl-19/al-1: supported ns-1950 f960753747
+  chl-19/al-2: supported ns-1950 9ee6ba4118
+  chl-19/al-3: supported ns-1950 5b62148dbe
+  chl-20: supported ns-1950 64be4c852a
+  chl-20a/al-1: dv 12/1993 33d6c8dc32
+  chl-20a/al-2: dv 12/1993 1a3654a6f3
+  chl-21/al-1: supported ns-1950 0ff2421ab5
+  chl-21/al-2: supported ns-1950 35d6d39f6d
+  chl-22/al-1: copy 6e7debd1aa
+  chl-22/al-2: supported ns-1950 13c0b9aca5
+  chl-22/al-3: supported ns-1950 79d4698e28
+  chl-23: supported ns-1950 25908de476
+  chl-24/al-1: supported ns-1950 5aefdf4bb8
+  chl-24/al-2: supported ns-1950 6b7a914a95
+  chl-25/al-1: supported ns-1950 9391690d63
+  chl-25/al-2: supported ns-1950 1df1fc9dd8
+  chl-26/al-1: dv 12/1993 a9510ba071
+  chl-26/al-2: supported ns-1950 b2779f2de5
+  chl-26/al-4: supported ns-1950+12/1993 56c45cf967
+  chl-27: supported ns-1950 0b684cace9
+  chl-28/al-1: supported ns-1950 d4befa014b
+  chl-28/al-2: supported ns-1950 3adab49f11
+  chl-28/al-3: supported ns-1950 10a785a2a9
+  chl-29/al-1: supported ns-1950 9db3a62fc3
+  chl-29/al-2: supported ns-1950 c2dcc08dbe
+  chl-30: supported ns-1950+12/1993 7891d4a218
+  chl-31/al-1: supported ns-1950 6a35627914
+  chl-31/al-2: supported ns-1950 a4c002b026
+  chl-32/al-1: supported ns-1950 63f2b9c557
+  chl-32/al-2: supported ns-1950 8d568b73de
+  chl-32/al-3: supported ns-1950 b13ce38c2e
+  chl-33/al-1: supported ns-1950 9f62b73e14
+  chl-33/al-2: supported ns-1950 de75220ca3
+  chl-33/al-3: supported ns-1950 18fba3d889
+  chl-34/al-1: dv 12/1993 ea1b779436
+  chl-35/al-1: supported ns-1950 3d95da0bd3
+  chl-35/al-2: supported ns-1950 f5db34a4ab
+  chl-35/al-3: supported ns-1950 80e81ef8d8
+  chl-36/al-1: supported ns-1950 53d8d12dad
+  chl-36/al-2: supported ns-1950 889d592d06
+  chl-37: supported ns-1950+59/2007 b1f22039f0
+  chl-38/al-1: supported ns-1950 b846bea805
+  chl-38/al-2: supported ns-1950 c6c6b13341
+  chl-39/al-1: supported ns-1950 9ce2a9b623
+  chl-39/al-2: supported ns-1950 31185f5aeb
+  chl-40: supported ns-1950 d3825bd7a2
+  chl-41/al-1: supported ns-1950 1912271762
+  chl-41/al-2: supported ns-1950 d3aac17b97
+  chl-42/al-1: supported ns-1950 fe79107d0e
+  chl-42/al-2: supported ns-1950 445688084a
+  chl-43/al-1: supported ns-1950 d591f89e96
+  chl-43/al-2: supported ns-1950 a75e0472f5
+  chl-43/al-3: supported ns-1950 044bab1de6
+  chl-44: supported ns-1950 e01862554f
+  chl-45/al-1: supported ns-1950 622f81ea11
+  chl-45/al-2: supported ns-1950 72c3d36f29
+  chl-46/al-1: supported ns-1950 bcbc7c4ff6
+  chl-46/al-2: supported ns-1950 de8555e010
+  chl-47/al-1: supported ns-1950 9e8be426e6
+  chl-47/al-2: supported ns-1950 9bfb89bfd3
+  chl-48/al-1: supported ns-1950 7e1183f01f
+  chl-48/al-2: supported ns-1950 c6a1741d6a
+  chl-48/al-3: supported ns-1950 542f819860
+  chl-49: supported ns-1950 48f0ee2a0e
+  chl-50: supported ns-1950 522a2e5bd9
+  chl-51/al-1: supported ns-1950 7919fd0c0a
+  chl-51/al-2: supported ns-1950 0b4a25a448
+  chl-51/al-3: supported ns-1950 573c33ea54
+  chl-52: supported ns-1950 5a696efcb5
+  chl-53: supported ns-1950 8686926816
+  chl-54: supported ns-1950 ff26364197
+  chl-55/al-1: supported ns-1950 824688e7c6
+  chl-55/al-2: supported ns-1950 c521c0ca5b
+  chl-56: supported ns-1950 6b3930e497
+  chl-57/al-1: supported ns-1950 2d389e77bd
+  chl-57/al-2: supported ns-1950 9c1e64110d
+  chl-58: supported ns-1950 3ef10ca733
+  chl-59/al-1: supported ns-1950 3aabf45e6a
+  chl-59/al-2: supported ns-1950 9e086ec528
+  chl-60/al-1: supported ns-1950 0344a6112e
+  chl-60/al-2: supported ns-1950 6e826733bc
+  chl-60/al-3: supported ns-1950 d9d6dcc6d4
+  chl-61/al-1: supported ns-1950 f415b01e9b
+  chl-61/al-2: supported ns-1950 cc49b351ae
+  chl-61/al-3: supported ns-1950 638870edcc
+  chl-62: supported ns-1950 50d6b5d36f
+  chl-63/al-1: dv 12/1993 4543ee00b1
+  chl-63/al-2: supported ns-1950 a0ade35623
+  chl-64: supported ns-1950 3672bf9306
+  chl-65/al-1: supported ns-1950 73f1027cdc
+  chl-65/al-2: supported ns-1950 8097c5fa6a
+  chl-65/al-3: supported ns-1950 97fd82bacd
+  chl-66: supported ns-1950 678e89ef95
+  chl-68: supported ns-1950 2925b3ac81
+  chl-68/b-a: supported ns-1950 5bcd14174f
+  chl-68/b-b: copy 9307a40f8f
+  chl-68/b-v: supported ns-1950 562eec4a7c
+  chl-69/al-1: supported ns-1950 f6a2544064
+  chl-69/al-2: copy 1bfbd732fa
+  chl-70/al-1: supported ns-1950 c0d8bdfaaf
+  chl-70/al-2: supported ns-1950 b9a788692c
+  chl-70/al-3: supported ns-1950 0088932244
+  chl-71: supported ns-1950 c6f5b1989a
+  chl-72/al-1: supported ns-1950 5712a65476
+  chl-72/al-2: supported ns-1950 c272d17706
+  chl-72/al-3: supported ns-1950 2b9e392fd5
+  chl-72/al-4: supported ns-1950 c40e213ca7
+  chl-72/al-5: supported ns-1950 245957c403
+  chl-73/al-1: supported ns-1950 1306e8a002
+  chl-74: supported ns-1950 eb9100826e
+  chl-75/al-1: supported ns-1950 9e3ef86f3d
+  chl-75/al-2: supported ns-1950 9c582a5b0c
+  chl-75/al-3: dv 83/1996 fae6cb5c6d
+  chl-76/al-1: copy 8a49a4c9ef
+  chl-76/al-2: supported ns-1950 3ae07759d1
+  chl-77/al-1: supported ns-1950 1d9c50bc78
+  chl-77/al-2: supported ns-1950 075f7e41c1
+  chl-77/al-3: supported ns-1950 cc785f88c4
+  chl-77/al-4: supported ns-1950 6dda749c8e
+  chl-78: supported ns-1950 acb19aa808
+  chl-79/al-1: supported ns-1950 eb6ea5d074
+  chl-79/al-2: supported ns-1950 638bfd5c9b
+  chl-80/al-1: supported ns-1950 c6ffd83161
+  chl-80/al-2: supported ns-1950 1abdc6eaee
+  chl-81/al-1: supported ns-1950 3dd1b59918
+  chl-81/al-2: supported ns-1950 44ca71111c
+  chl-82: supported ns-1950 856f46357c
+  chl-83/al-1: supported ns-1950 6b842f4ecc
+  chl-83/al-2: supported ns-1950 086cac2572
+  chl-84/al-1: supported ns-1950 80fc8d23c9
+  chl-84/al-2: supported ns-1950 8dbe0ea4cc
+  chl-84/al-3: supported ns-1950 2b7f6dc755
+  chl-85: supported ns-1950 49525062d2
+  chl-86/al-1: supported ns-1950 60e1a90090
+  chl-86/al-2: supported ns-1950 5f493c8281
+  chl-87/al-1: supported ns-1950 dd9c49dbb5
+  chl-87/al-2: copy 597389c4c5
+  chl-87/al-3: supported ns-1950 2cae7f8810
+  chl-87/al-4: supported ns-1950 8e20ceb72b
+  chl-87/al-5: copy 78ac43310b
+  chl-88/al-1: supported ns-1950 0e701c41db
+  chl-88/al-2: supported ns-1950 c12d02a99d
+  chl-89: supported ns-1950 d67f0a5f4b
+  chl-90/al-1: supported ns-1950 6b1363cf14
+  chl-90/al-2: supported ns-1950 c277a84e8c
+  chl-91/al-1: supported ns-1950 7b33163a83
+  chl-91/al-2: supported ns-1950 b74c661fa5
+  chl-91/al-4: supported ns-1950 855516eeb3
+  chl-91/al-5: supported ns-1950 6117549f66
+  chl-92/al-1: supported ns-1950 97fba1313a
+  chl-92/al-2: dv 83/1996 0c3b80cd26
+  chl-93/al-1: supported ns-1950 e3fc6f14f0
+  chl-93/al-2: supported ns-1950 d7e8047d27
+  chl-93/al-3: supported ns-1950 a9812d3806
+  chl-94/al-1: supported ns-1950 9ffc4d76d9
+  chl-95: supported ns-1950 1ed80b9c51
+  chl-96/al-1: supported ns-1950 6d7247a8bc
+  chl-96/al-2: supported ns-1950 cbd83f74d6
+  chl-97/al-1: copy f8e5c8783d
+  chl-97/al-2: copy 6d7ee1c80e
+  chl-97/al-3: supported ns-1950 0df83ce25a
+  chl-98: supported ns-1950 2e4690e863
+  chl-99/al-1: supported ns-1950 8260f84cf6
+  chl-99/al-2: supported ns-1950 26d013462f
+  chl-99/al-3: supported ns-1950 f78fc4d996
+  chl-99/al-4: supported ns-1950 66a236f6b9
+  chl-100/al-1: supported ns-1950 3c74ded2c0
+  chl-100/al-2: supported ns-1950 c0fec2d98b
+  chl-101: supported ns-1950 f448fdb0ca
+  chl-102/al-1: supported ns-1950 29fd5a1dd0
+  chl-102/al-2: supported ns-1950 e3b516662b
+  chl-102/al-3: supported ns-1950 f6339e3c9f
+  chl-103/al-1: supported ns-1950 f5cef435e4
+  chl-103/al-2: supported ns-1950 0e21ad649c
+  chl-103/al-3: supported ns-1950 ed9e00c72e
+  chl-104/al-1: supported ns-1950 0af84141b3
+  chl-104/al-2: supported ns-1950 462e2cddcc
+  chl-105: supported ns-1950 7e23f59558
+  chl-107/al-1: supported ns-1950 542b196031
+  chl-108: supported ns-1950 8685b794eb
+  chl-109: supported ns-1950 8641f2e5ae
+  chl-110: supported ns-1950 cfa1a582f1
+  chl-111: supported ns-1950 70333c4266
+  chl-111/b-a: supported ns-1950 9b9c8e2e86
+  chl-111/b-b: dv 12/1993 a35b27bdfb
+  chl-111/b-v: supported ns-1950 cc2b29c4c3
+  chl-112/al-1: dv 102/2020 b918f720aa
+  chl-112/al-2: dv 102/2020 a4d4ac43ed
+  chl-112/al-2/t-1: dv 102/2020 c348a689fe
+  chl-112/al-2/t-2: dv 102/2020 ba628f8f71
+  chl-112/al-2/t-3: dv 102/2020 c6f17ce0f1
+  chl-112/al-2/t-4: dv 102/2020 f0fccb6116
+  chl-112/al-2/t-5: dv 102/2020 9c2cf3ac3b
+  chl-112/al-2/t-6: dv 102/2020 8287e07dff
+  chl-112/al-2/t-7: dv 102/2020 cbd114fd5b
+  chl-112/al-2/t-8: dv 102/2020 8771d3fa79
+  chl-112/al-3: dv 102/2020 42b8350c09
+  chl-113: supported ns-1950 90b93d931c
+  chl-114/al-1: supported ns-1950 bcf612b9f8
+  chl-114/al-2: supported ns-1950 fe0fccf127
+  chl-114/al-3: supported ns-1950 ee8f67c8d9
+  chl-114/al-4: dv 12/1993 9b1bd5fb2b
+  chl-115/al-1: supported ns-1950 63950d5a31
+  chl-115/al-1/b-a: supported ns-1950 42a714715c
+  chl-115/al-1/b-b: supported ns-1950 2f77a44683
+  chl-115/al-1/b-v: supported ns-1950 885ee5bc44
+  chl-115/al-1/b-g: supported ns-1950 1927c9126e
+  chl-115/al-1/b-d: supported ns-1950 d71880d324
+  chl-115/al-1/b-e: supported ns-1950 5f45600848
+  chl-115/al-1/b-zh: supported ns-1950 9d8e63fc8a
+  chl-115/al-2: supported ns-1950 881bb35a43
+  chl-116: supported ns-1950 1abbf33ffc
+  chl-116/b-a: supported ns-1950 aa52c3fdf4
+  chl-116/b-b: supported ns-1950 9c905d0600
+  chl-116/b-v: supported ns-1950 4aa6f5c855
+  chl-116a: dv 42/2018 547f473112
+  chl-117/al-1: supported ns-1950 025e8713ed
+  chl-117/al-2: supported ns-1950+12/1993 67220d6b10
+  chl-118: supported ns-1950 83781854c8
+  chl-119: supported ns-1950 a3077e0bed
+  chl-120/al-1: dv 30/1990 07168c8c4f
+  chl-121/al-1: supported ns-1950 ddaecc1bef
+  chl-122/al-1: supported ns-1950 32fed90f9b
+  chl-122/al-2: supported ns-1950 d4025ff86a
+  chl-122/al-3: supported ns-1950 a5ca3dcc81
+  chl-123/al-1: supported ns-1950 b5c65caca9
+  chl-123/al-2: supported ns-1950 da978f5b2a
+  chl-124/al-1: supported ns-1950 2358dddf1a
+  chl-124/al-2: supported ns-1950 69b5ef2e84
+  chl-124/al-3: supported ns-1950 5b4252d0f2
+  chl-125/al-1: supported ns-1950 7428611169
+  chl-125/al-2: supported ns-1950 8f98b86dd7
+  chl-126/al-1: supported ns-1950 03ebf09004
+  chl-126/al-2: supported ns-1950 c9bd6c62e5
+  chl-127/al-1: supported ns-1950 a35d904d46
+  chl-127/al-2: supported ns-1950 ecfb197ab7
+  chl-127/al-3: supported ns-1950 a8dc58af9f
+  chl-128/al-1: supported ns-1950 bbcee63aa5
+  chl-128/al-2: supported ns-1950 24f23408bc
+  chl-129/al-1: supported ns-1950 aab372f756
+  chl-129/al-2: supported ns-1950 937f513ba5
+  chl-130/al-1: supported ns-1950 916554bcb5
+  chl-130/al-2: supported ns-1950 7bc10162f9
+  chl-131/al-1: supported ns-1950 87ce9d93d1
+  chl-131/al-2: supported ns-1950 fdd37ba783
+  chl-131/al-3: supported ns-1950 bf7f06ba58
+  chl-132/al-1: supported ns-1950 3148ab68e4
+  chl-132/al-2: supported ns-1950 b1d9936f0d
+  chl-133: supported ns-1950 0165b747e8
+  chl-134/al-1: supported ns-1950 bbd0bc3ed3
+  chl-134/al-2: supported ns-1950 cb63434cd9
+  chl-134/al-3: copy c13a03782d
+  chl-135/al-1: supported ns-1950 1113b3eea7
+  chl-135/al-2: supported ns-1950 ffecc23bfe
+  chl-135/al-3: supported ns-1950 b628dda802
+  chl-135/al-4: supported ns-1950 51990f9b41
+  chl-136/al-1: supported ns-1950 9eae6c32a3
+  chl-136/al-1/t-1: supported ns-1950 36476182ca
+  chl-136/al-1/t-2: dv 96/2017 571569ae5d
+  chl-136/al-1/t-3: supported ns-1950 41f28828c9
+  chl-136/al-1/t-4: copy 489578d189
+  chl-136/al-1/t-5: supported ns-1950 26e655c7ef
+  chl-136/al-1/t-6: supported ns-1950 f8f05b86d0
+  chl-136/al-2: supported ns-1950+12/1993 e280f65194
+  chl-136/al-3: supported ns-1950 4182b0988a
+  chl-136/al-4: supported ns-1950 8a2aa351b9
+  chl-137/al-1: supported ns-1950+12/1993 e2ddb70507
+  chl-137/al-2: supported ns-1950 8dab050cac
+  chl-138/al-1: supported ns-1950 0feadd8b2c
+  chl-138/al-2: supported ns-1950 51e543d7fc
+  chl-139: supported ns-1950 31c3bc8f88
+  chl-140: supported ns-1950 76511fd6e6
+  chl-141/al-1: supported ns-1950 996ca87d29
+  chl-141/al-2: supported ns-1950 1513670ff2
+  chl-142: supported ns-1950 9ff3fcaa73
+  chl-143/al-1: supported ns-1950 cd7facfd4e
+  chl-143/al-2: supported ns-1950 f0aa5fdb2a
+  chl-144: supported ns-1950 0d9a2701c6
+  chl-145: supported ns-1950 1b2a40ca40
+  chl-146/al-1: supported ns-1950 55e65350a4
+  chl-146/al-2: supported ns-1950 41cf65f1f1
+  chl-146/al-3: supported ns-1950 e8307d00bd
+  chl-147/al-1: supported ns-1950 2d14084dfb
+  chl-147/al-2: supported ns-1950 7bd76ae60c
+  chl-148: copy 9ae20f1706
+  chl-149/al-1: supported ns-1950 b34c68926a
+  chl-149/al-2: supported ns-1950 cb8a4c3361
+  chl-150/al-1: supported ns-1950 38dcfe8b21
+  chl-150/al-2: supported ns-1950 66638862ad
+  chl-151: supported ns-1950 632b30372b
+  chl-152: supported ns-1950 a10a476d88
+  chl-153: supported ns-1950 33e855b0a9
+  chl-154: copy 8e4d46be6f
+  chl-155/al-1: supported ns-1950 af286ecf03
+  chl-155/al-2: supported ns-1950 f93f1f9ecc
+  chl-156/al-1: supported ns-1950 3257dc794a
+  chl-156/al-2: supported ns-1950+12/1993+20/1999 72ae84a514
+  chl-157/al-1: supported ns-1950 21a5f3c176
+  chl-157/al-2: supported ns-1950 c963540c83
+  chl-157/al-3: supported ns-1950 bec8af9fe2
+  chl-158: copy 37b8ee7012
+  chl-159: supported ns-1950 57e0473cdd
+  chl-160: dv 59/2007 878bef9963
+  chl-161: copy 6aad5b30d6
+  chl-162: supported ns-1950+12/1993+20/1999 80f82a55fe
+  chl-163: supported ns-1950 159be798ae
+  chl-164/al-1: supported ns-1950 05daba2213
+  chl-164/al-2: supported ns-1950 56b8f9f513
+  chl-164/al-3: supported ns-1950 8cdb2d8575
+  chl-165: dv 59/2007 5c5ef23e77
+  chl-166/al-1: supported ns-1950+34/2000 7e01912354
+  chl-166/al-2: supported ns-1950+12/1993 fc80a8eb68
+  chl-167/al-1: supported ns-1950 475f40f0d2
+  chl-167/al-2: supported ns-1950 a0d3722371
+  chl-167/al-3: copy 9389b1f311
+  chl-168/al-1: supported ns-1950 26639f4c4e
+  chl-168/al-1/t-1: supported ns-1950 fa7a2521b5
+  chl-168/al-1/t-2: supported ns-1950 935ff2d1de
+  chl-168/al-2: supported ns-1950 71052505da
+  chl-169/al-2: supported ns-1950 02c9827152
+  chl-170: copy c583232017
+  chl-171: supported ns-1950+34/2000 6c6429dfaa
+  chl-172/al-1: supported ns-1950 70ee2e2179
+  chl-172/al-2: supported ns-1950 dde9c41fd6
+  chl-172/al-3: supported ns-1950 03947ae377
+  chl-173/al-1: supported ns-1950 407ce10b66
+  chl-173/al-2: copy 73f171570a
+  chl-173/al-3: dv 59/2007 f839654024
+  chl-174: supported ns-1950 dbbebdea49
+  chl-175/al-1: copy 4293e4a5a5
+  chl-175/al-2: supported ns-1950+34/2000+43/2005 c0fdcbc63a
+  chl-176: copy 28af10ba0a
+  chl-177/al-1: supported ns-1950 2a2a858024
+  chl-177/al-2: supported ns-1950 ad6e0d2708
+  chl-178: supported ns-1950 2073476648
+  chl-179/al-1: supported ns-1950 7ae790ccf5
+  chl-179/al-2: supported ns-1950+34/2000 86482ec607
+  chl-179/al-3: supported ns-1950 a530ee4edd
+  chl-180/al-1: supported ns-1950 c4b8ab9be5
+  chl-180/al-2: supported ns-1950 a006436073
+  chl-181/al-1: supported ns-1950 05aeccd0a6
+  chl-181/al-2: supported ns-1950 3e2a626b06
+  chl-181/al-3: supported ns-1950 9ce11ca2cd
+  chl-182: supported ns-1950 9235e1f7c5
+  chl-183/al-1: supported ns-1950 6c7475e71d
+  chl-184/al-1: supported ns-1950 47374784ab
+  chl-184/al-2: supported ns-1950 6348aeae2e
+  chl-185: supported ns-1950 84f3dbf202
+  chl-185/b-a: supported ns-1950 1e2f84ee7d
+  chl-185/b-b: supported ns-1950+104/1996+43/2005 98d7efeadf
+  chl-186/al-1: supported ns-1950 f37def95de
+  chl-186/al-2: copy 6b24a849c2
+  chl-186a: dv 12/1993 3eebe0adbb
+  chl-187: supported ns-1950 3c0a816691
+  chl-188: supported ns-1950 484f29492b
+  chl-189/al-1: supported ns-1950 7ffc4a4480
+  chl-189/al-2: supported ns-1950 60f775faff
+  chl-190/al-1: supported ns-1950 2f5e55fb65
+  chl-190/al-2: supported ns-1950 8bd317e3c4
+  chl-191/al-1: supported ns-1950 4b25e01f46
+  chl-191/al-2: supported ns-1950 baf4179551
+  chl-191/al-3: supported ns-1950 0acc482a22
+  chl-192/al-1: supported ns-1950 dfbe5d58bf
+  chl-192/al-2: supported ns-1950 0c09b46cfe
+  chl-193/al-1: supported ns-1950 a99ceff78d
+  chl-193/al-2: supported ns-1950 ffe74a26c5
+  chl-193/al-3: supported ns-1950 a14f1fce18
+  chl-194/al-1: supported ns-1950 9d066bcc0a
+  chl-194/al-2: supported ns-1950 932e750cef
+  chl-195/al-1: supported ns-1950 1848018bfb
+  chl-195/al-2: copy bb2e1bcd04
+  chl-195/al-3: supported ns-1950 c05de3c4d9
+  chl-196/al-1: supported ns-1950 793683af2b
+  chl-196/al-2: supported ns-1950 ff21b4ac4a
+  chl-197/al-1: supported ns-1950 c16d425c6d
+  chl-197/al-2: supported ns-1950 ac4292e07b
+  chl-198/al-1: supported ns-1950 bd0139a8d5
+  chl-198/al-2: copy 3556d1f677
+  chl-199: supported ns-1950 dde366aebb
+  chl-200/al-1: supported ns-1950 32e1693d87
+  chl-200/al-2: supported ns-1950 b524061bda
+  chl-200/al-3: copy 53cbc0dbf3
+  chl-201/al-1: copy 419e5e1905
+  chl-201/al-1/b-a: supported ns-1950 76d982d2f2
+  chl-201/al-1/b-b: supported ns-1950 d86fa436fc
+  chl-201/al-2: supported ns-1950 533fe35632
+  chl-202/al-1: supported ns-1950 08148c18bf
+  chl-202/al-2: supported ns-1950 7368d8d924
+  chl-203: supported ns-1950 f56b711811
+  chl-204/al-1: supported ns-1950 e58353349d
+  chl-204/al-2: supported ns-1950 377aff2522
+  chl-204/al-3: supported ns-1950 2160ddfb40
+  chl-205/al-1: supported ns-1950 80690f4fec
+  chl-205/al-2: supported ns-1950 f5e79a889f
+  chl-206/al-1: supported ns-1950 66d60f91a0
+  chl-206/al-2: supported ns-1950 65269d9ffe
+  chl-206/al-3: supported ns-1950 a78b89be94
+  chl-208/al-1: supported ns-1950 4b0a3c8ffc
+  chl-208/al-2: supported ns-1950 75970ffb1d
+  chl-209: supported ns-1950 2cce01c9cc
+  chl-210/al-1: supported ns-1950 5a02737556
+  chl-210/al-2: supported ns-1950 43c009d1a2
+  chl-210/al-3: supported ns-1950 2c6e552d6a
+  chl-211/al-1: supported ns-1950 f3d7545a55
+  chl-211/al-2: supported ns-1950 1941d5a335
+  chl-212/al-1: supported ns-1950 01ef21ab8d
+  chl-212/al-2: supported ns-1950 ab50132409
+  chl-212/al-3: supported ns-1950 6dddaa66c2
+  chl-213/al-1: supported ns-1950 9cbabb4c33
+  chl-213/al-2: supported ns-1950 fabdf4e0df
+  chl-222: supported ns-1950 410322ba02
+  chl-223: copy 1feb71c154
+  chl-225/al-1: supported ns-1950 f9a72ae94b
+  chl-225/al-2: supported ns-1950 5687f8342f
+  chl-226/al-1: supported ns-1950 908b17f07a
+  chl-226/al-2: supported ns-1950 6389ef0f63
+  chl-226/al-3: copy fc6caabc4b
+  chl-227/al-1: supported ns-1950 b157c29c2f
+  chl-227/al-1/b-a: copy 667767180d
+  chl-227/al-1/b-b: supported ns-1950 bf37432bf8
+  chl-227/al-1/b-v: copy ebe5acadf3
+  chl-227/al-2: supported ns-1950 16d9e27c34
+  chl-227/al-3: copy 1de3b67045
+  chl-227/al-4: copy 755dd43719
+  chl-227/al-5: supported ns-1950 18113a7b23
+  chl-228: supported ns-1950 31138bef5a
+  chl-229/al-1: supported ns-1950+92/2007 c6e4c27031
+  chl-229/al-2: supported ns-1950 f093e09fc6
+  chl-229/al-3: supported ns-1950 5072325903
+  chl-230/al-1: supported ns-1950 2eb344cee2
+  chl-230/al-2: supported ns-1950 8708242edf
+  chl-230/al-3: supported ns-1950 5ce3b4789b
+  chl-231/al-1: supported ns-1950 68d0d63b6d
+  chl-231/al-2: supported ns-1950 b2a3328a85
+  chl-231/al-3: supported ns-1950 526a959a71
+  chl-232/al-1: supported ns-1950 74824d90e7
+  chl-232/al-2: supported ns-1950 82fcca4495
+  chl-233/al-1: supported ns-1950 47339076af
+  chl-233/al-2: supported ns-1950 1c72153d8e
+  chl-234/al-1: supported ns-1950 004c554935
+  chl-234/al-2: supported ns-1950 e4ce0b2194
+  chl-234/al-3: supported ns-1950 0cfef8889d
+  chl-235: supported ns-1950 cdbb2d75b0
+  chl-236/al-1: supported ns-1950 d58d45f7a5
+  chl-236/al-2: supported ns-1950 eb6dd1c652
+  chl-237/al-1: supported ns-1950+34/2000 f9b9fcb986
+  chl-237/al-2: supported ns-1950 7079751200
+  chl-237/al-3: supported ns-1950 cf766f6218
+  chl-238: supported ns-1950 aa90e55639
+  chl-239: supported ns-1950 7a1aa41ed4
+  chl-240/al-1: supported ns-1950 53e84e2715
+  chl-240/al-2: supported ns-1950 9430aae2c4
+  chl-240/al-3: supported ns-1950 3852d13b52
+  chl-240/al-4: supported ns-1950 0c8495d8e1
+  chl-241: supported ns-1950 d99627c66f
+  chl-243: supported ns-1950 5221a3ca95
+  chl-244/al-1: supported ns-1950 4f133e7983
+  chl-244/al-2: supported ns-1950 4f213da2da
+  chl-244/al-3: supported ns-1950 d3ff30f864
+  chl-244/al-4: supported ns-1950 f83a468642
+  chl-245: supported ns-1950 8c95102d90
+  chl-246: supported ns-1950 6f01583d6d
+  chl-247: supported ns-1950 63eab6440c
+  chl-248: supported ns-1950 5844d9a7f0
+  chl-249/al-1: supported ns-1950 a974f1a1c7
+  chl-249/al-2: supported ns-1950 c10b10c90e
+  chl-250/al-1: copy ba2789b588
+  chl-250/al-2: supported ns-1950 76819cb873
+  chl-251: supported ns-1950 300435b1b8
+  chl-252/al-1: supported ns-1950 68b227b2c6
+  chl-252/al-2: supported ns-1950 556f7a3c4a
+  chl-253/al-1: supported ns-1950 e3d88d3a96
+  chl-253/al-2: supported ns-1950 a9cab72e71
+  chl-254/al-1: supported ns-1950 7567e4d58d
+  chl-254/al-2: supported ns-1950 2efcc70dbe
+  chl-255/al-1: supported ns-1950 9f0c9ca8cc
+  chl-255/al-2: copy 526a75dc19
+  chl-257/al-1: supported ns-1950 6c8aadb77c
+  chl-257/al-2: supported ns-1950 f1f546050b
+  chl-257/al-3: supported ns-1950 bcecc5df3f
+  chl-258: supported ns-1950 113440c01f
+  chl-259: supported ns-1950 0990a1fc36
+  chl-260/al-1: supported ns-1950 8315e9ef2c
+  chl-260/al-2: supported ns-1950 32204a9b5d
+  chl-261/al-1: supported ns-1950 75f395317e
+  chl-261/al-2: supported ns-1950 d9fc9bb75c
+  chl-261/al-3: supported ns-1950 43a1db6c96
+  chl-262/al-1: supported ns-1950 aa43400217
+  chl-262/al-2: supported ns-1950 7f380a0ae3
+  chl-263: copy 8b18b4de13
+  chl-264/al-1: supported ns-1950 686463bf4d
+  chl-264/al-2: supported ns-1950 c72588a4c8
+  chl-264/al-3: supported ns-1950 eab5924af0
+  chl-265/al-1: supported ns-1950 454286429d
+  chl-265/al-2: supported ns-1950 15b9b22f11
+  chl-265/al-3: supported ns-1950 36b75e82a5
+  chl-265/al-4: supported ns-1950 c357912341
+  chl-265/al-5: supported ns-1950 a99b0773c3
+  chl-266/al-1: supported ns-1950 b0c26ce38b
+  chl-266/al-2: supported ns-1950 6a0a97127c
+  chl-267/al-1: supported ns-1950 ddd5e230eb
+  chl-267/al-2: supported ns-1950 dd07e9bdaf
+  chl-268/al-1: supported ns-1950 a27699fd3f
+  chl-269/al-1: supported ns-1950 2b8827dbbf
+  chl-269/al-2: supported ns-1950 9d2eaf69cd
+  chl-280: supported ns-1950 73ab0b6a9a
+  chl-281: supported ns-1950 b075756642
+  chl-282: supported ns-1950 13c25e78c0
+  chl-283/al-1: supported ns-1950 df433ff97d
+  chl-283/al-2: supported ns-1950 d236b6cbd0
+  chl-283/al-3: supported ns-1950 ff1a06a242
+  chl-283/al-4: supported ns-1950 b365765328
+  chl-284/al-1: supported ns-1950 35218fddb6
+  chl-284/al-2: supported ns-1950 a8ab2bf154
+  chl-285: supported ns-1950 6a9833ebc8
+  chl-286: supported ns-1950+12/1993 f590991579
+  chl-287: supported ns-1950 e25bcc39ee
+  chl-288/al-1: supported ns-1950 0947de9201
+  chl-288/al-2: supported ns-1950 f158934aa5
+  chl-289: supported ns-1950 c3bb9ea67a
+  chl-290: supported ns-1950 7f9fb7b97d
+  chl-291: supported ns-1950 50b38ecdcd
+  chl-292/al-1: supported ns-1950 29cf674303
+  chl-292/al-2: supported ns-1950 35a1bafb67
+  chl-292/al-3: supported ns-1950 dd7bc7dfd5
+  chl-357/al-1: supported ns-1950 cc01063762
+  chl-358/al-1: supported ns-1950 a592d33f35
+  chl-358/al-2: supported ns-1950 8fcae194bf
+  chl-358/al-3: supported ns-1950 28b90ac5d3
+  chl-359/al-1: supported ns-1950 700a9fe32a
+  chl-359/al-2: supported ns-1950 e5e8f5fbc7
+  chl-359/al-3: supported ns-1950 962ace08e0
+  chl-360/al-1: supported ns-1950 3b955f4e7d
+  chl-360/al-2: supported ns-1950 b188c85ffa
+  chl-361/al-1: supported ns-1950 98578ded4b
+  chl-361/al-2: supported ns-1950 c19a2499fe
+  chl-362: supported ns-1950 8dcd473a33
+  chl-363: supported ns-1950 20bc310292
+  chl-363/b-a: supported ns-1950 29ed92cc48
+  chl-363/b-b: supported ns-1950 0c5bb09df6
+  chl-363/b-v: supported ns-1950 0fdadac1fb
+  chl-363/b-g: supported ns-1950 74128b0a56
+  chl-363/b-d: supported ns-1950 5faeae2b0b
+  chl-364: supported ns-1950 89da326699
+  chl-365/al-1: supported ns-1950 fc2d295088
+  chl-365/al-2: supported ns-1950 d61fba614c
+  chl-366: supported ns-1950 b172ff90da
+  chl-367: supported ns-1950 9acd8470fa
+  chl-368/al-1: supported ns-1950 0849bcef0c
+  chl-368/al-2: supported ns-1950 944694824a
+  chl-368/al-3: supported ns-1950 7cb588153f
+  chl-368/al-4: supported ns-1950 ccfb6d42e9
+  chl-369/al-1: dv 12/1993 4ea0853f0f
+  chl-369/al-2: supported ns-1950 78bf40faac
+  chl-369/al-3: supported ns-1950 a9cce41cb6
+  pr/par-4: supported ns-1950 791f1d66eb
+  pr/par-4/t-1: supported ns-1950 778bdc9ac2
+  pr/par-4/t-2: supported ns-1950 dfdb653a5d
+  pr/par-4/t-3: supported ns-1950 aa7e3d0699
+  pr/par-4/t-4: copy 131da92238
+  pr/par-4/t-5: supported ns-1950 812a950a2c
+  pr/par-4/t-6: supported ns-1950 4ad3e4534d
+  pr/par-4/t-7: supported ns-1950 ed1df344ff
+  pr/par-5: supported ns-1950 9112ba84e5
+  pr/par-6: supported ns-1950 90713a78a9
+  pr/par-7: supported ns-1950 c563f6c94d
+  zr/par-1: dv 50/2008 31360a9705

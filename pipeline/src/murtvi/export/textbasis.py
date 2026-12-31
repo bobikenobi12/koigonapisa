@@ -10,8 +10,9 @@
 ``copy``       resting on the consolidated copy alone, or different in a word from what it was
                compared with (``differences`` holds both wordings).
 
-„Word for word“ allows :func:`normal`, the listed old spellings (:func:`modern`) and a letter OCR
-misread that the page's image settles (``settled``). The second texts are stated in the act's
+„Word for word“ allows :func:`normal`, the listed old spellings (:func:`modern`), and a letter
+that OCR misread, or the printer misset into no word at all, settled on the page's image
+(``settled``). The second texts are stated in the act's
 curation file (``data/curation/<act>.yaml``, ``start.sources``): what each is, where, when it was
 read, why it is independent and what was compared to see it. A bill as adopted in plenary
 (``kind: adopted``) is not the promulgated text: an act that needs one passes with a stated
@@ -50,6 +51,10 @@ OLD_SPELLING = (
     (re.compile(r"(полз|Полз)ув(?=[аеиуя])"), r"\1в"),
     # участвува → участва; „съществува“ is written so today too
     (re.compile(r"(действ|участв|присъств|отсъств|чувств|препятств)ув(?=[аеиуя])", re.I), r"\1"),
+    # знаял → знаел
+    (re.compile(r"(зна|Зна)ял"), r"\1ел"),
+    # договорящ → договарящ
+    (re.compile(r"(договор|Договор)ящ"), lambda m: m[1][:-2] + "арящ"),
 )
 
 
@@ -158,6 +163,7 @@ def problems(slug: str, d: dict[str, Any]) -> list[str]:
         "sources",
         "units",
         "differences",
+        "settled",
         "notes",
     }
     if extra := set(d) - fields:
@@ -189,6 +195,9 @@ def problems(slug: str, d: dict[str, Any]) -> list[str]:
             bad.append(f"{u}: no source {src!r}")
         if u in diffs and cls != "copy":
             bad.append(f"{u}: a difference is listed, so its class is copy")
+    for u in d.get("settled") or {}:
+        if u not in (d.get("units") or {}):
+            bad.append(f"settled {u}: not in the table")
     for u, x in diffs.items():
         if u not in (d.get("units") or {}):
             bad.append(f"differences {u}: not in the table")

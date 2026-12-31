@@ -213,3 +213,24 @@ def test_the_tables_kept() -> None:
         d = tb.load(p.stem)
         assert d is not None
         assert tb.problems(p.stem, d) == [], p.name
+
+
+def test_more_old_spellings() -> None:
+    assert tb.modern("ако е знаял") == tb.normal("ако е знаел")
+    assert tb.modern("съдоговорящ и Договорящите") == tb.normal("съдоговарящ и Договарящите")
+    assert tb.modern("договор за наем") == "договор за наем"
+
+
+def test_a_settled_word_names_a_provision_of_the_table() -> None:
+    d = tb.load("zzd")
+    assert d is not None
+    assert tb.problems("zzd", d) == []
+    assert "settled chl-9999: not in the table" in tb.problems(
+        "zzd", {**d, "settled": {"chl-9999": "x"}}
+    )
+
+
+def test_every_table_is_sound() -> None:
+    for p in sorted(tb.basis_dir().glob("*.yaml")):
+        d = tb.load(p.stem)
+        assert d is not None and tb.problems(p.stem, d) == [], p.stem
