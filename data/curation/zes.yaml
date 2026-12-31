@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zes
 read: "2026-12-31"
-export: run-52884737163
+export: run-53024480370
 issues:
   64/2020: {kind: note-error, why: "Бележката в заглавието на ЗИД на ЗЕС (ДВ бр. 20/2021, idMat 156329) пише „бр. 28, 51, 62 и 64 от 2020 г.“; следващите бележки (ДВ бр. 15/2022, § 17 и бр. 32/2022, § 63) пишат „бр. 28, 51, 62 и 69 от 2020 г.“. Става дума за бр. 69/2020 (idMat 150054), който изменя чл. 251в, ал. 1, т. 3 и е приложен."}
 steps:
@@ -23,3 +23,7 @@ sample:
     read: [chl-303, chl-230b, chl-313, chl-235a, chl-117, chl-276, chl-126, chl-124b, pzr/par-16, chl-195, pzr/par-21, chl-6, chl-7, chl-11, chl-16, chl-17, chl-18, chl-21, chl-32, chl-40, chl-182, chl-203, chl-258, chl-261a, chl-268, chl-271, chl-275, chl-279, chl-281, chl-282, chl-292, chl-300, chl-311]
     wrong: [chl-21]
     older: [chl-303]
+  - round: 3
+    export: run-53024480370
+    read: [chl-303, chl-21, chl-19, chl-260a, chl-197, chl-42b, chl-261, chl-229, chl-22, pzr/par-7, chl-335, pzr/par-11, chl-81, dr/par-1]
+    wrong: [chl-81, dr/par-1]

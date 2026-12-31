@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zobs
-read: "2026-12-29"
-export: export-2026-12-28-52294774896
+read: "2026-12-31"
+export: run-53024480370
 issues:
   "26/2002": {kind: note-error, why: "Има се предвид ДВ бр. 26/2000 (Закон за пътищата, § 5, чл. 2, ал. 1, т. 5), който е приложен; по-късните бележки в ДВ пишат „бр. 26 от 2000 г.“."}
   "34/2002": {kind: note-error, why: "Има се предвид ДВ бр. 34/2001, който е приложен; по-късните бележки в ДВ пишат „бр. 34 от 2001 г.“."}
@@ -21,3 +21,7 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zobs.y
   - round: 3
     export: run-52601830898
     read: [chl-7, chl-22, chl-46, chl-37, chl-6, chl-42, chl-58, chl-39, chl-16, chl-56, pzr/par-17, pzr/par-7, pzr/par-13]
+  - round: 4
+    export: run-53024480370
+    read: [chl-8]
+    wrong: [chl-8]

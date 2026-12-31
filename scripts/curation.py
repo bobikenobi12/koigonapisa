@@ -222,7 +222,7 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
                              "unsettled": last.get("unsettled") or [],
                              "read": len(last["read"]), "fresh": fresh}  # fmt: skip
 
-    none = [x["id"] for x in f["findings"] if x["verdict"] not in ("holds", "false", "spent")]
+    none = [x["id"] for x in f["findings"] if x["verdict"] not in ("holds", "false", "spent") or x.get("refuted")]
     out["problems"] = "pass" if not none else "fail"
     if none:
         why["problems"] = none

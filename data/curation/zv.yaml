@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zv
-read: "2026-12-30"
-export: run-52876039263
+read: "2026-12-31"
+export: run-53024480370
 issues:
   32/2009: {kind: commencement, why: "Законът за допълнение на ДОПК (idMat 19420), параграф единствен, добавя към § 68 на ЗИД ДОПК (бр. 12/2009), че §§ 37 – 51 влизат в сила от 1.01.2010. Стъпката ни от § 43 на бр. 12/2009 е с тази дата."}
   17/2019: {kind: other-act, why: "§ 4 (idMat 134930) изменя § 62, ал. 4 от преходните разпоредби на ЗИД на Закона за водите (бр. 58/2015), а не текст на самия закон."}
@@ -28,3 +28,7 @@ sample:
     export: run-52876039263
     read: [pzr/par-4b, chl-151, pril-1, chl-19, chl-146a, chl-190, chl-156zh, chl-50, chl-146n, chl-42, chl-119a, dr/par-2, chl-136, chl-85]
     unsettled: [pzr/par-4b]
+  - round: 3
+    export: run-53024480370
+    read: [chl-155]
+    wrong: [chl-155]

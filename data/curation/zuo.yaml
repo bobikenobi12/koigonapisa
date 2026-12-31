@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zuo
-read: "2026-12-30"
-export: run-52876039263
+read: "2026-12-31"
+export: run-53024480370
 issues:
   102/2017: {kind: commencement, why: "ДВ бр. 102/2017, § 37 (idMat 120934): в § 68 на ЗИД от бр. 105/2016 „2018 г.“ става „2019 г.“; § 68 урежда кога влиза в сила § 18 (чл. 48, ал. 8). По-късно бр. 1/2019 мести датата на 1.01.2021 г., както е и при нас."}
   14/2021: {kind: commencement, why: "ДВ бр. 14/2021, § 15, т. 3, б. „г“ (idMat 155972) мести влизането в сила на ЗИД на ЗМДТ от бр. 88/2017 (§ 21), а с него и § 18 за чл. 65, 112, 133 и 134 от ЗУО. Крайната дата 1.01.2026 г. е от бр. 81/2024 и е вярна при нас."}
@@ -28,3 +28,7 @@ sample:
     export: run-52876039263
     read: [pril-3, chl-39/al-3, pril-2, chl-53, chl-71, chl-53a, chl-87, chl-89, chl-105, chl-26, chl-155, chl-67, chl-131]
     older: [chl-39/al-3, pril-2]
+  - round: 3
+    export: run-53024480370
+    read: [chl-5]
+    wrong: [chl-5]

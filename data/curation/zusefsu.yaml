@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zusefsu
 read: "2026-12-31"
-export: run-52905796834
+export: run-53024480370
 steps:
   "2b0d483283": {kind: no-op, why: "Думите вече са заменени с „Министерството на земеделието“ от ДВ бр. 51/2022, § 63, преди ДВ бр. 102/2022, § 100 да нареди същото; после ДВ бр. 102/2023, § 115 ги прави „Министерството на земеделието и храните“, както е в текста днес."}
 sample:
@@ -13,3 +13,7 @@ sample:
   - round: 2
     export: run-52905796834
     read: [chl-5, dr/par-7, dr/par-4, chl-17, dr/par-5, chl-60, chl-68, chl-41, chl-32, chl-19, chl-79]
+  - round: 3
+    export: run-53024480370
+    read: [chl-4]
+    wrong: [chl-4]

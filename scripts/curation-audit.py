@@ -385,6 +385,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
     ids = {x["slug"]: x.get("id") for x in batch.get("added") or []}
     by_id = {x.id: x for x in acts}
     verdicts = aireview.load(a.review)
+    seconds = aireview.load(a.review.parent / "ai2")
     by_title = titles_read(a.data, index["acts"], acts, reg, by)
     cache: dict[str, Any] = {}
 
@@ -465,11 +466,15 @@ def cmd_facts(a: argparse.Namespace) -> None:
             for f in act["findings"]:
                 fp = aireview.finding_fingerprint(f, units_of)
                 got = verdicts.get(slug, {}).get(f["id"])
-                cur = aireview.current(got, fp) if got else None
+                again = seconds.get(slug, {}).get(f["id"])
+                cur = aireview.standing(got, again, fp)
                 stands = (f.get("review") or {}).get("verdict")  # of both stores, at the build
                 fs.append({"id": f["id"], "tier": f["tier"], "kind": f["kind"],
                            "range": bool(f.get("range")),
-                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got) and not cur and not stands})
+                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got or again) and not cur and not stands,
+                           # read since the export was built, and not there: shown until the next one
+                           "refuted": not stands and bool(cur) and cur["verdict"] in ("false", "spent")
+                           and (f["tier"] == "probable" or bool(f.get("range")))})
             groups = tops(act)
             prov = [t for t in groups if is_provision(t)]
             recent = [t for t in prov

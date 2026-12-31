@@ -7,3 +7,5 @@
 {"id": "ppzozz-chl-43-al-2--r1", "fingerprint": "3c99845dc2ef3c21", "read": 3, "verdict": "false", "date": "2026-12-29"}
 {"id": "ppzozz-pzr-par-5--r3", "fingerprint": "a2c2e6bcc7371302", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "1996-04-27"}
 {"id": "ppzozz-pzr-par-5--r3", "fingerprint": "a2c2e6bcc7371302", "read": 3, "verdict": "holds", "date": "2026-12-29"}
+{"id": "ppzozz-pzr-par-5--r3", "fingerprint": "b967d2edbc7f207e", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzozz-pzr-par-5--r3", "fingerprint": "b967d2edbc7f207e", "read": 2, "verdict": "holds", "date": "2026-12-31"}

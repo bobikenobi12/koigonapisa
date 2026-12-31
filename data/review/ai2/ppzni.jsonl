@@ -9,3 +9,5 @@
 {"id": "ppzni-pzr-par-7--r3", "fingerprint": "d1ab0b44f11c90f0", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2008-01-01"}
 {"id": "ppzni-pzr-par-7--r3", "fingerprint": "d1ab0b44f11c90f0", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2008-01-01"}
 {"id": "ppzni-chl-61g-al-1--r2", "fingerprint": "d2cddeb466b80ff5", "read": 2, "verdict": "false", "date": "2026-12-30"}
+{"id": "ppzni-chl-63-al-7--r2", "fingerprint": "efac457c2770f5bf", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzni-chl-63-al-7--r2", "fingerprint": "efac457c2770f5bf", "read": 2, "verdict": "holds", "date": "2026-12-31"}

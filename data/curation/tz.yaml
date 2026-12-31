@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: tz
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 issues:
   41/1998: {kind: no-change, why: "§ 6 от закона за изменение на Закона за стоковите борси и тържищата (ДВ бр. 41/1998) само препраща към чл. 246, ал. 3 от Търговския закон в новия чл. 22 на другия закон."}
   53/1991: {kind: corrigendum, why: "Поправката в ДВ бр. 53/1991 маха знаци, отпечатани по погрешка пред точка 1 на чл. 78 в бр. 48/1991. Нашият текст на чл. 78 е без тях."}
@@ -30,3 +30,6 @@ sample:
     export: run-52948460569
     read: [chl-182, chl-161, chl-149, chl-647, chl-608, chl-655a, dr/par-1v, chl-245, chl-468, chl-516, chl-587, chl-256, chl-195, chl-135]
     wrong: [chl-587]
+  - round: 4
+    export: run-53024480370
+    read: [chl-161, chl-149, chl-647, chl-182, chl-587, chl-464, chl-297, chl-247, chl-661, chl-202, chl-379, chl-260sht, chl-92, chl-209, chl-23]
