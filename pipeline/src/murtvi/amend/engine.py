@@ -149,6 +149,10 @@ class Held:
 #: "създава се нова т. 11", "създават се нови ал. 3 и 4": the law calls the unit new
 _NEW_UNIT_RE = re.compile(r"\bсъздав\w*\s+(?:се\s+)?нов[аои]?\b", re.IGNORECASE)
 
+#: A reading's „second: true“: the number is taken by an earlier law's unit that nothing moves,
+#: and later laws cite both („Създава се ал. 9“, ДВ бр. 11/2020, § 8, ЗСВ чл. 37)
+SECOND_NOTE = "second unit"
+
 #: How long after a law created a unit another law may still number a unit of its own the
 #: same: the two bills went through the Assembly side by side
 CLASH_DAYS = 400
@@ -842,7 +846,7 @@ class ActState:
 
     def _hold(self, root: Path, nodes: list[Node], step: Step, occ: Node) -> None:
         src = occ.change.source if occ.change else "?"
-        clash = f"{path_slug(root)} is also {src}'s {occ.slug} (from {occ.since})"
+        clash = f"{path_slug(root)} is also {src}'s {occ.slug} (from {occ.since or 'the act'})"
         self.held.append(Held(root, nodes, step, clash))
         step.warnings.append(f"numbering clash: {clash}; kept aside until a later law numbers it")
 
@@ -4305,8 +4309,9 @@ class ActState:
                     # "Създава се чл. 45: …" (ДВ бр. 83/2019, § 26, ЗТТСТИ), whose every
                     # алинея earlier laws repealed one by one: nothing of the article stands
                     continue
-                if any(r.path == p.path for r in roots) and self._clashes(
-                    n, change.source, new=_NEW_UNIT_RE.search(op.raw) is not None
+                if any(r.path == p.path for r in roots) and (
+                    SECOND_NOTE in (op.note or "").split("; ")
+                    or self._clashes(n, change.source, new=_NEW_UNIT_RE.search(op.raw) is not None)
                 ):
                     # "В чл. 13, ал. 1 се създават т. 44 – 46" (ДВ бр. 85/2023) the day бр.
                     # 84/2023 creates т. 44: т. 45 and 46 go in; the second т. 44 waits

@@ -22,6 +22,7 @@ from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
+from itertools import pairwise
 from pathlib import Path as FsPath
 from typing import Any, Literal
 
@@ -37,6 +38,7 @@ from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
     CLASH_DAYS,
+    SECOND_NOTE,
     ActState,
     Change,
     StepRescuer,
@@ -342,24 +344,32 @@ def pdf_annexes(path: FsPath | None = None) -> dict[int, list[dict[str, Any]]]:
 def with_pdf_annexes(id_mat: int, lines: list[str]) -> list[str]:
     """A material's lines with the annexes its HTML leaves to the issue's PDF put in
     (:func:`pdf_annexes`): where the page says so, or after the line the entry names (ДВ бр.
-    77/2005, ЗООС: one note for two annexes, under the first). Each text is checked against
-    its sha256."""
+    77/2005, ЗООС: one note for two annexes, under the first), or, with ``instead``, in place of
+    the line that follows it (бр. 21/2020, ППЗМИП: „ВИЖ приложението“ under two headings). Each
+    text is checked against its sha256."""
     for spec in pdf_annexes().get(id_mat) or []:
         path = config.data_dir() / str(spec["text"])
         text = path.read_text(encoding="utf-8")
         if (got := sha256_text(text)) != spec["textSha256"]:
             raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
-        after = spec.get("after")
-        hits = [
-            i
-            for i, x in enumerate(lines)
-            if (x.strip() == after if after else _SEE_PDF_RE.match(x.strip()))
-        ]
+        after, instead = spec.get("after"), spec.get("instead")
+        if after and instead:  # the line of that text standing right after the line named
+            hits = [
+                i + 1
+                for i, (x, y) in enumerate(pairwise(lines))
+                if x.strip() == after and y.strip() == instead
+            ]
+        else:
+            hits = [
+                i
+                for i, x in enumerate(lines)
+                if (x.strip() == after if after else _SEE_PDF_RE.match(x.strip()))
+            ]
         if len(hits) != 1:
-            what = f"„{after}“" if after else "the note on the PDF's annex"
+            what = f"„{instead or after}“" if after else "the note on the PDF's annex"
             raise ValueError(f"idMat={id_mat}: {what} found {len(hits)}×")
         put = [x for x in text.splitlines() if x.strip()]
-        head = lines[: hits[0] + 1] if after else lines[: hits[0]]
+        head = lines[: hits[0]] if instead or not after else lines[: hits[0] + 1]
         lines = [*head, *put, *lines[hits[0] + 1 :]]
     return lines
 
@@ -2354,7 +2364,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
 
     ("В ал. 4 думите „5 дни“ се заменят с „10 дни“", ДВ бр. 110/2026, § 32, ЗДДС чл. 113:
     one deadline written three times). ``redundant: true`` marks an op an earlier law
-    already carried out: an expected no-op, applied as nothing (#120)."""
+    already carried out: an expected no-op, applied as nothing (#120); ``second: true`` a new unit
+    under a number that an earlier law's unit keeps: both stand."""
     readings = list(_text_readings().get(src.id_mat or 0, []))
     for spec in recipe.amendments if recipe is not None else []:
         pdf = spec.get("pdf")
@@ -2377,6 +2388,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         note = "; ".join(x for x in (loc.op.note, "ambiguous" if ov.get("ambiguous")
                                      else None, "redundant" if ov.get("redundant")
                                      else None) if x) or None  # fmt: skip
+        if ov.get("second"):
+            note = "; ".join(x for x in (note, SECOND_NOTE) if x)
         if ov.get("every"):
             # "В чл. 51, ал. 1, т. 2 и ал. 2 думите …" (ДВ бр. 18/2006, § 17, ППЗП): every place
             # in т. 2; ``everywhere`` would pass over an ал. 2 without the words in silence
