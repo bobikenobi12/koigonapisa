@@ -3,8 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import status from "../../../data/curation/status.json";
-import { actFacts } from "@/lib/act-facets";
-import { checkedCount, isAutomatic, isChecked } from "@/lib/curation";
+import { inHeadline, isAutomatic, isChecked } from "@/lib/curation";
 import { getIndex } from "@/lib/data";
 import { filterActsBy, parseActFilter } from "@/lib/list-query";
 
@@ -13,7 +12,7 @@ describe("„проверена история“", () => {
 
   it("is the acts status.json calls curated, whatever their recipe", () => {
     expect(byAct.filter(([slug]) => isChecked(slug)).length).toBe(status.curated);
-    expect(checkedCount(byAct.map(([slug]) => ({ slug })))).toBe(status.curated);
+    expect(byAct.filter(([slug]) => inHeadline({ slug, curation: "curated" })).length).toBe(status.curated);
     expect(isChecked("no-such-act")).toBe(false);
   });
 
@@ -24,8 +23,13 @@ describe("„проверена история“", () => {
     expect(isAutomatic({ slug: "no-such-act" })).toBe(false);
   });
 
-  it("is what ?vid=provereni lists", () => {
+  it("counts an act the status file does not know by its recipe", () => {
+    expect(inHeadline({ slug: "no-such-act", curation: "curated" })).toBe(true);
+    expect(inHeadline({ slug: "no-such-act", curation: "automatic" })).toBe(false);
+  });
+
+  it("is what ?vid=kurirani lists, and ?vid=provereni", () => {
     const { acts } = getIndex();
-    expect(filterActsBy(acts, parseActFilter({ vid: "provereni" }), actFacts())).toHaveLength(checkedCount(acts));
+    for (const vid of ["kurirani", "provereni", "provereni,kurirani"]) expect(filterActsBy(acts, parseActFilter({ vid }))).toEqual(acts.filter(inHeadline));
   });
 });

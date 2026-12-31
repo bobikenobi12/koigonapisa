@@ -468,7 +468,7 @@ export interface LawyerQueueItem {
 }
 
 /**
- * The order a lawyer meets the findings in: curated acts before automatic ones; within them a
+ * The order a lawyer meets the findings in: the acts with „проверена история“ first; within them a
  * dissent waiting for a third lawyer first, then findings one confirmation short, then by the year
  * the reference stopped working (oldest first), then by how often the citing act is cited (most
  * first), then by id. Findings already confirmed or disputed are not in it.
@@ -476,7 +476,7 @@ export interface LawyerQueueItem {
 export function lawyerQueue(
   findings: readonly Finding[],
   decisionOf: (id: string) => Decision,
-  opts: { automatic: ReadonlySet<string>; citedBy: ReadonlyMap<string, number> },
+  opts: { others: ReadonlySet<string>; citedBy: ReadonlyMap<string, number> },
 ): LawyerQueueItem[] {
   const stage = (d: Decision) => (d.status === "contested" ? 0 : d.confirm.length > 0 ? 1 : 2);
   const year = (f: Finding) => Number((f.brokenSince?.date ?? f.asOf).slice(0, 4));
@@ -486,7 +486,7 @@ export function lawyerQueue(
     .filter((q) => q.decision.status !== "confirmed" && q.decision.status !== "disputed")
     .sort(
       (a, b) =>
-        Number(opts.automatic.has(a.finding.act)) - Number(opts.automatic.has(b.finding.act)) ||
+        Number(opts.others.has(a.finding.act)) - Number(opts.others.has(b.finding.act)) ||
         stage(a.decision) - stage(b.decision) ||
         year(a.finding) - year(b.finding) ||
         (opts.citedBy.get(b.finding.act) ?? 0) - (opts.citedBy.get(a.finding.act) ?? 0) ||

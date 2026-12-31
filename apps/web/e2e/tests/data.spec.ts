@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { APIRequestContext, Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Act, Finding, Index } from "@murtvi/schema";
 import { squash, type FindingItem, type SiteData } from "../site-data.ts";
 import { citation, WORDS } from "../routes.ts";
@@ -14,15 +14,12 @@ import { digits, hooks, linked, PROBLEM } from "../hooks.ts";
 const text = async (page: Page) => (await hooks.main(page).textContent()) ?? "";
 const number = (n: number) => new RegExp(`(?<!\\d)${n}(?!\\d)`);
 
-/** The acts with „проверена история“: those that pass the curation checklist (data/curation/status.json). */
-const checkedActs = async (request: APIRequestContext) => ((await (await request.get("/api/v1/acts?vid=provereni&limit=1")).json()) as { total: number }).total;
-
-test("data/home-figures: the home page's figures are the index's curated totals", async ({ page, site, request }) => {
+test("data/home-figures: the home page's figures are of the same acts", async ({ page, site }) => {
   await page.goto("/");
   const seen = digits(await hooks.main(page).innerText());
   const t = site.totals;
   expect(seen, "problems").toMatch(number(t.proven + t.probable));
-  expect(seen, "acts").toMatch(number(await checkedActs(request)));
+  expect(seen, "acts").toMatch(number(t.acts));
   expect(seen, "references").toMatch(number(t.references));
 });
 
@@ -38,15 +35,14 @@ test("data/counts: every page that counts the problems and the acts says what /a
   await page.goto("/pokritie");
   const tab = async (vid: string) => digits(await hooks.main(page).locator(`a[href="/pokritie?vid=${vid}"]`).first().innerText());
   expect(await tab("kurirani")).toMatch(number(t.acts));
-  expect(await tab("provereni")).toMatch(number(await checkedActs(request)));
-  expect(await tab("avtomatichni")).toMatch(number(acts.filter((a) => a.curation === "automatic").length));
-  // its table of figures is on /danni: the last row is the index's totals
+  expect(await tab("avtomatichni")).toMatch(number(acts.length - t.acts));
+  // its table of figures is on /danni: the last row is their sums
   await page.goto("/danni");
   const cells = (await hooks.main(page).locator("tfoot :is(th, td)").allTextContents()).map(digits);
   expect(cells.slice(1)).toEqual([t.extracted, t.inScope, t.checked, t.outside, t.wholeAct, t.spent, t.failedSteps, t.proven + t.probable, signals, t.deliberate].map(String));
-  // and says how they relate to every problem of the site, the automatic acts' included
+  // and says how they relate to every problem of the site, the other acts' included
   const { total } = (await (await request.get("/api/v1/findings?limit=1")).json()) as { total: number };
-  if (acts.some((a) => a.curation === "automatic")) {
+  if (acts.length > t.acts) {
     const how = digits(await page.getByTestId("how-counted").innerText());
     for (const n of [total, t.probable, t.signal, signals]) expect(how, "how we count").toMatch(number(n));
   }
@@ -55,13 +51,13 @@ test("data/counts: every page that counts the problems and the acts says what /a
   expect(await seen("/metodologia"), "method").toMatch(number(signals));
 });
 
-test("data/about-figures: „За проекта“ gives the press the home page's figures", async ({ page, site, request }) => {
+test("data/about-figures: „За проекта“ gives the press the home page's figures", async ({ page, site }) => {
   await page.goto("/");
   const home = digits(await hooks.main(page).innerText());
   await page.goto("/za-proekta");
   const press = digits(await page.locator("#press").innerText());
   const t = site.totals;
-  for (const n of [await checkedActs(request), t.references, t.proven + t.probable]) {
+  for (const n of [t.acts, t.references, t.proven + t.probable]) {
     expect(home, "home").toMatch(number(n));
     expect(press, "about").toMatch(number(n));
   }

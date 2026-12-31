@@ -3,7 +3,7 @@
 
 import "server-only";
 import type { Finding, Unit } from "@murtvi/schema";
-import { actShort, automaticActs, getAct, getAllFindings, getFinding, getGraph, getIndex } from "./data";
+import { actShort, getAct, getAllFindings, getFinding, getGraph, getIndex, otherActs } from "./data";
 import { citedByAct, countable, decide, lawyerQueue, type Decision, type LawyerQueueItem, type StoredVerdict } from "./lawyer";
 import { findingFingerprint } from "./lawyer-crypto";
 import { answersNow, lawyersNow } from "./lawyer-live";
@@ -50,7 +50,7 @@ export function queueNow(live: LiveFile): Now {
   }
   const decisionOf = (id: string) => decide(countable(answers.get(id) ?? [], registry));
   cited ??= citedByAct(getGraph().nodes);
-  const now: Now = { decisionOf, answers, queue: lawyerQueue(getAllFindings(), decisionOf, { automatic: automaticActs(), citedBy: cited }) };
+  const now: Now = { decisionOf, answers, queue: lawyerQueue(getAllFindings(), decisionOf, { others: otherActs(), citedBy: cited }) };
   known.set(live, now);
   return now;
 }

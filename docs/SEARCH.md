@@ -79,7 +79,8 @@ ended with the act's abbreviation), `top` (`jump`, `act`, `issue` or `finding`: 
   with its forms and typos, or a dictionary entry with its alternatives); an article must cover
   enough of them together with its chapter's headings and its act's title, so „глоба“ in ал. 1 and
   „скорост“ in the heading count. Its provisions are then scored by BM25 (k1 1.2, b 0.75) of their
-  own text and of the article, times: how typical the topic is of the act, the act's title, how
+  own text and of the article, times: how typical the topic is of the act, the act's title, in how
+  many of the article's provisions the whole query stands, how
   often other provisions cite it; less for automatic and repealed acts, for text not in force, for
   transitional provisions, annexes and headings. „Закон“, „кодекс“ and the like are not searched
   beside other words. Of a provision's versions, the one that says a word
@@ -242,6 +243,12 @@ BM25's length, which took a provision for as long as all its versions' words tog
 to 919 with not a word of it changed today ([52909492437](https://github.com/bobikenobi12/koigonapisa/actions/runs/52909492437),
 one mechanism switched at a time). With earlier texts at half weight (#276) the same export gives 30 of 33 again, and
 744 of 856 in all, where it gave 739.
+
+„Разрешение за строеж“ did not have ЗУТ чл. 148 among its first five. An article now gains by the number of its
+provisions that say the whole query, and a paragraph that begins with the query's words gains more
+([52990475742](https://github.com/bobikenobi12/koigonapisa/actions/runs/52990475742), fourteen settings on the export of
+28.12.2026): 748 of 856 instead of 742, the holdout 254 of 299 instead of 250, no kind lower. ЗУТ чл. 54 and 153 still
+stand before чл. 148; the settings that moved it further lost other queries.
 
 The golden set passes, p50 15 ms and p95 63 ms on the runner. The queries were written by the author
 of the engine, not taken from what visitors type; the log below is to change that. Still weak: topics

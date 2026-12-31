@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { hashQuery } from "@/components/hash-to-query";
 import { brokenOn } from "@/lib/broken-since";
 import { actHeadline } from "@/lib/buckets";
+import { inHeadline } from "@/lib/curation";
 import { committeeLists, committeeRows, filterCommitteeRows } from "@/lib/committee-list";
 import { COMMITTEES } from "@/lib/committees";
 import { getActsLight, getIndex } from "@/lib/data";
@@ -51,7 +52,7 @@ describe("list query", () => {
 
   it("filters acts by curation, problems, committee and year", () => {
     const curated = filterActsBy(acts, parseActFilter({ vid: "kurirani" }));
-    expect(curated.every((a) => a.curation !== "automatic")).toBe(true);
+    expect(curated.every(inHeadline)).toBe(true);
     expect(curated.length + filterActsBy(acts, parseActFilter({ vid: "avtomatichni" })).length).toBe(acts.length);
 
     const any = filterActsBy(acts, parseActFilter({ problemi: "da" }));

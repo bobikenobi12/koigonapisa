@@ -294,7 +294,7 @@ describe("the queue", () => {
     const q = lawyerQueue(
       all,
       dec({ one: { confirm: ["L-a"] }, fight: { status: "contested", confirm: ["L-a"], dispute: ["L-b"] }, done: { status: "confirmed" } }),
-      { automatic: new Set(["auto"]), citedBy: citedByAct([{ act: "big", inDegree: 9 }, { act: "small", inDegree: 1 }, { act: "big", inDegree: 1 }]) },
+      { others: new Set(["auto"]), citedBy: citedByAct([{ act: "big", inDegree: 9 }, { act: "small", inDegree: 1 }, { act: "big", inDegree: 1 }]) },
     );
     expect(q.map((x) => x.finding.id)).toEqual(["cur-old-big", "cur-old-small", "cur-new", "fight", "one", "auto-old"]);
   });

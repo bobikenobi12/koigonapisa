@@ -3,7 +3,7 @@
 
 import type { Act, Finding, Reference, Unit, UnitRef } from "@murtvi/schema";
 import { skeletonUnit } from "./catalog";
-import { actSlugs, curatedFindings, getAct, getFindingTarget, getIndex, getSkeleton, hasAct } from "./data";
+import { actSlugs, headlineFindings, getAct, getFindingTarget, getIndex, getSkeleton, hasAct } from "./data";
 import type { Lang } from "./trust";
 
 const key = (r: { act: string; slug: string }) => `${r.act}/${r.slug}`;
@@ -70,7 +70,7 @@ export function actTitle(act: Pick<Act, "summary">, lang: Lang): string {
 
 /** A citation to offer as the „Проверка на препратка“ example: a finding's target, else an article. */
 export function checkExample(): string | undefined {
-  const f = curatedFindings().find((x) => hasAct(x.tgt.act) && x.tgt.path.length > 0);
+  const f = headlineFindings().find((x) => hasAct(x.tgt.act) && x.tgt.path.length > 0);
   if (f) return f.tgt.label;
   const first = actSlugs()[0];
   const a = first ? getAct(first) : undefined;

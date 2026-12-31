@@ -10,7 +10,6 @@ import { Facts } from "@/components/ui/figure";
 import { Columns, PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { indexHeadline } from "@/lib/buckets";
-import { checkedCount } from "@/lib/curation";
 import { getIndex } from "@/lib/data";
 import { REPO_URL, SITE_URL, formatDate } from "@/lib/format";
 import { staticPageMeta } from "@/lib/meta";
@@ -90,8 +89,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         </div>
         <p className="mt-5 max-w-[46em]">
           {t("pressNumbers", {
-            acts: checkedCount(index.acts),
-            counted: num(head.acts),
+            acts: num(head.acts),
             references: num(head.references),
             problems: num(head.defects),
             confirmed: head.confirmed,

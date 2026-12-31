@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import type { Finding } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
 import { actHeadline, aiChecked, allDeliberate, countedOnce, indexHeadline, onePerRange, problemCounts, signalRanges, timingText } from "@/lib/buckets";
+import { inHeadline } from "@/lib/curation";
 import { eachAct, getActsLight, getIndex } from "@/lib/data";
 
 const base: Omit<Finding, "id" | "tier"> = {
@@ -29,7 +30,9 @@ describe("headline counts (docs/PEERS.md C)", () => {
   it("states the export's ranges and deliberate references apart from the findings", () => {
     const index = getIndex();
     const head = indexHeadline(index);
-    expect(head.defects).toBe(index.totals.proven + index.totals.probable);
+    const counted = getActsLight().filter((a) => inHeadline(a.summary));
+    expect(head.acts).toBe(counted.length);
+    expect(head.defects).toBe(counted.flatMap((a) => a.findings).filter((x) => x.tier !== "signal").length);
     for (const a of eachAct()) {
       const h = actHeadline(a.summary);
       if (!a.summary.coverage) continue;
@@ -46,9 +49,7 @@ describe("headline counts (docs/PEERS.md C)", () => {
         if (v) expect(v.startsWith("defect:")).toBe(true);
       }
     }
-    // the headline counts the curated acts only (docs/SCALE.md)
-    const curated = getActsLight().filter((a) => a.summary.curation !== "automatic");
-    if (index.totals.deliberate !== undefined) expect(allDeliberate(curated)).toHaveLength(index.totals.deliberate);
+    if (counted.every((a) => a.summary.coverage)) expect(allDeliberate(counted)).toHaveLength(head.deliberate);
   });
 });
 
@@ -58,27 +59,31 @@ describe("how the counts relate (/danni#broene)", () => {
     const all = getActsLight().flatMap((a) => a.findings);
     const p = problemCounts(index);
     expect(p.total).toBe(all.length);
-    expect(p.confirmed + p.probable + p.listed + p.automatic.problems).toBe(p.total);
-    const curated = getActsLight().filter((a) => a.summary.curation !== "automatic").flatMap((a) => a.findings);
-    expect(countedOnce(curated)).toHaveLength(p.confirmed + p.probable + p.signals);
+    expect(p.confirmed + p.probable + p.listed + p.others.problems).toBe(p.total);
+    const counted = getActsLight().filter((a) => inHeadline(a.summary)).flatMap((a) => a.findings);
+    expect(countedOnce(counted)).toHaveLength(p.confirmed + p.probable + p.signals);
   });
 
   it("tells the AI's checks in all the acts from those in the headline's", () => {
     const review = { by: "ai" as const, verdict: "holds" as const, model: "m", date: "2026-12-14", rationale: "" } as unknown as NonNullable<Finding["review"]>;
     const fs = [{ ...f("a", "probable"), review }, { ...f("b", "signal"), act: "auto", review }, { ...f("c", "probable"), review: { ...review, verdict: "rejected" } as never }, f("d", "probable")];
-    expect(aiChecked(fs, new Set(["auto"]))).toEqual({ all: 2, curated: 1 });
+    expect(aiChecked(fs, new Set(["auto"]))).toEqual({ all: 2, total: 4, counted: 1, twice: false });
+    // a range is one problem, and holds when each of its members does
+    const twice = { ...review, reads: 2 };
+    const range = [{ ...f("a", "signal", "r"), review: twice }, { ...f("b", "signal", "r"), review: twice }, { ...f("c", "signal", "s"), review: twice }, f("d", "signal", "s")];
+    expect(aiChecked(range, new Set())).toEqual({ all: 1, total: 2, counted: 1, twice: true });
   });
 });
 
 describe("one headline on every page", () => {
   it("counts the references of the text today, not every verdict checked", () => {
-    const { totals } = getIndex();
-    expect(indexHeadline({ totals: { ...totals, references: 7, checked: 11 } }).references).toBe(7);
+    const a = getIndex().acts.find(inHeadline)!;
+    expect(indexHeadline({ acts: [{ ...a, health: { ...a.health, references: 7 }, kernel: { checked: 11 } as never }] }).references).toBe(7);
   });
 
   // /za-proekta once said 86 277 beside the home page's 62 604: it read `totals.checked` itself
   it("is where the home page, „За проекта“ and the share card take their figures from", () => {
-    for (const file of ["app/[locale]/page.tsx", "app/[locale]/za-proekta/page.tsx", "lib/og-card.tsx"]) {
+    for (const file of ["app/[locale]/page.tsx", "app/[locale]/problemi/page.tsx", "app/[locale]/za-proekta/page.tsx", "lib/og-card.tsx"]) {
       const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
       expect(source, file).toContain("indexHeadline(");
       expect(source, file).not.toMatch(/totals\b/);

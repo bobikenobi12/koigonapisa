@@ -38,7 +38,7 @@ import { Explained, GlossaryTerm } from "@/components/ui/term";
 import { TimelineScrubber, type TimeStop } from "@/components/ui/timeline-scrubber";
 import { DiffLegend, WordDiff } from "@/components/ui/word-diff";
 import { num } from "@/lib/ui/num";
-import { curatedMap } from "@/lib/ui/ref-map-data";
+import { headlineMap } from "@/lib/ui/ref-map-data";
 import { UI_STATES } from "@/lib/ui/state";
 import { ButtonStates, Controls, Errors, LongText, Windows } from "./live";
 
@@ -151,7 +151,7 @@ function LogoRules() {
 export default async function DesignPage({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
   const seen = new Set<string>();
-  const map = curatedMap();
+  const map = headlineMap();
   return (
     <>
       <Wrap>

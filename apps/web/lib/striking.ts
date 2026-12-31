@@ -5,7 +5,7 @@
  * Which problems the home page shows, and what it calls them. By rule, never by hand, so a new export
  * chooses again by itself:
  *
- * - only curated acts, never „За проверка“, never one our own check of ДВ rejected;
+ * - only acts the figures count (lib/curation.ts), never „За проверка“, never one our own check of ДВ rejected;
  * - only citations in the articles of the act: a § of the final provisions says little to a stranger;
  * - the lead: first a rule the Constitutional Court struck down, first of all when the citing text was
  *   written after the ruling; then the first whose two texts can be read whole;

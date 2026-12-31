@@ -14,7 +14,7 @@ import { TextLink } from "@/components/ui/link";
 import { Code } from "@/components/ui/navigation";
 import { Table } from "@/components/ui/table";
 import { COMMITTEES, actsOfCommittee } from "@/lib/committees";
-import { curatedFindings, getDataset, getIndex } from "@/lib/data";
+import { headlineFindings, getDataset, getIndex } from "@/lib/data";
 import { SITE_URL, exampleHref, formatDate, formatDv } from "@/lib/format";
 import { datasetLd } from "@/lib/jsonld";
 import { checkCitation } from "@/lib/legal/check";
@@ -40,7 +40,7 @@ export default async function DataPage({ params }: { params: Promise<{ locale: s
   const tt = await getTranslations("tier");
   const index = getIndex();
   const asOf = formatDate(index.asOf, "bg");
-  const f = exampleOf(curatedFindings());
+  const f = exampleOf(headlineFindings());
   const committee = Object.entries(COMMITTEES.committees).find(([id, c]) => c.current && actsOfCommittee(id).size > 0)?.[0] ?? "{id}";
 
   // the command and its real answer, on the day of the data so that both stay true

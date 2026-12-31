@@ -9,7 +9,7 @@ import { num, percent } from "@/lib/ui/num";
 import { indexHeadline } from "@/lib/buckets";
 import { getIndex } from "@/lib/data";
 import { layoutMap, onName, type MapAct } from "@/lib/ui/ref-map";
-import { curatedMap, inText } from "@/lib/ui/ref-map-data";
+import { headlineMap, inText } from "@/lib/ui/ref-map-data";
 import { axisYears, place } from "@/lib/ui/strip";
 
 describe("„Без съкращения“", () => {
@@ -110,11 +110,10 @@ describe("the map", () => {
 
   // the invented demo acts declare other counts than they hold; CI has the certified export
   it.skipIf(getIndex().demo)("adds up to the headline: the references in the text today, and every problem once", () => {
-    const { totals } = getIndex();
-    const acts = curatedMap();
-    expect(acts.reduce((n, a) => n + a.refs, 0)).toBe(totals.references);
-    const tiers = acts.flatMap((a) => a.problems).filter((p) => p.tier === "signal").length;
     const head = indexHeadline(getIndex());
+    const acts = headlineMap();
+    expect(acts.reduce((n, a) => n + a.refs, 0)).toBe(head.references);
+    const tiers = acts.flatMap((a) => a.problems).filter((p) => p.tier === "signal").length;
     expect([acts.reduce((n, a) => n + a.problems.length, 0) - tiers, tiers]).toEqual([head.defects, head.signals]);
   });
 
@@ -134,7 +133,7 @@ describe("the map", () => {
         return act("ЗАКОНИТЕ".slice(0, 2 + rnd(6)) + i, refs, Array.from({ length: rnd(60) }, () => rnd(refs)));
       }),
     );
-    for (const [acts, ratio] of [dense, curatedMap(), ...some].flatMap((a) => [[a, 0.36], [a, 1.15]] as const)) {
+    for (const [acts, ratio] of [dense, headlineMap(), ...some].flatMap((a) => [[a, 0.36], [a, 1.15]] as const)) {
       const m = layoutMap(acts, ratio);
       expect(m.hits).toHaveLength(acts.reduce((n, a) => n + a.problems.length, 0));
       for (const p of m.patches) if (p.name) for (const h of m.hits) expect(onName({ ...p.name, letters: p.act.short.length }, h.x, h.y, m.side * 0.8), `${h.id} on ${p.act.short}`).toBe(false);

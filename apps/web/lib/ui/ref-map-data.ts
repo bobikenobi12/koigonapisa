@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Reference } from "@murtvi/schema";
+import { inHeadline } from "@/lib/curation";
 import { formatDv } from "@/lib/format";
 import { getAct, getActsLight, getIndex } from "@/lib/data";
 import type { MapAct } from "./ref-map";
@@ -19,13 +20,13 @@ export const inText = (r: Pick<Reference, "live">, day: string): boolean => r.li
 let kept: MapAct[] | undefined;
 
 /**
- * The curated acts for the map of the home page, with the references in their text on the day of the data, so
- * that the map adds up to the headline (`totals.references`). From the export: read once per process (each act's
+ * The acts of the headline for the map of the home page, with the references in their text on the day of the
+ * data, so that the map adds up to it. From the export: read once per process (each act's
  * file is parsed and dropped), then kept, about 100 KB. Call it from a cached page only.
  */
-export function curatedMap(): MapAct[] {
+export function headlineMap(): MapAct[] {
   if (kept) return kept;
-  const acts = getActsLight().filter((a) => (a.summary.curation ?? "curated") === "curated");
+  const acts = getActsLight().filter((a) => inHeadline(a.summary));
   const day = getIndex().asOf;
   const out = acts.map(({ summary }): MapAct => {
     const act = getAct(summary.slug);

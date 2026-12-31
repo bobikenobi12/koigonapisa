@@ -8,13 +8,12 @@
 
 import type { Act, ActSummary, Finding } from "@murtvi/schema";
 import { COMMITTEES } from "./committees";
-import { CURATION, DEFECT_KINDS, committeeOf, inRange, many, one, yearRange, type CurationParam, type RawQuery } from "./list-query";
+import { DEFECT_KINDS, committeeOf, inRange, many, manyVid, one, vidOf, yearRange, type RawQuery, type Vid } from "./list-query";
 import { brokenOn } from "@/lib/broken-since";
 
 export const TIER_PARAM = { yurist: "proven", veroyatno: "probable", "za-proverka": "signal" } as const;
 export type TierParam = keyof typeof TIER_PARAM;
 const TIERS = Object.keys(TIER_PARAM) as TierParam[];
-const VID = Object.keys(CURATION) as CurationParam[];
 
 /** `?podredba=`: the reference that stopped working last, first (those from before our oldest text at the end); the oldest first; by act. */
 export const PROBLEM_ORDERS = ["novi", "stari", "akt"] as const;
@@ -23,7 +22,7 @@ export type ProblemOrder = (typeof PROBLEM_ORDERS)[number];
 export interface ProblemFilter {
   akt: string[];
   komisia: string[];
-  vid: CurationParam[];
+  vid: Vid[];
   problemi: TierParam[];
   defekt: Finding["kind"][];
   /** The year the reference stopped working, inclusive. */
@@ -44,7 +43,7 @@ export function parseProblemFilter(raw: RawQuery, acts: Acts): ProblemFilter {
   return {
     akt: many(raw.akt, (s) => slugs.has(s)),
     komisia: many(raw.komisia, Object.keys(COMMITTEES.committees)),
-    vid: many(raw.vid, VID),
+    vid: manyVid(raw.vid),
     problemi: many(raw.problemi, TIERS),
     defekt: many(raw.defekt, DEFECT_KINDS),
     ...yearRange(raw),
@@ -60,7 +59,6 @@ export const allProblems = (acts: Acts): ProblemRow[] => acts.flatMap((a) => a.f
 
 export type ProblemFacet = "akt" | "komisia" | "vid" | "problemi" | "defekt" | "godini";
 
-export const vidOf = (a: Pick<ActSummary, "curation">): CurationParam => (a.curation === "automatic" ? "avtomatichni" : "kurirani");
 export const tierParam = (f: Pick<Finding, "tier">): TierParam => TIERS.find((p) => TIER_PARAM[p] === f.tier)!;
 const brokenYear = (f: Finding) => (brokenOn(f) ? Number(brokenOn(f)!.slice(0, 4)) : undefined);
 

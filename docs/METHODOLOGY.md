@@ -81,6 +81,9 @@ Some references cite text that is repealed, voided or not yet in force, and the 
 | `recreated-together` | A voided or repealed unit is created again under its number by an act that also amends the citing article (ГПК чл. 329, ал. 2 → чл. 78а) |
 | `moved-together` | Misdirected: the act that gave the cited number its present text (a move, with or without new words) amends the citing unit from the same day: the legislator rewrote the citation with the new numbers in view (ЗЗО чл. 72, ал. 10 → ал. 6, ДВ бр. 98/2015, § 12, т. 18) |
 | `predecessor-act` | Citing words older than the cited act name the act of that title then in force, its predecessor, which is not in the corpus (ДОПК ПЗР § 6 → ЗДДС of 1999) |
+| `range-gap` | A range written when its member had already ceased: the legislator wrote it across the gap (§4) |
+| `moved-within-range` | A member of a range was renumbered, but its text stays inside the range (ЗКПО чл. 43) |
+| `deferred-together` | A unit not yet in force cited by words of the same ДВ issue: the law put it in force later (ЗППИ ПЗР § 8) |
 | `no-overlap` | The citing text ends before the cited unit ever enters into force (КСО чл. 193, ал. 11 → чл. 177б) |
 
 One reference can be shown as a problem although a rule here covers it, when two blind reads found it broken: an entry of its own, never a change of the rule (docs/REVIEW-AI.md §5).
@@ -89,7 +92,7 @@ A redirect rule addressed to other acts („Препращането във вс
 
 ### 3b. Denominators
 
-Every act's summary (`coverage` in `index.json` and in the act file) publishes the numbers its findings should be read against, and `totals` sums them:
+Every act's summary (`coverage` in `index.json` and in the act file) publishes the numbers its findings should be read against, and `totals` sums them over the acts with a hand-written recipe, `totalsAutomatic` over the others. The site adds up the acts that pass the curation checklist (docs/SCALE.md), whatever their recipe:
 
 - `extracted`: references extracted, on any day; `extracted = inScope + outside + wholeAct + spent`;
 - `inScope`: citing a unit of an act in the corpus; these are judged by the rule and put in the verdict lists;
@@ -110,7 +113,7 @@ Every act's summary (`coverage` in `index.json` and in the act file) publishes t
 That is the **reading**, and it is checked by:
 1. **Source anchors.** Every fact links to the official ДВ material (URL, sha256 and quoted span), so anyone can verify it in one click.
 2. **Consolidation discipline.** Each amendment step checks that the text it changes is actually there. If it is not, the version is marked `partial`, and every finding that depends on it is capped at Вероятно.
-3. **Review.** An AI checks findings against the ДВ text; that lifts none above Вероятно, and the site says it was an AI. Lawyers can confirm or dispute findings on `/za-yuristi`. As of 27.12.2026 no lawyer has reviewed one. Precision and inter-reviewer agreement (κ) per defect kind will be reported when there are reviews to measure.
+3. **Review.** An AI checks findings against the ДВ text; that lifts none above Вероятно, and the site says it was an AI. Lawyers can confirm or dispute findings on `/za-yuristi`. Precision and inter-reviewer agreement (κ) per defect kind will be reported when there are reviews to measure.
 
 > **Lean доказва:** при тези факти правилото дава този резултат.
 > **Lean не доказва:** че фактите са прочетени вярно. Тях проверяват източниците и човешкият преглед.
@@ -134,8 +137,7 @@ No finding is „Потвърдено от юрист“ on the strength of the 
 | `reading` | Found by reading, kept only when a second independent reading agrees (reserved) | Вероятно, Сигнал |
 
 Every finding published today is `proved`, except those that cite an act repealed as a whole (§2): they carry
-no proof and no `basis`, and stay „За проверка“. In the export of 28.12.2026 they are 27 of 1 046, so 349 of the
-376 „За проверка“ findings have a Lean proof. A reading is never marked proved.
+no proof and no `basis`, and stay „За проверка“. A reading is never marked proved.
 
 **Ranges.** A range („чл. 164, ал. 1 – 7“, „букви „а“ – „ж““) is read as every unit between its
 endpoints. When a unit strictly inside the range is repealed, voided or missing but another unit
@@ -158,7 +160,7 @@ members are gone.
 - **Държавен вестник** (dv.parliament.bg): canonical text of every promulgated act and amendment.
 - **Народно събрание** (parliament.bg JSON API): adopted laws and the ДВ issue that published them.
 - **Конституционен съд** (constcourt.bg): rulings and their диспозитив.
-- **Seed texts**, only for acts older than the ДВ HTML archive (it begins in 2005): the consolidated text published by the public authority responsible for the act, on its own site. ДОПК comes from НАП; НК and ЗНА come from the Ministry of Justice (mjs.bg). Each seed is pinned by sha256 with its publisher and fetch date, and checked against every amendment in the ДВ archive. An act built from a seed is **unknown before the seed's date**: citations of it from earlier days are not checked (#110). Some ministry texts are laid out as APIS exports; their manifests say so.
+- **Seed texts**, for an act not yet rebuilt from its promulgation (ДВ is in HTML from 2003, as PDF of the whole issue from 1989, and not online before that): the consolidated text published by the public authority responsible for the act, on its own site. НК and ЗНА come from the Ministry of Justice (mjs.bg). `/pokritie?izvor=seed` lists them. Each seed is pinned by sha256 with its publisher and fetch date, and checked against every amendment in the ДВ archive. An act built from a seed is **unknown before the seed's date**: citations of it from earlier days are not checked (#110). Some ministry texts are laid out as APIS exports; their manifests say so.
 - **No earliest text** (ЗАНН, #138): the act (ДВ бр. 92/1969) and its amendments up to 1987 are not online at any public institution, and no authority publishes a text of its own. ЗАНН is rebuilt from its amendments alone, from ДВ бр. 94/1990 on. A provision an amendment names but does not rewrite whole is in the act with its words unknown (`partial`, no text); an amendment of its words is logged as not applied. A citation of a provision no amendment names is not checked (unknown, not dangling), and a finding that rests on a provision whose words are unknown is „За проверка“ at most.
 
 Commercial consolidations (lex.bg, APIS, Ciela) are **not fetched from their own services**: their robots.txt and database rights forbid it, and we need an independent reconstruction anyway. Normative texts are free of copyright under ЗАПСП чл. 4, т. 1. Our data published up to 29.12.2026 is CC0; later data is all rights reserved.

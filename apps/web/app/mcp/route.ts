@@ -108,12 +108,12 @@ const handler = createMcpHandler(
       {
         title: "List findings",
         description:
-          "Findings filtered by act, tier, kind and the date on which they apply. Each carries its tier and the trust-boundary sentence. The site's headline totals count curated acts only: pass curated: true to match them (e.g. tier 'probable' = the home page's „Вероятно“ count). Page with offset.",
+          "Findings filtered by act, tier, kind and the date on which they apply. Each carries its tier and the trust-boundary sentence. The site's headline counts only the acts that pass its curation checklist: pass curated: true to match them (e.g. tier 'probable' = the home page's „Вероятно“ count). Page with offset.",
         inputSchema: z.object({
           act: z.string().max(80).optional(),
           tier: z.enum(["proven", "probable", "signal"]).optional(),
           kind: z.string().max(40).optional(),
-          curated: z.boolean().optional().describe("true: curated acts only (the site's headline totals); false: automatic acts only; omitted: all."),
+          curated: z.boolean().optional().describe("true: the acts that pass the curation checklist (the ones the site's headline counts); false: all the others; omitted: all."),
           date,
           limit: z.number().int().min(1).max(200).optional(),
           offset: z.number().int().min(0).optional(),
