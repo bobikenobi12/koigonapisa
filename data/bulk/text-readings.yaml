@@ -2213,7 +2213,8 @@
     - quoted: "с приемателен акт"
       old: "Европейския съюз с приемателен акт"
       new: "Европейския съюз"
-      kind: replace-words
+      kind: delete-words
+      as_kind: replace-words
       reason: >-
         т. 3 has „с приемателен акт“ twice: for the agency's own stocks (ДВ бр. 15/2013) and after
         „Европейския съюз“ (added by ДВ бр. 65/2020, § 14). The § undoes the wording of 2020 and

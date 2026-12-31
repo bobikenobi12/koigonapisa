@@ -2184,6 +2184,9 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         return replace(loc, op=replace(
             loc.op,
+            # words to delete that stand twice, only one of them meant (ДВ бр. 54/2023, § 14,
+            # ЗЗНН чл. 17): replaced together with their neighbours, which stay
+            kind=ov.get("as_kind", loc.op.kind),
             everywhere=bool(ov.get("everywhere", loc.op.everywhere)),
             # "Досегашната т. 6 става т. 7" where another law had just created a т. 7
             # (ДВ бр. 62/2015, § 11, ЗБН ДР § 1): the units as the later laws number them
