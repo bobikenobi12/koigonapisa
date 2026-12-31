@@ -5,6 +5,8 @@ against ДВ found. Each rule with the ДВ wording that called for it."""
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from murtvi.amend.engine import ActState, Change, apply_group
@@ -454,11 +456,12 @@ def test_the_text_before_a_law_of_the_acts_own_first_day() -> None:
     code are in force from 1.03.2008, and the words struck stand in the promulgated text."""
     from murtvi.timeline import _text_before
 
-    first, after = {"chl-1": 1}, {"chl-1": 2}
-    snaps = [("2008-03-01", first), ("2008-03-01", after), ("2008-07-19", {})]
-    assert _text_before(snaps, "2008-03-01") is first  # type: ignore[arg-type]
-    assert _text_before(snaps, "2008-07-19") is after  # type: ignore[arg-type]
-    assert _text_before(snaps, "2008-01-01") is None  # type: ignore[arg-type]
+    first: Any = {"chl-1": 1}
+    after: Any = {"chl-1": 2}
+    snaps: list[Any] = [("2008-03-01", first), ("2008-03-01", after), ("2008-07-19", {})]
+    assert _text_before(snaps, "2008-03-01") is first
+    assert _text_before(snaps, "2008-07-19") is after
+    assert _text_before(snaps, "2008-01-01") is None
 
 
 def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPatch) -> None:

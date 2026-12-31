@@ -4301,7 +4301,8 @@ class ActState:
                 # the list, so the new т. 2 – 6 find their places free
                 step.warnings.append(f"{path_slug(src)} is repealed; moved with the list")
             moving.append((src, dst, self.subtree(src)))
-        overwritten, said = False, ("", None, "")
+        overwritten = False
+        said: tuple[str, str | None, str] = ("", None, "")
         if len(moving) == 1:
             # "2. Досегашната ал. 10 става ал. 11 … 3. Досегашната ал. 11 става ал. 12" (ДВ бр.
             # 62/2022, § 2, ЗСВ чл. 136), where ал. 11 was void (Решение № 7/2021 на КС): the
