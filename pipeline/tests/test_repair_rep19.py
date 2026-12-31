@@ -11,12 +11,14 @@ import pytest
 import yaml
 
 from murtvi import config
+from murtvi.amend.engine import ActState
+from murtvi.amend.instructions import ops_for_act, split_instructions
 from murtvi.export import build
 from murtvi.export.build import StateCopy, denomination, put_words
 from murtvi.legal.paths import parse_slug
 from murtvi.model import DvIssue
-from murtvi.parse.seed import read_seed
-from murtvi.timeline import Group, Source, run
+from murtvi.parse.seed import read_seed, sha256_text
+from murtvi.timeline import Group, History, Source, build_groups, run
 
 COPY = "\n".join(
     [
@@ -48,19 +50,19 @@ def _groups() -> list[Group]:
         (_source("zid-02", 25, 2002, "2002-03-08"), "2002-03-12",
          ["§ 1. Член 2, ал. 2 се изменя така:", "„(2) Глобата е 20 лева.“"]),
     ]):  # fmt: skip
-        located, _ = build.ops_for_act(build.split_instructions(lines), own=True,
+        located, _ = ops_for_act(split_instructions(lines), own=True,
                                        target_title="Закон за примера")  # fmt: skip
-        for g in build.build_groups(src, located, [], order0=k * 1000):
+        for g in build_groups(src, located, [], order0=k * 1000):
             g.in_force = day
             out.append(g)
     return out
 
 
-def _filled(before: list[dict[str, Any]], **spec: Any) -> build.History:
+def _filled(before: list[dict[str, Any]], **spec: Any) -> History:
     start = _source("unknown-x", 94, 1990, "1990-11-23", seed=True)
     groups = _groups()
     state = build.assume_units(
-        build.ActState(unknown_base=True, unknown_source=start.id), start, "1990-11-23", groups
+        ActState(unknown_base=True, unknown_source=start.id), start, "1990-11-23", groups
     )
     copied = StateCopy(_source("seed-x", 25, 2002, "2002-03-08", seed=True),
                        read_seed(COPY, type_word="ЗАКОН"),
@@ -71,6 +73,7 @@ def _filled(before: list[dict[str, Any]], **spec: Any) -> build.History:
 
 def test_the_copy_gives_the_words_no_issue_prints() -> None:
     hist = _filled(BEFORE)
+    assert hist.final is not None
     first = {s: v[0].node for s, v in hist.versions.items()}
     # the words of the first day: the change of 1992 taken back, and made again by its own step
     assert first["chl-1"].text == "Народните съвети налагат глоба."
@@ -124,7 +127,7 @@ def test_zann_names_its_copy() -> None:
     u = yaml.safe_load(p.read_text("utf-8"))["acts"]["zann"]["base"]["unknown"]
     w = u["words"]
     text = (config.repo_root() / "data" / w["text"]).read_text("utf-8")
-    assert build.sha256_text(text) == w["textSha256"]
+    assert sha256_text(text) == w["textSha256"]
     assert "database" in w["origin"] and w["publisher"] == "Районен съд – Гълъбово"
     assert not any(k in text for k in ("Ciela", "Сиела", "АПИС", "lex.bg"))
     assert all(x["dv"] for x in w["before"])
