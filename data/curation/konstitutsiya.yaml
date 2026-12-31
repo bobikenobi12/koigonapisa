@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: konstitutsiya
+read: "2026-12-31"
+export: run-52905796834
+sample:
+  - round: 1
+    export: run-52905796834
+    read: [chl-130b, chl-110, chl-84, chl-91a, chl-9, chl-81, chl-126, chl-135, pzr/par-8, chl-152, chl-130v, chl-129, chl-23, chl-133, chl-99, chl-130a, chl-132a, chl-150, chl-130]
