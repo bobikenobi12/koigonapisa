@@ -15,7 +15,8 @@ Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
 that no material of its recipe comes from, and the materials of the recipe that gave no step; and,
 independent of both, every passage of every stored ДВ material that amends the act by its title and
 gave it no step, or repeals it (murtvi.bulk.bytitle);
-(b) the amendment steps not applied and not superseded, each with a key, and the changes of a
+(b) the amendment steps not applied and not superseded, each with a key, those applied to the
+first of several places where ДВ's words do not say which (``firstPlaces``), and the changes of a
 later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
@@ -74,6 +75,22 @@ def step_key(s: dict[str, Any]) -> str:
              ",".join(t["slug"] for t in op.get("targets") or []),
              op.get("old") or op.get("anchor") or "", op.get("raw") or ""]  # fmt: skip
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:10]
+
+
+#: the engine's words for a choice ДВ did not make: the unit has the words more than once
+_FIRST_PLACE = re.compile(r"\d+ occurrences of .*; (?:the first changed|comma after the first)$", re.S)
+
+
+def first_places(steps: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """The applied steps that changed the first of several places of the words ДВ names, by key,
+    with the engine's words. A reading that names the place (data/bulk/text-readings.yaml) takes
+    a step out of here; so does a reader's record under ``places`` that the first is meant."""
+    out: dict[str, list[str]] = {}
+    for s in steps:
+        said = [w for w in s.get("warnings") or [] if _FIRST_PLACE.search(w)]
+        if s["ok"] and said:
+            out.setdefault(step_key(s), []).extend(w for w in said if w not in out.get(step_key(s), []))
+    return out
 
 
 def load(p: Path) -> Any:
@@ -428,6 +445,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "openAnnex": sum(1 for x in opened if x["scope"] == "annex"),
                 "openKeys": sorted({step_key(x) for x in opened}),
                 "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
+                "firstPlaces": first_places(log),
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
                 # a commencement clause no rule read: the date of what it names is a default
@@ -450,7 +468,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
 
 
 def cmd_steps(a: argparse.Namespace) -> None:
-    """Every step not applied and not superseded of the acts, with its key and ДВ words."""
+    """Every step not applied and not superseded of the acts, with its key and ДВ words; then those
+    that changed the first of several places."""
     md = []
     for slug in a.acts.split():
         con = load(a.export / "consolidation" / f"{slug}.json")
@@ -472,6 +491,15 @@ def cmd_steps(a: argparse.Namespace) -> None:
                 if op.get(q):
                     md.append(f"{q}: „{ps.cut(op[q], 200)}“")
             md.append(f"> {ps.cut(op.get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
+        firsts = first_places(con["steps"])
+        md.append(f"\n# {slug}: {len(firsts)} applied to the first of several places")
+        for s in con["steps"]:
+            if (said := firsts.pop(step_key(s), None)) is None:
+                continue
+            md.append(f"\n## {step_key(s)} {s['dv']} {s['instruction']} {s['op'].get('kind')} in force {s['inForce']}")
+            md += [ps.cut(w, 300) for w in said]
+            md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
             md.append(f"<{s['url']}>")
     a.out.write_text("\n".join(md) + "\n", "utf-8")
 

@@ -36,6 +36,9 @@ STEP_KINDS = {"slip", "no-op", "replaced", "annex", "parallel", "open"}
 GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
 #: why a later law's change that an earlier law's wording overwrites is rightly gone
 OVERWRITTEN_KINDS = {"contained", "old-wording-only", "open"}
+#: a step that changed the first of several places of ДВ's words: ``first`` when a reader found the
+#: first to be the one meant. Another place is a reading in data/bulk/text-readings.yaml instead.
+PLACE_KINDS = {"first", "open"}
 #: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
 FIRST_ONLINE = "1989-02-01"
 SAMPLE_MIN = 10
@@ -52,7 +55,7 @@ def load(slug: str) -> dict[str, Any]:
 def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     """What is wrong with the file itself."""
     bad: list[str] = []
-    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "gaps", "overwritten", "start", "sample", "annexes", "notes"}
+    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "places", "gaps", "overwritten", "start", "sample", "annexes", "notes"}
     if extra:
         bad.append(f"unknown fields {sorted(extra)}")
     if d.get("act") != slug:
@@ -60,7 +63,7 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     for f in ("read", "export"):
         if not d.get(f):
             bad.append(f"no {f}")
-    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS), ("gaps", GAP_KINDS),
+    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS), ("places", PLACE_KINDS), ("gaps", GAP_KINDS),
                         ("overwritten", OVERWRITTEN_KINDS)):  # fmt: skip
         for k, v in (d.get(name) or {}).items():
             if v.get("kind") not in kinds:
@@ -151,8 +154,10 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
              if (dv := x["dv"].removeprefix("бр. ")) not in said]  # fmt: skip
     # the act was renamed and our title is the old one: no record settles it
     left += [f"title: {x[:120]}" for x in f.get("titleSteps") or []]
+    # a file with nothing but places is no reading of the act's issues
+    d_read = set(d) - {"act", "read", "export", "places"}
     known = f["inCensus"] or bool(d.get("issuesRead"))
-    out["issues"] = "pass" if not left and known else "fail" if d or not known else "unread"
+    out["issues"] = "pass" if not left and known else "fail" if d_read or not known else "unread"
     if left or not known:
         why["issues"] = left or "not in the law index: its history note was not compared"
 
@@ -162,10 +167,12 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
     kept = {k for k, v in (d.get("overwritten") or {}).items() if v["kind"] != "open"}
     lost = [f"{r['key']} {r['units'][0]}" for r in f.get("overwritten") or [] if r["key"] not in kept]
-    out["steps"] = "pass" if not keys and not holes and not lost else "fail"
-    if keys or holes or lost:
-        why["steps"] = {"notApplied": len(keys), **({"missingUnits": holes[:20]} if holes else {}),
-                        **({"overwritten": lost[:20]} if lost else {})}  # fmt: skip
+    firsts = [k for k in f.get("firstPlaces") or {}
+              if (d.get("places") or {}).get(k, {}).get("kind", "open") == "open"]  # fmt: skip
+    open_steps = {"missingUnits": holes[:20], "overwritten": lost[:20], "placeNotSettled": firsts[:20]}
+    out["steps"] = "pass" if not keys and not any(open_steps.values()) else "fail"
+    if out["steps"] == "fail":
+        why["steps"] = {"notApplied": len(keys), **{k: v for k, v in open_steps.items() if v}}
 
     prom = (f.get("promulgated") or {}).get("date") or ""
     if f["base"] in ("html", "pdf"):
