@@ -8,7 +8,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayScope } from "@/components/day";
 import { JsonLd } from "@/components/json-ld";
 import { MissingPage, missingMeta } from "@/components/missing-page";
-import { History } from "@/components/provision/history";
+import { History, Rulings } from "@/components/provision/history";
 import { ProblemList, byRange } from "@/components/provision/problems";
 import { OTHER_ACTS, ReferenceList, type RefGroup } from "@/components/provision/references";
 import { TextOnDay, type MarkedRef } from "@/components/provision/text";
@@ -38,7 +38,7 @@ import { comesFirst, isSecond, secondUnder, unitHref } from "@/lib/legal/second-
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { struckOn } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
-import { axisStart, historyOf, neighbours } from "@/lib/provision-history";
+import { axisStart, historyOf, neighbours, rulingsLeft } from "@/lib/provision-history";
 import { inWords, versionText, withTabs } from "@/lib/legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "@/lib/provision-text";
 import { readerHrefOf } from "@/lib/reader-html";
@@ -165,6 +165,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const plain = division ? undefined : plainTextOn(units, on);
   const last = own ? lastTextBy(units, on) : undefined;
   const events = division ? [] : historyOf([...units, ...second]);
+  // one entry is not listed, so it says no ruling
+  const rulings = division ? [] : rulingsLeft([...units, ...second], events.length > 1 ? events : [], on);
   const coming = events.find((e) => e.day > asOf);
   const { prev, next } = neighbours(act.units, unit, on);
 
@@ -350,9 +352,10 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
               </Columns>
 
               <Section id="promeni" title={t("history")}>
+                {rulings.length ? <Rulings rulings={rulings} self={unit.label} /> : null}
                 {events.length > 1 ? (
                   <History act={{ slug, short: names.short }} units={[...units, ...second]} events={events} day={on} asOf={asOf} from={axis} />
-                ) : (
+                ) : rulings.length ? null : (
                   <p className="py-4 text-ink-2">{joined(events[0] ? t("neverChanged", { date: date(events[0].day), issue: events[0].cause.dv ? formatDv(events[0].cause.dv, lang) : t("cause.seed") }) : t("noText"))}</p>
                 )}
               </Section>
