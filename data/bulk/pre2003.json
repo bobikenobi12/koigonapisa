@@ -996,6 +996,24 @@
      }
     },
     {
+     "short": "Решение № 12 на КС",
+     "act": "Решение № 12 от 8 юли 1993 г. по конституционно дело № 12 от 1993 г.",
+     "ks": true,
+     "pdf": {
+      "idFileAtt": 234427,
+      "sha256": "9cae6f0005bbf99b28b97f9a53885264af7b23aa56ea7fdb313e0449dbfa7807",
+      "year": 1993,
+      "number": 64,
+      "date": "1993-07-27",
+      "idObj": 6077,
+      "text": "dvpdf/auto/1993-064-1.txt",
+      "textSha256": "05de0f4f6e6c986920f98838bbaa5dd54e88bbc197bc002a560f8af407e760be",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
      "short": "ЗИД на ЗСПЗЗ",
      "act": "Закон за изменение на Закона за собствеността и ползването на земеделските земи",
      "pdf": {
@@ -8052,7 +8070,23 @@
      "textSha256": "2d72d9225c714691fcb1c6dcc5f1ddf2ed28d296942d5d03a2455c441c84dc1c"
     }
    },
-   "amendments": [],
+   "amendments": [
+    {
+     "short": "Поправка ЗЗКИ",
+     "act": "Поправка в Закона за защита на класифицираната информация (ДВ, бр. 45 от 2002 г.)",
+     "pdf": {
+      "idFileAtt": 123626,
+      "sha256": "00c50c44e03fce0701834c770c1d2723df503a33b5975de902ee068a63c7ced4",
+      "year": 2003,
+      "number": 5,
+      "date": "2003-01-17",
+      "idObj": 3135,
+      "text": "dvpdf/popr-zzki-2003-5.txt",
+      "textSha256": "a1ae54afa50402fdd62ddf09d8e7134e38cd82ab9a6c3391bbb9800a7f0ff732",
+      "denominate": false
+     }
+    }
+   ],
    "unresolved": [],
    "problems": {}
   },

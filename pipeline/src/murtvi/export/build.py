@@ -1256,6 +1256,12 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
         rest.append(line)
     if not later:
         return [loc]
+    # „(6) … в случаите по част пета „а“.“ with ал. 7 – 10 dated later (ДВ бр. 106/2023, § 3,
+    # ЗКПО чл. 5): the “ that closes the whole text went with ал. 10, and the last one of
+    # ал. 6 was taken for it, with the full stop
+    for piece in [rest, *(lines for _, _, lines in later.values())]:
+        if piece and piece[0].startswith("„") and piece[-1] != loc.op.payload[-1]:
+            piece[-1] += "“"
     kept = {path_slug((_art_seg(h),)) for line in rest if (h := _ART_LINE_RE.match(line))}
     gone = {path_slug(t) for t, _, _ in later.values()}
     targets = [
