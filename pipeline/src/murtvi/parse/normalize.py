@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable
 
 _SPACE_RE = re.compile("[ \\t\\u00a0\\u2007\\u202f\\u2009\\u200a\\u3000]+")
@@ -111,6 +112,28 @@ def normalize_text(text: str) -> str:
     t = _SPACE_RE.sub(" ", t)
     t = re.sub(r" *\n *", "\n", t)
     return t.strip()
+
+
+_BROKEN_RE = re.compile(r"(?<![\w-])([а-я]+-[а-я]+)(?![\w-])", re.I)
+_WHOLE_RE = re.compile(r"(?<![\w-])[а-я]{5,}(?![\w-])", re.I)
+
+
+def join_broken_words(lines: list[str]) -> list[str]:
+    """The hyphen of a line's end left inside a word ("топлопре-носно предприятие", ЗЕ чл. 129,
+    ДВ бр. 107/2003; "зло-употреби", ЗДКИСДПКИ чл. 100, бр. 77/2011): joined where the same text
+    has the word whole, and has it so more often than with the hyphen."""
+    text = "\n".join(lines)
+    broken = Counter(m[1].lower() for m in _BROKEN_RE.finditer(text))
+    whole = Counter(w.lower() for w in _WHOLE_RE.findall(text)) if broken else Counter()
+    fix = {w for w, n in broken.items()
+           if not w.startswith(("по-", "най-")) and whole[w.replace("-", "")] > n}  # fmt: skip
+    if not fix:
+        return lines
+
+    def joined(m: re.Match[str]) -> str:
+        return m[1].replace("-", "") if m[1].lower() in fix else m[1]
+
+    return [_BROKEN_RE.sub(joined, x) for x in lines]
 
 
 def normalize_inline(text: str) -> str:

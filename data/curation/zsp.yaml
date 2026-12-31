@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zsp
+read: "2026-12-30"
+export: run-52850367364
+issues:
+  101/2019: {kind: commencement, why: "ЗИ на ЗСУ (ДВ бр. 101/2019, idMat 144195): в § 45 „думите „1 януари 2020 г.“ се заменят с „1 юли 2020 г.““. Нашите дати за промените от бр. 24/2019 в ЗСП вече са 1.07.2020 г."}
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [chl-36, chl-28, chl-37, chl-29a, chl-35, chl-1, chl-12, zr/par-4, zr/par-2, chl-33, chl-13, chl-12a]

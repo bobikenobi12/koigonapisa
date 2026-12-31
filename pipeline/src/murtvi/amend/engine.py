@@ -3284,14 +3284,15 @@ class ActState:
             old = {n.slug: n for n in self.subtree(t)}
             root_parent = old[path_slug(t)].parent if path_slug(t) in old else self._parent_for(t)
             again = {path_slug(p.path) for p in pnodes if is_prefix(t, p.path)}
-            for slug, n in old.items():
+            for slug in old:
                 if slug == path_slug(t):
                     continue
                 if slug in again:
                     del self.nodes[slug]
-                elif n.status == "live" or t[-1].t == "art":
-                    # (a repealed one too when the whole article is written anew: ЗКИР чл. 52,
-                    # ДВ бр. 49/2014, § 45, kept „ал. 6 (отм.)“ under two new алинеи)
+                else:
+                    # (a repealed one too: ЗКИР чл. 52, ДВ бр. 49/2014, § 45, kept „ал. 6 (отм.)“
+                    # under two new алинеи, and ЗЕ чл. 97, ал. 1, бр. 44/2025, § 16, „т. 1 – 3
+                    # (отм.)“ under a new text with no points)
                     # "Алинея 1 се изменя така: „(1) Пълно осиновяване се допуска, когато
                     # …“" (СК чл. 82, ДВ бр. 106/2023, § 6): the points the new text leaves
                     # out are gone with the old text. They were not repealed ("… се

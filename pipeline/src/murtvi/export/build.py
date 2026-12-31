@@ -121,7 +121,7 @@ from murtvi.parse.dvpdf import (
 from murtvi.parse.ks import _OPERATIVE_RE as KS_OPERATIVE_RE
 from murtvi.parse.ks import _VOIDS_RE as KS_VOIDS_RE
 from murtvi.parse.ks import is_vas_ruling, ks_ops
-from murtvi.parse.normalize import normalize_inline, pronoun, text_tables
+from murtvi.parse.normalize import join_broken_words, normalize_inline, pronoun, text_tables
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
 from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
 from murtvi.refs.extract import (
@@ -300,7 +300,7 @@ def _load_lines(
         r for r in _material_reads().get(id_mat) or [] if slug is None or not r.get("for_amended")
     ]:
         lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
-    return src, with_pdf_annexes(id_mat, lines)
+    return src, with_pdf_annexes(id_mat, join_broken_words(lines))
 
 
 #: "(Забележка на редакцията: виж приложението в PDF-а на броя)" (ДВ бр. 106/2006, ЗУЗСО):

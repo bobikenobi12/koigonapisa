@@ -839,3 +839,27 @@ def test_a_point_with_two_lists_of_letters() -> None:
         "се намалява. Включен е данък, начислен: а) от едно лице; б) от друго; в) от трето."
     )
     assert "chl-1/t-2/b-v" not in live
+
+
+def test_a_word_a_line_end_broke() -> None:
+    """ЗЕ (ДВ бр. 107/2003) and ЗДКИСДПКИ (бр. 77/2011)."""
+    from murtvi.parse.normalize import join_broken_words
+
+    lines = [
+        "Топлопреносно предприятие и топлопреносно дружество.",
+        "На топлопре-носно предприятие.",
+    ]
+    assert join_broken_words(lines)[1] == "На топлопреносно предприятие."
+    kept = ["Социално-педагогически интернат; по-добре; лице-изпълнител."]
+    assert join_broken_words(kept) == kept
+
+
+def test_a_new_text_has_none_of_the_repealed_points() -> None:
+    """ЗЕ чл. 97, ал. 1 (ДВ бр. 44/2025, § 16)."""
+    st, steps = _run(
+        ["Чл. 1. (1) Съдът:", "1. пише;", "2. пази.", "(2) Друго."],
+        ["§ 1. В чл. 1, ал. 1 т. 2 се отменя."],
+        ["§ 1. В чл. 1 ал. 1 се изменя така:", "„(1) Съдът решава.“"],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert "chl-1/al-1/t-2" not in st.nodes
