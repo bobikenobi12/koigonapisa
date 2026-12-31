@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from murtvi.amend.instructions import Located, ops_for_act, split_instructions
 from murtvi.legal.paths import path_slug
 from murtvi.parse.ks import ks_ops
@@ -224,3 +226,21 @@ def test_the_main_text_is_not_its_points() -> None:
     live = _live(st)
     assert live["chl-14"] == "За контрола на дирекцията и банката звеното:"
     assert live["chl-14/t-1"] == "отговаря на дирекцията и банката;"
+
+
+@pytest.mark.parametrize(
+    ("text", "annex"),
+    [
+        ("Досегашното приложение № 11 към чл. 53, ал. 1, т. 2 се изменя така:", 11),
+        ("Приложението към чл. 42 „Класификатор на длъжностите“ се изменя така:", 0),
+        ("Приложение № 2 към чл. 6, ал. 1 се изменя така:", 2),
+    ],
+)
+def test_an_annex_named_by_its_article_is_the_annex(text: str, annex: int) -> None:
+    # ДВ бр. 67/2021, § 95 (ППЗФИ); ДВ бр. 69/2011, § 50 (ЗДС)
+    from murtvi.parse.amending import _whole_annex
+
+    got = _whole_annex(text)
+    assert got is not None
+    assert got[0] == "replace"
+    assert (got[1].t, got[1].n) == ("annex", annex)
