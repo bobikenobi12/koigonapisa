@@ -4116,3 +4116,8 @@
       reason: >-
         § 2 replaces the ministry's name in 25 listed acts; т. 13 is this one, and чл. 158, ал. 3
         is its only provision with the name.
+143126:  # ПМС № 288/2019, ДВ бр. 93/2019, § 26 (ППЗЧРБ)
+  reads:
+    - was: "ВИЖ приложението\n§ 27. Приложение № 6б"
+      read: "ВИЖ приложението“.\n§ 27. Приложение № 6б"
+      reason: "The form of приложение № 6 has no closing mark; § 27 and 28 are not part of it."
