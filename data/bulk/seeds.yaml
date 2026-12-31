@@ -330,6 +330,7 @@
     - {was: "в 14- дневен", read: "в 14-дневен", reason: "a line's end"}
     - {was: "дава 7- дневен", read: "дава 7-дневен", reason: "a line's end"}
     - {was: "по- малко", read: "по-малко", reason: "a line's end"}
+    - {was: "сираците в случаите", read: "сираците, в случаите", reason: "ДВ бр. 55/1991 and 100/1996 (чл. 5, б. „о“)"}
   through: {year: 2009, number: 82}
   # бр. 82/2009 of 16.10.2009, § 79: no day of its own, three days after
   inForce: "2009-10-20"
