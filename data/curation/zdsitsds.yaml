@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdsitsds
 read: "2026-12-31"
-export: run-52890009116
+export: run-52905796834
 sample:
   - round: 1
     export: run-52890009116
     read: [chl-57a, chl-27, chl-22, chl-53b, chl-62, chl-67, chl-53a, pzr/par-5, chl-15, chl-21, chl-45, chl-7, chl-9, chl-20a, chl-66, chl-38a, chl-12, chl-65, chl-3, chl-42, chl-24, chl-5, chl-31]
+    wrong: [chl-66]
+  - round: 2
+    export: run-52905796834
+    read: [chl-66, chl-59, chl-25, chl-36, pzr/par-10a, chl-55, chl-39, chl-19, pzr/par-16, chl-10, chl-1]
     wrong: [chl-66]

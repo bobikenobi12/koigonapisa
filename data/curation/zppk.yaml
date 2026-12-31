@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zppk
 read: "2026-12-31"
-export: run-52890009116
+export: run-52905796834
 issues:
   85/2018: {kind: note-error, why: "Бележките на ДВ в бр. 39/2024 и бр. 21/2021 изброяват за 2018 г. само бр. 91; в бр. 85/2018 няма закон. Промяната е § 56 от ДВ бр. 91/2018, която имаме."}
 sample:
@@ -10,3 +10,6 @@ sample:
     export: run-52890009116
     read: [chl-60, chl-77, chl-18, chl-94, chl-71, chl-66, chl-25, pzr/par-9, pzr/par-7, chl-74, chl-48, chl-23d, chl-17, chl-24, chl-51, chl-23a, chl-23g, chl-64, chl-23v, dr/par-1, chl-23b, chl-52, dr/par-4]
     wrong: [chl-60]
+  - round: 2
+    export: run-52905796834
+    read: [chl-60, dr/par-2a, chl-59, chl-10, chl-61, chl-23e, chl-8a, chl-70, chl-33, chl-9, chl-84]

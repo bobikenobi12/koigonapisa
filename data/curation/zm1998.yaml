@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zm1998
 read: "2026-12-31"
-export: run-52890009116
+export: run-52905796834
 issues:
   32/2009: {kind: commencement, why: "Законът за допълнение на ДОПК в ДВ бр. 32/2009 отлага §§ 37 – 51 от ДВ бр. 12/2009 за 1.01.2010 г.; нашите промени от § 51 са от този ден."}
 steps:
@@ -15,3 +15,7 @@ sample:
     read: [chl-270, chl-246, chl-84d, chl-265, chl-238v, chl-229, chl-8, chl-224, chl-231, pzr/par-12, chl-14, chl-16, chl-269, chl-243, chl-186, chl-16a, chl-10, chl-17, chl-16z, chl-13, chl-21, chl-183, pzr/par-16]
     wrong: [chl-8, chl-10, chl-231, pzr/par-16, chl-16, chl-17]
     older: [chl-14, chl-186, chl-13, chl-183, chl-21, chl-16z]
+  - round: 2
+    export: run-52905796834
+    read: [chl-8, chl-10, chl-231, pzr/par-16, chl-16/al-5, chl-17, chl-14/al-1, chl-186/al-4, chl-13, chl-183/al-2, chl-21/al-4, chl-16z/al-4, chl-16z/al-12, chl-206b, chl-221, chl-84i, chl-264, chl-84zh, chl-258, chl-16g, pzr/par-8, pzr/par-4, pzr/par-5]
+    wrong: [chl-10]

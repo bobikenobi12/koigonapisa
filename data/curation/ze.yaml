@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ze
 read: "2026-12-30"
-export: run-52890009116
+export: run-52905796834
 issues:
   16/2016: {kind: note-error, why: "Всички по-късни бележки в ДВ (бр. 16/2024 до бр. 104/2026) сочат за 2016 г. само „бр. 42, 47 и 105“. Има се предвид бр. 16 от 2024 г. (idMat 206603) или бр. 16 от 2026 г. (idMat 241044), и двата приложени; в бр. 16/2016 има само закони за ЗКН и ЗННИ."}
   28/2020: {kind: no-change, why: "ЗМДВИП (ДВ бр. 28/2020, idMat 147150) само временно удължава от 10 на 20 дни сроковете за плащане по чл. 98а, ал. 2 от ЗЕ; текста на закона не изменя."}
@@ -29,4 +29,8 @@ sample:
     export: run-52890009116
     read: [chl-19, chl-193, chl-132, chl-36, pzr/par-23, chl-210, chl-74z, chl-120b, chl-171a, pzr/par-27/t-2, pzr/par-20, pzr/par-12, dr/par-1/t-27aa, dr/par-1/t-34dd, dr/par-1/t-66aa, chl-9/al-1/t-2, chl-38/al-1/t-2, chl-54/al-2, chl-59/al-3, chl-72/al-2, chl-73/al-1/t-3, chl-156/al-1, chl-203/al-1, dr/par-1/t-8, dr/par-1/t-65, chl-51/al-5, chl-68/al-1, chl-125/al-2, chl-225/al-7, dr/par-1/t-37]
     wrong: [chl-51/al-5, chl-68/al-1, chl-125/al-2, chl-225/al-7, dr/par-1/t-37, pzr/par-27/t-2]
+    older: [chl-132]
+  - round: 4
+    export: run-52905796834
+    read: [chl-51/al-5, chl-68/al-1, chl-125/al-2, chl-225/al-7, dr/par-1/t-37, pzr/par-27/t-2, chl-19, chl-193, chl-132, chl-109, chl-203, chl-103, chl-77, chl-213a, chl-172g, chl-92a, chl-61, chl-218, pzr/par-35, chl-87/al-3]
     older: [chl-132]

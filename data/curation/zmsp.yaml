@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zmsp
 read: "2026-12-31"
-export: run-52890009116
+export: run-52905796834
 issues:
   80/2006: {kind: commencement, why: "Отлага Закона за търговския регистър (ДВ бр. 34/2006) от 1.10.2006 г.; след ДВ бр. 53/2007 денят е 1.01.2008 г. и нашата дата е тази."}
   53/2007: {kind: commencement, why: "Отлага Закона за търговския регистър (ДВ бр. 34/2006) за 1.01.2008 г.; нашата дата е тази."}
@@ -13,3 +13,6 @@ sample:
     export: run-52890009116
     read: [chl-6, chl-2, chl-12, chl-13, chl-11, chl-3, chl-8, chl-1, pzr/par-3, pzr/par-6, chl-7, chl-15, chl-5, chl-4, chl-4a, dr/par-1]
     wrong: [chl-11]
+  - round: 2
+    export: run-52905796834
+    read: [chl-11, chl-4g, chl-14, chl-4v, chl-4b, pzr/par-8, chl-19, chl-17, chl-20, pzr/par-2, pzr/par-4]

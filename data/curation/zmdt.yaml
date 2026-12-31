@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zmdt
 read: "2026-12-31"
-export: run-52895953539
+export: run-52905796834
 issues:
   109/2000: {kind: note-error, why: "Никой материал в ДВ бр. 109/2000 не изменя закона. Изменението е от ДВ бр. 109/2001 и е приложено."}
   119/2003: {kind: note-error, why: "Никой материал в ДВ бр. 119/2003 не изменя закона. Изменението е от ДВ бр. 119/2002 и е приложено."}
@@ -47,4 +47,8 @@ sample:
     export: run-52895953539
     read: [chl-54, chl-14, chl-43, chl-18, chl-51, chl-128, chl-64, pzr/par-2, pril-4, chl-9b, pzr/par-4a, chl-22, chl-61m, chl-61k, chl-1, chl-48, pzr/par-10, pzr/par-4, chl-104, pril-2/chl-3, pril-2/chl-5, pril-2/chl-6, pril-2/chl-7, pril-2/chl-8, pril-2/chl-20, pril-2/chl-24, chl-61z, chl-61i, chl-61l, chl-61n]
     wrong: [chl-1, pril-4]
+    unsettled: [chl-61z, chl-61i, chl-61l, chl-61n]
+  - round: 4
+    export: run-52905796834
+    read: [chl-1, pril-4, chl-54, chl-14, chl-43, chl-18, chl-51, chl-128, chl-64, pzr/par-2, chl-71b, chl-123, chl-11, chl-2, chl-92, chl-61ts, chl-20, pzr/par-8, pzr/par-5, chl-109, chl-61z, chl-61i, chl-61l, chl-61n]
     unsettled: [chl-61z, chl-61i, chl-61l, chl-61n]

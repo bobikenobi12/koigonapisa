@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zbld
 read: "2026-12-31"
-export: run-52895953539
+export: run-52905796834
 issues:
   110/2008: {kind: other-act, why: "ДВ бр. 110/2008, § 94 от закона за бюджета за 2009 г. променя § 28 от преходните разпоредби на закона за изменение от ДВ бр. 105/2006 (за таксите), а не текст на самия закон."}
   101/2019: {kind: commencement, why: "ДВ бр. 101/2019 само отлага от 1 януари на 1 юли 2020 г. промяната на този закон, направена с ДВ бр. 24/2019, § 45. Датите при нас следват отлагането."}
@@ -24,3 +24,6 @@ sample:
     read: [chl-18, chl-14, chl-30, chl-59, chl-16, chl-34, dr/par-1, chl-55, pzr/par-10, chl-35, chl-18a, chl-18b, chl-20, chl-61, chl-12, chl-25, chl-67, chl-68]
     wrong: [chl-18a]
     older: [chl-18a]
+  - round: 4
+    export: run-52905796834
+    read: [chl-18a, chl-14, chl-55, chl-59, chl-16, chl-18, chl-30, chl-34, dr/par-1, chl-22, chl-58, chl-47a, chl-47b, pzr/par-4, chl-4, chl-69, chl-42, chl-73, pzr/par-11]
