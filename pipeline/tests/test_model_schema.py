@@ -136,8 +136,9 @@ SAMPLES: dict[str, Any] = {
     "Deliberate": DELIBERATE,
     "Coverage": SUMMARY.coverage,
     "SecondText": SECOND,
-    "TextBasis": m.TextBasis(start="2021-06-02", dv=3, supported=2, copyOnly=1, noText=1,
-                             secondTexts=[SECOND]),
+    "TextBasis": m.TextBasis(
+        start="2021-06-02", dv=3, supported=2, copyOnly=1, noText=1, secondTexts=[SECOND]
+    ),
     "Health": HEALTH,
     "ActSummary": SUMMARY,
     "ActKernel": m.ActKernel(
