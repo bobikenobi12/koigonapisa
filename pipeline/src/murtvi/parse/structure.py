@@ -580,6 +580,8 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
     spilled = False
     last_line_open = False  # previous body line ended with ":"
     awaited: str | None = None  # the last new § a quoted block announced, not yet seen
+    few_headed = _few_headed(lines)
+    last_head, last_kind = -2, ""  # the line and the kind of the last heading's title
     i = 0
     n = len(lines)
     while i < n:
@@ -761,6 +763,7 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
                 title = f"{title} {lines[i + 1]}"
                 i += 1
             b.heading(seg, title, i)
+            last_head, last_kind = i, seg.t
             mode = "body"
             last_line_open = False
             i += 1
@@ -802,7 +805,16 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             and len(line) < 250
             and not line.endswith((".", ";", ":", ","))
         ):
-            b.pending_heading = line
+            if last_head == i - 1 and few_headed:
+                # „Раздел VI / Подготовка на резервистите. / Подготовка на гражданите за защита
+                # на отечеството“ (ДВ бр. 20/2012, ЗРВСРБ), in a law whose articles have no
+                # headings: the title's second line
+                u = b.heads[last_kind]
+                u.heading = f"{u.heading} {line}"
+            elif few_headed and b.top is not None and last_head < i - 1 and _is_last_row(lines, i):
+                b.deepest().text_lines.append(line)  # type: ignore[union-attr]
+            else:
+                b.pending_heading = line
         elif (target := b.deepest()) is not None:
             target.text_lines.append(line)
         else:
@@ -856,6 +868,40 @@ def number_first_paras(act: ParsedAct) -> None:
                 u.path = (*first.path, *u.path[1:])
                 u.parent = path_slug(u.path[:-1])
         act.units.insert(act.units.index(top) + 1, first)
+
+
+def _few_headed(lines: list[str]) -> bool:
+    """Whether the articles of a text have no headings as a rule: one or two in it, or one of
+    twenty, has a line above that reads as one."""
+    arts = headed = 0
+    for i, line in enumerate(lines):
+        if _ART_RE.match(line):
+            arts += 1
+            above = lines[max(0, i - 2) : i]
+            headed += (
+                len(above) == 2
+                and arts > 1  # the title of the act is over the first
+                and _may_head(above[1])
+                and not _is_unit_start(above[1])
+                and parse_heading(above[0]) is None
+                and not (above[0].isupper() and above[1].isupper())
+            )
+    return arts >= 8 and headed <= max(2, arts // 20)
+
+
+def _may_head(line: str) -> bool:
+    return len(line) < 250 and not line.endswith((".", ";", ":", ","))
+
+
+def _is_last_row(lines: list[str], i: int) -> bool:
+    """„Я, я Ya, ya“ over „Чл. 5.“, „България Bulgaria“ over „Чл. 7.“ (ДВ бр. 19/2009, Закон за
+    транслитерацията), „Генерал Адмирал“ over „Чл. 139.“ (ДВ бр. 35/2009, ЗОВСРБ): the last row
+    of the table or list of the article before, whose own lines end without a mark or with the
+    colon that announces it. The text of an article ends with a full stop before a heading."""
+    before = lines[i - 1] if i else ""
+    return before.endswith(":") or (
+        _may_head(before) and not before.endswith(("“", ")")) and not before.isupper()
+    )
 
 
 def _heads_article(line: str, after: list[str]) -> bool:
