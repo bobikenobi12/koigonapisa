@@ -8,7 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from murtvi.amend.engine import ActState, Change, Node, apply_group
 from murtvi.export import build
+from murtvi.model import Segment
+from murtvi.parse.amending import NAMED_ROW, AmendOp, _Ctx, classify_text
 from tests.test_engine_round3 import _apply, _state
 
 
@@ -110,3 +113,41 @@ def test_the_forms_of_ppzni_are_whole_and_end_with_the_signature() -> None:
         assert [h.replace("І", "I") for h in heads] == [
             f"Секция {n}" for n in ("I", "II", "III", "IV", "V")
         ]
+
+
+def test_a_new_point_and_the_old_one_moved_in_a_list_of_a_form() -> None:
+    """ДВ бр. 53/2020, § 32 on ППЗАДС, приложение № 7е: „в подразделението „Прилагам следните
+    документи:“ … 1. Създава се нова т. 12 … 2. Досегашната т. 12 става т. 13.“: both in the
+    list the § names by its line, the old point moved before the new one takes its number."""
+    annex = Segment(t="annex", n=7, s=6)
+    st = ActState()
+    for path, text in (
+        ((annex,), "УВЕДОМЛЕНИЕ"),
+        ((annex, Segment(t="row", n=1)), "Уведомявам за промени, както следва:"),
+        ((annex, Segment(t="row", n=2)), "Прилагам следните документи:"),
+        ((annex, Segment(t="row", n=2), Segment(t="item", n=12)), "други документи"),
+    ):
+        node = Node(path=path, text=text, lineage=st._fresh(), change=Change("enacted", "a"))
+        st.nodes[node.slug] = node
+    row = "Прилагам следните документи:"
+    at = (annex, NAMED_ROW, Segment(t="item", n=12))
+    ops = [
+        AmendOp(kind="insert", unit="§ 32, т. 1", raw="Създава се нова т. 12:", targets=[at],
+                payload=["„12. декларации от собствениците.“"], row=row),
+        AmendOp(kind="renumber", unit="§ 32, т. 2", raw="Досегашната т. 12 става т. 13.",
+                targets=[at], to=[(annex, NAMED_ROW, Segment(t="item", n=13))], row=row),
+    ]  # fmt: skip
+    steps = apply_group(st, [(op, Change("amended", "b")) for op in ops])
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    got = {n.slug: n.text for n in st.nodes.values() if n.path[-1].t == "item"}
+    assert got == {"pril-7e/red-2/t-12": "декларации от собствениците.",
+                   "pril-7e/red-2/t-13": "други документи"}  # fmt: skip
+
+
+def test_words_after_a_point_keep_the_list_the_paragraph_names() -> None:
+    """ДВ бр. 25/2019, § 38, т. 3 on ППЗАДС, приложение № 7а: „След т. 10 се добавя: „…““ is
+    in the подразделение the § names, as т. 1 and 2 are."""
+    ctx = _Ctx(path=(Segment(t="annex", n=7, s=1), NAMED_ROW), row="Прилагам документи:")
+    (op,), _ = classify_text("3. След т. 10 се добавя:", ctx, unit="1",
+                             payload=["„Предоставям следната информация:“."])  # fmt: skip
+    assert op.note == "after the point" and op.row == "Прилагам документи:"

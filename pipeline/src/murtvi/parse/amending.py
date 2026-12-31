@@ -4514,6 +4514,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             new=after_words,
             note="after the point",
         )
+        # "3. След т. 10 се добавя:" (ДВ бр. 25/2019, § 38): in the list the § names
+        ops[-1].row = row_name if NAMED_ROW in ctx.path else None
         return ops, ctx
     in_chapter = len(ctx.path) == 1 and ctx.path[0].t == "chapter"
     hd = regex.match(r"наименованието\s+„(?P<h>Раздел\s+[^“]+)“\s+се\s+заличава\b", rest)

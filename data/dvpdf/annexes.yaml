@@ -58,3 +58,21 @@ annexes:
     text: dvpdf/annex/ppzni-pril-1-2025-80.txt
     textSha256: d5892d29cd2a8a349682570359193d1838ec39d89f449fcd2148f5f87c80abc1
     checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the two notes at the foot of pp. 18 and 19 after the line they belong to; the dotted fields are cut to one length"
+  - idMat: 31375
+    act: Постановление за изменение и допълнение на Правилника за прилагане на Закона за акцизите и данъчните складове, ДВ бр. 24/2010
+    annex: Приложение № 12 към чл. 66, ал. 5 (§ 102), Констативен протокол
+    after: "§ 102. Приложение № 12 към чл. 66, ал. 5 се изменя така:"
+    instead: "Забележка на редакцията: виж приложението в PDF-а на броя"
+    pdf: {idFileAtt: 86641, sha256: 47997661132514e7378a32f394d76746c7759c064df539d793a4ba4b601e9739, year: 2010, number: 24, date: "2010-03-26", idObj: 2048, pages: "66"}
+    text: dvpdf/annex/ppzads-pril-12-2010-24.txt
+    textSha256: 4b72bc30d2d18b9888142e60770733beb89921b261a1c9c09dac17da5112ba4d
+    checked: "31.12.2026: read from the page image and compared with the text layer; the head of the table in one row („|“ between the columns), its words, broken over the lines of a cell, written whole; the dotted fields are cut to one length"
+  - idMat: 31375
+    act: Постановление за изменение и допълнение на Правилника за прилагане на Закона за акцизите и данъчните складове, ДВ бр. 24/2010
+    annex: Приложение № 12а към чл. 66а, ал. 3 (§ 103), Протокол за бракуване на бандероли
+    after: "§ 103. Приложение № 12а към чл. 66а, ал. 3 се изменя така:"
+    instead: "Забележка на редакцията: виж приложението в PDF-а на броя"
+    pdf: {idFileAtt: 86641, sha256: 47997661132514e7378a32f394d76746c7759c064df539d793a4ba4b601e9739, year: 2010, number: 24, date: "2010-03-26", idObj: 2048, pages: "67"}
+    text: dvpdf/annex/ppzads-pril-12a-2010-24.txt
+    textSha256: e6081d8bd4ae6551784e6a250ad9c129f803083cf223350e62ce8d167e2ee996
+    checked: "31.12.2026: read from the page image and compared with the text layer; the head of the table in one row („|“ between the columns), its words, broken over the lines of a cell, written whole; the dotted fields are cut to one length"

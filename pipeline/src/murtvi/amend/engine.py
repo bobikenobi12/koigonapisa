@@ -992,11 +992,7 @@ class ActState:
                     # (ДВ бр. 2/2016, § 62 on ППЗАДС): a part of the form's words, not the form
                     raise
                 row = None
-            return replace(
-                op,
-                targets=[tuple(s for s in (row if s == NAMED_ROW else s for s in x) if s)
-                         for x in op.targets],
-            )  # fmt: skip
+            return _in_list(op, row)
         if not self._has_table(annex):
             if named:
                 raise StepError(f"{path_slug(annex)} has no table with a row named so")
@@ -1016,6 +1012,7 @@ class ActState:
         return replace(
             op,
             targets=[tuple(row if s == NAMED_ROW else s for s in x) for x in op.targets],
+            to=[tuple(row if s == NAMED_ROW else s for s in x) for x in op.to],
         )
 
     def _form_rows(self, annex: Path) -> list[Node]:
@@ -6153,12 +6150,30 @@ def _written_by(n: Node, change: Change | None, today: str = "") -> bool:
     )
 
 
+def _in_list(op: AmendOp, row: Segment | None) -> AmendOp:
+    """The op with the list of a form it names by its line put in its places (none: the
+    form's own words), the numbers a renumbering gives too: "Досегашната т. 12 става т. 13."
+    (ДВ бр. 53/2020, § 32 on ППЗАДС) is of one list."""
+
+    def put(p: Path) -> Path:
+        return tuple(s for s in (row if s == NAMED_ROW else s for s in p) if s)
+
+    return replace(op, targets=[put(x) for x in op.targets], to=[put(x) for x in op.to])
+
+
 def _blocked(state: ActState, op: AmendOp) -> bool:
     """The op's destination is still taken by a unit that the same § moves away later."""
     if state.unknown_base or state.zone_alias:
         with contextlib.suppress(StepError):
             # "§ 1" is the ДР's: the § it names is there; a § of a zone just retitled
             op = state._zoned(op)
+    if op.row and op.row_after is None and any(NAMED_ROW in x for x in op.targets):
+        annex = op.targets[0][:1]
+        if not state._has_table(annex):
+            with contextlib.suppress(StepError):
+                # "1. Създава се нова т. 12 … 2. Досегашната т. 12 става т. 13." (ДВ бр.
+                # 53/2020, § 32 on ППЗАДС): the points of the list the § names by its line
+                op = _in_list(op, state._form_row(annex, op))
     if op.kind == "insert" and not op.sentence:
         if any(t and RANK[t[-1].t] < 0 for t in op.targets) and op.payload:
             # "Създава се глава единадесета:" with new чл. 36 – 43 (ДВ бр. 33/2000, § 27, ЗТТИ)
