@@ -566,3 +566,29 @@
 pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
   moves:
     - {unit: "§ 14", old: "promulgation+6m", new: "1999-01-01", dv: "89/1998"}
+201968:  # Закон за изменение и допълнение на Закона за местните данъци и такси, ДВ бр. 106/2023 (ЗМДТ)
+  clauses:
+    - unit: "§ 23"
+      reads:
+        - "Законът влиза в сила от 1 януари 2024 г."
+        - "Параграфи 2, 3, 4, 6, 8, 9, § 10, т. 4, § 11, 16 и 17 влизат в сила от 1 януари 2025 г."
+        - "Параграф 12, т. 1, буква „а“, т. 2 и 3, § 13, т. 3, 4 и 5, § 14 и 15 влизат в сила от 1 януари 2027 г."
+      reason: >-
+        Т. 2 ties the patent tax of legal persons to 1 януари of the year after the European
+        Commission's word on state aid. ДВ бр. 110/2026, § 20 repeals т. 2 from 1.01.2027 and its
+        § 2 – 5 write чл. 61з, 61и, 61л and 61н without the legal persons, over the old words
+        („предприятието на едноличен търговец“): the changes had not taken effect. They are put on
+        that day, when бр. 110/2026 writes over them. § 13, т. 5 is the second
+        half of its т. 2 (text-readings.yaml).
+201970:  # Закон за изменение и допълнение на Закона за корпоративното подоходно облагане, ДВ бр. 106/2023 (ЗКПО)
+  clauses:
+    - unit: "§ 20"
+      reads:
+        - "Законът влиза в сила от 1 януари 2024 г."
+        - "Параграфи 7, 8, § 14, т. 1, букви „б“ и „в“, § 15, § 18 и 19 влизат в сила от 1 януари 2023 г."
+        - "Параграф 3, относно чл. 5, ал. 7 – 10 и § 5, т. 2 влизат в сила от 1 януари 2027 г."
+      reason: >-
+        Т. 2 ties чл. 5, ал. 7 – 10 and чл. 93, ал. 2 (the patent tax of legal persons) to 1 януари of
+        the year after the European Commission's word on state aid. ДВ бр. 110/2026, § 22 repeals
+        т. 2 from 1.01.2027 and its § 21 writes чл. 5 and 93 without these paragraphs: they had not
+        taken effect. They are put on that day, when бр. 110/2026 writes over them.
