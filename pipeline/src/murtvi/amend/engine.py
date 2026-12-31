@@ -44,6 +44,7 @@ from murtvi.parse.amending import (
     EXCEPTED_NOTE,
     LAST_NOTE,
     NAMED_ROW,
+    PLACE_NOTE,
     AmendOp,
     mask_quotes,
 )
@@ -2516,7 +2517,7 @@ class ActState:
                 # stood there, not „лица, “ and the new „получаващи“
                 hits = clear
         added = self._added.setdefault(f"{change.source}|{op.unit.split(',')[0]}", [])
-        if added and len(hits) > 1 and op.kind in ("replace-words", "delete-words"):
+        if added and len(hits) > 1 and op.kind in ("replace-words", "delete-words", "insert-words"):
             # "след думите „15 дни“ се добавя „веднъж годишно“ и думата „веднъж“ се заменя с
             # „общо два пъти“" (ДВ бр. 54/2014, § 3, ЗВВ чл. 16); "след думите „чл. 112, ал. 4“ се
             # добавя „или ал. 6“, а думите „ал. 6“ се заменят с „ал. 7“" (бр. 42/2022, § 28,
@@ -2674,10 +2675,14 @@ class ActState:
                 needle = got
         if not hits:
             raise StepError(f"text not found: „{needle}“")
-        if op.kind == "insert-words" and len(hits) > 1:
+        if (op.kind == "insert-words" or (op.kind == "delete-words" and not to_end)) and len(
+            hits
+        ) > 1:
             # "пред думите „Висшия съдебен съвет“ се добавя „…“, а думите „една пета от
             # членовете на Висшия съдебен съвет“ се заменят с …" (ДВ бр. 28/2016, § 59): the
-            # words the same instruction replaces or deletes are not the anchor
+            # words the same instruction replaces or deletes are not the anchor; nor are they
+            # struck: "думите „и/или преработка“ се заличават, а думите „в което … присаждане и/или
+            # преработка на тъкани и клетки“ с заменят …" (бр. 36/2009, § 8, ЗТОТК чл. 13)
             others = [w for w in _EDITED_WORDS_RE.findall(op.raw) if needle in w and w != needle]
             spans = [(n.slug, m.start(), m.end()) for n, _ in hits for w in others
                      for m in re.finditer(re.escape(w), n.text)]  # fmt: skip
@@ -2763,6 +2768,16 @@ class ActState:
             if own and len(own) < len(hits):
                 step.warnings.append(f"„{needle}“ under the main text left unchanged")
                 hits = own
+        if op.kind == "delete-words" and _takes_comma_before(op, needle):
+            # "думите „квоти за емисии“ и запетаята пред тях се заличават" in "деривати върху
+            # стоки, квоти за емисии или деривати върху квоти за емисии" (ДВ бр. 99/2025, § 29
+            # on ЗПФИ чл. 200): the words the comma stands before, not their namesakes
+            with_comma = [
+                (n, i)
+                for n, i in hits
+                if re.search(r",\s*$", ((n.heading or "") if op.heading else n.text)[:i])
+            ]
+            hits = with_comma or hits
         if not op.everywhere:
             # "В чл. 132а, ал. 1 думите „този закон“ се заменят с „чл. 100, ал. 1“" with the
             # words three times in ал. 1 (ДВ бр. 115/2025, § 39, ЗДДС): without „навсякъде“
@@ -2788,6 +2803,20 @@ class ActState:
                     )
                     chosen += [h for h in mine if h not in chosen]
                     continue
+                if len(mine) > 1 and (at := _place_read(op, t)):
+                    if at > len(mine):
+                        raise StepError(f"no place {at} of „{needle}“ in {path_slug(t)}")
+                    step.warnings.append(
+                        f"{len(mine)} occurrences of „{needle}“ in {path_slug(t)}; "
+                        f"place {at} changed: read so"
+                    )
+                    chosen += [h for h in mine[at - 1 : at] if h not in chosen]
+                    continue
+                if len(mine) > 1 and op.kind != "replace-words" and op.near is None and not last:
+                    kept, why = _place_meant(op, needle, mine, t, said=said, added=added)
+                    if why:
+                        step.warnings.append(f"„{needle}“ {why} left unchanged")
+                        mine = kept
                 if (
                     len(mine) > 1
                     and op.near is None
@@ -2845,9 +2874,8 @@ class ActState:
                     )
                 if len(mine) > 1:
                     # "след думите „X“ съюзът „или“ се заличава": the one after X
-                    first = op.kind == "replace-words" or (
-                        op.kind == "delete-words" and (op.near is not None or last)
-                    )
+                    # a text cut to its end is cut at the first place, whatever stands after it
+                    first = op.kind == "replace-words" or op.near is not None or last or to_end
                     many = len(mine)
                     if first and op.kind == "replace-words" and op.old and op.new:
                         for n, _ in mine[:1]:
@@ -2877,12 +2905,6 @@ class ActState:
             if op.targets:
                 hits = chosen
         by_node: dict[str, list[int]] = {}
-        if op.kind == "delete-words" and not op.heading and _takes_comma_before(op, needle):
-            # "думите „квоти за емисии“ и запетаята пред тях се заличават" in "деривати върху
-            # стоки, квоти за емисии или деривати върху квоти за емисии" (ДВ бр. 99/2025, § 29
-            # on ЗПФИ чл. 200): the words the comma stands before, not their namesakes
-            with_comma = [(n, i) for n, i in hits if re.search(r",\s*$", n.text[:i])]
-            hits = with_comma or hits
         for n, i in hits:
             by_node.setdefault(n.slug, []).append(i)
         for slug, idxs in by_node.items():
@@ -3042,6 +3064,12 @@ class ActState:
                 # (ДВ бр. 59/2024, § 42, ППЗАДС прил. 10): the first of the numbers cited goes
                 # with the comma after it
                 j += mc.end()
+            elif (md := re.search(r"\s–\s*$", text[:i])) and re.match(
+                r"\s*(?:[,.;:)]|$)", text[j:]
+            ):
+                # "абревиатурата „МВР“ се заличава" in "дирекция „Миграция“ – МВР, …" (ДВ бр.
+                # 60/2014, § 8, ППЗЧРБ чл. 51 and 74): the dash that joined the words goes too
+                start = md.start()
             return text[:start] + " " + text[j:]
         # insert-words
         new = _balance_quotes(op.new or "")
@@ -4773,7 +4801,7 @@ class ActState:
         done = False
         for h in self.held:
             if op.targets and not any(
-                len(t) < len(h.root) and is_prefix(t, h.root)
+                (len(t) < len(h.root) and is_prefix(t, h.root))
                 or any(n.path == h.root[:1] for n in self._members(t))
                 for t in op.targets
             ):
@@ -5340,6 +5368,136 @@ def _right_after(text: str, near: str | None, at: int) -> bool:
         return False
     end = folded.find(_fold(near)) + len(near)
     return end <= at and not re.search(r"\w", text[end:at])
+
+
+#: Words that end in a citation ("исковете по чл. 60") …
+_ENDS_CITED_RE = re.compile(r"(?:чл|ал|т)\.\s*\d+[а-я]?$")
+#: … and the rest of a longer one after them (", ал. 5")
+_CITED_ON_RE = re.compile(r",\s*(?:ал|т)\.\s*\d|,\s*б(?:\.|уква)\s")
+#: „закона“ of "по чл. 49 от закона"
+_CITED_BEFORE_RE = re.compile(r"(?:чл|ал|т|§)\.?\s*\d+[а-я]?(?:\s*,?\s*буква\s+„[а-я]“)?\s+от\s+$")
+#: the title of an act of the EU before the words: "Регламент (ЕО) № 1030/2002 … относно единния …"
+_IN_EU_TITLE_RE = re.compile(
+    r"(?:Регламент|Директива|Решение)\s+(?:\([А-Яа-я, ]+\)\s+)?(?:№\s*)?\d+/\d+[^.;]*\s"
+    r"(?:относно|за)\s[^,.;]*$"
+)
+#: … or of an ordinance: "Наредба № 47 от 11 ноември 2003 г. за производство … на елитни и "
+_IN_ORDINANCE_RE = re.compile(
+    r"Наредба\s+№\s*\S+\s+от\s+(?:\d+\s+\w+\s+)?\d{4}\s+г\.\s+за\s[^(;,„“]*$"
+)
+#: a preposition the struck words would leave with nothing to govern: "структури на | ."
+_GOVERNS_RE = re.compile(r"(?<!\w)(?:на|от|за|в|във|с|със|по|към|при|до|чрез)\s+$")
+
+
+def _place_meant(
+    op: AmendOp,
+    needle: str,
+    mine: list[tuple[Node, int]],
+    target: Path,
+    *,
+    said: Callable[[Node], str],
+    added: list[tuple[str, int, str]],
+) -> tuple[list[tuple[Node, int]], str]:
+    """Of several places of the words ДВ names in one unit without „навсякъде“, those that can be
+    meant, and what the others are ("" when nothing tells them apart)."""
+
+    def after(n: Node, i: int) -> str:
+        return said(n)[i + len(needle) :]
+
+    to_end = op.kind == "delete-words" and op.note == "to end"
+    beside = _beside(op, needle)
+    q = re.escape(needle)
+    in_one = re.search(
+        rf"\bв\s+изречение\s+(\w+)\s+(?:след\s+|преди?\s+)?дум(?:ата|ите)\s+„{q}“", op.raw
+    )
+    named = in_one[1] if in_one and not op.sentence else None
+    tests: list[tuple[bool, str, Callable[[Node, int], bool]]] = [
+        # "след думата „министър“ се поставя запетая и се добавя „заместник-министър“" in
+        # "министър-председател, заместник министър-председател, министър" (ДВ бр. 99/2001,
+        # § 19, ЗДСл чл. 118, т. 5)
+        (True, "inside a longer word", lambda n, i: not (
+            re.match(r"-\w", after(n, i)) or re.search(r"\w-$", said(n)[:i]))),
+        # "пред думата „разгласен“ думата „законно“ се заличава" (ДВ бр. 25/2011, § 27, ЗАПСП
+        # чл. 89); "след думите „правната форма“ се поставя запетая, а думата „при“ се
+        # заличава" (бр. 24/2018, § 10, ЗАДС чл. 53)
+        (bool(beside), "not beside the words named", lambda n, i: any(
+            re.search(re.escape(w) + r"\W*$", said(n)[:i]) if side == "after"
+            else re.match(r"\W*" + re.escape(w), after(n, i))
+            for side, w in beside)),
+        # "в изречение първо след думата „приема“ се добавя „…“, а в изречение трето …" (ДВ
+        # бр. 96/2017, § 26, ЗОС чл. 8, ал. 9)
+        (named is not None, "outside the sentence named", lambda n, i: (
+            named is None or (sp := _sentence_span(said(n), named)) is None or sp[0] <= i < sp[1])),
+        # "В чл. 81, ал. 2 след думата „документи“ се добавя „или копия …“" (ДВ бр. 101/2020,
+        # § 31, ППЗНСО): the paragraph's own words, not those of its points, which ДВ names
+        # when it means them
+        (op.kind == "insert-words", "under the unit", lambda n, i: n.path == target),
+        # "след думата „закона“ се добавя „и нормативните актове по прилагането му“" in
+        # "изискванията на закона … по чл. 49 от закона" (ДВ бр. 24/2010, § 21, ППЗАДС чл. 30)
+        (op.kind == "insert-words" and needle in ("закона", "кодекса", "правилника", "наредбата"),
+         "of a citation", lambda n, i: not _CITED_BEFORE_RE.search(said(n)[:i])),
+        # "след думите „исковете по чл. 60“ се добавя „по чл. 60а …“" in "исковете по чл. 60
+        # могат …, а исковете по чл. 60, ал. 5 – …" (ДВ бр. 22/2015, § 15, ЗБН чл. 62)
+        (op.kind == "insert-words" and _ENDS_CITED_RE.search(needle) is not None,
+         "in a longer citation", lambda n, i: not _CITED_ON_RE.match(after(n, i))),
+        # "след думата „пребиваване“ се добавя „и работа“" (ДВ бр. 110/2013, § 15, ППЗЧРБ чл.
+        # 47): not in "Регламент (ЕО) № 1030/2002 … относно … разрешенията за пребиваване"
+        # "думата „племенни“ се заличава" (бр. 13/2020, § 41, ЗВД чл. 143): not in the title of
+        # Наредба № 47 from 2003
+        (True, "inside the title of another act", lambda n, i: not any(
+            rx.search(said(n)[max(0, i - 200) : i]) for rx in (_IN_EU_TITLE_RE, _IN_ORDINANCE_RE))),
+        # "абревиатурата „МВР“ се заличава" in "дирекция „Миграция“ – МВР, … структури на МВР."
+        # (ДВ бр. 60/2014, § 8, ППЗЧРБ чл. 51 and 74)
+        (op.kind == "delete-words" and not to_end, "after a preposition that needs it",
+         lambda n, i: not (_GOVERNS_RE.search(said(n)[:i])
+                           and re.match(r"\s*(?:[.,;:)]|$|(?:и|или)\s)", after(n, i)))),
+        # "след думата „препарати“ се поставя точка и текстът до края се заличава" (ДВ бр.
+        # 56/2003, § 42, ЗКНВП чл. 65) with the word at the very end too
+        (to_end, "with no text after it", lambda n, i: re.search(r"\w", after(n, i)) is not None),
+        # "след думите „пътни разноски“ … се добавя „разходи за настаняване“, а след думите
+        # „проекта за обучение“ текстът докрая се заличава" (ДВ бр. 41/2018, § 9, ППЗНИ чл.
+        # 46): not before the words the § has just added
+        (to_end, "before words the same § added",
+         lambda n, i: not any(sl == n.slug and at > i for sl, at, _ in added)),
+        # "запетаята след думата „концесиите“ се заменя с точка и текстът до края се заличава"
+        (to_end and re.search(r"запетаята\s+след\s+дум", op.raw) is not None,
+         "with no comma after it", lambda n, i: after(n, i).lstrip("“").startswith(",")),
+    ]  # fmt: skip
+    why: list[str] = []
+    for applies, what, fits in tests:
+        if applies and len(mine) > 1:
+            kept = [(n, i) for n, i in mine if fits(n, i)]
+            if kept and len(kept) < len(mine):
+                mine = kept
+                why.append(what)
+    return mine, ", ".join(why)
+
+
+def _place_read(op: AmendOp, target: Path) -> int:
+    """Which of several places of the words in ``target`` a reading names (``place`` of an
+    override, data/bulk/text-readings.yaml), counted from 1; 0 when none does."""
+    for x in (op.note or "").split("; "):
+        if x.startswith(PLACE_NOTE):
+            for pair in x[len(PLACE_NOTE) :].split():
+                slug, _, at = pair.rpartition("=")
+                if slug == path_slug(target):
+                    return int(at)
+    return 0
+
+
+def _beside(op: AmendOp, needle: str) -> list[tuple[str, str]]:
+    """The words ДВ puts the struck ones right after or before: „пред думата „A“ думата „B“ се
+    заличава“, „след думите „A“ се поставя запетая, а думата „B“ се заличава“."""
+    if op.kind != "delete-words" or op.note == "to end":
+        return []
+    word = r"(?:дум(?:ата|ите)|съюзът|предлогът|числото|цифрата|абревиатурата)"
+    it = rf"{word}\s+„{re.escape(needle)}“\s+се\s+заличават?"
+    before = rf"\bпреди?\s+{word}\s+„([^„“]+)“\s+{it}"
+    mark = r"\s+се\s+поставя\s+(?:запетая|тире)(?:,\s*а|\s+и)\s+"
+    after = rf"\bслед\s+{word}\s+„([^„“]+)“{mark}{it}"
+    return [("before", m[1]) for m in re.finditer(before, op.raw)] + [
+        ("after", m[1]) for m in re.finditer(after, op.raw)
+    ]
 
 
 def _in_quotes(text: str, i: int) -> bool:

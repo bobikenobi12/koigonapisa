@@ -105,6 +105,7 @@ from murtvi.parse.amending import (
     _MONTHS,
     EVERY_NOTE,
     PARTIAL_NOTE,
+    PLACE_NOTE,
     AmendOp,
     _citations,
     _Ctx,
@@ -2340,6 +2341,11 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             # "В чл. 51, ал. 1, т. 2 и ал. 2 думите …" (ДВ бр. 18/2006, § 17, ППЗП): every place
             # in т. 2; ``everywhere`` would pass over an ал. 2 without the words in silence
             note = "; ".join(x for x in (note, EVERY_NOTE + " ".join(ov["every"])) if x)
+        if ov.get("place"):
+            # "след думата „приема“ се добавя „и изменя“" in "приема годишния бюджет …, и приема
+            # отчета" (ДВ бр. 69/2003, § 14, ЗМСМА чл. 21): {unit: which of the places}
+            at = PLACE_NOTE + " ".join(f"{k}={int(v)}" for k, v in ov["place"].items())
+            note = "; ".join(x for x in (note, at) if x)
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         return replace(loc, op=replace(
