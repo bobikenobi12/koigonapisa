@@ -1922,15 +1922,20 @@ acts:
             - {unit: chl-39/al-2, was: "от 1000 до 5000", now: "от 1 до 5"}
             - {unit: chl-45/al-1, was: "две хиляди", now: "два"}
             - {unit: chl-59/al-3, was: "5000", now: "5"}
-      # бр. 67/1999: § 16. The law was passed on 16.06.1999 (again, after a veto, on 21.07) with
-      # amounts in old leva; ДВ бр. 65/1999, § 1: the denomination covers every law passed before
-      # 5.07.1999, whenever in force. Both consolidated copies read „от 40 до 300 лв.“
+      # бр. 67/1999: § 16. Both consolidated copies read „от 40 до 300 лв.“ too
       - short: ЗДСл
         act: "Закон за държавния служител"
         pdf: {idFileAtt: 192189, sha256: 8ec264d1d0c4eeb2eb21fba0d47168be4396732c52448f54d250fd6ad593a371,
               year: 1999, number: 67, date: "1999-07-27", idObj: 5092,
-              text: dvpdf/zdsl-1999-67.txt,
+              # § 16 (чл. 32, ал. 3) is printed in old leva: the law was adopted on 16.06.1999, returned
+              # by the President and adopted again on 21.07.1999. § 4, ал. 1 of the denomination law
+              # (ДВ бр. 20/1999, amended by бр. 65/1999) divides by 1000 the amounts of every law adopted
+              # before 5.07.1999, also of one that takes effect later. ДВ reads the other law of this
+              # issue with the same two adoptions, ЗГР, that way: чл. 116 is "от 50 000 до 300 000 лв."
+              # here and "от 50 до 300 лв." when бр. 39/2011, § 73 quotes it.
+              # ал. 2 of this article had the same amounts (бр. 11/1998); бр. 25/2002 quotes "от 40 до 300".
               denominate: true,
+              text: dvpdf/zdsl-1999-67.txt,
               textSha256: 2eb8d85a8df9a4af6f41c128fd0d344fa578bcfe06bbac8d5d25a468e9beb3cd}
       # бр. 114/1999: § 14
       - short: ЗППЦК
@@ -2193,6 +2198,22 @@ acts:
       # бр. 55/2026 (ЗИД на ЗНИ, no in-force clause) is in force 3 days after promulgation
       # (ЗНА чл. 40, ал. 1); the latest "в сила от" in the seed's own notes is 31.01.2026
       inForce: "2026-06-20"
+      # the rulings that voided units the text prints, read in ДВ (98/2000 in the PDF of the issue)
+      rulings:
+        chl-79/al-2/t-2: >-
+          Решение № 12/2016 на Конституционния съд по к.д. № 13/2015 (ДВ, бр. 83/2016).
+        chl-259a: >-
+          Решение № 14/2000 на Конституционния съд по к.д. № 12/2000 (ДВ, бр. 98/2000).
+        chl-259a/al-1: >-
+          Решение № 14/2000 на Конституционния съд по к.д. № 12/2000 (ДВ, бр. 98/2000).
+        chl-259a/al-2: >-
+          Решение № 14/2000 на Конституционния съд по к.д. № 12/2000 (ДВ, бр. 98/2000).
+        chl-329/al-1: >-
+          Решение № 13/2022 на Конституционния съд по к.д. № 8/2022 (ДВ, бр. 79/2022).
+        chl-329/al-2: >-
+          Решение № 13/2022 на Конституционния съд по к.д. № 8/2022 (ДВ, бр. 79/2022).
+        chl-343v/al-3: >-
+          Решение № 7/2025 на Конституционния съд по к.д. № 26/2024 (ДВ, бр. 50/2025).
     base: {}
     amendments:
       # бр. 117/2026 (29.12.2026, #258), § 17, in force 1.01.2027. Read for the move of ~5.1.2027:
@@ -2436,6 +2457,27 @@ acts:
       # КС Решение № 17/2026 (ДВ бр. 99 of 30.10.2026) is in force three days after its
       # promulgation (Конституция чл. 151, ал. 2); every "в сила от" in the seed is earlier
       inForce: "2026-11-03"
+      # The ruling strikes these texts „както са изменени“ by ДВ бр. 69/2026, § 11, and does not
+      # say what applies in their place: the text stays as ДВ бр. 99/2026 leaves it
+      rulings:
+        chl-35/al-1/t-5: >-
+          Решение № 7/2012 на Конституционния съд по к.д. № 2/2012 (ДВ, бр. 49/2012).
+        chl-414a: >-
+          Решение № 7/2012 на Конституционния съд по к.д. № 2/2012 (ДВ, бр. 49/2012).
+        chl-414a/al-1: >-
+          Решение № 7/2012 на Конституционния съд по к.д. № 2/2012 (ДВ, бр. 49/2012).
+        chl-414a/al-2: >-
+          Решение № 7/2012 на Конституционния съд по к.д. № 2/2012 (ДВ, бр. 49/2012).
+        pr/par-3e: >-
+          Решение № 12/2010 на Конституционния съд по к.д. № 15/2010 (ДВ, бр. 91/2010).
+        chl-355/al-1: >-
+          Текстът е след Решение № 17/2026 на Конституционния съд по к.д. № 15/2026. Решението не посочва какво важи на мястото на думите, обявени за противоконституционни.
+        chl-355/al-2: >-
+          Решение № 17/2026 на Конституционния съд по к.д. № 15/2026. Решението не посочва какво важи на мястото на текста, обявен за противоконституционен.
+        chl-355/al-3: >-
+          Текстът е след Решение № 17/2026 на Конституционния съд по к.д. № 15/2026. Решението не посочва какво важи на мястото на думите, обявени за противоконституционни.
+        chl-355/al-4: >-
+          Решение № 17/2026 на Конституционния съд по к.д. № 15/2026. Решението не посочва какво важи на мястото на текста, обявен за противоконституционен.
     base: {}
     amendments: []
     complete:

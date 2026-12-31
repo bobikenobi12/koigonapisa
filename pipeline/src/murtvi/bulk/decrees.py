@@ -372,16 +372,24 @@ class Cutter:
     def _hand(self, ip: pre.IssuePdf) -> list[pre.HandText]:
         """The issue's materials transcribed by hand; annexes read by hand to go with the
         text layer's cut (:meth:`annexes`) are not among them."""
-        return [h for h in self.rd.hand.get(ip.sha256 or "", []) if h.kind != "annexes"]
+        return [h for h in self.rd.hand.get(ip.sha256 or "", []) if h.kind not in pre.HAND_ANNEXES]
 
     def annexes(self, ip: pre.IssuePdf, mat: Material, lines: list[str]) -> list[str]:
         """The cut with the annexes the issue prints as images (forms) put in, each before
         the first annex of a higher number the text layer gives, or at its end: read by hand
         from the page images (data/dvpdf/hand, kind „annexes“, the decree named in its
-        title; ДВ бр. 115/2002, ПМС № 276, приложения № 14, 15, 17 – 20 on pp. 89 – 92)."""
+        title; ДВ бр. 115/2002, ПМС № 276, приложения № 14, 15, 17 – 20 on pp. 89 – 92).
+        A text of the kind „annexes-whole“ takes the place of the cut's end, from the line that
+        begins as its own first one does."""
         for h in self.rd.hand.get(ip.sha256 or "", []):
             t = re.match(r"^Постановление\s+№\s*(\d+)\s", h.title)
-            if h.kind != "annexes" or t is None or int(t[1]) != mat.number:
+            if h.kind not in pre.HAND_ANNEXES or t is None or int(t[1]) != mat.number:
+                continue
+            if h.kind == "annexes-whole":
+                own_lines = [x.strip() for x in h.text.splitlines() if x.strip()]
+                starts = [i for i, x in enumerate(lines) if x[:40] == own_lines[0][:40]]
+                if len(starts) == 1:
+                    lines = [*lines[: starts[0]], *own_lines]
                 continue
             blocks: list[tuple[int, list[str]]] = []
             for x in (y.strip() for y in h.text.splitlines()):

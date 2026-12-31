@@ -3,6 +3,8 @@
 act: zverb
 read: "2026-12-31"
 export: run-52948460569
+steps:
+  "68b95024cd": {kind: whole, why: "ДВ бр. 65/2025 (§ 1): думите и двете запетаи до тях са махнати."}
 sample:
   - round: 1
     export: run-52948460569

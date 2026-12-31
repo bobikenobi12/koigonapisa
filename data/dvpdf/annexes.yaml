@@ -40,3 +40,21 @@ annexes:
     text: dvpdf/annex/ppzmip-pril-1-2020-21.txt
     textSha256: bed7b43b3dd9dca6e5747ac760168a877f291a1af086d764337c46c1a20aa936
     checked: "31.12.2026: the form from its first line to the signature, word by word against the text layer and the page images; „□“ is the print's box, the dotted fields are cut to one length, the note stands after the part it belongs to"
+  - idMat: 153366
+    act: Постановление № 297 от 4 ноември 2020 г. за изменение и допълнение на Правилника за прилагане на Закона за насърчаване на инвестициите
+    annex: Приложение № 1 към чл. 4, ал. 1 (§ 29), Заявление по чл. 18, ал. 1 от ЗНИ
+    after: "„Приложение № 1 към чл. 4, ал. 1"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 410014, sha256: eeec8df5b21659c1a6017b9e7eeb3e9bc457ce97ceb5aa316d396b82a5c95c43, year: 2020, number: 95, date: "2020-11-06", idObj: 10259, pages: "10 – 29"}
+    text: dvpdf/annex/ppzni-pril-1-2020-95.txt
+    textSha256: 37a3b201fd328b35e202293e6ff41ff75a1859010ec496158871527412c44f66
+    checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the parts set side by side in two columns (pp. 13, 16 – 17) one after the other; the dotted fields are cut to one length"
+  - idMat: 237565
+    act: Постановление № 192 от 24 септември 2025 г. за изменение и допълнение на Правилника за прилагане на Закона за насърчаване на инвестициите
+    annex: Приложение № 1 към чл. 4, ал. 1 (§ 62), Заявление по чл. 18, ал. 1 от ЗНИ
+    after: "„Приложение № 1 към чл. 4, ал. 1"
+    instead: "ВИЖ Приложението"
+    pdf: {idFileAtt: 775631, sha256: b9ba79f0c4ff2dec2ab76022a07fd0618cc2dee0d595bf76d6640781c6efbadd, year: 2025, number: 80, date: "2025-09-30", idObj: 12106, pages: "18 – 41"}
+    text: dvpdf/annex/ppzni-pril-1-2025-80.txt
+    textSha256: d5892d29cd2a8a349682570359193d1838ec39d89f449fcd2148f5f87c80abc1
+    checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the two notes at the foot of pp. 18 and 19 after the line they belong to; the dotted fields are cut to one length"
