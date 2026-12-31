@@ -146,6 +146,11 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     said = {k for k, v in (d.get("issues") or {}).items() if v["kind"] != "open"}
     flagged = {*f["missingIssues"], *f["silentIssues"], *(m["dv"] for m in f["missingMaterials"])}
     left = sorted(flagged - said) + unanswered(f, d)
+    # a commencement clause no rule and no reading reads: our day for it is only the default
+    left += [f"{dv}: commencement of {x['unit']} not read" for x in f.get("unreadInForce") or []
+             if (dv := x["dv"].removeprefix("бр. ")) not in said]  # fmt: skip
+    # the act was renamed and our title is the old one: no record settles it
+    left += [f"title: {x[:120]}" for x in f.get("titleSteps") or []]
     known = f["inCensus"] or bool(d.get("issuesRead"))
     out["issues"] = "pass" if not left and known else "fail" if d or not known else "unread"
     if left or not known:

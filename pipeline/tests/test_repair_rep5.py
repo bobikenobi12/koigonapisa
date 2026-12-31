@@ -240,3 +240,14 @@ def test_every_table_is_sound() -> None:
     for p in sorted(tb.basis_dir().glob("*.yaml")):
         d = tb.load(p.stem)
         assert d is not None and tb.problems(p.stem, d) == [], p.stem
+
+
+def test_a_clause_nobody_read_and_an_old_title_fail_the_act() -> None:
+    """A commencement clause no rule reads leaves our day a default; an act renamed since keeps
+    its old title. The first is settled by a record of the issue, the second only by the title."""
+    unread = [{"dv": "бр. 45/2016", "unit": "§ 72", "text": "…", "url": "…"}]
+    f = facts(table(), unreadInForce=unread)
+    assert curation.judge(f, {})["issues"] == "unread"
+    said = {"issues": {"45/2016": {"kind": "commencement", "why": "…"}}}
+    assert curation.judge(f, said)["issues"] == "pass"
+    assert curation.judge(facts(table(), titleSteps=["бр. 97/2016 § 55"]), said)["issues"] == "fail"
