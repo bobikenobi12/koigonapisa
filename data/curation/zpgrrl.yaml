@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zpgrrl
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  103/2009: {kind: no-change, why: "Законът изменя само § 6 от ПЗР на ЗИД в ДВ бр. 12/2004 и § 10 от ПЗР на ЗИД в ДВ бр. 29/2005: срокът за искания става „до 31 декември 2011 г.“. Членовете и § от ДЗР на самия закон не се променят."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-10, chl-5, chl-6, chl-3, chl-7, chl-4, chl-9, chl-8, dzr/par-2, dzr/par-1]
