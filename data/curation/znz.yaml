@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: znz
+read: "2026-12-30"
+export: run-52812640573
+issues:
+  101/2019: {kind: commencement, why: "ЗИ на ЗСУ само отлага § 45 от ДВ бр. 24/2019 от 1.01.2020 г. за 1.07.2020 г.; нашите промени от 24/2019 са в сила от 2020-07-01"}
+steps:
+sample:
+  - round: 1
+    export: run-52717797701
+    read: [chl-7a, chl-1, chl-43b, chl-74o, chl-66, chl-30a, chl-63, pzr/par-6, chl-75, chl-86, chl-30, chl-56, dr/par-1, chl-74k, chl-36, chl-12, chl-21, chl-28, chl-74i, chl-16, chl-74m, chl-55g, chl-74l, chl-25b, chl-30b, chl-55d, chl-25a, chl-3, chl-18, chl-25v]
+    wrong: [chl-30a, chl-18]
+    older: [chl-16, chl-28, chl-36]
+  - round: 2
+    export: run-52812640573
+    read: [chl-30a, chl-18, chl-16, chl-28, chl-36, chl-15, chl-2, chl-79, chl-9, chl-4, chl-19, chl-27, pzr/par-9, pzr/par-5, chl-14]

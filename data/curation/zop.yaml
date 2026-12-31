@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zop
+read: "2026-12-30"
+export: run-52812640573
+issues:
+  83/2019: {kind: commencement, why: "§ 77 от ЗИД на ЗПФИ (ДВ бр. 83/2019) изменя само преходните § 131 и § 137 от ЗИД на ЗОП (ДВ бр. 86/2018): задължението за платформата тръгва по график на Министерския съвет. Не изменя § 141 от същия закон, който определя влизането в сила, нито текст на ЗОП. Датата 1.11.2019 по § 141, т. 3 остава."}
+steps:
+  "d63b8685ee": {kind: replaced, why: "Чл. 42 е отменен изцяло с ДВ бр. 86/2018, § 24, в сила от 1.03.2019, преди изменението от ДВ бр. 17/2019, § 49, т. 2 да влезе в сила на 2.03.2019."}
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-86, chl-199, chl-198, chl-194, chl-239, chl-193, chl-82, chl-171, chl-219, chl-261, chl-237a, chl-35, chl-153, chl-236, chl-100, chl-179, chl-22, chl-111, chl-155, chl-230a, chl-13, chl-196, chl-237b, chl-121, chl-47a, chl-241, chl-6, chl-38, chl-20, dr/par-2]
+    wrong: [chl-100, chl-22]
+    older: [chl-13]
+  - round: 2
+    export: run-52812640573
+    read: [chl-100, chl-22, chl-13, chl-145, chl-114, chl-47, chl-249, chl-180, chl-70, chl-66, chl-113, chl-69, chl-85]
+    older: [chl-13]

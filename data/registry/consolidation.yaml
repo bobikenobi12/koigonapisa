@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
 #
 # Consolidation recipes: which Държавен вестник materials rebuild an act.
 #
@@ -897,6 +897,8 @@ acts:
          act: "Закон за допълнение на Закона за гражданската регистрация"}
       - {idMat: 21751, idObj: 1501, parliament: null, short: ЗИД на ГПК,
          act: "Закон за изменение и допълнение на Гражданския процесуален кодекс"}
+      - {idMat: 22498, idObj: 1544, parliament: null, short: СК,
+         act: "Семеен кодекс"}
       - {idMat: 25652, idObj: 1823, parliament: null, short: ЗИД на ЗБДС,
          act: "Закон за изменение и допълнение на Закона за българските документи за самоличност"}
       - {idMat: 29663, idObj: 2025, parliament: 9819, short: ЗИД на ГПК,
@@ -1014,15 +1016,17 @@ acts:
         that amends ГПК (ЗИД на Закона за медиацията, § 6), found from the issue's TOC.
         Constitutional Court rulings: Решение № 11/2024 (бр. 57/2024) voids чл. 78а, 140а,
         140б, 267, ал. 3, 314а, 341а и 374а (applied); Решение № 4/2009 voids чл. 280, ал. 1
-        only in part (logged); Решение № 3/2008 voids § 1 of the ЗИД (бр. 50/2008), which had
-        struck words from чл. 84, т. 1 — the revived words are not restored (logged, not
-        applied); Решение № 15/2010 only "establishes" the unconstitutionality of §§ 1–2 of
-        the ЗИД (бр. 13/2010), already replaced, and changes nothing. ДВ бр. 67/2024, § 2
-        moves the entry into force of the ЗИД of бр. 11/2023 (its § 25) from 1.07.2024 to
+        only in part (logged); Решение № 3/2008 (бр. 63/2008) voids § 1 of the ЗИД of бр.
+        50/2008, which had struck words from чл. 84, т. 1, and Решение № 15/2010 (бр. 5/2011)
+        voids §§ 1 and 2 of the ЗИД of бр. 13/2010 (чл. 519 and 520): the words as they stood
+        before those §§ are back from the day of the ruling (applied; read 30.12.2026). ДВ бр.
+        67/2024, § 2 moves the entry into force of the ЗИД of бр. 11/2023 (its § 25) from
+        1.07.2024 to
         1.07.2025, itself in force retroactively from 1.07.2024: applied (export.build
-        postponements). Not applied: бр. 32/2009 (Закон за допълнение на ДОПК, idMat=19420), which only
-        postpones to 1.01.2010 the entry into force of § 37 of ДВ бр. 12/2009 (the ГПК
-        amendment in чл. 431, ал. 3 and чл. 458): the engine dates that change 1.05.2009.
+        postponements). бр. 32/2009 (Закон за допълнение на ДОПК, idMat=19420) only postpones to
+        1.01.2010 the entry into force of § 37 of ДВ бр. 12/2009 (чл. 431, ал. 3 and чл. 458),
+        which the engine dates so. бр. 47/2009 (СК, § 10: чл. 327, ал. 1) was found missing and
+        added on 30.12.2026.
         Amendments made through the ПЗР of other laws after бр. 92/2026 are not detected.
         From 2026-10-06 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
         every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material

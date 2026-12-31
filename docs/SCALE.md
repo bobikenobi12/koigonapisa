@@ -2810,6 +2810,70 @@ force the day after the local elections of 2003) and of ДВ бр. 9/2011 (after
 early, because the day of the elections is not in ДВ; ЗННД чл. 12, ал. 4 (one sentence from 1.01.2019);
 ЗКИР чл. 18, ал. 2 and чл. 51; ЗЧРБ чл. 9м, 26, 40 and 44в.
 
+### Waves 2 and 3 (30–31.12.2026, `curate-wave-2`)
+
+Fifteen automatic acts (the first fifteen rows) and eleven with a recipe written by hand, read the same
+way on dry batch 52812640573 and on publishing batch 52840079161. **21 of the 26 pass all six
+items**; with wave 1, 34 acts do. A dry batch (`job=dry`) ends at the judged export and leaves it as
+`scale-export-uncertified`, which `curation.yml` reads as `release: run-<id>`: the reading does not
+wait for the proof certificates.
+
+| act | steps not applied | provisions read, by round | wrong today, by round | checklist |
+|---|---|---|---|---|
+| ЗАДС | 3 → 1 | 30, 13 | 0, 0 | no: the day чл. 90а, ал. 2, т. 9 takes effect hangs on an EC notification (ДВ бр. 54/2025, § 32) and is not in ДВ |
+| ЗТМТМ | 0 → 0 | 26, 12 | 1, 0 | passes |
+| ЗМСФТРОМУ | 3 → 1 | 30, 14, 19 | 3, 1, 0 | passes |
+| ЗФВС | 0 → 0 | 12 | 0 | passes |
+| ЗОЗЗ | 0 → 0 | 19, 17, 18 | 7, 2, 0 | passes |
+| ЗЛОД | 14 → 9 | 10 | 0 | passes |
+| ЗИНЗС | 2 → 0 | 12 | 0 | passes |
+| ЗОНПИ | 0 → 0 | 13 | 0 | passes |
+| ЗХУ | 0 → 0 | 13 | 0 | passes |
+| ЗНЗ | 4 → 0 | 30, 15 | 2, 0 | passes |
+| ЗНИ | 4 → 1 | 30, 14 | 0, 0 | passes |
+| ЗСПД | 2 → 1 | 10 | 0 | passes |
+| ЗННД | 0 → 0 | 10, 22, 17, 28, 17, 18 | 1, 2, 1, 1, 0, 2 | no: two words keep the line hyphens of ДВ’s page („инспектор-но-тариус“, чл. 46 and 80в); a reading is on the next branch |
+| ЗЗКИ | 10 → 8 | 12 | 1 | no: a correction in ДВ бр. 5/2003 that dv.parliament.bg does not carry; the sample read again is due |
+| ЗФИ | 2 → 2 | 17 | 0 | no: Решение № 1/2011 (ДВ бр. 31/2011) voids a change of чл. 17 and is not applied; today’s чл. 17 is of 2021 and right |
+| АПК | 0 → 0 | 30 | 0 | passes |
+| ГПК | 0 → 0 | 30, 13 | 2, 0 | passes |
+| ЗМИП | 0 → 0 | 30, 12 | 2, 0 | no: one unsettled problem (чл. 46, ал. 1, т. 5: which алинея is meant is a legal question) |
+| ЗДАНС | 0 → 0 | 25 | 0 | passes |
+| ЗЕУ | 1 → 0 | 30, 12 | 1, 0 | passes |
+| ЗДДС | 5 → 2 | 30 | 0 | passes |
+| ЗОП | 4 → 1 | 30, 13 | 2, 0 | passes |
+| ЗМВР | 0 → 0 | 30 | 0 | passes |
+| ЗОВСРБ | 2 → 0 | 30, 14 | 3, 0 | passes |
+| ЗПФИ | 22 → 1 | 30, 15 | 4, 0 | passes |
+| ЗКИ | 5 → 2 | 30, 16 | 4, 0 | passes |
+
+A step that stays not applied is explained in `data/curation/<act>.yaml`: the words are not in the
+act, another step did the same, the unit was replaced later, or it is in an annex that is not kept.
+
+**Against main** (export-2026-12-28-52756887371 → export-2026-12-28-52840079161):
+
+| | main | waves 2–3 |
+|---|---|---|
+| visible problems, a range counted once | 786 | 786 |
+| visible problems, per provision | 863 | 863 |
+| „Вероятно“, 49 acts with a recipe + 347 automatic | 121 + 418 | 121 + 420 |
+| ranges („За проверка“) | 91 + 156 | 91 + 154 |
+| amendment steps not applied | 858 + 1229 | 813 + 1183 |
+| references checked | 86 333 + 133 228 | 86 470 + 133 245 |
+
+One new problem (ЗХУ ПЗР § 6, ал. 6, a range), one gone (ППЗУПГМЖСВ ДР § 10, ал. 1), three more are
+„Вероятно“ (ППЗАДС чл. 35, ал. 3; ППЗУПГМЖСВ ДР § 1; ЗТРРЮЛНЦ чл. 40, ал. 3) and three of ППЗАДС ПЗР § 1а
+changed their kind. 1202 provisions have a new last version, most of them in ЗВД (352), ЗЗВВХВС
+(252) and ЗЗП (123): a point or paragraph under an article a later law repealed or wrote anew now ends
+that day, where it had an empty version after it.
+
+Every visible problem has been read at least twice on its present text (`data/review/ai`,
+`data/review/ai2`), the second time without the first reader's verdict, and a third time where the
+two differ. For four the third read decided (ППЗСПД ПЗР § 6, ал. 5 and § 7, ал. 2; ЗЧРБ чл. 33к, ал.
+23; ЗОВСРБ чл. 28, ал. 5). Two are „Вероятно“ in this export and should not be, and the next export
+takes them down: ЗВ ПЗР § 19 (`zv-pzr-par-19--r1`: its term ran out in 2004; its later reads had gone
+stale) and ЗМИП чл. 46, ал. 1, т. 5 (`zmip-chl-46-al-1-t-5--r3`: ДВ does not settle it).
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is

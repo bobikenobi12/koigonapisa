@@ -8,6 +8,7 @@
 # facts  — every act: what each item of the checklist needs (facts.jsonl)
 # issues — with facts: the ДВ words behind each issue the facts flag (every act)
 # steps  — <acts>: each amendment step not applied, with its key and its ДВ words
+# silent — every act: instructions with a part no operation read from them holds
 # sample — <acts>: the provisions to read against ДВ, one file an act
 #
 # Before the workflow is on the default branch: a push to curate-* that changes
@@ -109,6 +110,8 @@ jobs:
             --data "$W/data" --index "$W/index/laws.jsonl" --facts "$W/out/facts.jsonl" --out "$W/out/issues.md" ;; esac
           case "$JOBS" in *steps*) uv run python ../scripts/curation-audit.py steps --export "$W/export" \
             --acts "$ACTS" --out "$W/out/steps.md" ;; esac
+          case "$JOBS" in *silent*) uv run python ../scripts/curation-audit.py silent --export "$W/export" \
+            --out "$W/out/silent.md" ;; esac
           case "$JOBS" in *sample*) uv run python ../scripts/curation-audit.py sample --export "$W/export" \
             --data "$W/data" --acts "$ACTS" --also "$ALSO" --out "$W/out/sample" ;; esac
           du -ah "$W/out" | sort -k2

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zfvs
+read: "2026-12-30"
+export: run-52717797701
+issues:
+  85/2020: {kind: other-act, why: "ДВ бр. 85/2020 изменя § 6 от заключителните разпоредби на ЗИД на ЗФВС (ДВ бр. 64/2019), а не разпоредба на самия ЗФВС."}
+sample:
+  - round: 1
+    export: run-52717797701
+    read: [chl-8, chl-91, chl-31, chl-90, chl-27, dr/par-1, chl-135, chl-69, chl-15, pzr/par-3, chl-136, chl-96]

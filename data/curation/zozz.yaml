@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zozz
+read: "2026-12-30"
+export: run-52840079161
+issues:
+  91/2012: {kind: other-act, why: "ДВ бр. 91/2012 създава ал. 4 в § 27 от преходните и заключителните разпоредби на ЗИД на ЗОЗЗ (ДВ бр. 39/2011), а не в самия ЗОЗЗ."}
+sample:
+  - round: 1
+    export: run-52717797701
+    read: [chl-44, chl-21, chl-39, dr/par-2, chl-35, chl-24a, chl-43, chl-4, chl-9, chl-10, chl-17a, chl-24b, chl-26, chl-2, chl-24, chl-11, chl-36, chl-37, chl-38]
+    wrong: [chl-2, chl-4, chl-9, chl-10, chl-38, chl-39, chl-44]
+  - round: 2
+    export: run-52812640573
+    read: [chl-2, chl-4, chl-9, chl-10, chl-38, chl-39, chl-44, chl-16, chl-27, chl-34, chl-23, chl-28, chl-19, chl-41, chl-12, chl-3, pzr/par-9]
+    wrong: [chl-2, chl-3]
+  - round: 3
+    export: run-52840079161
+    read: [chl-2, chl-4, chl-9, chl-10, chl-38, chl-39, chl-44, chl-3, dr/par-1, chl-14, chl-17, chl-42, chl-13, pzr/par-6a, chl-8, pzr/par-4, chl-1, pzr/par-6]

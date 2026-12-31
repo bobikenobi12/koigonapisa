@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zmvr
+read: "2026-12-30"
+export: run-52756887371
+issues:
+  58/2017: {kind: no-change, why: "ДВ бр. 58/2017, § 1 създава § 83а в преходните разпоредби на ЗИД на ЗМВР (ДВ бр. 81/2016) – обезщетения за униформено облекло за минали години. Текст на самия ЗМВР не се изменя."}
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-151, chl-234, chl-47, chl-74b, chl-181, chl-74v, chl-53a, chl-27, pzr/par-25, pzr/par-16, chl-115, chl-12, chl-50a, chl-74a, chl-154, chl-17, chl-113, chl-109, chl-267a, chl-192, chl-172, chl-180, chl-81, chl-112, chl-160, chl-118, chl-114, chl-14, chl-132, chl-119]

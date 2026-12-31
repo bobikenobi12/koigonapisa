@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: gpk
+read: "2026-12-30"
+export: run-52812640573
+issues:
+  68/2008: {kind: note-error, why: "§ 111 от ДВ бр. 69/2008 пише „бр. 50 и 68 от 2008 г.“; следващите бележки имат на това място Решение № 3 на Конституционния съд, ДВ бр. 63/2008, и не споменават бр. 68/2008."}
+  32/2009: {kind: commencement, why: "Законът за допълнение на ДОПК (ДВ бр. 32/2009) отлага § 37 от ДВ бр. 12/2009 (чл. 431, ал. 3 и чл. 458) за 1.01.2010 г.; нашите дати са 2010-01-01."}
+  60/2013: {kind: note-error, why: "Бележките на прочетените закони имат за 2013 г. само бр. 15 и 66; в бр. 60/2013 няма закон. Има се предвид ДВ бр. 66/2013 (ЗИД на ЗУТ), който е приложен."}
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-622b, chl-267, chl-83, chl-625, chl-432, chl-38a, chl-388f, chl-545, chl-599, chl-185, chl-78a, chl-617, chl-446, chl-618, chl-412, chl-388r, chl-388h, chl-29, chl-355, chl-78, chl-621, chl-418, chl-410, chl-519, chl-102g, chl-140a, chl-388zh, chl-321, chl-382, chl-388a]
+    wrong: [chl-519, chl-140a]
+    older: [chl-410]
+  - round: 2
+    export: run-52812640573
+    read: [chl-519, chl-140a, chl-410, chl-4, chl-73a, chl-388z, chl-640, chl-422, chl-431, chl-328, chl-167, chl-201, pzr/par-42]
+    older: [chl-410]
