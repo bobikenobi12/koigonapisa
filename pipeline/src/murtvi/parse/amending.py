@@ -483,7 +483,11 @@ RE_IN_FORCE = _rx(
     + "|".join(_MONTHS)
     + r")\s+(?:от\s+)?(?P<y>\d{4})\s*г\s?\."
     # "от 1 януари от 2005 г." (ДВ бр. 88/2004, § 7)
-    r"|от\s+(?P<dd>\d{1,2})\.(?P<mm>\d{1,2})\.(?P<yy>\d{4})"
+    # "от 1.ХII.2008 г." (ДВ бр. 105/2008, § 2, ППЗДДС): the month a Roman numeral, its letters
+    # Latin, Cyrillic („Х“, „І“) or both
+    r"|от\s+(?P<dd>\d{1,2})\.\s?"
+    r"(?P<mm>\d{1,2}|[IІ]{1,3}|[IІ]?V|V[IІ]{1,3}|[IІ]?[XХ]|[XХ][IІ]{1,2})"
+    r"\.\s?(?P<yy>\d{4})"
     r"|от\s+(?:деня|датата)\s+на\s+обнародването"
     # "Законът влиза в сила от обнародването му в „Държавен вестник““ (ДВ бр. 105/1991, § 2; бр.
     # 102/2018, § 7), "в деня на обнародването му" (бр. 51/2016, § 62)
@@ -493,8 +497,13 @@ RE_IN_FORCE = _rx(
     r"|(?P<next>от\s+(?:1(?:-?во)?|първо)\s+число\s+на\s+месеца,?\s+следващ\s+(?:месеца|датата)\s+на"
     r"\s+обнародването)"
     # "…, които влизат в сила от деня на обнародване на закона в „Държавен вестник“" (ДВ бр.
-    # 28/2004, § 12; бр. 37/2004, § 34)
-    r"|от\s+(?:деня|датата)\s+на\s+обнародване\s+на\s+(?:закона|кодекса|постановлението)"
+    # 28/2004, § 12; бр. 37/2004, § 34), "… на правилника" (ДВ бр. 84/2011, § 15), "от датата
+    # на обнародване на този правилник" (бр. 6/2010, § 57, ППЗДДС); not another act's („… на
+    # правилника за …“, „… на наредбата по чл. 5“)
+    r"|от\s+(?:деня|датата)\s+на\s+обнародване\s+на\s+"
+    r"(?:този\s+|това\s+|тази\s+|настоящ\w+\s+)?"
+    r"(?:закона?|кодекса?|постановление(?:то)?|правилника?|наредба(?:та)?)(?!\w)"
+    r"(?!\s+(?:за|по)\b)"
     # "от датата, определена в Решение на Съвета на Европейския съюз за приемането на еврото
     # от Република България" (ЗВЕРБ, ДВ бр. 70/2024, § 60); "от датата на въвеждане на
     # еврото в Република България": the euro day, see EURO_DAY
@@ -540,6 +549,17 @@ RE_IN_FORCE = _rx(
     r"(?:влизане(?:то)?\s+в\s+сила\s+на\s+(?:този\s+)?закона?(?!\s+(?:за|по)\b)"
     r"|влизането\s+му\s+в\s+сила\b)"
     r")"
+)
+_ROMAN_MONTH = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8,
+                "IX": 9, "X": 10, "XI": 11, "XII": 12}  # fmt: skip
+#: "Правилникът се издава на основание § 12 от преходните и заключителните разпоредби на Закона
+#: за изпълнение на наказанията … и влиза в сила от 1 февруари 2010 г." (ППЗИНЗС, ДВ бр. 9/2010,
+#: § 6; so ДВ бр. 42/2016, § 4): the act itself, not the § it is issued under
+_ISSUED_UNDER_RE = regex.compile(
+    r"^\W*(?:§\s*\d+\.\s*)?(?:Настоящ\w+\s+|Този\s+|Това\s+|Тази\s+)?"
+    r"(?:Закон|Кодекс|Правилник|Постановление|Наредба)(?:ът|а|то|та)?\s+се\s+(?:издава|приема)\s+"
+    r"(?:на\s+основание|съгласно|в\s+изпълнение)\b[^.;]*\bи\s*$",
+    regex.IGNORECASE,
 )
 #: The day the euro was introduced in Bulgaria: "1 януари 2026 г. – датата, определена в
 #: Решение (ЕС) 2025/1407 на Съвета от 8 юли 2025 година относно приемането на еврото от
@@ -1449,13 +1469,18 @@ def unread_in_force(act: ParsedAct) -> list[AmendOp]:
     постановяване на положително решение от Европейската комисия“, „от учебната 2024 – 2025 г.“):
     without a reading of the text or of the clause the units they name fall to the act's
     own day or to the third day after ДВ. What they name is in ``targets`` (none: the act)."""
+    return [
+        o
+        for u in act.units
+        if u.path and u.path[0].t == "sec"
+        for o in unread_in_force_text(" ".join(u.text_lines), u.slug)
+    ]
+
+
+def unread_in_force_text(text: str, unit: str) -> list[AmendOp]:
+    """:func:`unread_in_force` of the words of one § or point (``unit``)."""
     out: list[AmendOp] = []
-    for u in act.units:
-        if not u.path or u.path[0].t != "sec":
-            continue
-        text = " ".join(u.text_lines)
-        if not says_in_force(text):
-            continue
+    if says_in_force(text):
         masked = mask_quotes(text)
         read = [m.span() for m in RE_IN_FORCE.finditer(text)]
         for m in reversed(list(_ENTERS_RE.finditer(masked))):
@@ -1465,7 +1490,7 @@ def unread_in_force(act: ParsedAct) -> list[AmendOp]:
             ):
                 continue
             marked = f"{text[: m.end()]} от 1 януари 2999 г.{text[m.end() :]}"
-            ops, _ = classify_text(marked, _Ctx(), unit=u.slug, in_supplementary=True)
+            ops, _ = classify_text(marked, _Ctx(), unit=unit, in_supplementary=True)
             for o in ops:
                 if o.kind != "set-in-force" or o.in_force != _UNREAD_DAY:
                     continue
@@ -2349,6 +2374,14 @@ _ABOUT_END_RE = regex.compile(
     r"|\s+влиза(?:т)?\s+в\s+сила|,\s*с\s+изключение|$"
 )
 _ABOUT_END_POINT_RE = regex.compile(r"(?:,\s*(?:и\s+)?|\s+и\s+)(?=т\.\s*\d)")
+#: "параграф 3, т. 2, буква „а“ относно чл. 5, ал. 7, т. 4 и буква „б“, и т. 6, буква „а“" (ДВ
+#: бр. 99/2019, § 11, КСО), "буква „а“ относно чл. 24, т. 9, букви „б“ и „в“, т. 3, буква „а“
+#: относно …" (бр. 27/2025): after a letter of the §, the list goes on with the next letter or
+#: with the next point that has one
+_ABOUT_END_LETTER_RE = regex.compile(
+    r",?\s+и\s+(?=буква\s+„)|,?\s+и\s+(?=т\.\s*\d+[а-я]?,\s*буква\s+„)"
+    r"|(?<=\bт\.\s*\d+[а-я]?\b.*),\s*(?=т\.\s*\d+[а-я]?,\s*буква\s+„)"
+)
 
 
 #: An in-force clause on part of what a unit changes: "буква „а“ по отношение на промяната
@@ -2402,6 +2435,9 @@ def about_spans(clause: str) -> list[tuple[int, int]]:
         if (
             regex.search(r"\bт\.\s*\d+[а-я]?\s*$", clause[: m.start()])
             and (pt := _ABOUT_END_POINT_RE.search(clause, m.end(), stop)) is not None
+        ) or (
+            regex.search(r"\bбуква\s+„[а-я]{1,2}“\s*$", clause[: m.start()])
+            and (pt := _ABOUT_END_LETTER_RE.search(clause, m.end(), stop)) is not None
         ):
             stop = pt.start()
         out.append((m.start(), stop))
@@ -4876,7 +4912,15 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             f" {PARTIAL_NOTE} думите ",
             clause,
         )
-        clause = regex.sub(r"\s*\(относно\s+думите\s[^()]*\)", "", clause)
+        # "§ 6, 7, 60, 61 (относно добавянето на думите „и 309б“) и 63" (ДВ бр. 46/2007, § 77)
+        clause = regex.sub(
+            r"\s*\(относно\s+(?:(?:добавянето|заличаването|замяната)\s+на\s+)?думите\s"
+            r"[^()]*\)",
+            "",
+            clause,
+        )
+        if _ISSUED_UNDER_RE.match(regex.sub(r"\b(чл|ал|т|бр|г)\.", r"\1", clause)):
+            clause = ""
         clause = regex.sub(r"\s+относно\s+думите\s+„[^;]*;(?=\s*§)", ",", clause)
         # "т. 6 – относно част втора на приложение № 2 към глава деветнадесета „а“, и т. 7"
         # (ДВ бр. 104/2013, § 5), "§ 18, т. 2 в частта относно „…“" (бр. 24/2019, § 45): the
@@ -4981,7 +5025,9 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             iso = f"{m.group('y')}-{_MONTHS[m.group('mon').lower()]:02d}-{int(m.group('d')):02d}"
             rule = "date"
         elif m.group("dd"):
-            iso = f"{m.group('yy')}-{int(m.group('mm')):02d}-{int(m.group('dd')):02d}"
+            mm = m.group("mm").upper().translate(str.maketrans("ХІ", "XI"))
+            month = int(mm) if mm.isdigit() else _ROMAN_MONTH[mm]
+            iso = f"{m.group('yy')}-{month:02d}-{int(m.group('dd')):02d}"
             rule = "date"
         elif m.group("mn"):
             k = m.group("mn").rstrip("-").lower()
@@ -5468,4 +5514,5 @@ __all__ = [
     "follow_new_unit",
     "says_in_force",
     "unread_in_force",
+    "unread_in_force_text",
 ]
