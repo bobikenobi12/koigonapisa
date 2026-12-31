@@ -54,7 +54,7 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, lawyerreview, repealed_acts, wording
+from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, wording
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
@@ -137,7 +137,7 @@ from murtvi.refs.extract import (
     extract_refs,
     previous_article,
 )
-from murtvi.refs.registry import Registry, load_registry
+from murtvi.refs.registry import Registry, RegistryAct, load_registry
 from murtvi.sources.discover import acronym
 from murtvi.sources.dv import Material, fetch_material, issue_pdf_url, material_url
 from murtvi.sources.fetcher import Fetcher
@@ -593,7 +593,7 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             recipe=recipe,
             seed=doc,
             genitive=ract.genitive,
-            ks_names=list(ract.forms),
+            ks_names=act_forms(ract),
             voided_before=voided,
             ai=ai,
             whole_annexes=recipe.annexes != "not-modelled",
@@ -623,7 +623,7 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             amendments=amendments,
             recipe=recipe,
             genitive=ract.genitive,
-            ks_names=list(ract.forms),
+            ks_names=act_forms(ract),
             ai=ai,
             whole_annexes=recipe.annexes != "not-modelled",
         )
@@ -637,7 +637,7 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
         amendments=amendments,
         recipe=recipe,
         genitive=ract.genitive,
-        ks_names=list(ract.forms),
+        ks_names=act_forms(ract),
         ai=ai,
         whole_annexes=recipe.annexes != "not-modelled",
     )
@@ -1747,6 +1747,19 @@ def apply_zid_rewrites(
     return out, notes
 
 
+def act_forms(ract: RegistryAct) -> list[str]:
+    """The names amending acts cite the act by: its inflected forms, and those of the titles it
+    was published under before a rename („В Кодекса за задължително обществено осигуряване“,
+    ДВ бр. 1/2002, КСО)."""
+    former = [
+        w
+        for t in ract.former
+        if " " in t
+        for w in (act_genitive(t), f"{t.split()[0]}ът {t.split(maxsplit=1)[1]}")
+    ]
+    return [*ract.forms, *former]
+
+
 def consolidate_sources(
     *,
     slug: str,
@@ -2173,6 +2186,15 @@ _KS_AMENDING_RE = re.compile(
 )
 
 
+#: „… чл. 84а, ал. 1, т. 1 … от Закона за държавния служител (…) в редакция след промените,
+#: осъществени с § 14, т. 1, 2 … от Закона за държавния бюджет … (обн., ДВ, бр. 103 от
+#: 13.12.2018 г., …)“ (КС Решение № 3/2019, ДВ бр. 23/2019): the wording that law gave the
+#: units, not the units
+_KS_WORDING_RE = re.compile(
+    r"\bв\s+редакция(?:та)?(?:\s+(?:им|му|ѝ))?\s+след\s+промените,?\s+осъществени\s+с\s+§[^()]*"
+    r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?:\d{1,2}\.\d{1,2}\.)?(?P<y>\d{4})\s*г\."
+)
+
 #: „точки 2 и 3 от § 6 от заключителните разпоредби на Закона за държавния бюджет за 2014 г.
 #: (ДВ, бр. 109 от 2013 г.), с които са създадени чл. 35а …“ (КС Решение № 13/2014, ДВ бр.
 #: 65/2014, ЗЕВИ): points of a § of another act, which only created units
@@ -2257,6 +2279,13 @@ def _ks_amending(
         if mw is None or (int(mw["n"]), int(mw["y"])) not in seen:
             return op
         return replace(op, kind="revive", anchor=f"{int(mw['n'])}/{int(mw['y'])}")
+    if op.kind == "unparsed" and op.note == "voids a wording" and op.targets:
+        # only the wording a law gave the named units: they take back their words of the day
+        # before it, and a unit it created is voided (:func:`murtvi.timeline._revive`)
+        mr = _KS_WORDING_RE.search(ks_sentence(lines, op.unit))
+        if mr is None or (int(mr["n"]), int(mr["y"])) not in seen:
+            return op
+        return replace(op, kind="revive", anchor=f"{int(mr['n'])}/{int(mr['y'])}")
     if op.kind != "unparsed" or op.note != "voids an amending provision":
         return op
     # in the ruling's sentence the op comes from, the § the op names („… чл. 33, ал. 2 и § 52
@@ -3546,6 +3575,17 @@ def build_findings(
     by_slug = {u.slug: u for u in units}
     target_slugs = {a: {u.slug: u for u in us} for a, (_, us) in targets.items()}
     out: list[Finding] = []
+
+    def keep(r: Reference, kind: str, rule: DeliberateRule, broken: str | None) -> bool:
+        """Keep the reference as deliberate by ``rule``, unless two blind reads found this one
+        broken all the same (docs/REVIEW-AI.md §5): then it goes on as a finding."""
+        entry = _deliberate(r, kind, rule, broken)
+        fd = {**entry.model_dump(mode="json", by_alias=True, exclude_none=True), "asOf": as_of}
+        if aireview.lifted(r.id, rule, lambda: aireview.finding_fingerprint(fd, target_slugs.get)):
+            return False
+        kept.append(entry)
+        return True
+
     spent = spent_refs(units, refs, as_of)
     for r in refs:
         if r.tgt.act not in targets or not r.tgt.path:
@@ -3583,23 +3623,26 @@ def build_findings(
         broken = None if fb is None else (sem.EPOCH + dt.timedelta(days=fb)).isoformat()
         src_rec = origin[r.id]
         tgt_unit = target_slugs[r.tgt.act].get(r.tgt.slug)
-        if predecessor:
-            kept.append(_deliberate(r, kind, "predecessor-act", broken))
+        if predecessor and keep(r, kind, "predecessor-act", broken):
             continue
-        if kind == "pending" and _never_meets(r, tgt_unit):
-            kept.append(_deliberate(r, kind, "no-overlap", broken))
+        if kind == "pending" and _never_meets(r, tgt_unit) and keep(r, kind, "no-overlap", broken):
             continue
-        if kind == "repealed" and _references_struck_too(tc, r.tgt.slug):
-            kept.append(_deliberate(r, kind, "repealed-together", broken))
+        if (
+            kind == "repealed"
+            and _references_struck_too(tc, r.tgt.slug)
+            and keep(r, kind, "repealed-together", broken)
+        ):
             continue
-        if kind == "misdirected" and _moved_within_range(r, tunits, as_of):
-            kept.append(_deliberate(r, kind, "moved-within-range", broken))
+        if (
+            kind == "misdirected"
+            and _moved_within_range(r, tunits, as_of)
+            and keep(r, kind, "moved-within-range", broken)
+        ):
             continue
         if kind == "pending" and _deferred_together(
             r, by_slug.get(r.src.slug), tgt_unit,
             target_slugs[r.tgt.act].get(r.tgt.slug.split("/")[0]),
-        ):  # fmt: skip
-            kept.append(_deliberate(r, kind, "deferred-together", broken))
+        ) and keep(r, kind, "deferred-together", broken):  # fmt: skip
             continue
         tgt_v = _version_at(tgt_unit, broken) if broken else None
         if (
@@ -3638,8 +3681,7 @@ def build_findings(
             # repealed чл. 78: the range was written across a unit already gone; the new чл.
             # 78 of бр. 55/2018 is no unit the range meant (AI review round 5)
             rule = "range-gap"
-        if rule is not None:
-            kept.append(_deliberate(r, kind, rule, broken))
+        if rule is not None and keep(r, kind, rule, broken):
             continue
         facts: list[str | None] = [src_rec.node.consolidation]
         if src_unit is not None:  # every version of the citing text up to asOf
@@ -3701,6 +3743,17 @@ def build_findings(
                 }
             )
         )
+        if predecessor:
+            # lifted: the words named the former act and worked while it was in force; the day
+            # judged from is not the day they stopped (ТЗ чл. 262р, ал. 2, чл. 488а ГПК)
+            since = out[-1].brokenSince
+            out[-1] = out[-1].model_copy(
+                update={
+                    "timing": Timing(case="undetermined", enacted=_words_enacted(c, r, src_unit)),
+                    "brokenSince": since and since.model_copy(update={"beforeHistory": True}),
+                }
+            )
+            continue
         since = out[-1].brokenSince
         if since is not None and _before_history(
             c, tc, broken=since.date, enacted=text_enacted(c, r, src_unit, as_of), tgt_v=tgt_v
@@ -5505,6 +5558,7 @@ def judge_all(
         return ExportResult(acts, cons, out)
     present = sorted((out / "acts").glob("*.json"))
     all_acts = [Act.model_validate_json(p.read_text(encoding="utf-8")) for p in present]
+    furniture.check(all_acts)
     built = build_index(all_acts, as_of)
     built.heldBack = [*held, *(extra_held or [])] or None
     built.formerSlugs = former_slugs(load_registry(), {a.summary.slug for a in all_acts}) or None

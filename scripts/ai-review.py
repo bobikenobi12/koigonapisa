@@ -32,6 +32,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "data" / "review" / "ai"
 STORE2 = ROOT / "data" / "review" / "ai2"
+#: problems shown although a deliberate-reference rule covers them, one entry each
+LIFTED = ROOT / "data" / "review" / "broken-despite-rule.jsonl"
+LIFTED_FIELDS = {"id", "fingerprint", "rule", "date"}
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
 #: the second store's lines (murtvi.export.aireview.FIELDS2): the outcome only
 FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
@@ -198,6 +201,26 @@ def check(files: list[Path], dossiers: Path | None, export: Path | None) -> tupl
     return errors, warnings
 
 
+def lifted_errors(path: Path = LIFTED, store2: Path = STORE2) -> list[str]:
+    """data/review/broken-despite-rule.jsonl (docs/REVIEW-AI.md §5): each entry rests on two current
+    blind reads of the second store that both say „holds“ on the entry's fingerprint."""
+    if not path.exists():
+        return []
+    rows: dict[str, dict[int, dict]] = {}
+    for _, _, v in read_lines(sorted(store2.glob("*.jsonl"))):
+        if isinstance(v, dict) and "id" in v:
+            rows.setdefault(v["id"], {})[v.get("read", 0)] = v
+    errs = []
+    for p, n, v in read_lines([path]):
+        if not isinstance(v, dict) or set(v) != LIFTED_FIELDS:
+            errs.append(f"{p}:{n}: fields {sorted(LIFTED_FIELDS)}")
+            continue
+        reads = [rows.get(v["id"], {}).get(k) for k in (1, 2)]
+        if not all(r and r["verdict"] == "holds" and r["fingerprint"] == v["fingerprint"] for r in reads):
+            errs.append(f"{p}:{n}: {v['id']}: not two reads that hold on this fingerprint")
+    return errs
+
+
 def export_fingerprints(export: Path) -> dict[str, tuple[str, str]]:
     sys.path.insert(0, str(ROOT / "pipeline" / "src"))
     from murtvi.export import aireview  # noqa: PLC0415
@@ -257,6 +280,8 @@ def main() -> int:
     a = ap.parse_args()
     files = a.files or sorted([*STORE.glob("*.jsonl"), *STORE2.glob("*.jsonl")])
     errors, warnings = check(files, a.dossiers, getattr(a, "export", None))
+    if not a.files:
+        errors += lifted_errors()
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
     for e in errors:

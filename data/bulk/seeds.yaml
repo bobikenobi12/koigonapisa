@@ -149,14 +149,14 @@
     арбитражите („Закон за арбитража“, 3.12.2025), a PDF of 10 pages, current through ДВ бр.
     87/2025. Its history line has every issue the ДВ law index gives the act (бр. 59/2007,
     8/2017, 63/2025, 87/2025), and their words are in it, but for those a later issue changed.
-    Converted by murtvi.parse.seed.indented_pdf_layout_text.
+    Converted by murtvi.parse.seed.ciela_pdf_layout_text.
   captured: "2026-12-27"
   fetched: "2026-12-27"
   sha256: 58a8250e8fc527b89a078a4eebcd8f4af06b6de4b8ce1892218b34df2338f381
   format: "application/pdf"
-  converter: "pdftotext -layout (poppler 26.09.0) + murtvi.parse.seed.indented_pdf_layout_text"
+  converter: "pdftotext -layout (poppler 26.09.0) + murtvi.parse.seed.ciela_pdf_layout_text"
   text: seeds/za.txt
-  textSha256: ae62a01d7ad0b64c74e3a45e334e90997235a71cfbdd083fa450f25a2c635252
+  textSha256: 2d35d185ef12a87f6e67518d416d6571adbd07090b6ef19ac1e596e279298b73
   through: {year: 2025, number: 87}
   # „в сила от 03.03.2026 г.“ (бр. 63/2025), the latest in the seed's notes
   inForce: "2026-03-03"

@@ -348,6 +348,7 @@ def test_the_store_is_valid() -> None:
     files = sorted([*ar.STORE.glob("*.jsonl"), *ar.STORE2.glob("*.jsonl")])
     errors, _ = ar.check(files, None, None)
     assert not errors
+    assert not ar.lifted_errors()
     assert ar.FIELDS == aireview.FIELDS and ar.FIELDS2 == aireview.FIELDS2
 
 

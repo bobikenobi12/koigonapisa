@@ -610,7 +610,8 @@ def ciela_pdf_layout_text(text: str) -> str:
         if out and re.match(r"^Раздел\s", out[-1]) and re.match(r"^[а-я]{3,}", ln):
             out[-1] = f"{out[-1]} {ln}"
         else:
-            out.append(ln)
+            # "в 7-" / "дневен срок": a word broken at its hyphen, the page's last line (ЗА)
+            out.append(re.sub(r"(\d)- (?=(?:дневен|дневния|месеч|годиш)[а-я]*)", r"\1-", ln))
     return "\n".join(out) + "\n"
 
 
@@ -753,8 +754,9 @@ _APIS_FURNITURE_RE = re.compile(
     r"^(?:Информационна система АПИС|https?://web\.apis\.bg/?|стр\.\s*\d+\s+от\s+\d+|"
     # a Ciela print (МРРБ's ЗУТ): 'Източник: Правно-информационни системи "Сиела"', the date
     r"Източник:\s*Правно-информационни системи\s*[\"„]?Сиела[\"“]?"
-    r"(?:\s+\d{2}\.\d{2}\.\d{4}\s*г\.)?|"
-    r"\d{2}\.\d{2}\.\d{4}\s*г\.|"
+    # ("18/11/2025 г." in the ЗА of МП)
+    r"(?:\s+\d{2}[./]\d{2}[./]\d{4}\s*г\.)?|"
+    r"\d{2}[./]\d{2}[./]\d{4}\s*г\.|"
     # the rule Ciela draws before the closing formula ("Законът е приет …")
     r"-{5,})$"
 )
@@ -1074,9 +1076,17 @@ def apis_html_text(raw: bytes, *, bare_articles: bool = False) -> str:
                     if first and bare_articles and cls == "Article" and _BARE_ART_RE.match(line):
                         line = "Чл. " + line
                     first = False
-                    out.append(line)
+                    out.append(_LEAD_STAR_RE.sub(r"\1", line))
     return "\n".join(out) + "\n"
 
+
+#: An editor's footnote mark after the notes a paragraph opens with: "(3) (Предишна ал. 2 - ДВ,
+#: бр. 43 от 2008 г.) (*) Неплатеният …" (КТ чл. 160). One inside the words is the law's own
+#: ("означен със знак (*)", НК чл. 278д) and stays.
+_LEAD_STAR_RE = re.compile(
+    r"^((?:(?:Чл\.\s*\S+|§\s*\S+|\(\d+[а-я]?\)|\d+[а-я]?\.|[а-я]{1,2}\))\s+){0,2}"
+    r"(?:\([^()]*ДВ[^()]*\)\s*)+)\(\*+\)\s+"
+)
 
 _BARE_ART_RE = re.compile(r"^\d+[а-я]?\.\s")
 
