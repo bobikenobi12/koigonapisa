@@ -136,12 +136,12 @@ export function shortLabel(label: string, actShort: string): string {
 
 export function problemView(
   f: Pick<Finding, "src" | "tgt" | "kind" | "asOf"> & Partial<Pick<Finding, "brokenSince">>,
-  ref: Pick<Reference, "quote" | "start" | "end" | "intended" | "parallel"> | undefined,
+  ref: Pick<Reference, "quote" | "start" | "end" | "intended"> | undefined,
   srcAct: Pick<Act, "units"> | undefined,
   tgtAct: Pick<Act, "units"> | undefined,
   day: string = f.asOf,
 ): ProblemView {
-  const srcUnit = srcAct && citingUnit(srcAct.units, { src: f.src, parallel: ref?.parallel }, day);
+  const srcUnit = srcAct && citingUnit(srcAct.units, { ...ref, src: f.src }, day);
   const srcText = srcUnit && srcAct ? textOn(srcAct.units, srcUnit, day) : undefined;
   const hint = ref?.start !== undefined && ref.end !== undefined ? { start: ref.start, end: ref.end } : undefined;
   const citing = {

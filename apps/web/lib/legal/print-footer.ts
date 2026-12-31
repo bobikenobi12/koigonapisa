@@ -12,6 +12,7 @@
  */
 
 import type { Act } from "@murtvi/schema";
+import { inSecond } from "./second-unit";
 
 const FOOTER = `Източник:\\s*Правно-информационни\\s+системи\\s*["„“”«]?\\s*(?:Сиела|Апис|Лакорда)\\s*["“”»]?(?:\\s*\\d{1,2}[./]\\d{1,2}[./]\\d{4}(?:\\s*г\\.)?)?`;
 /** A line of its own goes with its line break; inside a line one space is left. */
@@ -64,7 +65,7 @@ export function withoutPrintFooters(act: Act): Act {
     }
   for (const r of act.references) {
     if (r.start === undefined || r.end === undefined) continue;
-    const cut = moved.get(key(r.src.slug, r.parallel))?.find((c) => c.was.slice(r.start, r.end) === r.quote);
+    const cut = moved.get(key(r.src.slug, inSecond(r)))?.find((c) => c.was.slice(r.start, r.end) === r.quote);
     if (cut) [r.start, r.end] = [cut.at(r.start), cut.at(r.end)];
   }
   return act;

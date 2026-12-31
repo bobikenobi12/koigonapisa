@@ -50,7 +50,7 @@ function row(v: Unit["versions"][number]): HistoryRow {
 function citingText(f: Finding, ref: Reference | undefined): string | undefined {
   const day = f.asOf;
   const a = getAct(f.src.act);
-  const unit = a && citingUnit(a.units, { src: f.src, parallel: ref?.parallel }, day);
+  const unit = a && citingUnit(a.units, { ...ref, src: f.src }, day);
   if (!a || !unit) return undefined;
   const own = versionText(versionAt(unit.versions, day));
   if (own) return own;

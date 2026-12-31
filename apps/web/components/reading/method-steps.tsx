@@ -48,7 +48,7 @@ export function MethodSteps({ finding: f, reference, act, target, asOf }: { find
     );
 
   const view = problemView(f, reference, act, target);
-  const src = citingHistory(act.units, { src: f.src, parallel: reference?.parallel });
+  const src = citingHistory(act.units, { ...reference, src: f.src });
   const tgt = target.units.find((u) => u.slug === f.tgt.slug);
   const rows = [
     { key: "src", label: <CiteText label={f.src.label} act={act.summary} />, spans: spansOf(src, reference?.quote) },

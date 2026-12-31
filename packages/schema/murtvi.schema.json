@@ -442,10 +442,6 @@
           "$ref": "#/$defs/Date",
           "description": "The cited unit, written by the same DV issue as the citing words, enters into force on this day: the citation waits for it, and the kernel checks the reference from then."
         },
-        "parallel": {
-          "type": "boolean",
-          "description": "The citing words are in the second unit under the number of src (Unit.parallel): start and end are places in its text, not in the text of versions."
-        },
         "kernel": {
           "$ref": "#/$defs/RefKernel"
         }

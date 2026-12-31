@@ -172,7 +172,6 @@ One citation in a provision's text that points to another provision or act.
 | `quote`, `start?`, `end?` | string, int | The citing words and their offsets in the source text |
 | `live` | `Interval` | When the citing text is in force |
 | `intended?`, `carriedFrom?`, `waitsFrom?` | int, Date, Date | Renumbering and same-issue details |
-| `parallel?` | bool | The citing words are in the second unit under the number (`Unit.parallel`): `start` and `end` are places in its text |
 | `kernel?` | `RefKernel` | `theorem`, `index`, `verdict` (`ok`, `inactive`, `defect:<kind>`), or `scope` (`outside`, `act`, `spent`), or `unchecked` |
 
 The citation graph (`/api/v1/graph.json`, 25 MB) flattens all references:

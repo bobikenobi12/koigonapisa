@@ -23,7 +23,7 @@
  * Pure, and small: the search box has it too.
  */
 
-import type { Act, Reference, Unit, Version } from "@murtvi/schema";
+import type { Act, Unit, Version } from "@murtvi/schema";
 
 const SECOND = "--2";
 
@@ -141,7 +141,13 @@ export function secondUnder(act: Pick<Act, "units">, slug: string): Unit[] {
   return isSecond(slug) ? [] : act.units.filter((u) => u.slug === own || u.slug.startsWith(`${own}/`));
 }
 
-type Citing = Pick<Reference, "parallel"> & { src: { slug: string } };
+/** What is read of a reference here; `parallel` is in the contract from the export that first has it. */
+interface Citing {
+  src: { slug: string };
+  parallel?: boolean | undefined;
+}
+/** The words of the reference are in the second unit under the number of its `src`. */
+export const inSecond = (r: Citing): boolean => r.parallel === true;
 const inForce = (u: Unit | undefined, day: string): Version | undefined => u?.versions.find((v) => v.span.from <= day && (!v.span.to || day < v.span.to));
 
 /**
@@ -151,7 +157,7 @@ const inForce = (u: Unit | undefined, day: string): Version | undefined => u?.ve
  */
 export function citingUnit(units: readonly Unit[], r: Citing, day: string): Unit | undefined {
   const first = units.find((u) => u.slug === r.src.slug);
-  if (!r.parallel) return first;
+  if (!inSecond(r)) return first;
   const beside = units.find((u) => isSecond(u.slug) && firstSlug(u.slug) === r.src.slug);
   if (inForce(beside, day)) return beside;
   const now = inForce(first, day);
@@ -159,10 +165,10 @@ export function citingUnit(units: readonly Unit[], r: Citing, day: string): Unit
 }
 
 /** The slug of {@link citingUnit}; read for thousands of references, so an ordinary one is not looked up. */
-export const citingSlug = (units: readonly Unit[], r: Citing, day: string): string | undefined => (r.parallel ? citingUnit(units, r, day)?.slug : r.src.slug);
+export const citingSlug = (units: readonly Unit[], r: Citing, day: string): string | undefined => (inSecond(r) ? citingUnit(units, r, day)?.slug : r.src.slug);
 
 /** The number with the whole history of the text a reference is in. */
 export function citingHistory(units: readonly Unit[], r: Citing): Unit | undefined {
   const u = units.find((x) => x.slug === r.src.slug);
-  return r.parallel && u?.parallel ? { ...u, versions: u.parallel } : u;
+  return inSecond(r) && u?.parallel ? { ...u, versions: u.parallel } : u;
 }

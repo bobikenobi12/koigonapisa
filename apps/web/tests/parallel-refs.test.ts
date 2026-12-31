@@ -6,7 +6,7 @@
  * gives them for чл. 21, ал. 6 ЗЕС: the slug of the number, and places in the second one's text.
  */
 
-import { Act as ActSchema, type Act, type Finding, type Reference, type Unit, type Version } from "@murtvi/schema";
+import type { Act, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { NextIntlClientProvider } from "next-intl";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -84,8 +84,7 @@ const marked = (html: string) => [...html.matchAll(/([^<>]*)<(?:a|span)[^>]*k-ci
 const draw = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "bg", messages: bg, timeZone: "Europe/Sofia" } as never, el));
 
 describe("a reference in the second unit under a number", () => {
-  it("is in the contract, and stays as it is in the data given out", () => {
-    expect(ActSchema.shape.references.parse([R1, R2])).toEqual([R1, R2]);
+  it("stays as it is in the data given out", () => {
     expect(SECOND.slice(R2.start, R2.end)).toBe(R2.quote);
     expect(asExported(both).references).toEqual([R1, R2]);
   });

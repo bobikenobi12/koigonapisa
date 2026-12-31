@@ -133,7 +133,7 @@ export default async function FindingPage({ params }: { params: Promise<{ locale
     .filter(Boolean)
     .join("\n");
 
-  const strip = problemStrip(f, ref, citingHistory(act.units, { src: f.src, parallel: ref?.parallel }), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
+  const strip = problemStrip(f, ref, citingHistory(act.units, { ...ref, src: f.src }), tgtAct?.units.find((u) => u.slug === f.tgt.slug));
   const markAt = strip?.day && !unknownSince ? dayPlace(strip.day, strip.from, strip.to) : 0;
   const place = placeInAct(act.findings, act.units, f.id);
   const { range, sameTarget } = relatives(f, getAllFindings());
