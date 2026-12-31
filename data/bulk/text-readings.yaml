@@ -2874,3 +2874,10 @@
       instruction: "§ 46, т. 6"
       redundant: true
       reason: "The chapter these articles stood in was repealed by ДВ бр. 95/2006, § 14, and a new one took their numbers (§ 15, from 1.01.2007). This §, published before that, speaks of the old чл. 19у, ал. 1, т. 2: „удостоверение за актуално състояние на съдебната регистрация“ or the change of the съдебна регистрация. The new т. 2 is of a request; its т. 3 speaks of the търговска регистрация."
+184042:  # Закон за компенсиране на разходите на потребителите за транспорт, ДВ бр. 7/2023
+  reads:
+    - was: "МВ =\n0,7 х (СРМЦСБ – СРМЦСР)\nх КИДСНМ\nКоличество л/кг за барел"
+      read: "МВ = (0,7 х (СРМЦСБ – СРМЦСР)) / (Количество л/кг за барел) х КИДСНМ"
+      reason: >-
+        The formula of чл. 4, ал. 1 is a fraction: the page lists its parts one under another and
+        leaves out the bar, so nothing says that „Количество л/кг за барел“ divides.
