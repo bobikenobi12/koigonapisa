@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as _dt
+import itertools
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
@@ -751,6 +752,8 @@ def _without_mark(op: AmendOp) -> AmendOp:
     15/2013, § 88) where ЗАвП чл. 2, ал. 3 has a comma, not a dash; „… и пред тях се поставя
     запетая“ (ДВ бр. 24/2019, § 12, ЗНЗ). The op itself when it orders none."""
     if op.kind == "delete-words" and op.old and op.old.startswith("– "):
+        return replace(op, old=op.old[2:])
+    if op.kind == "replace-words" and op.old and re.match(r"[–,] ", op.old):
         return replace(op, old=op.old[2:])
     if op.kind == "replace-words" and op.new and op.new.startswith(", "):
         return replace(op, new=op.new[2:])
@@ -1953,6 +1956,25 @@ class ActState:
             step.missed.append(n.path)
 
     def _words(self, op: AmendOp, change: Change, step: Step) -> None:
+        """The words of the units named. "В т. 1 след думите „да е единствено“ се поставя точка и
+        текстът докрая се заличава" (ДВ бр. 44/2023, § 2, ППЗСП чл. 10), where the text went on
+        „… и е в размер:“ with letters: the letters are the rest of that sentence."""
+        opened = [
+            n
+            for t in op.targets
+            if op.kind == "delete-words" and op.note == "to end" and op.new == "."
+            and not op.sentence and (n := self.get(t)) is not None
+            and n.text.rstrip().endswith(":")
+        ]  # fmt: skip
+        self._words_or_near(op, change, step)
+        for n in opened:
+            if n.text.rstrip().endswith("."):
+                for x in self.subtree(n.path):
+                    if x is not n and x.status == "live":
+                        x.status = "repealed"
+                        self._touch(x, change, step, "repealed")
+
+    def _words_or_near(self, op: AmendOp, change: Change, step: Step) -> None:
         try:
             self._words_scoped(op, change, step)
         except StepError:
@@ -2485,6 +2507,16 @@ class ActState:
             # in the same act ("В останалите текстове на закона …", ДВ бр. 93/2009)
             new = _fold(op.new)
             hits = [(n, i) for n, i in hits if not _fold(n.text).startswith(new, i)]
+            if op.everywhere and (more := re.match(r"\s+и\s+(?=\w)", op.new[len(op.old) :])):
+                # "В останалите текстове от кодекса думите „търговския регистър“ се заменят с
+                # „търговския регистър и регистъра на юридическите лица …“" (ДВ бр. 101/2018, §
+                # 94, КЗ): § 10 of the same law had just written „в търговския регистър и в
+                # регистъра на …“
+                rest = _fold(op.new[len(op.old) + more.end() :])
+                same = re.compile(
+                    r"\s+и\s+(?:в(?:ъв)?|на|от|с(?:ъс)?|към|по|за)\s+" + re.escape(rest)
+                )
+                hits = [(n, i) for n, i in hits if not same.match(_fold(n.text), i + len(op.old))]
         if op.everywhere and op.kind == "replace-words" and op.new and op.old and (
             op.new.endswith(" " + op.old)
         ):  # fmt: skip
@@ -2987,7 +3019,11 @@ class ActState:
                 # "думите „когато …“ и запетаята пред тях се заменят със „само когато …“"
                 # (ДВ бр. 96/2019, § 30): the comma goes with the words
                 return text[: mc.start()] + " " + new + text[j:]
-            if re.match(r"[\s,;]", needle) and re.match(r"\w", new) and re.search(r"\w$", text[:i]):
+            if (
+                re.match(r"[\s,;]", needle)
+                and re.match(r"\w", new)
+                and re.search(r"[\w“)]$", text[:i])
+            ):
                 # "думите „А“ се заменят с „Б“ и запетаята пред тях се заличава" (ДВ бр.
                 # 26/2025, § 26, ЗДДФЛ чл. 66): „, А“ gives way to „Б“, a space stays
                 return text[:i] + " " + new + text[j:]
@@ -3040,6 +3076,14 @@ class ActState:
             return text[: i - 1] + text[j:]
         if (
             op.kind == "delete-words"
+            and re.fullmatch(r"\w+", needle)
+            and re.search(r"(?:^|[\s(])$", text[:i])
+            and re.match(r"/\w", text[j:])
+        ):
+            # the same in "решение на ДЕЛК/ТЕЛК/НЕЛК" (ДВ бр. 95/2012, § 15, ППЗСПД чл. 16)
+            return text[:i] + text[j + 1 :]
+        if (
+            op.kind == "delete-words"
             and re.search(r"запета(?:ята|ите)\s+пред\s+и\s+след\s+(?:тях|нея|него)", op.raw)
             and (mb := re.search(r",\s*$", text[:i])) is not None
             and (ma := re.match(r"\s*,", text[j:])) is not None
@@ -3050,14 +3094,22 @@ class ActState:
             return text[: mb.start()] + text[j + ma.end() :]
         if op.kind == "delete-words":
             start = i
+            if re.search(r"\sг\.$", needle) and not text[j:].strip():
+                # "думите „прилагана към 1 януари 2016 г.“ се заличават" at the end of the point
+                # (ДВ бр. 3/2019, § 20, ППЗДДС § 1): its full stop is the sentence's too
+                j -= 1
             if _takes_comma_before(op, needle):
                 # the comma right before the words, never one further back: „за търговците
                 # предприятието“ has none, and the cut must not run to an earlier clause's
                 # (ДВ бр. 54/2023, § 6 on ЗДРВЗ чл. 19, ал. 7)
                 mb = re.search(r",\s*$", text[:i])
                 start = mb.start() if mb is not None else i
-            elif re.search(r"запетаята\s+след", op.raw) and (mc := re.match(r"\s*,", text[j:])):
-                # "думите „по образци“ и запетаята след тях се заличават" (ДВ бр. 29/2020)
+            elif re.search(
+                rf"запетаята\s+след|„{re.escape(op.old or needle)}“\s+и\s+запетаята\s+се\s+заличав",
+                op.raw,
+            ) and (mc := re.match(r"\s*,", text[j:])):
+                # "думите „по образци“ и запетаята след тях се заличават" (ДВ бр. 29/2020);
+                # "думата „кризи“ и запетаята се заличават" (бр. 35/2009, § 13, ЗЕС чл. 20)
                 j += mc.end()
             elif _comma_to_conj(text, i, needle, op):
                 start = i - 2
@@ -3071,6 +3123,19 @@ class ActState:
             return text[:start] + " " + text[j:]
         # insert-words
         new = _balance_quotes(op.new or "")
+        if re.match(r"/\w", new):
+            # "след думите „младши сержант“ се поставя наклонена черта и се добавя „старшина II
+            # степен“" (ДВ бр. 53/2011, § 42, ППЗОВСРБ)
+            return text[:j] + new + text[j:]
+        if re.search(r"\w/$", new):
+            # "след думите „решение на“ се добавя „ДЕЛК“ и се поставя наклонена черта" before
+            # „ТЕЛК“ (ДВ бр. 41/2010, § 43, ППЗСПД)
+            if (mc := re.match(r",\s+(?=\w)", text[j:])) is not None:
+                # "след думата „управление“ се добавя „ЕИК“ и се поставя наклонена черта" in
+                # „адрес на управление, БУЛСТАТ“ (ДВ бр. 94/2024, § 10, ППЗДФИ чл. 24а): the
+                # stroke joins two words, not a word and a comma
+                j += mc.end()
+            return f"{text[:j].rstrip()} {new}{text[j:].lstrip()}"
         if needle.count("„") > needle.count("“") and text[j : j + 1] == "“":
             # "след думите „букви „б“ се поставя запетая и се добавя „д“" (ДВ бр. 105/2018,
             # § 13): the anchor's own closing quote was dropped; insert after the letter's
@@ -3244,6 +3309,12 @@ class ActState:
                     # "… точката се заменя със запетая и се добавя …" (ДВ бр. 111/1999, § 17)
                     r"поставя\s+запетая|точката\s+се\s+заменя\s+със?\s+запетая", op.raw
                 ) else " "  # fmt: skip
+                if re.match(r"[,;:]", new):
+                    sep = ""  # the mark is with the words already
+                elif re.search(r"поставя\s+точка\s+и\s+запетая\s+и\s+се\s+добавя", op.raw):
+                    # "накрая се поставя точка и запетая и се добавя „да получи писмен превод …“"
+                    # (ДВ бр. 63/2017, § 12, НПК чл. 75, ал. 1): another item of the list
+                    sep = "; "
                 if sep == ", " and re.fullmatch(r"и|или|както\s+и", new):
                     # "В т. 3 накрая се поставя запетая и се добавя съюзът „или“" (ДВ бр.
                     # 105/2014 on ЗКПО чл. 182, ал. 1): the list goes on after the
@@ -3915,6 +3986,22 @@ class ActState:
                 raise StepError(f"sentence '{two['b']}' not found in {n.slug}")
             span = (span[0], last[1])
         if len(payload) > 1:
+            if (
+                n.text[span[1] :].strip()
+                and len(payload) > 1
+                and payload[0].rstrip().endswith(":")
+                and payload[0].lstrip().startswith("„")
+                and payload[-1].rstrip(" .;").endswith("“")
+            ):
+                # "първият абзац след буква „д“ се изменя така: „В случаите … се прибавят: / аа) … /
+                # бб) …“" (ДВ бр. 92/2017, § 150, КСО § 1, ал. 2, т. 4), and more after it:
+                # points in the middle of a unit's text are no units of it, they stay in the text
+                new = " ".join(x.strip() for x in payload).lstrip("„").rstrip(" ")
+                new = new[: new.rindex("“")].rstrip()
+                n.text = _tidy(n.text[: span[0]] + new + " " + n.text[span[1] :])
+                self._reenact_if_cites(n, replace(op, new=new))
+                self._touch(n, change, step)
+                return
             self._replace_last_sentence_with_points(n, span, payload, change, step)
             return
         q = re.match(r"„(?:[^„“]|„[^„“]*“)*“", payload[0].strip())
@@ -4022,7 +4109,8 @@ class ActState:
         m = re.search(
             # "В ал. 2 накрая се създава изречение: „…“" (ДВ бр. 106/2023, § 9, ЗКПО чл. 209):
             # no ordinal
-            r"създава(?:т)?\s+(?:ново\s+|нови\s+)?изречени[ея](?:\s+[\w\s,]+?)?\s*:\s*"
+            # "създава се ново изречение трето: „…“" (ДВ бр. 39/2016, § 18, ИК чл. 33)
+            r"създава(?:т)?\s+(?:се\s+)?(?:ново\s+|нови\s+)?изречени[ея](?:\s+[\w\s,]+?)?\s*:\s*"
             r"(„(?:[^„“]|„[^„“]*“)*“)",
             op.raw,
         ) or re.search(r"изречени[ея]\s+[\w\s,]+?:\s*(„(?:[^„“]|„[^„“]*“)*“)", op.raw)
@@ -5034,6 +5122,32 @@ class ActState:
                     ", ".join(path_slug(t) for t in inner) + " already repealed within the range"
                 )
                 op = replace(op, targets=[t for t in op.targets if t not in inner])
+            # "Точки 15 – 36 се отменят" (ДВ бр. 98/2020, § 1, т. 10, ППЗСП § 1), where the list has
+            # т. 16а, 21а and 21б: the numbers between go with it
+            # ("раздел VI … с чл. 67 – 73", ДВ бр. 19/2011, § 7, ЗАДС: the range is of articles, the
+            # раздели VIа – VIв stay)
+            for t, up in itertools.pairwise(op.targets):
+                if (up[:-1], up[-1].t, up[-1].n) != (t[:-1], t[-1].t, t[-1].n + 1):
+                    continue
+                between = [
+                    n.path
+                    for n in self.nodes.values()
+                    if len(n.path) == len(t)
+                    and n.path[:-1] == t[:-1]
+                    and n.status == "live"
+                    and n.path not in op.targets
+                    and (n.path[-1].t, n.path[-1].n, n.path[-1].sup, n.path[-1].zone)
+                    == (t[-1].t, t[-1].n, t[-1].sup, t[-1].zone)
+                    and n.path[-1].s > t[-1].s
+                    and not (n.change is not None and n.change.source == change.source)
+                    and order_key(n.path) < order_key(up)
+                ]
+                if between:
+                    step.warnings.append(
+                        ", ".join(path_slug(x) for x in between) + " within the range"
+                    )
+                    k = op.targets.index(t) + 1
+                    op = replace(op, targets=[*op.targets[:k], *between, *op.targets[k:]])
         for t in op.targets:
             n = self.get(t)
             if n is None:
@@ -5935,8 +6049,21 @@ def _comma_put(raw: str, anchor: str, new: str) -> Literal["before", "after"] | 
             return "before"
         return "after" if any(m.group("b") for m in hits) else None
     put = r"[“\s]*се\s+поставя\s+запетая"
-    ends = [m.end() for m in re.finditer(re.escape(anchor), raw)]
+    # not where the new words themselves have the anchor: "след думите „мониторингова дейност“ се
+    # поставя запетая и се добавя „с изключение на мониторинговата дейност …“" (ДВ бр. 74/2005, §
+    # 8, ЗООС чл. 147), where the text has „мониторинговата дейност“ too
+    told = raw.replace(new, "\x00" * len(new)) if new else raw
+    ends = [m.end() for m in re.finditer(re.escape(anchor), told)]
     if not ends:
+        # the anchor as the text has it, not as ДВ quotes it: „Закона за публично предлагане …“
+        # for „Закона за публичното предлагане …“ (ДВ бр. 77/2011, § 8, ЗКФН чл. 18)
+        if new and re.search(
+            r"“\s+се\s+добавят?\s+(?:дум(?:ите|ата)\s+)?„"
+            + re.escape(new)
+            + r"“\s+и\s+се\s+поставя\s+запетая",
+            raw,
+        ):
+            return "after"
         return "before" if re.search(r"поставя\s+запетая", raw) else None
     return "before" if any(re.match(put, raw[e:]) for e in ends) else None
 
