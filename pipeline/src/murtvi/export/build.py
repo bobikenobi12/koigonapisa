@@ -1234,6 +1234,16 @@ _POINT_LINE_RE = re.compile(r"„?(\d+)([а-я]?)\.\s")
 _LETTER_LINE_RE = re.compile(r"„?([а-я])\)\s")
 
 
+def _ends_quoted(piece: list[str]) -> bool:
+    """A part taken out of a new text that opens no quotes of its own and ends with a name in
+    them („… наричана по-нататък „Директива 2009/103/ЕО“.“, ДВ бр. 63/2025, § 40, КЗ чл. 502,
+    ал. 4): that “ closes the name, not the text."""
+    if not piece or piece[0].startswith("„") or not re.search(r"“\s*[.;,]\s*$", piece[-1]):
+        return False
+    text = "\n".join(piece)
+    return text.count("„") == text.count("“")
+
+
 def _split_points(
     loc: Located, late: list[tuple[Path, tuple[str, str]]], *, strict: bool = True
 ) -> list[Located] | None:
@@ -1295,6 +1305,8 @@ def _split_points(
             piece[-1] += "“"
         elif over < 0 and piece[-1].endswith("“"):
             piece[-1] = piece[-1][:-1]
+        elif _ends_quoted(piece):
+            piece[-1] += "“"
     replaced = loc.op.kind == "replace"
     held = [dates[k][0] for k in taken] if replaced else loc.op.keep
     frame = replace(loc.op, payload=rest, keep=held)
@@ -1377,6 +1389,8 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
     # ал. 6 was taken for it, with the full stop
     for piece in [rest, *(lines for _, _, lines in later.values())]:
         if piece and piece[0].startswith("„") and piece[-1] != loc.op.payload[-1]:
+            piece[-1] += "“"
+        elif _ends_quoted(piece):
             piece[-1] += "“"
     kept = {path_slug((_art_seg(h),)) for line in rest if (h := _ART_LINE_RE.match(line))}
     gone = {path_slug(t) for t, _, _ in later.values()}
