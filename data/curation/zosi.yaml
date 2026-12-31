@@ -1,9 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zosi
-read: '2026-12-31'
-export: '2026-12-28'
+read: "2026-12-31"
+export: run-53024480370
 start:
   from: '2023-12-11'
   why: "Законът е обнародван в ДВ бр. 54/1974, а dv.parliament.bg започва от 1989 г. Текстът ни тръгва от консолидирания текст на Областна дирекция „Земеделие“ – Кюстендил до ДВ бр. 102/2023. От действащите 175 разпоредби 4 са дума по дума по ДВ, а 171 почиват само на консолидирания текст."
   needs: "ДВ бр. 54/1974, 22/1976, 35 и 36/1979, 28/1982 и 45/1984. Дневникът от 2.7.1974 г. предава доклада и разискванията, не и текста на законопроекта."
+sample:
+  - round: 1
+    export: run-53024480370
+    read: [chl-44, chl-22, chl-9, chl-36, chl-5, chl-8, chl-18, chl-35, chl-16, chl-7]
+    older: [chl-7]
+    unsettled: [chl-44, chl-22, chl-9, chl-36, chl-5, chl-18, chl-35, chl-16, chl-7]

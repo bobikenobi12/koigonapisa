@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zvpkiip
-read: "2026-12-30"
-export: run-52876039263
+read: "2026-12-31"
+export: run-53024480370
 issues:
   62/2015: {kind: commencement, why: "§ 18, т. 1 отлага чл. 139, ал. 1 – 4, 6 и 9 – 11 за 1.01.2017 г. само по отношение на инвестиционните посредници. За кредитните институции те са в сила от обнародването на закона, 14.08.2015 г., и от този ден са показани при нас; днешният текст е верен."}
 sample:
@@ -19,3 +19,7 @@ sample:
     export: run-52876039263
     read: [chl-68, chl-3, chl-123, chl-134, chl-135, chl-26, chl-90, chl-95, chl-72, chl-27, chl-28a, chl-89, chl-96, chl-67, chl-2a, chl-138, chl-72v, chl-86, chl-34, dr/par-4a, chl-61/al-1/t-1, chl-63/al-1/t-1]
     older: [chl-61/al-1/t-1, chl-63/al-1/t-1]
+  - round: 4
+    export: run-53024480370
+    read: [chl-29, chl-30]
+    wrong: [chl-29, chl-30]

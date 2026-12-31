@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppznso
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 steps:
   "e2ec9c4ba1": {kind: annex, why: "ДВ бр. 101/2020, § 34 изменя приложение, което е поверително или секретно; ДВ не публикува съдържанието му."}
@@ -11,5 +11,9 @@ sample:
     export: run-52948460569
     read: [chl-5, chl-4, chl-14, chl-9, chl-24, chl-88, chl-31, chl-45, chl-38, chl-68]
     older: [chl-5, chl-4, chl-14, chl-9, chl-24, chl-88, chl-31]
+  - round: 2
+    export: run-53024480370
+    read: [chl-81]
+    wrong: [chl-81]
 annexes:
   "*": "Приложението към чл. 8 е поверително и ДВ не го публикува; ДВ бр. 101/2020, § 34 го отменя."

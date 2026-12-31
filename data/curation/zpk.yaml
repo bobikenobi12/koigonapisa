@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zpk
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 issues:
   30/2013: {kind: other-act, why: "ДВ, бр. 30/2013, § 19 изменя § 4 от закона за изменение от ДВ, бр. 91/2012, а не този закон."}
 sample:
@@ -10,3 +10,6 @@ sample:
     export: run-52948460569
     read: [chl-14a, chl-10, chl-40, chl-11, chl-4, chl-3, chl-41, chl-35, chl-51, chl-50, chl-30, chl-29a, chl-38, chl-32a, chl-5, chl-8, chl-19, chl-45, pzr/par-8]
     wrong: [chl-45]
+  - round: 2
+    export: run-53024480370
+    read: [chl-45, chl-14, chl-18, dr/par-2, dr/par-1, chl-50a, chl-10a, chl-25, pzr/par-5, chl-54, chl-27]

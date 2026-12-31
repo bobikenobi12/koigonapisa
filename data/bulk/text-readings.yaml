@@ -11,6 +11,9 @@
 # exactly once in it, `read` takes its place. For an instruction whose place ДВ names as the
 # act stood when it was adopted, or in a form no rule reads.
 #
+# overrides, `place: {unit: n}`: words ДВ adds or strikes without „навсякъде“ that the provision
+# has several times: the n-th of them, in the text of that day, is the one meant.
+#
 # again: an op carried out on its own day and once more on the day given: a law amends a
 # provision that an earlier law has already written anew from that day on, and its change holds
 # for the wording to come too. `was`, `instruction`, `kind`, `quoted` pick the op as printed;
@@ -117,6 +120,12 @@
       reason: >-
         ДР § 1, т. 4: its second sentence („Публичноправна организация е и лечебно заведение …“)
         was printed at the end of буква „в“ (ДВ бр. 104/2008), and the third follows it there.
+  overrides:
+    - was: [chl-41a/al-2]
+      kind: insert-words
+      quoted: "изисква"
+      place: {chl-41a/al-2: 2}
+      reason: "ЗДОИ чл. 41а, ал. 2. „което изисква непропорционално много усилия“; after the first „изисква“ stands „нейното създаване“."
 170590:  # Закон за изменение и допълнение на Закона за защита на потребителите, ДВ бр. 20/2022
   reads:
     - was: "чл. 52, ал. 2 и 4 текстът в първото тире се изменя така:\n„ – До (наименование на търговеца, адрес и адрес на електронната поща се попълват от търговеца)“."
@@ -317,6 +326,11 @@
       kind: "insert-words"
       sentence: "първо"
       reason: "„Национална сигурност“ stands in both sentences of чл. 123, ал. 1; the other half of the same order changes sentence one only, and sentence two already refers to „органа за надзор по изречение първо“."
+    - was: [chl-16/al-1]
+      kind: insert-words
+      quoted: "Национална сигурност"
+      place: {chl-16/al-1: 1}
+      reason: "ЗМСФТРОМУ чл. 16, ал. 1. The bodies whose officials draw up the acts; the second sentence lists office-holders („председателя на …“), and ДВ бр. 21/2021, § 25 quotes the agency in the first sentence."
 104959:  # Закон за изменение и допълнение на Закона за електронното управление, ДВ бр. 50/2016
   reads:
     - was: "§ 58. В Закона за електронната идентификация (ДВ, бр. 38 от 2016 г.) навсякъде думите „министъра на транспорта, информационните технологии и съобщенията“, „Министерството на транспорта, информационните технологии и съобщенията“ и „министерството“ се заменят съответно с „председателя на Държавна агенция „Електронно управление“, „Държавна агенция „Електронно управление“ и „агенцията“."
@@ -443,6 +457,16 @@
       old: "Регламент (ЕС) № 575/2013 г и"
       new: "Регламент (ЕС) 2019/2033 или Регламент (ЕС) № 575/2013 и"
       reason: "The act is promulgated with a stray „г“ (ДВ бр. 15/2018)."
+    - was: [chl-29/al-6/t-12]
+      kind: insert-words
+      quoted: "Регламент (ЕС) № 575/2013"
+      place: {chl-29/al-6/t-12: 1}
+      reason: "ЗВПКИИП чл. 29, ал. 6, т. 12. The share of the requirement of Regulation (EU) 2019/2033, times 12,5, stands for the share of the total risk exposure; the second place is about the leverage measure."
+    - was: [chl-30/al-6]
+      kind: insert-words
+      quoted: "Регламент (ЕС) № 575/2013"
+      place: {chl-30/al-6: 1}
+      reason: "ЗВПКИИП чл. 30, ал. 6. As in чл. 29, ал. 6, т. 12: the total risk exposure, not the leverage measure."
 244694:  # Закон за изменение и допълнение на Закона за кредитните институции, ДВ бр. 67/2026, § 98 (ЗПФИ)
   reads:
     - was: "и думите „1000 до 5 000 000 лв.“ се заменят с „500 до 2 500 000 евро“;"
@@ -545,6 +569,12 @@
     - was: "б) накрая, на нов ред се добавя:\n„Ако клиент вече е категоризиран като професионален клиент съгласно вътрешните политики и процедури на инвестиционния посредник за категоризиране на клиентите, неговите отношения с инвестиционния посредник не се засягат от нови правила, приети съгласно това приложение.“"
       read: "б) в т. 2, буква „г“ накрая се създава изречение пето:\n„Ако клиент вече е категоризиран като професионален клиент съгласно вътрешните политики и процедури на инвестиционния посредник за категоризиране на клиентите, неговите отношения с инвестиционния посредник не се засягат от нови правила, приети съгласно това приложение.“"
       reason: "A closing paragraph of a раздел has no number of its own; it stands with the last point, as the closing sentences of other lists do."
+  overrides:
+    - was: [chl-212/al-1/t-1]
+      kind: insert-words
+      quoted: "заместник-председателя"
+      place: {chl-212/al-1: 1}
+      reason: "ЗППЦК чл. 212, ал. 1. The list of what is infringed; the second place is about hindering control „от комисията или от заместник-председателя“."
 1655:  # Административнопроцесуален кодекс, ДВ бр. 30/2006, § 50 (ЗЗДет)
   reads:
     - was: "1. В чл. 27, ал. 4 думите „Закона за административното производство“"
@@ -1022,6 +1052,12 @@
       old: "200 000 евро, а за данъчно задължено лице, което осъществява автомобилни товарни превози за чужда сметка или срещу възнаграждение – праг от 100 000"
       again: "2026-01-01"
       reason: "The threshold of 300 000 евро (Регламент (ЕС) 2023/2831, which the same law puts into ал. 1, т. 2) takes the place of the two thresholds in the wording of ДВ бр. 70/2024, § 36, too; that wording only leaves out „левовата равностойност на“. § 29 of the later law keeps the relief under it up to 31.12.2030. OUR READING."
+  overrides:
+    - was: [chl-16/al-2]
+      kind: insert-words
+      quoted: "доходите, подлежащи на облагане с"
+      place: {chl-16/al-2: 1}
+      reason: "ЗДДФЛ чл. 16, ал. 2. „алтернативен данък по чл. 41а и/или с окончателни данъци по реда на този закон“: a tax of this law; the second place is about ЗМДТ."
 4576:  # Закон за Държавна агенция „Национална сигурност“, ДВ бр. 109/2007, § 16 (ЗДвП)
   reads:
     - was: "а думите „Сигурност - Военна полиция и Военно контраразузнаване“"
@@ -1515,6 +1551,12 @@
       read: "„ю) разпределя функциите"
       for_amended: true
       reason: "ДВ prints a full stop instead of the bracket after the letter of the new item."
+  overrides:
+    - was: [chl-155/al-1/t-20]
+      kind: insert-words
+      quoted: "басейново управление"
+      place: {chl-155/al-1/t-20: 1}
+      reason: "ЗВ чл. 155, ал. 1, т. 20. The second place is the term „международен район за басейново управление“, which the same law leaves so in чл. 148 and 148а."
 992:  # Закон за биологичното разнообразие, ДВ бр. 88/2005 (ЗБР)
   reads:
     - was: "38а „Учебна сбирка“ е"
@@ -2034,6 +2076,12 @@
       read: "думите „, с изключение на тези по чл. 39 от Регламент (ЕС) № 1303/2013,“ се заличават"
       for_amended: true
       reason: "§ 7, т. 1 names the two commas in words; they are put inside the quotation, as they stand in чл. 5, ал. 1."
+  overrides:
+    - was: [chl-4/al-4]
+      kind: insert-words
+      quoted: "други"
+      place: {chl-4/al-4: 1}
+      reason: "ЗУСЕФСУ чл. 4, ал. 4. „чрез други фондове и инструменти на Европейския съюз“; the second place is „други публични средства“."
 5134:
   reads:
     - was: "думите „Насърчителна банка“ - АД“ се заменят"
@@ -2084,6 +2132,12 @@
       read: "В § 1, т. 15, буква „б“, подбуква „бб“ от допълнителните разпоредби накрая се добавя"
       for_amended: true
       reason: "ДВ counts the sentences of the whole point; the third is the last one of буква „б“, бб) („Не са медийни услуги социалните мрежи …“), as ДВ бр. 21/2019, § 34 names it too."
+  overrides:
+    - was: [chl-213b/al-1]
+      kind: insert-words
+      quoted: "партиите и коалициите"
+      place: {chl-213b/al-1: 1}
+      reason: "ИК чл. 213б, ал. 1. The second place („Всяка от партиите и коалициите може да посочи“) says how many persons a party names; a citizen names nobody."
 182520:  # Закон за изменение и допълнение на Изборния кодекс, ДВ бр. 104/2022 (ИК чл. 450, ал. 1, т. 7)
   reads:
     - was: "т. 7 думите „потвърдените гласове от машинното гласуване“ се заличават"
@@ -2252,6 +2306,17 @@
       read: "3. параграф 13, т. 13, буква „б“, която"
       for_amended: true
       reason: "The same correction, of § 42, т. 3."
+  overrides:
+    - was: [chl-204/al-1/t-6]
+      kind: insert-words
+      quoted: "Регламент (ЕС) № 596/2014"
+      place: {chl-204/al-1/t-6: 2}
+      reason: "ЗДКИСДПКИ чл. 204, ал. 1, т. 6. The second place is in the list of acts; the first is in „чл. 14 и 15 от Регламент (ЕС) № 596/2014“."
+    - was: [chl-212/al-1/t-6]
+      kind: insert-words
+      quoted: "Регламент (ЕС) № 596/2014"
+      place: {chl-212/al-1/t-6: 2}
+      reason: "ЗДКИСДПКИ чл. 212, ал. 1, т. 6. As in чл. 204: the list of acts, not „чл. 14 и 15 от“ the regulation."
 69471:  # Закон за изменение и допълнение на Закона за устройство на територията, ДВ бр. 82/2012
   reads:
     - was: "а думите „чл. 222а, т. 3 – в размер от 5000 до 50 000“ се заменят"
@@ -2753,11 +2818,12 @@
       reason: "The second column of the form's т. 4 is written anew with one change: „за просрочени“ for „за пропуснати плащания“."
 86595:  # Закон за изменение и допълнение на Закона за хората с увреждания … ДВ бр. 61/2014, § 86 (ЗПК)
   overrides:
-    - was: ["pril-3/chast-4/t-4"]
+    - instruction: "§ 86, т. 5, б. „г“"
+      was: ["pril-3/t-4"]
       kind: "insert"
-      targets: ["pril-3/chast-5/b-b/t-4"]
-      reason: "т. 5, б. „г“: т. 4 goes in буква „б“ of the old part V, before it takes number VI."
-    - instruction: "§ 86"
+      targets: ["pril-3/chast-6/b-b/t-4"]
+      reason: "„и в нея в буква „б“ се създава т. 4“: in the old part V, now VI."
+    - instruction: "§ 86, т. 5, б. „г“"
       was: []
       kind: "renumber"
       targets: ["pril-3/chast-5"]
@@ -2772,11 +2838,11 @@
         are to be sold. OUR READING: one territory, both places.
   reads:
     - was: "а) наименованието на приложението се изменя така:\n„Приложение № 3 към чл. 5, ал. 14 и чл. 8, ал. 2\nСтандартен европейски формуляр за предоставяне на информация за договори за овърдрафт и за договори по чл. 5, ал. 14“;"
-      read: "а) думите „Стандартен европейски формуляр за предоставяне на информация за договорите за овърдрафт“ се заменят със „Стандартен европейски формуляр за предоставяне на информация за договори за овърдрафт и за договори по чл. 5, ал. 14“;"
-      reason: "The new name of the annex, given by the words it changes."
+      read: "а) думите „към чл. 8, ал. 2“ се заменят с „към чл. 5, ал. 14 и чл. 8, ал. 2“, а думите „Стандартен европейски формуляр за предоставяне на информация за договорите за овърдрафт“ се заменят със „Стандартен европейски формуляр за предоставяне на информация за договори за овърдрафт и за договори по чл. 5, ал. 14“;"
+      reason: "The new heading and name of the annex, given by the words they change."
     - was: "б) в част IV, т. 2, колона първа думите „и за съдържащите се в нея сведения за Вас“ се заличават;\nв) създава се нова част V:"
-      read: "б) в част IV, т. 2, колона първа думите „и за съдържащите се в нея сведения за Вас“ се заличават;\nб1) в част V, буква „б“ се създава т. 4:\n„4. Когато е приложимо за съответния овърдрафт: Език, на който се предоставя преддоговорната информация и информацията, съдържаща се в договора. Информацията и условията по договора ще се предоставят на (конкретен език). С Ваше съгласие възнамеряваме да общуваме на (конкретен език/езици) за срока на договора за кредит.“;\nб2) досегашната част V става част VI;\nв) създава се нова част V:"
-      reason: "The old part V gets its new т. 4 and its number VI first, then the new part V takes its place."
+      read: "б) в част IV, т. 2, колона първа думите „и за съдържащите се в нея сведения за Вас“ се заличават;\nг) досегашната част V става част VI и в нея в буква „б“ се създава т. 4:\n„4. Когато е приложимо за съответния овърдрафт: Език, на който се предоставя преддоговорната информация и информацията, съдържаща се в договора. Информацията и условията по договора ще се предоставят на (конкретен език). С Ваше съгласие възнамеряваме да общуваме на (конкретен език/езици) за срока на договора за кредит.“;\nв) създава се нова част V:"
+      reason: "б. „г“ first: the old part V takes its number VI, then the new part V of б. „в“ takes its place."
     - was: "г) досегашната част V става част VI и в нея в буква „б“ се създава т. 4:\n„\n4. Когато е приложимо за съответния овърдрафт:\nЕзик, на който се предоставя преддоговорната информация и информацията, съдържаща се в договора.\nИнформацията и условията по договора ще се предоставят на (конкретен език).\nС Ваше съгласие възнамеряваме да общуваме на (конкретен език/езици) за срока на договора за кредит.\n“;\nд) в указанията за попълване на приложение № 3:\nаа)"
       read: "д) в указанията за попълване на приложение № 3 се правят следните изменения и допълнения:\nаа)"
       reason: "б. „г“ is read above, before the new part V."
@@ -3143,6 +3209,12 @@
       reason: >-
         Ал. 5 на чл. 64 е отменена по-рано и сега получава нов текст (ДВ бр. 80/2025, § 49).
       was: "5. Алинея 5 се изменя така:"
+  overrides:
+    - was: [chl-6a/al-5]
+      kind: insert-words
+      quoted: "обучение"
+      place: {chl-6a/al-5: 1}
+      reason: "ППЗНИ чл. 6а, ал. 5. The check against the aid schemes is made when the measures are state aid; the second place is in the title of the Methodology."
 104552:  # ПМС № 94/2003, ДВ бр. 41/2003 — ППЗЛОД
   reads:
     - was: "§ 16. Създават се чл. 18а, 186 и 18в:"
@@ -3360,6 +3432,12 @@
       reason: >-
         Същите добавки, написани с целите думи на § 7 („военно звание „младши сержант“ или
         „сержант“ … „ефрейтор““, ДВ бр. 25/2010); ДВ бр. 99/2012, § 1 ги намира на тези места.
+  overrides:
+    - was: [chl-32/t-4/b-a]
+      kind: insert-words
+      quoted: "министъра на отбраната"
+      place: {chl-32/t-4/b-a: 1}
+      reason: "ППЗОВСРБ чл. 32, т. 4, б. „а“. „по решение на министъра … или на оправомощени от него длъжностни лица“; the second place names the structures under the minister."
 71254:  # ПМС № 285/2012, ДВ бр. 99/2012, § 1 — ППЗОВСРБ
   reads:
     - was: "б) в § 7 думите „младши сержант“/„старшина ІІ степен“ или „сержант“/„старшина І степен“ се заменят със „старши сержант“/„главен старшина“ ІІ или ІІІ степен“;"
@@ -4016,6 +4094,11 @@
         ЗЕС чл. 280, ал. 2. The same § gives ал. 1, т. 2, which this paragraph cites,
         „стандартизационни документи“ for „спецификации“; the second place is the same term.
         OUR READING: both places.
+    - was: [chl-83/al-2/t-3]
+      kind: insert-words
+      quoted: "несъстоятелност"
+      place: {chl-83/al-2/t-3: 2}
+      reason: "ЗЕС чл. 83, ал. 2, т. 3. The condition („ако лицето не е регистрирано …“) ends the point; so in the text of the regulator (crc.bg)."
 5325:  # ДВ бр. 54/2008 (ЗФ чл. 56, ал. 1)
   overrides:
     - instruction: "§ 59, т. 1"
@@ -4281,3 +4364,113 @@
         началото на месеца, през който е подадено“, както е във второто изречение, и пише в ал.
         5 „от първо число на месеца, следващ“, както е в първото: сменени са и двете. Смисълът е
         един и същ.
+116789:  # Закон за изменение и допълнение на НПК, ДВ бр. 63/2017
+  overrides:
+    - was: [chl-276/al-1]
+      kind: insert-words
+      quoted: "с прочитане на"
+      place: {chl-276/al-1: 1}
+      reason: "НПК чл. 276, ал. 1. Only the indictment has a заключителна част (чл. 246, ал. 3); the second place is about the private complaint (тъжба)."
+141265:  # ПМС, ППЗДАНС, ДВ бр. 73/2019
+  overrides:
+    - was: [chl-32p/al-1]
+      kind: insert-words
+      quoted: "резервационни данни на пътниците"
+      place: {chl-32p/al-1: 2}
+      reason: "ППЗДАНС чл. 32п, ал. 1. The first place is in the name of the national unit, which чл. 11а ЗДАНС gives without the crew; the second says what it receives and processes."
+43355:  # Закон за изменение и допълнение на ЗЧРБ, ДВ бр. 9/2011
+  overrides:
+    - was: [chl-40/al-1/t-7]
+      kind: insert-words
+      quoted: "статут"
+      place: {chl-40/al-1/t-7: 2}
+      reason: "ЗЧРБ чл. 40, ал. 1, т. 7. After „статут на бежанец или хуманитарен статут“, before „по Закона за убежището“; the first place would part „статут“ from „на бежанец“."
+184766:  # Закон, изменящ ЗДФО, ДВ бр. 8/2023
+  overrides:
+    - was: [chl-16/al-2]
+      kind: insert-words
+      quoted: "Закона за възстановяване и преструктуриране на кредитни институции и инвестиционни посредници"
+      place: {chl-16/al-2: 1}
+      reason: "ЗДФО чл. 16, ал. 2. The chapters of Regulation (EU) 2021/23 stand beside глава петнадесета и шестнадесета, on whose strength the restrictions apply; the second place is about the safeguards of глава седемнадесета."
+3005:  # Закон за изменение и допълнение на ДОПК, ДВ бр. 105/2006
+  overrides:
+    - was: [chl-141/al-3]
+      kind: insert-words
+      quoted: "прилагане на СИДДО"
+      place: {chl-141/al-3: 1}
+      reason: "ДОПК чл. 141, ал. 3. „От момента на издаване на становището … или непроизнасянето в срока“; the second place is about grounds found in a revision."
+114147:  # Закон за изменение и допълнение на ЗМСМА, ДВ бр. 69/2003
+  overrides:
+    - was: [chl-21/al-1/t-6]
+      kind: insert-words
+      quoted: "приема"
+      place: {chl-21/al-1/t-6: 1}
+      reason: "ЗМСМА чл. 21, ал. 1, т. 6. The council adopts and changes the budget; the report on it is only adopted."
+4017:  # Закон, изменящ ЗМСМА, ДВ бр. 63/2007
+  overrides:
+    - was: [chl-42/al-6]
+      kind: insert-words
+      quoted: "или кмет"
+      place: {chl-42/al-6: 2}
+      reason: "ЗМСМА чл. 42, ал. 6. The same point adds „кмет на район“ to the first list by „след думата „община““; „кмет на района“ belongs to „кмет на общината … или кмет на кметството“."
+62363:  # Закон за изменение и допълнение на ЗППЦК, ДВ бр. 21/2012
+  overrides:
+    - was: [chl-92g/al-8]
+      kind: insert-words
+      quoted: "компетентния орган на изпращащата държава"
+      place: {chl-92g/al-8: 2}
+      reason: "ЗППЦК чл. 92г, ал. 8. „след като уведоми компетентния орган … и ЕОЦКП“; the measures of the first place are those of the home authority alone."
+72090:  # Закон за изменение и допълнение на ЗВД, ДВ бр. 7/2013
+  overrides:
+    - was: [chl-292/al-4]
+      kind: insert-words
+      quoted: "лиценза"
+      place: {chl-292/al-4: 2}
+      reason: "ЗВД чл. 292, ал. 4. „промените след издаването на лиценза, както и актуализиран доклад“; the other two places are not between members of the list."
+70826:  # Закон за изменение и допълнение на ЗА, ДВ бр. 97/2012
+  overrides:
+    - was: [chl-28/al-1]
+      kind: insert-words
+      quoted: "адвокатите"
+      place: {chl-28/al-1: 1}
+      reason: "ЗА чл. 28, ал. 1. The qualification of the lawyers from the EU too; the second place is the name of the Center."
+16610:  # Закон за изменение и допълнение на ЗЕС, ДВ бр. 17/2009
+  overrides:
+    - was: [chl-81/al-1, chl-81/al-2]
+      kind: insert-words
+      quoted: "ограничен ресурс"
+      place: {chl-81/al-1: 1}
+      reason: "ЗЕС чл. 81, ал. 1. A comma follows the words added, so the sentence goes on after them; the ministry's text of the law (mtc.government.bg) has them at the first place only."
+156334:  # Закон за индустриалните паркове, ДВ бр. 21/2021 (ЗООС)
+  reads:
+    - was: "в приложение № 2 към чл. 93, ал. 1, т. 1 и 2, т. 10 буква „а“ се изменя така:"
+      read: "в приложение № 2, т. 10 буква „а“ се изменя така:"
+      for_amended: true
+      reason: "т. 10 is a point of the annex, not of чл. 93, ал. 1: its буква „а“ is „индустриални зони“ (ДВ бр. 77/2005, § 99)."
+111482:  # Закон за изменение и допълнение на Закона за опазване на околната среда, ДВ бр. 12/2017
+  reads:
+    - was: "а) в текста преди буква „а“ думите „невключени в приложение № 1“ и скобите се заличават;"
+      read: "а) в текста преди буква „а“ думите „(невключени в приложение № 1)“ се заличават;"
+      for_amended: true
+      reason: "приложение № 2, т. 7: „и скобите“, the brackets around the struck words, go with them (ДВ бр. 77/2005, § 99)."
+30306:  # Закон за потребителския кредит, ДВ бр. 18/2010
+  reads:
+    - was: "като годишен процент от общия раз-\n(%\nТук се посочва представителен пример, в който се посочват всички допускания, използвани за изчисляването на лихвения процент)\nмер на предоставения кредит)"
+      read: "като годишен процент от общия размер на предоставения кредит)\n(%\nТук се посочва представителен пример, в който се посочват всички допускания, използвани за изчисляването на лихвения процент)"
+      reason: "приложение № 3, част III, т. 2: the second column of the form is printed inside the word „раз-мер“ of the first."
+201798:  # ЗИД на Закона за счетоводството, ДВ бр. 105/2023, § 8 (ЗТРРЮЛНЦ чл. 6, ал. 3)
+  overrides:
+    - instruction: "§ 8"
+      was: [chl-6/al-3]
+      quoted: "чл. 38, ал. 1, 3, 5 и ал. 9, т. 2, буква „а"
+      anchor: "чл. 38, ал. 1, 3, 5 и ал. 9, т. 2, буква „а“ чл. 52в"
+      reason: >-
+        ДВ бр. 72/2024, § 39, т. 1, adopted later but in force earlier (6.07.2024), puts „чл. 52в“
+        right after „буква „а““; „и глава седма, раздел VII“, in force from 1.01.2025, closes the
+        list with its „и“ and stands before „от Закона за счетоводството“. OUR READING of the order;
+        the texts cited are the same either way.
+101680:  # Закон за посевния и посадъчния материал, ДВ бр. 20/2003 (ЗППМ чл. 29, ал. 2, т. 2)
+  reads:
+    - was: "за засяване през есен-та"
+      read: "за засяване през есента"
+      reason: "A word broken at the end of a line in print, joined with its hyphen left in."

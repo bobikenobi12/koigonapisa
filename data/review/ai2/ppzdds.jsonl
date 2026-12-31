@@ -10,3 +10,13 @@
 {"id": "ppzdds-pzr-par-19-al-3--r5", "fingerprint": "6aed65fd1215dd82", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "ppzdds-pzr-par-3-al-1--r2", "fingerprint": "23ccd88371d8d468", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2007-02-01"}
 {"id": "ppzdds-pzr-par-3-al-1--r2", "fingerprint": "23ccd88371d8d468", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2007-02-01"}
+{"id": "ppzdds-chl-36-al-9--r4", "fingerprint": "36285b40f4563619", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-chl-36-al-9--r5", "fingerprint": "84e1ca64bfb1e163", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-chl-67b-al-4--r3", "fingerprint": "c8e892f9f96262a6", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-pzr-par-19-al-3--r4", "fingerprint": "af3f367ea8048dcc", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-pzr-par-19-al-3--r5", "fingerprint": "d9e22f7ceca819f7", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-pzr-par-19-al-3--r5", "fingerprint": "d9e22f7ceca819f7", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-pzr-par-19-al-3--r4", "fingerprint": "af3f367ea8048dcc", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-chl-67b-al-4--r3", "fingerprint": "c8e892f9f96262a6", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-chl-36-al-9--r5", "fingerprint": "84e1ca64bfb1e163", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzdds-chl-36-al-9--r4", "fingerprint": "36285b40f4563619", "read": 2, "verdict": "holds", "date": "2026-12-31"}

@@ -15,8 +15,12 @@ from murtvi.bulk import decrees as dc
 from murtvi.bulk.pre2003 import HandText
 from murtvi.config import repo_root
 from murtvi.export import textbasis as tb
+from murtvi.export.build import load_seed, seed_state
 from murtvi.legal.paths import format_path
 from murtvi.parse.amending import _Ctx, classify_text
+from murtvi.parse.seed import read_seed
+from murtvi.parse.structure import parse_structure
+from murtvi.timeline import Source
 
 DAY = "2026-12-28"
 _spec = importlib.util.spec_from_file_location("curation", repo_root() / "scripts" / "curation.py")
@@ -329,3 +333,49 @@ def test_a_decree_of_1991_is_signed_by_the_chairman_of_the_council() -> None:
     assert dc._SIGN_SPLIT_RE.split("се отменя. Председател на Министерския съвет: Д. Попов") == [
         "се отменя.", "Председател на Министерския съвет: Д. Попов"
     ]  # fmt: skip
+
+
+def _seed(name: str, word: str) -> tuple[Any, Any, Any]:
+    doc = read_seed((repo_root() / "data/seeds" / name).read_text("utf-8"), type_word=word)
+    src = Source(id="s", title="", short="", dv=doc.last, url="", sha256="", id_mat=0, seed=True)
+    parsed = parse_structure(doc.lines)[0]
+    return doc, parsed, seed_state(parsed, doc, src)
+
+
+def test_a_numbered_subtitle_in_capitals_is_no_point() -> None:
+    """„2. ФОРМА НА ЗАВЕЩАНИЕТО“ over чл. 23 of the ЗН was чл. 22, ал. 2, т. 2; five more."""
+    _, parsed, st = _seed("zn.txt", "ЗАКОН")
+    assert "chl-22/al-2/t-2" not in st.nodes
+    heads = {u.slug: u.heading for u in parsed.units if (u.heading or "")[:1].isdigit()}
+    assert list(heads) == ["chl-13", "chl-23", "chl-28", "chl-30", "chl-38", "chl-42", "chl-45"]
+    lines = ["ЗАКОН", "за проба", "Чл. 1. Комисията решава:", "1. жалби;", "2. ИСКАНИЯ.",
+             "Чл. 2. Край."]  # fmt: skip
+    units = [u.slug for u in parse_structure(lines)[0].units]
+    assert units == ["chl-1", "chl-1/t-1", "chl-1/t-2", "chl-2"]
+
+
+def test_the_line_after_a_repealed_point_is_not_its_text() -> None:
+    _, parsed, st = _seed("nk.txt", "КОДЕКС")
+    assert (st.nodes["chl-93/t-32"].status, st.nodes["chl-93/t-32"].text) == ("repealed", "")
+    assert {u.slug: u.heading for u in parsed.units}["chl-94"] == "Особена разпоредба"
+    assert st.nodes["chl-426"].text.endswith("моторно превозно средство.")
+    # „(Глава седма … с чл. 251 – 268 отм. – ДВ, бр. 10 от 1993 г.)“ is not about чл. 250
+    gone = st.nodes["chl-250/al-2"]
+    assert (gone.status, gone.change.dv.number, gone.change.dv.year) == ("repealed", 75, 2006)
+
+
+def test_the_sentence_after_a_repealed_letter_closes_the_point() -> None:
+    _, _, st = _seed("kt.txt", "КОДЕКС")
+    p = "dr/par-1/t-9/b-"
+    assert (st.nodes[p + "g"].status, st.nodes[p + "g"].text) == ("repealed", "")
+    assert "30 дни. Когато в периодите по букви „а“ – „в“" in st.nodes[p + "v"].text
+
+
+def test_a_seed_is_read_with_its_readings() -> None:
+    """ЗГВ чл. 122а, ал. 2, т. 4: the consolidator's „и“, which ДВ бр. 34/2001 does not leave."""
+    seeds = yaml.safe_load((repo_root() / "data/bulk/seeds.yaml").read_text("utf-8"))
+    spec = next(v for k, v in seeds.items() if k.startswith("1972-94:"))
+    _, doc = load_seed({**spec, "slug": "zgv"}, "law")
+    assert any(x.endswith("помощи, дарения, обучение, квалификация;") for x in doc.lines)
+    with pytest.raises(ValueError, match="stands 0 times"):
+        load_seed({**spec, "slug": "zgv", "reads": [{"was": "няма го", "read": ""}]}, "law")

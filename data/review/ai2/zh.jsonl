@@ -9,3 +9,5 @@
 {"id": "zh-pzr-par-7-al-1--r3", "fingerprint": "0bee49652d403cee", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zh-pzr-par-13--r1", "fingerprint": "1903ad87c7dfa44f", "read": 2, "verdict": "spent", "date": "2026-12-30", "until": "2012-07-01"}
 {"id": "zh-pzr-par-13--r1", "fingerprint": "1903ad87c7dfa44f", "read": 3, "verdict": "spent", "date": "2026-12-30", "until": "2012-03-30"}
+{"id": "zh-pzr-par-13--r1", "fingerprint": "5d95840ffc5fa995", "read": 1, "verdict": "spent", "date": "2026-12-31", "until": "2012-03-30"}
+{"id": "zh-pzr-par-13--r1", "fingerprint": "5d95840ffc5fa995", "read": 2, "verdict": "spent", "date": "2026-12-31", "until": "2012-03-30"}

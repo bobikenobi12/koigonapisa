@@ -9,13 +9,14 @@ start: {day: '2026-11-03', why: "Показваме закона от 3.11.2026 
 latest: {matches: true, with: "консолидираният текст на Министерството на правосъдието (до ДВ бр. 99/2026), от който тръгваме"}
 notes:
 - "ДВ след 1989 г. е сравнен дума по дума с помощта на програма: „dv“ е само разпоредба, която е изцяло в някой брой, или цяла в по-ранен брой и следващите броеве са ѝ сменили думи. Посочен е последният брой. Броят може само да расте: разпоредби, при които сравнението не е сигурно, са оставени като „copy“."
+- "В броевете от 1990 до 2002 г., които са сканирани, буква, която програмата е прочела грешно и от която не излиза дума („ка“ вместо „на“), не е броена за разлика; всяка друга разлика, цифра или препратка е оставена като „copy“."
 - "Останалите разпоредби са от ДВ бр. 26 и 27/1986 и 6/1988; тези броеве не са на държавен сайт, а дневникът от 20.3.1986 г. отпраща за текста към приложение № 1, което не е публикувано."
 differences:
 units:
-  chl-1/al-1: copy 532b644f59
-  chl-1/al-2: copy 429ccd8197
-  chl-1/al-3: copy d3155c3168
-  chl-2: copy a01cf6ab13
+  chl-1/al-1: dv 100/1992 532b644f59
+  chl-1/al-2: dv 2/1996 429ccd8197
+  chl-1/al-3: dv 25/2001 d3155c3168
+  chl-2: dv 25/2001 a01cf6ab13
   chl-2a/al-1: dv 107/2020 0e002154fd
   chl-2a/al-2: dv 107/2020 a6fdceb932
   chl-2a/al-2/t-1: dv 107/2020 38e968b3a7
@@ -25,53 +26,53 @@ units:
   chl-2a/al-2/t-5: dv 107/2020 54076d713b
   chl-2a/al-2/t-6: dv 107/2020 82d5ca665d
   chl-3/al-1: copy f308d1482b
-  chl-3/al-2: copy 707e85fc68
+  chl-3/al-2: dv 120/2002 707e85fc68
   chl-3/al-3: dv 54/2015 e0a0c62413
   chl-3/al-3/t-1: dv 54/2015 d75d37b7df
   chl-3/al-3/t-2: dv 54/2015 2cf63023cd
   chl-3/al-4: dv 54/2015 a3906d4cb3
-  chl-3a/al-1: copy f23130ee6c
-  chl-3a/al-2: copy 08be8e9ee0
-  chl-3a/al-3: copy 7705d07f6c
-  chl-3a/al-4: copy c1364eb7f7
-  chl-3a/al-5: copy 2a8444bd56
+  chl-3a/al-1: dv 25/2001 f23130ee6c
+  chl-3a/al-2: dv 25/2001 08be8e9ee0
+  chl-3a/al-3: dv 25/2001 7705d07f6c
+  chl-3a/al-4: dv 120/2002 c1364eb7f7
+  chl-3a/al-5: dv 120/2002 2a8444bd56
   chl-3b/al-1: dv 15/2010 f976716bd0
   chl-3b/al-2: dv 15/2010 5392226cd5
   chl-3b/al-3: dv 15/2010 6460e25ba5
   chl-3b/al-4: dv 15/2010 69d8f49412
-  chl-3v/al-1: copy 480b72ce5a
-  chl-3v/al-2: copy de4f59d80d
-  chl-3v/al-2/t-1: copy 544ec2fabc
-  chl-3v/al-2/t-2: copy c1f9182da0
-  chl-3v/al-2/t-3: copy 0643dabc93
+  chl-3v/al-1: dv 107/2020 480b72ce5a
+  chl-3v/al-2: dv 25/2001 de4f59d80d
+  chl-3v/al-2/t-1: dv 25/2001 544ec2fabc
+  chl-3v/al-2/t-2: dv 25/2001 c1f9182da0
+  chl-3v/al-2/t-3: dv 25/2001 0643dabc93
   chl-3v/al-3: dv 15/2010 385f1041d0
   chl-3v/al-4: dv 15/2010 8563f638a6
-  chl-3g/al-1: copy 03584789a7
-  chl-3g/al-2: copy 1596c023f2
-  chl-3d/al-1: copy d279409773
-  chl-3d/al-2: copy f3363141e4
-  chl-3d/al-3: copy 42132f13f8
-  chl-3d/al-4: copy 3573a68b17
-  chl-3d/al-5: copy 164a410f05
-  chl-3d/al-5/t-1: copy 2bd41f4c88
-  chl-3d/al-5/t-2: copy 315e2a1914
+  chl-3g/al-1: dv 25/2001 03584789a7
+  chl-3g/al-2: dv 25/2001 1596c023f2
+  chl-3d/al-1: dv 25/2001 d279409773
+  chl-3d/al-2: dv 120/2002 f3363141e4
+  chl-3d/al-3: dv 120/2002 42132f13f8
+  chl-3d/al-4: dv 25/2001 3573a68b17
+  chl-3d/al-5: dv 25/2001 164a410f05
+  chl-3d/al-5/t-1: dv 25/2001 2bd41f4c88
+  chl-3d/al-5/t-2: dv 25/2001 315e2a1914
   chl-3d/al-5/t-3: dv 15/2010 38c307ed75
   chl-3d/al-6: dv 15/2010 c14c69386f
-  chl-3e/al-1: copy 14b129e2a9
-  chl-3e/al-2: copy 088b17d015
-  chl-4/al-1: copy c968d40b1d
+  chl-3e/al-1: dv 25/2001 14b129e2a9
+  chl-3e/al-2: dv 25/2001 088b17d015
+  chl-4/al-1: dv 100/1992 c968d40b1d
   chl-4/al-2: copy 76719975c1
-  chl-5/al-1: copy 80a44dbd95
+  chl-5/al-1: dv 100/1992 80a44dbd95
   chl-5/al-2: copy 4ad1ca74b7
-  chl-6/al-1: copy 5496bf613d
-  chl-6/al-2: copy d07fd31e0f
-  chl-6/al-3: copy 44e277582c
-  chl-6a/al-1: copy 831fe5fc6b
-  chl-6a/al-2: copy 55ce865381
-  chl-6a/al-3: copy ce77e98018
-  chl-6a/al-4: copy 616e15fa0b
+  chl-6/al-1: dv 25/2001 5496bf613d
+  chl-6/al-2: dv 25/2001 d07fd31e0f
+  chl-6/al-3: dv 25/2001 44e277582c
+  chl-6a/al-1: dv 25/2001 831fe5fc6b
+  chl-6a/al-2: dv 25/2001 55ce865381
+  chl-6a/al-3: dv 25/2001 ce77e98018
+  chl-6a/al-4: dv 25/2001 616e15fa0b
   chl-7/al-1: copy d34c2dd3e0
-  chl-7/al-2: copy 1fad7f5094
+  chl-7/al-2: dv 25/2001 1fad7f5094
   chl-7a/al-1: dv 7/2012 63c2a9a64b
   chl-7a/al-2: dv 48/2006 f9c7189eef
   chl-7a/al-3: dv 7/2012 096c798662
@@ -110,8 +111,8 @@ units:
   chl-10/al-3: dv 108/2008 2c4ee1cef0
   chl-10/al-4: dv 107/2020 c7416c89f4
   chl-11: copy 0045cfc461
-  chl-33/al-1: copy 66fff4e0e2
-  chl-33/al-2: copy e5da9d894c
+  chl-33/al-1: dv 100/1992 66fff4e0e2
+  chl-33/al-2: dv 100/1992 e5da9d894c
   chl-34: dv 7/2012 c25a512949
   chl-34/t-1: dv 8/2016 2892688524
   chl-34/t-2: dv 7/2012 8101fe54a4
@@ -145,9 +146,9 @@ units:
   chl-36a/al-2/t-1: dv 40/2007 7caaf9781f
   chl-36a/al-2/t-2: dv 40/2007 1a8d8ed4fc
   chl-36a/al-3: dv 40/2007 d93f94f5a4
-  chl-37: copy 2689a26f8d
-  chl-42: copy be4efc3c9e
-  chl-45/al-1: copy 259c1382b4
+  chl-37: dv 100/1992 2689a26f8d
+  chl-42: dv 100/1992 be4efc3c9e
+  chl-45/al-1: dv 100/1992 259c1382b4
   chl-45/al-2: dv 105/2016 566ae16203
   chl-46/al-1: copy c0475309a3
   chl-46/al-2: dv 48/2006 b8b0272d2f
@@ -165,61 +166,61 @@ units:
   chl-49/al-4/t-8: dv 59/2018 f98fb9d351
   chl-49/al-5: dv 59/2018 242afbeeb2
   chl-49/al-6: dv 59/2018 a09ed6fbbb
-  chl-49/al-7: copy bd665717d2
-  chl-50/al-1: copy dfa320b3e4
+  chl-49/al-7: dv 100/1992 bd665717d2
+  chl-50/al-1: dv 100/1992 dfa320b3e4
   chl-50/al-2: copy fb7844a0bc
-  chl-51/al-1: copy 7744c8b0ab
-  chl-51/al-2: copy 31ce461496
-  chl-51a/al-1: copy 1c1d001dfc
-  chl-51a/al-2: copy 91a50d5124
-  chl-51a/al-3: copy ada9d6bf92
-  chl-51b/al-1: copy 4ced6ca957
+  chl-51/al-1: dv 25/2001 7744c8b0ab
+  chl-51/al-2: dv 25/2001 31ce461496
+  chl-51a/al-1: dv 25/2001 1c1d001dfc
+  chl-51a/al-2: dv 25/2001 91a50d5124
+  chl-51a/al-3: dv 25/2001 ada9d6bf92
+  chl-51b/al-1: dv 108/2008 4ced6ca957
   chl-51b/al-2: copy 133b3a871b
-  chl-51b/al-3: copy 8f16d08de6
+  chl-51b/al-3: dv 25/2001 8f16d08de6
   chl-51b/al-4: dv 107/2020 09d8762b6b
   chl-51b/al-5: dv 107/2020 3c9202aed1
   chl-51b/al-6: dv 107/2020 3818ff27db
   chl-51b/al-7: dv 107/2020 5d5d3bd2dc
-  chl-51v/al-1: copy 5dc224d8db
-  chl-51v/al-2: copy a83a1d3c4c
-  chl-52/al-1: copy a24c6e707c
-  chl-52/al-1/t-1: copy 6c6e65ac20
-  chl-52/al-1/t-2: copy 5718c07fa9
-  chl-52/al-1/t-2/b-a: copy 592e410ea8
-  chl-52/al-1/t-2/b-b: copy b8e1c93f2b
-  chl-52/al-2: copy 91afd0378a
+  chl-51v/al-1: dv 25/2001 5dc224d8db
+  chl-51v/al-2: dv 25/2001 a83a1d3c4c
+  chl-52/al-1: dv 100/1992 a24c6e707c
+  chl-52/al-1/t-1: dv 100/1992 6c6e65ac20
+  chl-52/al-1/t-2: dv 100/1992 5718c07fa9
+  chl-52/al-1/t-2/b-a: dv 100/1992 592e410ea8
+  chl-52/al-1/t-2/b-b: dv 25/2001 b8e1c93f2b
+  chl-52/al-2: dv 100/1992 91afd0378a
   chl-52/al-3: copy 27c68e67ad
-  chl-52/al-4: copy cd8f5ae5c5
-  chl-53/al-1: copy f1ac071c9e
-  chl-53/al-2: copy 33fc2a756b
+  chl-52/al-4: dv 25/2001 cd8f5ae5c5
+  chl-53/al-1: dv 100/1992 f1ac071c9e
+  chl-53/al-2: dv 100/1992 33fc2a756b
   chl-53/al-3: dv 107/2020 84343f7557
   chl-53/al-4: copy a1b7e2997a
   chl-53/al-5: dv 108/2008 53442a77de
-  chl-53/al-6: copy b28ebc7a64
-  chl-54/al-1: copy 0d1318616f
-  chl-54/al-2: copy be44895bb9
-  chl-54/al-3: copy 6d0642d47b
-  chl-55/al-1: copy 6dbeb8cd35
-  chl-55/al-2: copy 1362d10750
-  chl-56/al-1: copy 22bc9ca42b
-  chl-56/al-2: copy 707f0bad3e
-  chl-57/al-1: copy 61d79fd0d2
-  chl-57/al-2: copy 39c945a428
+  chl-53/al-6: dv 100/1992 b28ebc7a64
+  chl-54/al-1: dv 100/1992 0d1318616f
+  chl-54/al-2: dv 25/2001 be44895bb9
+  chl-54/al-3: dv 25/2001 6d0642d47b
+  chl-55/al-1: dv 100/1992 6dbeb8cd35
+  chl-55/al-2: dv 108/2008 1362d10750
+  chl-56/al-1: dv 100/1992 22bc9ca42b
+  chl-56/al-2: dv 100/1992 707f0bad3e
+  chl-57/al-1: dv 100/1992 61d79fd0d2
+  chl-57/al-2: dv 107/2020 39c945a428
   chl-57/al-3: dv 107/2020 568558c438
   chl-58: dv 48/2006 bd9661086b
-  chl-59: copy 3bb619fa5f
-  chl-60: copy ae65e0695a
+  chl-59: dv 25/2001 3bb619fa5f
+  chl-60: dv 25/2001 ae65e0695a
   chl-61/al-1: copy af6dc2286c
-  chl-61/al-2: copy 79857e143c
-  chl-61/al-3: copy 8c0bb49d88
-  chl-62/al-1: copy f8f2add443
+  chl-61/al-2: dv 100/1992 79857e143c
+  chl-61/al-3: dv 100/1992 8c0bb49d88
+  chl-62/al-1: dv 100/1992 f8f2add443
   chl-62/al-3: dv 85/2023 8c8722d0e9
   chl-62/al-4: dv 85/2023 00d380171d
   chl-62/al-5: copy 372a37ba10
-  chl-62/al-6: copy 4bcf35ec3c
+  chl-62/al-6: dv 2/1996 4bcf35ec3c
   chl-62/al-7: copy 5d5099a3db
   chl-63/al-1: copy 67a014ffaa
-  chl-63/al-2: copy 888252250e
+  chl-63/al-2: dv 120/2002 888252250e
   chl-63/al-3: copy 9a0a112597
   chl-63/al-4: copy 7c6e26b93a
   chl-66/al-1: dv 52/2004 323fcd6cc4
@@ -231,55 +232,55 @@ units:
   chl-66/al-1/t-6: dv 52/2004 00bdb883ed
   chl-66/al-1/t-7: dv 52/2004 b7c5b58244
   chl-66/al-1/t-8: dv 52/2004 7d558ebd36
-  chl-66/al-2: copy 0ea863aded
-  chl-66/al-3: copy 36ffbf70b6
+  chl-66/al-2: dv 100/1992 0ea863aded
+  chl-66/al-3: dv 100/1992 36ffbf70b6
   chl-66/al-4: dv 58/2010 5c1fef40a4
   chl-66/al-5: dv 62/2022 04034a901d
   chl-67/al-1: copy e0e515b6ec
-  chl-67/al-1/t-1: copy 46b983d9d0
+  chl-67/al-1/t-1: dv 25/2001 46b983d9d0
   chl-67/al-1/t-2: copy 90fe804d05
   chl-67/al-2: copy be81ddaa07
-  chl-67/al-3: copy 5b79c58ea3
+  chl-67/al-3: dv 25/2001 5b79c58ea3
   chl-68/al-1: copy 73b49851c1
-  chl-68/al-1/t-1: copy e6f6562885
+  chl-68/al-1/t-1: dv 100/1992 e6f6562885
   chl-68/al-1/t-2: copy dc687784a1
   chl-68/al-1/t-3: copy 3eee5c5c3d
-  chl-68/al-1/t-4: copy 5d32251c4b
-  chl-68/al-1/t-5: copy 6739cafe46
+  chl-68/al-1/t-4: dv 100/1992 5d32251c4b
+  chl-68/al-1/t-5: dv 25/2001 6739cafe46
   chl-68/al-2: dv 48/2006 81f0244881
-  chl-68/al-3: copy 1655bb3fa3
-  chl-68/al-4: copy 328ae73321
-  chl-68/al-5: copy 290fafc99b
+  chl-68/al-3: dv 48/2006 1655bb3fa3
+  chl-68/al-4: dv 48/2006 328ae73321
+  chl-68/al-5: dv 48/2006 290fafc99b
   chl-68/al-6: dv 7/2012 7dd79ec628
   chl-68/al-7: dv 7/2012 1fa6dfe873
   chl-68/al-8: dv 7/2012 90e38bb38f
-  chl-69/al-1: copy 98da51962c
+  chl-69/al-1: dv 100/1992 98da51962c
   chl-69/al-2: copy e2ab86f034
   chl-70/al-1: copy 53c0eab999
-  chl-70/al-2: copy 2cb1f7f25e
+  chl-70/al-2: dv 25/2001 2cb1f7f25e
   chl-70/al-3: copy 022443dc5a
   chl-70/al-4: copy 74b0f056b7
-  chl-70/al-5: copy e429050c6a
+  chl-70/al-5: dv 25/2001 e429050c6a
   chl-71/al-1: copy 04dc0f473d
   chl-71/al-2: copy 03fd244b58
-  chl-74/al-1: copy 9c305663e9
-  chl-74/al-2: copy 72da238ab4
+  chl-74/al-1: dv 100/1992 9c305663e9
+  chl-74/al-2: dv 100/1992 72da238ab4
   chl-74/al-3: copy afe5f5f8a3
   chl-74/al-4: copy 375ae35bd3
   chl-74/al-5: copy 9ad8691ae8
   chl-74/al-6: copy c1919b14e1
-  chl-74/al-7: copy b4018cbbbc
+  chl-74/al-7: dv 100/1992 b4018cbbbc
   chl-75/al-1: copy 47cc26ccfa
   chl-75/al-2: copy 632a4d1b98
   chl-76: copy 6d5472f0f1
-  chl-83/al-1: copy 5108b727ad
-  chl-83/al-2: copy 549d59dd31
-  chl-84/al-1: copy fa1148a8ea
-  chl-84/al-2: copy b6b5a9c8de
-  chl-84/al-3: copy a9ea5b78ef
-  chl-84/al-4: copy 6fa75716dc
+  chl-83/al-1: dv 100/1992 5108b727ad
+  chl-83/al-2: dv 100/1992 549d59dd31
+  chl-84/al-1: dv 100/1992 fa1148a8ea
+  chl-84/al-2: dv 100/1992 b6b5a9c8de
+  chl-84/al-3: dv 100/1992 a9ea5b78ef
+  chl-84/al-4: dv 100/1992 6fa75716dc
   chl-85/al-1: copy 3ec4b21485
-  chl-85/al-2: copy 1b6d2d3491
+  chl-85/al-2: dv 100/1992 1b6d2d3491
   chl-85/al-3: copy 215e671d87
   chl-85/al-4: copy 6b8e7d8eff
   chl-85/al-5: copy 86be6b4626
@@ -291,34 +292,34 @@ units:
   chl-86/al-5: copy b541467817
   chl-86/al-6: copy 2418695e3e
   chl-86/al-7: copy aa99703b94
-  chl-87/al-1: copy 221fe3a7ea
+  chl-87/al-1: dv 100/1992 221fe3a7ea
   chl-87/al-2: copy 51a93e69d9
   chl-88/al-1: copy 538bf355a9
   chl-88/al-2: copy 9dd8a4c952
-  chl-89: copy a5cb24b38c
-  chl-90/al-1: copy 85487aeb4f
-  chl-90/al-2: copy ff58f318e3
+  chl-89: dv 100/1992 a5cb24b38c
+  chl-90/al-1: dv 100/1992 85487aeb4f
+  chl-90/al-2: dv 25/2001 ff58f318e3
   chl-90/al-3: copy f76ce1f9ba
-  chl-91/al-1: copy 9c6ae02ed4
+  chl-91/al-1: dv 100/1992 9c6ae02ed4
   chl-91/al-2: copy 62ae36d0bb
   chl-91/al-2/t-1: copy ade69848e2
   chl-91/al-2/t-2: copy 25622b59d0
   chl-91/al-2/t-3: copy daf5fff7c9
   chl-91/al-3: copy 5c6bf637a0
   chl-92/al-1: copy b5b2c803d9
-  chl-92/al-2: copy 82773fec4d
+  chl-92/al-2: dv 100/1992 82773fec4d
   chl-93/al-1: copy e4253028b9
   chl-93/al-2: copy 40324b52c0
-  chl-93/al-3: copy 0c1fbb969c
-  chl-94: copy de380b71c8
-  chl-95/al-1: copy d72fb93108
-  chl-95/al-2: copy c8d93ff596
-  chl-96/al-1: copy 8660747d2b
+  chl-93/al-3: dv 100/1992 0c1fbb969c
+  chl-94: dv 100/1992 de380b71c8
+  chl-95/al-1: dv 100/1992 d72fb93108
+  chl-95/al-2: dv 100/1992 c8d93ff596
+  chl-96/al-1: dv 100/1992 8660747d2b
   chl-96/al-2: copy 7b8880b109
   chl-96/al-3: copy 88884a54cf
-  chl-96/al-4: copy 5dd2bcc919
+  chl-96/al-4: dv 100/1992 5dd2bcc919
   chl-97: dv 101/2010 fab17e72d1
-  chl-107: copy 01503e825a
+  chl-107: dv 100/1992 01503e825a
   chl-107a/al-1: dv 95/2003 b5b2844a59
   chl-107a/al-1/t-1: dv 94/2008 79eff31b26
   chl-107a/al-1/t-2: dv 94/2008 d8e6254965
@@ -540,8 +541,8 @@ units:
   chl-107ts/al-2/t-3: dv 7/2012 c70f04c4f6
   chl-107ts/al-2/t-4: dv 7/2012 af3c0f9270
   chl-107ch: dv 7/2012 2065e6f7b2
-  chl-110: copy 46b5e931cb
-  chl-111: copy 354f2a8553
+  chl-110: dv 100/1992 46b5e931cb
+  chl-111: dv 62/2022 354f2a8553
   chl-112: dv 48/2006 6b4c440705
   chl-112/t-1: dv 48/2006 c093b84f43
   chl-112/t-2: dv 48/2006 406acf3809
@@ -555,7 +556,7 @@ units:
   chl-113/al-6: dv 48/2006 a912894fb3
   chl-113/al-7: dv 48/2006 2c8e1fa865
   chl-113/al-8: dv 48/2006 2795d8b2a2
-  chl-114/al-1: copy 943728fb01
+  chl-114/al-1: dv 107/2020 943728fb01
   chl-114/al-2: dv 107/2020 06baef5e6e
   chl-114a/al-1: dv 107/2020 2e8217276b
   chl-114a/al-2: dv 67/2024 b0e15192bd
@@ -566,17 +567,17 @@ units:
   chl-114a/al-7: dv 54/2015 7cdfd30b88
   chl-114a/al-8: dv 54/2015 929265eb03
   chl-115: copy 1bb090d6bd
-  chl-117: copy a061d62062
+  chl-117: dv 100/1992 a061d62062
   chl-118/al-1: copy e85f91bb9b
   chl-118/al-2: copy 7f5e260a47
-  chl-118/al-3: copy 50b53a6278
+  chl-118/al-3: dv 25/2001 50b53a6278
   chl-119/al-1: copy 4ee87b2e0e
   chl-119/al-2: dv 62/2022 99f52bc43e
   chl-119/al-3: dv 62/2022 d6b049f699
   chl-119/al-4: dv 62/2022 b53d6d8c50
   chl-120/al-1: copy ffcb84db39
-  chl-120/al-2: copy cc8cf47ad9
-  chl-120/al-3: copy a02cfbd5f5
+  chl-120/al-2: dv 100/1992 cc8cf47ad9
+  chl-120/al-3: dv 100/1992 a02cfbd5f5
   chl-120a/al-1: dv 43/2008 4a47b6c8cf
   chl-120a/al-2: dv 15/2010 82f21f04de
   chl-120a/al-3: dv 43/2008 d5bd89b018
@@ -626,31 +627,31 @@ units:
   chl-123a/al-2: dv 48/2006 aaa1965e25
   chl-123a/al-3: dv 48/2006 e517675b02
   chl-123a/al-4: dv 96/2017 f7297806d7
-  chl-124: copy 608d93276f
-  chl-125: copy 5614146146
-  chl-126: copy 99deedded8
-  chl-126/t-1: copy 8ecedf5492
-  chl-126/t-2: copy d9ddadd8cd
-  chl-126/t-3: copy e7c0adcc6a
-  chl-126/t-4: copy 36607c30cc
-  chl-126/t-5: copy 60b5f555d1
-  chl-126/t-6: copy 2ee8b1eedf
-  chl-126/t-7: copy 89cda68842
-  chl-126/t-8: copy baee188133
-  chl-126/t-9: copy c0f466f48a
-  chl-126/t-10: copy 620c092acb
-  chl-126/t-11: copy dc625d9635
+  chl-124: dv 100/1992 608d93276f
+  chl-125: dv 100/1992 5614146146
+  chl-126: dv 100/1992 99deedded8
+  chl-126/t-1: dv 100/1992 8ecedf5492
+  chl-126/t-2: dv 100/1992 d9ddadd8cd
+  chl-126/t-3: dv 100/1992 e7c0adcc6a
+  chl-126/t-4: dv 100/1992 36607c30cc
+  chl-126/t-5: dv 100/1992 60b5f555d1
+  chl-126/t-6: dv 100/1992 2ee8b1eedf
+  chl-126/t-7: dv 100/1992 89cda68842
+  chl-126/t-8: dv 100/1992 baee188133
+  chl-126/t-9: dv 25/2001 c0f466f48a
+  chl-126/t-10: dv 100/1992 620c092acb
+  chl-126/t-11: dv 100/1992 dc625d9635
   chl-126/t-12: dv 95/2003 d322589611
-  chl-126/t-13: copy 80d028a317
-  chl-127/al-1: copy 0e50c8b748
-  chl-127/al-1/t-1: copy f4bfdd5fb1
-  chl-127/al-1/t-2: copy a60dbe5b1a
+  chl-126/t-13: dv 100/1992 80d028a317
+  chl-127/al-1: dv 100/1992 0e50c8b748
+  chl-127/al-1/t-1: dv 100/1992 f4bfdd5fb1
+  chl-127/al-1/t-2: dv 100/1992 a60dbe5b1a
   chl-127/al-1/t-3: copy 2f02245c72
   chl-127/al-1/t-4: dv 108/2008 bf9e55bbdd
   chl-127/al-1/t-5: copy d87b43a03a
   chl-127/al-1/t-6: dv 62/2022 d70e3f1fcf
   chl-127/al-1/t-7: dv 62/2022 739344ca1c
-  chl-127/al-2: copy 8788931255
+  chl-127/al-2: dv 25/2001 8788931255
   chl-127/al-4: dv 105/2016 cd797bb848
   chl-127/al-4/t-1: dv 48/2006 5b8aac7d41
   chl-127/al-4/t-2: dv 48/2006 001cb40185
@@ -724,21 +725,21 @@ units:
   chl-130g/al-2/t-4: dv 7/2012 89ac91210e
   chl-130g/al-3: dv 48/2006 be0b16c4ef
   chl-130g/al-4: dv 48/2006 8c32206a85
-  chl-136/al-1: copy dcb0f8f122
-  chl-136/al-3: copy ded11d8f80
+  chl-136/al-1: dv 25/2001 dcb0f8f122
+  chl-136/al-3: dv 25/2001 ded11d8f80
   chl-136/al-4: copy e96d6f2eb7
   chl-136a/al-1: copy fdbb49d30a
-  chl-136a/al-2: copy 9331d4143d
-  chl-136a/al-3: copy ff1668b651
-  chl-136a/al-4: copy 7a54bce3cd
-  chl-136a/al-5: copy 916f50cef0
-  chl-136a/al-6: copy d0aaa4f9a4
+  chl-136a/al-2: dv 52/2004 9331d4143d
+  chl-136a/al-3: dv 25/2001 ff1668b651
+  chl-136a/al-4: dv 25/2001 7a54bce3cd
+  chl-136a/al-5: dv 25/2001 916f50cef0
+  chl-136a/al-6: dv 25/2001 d0aaa4f9a4
   chl-137/al-1: copy d0416db780
   chl-137/al-1/t-1: dv 83/2005 c8e4b12763
   chl-137/al-1/t-2: copy 7f16e05475
   chl-137/al-2: dv 83/2005 943e546e60
-  chl-137/al-3: copy 7ca1303b19
-  chl-137/al-4: copy 87b19532d6
+  chl-137/al-3: dv 83/2005 7ca1303b19
+  chl-137/al-4: dv 83/2005 87b19532d6
   chl-138/al-1: copy d2d22b38bd
   chl-138/al-2: dv 48/2006 ced0745cda
   chl-138/al-3: dv 48/2006 b458b116b3
@@ -752,7 +753,7 @@ units:
   chl-138a/al-4/t-3: dv 28/2020 f914bd1377
   chl-138a/al-4/t-4: dv 28/2020 23caa6472f
   chl-139/al-1: copy 816ee2044d
-  chl-139/al-2: copy 5fff49d104
+  chl-139/al-2: dv 100/1992 5fff49d104
   chl-139/al-3: dv 54/2015 3209a75941
   chl-139/al-4: copy 9f9b8e5ea2
   chl-139/al-5: dv 107/2020 4563da258d
@@ -763,7 +764,7 @@ units:
   chl-139a/al-5: dv 107/2020 5b827d03b2
   chl-139a/al-6: dv 107/2020 ac965ef111
   chl-139a/al-7: dv 108/2008 1fd17f86b5
-  chl-140/al-1: copy 5441856168
+  chl-140/al-1: dv 25/2001 5441856168
   chl-140/al-2: copy 1aff4e0f9e
   chl-140/al-3: copy 03f6e7c40d
   chl-140/al-4: copy 90e092403f
@@ -797,7 +798,7 @@ units:
   chl-144/t-3: dv 42/2018 a59741407a
   chl-144/t-4: copy c277e7fdd9
   chl-144/t-5: copy 75bb63a20b
-  chl-144/t-6: copy d9bd7ebf75
+  chl-144/t-6: dv 100/1992 d9bd7ebf75
   chl-144/t-7: copy ef633810c1
   chl-146/al-1: copy 0c87f7985e
   chl-146/al-2: dv 107/2020 2490d3bc20
@@ -813,7 +814,7 @@ units:
   chl-147/al-1/t-4: copy 15e8f81804
   chl-147/al-1/t-5: copy 3a4669ecc2
   chl-147/al-2: dv 42/2018 4316f2958d
-  chl-148: copy 8eaea051a8
+  chl-148: dv 100/1992 8eaea051a8
   chl-149/al-1: copy 1c961833c2
   chl-149/al-2: dv 27/2014 8f9d9cfc46
   chl-150: dv 52/2004 9582eb5678
@@ -833,46 +834,46 @@ units:
   chl-155/al-1: dv 52/2004 bbfe2d5c45
   chl-155/al-2: dv 107/2020 3c1dfd7af8
   chl-155/al-3: dv 107/2020 826841292e
-  chl-155/al-4: copy f589538486
-  chl-155/al-5: copy 4709a58e10
+  chl-155/al-4: dv 52/2004 f589538486
+  chl-155/al-5: dv 52/2004 4709a58e10
   chl-156/al-1: copy e7c1119417
   chl-156/al-1/t-1: dv 83/2005 0bce5d8856
   chl-156/al-1/t-2: copy af85aa74dc
   chl-156/al-2: dv 83/2005 8ee7940c18
-  chl-156a: copy 4146385e5c
+  chl-156a: dv 100/1992 4146385e5c
   chl-157/al-1: copy e24ac01d9e
   chl-157/al-1/t-1: copy df4c1b446b
   chl-157/al-1/t-2: copy f7dd72f65e
-  chl-157/al-1/t-3: copy 62b1c5444c
+  chl-157/al-1/t-3: dv 25/2001 62b1c5444c
   chl-157/al-1/t-4: copy 199aade44f
   chl-157/al-1/t-5: copy 97e08c3ae4
   chl-157/al-1/t-5a: dv 57/2006 4c050a7174
-  chl-157/al-1/t-6: copy 3d26efd5cc
+  chl-157/al-1/t-6: dv 100/1992 3d26efd5cc
   chl-157/al-1/t-7: dv 102/2006 ba94e190ff
   chl-157/al-2: dv 103/2009 a61f8de7f4
-  chl-157/al-3: copy 2ba9d47962
-  chl-157/al-3/t-1: copy e965760822
-  chl-157/al-3/t-2: copy 7356c5eb9f
-  chl-157/al-3/t-3: copy a3daf990f8
+  chl-157/al-3: dv 52/2004 2ba9d47962
+  chl-157/al-3/t-1: dv 52/2004 e965760822
+  chl-157/al-3/t-2: dv 57/2006 7356c5eb9f
+  chl-157/al-3/t-3: dv 52/2004 a3daf990f8
   chl-158/al-1: dv 109/2020 a8e2d63eb9
   chl-158/al-2: dv 109/2020 16892a47be
   chl-158/al-3: dv 109/2020 508c49963e
   chl-158/al-4: dv 109/2020 28266dc929
-  chl-159/al-1: copy 4af0841674
-  chl-159/al-2: copy a867dc28db
+  chl-159/al-1: dv 100/1992 4af0841674
+  chl-159/al-2: dv 100/1992 a867dc28db
   chl-159/al-3: copy 2c1832132e
   chl-159/al-4: copy df7813817c
-  chl-160/al-1: copy 7e6be69e89
+  chl-160/al-1: dv 100/1992 7e6be69e89
   chl-160/al-2: dv 43/2008 8c1a33498a
-  chl-160/al-3: copy 2a96d12883
-  chl-161/al-1: copy 4d7483b88d
+  chl-160/al-3: dv 100/1992 2a96d12883
+  chl-161/al-1: dv 25/2001 4d7483b88d
   chl-161/al-2: dv 54/2015 92519d71db
-  chl-161/al-3: copy ddd73bafc4
+  chl-161/al-3: dv 100/1992 ddd73bafc4
   chl-161/al-4: dv 54/2015 94b8c78426
   chl-162/al-1: copy 7b20693aea
   chl-162/al-2: copy 6699613736
   chl-162/al-3: copy a8f86def56
-  chl-163/al-1: copy bbfa2bd047
+  chl-163/al-1: dv 109/2008 bbfa2bd047
   chl-163/al-3: copy 1581724a80
   chl-163/al-4: copy 3cc3d6a39c
   chl-163/al-5: copy a505eed53a
@@ -938,27 +939,27 @@ units:
   chl-167b/al-4: dv 62/2022 8f00bef5e7
   chl-167b/al-5: dv 62/2022 50f0e734f7
   chl-167b/al-6: dv 62/2022 8a15da1c1e
-  chl-168/al-1: copy 3971dc4d5e
-  chl-168/al-2: copy 502cce6999
-  chl-168/al-4: copy 3ec546f30d
-  chl-169/al-1: copy 6c270092ca
-  chl-169/al-2: copy 371638353a
+  chl-168/al-1: dv 25/2001 3971dc4d5e
+  chl-168/al-2: dv 100/1992 502cce6999
+  chl-168/al-4: dv 100/1992 3ec546f30d
+  chl-169/al-1: dv 25/2001 6c270092ca
+  chl-169/al-2: dv 25/2001 371638353a
   chl-169/al-3: copy 6db1d80995
   chl-169/al-4: copy 5595128d9a
   chl-169/al-5: copy 21c48d97f9
-  chl-170/al-1: copy ae85b2ba0a
-  chl-170/al-1/t-1: copy c662d5f5fd
-  chl-170/al-1/t-2: copy 44422e60ff
-  chl-170/al-2: copy ab19ef7df0
-  chl-170/al-3: copy 54547c01f4
+  chl-170/al-1: dv 25/2001 ae85b2ba0a
+  chl-170/al-1/t-1: dv 25/2001 c662d5f5fd
+  chl-170/al-1/t-2: dv 25/2001 44422e60ff
+  chl-170/al-2: dv 25/2001 ab19ef7df0
+  chl-170/al-3: dv 25/2001 54547c01f4
   chl-171/al-1: copy fff5e44367
   chl-171/al-1/t-1: copy 3ba87ddf08
   chl-171/al-1/t-2: copy 06397936a9
   chl-171/al-1/t-3: copy 199e512694
   chl-171/al-1/t-4: copy 60b15768d6
-  chl-171/al-2: copy ded497e991
-  chl-171/al-3: copy 22a1b1a91c
-  chl-171a: copy 9dfeca515f
+  chl-171/al-2: dv 25/2001 ded497e991
+  chl-171/al-3: dv 25/2001 22a1b1a91c
+  chl-171a: dv 25/2001 9dfeca515f
   chl-172: dv 54/2015 32fe751b21
   chl-173/al-1: dv 54/2015 46aa926613
   chl-173/al-2: dv 54/2015 c6c1f7b600
@@ -976,7 +977,7 @@ units:
   chl-173a/al-3: dv 28/2020 8a9d94fff1
   chl-174: copy 8d32062976
   chl-175/al-1: copy ca11a01659
-  chl-175/al-2: copy bf143b0719
+  chl-175/al-2: dv 100/1992 bf143b0719
   chl-176/al-1: dv 54/2015 05c2c86d02
   chl-176/al-1/t-1: dv 54/2015 f5fe08626a
   chl-176/al-1/t-2: dv 54/2015 3c091b16d7
@@ -996,30 +997,30 @@ units:
   chl-187/al-1/t-3: copy 0b56155212
   chl-187/al-1/t-4: copy ab96f682bc
   chl-187/al-1/t-5: copy a5ea56c499
-  chl-187/al-1/t-7: copy 5a5c8433f2
+  chl-187/al-1/t-7: dv 100/1992 5a5c8433f2
   chl-187/al-1/t-8: copy 313adba2a4
   chl-187/al-1/t-9: copy 7285707ce7
   chl-187/al-1/t-10: copy 3716686670
   chl-187/al-2: copy 5ca9cecd39
-  chl-188: copy e2c175727c
+  chl-188: dv 100/1992 e2c175727c
   chl-188/t-1: copy 26746ce052
-  chl-188/t-2: copy 33858eacbf
+  chl-188/t-2: dv 100/1992 33858eacbf
   chl-188/t-3: copy e56e609c97
   chl-189/al-1: copy 7881fbff20
   chl-189/al-2: copy d1780abf57
-  chl-190/al-1: copy 8a135eba7a
+  chl-190/al-1: dv 100/1992 8a135eba7a
   chl-190/al-1/t-1: copy eaa1af0b7b
-  chl-190/al-1/t-2: copy d7514391d6
-  chl-190/al-1/t-3: copy cb734ba900
+  chl-190/al-1/t-2: dv 100/1992 d7514391d6
+  chl-190/al-1/t-3: dv 100/1992 cb734ba900
   chl-190/al-1/t-4: copy a189f8fb65
-  chl-190/al-1/t-5: copy a0c2e21aa0
-  chl-190/al-1/t-6: copy 2ddbaddfa7
-  chl-190/al-1/t-7: copy 65ed2e8519
-  chl-190/al-2: copy a49efb5e4d
+  chl-190/al-1/t-5: dv 100/1992 a0c2e21aa0
+  chl-190/al-1/t-6: dv 25/2001 2ddbaddfa7
+  chl-190/al-1/t-7: dv 100/1992 65ed2e8519
+  chl-190/al-2: dv 25/2001 a49efb5e4d
   chl-192/al-1: copy 3d11181501
   chl-192/al-2: copy 08ba83300d
-  chl-193/al-1: copy 463f22d8f3
-  chl-193/al-2: copy e2df09e180
+  chl-193/al-1: dv 100/1992 463f22d8f3
+  chl-193/al-2: dv 100/1992 e2df09e180
   chl-193/al-3: copy fcb9586323
   chl-194/al-1: copy 9e8139ae4b
   chl-194/al-2: copy 2b0dab424c
@@ -1028,16 +1029,16 @@ units:
   chl-195/al-1: copy c55721bb7d
   chl-195/al-2: copy 534db0933a
   chl-195/al-3: copy e5811073db
-  chl-197/al-1: copy 732ab5ca30
+  chl-197/al-1: dv 100/1992 732ab5ca30
   chl-197/al-2: copy de40e70fe0
-  chl-198/al-1: copy 4cbbeb07e3
-  chl-198/al-2: copy 08f2b64845
+  chl-198/al-1: dv 100/1992 4cbbeb07e3
+  chl-198/al-2: dv 100/1992 08f2b64845
   chl-199/al-1: copy e550e3e346
   chl-199/al-2: copy 5ed74af629
   chl-199/al-3: copy 2993d1b181
   chl-200/al-1: copy 8dc70e5968
-  chl-200/al-2: copy b36eb79d49
-  chl-200/al-3: copy d07ee28b14
+  chl-200/al-2: dv 100/1992 b36eb79d49
+  chl-200/al-3: dv 100/1992 d07ee28b14
   chl-200/al-4: dv 83/2005 20eab74aae
   chl-200/al-5: copy f67bf6dd0b
   chl-201/al-1: copy ef52092749
@@ -1048,18 +1049,18 @@ units:
   chl-203/al-1: copy 6cbb258baa
   chl-203/al-2: copy cf509b97ba
   chl-203/al-3: copy 04bf8c94fe
-  chl-204: copy f36c081883
+  chl-204: dv 100/1992 f36c081883
   chl-205/al-1: copy 86488514c5
   chl-205/al-2: copy 1b07b7c3f7
-  chl-206/al-1: copy e505a971be
-  chl-206/al-2: copy 904cd79074
-  chl-206/al-3: copy d420d440f4
-  chl-207/al-1: copy f244569a22
-  chl-207/al-1/t-1: copy 46c070b5f0
-  chl-207/al-1/t-2: copy dbce36a8c8
+  chl-206/al-1: dv 100/1992 e505a971be
+  chl-206/al-2: dv 100/1992 904cd79074
+  chl-206/al-3: dv 100/1992 d420d440f4
+  chl-207/al-1: dv 100/1992 f244569a22
+  chl-207/al-1/t-1: dv 100/1992 46c070b5f0
+  chl-207/al-1/t-2: dv 100/1992 dbce36a8c8
   chl-207/al-2: copy 1833f37668
   chl-207/al-3: copy 8b45d65976
-  chl-207/al-4: copy fc7a1a3c36
+  chl-207/al-4: dv 100/1992 fc7a1a3c36
   chl-208: copy b879f12971
   chl-208/t-1: copy e7747e2f27
   chl-208/t-2: copy f57c07b212
@@ -1076,36 +1077,36 @@ units:
   chl-214: copy 8ba213ee1a
   chl-215/al-1: copy 58e49153d8
   chl-215/al-2: dv 105/2016 af01cc5313
-  chl-216/al-1: copy b7db9bcb40
-  chl-216/al-1/t-1: copy 7eac0cbf57
-  chl-216/al-1/t-2: copy 09e7252ef8
-  chl-216/al-1/t-3: copy b796be3895
+  chl-216/al-1: dv 100/1992 b7db9bcb40
+  chl-216/al-1/t-1: dv 100/1992 7eac0cbf57
+  chl-216/al-1/t-2: dv 100/1992 09e7252ef8
+  chl-216/al-1/t-3: dv 100/1992 b796be3895
   chl-216/al-2: copy aa6fb52355
   chl-216/al-3: copy 117bbdcdab
   chl-217/al-1: copy 5c5dd8bc37
   chl-217/al-2: copy 8888f8a158
   chl-218/al-1: copy f4f9afc2c8
   chl-218/al-2: copy 2a177c90cf
-  chl-218/al-3: copy 1d5be1c219
+  chl-218/al-3: dv 100/1992 1d5be1c219
   chl-218/al-4: copy e0ad1cc356
   chl-219/al-1: copy 3beed68203
   chl-219/al-2: copy 7e0fcdbca9
-  chl-220/al-1: copy ffa4b74967
-  chl-220/al-2: copy 61dd2eef6c
+  chl-220/al-1: dv 100/1992 ffa4b74967
+  chl-220/al-2: dv 100/1992 61dd2eef6c
   chl-221/al-1: copy 1b91d3bf21
-  chl-221/al-2: copy b0d8ac908e
-  chl-221/al-3: copy 1eb5a267b3
-  chl-221/al-4: copy 1fb5ad030e
+  chl-221/al-2: dv 100/1992 b0d8ac908e
+  chl-221/al-3: dv 100/1992 1eb5a267b3
+  chl-221/al-4: dv 100/1992 1fb5ad030e
   chl-221/al-4/t-1: copy cc8876e2b7
-  chl-221/al-4/t-2: copy b1a16f1c84
+  chl-221/al-4/t-2: dv 100/1992 b1a16f1c84
   chl-222/al-1: copy ae99eb62c8
   chl-222/al-2: copy c3ab084552
   chl-222/al-3: copy 423bd38dcc
   chl-222/al-4: dv 98/2015 c3b3117b97
   chl-224/al-1: copy 229ec43992
-  chl-224/al-2: copy 9c54842f0f
+  chl-224/al-2: dv 100/1992 9c54842f0f
   chl-224/al-3: copy 6a497e2c22
-  chl-225/al-1: copy f025606a0d
+  chl-225/al-1: dv 100/1992 f025606a0d
   chl-225/al-2: copy 6176b776c9
   chl-225/al-3: copy bf95762fcd
   chl-226/al-1: copy 552d2b2d27
@@ -1115,20 +1116,20 @@ units:
   chl-226/al-3: copy eb414221df
   chl-227: copy bc78107f7c
   chl-228/al-1: copy 5bbe2e328d
-  chl-228/al-2: copy db50b7cb87
+  chl-228/al-2: dv 100/1992 db50b7cb87
   chl-228/al-3: dv 102/2017 743f97507a
   chl-228a/al-1: dv 108/2008 8d18d1957d
   chl-228a/al-2: dv 62/2022 e11731ef8e
   chl-228a/al-3: dv 62/2022 e6c7289b85
   chl-228b: dv 108/2008 8d2dbafc1c
-  chl-229/al-1: copy 3cdfe444a6
-  chl-229/al-2: copy 7bfc2a2214
-  chl-229/al-2/t-1: copy c7a8817d82
-  chl-229/al-2/t-2: copy 630eccaadd
+  chl-229/al-1: dv 100/1992 3cdfe444a6
+  chl-229/al-2: dv 100/1992 7bfc2a2214
+  chl-229/al-2/t-1: dv 100/1992 c7a8817d82
+  chl-229/al-2/t-2: dv 100/1992 630eccaadd
   chl-229/al-3: copy 68ccc8a93d
-  chl-229/al-3/t-1: copy db242452a7
-  chl-229/al-3/t-2: copy 491f26e2e5
-  chl-229/al-4: copy 668bd555d9
+  chl-229/al-3/t-1: dv 100/1992 db242452a7
+  chl-229/al-3/t-2: dv 100/1992 491f26e2e5
+  chl-229/al-4: dv 100/1992 668bd555d9
   chl-230/al-1: dv 107/2020 c93918f7ad
   chl-230/al-2: copy 0397bb24bc
   chl-230/al-3: dv 107/2020 45b6339257
@@ -1150,25 +1151,25 @@ units:
   chl-233b/al-2: dv 27/2014 2cbd2a10ef
   chl-233b/al-3: dv 27/2014 9a9b842c8e
   chl-233v: dv 27/2014 4242ae95d6
-  chl-234/al-1: copy dadfffdac7
-  chl-234/al-2: copy 8f7fe2abd8
-  chl-234/al-2/t-1: copy 642341d00f
-  chl-234/al-2/t-2: copy cb59d1bb0c
-  chl-234/al-2/t-3: copy ae1c964cfa
+  chl-234/al-1: dv 100/1992 dadfffdac7
+  chl-234/al-2: dv 100/1992 8f7fe2abd8
+  chl-234/al-2/t-1: dv 100/1992 642341d00f
+  chl-234/al-2/t-2: dv 100/1992 cb59d1bb0c
+  chl-234/al-2/t-3: dv 100/1992 ae1c964cfa
   chl-234/al-3: copy 6737ad6b1b
-  chl-234/al-3/t-1: copy 60cf6b5bc5
-  chl-234/al-3/t-2: copy c91339a9fe
-  chl-235: copy e9b80eb253
-  chl-236: copy 23b019ea66
-  chl-236/t-1: copy 068aa27f88
-  chl-236/t-2: copy a6b24802ea
-  chl-237: copy a7fa6cd0fa
-  chl-242: copy d6b96fdec3
-  chl-243/al-1: copy 3c83ee3d77
-  chl-243/al-2: copy 44c3c00534
+  chl-234/al-3/t-1: dv 100/1992 60cf6b5bc5
+  chl-234/al-3/t-2: dv 100/1992 c91339a9fe
+  chl-235: dv 100/1992 e9b80eb253
+  chl-236: dv 100/1992 23b019ea66
+  chl-236/t-1: dv 100/1992 068aa27f88
+  chl-236/t-2: dv 100/1992 a6b24802ea
+  chl-237: dv 100/1992 a7fa6cd0fa
+  chl-242: dv 100/1992 d6b96fdec3
+  chl-243/al-1: dv 25/2001 3c83ee3d77
+  chl-243/al-2: dv 25/2001 44c3c00534
   chl-244/al-1: dv 89/2026 986746799a
   chl-244/al-1/t-1: dv 14/2023 c38eb7403f
-  chl-244/al-1/t-2: copy d7e054d315
+  chl-244/al-1/t-2: dv 100/1992 d7e054d315
   chl-244/al-2: dv 89/2026 f08ae613eb
   chl-244/al-2/t-1: dv 89/2026 de191c4f6a
   chl-244/al-2/t-2: dv 89/2026 9390b9e8c6
@@ -1185,35 +1186,35 @@ units:
   chl-245/al-1: dv 52/2004 fd6c4b7459
   chl-245/al-2: dv 52/2004 717958196f
   chl-245/al-3: dv 27/2024 2821018b6f
-  chl-247/al-1: copy 644ad8da5a
-  chl-247/al-2: copy 7bcbeb639d
-  chl-250/al-1: copy d6f1d89597
-  chl-250/al-2: copy eeee00c4f2
+  chl-247/al-1: dv 100/1992 644ad8da5a
+  chl-247/al-2: dv 100/1992 7bcbeb639d
+  chl-250/al-1: dv 100/1992 d6f1d89597
+  chl-250/al-2: dv 100/1992 eeee00c4f2
   chl-259/al-1: copy c4143634b3
   chl-259/al-2: copy 867f04766c
   chl-259/al-3: copy e42e0d7701
   chl-260: copy bcc2652dac
-  chl-261: copy 41b61cd1c5
-  chl-262/al-1: copy 6e5896ecbb
-  chl-262/al-1/t-1: copy 4bcab2d951
-  chl-262/al-1/t-2: copy 0bed53f287
-  chl-262/al-1/t-3: copy 7f54908a98
-  chl-262/al-1/t-4: copy 0df08bfd54
-  chl-262/al-2: copy fd2a40a62d
+  chl-261: dv 100/1992 41b61cd1c5
+  chl-262/al-1: dv 100/1992 6e5896ecbb
+  chl-262/al-1/t-1: dv 100/1992 4bcab2d951
+  chl-262/al-1/t-2: dv 100/1992 0bed53f287
+  chl-262/al-1/t-3: dv 100/1992 7f54908a98
+  chl-262/al-1/t-4: dv 100/1992 0df08bfd54
+  chl-262/al-2: dv 100/1992 fd2a40a62d
   chl-263/al-1: copy 80af7122e2
   chl-263/al-2: copy 5c065bc9cb
-  chl-264: copy 3934350e85
-  chl-266/al-1: copy 6d78970b9a
-  chl-266/al-2: copy 9ce7f36908
-  chl-267/al-1: copy 07c1f48681
-  chl-267/al-2: copy 504e492926
-  chl-267/al-3: copy d34a0e15bd
+  chl-264: dv 100/1992 3934350e85
+  chl-266/al-1: dv 100/1992 6d78970b9a
+  chl-266/al-2: dv 100/1992 9ce7f36908
+  chl-267/al-1: dv 100/1992 07c1f48681
+  chl-267/al-2: dv 100/1992 504e492926
+  chl-267/al-3: dv 100/1992 d34a0e15bd
   chl-267a: dv 28/2020 4cb15f05a4
-  chl-268/al-1: copy dfc957a10f
-  chl-268/al-2: copy 7422f26736
-  chl-268/al-3: copy 43fc84d7bf
+  chl-268/al-1: dv 100/1992 dfc957a10f
+  chl-268/al-2: dv 100/1992 7422f26736
+  chl-268/al-3: dv 100/1992 43fc84d7bf
   chl-269/al-1: copy fcd6360ac5
-  chl-269/al-2: copy fe67cdeaa6
+  chl-269/al-2: dv 100/1992 fe67cdeaa6
   chl-270/al-1: copy 1a4cc315e1
   chl-270/al-2: copy 6d05f7b69c
   chl-270/al-3: copy 1fcd66eec1
@@ -1224,21 +1225,21 @@ units:
   chl-272/al-1/t-1: copy e6aa895eaf
   chl-272/al-1/t-2: copy 6eecea959d
   chl-272/al-1/t-3: copy d627e03559
-  chl-272/al-1/t-4: copy fc2dd8f9f1
+  chl-272/al-1/t-4: dv 28/1996 fc2dd8f9f1
   chl-272/al-1/t-5: copy 3f1d7cbb29
   chl-272/al-1/t-6: copy 294c390630
   chl-272/al-2: copy 5dabb7f100
-  chl-275/al-1: copy 541cfc328c
-  chl-275/al-2: copy 6bf9c7faa3
-  chl-276/al-1: copy 605020f976
-  chl-276/al-2: copy 67d4623b0b
-  chl-276/al-3: copy 195807df9e
-  chl-276/al-6: copy 140b93bd2b
-  chl-281/al-1: copy 8dee651de0
+  chl-275/al-1: dv 25/2001 541cfc328c
+  chl-275/al-2: dv 25/2001 6bf9c7faa3
+  chl-276/al-1: dv 25/2001 605020f976
+  chl-276/al-2: dv 25/2001 67d4623b0b
+  chl-276/al-3: dv 25/2001 195807df9e
+  chl-276/al-6: dv 25/2001 140b93bd2b
+  chl-281/al-1: dv 25/2001 8dee651de0
   chl-281/al-2: copy 1ea3c41d7f
   chl-281/al-3: copy e4d3699a47
   chl-281/al-4: copy c7b14debc4
-  chl-281/al-5: copy 001eb2e1cf
+  chl-281/al-5: dv 25/2001 001eb2e1cf
   chl-282: copy cbeb274a22
   chl-283: copy 0c9d49de54
   chl-284/al-1: copy 87c030a352
@@ -1255,43 +1256,43 @@ units:
   chl-289/al-1: copy e7cae36756
   chl-290: copy a33c171f5b
   chl-292: copy be585ed921
-  chl-293/al-1: copy b826cd8f95
+  chl-293/al-1: dv 100/1992 b826cd8f95
   chl-293/al-2: copy e8c4747163
   chl-294: copy fb6365780e
   chl-294/t-1: copy 12d12a5c8e
   chl-294/t-2: copy 84144fb682
   chl-294/t-3: copy f15407d6cd
   chl-294/t-4: copy df3e1f5adb
-  chl-294/t-5: copy 350904c067
+  chl-294/t-5: dv 100/1992 350904c067
   chl-294/t-6: copy b9bcc3b01d
   chl-294/t-7: copy e6267a7e6c
-  chl-296/al-1: copy d452f5609d
-  chl-296/al-2: copy 28a0a01f85
+  chl-296/al-1: dv 100/1992 d452f5609d
+  chl-296/al-2: dv 25/2001 28a0a01f85
   chl-297/al-1: copy 018871bf1b
-  chl-297/al-2: copy 858b82a3d3
+  chl-297/al-2: dv 100/1992 858b82a3d3
   chl-297/al-3: copy bd330f21ed
   chl-299/al-1: copy e771eba773
   chl-299/al-2: copy e8df7523c1
-  chl-299/al-3: copy ec68d983a3
-  chl-300: copy 15151c3d90
+  chl-299/al-3: dv 100/1992 ec68d983a3
+  chl-300: dv 100/1992 15151c3d90
   chl-301/al-1: copy 742c6796ae
   chl-301/al-2: copy 569742e23f
   chl-301/al-3: copy 4a972ab5d1
   chl-302/al-1: copy 817e449f23
-  chl-302/al-2: copy 09a981c14d
+  chl-302/al-2: dv 100/1992 09a981c14d
   chl-303/al-1: dv 48/2006 6a1b872054
   chl-303/al-2: copy 2bf299c540
-  chl-303/al-3: copy 2cef342603
+  chl-303/al-3: dv 100/1992 2cef342603
   chl-303/al-4: copy 8c6f30e7e4
-  chl-304/al-1: copy 15f7dd406e
-  chl-304/al-1/t-1: copy e1b0c2f778
-  chl-304/al-1/t-2: copy 14fc3993e6
-  chl-304/al-1/t-3: copy 8a725ce338
-  chl-304/al-1/t-4: copy 91b1159120
-  chl-304/al-1/t-5: copy b21afb041c
-  chl-304/al-1/t-6: copy 5c31ba0ade
+  chl-304/al-1: dv 25/2001 15f7dd406e
+  chl-304/al-1/t-1: dv 25/2001 e1b0c2f778
+  chl-304/al-1/t-2: dv 25/2001 14fc3993e6
+  chl-304/al-1/t-3: dv 25/2001 8a725ce338
+  chl-304/al-1/t-4: dv 25/2001 91b1159120
+  chl-304/al-1/t-5: dv 25/2001 b21afb041c
+  chl-304/al-1/t-6: dv 25/2001 5c31ba0ade
   chl-305/al-1: copy 1982b10cdf
-  chl-305/al-2: copy 64add8c70b
+  chl-305/al-2: dv 25/2001 64add8c70b
   chl-305/al-3: copy 3b693e2645
   chl-305/al-4: copy 778f5838ca
   chl-307/al-1: dv 103/2009 daccd11d4f
@@ -1303,10 +1304,10 @@ units:
   chl-309/al-3: dv 52/2004 6bca8b2ec3
   chl-309/al-4: copy 11945ee848
   chl-310: copy 3ff671bbb2
-  chl-312/al-1: copy d74017f2a4
+  chl-312/al-1: dv 100/1992 d74017f2a4
   chl-312/al-2: copy c7d2e4685c
   chl-312/al-3: copy f7320a6514
-  chl-313: copy a992d546f1
+  chl-313: dv 100/1992 a992d546f1
   chl-313a/al-1: dv 103/2009 1646959ceb
   chl-313a/al-2: dv 52/2004 6fcd128d98
   chl-313a/al-3: dv 52/2004 8fc1924ba6
@@ -1319,7 +1320,7 @@ units:
   chl-317/al-1: copy 9fdeb8d1a8
   chl-317/al-2: copy 34ce4c420a
   chl-317/al-3: copy eb809d2674
-  chl-317/al-4: copy 7180027709
+  chl-317/al-4: dv 100/1992 7180027709
   chl-319: copy a28c63780e
   chl-320/al-1: copy 7c4eb0a3c9
   chl-320/al-2: copy 42108c8b3d
@@ -1334,47 +1335,47 @@ units:
   chl-325/al-1/t-9: copy a6a185c12a
   chl-325/al-1/t-10: copy bd78c30d63
   chl-325/al-1/t-11: copy b0347a5cef
-  chl-325/al-1/t-12: copy e736d89a78
+  chl-325/al-1/t-12: dv 7/2012 e736d89a78
   chl-325/al-2: dv 7/2012 4875b42ca9
-  chl-326/al-1: copy 33b4adda8e
+  chl-326/al-1: dv 100/1992 33b4adda8e
   chl-326/al-2: copy d002158d95
   chl-326/al-3: copy 0fe65838c8
   chl-326/al-4: copy 3f81e92b2c
   chl-327/al-1: copy 51bef06cbb
   chl-327/al-1/t-1: copy 0def7f5480
-  chl-327/al-1/t-2: copy fa5add38e4
-  chl-327/al-1/t-3: copy 7f5ac65535
+  chl-327/al-1/t-2: dv 100/1992 fa5add38e4
+  chl-327/al-1/t-3: dv 100/1992 7f5ac65535
   chl-327/al-1/t-3a: dv 58/2010 5986b35351
   chl-327/al-1/t-4: copy e0544cae30
   chl-327/al-1/t-6: copy 059112420f
   chl-327/al-1/t-7: copy df0adb7fc5
   chl-327/al-1/t-7a: dv 7/2012 31d86dab78
   chl-327/al-1/t-8: copy b491327b25
-  chl-327/al-1/t-9: copy 099c5ef107
+  chl-327/al-1/t-9: dv 67/1999 099c5ef107
   chl-327/al-1/t-10: dv 58/2010 4508424da1
   chl-327/al-1/t-11: dv 58/2010 1bd2a00004
   chl-327/al-1/t-12: dv 54/2015 a1eec8012a
   chl-327/al-2: dv 85/2017 730e1f471f
   chl-327/al-3: dv 58/2010 29427f0db8
-  chl-328/al-1: copy b1965e5c65
-  chl-328/al-1/t-1: copy d9724a7e93
-  chl-328/al-1/t-2: copy 21aa66f1bf
-  chl-328/al-1/t-3: copy ea7c2484a3
-  chl-328/al-1/t-4: copy 43775653a8
-  chl-328/al-1/t-5: copy 223643c25e
-  chl-328/al-1/t-6: copy 12da3f5c6f
-  chl-328/al-1/t-7: copy d0c5545a35
-  chl-328/al-1/t-8: copy fe91e9facf
+  chl-328/al-1: dv 100/1992 b1965e5c65
+  chl-328/al-1/t-1: dv 100/1992 d9724a7e93
+  chl-328/al-1/t-2: dv 100/1992 21aa66f1bf
+  chl-328/al-1/t-3: dv 100/1992 ea7c2484a3
+  chl-328/al-1/t-4: dv 25/2001 43775653a8
+  chl-328/al-1/t-5: dv 100/1992 223643c25e
+  chl-328/al-1/t-6: dv 100/1992 12da3f5c6f
+  chl-328/al-1/t-7: dv 100/1992 d0c5545a35
+  chl-328/al-1/t-8: dv 100/1992 fe91e9facf
   chl-328/al-1/t-10: dv 107/2020 039e994bbd
   chl-328/al-1/t-10a: dv 98/2015 d162525008
   chl-328/al-1/t-10b: dv 98/2015 3f26863bbe
   chl-328/al-1/t-10v: dv 98/2015 1e996df2d5
-  chl-328/al-1/t-11: copy bb76b73fef
-  chl-328/al-1/t-12: copy 2d5b0f5e97
+  chl-328/al-1/t-11: dv 100/1992 bb76b73fef
+  chl-328/al-1/t-12: dv 100/1992 2d5b0f5e97
   chl-328/al-2: copy 37d52e0565
   chl-328/al-3: dv 98/2015 b306a15244
-  chl-329/al-1: copy 9b38d5f993
-  chl-330/al-1: copy 2ea6952f9c
+  chl-329/al-1: dv 100/1992 9b38d5f993
+  chl-330/al-1: dv 100/1992 2ea6952f9c
   chl-330/al-2: copy 80db17bc19
   chl-330/al-2/t-1: copy 08a83c2966
   chl-330/al-2/t-2: copy 28d3f30ad7
@@ -1386,47 +1387,47 @@ units:
   chl-330/al-2/t-9: copy 49b01dbbbe
   chl-330/al-2/t-10: dv 79/2015 b1aa13081b
   chl-330/al-2/t-11: dv 51/2026 266b01302e
-  chl-331/al-1: copy 5b7a4f78ae
-  chl-331/al-2: copy 3e8b40393b
-  chl-331/al-3: copy 8c43b26860
+  chl-331/al-1: dv 25/2001 5b7a4f78ae
+  chl-331/al-2: dv 25/2001 3e8b40393b
+  chl-331/al-3: dv 25/2001 8c43b26860
   chl-333/al-1: copy 8af1263439
   chl-333/al-1/t-1: copy cd13404a5c
-  chl-333/al-1/t-2: copy 48c6d1a41c
+  chl-333/al-1/t-2: dv 100/1992 48c6d1a41c
   chl-333/al-1/t-3: copy 696a3abb21
-  chl-333/al-1/t-4: copy bc839cfba1
+  chl-333/al-1/t-4: dv 100/1992 bc839cfba1
   chl-333/al-1/t-5: dv 48/2006 62ad88a671
   chl-333/al-1/t-5a: dv 27/2014 675ff5cf35
   chl-333/al-1/t-6: dv 57/2006 1042b526e6
   chl-333/al-2: copy fa5a4cb387
   chl-333/al-3: copy b5f894a3a2
-  chl-333/al-4: copy c888ea49ef
+  chl-333/al-4: dv 100/1992 c888ea49ef
   chl-333/al-5: dv 103/2009 3488e8ce86
   chl-333/al-6: dv 108/2008 39a1d5cc87
-  chl-333/al-7: copy 03fd6fed61
+  chl-333/al-7: dv 100/1992 03fd6fed61
   chl-334/al-1: dv 107/2020 cb7ccc36ff
   chl-334/al-2: copy 01542c032b
-  chl-335/al-1: copy 73bff44551
-  chl-335/al-2: copy 48f2a56c50
-  chl-335/al-2/t-1: copy 5dee1c7e0a
-  chl-335/al-2/t-2: copy 8902f470b1
-  chl-335/al-2/t-3: copy c093594011
+  chl-335/al-1: dv 25/2001 73bff44551
+  chl-335/al-2: dv 25/2001 48f2a56c50
+  chl-335/al-2/t-1: dv 100/1992 5dee1c7e0a
+  chl-335/al-2/t-2: dv 100/1992 8902f470b1
+  chl-335/al-2/t-3: dv 100/1992 c093594011
   chl-336: copy babbd853ee
   chl-337: copy 9a6f3a2cca
-  chl-338: copy 9297fbb72e
-  chl-339/al-1: copy 77ec92ec59
-  chl-339/al-2: copy fd66c5b6b1
-  chl-339a: copy 0dea2b4771
+  chl-338: dv 100/1992 9297fbb72e
+  chl-339/al-1: dv 100/1992 77ec92ec59
+  chl-339/al-2: dv 100/1992 fd66c5b6b1
+  chl-339a: dv 100/1992 0dea2b4771
   chl-340: copy 2ba88b4c12
-  chl-344/al-1: copy 537f5c264a
-  chl-344/al-1/t-1: copy b6ea82579b
-  chl-344/al-1/t-2: copy d2ea1293fc
-  chl-344/al-1/t-3: copy d65addb93c
+  chl-344/al-1: dv 100/1992 537f5c264a
+  chl-344/al-1/t-1: dv 100/1992 b6ea82579b
+  chl-344/al-1/t-2: dv 100/1992 d2ea1293fc
+  chl-344/al-1/t-3: dv 100/1992 d65addb93c
   chl-344/al-1/t-4: copy 7844db6e26
   chl-344/al-2: copy 8224f8c0ca
-  chl-344/al-3: copy be199cad01
-  chl-344/al-4: copy f0f897c7b1
-  chl-345/al-1: copy 4b8f5888f9
-  chl-345/al-2: copy bc638db4ac
+  chl-344/al-3: dv 100/1992 be199cad01
+  chl-344/al-4: dv 2/1996 f0f897c7b1
+  chl-345/al-1: dv 100/1992 4b8f5888f9
+  chl-345/al-2: dv 100/1992 bc638db4ac
   chl-346/al-1: copy 229377e53b
   chl-346/al-2: copy 69c18e0c96
   chl-347/al-1: dv 85/2023 cb34f15971
@@ -1489,8 +1490,8 @@ units:
   chl-354/al-1/t-2: copy 88d05dfc9a
   chl-354/al-1/t-3: copy 4b0309fe05
   chl-354/al-1/t-5: copy 54b9a5500a
-  chl-354/al-1/t-6: copy 6aff8d0d4b
-  chl-354/al-1/t-7: copy 3a085ea3da
+  chl-354/al-1/t-6: dv 100/1992 6aff8d0d4b
+  chl-354/al-1/t-7: dv 15/2010 3a085ea3da
   chl-354/al-1/t-8: copy d540da4fbc
   chl-354/al-2: dv 15/2010 8278153d67
   chl-355/al-1: copy c4c1ed2444
@@ -1503,27 +1504,27 @@ units:
   chl-357/al-3: dv 7/2012 411f9dfc9d
   chl-357/al-4: dv 27/2024 088065d932
   chl-357/al-5: dv 27/2024 c052f25592
-  chl-358/al-1: copy 5605f1a7a0
+  chl-358/al-1: dv 100/1992 5605f1a7a0
   chl-358/al-1/t-1: dv 48/2006 75c028467b
   chl-358/al-1/t-2: copy a14995815e
-  chl-358/al-1/t-3: copy fe629f24a7
-  chl-358/al-2: copy 23701a94c0
-  chl-358/al-2/t-1: copy d7220f5449
-  chl-358/al-2/t-2: copy 8941c50d88
-  chl-358/al-3: copy 7782921c7a
+  chl-358/al-1/t-3: dv 100/1992 fe629f24a7
+  chl-358/al-2: dv 100/1992 23701a94c0
+  chl-358/al-2/t-1: dv 100/1992 d7220f5449
+  chl-358/al-2/t-2: dv 100/1992 8941c50d88
+  chl-358/al-3: dv 100/1992 7782921c7a
   chl-359: copy e8dde4286c
-  chl-360/al-1: copy ee5e91094a
-  chl-360/al-2: copy 6f94770353
-  chl-360/al-2/t-1: copy 3a6d9e4df7
-  chl-360/al-2/t-2: copy 957ac4c740
-  chl-361/al-1: copy c09cf5a776
+  chl-360/al-1: dv 100/1992 ee5e91094a
+  chl-360/al-2: dv 2/1996 6f94770353
+  chl-360/al-2/t-1: dv 25/2001 3a6d9e4df7
+  chl-360/al-2/t-2: dv 25/2001 957ac4c740
+  chl-361/al-1: dv 100/1992 c09cf5a776
   chl-361/al-2: dv 105/2016 9ee1853ccc
-  chl-362: copy f98274150d
+  chl-362: dv 100/1992 f98274150d
   chl-399/al-1: copy ded46ac891
   chl-399/al-2: dv 77/2010 6bf875be84
   chl-399/al-3: dv 102/2017 41bd6d9320
-  chl-400: copy fd129fd541
-  chl-401: copy 7a8d421a98
+  chl-400: dv 100/1992 fd129fd541
+  chl-401: dv 100/1992 7a8d421a98
   chl-402/al-1: dv 108/2008 0083f36649
   chl-402/al-1/t-1: dv 108/2008 2a48672df3
   chl-402/al-1/t-2: copy a3e82669e4
@@ -1534,8 +1535,8 @@ units:
   chl-402/al-3: dv 85/2023 55bb8b7c83
   chl-402/al-4: dv 27/2014 cd1e02c680
   chl-402/al-5: copy cb1dab4e0c
-  chl-403/al-1: copy 707c696cf6
-  chl-403/al-1/t-1: copy af0c2f3052
+  chl-403/al-1: dv 100/1992 707c696cf6
+  chl-403/al-1/t-1: dv 100/1992 af0c2f3052
   chl-403/al-1/t-2: copy 2e2eaff796
   chl-403/al-3: copy a9b2b3f266
   chl-403a/al-1: dv 7/2012 341f69bdc7
@@ -1546,8 +1547,8 @@ units:
   chl-404/al-1/t-3: copy 897fc823c7
   chl-404/al-1/t-4: copy ca38b12211
   chl-404/al-1/t-5: copy 6f77a7dadb
-  chl-404/al-1/t-6: copy 8000c5be00
-  chl-404/al-1/t-7: copy 9dd257ec2c
+  chl-404/al-1/t-6: dv 25/2001 8000c5be00
+  chl-404/al-1/t-7: dv 25/2001 9dd257ec2c
   chl-404/al-1/t-8: copy f42cefc4a8
   chl-404/al-1/t-9: dv 7/2012 eea91aa376
   chl-404/al-1/t-10: dv 85/2023 fedbbbcab3
@@ -1568,23 +1569,23 @@ units:
   chl-405a/al-6: dv 108/2008 e5239da3e3
   chl-405a/al-7: dv 108/2008 0bc94f53ef
   chl-405a/al-8: dv 108/2008 2e66f298b2
-  chl-406/al-1: copy a3d14ef8af
-  chl-406/al-2: copy 5ff2f2f1bf
-  chl-406/al-2/t-1: copy fbe2d1a87c
-  chl-406/al-2/t-2: copy f7467121c6
-  chl-406/al-2/t-3: copy 536c9c8e58
-  chl-406/al-3: copy 7772ffe750
-  chl-406/al-4: copy 5b984e93af
+  chl-406/al-1: dv 100/1992 a3d14ef8af
+  chl-406/al-2: dv 25/2001 5ff2f2f1bf
+  chl-406/al-2/t-1: dv 25/2001 fbe2d1a87c
+  chl-406/al-2/t-2: dv 25/2001 f7467121c6
+  chl-406/al-2/t-3: dv 25/2001 536c9c8e58
+  chl-406/al-3: dv 25/2001 7772ffe750
+  chl-406/al-4: dv 100/1992 5b984e93af
   chl-407: copy 67f4ab0e5e
   chl-412a: dv 108/2008 86b4ce0660
   chl-412a/t-1: dv 108/2008 846200e0e0
   chl-412a/t-2: dv 102/2017 f5a1082014
   chl-413/al-1: copy 4256759a9e
   chl-413/al-2: dv 58/2010 a821265e52
-  chl-413/al-3: copy c34c3be975
-  chl-413/al-3/t-1: copy 117677e1e2
+  chl-413/al-3: dv 25/2001 c34c3be975
+  chl-413/al-3/t-1: dv 108/2008 117677e1e2
   chl-413/al-3/t-2: dv 107/2020 34f3e92542
-  chl-414/al-1: dv 58/2010 2c62c67d53
+  chl-414/al-1: copy 2c62c67d53
   chl-414/al-3: copy 38874f6e47
   chl-414/al-4: dv 107/2020 917f556acb
   chl-414/al-5: dv 107/2020 3a995b5a95
@@ -1693,18 +1694,17 @@ units:
   chl-422/al-3: dv 105/2016 9f43ea1d5c
   dr/par-1: copy 38fc40d4b9
   dr/par-1/t-1: copy f76f4898e9
-  dr/par-1/t-2: copy 063521b69d
+  dr/par-1/t-2: dv 100/1992 063521b69d
   dr/par-1/t-2a: dv 107/2020 cac4be9d10
-  dr/par-1/t-3: copy 0e7f42db68
+  dr/par-1/t-3: dv 100/1992 0e7f42db68
   dr/par-1/t-4: copy f2897f676c
   dr/par-1/t-5: copy 5957e5e00b
-  dr/par-1/t-6: copy 39122a346a
-  dr/par-1/t-8: copy 1527ad2b72
+  dr/par-1/t-6: dv 100/1992 39122a346a
+  dr/par-1/t-8: dv 48/2006 1527ad2b72
   dr/par-1/t-9: dv 48/2006 7eef7af887
   dr/par-1/t-9/b-a: dv 52/2004 94a5fadd30
   dr/par-1/t-9/b-b: dv 52/2004 8a57df122e
-  dr/par-1/t-9/b-v: dv 52/2004 a7c14c7317
-  dr/par-1/t-9/b-g: dv 48/2006 327b2ba4d2
+  dr/par-1/t-9/b-v: dv 48/2006 d81de0f1db
   dr/par-1/t-10: dv 52/2004 ed42c3eb80
   dr/par-1/t-10/b-a: dv 108/2008 335d7b8371
   dr/par-1/t-10/b-b: dv 52/2004 a3633798ce
@@ -1724,7 +1724,7 @@ units:
   dr/par-1/t-24: dv 27/2024 4fec6c905f
   dr/par-1/t-25: dv 27/2024 cfa8adb058
   dr/par-1/t-26: dv 89/2026 49c7f57a17
-  dr/par-2: copy a6486b4b97
+  dr/par-2: dv 100/1992 a6486b4b97
   pr/par-3/al-2: copy 7d747fb621
   pr/par-3a/al-1: dv 105/2006 207f54571b
   pr/par-3a/al-2: dv 105/2006 e78a1d3350

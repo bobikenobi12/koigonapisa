@@ -85,15 +85,19 @@ def step_key(s: dict[str, Any]) -> str:
 
 #: the engine's words for a choice ДВ did not make: the unit has the words more than once
 _FIRST_PLACE = re.compile(r"\d+ occurrences of .*; (?:the first changed|comma after the first)$", re.S)
+#: … or it struck out, or added to, every one of them, and ДВ did not say „навсякъде“
+_ALL_PLACES = re.compile(r"\d+ occurrences of .*; all changed$", re.S)
 
 
 def first_places(steps: list[dict[str, Any]]) -> dict[str, list[str]]:
     """The applied steps that changed the first of several places of the words ДВ names, by key,
     with the engine's words. A reading that names the place (data/bulk/text-readings.yaml) takes
-    a step out of here; so does a reader's record under ``places`` that the first is meant."""
+    a step out of here; so does a reader's record under ``places`` that the first is meant. The
+    steps that struck out or added words at all of several places are here too: ``all`` settles
+    those."""
     out: dict[str, list[str]] = {}
     for s in steps:
-        said = [w for w in s.get("warnings") or [] if _FIRST_PLACE.search(w)]
+        said = [w for w in s.get("warnings") or [] if _FIRST_PLACE.search(w) or _ALL_PLACES.search(w)]
         if s["ok"] and said:
             out.setdefault(step_key(s), []).extend(w for w in said if w not in out.get(step_key(s), []))
     return out
@@ -381,6 +385,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
     ids = {x["slug"]: x.get("id") for x in batch.get("added") or []}
     by_id = {x.id: x for x in acts}
     verdicts = aireview.load(a.review)
+    seconds = aireview.load(a.review.parent / "ai2")
     by_title = titles_read(a.data, index["acts"], acts, reg, by)
     cache: dict[str, Any] = {}
 
@@ -461,11 +466,15 @@ def cmd_facts(a: argparse.Namespace) -> None:
             for f in act["findings"]:
                 fp = aireview.finding_fingerprint(f, units_of)
                 got = verdicts.get(slug, {}).get(f["id"])
-                cur = aireview.current(got, fp) if got else None
+                again = seconds.get(slug, {}).get(f["id"])
+                cur = aireview.standing(got, again, fp)
                 stands = (f.get("review") or {}).get("verdict")  # of both stores, at the build
                 fs.append({"id": f["id"], "tier": f["tier"], "kind": f["kind"],
                            "range": bool(f.get("range")),
-                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got) and not cur and not stands})
+                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got or again) and not cur and not stands,
+                           # read since the export was built, and not there: shown until the next one
+                           "refuted": not stands and bool(cur) and cur["verdict"] in ("false", "spent")
+                           and (f["tier"] == "probable" or bool(f.get("range")))})
             groups = tops(act)
             prov = [t for t in groups if is_provision(t)]
             recent = [t for t in prov
@@ -522,7 +531,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
 
 def cmd_steps(a: argparse.Namespace) -> None:
     """Every step not applied and not superseded of the acts, with its key and ДВ words; then those
-    that changed the first of several places."""
+    that changed the first, or all, of several places."""
     md = []
     for slug in a.acts.split():
         con = load(a.export / "consolidation" / f"{slug}.json")
@@ -546,7 +555,7 @@ def cmd_steps(a: argparse.Namespace) -> None:
             md.append(f"> {ps.cut(op.get('raw') or '', 500)}")
             md.append(f"<{s['url']}>")
         firsts = first_places(con["steps"])
-        md.append(f"\n# {slug}: {len(firsts)} applied to the first of several places")
+        md.append(f"\n# {slug}: {len(firsts)} applied to the first, or all, of several places")
         for s in con["steps"]:
             if (said := firsts.pop(step_key(s), None)) is None:
                 continue

@@ -537,6 +537,9 @@ def layout_1949(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+_OWN_SUBJECT_RE = re.compile(r"^\((?:Част|Дял|Глава|Раздел)\s")
+
+
 def read_seed(text: str, *, type_word: str, layout: str | None = None) -> SeedDoc:
     """Clean a seed's plain text (one paragraph per line)."""
     lines: list[str] = [type_word]
@@ -585,8 +588,10 @@ def read_seed(text: str, *, type_word: str, layout: str | None = None) -> SeedDo
         ):
             leftovers.append(clean[:160])
         if not clean:
-            # a note on a line of its own belongs to the previous unit
-            if len(lines) > 1:
+            # a note on a line of its own belongs to the previous unit; „(Глава седма
+            # „Престъпления против личната собственост“ с чл. 251 – 268 отм. – ДВ, бр. 10 от
+            # 1993 г.)“ after чл. 250, ал. 2 (НК) names what it is about
+            if len(lines) > 1 and not _OWN_SUBJECT_RE.match(line):
                 notes.setdefault(len(lines) - 1, []).extend(ns)
             continue
         # "Раздел I." / "Глава шестнадесета „а“. ОБМЕН …" → ДВ shape, no dot after the number

@@ -2345,6 +2345,9 @@ LAST_NOTE = "at the end"
 #: A reading: in the units named after it (slugs) every occurrence is meant, though ДВ does not
 #: say „навсякъде“ (``every`` of an override, export.build)
 EVERY_NOTE = "every place in "
+#: A reading: in each unit named after it („chl-4/al-2=1“) the occurrence of that number is the one
+#: meant (``place`` of an override, export.build)
+PLACE_NOTE = "place read in "
 _EVERY_PAIR = (
     r"(?:думите|думата|числото|числата)\s+(?P<old>„(?:[^„“]|„[^„“]*“)+“)\s+се\s+заменят?\s+"
     r"с(?:ъс)?\s+„(?:[^„“]|„[^„“]*“)+“"
@@ -5170,6 +5173,23 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         for o in ops:
             if o.kind == "replace-words" and o.old in olds:
                 o.everywhere = True
+    # "и навсякъде след думите „по произход“ се добавя „по смисъла на …“" (ДВ бр. 64/2020, § 35,
+    # ЗППЦК чл. 148ж), "и навсякъде в текста след думата „собственици“ …" (бр. 65/2003, § 23, ЗУТ)
+    for o in ops:
+        if o.kind == "insert-words" and o.anchor and regex.search(
+            rf"\bнавсякъде\s+(?:в\s+(?:текста|него|нея)\s+)?(?:след|преди?)\s+{_ANCH}\s+"
+            rf"„{regex.escape(o.anchor)}“", text, regex.I,
+        ):  # fmt: skip
+            o.everywhere = True
+    # "и в нея навсякъде думите „и специалности“ и „и специалностите“ се заличават" (ДВ бр.
+    # 27/2024, § 49, ЗПОО чл. 64): the whole list
+    for m in regex.finditer(
+        rf"\bнавсякъде\s+{_WORDS}\s+(?P<l>„[^„“]+“(?:(?:,|\s+и)\s+(?:{_WORDS}\s+)?„[^„“]+“)*)"
+        r"\s+се\s+заличават?", text, regex.I,
+    ):  # fmt: skip
+        for o in ops:
+            if o.kind == "delete-words" and o.old and f"„{o.old}“" in m["l"]:
+                o.everywhere = True
     # "В т. 46 накрая думата „Костенец“ се заменя с „Момин проход“" (ДВ бр. 55/2018, § 27, ЗВ,
     # приложение № 2), "а накрая думите „и с. Волуяк“ се заменят …" (бр. 90/1999, § 1, ЗТДСОГГ
     # чл. 2, ал. 2, т. 20): of several, the last
@@ -5185,6 +5205,13 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             o.note = "; ".join(x for x in (o.note, LAST_NOTE) if x)
     # "В секция „Адрес:“ думите „лице по чл. 76в от закона“ се заменят с …" (ДВ бр. 59/2024,
     # § 43, ППЗАДС, приложение № 11): the words that follow the title of the section
+    # "в секция „Идентификационен номер“ след думите „X“ се добавя „A“, а в секция „Адрес“ след
+    # думите „X“ се добавя „B“" (ДВ бр. 2/2016, § 80, приложение № 10): each in its own
+    sections = list(regex.finditer(r"\bв\s+секция(?:та)?\s+„([^„“]+)“", text, regex.I))
+    for o in ops:
+        at = text.find(f"„{o.new}") if o.kind == "insert-words" and o.new else -1
+        if o.near is None and (heads_ := [m[1] for m in sections if m.end() <= at]):
+            o.near = heads_[-1].rstrip(":") + ":"
     if titled := regex.search(rf"\bв\s+секция(?:та)?\s+„([^„“]+:)“\s+{_WORDS}\s+„", text, regex.I):
         for o in ops:
             if o.kind in ("replace-words", "delete-words") and o.near is None:
