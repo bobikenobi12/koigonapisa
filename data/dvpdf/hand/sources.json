@@ -1,871 +1,933 @@
 {
- "1990-010-zsmm.txt": {
-  "issue": "бр. 10/1990",
-  "idFileAtt": 313024,
-  "sha256": "33a4dafa3ee34bab256afb16e0b61aa322fb4913ad03b61ef0f1384e8559284c",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за събранията, митингите и манифестациите",
-  "from": "read from the page images of the scan (its OCR loses the „§“ signs of the final provisions) and checked word by word against them; in чл. 10, ал. 3 the number after „чл. 6, ал.“ is not printed legibly and is left out; „Чл. 12 (1)“ printed without its dot set as „Чл. 12. (1)“"
- },
- "1991-105-zibkp.txt": {
-  "issue": "бр. 105/1991",
-  "idFileAtt": 288762,
-  "sha256": "bd7351405cfd8118572d243e329f21c537de6a66a7ef0807df2aa409f09ca738",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за имуществото на Българската комунистическа партия, Българския земеделски народен съюз, Отечествения фронт, Димитровския комунистически младежки съюз, Съюза на активните борци против фашизма и капитализма и Българските професионални съюзи",
-  "from": "read from the page images of the scan (its OCR loses чл. 4) and checked word by word against them; ДВ's straight quotes set as „“, the damaged „са“ of чл. 4, ал. 2, cut as „сз“, is read in readings.yaml"
- },
- "1992-062-zid-zupgmzhsv.txt": {
-  "issue": "бр. 62/1992",
-  "idFileAtt": 269560,
-  "sha256": "c05d0deb3df84e334312a291cc81db933e994640359ca84bd5b2e1821ae33fbb",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за изменение и допълнение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
-  "from": "read from the page images of the scan and checked word by word against them; its misprints kept; „Чл. 2 (1)“ printed without its dot set as „Чл. 2. (1)“"
- },
- "1998-047-zdpnzrb.txt": {
-  "issue": "бр. 47/1998",
-  "idFileAtt": 189837,
-  "sha256": "8d37cdd24e64beee42eaac1b3d9392064591c3473f0e2933f4ffcf40930c2d2d",
-  "pages": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "title": "Законът за държавния печат и националното знаме на Република България",
-  "from": "the PDF's text layer, set in reading order by hand: on p. 4 the layer gives the heading and first points of приложение № 2 before the ДР and amid приложение № 1; приложение № 2's tables (pp. 5 – 6) set row by row, its cells parted by „|“; the layer's „Ч“ is „×“ and its „є“ the font's „ѝ“"
- },
- "1998-153-zchrb.txt": {
-  "issue": "бр. 153/1998",
-  "idFileAtt": 204243,
-  "sha256": "0910f4f9c42d631740e7b78d7b577092777804bac7a2ddce95edb9f24f61725c",
-  "pages": [
-   43,
-   44,
-   45,
-   46,
-   47,
-   48
-  ],
-  "title": "Законът за чужденците в Република България",
-  "from": "the PDF's text layer, its lines set in reading order: on p. 43 the layer gives глава втора and чл. 8 – 10 (the page's third column) before the decree's end and глава първа; the issue's other acts are cut from the layer as usual"
- },
- "1999-008-ks-2.txt": {
-  "issue": "бр. 8/1999",
-  "idFileAtt": 182007,
-  "sha256": "fc39440ba658135574f591ab80f8eb156f33d346b629c7c7ed4291b717f53166",
-  "pages": [
-   1,
-   6
-  ],
-  "title": "Решение № 2 от 21 януари 1999 г. по конституционно дело № 33 от 1998 г.",
-  "kind": "ks",
-  "from": "the heading and the operative part, from the PDF's text layer (its „є“ is the font's „ѝ“); the issue's other materials are not cut from this PDF"
- },
- "2001-042-zid-zchrb.txt": {
-  "issue": "бр. 42/2001",
-  "idFileAtt": 136120,
-  "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
-  "pages": [
-   4,
-   5,
-   6,
-   7,
-   8,
-   9,
-   10
-  ],
-  "title": "Законът за изменение и допълнение на Закона за чужденците в Република България"
- },
- "2001-042-zid-zs.txt": {
-  "issue": "бр. 42/2001",
-  "idFileAtt": 136120,
-  "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
-  "pages": [
-   3,
-   4
-  ],
-  "title": "Законът за изменение и допълнение на Закона за статистиката",
-  "from": "read from the page images (the issue's fonts carry no usable text layer) and checked word by word against them; the issue's other acts are read as before"
- },
- "2001-096-zid-zrt.txt": {
-  "issue": "бр. 96/2001",
-  "idFileAtt": 138927,
-  "sha256": "6dae8a57c97a915f3635c883b28916d2f05e6c04eef220e8440758f70fd47929",
-  "pages": [
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   9
-  ],
-  "title": "Законът за изменение и допълнение на Закона за радиото и телевизията",
-  "from": "read from the page images (the issue's fonts carry no usable text layer) and checked word by word against them"
- },
- "2001-099-zid-za.txt": {
-  "issue": "бр. 99/2001",
-  "idFileAtt": 139566,
-  "sha256": "f52665065fdca545ad14ef66bda90048658c221d4f0e7ff008d8209211378855",
-  "pages": [
-   2,
-   3,
-   4
-  ],
-  "title": "Законът за изменение и допълнение на Закона за администрацията"
- },
- "2001-101-popr-zid-za.txt": {
-  "issue": "бр. 101/2001",
-  "idFileAtt": 140895,
-  "sha256": "c19f1ffe00b4501eadc56804af1275800edabcac97c3e422032b804fc211685a",
-  "pages": [
-   14
-  ],
-  "title": "Поправка в Закона за изменение и допълнение на Закона за администрацията (ДВ, бр. 99 от 2001 г.)",
-  "kind": "correction"
- },
- "2001-102-zid-zchav.txt": {
-  "issue": "бр. 102/2001",
-  "idFileAtt": 140902,
-  "sha256": "51ee388ef9a66c8a2a768a851249e851a3d8cdc386bd71f4a47c327518f6ebb7",
-  "pages": [
-   6,
-   7,
-   8
-  ],
-  "title": "Законът за изменение и допълнение на Закона за чистотата на атмосферния въздух",
-  "from": "read from the page images (the issue has no usable text layer; its OCR spoils the designators: „1Ва“, „180“, „306“, „55.“) and checked word by word against them"
- },
- "2001-110-zid-za.txt": {
-  "issue": "бр. 110/2001",
-  "idFileAtt": 142387,
-  "sha256": "b53c937a29ce6cd6837b807eee51dbdd52469594ada20f19bc82cb84aded6592",
-  "pages": [
-   17,
-   18,
-   19,
-   20,
-   21
-  ],
-  "title": "Законът за изменение и допълнение на Закона за акцизите",
-  "from": "read from the page images (no usable text layer) and checked word by word against them; § 24's tariff rows set one a line"
- },
- "1992-105-zid-zspzz.txt": {
-  "issue": "бр. 105/1992",
-  "idFileAtt": 285677,
-  "sha256": "3890b73e6d1cf2f5cea6f709940d3b17134412b2db2b024bde4b03efff694228",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение на Закона за собствеността и ползуването на земеделските земи",
-  "from": "read from the page images of the scan (its OCR lost the „§“ signs, so the law was not read) and checked word by word against them"
- },
- "1993-048-zid-zspzz.txt": {
-  "issue": "бр. 48/1993",
-  "idFileAtt": 228668,
-  "sha256": "ea0464471937597af936e03be02d02d9cf36ba395ee755aefac34f8c1e2599ad",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за изменение и допълнение на Закона за собствеността и ползването на земеделските земи",
-  "from": "read from the page images of the scan (its OCR lost the „§“ signs, so the law was not read) and checked word by word against them; the title and its note, one printed paragraph, set on two lines"
- },
- "1993-083-zid-zspzz.txt": {
-  "issue": "бр. 83/1993",
-  "idFileAtt": 241406,
-  "sha256": "5d7d5a3ba046904396ba083612639208cba122f1f3283d769a9261a0dce04109",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение на Закона за собствеността и ползването на земеделските земи",
-  "from": "read from the page images of the scan (its OCR read „§“ as „6“, „5“ and „8“) and checked word by word against them; „В §4а“ printed without a space, kept"
- },
- "1992-028-zid-zspzz.txt": {
-  "issue": "бр. 28/1992",
-  "idFileAtt": 254971,
-  "sha256": "c5344b7fed298d6febe16ee4b4380a98f4073e6e528bc0fee55347d724c147d4",
-  "pages": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "title": "Законът за изменение и допълнение на Закона за собствеността и ползуването на земеделските земи",
-  "from": "read from the page images of the scan (its OCR read most „§“ signs as „6“, „8“ or „89“ and „1“ as „|“) and checked word by word against them; its misprints kept (§ 36, new § 12: „Прекратява …“ without „се“), but § 20's „сгопанства“, a „т“ whose bar did not print, set as „стопанства“; the accented „й“ set as „ѝ“; „СОБСТВЕ-/НОСТ“ joined"
- },
- "1991-017-zspzz.txt": {
-  "issue": "бр. 17/1991",
-  "idFileAtt": 253112,
-  "sha256": "8c5cfa5992bd785388a3de7d0761c57599925cc81562adc38cca8915fd4a526d",
-  "pages": [
-   1,
-   2,
-   3,
-   4,
-   5
-  ],
-  "title": "Законът за собствеността и ползуването на земеделските земи",
-  "from": "read from the page images of the scan (its OCR lost the „§“ signs of the transitional provisions and ran §§ 4 – 10 together) and checked word by word against them; its misprints kept (the commas closing чл. 24, ал. 1 and чл. 28, ал. 1 and 3); in чл. 12, ал. 3 the colon after „с“ printed only in part; letter-spaced chapter headings closed up"
- },
- "1992-046-zid-zspzz.txt": {
-  "issue": "бр. 46/1992",
-  "idFileAtt": 261739,
-  "sha256": "765d948c32c410a1d3bf49cb95e84dac5fe7ce64457511dfe4d639d47648d6c1",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение на Закона за собствеността и ползуването на земеделските земи",
-  "from": "read from the page image of the scan (its OCR glued „Вчл.“ and read „ал. 1“ as „ал. |“) and checked word by word against it; „ДВ.,“ as printed"
- },
- "2001-109-zid-zmdt.txt": {
-  "issue": "бр. 109/2001",
-  "idFileAtt": 142386,
-  "sha256": "f200ad037f173896c518ffe572eec5f2fae06cb9c08fba80945f413ed011af4f",
-  "pages": [
-   10,
-   11,
-   12,
-   13,
-   14,
-   15
-  ],
-  "title": "Законът за изменение и допълнение на Закона за местните данъци и такси",
-  "from": "read from the page images (the issue is a scan without a text layer; its OCR spoils the designators: „52.Вчл. 10“, „Вал. |“, „т. Па“) and checked word by word against them; ДВ's “к“ (§ 1, т. 2) set as „к“, „цифрата „3 ““ (§ 40) as „3“, „месторáстене“ without its accent; § 48, т. 1's new text lacks its closing quote, as printed; the table of § 50 (new ал. 4 of чл. 19 of приложение № 2) set row by row, its cells parted by „|“; the new приложение № 3 към чл. 55, ал. 1, printed after the chair's line with no § to put it in, left out"
- },
- "1993-056-zapsmp.txt": {
-  "issue": "бр. 56/1993",
-  "idFileAtt": 232567,
-  "sha256": "b3d9cc7596b469180e606c64b32f70082154c548377ca90a54cf9e6fa5b365bc",
-  "pages": [
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   9,
-   10,
-   11,
-   12,
-   13,
-   14,
-   15
-  ],
-  "title": "Законът за авторското право и сродните му права",
-  "from": "the cut its OCR gave (dvpdf/auto/1993-056-6.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "2001-061-pms169-ppzvv.txt": {
-  "issue": "бр. 61/2001",
-  "idFileAtt": 136504,
-  "sha256": "55bdbfe5e6b61ad19671922240440478aee804ae4cf75a4a5149334a09fefbf0",
-  "pages": [
-   12
-  ],
-  "title": "Постановление № 169 от 29 юни 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за ветераните от войните, приет с Постановление № 168 на Министерския съвет от 1999 г.",
-  "from": "read from the page image of p. 12 (the issue is a scan without a text layer; its OCR reads „§“ as „5“ or „8“ and „№“ as „Хо“) and checked word by word against it (regs wave 1c); „В чл. 2 ал. 1“ without a comma, as printed; the new приложение № 3 към чл. 4, ал. 4, printed after the signatures with no § to put it in, left out"
- },
- "2001-073-vas6288-ppzvv.txt": {
-  "issue": "бр. 73/2001",
-  "idFileAtt": 136521,
-  "sha256": "f35a6a4866917615bb9197ab1d0f8f345faae58d07d269207b667687b0cbe93e",
-  "pages": [
-   41
-  ],
-  "title": "Решение № 6288 от 31 юли 2001 г. по административно дело № 1062 от 2001 г.",
-  "kind": "ks",
-  "from": "the Върховен административен съд's ruling on the ППЗВВ: its title, operative part and signature read from the page image of p. 41 (a scan without a text layer) and checked word by word against it (regs wave 1c); the reasons left out"
- },
- "2001-019-pms48-ppzsp.txt": {
-  "issue": "бр. 19/2001",
-  "idFileAtt": 135970,
-  "sha256": "b5e5e40b528b23680d27fbb732a08023912c6f4d6c02397f2384e2c9cc570c9d",
-  "pages": [
-   8,
-   9
-  ],
-  "title": "Постановление № 48 от 23 февруари 2001 г. за изменение на Правилника за прилагане на Закона за социално подпомагане, приет с Постановление № 243 на Министерския съвет от 1998 г.",
-  "from": "read from the page images of pp. 8–9 (the issue is a scan without a text layer) and checked word by word against them (regs wave 1c); „В чл. 15, ал. 10 се изменя така:“ as printed"
- },
- "2001-097-pms251-ppzsp.txt": {
-  "issue": "бр. 97/2001",
-  "idFileAtt": 139121,
-  "sha256": "963f793bafb0e1c2eb8079278c39a529cc1d82b25cf507909857e9ed9510c80f",
-  "pages": [
-   7,
-   8
-  ],
-  "title": "Постановление № 251 от 5 ноември 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за социално подпомагане, приет с Постановление № 243 на Министерския съвет от 1998 г.",
-  "from": "read from the page images of pp. 7–8 (the issue is a scan without a text layer; its OCR reads „§“ as „5“ or „8“ and „т.“ as „г.“) and checked word by word against them (regs wave 1c); ДВ's “…“ quotes set as „…“; the stray closing quote after § 23 (… „от същия закон.““) kept as printed"
- },
- "2001-042-pms101-ppzp.txt": {
-  "issue": "бр. 42/2001",
-  "idFileAtt": 136120,
-  "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
-  "pages": [
-   27,
-   28,
-   29,
-   30,
-   31
-  ],
-  "title": "Постановление № 101 от 18 април 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за пътищата, приет с Постановление № 245 на Министерския съвет от 2000 г.",
-  "from": "read from the page images of pp. 27–31 (the issue is a scan; its text layer is not the text) and checked word by word against them (regs wave 1c); one paragraph a line; „ал.1“ set as „ал. 1“, ДВ's “…“ quotes as „…“; „на Изпълнителна агенция „Пътища““ (чл. 87, ал. 2) as printed"
- },
- "2001-062-pms179-ppzp.txt": {
-  "issue": "бр. 62/2001",
-  "idFileAtt": 136505,
-  "sha256": "942a940daef9c3fb5c0c84e77927dc8b4d2f456f8f354d8d4bab2f48854bc470",
-  "pages": [
-   25
-  ],
-  "title": "Постановление № 179 от 4 юли 2001 г. за приемане на Наредба за специално ползване на пътищата",
-  "from": "the decree, to its signatures, read from the page image of p. 25 (a scan without a text layer) and checked word by word against it (regs wave 1c); its Параграф единствен amends the ППЗП; the Наредба it adopts, printed after the signatures, left out (not an act of this recipe)"
- },
- "2001-041-pms100-ppzozz.txt": {
-  "issue": "бр. 41/2001",
-  "idFileAtt": 136117,
-  "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
-  "pages": [
-   26,
-   27
-  ],
-  "title": "Постановление № 100 от 13 април 2001 г. за приемане на Устройствен правилник на Изпълнителната агенция по почвените ресурси към министъра на земеделието и горите",
-  "from": "the decree, to its signatures, read from the page images of pp. 26–27 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them (regs wave 2); its § 3 amends the ППЗОЗЗ; the Устройствен правилник it adopts, printed after the signatures, left out (not an act of this recipe)"
- },
- "2001-066-pms188-ppzozz.txt": {
-  "issue": "бр. 66/2001",
-  "idFileAtt": 136510,
-  "sha256": "15c1f8f3ba6b73686bc5adad68851ac859f73ba49b0651a18a74cd8f82fb2fb1",
-  "pages": [
-   35,
-   36,
-   37,
-   38,
-   39,
-   40,
-   41,
-   42,
-   43
-  ],
-  "title": "Постановление № 188 от 12 юли 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за опазване на земеделските земи, приет с Постановление № 240 на Министерския съвет от 1996 г.",
-  "from": "read from the page images of pp. 35–43 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them, then against the OCR of the same pages word for word (regs wave 2); one paragraph a line; the spaced „Г л а в а  о с м а“ set as „Глава осма“; its misprints kept: § 5 opens a quote it does not close, „зесегнатите“ (чл. 30, ал. 4), „подобрен устройствен план“ (чл. 37, ал. 4, т. 4), „Постановление № 116 … от 1998 г.“ for № 118 (чл. 53, ал. 4)"
- },
- "1994-099-pms280-ppzttsti.txt": {
-  "issue": "бр. 99/1994",
-  "idFileAtt": 247404,
-  "sha256": "62dd51d6df7afdfb5eaaa35367b210d805524a42df1059c4750943229c039e3f",
-  "pages": [
-   3
-  ],
-  "title": "Постановление № 280 от 29 ноември 1994 г. за изменение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
-  "from": "read from the page image of p. 3 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against it (regs wave 2)"
- },
- "2001-062-pms178-ppzttsti.txt": {
-  "issue": "бр. 62/2001",
-  "idFileAtt": 136505,
-  "sha256": "942a940daef9c3fb5c0c84e77927dc8b4d2f456f8f354d8d4bab2f48854bc470",
-  "pages": [
-   15,
-   16,
-   17,
-   18,
-   19,
-   20
-  ],
-  "title": "Постановление № 178 от 4 юли 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
-  "from": "the decree, to its signatures, read from the page images of pp. 15–20 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them, then against the OCR of the same pages word for word (regs wave 2); one paragraph a line; the spaced „Г л а в а  ш е с т а“ set as „Глава шеста“, „ал.1“ as „ал. 1“; its misprint kept: „се заменят „с данъчното подразделение““ (§ 26, т. 2); the annexes printed after the signatures with no § to put them in left out, as for the laws"
- },
- "2001-078-pms202-ppzttsti.txt": {
-  "issue": "бр. 78/2001",
-  "idFileAtt": 137709,
-  "sha256": "f58bcc6e7186e6c5da8aa926253ad7349f8f858bfb1a7623c4aac7526f424392",
-  "pages": [
-   1
-  ],
-  "title": "Постановление № 202 от 29 август 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
-  "from": "read from the page image of p. 1 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against it (regs wave 2); its note's misprint „бр. 60 и 144 от 1999 г.“ kept"
- },
- "2001-096-pms245-ppzttsti.txt": {
-  "issue": "бр. 96/2001",
-  "idFileAtt": 138927,
-  "sha256": "6dae8a57c97a915f3635c883b28916d2f05e6c04eef220e8440758f70fd47929",
-  "pages": [
-   16,
-   17
-  ],
-  "title": "Постановление № 245 от 31 октомври 2001 г. за изменение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
-  "from": "read from the page images of pp. 16–17 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them (regs wave 2)"
- },
- "2002-115-pms276-annexes.txt": {
-  "issue": "бр. 115/2002",
-  "idFileAtt": 142379,
-  "sha256": "89c947d7609206edf35afce6617e73488ee17465a8bd00c8a8b79587b4b57d84",
-  "pages": [
-   89,
-   91,
-   92,
-   93
-  ],
-  "title": "Постановление № 276 от 2 декември 2002 г. за приемане на Правилник за прилагане на Закона за защита на класифицираната информация",
-  "kind": "annexes",
-  "from": "приложения № 14, 15, 17, 18, 19 and 20 of the Правилник, printed as images (no text layer on pp. 89, 91, 92): read from the page images (110 and 220 dpi) and checked word by word against them; put into the text layer’s cut of the decree, № 14 and 15 before приложение № 16 and № 17 – 20 after it (decrees.Cutter.annexes). Rows of dots or underscores to fill in are set as one run each, their length not kept; the boxes for the ЕГН in приложение № 17 left out; table cells parted by „|“, the empty rows of the forms left out; приложение № 20's specimen row kept as printed; приложение № 21 (p. 93) has a text layer, which reads its body before its heading (the heading at the page's top right), so the cut put the body at the end of приложение № 16: its body is set here as the layer's lines, verbatim (checked against the page image), and the cutter moves those lines under its heading"
- },
- "2001-058-pms151-ppzlod.txt": {
-  "issue": "бр. 58/2001",
-  "idFileAtt": 136491,
-  "sha256": "ac22c9f13e1caeb744eb84cfc0810aadeec33b8ebfe30a3441bd634eb516feaa",
-  "pages": [
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   9,
-   10,
-   11,
-   12,
-   13,
-   14,
-   15,
-   16,
-   17,
-   18,
-   19,
-   20,
-   21
-  ],
-  "title": "Постановление № 151 от 13 юни 2001 г. за приемане на Правилник за прилагане на Закона за лова и опазване на дивеча",
-  "from": "read from the page images of pp. 2–21 (a scan whose text layer is not text: its fonts map to no letters; rendered at 220–300 dpi, each column read in crops) and checked word by word against them in a second, separate reading (regs wave 4); the print's misprints kept („ръзвъждане“ in чл. 8, ал. 2; „(приложение № 2)“ in чл. 112, ал. 1, т. 2 for the protocol printed as приложение № 3; the German misprints of приложение № 3); the formula of чл. 65, ал. 3 written on one line with its indices as subscripts; the tables of приложения № 2 and 3 one row a line, cells parted by „ | “"
- },
- "2002-043-vas3722-ppzlod.txt": {
-  "issue": "бр. 43/2002",
-  "idFileAtt": 131184,
-  "sha256": "c3fe2d5c1b0687b803c4f2b352b5ed1dede02b367872c174edc6bda5f3c3c249",
-  "pages": [
-   41,
-   43
-  ],
-  "title": "Решение № 3722 от 15 април 2002 г. по административно дело № 10265 от 2001 г.",
-  "kind": "ks",
-  "from": "the Върховен административен съд's ruling on the ППЗЛОД (5-членен състав): its title, operative part and signature, from the PDF's text layer (cp1251 read as Latin-1; its „є“ is the font's „ѝ“) checked word by word against the page image of p. 43 (regs wave 4); the print's “…” as „…“; the reasons left out; the issue's other materials are not cut from this PDF"
- },
- "1998-093-zbds.txt": {
-  "issue": "бр. 93/1998",
-  "idFileAtt": 202111,
-  "sha256": "37cc62176c22818dea3dae31bc19520976bd4d8a0137c12f6583a7f4a105ab4f",
-  "pages": [
-   25
-  ],
-  "title": "Законът за българските документи за самоличност",
-  "from": "the PDF's text layer as the cut reads it; only p. 25 is set by hand, in the order of its two columns, checked against the page image: the end of чл. 58 („месеца, удостоверява своята самоличност …“) had been read into the heading of глава четвърта, раздел II, and the heading of глава пета, раздел II before the chapter's own"
- },
- "1991-001-zavoi.txt": {
-  "issue": "бр. 1/1991",
-  "idFileAtt": 249896,
-  "sha256": "a9167c9f18fae8a1c86dbebeedeec4a09504dcf5b33a3e54716f888dd2f9a0d7",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за амнистия и връщане на отнети имущества",
-  "from": "read from the page images of the scan and checked word by word against them (its OCR lost чл. 6 and the chair's line)"
- },
- "1991-105-zvsmrsa.txt": {
-  "issue": "бр. 105/1991",
-  "idFileAtt": 288762,
-  "sha256": "bd7351405cfd8118572d243e329f21c537de6a66a7ef0807df2aa409f09ca738",
-  "pages": [
-   2
-  ],
-  "title": "Законът за възстановяване собствеността върху някои магазини, работилници, складове и ателиета",
-  "from": "the scan's OCR, checked word by word against the page images and mended"
- },
- "1992-015-zvsoi.txt": {
-  "issue": "бр. 15/1992",
-  "idFileAtt": 242673,
-  "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
-  "pages": [
-   2,
-   3
-  ],
-  "title": "Законът за възстановяване собствеността върху някои отчуждени имоти по Закона за териториално и селищно устройство, Закона за плановото изграждане на населените места, Закона за благоустройство на населените места, Закона за държавните имоти и Закона за собствеността",
-  "from": "the scan's OCR, checked word by word against the page images and mended"
- },
- "1993-110-zunk.txt": {
-  "issue": "бр. 110/1993",
-  "idFileAtt": 248805,
-  "sha256": "f1ad9eabef52cfeddbc459b18e43a6df9f7998897ad8f260bd8fb59ed9fef6f7",
-  "pages": [
-   2,
-   3,
-   4
-  ],
-  "title": "Законът за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
-  "from": "the scan's OCR, checked word by word against the page images and mended"
- },
- "1992-066-zvsbgtp.txt": {
-  "issue": "бр. 66/1992",
-  "idFileAtt": 269823,
-  "sha256": "7153b5c39a54ef9da150a104c7bddc73132b346ef8a207be8bf0047817dbdae6",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в Република Турция и други страни през периода май – септември 1989 г.",
-  "from": "read from the page images of the scan"
- },
- "1992-102-ks-18.txt": {
-  "issue": "бр. 102/1992",
-  "idFileAtt": 285675,
-  "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
-  "pages": [
-   1,
-   4
-  ],
-  "title": "Решение № 18 от 14 декември 1992 г. по конституционно дело № 24 от 1992 г.",
-  "kind": "ks",
-  "from": "read from the page images of the scan: the title, operative part and signature; the reasons left out"
- },
- "1991-021-zid-zldtdpdv.txt": {
-  "issue": "бр. 21/1991",
-  "idFileAtt": 254415,
-  "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение и допълнение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
-  "from": "read from the page images of the scan"
- },
- "1991-021-zuszbk.txt": {
-  "issue": "бр. 21/1991",
-  "idFileAtt": 254415,
-  "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за уреждане на стари задължения по банкови кредити",
-  "from": "read from the page images of the scan; in чл. 3, ал. 1 the closing quotation mark of „в“ is not printed"
- },
- "1991-021-popr-zavoi.txt": {
-  "issue": "бр. 21/1991",
-  "idFileAtt": 254415,
-  "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
-  "pages": [
-   32
-  ],
-  "title": "Поправка в Закона за амнистия и връщане на отнети имущества (ДВ, бр. 1 от 1991 г.)",
-  "kind": "correction",
-  "from": "read from the page images of the scan"
- },
- "1990-021-zukts.txt": {
-  "issue": "бр. 21/1990",
-  "idFileAtt": 315982,
-  "sha256": "06bad140ab8ec868ef2c27317b0f1bd74e0899b025c74c482f5057106f4a1c4e",
-  "pages": [
-   1,
-   2,
-   3
-  ],
-  "title": "Законът за уреждане на колективните трудови спорове",
-  "from": "the cut its OCR gave (dvpdf/auto/1990-021-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-067-zks.txt": {
-  "issue": "бр. 67/1991",
-  "idFileAtt": 271030,
-  "sha256": "4824d98d3d2d1cad04735fcbdb50a21975bf35da968a6c7a99fb8487461bfea6",
-  "pages": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "title": "Законът за Конституционен съд",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-067-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1993-027-zp.txt": {
-  "issue": "бр. 27/1993",
-  "idFileAtt": 222139,
-  "sha256": "c380669d20acc890c2a46338883d51f9ac307fd6d11c9721eea34e2f8692db9f",
-  "pages": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   9,
-   10,
-   11,
-   12,
-   13,
-   14,
-   15
-  ],
-  "title": "Законът за патентите",
-  "from": "the cut its OCR gave (dvpdf/auto/1993-027-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "2001-034-zsn.txt": {
-  "issue": "бр. 34/2001",
-  "idFileAtt": 136106,
-  "sha256": "234881f67291f2c5363b4ac6040730704fa8977b6cd675c5457afc1ef86e13d0",
-  "pages": [
-   16,
-   17,
-   18,
-   19,
-   20,
-   21,
-   22,
-   23,
-   24,
-   25,
-   26,
-   27
-  ],
-  "title": "Законът за сдружения за напояване",
-  "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-034-2-2.txt)"
- },
- "2001-041-zra.txt": {
-  "issue": "бр. 41/2001",
-  "idFileAtt": 136117,
-  "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
-  "pages": [
-   12,
-   13,
-   14,
-   15,
-   16,
-   17,
-   18,
-   19,
-   20,
-   21,
-   22,
-   23,
-   24
-  ],
-  "title": "Законът за рибарството и аквакултурите",
-  "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-041-15.txt)"
- },
- "1991-077-zmsma.txt": {
-  "issue": "бр. 77/1991",
-  "idFileAtt": 278970,
-  "sha256": "9b172eebe36eb09bfc8c78fe7b97ec9b066393caa5d1116f5915a46b27adca01",
-  "pages": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8
-  ],
-  "title": "Законът за местното самоуправление и местната администрация",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-077-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-050-zpgrrl.txt": {
-  "issue": "бр. 50/1991",
-  "idFileAtt": 266353,
-  "sha256": "666ab1a1b44ec79a7229099f4bda13ccc80fa9a27f0eabf836fee269dd2450af",
-  "pages": [
-   6,
-   7
-  ],
-  "title": "Законът за политическа и гражданска реабилитация на репресирани лица",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-050-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-085-zban.txt": {
-  "issue": "бр. 85/1991",
-  "idFileAtt": 284644,
-  "sha256": "bd585b03d9cd351ab87f518d3b4f703e45364f23361ea00be916f5589c495ea8",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за Българската академия на науките",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-085-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1992-015-zvsoni.txt": {
-  "issue": "бр. 15/1992",
-  "idFileAtt": 242673,
-  "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за възстановяване собствеността върху одържавени недвижими имоти",
-  "from": "the cut its OCR gave (dvpdf/auto/1992-015-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-082-zupg.txt": {
-  "issue": "бр. 82/1991",
-  "idFileAtt": 283435,
-  "sha256": "f561194ea2ecf59d05f57eb09a459bf6043630831c41262fc4df13853e208179",
-  "pages": [
-   2,
-   3,
-   4
-  ],
-  "title": "Законът за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-082-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-020-popr-zspzz.txt": {
-  "issue": "бр. 20/1991",
-  "idFileAtt": 254185,
-  "sha256": "93adb987225e8c83fd477954aa936877118f27d14314c619e8dd1e912ec85b19",
-  "pages": [
-   16
-  ],
-  "kind": "correction",
-  "title": "Поправка в Закона за собствеността и ползуването на земеделските земи (ДВ, бр. 17 от 1991 г.)",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-020-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-027-zid-zukts.txt": {
-  "issue": "бр. 27/1991",
-  "idFileAtt": 256567,
-  "sha256": "bd76291b683aff633fb9ddfdfa7f29ea1b74f9ce2b50531210119aecce52d706",
-  "pages": [
-   3
-  ],
-  "title": "Законът за изменение на Закона за уреждане на колективните трудови спорове",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-027-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1991-074-zid-zspzz.txt": {
-  "issue": "бр. 74/1991",
-  "idFileAtt": 278060,
-  "sha256": "f3820eab35589ee0cce7be68a8611b2fe956f3efee88008af565f8d756cdd7d7",
-  "pages": [
-   2,
-   3
-  ],
-  "title": "Законът за изменение и допълнение на Закона за собствеността и ползуването на земеделските земи",
-  "from": "the cut its OCR gave (dvpdf/auto/1991-074-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1992-018-zid-zspzz.txt": {
-  "issue": "бр. 18/1992",
-  "idFileAtt": 243446,
-  "sha256": "0fe838a6f6f65c49e8a946df37a4918a69188123ba72cbb2d72e5274446fae8a",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение на Закона за собствеността и ползването на земеделските земи",
-  "from": "the cut its OCR gave (dvpdf/auto/1992-018-2.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1992-060-zid-zzhsk.txt": {
-  "issue": "бр. 60/1992",
-  "idFileAtt": 269473,
-  "sha256": "24fc24643c8daa41fee27dea15d9b2a446fae5ace355ce9744da42aef5f85ea1",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение и допълнение на Закона за жилищностроителните кооперации",
-  "from": "the cut its OCR gave (dvpdf/auto/1992-060-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1992-060-zid-zn.txt": {
-  "issue": "бр. 60/1992",
-  "idFileAtt": 269473,
-  "sha256": "24fc24643c8daa41fee27dea15d9b2a446fae5ace355ce9744da42aef5f85ea1",
-  "pages": [
-   2
-  ],
-  "title": "Законът за изменение и допълнение на Закона за наследството",
-  "from": "the cut its OCR gave (dvpdf/auto/1992-060-2.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1992-094-zid-zupgmzhsv.txt": {
-  "issue": "бр. 94/1992",
-  "idFileAtt": 281908,
-  "sha256": "640c4be3d2a4ea8bca0c6b81b1de3e2493269ec359abf44f50409d7f69b2c196",
-  "pages": [
-   1
-  ],
-  "title": "Законът за изменение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
-  "from": "the cut its OCR gave (dvpdf/auto/1992-094-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1993-009-popr-zid-zupgmzhsv.txt": {
-  "issue": "бр. 9/1993",
-  "idFileAtt": 222064,
-  "sha256": "229e509344c72e4c29660eff5f6821b8f4a03a19b94e272b3fedbcc4e9658f79",
-  "pages": [
-   32
-  ],
-  "kind": "correction",
-  "title": "Поправка в Закона за изменение и допълнение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове (ДВ, бр. 62 от 1992 г.)",
-  "from": "the cut its OCR gave (dvpdf/auto/1993-009-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1993-059-zda.txt": {
-  "issue": "бр. 59/1993",
-  "idFileAtt": 234421,
-  "sha256": "eafdba7e11b995f193e6352e93ca516cd21389f9d55818a867978b9ad5b8fc09",
-  "pages": [
-   1,
-   2,
-   3
-  ],
-  "title": "Законът за данъчната администрация",
-  "from": "the cut its OCR gave (dvpdf/auto/1993-059-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1993-093-zid-zmta.txt": {
-  "issue": "бр. 93/1993",
-  "idFileAtt": 244955,
-  "sha256": "05475c0e9671eaf7db9fe11f79635cc60567ffe4892f42136f5d0202983ef973",
-  "pages": [
-   1,
-   2
-  ],
-  "title": "Законът за изменение и допълнение на Закона за международния търговски арбитраж",
-  "from": "the cut its OCR gave (dvpdf/auto/1993-093-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
- },
- "1992-104-zvsicc.txt": {
-  "issue": "бр. 104/1992",
-  "idFileAtt": 285680,
-  "sha256": "44bbbc86d17b02af10632dcf12fc0ec2a7b73508be55c4a212ce1bf65c5ac9b4",
-  "pages": [
-   1
-  ],
-  "title": "Законът за възстановяване собствеността върху конфискуваните с Указ № 88 на Президиума на Народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти, принадлежащи на Католическата черква в пределите на Народна република България",
-  "from": "the scan's OCR, checked word by word against the page images and mended"
- },
- "1999-090-zid-znch.txt": {
-  "issue": "бр. 90/1999",
-  "idFileAtt": 201555,
-  "sha256": "955c3f95fb9c99b137bdcbc83c70f4436c3d46c9fbe38301b26b550dd2f8a99c",
-  "pages": [
-   10
-  ],
-  "title": "Законът за изменение на Закона за народните читалища",
-  "from": "the PDF's text layer, whose three columns the cut had joined: the decree of this law with the body of another of the same page (Закон за отменяне на Закона за откриване на извънбюджетна сметка на Бюрото за обслужване на дипломатическия корпус)"
+  "1990-010-zsmm.txt": {
+    "issue": "бр. 10/1990",
+    "idFileAtt": 313024,
+    "sha256": "33a4dafa3ee34bab256afb16e0b61aa322fb4913ad03b61ef0f1384e8559284c",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за събранията, митингите и манифестациите",
+    "from": "read from the page images of the scan (its OCR loses the „§“ signs of the final provisions) and checked word by word against them; in чл. 10, ал. 3 the number after „чл. 6, ал.“ is not printed legibly and is left out; „Чл. 12 (1)“ printed without its dot set as „Чл. 12. (1)“"
   },
- "1991-055-zid-zdt.txt": {
-  "issue": "бр. 55/1991",
-  "idFileAtt": 269922,
-  "sha256": "02556e1039d7cdc8673e943ef7ba6ce80dbe5eb1b73ac51174edd9a0d67d2015",
-  "pages": [
-   2
-  ],
-  "title": "Законът за изменение и допълнение на Закона за държавните такси",
-  "from": "read from the page image of the scan; ДВ's straight quotes set as „“"
- }
+  "1991-105-zibkp.txt": {
+    "issue": "бр. 105/1991",
+    "idFileAtt": 288762,
+    "sha256": "bd7351405cfd8118572d243e329f21c537de6a66a7ef0807df2aa409f09ca738",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за имуществото на Българската комунистическа партия, Българския земеделски народен съюз, Отечествения фронт, Димитровския комунистически младежки съюз, Съюза на активните борци против фашизма и капитализма и Българските професионални съюзи",
+    "from": "read from the page images of the scan (its OCR loses чл. 4) and checked word by word against them; ДВ's straight quotes set as „“, the damaged „са“ of чл. 4, ал. 2, cut as „сз“, is read in readings.yaml"
+  },
+  "1992-062-zid-zupgmzhsv.txt": {
+    "issue": "бр. 62/1992",
+    "idFileAtt": 269560,
+    "sha256": "c05d0deb3df84e334312a291cc81db933e994640359ca84bd5b2e1821ae33fbb",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за изменение и допълнение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
+    "from": "read from the page images of the scan and checked word by word against them; its misprints kept; „Чл. 2 (1)“ printed without its dot set as „Чл. 2. (1)“"
+  },
+  "1998-047-zdpnzrb.txt": {
+    "issue": "бр. 47/1998",
+    "idFileAtt": 189837,
+    "sha256": "8d37cdd24e64beee42eaac1b3d9392064591c3473f0e2933f4ffcf40930c2d2d",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "title": "Законът за държавния печат и националното знаме на Република България",
+    "from": "the PDF's text layer, set in reading order by hand: on p. 4 the layer gives the heading and first points of приложение № 2 before the ДР and amid приложение № 1; приложение № 2's tables (pp. 5 – 6) set row by row, its cells parted by „|“; the layer's „Ч“ is „×“ and its „є“ the font's „ѝ“"
+  },
+  "1998-153-zchrb.txt": {
+    "issue": "бр. 153/1998",
+    "idFileAtt": 204243,
+    "sha256": "0910f4f9c42d631740e7b78d7b577092777804bac7a2ddce95edb9f24f61725c",
+    "pages": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "title": "Законът за чужденците в Република България",
+    "from": "the PDF's text layer, its lines set in reading order: on p. 43 the layer gives глава втора and чл. 8 – 10 (the page's third column) before the decree's end and глава първа; the issue's other acts are cut from the layer as usual"
+  },
+  "1999-008-ks-2.txt": {
+    "issue": "бр. 8/1999",
+    "idFileAtt": 182007,
+    "sha256": "fc39440ba658135574f591ab80f8eb156f33d346b629c7c7ed4291b717f53166",
+    "pages": [
+      1,
+      6
+    ],
+    "title": "Решение № 2 от 21 януари 1999 г. по конституционно дело № 33 от 1998 г.",
+    "kind": "ks",
+    "from": "the heading and the operative part, from the PDF's text layer (its „є“ is the font's „ѝ“); the issue's other materials are not cut from this PDF"
+  },
+  "2001-042-zid-zchrb.txt": {
+    "issue": "бр. 42/2001",
+    "idFileAtt": 136120,
+    "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
+    "pages": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "title": "Законът за изменение и допълнение на Закона за чужденците в Република България"
+  },
+  "2001-042-zid-zs.txt": {
+    "issue": "бр. 42/2001",
+    "idFileAtt": 136120,
+    "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
+    "pages": [
+      3,
+      4
+    ],
+    "title": "Законът за изменение и допълнение на Закона за статистиката",
+    "from": "read from the page images (the issue's fonts carry no usable text layer) and checked word by word against them; the issue's other acts are read as before"
+  },
+  "2001-096-zid-zrt.txt": {
+    "issue": "бр. 96/2001",
+    "idFileAtt": 138927,
+    "sha256": "6dae8a57c97a915f3635c883b28916d2f05e6c04eef220e8440758f70fd47929",
+    "pages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "title": "Законът за изменение и допълнение на Закона за радиото и телевизията",
+    "from": "read from the page images (the issue's fonts carry no usable text layer) and checked word by word against them"
+  },
+  "2001-099-zid-za.txt": {
+    "issue": "бр. 99/2001",
+    "idFileAtt": 139566,
+    "sha256": "f52665065fdca545ad14ef66bda90048658c221d4f0e7ff008d8209211378855",
+    "pages": [
+      2,
+      3,
+      4
+    ],
+    "title": "Законът за изменение и допълнение на Закона за администрацията"
+  },
+  "2001-101-popr-zid-za.txt": {
+    "issue": "бр. 101/2001",
+    "idFileAtt": 140895,
+    "sha256": "c19f1ffe00b4501eadc56804af1275800edabcac97c3e422032b804fc211685a",
+    "pages": [
+      14
+    ],
+    "title": "Поправка в Закона за изменение и допълнение на Закона за администрацията (ДВ, бр. 99 от 2001 г.)",
+    "kind": "correction"
+  },
+  "2001-102-zid-zchav.txt": {
+    "issue": "бр. 102/2001",
+    "idFileAtt": 140902,
+    "sha256": "51ee388ef9a66c8a2a768a851249e851a3d8cdc386bd71f4a47c327518f6ebb7",
+    "pages": [
+      6,
+      7,
+      8
+    ],
+    "title": "Законът за изменение и допълнение на Закона за чистотата на атмосферния въздух",
+    "from": "read from the page images (the issue has no usable text layer; its OCR spoils the designators: „1Ва“, „180“, „306“, „55.“) and checked word by word against them"
+  },
+  "2001-110-zid-za.txt": {
+    "issue": "бр. 110/2001",
+    "idFileAtt": 142387,
+    "sha256": "b53c937a29ce6cd6837b807eee51dbdd52469594ada20f19bc82cb84aded6592",
+    "pages": [
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "title": "Законът за изменение и допълнение на Закона за акцизите",
+    "from": "read from the page images (no usable text layer) and checked word by word against them; § 24's tariff rows set one a line"
+  },
+  "1992-105-zid-zspzz.txt": {
+    "issue": "бр. 105/1992",
+    "idFileAtt": 285677,
+    "sha256": "3890b73e6d1cf2f5cea6f709940d3b17134412b2db2b024bde4b03efff694228",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение на Закона за собствеността и ползуването на земеделските земи",
+    "from": "read from the page images of the scan (its OCR lost the „§“ signs, so the law was not read) and checked word by word against them"
+  },
+  "1993-048-zid-zspzz.txt": {
+    "issue": "бр. 48/1993",
+    "idFileAtt": 228668,
+    "sha256": "ea0464471937597af936e03be02d02d9cf36ba395ee755aefac34f8c1e2599ad",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за изменение и допълнение на Закона за собствеността и ползването на земеделските земи",
+    "from": "read from the page images of the scan (its OCR lost the „§“ signs, so the law was not read) and checked word by word against them; the title and its note, one printed paragraph, set on two lines"
+  },
+  "1993-083-zid-zspzz.txt": {
+    "issue": "бр. 83/1993",
+    "idFileAtt": 241406,
+    "sha256": "5d7d5a3ba046904396ba083612639208cba122f1f3283d769a9261a0dce04109",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение на Закона за собствеността и ползването на земеделските земи",
+    "from": "read from the page images of the scan (its OCR read „§“ as „6“, „5“ and „8“) and checked word by word against them; „В §4а“ printed without a space, kept"
+  },
+  "1992-028-zid-zspzz.txt": {
+    "issue": "бр. 28/1992",
+    "idFileAtt": 254971,
+    "sha256": "c5344b7fed298d6febe16ee4b4380a98f4073e6e528bc0fee55347d724c147d4",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "title": "Законът за изменение и допълнение на Закона за собствеността и ползуването на земеделските земи",
+    "from": "read from the page images of the scan (its OCR read most „§“ signs as „6“, „8“ or „89“ and „1“ as „|“) and checked word by word against them; its misprints kept (§ 36, new § 12: „Прекратява …“ without „се“), but § 20's „сгопанства“, a „т“ whose bar did not print, set as „стопанства“; the accented „й“ set as „ѝ“; „СОБСТВЕ-/НОСТ“ joined"
+  },
+  "1991-017-zspzz.txt": {
+    "issue": "бр. 17/1991",
+    "idFileAtt": 253112,
+    "sha256": "8c5cfa5992bd785388a3de7d0761c57599925cc81562adc38cca8915fd4a526d",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "title": "Законът за собствеността и ползуването на земеделските земи",
+    "from": "read from the page images of the scan (its OCR lost the „§“ signs of the transitional provisions and ran §§ 4 – 10 together) and checked word by word against them; its misprints kept (the commas closing чл. 24, ал. 1 and чл. 28, ал. 1 and 3); in чл. 12, ал. 3 the colon after „с“ printed only in part; letter-spaced chapter headings closed up"
+  },
+  "1992-046-zid-zspzz.txt": {
+    "issue": "бр. 46/1992",
+    "idFileAtt": 261739,
+    "sha256": "765d948c32c410a1d3bf49cb95e84dac5fe7ce64457511dfe4d639d47648d6c1",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение на Закона за собствеността и ползуването на земеделските земи",
+    "from": "read from the page image of the scan (its OCR glued „Вчл.“ and read „ал. 1“ as „ал. |“) and checked word by word against it; „ДВ.,“ as printed"
+  },
+  "2001-109-zid-zmdt.txt": {
+    "issue": "бр. 109/2001",
+    "idFileAtt": 142386,
+    "sha256": "f200ad037f173896c518ffe572eec5f2fae06cb9c08fba80945f413ed011af4f",
+    "pages": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "title": "Законът за изменение и допълнение на Закона за местните данъци и такси",
+    "from": "read from the page images (the issue is a scan without a text layer; its OCR spoils the designators: „52.Вчл. 10“, „Вал. |“, „т. Па“) and checked word by word against them; ДВ's “к“ (§ 1, т. 2) set as „к“, „цифрата „3 ““ (§ 40) as „3“, „месторáстене“ without its accent; § 48, т. 1's new text lacks its closing quote, as printed; the table of § 50 (new ал. 4 of чл. 19 of приложение № 2) set row by row, its cells parted by „|“; the new приложение № 3 към чл. 55, ал. 1, printed after the chair's line with no § to put it in, left out"
+  },
+  "1993-056-zapsmp.txt": {
+    "issue": "бр. 56/1993",
+    "idFileAtt": 232567,
+    "sha256": "b3d9cc7596b469180e606c64b32f70082154c548377ca90a54cf9e6fa5b365bc",
+    "pages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "title": "Законът за авторското право и сродните му права",
+    "from": "the cut its OCR gave (dvpdf/auto/1993-056-6.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "2001-061-pms169-ppzvv.txt": {
+    "issue": "бр. 61/2001",
+    "idFileAtt": 136504,
+    "sha256": "55bdbfe5e6b61ad19671922240440478aee804ae4cf75a4a5149334a09fefbf0",
+    "pages": [
+      12
+    ],
+    "title": "Постановление № 169 от 29 юни 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за ветераните от войните, приет с Постановление № 168 на Министерския съвет от 1999 г.",
+    "from": "read from the page image of p. 12 (the issue is a scan without a text layer; its OCR reads „§“ as „5“ or „8“ and „№“ as „Хо“) and checked word by word against it (regs wave 1c); „В чл. 2 ал. 1“ without a comma, as printed; the new приложение № 3 към чл. 4, ал. 4, printed after the signatures with no § to put it in, left out"
+  },
+  "2001-073-vas6288-ppzvv.txt": {
+    "issue": "бр. 73/2001",
+    "idFileAtt": 136521,
+    "sha256": "f35a6a4866917615bb9197ab1d0f8f345faae58d07d269207b667687b0cbe93e",
+    "pages": [
+      41
+    ],
+    "title": "Решение № 6288 от 31 юли 2001 г. по административно дело № 1062 от 2001 г.",
+    "kind": "ks",
+    "from": "the Върховен административен съд's ruling on the ППЗВВ: its title, operative part and signature read from the page image of p. 41 (a scan without a text layer) and checked word by word against it (regs wave 1c); the reasons left out"
+  },
+  "2001-019-pms48-ppzsp.txt": {
+    "issue": "бр. 19/2001",
+    "idFileAtt": 135970,
+    "sha256": "b5e5e40b528b23680d27fbb732a08023912c6f4d6c02397f2384e2c9cc570c9d",
+    "pages": [
+      8,
+      9
+    ],
+    "title": "Постановление № 48 от 23 февруари 2001 г. за изменение на Правилника за прилагане на Закона за социално подпомагане, приет с Постановление № 243 на Министерския съвет от 1998 г.",
+    "from": "read from the page images of pp. 8–9 (the issue is a scan without a text layer) and checked word by word against them (regs wave 1c); „В чл. 15, ал. 10 се изменя така:“ as printed"
+  },
+  "2001-097-pms251-ppzsp.txt": {
+    "issue": "бр. 97/2001",
+    "idFileAtt": 139121,
+    "sha256": "963f793bafb0e1c2eb8079278c39a529cc1d82b25cf507909857e9ed9510c80f",
+    "pages": [
+      7,
+      8
+    ],
+    "title": "Постановление № 251 от 5 ноември 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за социално подпомагане, приет с Постановление № 243 на Министерския съвет от 1998 г.",
+    "from": "read from the page images of pp. 7–8 (the issue is a scan without a text layer; its OCR reads „§“ as „5“ or „8“ and „т.“ as „г.“) and checked word by word against them (regs wave 1c); ДВ's “…“ quotes set as „…“; the stray closing quote after § 23 (… „от същия закон.““) kept as printed"
+  },
+  "2001-042-pms101-ppzp.txt": {
+    "issue": "бр. 42/2001",
+    "idFileAtt": 136120,
+    "sha256": "26c21527e8059822ad15c1eb7f5d6c91a830f85f852830856f2a30ffa1c37e2d",
+    "pages": [
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "title": "Постановление № 101 от 18 април 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за пътищата, приет с Постановление № 245 на Министерския съвет от 2000 г.",
+    "from": "read from the page images of pp. 27–31 (the issue is a scan; its text layer is not the text) and checked word by word against them (regs wave 1c); one paragraph a line; „ал.1“ set as „ал. 1“, ДВ's “…“ quotes as „…“; „на Изпълнителна агенция „Пътища““ (чл. 87, ал. 2) as printed"
+  },
+  "2001-062-pms179-ppzp.txt": {
+    "issue": "бр. 62/2001",
+    "idFileAtt": 136505,
+    "sha256": "942a940daef9c3fb5c0c84e77927dc8b4d2f456f8f354d8d4bab2f48854bc470",
+    "pages": [
+      25
+    ],
+    "title": "Постановление № 179 от 4 юли 2001 г. за приемане на Наредба за специално ползване на пътищата",
+    "from": "the decree, to its signatures, read from the page image of p. 25 (a scan without a text layer) and checked word by word against it (regs wave 1c); its Параграф единствен amends the ППЗП; the Наредба it adopts, printed after the signatures, left out (not an act of this recipe)"
+  },
+  "2001-041-pms100-ppzozz.txt": {
+    "issue": "бр. 41/2001",
+    "idFileAtt": 136117,
+    "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
+    "pages": [
+      26,
+      27
+    ],
+    "title": "Постановление № 100 от 13 април 2001 г. за приемане на Устройствен правилник на Изпълнителната агенция по почвените ресурси към министъра на земеделието и горите",
+    "from": "the decree, to its signatures, read from the page images of pp. 26–27 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them (regs wave 2); its § 3 amends the ППЗОЗЗ; the Устройствен правилник it adopts, printed after the signatures, left out (not an act of this recipe)"
+  },
+  "2001-066-pms188-ppzozz.txt": {
+    "issue": "бр. 66/2001",
+    "idFileAtt": 136510,
+    "sha256": "15c1f8f3ba6b73686bc5adad68851ac859f73ba49b0651a18a74cd8f82fb2fb1",
+    "pages": [
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "title": "Постановление № 188 от 12 юли 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за опазване на земеделските земи, приет с Постановление № 240 на Министерския съвет от 1996 г.",
+    "from": "read from the page images of pp. 35–43 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them, then against the OCR of the same pages word for word (regs wave 2); one paragraph a line; the spaced „Г л а в а  о с м а“ set as „Глава осма“; its misprints kept: § 5 opens a quote it does not close, „зесегнатите“ (чл. 30, ал. 4), „подобрен устройствен план“ (чл. 37, ал. 4, т. 4), „Постановление № 116 … от 1998 г.“ for № 118 (чл. 53, ал. 4)"
+  },
+  "1994-099-pms280-ppzttsti.txt": {
+    "issue": "бр. 99/1994",
+    "idFileAtt": 247404,
+    "sha256": "62dd51d6df7afdfb5eaaa35367b210d805524a42df1059c4750943229c039e3f",
+    "pages": [
+      3
+    ],
+    "title": "Постановление № 280 от 29 ноември 1994 г. за изменение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
+    "from": "read from the page image of p. 3 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against it (regs wave 2)"
+  },
+  "2001-062-pms178-ppzttsti.txt": {
+    "issue": "бр. 62/2001",
+    "idFileAtt": 136505,
+    "sha256": "942a940daef9c3fb5c0c84e77927dc8b4d2f456f8f354d8d4bab2f48854bc470",
+    "pages": [
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "title": "Постановление № 178 от 4 юли 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
+    "from": "the decree, to its signatures, read from the page images of pp. 15–20 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them, then against the OCR of the same pages word for word (regs wave 2); one paragraph a line; the spaced „Г л а в а  ш е с т а“ set as „Глава шеста“, „ал.1“ as „ал. 1“; its misprint kept: „се заменят „с данъчното подразделение““ (§ 26, т. 2); the annexes printed after the signatures with no § to put them in left out, as for the laws"
+  },
+  "2001-078-pms202-ppzttsti.txt": {
+    "issue": "бр. 78/2001",
+    "idFileAtt": 137709,
+    "sha256": "f58bcc6e7186e6c5da8aa926253ad7349f8f858bfb1a7623c4aac7526f424392",
+    "pages": [
+      1
+    ],
+    "title": "Постановление № 202 от 29 август 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
+    "from": "read from the page image of p. 1 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against it (regs wave 2); its note's misprint „бр. 60 и 144 от 1999 г.“ kept"
+  },
+  "2001-096-pms245-ppzttsti.txt": {
+    "issue": "бр. 96/2001",
+    "idFileAtt": 138927,
+    "sha256": "6dae8a57c97a915f3635c883b28916d2f05e6c04eef220e8440758f70fd47929",
+    "pages": [
+      16,
+      17
+    ],
+    "title": "Постановление № 245 от 31 октомври 2001 г. за изменение на Правилника за прилагане на Закона за тютюна и тютюневите изделия, приет с Постановление № 39 на Министерския съвет от 1994 г.",
+    "from": "read from the page images of pp. 16–17 (a scan without a text layer; the PDF rendered at 300 dpi) and checked word by word against them (regs wave 2)"
+  },
+  "2002-115-pms276-annexes.txt": {
+    "issue": "бр. 115/2002",
+    "idFileAtt": 142379,
+    "sha256": "89c947d7609206edf35afce6617e73488ee17465a8bd00c8a8b79587b4b57d84",
+    "pages": [
+      89,
+      91,
+      92,
+      93
+    ],
+    "title": "Постановление № 276 от 2 декември 2002 г. за приемане на Правилник за прилагане на Закона за защита на класифицираната информация",
+    "kind": "annexes",
+    "from": "приложения № 14, 15, 17, 18, 19 and 20 of the Правилник, printed as images (no text layer on pp. 89, 91, 92): read from the page images (110 and 220 dpi) and checked word by word against them; put into the text layer’s cut of the decree, № 14 and 15 before приложение № 16 and № 17 – 20 after it (decrees.Cutter.annexes). Rows of dots or underscores to fill in are set as one run each, their length not kept; the boxes for the ЕГН in приложение № 17 left out; table cells parted by „|“, the empty rows of the forms left out; приложение № 20's specimen row kept as printed; приложение № 21 (p. 93) has a text layer, which reads its body before its heading (the heading at the page's top right), so the cut put the body at the end of приложение № 16: its body is set here as the layer's lines, verbatim (checked against the page image), and the cutter moves those lines under its heading"
+  },
+  "2001-058-pms151-ppzlod.txt": {
+    "issue": "бр. 58/2001",
+    "idFileAtt": 136491,
+    "sha256": "ac22c9f13e1caeb744eb84cfc0810aadeec33b8ebfe30a3441bd634eb516feaa",
+    "pages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "title": "Постановление № 151 от 13 юни 2001 г. за приемане на Правилник за прилагане на Закона за лова и опазване на дивеча",
+    "from": "read from the page images of pp. 2–21 (a scan whose text layer is not text: its fonts map to no letters; rendered at 220–300 dpi, each column read in crops) and checked word by word against them in a second, separate reading (regs wave 4); the print's misprints kept („ръзвъждане“ in чл. 8, ал. 2; „(приложение № 2)“ in чл. 112, ал. 1, т. 2 for the protocol printed as приложение № 3; the German misprints of приложение № 3); the formula of чл. 65, ал. 3 written on one line with its indices as subscripts; the tables of приложения № 2 and 3 one row a line, cells parted by „ | “"
+  },
+  "2002-043-vas3722-ppzlod.txt": {
+    "issue": "бр. 43/2002",
+    "idFileAtt": 131184,
+    "sha256": "c3fe2d5c1b0687b803c4f2b352b5ed1dede02b367872c174edc6bda5f3c3c249",
+    "pages": [
+      41,
+      43
+    ],
+    "title": "Решение № 3722 от 15 април 2002 г. по административно дело № 10265 от 2001 г.",
+    "kind": "ks",
+    "from": "the Върховен административен съд's ruling on the ППЗЛОД (5-членен състав): its title, operative part and signature, from the PDF's text layer (cp1251 read as Latin-1; its „є“ is the font's „ѝ“) checked word by word against the page image of p. 43 (regs wave 4); the print's “…” as „…“; the reasons left out; the issue's other materials are not cut from this PDF"
+  },
+  "1998-093-zbds.txt": {
+    "issue": "бр. 93/1998",
+    "idFileAtt": 202111,
+    "sha256": "37cc62176c22818dea3dae31bc19520976bd4d8a0137c12f6583a7f4a105ab4f",
+    "pages": [
+      25
+    ],
+    "title": "Законът за българските документи за самоличност",
+    "from": "the PDF's text layer as the cut reads it; only p. 25 is set by hand, in the order of its two columns, checked against the page image: the end of чл. 58 („месеца, удостоверява своята самоличност …“) had been read into the heading of глава четвърта, раздел II, and the heading of глава пета, раздел II before the chapter's own"
+  },
+  "1991-001-zavoi.txt": {
+    "issue": "бр. 1/1991",
+    "idFileAtt": 249896,
+    "sha256": "a9167c9f18fae8a1c86dbebeedeec4a09504dcf5b33a3e54716f888dd2f9a0d7",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за амнистия и връщане на отнети имущества",
+    "from": "read from the page images of the scan and checked word by word against them (its OCR lost чл. 6 and the chair's line)"
+  },
+  "1991-105-zvsmrsa.txt": {
+    "issue": "бр. 105/1991",
+    "idFileAtt": 288762,
+    "sha256": "bd7351405cfd8118572d243e329f21c537de6a66a7ef0807df2aa409f09ca738",
+    "pages": [
+      2
+    ],
+    "title": "Законът за възстановяване собствеността върху някои магазини, работилници, складове и ателиета",
+    "from": "the scan's OCR, checked word by word against the page images and mended"
+  },
+  "1992-015-zvsoi.txt": {
+    "issue": "бр. 15/1992",
+    "idFileAtt": 242673,
+    "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
+    "pages": [
+      2,
+      3
+    ],
+    "title": "Законът за възстановяване собствеността върху някои отчуждени имоти по Закона за териториално и селищно устройство, Закона за плановото изграждане на населените места, Закона за благоустройство на населените места, Закона за държавните имоти и Закона за собствеността",
+    "from": "the scan's OCR, checked word by word against the page images and mended"
+  },
+  "1993-110-zunk.txt": {
+    "issue": "бр. 110/1993",
+    "idFileAtt": 248805,
+    "sha256": "f1ad9eabef52cfeddbc459b18e43a6df9f7998897ad8f260bd8fb59ed9fef6f7",
+    "pages": [
+      2,
+      3,
+      4
+    ],
+    "title": "Законът за уреждане на необслужваните кредити, договорени до 31 декември 1990 г.",
+    "from": "the scan's OCR, checked word by word against the page images and mended"
+  },
+  "1992-066-zvsbgtp.txt": {
+    "issue": "бр. 66/1992",
+    "idFileAtt": 269823,
+    "sha256": "7153b5c39a54ef9da150a104c7bddc73132b346ef8a207be8bf0047817dbdae6",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за възстановяване собствеността върху недвижими имоти на български граждани от турски произход, направили постъпки за заминаване в Република Турция и други страни през периода май – септември 1989 г.",
+    "from": "read from the page images of the scan"
+  },
+  "1992-102-ks-18.txt": {
+    "issue": "бр. 102/1992",
+    "idFileAtt": 285675,
+    "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+    "pages": [
+      1,
+      4
+    ],
+    "title": "Решение № 18 от 14 декември 1992 г. по конституционно дело № 24 от 1992 г.",
+    "kind": "ks",
+    "from": "read from the page images of the scan: the title, operative part and signature; the reasons left out"
+  },
+  "1991-021-zid-zldtdpdv.txt": {
+    "issue": "бр. 21/1991",
+    "idFileAtt": 254415,
+    "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение и допълнение на Закона за лихвите върху данъци, такси и други подобни държавни вземания",
+    "from": "read from the page images of the scan"
+  },
+  "1991-021-zuszbk.txt": {
+    "issue": "бр. 21/1991",
+    "idFileAtt": 254415,
+    "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за уреждане на стари задължения по банкови кредити",
+    "from": "read from the page images of the scan; in чл. 3, ал. 1 the closing quotation mark of „в“ is not printed"
+  },
+  "1991-021-popr-zavoi.txt": {
+    "issue": "бр. 21/1991",
+    "idFileAtt": 254415,
+    "sha256": "7ab64b835478ef168f17bf4713e30fd27dd6b67c8465130dcf50c0836adf609d",
+    "pages": [
+      32
+    ],
+    "title": "Поправка в Закона за амнистия и връщане на отнети имущества (ДВ, бр. 1 от 1991 г.)",
+    "kind": "correction",
+    "from": "read from the page images of the scan"
+  },
+  "1990-021-zukts.txt": {
+    "issue": "бр. 21/1990",
+    "idFileAtt": 315982,
+    "sha256": "06bad140ab8ec868ef2c27317b0f1bd74e0899b025c74c482f5057106f4a1c4e",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "title": "Законът за уреждане на колективните трудови спорове",
+    "from": "the cut its OCR gave (dvpdf/auto/1990-021-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-067-zks.txt": {
+    "issue": "бр. 67/1991",
+    "idFileAtt": 271030,
+    "sha256": "4824d98d3d2d1cad04735fcbdb50a21975bf35da968a6c7a99fb8487461bfea6",
+    "pages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "title": "Законът за Конституционен съд",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-067-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1993-027-zp.txt": {
+    "issue": "бр. 27/1993",
+    "idFileAtt": 222139,
+    "sha256": "c380669d20acc890c2a46338883d51f9ac307fd6d11c9721eea34e2f8692db9f",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "title": "Законът за патентите",
+    "from": "the cut its OCR gave (dvpdf/auto/1993-027-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "2001-034-zsn.txt": {
+    "issue": "бр. 34/2001",
+    "idFileAtt": 136106,
+    "sha256": "234881f67291f2c5363b4ac6040730704fa8977b6cd675c5457afc1ef86e13d0",
+    "pages": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "title": "Законът за сдружения за напояване",
+    "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-034-2-2.txt)"
+  },
+  "2001-041-zra.txt": {
+    "issue": "бр. 41/2001",
+    "idFileAtt": 136117,
+    "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
+    "pages": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "title": "Законът за рибарството и аквакултурите",
+    "from": "the characters of the issue's own text layer (its glyphs are named by their windows-1251 codes), every page compared with the page images and with the OCR (dvpdf/auto/2001-041-15.txt)"
+  },
+  "1991-077-zmsma.txt": {
+    "issue": "бр. 77/1991",
+    "idFileAtt": 278970,
+    "sha256": "9b172eebe36eb09bfc8c78fe7b97ec9b066393caa5d1116f5915a46b27adca01",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "title": "Законът за местното самоуправление и местната администрация",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-077-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-050-zpgrrl.txt": {
+    "issue": "бр. 50/1991",
+    "idFileAtt": 266353,
+    "sha256": "666ab1a1b44ec79a7229099f4bda13ccc80fa9a27f0eabf836fee269dd2450af",
+    "pages": [
+      6,
+      7
+    ],
+    "title": "Законът за политическа и гражданска реабилитация на репресирани лица",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-050-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-085-zban.txt": {
+    "issue": "бр. 85/1991",
+    "idFileAtt": 284644,
+    "sha256": "bd585b03d9cd351ab87f518d3b4f703e45364f23361ea00be916f5589c495ea8",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за Българската академия на науките",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-085-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1992-015-zvsoni.txt": {
+    "issue": "бр. 15/1992",
+    "idFileAtt": 242673,
+    "sha256": "615d87877168f129d49aad97652cd56b8d36026f6f021b73da8267d0318d51f4",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за възстановяване собствеността върху одържавени недвижими имоти",
+    "from": "the cut its OCR gave (dvpdf/auto/1992-015-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-082-zupg.txt": {
+    "issue": "бр. 82/1991",
+    "idFileAtt": 283435,
+    "sha256": "f561194ea2ecf59d05f57eb09a459bf6043630831c41262fc4df13853e208179",
+    "pages": [
+      2,
+      3,
+      4
+    ],
+    "title": "Законът за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-082-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-020-popr-zspzz.txt": {
+    "issue": "бр. 20/1991",
+    "idFileAtt": 254185,
+    "sha256": "93adb987225e8c83fd477954aa936877118f27d14314c619e8dd1e912ec85b19",
+    "pages": [
+      16
+    ],
+    "kind": "correction",
+    "title": "Поправка в Закона за собствеността и ползуването на земеделските земи (ДВ, бр. 17 от 1991 г.)",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-020-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-027-zid-zukts.txt": {
+    "issue": "бр. 27/1991",
+    "idFileAtt": 256567,
+    "sha256": "bd76291b683aff633fb9ddfdfa7f29ea1b74f9ce2b50531210119aecce52d706",
+    "pages": [
+      3
+    ],
+    "title": "Законът за изменение на Закона за уреждане на колективните трудови спорове",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-027-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1991-074-zid-zspzz.txt": {
+    "issue": "бр. 74/1991",
+    "idFileAtt": 278060,
+    "sha256": "f3820eab35589ee0cce7be68a8611b2fe956f3efee88008af565f8d756cdd7d7",
+    "pages": [
+      2,
+      3
+    ],
+    "title": "Законът за изменение и допълнение на Закона за собствеността и ползуването на земеделските земи",
+    "from": "the cut its OCR gave (dvpdf/auto/1991-074-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1992-018-zid-zspzz.txt": {
+    "issue": "бр. 18/1992",
+    "idFileAtt": 243446,
+    "sha256": "0fe838a6f6f65c49e8a946df37a4918a69188123ba72cbb2d72e5274446fae8a",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение на Закона за собствеността и ползването на земеделските земи",
+    "from": "the cut its OCR gave (dvpdf/auto/1992-018-2.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1992-060-zid-zzhsk.txt": {
+    "issue": "бр. 60/1992",
+    "idFileAtt": 269473,
+    "sha256": "24fc24643c8daa41fee27dea15d9b2a446fae5ace355ce9744da42aef5f85ea1",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение и допълнение на Закона за жилищностроителните кооперации",
+    "from": "the cut its OCR gave (dvpdf/auto/1992-060-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1992-060-zid-zn.txt": {
+    "issue": "бр. 60/1992",
+    "idFileAtt": 269473,
+    "sha256": "24fc24643c8daa41fee27dea15d9b2a446fae5ace355ce9744da42aef5f85ea1",
+    "pages": [
+      2
+    ],
+    "title": "Законът за изменение и допълнение на Закона за наследството",
+    "from": "the cut its OCR gave (dvpdf/auto/1992-060-2.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1992-094-zid-zupgmzhsv.txt": {
+    "issue": "бр. 94/1992",
+    "idFileAtt": 281908,
+    "sha256": "640c4be3d2a4ea8bca0c6b81b1de3e2493269ec359abf44f50409d7f69b2c196",
+    "pages": [
+      1
+    ],
+    "title": "Законът за изменение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове",
+    "from": "the cut its OCR gave (dvpdf/auto/1992-094-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1993-009-popr-zid-zupgmzhsv.txt": {
+    "issue": "бр. 9/1993",
+    "idFileAtt": 222064,
+    "sha256": "229e509344c72e4c29660eff5f6821b8f4a03a19b94e272b3fedbcc4e9658f79",
+    "pages": [
+      32
+    ],
+    "kind": "correction",
+    "title": "Поправка в Закона за изменение и допълнение на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищно-спестовни влогове (ДВ, бр. 62 от 1992 г.)",
+    "from": "the cut its OCR gave (dvpdf/auto/1993-009-1.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1993-059-zda.txt": {
+    "issue": "бр. 59/1993",
+    "idFileAtt": 234421,
+    "sha256": "eafdba7e11b995f193e6352e93ca516cd21389f9d55818a867978b9ad5b8fc09",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "title": "Законът за данъчната администрация",
+    "from": "the cut its OCR gave (dvpdf/auto/1993-059-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1993-093-zid-zmta.txt": {
+    "issue": "бр. 93/1993",
+    "idFileAtt": 244955,
+    "sha256": "05475c0e9671eaf7db9fe11f79635cc60567ffe4892f42136f5d0202983ef973",
+    "pages": [
+      1,
+      2
+    ],
+    "title": "Законът за изменение и допълнение на Закона за международния търговски арбитраж",
+    "from": "the cut its OCR gave (dvpdf/auto/1993-093-0.txt), every line read against the page images and put right as printed; the gazette's own misprints stay"
+  },
+  "1992-104-zvsicc.txt": {
+    "issue": "бр. 104/1992",
+    "idFileAtt": 285680,
+    "sha256": "44bbbc86d17b02af10632dcf12fc0ec2a7b73508be55c4a212ce1bf65c5ac9b4",
+    "pages": [
+      1
+    ],
+    "title": "Законът за възстановяване собствеността върху конфискуваните с Указ № 88 на Президиума на Народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти, принадлежащи на Католическата черква в пределите на Народна република България",
+    "from": "the scan's OCR, checked word by word against the page images and mended"
+  },
+  "1999-090-zid-znch.txt": {
+    "issue": "бр. 90/1999",
+    "idFileAtt": 201555,
+    "sha256": "955c3f95fb9c99b137bdcbc83c70f4436c3d46c9fbe38301b26b550dd2f8a99c",
+    "pages": [
+      10
+    ],
+    "title": "Законът за изменение на Закона за народните читалища",
+    "from": "the PDF's text layer, whose three columns the cut had joined: the decree of this law with the body of another of the same page (Закон за отменяне на Закона за откриване на извънбюджетна сметка на Бюрото за обслужване на дипломатическия корпус)"
+  },
+  "1991-055-zid-zdt.txt": {
+    "issue": "бр. 55/1991",
+    "idFileAtt": 269922,
+    "sha256": "02556e1039d7cdc8673e943ef7ba6ce80dbe5eb1b73ac51174edd9a0d67d2015",
+    "pages": [
+      2
+    ],
+    "title": "Законът за изменение и допълнение на Закона за държавните такси",
+    "from": "read from the page image of the scan; ДВ's straight quotes set as „“"
+  },
+  "1996-025-pms36-ppzdvp.txt": {
+    "issue": "бр. 25/1996",
+    "idFileAtt": 191036,
+    "sha256": "aebec07d838c0b85c0d8b0fd6b3ede87cdb2969f3ef1eacd5677f17df08f7866",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42
+    ],
+    "title": "Постановление № 36 от 5 март 1996 г. за приемане на Правилник за прилагане на Закона за движението по пътищата",
+    "from": "the issue PDF's own text layer in column order; the page of чл. 63 – 65, whose columns it mixes, the table of чл. 73, the lists of signs and the forms of the annex set as printed from the page images; every word compared with the consolidated text of the Министерство на вътрешните работи (data/seeds/ppzdvp.txt), each difference being a later amendment, the correction in ДВ бр. 72/1996 or the copy's own slip (чл. 73, ал. 1: „Категории Т, М“ in ДВ)"
+  },
+  "1996-072-popr-ppzdvp.txt": {
+    "issue": "бр. 72/1996",
+    "idFileAtt": 195778,
+    "sha256": "897557c434e55a854a17a5dae8eb4398833e792fce55caae6583590f9cb185bc",
+    "pages": [
+      18
+    ],
+    "kind": "correction",
+    "title": "Поправка в Правилника за прилагане на Закона за движението по пътищата (ДВ, бр. 25 от 1996 г.)",
+    "from": "the issue PDF's own text layer, its nested quotes closed as printed"
+  }
 }

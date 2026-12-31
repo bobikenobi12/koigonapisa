@@ -11,6 +11,8 @@ from typing import Any
 import pytest
 import yaml
 
+from murtvi.bulk import decrees as dc
+from murtvi.bulk.pre2003 import HandText
 from murtvi.config import repo_root
 from murtvi.export import textbasis as tb
 
@@ -277,3 +279,19 @@ def test_an_in_force_note_before_the_words_is_no_text() -> None:
     for unit in ("(4)", "Чл. 5.", "Чл. 5. (2)", "3.", "а)"):
         line = f"{unit} (В сила от 01.01.2016 г.) Средствата се утвърждават."
         assert _LEAD_IN_FORCE_RE.sub(r"\1", line) == f"{unit} Средствата се утвърждават."
+
+
+def test_a_correction_of_a_decrees_act_is_cut_by_its_title() -> None:
+    """„Поправка. Министерският съвет прави следните поправки в Правилника …“ (ДВ бр.
+    72/1996) amends the act its title names, has no decree number and no signature."""
+    name = "Правилника за прилагане на Закона за движението по пътищата"
+    e = {"title": "Правилник за прилагане на Закона за движението по пътищата",
+         "adoptedBy": "ПМС № 36/1996", "base": {"number": 25, "year": 1996}}  # fmt: skip
+    text = f"Поправка. Министерският съвет прави следните поправки в {name}: 1. В чл. 5 …"
+    (m,) = dc.hand_materials([HandText("x.txt", f"Поправка в {name}", text, "correction")])
+    assert m.act == f"Поправка в {name}" and dc.amends(m, m.lines, e)
+    assert not dc.adopts(m, e)
+    assert dc.check(m.lines, amending=True, signed=m.signed, kind=m.kind) == []
+    assert dc.check(["1. В чл. 5 …"], amending=True, signed=True, kind="correction")
+    other = {**e, "title": "Правилник за прилагане на Закона за водите"}
+    assert not dc.amends(m, m.lines, other)

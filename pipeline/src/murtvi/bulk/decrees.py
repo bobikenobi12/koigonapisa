@@ -104,7 +104,8 @@ class Material:
     hand: bool = False
     lines: list[str] = field(default_factory=list)
     #: „ks“: a ruling of the Върховен административен съд that annuls provisions (its whole
-    #: title in :attr:`title`), from a transcription checked by hand
+    #: title in :attr:`title`); „correction“: a „Поправка“ of the act; both from a transcription
+    #: checked by hand
     kind: str = ""
 
     @property
@@ -113,7 +114,7 @@ class Material:
         приемане на Правилник за прилагане на Закона за ветераните от войните“; a ruling by its
         own title („Решение № 6288 от 31 юли 2001 г. по административно дело № 1062 от 2001
         г.“)."""
-        if self.kind == "ks":
+        if self.kind in ("ks", "correction"):
             return self.title
         return f"Постановление № {self.number} от {self.date.lower()} г. {self.title}"
 
@@ -204,6 +205,12 @@ def hand_materials(hand: list[pre.HandText]) -> list[Material]:
                                 any(re.match(r"^Председател\s*:", x) for x in lines),
                                 hand=True, lines=lines, kind="ks"))  # fmt: skip
             continue
+        if h.kind == "correction" and lines:
+            # „Поправка. Министерският съвет прави следните поправки в Правилника за прилагане
+            # на Закона за движението по пътищата, …“ (ДВ бр. 72/1996): it has no signature
+            out.append(Material(0, "", h.title, 0, len(lines) - 1, True, hand=True, lines=lines,
+                                kind="correction"))  # fmt: skip
+            continue
         m = _DECREE_RE.match(lines[0]) if lines else None
         d = _DATE_RE.match(lines[1]) if len(lines) > 1 else None
         t = re.match(r"^Постановление\s+№\s*\d+\s+от\s+.+?\s+г\.\s+(за\s.+)$", h.title)
@@ -288,6 +295,8 @@ def amends(mat: Material, lines: list[str], e: dict[str, Any]) -> bool:
         k = next((i for i, x in enumerate(lines) if re.match(r"^Р\s?Е\s?Ш\s?И\s*:", x)), None)
         ops = normalize_inline(" ".join(lines[k + 1 :])) if k is not None else ""
         return bool(re.match(r"^Отменя", ops) and _names(ops, e))
+    if mat.kind == "correction":
+        return bool(_names(mat.title, e))
     if re.search(r"\b(?:изменение|допълнение|отменяне|отмяна)\b", mat.title) and _names(
         mat.title, e
     ):
@@ -301,6 +310,8 @@ def check(lines: list[str], *, amending: bool, signed: bool, kind: str = "") -> 
     if kind == "ks":
         ok = any(re.match(r"^Р\s?Е\s?Ш\s?И\s*:", x) for x in lines)
         return ([] if ok else ["no „РЕШИ:“"]) + ([] if signed else ["no chair's signature"])
+    if kind == "correction":
+        return [] if lines and lines[0].startswith("Поправка") else ["no „Поправка“"]
     if not amending:
         # the decree's own provisions, then the act it adopts, each numbered from 1
         k = next((i for i, x in enumerate(lines) if _ACT_HEAD_RE.match(x.strip())), None)
@@ -430,6 +441,8 @@ class Cutter:
     ) -> dict[str, Any]:
         text = "\n".join(lines) + "\n"
         path = text_path((ip.number, ip.year), mat.number)
+        if mat.kind == "correction":
+            path = path.replace("-pms0.txt", "-popr.txt")
         self.texts[path] = text
         spec: dict[str, Any] = {
             "idFileAtt": ip.id_file_att, "sha256": ip.sha256, "year": ip.year,
@@ -511,6 +524,7 @@ class Cutter:
                         re.sub(r"^[Пп]равилник(?:а|ът)?", "Правилника", x.group(0).strip(" ,."))
                         for x in _names(whole, e)))  # fmt: skip
                     short = (f"Решение № {m.number} на ВАС" if m.kind == "ks"
+                             else f"Поправка {e['short']}" if m.kind == "correction"
                              else f"ПМС {m.number}/{m.date[-4:]}")  # fmt: skip
                     got.append({"short": short, "act": m.act, "names": named,
                                 **({"ks": True} if m.kind == "ks" else {}),

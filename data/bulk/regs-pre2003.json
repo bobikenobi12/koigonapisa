@@ -826,6 +826,50 @@
     ]
    },
    "explained": []
+  },
+  "1996-25:правилник за прилагане на закона за движението по пътищата": {
+   "id": "1996-25:правилник за прилагане на закона за движението по пътищата",
+   "short": "ППЗДП",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 191036,
+     "sha256": "aebec07d838c0b85c0d8b0fd6b3ede87cdb2969f3ef1eacd5677f17df08f7866",
+     "year": 1996,
+     "number": 25,
+     "date": "1996-03-22",
+     "idObj": 5026,
+     "text": "dvpdf/regs/1996-025-pms36.txt",
+     "textSha256": "6f88a17ad22a0a36db2b46902eac8a21d65f4ab3cb3eff1e5faccd8577d581ee",
+     "denominate": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "Поправка ППЗДП",
+     "act": "Поправка в Правилника за прилагане на Закона за движението по пътищата (ДВ, бр. 25 от 1996 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за движението по пътищата"
+     ],
+     "pdf": {
+      "idFileAtt": 195778,
+      "sha256": "897557c434e55a854a17a5dae8eb4398833e792fce55caae6583590f9cb185bc",
+      "year": 1996,
+      "number": 72,
+      "date": "1996-08-23",
+      "idObj": 5161,
+      "text": "dvpdf/regs/1996-072-popr.txt",
+      "textSha256": "83607d119b69e80060ebc98979476c33e24936f9dc4d4aba6e3f3c4bace757b7",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {},
+   "explained": []
   }
  },
  "issues": {
@@ -1372,6 +1416,34 @@
    "cyrillic": 0.09,
    "text_layer": false,
    "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1996-25": {
+   "number": 25,
+   "year": 1996,
+   "date": "1996-03-22",
+   "id_obj": 5026,
+   "id_file_att": 191036,
+   "sha256": "aebec07d838c0b85c0d8b0fd6b3ede87cdb2969f3ef1eacd5677f17df08f7866",
+   "letters": 150006,
+   "cyrillic": 0.984,
+   "text_layer": true,
+   "ocr": false,
+   "hand": true,
+   "error": null
+  },
+  "1996-72": {
+   "number": 72,
+   "year": 1996,
+   "date": "1996-08-23",
+   "id_obj": 5161,
+   "id_file_att": 195778,
+   "sha256": "897557c434e55a854a17a5dae8eb4398833e792fce55caae6583590f9cb185bc",
+   "letters": 107725,
+   "cyrillic": 0.993,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null
   }
