@@ -1837,8 +1837,8 @@ def consolidate_sources(
                     if t and path_slug(t) in state.nodes:
                         # „глава седма, която влиза в сила от 1.01.2010 г.“ (ЗОБ, ДВ бр.
                         # 42/2009, § 12): its articles stand under it, not in its path
-                        for slug in [path_slug(t), *_standing_under(state, path_slug(t))]:
-                            base_later[slug] = max(day, base_later.get(slug, day))
+                        for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
+                            base_later[sub] = max(day, base_later.get(sub, day))
         for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
             # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
             if (node := state.nodes.get(w["unit"])) is not None:
