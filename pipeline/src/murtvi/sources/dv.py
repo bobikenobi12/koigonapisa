@@ -273,6 +273,7 @@ def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
 def material_lines(body: lhtml.HtmlElement) -> list[str]:
     lines: list[str] = []
     done: set[lhtml.HtmlElement] = set()
+    heading = 0  # how many lines the heading just read has, when it is broken over lines
     for el in body.iter():
         if not isinstance(el.tag, str) or el in done:
             continue
@@ -286,8 +287,31 @@ def material_lines(body: lhtml.HtmlElement) -> list[str]:
             lines.extend(rows)
             done.update(el.iter())
         elif el.tag.lower() in _BLOCK_TAGS:
-            lines.extend(_element_lines(el))
+            got = _element_lines(el)
+            if got and _ARTICLE_RE.match(got[0]) and 1 < heading <= len(lines):
+                lines[-heading:] = [" ".join(lines[-heading:])]
+            if got:
+                heading = len(got) if _broken_heading(el, got) else 0
+            lines.extend(got)
     return lines
+
+
+_ARTICLE_RE = re.compile(r"^„?Чл\.\s*\d")
+
+
+def _broken_heading(el: lhtml.HtmlElement, pieces: list[str]) -> bool:
+    """„Надзор върху изпълнението на мерки за<br />процесуална принуда“, centred over „Чл. 10.“
+    (ДВ бр. 33/2016, ЗПИИАНМППРМИЗ): one heading over two lines. Its first line was the last
+    words of the article before, and its second the heading. Not „ЗАКОН<br />за …“."""
+    centred = "center" in f"{el.get('align') or ''} {el.get('style') or ''}".lower()
+    return (
+        centred
+        and len(pieces) > 1
+        and not pieces[0].isupper()
+        and re.match(r"„?[А-Я]", pieces[0]) is not None
+        and all(re.match(r"[а-я]", x) for x in pieces[1:])
+        and not any(x.endswith((".", ";", ":")) for x in pieces)
+    )
 
 
 def parse_material(text: str) -> Material:

@@ -119,6 +119,21 @@ def lacking(basis: dict[str, Any], promulgated: str, *, applied: bool) -> dict[s
     return out
 
 
+def unanswered(f: dict[str, Any], d: dict[str, Any]) -> list[str]:
+    """What a material orders of the act by its title and the act did not get (`byTitle`, the
+    check on the mention reader). A record of the issue settles it only when its reason names the
+    very provision: „16/2026: no-change“ was written of a law whose § 8 amended the КЗ."""
+    if "byTitle" not in f:
+        return ["the materials were not searched for its title: run the facts again"]
+    out = []
+    for x in f["byTitle"]:
+        rec = (d.get("issues") or {}).get(x["dv"]) or {}
+        named = re.search(rf"{re.escape(x['unit'])}(?![\dа-я])", " ".join(str(rec.get("why") or "").split()))
+        if rec.get("kind", "open") == "open" or not named:
+            out.append(f"{x['dv']} {x['unit']} (idMat {x['idMat']}): {x['kind']}")
+    return sorted(set(out))
+
+
 def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     """The six items for one act: ``pass``, ``fail`` or, where a reader is needed and there is
     no record, ``unread``; with what is open."""
@@ -127,7 +142,7 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
 
     said = {k for k, v in (d.get("issues") or {}).items() if v["kind"] != "open"}
     flagged = {*f["missingIssues"], *f["silentIssues"], *(m["dv"] for m in f["missingMaterials"])}
-    left = sorted(flagged - said)
+    left = sorted(flagged - said) + unanswered(f, d)
     known = f["inCensus"] or bool(d.get("issuesRead"))
     out["issues"] = "pass" if not left and known else "fail" if d or not known else "unread"
     if left or not known:

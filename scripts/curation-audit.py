@@ -12,7 +12,9 @@ Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
       --facts F [--acts "a b"] --out FILE.md
 
 ``facts``: one JSON line an act. (a) the ДВ issues its history notes and the law index name
-that no material of its recipe comes from, and the materials of the recipe that gave no step;
+that no material of its recipe comes from, and the materials of the recipe that gave no step; and,
+independent of both, every passage of every stored ДВ material that amends the act by its title and
+gave it no step, or repeals it (murtvi.bulk.bytitle);
 (b) the amendment steps not applied and not superseded, each with a key; (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
@@ -42,6 +44,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
@@ -170,6 +173,34 @@ def norm(title: str) -> str:
     return " ".join(title.lower().split())
 
 
+def issue_no(p: dict[str, Any] | None) -> tuple[int, int] | None:
+    return (int(p["number"]), int(p["year"])) if p and p.get("number") and p.get("year") else None
+
+
+def act_titles(s: dict[str, Any], c: Any, g: dict[str, Any]) -> tuple[str, ...]:
+    """The titles of an act: the export's, the registry's, the census's, today's and the former."""
+    out = {s["title"], *(g.get("forms") or [])}
+    out |= {f if isinstance(f, str) else f["title"] for f in g.get("former") or []}
+    if c is not None:
+        out |= {*c.names, *c.former, *(x for x in (c.title, c.current) if x)}
+    return tuple(sorted(out))
+
+
+def titles_read(data: Path, exported: list[dict[str, Any]], acts: list[Any], reg: dict[str, Any],
+                by: dict[int, dict[str, Any]]) -> tuple[list[Any], list[Any]]:
+    """What every stored ДВ material orders of an act of a known title (murtvi.bulk.bytitle),
+    and the promulgations of each title. The check needs every material of the law index: with
+    one missing nothing is said, and the audit stops."""
+    known = {t for s in exported for t in act_titles(s, None, reg.get(s["slug"]) or {})}
+    known |= {t for x in acts for t in act_titles({"title": x.title or x.key}, x, {})}
+    found, missing = bytitle.read_store(data, bytitle.Titles(known), by)
+    if missing:
+        sys.exit(f"{len(missing)} materials of the law index are not in {data}/raw: {missing[:10]}")
+    others = [(bytitle.words(t), x.base) for x in acts if x.base and not x.misprint_of
+              for t in act_titles({"title": x.title or x.key}, x, {})]
+    return found, others
+
+
 def cmd_facts(a: argparse.Namespace) -> None:
     index = load(a.export / "index.json")
     as_of = index["asOf"]
@@ -186,6 +217,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
     ids = {x["slug"]: x.get("id") for x in batch.get("added") or []}
     by_id = {x.id: x for x in acts}
     verdicts = aireview.load(a.review)
+    by_title = titles_read(a.data, index["acts"], acts, reg, by)
     cache: dict[str, Any] = {}
 
     def act_of(slug: str) -> dict[str, Any]:
@@ -241,6 +273,10 @@ def cmd_facts(a: argparse.Namespace) -> None:
                          if e["idMat"] not in have_mat and (e["year"], e["number"]) > lo
                          # read from its issue's PDF: the page of the material is empty
                          and (e["number"], e["year"], norm(e["act"])) not in from_pdf]
+            # independent of the mentions: what a material orders of the act by its title
+            own = bytitle.Own(slug, act_titles(s, c, g), issue_no(s.get("promulgated") or g.get("promulgated")),
+                              (lo[1], lo[0]))
+            unread = bytitle.unanswered(own, by_title[0], log, by_title[1])
             silent = sorted({f"{n}/{y}" for (n, y) in have - stepped if (y, n) > lo})
             # (b)
             bad = [x for x in log if not x["ok"]]
@@ -277,7 +313,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "start": min(starts, default=None), "inCensus": c is not None,
                 "issues": len({i for i in have if (i[1], i[0]) > lo}),
                 "missingIssues": missing, "beforeStart": before, "silentIssues": silent,
-                "missingMaterials": extra,
+                "missingMaterials": extra, "byTitle": unread,
                 "steps": len(log), "failed": len(bad), "open": len(opened),
                 "openBody": sum(1 for x in opened if x["scope"] == "body"),
                 "openAnnex": sum(1 for x in opened if x["scope"] == "annex"),

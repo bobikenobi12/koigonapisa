@@ -6,7 +6,8 @@ The recipe of an act comes from the mentions of the law index (:mod:`murtvi.bulk
 name, then its history note. A name that reader cannot read is an amendment nobody misses:
 „Закона за изпълнение на Регламент на Съвета (ЕО) № 1236/2005 …“ was amended three times and
 repealed (ДВ бр. 82/2020, § 3), and the brackets of its title hid all four. This module is the
-check on it, and shares nothing with it: the titles are known, so each line of each material is
+check on it, and shares nothing with it but the
+pages: the titles are known, so each line of each material is
 searched for their words, whatever stands around them, and what is ordered there is compared
 with what the act got. Nothing here changes an act; it only lists passages for a reader.
 
@@ -19,8 +20,13 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Iterable
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
+from murtvi.sources import dv
+from murtvi.store import Manifest, RawStore
 
 _WORD_RE = re.compile(r"\w+")
 _HEADS = {
@@ -86,6 +92,10 @@ _REPEAL_LIST_RE = re.compile(r"(?:\bсе\s+отменят?|\bотменя(?:т)?
 _IN_REPEAL_LIST_RE = re.compile(
     r"(?:\bсе\s+отменят?|\bотменя(?:т)?(?:\s+се)?)\s*:.*(?:^|[\s;:])\d+[а-я]?\.\s*$", re.I
 )
+
+
+#: the kinds of a passage that orders something of the act itself
+_ORDERS = ("repeal", "amend")
 
 
 def words(title: str) -> tuple[str, ...]:
@@ -307,7 +317,7 @@ def unanswered(
         if (issue[1], issue[0]) <= (own.since[1], own.since[0]):
             continue
         for p in ps:
-            if p.title not in names or p.kind not in ("repeal", "amend"):
+            if p.title not in names or p.kind not in _ORDERS:
                 continue
             if p.issues and p.issues[0] in not_mine:
                 continue
@@ -330,3 +340,41 @@ def _same_unit(unit: str, instruction: str) -> bool:
 def _short(text: str) -> str:
     text = _NOTE_RE.sub(" (…)", text)
     return text if len(text) <= 400 else text[:400] + " …"
+
+
+def read_store(
+    data: Path, titles: Titles, known: dict[int, dict[str, Any]], jobs: int = 4
+) -> tuple[list[tuple[dict[str, Any], list[Passage]]], list[int]]:
+    """The :func:`passages` of every ДВ material page in the raw store ``data/raw``, and the
+    materials of the law index (``known``, by idMat) the store does not hold: what is not read
+    is said, never passed over."""
+    want: dict[int, tuple[str, str | None]] = {}
+    store = RawStore(data / "raw")
+    for e in Manifest(data / "manifests" / "dv.jsonl").entries():
+        m = re.search(r"[?&]idMat=(\d+)", e.url)
+        if m and int(m[1]) not in want and store.has(e.sha256):
+            want[int(m[1])] = (e.sha256, e.content_type)
+    out: list[tuple[dict[str, Any], list[Passage]]] = []
+    with ProcessPoolExecutor(jobs, initializer=_start, initargs=(data, titles)) as pool:
+        for i, issue, ps in pool.map(_read_one, want.items(), chunksize=20):
+            r = known.get(i) or {"id_mat": i, "number": issue[0], "year": issue[1], "kind": "other"}
+            out.append((r, ps))
+    return out, sorted(set(known) - set(want))
+
+
+_job: tuple[RawStore, Titles] | None = None
+
+
+def _start(data: Path, titles: Titles) -> None:
+    global _job  # noqa: PLW0603 — one per worker process
+    _job = (RawStore(data / "raw"), titles)
+
+
+def _read_one(
+    item: tuple[int, tuple[str, str | None]],
+) -> tuple[int, tuple[int, int], list[Passage]]:
+    assert _job is not None
+    id_mat, (sha, ctype) = item
+    mat = dv.parse_material(dv.decode_html(_job[0].get(sha), ctype))
+    issue = (mat.issue_number or 0, int((mat.issue_date or "0")[:4]))
+    return id_mat, issue, [p for p in passages(mat.lines, _job[1]) if p.kind in _ORDERS]

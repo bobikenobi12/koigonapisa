@@ -4,9 +4,14 @@
 
 from __future__ import annotations
 
+import importlib.util
+
 from murtvi.amend.instructions import ops_for_act, split_instructions
 from murtvi.bulk import bytitle, census, scan
+from murtvi.config import repo_root
 from murtvi.export import repealed_acts
+from murtvi.legal.paths import path_slug
+from murtvi.sources import dv
 
 OLD = (
     "Закон за изпълнение на Регламент на Съвета (ЕО) № 1236/2005 относно търговията с някои "
@@ -139,3 +144,79 @@ def test_unanswered() -> None:
     assert bytitle.unanswered(own, [(r, old)], steps, others) == []
     held = bytitle.Own("zv", ("Закон за водите",), (67, 1999), (3, 2020))
     assert bytitle.unanswered(held, [(r, ps)], steps) == []
+
+
+# --------------------------------------------------------------------------- the „issues“ item
+
+
+def test_an_unanswered_passage_fails_the_item_until_its_provision_is_named() -> None:
+    path = repo_root() / "scripts" / "curation.py"
+    spec = importlib.util.spec_from_file_location("curation_script", path)
+    assert spec and spec.loader
+    cur = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cur)
+    x = {"dv": "16/2026", "idMat": 241045, "unit": "§ 8", "kind": "amend", "text": "…"}
+    said = "16/2026 § 8 (idMat 241045): amend"
+    assert cur.unanswered({"byTitle": []}, {}) == []
+    assert cur.unanswered({"byTitle": [x]}, {}) == [said]
+    why = {"kind": "no-change", "why": "Законът не изменя кодекса."}
+    assert cur.unanswered({"byTitle": [x]}, {"issues": {"16/2026": why}}) == [said]
+    why = {"kind": "other-act", "why": "§ 8 изменя друг закон."}
+    assert cur.unanswered({"byTitle": [x]}, {"issues": {"16/2026": why}}) == []
+    # figures made before the check say nothing about it: not a pass
+    assert cur.unanswered({}, {}) != []
+
+
+# --------------------------------------------------------------------------- a broken heading
+
+
+def lines_of(*paragraphs: str) -> list[str]:
+    body = "".join(paragraphs)
+    page = f'<html><body><div style="width:100%">{body}</div></body></html>'
+    return dv.parse_material(page).lines
+
+
+def test_a_heading_broken_over_two_lines() -> None:
+    head = '<p align="center"><i>Надзор върху мерките за процесуална<br />принуда</i></p>'
+    art = "<p><b>Чл. 18.</b> Прокурорът упражнява надзор.</p>"
+    assert lines_of("<p>(4) Преди.</p>", head, art) == [
+        "(4) Преди.",
+        "Надзор върху мерките за процесуална принуда",
+        "Чл. 18. Прокурорът упражнява надзор.",
+    ]
+    # the title of a law keeps its two lines, and so does what stands over no article
+    title = '<p align="center">ЗАКОН<br />за водите</p>'
+    assert lines_of(title, art)[:2] == ["ЗАКОН", "за водите"]
+    assert len(lines_of(head, "<p>(5) След.</p>")) == 3
+
+
+def test_a_letter_of_a_section_of_the_zone() -> None:
+    line = (
+        "§ 41. В § 1, т. 10, буква „в“ от допълнителната разпоредба на Правилника за прилагане "
+        "на Закона за социално подпомагане (обн., ДВ, бр. 133 от 1998 г.) след думите „чл. 6“ "
+        "се поставя запетая и се добавя „чл. 8г“."
+    )
+    title = "Правилник за прилагане на Закона за социално подпомагане"
+    mine, _ = ops_for_act(
+        split_instructions([line]),
+        own=False,
+        target_title=title,
+        target_genitive=title.replace("Правилник ", "Правилника "),
+    )
+    assert [path_slug(x) for o in mine for x in o.op.targets] == ["dr/par-1/t-10/b-v"]
+
+
+def test_a_regulation_named_after_its_article() -> None:
+    title = "Правилник за прилагане на Закона за тютюна и тютюневите изделия"
+    line = (
+        "§ 12. Член 52а от Правилника за прилагане на Закона за тютюна и тютюневите изделия, "
+        "приет с Постановление № 39 на Министерския съвет от 1994 г. (обн., ДВ, бр. 18 от "
+        "1994 г.), се изменя така:"
+    )
+    mine, _ = ops_for_act(
+        split_instructions([line, "„Чл. 52а. Забранява се продажбата.“"]),
+        own=False,
+        target_title=title,
+        target_genitive=title.replace("Правилник ", "Правилника "),
+    )
+    assert [(o.op.kind, path_slug(o.op.targets[0])) for o in mine] == [("replace", "chl-52a")]
