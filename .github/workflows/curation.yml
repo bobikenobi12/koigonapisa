@@ -9,6 +9,7 @@
 # issues — with facts: the ДВ words behind each issue the facts flag (every act)
 # steps  — <acts>: each amendment step not applied, with its key and its ДВ words
 # silent — every act: instructions with a part no operation read from them holds
+# reads  — every act: visible problems without two current reads that hold
 # look   — <mats>: the lines of ДВ materials that match <grep>, with those around them
 # sample — <acts>: the provisions to read against ДВ, one file an act
 #
@@ -120,6 +121,8 @@ jobs:
             --acts "$ACTS" --out "$W/out/steps.md" ;; esac
           case "$JOBS" in *silent*) uv run python ../scripts/curation-audit.py silent --export "$W/export" \
             --out "$W/out/silent.md" ;; esac
+          case "$JOBS" in *reads*) uv run python ../scripts/curation-audit.py reads --export "$W/export" \
+            --out "$W/out/reads.md" ;; esac
           case "$JOBS" in *sample*) uv run python ../scripts/curation-audit.py sample --export "$W/export" \
             --data "$W/data" --acts "$ACTS" --also "$ALSO" --out "$W/out/sample" ;; esac
           case "$JOBS" in *look*) uv run python ../scripts/curation-audit.py look --mats "$MATS" --grep "$GREP" \

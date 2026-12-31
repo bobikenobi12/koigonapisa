@@ -625,15 +625,48 @@ def cmd_look(a: argparse.Namespace) -> None:
     a.out.write_text("\n".join(out), encoding="utf-8")
 
 
+def cmd_reads(a: argparse.Namespace) -> None:
+    """Every visible problem that does not have two current reads saying „holds“, with the reads
+    the stores hold for it, stale ones marked. The verdicts are this checkout's, the problems the
+    export's: what must be read again before it is published."""
+    first, second = aireview.load(), aireview.load(aireview.second_dir())
+    units: dict[str, dict] = {}
+
+    def units_of(slug: str) -> dict | None:
+        p = a.export / "acts" / f"{slug}.json"
+        if slug not in units:
+            units[slug] = {u["slug"]: u for u in load(p)["units"]} if p.exists() else {}
+        return units[slug] or None
+
+    out: list[str] = []
+    n: Counter[str] = Counter()
+    for p in sorted((a.export / "acts").glob("*.json")):
+        for f in load(p).get("findings") or []:
+            if f["tier"] != "probable" and not f.get("range"):
+                continue
+            n["visible"] += 1
+            fp = aireview.finding_fingerprint(f, units_of)
+            lines = [*(first.get(p.stem, {}).get(f["id"], [])), *(second.get(p.stem, {}).get(f["id"], []))]
+            now = [v for v in lines if v["fingerprint"] == fp]
+            if len({v.get("read", 1) for v in now if v["verdict"] == "holds"}) >= 2:
+                continue
+            n["short"] += 1
+            said = ", ".join(f"{v.get('read', 1)}:{v['verdict']}{'' if v in now else ' (stale)'}" for v in lines)
+            out.append(f"{f['id']} {fp} {f['tier']}{' range' if f.get('range') else ''} [{said}]"
+                       f" export: {(f.get('review') or {}).get('reads', 1 if f.get('review') else 0)}")
+    a.out.write_text("\n".join([f"{n['visible']} visible, {n['short']} without two current reads that hold", *out]) + "\n",
+                     encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("facts", "sample", "steps", "issues", "silent"):
+    for name in ("facts", "sample", "steps", "issues", "silent", "reads"):
         p = sub.add_parser(name)
         p.add_argument("--export", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--acts", default="")
-        if name not in ("steps", "silent"):
+        if name not in ("steps", "silent", "reads"):
             p.add_argument("--data", type=Path, required=True)
         if name in ("facts", "issues"):
             p.add_argument("--index", type=Path, required=True)
@@ -653,7 +686,7 @@ def main() -> int:
     p.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps, "silent": cmd_silent,
-     "issues": cmd_issues, "look": cmd_look}[a.cmd](a)
+     "issues": cmd_issues, "reads": cmd_reads, "look": cmd_look}[a.cmd](a)
     return 0
 
 
