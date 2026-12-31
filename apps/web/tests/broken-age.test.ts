@@ -5,7 +5,8 @@ import type { Finding } from "@murtvi/schema";
 import { describe, expect, it } from "vitest";
 import { brokenAge } from "@/lib/broken-age";
 import { beforeHistory, brokenOn } from "@/lib/broken-since";
-import { curatedFindings, getIndex } from "@/lib/data";
+import { indexHeadline } from "@/lib/buckets";
+import { getIndex, headlineFindings } from "@/lib/data";
 
 const f = (tier: string, date?: string) => ({ tier, brokenSince: date ? { date } : undefined }) as unknown as Finding;
 
@@ -31,10 +32,8 @@ describe("how long the dead references have been dead", () => {
 
   it("dates every headline finding in the export, but those older than our text", () => {
     const index = getIndex();
-    // the headline counts curated acts only; an automatic act's finding a review lifted to
-    // „Вероятно“ is outside them
-    const a = brokenAge(curatedFindings(), index.asOf)!;
-    const unknown = curatedFindings().filter((x) => x.tier !== "signal" && beforeHistory(x)).length;
-    expect(a.count).toBe(index.totals.proven + index.totals.probable - unknown);
+    const a = brokenAge(headlineFindings(), index.asOf)!;
+    const unknown = headlineFindings().filter((x) => x.tier !== "signal" && beforeHistory(x)).length;
+    expect(a.count).toBe(indexHeadline(index).defects - unknown);
   });
 });

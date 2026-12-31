@@ -15,6 +15,7 @@ import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
 import { firstSlug, inSecond, isSecond, secondUnder } from "./legal/second-unit";
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
+import { inHeadline } from "./curation";
 import { SITE_URL } from "./format";
 import { hitHref, search, searchIndex, type SearchIndex } from "./search";
 import { findingUrl, unitUrl } from "./markdown";
@@ -242,7 +243,7 @@ export interface FindingFilters {
   act?: string;
   tier?: "proven" | "probable" | "signal";
   kind?: string;
-  /** true: curated acts only (the headline totals); false: automatic acts only. */
+  /** true: the acts the headline counts; false: all the others. */
   curated?: boolean;
   date?: string;
   limit?: number;
@@ -257,7 +258,7 @@ export function toolListFindings(ds: Dataset, filters: FindingFilters = {}) {
       const from = d && ds.knownFrom?.(a.summary.slug);
       return !from || d >= from;
     })
-    .filter((a) => filters.curated === undefined || ((a.summary.curation ?? "curated") === "curated") === filters.curated)
+    .filter((a) => filters.curated === undefined || inHeadline(a.summary) === filters.curated)
     .flatMap((a) => a.findings)
     .filter((f) => !filters.act || f.act === filters.act || f.tgt.act === filters.act)
     .filter((f) => !filters.tier || f.tier === filters.tier)

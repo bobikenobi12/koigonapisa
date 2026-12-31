@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
+import { indexHeadline } from "@/lib/buckets";
 import { isAutomatic } from "@/lib/curation";
 import { getIndex } from "@/lib/data";
 import { actCardContent, deadRefs, homeCardContent } from "@/lib/og-card";
 
 describe("site cards", () => {
   it("home card counts kernel-checked findings (proven + probable) and acts", () => {
-    const t = getIndex().totals;
+    const t = indexHeadline(getIndex());
     const bg = homeCardContent("bg");
-    expect(bg.title.startsWith(deadRefs(t.proven + t.probable, "bg"))).toBe(true);
+    expect(bg.title.startsWith(deadRefs(t.defects, "bg"))).toBe(true);
     expect(bg.title).toContain(`${t.acts} акт`);
     expect(homeCardContent("en").title).toContain("dead reference");
   });

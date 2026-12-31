@@ -7,16 +7,18 @@ import raw from "../../../data/curation/status.json";
 /**
  * „Проверена история“: the acts that pass all six items of the curation checklist (docs/SCALE.md, „What
  * „curated“ means“), from the generated `data/curation/status.json`. Never from `ActSummary.curation`: that says
- * how an act's recipe was made, and decides which acts the headline totals count (lib/buckets.ts).
+ * how an act's recipe was made.
  */
-const CHECKED: ReadonlySet<string> = new Set(
-  Object.entries(raw.byAct as Record<string, { curated: boolean }>).filter(([, a]) => a.curated).map(([slug]) => slug),
-);
+const STATUS = new Map(Object.entries(raw.byAct as Record<string, { curated: boolean }>));
 
-export const isChecked = (slug: string): boolean => CHECKED.has(slug);
+export const isChecked = (slug: string): boolean => STATUS.get(slug)?.curated === true;
 
-/** How many of these acts pass the checklist. */
-export const checkedCount = (acts: readonly Pick<ActSummary, "slug">[]): number => acts.filter((a) => isChecked(a.slug)).length;
+/**
+ * Whether the site's figures count an act: the ones with „проверена история“. Every count of problems,
+ * references and acts beside each other is of this one set (lib/buckets.ts). An act the status file does not
+ * know (the demo data) counts by its recipe.
+ */
+export const inHeadline = (a: Pick<ActSummary, "slug" | "curation">): boolean => (STATUS.has(a.slug) ? isChecked(a.slug) : a.curation !== "automatic");
 
 /** Whether an act is labelled „автоматично“: built from a generated recipe, and not through the checklist since. */
 export const isAutomatic = (a: Pick<ActSummary, "slug" | "curation">): boolean => a.curation === "automatic" && !isChecked(a.slug);

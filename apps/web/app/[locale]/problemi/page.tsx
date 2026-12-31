@@ -16,9 +16,9 @@ import { indexHeadline } from "@/lib/buckets";
 import { isAutomatic } from "@/lib/curation";
 import { getActsLight, getIndex } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { CURATION, DEFECT_KINDS, committeeOf, committeeOptions, hrefWith, hrefWithout, listCanonical, pageParam, paginate, queryString, type CurationParam, type Query, type RawQuery } from "@/lib/list-query";
+import { DEFECT_KINDS, VID, committeeOf, committeeOptions, hrefWith, hrefWithout, listCanonical, pageParam, paginate, queryString, vidOf, type Query, type RawQuery } from "@/lib/list-query";
 import { staticPageMeta } from "@/lib/meta";
-import { PROBLEM_ORDERS, TIER_PARAM, allProblems, filterProblems, oneRowPerRange, parseOrder, parseProblemFilter, sortProblems, tierParam, vidOf, type ProblemFacet, type ProblemRow, type TierParam } from "@/lib/problem-list";
+import { PROBLEM_ORDERS, TIER_PARAM, allProblems, filterProblems, oneRowPerRange, parseOrder, parseProblemFilter, sortProblems, tierParam, type ProblemFacet, type ProblemRow, type TierParam } from "@/lib/problem-list";
 
 const PATH = "/problemi";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 /**
  * Every problem of every act, one row each and a range once, filtered by the address and by the
- * same rules as /api/v1/findings (lib/problem-list.ts). Without a choice it lists the curated acts;
+ * same rules as /api/v1/findings (lib/problem-list.ts). Without a choice it lists the acts the figures count;
  * asking for an act by name shows it whichever kind it is.
  */
 export default async function ProblemsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<RawQuery> }) {
@@ -43,8 +43,8 @@ export default async function ProblemsPage({ params, searchParams }: { params: P
   const acts = getActsLight();
   const all = allProblems(acts);
   const asked = parseProblemFilter(raw, acts);
-  const curatedByDefault = !asked.vid.length && !asked.akt.length;
-  const filter = curatedByDefault ? { ...asked, vid: ["kurirani" as const] } : asked;
+  const byDefault = !asked.vid.length && !asked.akt.length;
+  const filter = byDefault ? { ...asked, vid: ["kurirani" as const] } : asked;
   const order = parseOrder(raw, "novi");
   const query: Query = { akt: asked.akt, defekt: asked.defekt, problemi: asked.problemi, vid: asked.vid, komisia: asked.komisia, ot: asked.ot, do: asked.do, podredba: order === "novi" ? undefined : order };
 
@@ -78,11 +78,11 @@ export default async function ProblemsPage({ params, searchParams }: { params: P
     { name: "defekt", selected: asked.defekt, options: DEFECT_KINDS.filter((k) => byKind.has(k) || asked.defekt.includes(k)).map((k) => ({ value: k as string, label: tk(k), count: byKind.get(k) ?? 0 })) },
     { name: "problemi", selected: asked.problemi, options: (Object.keys(TIER_PARAM) as TierParam[]).filter((p) => byTier.has(p) || asked.problemi.includes(p)).map((p) => ({ value: p as string, label: tt(TIER_PARAM[p]), count: byTier.get(p) ?? 0 })) },
     { name: "komisia", selected: asked.komisia, options: committeeOptions(acts.map((a) => a.summary.slug)).filter((c) => byCommittee.has(c.id) || asked.komisia.includes(c.id)).map((c) => ({ value: c.id, label: c.name, count: byCommittee.get(c.id) ?? 0 })) },
-    { name: "vid", selected: filter.vid, options: (Object.keys(CURATION) as CurationParam[]).map((v) => ({ value: v as string, label: t(v), count: byVid.get(v) ?? 0 })) },
+    { name: "vid", selected: filter.vid, options: VID.map((v) => ({ value: v as string, label: t(v), count: byVid.get(v) ?? 0 })) },
   ] as const;
 
   const chips = facets
-    .flatMap((x) => (x.name === "vid" && curatedByDefault ? [] : x.selected.map((v) => ({ key: `${x.name}=${v}`, label: x.options.find((o) => o.value === v)?.label ?? v, href: hrefWithout(PATH, query, x.name, v) }))));
+    .flatMap((x) => (x.name === "vid" && byDefault ? [] : x.selected.map((v) => ({ key: `${x.name}=${v}`, label: x.options.find((o) => o.value === v)?.label ?? v, href: hrefWithout(PATH, query, x.name, v) }))));
   if (asked.ot !== undefined) chips.push({ key: "ot", label: t("yearFrom", { year: String(asked.ot) }), href: hrefWith(PATH, query, { ot: undefined }) });
   if (asked.do !== undefined) chips.push({ key: "do", label: t("yearTo", { year: String(asked.do) }), href: hrefWith(PATH, query, { do: undefined }) });
 
@@ -115,14 +115,14 @@ export default async function ProblemsPage({ params, searchParams }: { params: P
             actions={
               <>
                 <ButtonLink href={PATH}>{t("clear")}</ButtonLink>
-                {curatedByDefault && byVid.get("avtomatichni") ? <TextLink look="action" href={hrefWith(PATH, query, { vid: ["kurirani", "avtomatichni"] })}>{t("withAutomatic")}</TextLink> : null}
+                {byDefault && byVid.get("avtomatichni") ? <TextLink look="action" href={hrefWith(PATH, query, { vid: ["kurirani", "avtomatichni"] })}>{t("withOthers")}</TextLink> : null}
               </>
             }
           />
         )}
       </div>
       <Pagination paged={paged} href={(p) => hrefWith(PATH, query, { str: p })} />
-      <p className="mt-6 max-w-[46em] text-small text-ink-2">{t("deck", { defects: head.defects, signals: head.signals, acts: index.totals.acts, date: formatDate(index.asOf, "bg") })}</p>
+      <p className="mt-6 max-w-[46em] text-small text-ink-2">{t("deck", { defects: head.defects, signals: head.signals, acts: head.acts, date: formatDate(index.asOf, "bg") })}</p>
       {rows.length ? <p className="mt-6 -ml-2.5"><ButtonLink variant="quiet" size="sm" icon="download" href={`/api/v1/findings?${apiQuery}`}>{t("json")}</ButtonLink></p> : null}
     </Wrap>
   );

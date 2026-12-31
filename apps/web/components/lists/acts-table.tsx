@@ -8,7 +8,7 @@ import { TextLink } from "@/components/ui/link";
 import { Badge } from "@/components/ui/marks";
 import { Table } from "@/components/ui/table";
 import { actHeadline } from "@/lib/buckets";
-import { isAutomatic } from "@/lib/curation";
+import { inHeadline, isAutomatic } from "@/lib/curation";
 import { knownFrom } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { totals, type ActCol } from "@/lib/leaderboard";
@@ -39,8 +39,8 @@ export async function ActsTable({ rows, matched, cols, sort, sortHref, lang }: {
   const t = await getTranslations("acts");
   const tt = await getTranslations("tier");
   const sum = totals(matched);
-  // a total over curated and automatic acts together is not the site's figure: it says so
-  const mixed = matched.some((a) => a.curation === "automatic") && matched.some((a) => a.curation !== "automatic");
+  // a total over more than the acts the site's figures count is not the site's figure: it says so
+  const mixed = matched.some(inHeadline) && !matched.every(inHeadline);
   const label = (c: ActCol): string => (c === "act" || c === "references" || c === "lastDv" ? t(c) : tt(c as "proven" | "probable" | "signal"));
 
   const cell = (a: ActSummary, c: ActCol): ReactNode => {

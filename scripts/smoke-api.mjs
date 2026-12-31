@@ -5,7 +5,7 @@
 // Smoke test of the public data contract (docs/DATA-CONTRACT.md) on a running site: the JSON API,
 // its error shape, CORS, paging, rate-limit headers, the Markdown twins, llms.txt and the MCP
 // server (a real Streamable HTTP handshake and tool calls). Counts are checked against each other
-// (headline totals = curated acts' sums = filtered lists = MCP), never against fixed numbers.
+// (index totals = its acts' sums; the site's figures = the counted acts' sums = filtered lists = MCP), never against fixed numbers.
 //   node scripts/smoke-api.mjs <base-url>
 // SMOKE_API_KEY: a key of that site (scripts/api-key.mjs). With it the whole files and the acts' Markdown
 // are read too; without it they must not be there, and the figures come from the lists.
@@ -71,18 +71,22 @@ if (KEY) {
   ok(index.status === 200 && index.json?.asOf && Array.isArray(index.json?.acts), "GET /api/v1/index.json", index.status);
   ok(index.headers.get("access-control-allow-origin") === "*", "index.json: CORS any origin");
   validate?.("Index", index.json, "index.json");
+  // the export's own totals are of the acts with a hand-written recipe
+  const hand = index.json.acts.filter((a) => (a.curation ?? "curated") === "curated");
+  const add = (f) => hand.reduce((n, a) => n + f(a), 0);
+  const { totals: t } = index.json;
+  ok(hand.length === t.acts, `index totals.acts (${t.acts}) = its hand-written acts`, hand.length);
+  ok(add((a) => a.health.references) === t.references, `index totals.references (${t.references}) = their sum`, add((a) => a.health.references));
+  for (const k of ["proven", "probable", "signal"]) ok(add((a) => a.health.findings[k]) === t[k], `index totals.${k} (${t[k]}) = their sum`, add((a) => a.health.findings[k]));
 } else {
   const { json } = await get("/api/v1/acts?limit=500");
-  const c = json.acts.filter((a) => (a.curation ?? "curated") === "curated");
-  const add = (f) => c.reduce((n, a) => n + f(a), 0);
-  index = { text: "", json: { asOf: json.asOf, acts: json.acts, totals: { acts: c.length, references: add((a) => a.health.references), ...Object.fromEntries(["proven", "probable", "signal"].map((t) => [t, add((a) => a.health.findings[t])])) } } };
+  index = { text: "", json: { asOf: json.asOf, acts: json.acts } };
 }
-const totals = index.json.totals;
-const curated = index.json.acts.filter((a) => (a.curation ?? "curated") === "curated");
-ok(curated.length === totals.acts, `totals.acts (${totals.acts}) = curated acts in the index`, curated.length);
+// the site's figures are of the acts that pass the curation checklist
+const curated = (await get("/api/v1/acts?vid=kurirani&limit=500")).json?.acts ?? [];
+ok(curated.length > 0, "/api/v1/acts?vid=kurirani lists acts", curated.length);
 const sum = (f) => curated.reduce((n, a) => n + f(a), 0);
-ok(sum((a) => a.health.references) === totals.references, `totals.references (${totals.references}) = sum over curated acts`, sum((a) => a.health.references));
-for (const t of ["proven", "probable", "signal"]) ok(sum((a) => a.health.findings[t]) === totals[t], `totals.${t} (${totals[t]}) = sum over curated acts`, sum((a) => a.health.findings[t]));
+const totals = { acts: curated.length, references: sum((a) => a.health.references), ...Object.fromEntries(["proven", "probable", "signal"].map((t) => [t, sum((a) => a.health.findings[t])])) };
 
 // --- lists: filters, paging, Link, rate-limit headers -------------------------------------------
 const acts = await get("/api/v1/acts?vid=kurirani&limit=2");

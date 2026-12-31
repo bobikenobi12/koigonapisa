@@ -24,6 +24,7 @@ export interface FindingItem {
 
 export interface SiteData {
   asOf: string;
+  /** The sums over the acts the site's figures count (`?vid=kurirani`), as in `index.totals`, which is of other acts. */
   totals: Index["totals"];
   /** A curated act with a few problems and a middling size. */
   act: ActSummary;
@@ -151,6 +152,27 @@ function changedLately(act: Act, asOf: string): SiteData["recent"] {
   return null;
 }
 
+function sums(acts: ActSummary[]): Index["totals"] {
+  const add = (f: (a: ActSummary) => number | undefined) => acts.reduce((n, a) => n + (f(a) ?? 0), 0);
+  return {
+    acts: acts.length,
+    references: add((a) => a.health.references),
+    proven: add((a) => a.health.findings.proven),
+    probable: add((a) => a.health.findings.probable),
+    signal: add((a) => a.health.findings.signal),
+    extracted: add((a) => a.coverage?.extracted),
+    inScope: add((a) => a.coverage?.inScope),
+    checked: add((a) => a.kernel?.checked),
+    outside: add((a) => a.coverage?.outside),
+    wholeAct: add((a) => a.coverage?.wholeAct),
+    spent: add((a) => a.coverage?.spent),
+    steps: add((a) => a.coverage?.steps),
+    failedSteps: add((a) => a.coverage?.failedSteps),
+    signalRanges: add((a) => a.coverage?.signalRanges ?? a.health.findings.signal),
+    deliberate: add((a) => a.coverage?.deliberate),
+  };
+}
+
 export async function collect(): Promise<SiteData> {
   const index = await json<Index>("/api/v1/index.json");
   const list = async (tier: string) => (await json<{ findings: FindingItem[] }>(`/api/v1/findings?vid=kurirani&problemi=${tier}&limit=500`)).findings;
@@ -163,6 +185,7 @@ export async function collect(): Promise<SiteData> {
     const dv = newest.brokenSince!.cause!.dv!;
     broken = { act: tgt.act, slug: tgt.slug, issue: `${dv.year}-${dv.number}` };
   }
+  const counted = new Set((await json<{ acts: { slug: string }[] }>("/api/v1/acts?vid=kurirani&limit=500")).acts.map((a) => a.slug));
   const curated = index.acts.filter((a) => a.curation !== "automatic");
   const size = (a: ActSummary) => a.health.references;
   const few = curated.filter((a) => a.health.findings.probable >= 1 && a.health.findings.probable <= 8 && a.status === "in-force").sort((a, b) => size(a) - size(b));
@@ -198,7 +221,7 @@ export async function collect(): Promise<SiteData> {
   }
   return {
     asOf: index.asOf,
-    totals: index.totals,
+    totals: sums(index.acts.filter((a) => counted.has(a.slug))),
     act: act.summary,
     actDay: provision.then.day,
     issue: `${issue.year}-${issue.number}`,

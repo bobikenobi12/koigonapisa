@@ -4,20 +4,20 @@
 import { describe, expect, it } from "vitest";
 import { indexHeadline } from "@/lib/buckets";
 import { getIndex } from "@/lib/data";
-import { coveredRow, denominatorRow, heldBackRows, lawsCovered } from "@/lib/coverage";
+import { inHeadline } from "@/lib/curation";
+import { coveredRow, denominatorRow, denominatorTotals, heldBackRows, lawsCovered } from "@/lib/coverage";
 import { demoDataset } from "./helpers";
 
 const ds = demoDataset();
 
 describe("coverage", () => {
-  it("the rows of the curated acts add up to the index's totals and to the headline", () => {
+  it("the rows of the acts the headline counts add up to it; those of the hand-written recipes to the index's totals", () => {
     const index = getIndex();
-    const rows = index.acts.filter((a) => a.curation !== "automatic").map(denominatorRow);
-    const sum = (k: Exclude<keyof (typeof rows)[number], "slug" | "short">) => rows.reduce((n, r) => n + (r[k] ?? 0), 0);
     const head = indexHeadline(index);
-    expect(rows).toHaveLength(index.totals.acts);
-    expect({ defects: sum("defects"), signals: sum("signals"), deliberate: sum("deliberate") }).toEqual({ defects: head.defects, signals: head.signals, deliberate: head.deliberate });
-    for (const k of ["extracted", "inScope", "checked", "outside", "wholeAct", "steps", "failedSteps"] as const) if (index.totals[k] !== undefined) expect(sum(k), k).toBe(index.totals[k]);
+    const counted = denominatorTotals(index.acts.filter(inHeadline).map(denominatorRow));
+    expect({ defects: counted.defects, signals: counted.signals, deliberate: counted.deliberate }).toEqual({ defects: head.defects, signals: head.signals, deliberate: head.deliberate });
+    const hand = denominatorTotals(index.acts.filter((a) => a.curation !== "automatic").map(denominatorRow));
+    for (const k of ["extracted", "inScope", "checked", "outside", "wholeAct", "steps", "failedSteps"] as const) if (index.totals[k] !== undefined) expect(hand[k], k).toBe(index.totals[k]);
   });
 
   it("an act rebuilt from ДВ names its promulgation; a seeded one names its publisher and last issue", () => {

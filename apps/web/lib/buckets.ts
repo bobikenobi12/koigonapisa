@@ -8,6 +8,7 @@
  */
 
 import type { Act, ActSummary, Deliberate, DeliberateRule, Finding, Index, TimingCase } from "@murtvi/schema";
+import { inHeadline } from "./curation";
 import { formatDate } from "./format";
 import type { Lang } from "./trust";
 
@@ -33,28 +34,38 @@ export function actHeadline(s: ActSummary): { defects: number; signals: number; 
 }
 
 /**
- * The site's headline: the curated acts, their references and their problems. The one place every page,
- * card and text file takes these figures from.
+ * The site's headline: the acts with „проверена история“, their references and their problems. The one place
+ * every page, card and text file takes these figures from, so that they describe the same acts. Added up from
+ * the acts: the export's own `totals` are of the acts with a hand-written recipe, another set.
  * `references` are those in the text on the day of the data, never called „проверени“: some cite a whole act, or
- * one we do not have, and those are not checked. `totals.checked` also counts references of
- * earlier texts, so it is larger; only the table on /danni shows it, under its own name.
- * `signals` counts a range once („чл. 5–12“ is one problem); `totals.signal` counts each of its members,
- * so it is larger, and it is what the lists of the API are long.
+ * one we do not have, and those are not checked. `signals` counts a range once („чл. 5–12“ is one problem);
+ * `listed` counts each of its members, so it is larger, and it is what the lists of the API are long.
  */
-export function indexHeadline(index: Pick<Index, "totals">): { acts: number; references: number; confirmed: number; probable: number; defects: number; signals: number; deliberate: number } {
-  const t = index.totals;
-  return { acts: t.acts, references: t.references, confirmed: t.proven, probable: t.probable, defects: t.proven + t.probable, signals: t.signalRanges ?? t.signal, deliberate: t.deliberate ?? 0 };
+export function indexHeadline(index: Pick<Index, "acts">): { acts: number; references: number; confirmed: number; probable: number; defects: number; signals: number; listed: number; deliberate: number } {
+  const acts = index.acts.filter(inHeadline);
+  const sum = (f: (a: ActSummary) => number) => acts.reduce((n, a) => n + f(a), 0);
+  const [confirmed, probable] = [sum((a) => a.health.findings.proven), sum((a) => a.health.findings.probable)];
+  return {
+    acts: acts.length,
+    references: sum((a) => a.health.references),
+    confirmed,
+    probable,
+    defects: confirmed + probable,
+    signals: sum((a) => actHeadline(a).signals),
+    listed: sum((a) => a.health.findings.signal),
+    deliberate: sum((a) => actHeadline(a).deliberate),
+  };
 }
 
 /**
  * How the figures of the site relate: every problem of the export (what /za-yuristi lists), and what of it stands
  * in the headline. A list has a row for each provision of a range; the headline counts the range once.
  */
-export function problemCounts(index: Pick<Index, "totals" | "totalsAutomatic">) {
-  const head = indexHeadline(index);
-  const { totals: t, totalsAutomatic: a } = index;
-  const automatic = a ? { acts: a.acts, problems: a.proven + a.probable + a.signal } : { acts: 0, problems: 0 };
-  return { total: t.proven + t.probable + t.signal + automatic.problems, acts: head.acts, confirmed: head.confirmed, probable: head.probable, listed: t.signal, signals: head.signals, automatic };
+export function problemCounts(index: Pick<Index, "acts">) {
+  const { acts, confirmed, probable, listed, signals } = indexHeadline(index);
+  const others = index.acts.filter((a) => !inHeadline(a));
+  const problems = others.reduce((n, { health: { findings: f } }) => n + f.proven + f.probable + f.signal, 0);
+  return { total: confirmed + probable + listed + problems, acts, confirmed, probable, listed, signals, others: { acts: others.length, problems } };
 }
 
 /** The problems as the headline counts them: a range of signals once, by its first member. */
@@ -62,10 +73,16 @@ export function countedOnce(findings: Finding[]): Finding[] {
   return [...findings.filter((f) => f.tier !== "signal"), ...onePerRange(findings)];
 }
 
-/** The problems an AI compared with ДВ and found to hold: in all the acts, and in those of the headline. */
-export function aiChecked(findings: Finding[], automatic: ReadonlySet<string>): { all: number; curated: number } {
-  const read = findings.filter((f) => f.review?.by === "ai" && f.review.verdict === "holds");
-  return { all: read.length, curated: read.filter((f) => !automatic.has(f.act)).length };
+/**
+ * The problems an AI compared with ДВ and found to hold, a range once and only when each of its members does: in
+ * all the acts, out of how many, in those of the headline, and whether every one had two readings or more.
+ */
+export function aiChecked(findings: Finding[], others: ReadonlySet<string>): { all: number; total: number; counted: number; twice: boolean } {
+  const holds = (f: Finding) => f.review?.by === "ai" && f.review.verdict === "holds";
+  const open = new Set(findings.filter((f) => f.tier === "signal" && !holds(f)).map((f) => f.range ?? f.id));
+  const once = countedOnce(findings);
+  const read = once.filter((f) => holds(f) && !(f.tier === "signal" && open.has(f.range ?? f.id)));
+  return { all: read.length, total: once.length, counted: read.filter((f) => !others.has(f.act)).length, twice: read.every((f) => (f.review?.reads ?? 1) > 1) };
 }
 
 /** True for every kind: „работила“ says nothing about why, so it fits a renumbered and a doubled number too. */

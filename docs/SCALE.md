@@ -1,7 +1,7 @@
 # Scale: every law in force
 
-Milestone M7, issue #137. Curated acts (a person writes the recipe and checks the engine's
-work) stay as they are. Next to them, every other law in force with a ДВ HTML base is built
+Milestone M7, issue #137. Curated acts (the recipe is written and the engine's work
+checked act by act, with AI assistance) stay as they are. Next to them, every other law in force with a ДВ HTML base is built
 automatically and published as **automatic**.
 
 ## Numbers
@@ -2666,7 +2666,7 @@ The 3 new findings are the ЗДЛ's, read against ДВ, all hold: ПЗР § 6 �
 
 „Curated“ used to mean: a recipe written act by act, in `data/registry/consolidation.yaml`, not
 generated. It said how an act was built, not what was checked, and the 49 were checked unevenly.
-Since 29.12.2026 there is one checklist for all 395 acts, and an act passes it or does not. The
+Since 29.12.2026 there is one checklist for all acts, and an act passes it or does not. The
 checking is done by AI agents against Държавен вестник. **It is not a lawyer's review**, and it lifts
 nothing above „Вероятно“.
 
@@ -3052,12 +3052,13 @@ stored verdict, so no stored fingerprint changes.
 | and in ranges, each range once | 655 | 654 |
 
 No new problem, none gone, one changed: `zmpvvpprb-chl-115zh-al-2-t-3--r1` went to „За проверка“ for want
-of current readings. 214 provisions have a new version. Every visible problem has two readings that hold.
+of current readings. 214 provisions have a new version. Every
+problem of an act that passes the checklist has two readings or more that hold; 12 of the others have none.
 
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is
-moved **once**, around 5.1.2027, and then frozen for the launch on 10.1.2027. A run that names
+moved **once**, around 5.1.2027, and then frozen. A run that names
 no day keeps the published export's (`data/export.json` `asOf`, `config.default_as_of`), so
 after the move nothing moves it by accident; before 22.12.2026 the default was today.
 

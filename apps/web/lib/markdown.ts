@@ -206,7 +206,7 @@ export function llmsTxt(index: Index, acts: Pick<Act, "summary" | "findings">[],
   out.push("## Trust boundary", "");
   out.push("Lean proves: given these facts, the rule returns the verdict. Lean does not prove: that the facts were read correctly. That is checked against the sources (link to ДВ) and by human review. Always quote the tier and this boundary with a finding.", "");
   out.push("## How to cite a finding", "");
-  out.push(`Give the tier, the kind, the ДВ issue the reference stopped working with, and the permanent URL ${SITE_URL}/nahodka/<id>. Each finding page has a „Цитирайте“ box with exactly that, plus the Lean theorem it rests on. Headline totals count curated acts only; automatic acts are labelled.`, "");
+  out.push(`Give the tier, the kind, the ДВ issue the reference stopped working with, and the permanent URL ${SITE_URL}/nahodka/<id>. Each finding page has a „Цитирайте“ box with exactly that, plus the Lean theorem it rests on. The headline counts only the acts that pass the curation checklist; acts built by a program alone are labelled.`, "");
   out.push("## Tiers", "");
   for (const t of TIERS) out.push(`- ${TIER_LABEL[t].en} / ${TIER_LABEL[t].bg}: ${TIER_DEFINITION[t].en}`);
   out.push("", "## Machine interfaces", "");

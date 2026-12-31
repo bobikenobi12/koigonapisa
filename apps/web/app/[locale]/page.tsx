@@ -14,15 +14,14 @@ import { TextLink } from "@/components/ui/link";
 import { RefMap } from "@/components/ui/ref-map";
 import { Explained } from "@/components/ui/term";
 import { indexHeadline } from "@/lib/buckets";
-import { checkedCount } from "@/lib/curation";
-import { curatedFindings, findReference, getAct, getIndex } from "@/lib/data";
+import { headlineFindings, findReference, getAct, getIndex } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { websiteLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/meta";
 import { places } from "@/lib/nav";
 import { problemView } from "@/lib/problem";
 import { pickLead, pickMore } from "@/lib/striking";
-import { curatedMap } from "@/lib/ui/ref-map-data";
+import { headlineMap } from "@/lib/ui/ref-map-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -48,12 +47,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const ts = await getTranslations("search");
   const index = getIndex();
   const head = indexHeadline(index);
-  const checked = checkedCount(index.acts);
   const acts = new Map(index.acts.map((a) => [a.slug, a]));
-  const findings = curatedFindings();
+  const findings = headlineFindings();
   const lead = pickLead(findings, (f) => problemView(f, findReference(f.reference), getAct(f.src.act), getAct(f.tgt.act)));
   const more = pickMore(findings, acts, lead?.finding);
-  const map = curatedMap();
+  const map = headlineMap();
   // the list of all problems, once its page is there (lib/nav.ts); until then the list by committee
   const all = places((p) => p.key === "problems")[0]?.href ?? "/komisii";
 
@@ -75,7 +73,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <Figure value={head.probable} tone="dead" href={`${all}?problemi=veroyatno`}>{t("probable", { count: head.probable })}</Figure>
         <Figure value={head.signals} href={`${all}?problemi=za-proverka`}>{t("check")}</Figure>
         <Figure value={head.references} href="#karta">{t("references", { count: head.references })}</Figure>
-        <Figure value={checked} href="/aktove?vid=provereni">{t("acts", { count: checked })}</Figure>
+        <Figure value={head.acts} href="/aktove">{t("acts", { count: head.acts })}</Figure>
       </Figures>
       <p className="mt-3 flex flex-wrap gap-x-4 text-small text-ink-2">
         <span>{t("asOf", { date: formatDate(index.asOf, "bg") })}</span>
