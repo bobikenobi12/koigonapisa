@@ -116,6 +116,7 @@ from murtvi.parse.amending import (
     classify_text,
     extract_in_force,
     unread_in_force,
+    unread_in_force_text,
 )
 from murtvi.parse.dvpdf import (
     denominate_leva,
@@ -908,8 +909,14 @@ def split_by_clauses(
                     if not (len(u) > 1 and path_slug(u[:1]) in created and u[0].t == "art"
                             and _named_date(u[:1], spec, rest) > d[0])]  # fmt: skip
             pieces = _split_insert(loc, spec)
-            out += [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
-                    for x in pieces]  # fmt: skip
+            pieces = [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
+                      for x in pieces]  # fmt: skip
+            for x in pieces:
+                # „§ 23 относно чл. 39а, ал. 2, т. 5 – 7 и 9“ from 1.01.2021 on the new чл. 39а
+                # of 1.11.2019 (ДВ бр. 86/2018, § 141, ЗОП): the points come on their day
+                own = x.in_force or rest
+                later = [(u, d) for u, d in spec if d[0] > own[0]]
+                out += _split_points(x, later, strict=False) or [x]
             continue
         if (
             loc.op.kind == "replace"
@@ -918,11 +925,12 @@ def split_by_clauses(
             and len(loc.op.targets[0]) == 1
             and loc.op.targets[0][0].t == "art"
             and (late := [(u, d) for u, d in spec if d[0] > rest[0]])
-            and all(len(u) == 2 and u[1].t == "para" and u[1].n > 1 for u, _ in late)
+            and all(len(u) == 2 and u[1].t == "para" for u, _ in late)
             and all(u[:1] == loc.op.targets[0] for u, _ in late)
         ):
             # "Член 37 се изменя така: …" with "§ 39 относно чл. 37, ал. 3, 4, 5 и 6" a later
-            # day (ДВ бр. 105/2016, §§ 39 and 54, ЗОЗ): the whole article was given one date
+            # day (ДВ бр. 105/2016, §§ 39 and 54, ЗОЗ): the whole article was given one date;
+            # „§ 13 относно чл. 29, ал. 1“ (бр. 16/2024, § 27, ЗЗРН): the first paragraph too
             frame, *parts = _split_insert(loc, late)
             held = [p.op.targets[0] for p in parts]
             out.append(replace(frame, op=replace(frame.op, keep=held), in_force=rest))
@@ -943,6 +951,22 @@ def split_by_clauses(
             _, *parts = _split_insert(loc, spec)
             out += [replace(p, op=replace(p.op, late=True)) for p in parts]
             out.append(replace(loc, in_force=rest))
+            continue
+        if (
+            loc.op.kind == "replace"
+            and loc.op.payload
+            and len(loc.op.targets) == 1
+            and not loc.op.heading
+            and not loc.op.sentence
+            and (late := [(u, d) for u, d in spec if d[0] > rest[0]])
+            and (points := _split_points(loc, late)) is not None
+        ):
+            # "а) алинея 7 се изменя така: …" with „параграф 3, т. 2, буква „а“ относно чл. 5,
+            # ал. 7, т. 4“ two years later (ДВ бр. 99/2019, § 11, КСО); "Член 7 се изменя така:
+            # …" with „параграф 3 (относно чл. 7, т. 2)“ (бр. 37/2006, § 101, ЗПУ)
+            frame, *parts = points
+            out.append(replace(frame, in_force=rest))
+            out += parts
             continue
         # a clause added later ("… се добавя „която влиза в сила …“") overrides
         hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
@@ -1268,6 +1292,98 @@ def _is_art_heading(rest: list[str]) -> bool:
     return not re.match(r"(?:Глава|Раздел|Част|Дял)\s", before)
 
 
+_POINT_LINE_RE = re.compile(r"„?(\d+)([а-я]?)\.\s")
+_LETTER_LINE_RE = re.compile(r"„?([а-я])\)\s")
+
+
+def _ends_quoted(piece: list[str]) -> bool:
+    """A part taken out of a new text that opens no quotes of its own and ends with a name in
+    them („… наричана по-нататък „Директива 2009/103/ЕО“.“, ДВ бр. 63/2025, § 40, КЗ чл. 502,
+    ал. 4): that “ closes the name, not the text."""
+    if not piece or piece[0].startswith("„") or not re.search(r"“\s*[.;,]\s*$", piece[-1]):
+        return False
+    text = "\n".join(piece)
+    return text.count("„") == text.count("“")
+
+
+def _split_points(
+    loc: Located, late: list[tuple[Path, tuple[str, str]]], *, strict: bool = True
+) -> list[Located] | None:
+    """A new text whose points or букви ``late`` names stand from a later day („§ 19 относно чл.
+    80а, ал. 2, т. 1“, ДВ бр. 64/2025, § 113, ЗДвП): the text without them (what stood there
+    before stays until then), then each of them. None when one is not in that text, or, not
+    ``strict``, when none is."""
+    dates = {path_slug(u): (u, d) for u, d in late if u[-1].t in ("item", "letter")}
+    if not dates or (strict and len(dates) != len(late)):
+        return None
+    whole = loc.op.targets[0] if len(loc.op.targets) == 1 else ()
+    if whole and whole[-1].t in ("item", "letter") and loc.op.kind == "insert":
+        whole = whole[:-1]
+    elif len(up := {t[:-1] for t in loc.op.targets if t[-1].t == "item"}) == 1 and not whole:
+        # "В чл. 115м, ал. 1 се създават т. 12 – 14" with т. 14 from 1.01.2009 (ДВ бр. 71/2008)
+        (whole,) = up
+    if any(x.t == "letter" for x in whole):
+        return None
+    cur: Path = whole
+    if not whole and len(arts := {t[:1] for t in loc.op.targets if len(t) > 1}) == 1:
+        # "Създават се ал. 8 – 15" with ал. 15, т. 2 half a year later (ДВ бр. 14/2022, ЗДДС)
+        (cur,) = arts
+    rest: list[str] = []
+    taken: dict[str, list[str]] = {}
+    stay: list[Path] = []  # the points of the text left
+    now: str | None = None
+    for line in loc.op.payload:
+        if (h := _ART_LINE_RE.match(line)) is not None:
+            cur, now = (_art_seg(h),), None
+            if (mp := _PARA_LINE_RE.match(line[h.end() :].strip())) is not None:
+                cur = (*cur, _para_seg(mp.group(1)))
+        elif (mp := _PARA_LINE_RE.match(line)) is not None:
+            cur, now = (*(x for x in cur if x.t not in ("para", "item", "letter")),
+                        _para_seg(mp.group(1))), None  # fmt: skip
+        elif (m := _POINT_LINE_RE.match(line)) is not None or (
+            m := _LETTER_LINE_RE.match(line)
+        ) is not None:
+            item = m[1].isdigit()
+            seg = (
+                Segment(t="item", n=int(m[1]), s=letter_index(m[2]) if m[2] else 0)
+                if item
+                else Segment(t="letter", n=letter_index(m[1]))
+            )
+            cur = (*(x for x in cur if x.t != "letter" and not (item and x.t == "item")), seg)
+            now = next((k for k, (u, _) in dates.items() if cur[: len(u)] == u), None)
+            if now in taken and path_slug(cur) == now:
+                now = None  # its number once more, in a text it quotes
+            if now is None and item and cur[:-1] == whole and cur not in stay:
+                stay.append(cur)
+        elif not re.match(r"„?[а-я]{1,2}\)", line):
+            now = None
+        (rest if now is None else taken.setdefault(now, [])).append(line)
+    if not taken or not rest or (strict and taken.keys() != dates.keys()):
+        return None
+    for piece in (rest, *taken.values()):
+        # the “ that closes the whole text goes with its last point
+        text = "\n".join(piece)
+        if (over := text.count("„") - text.count("“")) > 0 and piece[0].startswith("„"):
+            piece[-1] += "“"
+        elif over < 0 and piece[-1].endswith("“"):
+            piece[-1] = piece[-1][:-1]
+        elif _ends_quoted(piece):
+            piece[-1] += "“"
+    replaced = loc.op.kind == "replace"
+    held = [dates[k][0] for k in taken] if replaced else loc.op.keep
+    frame = replace(loc.op, payload=rest, keep=held)
+    if any(path_slug(t) in taken for t in loc.op.targets):
+        if not stay:
+            return None
+        frame = replace(frame, targets=stay, ranges=[])
+    out = [replace(loc, op=frame)]
+    for slug, lines in taken.items():
+        unit, day = dates[slug]
+        op = replace(loc.op, payload=lines, targets=[unit], ranges=[], keep=[], late=replaced)
+        out.append(replace(loc, op=op, in_force=day))
+    return out
+
+
 def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> list[Located]:
     dates = {path_slug(p): d for p, d in spec}
     rest: list[str] = []
@@ -1334,7 +1450,9 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
     # ЗКПО чл. 5): the “ that closes the whole text went with ал. 10, and the last one of
     # ал. 6 was taken for it, with the full stop
     for piece in [rest, *(lines for _, _, lines in later.values())]:
-        if piece and piece[0].startswith("„") and piece[-1] != loc.op.payload[-1]:
+        if (piece and piece[0].startswith("„") and piece[-1] != loc.op.payload[-1]) or _ends_quoted(
+            piece
+        ):
             piece[-1] += "“"
     kept = {path_slug((_art_seg(h),)) for line in rest if (h := _ART_LINE_RE.match(line))}
     gone = {path_slug(t) for t, _, _ in later.values()}
@@ -1450,6 +1568,12 @@ def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
     return out
 
 
+def _source_key(src: Source) -> int:
+    """The key of ``src`` in moved-commencements.yaml (:func:`_material`); 0 when it has none."""
+    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
+    return src.id_mat or (-int(att[1]) if att else 0)
+
+
 def _clause_unit(unit: str) -> str:
     """„§ 45, т. 1“ of a clause's unit, written so or as a path („pzr/par-45/t-1“)."""
     m = re.fullmatch(r"(?:[a-z]+/)?par-(\w+)(?:/t-(\w+))?", unit)
@@ -1461,7 +1585,8 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
     law itself and every act its transitional §§ amend: the law that moved the day amends
     neither, so the recipe of an amended act does not list it."""
     out = list(ops)
-    for c in _clause_readings().get(src.id_mat, []) if src.id_mat else []:
+    key = _source_key(src)
+    for c in _clause_readings().get(key, []) if key else []:
         # the clause of that § in the form the reading gives it
         of = c["unit"]
         out = [
@@ -1473,8 +1598,6 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
         for text in c["reads"]:
             got, _ = classify_text(text, _Ctx(), unit=f"par-{n}", in_supplementary=True)
             out += [o for o in got if o.kind == "set-in-force"]
-    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
-    key = src.id_mat or (-int(att[1]) if att else 0)
     for mv in _moved_commencements().get(key, []):
         for k, o in enumerate(out):
             if (
@@ -1513,9 +1636,20 @@ def unread_clauses(
     the act; None: the act itself) changes: so far they passed as the third day after ДВ."""
     if lines is not None and not any("в сила" in x for x in lines):
         return []
-    read = [c["unit"] for c in _clause_readings().get(src.id_mat, [])] if src.id_mat else []
+    key = _source_key(src)
+    read = [c["unit"] for c in _clause_readings().get(key, [])] if key else []
     out: list[dict[str, str]] = []
-    for o in (x for a in acts for x in unread_in_force(a)):
+    clauses = [x for a in acts for x in unread_in_force(a)]
+    if lines is not None and not acts:
+        # „Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху
+        # добавената стойност“ of a minister: only its instructions are read, no act of its own.
+        # Its clauses passed unseen (ДВ бр. 105/2008, § 2; бр. 6/2010, § 57; бр. 84/2011, § 15)
+        todo = split_instructions(lines)
+        while todo:
+            ins = todo.pop(0)
+            clauses += unread_in_force_text(ins.text, ins.label)
+            todo = [*ins.children, *todo]
+    for o in clauses:
         of = _clause_unit(o.unit)
         if any(of == r or of.startswith(f"{r}, ") for r in read):
             continue
@@ -2706,7 +2840,7 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
         doc["by"] = dump(by)
     if ch and ch.ruling:
         doc["ruling"] = ch.ruling
-    elif typ == "ks-voided":
+    elif typ == "ks-voided" or (typ == "repealed" and rec.source.ks):
         doc["ruling"] = rec.source.title
     if prev:
         doc["from"] = [dump(s) for s in prev]

@@ -826,6 +826,7 @@ def _versions(
                 recs.append(VersionRec(date, None, cur.node.status, cur.node, src.promulgated, src))
             prev = cur
         orig = recs[0] if recs else None
+        made = orig  # as the act itself gave it
         by_day: dict[str, list[VersionRec]] = {}
         for r in recs:
             by_day.setdefault(r.start, []).append(r)
@@ -865,6 +866,18 @@ def _versions(
         if early is not None and recs[0].source is base_source and recs[0].pending_from is None \
                 and early < recs[0].start == hist.base_in_force:  # fmt: skip
             recs[0].start = early
+        elif (
+            early is not None
+            and made is not None
+            and made.source is base_source
+            and recs[0].source is not base_source
+            and early < recs[0].start == hist.base_in_force
+        ):
+            # § 8 of ЗАРИДСНПНП, in force from the promulgation (ДВ бр. 62/2018, § 9, т. 1), written
+            # anew on the day the rest of the law takes effect (бр. 13/2019, § 9)
+            recs[0].pending_from = None
+            recs.insert(0, VersionRec(early, recs[0].start, made.node.status, made.node,
+                                      made.published, made.source))  # fmt: skip
         _pending(recs)
         out[slug] = recs
     return out
