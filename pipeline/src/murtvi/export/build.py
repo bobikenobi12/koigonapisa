@@ -325,7 +325,7 @@ def _load_lines(
 _SEE_PDF_RE = re.compile(r"^\(?Забележка на редакцията:\s*виж\s+приложени\w*\s+в\s+PDF", re.I)
 
 
-def pdf_annexes(path: FsPath | None = None) -> dict[int, dict[str, Any]]:
+def pdf_annexes(path: FsPath | None = None) -> dict[int, list[dict[str, Any]]]:
     """``data/dvpdf/annexes.yaml``: annexes ДВ's HTML leaves to the issue's PDF, written out
     by hand from the page images (a table in the markup of
     :data:`murtvi.parse.structure.TABLE_OPEN`), by the material's idMat."""
@@ -333,23 +333,35 @@ def pdf_annexes(path: FsPath | None = None) -> dict[int, dict[str, Any]]:
     if not p.exists():
         return {}
     raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    return {int(a["idMat"]): a for a in raw.get("annexes") or []}
+    out: dict[int, list[dict[str, Any]]] = {}
+    for a in raw.get("annexes") or []:
+        out.setdefault(int(a["idMat"]), []).append(a)
+    return out
 
 
 def with_pdf_annexes(id_mat: int, lines: list[str]) -> list[str]:
-    """A material's lines with the annex its HTML leaves to the issue's PDF put in where
-    the page says so (:func:`pdf_annexes`); the text is checked against its sha256."""
-    spec = pdf_annexes().get(id_mat)
-    if spec is None:
-        return lines
-    path = config.data_dir() / str(spec["text"])
-    text = path.read_text(encoding="utf-8")
-    if (got := sha256_text(text)) != spec["textSha256"]:
-        raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
-    hits = [i for i, x in enumerate(lines) if _SEE_PDF_RE.match(x.strip())]
-    if len(hits) != 1:
-        raise ValueError(f"idMat={id_mat}: the note on the PDF's annex found {len(hits)}×")
-    return [*lines[: hits[0]], *(x for x in text.splitlines() if x.strip()), *lines[hits[0] + 1 :]]
+    """A material's lines with the annexes its HTML leaves to the issue's PDF put in
+    (:func:`pdf_annexes`): where the page says so, or after the line the entry names (ДВ бр.
+    77/2005, ЗООС: one note for two annexes, under the first). Each text is checked against
+    its sha256."""
+    for spec in pdf_annexes().get(id_mat) or []:
+        path = config.data_dir() / str(spec["text"])
+        text = path.read_text(encoding="utf-8")
+        if (got := sha256_text(text)) != spec["textSha256"]:
+            raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
+        after = spec.get("after")
+        hits = [
+            i
+            for i, x in enumerate(lines)
+            if (x.strip() == after if after else _SEE_PDF_RE.match(x.strip()))
+        ]
+        if len(hits) != 1:
+            what = f"„{after}“" if after else "the note on the PDF's annex"
+            raise ValueError(f"idMat={id_mat}: {what} found {len(hits)}×")
+        put = [x for x in text.splitlines() if x.strip()]
+        head = lines[: hits[0] + 1] if after else lines[: hits[0]]
+        lines = [*head, *put, *lines[hits[0] + 1 :]]
+    return lines
 
 
 def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:

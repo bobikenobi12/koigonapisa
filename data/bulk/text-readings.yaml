@@ -4440,3 +4440,15 @@
       quoted: "ограничен ресурс"
       place: {chl-81/al-1: 1}
       reason: "ЗЕС чл. 81, ал. 1. A comma follows the words added, so the sentence goes on after them; the ministry's text of the law (mtc.government.bg) has them at the first place only."
+156334:  # Закон за индустриалните паркове, ДВ бр. 21/2021 (ЗООС)
+  reads:
+    - was: "в приложение № 2 към чл. 93, ал. 1, т. 1 и 2, т. 10 буква „а“ се изменя така:"
+      read: "в приложение № 2, т. 10 буква „а“ се изменя така:"
+      for_amended: true
+      reason: "т. 10 is a point of the annex, not of чл. 93, ал. 1: its буква „а“ is „индустриални зони“ (ДВ бр. 77/2005, § 99)."
+111482:  # Закон за изменение и допълнение на Закона за опазване на околната среда, ДВ бр. 12/2017
+  reads:
+    - was: "а) в текста преди буква „а“ думите „невключени в приложение № 1“ и скобите се заличават;"
+      read: "а) в текста преди буква „а“ думите „(невключени в приложение № 1)“ се заличават;"
+      for_amended: true
+      reason: "приложение № 2, т. 7: „и скобите“, the brackets around the struck words, go with them (ДВ бр. 77/2005, § 99)."
