@@ -3444,7 +3444,11 @@ class ActState:
         for slug, n in old.items():
             if slug in new:
                 del self.nodes[slug]
-            elif n.status == "live":
+            elif n.status == "live" or (
+                # "Глава първа се изменя така" (ДВ бр. 119/2002, § 1, ЗМДТ) writes чл. 1 anew:
+                # its т. 2, буква „к“, repealed a year before, is no part of the new article
+                len(n.path) > 1 and n.path[0].t == "art" and path_slug(n.path[:1]) in new
+            ):
                 del self.nodes[slug]
                 step.touched.append(slug)
         enact = self._enact()
@@ -4614,6 +4618,16 @@ class ActState:
             raise StepError(f"{art.slug} already has paragraphs")
         if not art.text and not kids and not art.unknown:
             raise StepError(f"{art.slug} has no text")
+        # its points repealed before go with the text they were part of (ДВ бр. 110/2007, § 1,
+        # ЗМДТ чл. 1, т. 6; ЗВ чл. 40, т. 3); a repealed алинея was no part of it
+        kids += [
+            n
+            for n in self.subtree(art.path)
+            if n is not art
+            and n.status != "live"
+            and n.slug not in fresh
+            and all(g.t in ("item", "letter") for g in n.path[len(art.path) :])
+        ]
         al = Node(
             path=dst,
             text=art.text,
