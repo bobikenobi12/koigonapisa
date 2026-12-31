@@ -384,9 +384,25 @@ def cmd_silent(a: argparse.Namespace) -> None:
                     raw = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", op.get("raw") or "")
                     many.append(f"- {slug}/{t} {s['dv']} {s['instruction']}: {n} times „{ps.cut(op['new'], 80)}“\n"
                                 f"  > {raw[-300:]}\n  = {text[:1500]}")  # fmt: skip
-    a.out.write_text(f"{len(rows) - 1} instructions\n" + "\n".join(rows) + f"\n\n## {len(many)} additions that "
+    # a word ДВ's page breaks at the end of a line and the rebuild keeps so („серви-тут“, ЗЕ): the
+    # joined word stands elsewhere, the broken one hardly
+    words: Counter[str] = Counter()
+    broken: dict[str, list[str]] = defaultdict(list)
+    for x in load(a.export / "index.json")["acts"]:
+        for u in load(a.export / "acts" / f"{x['slug']}.json")["units"]:
+            v = (u.get("versions") or [{}])[-1]
+            if v.get("status") != "live":
+                continue
+            text = f"{v.get('heading') or ''} {v.get('text') or ''}".lower()
+            words.update(re.findall(r"[а-я]+(?:-[а-я]+)*", text))
+            for w in set(re.findall(r"(?<![а-я-])[а-я]{2,}-[а-я]{2,}(?![а-я-])", text)):
+                broken[w].append(f"{x['slug']}/{u['slug']}")
+    split = [f"- {w} ({words[w]}, joined {words[w.replace('-', '')]}): {' '.join(at[:6])}"
+             for w, at in sorted(broken.items()) if words[w] <= 3 and words[w.replace("-", "")] >= 3]
+    many.append(f"\n## {len(split)} words broken by a hyphen\n" + "\n".join(split))
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many) - 1} additions that "
                      "stand more than once\n" + "\n".join(many) + "\n", "utf-8")  # fmt: skip
-    print(f"{len(rows) - 1} instructions with a part not read, {len(many)} repeated", file=sys.stderr)
+    print(f"{len(rows)} instructions with a part not read, {len(many) - 1} repeated", file=sys.stderr)
 
 
 def cmd_issues(a: argparse.Namespace) -> None:
