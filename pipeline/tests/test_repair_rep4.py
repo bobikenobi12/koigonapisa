@@ -33,6 +33,8 @@ def test_the_materials_own_number_is_not_text() -> None:
     assert parse_material(page.format("9720")).lines == [
         "§ 1. Правилникът се приема на основание § 5."
     ]
+    # ППЗИНЗС, ДВ бр. 9/2010: the minister's signature goes with the number
+    assert len(parse_material(page.format("Министър: М. Попова</p><p>681")).lines) == 1
     # words, or a number that is part of a line, stay
     assert parse_material(page.format("Министър: М. Дикме")).lines[-1] == "Министър: М. Дикме"
     assert parse_material(page.format("Общо: 120")).lines[-1] == "Общо: 120"
