@@ -1425,8 +1425,8 @@
       reason: "OUR READING: ДВ changes only the two tables; they stand in т. 1 and т. 3, whose words stay, so both points are given whole, with the new tables in their places, one row on a line. The step took them for the text of ал. 1."
 4582:  # Закон за изменение и допълнение на Закона за местните данъци и такси, ДВ бр. 110/2007
   reads:
-    - was: "питейни заведения с изключение на по- сочените"
-      read: "питейни заведения с изключение на посочените"
+    - was: "с изключение на по-\nсочените в буква"
+      read: "с изключение на посочените\nв буква"
       for_amended: true
       reason: "Приложение № 4, т. 2, буква „в“: a word broken at the end of a printed line."
     - was: "списания, българ-ска и преводна литература"
