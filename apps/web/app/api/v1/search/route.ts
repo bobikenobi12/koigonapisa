@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getIndex, searchEverything } from "@/lib/data";
+import { firstSlug, unitHref } from "@/lib/legal/second-unit";
 import { isIsoDate } from "@/lib/legal/timeline";
 import { plainBars } from "@/lib/legal/text-table";
 import { SITE_URL } from "@/lib/format";
@@ -70,7 +71,7 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     ...(r.outside ? { outside: r.outside } : {}),
     ...(r.within ? { within: r.within } : {}),
     acts: r.acts.map((a) => ({ ...a, url: at(`/akt/${a.slug}`, r.day) })),
-    provisions: r.provisions.map((p) => ({ ...p, url: at(`/akt/${p.act}/${p.slug}`, r.day) })),
+    provisions: r.provisions.map((p) => ({ ...p, url: `${SITE_URL}${unitHref(p.act, p.slug, r.day ? `?den=${r.day}` : "")}` })),
     findings: r.findings.map((f) => ({ ...f, url: at(`/nahodka/${f.id}`) })),
     ...(r.findingsTotal ? { findingsTotal: r.findingsTotal } : {}),
     total: r.total,
@@ -87,7 +88,9 @@ export const GET = limited(LIMITS.search, async (req: Request) => {
     hits: r.hits.map((h) => ({ ...h, url: at(hitHref(h)) })),
   };
   const ms = performance.now() - t0;
-  // A table's bars go out as the export has them; the site's own box asks for those that tell the column names (versionText).
-  const json = JSON.stringify(body);
-  return new Response(url.searchParams.get("tables") === "1" ? json : plainBars(json), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "Server-Timing": `search;dur=${ms.toFixed(1)}` } });
+  // A table's bars and the slugs go out as the export has them; the site's own box asks for the bars that tell
+  // the column names (versionText) and for the slug of the second unit under a number.
+  const own = url.searchParams.get("tables") === "1";
+  const json = JSON.stringify(body, own ? undefined : (k, v: unknown) => (k === "slug" && typeof v === "string" ? firstSlug(v) : v));
+  return new Response(own ? json : plainBars(json), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "Server-Timing": `search;dur=${ms.toFixed(1)}` } });
 });

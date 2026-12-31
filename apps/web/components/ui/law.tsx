@@ -74,8 +74,8 @@ export function ProvisionText({ rows, small, className }: { rows: ProvisionRow[]
               {r.marker ? <span className="k-prov__mark">{r.marker}</span> : null}
               {r.text}
             </RowText>
-            {r.items?.map((it) => (
-              <div key={it.marker} className="k-prov__item">
+            {r.items?.map((it, k) => (
+              <div key={k} className="k-prov__item">
                 <span className="k-prov__mark">{it.marker}</span>
                 <div>{it.text}</div>
               </div>

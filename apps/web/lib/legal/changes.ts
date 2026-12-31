@@ -11,6 +11,7 @@ import type { Act, DvIssue, Unit, Version } from "@murtvi/schema";
 import { wordDiff, type DiffRun } from "./diff";
 import { inOrder } from "./doc-order";
 import { latinLookalikes } from "./homoglyph";
+import { historiesOf, withoutIssue } from "./second-unit";
 import { plainBars, sameText, versionText } from "./text-table";
 import { isIsoDate, versionAt } from "./timeline";
 
@@ -94,7 +95,7 @@ export const byStart = (u: Pick<Unit, "versions">) => [...u.versions].sort((x, y
 export function changesInIssue(act: Act, dv: { year: number; number: number }, compare = true): IssueChanges | null {
   const entry = issuesOf(act.timeline).find((e) => e.dv.year === dv.year && e.dv.number === dv.number);
   const changes: UnitChange[] = [];
-  for (const u of inOrder(act)) {
+  for (const u of historiesOf(inOrder(act))) {
     const versions = byStart(u);
     const mine = versions.filter((v) => fromIssue(v, dv));
     const step = mine.length ? stepOf(versions, mine) : undefined;
@@ -143,7 +144,7 @@ export function issueStats(act: Act): IssueStat[] {
     const by = amenderOf(e.change);
     if (by && !s.by.includes(by)) s.by.push(by);
   }
-  for (const u of inOrder(act)) {
+  for (const u of historiesOf(inOrder(act))) {
     const versions = byStart(u);
     const issues = new Map<string, Version[]>();
     for (const v of versions) {
@@ -182,7 +183,7 @@ function findDv(act: Act, dv: { year: number; number: number }): DvIssue | undef
 /** The article a changed provision is in: „чл. 5, ал. 2“ → „чл. 5“, „§ 1, т. 3 от ДР“ → „§ 1 от ДР“. */
 export function articleOf(unit: Pick<Unit, "label">): string {
   const [first, ...rest] = unit.label.split(", ");
-  const zone = rest.length ? / от (?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР)$/u.exec(unit.label)?.[0] : undefined;
+  const zone = rest.length ? / от (?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР)$/u.exec(withoutIssue(unit.label))?.[0] : undefined;
   return `${first}${zone ?? ""}`;
 }
 

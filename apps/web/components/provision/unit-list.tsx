@@ -5,6 +5,7 @@ import type { Act, Unit } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { findingActiveAt, versionAt } from "@/lib/legal/timeline";
+import { unitHref } from "@/lib/legal/second-unit";
 import { inWords } from "@/lib/legal/text-table";
 import { isDivision, plainTextOn } from "@/lib/provision-text";
 import { bareLabel } from "@/lib/ui/cite-words";
@@ -34,7 +35,7 @@ export function UnitList({ act, units, parent, day, dayQuery, level = 0 }: { act
         return (
           <li key={u.slug} className="min-w-0 [overflow-wrap:anywhere]">
             <div className={inner ? "text-item font-serif" : undefined}>
-              <TextLink href={`/akt/${slug}/${u.slug}${dayQuery}`}><Label label={under(bareLabel(u.label, short), bareLabel(units.find((x) => x.slug === parent)?.label ?? "", short))} /></TextLink>
+              <TextLink href={unitHref(slug, u.slug, dayQuery)}><Label label={under(bareLabel(u.label, short), bareLabel(units.find((x) => x.slug === parent)?.label ?? "", short))} /></TextLink>
               {u.heading || text ? <span className="ml-2">{u.heading ?? (text!.length > WORDS ? `${text!.slice(0, text!.lastIndexOf(" ", WORDS))}…` : text)}</span> : null}
             </div>
             {v.status !== "live" || bad.length ? (

@@ -8,6 +8,7 @@
  */
 
 import type { ActSummary } from "@murtvi/schema";
+import { unitHref } from "@/lib/legal/second-unit";
 
 export const RESULTS = "/tarsene";
 
@@ -66,7 +67,7 @@ export function withoutAct(q: string, act: { short: string; title: string }): st
 
 const onDay = (href: string, day?: string) => (day ? `${href}?den=${day}` : href);
 /** An act, or a provision of it, on the day the query names. */
-export const lawHref = (act: string, slug?: string, day?: string): string => onDay(`/akt/${act}${slug ? `/${slug}` : ""}`, day);
+export const lawHref = (act: string, slug?: string, day?: string): string => (slug ? unitHref(act, slug, day ? `?den=${day}` : "") : onDay(`/akt/${act}`, day));
 /** What an issue of ДВ changed in an act. */
 export const issueHref = (act: string, issue: { year: number; number: number }): string => `/akt/${act}/izmenenia/${issue.year}-${issue.number}`;
 /** The article a provision is in: „chl-5/al-2“ → „chl-5“, „pzr/par-3/al-1“ → „pzr/par-3“. */

@@ -8,6 +8,7 @@ import { inOrder } from "@/lib/legal/doc-order";
 import { splitRuns } from "@/lib/legal/highlight";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { refMarkAt } from "@/lib/legal/ref-mark";
+import { unitHref, withoutIssue } from "@/lib/legal/second-unit";
 import { fullRows, headLayout, sliceRuns, tableWidth, textBlocks, versionText, type Cell, type LawTable } from "@/lib/legal/text-table";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { groupProblems, shortLabel } from "@/lib/problem";
@@ -129,7 +130,7 @@ const isArticle = (u: Unit) => u.path.length > 0 && ["art", "sec"].includes(u.pa
 /** „чл. 5“, „§ 6“: the article a unit is in, without the name of the zone. */
 export const articleLabel = (u: Unit) => u.path.find((s) => s.t === "art" || s.t === "sec") && bareNumber(u.label.split(", ")[0]!);
 /** The zone is said by the heading above: „§ 6 от ПЗР“ → „§ 6“. */
-export const bareNumber = (label: string) => label.replace(/ от (?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР)$/u, "");
+export const bareNumber = (label: string) => withoutIssue(label).replace(/ от (?:ДР|ПР|ЗР|ПЗР|ПДР|ДЗР)$/u, "");
 
 /**
  * Split a long act into pages of about `limit` shown units, breaking only before a heading
@@ -327,7 +328,7 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
     if (article) wrote = "";
     const colName = columnName(u);
     const tip = colName ?? u.label;
-    const number = `<a class='at-n' href='${esc(`${base}/${u.slug}${dayQuery}`)}' title='${esc(tip)}'>${esc(numberOf(u))}</a>`;
+    const number = `<a class='at-n' href='${esc(`${prefix}${unitHref(slug, u.slug, dayQuery)}`)}' title='${esc(tip)}'>${esc(numberOf(u))}</a>`;
     const cls = `at-r${article ? " at-a" : ""}${depth ? ` at-${depth}` : ""}`;
     if (v.status === "repealed" || v.status === "voided") {
       const word = v.status === "repealed" ? labels.repealed : labels.voided;

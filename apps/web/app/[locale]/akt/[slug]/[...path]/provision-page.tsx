@@ -20,7 +20,6 @@ import { FollowButton } from "@/components/watch/follow-button";
 import { ButtonLink } from "@/components/ui/button";
 import { CopyButton, ShareButton } from "@/components/ui/copy-button";
 import { Inspect } from "@/components/ui/inspector";
-import { LawQuote } from "@/components/ui/law";
 import { Band, Columns, Meta, PageHead, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { Stamp } from "@/components/ui/marks";
@@ -35,6 +34,7 @@ import { dvIssueUrl } from "@/lib/legal/check";
 import { dayGap, firstDay } from "@/lib/legal/day-scope";
 import { kernelOkOn, refKernel, theoremRef } from "@/lib/legal/ref-kernel";
 import { refMarkAt } from "@/lib/legal/ref-mark";
+import { comesFirst, isSecond, secondUnder, unitHref } from "@/lib/legal/second-unit";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
 import { struckOn } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
@@ -105,6 +105,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
     if (alias) permanentRedirect(localePath(locale as Lang, `/akt/${slug}/${alias}${day ? `?den=${day}` : ""}`));
   }
   if (!act || !unit) return <MissingPage />;
+  // both texts under a number are on its page
+  if (isSecond(unitSlug)) permanentRedirect(localePath(locale as Lang, unitHref(slug, unitSlug, day ? `?den=${day}` : "")));
   const lang = locale as Lang;
   const t = await getTranslations("provision");
   const ta = await getTranslations("act");
@@ -159,9 +161,10 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
 
   const version = versionAt(unit, on);
   const { own } = struckOn(units, on);
+  const second = division ? [] : secondUnder(act, unitSlug);
   const plain = division ? undefined : plainTextOn(units, on);
   const last = own ? lastTextBy(units, on) : undefined;
-  const events = division ? [] : historyOf(units);
+  const events = division ? [] : historyOf([...units, ...second]);
   const coming = events.find((e) => e.day > asOf);
   const { prev, next } = neighbours(act.units, unit, on);
 
@@ -227,6 +230,15 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
     </nav>
   ) : null;
 
+  const older = comesFirst(second, unit);
+  const other =
+    second[0] && versionAt(second[0], on) ? (
+      <section id={second[0].slug} data-testid="second-text" className={`${older ? "mb-8" : "mt-8"} scroll-mt-24`}>
+        <h2 className="mb-2 text-item"><Label label={under(local(second[0]), parent ? local(parent) : "")} /></h2>
+        <TextOnDay act={act} units={second} day={on} refs={[]} />
+      </section>
+    ) : null;
+
   return (
     <DayScope asOf={asOf} day={on}>
       <JsonLd data={jsonLd} />
@@ -260,6 +272,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
       <Inspect src={`/api/inspect?akt=${slug}&ref={id}${on === asOf ? "" : `&den=${on}`}`}>
         <Wrap>
           <div className="mt-6">
+            {older ? other : null}
             {division || !version ? null : (
               <p className="mb-2 flex flex-wrap items-baseline gap-x-4 text-small text-ink-2">
                 <span>{on === asOf ? t("textToday", { date: date(on) }) : t("textOn", { date: date(on) })}</span>
@@ -287,13 +300,6 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 ) : (
                   <p data-testid="provision-text" className="py-4 text-ink-2">{own ? t("noLastText") : t("noText")}</p>
                 )}
-                {unit.parallel?.length ? (
-                  <div className="mt-6">
-                    <Notice tone="warning" title={t("parallel")}>
-                      {unit.parallel.filter((v) => v.span.from <= on && (!v.span.to || on < v.span.to) && v.text).map((v) => <LawQuote key={v.span.from} small className="mt-2">{versionText(v)!}</LawQuote>)}
-                    </Notice>
-                  </div>
-                ) : null}
                 {summary.partial ? <Notice tone="warning" className="mt-6">{t("partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
                 {ai ? <Notice className="mt-6">{t("aiText")}</Notice> : null}
                 {plain ? <div className="mt-5"><CopyButton text={`${title.short}\n${withTabs(plain)}`} size="sm">{t("copyText")}</CopyButton></div> : null}
@@ -304,11 +310,12 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 {named.length > 1 ? (
                   <nav aria-label={t("partsLabel")} className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-small">
                     <span className="text-ink-2">{t("parts")}</span>
-                    {named.map((c) => <TextLink key={c.slug} href={`/akt/${slug}/${c.slug}${dayQuery}`}><Label label={under(local(c), local(unit))} /></TextLink>)}
+                    {named.map((c) => <TextLink key={c.slug} href={unitHref(slug, c.slug, dayQuery)}><Label label={under(local(c), local(unit))} /></TextLink>)}
                   </nav>
                 ) : null}
               </>
             )}
+            {older ? null : other}
           </div>
 
           {division || problems.length ? null : (
@@ -344,7 +351,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
 
               <Section id="promeni" title={t("history")}>
                 {events.length > 1 ? (
-                  <History act={{ slug, short: names.short }} units={units} events={events} day={on} asOf={asOf} from={axis} />
+                  <History act={{ slug, short: names.short }} units={[...units, ...second]} events={events} day={on} asOf={asOf} from={axis} />
                 ) : (
                   <p className="py-4 text-ink-2">{joined(events[0] ? t("neverChanged", { date: date(events[0].day), issue: events[0].cause.dv ? formatDv(events[0].cause.dv, lang) : t("cause.seed") }) : t("noText"))}</p>
                 )}

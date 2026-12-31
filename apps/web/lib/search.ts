@@ -20,6 +20,7 @@ import type { Act, Unit } from "@murtvi/schema";
 import type { ActEntry } from "./search-acts";
 import { pathLabel, pathSlug, type Seg } from "./legal/path";
 import { latinLookalikes } from "./legal/homoglyph";
+import { unitHref } from "./legal/second-unit";
 import { versionAt } from "./legal/timeline";
 import { parseLooseCitation } from "./search-cite";
 import { MetaBuilder, searchable, type SearchMeta } from "./search-meta";
@@ -99,7 +100,7 @@ export const textOn = (d: Pick<SearchDoc, "texts" | "spans">, day: string): stri
 };
 
 /** Where a hit opens: the provision, on the day that has the matched words when they are not in force now. */
-export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => onDay(`/akt/${h.act}/${h.slug}`, h.day);
+export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => unitHref(h.act, h.slug, h.day ? `?den=${h.day}` : "");
 
 /**
  * A word of the text in force weighs this many units in the index, a word only an earlier (or a

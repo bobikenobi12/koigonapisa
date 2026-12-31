@@ -13,6 +13,7 @@ import { getAct, getActLight, getFinding, getIndex, findingOfReference } from ".
 import { citeState } from "./legal/cite-state";
 import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
+import { issueIn, secondUnder } from "./legal/second-unit";
 import { referenceLiveAt, versionAt } from "./legal/timeline";
 import { cutText, hasTable, versionText } from "./legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "./provision-text";
@@ -94,6 +95,10 @@ export function inspectCitation(act: string, id: string, day: string, t: Inspect
       facts.unshift({ label: t("text"), value: t("lastText", { date: formatDate(last.until, "bg") }) });
     }
   }
+  // two units under the cited number: the reference does not say which it means
+  const second = tgt && unit && !isDivision(unit) ? secondUnder(tgt, unit.slug) : [];
+  const other = second.length ? plainTextOn(second, day) : undefined;
+  if (other) text = [text, [issueIn(second[0]!.label), other].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
   // what was proved and what was not goes with every problem (docs/DESIGN.md)
   if (finding) facts.push({ label: t("trust"), value: trustBoundary(finding.kind, finding.tier, "bg", Boolean(finding.proof)).doesNotProve });
 
