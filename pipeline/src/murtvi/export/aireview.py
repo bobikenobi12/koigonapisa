@@ -249,6 +249,17 @@ def settle(
     return last, len(reads), agree
 
 
+def standing(
+    first: list[dict[str, Any]] | None, second: list[dict[str, Any]] | None, fp: str
+) -> dict[str, Any] | None:
+    """The verdict of both stores on one finding as it is today (as :func:`apply` settles it)."""
+
+    def of(n: int) -> dict[str, Any] | None:
+        return current([v for v in second or [] if v.get("read") == n], fp)
+
+    return settle(current(first, fp) or of(1), of(2), of(3))[0]
+
+
 # --------------------------------------------------------------------------- the export
 
 

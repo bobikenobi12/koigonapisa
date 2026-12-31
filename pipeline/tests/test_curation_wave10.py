@@ -371,3 +371,16 @@ def test_a_ruling_on_the_amending_section_that_the_history_note_names() -> None:
     assert op.note == "voids a wording" and [p[0].n for p in op.targets] == [17]
     m = _KS_WORDING_RE.search(reading["read"])
     assert m and (m["n"], m["y"]) == ("99", "2010")
+
+
+def test_the_second_store_alone_settles_a_problem_read_again() -> None:
+    from murtvi.export import aireview
+
+    old = [{"id": "x", "fingerprint": "a", "verdict": "holds"}]
+    two = [{"id": "x", "fingerprint": "b", "read": n, "verdict": "false"} for n in (1, 2)]
+    got = aireview.standing(old, two, "b")
+    assert got and got["verdict"] == "false"
+    assert aireview.standing(old, None, "b") is None  # stale
+    third = [*two[:1], {**two[1], "verdict": "holds"}, {**two[1], "read": 3, "verdict": "holds"}]
+    got = aireview.standing(None, third, "b")
+    assert got and got["verdict"] == "holds"
