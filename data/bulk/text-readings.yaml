@@ -1713,6 +1713,11 @@
       reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
 145456:  # ЗИД на ЗСВ, ДВ бр. 11/2020, § 48 (чл. 204а, ал. 1 и 2)
   reads:
+    - was: "4. Създава се ал. 9:"
+      read: "4. Създава се нова ал. 9:"
+      reason: >-
+        чл. 37 has had an ал. 9 since ДВ бр. 28/2016 and the § neither renumbers nor repeals it:
+        ДВ gives the number a second time, so the act has two ал. 9.
     - was: "В ал. 1 и 2 след думата „атестирането“ се добавя"
       read: "В ал. 1 и 2 след думите „провеждане на атестирането“ се добавя"
       for_amended: true
@@ -2137,10 +2142,3 @@
       read: "б) думите „Само писмени декларации на заявителите не могат да бъдат основание за доказване правото на собственост. При възможност заявлението се придружава и с описание на имота.“ се заменят с „При възможност заявлението се придружава и с описание на имота. Само писмени декларации на заявителите не могат да бъдат основание за доказване правото на собственост.“;"
       for_amended: true
       reason: "The same two sentences in the order ДВ gives them; буква „в“ then writes the third, the old second, anew."
-145456:  # Закон за изменение и допълнение на Закона за съдебната власт, ДВ бр. 11/2020, § 8, т. 4
-  reads:
-    - was: "4. Създава се ал. 9:"
-      read: "4. Създава се нова ал. 9:"
-      reason: >-
-        чл. 37 has had an ал. 9 since ДВ бр. 28/2016 and the § neither renumbers nor repeals it:
-        ДВ gives the number a second time, so the act has two ал. 9.
