@@ -107,9 +107,23 @@ _BARE_RE = re.compile(
 #: Placeholder text of a repealed unit, so the structural parser still sees it; removed
 #: again by the consolidation (a repealed unit has no text).
 REPEALED_MARK = "⟨отм.⟩"
+_DESIGNATOR = (
+    r"(?:(?:§\s*\d+[а-я]?\.|Чл\.\s*\d+[а-я]?\.)(?:\s*\(\d+[а-я]?\))?"
+    r"|\(\d+[а-я]?\)|\d+[а-я]?\.|[а-я]\))"
+)
 _LEAD_IN_FORCE_RE = re.compile(
-    r"^((?:§\s*\d+[а-я]?\.|Чл\.\s*\d+[а-я]?\.)\s+)\(В сила от \d{1,2}\.\d{1,2}\.\d{4}\s*г\.\)\s+"
-    r"(?=\(1\)\s)"
+    r"^(" + _DESIGNATOR + r"\s+)\(В сила от \d{1,2}\.\d{1,2}\.\d{4}\s*г\.\)\s+(?=\S)"
+)
+#: a note right after the designator that names its issue without „ДВ“: "Чл. 84. (Нов - бр. 100
+#: от 1992 г.) (1) …" (КТ), "(4) (В сила от датата на влизане в сила на Договора за
+#: присъединяване …; изм., бр. 99 от 2011 г., в сила от 01.01.2012 г.) …" (ЗГВ, чл. 16в)
+_LEAD_NOTE_RE = re.compile(
+    r"^(?P<unit>"
+    + _DESIGNATOR
+    + r"\s+)(?P<note>\(\s*"
+    + _NOTE_HEAD
+    + r"[^()]*?\bбр\.\s*\d+\s+от\s+\d{4}[^()]*\))(?=\s)",
+    re.I,
 )
 _HEAD_DOT_RE = re.compile(r"^((?:Част|Дял|Глава|Раздел)\s[^.]{1,60}?)\.(?=\s|$)")
 
@@ -191,6 +205,9 @@ def strip_notes(line: str) -> tuple[str, list[SeedNote]]:
             r"(\(\s*" + _NOTE_HEAD + r"[^()]*\([^()]*\))(?=\s)", r"\1)", line, count=1, flags=re.I
         )
     out = _NOTE_RE.sub(take, line)
+    if (m := _LEAD_NOTE_RE.match(out)) is not None:
+        notes.append(read_note(m["note"][1:-1]))
+        out = m["unit"] + out[m.end() :]
     out = re.sub(r"\s{2,}", " ", out).strip()
     # "Глава седемнадесета „а“ . ОБЩИ" after a note was cut out of the heading
     out = re.sub(r"\s+([.,;:])", r"\1", out)
@@ -557,7 +574,8 @@ def read_seed(text: str, *, type_word: str, layout: str | None = None) -> SeedDo
             dropped = sum(1 for x in raw_lines[k:] if x.strip())
             break
         # "§ 17. (В сила от 02.01.2001 г.) (1) …" (ЗУТ, ПР): an in-force note without an issue
-        # before ал. 1 would hide the алинея from the structural parser
+        # before ал. 1 would hide the алинея from the structural parser; "(4) (В сила от
+        # 01.01.2016 г.) Средствата …" (ЗГВ, чл. 141а) would stand in the provision's text
         line = _LEAD_IN_FORCE_RE.sub(r"\1", line)
         clean, ns = strip_notes(line)
         if not clean and not ns:
