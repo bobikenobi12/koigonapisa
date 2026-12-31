@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zopoesht
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  32/2009: {kind: commencement, why: "Законът за допълнение на ДОПК (ДВ бр. 32/2009, idMat 19420) отлага за 1.01.2010 § 53 - 64 от ЗИД на ДОПК (ДВ бр. 12/2009), а § 55 изменя този закон. Нашата дата за § 55 е 2010-01-01 и го следва."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-8, chl-28, chl-49, chl-43, chl-20, chl-27, chl-65, chl-53, chl-46, chl-45]
