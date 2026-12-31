@@ -224,6 +224,10 @@
   converter: "textutil -convert txt (macOS 26.2; its MacRoman read back as windows-1251), then murtvi.parse.seed.apis_word_text"
   text: seeds/zbsppmn.txt
   textSha256: 35c5c8baa40dc507984ea9bf383c86974b404295613a0627207db6a57fdae108
+  reads:
+    - was: "В социално- педагогическите интернати се настаняват"
+      read: "В социално-педагогическите интернати се настаняват"
+      reason: "чл. 28, ал. 1: a space after the hyphen, where a printed line ended."
   through: {year: 2010, number: 50}
   # бр. 50/2010 of 2.07.2010: the day after the three days that follow it (Конституция, чл. 5,
   # ал. 5)
