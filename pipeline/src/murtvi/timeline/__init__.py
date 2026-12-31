@@ -101,7 +101,11 @@ def _covers(target: Path, path: Path) -> int:
     ignored: an in-force clause writes "параграф 34", the instruction sits in the ПЗР."""
     if not target or len(target) > len(path):
         return 0
-    for a, b in zip(target, path, strict=False):
+    for k, (a, b) in enumerate(zip(target, path, strict=False)):
+        if k and path[k - 1].t == b.t == a.t == "letter" and a.s == a.n == b.n and not b.s:
+            # подбуква „аа“ of a clause (ДВ бр. 37/2019, § 64, ЗВПКИИП): an instruction's own
+            # path has it as a letter inside its буква
+            continue
         if (a.t, a.n, a.s) != (b.t, b.n, b.s):
             return 0
     return len(target)
@@ -341,9 +345,13 @@ def run(
     base_in_force: str,
     groups: list[Group],
     base_later: dict[str, str] | None = None,
+    *,
+    base_words: dict[str, tuple[str, str]] | None = None,
 ) -> History:
     """Apply all groups in in-force order and record per-unit versions.
 
+    ``base_words`` maps a unit of the base to words of its text the base puts in force later
+    than the rest, and that day („ал. 12, изречение второ“, ДВ бр. 51/2026, § 93, ЗПКСЛЗПД).
     ``base_later`` maps units of the base (by slug) to a later day the base itself puts them
     in force on: "Законът влиза в сила от 1 януари 2016 г., с изключение на чл. 48 – 52,
     които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ бр. 95/2015, § 29). Until that day
@@ -466,6 +474,13 @@ def run(
             if any(k == x or k.startswith(x + "/") for x in base_later)
         } if snaps else {}  # fmt: skip
         snaps = _defer_base_units(snaps, base_later)
+    for slug, (words, day) in (base_words or {}).items():
+        snaps = _defer_base_units(snaps, {"": day})  # a snapshot on that day
+        for d, snap in snaps:
+            if d < day and slug in snap and snap[slug].node.text:
+                node = _copy.copy(snap[slug].node)
+                node.text = (node.text or "").replace(words, "")
+                snap[slug] = Snap(node)
     hist.versions = _versions(snaps, hist, base_source, unborn)
     hist.parallel = _versions(held, hist, base_source)
     return hist

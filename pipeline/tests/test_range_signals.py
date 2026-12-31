@@ -38,4 +38,7 @@ def test_real_findings() -> None:
     assert zdvp["zdvp-chl-189e-al-13--r4"] == "probable"  # ал. 13 begins „ал. 13 – 16“
     assert sk["sk-chl-106-al-1-t-1--r7"] == "probable"  # named in an enumeration
     # ГПК чл. 329, ал. 2 and ЗСВ чл. 175б, ал. 2 were corrected in round 0 (C-2026-013, 016)
-    assert nk["nk-chl-78a-al-7--r2"] == "signal"  # ал. 2 inside „Алинеи 1 – 6“
+    # a member inside the range of чл. 58а, ал. 5; „Алинеи 1 – 6“ of чл. 78а, ал. 7 was here until
+    # its words were dated (ДВ бр. 55/2026), after the repeal of ал. 2: no problem any more
+    assert nk["nk-chl-58a-al-5--r9"] == "signal"
+    assert "nk-chl-78a-al-7--r2" not in nk

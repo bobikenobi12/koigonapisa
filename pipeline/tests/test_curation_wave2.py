@@ -10,11 +10,16 @@ from typing import Any
 import pytest
 
 from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.export.build import consolidate_sources
+from murtvi.legal.paths import format_path, parse_slug, path_slug
 from murtvi.model import Segment
 from murtvi.parse.amending import AmendOp
 from murtvi.parse.dvpdf import drop_heads
 from murtvi.parse.structure import parse_structure
+from murtvi.timeline import _covers, run
 from tests.test_curation_wave1 import _run
+from tests.test_failed_steps import ZID as _ZID
+from tests.test_failed_steps import src
 from tests.test_heldback_round1 import _live
 
 
@@ -471,7 +476,7 @@ def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPa
 
     from murtvi.export import build
 
-    rows = [{"was": "стар", "read": "нов", "amended": True}, {"was": "грешк", "read": "грешка"}]
+    rows = [{"was": "стар", "read": "нов", "for_amended": True}, {"was": "грешк", "read": "грешка"}]
     monkeypatch.setattr(build, "_material_reads", lambda: {7: rows})
     monkeypatch.setattr(build, "_text_readings", lambda form="overrides": {})
     mat = SimpleNamespace(lines=["стар текст", "грешк"])
@@ -480,6 +485,63 @@ def test_a_paragraph_changed_before_it_was_in_force(monkeypatch: pytest.MonkeyPa
     spec = {"idMat": 7}
     assert build._load_lines(None, spec, "ЗИД", None)[1] == ["нов текст", "грешка"]  # type: ignore[arg-type]
     assert build._load_lines(None, spec, "ЗВЕРБ", "zverb")[1] == ["стар текст", "грешка"]  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("text", "order", "left"),
+    [
+        # ДВ бр. 83/2019, § 60, т. 27, ЗППЦК чл. 139: the new words ended after the name
+        ("По Централния депозитар.", "думите „Централния депозитар“ се заменят с „Централен "
+         "депозитар“ – АД, по водене на регистъра“", "По „Централен депозитар“ – АД, по водене "
+         "на регистъра."),
+        # ДВ бр. 103/2020, § 18, ЗЗО чл. 45, ал. 33
+        ("До 1 март. От 1 март.", "в двете изречения думата „март“ се заменя с „април“",
+         "До 1 април. От 1 април."),
+        # ДВ бр. 79/2015, § 8, ЗЗО чл. 40, ал. 2
+        ("Служители; други.", "след думата „Служители“ се поставя точка и запетая и се добавя "
+         "„пострадали“", "Служители; пострадали; други."),
+        # ДВ бр. 85/2023, § 84, ЗКФН чл. 1, ал. 2, т. 5
+        ("Регламент А, наричан „А“ и Регламент Б и В.", "след думите „наричан „А“ съюзът „и“ се "
+         "заменя със запетая", "Регламент А, наричан „А“, Регламент Б и В."),
+        # ДВ бр. 52/2007, § 7, т. 57, ЗППЦК чл. 155
+        ("Член 151, ал. 1 и 2, чл. 152 се прилагат.", "думите „чл. 151, ал. 1 и 2“ се заменят с "
+         "„чл. 151, ал. 1 и 3“", "Член 151, ал. 1 и 3, чл. 152 се прилагат."),
+        # ДВ бр. 62/2015, § 14, т. 6, ЗКФН чл. 18: a list of titles with a comma missing
+        ("По Закона за целта Закона за пазара, Закона за пазара.", "навсякъде след думите „Закона "
+         "за пазара“ се добавя „Закона за банките“", "По Закона за целта Закона за пазара Закона "
+         "за банките, Закона за пазара Закона за банките."),
+    ],
+)  # fmt: skip
+def test_words_as_the_fourth_wave_found_them(text: str, order: str, left: str) -> None:
+    st, steps = _run([f"Чл. 1. {text}"], [f"§ 1. В чл. 1 {order}."])
+    assert [s.reason for s in steps if not s.ok] == []
+    assert _live(st)["chl-1"] == left
+
+
+def test_everywhere_in_the_paragraph_renumbered() -> None:
+    """ДВ бр. 102/2018, § 29, т. 9, ЗЗО чл. 45: „навсякъде в нея“, not „в нея навсякъде“."""
+    st, steps = _run(
+        ["Чл. 1. (1) Едно.", "(2) По ал. 9 и ал. 9."],
+        ["§ 1. В чл. 1 се правят следните изменения:", "1. Създава се нова ал. 2:", "„(2) Нова.“",
+         "2. Досегашната ал. 2 става ал. 3 и навсякъде в нея думите „ал. 9“ се заменят с „ал. "
+         "8“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps)
+    assert _live(st)["chl-1/al-3"] == "По ал. 8 и ал. 8."
+
+
+def test_a_limit_in_brackets_and_a_lettered_range_in_a_commencement() -> None:
+    """ДВ бр. 101/2009, § 77, ЗЗО; бр. 59/2010, § 77, ЗЛЗ; бр. 14/2023, § 6, ЗП."""
+    from murtvi.export.build import _units_of
+    from murtvi.parse.amending import about_in_brackets
+
+    text = "параграфи 9 (относно чл. 19, ал. 4), 53 и 66 (относно чл. 98, ал. 5), които влизат"
+    want = "§ 9 относно чл. 19, ал. 4, § 53 и § 66 относно чл. 98, ал. 5, които влизат"
+    assert about_in_brackets(text) == want
+    point = "§ 3, т. 5 (относно чл. 24), т. 6, които"
+    assert about_in_brackets(point) == "§ 3, т. 5 относно чл. 24, т. 6, които"
+    got = [path_slug(u) for u in _units_of("чл. 10, ал. 2а – 2г")]
+    assert got == [f"chl-10/al-2{x}" for x in "abvg"]
 
 
 def test_a_part_of_an_annex_with_its_points() -> None:
@@ -665,3 +727,369 @@ def test_a_law_added_after_a_quoted_name() -> None:
     )
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert "„Национална сигурност“ Закона за отбраната" in _live(st)["chl-1"]
+
+
+def test_a_ruling_on_a_sentence_called_a_clause() -> None:
+    """КС Решение № 11/2021, ДВ бр. 84/2021, on ЗДвП чл. 143, ал. 1."""
+    from murtvi.parse.ks import ks_ops
+
+    (op,) = ks_ops(
+        [
+            "РЕШИ:",
+            "Обявява за противоконституционна разпоредбата на чл. 143, ал. 1, предл. второ от "
+            "Закона за движението по пътищата.",
+        ],
+        ["Закона за движението по пътищата"],
+    )
+    assert [path_slug(t) for t in op.targets] == ["chl-143/al-1"]
+    assert (op.note, op.sentence) == ("ks-voided-words", "второ")
+
+
+def test_words_put_before_others_with_a_comma() -> None:
+    """ДВ бр. 60/2020, § 94 on ЗДДФЛ чл. 24."""
+    st, steps = _run(
+        ["Чл. 1. Не се облага безплатната храна на служителите."],
+        ["§ 1. В чл. 1 преди думите „безплатната храна“ се добавя „храна и напитки“ и се "
+         "поставя запетая."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Не се облага храна и напитки, безплатната храна на служителите."
+
+
+def test_words_put_at_the_start_of_a_lead_in() -> None:
+    """ДВ бр. 62/2017, § 30 on ЗППЦК чл. 114, ал. 3, т. 1."""
+    st, steps = _run(
+        ["Чл. 1. (1) Не може да:", "1. прехвърля активи над:", "а) една трета;", "б) две."],
+        ["§ 1. В чл. 1, ал. 1, т. 1 в текста преди буква „а“ в началото се добавя „придобива“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1/al-1/t-1"] == "придобива прехвърля активи над:"
+    assert live["chl-1/al-1/t-1/b-a"] == "една трета;"
+
+
+def test_a_word_changed_in_both_sentences() -> None:
+    """ДВ бр. 103/2020, § 18 on ЗЗО чл. 45, ал. 33."""
+    st, steps = _run(
+        ["Чл. 1. (1) По ал. 29 се сключват до 1 март. По ал. 30 те важат до 1 март."],
+        ["§ 1. В чл. 1, ал. 1 в изречение първо думите „ал. 29“ се заменят с „ал. 31“, в "
+         "изречение второ думите „ал. 30“ се заменят с „ал. 32“, а в двете изречения думата "
+         "„март“ се заменя с „април“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-1"] == (
+        "По ал. 31 се сключват до 1 април. По ал. 32 те важат до 1 април."
+    )
+
+
+def test_words_an_order_quotes_after_a_quoted_name() -> None:
+    """ДВ бр. 99/2025, § 66 on ЗКФН: „навсякъде … „Комисията““ is not of § 11 of the ПЗР."""
+    from murtvi.amend.engine import _quoted_in_an_order
+
+    order = (
+        "Навсякъде в закона думите „агенцията“ се заменят със „заместник-председателят, "
+        "ръководещ управление „Осигурителен надзор“ на комисията“."
+    )
+    assert _quoted_in_an_order(order, "комисията")
+    assert not _quoted_in_an_order(
+        "Думите „агенция“ се заменят с „друго“ от комисията.", "комисията"
+    )
+
+
+def test_a_new_point_has_none_of_the_old_ones_letters() -> None:
+    """ДВ бр. 95/2017, § 12 and бр. 15/2018, § 16 on ЗКФН чл. 17, ал. 1, т. 14."""
+    st, steps = _run(
+        ["Чл. 1. Комисията:", "1. издава:", "а) първо;", "б) второ;", "2. пази."],
+        ["§ 1. В чл. 1 т. 1 се отменя."],
+        ["§ 1. В чл. 1 се създава нова т. 1:", "„1. налага глоби;“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/t-1"] == "налага глоби;"
+    assert "chl-1/t-1/b-a" not in st.nodes
+
+
+def test_words_put_everywhere_but_where_they_stand() -> None:
+    """ДВ бр. 75/2016, §§ 11 and 12 on ЗКПО."""
+    st, steps = _run(
+        ["Чл. 1. По чл. 204, т. 1 се плаща.", "Чл. 2. По чл. 9 и по чл. 204, т. 4 се плаща."],
+        ["§ 1. В чл. 2 думите „чл. 204, т. 4“ се заменят с „чл. 204, ал. 1, т. 4“.",
+         "§ 2. В останалите текстове на закона след думите „чл. 204“ се добавя „ал. 1“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1"] == "По чл. 204, ал. 1, т. 1 се плаща."
+    assert live["chl-2"] == "По чл. 9 и по чл. 204, ал. 1, т. 4 се плаща."
+
+
+def test_a_sentence_that_opens_with_words_in_quotes() -> None:
+    """ДВ бр. 95/2009, § 38 on ЗКПО ДР § 1, т. 8: one opening quote does for both."""
+    st, steps = _run(
+        ["Чл. 1. Първо. Второ."],
+        ["§ 1. В чл. 1 се създава изречение трето: „Научно оборудване“ са всички движими вещи.“"],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Първо. Второ. „Научно оборудване“ са всички движими вещи."
+
+
+def test_a_point_with_two_lists_of_letters() -> None:
+    """ДВ бр. 106/2023, § 14 on ЗКПО ДР § 1, т. 153."""
+    st, steps = _run(
+        ["Чл. 1. В закона:", "1. едно."],
+        ["§ 1. В чл. 1 се създава т. 2:",
+         "„2. „Данък“ не е данък, който:", "а) се връща; или", "б) се намалява.",
+         "Включен е данък, начислен:", "а) от едно лице;", "б) от друго;", "в) от трето.“"],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1/t-2/b-a"] == "се връща; или"
+    assert live["chl-1/t-2/b-b"] == (
+        "се намалява. Включен е данък, начислен: а) от едно лице; б) от друго; в) от трето."
+    )
+    assert "chl-1/t-2/b-v" not in live
+
+
+def test_a_word_a_line_end_broke() -> None:
+    """ЗЕ (ДВ бр. 107/2003) and ЗДКИСДПКИ (бр. 77/2011)."""
+    from murtvi.parse.normalize import join_broken_words
+
+    lines = [
+        "Топлопреносно предприятие и топлопреносно дружество.",
+        "На топлопре-носно предприятие.",
+    ]
+    assert join_broken_words(lines)[1] == "На топлопреносно предприятие."
+    kept = ["Социално-педагогически интернат; по-добре; лице-изпълнител."]
+    assert join_broken_words(kept) == kept
+    # a break the text itself does not show, from the list made over the corpus
+    assert join_broken_words(["ограничава се правото на серви-тут."]) == [
+        "ограничава се правото на сервитут."
+    ]
+    assert join_broken_words(["научно-изследователска дейност"]) == [
+        "научно-изследователска дейност"
+    ]
+
+
+def test_a_new_text_has_none_of_the_repealed_points() -> None:
+    """ЗЕ чл. 97, ал. 1 (ДВ бр. 44/2025, § 16)."""
+    st, steps = _run(
+        ["Чл. 1. (1) Съдът:", "1. пише;", "2. пази.", "(2) Друго."],
+        ["§ 1. В чл. 1, ал. 1 т. 2 се отменя."],
+        ["§ 1. В чл. 1 ал. 1 се изменя така:", "„(1) Съдът решава.“"],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert "chl-1/al-1/t-2" not in st.nodes
+
+
+def test_a_section_whose_paragraphs_change_two_acts() -> None:
+    """ДВ бр. 112/2001, § 78 on ЗЕДЕП: nothing was read of it."""
+    from murtvi.amend.instructions import ops_for_act, split_instructions
+
+    tops = split_instructions(
+        [
+            "ЗАКОН",
+            "за изменение и допълнение на Закона за далекосъобщенията",
+            "§ 78. (1) В Закона за електронния документ и електронния подпис (ДВ, бр. 34 от 2001 "
+            "г.) навсякъде думите „Комисията“ се заменят с „Агенцията“.",
+            "(2) В Закона за националната стандартизация (ДВ, бр. 55 от 1999 г.) в чл. 9, ал. 2 "
+            "думите „Комисията“ се заменят с „Съвета“.",
+            "§ 79. Този закон влиза в сила 37 дни след обнародването му.",
+        ]
+    )
+    for title, new in (
+        ("Закон за електронния документ и електронния подпис", "Агенцията"),
+        ("Закон за националната стандартизация", "Съвета"),
+    ):
+        ops, _ = ops_for_act(tops, own=False, target_title=title)
+        assert [(x.op.new, x.op.unit) for x in ops] == [(new, "§ 78")]
+
+
+def test_words_after_an_abbreviation_keep_its_full_stop() -> None:
+    """ЗСУ ПЗР § 36 (ДВ бр. 110/2020, § 27)."""
+    st, steps = _run(
+        ["Чл. 1. (1) Редът се прилага до 1 януари 2021 г.", "(2) Друго."],
+        ["§ 1. В чл. 1, ал. 1 накрая се добавя „с изключение на домовете във Варна“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert st.nodes["chl-1/al-1"].text == (
+        "Редът се прилага до 1 януари 2021 г. с изключение на домовете във Варна."
+    )
+
+
+def _defined_terms(day_a: str) -> dict[str, list[tuple[str, str | None, str]]]:
+    """Two laws that each give § 1, т. 2 of the ДР to a term of their own, and a third that
+    moves one of them, naming it by its words: (from, to, text) of each version, by slug."""
+    base = ["ЗАКОН", "за примерните препратки", "Чл. 1. Едно.", "ДОПЪЛНИТЕЛНА РАЗПОРЕДБА",
+            "§ 1. По смисъла на този закон:", "1. „Емитент“ е лице.",
+            "ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА",
+            "§ 2. Законът влиза в сила от деня на обнародването му."]  # fmt: skip
+
+    def zid(body: list[str], day: str = "деня на обнародването") -> list[str]:
+        return ["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки",
+                "(обн., ДВ, бр. 12 от 2019 г.)", *body, "ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА",
+                f"§ 2. Законът влиза в сила от {day}.",
+                "Законът е приет от 51-вото Народно събрание на 1 март 2026 г."]  # fmt: skip
+
+    a = zid(["§ 1. В § 1 от допълнителната разпоредба се създава т. 2:",
+             "„2. „Централен контрагент“ е контрагент по смисъла на Регламент (ЕС) № 648/2012.“"],
+            day_a)  # fmt: skip
+    b = zid(["§ 1. В § 1 от допълнителната разпоредба се създава т. 2:",
+             "„2. „Код на субекта“ е код, който отговаря на изискванията на чл. 2.“"])  # fmt: skip
+    c = zid(["§ 1. В § 1 от допълнителната разпоредба досегашната т. 2 „2. „Код на субекта“ е "
+             "код, който отговаря на изискванията на чл. 2.“ става т. 3."])  # fmt: skip
+    got = consolidate_sources(
+        slug="zpp", short="ЗПП", title="Закон за примерните препратки", kind="zakon",
+        base=(src("zpp", 12, "2019-02-08"), base),
+        amendments=[(src("zid-a-2025-99", 99, "2025-11-20", _ZID), a),
+                    (src("zid-b-2026-25", 25, "2026-03-10", _ZID), b),
+                    (src("zid-c-2026-104", 104, "2026-11-17", _ZID), c)],
+    )  # fmt: skip
+    assert all(s.ok for _, s in got.history.steps), [s.reason for _, s in got.history.steps]
+    return {k: [(v.start, v.stop, v.node.text) for v in vs if v.status == "live"]
+            for k, vs in got.history.versions.items() if k.startswith("dr/par-1/t-")}  # fmt: skip
+
+
+def test_a_defined_term_moved_by_its_words() -> None:
+    """ДВ бр. 104/2026, § 22, т. 9 on ЗДКИСДПКИ: „досегашната т. 44 „44. „Идентификационен код
+    на правния субект“ е код, който … .“ става т. 53“. The quote opens with the term's own
+    quotation marks; the other т. 44 („Централен контрагент“, бр. 99/2025) was moved."""
+    got = _defined_terms("10 март 2026 г.")
+    assert got["dr/par-1/t-3"][-1][2].startswith("„Код на субекта“ е код")
+    assert got["dr/par-1/t-2"][-1][2].startswith("„Централен контрагент“ е")
+
+
+def test_a_section_that_becomes_a_chapter_with_its_articles() -> None:
+    """ДВ бр. 71/2008, § 33 on ЗЛПХМ: „След чл. 212 наименованието „Раздел II“ се заменя с „Глава
+    девета „а““, as data/bulk/text-readings.yaml writes it out."""
+    st, steps = _run(
+        ["Глава девета", "Търговия", "Раздел I", "Търговия на едро", "Чл. 1. Едно.", "Раздел II",
+         "Паралелен внос", "Чл. 2. Две.", "Чл. 3. Три.", "Глава десета", "Аптеки",
+         "Чл. 4. Четири."],
+        ["§ 1. В глава девета наименованието „Раздел I Търговия на едро“ се заличава.",
+         "§ 2. В закона се правят следните изменения:",
+         "1. В глава девета наименованието „Раздел II Паралелен внос“ се заличава.",
+         "2. Преди чл. 2 се създава глава девета „а“ „Паралелен внос“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    under = {k: st.nodes[k].parent for k in ("chl-1", "chl-2", "chl-3", "chl-4")}
+    assert under == {"chl-1": "glava-9", "chl-2": "glava-9a", "chl-3": "glava-9a",
+                     "chl-4": "glava-10"}  # fmt: skip
+    assert _live(st)["glava-9a"] == "Паралелен внос"
+    assert not {"glava-9/razdel-1", "glava-9/razdel-2"} & set(_live(st))
+
+
+def test_a_point_of_its_own_does_not_wait_for_another_laws_point() -> None:
+    """ДВ бр. 25/2026, § 17 on ЗДКИСДПКИ gives § 1, т. 44 to a term from 14.03.2026; бр. 99/2025
+    gives the number to another from 25.06.2026. The first waited for the second's day."""
+    got = _defined_terms("25 юни 2026 г.")
+    two = [(day, text[:17]) for day, _, text in got["dr/par-1/t-2"]]
+    assert two[0] == ("2026-03-10", "„Код на субекта“ ")
+    assert two[-1] == ("2026-11-17", "„Централен контра")
+    assert not any(day == "2026-06-25" and "Централен" in text for day, text in two)
+    assert got["dr/par-1/t-3"][-1][2].startswith("„Код на субекта“ е код")
+
+
+@pytest.mark.parametrize("have", ["лв, а", "лв., а"])
+def test_an_amount_quoted_with_the_comma_after_it(have: str) -> None:
+    """ДВ бр. 71/2026, § 68 on ЗППЦК чл. 221, ал. 6 quotes „5000 до 20 000 лв,“."""
+    st, steps = _run(
+        [f"Чл. 1. Глоба от 5000 до 20 000 {have} при повторно – по-висока."],
+        ["§ 1. В чл. 1 думите „5000 до 20 000 лв,“ се заменят с „2500 до 10 000 евро,“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Глоба от 2500 до 10 000 евро, а при повторно – по-висока."
+
+
+def test_new_words_that_open_with_a_name_in_quotes() -> None:
+    """ДВ бр. 21/2012, § 26 on ЗБЛД чл. 59, ал. 3: one opening mark for the new words and for the
+    name they open with; they were cut at the name's closing mark."""
+    st, steps = _run(
+        ["Чл. 1. Издава се карта на пребиваващ член на семейство."],
+        ["§ 1. В чл. 1 думите „карта на пребиваващ“ се заменят с „„карта за пребиваване“ на "
+         "продължително пребиваващ“.".replace("„„", "„")],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == (
+        "Издава се „карта за пребиваване“ на продължително пребиваващ член на семейство."
+    )
+
+
+def test_a_point_with_a_doubled_letter() -> None:
+    """ДВ бр. 96/2023, § 49, т. 11 on ЗЕ: „Създава се т. 27аа:“, after т. 27а."""
+    st, steps = _run(
+        ["Чл. 1. По смисъла на закона:", "1. „Газ“ е газ.", "1а. „Енергия“ е енергия.",
+         "1б. „Общност“ е общност.", "2. „Мрежа“ е мрежа."],
+        ["§ 1. В чл. 1 се правят следните допълнения:", "1. Създава се т. 1аа:",
+         "„1аа. „Енергийна общност“ е лице.“",
+         "2. В т. 1аа накрая се добавя „с нестопанска цел“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1/t-1aa"] == "„Енергийна общност“ е лице с нестопанска цел."
+    assert live["chl-1/t-1a"] == "„Енергия“ е енергия."
+    assert parse_slug("chl-1/t-1aa") == st.nodes["chl-1/t-1aa"].path
+    assert format_path(parse_slug("chl-1/t-1aa")) == "чл. 1, т. 1аа"
+    assert path_slug(parse_slug("chl-1/al-1/b-gg")) == "chl-1/al-1/b-gg"
+
+
+def test_a_subletter_named_in_a_commencement_clause() -> None:
+    """ДВ бр. 37/2019, § 64 on ЗВПКИИП: „§ 18, т. 1, буква „б“, подбуква „аа““."""
+    top = (Segment(t="sec", n=18), Segment(t="item", n=1), Segment(t="letter", n=2))
+    clause = (*top, Segment(t="letter", n=1, s=1))
+    assert _covers(clause, (*top, Segment(t="letter", n=1))) == 4
+    assert _covers(clause, (*top, Segment(t="letter", n=2))) == 0
+    assert _covers(clause, top) == 0
+
+
+def test_one_sentence_of_a_base_text_in_force_later() -> None:
+    """ДВ бр. 51/2026, § 93 on ЗПКСЛЗПД: „ал. 12, изречение второ“ from 6.12.2027."""
+    act = parse_structure(["ЗАКОН", "за пример", "Чл. 1. (1) Първо. Второ.", "(2) Друго."])[0]
+    base = src("dv-51", 51, "2026-06-05")
+    state = ActState.from_parsed(act, base.id)
+    hist = run(state, base, "2026-06-05", [], base_words={"chl-1/al-1": (" Второ.", "2027-12-06")})
+    got = [(v.start, v.stop, v.node.text) for v in hist.versions["chl-1/al-1"]]
+    assert got == [
+        ("2026-06-05", "2027-12-06", "Първо."), ("2027-12-06", None, "Първо. Второ."),
+    ]  # fmt: skip
+    assert len(hist.versions["chl-1/al-2"]) == 1
+
+
+def test_words_that_open_the_text_before_the_points() -> None:
+    """ДВ бр. 70/2024, § 43, т. 2, б. „а“ on ЗКИ чл. 79, ал. 3."""
+    st, steps = _run(
+        ["Чл. 1. (1) Друго.", "(3) При упражняване на надзора банката:", "1. събира;"],
+        ["§ 43. В чл. 1 се правят следните допълнения:", "1. В ал. 3:",
+         "а) в текста преди т. 1 в началото се добавя „В съответствие с чл. 5“;",
+         "б) в т. 1 накрая се добавя „данни“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-3"].startswith("В съответствие с чл. 5 ")
+
+
+def test_a_term_from_the_day_of_a_law_without_a_day_of_its_own() -> None:
+    """„§ 39. Параграфи 7 и 8 влизат в сила 6 месеца след влизането в сила на закона.“ (ДВ бр.
+    96/2026, ЗЧОД): the law is in force on the fourth day, the two §§ six months later."""
+    from murtvi.parse.amending import _Ctx, classify_text
+    from murtvi.timeline import in_force_date
+
+    ops, _ = classify_text(
+        "Параграфи 7 и 8 влизат в сила 6 месеца след влизането в сила на закона.",
+        _Ctx(),
+        unit="par-39",
+        in_supplementary=True,
+    )
+    (o,) = [o for o in ops if o.kind == "set-in-force"]
+    assert [t[0].n for t in o.targets] == [7, 8]
+    assert in_force_date("2026-10-20", o.in_force_rule, o.in_force)[0] == "2027-04-24"
+
+
+def test_a_history_note_broken_over_two_lines_still_names_its_act() -> None:
+    """ДВ бр. 95/2003, § 81 (ЗМ чл. 10): „… бр. 63 от“ / „2000 г., … се заличава.“"""
+    from murtvi.bulk.scan import mentions
+
+    (m,) = mentions(
+        [
+            "§ 81. В чл. 10, ал. 2, т. 3 от Закона за митниците (обн., ДВ, бр. 15 от 1998 г.; "
+            "изм., бр. 89 и 153 от 1998 г., бр. 63 от",
+            "2000 г., бр. 110 от 2001 г., бр. 37 от 2003 г.) думата „пряка“ се заличава.",
+        ]
+    )
+    assert (m.name, m.role) == ("Закона за митниците", "amend")

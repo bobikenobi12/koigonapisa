@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -1208,3 +1208,37 @@ def test_ocr_glue_in_a_pdf_cut() -> None:
     assert ocr_glue("по чл. 3, ал. Ге длъжен") == "по чл. 3, ал. 1 е длъжен"
     assert ocr_glue("посочени в ал. |и 2.") == "посочени в ал. 1 и 2."
     assert ocr_glue("Възложител. Вторник; Г. Иванов") == "Възложител. Вторник; Г. Иванов"
+
+
+def test_a_range_younger_than_the_note_of_its_member(registry: Registry) -> None:
+    """The cited act's text starts late and its note alone says when the member went. ЗОП чл. 54
+    („чл. 219 – 252“, 2016) is written over a gap of 1991; НПК чл. 173, ал. 5 („чл. 301 – 305“,
+    June 2015) is older than the repeal of чл. 303 (September 2015), though ДВ бр. 61/2025 then
+    replaced another word of the same list."""
+    from types import SimpleNamespace as Ns
+
+    from murtvi.export.build import _gap_older_than_range, finish_act, prepare_act
+
+    base = ["ЗАКОН", "за примерните препратки",
+            "Чл. 1. (1) Едно по чл. 108а, чл. 219 – 252 и чл. 301 – 305 от Наказателния кодекс.",
+            "Чл. 2. Две."]  # fmt: skip
+    zid = [*ZID_HEAD, "§ 1. В чл. 1, ал. 1 думите „чл. 108а“ се заменят с „чл. 114а“.", *ZID_TAIL]
+    c = _consolidate(base, (61, "2025-07-25", zid))
+    act = finish_act(prepare_act(c, registry, "2026-12-14"), "2026-12-14")
+    unit = next(u for u in act.units if u.slug == "chl-1/al-1")
+    written = c.history.versions["chl-1/al-1"][0].start
+    ref = next(r for r in act.references if r.quote and "219" in r.quote)
+    quote = "чл. 114а, чл. 219 – 252 и чл. 301 – 305 от Наказателния кодекс"
+
+    def older(n: int, day: str) -> bool:
+        since = Ns(date="2026-06-20", beforeHistory=True, cause=Ns(dv=Ns(date=day)))
+        f = Ns(brokenSince=since, tgt=Ns(path=[Ns(t="art", n=n, s=0, sup=0)]))
+        return _gap_older_than_range(
+            c, ref.model_copy(update={"quote": quote}), cast("Any", f), unit, "2026-12-14"
+        )
+
+    before, after = f"{int(written[:4]) - 5}-01-01", f"{int(written[:4]) + 1}-09-26"
+    assert older(221, before)
+    assert older(303, before)
+    assert not older(303, after)
+    assert not older(260, before)

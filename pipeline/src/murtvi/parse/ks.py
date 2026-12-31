@@ -390,6 +390,13 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
         text = re.sub(
             r"\bГражданскопроцесуалния\s+кодекс\b", "Гражданския процесуален кодекс", text
         )
+    # "чл. 143, ал. 1, предл. второ от ЗДвП" (КС Решение № 11/2021, ДВ бр. 84/2021): the second
+    # sentence of the алинея (the engine refuses it where the unit has no such sentence)
+    text = re.sub(
+        r"((?:чл|ал|т)\.\s*\d+[а-я]?),?\s+предл(?:\.|ожение)\s+(първо|второ|трето|четвърто)\b",
+        r"\1, изречение \2",
+        text,
+    )
     text = _one_by_one(text)
     # „§ 6 ПЗР на ЗДС“ (КС Решение № 7/2001, ДВ бр. 38/2001): the zone in full, as the citation
     # reader knows it

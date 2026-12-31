@@ -17,7 +17,8 @@ nearest ancestor's). When the export changes any of them the verdict goes stale 
 The export (:func:`apply`): a current „holds“ makes a finding that involves an automatic act
 „Вероятно“ (never „Потвърдено от юрист“) and records ``review``; a curated finding only gets
 ``review``. „false“ moves the finding to the act's ``rejected`` list, out of the counts.
-„unsettled“ changes nothing.
+„unsettled“ moves nothing up or out; a finding whose standing verdict it is is never above a
+signal („За проверка“), a curated act's too.
 
 The second read (docs/REVIEW-AI.md §4) is another reader's, who does not see the first
 verdict. Here it is only its outcome, ``data/review/ai2/<act>.jsonl``: id, fingerprint, ``read``,
@@ -290,6 +291,11 @@ def apply(
         fp = finding_fingerprint(f, units_of)
         v, reads, agree = settle(one(f.id, fp) or zero(f.id, fp), two(f.id, fp), three(f.id, fp))
         if v is None or v["verdict"] == "unsettled":
+            # read against ДВ, and ДВ does not settle it (ЗМИП чл. 46, ал. 1, т. 5): not
+            # „Вероятно“, whatever put it there
+            if v is not None and f.tier == "probable":
+                f.tier = "signal"
+                changed += 1
             kept.append(f)
             continue
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],

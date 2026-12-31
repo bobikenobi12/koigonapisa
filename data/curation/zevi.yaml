@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zevi
+read: "2026-12-31"
+export: run-52884737163
+issues:
+  41/2020: {kind: note-error, why: "Брой 41 от 2020 г. не променя този закон; става дума за ДВ бр. 41/2019, § 37, който е отразен. Самият вестник изброява „бр. 41 от 2019 г., бр. 65 от 2020 г.“ (ДВ бр. 21/2021, § 15)."}
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [chl-14, chl-31, chl-7, chl-60a, chl-36b, chl-11, pzr/par-8, pzr/par-15, pzr/par-16, chl-58, chl-25b, chl-5g, chl-2, chl-5zh, chl-26a, chl-37, chl-17, chl-45, chl-60, chl-69, dr/par-1, chl-59, chl-37a, chl-1, chl-34, chl-6, chl-66, chl-29, chl-67, chl-63]
+  - round: 2
+    export: run-52884737163
+    read: [chl-68, chl-5, chl-20, chl-3, chl-33, chl-64, chl-36a, pzr/par-21, pzr/par-4, chl-70]

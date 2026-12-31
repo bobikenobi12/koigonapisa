@@ -251,6 +251,17 @@ def test_a_curated_finding_gets_the_review_only(
     assert a["summary"]["health"]["findings"] == {"proven": 0, "probable": 1, "signal": 0}
 
 
+def test_an_unsettled_curated_finding_is_a_signal(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "unsettled")], curated=True)
+    f = next(f for f in a["findings"] if f["id"] == fid)
+    assert f["tier"] == "signal" and "review" not in f
+    assert a["summary"]["health"]["findings"]["signal"] == 1
+
+
 def test_the_fingerprint_follows_the_target() -> None:
     f = {"asOf": "2026-12-15", "kind": "repealed", "tgt": {"act": "x", "slug": "chl-9"}}
     v = {"span": {"from": "2020-01-01"}, "status": "live", "text": "Чл. 9. Девет."}

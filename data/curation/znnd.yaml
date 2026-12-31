@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: znnd
 read: "2026-12-29"
-export: run-52840079161
+export: run-52876039263
 sample:  # what was wrong and how: koigonapisa-products, curation/records/znnd.yaml
   - round: 1
     export: export-2026-12-28-52294774896
@@ -34,5 +34,9 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/znnd.y
     export: run-52840079161
     read: [zr/par-14, chl-34b, chl-14, chl-8, chl-12, chl-46, chl-69, pr/par-8, chl-84, chl-59, chl-13, chl-65, chl-9, chl-28a, chl-80v, chl-20, chl-23, chl-1]
     wrong: [chl-46, chl-80v]
+    older: [chl-12]
+  - round: 7
+    export: run-52876039263
+    read: [zr/par-14, chl-34b, chl-14, chl-8, chl-46, chl-69, pr/par-8, chl-80v, chl-80a, chl-56, pr/par-6, chl-82, chl-61, chl-57, chl-11, chl-31, pr/par-9, chl-86, chl-12]
     older: [chl-12]
 annexes: {}

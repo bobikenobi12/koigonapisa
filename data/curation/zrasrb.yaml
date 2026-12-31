@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zrasrb
+read: "2026-12-31"
+export: run-52890009116
+steps:
+  "a804e4ff1e": {kind: replaced, why: "Решението в ДВ бр. 81/2010 отпада от чл. 27, ал. 1 думите за английския език; ДВ бр. 101/2010 заличава цялото изречение, а ДВ бр. 30/2018 дава нов текст."}
+  "019f7af489": {kind: replaced, why: "Решението в ДВ бр. 81/2010 засяга думи в § 9, ал. 2; ДВ бр. 101/2010 оставя от алинеята само първото изречение, без тези думи."}
+sample:
+  - round: 1
+    export: run-52890009116
+    read: [chl-6, dr/par-2a, dr/par-4b, chl-30, chl-22, chl-29b, chl-2, pzr/par-15, pzr/par-14, dr/par-4, chl-2a, chl-27, pzr/par-9]
+    older: [chl-27, pzr/par-9]

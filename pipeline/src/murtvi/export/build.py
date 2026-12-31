@@ -36,6 +36,7 @@ from murtvi.amend.ai import provenance
 from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
+    CLASH_DAYS,
     ActState,
     Change,
     StepRescuer,
@@ -121,7 +122,13 @@ from murtvi.parse.dvpdf import (
 from murtvi.parse.ks import _OPERATIVE_RE as KS_OPERATIVE_RE
 from murtvi.parse.ks import _VOIDS_RE as KS_VOIDS_RE
 from murtvi.parse.ks import is_vas_ruling, ks_ops
-from murtvi.parse.normalize import normalize_inline, pronoun, text_tables
+from murtvi.parse.normalize import (
+    join_broken_words,
+    join_known_breaks,
+    normalize_inline,
+    pronoun,
+    text_tables,
+)
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
 from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
 from murtvi.refs.extract import (
@@ -249,7 +256,7 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
     lines: list[str] = sections_read_as_digits(
         [
-            ocr_glue(repair_words(pronoun(x), fixes))
+            join_known_breaks(ocr_glue(repair_words(pronoun(x), fixes)))
             for x in drop_heads(text.splitlines(), int(spec.get("number") or 0))
         ]
     )
@@ -293,14 +300,14 @@ def _load_lines(
     id_mat = int(spec["idMat"])
     shared = {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)}
     lines = apply_reads(apply_reads(mat.lines, shared), spec)
-    # ``amended: true``: how a later law wrote an amending paragraph anew before it was in force
-    # (ДВ бр. 63/2025, § 99 on § 15 of the euro law, бр. 70/2024): for the acts the paragraph
-    # amends; the law itself keeps its text, and is amended by the later law
+    # ``for_amended: true``: a reading for the acts the law amends only; the law itself, when it
+    # is one of ours, keeps the text as promulgated (ЗСУ, § 7; and § 15 of the euro law, бр.
+    # 70/2024, which бр. 63/2025, § 99 wrote anew before it was in force)
     if reads := [
-        r for r in _material_reads().get(id_mat) or [] if slug is None or not r.get("amended")
+        r for r in _material_reads().get(id_mat) or [] if slug is None or not r.get("for_amended")
     ]:
         lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
-    return src, with_pdf_annexes(id_mat, lines)
+    return src, with_pdf_annexes(id_mat, join_broken_words(lines))
 
 
 #: "(Забележка на редакцията: виж приложението в PDF-а на броя)" (ДВ бр. 106/2006, ЗУЗСО):
@@ -1050,6 +1057,15 @@ def _units_of(text: str) -> list[Path]:
         a, b = (ends[0], ends[-1]) if ends else ((), ())
         if len(a) == len(b) == 1 and a[0].t == b[0].t == "art" and a[0].n == b[0].n:
             out += [(Segment(t="art", n=a[0].n, s=k),) for k in range(a[0].s, b[0].s + 1)]
+        elif (
+            # "чл. 10, ал. 2а – 2д" (ДВ бр. 14/2023, § 6, ЗП): only the two ends took the day
+            len(a) == len(b) > 1
+            and a[:-1] == b[:-1]
+            and (a[-1].t, a[-1].n) == (b[-1].t, b[-1].n)
+            and not (a[-1].sup or b[-1].sup)
+        ):
+            z = a[-1]
+            out += [(*a[:-1], Segment(t=z.t, n=z.n, s=k)) for k in range(z.s, b[-1].s + 1)]
         else:
             out += _expand([t])
     return out
@@ -1102,7 +1118,18 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
                 and h.source.id != g.source.id
                 and h.in_force > g.in_force
                 and any(is_prefix(p, t) for p in paths for t in loc.op.targets)
-            ]
+                and not (
+                    # "В § 1 се създава т. 44" (ДВ бр. 25/2026, § 17, ЗДКИСДПКИ, from 14.03.2026),
+                    # where бр. 99/2025 gives the number to a point of its own from 25.06.2026: a
+                    # unit of that law, which waits for nothing; the other clashes with it then
+                    loc.op.kind == "insert"
+                    and loc.op.targets
+                    and all(len(t) > 1 for t in loc.op.targets)
+                    and any(p == t for p in paths for t in loc.op.targets)
+                    and (dt.date.fromisoformat(h.in_force)
+                         - dt.date.fromisoformat(g.in_force)).days <= CLASH_DAYS
+                )
+            ]  # fmt: skip
             if loc.op.kind in ("replace-words", "delete-words") and loc.op.old:
                 # "думите „244а – 246“ се заменят с „243 – 246“" (ДВ бр. 61/2011, § 1): words
                 # an earlier act puts in from a later day (бр. 13/2011, from 1.01.2012)
@@ -1768,6 +1795,7 @@ def consolidate_sources(
         raise ValueError(f"{slug}: no base act in {base_src.url}")
     promulgated = base_src.dv
     base_later: dict[str, str] = {}
+    base_words: dict[str, tuple[str, str]] = {}
     unknown = (recipe.base.get("unknown") if recipe else None) or None
     if unknown is not None:
         state = ActState(unknown_base=True, unknown_source=base_src.id)
@@ -1799,6 +1827,13 @@ def consolidate_sources(
                 for t in (own_section(x, state) for x in c.targets):
                     if t and path_slug(t) in state.nodes:
                         base_later[path_slug(t)] = max(day, base_later.get(path_slug(t), day))
+        for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
+            # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
+            if (node := state.nodes.get(w["unit"])) is not None:
+                if (node.text or "").count(w["words"]) != 1:
+                    raise ValueError(f"moved-commencements.yaml: {base_src.id_mat}, {w['unit']}: "
+                                     "the words do not stand there once")  # fmt: skip
+                base_words[w["unit"]] = (w["words"], w["date"])
     amendments = adoption_order(apply_corrections(amendments))
     # an amending act read from a scan: OCR's damage to its designators, repaired from
     # context (amend.ocr; ДВ бр. 26/2001 on ЗВСВГЗГФ)
@@ -1926,7 +1961,7 @@ def consolidate_sources(
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
-    hist = run(state, base_src, base_in_force, groups, base_later)
+    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words)
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,
@@ -3726,7 +3761,13 @@ def build_findings(
             out[-1] = out[-1].model_copy(
                 update={"brokenSince": since.model_copy(update={"beforeHistory": True})}
             )
-    got = _range_members_as_signals(out, refs, kept)
+    by_ref = {r.id: r for r in refs}
+    noted = {
+        f.reference
+        for f in out
+        if _gap_older_than_range(c, by_ref[f.reference], f, by_slug.get(f.src.slug), as_of)
+    }
+    got = _range_members_as_signals(out, refs, kept, noted)
     return [
         f.model_copy(update={"timing": _never_worked(f.timing, targets[f.tgt.act][0])})
         if f.kind == "dangling" and f.timing is not None
@@ -4007,8 +4048,35 @@ def _between_ends(last: Segment, quote: str) -> bool:
     return False
 
 
+def _gap_older_than_range(
+    c: Consolidated, r: Reference, f: Finding, src_unit: Unit | None, as_of: str
+) -> bool:
+    """A range written after its member was repealed, where the cited act's text starts later and
+    only its note names the ДВ issue: „чл. 219 – 252“ of ЗОП чл. 54 (ДВ бр. 13/2016) over НК чл.
+    221, repealed by ДВ бр. 1/1991. The day of the range alone counts: another word of the list
+    replaced later („чл. 108а“, ДВ бр. 61/2025) does not write „чл. 301 – 305“ of НПК чл. 173
+    anew, which is older than the repeal of чл. 303 (бр. 74/2015). A citing text that is itself
+    of a consolidated copy gives no such day."""
+    since = f.brokenSince
+    if since is None or not since.beforeHistory or since.cause is None or since.cause.dv is None:
+        return False
+    gone = since.cause.dv.date
+    v = _version_at(src_unit, as_of)
+    last = f.tgt.path[-1] if f.tgt.path else None
+    if gone is None or last is None or v is None or (v.cause.type == "seed" and c.seed is not None):
+        return False
+    for m in re.finditer(r"(?<!\w)(\d+)[а-я]?\s*[–-]\s*(\d+)[а-я]?(?!\w)", r.quote or ""):
+        if int(m[1]) < last.n < int(m[2]):
+            day = text_enacted(c, r.model_copy(update={"quote": m[0]}), src_unit, as_of)
+            return day is not None and day > gone
+    return False
+
+
 def _range_members_as_signals(
-    findings: list[Finding], refs: list[Reference], kept: list[Deliberate] | None = None
+    findings: list[Finding],
+    refs: list[Reference],
+    kept: list[Deliberate] | None = None,
+    noted: set[str] | None = None,
 ) -> list[Finding]:
     """A range („чл. 164, ал. 1 – 7“) expands to one reference per member, all with the same
     span of the citing text. A defect in a member strictly inside the range (ал. 2–6 here)
@@ -4035,13 +4103,17 @@ def _range_members_as_signals(
             inside
             and working
             and kept is not None
-            and f.timing is not None
-            and f.timing.case == "born-broken"
+            and (
+                (f.timing is not None and f.timing.case == "born-broken")
+                or f.reference in (noted or set())
+            )
         ):
             # "т. 1 – 8" written (ДВ бр. 8/2016, ЗРБ чл. 10, ал. 5) across a т. 2 repealed in
             # 2006: the gap was there when the legislator wrote the range around it
             r = next(r for r in refs if r.id == f.reference)
             since = f.brokenSince.date if f.brokenSince is not None else None
+            if f.reference in (noted or set()) and f.brokenSince and f.brokenSince.cause:
+                since = f.brokenSince.cause.dv.date if f.brokenSince.cause.dv else since
             kept.append(_deliberate(r, f.kind, "range-gap", since))
             continue
         if inside and working and f.tier != "signal":

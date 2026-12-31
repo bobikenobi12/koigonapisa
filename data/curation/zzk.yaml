@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zzk
+read: "2026-12-31"
+export: run-52905796834
+issues:
+  60/2026: {kind: other-act, why: "Решение № 8 от 23.06.2026 г. по к.д. № 19/2025 (ДВ бр. 60/2026) обявява за противоконституционни текстове на чл. 251б, 251в и 251г от Закона за електронните съобщения; текст на ЗЗК не е засегнат."}
+sample:
+  - round: 1
+    export: run-52905796834
+    read: [chl-8, chl-103, chl-42, chl-28a, chl-11, chl-113, chl-100, pzr/par-12, chl-17, chl-6, chl-21v, chl-67, chl-38a, chl-52, dr/par-4, chl-34, chl-9, chl-81, chl-53, chl-40, chl-91, chl-54, chl-4, chl-60, chl-88, chl-27a, chl-69, chl-46, chl-79, chl-38, chast-1/glava-4, chl-37b]
+    wrong: [chast-1/glava-4]
+    older: [chl-37b]

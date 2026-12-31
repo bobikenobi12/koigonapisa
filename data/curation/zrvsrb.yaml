@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zrvsrb
+read: "2026-12-30"
+export: run-52850367364
+issues:
+  17/2020: {kind: note-error, why: "Историческата бележка в ДВ бр. 56/2022, § 24 пише „бр. 17, 69 и 109 от 2020 г.“, но бр. 17 е от 2019 г.: ДВ бр. 17/2019, § 102 изменя чл. 22, ал. 5 и 6. Така го изрежда и ДВ бр. 109/2020 („бр. 17 от 2019 г. и бр. 69 от 2020 г.“)."}
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [chl-83, chl-3a, chl-62a, chl-88, chl-12, chl-37, chl-13, pzr/par-6, pzr/par-8, chl-72, chl-57]

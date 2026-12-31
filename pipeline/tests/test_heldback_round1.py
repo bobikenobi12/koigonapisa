@@ -186,6 +186,34 @@ def test_a_chapter_replaced_whole() -> None:
     assert st.nodes["chl-70"].parent == "glava-6/razdel-4"
 
 
+def test_a_repealed_point_goes_with_its_text() -> None:
+    """ЗМДТ чл. 1: ДВ бр. 119/2002, § 1 writes глава първа anew, without the points repealed
+    before; ДВ бр. 110/2007, § 1 moves чл. 1 into ал. 1, its repealed т. 6 with it, and puts a
+    new т. 6 there."""
+    st, steps = _run(
+        ["Глава първа", "ОБЩИ", "Чл. 1. Постъпват:", "1. данъци;", "2. такси за:", "а) пазари;",
+         "б) имоти.", "Глава втора", "ДРУГИ", "Чл. 5. Пет."],
+        ["§ 1. В чл. 1, т. 2 буква „б“ се отменя.",
+         "§ 2. Глава първа се изменя така:", "„Глава първа", "ОБЩИ", "Чл. 1. Постъпват:",
+         "1. имоти;", "2. наследства;", "3. пътен данък;", "4. други.“",
+         "§ 3. В чл. 1 т. 3 се отменя."],
+    )  # fmt: skip
+    _ok(steps)
+    assert "chl-1/t-2/b-b" not in st.nodes
+    assert st.nodes["chl-1/t-3"].status == "repealed"
+    st, steps = _run(
+        ["Чл. 1. Постъпват:", "1. имоти;", "2. наследства;", "3. пътен данък;", "4. други."],
+        ["§ 1. В чл. 1 т. 2 и 3 се отменят.",
+         "§ 2. В чл. 1 се правят следните изменения и допълнения:",
+         "1. Досегашният текст става ал. 1 и в нея се създава нова т. 3:", "„3. патентен;“",
+         "2. Създава се ал. 2:", "„(2) Още.“"],
+    )  # fmt: skip
+    _ok(steps)
+    assert not [k for k in st.nodes if k.startswith("chl-1/t-")]
+    assert st.nodes["chl-1/al-1/t-2"].status == "repealed"
+    assert _live(st)["chl-1/al-1/t-3"] == "патентен;"
+
+
 def _rec(id_mat: int, date: str, number: int, title: str, lines: list[str]) -> dict[str, Any]:
     return {
         "id_mat": id_mat, "id_obj": id_mat // 10, "number": number, "year": int(date[:4]),

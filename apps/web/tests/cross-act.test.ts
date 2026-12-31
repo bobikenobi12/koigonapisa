@@ -5,15 +5,15 @@ import { describe, expect, it } from "vitest";
 import { getAct } from "@/lib/data";
 import { targetHrefs, targetsFor } from "@/lib/view";
 
-/** #112: a finding on ЗОП whose target is in НК links to the НК provision and its history. */
-// the data layer loads acts on demand (#137): the first test reads ЗОП and НК from disk cold
+/** #112: a finding on КЗ whose target is in ТЗ links to the ТЗ provision and its history. */
+// the data layer loads acts on demand (#137): the first test reads КЗ and ТЗ from disk cold
 describe("cross-act findings", { timeout: 30_000 }, () => {
   it("link to the cited act's provision", () => {
-    const zop = getAct("zop")!;
-    const f = zop.findings.find((x) => x.tgt.act === "nk");
-    expect(f, "a ЗОП → НК finding").toBeDefined();
-    const key = `nk/${f!.tgt.slug}`;
-    expect(targetHrefs([f!])[key]).toBe(`/akt/nk/${f!.tgt.slug}`);
+    const kz = getAct("kz")!;
+    const f = kz.findings.find((x) => x.tgt.act === "tz");
+    expect(f, "a КЗ → ТЗ finding").toBeDefined();
+    const key = `tz/${f!.tgt.slug}`;
+    expect(targetHrefs([f!])[key]).toBe(`/akt/tz/${f!.tgt.slug}`);
     expect(Object.keys(targetsFor([f!]))).toContain(key);
   });
 
@@ -126,12 +126,12 @@ describe("cross-act findings", { timeout: 30_000 }, () => {
 
   it("КЗ чл. 304, ал. 5 → ЗКФН чл. 30, ал. 1, т. 11 is not a problem: one т. 11 is in force", () => {
     // ДВ бр. 102/2015, § 44, т. 5 made the schemes т. 10 and moved the repealed т. 10 to 11, so the „нова т. 11“ of
-    // бр. 63/2025, § 98 is the only one. The rebuild still has the schemes at т. 11; both new reads of ДВ reject it
+    // бр. 63/2025, § 98 is the only one, and the rebuild has it so: the citation finds it
     const kz = getAct("kz")!;
     expect(kz.findings.find((x) => x.tgt.act === "zkfn" && x.tgt.slug === "chl-30/al-1/t-11")).toBeUndefined();
-    const f = kz.rejected?.find((x) => x.tgt.act === "zkfn" && x.tgt.slug === "chl-30/al-1/t-11");
-    expect(f?.review?.verdict).toBe("false");
-    expect(f?.review?.agree).toBe(false); // the first read left it unsettled
+    const t11 = getAct("zkfn")!.units.find((u) => u.slug === "chl-30/al-1/t-11")!;
+    expect(t11.parallel).toBeUndefined();
+    expect(t11.versions.at(-1)!.text ?? "").toContain("организациите за провеждане на професионално обучение");
   });
 
   it("ТЗ's citations of the workers' information act resolve to ЗИКРСМП's own provisions", () => {
@@ -221,7 +221,7 @@ describe("cross-act findings", { timeout: 30_000 }, () => {
       (x) => x.kind === "misdirected" && x.src.slug === "chl-46/al-1/t-5" && x.tgt.slug === "chl-46/al-5",
     );
     expect(f, "ЗМИП чл. 46, ал. 1, т. 5 → ал. 5").toBeDefined();
-    expect(f!.tier).toBe("probable");
+    expect(f!.tier).toBe("signal"); // which алинея is meant is not settled
   });
 
   it("ЗКПО's and ЗПФИ's citations of the accounting act resolve to ЗСч's own provisions", () => {

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: ztip
+read: "2026-12-31"
+export: run-52905796834
+steps:
+  "b2656d706c": {kind: slip, why: "ДВ бр. 45/2005, § 66 заличава „системите на“ пред „Министерството на вътрешните работи“, но в § 4 от ДВ бр. 86/1999 там стои само „на“. Втората част на промяната е нанесена."}
+sample:
+  - round: 1
+    export: run-52890009116
+    read: [chl-51b, chl-36, chl-44, dr/par-6a, dr/par-6, chl-52v, chl-34v, chl-59, zr/par-7, chl-51a, chl-54, chl-52i, chl-52z, chl-30k, chl-30l, chl-52k, chl-26a, chl-1, dr/par-1, chl-52zh, chl-55, dr/par-4]
+    wrong: [chl-55]
+  - round: 2
+    export: run-52905796834
+    read: [chl-55, dr/par-4a, chl-3, chl-30z, chl-26m, chl-30d, chl-21, chl-52a, chl-6, chl-16, chl-29]
+    wrong: [dr/par-4a]

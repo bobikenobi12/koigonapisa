@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zekpsoitdu
+read: "2026-12-30"
+export: run-52876039263
+annexes:
+  "pril": "Нищо не липсва: единственото приложение е „Приложение към чл. 28, ал. 3“ (ДВ бр. 26/2011, idMat 47031) и съдържа шест държави – Австралия, Канада, Япония, Нова Зеландия, Швейцария, Съединени американски щати. Текстът ни е същият, а измененията от 2012 до 2026 г. не го променят. На страницата липсва само заглавието му „Приложение към чл. 28, ал. 3“."
+sample:
+  - round: 1
+    export: run-52850367364
+    read: [chl-2, chl-15, chl-18, chl-34, chl-11, chl-33, chl-62, chl-27, pzr/par-6, chl-69, chl-32, chl-51, chl-67, dr/par-2, chl-42, chl-12, chl-35, dr/par-5, chl-39, chl-54, chl-31, chl-68, chl-3, chl-38, chl-40, chl-41, chl-61, chl-65, chl-37, dr/par-3]
+    wrong: [chl-32, dr/par-3]
+  - round: 2
+    export: run-52876039263
+    read: [chl-32, dr/par-3, chl-70, chl-53, chl-52, chl-22, chl-71, chl-49, chl-56, pzr/par-7, chl-63, pzr/par-9]
+    older: [pzr/par-9]

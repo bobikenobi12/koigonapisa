@@ -161,7 +161,12 @@ def test_alphabet_and_translit():
     with pytest.raises(ValueError):
         letter_index("ё")
     with pytest.raises(ValueError):
-        index_letter(31)
+        index_letter(61)
+    with pytest.raises(ValueError):
+        letter_index("аб")
+    # the doubled suffix of a точка: т. 27аа (ДВ бр. 96/2023, § 49, ЗЕ)
+    assert letter_index("аа") == 31 and index_letter(31) == "аа"
+    assert parse_slug("t-34dd")[0] == Segment(t="item", n=34, s=35)
 
 
 def test_ordinals_and_roman():

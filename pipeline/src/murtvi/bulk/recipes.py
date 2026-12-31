@@ -123,7 +123,7 @@ def voids(dispositive: list[str], a: Act) -> bool:
     if a.kind == "konstitutsiya":
         names = {"Закона за изменение и допълнение на Конституцията"}
     for ln in dispositive:
-        if not re.match(r"^\s*(?:Обявява|ОБЯВЯВА|Установява)\b", ln):
+        if not re.match(r"^\s*(?:[\dIVXІХ]+\.\s*)?(?:Обявява|ОБЯВЯВА|Установява)\b", ln):
             continue
         if "противоконституцион" in ln.lower() and any(n in ln for n in names):
             return True

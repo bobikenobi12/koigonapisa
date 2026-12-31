@@ -3,3 +3,6 @@
 {"id": "zbr-pzr-par-4--r2", "fingerprint": "55ff2e2f42529fdc", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zbr-pzr-par-4--r3", "fingerprint": "d6a9c352f208feff", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zbr-pzr-par-4--r3", "fingerprint": "d6a9c352f208feff", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zbr-chl-82-al-2--r2", "fingerprint": "33f8693179af9e15", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zbr-pzr-par-4--r2", "fingerprint": "a1d6602ac7f3a77c", "read": 2, "verdict": "holds", "date": "2026-12-31", "lapsed": true}
+{"id": "zbr-pzr-par-4--r3", "fingerprint": "35b903f70c2ab374", "read": 2, "verdict": "holds", "date": "2026-12-31", "lapsed": true}

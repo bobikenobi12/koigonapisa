@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from murtvi.legal.alphabet import letter_index
 from murtvi.legal.paths import (
     ANNEX_RE,
+    DOUBLED,
     RANK,
     annex_segment,
     format_path,
@@ -187,7 +188,7 @@ _SEC_RE = re.compile(r"^§\s*(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶
 _PARA_RE = re.compile(r"^\(\s*(\d+)([а-я])?\s*\)\s*(.*)$")  # "(4 )" with a space (ДВ, ЗПУО чл. 283)
 # The space after "1." / "а)" is sometimes missing in ДВ HTML ("1.пълнотата …").
 #: (a number alone in its cell, "1. | Иван Петров", is a table's row, not a point)
-_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)(?!\s*\|)\s*(\S.*)$")
+_ITEM_RE = re.compile(rf"^(\d+)({DOUBLED}|[а-я])?\.(?!\d)(?!\s*\|)\s*(\S.*)$")
 _LETTER_RE = re.compile(r"^([а-я])\)\s*(\S.*)$")
 #: A подбуква of a буква: "аа) за Федерална република Германия: …" (ЗДДС, § 1, т. 2 ДР)
 SUBLETTER_RE = re.compile(r"^([а-я])\1\)\s*(\S.*)$")

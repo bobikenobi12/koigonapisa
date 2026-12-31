@@ -27,6 +27,7 @@ from typing import Any, Literal, Protocol
 from murtvi.legal.alphabet import index_letter, letter_index
 from murtvi.legal.ordinals import ordinal_word, to_roman
 from murtvi.legal.paths import (
+    DOUBLED,
     RANK,
     ZONES,
     in_annex,
@@ -210,7 +211,7 @@ _OPENING_PREPOSITIONS = frozenset(
     ]
 )
 _PARA_RE = re.compile(r"^\((\d+)([а-я])?\)\s*(.*)$")
-_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)\s*(\S.*)$")
+_ITEM_RE = re.compile(rf"^(\d+)({DOUBLED}|[а-я])?\.(?!\d)\s*(\S.*)$")
 _LETTER_RE = re.compile(r"^([а-я])\)\s*(\S.*)$")
 #: "Чл. 143я1." (stacked suffix, plain digits) or "Чл. 166¹." (a superscript on bare digits)
 _ART_RE = re.compile(
@@ -324,7 +325,7 @@ def strip_outer_quotes(lines: list[str]) -> list[str]:
         # again before the next; т. 45 was read as words of т. 44
         a, b = out[k - 1].rstrip(), out[k]
         if (
-            re.match(r"„(?:\(\d+[а-я]?\)|\d+[а-я]?\.|[а-я]{1,2}\))\s", b)
+            re.match(r"„(?:\(\d+[а-я]?\)|\d+[а-я]{0,2}\.|[а-я]{1,2}\))\s", b)
             and a.endswith("“")
             and a.count("“") - a.count("„") == (0 if k == 1 and a.startswith("„") else 1)
         ):
@@ -453,6 +454,11 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
     #: the last number of a list nested in a т. ("64. „Юрисдикции …“ са: / 1. … / 2. …",
     #: ЗКПО ДР § 1, ДВ бр. 94/2010, § 22): its lines are the point's own text
     nested = 0
+    #: the unit a second list of букви began in: „а) данъчно прозрачно образувание …; б) … . За
+    #: целите на тази точка … доколкото: а) …“ (ЗКПО ДР § 1, т. 130, 153 and 155а, ДВ бр. 106/2023,
+    #: § 14 and бр. 26/2025, § 27). A буква has one place in a point: the lines from the second „а)“
+    #: on are the text that follows the first list
+    relisted: Path | None = None
     for i, line in enumerate(body):
         nxt = body[i + 1] if i + 1 < len(body) else ""
         if m := _ART_RE.match(line):
@@ -499,7 +505,12 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
             nodes.append(PNode(item, m.group(3)))
         elif m := _LETTER_RE.match(cyrillic_letter(line)):
             parent = item or para or art or anchor
-            letter = (*parent, Segment(t="letter", n=letter_index(m.group(1))))
+            new = (*parent, Segment(t="letter", n=letter_index(m.group(1))))
+            if parent == relisted or any(q.path == new for q in nodes):
+                relisted = parent
+                nodes[-1].text = add_line(nodes[-1].text, line).strip()
+                continue
+            letter = new
             nodes.append(PNode(letter, m.group(2)))
         elif (m := SUBLETTER_RE.match(line)) and (
             letter is not None or (anchor and anchor[-1].t == "letter" and not anchor[-1].s)
@@ -2321,6 +2332,14 @@ class ActState:
         # one occurrence once, though two targets reach it (ЗВЕРБ § 37, т. 16 named ЗДДС чл.
         # 152, ал. 5, т. 1 twice: its lead-in and the point)
         hits = list({(n.slug, i): (n, i) for n, i in self._occurrences(scope, needle, op)}.values())
+        if op.everywhere and op.kind == "insert-words" and op.new and not op.heading:
+            # "В останалите текстове на закона след думите „чл. 204“ се добавя „ал. 1“" (ДВ бр.
+            # 75/2016, § 12, ЗКПО): a text the same law gave with „чл. 204, ал. 1“ has them
+            there = re.compile(r",?\s*" + re.escape(op.new) + r"(?!\w)")
+            has = [h for h in hits if there.match(h[0].text, h[1] + len(needle))]
+            if has and len(has) < len(hits):
+                hits = [h for h in hits if h not in has]
+                step.warnings.append(f"{len(has)} places already have „{op.new}“ after the words")
         if op.note and "decimal point" in op.note.split("; ") and len(hits) > 1:
             # words of a point „2.5.“ read in its т. 2: only where т. 2 has them once
             raise StepError(f"„{needle}“ found {len(hits)}× in the point")
@@ -2366,6 +2385,10 @@ class ActState:
             # 44, ЗНС) beside "министъра на икономиката и енергетиката": another office
             hits = [(n, i) for n, i in hits
                     if not _MORE_OF_OFFICE_RE.match(n.text[i + len(needle) :])]  # fmt: skip
+        if op.everywhere and needle == "Комисията":
+            # "Навсякъде в закона думата „комисията“ се заменя" (ДВ бр. 8/2003, § 8, ЗППЦК) beside
+            # "Комисията по ценните книжа и фондовите борси" of its § 4: another body's name
+            hits = [(n, i) for n, i in hits if not _BODY_OF_ITS_OWN_RE.match(n.text[i:])]
         # "думите „възложителите …“ се заменят с „органите по приложение № 3“ и думите
         # „приложение № 3“ се заменят с „приложението“" (ДВ бр. 35/2021, § 33): the second
         # edit does not touch the words the first one put in
@@ -2509,7 +2532,11 @@ class ActState:
                     op = replace(op, anchor=got)
                 else:
                     cased = op.new
-                    if cased and got[:1].isupper() and needle[:1].islower() and cased[:1].islower():
+                    if cased and got.startswith("Член ") and cased.startswith("чл. "):
+                        cased = f"Член {cased[4:]}"
+                    elif (
+                        cased and got[:1].isupper() and needle[:1].islower() and cased[:1].islower()
+                    ):
                         # the words open a sentence there: so do the new ones
                         cased = cased[:1].upper() + cased[1:]
                     op = replace(op, old=got, new=cased)
@@ -2540,7 +2567,10 @@ class ActState:
             if keep and len(keep) < len(hits):
                 step.warnings.append(f"„{needle}“ inside words edited by the same instruction kept")
                 hits = keep
-        if op.kind == "insert-words" and len(hits) > 1:
+        # "В чл. 18 навсякъде след думите „Закона за пазарите на финансови инструменти“ се добавя"
+        # (ДВ бр. 62/2015, § 14, ЗКФН): the anchor is a title, after another with no comma
+        a_title = re.match(r"(?:Закона|Кодекса|Наредба\w*|Правилника)\s", needle) is not None
+        if op.kind == "insert-words" and len(hits) > 1 and not a_title:
             # "В чл. 76, ал. 1 след думите „финансов одит“ се добавя „или ангажимент …“" in
             # "… независим финансов одит … по реда на Закона за независимия финансов одит"
             # (ДВ бр. 72/2024, § 27, ЗСч): words inside the title of a cited act are not the
@@ -2735,6 +2765,10 @@ class ActState:
                 # "думите „А“ се заменят с „Б“ и запетаята пред тях се заличава" (ДВ бр.
                 # 26/2025, § 26, ЗДДФЛ чл. 66): „, А“ gives way to „Б“, a space stays
                 return text[:i] + " " + new + text[j:]
+            if new.endswith(",") and re.search(r"\bлв,?$", needle) and text[j:].startswith(".,"):
+                # "думите „5000 до 20 000 лв,“ се заменят с „2500 до 10 000 евро,“" (ДВ бр.
+                # 71/2026, § 68, ЗППЦК чл. 221, ал. 6) where the text has „лв.,“
+                j += 2
             return text[:i] + new + text[j:]
         if (
             op.kind == "delete-words"
@@ -2815,6 +2849,10 @@ class ActState:
             if listed and _DESIG_RE.match(text, i):
                 # "преди думите „глава пета“ се добавя „глава трета, раздел III“" in "…, глава
                 # пета, …" (ДВ бр. 39/2016, § 146): an item of the list
+                return text[:i] + new + ", " + text[i:]
+            if _comma_put(op.raw, op.anchor or needle, op.new or "") == "after":
+                # "преди думите „безплатната храна“ се добавя „храна и ободряващи напитки …“ и се
+                # поставя запетая" (ДВ бр. 60/2020, § 94, ЗДДФЛ чл. 24)
                 return text[:i] + new + ", " + text[i:]
             return text[:i] + new + " " + text[i:]
         if re.search(r"\s(?:и|или)$", new) and re.match(r",\s", text[j:]):
@@ -2942,6 +2980,10 @@ class ActState:
                     # 105/2014 on ЗКПО чл. 182, ал. 1): the list goes on after the
                     # conjunction; the point's final mark goes (precision round 11)
                     trail = ""
+                if trail == "." and re.search(r"\d\s*(?:г|лв|ст)$|\s(?:др|пр)$", core):
+                    # "до 1 януари 2021 г." + „с изключение на …“ (ДВ бр. 110/2020, § 27, ЗСУ
+                    # ПЗР § 36): the full stop is also the abbreviation's
+                    core += "."
                 out = core + sep + new + ("" if re.search(r"[.;:,]$", new) else trail)
                 if (
                     re.search(r"добавя\s+следният\s+текст", op.raw)
@@ -3251,14 +3293,15 @@ class ActState:
             old = {n.slug: n for n in self.subtree(t)}
             root_parent = old[path_slug(t)].parent if path_slug(t) in old else self._parent_for(t)
             again = {path_slug(p.path) for p in pnodes if is_prefix(t, p.path)}
-            for slug, n in old.items():
+            for slug in old:
                 if slug == path_slug(t):
                     continue
                 if slug in again:
                     del self.nodes[slug]
-                elif n.status == "live" or t[-1].t == "art":
-                    # (a repealed one too when the whole article is written anew: ЗКИР чл. 52,
-                    # ДВ бр. 49/2014, § 45, kept „ал. 6 (отм.)“ under two new алинеи)
+                else:
+                    # (a repealed one too: ЗКИР чл. 52, ДВ бр. 49/2014, § 45, kept „ал. 6 (отм.)“
+                    # under two new алинеи, and ЗЕ чл. 97, ал. 1, бр. 44/2025, § 16, „т. 1 – 3
+                    # (отм.)“ under a new text with no points)
                     # "Алинея 1 се изменя така: „(1) Пълно осиновяване се допуска, когато
                     # …“" (СК чл. 82, ДВ бр. 106/2023, § 6): the points the new text leaves
                     # out are gone with the old text. They were not repealed ("… се
@@ -3401,7 +3444,11 @@ class ActState:
         for slug, n in old.items():
             if slug in new:
                 del self.nodes[slug]
-            elif n.status == "live":
+            elif n.status == "live" or (
+                # "Глава първа се изменя така" (ДВ бр. 119/2002, § 1, ЗМДТ) writes чл. 1 anew:
+                # its т. 2, буква „к“, repealed a year before, is no part of the new article
+                len(n.path) > 1 and n.path[0].t == "art" and path_slug(n.path[:1]) in new
+            ):
                 del self.nodes[slug]
                 step.touched.append(slug)
         enact = self._enact()
@@ -3711,6 +3758,16 @@ class ActState:
         m2 = re.search(r"изречени[ея]\s+[\w\s,]+?:\s*„(.*)“\W*$", op.raw) if m is None else None
         if m is not None:
             new = m.group(1)[1:-1].strip()
+            rest = op.raw[m.end() :].rstrip(" ;.")
+            if (
+                re.match(r"\s+[а-я]", rest)
+                and rest.endswith("“")
+                and rest.count("“") == rest.count("„") + 1
+            ):
+                # "създава изречение трето: „Промишлено, търговско или научно оборудване“ са
+                # всички движими вещи …“" (ДВ бр. 95/2009, § 38, ЗКПО ДР § 1, т. 8): one opening
+                # quote for the sentence and for the words it opens with
+                new = m.group(1) + rest[:-1]
         elif m2 is not None and m2.group(1).count("„") == m2.group(1).count("“") + 1:
             # "… на Национална агенция „Пътна инфраструктура.“" (ДВ бр. 69/2008, § 35, ЗДвП
             # чл. 167, ал. 3): the inner quote closes after the final mark; it closes before
@@ -4036,6 +4093,19 @@ class ActState:
                 for x in self.subtree(r.path) if o.status != "live" else []:
                     if x.path not in fresh:
                         del self.nodes[x.slug]
+            elif (
+                r.path[-1:]
+                and r.path[-1].t in ("para", "item", "letter")
+                and (o := self.get(r.path)) is not None
+                and o.status != "live"
+            ):
+                # "Създава се нова т. 14" (ДВ бр. 15/2018, § 16, ЗКФН чл. 17, ал. 1), where the т.
+                # 14 repealed before (бр. 95/2017, § 12) had букви „а“ – „в“: none of the new one
+                fresh = {q.path for q in pnodes}
+                for x in self.subtree(r.path):
+                    if x.path not in fresh:
+                        del self.nodes[x.slug]
+                        step.touched.append(x.slug)
         for p in pnodes:
             if len(p.path) == 1 and RANK[p.path[0].t] < 0 and p.path[0].t != "annex":
                 prev_parent = self._heading_parent(p.path, prev_parent)
@@ -4265,9 +4335,11 @@ class ActState:
             return
         named = re.search(
             # (the quote may hold the words alone: "Досегашната т. 6 „съдебните изпълнители при
-            # образувано изпълнително дело;“ става т. 9", ДВ бр. 98/2016, § 17)
+            # образувано изпълнително дело;“ става т. 9", ДВ бр. 98/2016, § 17; it may open with
+            # the term a point defines: "досегашната т. 44 „44. „Идентификационен код на
+            # правния субект“ е код, който …“ става т. 53", бр. 104/2026, § 22, ЗДКИСДПКИ)
             r"[Дд]осегашн\w+\s+(?:ал|т)\.\s*\d+[а-я]?\s+„(?:(?:\(\d+[а-я]?\)|\d+[а-я]?\.)\s*)?"
-            r"(?P<q>[^„“]{12,})",
+            r"(?P<q>(?:„[^„“]+“)?[^„“]{12,})",
             op.raw,
         )
         if len(op.targets) == 1 and named:
@@ -4278,8 +4350,10 @@ class ActState:
             def fits(text: str) -> bool:
                 # many points open alike ("по предложение на ресорния заместник-председател
                 # упражнява правомощията …"): compare as much as both have, up to 100 letters
-                want = re.sub(r"\s+", " ", _fold(named["q"])).strip().rstrip(".;:,“ ")
-                have = re.sub(r"\s+", " ", _fold(text or "")).strip().rstrip(".;:,“ ")
+                want, have = (
+                    re.sub(r"\s+", " ", re.sub("[„“]", "", _fold(x))).strip().rstrip(".;:, ")
+                    for x in (named["q"], text or "")
+                )
                 k = min(len(want), len(have), 100)
                 return k < 12 or want[:k] == have[:k]
 
@@ -4550,6 +4624,16 @@ class ActState:
             raise StepError(f"{art.slug} already has paragraphs")
         if not art.text and not kids and not art.unknown:
             raise StepError(f"{art.slug} has no text")
+        # its points repealed before go with the text they were part of (ДВ бр. 110/2007, § 1,
+        # ЗМДТ чл. 1, т. 6; ЗВ чл. 40, т. 3); a repealed алинея was no part of it
+        kids += [
+            n
+            for n in self.subtree(art.path)
+            if n is not art
+            and n.status != "live"
+            and n.slug not in fresh
+            and all(g.t in ("item", "letter") for g in n.path[len(art.path) :])
+        ]
         al = Node(
             path=dst,
             text=art.text,
@@ -4777,6 +4861,7 @@ def _preposition_repeated(scope: list[Node], needle: str, op: AmendOp) -> str | 
 
 
 #: The name of a ministry or its minister, and the words that would make it another one's
+_BODY_OF_ITS_OWN_RE = re.compile(r"Комисията\s+(?:по\s+ценните\s+книжа|за\s+защита\s+на)\s")
 _OFFICE_RE = re.compile(r"[Мм]инист(?:ър|ъра|ърът|ерство|ерството)\s+на\s+[^,„“]*$")
 _MORE_OF_OFFICE_RE = re.compile(
     r"(?:,\s*(?:на\s+)?|\s+и\s+(?:на\s+)?)(?:икономиката|енергетиката|енергийните\s+ресурси|"
@@ -4815,7 +4900,7 @@ _A_BODY_RE = re.compile(
     # § 152, ЗДДФЛ чл. 24), in "чл. … от Закона за Държавна агенция „Национална сигурност“"
     r"|Закона\s+за\b"
 )
-_ORDER_ON_WORDS_RE = re.compile(r"\bдумите\s+„.*\sсе\s+заменят\b", re.S)
+_ORDER_ON_WORDS_RE = re.compile(r"\bдум(?:ите|ата)\s+„.*\sсе\s+заменят?\b", re.S)
 
 
 def _quoted_in_an_order(text: str, old: str | None) -> bool:
@@ -4827,6 +4912,9 @@ def _quoted_in_an_order(text: str, old: str | None) -> bool:
         return False
     return all(
         text.rfind("„", 0, m.start() + 1) > text.rfind("“", 0, m.start())
+        # "…, ръководещ управление „Осигурителен надзор“ на комисията“" (ДВ бр. 8/2003, § 11 of
+        # the ЗКФН's ПЗР): a name in quotes inside the words quoted
+        or text.count("„", 0, m.start() + 1) > text.count("“", 0, m.start())
         for m in re.finditer(re.escape(old), text)
     )
 
@@ -5249,6 +5337,12 @@ def _case_otherwise(scope: list[Node], needle: str, op: AmendOp) -> str | None:
     if len(needle.split()) < 2 or not re.search(r"\w{3}", needle):
         # one word may be a name of its own in capitals: „Комисията“ is not „комисията“
         return None
+    if needle.startswith("чл. ") and not op.heading:
+        # "думите „чл. 151, ал. 1 и 2“ се заменят" in "Член 151, ал. 1 и 2, чл. 152 …" (ДВ бр.
+        # 52/2007, § 7, т. 57, ЗППЦК чл. 155): „чл.“ is written in full where it opens a text
+        opens = f"Член {needle[4:]}"
+        if sum(n.text.startswith(opens) for n in scope) == 1:
+            return opens
     low = needle.lower()
     found: list[str] = []
     for n in scope:

@@ -141,6 +141,11 @@ of the same range still works, the defect is a **Сигнал**: the text never 
 reader still has somewhere to go. The endpoints, and units listed one by one („чл. 78 и 78а“),
 are named in the text and keep their tier.
 
+A range written when its member had already ceased is no finding: the legislator wrote it across
+the gap (§3a, `range-gap`). When our text of the cited act starts later than the repeal, the ДВ
+issue in the repeal's note is the day, against the day the range itself was written. A citing text
+that is itself from a consolidated copy gives no such day, and the signal stays.
+
 A range-member signal carries `range`, the key of its range, shared by its members. The headline
 counts (home page, act cards, `/komisii`, the digest) count the findings that are not signals, and
 state the signals separately, **each range once** (`coverage.signalRanges`), however many of its

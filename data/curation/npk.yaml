@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: npk
+read: "2026-12-30"
+export: run-52829776849
+issues:
+  32/2009: {kind: commencement, why: "Законът за допълнение на ДОПК допълва § 68 на бр. 12/2009: § 39, който изменя чл. 416, ал. 3 от НПК, е в сила от 1.01.2010. При нас датата е спазена."}
+  69/2023: {kind: other-act, why: "§ 3 изменя § 39, 40 и 41 от заключителните разпоредби на закона за изменение на НПК в бр. 48/2023, не текст на самия кодекс."}
+  86/2023: {kind: other-act, why: "§ 6 изменя § 39, ал. 2 и § 40, ал. 2 от заключителните разпоредби на закона за изменение на НПК в бр. 48/2023, не текст на самия кодекс."}
+sample:
+  - round: 1
+    export: run-52756887371
+    read: [chl-279, chl-289, chl-68a, chl-111, chl-368a, chl-67, chl-209, chl-343, chl-273, chl-20, chl-118, chl-165, chl-177b, chl-213b, chl-375, chl-306a, chl-90b, chl-122, chl-177v, chl-411d, chl-73v, chl-102, chl-385g, chl-177a, chl-213, chl-423, chl-287, chl-139a, chl-189, chl-196]
+  - round: 2
+    export: run-52829776849
+    read: [chl-41, chl-141a, chl-142, chl-163, chl-200, chl-236, chl-283, chl-305a, chl-354a, chl-395z, chl-426]

@@ -125,6 +125,9 @@ def gaps(act: dict[str, Any]) -> list[str]:
             out += [f"{lead}{pre}-{n}" for n in range(x + 1, y)][:3]
         for n in nums:
             suffix = {s for m, s in have if m == n and s}
+            # a doubled letter (т. 27аа of the ДР of ЗЕ) is put between two units already
+            # lettered: it follows its letter, and closes no run
+            suffix = {s for s in suffix if s <= 30}
             out += [f"{lead}{pre}-{n}{suffix_slug(s)}" for s in range(1, max(suffix, default=0))
                     if s not in suffix and index_letter(s) not in SKIPPED_LETTERS]
     return sorted(out)
@@ -364,8 +367,42 @@ def cmd_silent(a: argparse.Namespace) -> None:
                 tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", raw)
                 rows.append(f"- {slug} {steps[0]['dv']} {ins} [{at}] read: {kinds}; not read: "
                             f"{'; '.join(what)}\n  > {tail[-420:]}")  # fmt: skip
-    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + "\n", "utf-8")
-    print(f"{len(rows)} instructions with a part not read", file=sys.stderr)
+    # words added after every place of an anchor that stands more than once, still in the text of
+    # the day (ДВ бр. 79/2024, § 78 on ЗНФОИСУ чл. 89: „след думата „срок“ се добавя …“, there twice)
+    many = []
+    for slug in acts:
+        units = {u["slug"]: u for u in load(a.export / "acts" / f"{slug}.json")["units"]}
+        for s in load(a.export / "consolidation" / f"{slug}.json")["steps"]:
+            op = s["op"]
+            if not s["ok"] or op["kind"] != "insert-words" or not op.get("new") or op.get("everywhere"):
+                continue
+            for t in s["touched"]:
+                vs = (units.get(t) or {}).get("versions") or [{}]
+                text = vs[-1].get("text") or ""
+                n = text.count(op["new"].strip(" ,"))
+                if vs[-1].get("status") == "live" and n > 1 and len(op["new"].strip(" ,")) > 3:
+                    raw = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", op.get("raw") or "")
+                    many.append(f"- {slug}/{t} {s['dv']} {s['instruction']}: {n} times „{ps.cut(op['new'], 80)}“\n"
+                                f"  > {raw[-300:]}\n  = {text[:1500]}")  # fmt: skip
+    # a word ДВ's page breaks at the end of a line and the rebuild keeps so („серви-тут“, ЗЕ): the
+    # joined word stands elsewhere, the broken one hardly
+    words: Counter[str] = Counter()
+    broken: dict[str, list[str]] = defaultdict(list)
+    for x in load(a.export / "index.json")["acts"]:
+        for u in load(a.export / "acts" / f"{x['slug']}.json")["units"]:
+            v = (u.get("versions") or [{}])[-1]
+            if v.get("status") != "live":
+                continue
+            text = f"{v.get('heading') or ''} {v.get('text') or ''}".lower()
+            words.update(re.findall(r"[а-я]+(?:-[а-я]+)*", text))
+            for w in set(re.findall(r"(?<![а-я-])[а-я]{2,}-[а-я]{2,}(?![а-я-])", text)):
+                broken[w].append(f"{x['slug']}/{u['slug']}")
+    split = [f"- {w} ({words[w]}, joined {words[w.replace('-', '')]}): {' '.join(at[:6])}"
+             for w, at in sorted(broken.items()) if words[w] <= 3 and words[w.replace("-", "")] >= 3]
+    many.append(f"\n## {len(split)} words broken by a hyphen\n" + "\n".join(split))
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many) - 1} additions that "
+                     "stand more than once\n" + "\n".join(many) + "\n", "utf-8")  # fmt: skip
+    print(f"{len(rows)} instructions with a part not read, {len(many) - 1} repeated", file=sys.stderr)
 
 
 def cmd_issues(a: argparse.Namespace) -> None:
@@ -590,15 +627,83 @@ def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 1800) -> str:
     return ps.cut("\n".join(out), 2 * cap)
 
 
+def cmd_look(a: argparse.Namespace) -> None:
+    """The lines of ДВ materials that match ``--grep``, each with its neighbours: what a reader
+    needs of a material the run's own store does not hold."""
+    from murtvi.export.build import _material_reads
+    from murtvi.sources.dv import fetch_material
+
+    a.data.mkdir(parents=True, exist_ok=True)
+    fx = Fetcher(RawStore(a.data / "raw"), a.data / "man", PoliteClient(min_interval=2.5),
+                 refetch_missing=True)  # fmt: skip
+    ids: list[int] = []
+    for w in a.mats.split():
+        lo, _, hi = w.partition("-")
+        ids += range(int(lo), int(hi or lo) + 1)
+    out: list[str] = []
+    for i in ids:
+        try:
+            m = fetch_material(fx, i)[1]
+        except Exception as e:  # a number with no material behind it
+            out.append(f"## {i}: {type(e).__name__} {str(e)[:120]}\n")
+            continue
+        out.append(f"## {i}: бр. {m.issue_number}, {m.issue_date}: {' '.join(m.lines[:3])[:200]}\n")
+        # the readings this repo gives the material, each of which must find its words once
+        text = "\n".join(m.lines)
+        for r in _material_reads().get(i) or []:
+            if (n := text.count(r["was"])) != 1:
+                out.append(f"!! reading found {n} times: {r['was'][:300]}")
+            else:
+                text = text.replace(r["was"], r["read"])
+        hit = [k for k, x in enumerate(m.lines) if re.search(a.grep, x)]
+        keep = sorted({j for k in hit for j in range(max(0, k - 1), min(len(m.lines), k + a.after + 1))})
+        out += [m.lines[j][:4000] for j in keep]
+        out.append("")
+    a.out.write_text("\n".join(out), encoding="utf-8")
+
+
+def cmd_reads(a: argparse.Namespace) -> None:
+    """Every visible problem that does not have two current reads saying „holds“, with the reads
+    the stores hold for it, stale ones marked. The verdicts are this checkout's, the problems the
+    export's: what must be read again before it is published."""
+    first, second = aireview.load(), aireview.load(aireview.second_dir())
+    units: dict[str, dict] = {}
+
+    def units_of(slug: str) -> dict | None:
+        p = a.export / "acts" / f"{slug}.json"
+        if slug not in units:
+            units[slug] = {u["slug"]: u for u in load(p)["units"]} if p.exists() else {}
+        return units[slug] or None
+
+    out: list[str] = []
+    n: Counter[str] = Counter()
+    for p in sorted((a.export / "acts").glob("*.json")):
+        for f in load(p).get("findings") or []:
+            if f["tier"] != "probable" and not f.get("range"):
+                continue
+            n["visible"] += 1
+            fp = aireview.finding_fingerprint(f, units_of)
+            lines = [*(first.get(p.stem, {}).get(f["id"], [])), *(second.get(p.stem, {}).get(f["id"], []))]
+            now = [v for v in lines if v["fingerprint"] == fp]
+            if len({v.get("read", 1) for v in now if v["verdict"] == "holds"}) >= 2:
+                continue
+            n["short"] += 1
+            said = ", ".join(f"{v.get('read', 1)}:{v['verdict']}{'' if v in now else ' (stale)'}" for v in lines)
+            out.append(f"{f['id']} {fp} {f['tier']}{' range' if f.get('range') else ''} [{said}]"
+                       f" export: {(f.get('review') or {}).get('reads', 1 if f.get('review') else 0)}")
+    a.out.write_text("\n".join([f"{n['visible']} visible, {n['short']} without two current reads that hold", *out]) + "\n",
+                     encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("facts", "sample", "steps", "issues", "silent"):
+    for name in ("facts", "sample", "steps", "issues", "silent", "reads"):
         p = sub.add_parser(name)
         p.add_argument("--export", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--acts", default="")
-        if name not in ("steps", "silent"):
+        if name not in ("steps", "silent", "reads"):
             p.add_argument("--data", type=Path, required=True)
         if name in ("facts", "issues"):
             p.add_argument("--index", type=Path, required=True)
@@ -610,9 +715,15 @@ def main() -> int:
             p.add_argument("--live", type=int, default=60)
             p.add_argument("--also", default="")
             p.add_argument("--curation", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "curation")
+    p = sub.add_parser("look")
+    p.add_argument("--mats", required=True, help="idMat numbers and ranges, space-separated")
+    p.add_argument("--grep", required=True)
+    p.add_argument("--after", type=int, default=6)
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps, "silent": cmd_silent,
-     "issues": cmd_issues}[a.cmd](a)
+     "issues": cmd_issues, "reads": cmd_reads, "look": cmd_look}[a.cmd](a)
     return 0
 
 

@@ -28,6 +28,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from murtvi.legal.alphabet import (
+    BG_ALPHABET,
     index_letter,
     letter_index,
     parse_suffix_slug,
@@ -291,15 +292,19 @@ def parse_slug(slug: str) -> Path:
 def _letter_slug(fragment: str) -> tuple[int, int]:
     """'v' → (3, 0); 'gg' → (4, 4), a подбуква; 'shsh' → (25, 25)."""
     try:
-        return parse_suffix_slug(fragment), 0
+        one = parse_suffix_slug(fragment)
+        if one <= len(BG_ALPHABET):
+            return one, 0
     except ValueError:
         pass
     splits = []
     for k in range(1, len(fragment)):
         try:
-            splits.append((parse_suffix_slug(fragment[:k]), parse_suffix_slug(fragment[k:])))
+            a, b = parse_suffix_slug(fragment[:k]), parse_suffix_slug(fragment[k:])
         except ValueError:
             continue
+        if max(a, b) <= len(BG_ALPHABET):
+            splits.append((a, b))
     if len(splits) != 1:
         raise ValueError(f"not a letter slug: {fragment!r}")
     return splits[0]
@@ -375,7 +380,9 @@ _KW_RE: list[tuple[Level, re.Pattern[str]]] = [
 #: digits. A superscript straight after the number („чл. 143¹¹“, a ДВ typo that drops the
 #: letter) keeps its superscript digits (sources/dv.py).
 _SUP_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
-_NUM_RE = re.compile(r"(\d+)(?:([а-я])(\d+)?)?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)?(?![а-яА-Я\d])")
+#: (a точка's suffix may be doubled: "т. 27аа", ДВ бр. 96/2023, § 49, ЗЕ)
+DOUBLED = "|".join(x * 2 for x in BG_ALPHABET)
+_NUM_RE = re.compile(rf"(\d+)(?:({DOUBLED}|[а-я])(\d+)?)?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)?(?![а-яА-Я\d])")
 # An unquoted letter followed by ". 3" is the keyword "т. 3", not a буква ("„а“ и т. 3");
 # one followed by ". „" is the keyword "б." ("б. „а“, б. „гг“").
 _LETTER_RE = re.compile(r"[„\"“]?([а-я])[“\"”]?(?![а-яА-Я])(?!\.\s*\d)(?!\.\s*„)")
@@ -429,7 +436,7 @@ def _match_designator(t: Level, text: str, pos: int) -> tuple[Segment, int] | No
             return None
         return Segment(t="letter", n=letter_index(m.group(1))), m.end()
     m = _NUM_RE.match(text, pos)
-    if not m:
+    if not m or (m.group(2) and len(m.group(2)) > 1 and t != "item"):
         return None
     s = letter_index(m.group(2)) if m.group(2) else 0
     sup = int(m.group(3)) if m.group(3) else 0

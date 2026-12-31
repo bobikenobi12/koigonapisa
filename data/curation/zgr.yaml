@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zgr
+read: "2026-12-31"
+export: run-52905796834
+issues:
+  101/2019: {kind: commencement, why: "Законът за изменение на Закона за социалните услуги (ДВ бр. 101/2019, idMat 144195) мести влизането в сила на ДВ бр. 24/2019 от 1.01.2020 на 1.07.2020 г. Нашите текстове от ДВ бр. 24/2019, § 29 (чл. 92 и 99) носят този ден."}
+steps:
+  "9da168f219": {kind: slip, why: "ДВ бр. 39/2011, § 72, т. 4 нарежда в чл. 115, ал. 1, т. 4 „изречение второ се заличава“, но точката от ДВ бр. 67/1999 е едно изречение с точка и запетая и друго изречение не ѝ е добавяно. ДВ сочи място, което не съществува."}
+sample:
+  - round: 1
+    export: run-52905796834
+    read: [chl-51, chl-59, chl-40, chl-77, chl-60, chl-106, pzr/par-1b, chl-63, chl-66, chl-17, chl-92, dr/par-1, chl-116a, chl-97a, chl-93, chl-99b, chl-99a, chl-116, chl-76]

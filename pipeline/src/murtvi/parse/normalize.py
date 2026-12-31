@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable
 
 _SPACE_RE = re.compile("[ \\t\\u00a0\\u2007\\u202f\\u2009\\u200a\\u3000]+")
@@ -111,6 +112,79 @@ def normalize_text(text: str) -> str:
     t = _SPACE_RE.sub(" ", t)
     t = re.sub(r" *\n *", "\n", t)
     return t.strip()
+
+
+_BROKEN_RE = re.compile(r"(?<![\w-])([а-я]+-[а-я]+)(?![\w-])", re.I)
+_WHOLE_RE = re.compile(r"(?<![\w-])[а-я]{5,}(?![\w-])", re.I)
+
+
+#: Broken words whose text does not have them whole, found by ``curation-audit.py silent`` over
+#: the whole corpus on 31.12.2026: the hyphen stands inside a syllable or a root, and no
+#: compound is written so
+_KNOWN_BREAKS = frozenset(
+    [
+        "автобио-графии",
+        "адми-нистративнонаказващия",
+        "благоустрой-ството",
+        "българ-ска",
+        "водовзем-ните",
+        "дружес-тва",
+        "заб-рана",
+        "застрахова-телите",
+        "здраве-опазване",
+        "здравноосигурител-ните",
+        "ин-спекции",
+        "инфра-структури",
+        "ло-воустройствения",
+        "лови-ща",
+        "наз-начаване",
+        "нас-тойник",
+        "ползвате-лят",
+        "поре-ден",
+        "потребите-лската",
+        "потребител-ската",
+        "пре-предава",
+        "пред-приемат",
+        "предуп-реждения",
+        "рег-ламенти",
+        "рехаби-литация",
+        "рехабилита-ция",
+        "серви-тут",
+        "следприватизаци-онен",
+        "соб-ственик",
+        "топло-обмен",
+        "топло-снабдителна",
+        "енергопреобра-зуващата",
+        "търгов-ци",
+    ]
+)
+
+
+def join_known_breaks(line: str) -> str:
+    """„серви-тут“ (ДВ бр. 107/2003, ЗЕ, ПЗР § 27) read as „сервитут“."""
+    return _BROKEN_RE.sub(
+        lambda m: m[1].replace("-", "") if m[1].lower() in _KNOWN_BREAKS else m[1], line
+    )
+
+
+def join_broken_words(lines: list[str]) -> list[str]:
+    """The hyphen of a line's end left inside a word ("топлопре-носно предприятие", ЗЕ чл. 129,
+    ДВ бр. 107/2003; "зло-употреби", ЗДКИСДПКИ чл. 100, бр. 77/2011): joined where the same text
+    has the word whole, and has it so more often than with the hyphen; and the known ones
+    (:data:`_KNOWN_BREAKS`)."""
+    lines = [join_known_breaks(x) if "-" in x else x for x in lines]
+    text = "\n".join(lines)
+    broken = Counter(m[1].lower() for m in _BROKEN_RE.finditer(text))
+    whole = Counter(w.lower() for w in _WHOLE_RE.findall(text)) if broken else Counter()
+    fix = {w for w, n in broken.items()
+           if not w.startswith(("по-", "най-")) and whole[w.replace("-", "")] > n}  # fmt: skip
+    if not fix:
+        return lines
+
+    def joined(m: re.Match[str]) -> str:
+        return m[1].replace("-", "") if m[1].lower() in fix else m[1]
+
+    return [_BROKEN_RE.sub(joined, x) for x in lines]
 
 
 def normalize_inline(text: str) -> str:
