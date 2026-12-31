@@ -1696,8 +1696,10 @@ acts:
     # or lex.bg exports). So ЗАНН starts from its first amendment in the ДВ archive, бр.
     # 94/1990 (base: unknown). Every unit an amendment names that no amendment creates was
     # in the act before it: it is put in with its words unknown (consolidation "partial", no
-    # text), and gets words only when a law rewrites it whole. An op on the words of such a
-    # unit is logged as not applied. A citation of a unit no amendment names is not judged
+    # text), and gets words when a law rewrites it whole; the units no ДВ issue since 1990
+    # writes whole get theirs from a consolidated copy on a court's site, checked against
+    # every amendment through its last issue („words“ below). An op on the words of a unit
+    # that is still unknown is logged as not applied. A citation of a unit no amendment names is not judged
     # (semantics.checkable), and a finding that rests on a unit with unknown words is at
     # most a signal (export.build.tier). Issues 1990–2002 are read from the issue PDFs:
     # 1990–1992 are scans without a text layer, transcribed from the page images and
@@ -1713,6 +1715,89 @@ acts:
         # the day of the first issue we hold; no law amended ЗАНН between бр. 24/1987 and
         # бр. 94/1990 (history note of ДВ бр. 17/2026)
         inForce: "1990-11-23"
+        # The words no ДВ issue since 1990 prints whole, from the oldest consolidated copy found
+        # on a state site, through бр. 59/2007. Only those: a provision ДВ writes is ДВ's. The
+        # changes ДВ made in them between бр. 94/1990 and 59/2007 are taken back in „before“,
+        # and the amendments below make them again: the act rebuilt through бр. 59/2007 must
+        # then be the copy, unit by unit (export.build.put_words). Words that were repealed
+        # before 2007 (чл. 28, б. „б“, чл. 38, 65 – 69, 77, §§ 5 and 6) stay unknown.
+        words:
+          url: "https://galabovo-rs.justice.bg/upload/8132/penalties.pdf"
+          original: "https://galabovo-rs.justice.bg/upload/8132/penalties.pdf"
+          publisher: "Районен съд – Гълъбово"
+          origin: >-
+            Consolidated text the Районен съд – Гълъбово publishes on its site (galabovo-rs.justice.bg),
+            a PDF of 18 pages printed from Word on 22.08.2007 (author „ADMIN“), current through ДВ
+            бр. 59/2007. No database's name, mark or footer is in it, but the layout of its history
+            line („Обн. ДВ. бр.92 от 28 Ноември 1969г., изм. ДВ. бр.54 …“, „Отразена деноминацията
+            от 05.07.1999 г.“) is the one of the mjs.bg seeds (ЗЗД, НК, ЗНА), so it comes from the
+            same commercial database's software. The Районен съд – Ардино publishes the same text word for
+            word (ardino-rs.justice.bg/upload/10007, printed on 2.05.2019): one text, not two. The
+            court applies the act; the ministry in charge of it (Министерство на правосъдието)
+            publishes no text of it. Compared with the copy of the Административен съд –
+            Кюстендил (kyustendil-adms.justice.bg/upload/128841/ZANN.pdf, sha256
+            389b6843eb6d83ac894f8dadcd997643a6a7b5f522884e1bf082bec39fcd0826, through бр. 61/2025),
+            which carries the marks of another database (АПИС).
+          captured: "2026-12-31"
+          fetched: "2026-12-31"
+          sha256: f102e12d364259b829af1001b53797377c2b19dfc29fecedae69ef12af36bce3
+          format: "application/pdf"
+          converter: "pdftotext -layout (poppler) + murtvi.parse.seed.ciela_pdf_layout_text"
+          text: seeds/zann.txt
+          textSha256: e258281d15cca54f59bc6a1a68142b9b494881fa8dba664d9e8576657a849299
+          through: {year: 2007, number: 59}
+          # the §§ of 1969 („Изменение на други закони“) stand in our ДР (see above)
+          zone: dr
+          reads:
+            - was: "Чл. 65. - 69. (Отм. - ДВ, бр. 59 от 1998 г.)"
+              read: "Чл. 65. (Отм. - ДВ, бр. 59 от 1998 г.)\nЧл. 66. (Отм. - ДВ, бр. 59 от 1998 г.)\nЧл. 67. (Отм. - ДВ, бр. 59 от 1998 г.)\nЧл. 68. (Отм. - ДВ, бр. 59 от 1998 г.)\nЧл. 69. (Отм. - ДВ, бр. 59 от 1998 г.)"
+              reason: "the five articles of раздел VII, one by one"
+            - was: "както следва:\n\"271. Който не изпълни"
+              read: "както следва: \"271. Който не изпълни"
+              reason: "the new чл. 271 of the Наказателен кодекс is part of § 3"
+          differs:
+            # the copy prints the heading of раздел VII over чл. 65 – 69 as repealed; ДВ repeals the раздел
+            - {unit: glava-3/razdel-7, dv: "59/1998, § 3"}
+          before:
+            - {unit: chl-1, now: "и организациите", was: "и социалистическите организации", dv: "59/1992"}
+            - {unit: chl-2/al-3, now: "Общинските съвети", was: "Народните съвети", dv: "59/1992"}
+            - {unit: chl-2/al-3, now: "Закона за местното самоуправление и местната администрация", was: "Закона за народните съвети", dv: "59/1992"}
+            - {unit: chl-4, now: "Република България", was: "Народна република България", dv: "59/1992"}
+            - {unit: chl-5, now: "Република България", was: "Народна република България", dv: "59/1992"}
+            - {unit: chl-6, now: "ред на държавното управление", was: "ред на социалистическото държавно управление", dv: "59/1992"}
+            - {unit: chl-9/al-2/b-b, now: "чл. 218б, ал. 1", was: "чл. 218а, ал. 5 и 218б, ал. 1", dv: "11/1998"}
+            - {unit: chl-10, now: "укривателите както и допустителите", was: "укривателите", dv: "85/1998"}
+            - {unit: chl-31, now: "от 2 до 50", was: "до 50", dv: "59/1992, 102/1995, 11/1998"}
+            - {unit: chl-32/al-1, now: "от 100 до 2000", was: "до 200", dv: "59/1992, 102/1995, 11/1998, 25/2002"}
+            - {unit: chl-34/al-1/b-v, now: "митнически, данъчни, банкови, екологични и валутни", was: "митнически и валутни", dv: "102/1995"}
+            - {unit: chl-34/al-1/b-v, now: ", както и по Закона за публичното предлагане на ценни книжа и на нормативните актове по прилагането му и по Закона за регистър БУЛСТАТ", was: "", dv: "61/2002, 39/2005"}
+            - {unit: chl-37/al-1/b-b, now: "областните управители и кметовете на общините", was: "и председателите на изпълнителните комитети на народните съвети", dv: "59/1992"}
+            - {unit: chl-39/al-1, now: "от 10 лева", was: "от 5 лева", dv: "59/1992, 11/1998, 25/2002"}
+            - {unit: chl-39/al-2, now: "от 10 до 50 лв.", was: "от 5 до 20 лв.", dv: "59/1992, 110/1996, 11/1998, 25/2002"}
+            - {unit: chl-39/al-2, now: "на съответната общинска администрация", was: "на съответния народен съвет", dv: "59/1992"}
+            - {unit: chl-42/t-6, now: ", единен граждански номер", was: "", dv: "59/1992"}
+            - {unit: chl-42/t-7, now: ", единен граждански номер", was: "", dv: "59/1992"}
+            - {unit: chl-42/t-9, now: ", единен граждански номер", was: "", dv: "59/1992"}
+            - {unit: chl-43/al-3, now: "най-близката общинска администрация", was: "най-близкия народен съвет", dv: "59/1992"}
+            - {unit: chl-43/al-4, now: "на общинската администрация", was: "на общинския народен съвет", dv: "59/1992"}
+            - {unit: chl-45/al-1, now: "два лева", was: "сто лева", dv: "59/1992"}
+            - {unit: chl-46/al-2, now: "съответната общинска администрация", was: "съответния общински народен съвет", dv: "59/1992"}
+            - {unit: chl-46/al-4, now: "и общинските фирми", was: "магазини", dv: "59/1992"}
+            - {unit: chl-47/al-1/b-a, now: "областните управители и кметовете на общините", was: "и председателите на изпълнителните комитети на народните съвети", dv: "59/1992"}
+            - {unit: chl-47/al-1/b-v, now: "съдебните и прокурорските", was: "съдебните, прокурорските и арбитражните", dv: "59/1992"}
+            - {unit: chl-52/al-1, now: " В случаите по чл. 44, ал. 4 наказващият орган се произнася в деня на получаване на административнонаказателната преписка.", was: "", dv: "51/2007"}
+            - {unit: chl-57/al-1/t-4, now: ", единен граждански номер", was: "", dv: "59/1992"}
+            - {unit: chl-59/al-3, now: "в размер до 10 лева", was: "в размер до 20 лева", dv: "59/1992, 110/1996, 11/1998, 25/2002"}
+            - {unit: chl-59/al-3, now: "на стойност до 10 лв.", was: "на стойност до 20 лв.", dv: "59/1992, 110/1996, 11/1998, 25/2002"}
+            - {unit: chl-59/al-3, now: " освен ако в специален закон е предвидено друго", was: "", dv: "11/1998"}
+            - {unit: chl-63/al-2, now: "подлежи на обжалване с частна жалба", was: "не подлежи на обжалване", dv: "30/2006"}
+            - {unit: chl-64/b-v, now: "от съда", was: "от районния съд", dv: "59/1998"}
+            - {unit: chl-80, now: "Агенцията за държавни вземания", was: "изпълнителния комитет на съответния общински народен съвет", dv: "59/1992, 25/2002"}
+            - {unit: chl-83/al-1, now: "указ, постановление на Министерския съвет или наредба на общинския съвет", was: "указ или постановление на Министерския съвет", dv: "69/2006"}
+            - {unit: chl-83/al-1, now: " и еднолични търговци", was: "", dv: "15/1998"}
+            - {unit: chl-83/al-1, now: " или общината", was: "", dv: "69/2006"}
+            - {unit: chl-84, now: "касационни жалби пред окръжния съд и предложения", was: "предложения за преглед по реда на надзора и", dv: "59/1998"}
+            - {unit: dr/par-7, now: " и в глава четвърта от Закона за опазване на обществения ред при провеждането на спортни мероприятия.", was: ". […]", dv: "102/1995, 96/2004"}
     promulgated: {year: 1969, number: 92, date: "1969-11-28"}
     amendments:
       # бр. 94/1990: § 3 repeals чл. 38. The issue PDF is a scan without a text layer: transcribed from the page image (OCR by macOS Vision, ru-RU, then checked word by word against the scan)
@@ -1736,6 +1821,13 @@ acts:
               year: 1992, number: 59, date: "1992-07-21", idObj: 7179,
               text: dvpdf/zid-zann-1992-59.txt,
               textSha256: a1712a824fb655576a2012e67ec5024b2992bbea43406e8db72ac324c6daae27}
+        overrides:
+          - {instruction: "§ 10", new: ", единен граждански номер",
+             reason: "a comma before the added words, as both copies have it (чл. 42, т. 6, 7 and 9)"}
+          - {instruction: "§ 15", new: ", единен граждански номер",
+             reason: "as § 10 (чл. 57, ал. 1, т. 4)"}
+          - {instruction: "§ 16", quoted: "20", everywhere: true,
+             reason: "чл. 59, ал. 3 gives the amount twice, for the fine and for the things taken; both copies have the new one in both places"}
       # бр. 102/1995
       - short: ЗИД на ЗАНН
         act: "Закон за изменение и допълнение на Закона за административните нарушения и наказания"
@@ -1743,6 +1835,12 @@ acts:
               year: 1995, number: 102, date: "1995-11-21", idObj: 5614,
               text: dvpdf/zid-zann-1995-102.txt,
               textSha256: 9ce0a82a284e60d84049960a0fd852f179a25a263450c0252c6f2cc9ba89f77f}
+        overrides:
+          - {instruction: "§ 4", new: ", данъчни, банкови, екологични",
+             reason: "a comma before the added words, as both copies have it"}
+          - {instruction: "§ 5", as_kind: replace-words, old: " […]", new: "", sentence: null,
+             reason: "the second sentence of § 7 of 1969 is on no state site; „[…]“ holds its place
+               until this § deletes it"}
       # бр. 12/1996: § 9
       - short: ЗДФК
         act: "Закон за държавния финансов контрол"
@@ -1757,6 +1855,9 @@ acts:
               year: 1996, number: 110, date: "1996-12-30", idObj: 5571,
               text: dvpdf/zid-zbppmn-1996-110.txt,
               textSha256: 9a15fcdd848462546fe4c33079562208752814aabe66650728055780e309e624}
+        overrides:
+          - {instruction: "§ 52", quoted: "200", everywhere: true,
+             reason: "as бр. 59/1992, § 16"}
       # бр. 11/1998
       - short: ЗИД на ЗАНН
         act: "Закон за изменение и допълнение на Закона за административните нарушения и наказания"
@@ -1764,6 +1865,9 @@ acts:
               year: 1998, number: 11, date: "1998-01-29", idObj: 4661,
               text: dvpdf/zid-zann-1998-11.txt,
               textSha256: 14fba8e4785212608f0328a1aeaf1a8da17bcc65b4d15ee21294163d924d71e5}
+        overrides:
+          - {instruction: "§ 5", quoted: "2000", everywhere: true,
+             reason: "as бр. 59/1992, § 16"}
       # бр. 15/1998: § 6 of the ПЗР, in force 1.01.1999 after бр. 89/1998
       - short: ЗМ
         act: "Закон за митниците"
@@ -1799,7 +1903,26 @@ acts:
               year: 1999, number: 51, date: "1999-06-04", idObj: 4900,
               text: dvpdf/zh-1999-51.txt,
               textSha256: d2fdf0844f28046efe4c41de87bff0ad3d698fda65a890c10b462d3f7135484e}
-      # бр. 67/1999: § 16
+      # бр. 20/1999: the denomination of the lev, for the amounts that stood in the act that day
+      - short: ЗДЛ
+        act: "Закон за деноминация на лева"
+        pdf: {idFileAtt: 173575, sha256: 75c8de36cf1bf11ea33ac482e88ff95323edd3467c211b8fac1e6a6bff7f0218,
+              year: 1999, number: 20, date: "1999-03-05", idObj: 4650,
+              text: dvpdf/auto/1999-020-0.txt,
+              textSha256: 4f80480ac0fdf305ecde7828cff14de87ce9dc8dca38951a8d716d7d2c5e18c3}
+        denomination:
+          unit: "§ 4, ал. 1"
+          inForce: "1999-07-05"
+          rule: "ЗДЛ, § 7: от 5 юли 1999 г."
+          amounts:
+            - {unit: chl-31, was: "от 2000 до 50 000", now: "от 2 до 50"}
+            - {unit: chl-32/al-1, was: "от 10 000 до 150 000", now: "от 10 до 150"}
+            - {unit: chl-32/al-2, was: "от 40 000 до 300 000", now: "от 40 до 300"}
+            - {unit: chl-39/al-1, was: "1000", now: "1"}
+            - {unit: chl-39/al-2, was: "от 1000 до 5000", now: "от 1 до 5"}
+            - {unit: chl-45/al-1, was: "две хиляди", now: "два"}
+            - {unit: chl-59/al-3, was: "5000", now: "5"}
+      # бр. 67/1999: § 16. Both consolidated copies read „от 40 до 300 лв.“ too
       - short: ЗДСл
         act: "Закон за държавния служител"
         pdf: {idFileAtt: 192189, sha256: 8ec264d1d0c4eeb2eb21fba0d47168be4396732c52448f54d250fd6ad593a371,
@@ -1840,10 +1963,8 @@ acts:
               text: dvpdf/zid-zann-2002-25.txt,
               textSha256: b95f3297d1dbe10f8ec03561bcb4ee1b8b23f44f09976894eb05f3e26009740b}
         overrides:
-          - {instruction: "§ 1, т. 2", quoted: "от 40 до 300", old: "от 40 000 до 300 000",
-             reason: "ДВ бр. 11/1998 wrote the amounts in old leva; from 5.07.1999 they read as
-               denominated (Закон за деноминация на лева, ДВ бр. 20/1999, чл. 1–2), as the §
-               quotes them"}
+          - {instruction: "§ 3", quoted: "5", everywhere: true,
+             reason: "as бр. 59/1992, § 16"}
       # бр. 61/2002: § 96
       - short: ЗИД на ЗППЦК
         act: "Закон за изменение и допълнение на Закона за публичното предлагане на ценни книжа"
@@ -1859,14 +1980,28 @@ acts:
               text: dvpdf/zid-zdvfk-2002-101.txt,
               textSha256: 7ccf0aa761b5e54d9d6d7a1fb48c30cc1302201985540b08d47a4f4e8ebdacef}
       # бр. 96/2004
-      - {idMat: 18469, idObj: 1185, parliament: null, short: ЗООРПСМ,
-         act: "Закон за опазване на обществения ред при провеждането на спортни мероприятия"}
+      - idMat: 18469
+        idObj: 1185
+        parliament: null
+        short: ЗООРПСМ
+        act: "Закон за опазване на обществения ред при провеждането на спортни мероприятия"
+        reads:
+          - {line: "§ 5. В § 7 от „Изменение на други закони“ на Закона за административните нарушения и наказания (обн., ДВ, бр. 92 от 1969 г.; изм. и доп., бр. 54 от 1978 г., бр. 28 от 1982 г., бр. 28 и 101 от 1983 г., бр. 89 от 1986 г., бр. 24 от 1987 г., бр. 94 от 1990 г., бр. 105 от 1991 г., бр. 59 от 1992 г., бр. 102 от 1995 г., бр. 12 и 110 от 1996 г., бр. 11, 15, 59, 85 и 89 от 1998 г., бр. 51, 67 и 114 от 1999 г., бр. 92 от 2000 г., бр. 25, 61 и 101 от 2002 г.) след думата „хулиганство“ се добавя „и в глава четвърта от Закона за опазване на обществения ред при провеждането на спортни мероприятия“.",
+             as: "§ 5. В Закона за административните нарушения и наказания (обн., ДВ, бр. 92 от 1969 г.; изм. и доп., бр. 54 от 1978 г., бр. 28 от 1982 г., бр. 28 и 101 от 1983 г., бр. 89 от 1986 г., бр. 24 от 1987 г., бр. 94 от 1990 г., бр. 105 от 1991 г., бр. 59 от 1992 г., бр. 102 от 1995 г., бр. 12 и 110 от 1996 г., бр. 11, 15, 59, 85 и 89 от 1998 г., бр. 51, 67 и 114 от 1999 г., бр. 92 от 2000 г., бр. 25, 61 и 101 от 2002 г.) в § 7 от „Изменение на други закони“ след думата „хулиганство“ се добавя „и в глава четвърта от Закона за опазване на обществения ред при провеждането на спортни мероприятия“.",
+             reason: "the act named after its §: written as every other § that names it"}
       # бр. 39/2005
       - {idMat: 181, idObj: 182, parliament: null, short: ЗРБ,
          act: "Закон за регистър БУЛСТАТ"}
       # бр. 79/2005
-      - {idMat: 893, idObj: 222, parliament: null, short: ЗИД на ЗАНН,
-         act: "Закон за изменение и допълнение на Закона за административните нарушения и наказания"}
+      - idMat: 893
+        idObj: 222
+        parliament: null
+        short: ЗИД на ЗАНН
+        act: "Закон за изменение и допълнение на Закона за административните нарушения и наказания"
+        reads:
+          - {line: "§ 3. Създава се глава пета „Особени разпоредби“, в която се включват чл. 84, 85, 86 и 87.",
+             as: "§ 3. Преди чл. 84 се създава глава пета „Особени разпоредби“.",
+             reason: "чл. 84 – 87 are the last articles of the act: the new heading stands before them"}
       # бр. 30/2006
       - {idMat: 1655, idObj: 279, parliament: null, short: АПК,
          act: "Административнопроцесуален кодекс"}
@@ -1922,8 +2057,14 @@ acts:
       - {idMat: 68830, idObj: 3074, parliament: 14074, short: ЗИД на ЗАНН,
          act: "Закон за изменение на Закона за административните нарушения и наказания"}
       # бр. 17/2013
-      - {idMat: 73360, idObj: 3374, parliament: 14096, short: ЗИД на ИК,
-         act: "Закон за изменение и допълнение на Изборния кодекс"}
+      - idMat: 73360
+        idObj: 3374
+        parliament: 14096
+        short: ЗИД на ИК
+        act: "Закон за изменение и допълнение на Изборния кодекс"
+        overrides:
+          - {instruction: "§ 123", new: "Изборния кодекс, Закона за политическите партии,",
+             reason: "a comma after the added words, as both copies have it"}
       # бр. 98/2014
       - {idMat: 90169, idObj: 4393, parliament: 15055, short: ЗИД на ЗДБРБГ,
          act: "Закон за изменение и допълнение на Закона за държавния бюджет на Република България за 2014 г."}
@@ -8676,6 +8817,9 @@ acts:
         date: "1999-07-27"
         idObj: 5092
         text: dvpdf/history/zdsl-1999-067.txt
+        # adopted on 16.06.1999, printed on 27.07.1999: in old leva throughout (ЗДЛ § 4, ал. 1, ДВ
+        # бр. 20/1999, amended by бр. 65/1999), also the amounts under 1000 that § 15 quotes
+        denominate: all
         textSha256: 270f1cf30b525dcfcba358e926b728acec8f2e4dab0f4cca665dfde5306c8986
     amendments:
       - short: ЗДБРБГ
@@ -11223,7 +11367,10 @@ acts:
     base:
       pdf: {idFileAtt: 191072, sha256: 81b109f387ff2b7618aaf81781002febfd20687ca389fc9f73375881dd10b894,
             year: 1999, number: 62, date: "1999-07-09", idObj: 5030,
-            text: dvpdf/zlz-1999-62.txt, denominate: true,
+            text: dvpdf/zlz-1999-62.txt,
+            # every amount of the issue's text is in old leva, also those under 1000 that § 9 quotes
+            # from the Закон за народното здраве ("200 до 1000 лв." → "0,2 до 1 лв.")
+            denominate: all,
             textSha256: d1e2ae57c0da1082ecc62bc46e9e3ade7e26d0ac6b0407f01eef81c34d6fcf52}
     amendments:
       # бр. 88/1999: the Закон за допълнение (Параграф единствен). The issue sets it beside the

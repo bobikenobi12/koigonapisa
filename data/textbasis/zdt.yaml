@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗДТ: ДВ или само
+# консолидираният текст (data/curation/zdt.yaml, start).
+act: zdt
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2009-10-20', why: "Показваме закона от 20.10.2009 г.: целият му текст е в законопроект № 254-01-10 на сайта на Народното събрание, с промените до ДВ бр. 82/2009. По-ранният текст (Изв. бр. 104/1951) не е на държавен сайт."}
+latest: {matches: true, with: "консолидирания текст на Окръжния съд – Кюстендил до ДВ бр. 99/2011, с две разлики в думи (differences) и с промените до ДВ бр. 20/2021 по самите броеве"}
+notes:
+- "„dv“: разпоредбата е изцяло в брой на ДВ след 1989 г. или е цяла в по-ранен брой и следващите са ѝ сменили думи. Посочен е последният брой."
+- "„copy“: думите са от текста в законопроект № 254-01-10. Предложенията на самия законопроект за чл. 2 не са в нашия текст."
+- "Всяка промяна от ДВ бр. 55/1991 до бр. 82/2009, която намираме, е в текста, освен ако по-късен брой я е сменил."
+- "Чл. 5, б. „о“: по ДВ бр. 55/1991 и 100/1996 след „сираците“ има запетая; тя е възстановена, защото текстовете на двата сайта са без нея."
+differences:
+  chl-5/b-a: {with: zdt-kn, ours: "до Президента на републиката, до Министерския съвет", theirs: "до Президента на републиката, и до Министерския съвет", about: wording}
+  chl-5/b-l: {with: zdt-kn, ours: "взаимоспомагателните каси", theirs: "взаимноспомагателните каси", about: wording}
+units:
+  chl-1/al-1: dv 100/1996 00ee7e1b95
+  chl-1/al-2: dv 100/1996 c9df39d960
+  chl-2/al-1: copy 96399c3863
+  chl-2/al-2: copy 7094ecea58
+  chl-3/al-1: copy 630d4af31c
+  chl-3/al-2: copy e5492480c1
+  chl-4: copy 8bf9af82cb
+  chl-4/b-a: copy a1d6b3709d
+  chl-4/b-v: dv 43/2005 72c9d6515c
+  chl-4/b-g: copy e1d465fe54
+  chl-4/b-d: copy ff5f876f70
+  chl-4/b-e: copy 0cd0b2ad9b
+  chl-4/b-zh: dv 53/2014 b2b64d95f1
+  chl-4/b-i: dv 62/2002 3dd69407d6
+  chl-4/b-k: copy dad3591878
+  chl-4/b-l: dv 81/1999 e879e443eb
+  chl-4/b-m: dv 62/2002 363937b23a
+  chl-4/b-n: dv 100/1996 ded04c6eba
+  chl-4/b-o: copy ea34cf91aa
+  chl-4/b-p: dv 62/2002 d780bf1b88
+  chl-4b: dv 62/2002 a6ac21a4a5
+  chl-5: copy beeecde1da
+  chl-5/b-a: copy 4984e22d45
+  chl-5/b-b: copy c2b8914a33
+  chl-5/b-v: copy b07d954b37
+  chl-5/b-g: copy ca0049f661
+  chl-5/b-e: copy 1c5310dea5
+  chl-5/b-zh: copy 3faad98b27
+  chl-5/b-z: copy 9f45baaea4
+  chl-5/b-k: copy da668f18bb
+  chl-5/b-l: copy 25d5f43687
+  chl-5/b-m: copy 1bd55758ce
+  chl-5/b-n: dv 55/1991 b515a83fdd
+  chl-5/b-o: dv 17/2018 5ceb756011
+  chl-5/b-p: dv 87/1995 f3af9c96b9
+  chl-5/b-r: dv 90/2002 c5cc686c63
+  chl-5/b-s: dv 84/2003 e1fb3518f3
+  chl-5/b-t: dv 18/2006 0489841c98
+  chl-5/b-u: dv 55/2011 9432b0dcab
+  chl-6: copy 9695a6a4be
+  chl-7/al-1: copy f26cfd178b
+  chl-7/al-2: copy f2c1ec2dd8
+  chl-7/al-3: copy 5f2d7019fd
+  dr/par-1: dv 37/2004 cca9f418c0
+  pr/par-2: copy 644bff0cf4
+  pr/par-3: copy 2ad6ca80fc
