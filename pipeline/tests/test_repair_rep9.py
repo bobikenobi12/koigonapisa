@@ -144,6 +144,7 @@ def test_an_act_not_looked_for_cannot_pass_the_issues_item() -> None:
         "missingIssues": [],
         "silentIssues": [],
         "missingMaterials": [],
+        "byTitle": [],
         "inCensus": True,
         "openKeys": [],
         "gaps": [],
@@ -159,7 +160,7 @@ def test_an_act_not_looked_for_cannot_pass_the_issues_item() -> None:
     }
     judge = _curation().judge
     fine, bad = judge(facts, {}), judge({**facts, "earlyUnread": True}, {})
-    gap = judge({**facts, "missingIssues": ["34/2000"]}, {"act": "zavoi"})
+    gap = judge({**facts, "missingIssues": ["34/2000"]}, {"act": "zavoi", "issues": {}})
     assert fine["issues"] == "pass"
     assert bad["issues"] == "fail"
     assert gap["issues"] == "fail"
