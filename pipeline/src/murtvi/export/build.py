@@ -603,6 +603,16 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
     return st
 
 
+def put_headings(slug: str, state: ActState, headings: Sequence[dict[str, Any]] | None) -> None:
+    """The titles of articles a consolidated text leaves out and ДВ prints (a seed's
+    ``headings``: the unit, its title on the seed's day, the ДВ issues that wrote it)."""
+    for h in headings or []:
+        n = state.nodes.get(h["unit"])
+        if n is None or n.heading or n.status != "live":
+            raise ValueError(f"{slug}: seed heading of {h['unit']}: no such unit without a title")
+        n.heading = h["heading"]
+
+
 def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
     """The AI step applier for an automatic act, when ``MURTVI_AI_STEPS`` names the proposal
     store (``data/review/applier``, docs/AI-STEPS.md). Curated acts are checked by a person:
@@ -1921,6 +1931,7 @@ def consolidate_sources(
             promulgated = DvIssue(**recipe.promulgated)
     elif seed is not None:
         state = seed_state(base_act, seed, base_src)
+        put_headings(slug, state, (recipe.seed or {}).get("headings") if recipe else None)
         base_in_force = str((recipe.seed or {}).get("inForce") if recipe else "") or ""
         if not base_in_force:
             raise ValueError(f"{slug}: a seed needs 'inForce' (the day its text is in force)")
