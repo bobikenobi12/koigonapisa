@@ -27,7 +27,7 @@ import { TIER_LABEL } from "./trust";
 import { num } from "./ui/num";
 import { layoutMap } from "./ui/ref-map";
 import { isAutomatic } from "./curation";
-import { curatedMap } from "./ui/ref-map-data";
+import { headlineMap } from "./ui/ref-map-data";
 import { brokenOn } from "@/lib/broken-since";
 
 export const CARD_SIZE = { width: 1200, height: 630 };
@@ -215,7 +215,7 @@ export function actCardContent(slug: string, lang: Lang): SiteCard | undefined {
 
 /** The map of the home page as a band across the card: patches and red squares, no names. */
 function mapPicture(ratio: number): { src: string; w: number; h: number } | undefined {
-  const acts = curatedMap();
+  const acts = headlineMap();
   if (!acts.length) return undefined;
   // the layout keeps to whole rows, so it may come out taller than asked
   let m = layoutMap(acts, ratio);

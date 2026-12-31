@@ -123,6 +123,13 @@ export function denominatorRow(s: ActSummary): DenominatorRow {
   };
 }
 
+const SUMS = ["extracted", "inScope", "checked", "outside", "wholeAct", "spent", "steps", "failedSteps", "defects", "signals", "deliberate"] as const;
+
+/** The rows added up. */
+export function denominatorTotals(rows: readonly DenominatorRow[]): Record<(typeof SUMS)[number], number> {
+  return Object.fromEntries(SUMS.map((k) => [k, rows.reduce((n, r) => n + (r[k] ?? 0), 0)])) as Record<(typeof SUMS)[number], number>;
+}
+
 /** An act we know of and do not show, with why, in the reader's words. */
 export interface HeldBackRow {
   short: string;

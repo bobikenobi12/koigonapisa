@@ -85,7 +85,7 @@ describe("MCP tools", () => {
     expect(early.findings.map((f) => f.id)).not.toContain("zpp-chl-9--r1");
   });
 
-  it("list_findings pages with offset and limits to curated acts as the headline totals do", () => {
+  it("list_findings pages with offset and limits to the acts the headline counts", () => {
     const all = toolListFindings(ds) as { total: number; findings: { id: string }[] };
     const page = toolListFindings(ds, { offset: 1, limit: 1 }) as { total: number; offset: number; limit: number; findings: { id: string }[] };
     expect(page.total).toBe(all.total);

@@ -46,16 +46,15 @@ else console.log(`     /api/version: ${version.status} ${version.text.slice(0, 8
 
 // --- home: the four figures are the API's ---------------------------------------------------------
 // index.json needs a key: the same figures from the lists, which do not
-const { acts } = await json("/api/v1/acts?limit=500");
-const curated = acts.filter((a) => (a.curation ?? "curated") === "curated");
-const sum = (f) => curated.reduce((n, a) => n + f(a), 0);
-const totals = { acts: curated.length, references: sum((a) => a.health.references), probable: sum((a) => a.health.findings.probable) };
+const { acts } = await json("/api/v1/acts?vid=kurirani&limit=500");
+const sum = (f) => acts.reduce((n, a) => n + f(a), 0);
+const totals = { acts: acts.length, references: sum((a) => a.health.references), probable: sum((a) => a.health.findings.probable) };
 const home = await html("/");
 const figure = (href) => number(new RegExp(`<a class="k-fig"[^>]*href="${href.replace(/[?/]/g, "\\$&")}"[^>]*>\\s*<b>([^<]+)</b>`).exec(home.text)?.[1]);
 for (const [href, n, what] of [
   ["/problemi?problemi=veroyatno", totals.probable, "probable"],
   ["#karta", totals.references, "references"],
-  ["/aktove?vid=provereni", (await json("/api/v1/acts?vid=provereni&limit=1")).total, "checked acts"],
+  ["/aktove", totals.acts, "acts"],
 ]) ok(figure(href) === n, `home: the figure to ${href} = totals.${what} (${n})`, figure(href));
 
 ok(figure("/problemi?problemi=za-proverka") > 0, "home: the figure to /problemi?problemi=za-proverka is a number", figure("/problemi?problemi=za-proverka"));
@@ -63,7 +62,7 @@ ok(figure("/problemi?problemi=za-proverka") > 0, "home: the figure to /problemi?
 // --- lists --------------------------------------------------------------------------------------
 const count = (text, noun) => number(new RegExp(`([\\d\\s]+) ${noun}`).exec(words(text.slice(text.indexOf("<h1"))))?.[1]);
 const problems = await html("/problemi?vid=kurirani&problemi=veroyatno");
-ok(problems.status === 200 && count(problems.text, "проблем") === totals.probable, `/problemi: „Вероятно“ in curated acts = totals.probable (${totals.probable})`, count(problems.text, "проблем"));
+ok(problems.status === 200 && count(problems.text, "проблем") === totals.probable, `/problemi: „Вероятно“ in the acts it counts = totals.probable (${totals.probable})`, count(problems.text, "проблем"));
 const ids = [...problems.text.matchAll(/href="\/nahodka\/([a-z0-9-]+)"/g)].map((m) => m[1]);
 ok(ids.length > 0, "/problemi: lists problems");
 

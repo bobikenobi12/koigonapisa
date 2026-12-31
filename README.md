@@ -16,17 +16,16 @@ official gazette (Държавен вестник) broke it. Texts are rebuilt f
 original publication is not available, from an official consolidated text. The Lean 4 kernel checks every
 probable finding.
 
-<!-- stats: update with each data release -->
-| Актове / Acts | Препратки / References | Неработещи препратки / Broken references | Медиана откога не работят / Median time broken | Над 10 години / Broken over 10 years |
-|---:|---:|---:|---:|---:|
-| **49** | **62 604** | **178** in 38 acts | **8,7** years | **80** (oldest 25,5 years) |
+The figures of the day (acts, references, problems) are on the [home page](https://koigonapisa.bg) and,
+with every denominator, on [/danni#broene](https://koigonapisa.bg/danni#broene). They are of the acts that pass
+the whole curation checklist, counted in [`data/curation/status.json`](data/curation/status.json) (`curated`; what it
+means: [docs/SCALE.md](docs/SCALE.md)): the site calls them „с проверена история“. A problem is „Вероятно“ when the
+kernel checked it and no lawyer has confirmed it yet, and „За проверка“ when the evidence is weaker.
 
-Data as of 28.12.2026. The references are those in the text in force that day; the ones to a whole act, or to an act we do not have, are counted but not checked. The 178 are „Вероятно“: kernel-checked, but not yet confirmed by a lawyer.
-For 10 of the 178 we do not know since when: they were already broken where the text we hold begins. The median leaves them out.
-Another 115 references are „За проверка“ and are not counted.
-For these acts the list of amendments was written and reviewed act by act, with AI assistance; no separate human check is on record. Which acts pass the whole curation checklist, the ones the site calls „проверени“, is counted in [`data/curation/status.json`](data/curation/status.json) (`curated`; what it means: [docs/SCALE.md](docs/SCALE.md)).
-Seven of them are an official consolidated text with no amendment applied to it, and are known only from its date: КРБ (10.08.2024), НК (20.06.2026), КТ (03.11.2026), ТЗ (31.07.2026), ЗУТ (03.11.2026), ЗЗД (02.06.2021), ЗНА (31.03.2026). ДОПК (01.05.2021), КСО (08.07.2025) and ЗДСл (22.12.2020) start from one too, with the later amendments applied. ЗАНН is pieced together from its amendments since 23.11.1990, without its original text.
-Another **304 laws in force** and **43 implementing regulations** (правилници за прилагане) are built by a program (105 601 references). Of their findings, 493 were checked against ДВ by AI and are „Вероятно“, and 263 stay „За проверка“ ([docs/SCALE.md](docs/SCALE.md), [docs/research-regulations.md](docs/research-regulations.md)). Site: **[koigonapisa.bg](https://koigonapisa.bg)**.
+The checking is done with AI assistance; no separate human check is on record. For some acts the list of amendments
+was written and reviewed act by act, for the others (laws and implementing regulations, правилници за прилагане) a
+program made it; both go through the same checklist. Where the text of an act starts, from its promulgation or from
+an official consolidated text, is on [/pokritie](https://koigonapisa.bg/pokritie).
 
 ## Why it matters
 

@@ -32,7 +32,7 @@ import path from "node:path";
 import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Skeleton } from "./catalog";
 import { incomingLines, incomingRef, incomingTo, type IncomingLine, type IncomingRef } from "./incoming";
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
-import { isAutomatic } from "./curation";
+import { inHeadline, isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
 import { mayHavePrintFooter, withoutPrintFooters } from "./legal/print-footer";
 import { withSecondUnits } from "./legal/second-unit";
@@ -538,24 +538,24 @@ export function findingsForUnit(act: string, slug: string): Finding[] {
   return getAllFindings().filter((f) => hit(f.src) || hit(f.tgt));
 }
 
-/** Acts built without a person (docs/SCALE.md): outside every headline number. */
-const automatic = new WeakMap<Store, Set<string>>();
-export function automaticActs(): Set<string> {
+/** Acts without „проверена история“ (lib/curation.ts): outside every headline number. */
+const others = new WeakMap<Store, Set<string>>();
+export function otherActs(): Set<string> {
   const s = load();
-  let set = automatic.get(s);
-  if (!set) automatic.set(s, (set = new Set(s.light.filter((a) => a.summary.curation === "automatic").map((a) => a.summary.slug))));
+  let set = others.get(s);
+  if (!set) others.set(s, (set = new Set(s.light.filter((a) => !inHeadline(a.summary)).map((a) => a.summary.slug))));
   return set;
 }
 
-/** Acts with the label „автоматично“ (lib/curation.ts): fewer than `automaticActs`, once some pass the checklist. */
+/** Acts with the label „автоматично“ (lib/curation.ts). */
 export function labelledAutomatic(): Set<string> {
   return new Set(load().light.filter((a) => isAutomatic(a.summary)).map((a) => a.summary.slug));
 }
 
-/** Findings of the curated acts: the headline counts leave automatic acts out. */
-export function curatedFindings(): Finding[] {
-  const auto = automaticActs();
-  return getAllFindings().filter((f) => !auto.has(f.act));
+/** Findings of the acts the headline counts. */
+export function headlineFindings(): Finding[] {
+  const out = otherActs();
+  return getAllFindings().filter((f) => !out.has(f.act));
 }
 
 export function actShort(slug: string): string {

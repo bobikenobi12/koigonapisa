@@ -13,10 +13,9 @@ import { Columns, Meta, PageHead, Rows, Section, Wrap } from "@/components/ui/la
 import { TextLink } from "@/components/ui/link";
 import { StateMark, TierMark } from "@/components/ui/marks";
 import { EmptyState } from "@/components/ui/states";
-import { aiChecked, countedOnce, onePerRange, problemCounts } from "@/lib/buckets";
+import { aiChecked, countedOnce, indexHeadline, onePerRange } from "@/lib/buckets";
 import { CORRECTIONS } from "@/lib/corrections";
-import { checkedCount } from "@/lib/curation";
-import { automaticActs, curatedFindings, findReference, getAct, getActLight, getActsLight, getAllFindings, getConsolidation, getIndex, knownFrom } from "@/lib/data";
+import { findReference, getAct, getActLight, getActsLight, getAllFindings, getConsolidation, getIndex, headlineFindings, knownFrom, labelledAutomatic, otherActs } from "@/lib/data";
 import { REPO_URL, formatDate } from "@/lib/format";
 import { getTerm } from "@/lib/glossary";
 import { staticPageMeta } from "@/lib/meta";
@@ -38,7 +37,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
   const tk = await getTranslations("kind");
   const tc = await getTranslations("corrections");
 
-  const findings = curatedFindings();
+  const findings = headlineFindings();
   const example = exampleOf(findings);
   const count: Record<Tier, number> = {
     proven: findings.filter((f) => f.tier === "proven").length,
@@ -46,15 +45,15 @@ export default async function Methodology({ params }: { params: Promise<{ locale
     // a range once, as in every other count of the site
     signal: onePerRange(findings).length,
   };
-  const automatic = automaticActs();
+  const others = otherActs();
   const index = getIndex();
-  const byAi = aiChecked(getAllFindings(), automatic);
-  // the curated acts whose text starts from an official consolidated one, the latest start first
+  const byAi = aiChecked(getAllFindings(), others);
+  // the acts of the headline whose text starts from an official consolidated one, the latest start first
   const seeded = getActsLight()
-    .filter((a) => !automatic.has(a.summary.slug) && getConsolidation(a.summary.slug)?.seed)
+    .filter((a) => !others.has(a.summary.slug) && getConsolidation(a.summary.slug)?.seed)
     .map((a) => ({ short: a.summary.short, from: knownFrom(a.summary.slug)! }))
     .sort((a, b) => b.from.localeCompare(a.from) || a.short.localeCompare(b.short, "bg"));
-  const deliberate = getActsLight().filter((a) => !automatic.has(a.summary.slug)).flatMap((a) => a.deliberate ?? []);
+  const deliberate = getActsLight().filter((a) => !others.has(a.summary.slug)).flatMap((a) => a.deliberate ?? []);
   const summary = (slug: string) => getActLight(slug)?.summary;
 
   return (
@@ -87,12 +86,12 @@ export default async function Methodology({ params }: { params: Promise<{ locale
           {byAi.all ? (
             <li id="ii" className="grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-[14rem_minmax(0,1fr)]">
               <p className="font-semibold">{t("ai")}</p>
-              <p className="max-w-[42em]">{t("aiText", { count: byAi.all, total: num(problemCounts(index).total), curated: num(byAi.curated) })}</p>
+              <p className="max-w-[42em]">{t("aiText", { count: byAi.all, total: num(byAi.total), twice: String(byAi.twice), counted: num(byAi.counted) })}</p>
             </li>
           ) : null}
         </Rows>
         <div id="istoria" className="mt-3 max-w-[46em] space-y-2 text-ink-2">
-          <p>{t("curated", { count: checkedCount(index.acts) })} {automatic.size ? t("automatic") : null}</p>
+          <p>{t("curated", { count: indexHeadline(index).acts })} {labelledAutomatic().size ? t("automatic") : null}</p>
           {seeded.length ? <p>{t("seeded", { count: seeded.length, list: seeded.map((s) => `${s.short} (${formatDate(s.from, "bg")})`).join(", ") })} <TextLink href="/pokritie">{t("sourcesLink")}</TextLink></p> : null}
         </div>
       </Section>

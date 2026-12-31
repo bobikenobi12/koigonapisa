@@ -31,7 +31,7 @@ Where things are:
 6. **The URL is the state.** Day, filters, sort, page and view are in the address. Links are links,
    forms are GET forms, and both work without JavaScript.
 7. **One place for each thing.** Method on /metodologia, the API on /danni.
-8. **Headline totals are curated acts only.** A total over automatic acts says so.
+8. **The figures are of the acts with „проверена история“ only** (`indexHeadline`). A total over other acts says so.
 9. **One drawing per page.** The map is only on the home page, the broken link only on a problem.
 
 ## Colour
@@ -258,13 +258,13 @@ Numbers go through `num()` („62 545“) and `percent()` (`lib/ui/num.ts`), day
 
 ## The map
 
-`RefMap` draws every reference of the curated acts as one cell: a patch is an act, a red square a
+`RefMap` draws every reference of the acts the figures count as one cell: a patch is an act, a red square a
 problem in its real place in the text. It is drawn **on the server**: a curve that fills the plane
 (`lib/ui/gilbert.ts`) gives the cells, `layoutMap` turns each act into one outline, and the page gets two
 SVGs (wide and narrow) of outlines and squares, not the references.
 
 - **It adds up to the headline.** Only references in the text on the day of the data (`inText`, the export's own
-  rule), so cells = `totals.references`; solid squares = `proven + probable`, hollow = `signalRanges` (a range once).
+  rule), so cells = the headline's `references`; solid squares = its `defects`, hollow = its `signals` (a range once).
 - **One stop of the Tab key.** The picture is for the eye and the mouse and hidden from screen readers. The table under
   it says the same and links every act and, on `/problemi`, its problems.
 - **A square never covers a name.** Those that would go along the act's own cells to the nearest clear one: the order in
@@ -359,7 +359,7 @@ Accepted on 27.12.2026. Until a lane has done its part the old page stays.
 | Page | What happens to it |
 |---|---|
 | `/` | What the site does, the search, the three questions, four figures; one problem shown whole and four more, chosen by rule (`lib/striking.ts`); the map |
-| `/aktove` | List; the acts of the headline totals by default, the automatic ones by a filter |
+| `/aktove` | List; the acts with „проверена история“ by default, the others by a filter |
 | `/problemi` | **New**: the list of all problems, in the bar |
 | `/akt/<act>` | Act page and full-text reader become one page; `/akt/<act>/tekst` → 308 |
 | `/akt/<act>/<provision>`, `…/izmenenia…` | Reading template |
@@ -389,7 +389,7 @@ link from before the redo keeps working.
 | Parameter | Meaning | Values | Multi | Pages |
 |---|---|---|---|---|
 | `q` | name of the act (lists) or words (search) | text | – | /aktove, /pokritie, /tarsene |
-| `vid` | curation | `kurirani` (in the headline totals), `avtomatichni`; in lists of acts also `provereni` („проверена история“: passes the curation checklist, `data/curation/status.json`); on /pokritie also `zadarzhani` (held back) | yes | /aktove (without it: the curated acts), /problemi (without it: the curated acts, unless `akt` names an act), /pokritie (without it: all) |
+| `vid` | curation | `kurirani` („проверена история“: passes the curation checklist, `data/curation/status.json`, the acts the figures count; `provereni` is the same), `avtomatichni` (all the others); on /pokritie also `zadarzhani` (held back) | yes | /aktove (without it: `kurirani`), /problemi (without it: `kurirani`, unless `akt` names an act), /pokritie (without it: all) |
 | `problemi` | problems by tier | `da` (any), `yurist`, `veroyatno`, `za-proverka`, `ne` | yes | /aktove, /pokritie, /problemi and /komisii (tiers only) |
 | `defekt` | kind of problem | `dangling`, `repealed`, `pending`, `ks-voided`, … (the export's kinds) | yes | /aktove, /problemi, /komisii |
 | `komisia` | committee of the National Assembly | registry id | yes | /aktove, /problemi, /pokritie, /komisii |

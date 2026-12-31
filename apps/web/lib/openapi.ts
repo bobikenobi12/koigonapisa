@@ -39,10 +39,10 @@ export function openApi(siteUrl: string, demo: boolean) {
         get: {
           operationId: "listActs",
           summary: "Acts, filtered and sorted as on /aktove",
-          description: "The site's act filters. Each filter takes several values, comma-separated or repeated; values of one filter are ORed, filters are ANDed. Figures that stand for the corpus are over curated acts only (`vid=kurirani`).",
+          description: "The site's act filters. Each filter takes several values, comma-separated or repeated; values of one filter are ORed, filters are ANDed. The figures on the site are over the acts that pass the curation checklist (`vid=kurirani`).",
           parameters: [
             { name: "q", in: "query", schema: { type: "string", maxLength: 200 }, description: "Abbreviation or title" },
-            { name: "vid", in: "query", schema: { type: "string" }, description: "kurirani: the acts the headline totals count; provereni: the acts that pass the curation checklist; avtomatichni: built from a generated recipe" },
+            { name: "vid", in: "query", schema: { type: "string" }, description: "kurirani (or provereni): the acts that pass the curation checklist, the ones the site's figures count; avtomatichni: all the others" },
             { name: "problemi", in: "query", schema: { type: "string" }, description: "da (any), yurist, veroyatno, za-proverka, ne" },
             { name: "defekt", in: "query", schema: { type: "string" }, description: "Kind of problem: dangling, absent, repealed, act-repealed, pending, ks-voided, ks-partial, misdirected, ambiguous, orphan-delegation, expired-deadline, cycle" },
             { name: "komisia", in: "query", schema: { type: "string" }, description: "Committee id of the National Assembly (parliament.bg)" },
@@ -66,7 +66,7 @@ export function openApi(siteUrl: string, demo: boolean) {
           parameters: [
             { name: "akt", in: "query", schema: { type: "string" }, description: "Act slugs, e.g. zzd,gpk" },
             { name: "komisia", in: "query", schema: { type: "string" }, description: "Committee ids" },
-            { name: "vid", in: "query", schema: { type: "string" }, description: "kurirani, avtomatichni" },
+            { name: "vid", in: "query", schema: { type: "string" }, description: "As in /api/v1/acts" },
             { name: "problemi", in: "query", schema: { type: "string" }, description: "Tier: yurist, veroyatno, za-proverka" },
             { name: "defekt", in: "query", schema: { type: "string" }, description: "Kind of problem" },
             { name: "ot", in: "query", schema: { type: "integer" }, description: "Broke in or after this year" },

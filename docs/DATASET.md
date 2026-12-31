@@ -53,13 +53,13 @@ material and the sha256 of the bytes read) and by human review. Always quote a f
 with it:
 
 - **Потвърдено от юрист / Proven:** kernel-checked, and two independent lawyers, each checked against a
-  public register, confirmed the finding against ДВ, with no dissent left unsettled. No finding has
-  this tier yet (28.12.2026).
+  public register, confirmed the finding against ДВ, with no dissent left unsettled. How many
+  have it: `totals.proven` in `index.json`.
 - **Вероятно / Probable:** kernel-checked, but a fact comes from our consolidation, and two lawyers
   have not yet confirmed it.
 - **За проверка / Signal:** weaker evidence: a provision inside a range that otherwise works, or a
-  reading we are less sure of. 349 of the 376 are kernel-checked; the 27 that cite an act repealed as
-  a whole, whose text we do not hold, have no proof (28.12.2026).
+  reading we are less sure of. Kernel-checked too, except those that cite an act repealed as
+  a whole, whose text we do not hold: they have no proof.
 
 The consolidated texts are ours, not official. When in doubt, check ДВ.
 

@@ -3,6 +3,7 @@
 
 import { indexHeadline } from "@/lib/buckets";
 import { describe, expect, it } from "vitest";
+import { inHeadline } from "@/lib/curation";
 import { getIndex } from "@/lib/data";
 import { actColumns, sortActs, totals } from "@/lib/leaderboard";
 
@@ -24,7 +25,7 @@ describe("act table", () => {
     // the index's totals count the curated acts; automatic acts have their own (docs/SCALE.md)
     const t = totals(acts.filter((a) => a.curation !== "automatic"));
     expect(t.probable).toBe(getIndex().totals.probable);
-    expect(t.signal).toBe(indexHeadline(getIndex()).signals); // each range once
+    expect(totals(acts.filter(inHeadline)).signal).toBe(indexHeadline(getIndex()).signals); // each range once
     const auto = getIndex().totalsAutomatic;
     if (auto) expect(totals(acts.filter((a) => a.curation === "automatic")).probable).toBe(auto.probable);
   });
