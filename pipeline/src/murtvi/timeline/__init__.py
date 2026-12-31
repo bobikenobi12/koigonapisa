@@ -484,18 +484,22 @@ def run(
                 ordered = [g for g in ordered if not any(g is x for x in later)]
             owner: dict[int, Group] = {}
             pairs = []
-            revived: list[Step] = []
+            revives: list[tuple[AmendOp, Group]] = []
             for g in run_:
                 for loc in g.ops:
                     owner[id(loc.op)] = g
                     if loc.op.kind == "revive":
-                        revived.append(
-                            _revive(base, loc.op, g=g, ordered=ordered, snaps=snaps, hist=hist)
-                        )
+                        revives.append((loc.op, g))
                         continue
                     pairs.append(
                         (loc.op, Change("amended", g.source.id, g.top, g.top_label, loc.op.raw))
                     )
+            # one ruling voids two amending laws (бр. 20 and 40/1995, ДВ бр. 66/1995, ЗВСОНИ,
+            # чл. 6): the later law is undone first, and the text before the earlier one stands
+            revived = [
+                _revive(base, op, g=g, ordered=ordered, snaps=snaps, hist=hist)
+                for op, g in sorted(revives, key=lambda x: _voided_issue(x[0]), reverse=True)
+            ]
             done = revived + apply_group(base, pairs)
             for st in done:
                 if (was := deferred.get(id(st.op))) is not None:
@@ -538,6 +542,12 @@ def _text_before(snaps: list[tuple[str, dict[str, Snap]]], first: str) -> dict[s
     if before is None and snaps and snaps[0][0] == first:
         return snaps[0][1]
     return before
+
+
+def _voided_issue(op: AmendOp) -> tuple[int, int]:
+    """The ДВ issue of the law a ruling voids („40/1995 …“), by year and number."""
+    m = re.match(r"^(\d+)/(\d+)", op.anchor or "")
+    return (int(m[2]), int(m[1])) if m is not None else (0, 0)
 
 
 def _revive(

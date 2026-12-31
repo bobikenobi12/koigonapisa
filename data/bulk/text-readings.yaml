@@ -1244,6 +1244,9 @@
       reason: "The point reads „т. 1, 2, 4, 5, 6 и 7“ since ДВ бр. 102/2009, § 2; the § quotes it with a „3“."
 139551:  # Закон за изменение и допълнение на Закона за устройството на Черноморското крайбрежие, ДВ бр. 56/2019, § 14 (ЗУО приложение № 3)
   reads:
+    - was: "накрая се поста вя запетая"
+      read: "накрая се поставя запетая"
+      reason: "The word is printed apart."
     - was: "след текста „НР 14 „Токсични за околната среда“: отпадъци, които представляват или могат да представляват непосредствени или проявяващи се след време рискове за един или повече компоненти на околната среда.“ се добавя"
       read: "след думите „непосредствени или проявяващи се след време рискове за един или повече компоненти на околната среда.“ се добавя"
       for_amended: true
@@ -1781,6 +1784,10 @@
       reason: "The words the new ones follow end with a quotation mark of their own, printed as one with the outer mark; „се поставя“ stands once in ал. 2, right after them, so the text is the same."
 235575:  # Закон за изменение и допълнение на Закона за чужденците в Република България, ДВ бр. 52/2025, § 47 (ЗБЛД)
   reads:
+    - was: "7. Навсякъде в закона думите „удостоверение“, „удостоверения“, „удостоверението“, „Удостоверение“ и „Удостоверението“ се заменят съответно с „документ“, „документи“, „документът“, „Документ“ и „Документът“.\n"
+      read: ""
+      for_amended: true
+      reason: "Not in force: § 54, ал. 2 names § 48, т. 7 too, and ДВ has given no day so far. To be put back with its day when ДВ gives one."
     - was: "б) в ал. 4 думите „удостоверение за пребиваване на гражданин на ЕС“ се заменят с „документ за пребиваване на гражданин на Съюза“.\n"
       read: ""
       for_amended: true
@@ -2190,6 +2197,9 @@
         say; written with the provision of the act, the form the parser reads.
 26300:  # Закон за изменение и допълнение на Закона за пощенските услуги, ДВ бр. 87/2009, § 62
   reads:
+    - was: "думите „(писмо и/или пощенска карта)“ е“ се заменят с „(пряка пощенска реклама, писмо и/или пощенска карта)“ е пощенска пратка, която съдържа“."
+      read: "думите „писмо и/или“ се заменят с „пряка пощенска реклама, писмо и/или“ и преди думите „писмено съобщение“ се добавя „пощенска пратка, която съдържа“."
+      reason: "The words quoted begin inside a name in quotation marks and close it; the same change without the marks."
     - was: "Досегашните т. 2, 3, 4, 5, 6 и 7 стават съответно т. 9, 10, 11, 12, 13 и14."
       read: "Досегашните т. 2, 3, 4, 5, 6 и 7 стават съответно т. 9, 10, 11, 12, 13 и 14."
       reason: "Printed without the space."
@@ -2448,6 +2458,9 @@
       reason: "The replacement of the name without the abbreviation, as the entry above."
 115968:  # ДВ бр. 58/2017, § 65 (ЗСА)
   reads:
+    - was: "министърът на земеделието, храните и горите“ и „министъра на земеделието храните и горите“.\n§ 31."
+      read: "министърът на земеделието, храните и горите“ и „министъра на земеделието, храните и горите“.\n§ 31."
+      reason: "The comma is left out in the last of the three; the later laws quote the name with it."
     - was: "думите „Министерството на земеделието и храните (МЗХ)“ се заменят"
       read: "думите „Министерството на земеделието и горите“ се заменят"
       reason: "§ 1, ал. 1 ДР still had the name of ДВ бр. 15/2003: ДВ бр. 54/2008 put „храните“ only for „продоволствието“, which ал. 1 never had. The new name is the one § 65 (ДВ бр. 58/2017) gives."
@@ -2534,6 +2547,9 @@
       reason: "б. „г“ is read above, before the new part V."
 42234:  # ЗИД на Закона за пощенските услуги, ДВ бр. 102/2010
   reads:
+    - was: "3. В т. 5 думите „пряка пощенска реклама“ се заличават."
+      read: "3. В т. 5 думите „пряка пощенска реклама, “ се заличават."
+      reason: "The comma after the first member of the list goes with it."
     - was: "§ 6. Наименованието на раздел І се изменя така:"
       read: "§ 6. В глава втора наименованието на раздел І се изменя така:"
       reason: "§ 5 before it names глава втора; the act has a раздел І in more than one chapter."
@@ -2608,3 +2624,29 @@
     - was: "в § 1, т. 3 от допълнителните разпоредби се създава изречение трето: „За целите на разполагането"
       read: "в § 1, т. 3, буква „б“ от допълнителните разпоредби накрая се добавя „За целите на разполагането"
       reason: "т. 3 ends with its буква „б“, whose text carries the second sentence („За целите на този закон …“); the third follows it."
+13664:  # ЗИД на Закона за специалните разузнавателни средства, ДВ бр. 109/2008, § 2
+  reads:
+    - was: "дирекция „Сигурност на Държавна агенция „Национална сигурност“ и"
+      read: "дирекция „Сигурност“ на Държавна агенция „Национална сигурност“ и"
+      reason: "The name „Сигурност“ is not closed, so буква „б“ („точки 4 и 5 се отменят“) was taken for text of the new т. 1."
+1833:  # ЗИД на Закона за пощенските услуги, ДВ бр. 37/2006, § 101
+  reads:
+    - was: "които влизат в сила от датата на присъединяване на Република България към Европейския съюз.\nЗаконът е приет"
+      read: "които влизат в сила от 1 януари 2007 г.\nЗаконът е приет"
+      reason: "The day Bulgaria joined the European Union."
+198020:  # Закон …, ДВ бр. 66/2023, § 36 (ЗПУ)
+  overrides:
+    - was: ["chl-13a/al-1"]
+      quoted: "Министерския съвет"
+      everywhere: true
+      reason: "The words stand twice in чл. 13а, ал. 1 (ДВ бр. 31/2022, § 5), and both name the ministry the § hands the matter to: ДВ бр. 81/2025, § 1 changes back only the first."
+236209:  # ДВ бр. 61/2025, § 58 (ЗСРС)
+  overrides:
+    - was: ["chl-3/al-1"]
+      quoted: "и за престъпления по"
+      in_force: "2025-07-29"
+      reason: "§ 61, т. 2 puts off § 58, т. 1 only as to the words „глава първа „а““; the rest is in force from the day of ДВ бр. 61/2025."
+    - was: ["chl-3/al-1"]
+      quoted: "чл. 321а"
+      in_force: "2025-07-29"
+      reason: "§ 61, т. 2 puts off § 58, т. 1 only as to the words „глава първа „а““; the rest is in force from the day of ДВ бр. 61/2025."
