@@ -343,6 +343,7 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
                 own or (not h.source.ks and h.source.promulgated < g.source.promulgated)
             ):
                 late.setdefault((h.in_force, own), []).append(h)
+        waits = [h for (_, own), hs in late.items() if not own for h in hs]
         for (day, own), hs in sorted(late.items(), key=lambda x: x[0]):
             text = " ".join(x for h in hs for loc in h.ops for x in loc.op.payload or [])
             if not own:
@@ -360,7 +361,7 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
                 )
                 for loc in ops
                 if loc.op.old and re.search(re.escape(loc.op.old), text, _case_of(loc.op, own))
-                and (own or not _still_quoted(loc.op, g, hs, groups))
+                and (own or not _still_quoted(loc.op, g, waits, groups))
             ]  # fmt: skip
             if again:
                 put.setdefault(day, []).extend(
@@ -379,7 +380,7 @@ def _still_quoted(op: AmendOp, g: Group, hs: list[Group], groups: list[Group]) -
         re.search(re.escape(op.old or ""), quoted, _case_of(op, False))
         and any(u == t or u.startswith(t + "/") or t.startswith(u + "/") for u in units)
         for z in groups
-        if z.source.promulgated > g.source.promulgated and z.in_force >= hs[0].in_force
+        if z.source.promulgated > g.source.promulgated and z.in_force >= min(h.in_force for h in hs)
         for loc in z.ops
         for quoted in (loc.op.old, loc.op.anchor)
         if quoted

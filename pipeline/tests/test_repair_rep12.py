@@ -162,3 +162,25 @@ def test_the_pending_wording_is_the_last_one_published() -> None:
         ("2026-12-08", "2027-01-01", "pending", "скица;"),
         ("2027-01-01", None, "live", "скица;"),
     ]
+
+
+def test_a_change_only_the_wording_to_come_can_take(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ДВ бр. 98/2018, § 39 (ЗМДТ чл. 67, ал. 14), repeals a paragraph that ДВ бр. 88/2017
+    creates from a later day: the paragraph waits from 2017 on and is repealed on its day."""
+    row = {"was": ["chl-2/al-2/t-2"], "again": "2027-01-01", "instead": True}
+    kept = build._text_readings
+    monkeypatch.setattr(
+        build, "_text_readings",
+        lambda form="overrides": {1: [row]} if form == "again" else kept(form),
+    )  # fmt: skip
+    source = replace(src("zid-104", 104, "2026-11-17", ZID), id_mat=1)
+    got = consolidate_sources(
+        slug="zpp", short="ЗПП", title="Закон за примерните препратки", kind="zakon",
+        base=(src("zpp", 12, "2019-02-08"), BASE),
+        amendments=[(src("zid-27", 27, "2026-03-17", ZID), EARLIER),
+                    (source, _zid(["§ 1. В чл. 2, ал. 2 точка 2 се отменя."]))],
+    )  # fmt: skip
+    assert all(s.ok for _, s in got.history.steps)
+    rows = _texts(got, "chl-2/al-2/t-2")
+    assert rows[0] == ("2026-03-17", "2027-01-01", "pending", "декларация.")
+    assert rows[1][:3] == ("2027-01-01", None, "repealed")

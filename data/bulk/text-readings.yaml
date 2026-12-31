@@ -15,6 +15,7 @@
 # provision that an earlier law has already written anew from that day on, and its change holds
 # for the wording to come too. `was`, `instruction`, `kind`, `quoted` pick the op as printed;
 # `old`, `new`, `anchor` give its words as the wording to come has them, where they differ.
+# `instead: true`: the words are only in the wording to come, so not on the law's own day.
 #
 # A `reads` entry with `line` and `as` (the form of a recipe's `reads`) is a whole line read
 # otherwise than printed, for every act the text amends: also a clause whose day depends on an
@@ -517,10 +518,11 @@
       read: "1. В чл. 27, ал. 5 думите „Закона за административното производство“"
       for_amended: true
       reason: "ДВ бр. 38/2006, § 15, т. 5, promulgated later but in force earlier (13.05.2006), made ал. 4 into ал. 5; the words stand there on 12.07.2006."
-  overrides:
+  again:
     - was: [chl-31/al-12]
       instruction: "§ 25, т. 1"
-      in_force: "2007-01-01"
+      again: "2007-01-01"
+      instead: true
       reason: "ЗБР чл. 31, ал. 12 is of ДВ бр. 88/2005, § 12, in force from 1.01.2007: the words are only in that wording, and the change waits for it."
 16046:  # Закон за изменение и допълнение на Закона за закрила на детето, ДВ бр. 14/2009
   reads:
@@ -1556,14 +1558,16 @@
       read: "В приложение № 4 т. 21 се отменя."
       for_amended: true
       reason: "„към глава втора, раздел VI“ is part of the annex's name; the annex itself has no sections."
-  overrides:
+  again:
     - was: [chl-67/al-13]
       instruction: "§ 39, т. 19, б. „а“"
-      in_force: "2026-01-01"
+      again: "2026-01-01"
+      instead: true
       reason: "ЗМДТ чл. 67 has an ал. 13 only in the wording of ДВ бр. 88/2017, § 6, whose entry into force was put off to 1.01.2026; the change waits for it."
     - was: [chl-67/al-14]
       instruction: "§ 39, т. 19, б. „б“"
-      in_force: "2026-01-01"
+      again: "2026-01-01"
+      instead: true
       reason: "ЗМДТ чл. 67 has an ал. 14 only in the wording of ДВ бр. 88/2017, § 6, whose entry into force was put off to 1.01.2026; the change waits for it."
 144176:  # Закон за изменение и допълнение на Закона за корпоративното подоходно облагане, ДВ бр. 102/2019 (ЗМДТ)
   reads:

@@ -2330,7 +2330,8 @@ def _again_on(loc: Located, printed: Located, src: Source) -> list[Located]:
         and ("quoted" not in r or r["quoted"] in (printed.op.old, printed.op.anchor))
     ]
     # ``old``, ``new``, ``anchor``: the words as the wording to come has them
-    return [loc, *(
+    # ``instead``: the words are only in the wording to come, so not on the law's own day
+    return [*([] if any(r.get("instead") for r in rows) else [loc]), *(
         replace(
             loc,
             op=replace(loc.op, again=True, **{k: r[k] for k in ("old", "new", "anchor") if k in r}),
