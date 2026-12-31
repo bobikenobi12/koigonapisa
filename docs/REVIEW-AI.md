@@ -11,7 +11,7 @@ What a verdict does in the export (`pipeline/src/murtvi/export/aireview.py`):
 |---|---|---|
 | `holds` | „Вероятно“, with `review: {by: "ai", date, verdict}` | `review` added, tier unchanged |
 | `false` | out of `findings` and the counts, kept in the act's `rejected` list with its reason | same |
-| `unsettled` | nothing | nothing |
+| `unsettled` | nothing: it stays „За проверка“ | „За проверка“ at most |
 
 An AI verdict never makes a finding „Потвърдено от юрист“. That tier is for lawyers only. A
 range member stays „За проверка“ even when it holds, because ranges are signals by design.
