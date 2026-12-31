@@ -870,6 +870,134 @@
    "unresolved": [],
    "problems": {},
    "explained": []
+  },
+  "1992-87:правилник за прилагане на закона за уреждане правата на граждани с многогодишни жилищноспестовни влогове": {
+   "id": "1992-87:правилник за прилагане на закона за уреждане правата на граждани с многогодишни жилищноспестовни влогове",
+   "short": "ППЗУПГМЖСВ",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 278208,
+     "sha256": "f8a79f0b89e9adaa4aeeebd44dc64f4f1b51b6438a52ae2dd67f5a2a86e81212",
+     "year": 1992,
+     "number": 87,
+     "date": "1992-10-27",
+     "idObj": 7478,
+     "text": "dvpdf/regs/1992-087-pms203.txt",
+     "textSha256": "1d026a8f13d1467d713fc7ba2af867e7c54d37a2da9f55774ccd004511f7d2c0",
+     "denominate": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "ПМС 248/1992",
+     "act": "Постановление № 248 от 7 декември 1992 г. за изменение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 285675,
+      "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+      "year": 1992,
+      "number": 102,
+      "date": "1992-12-18",
+      "idObj": 7684,
+      "text": "dvpdf/regs/1992-102-pms248.txt",
+      "textSha256": "47ab527d22927a5e233a603792c1b703433942dc2e1add214cebde1c37033b62",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 272/1992",
+     "act": "Постановление № 272 от 30 декември 1992 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 222056,
+      "sha256": "7346e79e7a0e7441edf1905ef4c42a432c276d30067ba05cc91f0cb8ac1a5055",
+      "year": 1993,
+      "number": 5,
+      "date": "1993-01-19",
+      "idObj": 5789,
+      "text": "dvpdf/regs/1993-005-pms272.txt",
+      "textSha256": "6bed2fee6bfa4271a0427a8d4b12efabdc3e1a558dced7b4fa7468b439d518bb",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 17/1993",
+     "act": "Постановление № 17 от 27 януари 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 222067,
+      "sha256": "7ee383ee0e7e490a3426b10eb1eb0571c0322cec53f46a866c267731571f9e5f",
+      "year": 1993,
+      "number": 10,
+      "date": "1993-02-05",
+      "idObj": 5794,
+      "text": "dvpdf/regs/1993-010-pms17.txt",
+      "textSha256": "ca08fd65b1fe604f19c50c996543364489e44124c649b6abbd6b6b0ac3ef8d75",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 135/1994",
+     "act": "Постановление № 135 от 19 юли 1994 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове (обн., ДВ, бр. 87 от 1992 г.; изм. и доп., бр. 102 от 1992 г., бр. 5 и 10 от 1993 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове"
+     ],
+     "pdf": {
+      "idFileAtt": 234434,
+      "sha256": "192b156e1859fadd509df948e10b18e33fe76000aaac246b82879bdab83964c1",
+      "year": 1994,
+      "number": 61,
+      "date": "1994-07-28",
+      "idObj": 6082,
+      "text": "dvpdf/regs/1994-061-pms135.txt",
+      "textSha256": "2f2b301ae06d2632424b2e0224171edd9c859448a00ec1493efc220a8cd03692",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 50/1995",
+     "act": "Постановление № 50 от 28 февруари 1995 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 198717,
+      "sha256": "b01cd09e47e53b894ddc0ed16b45f21901d107ac6659d35432f31b0096b66981",
+      "year": 1995,
+      "number": 23,
+      "date": "1995-03-10",
+      "idObj": 5247,
+      "text": "dvpdf/regs/1995-023-pms50.txt",
+      "textSha256": "64e32c8e9432f2c0dc0188adf59c258674ef0db657ff195f68e55dec1e39a16c",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 111/2000",
+     "act": "Постановление № 111 от 21 юни 2000 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове (обн., ДВ, бр. 87 от 1992 г.; изм. и доп., бр. 102 от 1992 г., бр. 5 и 10 от 1993 г., бр. 61 от 1994 г. и бр. 23 от 1995 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове"
+     ],
+     "pdf": {
+      "idFileAtt": 158219,
+      "sha256": "60533e3fd8ec65326d98bb53500dbfe2899420efbd30772c93bac904f5a96a31",
+      "year": 2000,
+      "number": 52,
+      "date": "2000-06-27",
+      "idObj": 4285,
+      "text": "dvpdf/regs/2000-052-pms111.txt",
+      "textSha256": "8f5fe276f3d9c3452ed071ec7bc66ca36fa135f1e874e6c90d55594e13e5f488"
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {},
+   "explained": []
   }
  },
  "issues": {
@@ -1445,6 +1573,104 @@
    "text_layer": true,
    "ocr": false,
    "hand": true,
+   "error": null
+  },
+  "1992-87": {
+   "number": 87,
+   "year": 1992,
+   "date": "1992-10-27",
+   "id_obj": 7478,
+   "id_file_att": 278208,
+   "sha256": "f8a79f0b89e9adaa4aeeebd44dc64f4f1b51b6438a52ae2dd67f5a2a86e81212",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1992-102": {
+   "number": 102,
+   "year": 1992,
+   "date": "1992-12-18",
+   "id_obj": 7684,
+   "id_file_att": 285675,
+   "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1993-5": {
+   "number": 5,
+   "year": 1993,
+   "date": "1993-01-19",
+   "id_obj": 5789,
+   "id_file_att": 222056,
+   "sha256": "7346e79e7a0e7441edf1905ef4c42a432c276d30067ba05cc91f0cb8ac1a5055",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1993-10": {
+   "number": 10,
+   "year": 1993,
+   "date": "1993-02-05",
+   "id_obj": 5794,
+   "id_file_att": 222067,
+   "sha256": "7ee383ee0e7e490a3426b10eb1eb0571c0322cec53f46a866c267731571f9e5f",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1994-61": {
+   "number": 61,
+   "year": 1994,
+   "date": "1994-07-28",
+   "id_obj": 6082,
+   "id_file_att": 234434,
+   "sha256": "192b156e1859fadd509df948e10b18e33fe76000aaac246b82879bdab83964c1",
+   "letters": 128444,
+   "cyrillic": 1.0,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1995-23": {
+   "number": 23,
+   "year": 1995,
+   "date": "1995-03-10",
+   "id_obj": 5247,
+   "id_file_att": 198717,
+   "sha256": "b01cd09e47e53b894ddc0ed16b45f21901d107ac6659d35432f31b0096b66981",
+   "letters": 78331,
+   "cyrillic": 0.754,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "2000-52": {
+   "number": 52,
+   "year": 2000,
+   "date": "2000-06-27",
+   "id_obj": 4285,
+   "id_file_att": 158219,
+   "sha256": "60533e3fd8ec65326d98bb53500dbfe2899420efbd30772c93bac904f5a96a31",
+   "letters": 602913,
+   "cyrillic": 0.997,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
    "error": null
   }
  }

@@ -15,6 +15,8 @@ from murtvi.bulk import decrees as dc
 from murtvi.bulk.pre2003 import HandText
 from murtvi.config import repo_root
 from murtvi.export import textbasis as tb
+from murtvi.legal.paths import format_path
+from murtvi.parse.amending import _Ctx, classify_text
 
 DAY = "2026-12-28"
 _spec = importlib.util.spec_from_file_location("curation", repo_root() / "scripts" / "curation.py")
@@ -295,3 +297,19 @@ def test_a_correction_of_a_decrees_act_is_cut_by_its_title() -> None:
     assert dc.check(["1. В чл. 5 …"], amending=True, signed=True, kind="correction")
     other = {**e, "title": "Правилник за прилагане на Закона за водите"}
     assert not dc.amends(m, m.lines, other)
+
+
+def test_a_paragraph_changed_as_follows_holds_its_changes_below() -> None:
+    """„1. Параграф 5 се изменя и допълва, както следва:“ (ДВ бр. 61/1994, § 16, ППЗУПГМЖСВ) names
+    where the changes below it belong; „Параграфи 16 и 17 стават съответно § 18 и 19.“ (§ 17)
+    renumbers without „досегашните“."""
+    ops, ctx = classify_text("Параграф 5 се изменя и допълва, както следва:", _Ctx(), unit="x")
+    assert not [o for o in ops if o.kind == "unparsed"]
+    ops, _ = classify_text("Създава се нова ал. 2:", ctx, unit="x", payload=["„(2) Нов текст.“"])
+    assert [(o.kind, [format_path(p) for p in o.targets]) for o in ops] == [
+        ("insert", ["§ 5, ал. 2"])
+    ]
+    (o,) = classify_text("Параграфи 16 и 17 стават съответно § 18 и 19.", _Ctx(), unit="x")[0]
+    assert o.kind == "renumber"
+    assert [format_path(p) for p in o.targets] == ["§ 16", "§ 17"]
+    assert [format_path(p) for p in o.to] == ["§ 18", "§ 19"]
