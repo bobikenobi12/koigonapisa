@@ -10,12 +10,15 @@ from typing import Any
 import pytest
 
 from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.export.build import consolidate_sources
 from murtvi.legal.paths import path_slug
 from murtvi.model import Segment
 from murtvi.parse.amending import AmendOp
 from murtvi.parse.dvpdf import drop_heads
 from murtvi.parse.structure import parse_structure
 from tests.test_curation_wave1 import _run
+from tests.test_failed_steps import ZID as _ZID
+from tests.test_failed_steps import src
 from tests.test_heldback_round1 import _live
 
 
@@ -901,3 +904,76 @@ def test_words_after_an_abbreviation_keep_its_full_stop() -> None:
     assert st.nodes["chl-1/al-1"].text == (
         "Редът се прилага до 1 януари 2021 г. с изключение на домовете във Варна."
     )
+
+
+def _defined_terms(day_a: str) -> dict[str, list[tuple[str, str | None, str]]]:
+    """Two laws that each give § 1, т. 2 of the ДР to a term of their own, and a third that
+    moves one of them, naming it by its words: (from, to, text) of each version, by slug."""
+    base = ["ЗАКОН", "за примерните препратки", "Чл. 1. Едно.", "ДОПЪЛНИТЕЛНА РАЗПОРЕДБА",
+            "§ 1. По смисъла на този закон:", "1. „Емитент“ е лице.",
+            "ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА",
+            "§ 2. Законът влиза в сила от деня на обнародването му."]  # fmt: skip
+
+    def zid(body: list[str], day: str = "деня на обнародването") -> list[str]:
+        return ["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки",
+                "(обн., ДВ, бр. 12 от 2019 г.)", *body, "ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА",
+                f"§ 2. Законът влиза в сила от {day}.",
+                "Законът е приет от 51-вото Народно събрание на 1 март 2026 г."]  # fmt: skip
+
+    a = zid(["§ 1. В § 1 от допълнителната разпоредба се създава т. 2:",
+             "„2. „Централен контрагент“ е контрагент по смисъла на Регламент (ЕС) № 648/2012.“"],
+            day_a)  # fmt: skip
+    b = zid(["§ 1. В § 1 от допълнителната разпоредба се създава т. 2:",
+             "„2. „Код на субекта“ е код, който отговаря на изискванията на чл. 2.“"])  # fmt: skip
+    c = zid(["§ 1. В § 1 от допълнителната разпоредба досегашната т. 2 „2. „Код на субекта“ е "
+             "код, който отговаря на изискванията на чл. 2.“ става т. 3."])  # fmt: skip
+    got = consolidate_sources(
+        slug="zpp", short="ЗПП", title="Закон за примерните препратки", kind="zakon",
+        base=(src("zpp", 12, "2019-02-08"), base),
+        amendments=[(src("zid-a-2025-99", 99, "2025-11-20", _ZID), a),
+                    (src("zid-b-2026-25", 25, "2026-03-10", _ZID), b),
+                    (src("zid-c-2026-104", 104, "2026-11-17", _ZID), c)],
+    )  # fmt: skip
+    assert all(s.ok for _, s in got.history.steps), [s.reason for _, s in got.history.steps]
+    return {k: [(v.start, v.stop, v.node.text) for v in vs if v.status == "live"]
+            for k, vs in got.history.versions.items() if k.startswith("dr/par-1/t-")}  # fmt: skip
+
+
+def test_a_defined_term_moved_by_its_words() -> None:
+    """ДВ бр. 104/2026, § 22, т. 9 on ЗДКИСДПКИ: „досегашната т. 44 „44. „Идентификационен код
+    на правния субект“ е код, който … .“ става т. 53“. The quote opens with the term's own
+    quotation marks; the other т. 44 („Централен контрагент“, бр. 99/2025) was moved."""
+    got = _defined_terms("10 март 2026 г.")
+    assert got["dr/par-1/t-3"][-1][2].startswith("„Код на субекта“ е код")
+    assert got["dr/par-1/t-2"][-1][2].startswith("„Централен контрагент“ е")
+
+
+def test_a_section_that_becomes_a_chapter_with_its_articles() -> None:
+    """ДВ бр. 71/2008, § 33 on ЗЛПХМ: „След чл. 212 наименованието „Раздел II“ се заменя с „Глава
+    девета „а““, as data/bulk/text-readings.yaml writes it out."""
+    st, steps = _run(
+        ["Глава девета", "Търговия", "Раздел I", "Търговия на едро", "Чл. 1. Едно.", "Раздел II",
+         "Паралелен внос", "Чл. 2. Две.", "Чл. 3. Три.", "Глава десета", "Аптеки",
+         "Чл. 4. Четири."],
+        ["§ 1. В глава девета наименованието „Раздел I Търговия на едро“ се заличава.",
+         "§ 2. В закона се правят следните изменения:",
+         "1. В глава девета наименованието „Раздел II Паралелен внос“ се заличава.",
+         "2. Преди чл. 2 се създава глава девета „а“ „Паралелен внос“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    under = {k: st.nodes[k].parent for k in ("chl-1", "chl-2", "chl-3", "chl-4")}
+    assert under == {"chl-1": "glava-9", "chl-2": "glava-9a", "chl-3": "glava-9a",
+                     "chl-4": "glava-10"}  # fmt: skip
+    assert _live(st)["glava-9a"] == "Паралелен внос"
+    assert not {"glava-9/razdel-1", "glava-9/razdel-2"} & set(_live(st))
+
+
+def test_a_point_of_its_own_does_not_wait_for_another_laws_point() -> None:
+    """ДВ бр. 25/2026, § 17 on ЗДКИСДПКИ gives § 1, т. 44 to a term from 14.03.2026; бр. 99/2025
+    gives the number to another from 25.06.2026. The first waited for the second's day."""
+    got = _defined_terms("25 юни 2026 г.")
+    two = [(day, text[:17]) for day, _, text in got["dr/par-1/t-2"]]
+    assert two[0] == ("2026-03-10", "„Код на субекта“ ")
+    assert two[-1] == ("2026-11-17", "„Централен контра")
+    assert not any(day == "2026-06-25" and "Централен" in text for day, text in two)
+    assert got["dr/par-1/t-3"][-1][2].startswith("„Код на субекта“ е код")

@@ -4320,9 +4320,11 @@ class ActState:
             return
         named = re.search(
             # (the quote may hold the words alone: "Досегашната т. 6 „съдебните изпълнители при
-            # образувано изпълнително дело;“ става т. 9", ДВ бр. 98/2016, § 17)
+            # образувано изпълнително дело;“ става т. 9", ДВ бр. 98/2016, § 17; it may open with
+            # the term a point defines: "досегашната т. 44 „44. „Идентификационен код на
+            # правния субект“ е код, който …“ става т. 53", бр. 104/2026, § 22, ЗДКИСДПКИ)
             r"[Дд]осегашн\w+\s+(?:ал|т)\.\s*\d+[а-я]?\s+„(?:(?:\(\d+[а-я]?\)|\d+[а-я]?\.)\s*)?"
-            r"(?P<q>[^„“]{12,})",
+            r"(?P<q>(?:„[^„“]+“)?[^„“]{12,})",
             op.raw,
         )
         if len(op.targets) == 1 and named:
@@ -4333,8 +4335,10 @@ class ActState:
             def fits(text: str) -> bool:
                 # many points open alike ("по предложение на ресорния заместник-председател
                 # упражнява правомощията …"): compare as much as both have, up to 100 letters
-                want = re.sub(r"\s+", " ", _fold(named["q"])).strip().rstrip(".;:,“ ")
-                have = re.sub(r"\s+", " ", _fold(text or "")).strip().rstrip(".;:,“ ")
+                want, have = (
+                    re.sub(r"\s+", " ", re.sub("[„“]", "", _fold(x))).strip().rstrip(".;:, ")
+                    for x in (named["q"], text or "")
+                )
                 k = min(len(want), len(have), 100)
                 return k < 12 or want[:k] == have[:k]
 

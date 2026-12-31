@@ -36,6 +36,7 @@ from murtvi.amend.ai import provenance
 from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
+    CLASH_DAYS,
     ActState,
     Change,
     StepRescuer,
@@ -1111,7 +1112,18 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
                 and h.source.id != g.source.id
                 and h.in_force > g.in_force
                 and any(is_prefix(p, t) for p in paths for t in loc.op.targets)
-            ]
+                and not (
+                    # "В § 1 се създава т. 44" (ДВ бр. 25/2026, § 17, ЗДКИСДПКИ, from 14.03.2026),
+                    # where бр. 99/2025 gives the number to a point of its own from 25.06.2026: a
+                    # unit of that law, which waits for nothing; the other clashes with it then
+                    loc.op.kind == "insert"
+                    and loc.op.targets
+                    and all(len(t) > 1 for t in loc.op.targets)
+                    and any(p == t for p in paths for t in loc.op.targets)
+                    and (dt.date.fromisoformat(h.in_force)
+                         - dt.date.fromisoformat(g.in_force)).days <= CLASH_DAYS
+                )
+            ]  # fmt: skip
             if loc.op.kind in ("replace-words", "delete-words") and loc.op.old:
                 # "думите „244а – 246“ се заменят с „243 – 246“" (ДВ бр. 61/2011, § 1): words
                 # an earlier act puts in from a later day (бр. 13/2011, from 1.01.2012)
