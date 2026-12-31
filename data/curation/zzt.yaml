@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zzt
 read: "2026-12-31"
-export: run-52884737163
+export: run-52895953539
 issues:
   38/2013: {kind: note-error, why: "В ДВ бр. 38/2013 няма закон. ДВ бр. 61/2015, § 25 изрежда „бр. 38 от 2012 г., бр. 27 и 66 от 2013 г.“; изменението от ДВ бр. 38/2012 е приложено."}
 steps:
@@ -22,3 +22,6 @@ sample:
     export: run-52884737163
     read: [pzr/par-5, chl-66, chl-15, chl-61, chl-42, chl-8, pzr/par-15, chl-84, pzr/par-13, chl-48, pril-1, pril-2]
     wrong: [pril-1, pril-2]
+  - round: 3
+    export: run-52895953539
+    read: [pril-1, pril-2, pzr/par-2, chl-52, chl-69, chl-60, chl-4, chl-58, chl-67, pzr/par-8, chl-16, chl-25]

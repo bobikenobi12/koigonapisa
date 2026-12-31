@@ -974,6 +974,10 @@
       reason: "§ 73, т. 1: the old name of annex № 4 is quoted in full, because our text holds the name as the annex's words; otherwise the new name takes the place of „към чл. 26“."
 110201:  # Закон за изменение и допълнение на Закона за българските лични документи, ДВ бр. 101/2016, § 2 and 11 (ЗБЛД), § 17 (ЗЕДЕУУ)
   reads:
+    - was: "§ 3. В чл. 18а се правят следните допълнения:\n1. В ал. 1, т. 2 накрая се добавя „или валидно удостоверение за електронна идентичност“.\n2. В ал. 2 се създава изречение второ: „Допуска се подаване на заявление и без подписване с квалифициран електронен подпис, ако лицето се е идентифицирало при подаването по реда на Закона за електронната идентификация.“\n"
+      read: ""
+      for_amended: true
+      reason: "OUR READING: ДВ бр. 58/2019, § 4 wrote ал. 1, т. 2 and ал. 2 of чл. 18а whole from 1.10.2020, with these additions in them, before § 3 came into force on 2.08.2021; on that day it has nothing left to add."
     - was: "§ 2. В чл. 18 се създават ал. 6 и 7:\n„(6) В заявленията"
       read: "§ 2. В чл. 18 се създават ал. 7 и 8:\n„(7) В заявленията"
       for_amended: true
@@ -1421,6 +1425,14 @@
       reason: "OUR READING: ДВ changes only the two tables; they stand in т. 1 and т. 3, whose words stay, so both points are given whole, with the new tables in their places, one row on a line. The step took them for the text of ал. 1."
 4582:  # Закон за изменение и допълнение на Закона за местните данъци и такси, ДВ бр. 110/2007
   reads:
+    - was: "питейни заведения с изключение на по- сочените"
+      read: "питейни заведения с изключение на посочените"
+      for_amended: true
+      reason: "Приложение № 4, т. 2, буква „в“: a word broken at the end of a printed line."
+    - was: "списания, българ-ска и преводна литература"
+      read: "списания, българска и преводна литература"
+      for_amended: true
+      reason: "Приложение № 4, т. 31: a word broken at the end of a printed line."
     - was: "в текста преди отменената буква „а“ думите „размер на“ се заменят с „размер, определен от общинския съвет с наредбата по чл. 1, ал. 2, както следва:“"
       read: "думите „размер на:“ се заменят с „размер, определен от общинския съвет с наредбата по чл. 1, ал. 2, както следва:“"
       for_amended: true
