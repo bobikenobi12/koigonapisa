@@ -366,6 +366,10 @@
     - was: "„Закона за пазарите за финансови инструменти“ се добавя"
       read: "„Закона за пазарите на финансови инструменти“ се добавя"
       reason: "ЗКИ чл. 103, ал. 10 has „пазарите на“."
+  overrides:
+    - was: [chl-176/al-1/t-11/b-a]
+      in_force: "2022-07-08"
+      reason: "OUR READING: § 28 has no day of its own and follows the law, 5.07.2022, but it names т. 11 as numbered by ДВ бр. 25/2022, § 11, in force from 8.07.2022 (§ 19 there); the word is added from the day т. 10 becomes т. 11."
 171270:  # Закон за изменение и допълнение на Закона за пазарите на финансови инструменти, ДВ бр. 25/2022
   reads:
     - was: "се заменят с „левовата равностойност на 750 000 евро“.\n"
@@ -1961,3 +1965,31 @@
       kind: "replace-words"
       redundant: true
       reason: "ДВ бр. 51/2016, § 10, promulgated later and in force earlier (5.07.2016), wrote чл. 16 anew; ал. 3 already says „предучилищното и училищното образование“ and no longer has the other words."
+245886:  # Закон за изменение и допълнение на Данъчно-осигурителния процесуален кодекс, ДВ бр. 85/2026
+  reads:
+    - was: "в буква „б“ след думите „финансови активи“ се добавя „или криптоактиви, за които се предоставя информация“, в изречение второ"
+      read: "в буква „б“ думите „финансови активи, ако образуванието се управлява“ се заменят с „финансови активи или криптоактиви, за които се предоставя информация, ако образуванието се управлява“, в изречение второ"
+      for_amended: true
+      reason: "ДР § 1а, т. 6, б. „б“: „в изречение първо, … в буква „б“ след думите „финансови активи“ …“; the words stand in the second sentence too, which has an order of its own, so the place in the first is named by the words after it."
+1188:  # Закон за бюджета на държавното обществено осигуряване за 2006 г., ДВ бр. 104/2005, § 3 (КСО)
+  overrides:
+    - was: [chl-5/al-10]
+      kind: "insert"
+      in_force: "2006-01-01"
+      reason: "OUR READING: § 9, т. 2 puts § 3, т. 1 in force on the day of the issue, 27.12.2005, but чл. 5, ал. 10 (ДВ бр. 38/2005, § 1, т. 3) comes into force on 1.01.2006; the new second sentence is shown from the day the paragraph exists."
+122475:  # Закон за пазарите на финансови инструменти, ДВ бр. 15/2018, § 42 (КСО)
+  reads:
+    - was: "2. параграф 13, т. 12, буква „а“, която"
+      read: "2. параграф 13, т. 13, буква „а“, която"
+      for_amended: true
+      reason: "ДВ бр. 16/2018 (idMat 122976) corrects it: in § 42, т. 2 „параграф 13, т. 12“ да се чете „параграф 13, т. 13“."
+    - was: "3. параграф 13, т. 12, буква „б“, която"
+      read: "3. параграф 13, т. 13, буква „б“, която"
+      for_amended: true
+      reason: "The same correction, of § 42, т. 3."
+69471:  # Закон за изменение и допълнение на Закона за устройство на територията, ДВ бр. 82/2012
+  reads:
+    - was: "а думите „чл. 222а, т. 3 – в размер от 5000 до 50 000“ се заменят"
+      read: "а думите „чл. 222а, т. 3 – в размер от 5000 до 50 000 лв.“ се заменят"
+      for_amended: true
+      reason: "§ 118, т. 2, б. „д“ (чл. 237, ал. 2): the new words end with „лв.“ and the old ones are quoted without it, which leaves „лв. лв.“."
