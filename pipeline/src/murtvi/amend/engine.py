@@ -2137,7 +2137,11 @@ class ActState:
         for n in self._scope(op, change):
             for text in (n.text, n.heading or ""):
                 for got, put in same_words(text, op.old, op.new).items():
-                    if got in named or _fold(got) == _fold(op.old):
+                    if _fold(got) in {_fold(x) for x in (*named, op.old)}:
+                        continue
+                    if _quoted_in_an_order(text, got) or _quoted_of_another_act(text, got):
+                        kept.setdefault(got, []).append(n.path)
+                        found.setdefault(got, put)
                         continue
                     found[got] = put
                     after = [text[m.end() :] for m in re.finditer(re.escape(got), text)]
@@ -2151,7 +2155,9 @@ class ActState:
         for got, put in found.items():
             left = kept.get(got, [])
             for p in left:
-                step.warnings.append(f"{path_slug(p)}: „{got}“ in a longer name left unchanged")
+                step.warnings.append(
+                    f"{path_slug(p)}: „{got}“ in a longer name or a quote left unchanged"
+                )
             try:
                 self._words_once(
                     replace(op, old=got, new=put, exclude=[*op.exclude, *left]), change, step
@@ -5194,6 +5200,16 @@ def _quoted_in_an_order(text: str, old: str | None) -> bool:
         # the ЗКФН's ПЗР): a name in quotes inside the words quoted
         or text.count("„", 0, m.start() + 1) > text.count("“", 0, m.start())
         for m in re.finditer(re.escape(old), text)
+    )
+
+
+def _quoted_of_another_act(text: str, words: str) -> bool:
+    """„§ 24. В Закона за приватизация … в приложение № 1 … в „ІІІ. Министерство на земеделието и
+    храните“ се създават т. 14 – 19:“ (ПЗР на ЗГ, ДВ бр. 19/2011): every place of ``words`` is in
+    the quotes of an order on another act."""
+    return _ORDER_ON_ACT_RE.match(text) is not None and all(
+        text.rfind("„", 0, m.start()) > text.rfind("“", 0, m.start())
+        for m in re.finditer(re.escape(words), text)
     )
 
 
