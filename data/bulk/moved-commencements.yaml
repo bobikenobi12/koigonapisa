@@ -60,10 +60,6 @@
         the exceptions. OUR READING for § 10 only: ДВ moves it to 2 август 2021 г. too, but its ал. 4 and 5 of
         чл. 49 were repealed by ДВ бр. 58/2019, § 19 before they came into force, and on the later day they would
         remove the ал. 4 added by ДВ бр. 101/2020, § 4. The day of § 10 shows in no text in force.
-  early:
-    # its ал. 4 was repealed before the day came (ДВ бр. 58/2019, § 12, from 1.10.2020) and another
-    # ал. 4 stands there since 1.12.2020 (бр. 101/2020, § 1): not to come back on 2.08.2021
-    - {unit: "§ 8", para: "chl-32/al-4", date: "2020-10-01"}
 139647:  # Закон за изменение и допълнение на Закона за българските лични документи, ДВ бр. 58/2019
   clauses:
     - unit: "§ 30"
