@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗОДОВ: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст (data/curation/zodov.yaml, start).
+act: zodov
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2026-07-03', why: "Показваме закона от 3.7.2026 г.: консолидираният текст на Министерството на правосъдието включва промените до ДВ бр. 59/2026."}
+latest: {matches: true, with: "консолидирания текст на mjs.bg, от който тръгваме (до ДВ бр. 59/2026)"}
+notes:
+- "ДВ след 1989 г. е сравнен дума по дума: разпоредбата е изцяло в някой брой или е цяла в по-ранен брой и следващите броеве са ѝ сменили думи. Посочен е последният брой."
+- "Останалите разпоредби, отбелязани като „copy“, нямат с какво да се сравнят: ДВ бр. 60/1988 не е на държавен сайт, а дневниците от 28 и 29.7.1988 г. предават разискванията, не и текста на законопроекта."
+- "Чл. 2а: ДВ бр. 84/2023 го изменя изцяло, бр. 16 и 51/2026 сменят думи в него."
+differences:
+units:
+  chl-1/al-1: dv 94/2019 c0bba5474b
+  chl-1/al-2: dv 63/2025 f5b56502de
+  chl-1/al-3: dv 63/2025 84700c1312
+  chl-2/al-1: dv 98/2012 d3567c541c
+  chl-2/al-1/t-1: dv 98/2012 c53a0c60a2
+  chl-2/al-1/t-2: dv 98/2012 5310b8bad6
+  chl-2/al-1/t-3: dv 98/2012 8930b34ba9
+  chl-2/al-1/t-4: dv 98/2012 6d265cbe69
+  chl-2/al-1/t-5: dv 98/2012 e276c5f7c9
+  chl-2/al-1/t-6: dv 98/2012 9a64332796
+  chl-2/al-1/t-7: dv 98/2012 66fdc8cafa
+  chl-2/al-1/t-8: dv 59/2026 12d5344f9b
+  chl-2/al-1/t-9: dv 59/2026 dd8f5332ee
+  chl-2/al-1/t-9/b-a: dv 59/2026 1ae7b986fe
+  chl-2/al-1/t-9/b-b: dv 59/2026 c2149b629d
+  chl-2/al-1/t-9/b-v: dv 59/2026 0361ceaa35
+  chl-2/al-1/t-10: dv 59/2026 809dfbfcf4
+  chl-2/al-2: dv 51/2026 008ca08e09
+  chl-2/al-3: dv 98/2012 373223403e
+  chl-2a: dv 51/2026 c70e2e6ff5
+  chl-2b/al-1: dv 98/2012 4f49001daf
+  chl-2b/al-2: dv 98/2012 e461aae3b7
+  chl-2b/al-3: dv 98/2012 1f3285b8fe
+  chl-2v/al-1: dv 94/2019 caf5d2ba16
+  chl-2v/al-1/t-1: dv 94/2019 0b28ef784e
+  chl-2v/al-1/t-2: dv 94/2019 f3c438aea9
+  chl-2v/al-2: dv 94/2019 de6e60ae96
+  chl-2v/al-3: dv 94/2019 3cb60c7286
+  chl-2g: dv 59/2026 f08c985ab4
+  chl-3: dv 43/2008 21eb31be64
+  chl-4/al-1: copy 6ab5443b0e
+  chl-4/al-2: dv 94/2019 799b17a1ea
+  chl-5/al-1: copy 3e277efed5
+  chl-5/al-2: copy 49b19a560a
+  chl-6/al-1: copy 9a521f18e6
+  chl-6/al-2: copy e8ab8652e7
+  chl-7/al-1: copy 2bcaf82536
+  chl-7/al-2: dv 94/2019 83b7e18426
+  chl-8/al-1: copy 63228ff405
+  chl-8/al-2: dv 98/2012 149d3a01da
+  chl-8/al-3: dv 59/2026 484995b06b
+  chl-8/al-4: copy 50580612e5
+  chl-9/al-1: copy cc1ed9babe
+  chl-9/al-2: copy e54e5c2732
+  chl-9a/al-1: dv 43/2008 eec08a6fc2
+  chl-9a/al-2: dv 43/2008 663635c8b8
+  chl-10/al-1: copy 85cd7db0d5
+  chl-10/al-2: dv 43/2008 33b445cb46
+  chl-10/al-3: dv 94/2019 6ade023de4
+  chl-10/al-4: dv 94/2019 a0251cdb5a
+  chl-11/al-1: copy f27f47d8e6
+  chl-11/al-2: copy 132e0097a4
+  zr/par-1: copy 06c227d47b
+  zr/par-2: supported ns-1988 bef83a6eb8
