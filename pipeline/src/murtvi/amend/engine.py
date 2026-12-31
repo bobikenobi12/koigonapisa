@@ -607,7 +607,7 @@ def _before_table(text: str) -> str:
 #: The words an instruction replaces or deletes: "думите „X“ се заменят …", "думата „X“ се
 #: заличава".
 _EDITED_WORDS_RE = re.compile(
-    r"(?:думите|думата)\s+„((?:[^„“]|„[^„“]*“)*)“\s+"
+    r"(?:думите|думата|текстът)\s+„((?:[^„“]|„[^„“]*“)*)“\s+"
     r"(?:и\s+запетаята\s+(?:пред|след)\s+(?:тях|нея)\s+)?(?:се\s+)?(?:заменя|заличава)"
 )
 
@@ -3067,10 +3067,14 @@ class ActState:
             elif (
                 re.search(r"\s–\s*$", text[:i])
                 and (mc := re.match(r",\s+(\w+)", text[j:]))
-                and needle.split(maxsplit=1)[0] == mc.group(1)
+                and (
+                    needle.split(maxsplit=1)[0] == mc.group(1)
+                    or re.match(r",\s+\w+(?:,\s+\w+)*,\s", text[j:])
+                )
             ):
                 # "за пакетни услуги – условията за продължаване …, условията за прекратяване …"
-                # (ДВ бр. 99/2025, § 13, ЗЕС чл. 226): the first item of a list after a dash
+                # (ДВ бр. 99/2025, § 13, ЗЕС чл. 226), "данни за … заведение – номер …, име,
+                # седалище, …" (бр. 34/2006, § 22, ЗЛЗ чл. 41): the first item of a list
                 j += mc.start(1)
             elif (md := re.search(r"\s–\s*$", text[:i])) and re.match(
                 r"\s*(?:[,.;:)]|$)", text[j:]
@@ -5418,7 +5422,9 @@ def _place_meant(
     in_one = re.search(
         rf"\bв\s+изречение\s+(\w+)\s+(?:след\s+|преди?\s+)?дум(?:ата|ите)\s+„{q}“", op.raw
     )
-    named = in_one[1] if in_one and not op.sentence else None
+    named = op.sentence or (in_one[1] if in_one else None)
+    if named not in _SENTENCE_ORD and named != "последно":
+        named = None
     tests: list[tuple[bool, str, Callable[[Node, int], bool]]] = [
         # "след думата „министър“ се поставя запетая и се добавя „заместник-министър“" in
         # "министър-председател, заместник министър-председател, министър" (ДВ бр. 99/2001,
