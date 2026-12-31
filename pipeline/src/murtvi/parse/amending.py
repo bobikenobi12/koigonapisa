@@ -2077,7 +2077,8 @@ def _after_conj(m: regex.Match[str]) -> str:
     the first word of what follows ("… оръжия и изстреляните" before "боеприпаси", ДВ бр. 37/2019,
     § 34, ЗОБВВПИ чл. 95а)."""
     a, x = m["a"][1:-1], m["x"][1:-1]
-    more = "" if regex.search(r"(?:\s(?:и|или)(?:\s\w+(?:ите|ата|ото|ия|ият))?|[,;.:])$", x) else ","
+    own = r"(?:\s(?:и|или)(?:\s\w+(?:ите|ата|ото|ия|ият))?|[,;.:])$"
+    more = "" if regex.search(own, x) else ","
     return f"думите „{a} {m['c']}“ се заменят с „{a}, {x}{more}“"
 
 
