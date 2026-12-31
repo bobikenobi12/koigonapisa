@@ -4400,7 +4400,8 @@ class ActState:
                 under is not None
                 and under[0] == said
                 and here is not None
-                and here.type == "renumbered"
+                # (the § may also have changed its words: „… става ал. 11 и в нея думите …“)
+                and here.type in ("renumbered", "amended")
                 and here.source == change.source
             ):
                 step.warnings.append(f"{path_slug(src)} that was there before is void or repealed")

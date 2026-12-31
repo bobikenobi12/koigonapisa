@@ -2741,6 +2741,10 @@ acts:
           idObj: 5207
           text: dvpdf/history/tz-1999-081-3.txt
           textSha256: 1d7cbfd63831aed9c00ddce59b08d66cb102124793701eb53f348e6c2b8c2d61
+        overrides:
+          - instruction: § 3
+            redundant: true
+            reason: същите думи след „марка“ в чл. 587, ал. 1 добавя и законът от същия брой (ЗМГО, § 5, т. 1), в сила от същия ден
       - short: ЗИД на ТЗ
         act: Закон за изменение на Търговския закон
         pdf:

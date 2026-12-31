@@ -257,3 +257,23 @@ def test_a_point_whose_paragraph_dv_does_not_name() -> None:
     )
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert "chl-1/al-1/t-5b" in st.nodes
+
+
+def test_the_void_unit_moves_on_when_the_one_in_its_place_also_changed_words() -> None:
+    """ДВ бр. 62/2022, § 2 on ЗСВ чл. 136: „Досегашната ал. 10 става ал. 11 и в нея думите …“."""
+    st, steps = _run(
+        ["Чл. 1. (1) Първа.", "(2) Втора на Съвета.", "(3) Трета."],
+        ["§ 1. В чл. 1, ал. 3 се отменя."],
+        [
+            "§ 1. В чл. 1 се правят следните изменения:",
+            "1. Създава се нова ал. 2:",
+            "„(2) Нова.“",
+            "2. Досегашната ал. 2 става ал. 3 и в нея думите „на Съвета“ се заличават.",
+            "3. Досегашната ал. 3 става ал. 4.",
+        ],
+    )
+    live = {n.slug: n.text for n in st.nodes.values() if n.status == "live"}
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert live["chl-1/al-2"] == "Нова."
+    assert live["chl-1/al-3"] == "Втора."
+    assert "chl-1/al-4" not in live
