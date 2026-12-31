@@ -122,3 +122,5 @@
 {"id": "ppzads-pzr-par-1a-al-2--r6", "fingerprint": "a35dbaaff64c41ef", "read": 2, "verdict": "holds", "date": "2026-12-30"}
 {"id": "ppzads-chl-26d-al-9--r2", "fingerprint": "7dad79364e102147", "read": 3, "verdict": "false", "date": "2026-12-30"}
 {"id": "ppzads-chl-35-al-3--r1", "fingerprint": "548edb1aae5d4685", "read": 3, "verdict": "holds", "date": "2026-12-30"}
+{"id": "ppzads-pril-11a--r8", "fingerprint": "0d5f20cbe849284d", "read": 1, "verdict": "false", "date": "2026-12-31"}
+{"id": "ppzads-pril-11a--r8", "fingerprint": "0d5f20cbe849284d", "read": 2, "verdict": "false", "date": "2026-12-31"}

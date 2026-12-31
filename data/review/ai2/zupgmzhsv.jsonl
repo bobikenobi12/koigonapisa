@@ -1,3 +1,9 @@
 {"id": "zupgmzhsv-chl-4a-al-2--r2", "fingerprint": "501e310d928c201d", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zupgmzhsv-dr-par-1-al-3--r1", "fingerprint": "76e7161a3bb5423d", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zupgmzhsv-dr-par-3-al-6--r9", "fingerprint": "3faa53fba15cb9bb", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zupgmzhsv-chl-2-al-2--r7", "fingerprint": "e4833586e5431c6b", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zupgmzhsv-chl-2-al-2--r7", "fingerprint": "e4833586e5431c6b", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zupgmzhsv-dr-par-4-al-1-t-1--r3", "fingerprint": "929ac95b0d240030", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zupgmzhsv-dr-par-4-al-1-t-1--r3", "fingerprint": "929ac95b0d240030", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zupgmzhsv-dr-par-4-al-1-t-2--r3", "fingerprint": "bad3766e89f786c6", "read": 1, "verdict": "false", "date": "2026-12-31"}
+{"id": "zupgmzhsv-dr-par-4-al-1-t-2--r3", "fingerprint": "bad3766e89f786c6", "read": 2, "verdict": "false", "date": "2026-12-31"}
