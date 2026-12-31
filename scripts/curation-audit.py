@@ -45,7 +45,7 @@ import yaml
 from murtvi.bulk import census as census_mod
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
-from murtvi.export import aireview
+from murtvi.export import aireview, textbasis
 from murtvi.legal.alphabet import index_letter, suffix_slug
 from murtvi.parse.amending import mask_quotes
 from murtvi.sources.fetcher import Fetcher
@@ -294,6 +294,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "findings": fs, "rejected": len(act.get("rejected") or []),
                 "units": len(act["units"]),
             }  # fmt: skip
+            if (table := textbasis.load(slug)) is not None:
+                row["textBasis"] = textbasis.judge(table, act["units"], as_of)
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"{len(index['acts'])} acts, html from {html_from}", file=sys.stderr)
 

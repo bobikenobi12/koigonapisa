@@ -308,6 +308,22 @@ export const Coverage = z
   })
   .strict();
 
+/** What the provisions in force rest on, for an act that starts from a consolidated copy: each counts once. */
+export const TextBasis = z
+  .object({
+    /** The day our text starts. */
+    start: z.string(),
+    /** Written or last changed by a ДВ issue we hold, and equal to it. */
+    dv: z.number().int().min(0),
+    /** Untouched since before our ДВ issues begin, and equal to a second, independent official text. */
+    supported: z.number().int().min(0),
+    /** Resting on the consolidated copy alone. */
+    copyOnly: z.number().int().min(0),
+    /** In force, but we do not have the words. */
+    noText: z.number().int().min(0).optional(),
+  })
+  .strict();
+
 export const ActSummary = z
   .object({
     slug: ActSlug,
@@ -326,6 +342,7 @@ export const ActSummary = z
     health: Health,
     kernel: ActKernel.optional(),
     coverage: Coverage.optional(),
+    textBasis: TextBasis.optional(),
   })
   .strict();
 
@@ -522,6 +539,7 @@ export type Deliberate = z.infer<typeof Deliberate>;
 export type Review = z.infer<typeof Review>;
 export type LawyerReview = z.infer<typeof LawyerReview>;
 export type Coverage = z.infer<typeof Coverage>;
+export type TextBasis = z.infer<typeof TextBasis>;
 export type Health = z.infer<typeof Health>;
 export type ActKernel = z.infer<typeof ActKernel>;
 export type ActSummary = z.infer<typeof ActSummary>;

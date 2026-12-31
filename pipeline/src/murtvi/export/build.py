@@ -54,7 +54,7 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, wording
+from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, textbasis, wording
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
@@ -5571,6 +5571,9 @@ def judge_all(
         if only is not None and slug not in only:
             continue
         a = finish_act(p, as_of, corpus=corpus, targets=targets, gone=gone)
+        a.summary.textBasis = textbasis.summary(
+            slug, (u.model_dump(mode="json", by_alias=True) for u in a.units), as_of
+        )
         changed = cap_automatic(a, by_slug)
         changed += provenance.cap(a, ai_units)  # at most „За проверка“, never lifted
         changed += aireview.apply(a, verdicts, units_of, auto, reread)  # docs/REVIEW-AI.md

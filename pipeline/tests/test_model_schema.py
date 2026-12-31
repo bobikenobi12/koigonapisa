@@ -134,6 +134,7 @@ SAMPLES: dict[str, Any] = {
     "Timing": FINDING.timing,
     "Deliberate": DELIBERATE,
     "Coverage": SUMMARY.coverage,
+    "TextBasis": m.TextBasis(start="2021-06-02", dv=3, supported=2, copyOnly=1, noText=1),
     "Health": HEALTH,
     "ActSummary": SUMMARY,
     "ActKernel": m.ActKernel(

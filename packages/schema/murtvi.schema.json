@@ -941,6 +941,43 @@
         }
       }
     },
+    "TextBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "dv",
+        "supported",
+        "copyOnly"
+      ],
+      "description": "What the provisions in force of an act that starts from a consolidated copy rest on (data/textbasis): each counts once.",
+      "properties": {
+        "start": {
+          "type": "string",
+          "description": "The day our text starts."
+        },
+        "dv": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Written or last changed by a ДВ issue we hold, and equal to it."
+        },
+        "supported": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Untouched since before our ДВ issues begin, and equal to a second official text made independently of the copy."
+        },
+        "copyOnly": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Resting on the consolidated copy alone."
+        },
+        "noText": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "In force, but we do not have the words."
+        }
+      }
+    },
     "Coverage": {
       "type": "object",
       "additionalProperties": false,
@@ -1086,6 +1123,9 @@
         },
         "coverage": {
           "$ref": "#/$defs/Coverage"
+        },
+        "textBasis": {
+          "$ref": "#/$defs/TextBasis"
         }
       }
     },

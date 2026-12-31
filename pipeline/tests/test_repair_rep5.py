@@ -1,0 +1,174 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""The table of what each provision in force rests on (data/textbasis) and the „start“ item."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from murtvi.config import repo_root
+from murtvi.export import textbasis as tb
+
+DAY = "2026-12-28"
+_spec = importlib.util.spec_from_file_location("curation", repo_root() / "scripts" / "curation.py")
+assert _spec
+assert _spec.loader
+curation = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(curation)
+
+
+def unit(slug: str, text: str | None, **v: Any) -> dict[str, Any]:
+    ver = {"span": {"from": "2021-06-02"}, "status": "live", "consolidation": "derived", **v}
+    return {"slug": slug, "versions": [{**ver, **({"text": text} if text else {})}]}
+
+
+UNITS = [
+    unit("glava-1", None),
+    unit(
+        "chl-1",
+        "Първи – „текст“ .",
+    ),
+    unit("chl-2", None),
+    unit("chl-2/al-1", "Втори"),
+    unit("chl-2/al-2", "Трети"),
+    unit("chl-3", None, status="repealed"),
+    unit("chl-4", "Стар", span={"from": "2021-06-02", "to": "2025-01-01"}),
+]
+
+
+def table(**over: Any) -> dict[str, Any]:
+    d: dict[str, Any] = {
+        "act": "a",
+        "read": "2026-12-31",
+        "export": "e",
+        "start": {"day": "2021-06-02", "why": "w"},
+        "latest": {"matches": True},
+        "sources": {
+            "ns-1950": {
+                "what": "дневник",
+                "url": "https://www.parliament.bg/x",
+                "sha256": "0" * 64,
+                "independent": "печатан през 1950 г., преди копието",
+            }
+        },
+        "units": {
+            "chl-1": f"dv 12/1993 {tb.mark('Първи - "текст".')}",
+            "chl-2/al-1": f"supported ns-1950 {tb.mark('Втори')}",
+            "chl-2/al-2": f"supported ns-1950 {tb.mark('Трети')}",
+        },
+    }
+    return {**d, **over}
+
+
+def facts(
+    d: dict[str, Any] | None, units: list[dict[str, Any]] = UNITS, **over: Any
+) -> dict[str, Any]:
+    f: dict[str, Any] = {
+        "missingIssues": [],
+        "silentIssues": [],
+        "missingMaterials": [],
+        "inCensus": True,
+        "openKeys": [],
+        "base": "seed",
+        "start": "2021-06-02",
+        "promulgated": {"date": "1950-11-22"},
+        "provisions": 3,
+        "lastAmended": {},
+        "findings": [],
+        "partialTops": [],
+        "openAnnex": 0,
+        "annexesModelled": None,
+        "annexes": [],
+    }
+    if d is not None:
+        f["textBasis"] = tb.judge(d, units, DAY)
+    return {**f, **over}
+
+
+def start(f: dict[str, Any]) -> str:
+    return str(curation.judge(f, {})["start"])
+
+
+def test_every_provision_in_force_in_one_class() -> None:
+    assert tb.problems("a", table()) == []
+    j = tb.judge(table(), UNITS, DAY)
+    assert (j["dv"], j["supported"], j["copy"], j["stale"], j["unlisted"]) == (1, 2, 0, [], [])
+    assert start(facts(table())) == "pass"
+
+
+def test_no_table_judged_as_before() -> None:
+    assert start(facts(None)) == "fail"
+    assert start(facts(None, start="1989-01-03")) == "pass"
+    assert start(facts(None, base="html")) == "pass"
+
+
+@pytest.mark.parametrize("at", ["chl-1", "chl-2/al-1"])
+def test_changed_text_makes_its_line_stale(at: str) -> None:
+    us = [unit(u["slug"], "Друго") if u["slug"] == at else u for u in UNITS]
+    f = facts(table(), us)
+    assert f["textBasis"]["stale"] == [at]
+    assert start(f) == "fail"
+
+
+def test_unlisted_copy_or_wordless_provision_fails() -> None:
+    f = facts(table(), [*UNITS, unit("chl-5", "Нов")])
+    assert f["textBasis"]["unlisted"] == ["chl-5"]
+    assert start(f) == "fail"
+    f = facts(table(), [*UNITS, unit("chl-5", None, consolidation="partial")])
+    assert f["textBasis"]["noText"] == ["chl-5"]
+    assert start(f) == "fail"
+    one = table()
+    one["units"]["chl-1"] = f"copy {tb.mark('Първи - "текст".')}"
+    assert start(facts(one)) == "fail"
+
+
+def test_other_conditions_of_a_later_start() -> None:
+    assert start(facts(table(latest={}))) == "fail"
+    assert start(facts(table(), openKeys=["x"])) == "fail"
+    assert start(facts(table(), missingIssues=["5/1999"])) == "fail"
+    assert start(facts(table(), promulgated={"date": "1996-03-22"})) == "fail"
+
+
+def test_wrong_tables_are_named() -> None:
+    def bad(**over: Any) -> str:
+        return " ".join(tb.problems("a", table(**over)))
+
+    fp = "0123456789"
+    assert "can hold" in bad(units={"chl-1": f"dv 12/1973 {fp}"})
+    assert "no source" in bad(units={"chl-1": f"supported x {fp}"})
+    assert "not a line" in bad(units={"chl-1": f"copy ns-1950 {fp}"})
+    assert "class is copy" in bad(
+        differences={"chl-1": {"with": "ns-1950", "ours": "а", "theirs": "б"}}
+    )
+    src = {**table()["sources"]["ns-1950"]}
+    del src["independent"]
+    assert "independent" in bad(sources={"ns-1950": src})
+
+
+def test_summary_counts_a_stale_line_as_the_copy(tmp_path: Path) -> None:
+    assert tb.summary("a", UNITS, DAY, tmp_path) is None
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump(table(), allow_unicode=True), "utf-8")
+    us = [unit("chl-1", "Друго") if u["slug"] == "chl-1" else u for u in UNITS]
+    got = tb.summary("a", us, DAY, tmp_path)
+    assert got is not None
+    assert got.model_dump(exclude_none=True) == {
+        "start": "2021-06-02",
+        "dv": 0,
+        "supported": 2,
+        "copyOnly": 1,
+    }
+
+
+def test_old_spelling_only_by_the_list() -> None:
+    assert tb.modern("ползуването и участвуват") == tb.normal("ползването и участват")
+    assert tb.modern("съществува") == "съществува"
+
+
+def test_the_tables_kept() -> None:
+    for p in sorted(tb.basis_dir().glob("*.yaml")):
+        assert tb.problems(p.stem, yaml.safe_load(p.read_text("utf-8"))) == [], p.name

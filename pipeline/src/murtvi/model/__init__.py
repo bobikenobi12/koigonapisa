@@ -387,6 +387,17 @@ class Coverage(_Model):
     spent: int | None = Field(default=None, ge=0)
 
 
+class TextBasis(_Model):
+    """What the provisions in force of an act that starts from a consolidated copy rest on
+    (data/textbasis): each counts once."""
+
+    start: str
+    dv: int = Field(ge=0)
+    supported: int = Field(ge=0)
+    copyOnly: int = Field(ge=0)  # noqa: N815
+    noText: int | None = Field(default=None, ge=0)  # noqa: N815
+
+
 class ActSummary(_Model):
     slug: ActSlug
     kind: ActKind
@@ -405,6 +416,7 @@ class ActSummary(_Model):
     health: Health
     kernel: ActKernel | None = None
     coverage: Coverage | None = None
+    textBasis: TextBasis | None = None  # noqa: N815
 
 
 class TimelineEntry(_Model):
@@ -591,6 +603,7 @@ SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "Timing": Timing,
     "Deliberate": Deliberate,
     "Coverage": Coverage,
+    "TextBasis": TextBasis,
     "Health": Health,
     "ActKernel": ActKernel,
     "ActSummary": ActSummary,
@@ -635,6 +648,7 @@ __all__ = [
     "Segment",
     "StepLogEntry",
     "SupersededBy",
+    "TextBasis",
     "Timing",
     "Unit",
     "UnitRef",

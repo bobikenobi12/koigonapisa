@@ -94,6 +94,24 @@ def second_read(key: str, f: dict[str, Any], d: dict[str, Any]) -> bool:
     return True
 
 
+def lacking(basis: dict[str, Any], promulgated: str, *, applied: bool) -> dict[str, Any]:
+    """What an act promulgated before 1989 lacks to pass ``start`` by its table of
+    data/textbasis: nothing, when no provision in force rests on the consolidated copy alone, the
+    start day is stated, every amendment after it is applied and the result is the latest
+    official text."""
+    out: dict[str, Any] = {k: basis[k] for k in ("copyUnits", "noText", "stale", "unlisted") if basis[k]}
+    out = {k: {"n": len(v), "first": v[:20]} for k, v in out.items()}
+    if not promulgated or promulgated >= FIRST_ONLINE:
+        out["promulgated"] = "after ДВ is online: its own text is to be read"
+    if not basis["start"]:
+        out["day"] = "the start day is not stated"
+    if not basis["latest"]:
+        out["latest"] = "not compared with the latest official text"
+    if not applied:
+        out["amendments"] = "an issue or a step is open"
+    return out
+
+
 def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     """The six items for one act: ``pass``, ``fail`` or, where a reader is needed and there is
     no record, ``unread``; with what is open."""
@@ -121,9 +139,11 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
         out["start"] = "pass"
     else:
         reach = f["start"] and (f["start"] <= FIRST_ONLINE) and prom < FIRST_ONLINE
-        out["start"] = "pass" if reach else "fail"
-        if not reach:
-            why["start"] = f["start"]
+        basis = f.get("textBasis")
+        lack = lacking(basis, prom, applied=out["issues"] == "pass" and not keys) if basis else None
+        out["start"] = "pass" if reach or lack == {} else "fail"
+        if out["start"] == "fail":
+            why["start"] = f["start"] if lack is None else {"from": f["start"], **lack}
 
     rounds = d.get("sample") or []
     if not rounds:
