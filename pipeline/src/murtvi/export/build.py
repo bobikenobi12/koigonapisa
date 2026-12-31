@@ -623,6 +623,18 @@ def put_headings(slug: str, state: ActState, headings: Sequence[dict[str, Any]] 
         n.heading = h["heading"]
 
 
+def put_rulings(slug: str, state: ActState, rulings: dict[str, str] | None) -> None:
+    """The ruling behind the text of a seed's unit, and what it leaves unsaid (a seed's
+    ``rulings``: the unit and the words of the version's ``cause.ruling``): „Решение № 17/2026
+    … не посочва какво важи на мястото на …“ (КТ чл. 355, ДВ бр. 99/2026). The text and the
+    status of the unit stay as they are."""
+    for unit, words in (rulings or {}).items():
+        n = state.nodes.get(unit)
+        if n is None or n.change is None or n.status not in ("live", "voided"):
+            raise ValueError(f"{slug}: ruling of {unit}: no such unit in the seed")
+        n.change = replace(n.change, ruling=words)
+
+
 def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
     """The AI step applier for an automatic act, when ``MURTVI_AI_STEPS`` names the proposal
     store (``data/review/applier``, docs/AI-STEPS.md). Curated acts are checked by a person:
@@ -1942,6 +1954,7 @@ def consolidate_sources(
     elif seed is not None:
         state = seed_state(base_act, seed, base_src)
         put_headings(slug, state, (recipe.seed or {}).get("headings") if recipe else None)
+        put_rulings(slug, state, (recipe.seed or {}).get("rulings") if recipe else None)
         base_in_force = str((recipe.seed or {}).get("inForce") if recipe else "") or ""
         if not base_in_force:
             raise ValueError(f"{slug}: a seed needs 'inForce' (the day its text is in force)")
@@ -2691,7 +2704,9 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     doc: dict[str, Any] = {"type": typ, "dv": dump(ch.dv if ch and ch.dv else rec.source.dv)}
     if by:
         doc["by"] = dump(by)
-    if typ == "ks-voided":
+    if ch and ch.ruling:
+        doc["ruling"] = ch.ruling
+    elif typ == "ks-voided":
         doc["ruling"] = rec.source.title
     if prev:
         doc["from"] = [dump(s) for s in prev]

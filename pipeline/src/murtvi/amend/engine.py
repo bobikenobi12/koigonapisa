@@ -83,6 +83,8 @@ class Change:
     #: The ДВ issue of the change when it is not the source's own (a seed's "Отм." note).
     dv: DvIssue | None = None
     day: str = field(default="", compare=False)  # the day the instruction comes into force
+    #: The ruling behind a seed's text, in the recipe's words (``put_rulings``)
+    ruling: str = field(default="", compare=False)
 
 
 @dataclass
