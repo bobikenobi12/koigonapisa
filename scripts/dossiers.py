@@ -207,11 +207,13 @@ def dossier(
         md.append(f"- anchor [{an['source']}] {an.get('fact', '')} {an['url']}")
     md.append("")
     su = next((u for u in src_act["units"] if u["slug"] == f["src"]["slug"]), None)
+    if su and ref and ref.get("parallel"):
+        su = {**su, "versions": su["parallel"]}  # the second unit under the number
     v = ps.at(su, day) if su else None
     md.append(f"### Citing provision: {f['src']['label']} {src_act['summary']['short']} "
               f"({dv_label(v['cause'].get('dv')) if v else 'no text on that day'})")
     md.append("")
-    key = ("cite", f["act"], f["src"]["slug"], day)
+    key = ("cite", f["act"], f["src"]["slug"], day, bool(ref and ref.get("parallel")))
     if key in seen:
         md.append(f"- same as `{seen[key]}` above")
     else:

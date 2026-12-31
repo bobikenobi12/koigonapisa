@@ -32,7 +32,10 @@ def Corpus.Covers (c : Corpus) (a : ActId) : Prop :=
 Every constructor requires that the citing text is in force on `d`. A repealed, voided or
 pending record counts only if it is of the unit the words meant (its intended lineage,
 when the reference has one): a different unit that took the cited number makes the
-reference misdirected instead (#114). -/
+reference misdirected instead (#114). It counts only if no unit the words can mean is in
+force under the number that day: of two units with one number (a numbering clash in ДВ),
+the repeal of one does not take the other out of force (ЗЗО чл. 40, ал. 1, т. 1, б. „г“,
+2008–2010). -/
 inductive Defect (c : Corpus) (r : Reference) (d : Nat) : DefectKind → Prop where
   | actRepealed (a : ActRecord) :
       r.live.contains d = true → a ∈ c.acts → a.act = r.tgt.act →
@@ -46,16 +49,22 @@ inductive Defect (c : Corpus) (r : Reference) (d : Nat) : DefectKind → Prop wh
       r.live.contains d = true → v ∈ c.records → v.unit = r.tgt →
       v.span.contains d = true → v.status = .repealed →
       (∀ l, r.intended = some l → v.lineage = l) →
+      (∀ w ∈ c.records, w.unit = r.tgt → w.span.contains d = true →
+        (∀ l, r.intended = some l → w.lineage = l) → w.status ≠ .live) →
       Defect c r d .repealed
   | voided (v : Record) :
       r.live.contains d = true → v ∈ c.records → v.unit = r.tgt →
       v.span.contains d = true → v.status = .voided →
       (∀ l, r.intended = some l → v.lineage = l) →
+      (∀ w ∈ c.records, w.unit = r.tgt → w.span.contains d = true →
+        (∀ l, r.intended = some l → w.lineage = l) → w.status ≠ .live) →
       Defect c r d .voided
   | pending (v : Record) :
       r.live.contains d = true → v ∈ c.records → v.unit = r.tgt →
       v.span.contains d = true → v.status = .pending →
       (∀ l, r.intended = some l → v.lineage = l) →
+      (∀ w ∈ c.records, w.unit = r.tgt → w.span.contains d = true →
+        (∀ l, r.intended = some l → w.lineage = l) → w.status ≠ .live) →
       Defect c r d .pending
   | absent :
       r.live.contains d = true →

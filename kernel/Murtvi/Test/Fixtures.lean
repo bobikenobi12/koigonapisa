@@ -134,4 +134,21 @@ theorem clash_2024  : check clash { toClash with live := ⟨ymd 2024 1 1, none�
 theorem clash_today : check clash toClash today = .defect .ambiguous := by decide
 example : Defect clash toClash today .ambiguous := check_sound clash_today
 
+-- Of two units with one number the first is repealed and the second stays in force (as ЗЗО
+-- чл. 40, ал. 1, т. 1, б. „г“, 2008–2010), and a third is not in force yet: the number is
+-- in force, unless the words meant the repealed one.
+def halfGone : Corpus where
+  acts := [⟨zpp, ⟨ymd 2001 1 1, none⟩, .inForce⟩]
+  records := [
+    ⟨chl30_t11, ⟨ymd 2016 1 1, some (ymd 2025 8 1)⟩, .live, 300⟩,
+    ⟨chl30_t11, ⟨ymd 2025 8 1, none⟩, .repealed, 300⟩,
+    ⟨chl30_t11, ⟨ymd 2025 1 1, some (ymd 2027 1 1)⟩, .live, 301⟩,
+    ⟨chl30_t11, ⟨ymd 2026 1 1, none⟩, .pending, 302⟩ ]
+theorem halfGone_any : check halfGone { toClash with intended := none } today = .ok := by decide
+theorem halfGone_second : check halfGone toClash today = .ok := by decide
+theorem halfGone_first : check halfGone { toClash with intended := some 300 } today
+    = .defect .repealed := by decide
+theorem halfGone_2027 : check halfGone { toClash with intended := none } (ymd 2027 2 1)
+    = .defect .repealed := by decide
+
 end Murtvi.Test

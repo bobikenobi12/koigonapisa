@@ -33,6 +33,27 @@ theorem lineageOk_of {r : Reference} {v : Record} (h : ∀ l, r.intended = some 
   · rfl
   · next l hin => simpa using h l hin
 
+theorem noLive_spec {c : Corpus} {r : Reference} {d : Nat} (h : unitHas c r d .live = false) :
+    ∀ w ∈ c.records, w.unit = r.tgt → w.span.contains d = true →
+      (∀ l, r.intended = some l → w.lineage = l) → w.status ≠ .live := by
+  intro w hw h1 h2 h3 h4
+  have hu : unitHas c r d .live = true := by
+    simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    exact ⟨w, hw, ⟨h1, h2⟩, h4, lineageOk_of h3⟩
+  rw [h] at hu
+  cases hu
+
+theorem noLive_of {c : Corpus} {r : Reference} {d : Nat}
+    (h : ∀ w ∈ c.records, w.unit = r.tgt → w.span.contains d = true →
+      (∀ l, r.intended = some l → w.lineage = l) → w.status ≠ .live) :
+    unitHas c r d .live = false := by
+  cases hu : unitHas c r d .live with
+  | false => rfl
+  | true =>
+    simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hu
+    obtain ⟨w, hw, ⟨h1, h2⟩, h3, h4⟩ := hu
+    exact absurd h3 (h w hw h1 h2 (lineageOk_spec h4))
+
 /-- **Soundness.** Every defect `check` reports satisfies the specification. -/
 theorem check_sound {c : Corpus} {r : Reference} {d : Nat} {k : DefectKind}
     (h : check c r d = .defect k) : Defect c r d k := by
@@ -62,21 +83,27 @@ theorem check_sound {c : Corpus} {r : Reference} {d : Nat} {k : DefectKind}
   split at h
   next hR =>
     injection h with h; subst h
+    rw [Bool.and_eq_true, Bool.not_eq_true'] at hR
+    obtain ⟨hR, hL⟩ := hR
     simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hR
     obtain ⟨v, hv, ⟨h1, h2⟩, h3, h4⟩ := hR
-    exact .repealed v hl hv h1 h2 h3 (lineageOk_spec h4)
+    exact .repealed v hl hv h1 h2 h3 (lineageOk_spec h4) (noLive_spec hL)
   split at h
   next hV =>
     injection h with h; subst h
+    rw [Bool.and_eq_true, Bool.not_eq_true'] at hV
+    obtain ⟨hV, hL⟩ := hV
     simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hV
     obtain ⟨v, hv, ⟨h1, h2⟩, h3, h4⟩ := hV
-    exact .voided v hl hv h1 h2 h3 (lineageOk_spec h4)
+    exact .voided v hl hv h1 h2 h3 (lineageOk_spec h4) (noLive_spec hL)
   split at h
   next hP =>
     injection h with h; subst h
+    rw [Bool.and_eq_true, Bool.not_eq_true'] at hP
+    obtain ⟨hP, hL⟩ := hP
     simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hP
     obtain ⟨v, hv, ⟨h1, h2⟩, h3, h4⟩ := hP
-    exact .pending v hl hv h1 h2 h3 (lineageOk_spec h4)
+    exact .pending v hl hv h1 h2 h3 (lineageOk_spec h4) (noLive_spec hL)
   split at h
   next hE =>
     injection h with h; subst h
@@ -152,19 +179,27 @@ theorem check_ok {c : Corpus} {r : Reference} {d : Nat} (h : check c r d = .ok) 
       obtain ⟨v, hv, ⟨h1, h2⟩, h3⟩ := hI
       exact ⟨v, hv, h1, h2, by simp [lineageOk, hin, h3]⟩
   refine ⟨?_, ?_⟩
-  · obtain ⟨v, hv, h1, h2, h4⟩ := hpick
+  · by_cases hLv : unitHas c r d .live = true
+    · simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hLv
+      obtain ⟨w, hw, ⟨h1, h2⟩, h3, _⟩ := hLv
+      exact ⟨w, hw, h1, h2, h3⟩
+    have hLf : unitHas c r d .live = false := by simpa using hLv
+    obtain ⟨v, hv, h1, h2, h4⟩ := hpick
     refine ⟨v, hv, h1, h2, ?_⟩
     have nR : ¬ (v.status = .repealed ∧ lineageOk r v = true) := fun hc =>
       hR (by
-        simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+        rw [hLf]
+        simp only [Bool.not_false, Bool.and_true, unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨v, hv, ⟨h1, h2⟩, hc⟩)
     have nV : ¬ (v.status = .voided ∧ lineageOk r v = true) := fun hc =>
       hV (by
-        simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+        rw [hLf]
+        simp only [Bool.not_false, Bool.and_true, unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨v, hv, ⟨h1, h2⟩, hc⟩)
     have nP : ¬ (v.status = .pending ∧ lineageOk r v = true) := fun hc =>
       hP (by
-        simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+        rw [hLf]
+        simp only [Bool.not_false, Bool.and_true, unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨v, hv, ⟨h1, h2⟩, hc⟩)
     cases hs : v.status
     · rfl
@@ -217,26 +252,26 @@ theorem check_complete {c : Corpus} {r : Reference} {d : Nat} {k : DefectKind}
         exact ⟨a, ha, ⟨ha1, ha2⟩, ha3⟩
       simp [hlive, this] at hc
     | dangling _ _ hnone => exact hnone v hv h1
-    | repealed w _ hw hw1 hw2 hw3 hw4 =>
+    | repealed w _ hw hw1 hw2 hw3 hw4 hw5 =>
       unfold check at hc
       have : unitHas c r d .repealed = true := by
         simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨w, hw, ⟨hw1, hw2⟩, hw3, lineageOk_of hw4⟩
-      simp [hlive, this] at hc
+      simp [hlive, this, noLive_of hw5] at hc
       repeat (first | split at hc | skip) <;> simp_all
-    | voided w _ hw hw1 hw2 hw3 hw4 =>
+    | voided w _ hw hw1 hw2 hw3 hw4 hw5 =>
       unfold check at hc
       have : unitHas c r d .voided = true := by
         simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨w, hw, ⟨hw1, hw2⟩, hw3, lineageOk_of hw4⟩
-      simp [hlive, this] at hc
+      simp [hlive, this, noLive_of hw5] at hc
       repeat (first | split at hc | skip) <;> simp_all
-    | pending w _ hw hw1 hw2 hw3 hw4 =>
+    | pending w _ hw hw1 hw2 hw3 hw4 hw5 =>
       unfold check at hc
       have : unitHas c r d .pending = true := by
         simp only [unitHas, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨w, hw, ⟨hw1, hw2⟩, hw3, lineageOk_of hw4⟩
-      simp [hlive, this] at hc
+      simp [hlive, this, noLive_of hw5] at hc
       repeat (first | split at hc | skip) <;> simp_all
     | absent _ _ hall => simp [hall v hv h1] at h2
     | ambiguous u w _ hu hw hu1 hw1 hu2 hw2 hu3 hw3 hne =>

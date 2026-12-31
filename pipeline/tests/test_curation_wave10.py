@@ -10,6 +10,7 @@ from dataclasses import replace
 from murtvi.export import build
 from murtvi.export.build import consolidate_sources
 from murtvi.legal.paths import parse_slug
+from murtvi.refs.registry import load_registry
 from tests.test_curation_wave1 import _run
 from tests.test_failed_steps import ZID, src
 from tests.test_heldback_round1 import _live
@@ -92,3 +93,35 @@ def test_the_override_of_a_renumbered_point_waits_for_its_number() -> None:
     (ov,) = build._text_readings()[174424]
     assert ov["was"] == ["chl-176/al-1/t-11/b-a"] and parse_slug(ov["was"][0])
     assert ov["in_force"] == "2022-07-08"
+
+
+def test_citations_in_the_second_unit_under_a_number_are_read() -> None:
+    """ЗЕС чл. 21, ал. 6 of ДВ бр. 17/2026 beside ал. 6 of бр. 99/2025: the second one's own
+    citations were not read. They are marked, and their places are in its text."""
+    base = ["ЗАКОН", "за примерните препратки", "Чл. 1. (1) Комисията води регистър.",
+            "Чл. 2. (1) Регистърът е публичен.", "(2) Глобата е 100 лв."]  # fmt: skip
+
+    def zid(words: str) -> list[str]:
+        return ["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки",
+                "§ 1. В чл. 1 се създава ал. 2:", f"„(2) {words}“",
+                "ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА",
+                "§ 2. Законът влиза в сила от деня на обнародването му в „Държавен вестник“."
+                ]  # fmt: skip
+
+    c = consolidate_sources(
+        slug="zpp", short="ЗПП", title="Закон за примерните препратки", kind="zakon",
+        base=(src("zpp", 12, "2005-01-01"), base),
+        amendments=[(src("zid-a-2025-99", 99, "2025-11-25", ZID), zid("Прилага се чл. 2, ал. 1.")),
+                    (src("zid-b-2026-17", 17, "2026-02-17", ZID),
+                     zid("Комисията налага глобата по чл. 2, ал. 2."))],
+    )  # fmt: skip
+    units = build.build_units(c)
+    refs, _ = build.build_references(c, units, load_registry())
+    got = {r.tgt.slug: r for r in refs if r.src.slug == "chl-1/al-2"}
+    assert set(got) == {"chl-2/al-1", "chl-2/al-2"}
+    assert got["chl-2/al-1"].parallel is None and got["chl-2/al-2"].parallel is True
+    assert len({r.id for r in refs}) == len(refs)
+    r = got["chl-2/al-2"]
+    unit = build._citing_unit({u.slug: u for u in units}, r)
+    assert unit is not None and r.live.from_ == "2026-02-17"
+    assert (unit.versions[-1].text or "")[r.start : r.end] == r.quote

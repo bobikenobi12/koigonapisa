@@ -150,6 +150,9 @@ export const Reference = z
     /** The cited unit, written with the citing words, enters into force on this day: the
      *  citation waits for it, and the kernel checks the reference from then. */
     waitsFrom: DateStr.optional(),
+    /** The citing words are in the second unit under the number of `src` (`Unit.parallel`):
+     *  `start` and `end` are places in its text, not in the text of `versions`. */
+    parallel: z.boolean().optional(),
     kernel: RefKernel.optional(),
   })
   .strict();

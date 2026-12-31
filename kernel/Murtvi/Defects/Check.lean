@@ -65,15 +65,16 @@ end Check
 open Check in
 /-- Judge reference `r` on day `d`. When several defects hold at once, the most
 fundamental is reported: act repealed › never existed › repealed › voided › pending ›
-absent › ambiguous › misdirected. Completeness (`check_complete`) guarantees no defect is ever reported as `ok`. -/
+absent › ambiguous › misdirected. A repealed, voided or pending unit decides only when no
+unit the words can mean is in force under the number (two units with one number). Completeness (`check_complete`) guarantees no defect is ever reported as `ok`. -/
 def check (c : Corpus) (r : Reference) (d : Nat) : Verdict :=
   if r.live.contains d = false then .inactive
   else if actHas c r d .repealed then .defect .actRepealed
   else if covers c r = false then .outOfScope
   else if known c r = false then .defect .dangling
-  else if unitHas c r d .repealed then .defect .repealed
-  else if unitHas c r d .voided then .defect .voided
-  else if unitHas c r d .pending then .defect .pending
+  else if (unitHas c r d .repealed && !unitHas c r d .live) then .defect .repealed
+  else if (unitHas c r d .voided && !unitHas c r d .live) then .defect .voided
+  else if (unitHas c r d .pending && !unitHas c r d .live) then .defect .pending
   else if exists_ c r d = false then .defect .absent
   else if twoLive c r d then .defect .ambiguous
   else if intendedOk c r d = false then .defect .misdirected
