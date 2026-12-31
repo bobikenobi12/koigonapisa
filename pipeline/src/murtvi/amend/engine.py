@@ -1572,7 +1572,19 @@ class ActState:
         kids = [n for n in self.nodes.values() if n.status == "live" and n.parent == art.slug]
         if any(k.path[-1].t == "para" for k in kids):
             return None
-        if any(self.get((*art.path, Segment(t="para", n=k))) is not None for k in (1, 2)):
+        if any(
+            (old := self.get((*art.path, Segment(t="para", n=k)))) is not None
+            and not (
+                # „Параграф 3 … се отменя и се създава нов параграф 3“ (ДВ бр. 28/1992, § 32,
+                # ЗСПЗЗ), one text without алинеи; бр. 45/1995, § 21 then adds ал. 2, 3 и 4: the
+                # алинеи went with the § before, by the same law that wrote the text
+                art.text
+                and art.change is not None
+                and old.change is not None
+                and art.change.source == old.change.source
+            )
+            for k in (1, 2)
+        ):
             return None  # it had алинеи once: they were repealed, not never there
         return art if (art.text or any(k.path[-1].t == "item" for k in kids)) else None
 
