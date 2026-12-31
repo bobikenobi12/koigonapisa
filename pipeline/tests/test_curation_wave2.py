@@ -977,3 +977,14 @@ def test_a_point_of_its_own_does_not_wait_for_another_laws_point() -> None:
     assert two[-1] == ("2026-11-17", "„Централен контра")
     assert not any(day == "2026-06-25" and "Централен" in text for day, text in two)
     assert got["dr/par-1/t-3"][-1][2].startswith("„Код на субекта“ е код")
+
+
+@pytest.mark.parametrize("have", ["лв, а", "лв., а"])
+def test_an_amount_quoted_with_the_comma_after_it(have: str) -> None:
+    """ДВ бр. 71/2026, § 68 on ЗППЦК чл. 221, ал. 6 quotes „5000 до 20 000 лв,“."""
+    st, steps = _run(
+        [f"Чл. 1. Глоба от 5000 до 20 000 {have} при повторно – по-висока."],
+        ["§ 1. В чл. 1 думите „5000 до 20 000 лв,“ се заменят с „2500 до 10 000 евро,“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == "Глоба от 2500 до 10 000 евро, а при повторно – по-висока."

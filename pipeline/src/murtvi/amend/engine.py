@@ -2764,6 +2764,10 @@ class ActState:
                 # "думите „А“ се заменят с „Б“ и запетаята пред тях се заличава" (ДВ бр.
                 # 26/2025, § 26, ЗДДФЛ чл. 66): „, А“ gives way to „Б“, a space stays
                 return text[:i] + " " + new + text[j:]
+            if new.endswith(",") and re.search(r"\bлв,?$", needle) and text[j:].startswith(".,"):
+                # "думите „5000 до 20 000 лв,“ се заменят с „2500 до 10 000 евро,“" (ДВ бр.
+                # 71/2026, § 68, ЗППЦК чл. 221, ал. 6) where the text has „лв.,“
+                j += 2
             return text[:i] + new + text[j:]
         if (
             op.kind == "delete-words"
