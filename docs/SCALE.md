@@ -3144,6 +3144,36 @@ and ЗГВ part of the provisions also needs the later changes applied. The firs
 
 „ДВ“ е „Държавен вестник“, „Известия“ е „Известия на Президиума на Народното събрание“. Съкращения: КТК: Кодекс на търговското корабоплаване; НК: Наказателен кодекс; КТ: Кодекс на труда; ЗГВ: Закон за гражданското въздухоплаване; ЗОСИ: Закон за опазване на селскостопанското имущество; ЗА: Закон за арбитража (обнародван като Закон за международния търговски арбитраж); ЗОДОВ: Закон за отговорността на държавата и общините за вреди; ЗАНН: Закон за административните нарушения и наказания; ЗНА: Закон за нормативните актове; ЗН: Закон за наследството; ЗЗД: Закон за задълженията и договорите; ЗБСППМН: Закон за борба срещу противообществените прояви на малолетните и непълнолетните; ЗЛС: Закон за лицата и семейството; ЗС: Закон за собствеността.
 
+**Броевете от 1949 – 1963 г. са в цифровата библиотека на Народна библиотека „Иван Вазов“, Пловдив.** Сайтът не допуска
+програми до файловете (robots.txt), затова ги отваря човек в обикновен браузър и записва PDF файла. За ЗН е
+нужен и бр. 275/1950.
+
+| Акт | Брой | Страница |
+|---|---|---|
+| ЗЗД | 275/1950 („Известия“) | https://digital.libplovdiv.com/bg/view/6863bfcecdfa229bc2809dba |
+| ЗЗД (поправка) | 2/1950, 5.12.1950 | https://digital.libplovdiv.com/bg/view/6863c537b3f10202569d3d33 |
+| ЗЗД | 69/1951 | https://digital.libplovdiv.com/bg/view/6982ecd72f090aaf383a5bf1 |
+| ЗЗД, ЗЛС | 92/1952 | https://digital.libplovdiv.com/bg/view/698d9ad807ced1aca1f2ec67 |
+| ЗЗД | 85/1963 | https://digital.libplovdiv.com/bg/view/6aa7b5c3fe97adb16b8ff314 |
+| ЗС | 92/1951 | https://digital.libplovdiv.com/bg/view/6982ee6107ced1aca1f27158 |
+| ЗС | 12/1958 | https://digital.libplovdiv.com/bg/view/6a2136fb694a91601306242e |
+| ЗС | 90/1960 | https://digital.libplovdiv.com/bg/view/6a61d271694a916013092d5c |
+| ЗС | 99/1963 | https://digital.libplovdiv.com/bg/view/6aa7b6244db85245e1e022b6 |
+| ЗН | 22/1949 | https://digital.libplovdiv.com/bg/view/6808b0a3172ca0f37179d1cb |
+| ЗН (поправка) | 41/1949 | https://digital.libplovdiv.com/bg/view/6808b17b61f8f39c321b610b |
+| ЗЛС | 182/1949 | https://digital.libplovdiv.com/bg/view/6808bdca00bdcba58648e00d |
+| ЗЛС (поправка) | 193/1949 | https://digital.libplovdiv.com/bg/view/6808be6061f8f39c321b620c |
+| ЗЛС | 12/1951 | https://digital.libplovdiv.com/bg/view/6982e94293108050a269bd14 |
+| ЗЛС | 12/1952 | https://digital.libplovdiv.com/bg/view/698d949a4a84eb94b6333e8f |
+| ЗЛС | 15/1953 | https://digital.libplovdiv.com/bg/view/6996c3f507ced1aca1f371bb |
+| ЗЛС | 16/1953 | https://digital.libplovdiv.com/bg/view/6996c3fe93108050a26abebd |
+| ЗЛС | 89/1953 | https://digital.libplovdiv.com/bg/view/6996c68893108050a26abf5a |
+| ЗЛС | 90/1955 | https://digital.libplovdiv.com/bg/view/69b281952f090aaf383cbe4a |
+| ЗЛС | 90/1956 | https://digital.libplovdiv.com/bg/view/69b2882993108050a26c2367 |
+| ЗЛС | 50/1961 | https://digital.libplovdiv.com/bg/view/6a79b567700f4ceed6ddbe27 |
+| ЗБСППМН | 13/1958 (два файла) | https://digital.libplovdiv.com/bg/view/6a2137027d78b7877caee0c2 |
+| ЗБСППМН | 11/1961 | https://digital.libplovdiv.com/bg/view/6a79b41bf677f10865ee631c |
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is
