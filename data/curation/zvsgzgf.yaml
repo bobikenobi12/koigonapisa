@@ -8,4 +8,5 @@ issues:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-2, pzr/par-5b, pzr/par-7, chl-13a, pzr/par-8, chl-14a, chl-17, pzr/par-2, pzr/par-10, pzr/par-6]
+    read: [chl-2, pzr/par-5b, pzr/par-7, chl-13a, pzr/par-8, chl-14a, chl-17, pzr/par-2, pzr/par-10, pzr/par-6, chl-13]
+    wrong: [chl-13]

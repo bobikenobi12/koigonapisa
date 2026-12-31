@@ -26,6 +26,6 @@ annexes:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-238, chl-444, chl-333, chl-437, chl-54, chl-140, chl-247, chl-395, chl-323, chl-302, chl-86, chl-446, chl-277, chl-335, chl-375, chl-73, chl-447, chl-208, chl-249, chl-88, chl-206, chl-11, chl-278, chl-271, chl-439, chl-438, chl-270, chl-288, chl-450, chl-57a]
-    wrong: [chl-450]
-    older: [chl-450, chl-249, chl-247]
+    read: [chl-238, chl-444, chl-333, chl-437, chl-54, chl-140, chl-247, chl-395, chl-323, chl-302, chl-86, chl-446, chl-277, chl-335, chl-375, chl-73, chl-447, chl-208, chl-249, chl-88, chl-206, chl-11, chl-278, chl-271, chl-439, chl-438, chl-270, chl-288, chl-450, chl-57a, dr/par-1, chl-57]
+    wrong: [chl-450, dr/par-1]
+    older: [chl-249, chl-247, chl-57]

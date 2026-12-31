@@ -14,3 +14,4 @@ sample:
   - round: 1
     export: run-52905796834
     read: [chl-222a, chl-102, dr/par-1a, chl-142ya, chl-167, chl-144, chl-39, chl-86, chl-71, pzr/par-8, chl-229a, chl-204, chl-142sht, chl-168, chl-71z, chl-73, chl-269t, chl-142ya10, chl-142l, chl-143h, chl-278z, chl-142ya5, chl-182v, chl-142b, chl-142g, chl-71i, chl-142ts, dr/par-1, chl-71k, chl-143ya9]
+    wrong: [dr/par-1a]

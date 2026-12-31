@@ -11,4 +11,6 @@ issues:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-36, chl-28, chl-332, pzr/par-11b, chl-267, chl-216, chl-53e, chl-92, pzr/par-18, chl-162, chl-120a, chl-133a, chl-344, chl-221, chl-69, chl-152, chl-224, chl-319, chl-317, chl-250, chl-338, chl-214a, chl-169b, chl-180, chl-179v, chl-223, chl-234, chl-188, chl-180b, chl-264a]
+    read: [chl-36, chl-28, chl-332, pzr/par-11b, chl-267, chl-216, chl-53e, chl-92, pzr/par-18, chl-162, chl-120a, chl-133a, chl-344, chl-221, chl-69, chl-152, chl-224, chl-319, chl-317, chl-250, chl-338, chl-214a, chl-169b, chl-180, chl-179v, chl-223, chl-234, chl-188, chl-180b, chl-264a, chl-5, chl-176, dr/par-1, dr/par-1a, chl-122k, chl-123b, chl-123v, chl-48a, chl-52a]
+    wrong: [chl-5, chl-176, dr/par-1]
+    older: [dr/par-1a, chl-122k, chl-123b, chl-123v, chl-48a, chl-52a]

@@ -13,4 +13,5 @@ steps:
 sample:
   - round: 1
     export: run-52905796834
-    read: [pzr/par-3, chl-62a, chl-12, chl-5, chl-89, chl-91, chl-18v, pzr/par-9, pzr/par-18, chl-33]
+    read: [pzr/par-3, chl-62a, chl-12, chl-5, chl-89, chl-91, chl-18v, pzr/par-9, pzr/par-18, chl-33, chl-16]
+    older: [chl-16]

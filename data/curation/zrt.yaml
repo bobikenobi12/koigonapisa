@@ -11,5 +11,5 @@ issues:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-126a, chl-24, chl-99, chl-76, chl-5b, chl-35, chl-3, chl-103, chl-95, pzr/par-6, pzr/par-2, chl-2, chl-41, chl-28a, chl-30, chl-32]
-    wrong: [chl-24, chl-99, chl-35, chl-103, pzr/par-2, chl-41, chl-32, chl-28a, chl-30]
+    read: [chl-126a, chl-24, chl-99, chl-76, chl-5b, chl-35, chl-3, chl-103, chl-95, pzr/par-6, pzr/par-2, chl-2, chl-41, chl-28a, chl-30, chl-32, glava-4, dr/par-1, glava-2/razdel-2, glava-2/razdel-3, chl-23, chl-26, chl-27, chl-28, chl-31, chl-34, chl-36, chl-37, chl-40, chl-57, chl-58, chl-60, chl-61, chl-62, chl-65, chl-66, chl-67, chl-68, chl-97, chl-98, chl-101, chl-105, chl-106, chl-117, chl-119, chl-127, pzr/par-3]
+    wrong: [chl-24, chl-99, chl-35, chl-103, pzr/par-2, chl-41, chl-32, chl-28a, chl-30, glava-4, dr/par-1, glava-2/razdel-2, glava-2/razdel-3, chl-23, chl-26, chl-27, chl-28, chl-31, chl-34, chl-36, chl-37, chl-40, chl-57, chl-58, chl-60, chl-61, chl-62, chl-65, chl-66, chl-67, chl-68, chl-97, chl-98, chl-101, chl-105, chl-106, chl-117, chl-119, chl-127, pzr/par-3]
