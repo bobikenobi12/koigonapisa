@@ -1804,6 +1804,14 @@ acts:
         act: "Закон за държавния служител"
         pdf: {idFileAtt: 192189, sha256: 8ec264d1d0c4eeb2eb21fba0d47168be4396732c52448f54d250fd6ad593a371,
               year: 1999, number: 67, date: "1999-07-27", idObj: 5092,
+              # § 16 (чл. 32, ал. 3) is printed in old leva: the law was adopted on 16.06.1999, returned
+              # by the President and adopted again on 21.07.1999. § 4, ал. 1 of the denomination law
+              # (ДВ бр. 20/1999, amended by бр. 65/1999) divides by 1000 the amounts of every law adopted
+              # before 5.07.1999, also of one that takes effect later. ДВ reads the other law of this
+              # issue with the same two adoptions, ЗГР, that way: чл. 116 is "от 50 000 до 300 000 лв."
+              # here and "от 50 до 300 лв." when бр. 39/2011, § 73 quotes it.
+              # ал. 2 of this article had the same amounts (бр. 11/1998); бр. 25/2002 quotes "от 40 до 300".
+              denominate: true,
               text: dvpdf/zdsl-1999-67.txt,
               textSha256: 2eb8d85a8df9a4af6f41c128fd0d344fa578bcfe06bbac8d5d25a468e9beb3cd}
       # бр. 114/1999: § 14
