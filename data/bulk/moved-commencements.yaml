@@ -1116,3 +1116,56 @@ pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
       reason: >-
         „… (относно чл. 45, ал. 17, т. 4а, букви „б“ и „в“) и буква „б“ и т. 4“: the last two are
         parts of § 20 again. The clause prints „параграф 19“ for § 20 (text-readings.yaml).
+pdf-190382:  # Закон за изменение и допълнение на Закона за висшето образование, ДВ бр. 60/1999
+  clauses:
+    - unit: "pzr/par-56/al-1"
+      reads:
+        - "Параграф 53 относно чл. 95, ал. 1, 2, 3, 4 и 5 влиза в сила от 15 септември 1999 г."
+      reason: >-
+        „от учебната 1999/2000 г.“: ДВ gives no day. OUR READING takes 15 септември, the day the
+        school year begins, as for ДВ бр. 48/2004 and 18/2022.
+    - unit: "pzr/par-56/al-3"
+      reads:
+        - "Параграф 43, т. 1 влиза в сила от 15 септември 2000 г."
+      reason: >-
+        „Разпоредбата на чл. 68, ал. 1 относно приемането … чрез конкурсен изпит влиза в сила от
+        учебната 2000/2001 г.“: the new ал. 1 is about nothing else. OUR READING takes 15 септември.
+123581:  # Закон за платежните услуги и платежните системи, ДВ бр. 20/2018
+  clauses:
+    - unit: "§ 28, т. 1"
+      reads:
+        - >-
+          Член 71, ал. 2, т. 3, чл. 72, ал. 3, т. 4, ал. 4, т. 1, чл. 73, ал. 2, т. 3, ал. 3, т. 1 и
+          чл. 100 влизат в сила от 14 септември 2019 г.
+      reason: >-
+        18 months after the technical standards under чл. 98, пар. 4 of Директива (ЕС) 2015/2366
+        enter into force: Делегиран регламент (ЕС) 2018/389 (OJ L 69, 13.3.2018), чл. 38, in force
+        on the day after, applies from 14 септември 2019 г. Чл. 47 waits for a brochure of the
+        European Commission whose day was not found: data/curation/zpups.yaml.
+94242:  # Закон за изменение и допълнение на Закона за пазарите на финансови инструменти, ДВ бр. 34/2015
+  clauses:
+    - unit: "§ 56"
+      reads:
+        - "Параграф 28 влиза в сила от 1 октомври 2015 г."
+        - "Параграф 46 относно чл. 116а, 116б и 116в влиза в сила от 1 октомври 2015 г."
+      reason: >-
+        The day the liquidity coverage requirement of the delegated act under чл. 460 of Регламент
+        (ЕС) № 575/2013 applies: Делегиран регламент (ЕС) 2015/61, чл. 39: 1 октомври 2015 г. § 28
+        and § 46 create the articles the clause names.
+96409:  # Закон за възстановяване и преструктуриране на кредитни институции и инвестиционни посредници, ДВ бр. 62/2015
+  clauses:
+    - unit: "§ 18, т. 1"
+      reads:
+        - "Член 139, ал. 1 – 4, ал. 6 и ал. 9 – 11 влизат в сила от деня на обнародването на закона в „Държавен вестник“."
+      reason: >-
+        Only „по отношение на инвестиционни посредници“ do they wait for 1 януари 2017 г.; for the
+        credit institutions they are in force with the law, and they are shown from that day.
+146352:  # Закон за изменение и допълнение на Закона за независимия финансов одит, ДВ бр. 18/2020
+  clauses:
+    - unit: "§ 47"
+      reads:
+        - "Законът влиза в сила от 3 март 2020 г."
+      reason: >-
+        The changes of чл. 65, ал. 3 and 4 hold „за одити на финансови отчети за отчетни периоди,
+        завършващи на 31 декември 2019 г.“: audits, not a day. They stand from the day of the law,
+        the third after ДВ (28.02.2020).

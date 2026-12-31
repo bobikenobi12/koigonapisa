@@ -1489,6 +1489,12 @@ def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
     return out
 
 
+def _source_key(src: Source) -> int:
+    """The key of ``src`` in moved-commencements.yaml (:func:`_material`); 0 when it has none."""
+    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
+    return src.id_mat or (-int(att[1]) if att else 0)
+
+
 def _clause_unit(unit: str) -> str:
     """„§ 45, т. 1“ of a clause's unit, written so or as a path („pzr/par-45/t-1“)."""
     m = re.fullmatch(r"(?:[a-z]+/)?par-(\w+)(?:/t-(\w+))?", unit)
@@ -1500,7 +1506,8 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
     law itself and every act its transitional §§ amend: the law that moved the day amends
     neither, so the recipe of an amended act does not list it."""
     out = list(ops)
-    for c in _clause_readings().get(src.id_mat, []) if src.id_mat else []:
+    key = _source_key(src)
+    for c in _clause_readings().get(key, []) if key else []:
         # the clause of that § in the form the reading gives it
         of = c["unit"]
         out = [
@@ -1512,8 +1519,6 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
         for text in c["reads"]:
             got, _ = classify_text(text, _Ctx(), unit=f"par-{n}", in_supplementary=True)
             out += [o for o in got if o.kind == "set-in-force"]
-    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
-    key = src.id_mat or (-int(att[1]) if att else 0)
     for mv in _moved_commencements().get(key, []):
         for k, o in enumerate(out):
             if (
@@ -1552,7 +1557,8 @@ def unread_clauses(
     the act; None: the act itself) changes: so far they passed as the third day after ДВ."""
     if lines is not None and not any("в сила" in x for x in lines):
         return []
-    read = [c["unit"] for c in _clause_readings().get(src.id_mat, [])] if src.id_mat else []
+    key = _source_key(src)
+    read = [c["unit"] for c in _clause_readings().get(key, [])] if key else []
     out: list[dict[str, str]] = []
     clauses = [x for a in acts for x in unread_in_force(a)]
     if lines is not None and not acts:
