@@ -26,6 +26,7 @@ from dataclasses import dataclass, field, replace
 
 from murtvi.amend.engine import ActState, Change, Node, Step, apply_group
 from murtvi.amend.instructions import Located
+from murtvi.legal.paths import path_slug
 from murtvi.model import DvIssue, Path
 from murtvi.parse.amending import AmendOp
 
@@ -514,7 +515,19 @@ def _revive(
     if before is None:
         step.reason = "no text before the voided law"
         return step
-    if any(s.op.kind == "renumber" and s.ok for s in steps):
+    named = {path_slug(t) for t in op.targets}
+    if named:
+        # the ruling names the units whose new wording it voids; the law's other changes stay
+        def on(s: Step) -> bool:
+            return any(x == n or x.startswith(n + "/") for x in s.touched for n in named)
+
+        if any(s.ok and on(s) and h not in law and h.in_force >= first for h, s in hist.steps):
+            step.reason = "a later law changed the same units: its words build on the voided ones"
+            return step
+        if any(s.op.kind == "renumber" and s.ok and on(s) for s in steps):
+            step.reason = "the voided law renumbered the units: its changes cannot be undone"
+            return step
+    if not named and any(s.op.kind == "renumber" and s.ok for s in steps):
         later = [h for h, s in hist.steps if h not in law and h.in_force >= first and s.ok]
         if later:
             step.reason = "the voided law renumbered units: its changes cannot be undone"
@@ -540,7 +553,7 @@ def _revive(
         step.touched = sorted({*before, *gone})
         step.warnings.append("the voided law renumbered units: the text before it, whole")
         return step
-    touched = {t for s in steps if s.ok for t in s.touched}
+    touched = named or {t for s in steps if s.ok for t in s.touched}
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
     under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
     change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
@@ -615,6 +628,9 @@ def _revive_point(
         return step
     change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
+    # the points the voided wording dropped come back too (чл. 130а, ал. 2, т. 1–8 of the
+    # Конституция: rewritten by § 16 of ДВ бр. 106/2023, voided by КС Решение № 13/2024)
+    under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
     for slug in sorted(under, key=lambda k: k.count("/")):
         if slug in before:
             old = _copy.copy(before[slug].node)

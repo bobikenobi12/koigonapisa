@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from murtvi.certify.run import CertifyError, certify
+from murtvi.export import aireview
 from murtvi.export.build import (
     LEXIFINA_KIND,
     _before_history,
@@ -163,7 +164,9 @@ def test_lexifina_kinds() -> None:
     assert LEXIFINA_KIND["misdirected"] == "wrongReference"
 
 
-def test_a_predecessor_citation_is_listed_as_deliberate(registry: Registry) -> None:
+def test_a_predecessor_citation_is_listed_as_deliberate(
+    registry: Registry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # ДОПК ПЗР § 6, ал. 1 (2005) cites the ЗДДС of 1999, not the ЗДДС of 2006 in the corpus
     from murtvi.certify import lean
 
@@ -196,6 +199,26 @@ def test_a_predecessor_citation_is_listed_as_deliberate(registry: Registry) -> N
     assert act.summary.health.findings.probable == len(act.findings)
     t = totals([act.summary])
     assert t.deliberate == 1 and t.extracted == cov.extracted and t.checked is None
+
+    # two blind reads found this one broken all the same (docs/REVIEW-AI.md §5): an entry with
+    # its id, rule and fingerprint makes it a finding whose first day is not known
+    units = {"sk": {u.slug: u for u in p_sk.units}, "zpp": {u.slug: u for u in p_old.units}}
+    fd = {**d.model_dump(mode="json", by_alias=True, exclude_none=True), "asOf": "2026-12-10"}
+    fp = aireview.finding_fingerprint(fd, units.get)
+
+    def again(name: str, **entry: str) -> tuple[int, list[Any]]:
+        path = tmp_path / name
+        path.write_text(json.dumps({"id": d.reference, "date": "2026-12-31", **entry}), "utf-8")
+        monkeypatch.setenv("MURTVI_AI_LIFTED", str(path))
+        a = finish_act(p_old, "2026-12-10", corpus=corpus, targets=targets)
+        return len(a.deliberate or []), [f for f in a.findings if f.tgt.act == "sk"]
+
+    n, (f,) = again("good", rule="predecessor-act", fingerprint=fp)
+    assert n == 0 and f.id == d.reference and f.kind == "dangling"
+    assert f.brokenSince is not None and f.brokenSince.beforeHistory
+    assert f.timing is not None and f.timing.case == "undetermined"
+    assert again("stale", rule="predecessor-act", fingerprint="0" * 16) == (1, [])
+    assert again("other", rule="range-gap", fingerprint=fp) == (1, [])
 
 
 def test_findings_carry_timing_and_kind(registry: Registry) -> None:

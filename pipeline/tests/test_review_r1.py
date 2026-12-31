@@ -4,10 +4,12 @@
 
 from __future__ import annotations
 
+import hashlib
 from typing import Any
 
 import pytest
 
+from murtvi import config
 from murtvi.export import build
 from murtvi.export.build import (
     _kept_on_purpose,
@@ -268,8 +270,14 @@ def test_a_unit_a_ks_ruling_voided_before_the_seed(monkeypatch: pytest.MonkeyPat
     # Конституцията": § 17 of the ЗИД of ДВ бр. 106/2023 ("Член 130б се изменя така: …
     # (3) Висшият прокурорски съвет: … 2. прави предложение …"); КС Решение № 13/2024 (ДВ бр.
     # 66/2024) voided it; the seed prints the old чл. 130б (review r1)
-    spec = build.load_recipes()["konstitutsiya"].seed
-    assert spec is not None
+    # the start the act had until its history was rebuilt from ДВ бр. 56/1991; data/seeds keeps it
+    text = config.data_dir() / "seeds/konstitutsiya.txt"
+    spec: dict[str, Any] = {
+        "url": "https://www.parliament.bg/api/v1/nav/bg/const", "publisher": "Народно събрание",
+        "sha256": "0" * 64, "text": "seeds/konstitutsiya.txt",
+        "textSha256": hashlib.sha256(text.read_bytes()).hexdigest(),
+        "through": {"year": 2024, "number": 66}, "inForce": "2024-08-10",
+        "voidedBefore": [{"amending": 202060, "ruling": 223760}]}  # fmt: skip
     _, doc = load_seed({**spec, "slug": "konstitutsiya"}, "konstitutsiya")
     zid = ["ЗАКОН", "за изменение и допълнение на Конституцията на Република България",
            "§ 17. Член 130б се изменя така:",

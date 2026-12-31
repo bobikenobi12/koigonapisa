@@ -25,6 +25,7 @@ from murtvi.parse.amending import (
     classify_text,
     follow_new_unit,
     part_of_annex,
+    says_in_force,
 )
 from murtvi.parse.structure import (
     _CLOSING_RE,
@@ -550,7 +551,14 @@ def split_instructions(lines: list[str]) -> list[Instruction]:
                 or _SEC_PLURAL_RE.match(line)
                 # "„55. „Застраховки „Живот“ са тези … лица.“ / Допълнителна разпоредба"
                 # (ДВ бр. 106/2008, § 15): the amending act's own heading, unquoted
-                or (parse_zone(line) is not None and not line.startswith("„"))
+                or (
+                    parse_zone(line) is not None
+                    and not line.startswith("„")
+                    # "Допълнителна разпоредба / Чл. 114у. (1) …“" inside the new глава първа „а“
+                    # of the НК (ДВ бр. 61/2025, § 9): an amending act's own ДР holds §§, so
+                    # one followed by a член is still the new text
+                    and not (i + 1 < len(lines) and _ART_RE.match(lines[i + 1]))
+                )
                 or _next_item(line, stack)
                 or _next_sec(line, lines[i - 1] if i else "", stack)
             ):
@@ -881,7 +889,7 @@ def ops_for_act(
             ops = sorted(ops, key=lambda o: -len(o.old or ""))
         for o in ops:
             if o.kind == "set-in-force":
-                if o.act is None:
+                if o.act is None and says_in_force(text):
                     in_force.append(Located(o, ins, top))
                 continue
             targets_us = (

@@ -606,6 +606,12 @@ _NEXT_CLAUSE_RE = regex.compile(
     # "след думите „Главна дирекция „Борба с организираната престъпност“ запетаята се заменя
     # със съюза „и“" (ДВ бр. 105/2011, § 9, ЗКИ чл. 62)
     r"|\s+запетаята\s+се\s+заменя\b"
+    # "след думите „председателя на Държавна агенция „Национална сигурност“ съюзът „или“ се
+    # заменя със запетая" (ДВ бр. 16/2021, §§ 2-61; бр. 87/2025, ЗУТ)
+    r"|\s+(?:съюзът|съюза)\s+„"
+    # "се добавя „… „Технически операции“ и запетаята и думите „…“ се заличават"
+    # (ДВ бр. 16/2021, § 39)
+    r"|\s+и\s+запетаята\s+и\s+думите\s+„"
 )
 #: "… се добавя „или на Агенция „Митници“." (ДВ бр. 93/2011, § 4): the end of the text
 _END_CLOSE_RE = regex.compile(r"[.;]?\s*$")
@@ -1334,6 +1340,17 @@ def _resolve(ctx: _Ctx, targets: list[Target]) -> list[Path]:
     return [_merge(ctx.path, _apply_zone(p, ctx.zone)) for p in _expand(targets)]
 
 
+#: Quoted words, with quotes inside them
+_QUOTED_WORDS = regex.compile(r"„(?:[^„“]|(?R))*“")
+
+
+def says_in_force(text: str) -> bool:
+    """The words „в сила“ stand outside the quotes: „§ 5. В § 23 … на Закона за акцизите …
+    накрая се добавя „и на § 21 …, които влизат в сила от 1 април 2014 г.““ (ДВ бр. 1/2014)
+    puts words into another law and is no clause of its own."""
+    return "в сила" in _QUOTED_WORDS.sub("", text)
+
+
 def extract_in_force(act: ParsedAct) -> list[AmendOp]:
     """ "… влиза в сила …" clauses of any act (base or amending), from its § units."""
     out: list[AmendOp] = []
@@ -1341,7 +1358,7 @@ def extract_in_force(act: ParsedAct) -> list[AmendOp]:
         if not u.path or u.path[0].t != "sec":
             continue
         text = " ".join(u.text_lines)
-        if "в сила" not in text:
+        if not says_in_force(text):
             continue
         ops, _ = classify_text(text, _Ctx(), unit=u.slug, in_supplementary=True)
         out.extend(o for o in ops if o.kind == "set-in-force")
@@ -5054,4 +5071,5 @@ __all__ = [
     "classify_text",
     "extract_in_force",
     "follow_new_unit",
+    "says_in_force",
 ]

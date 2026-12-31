@@ -81,6 +81,8 @@ Some references cite text that is repealed, voided or not yet in force, and the 
 | `predecessor-act` | Citing words older than the cited act name the act of that title then in force, its predecessor, which is not in the corpus (ДОПК ПЗР § 6 → ЗДДС of 1999) |
 | `no-overlap` | The citing text ends before the cited unit ever enters into force (КСО чл. 193, ал. 11 → чл. 177б) |
 
+One reference can be shown as a problem although a rule here covers it, when two blind reads found it broken: an entry of its own, never a change of the rule (docs/REVIEW-AI.md §5).
+
 A redirect rule addressed to other acts („Препращането във всички нормативни актове към … се смята за препращане към …“, ЗАНН § 2 ДР) is not a reference of the act at all: the extractor reads no reference in it, so it is in neither list.
 
 ### 3b. Denominators

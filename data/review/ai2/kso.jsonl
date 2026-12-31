@@ -9,3 +9,23 @@
 {"id": "kso-pzr-par-23-t-2--r2", "fingerprint": "55e9b32c19b3304e", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2004-01-01"}
 {"id": "kso-pzr-par-9a--r1", "fingerprint": "1f84a5fac293e842", "read": 2, "verdict": "spent", "date": "2026-12-29", "until": "2006-12-31"}
 {"id": "kso-pzr-par-9a--r1", "fingerprint": "1f84a5fac293e842", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2006-12-31"}
+{"id": "kso-chl-123i-al-4--r1", "fingerprint": "57291864e27e89d5", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-123i-al-4--r1", "fingerprint": "57291864e27e89d5", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-192b-al-8--r3", "fingerprint": "eb0d9620d8e4543a", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-192b-al-8--r3", "fingerprint": "eb0d9620d8e4543a", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-193-al-11--r39", "fingerprint": "84c09f9e5cf4f938", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-193-al-11--r39", "fingerprint": "84c09f9e5cf4f938", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-193a-al-7--r18", "fingerprint": "6e88c90a49c817eb", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-193a-al-7--r18", "fingerprint": "6e88c90a49c817eb", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-249-al-4-t-2--r11", "fingerprint": "da8105fdbd848708", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-249-al-4-t-2--r11", "fingerprint": "da8105fdbd848708", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-chl-343g-al-2-t-2-b-a--r1", "fingerprint": "27b7864af4d5b934", "read": 1, "verdict": "false", "date": "2026-12-31"}
+{"id": "kso-chl-343g-al-2-t-2-b-a--r1", "fingerprint": "27b7864af4d5b934", "read": 2, "verdict": "false", "date": "2026-12-31"}
+{"id": "kso-chl-343g-al-2-t-2-b-b--r1", "fingerprint": "e5ff5d13108d6a59", "read": 1, "verdict": "false", "date": "2026-12-31"}
+{"id": "kso-chl-343g-al-2-t-2-b-b--r1", "fingerprint": "e5ff5d13108d6a59", "read": 2, "verdict": "false", "date": "2026-12-31"}
+{"id": "kso-dr-par-1-al-1-t-11--r12", "fingerprint": "434532468f86625f", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-dr-par-1-al-1-t-11--r12", "fingerprint": "434532468f86625f", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "kso-pzr-par-23-t-2--r2", "fingerprint": "5e5adec1cef28918", "read": 1, "verdict": "spent", "date": "2026-12-31", "until": "2004-01-01"}
+{"id": "kso-pzr-par-23-t-2--r2", "fingerprint": "5e5adec1cef28918", "read": 2, "verdict": "spent", "date": "2026-12-31", "until": "2004-01-01"}
+{"id": "kso-pzr-par-9a--r1", "fingerprint": "f34cac62ff118994", "read": 1, "verdict": "spent", "date": "2026-12-31", "until": "2006-12-31"}
+{"id": "kso-pzr-par-9a--r1", "fingerprint": "f34cac62ff118994", "read": 2, "verdict": "spent", "date": "2026-12-31", "until": "2006-12-31"}

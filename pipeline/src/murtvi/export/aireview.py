@@ -35,6 +35,7 @@ import hashlib
 import json
 import os
 from collections.abc import Callable, Iterable, Mapping
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +81,28 @@ def review_dir() -> Path:
 def second_dir() -> Path:
     env = os.environ.get("MURTVI_AI_REVIEW2")
     return Path(env) if env else config.repo_root() / "data" / "review" / "ai2"
+
+
+def lifted_file() -> Path:
+    env = os.environ.get("MURTVI_AI_LIFTED")
+    default = config.repo_root() / "data" / "review" / "broken-despite-rule.jsonl"
+    return Path(env) if env else default
+
+
+@cache
+def _lifted(path: Path) -> dict[str, dict[str, Any]]:
+    if not path.is_file():
+        return {}
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return {v["id"]: v for v in rows}
+
+
+def lifted(ref_id: str, rule: str, fp: Callable[[], str]) -> bool:
+    """Whether two blind reads found the reference ``ref_id`` broken although ``rule`` calls it
+    deliberate (docs/REVIEW-AI.md §5): an entry for this one problem, this rule and this
+    fingerprint. A changed text or target voids the entry, and the rule applies again."""
+    v = _lifted(lifted_file()).get(ref_id)
+    return v is not None and v["rule"] == rule and v["fingerprint"] == fp()
 
 
 # --------------------------------------------------------------------------- fingerprint
