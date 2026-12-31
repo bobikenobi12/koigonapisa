@@ -4,7 +4,7 @@
 
 from murtvi.amend.engine import _tidy
 from murtvi.amend.instructions import ops_for_act, split_instructions
-from murtvi.export.build import split_by_clauses, unread_clauses
+from murtvi.export.build import consolidate_sources, split_by_clauses, unread_clauses
 from murtvi.legal.paths import path_slug
 from murtvi.model import DvIssue
 from murtvi.parse.amending import (
@@ -17,6 +17,7 @@ from murtvi.parse.amending import (
 from murtvi.parse.ks import ks_ops
 from murtvi.parse.normalize import row_cells, text_tables
 from murtvi.timeline import Source
+from tests.test_failed_steps import ZID, src
 
 
 def _clauses(text: str) -> list[tuple[str | None, str | None, list[str]]]:
@@ -282,3 +283,35 @@ def test_one_of_the_points_a_change_adds_with_a_later_day() -> None:
         ["chl-115m/al-1/t-14"],
     ]
     assert got[1][0] == "2021-01-01"
+
+
+def test_a_unit_in_force_early_and_rewritten_on_the_day_of_the_law() -> None:
+    # ДВ бр. 62/2018, § 9, т. 1 and бр. 13/2019, §§ 9 and 12 (ЗАРИДСНПНП § 8)
+    base = [
+        "ЗАКОН",
+        "за примерните препратки",
+        "Чл. 1. Министърът води регистър.",
+        "Преходни и заключителни разпоредби",
+        "§ 8. В едномесечен срок министърът издава наредбата.",
+        "§ 9. Законът влиза в сила в 6-месечен срок от обнародването му в „Държавен вестник“, с "
+        "изключение на § 8, който влиза в сила от деня на обнародването му в „Държавен вестник“.",
+    ]
+    zid = [
+        "ЗАКОН",
+        "за изменение и допълнение на Закона за примерните препратки",
+        "§ 1. Параграф 8 от преходните и заключителните разпоредби се изменя така:",
+        "„§ 8. Министърът издава наредбата в срок до 6 месеца.“",
+        "§ 2. Законът влиза в сила от 28 януари 2019 г.",
+    ]
+    c = consolidate_sources(
+        slug="zpp",
+        short="ЗПП",
+        title="Закон за примерните препратки",
+        kind="zakon",
+        base=(src("zpp", 62, "2018-07-27"), base),
+        amendments=[(src("zid-2019-13", 13, "2019-02-12", ZID), zid)],
+    )
+    assert [(v.start, v.stop, v.status) for v in c.history.versions["pzr/par-8"]] == [
+        ("2018-07-27", "2019-01-28", "live"),
+        ("2019-01-28", None, "live"),
+    ]
