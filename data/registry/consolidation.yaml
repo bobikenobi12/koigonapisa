@@ -2312,6 +2312,10 @@ acts:
       converter: "murtvi.parse.seed.apis_html_text (lxml 6.2.1)"
       text: seeds/kt.txt
       textSha256: 58e67cfe9667522537753beef5c87f5ec4d61cd980a72f106169531a43956c98
+      reads:
+        - was: "от посочен от него заместник- председател"
+          read: "от посочен от него заместник-председател"
+          reason: "чл. 3а, ал. 5: a space after the hyphen, where a printed line ended."
       through: {year: 2026, number: 99}
       # КС Решение № 17/2026 (ДВ бр. 99 of 30.10.2026) is in force three days after its
       # promulgation (Конституция чл. 151, ал. 2); every "в сила от" in the seed is earlier
