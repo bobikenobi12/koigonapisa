@@ -228,6 +228,54 @@ describe("invite codes", () => {
     expect(await redeemInvite(read(id), code)).toBe("bad-code");
     expect(read(id).access!.on).toBe(false);
   });
+
+  it("does not give back what was taken away after a grant in between", async () => {
+    const id = person(false);
+    const code = script("invite", "mint", "--label", "Пак назад");
+    await redeemInvite(read(id), code);
+    script("access", "revoke", id);
+    script("access", "grant", id);
+    script("access", "revoke", id, "--given");
+    expect(await redeemInvite(read(id), code)).toBe("bad-code");
+    // a new one does
+    expect(await redeemInvite(read(id), script("invite", "mint", "--label", "Нов"))).toBe("ok");
+    expect(await entitlement(id)).toMatchObject({ access: true });
+  });
+
+  it("a revoke blocks also whoever has no access, or lost it before there were blocks", async () => {
+    const none = person(false);
+    script("access", "revoke", none);
+    const lost = person(true);
+    writeFileSync(file(lost), JSON.stringify({ ...read(lost), access: { ...read(lost).access, on: false, revoked_at: "2026-12-29T00:00:00.000Z" } }));
+    script("access", "revoke", lost);
+    for (const id of [none, lost]) {
+      expect(read(id).access).toMatchObject({ on: false, blocked: true });
+      const code = script("invite", "mint", "--label", "Нов");
+      expect(await redeemInvite(read(id), code)).toBe("bad-code");
+      script("access", "unblock", id);
+      expect(await redeemInvite(read(id), code)).toBe("ok");
+    }
+  });
+
+  it("finishes what was begun when the first answer was lost, once; a use from before accounts noted their codes is finished", async () => {
+    const id = person(false);
+    const code = script("invite", "mint", "--label", "Прекъснат");
+    const all = () => JSON.parse(readFileSync(path.join(dir, INVITES_FILE), "utf8")) as { codes: Record<string, { label: string; used?: object }> };
+    await redeemInvite(read(id), code);
+    const { access: _access, codes: _codes, ...unfinished } = read(id);
+    void _access, _codes;
+    writeFileSync(file(id), JSON.stringify(unfinished));
+    expect(await redeemInvite(read(id), code)).toBe("ok");
+    script("access", "revoke", id);
+    expect(await redeemInvite(read(id), code)).toBe("bad-code");
+
+    const old = person(false);
+    const before = script("invite", "mint", "--label", "Отпреди");
+    const f = all();
+    Object.values(f.codes).find((c) => c.label === "Отпреди")!.used = { account: old, at: "2026-12-29T00:00:00.000Z" };
+    writeFileSync(path.join(dir, INVITES_FILE), JSON.stringify(f));
+    expect(await redeemInvite(read(old), before)).toBe("bad-code");
+  });
 });
 
 describe("who may use a closed endpoint", () => {

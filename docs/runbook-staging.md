@@ -13,6 +13,7 @@ Container Apps environment as production, running the very image production will
 | Accounts store | `ACCOUNTS_REPO` + token | its own folder in the container (`ACCOUNTS_DIR=/tmp/accounts`), lost at scale to zero and at a deploy; staging must never write to the real accounts repository |
 | Lawyer review, КЕП | on | off: no `LAWYER_SECRET`, no `KEP_GATEWAY_*` (the gateway answers only to production) |
 | Review issues | `GITHUB_REVIEW_TOKEN` | none (staging must not file issues on the real repository) |
+| Subscriptions ([`BILLING.md`](BILLING.md)) | off: no `BILLING_FROM`, no `STRIPE_PRICE_PRO` | on, with the sandbox's price; no money moves |
 | Donations | card form with LIVE Stripe keys (from `SUPPORT_STRIPE_FROM`), GitHub Sponsors with `SUPPORT_GITHUB_SPONSORS=1` | card form with TEST Stripe keys, if set; no money moves |
 
 Staging's secrets are the Stripe TEST secret key, if set (below), and two random ones of its own: `gate-secret`

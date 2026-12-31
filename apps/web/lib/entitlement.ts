@@ -4,14 +4,13 @@
 import "server-only";
 import { accountKey, isAccountId } from "./account-id";
 import type { Account } from "./accounts";
-import { DEFAULT_PLAN, limitsOf, type PlanLimits } from "./plans";
+import { accessBy, DEFAULT_PLAN, limitsOf, PRO_PLAN, type PlanLimits } from "./plans";
 import { store, type Store } from "./store";
 
 /**
  * Who may use the paid features (docs/ACCESS.md): the Word add-in, the browser extension, the Google
- * Docs add-on, API keys, /mcp and watchlists. One record on the account says so, and `entitlement()` is
- * the one place that reads it. Invite codes (invites.ts) and scripts/access.mjs write it; a payment
- * would write the same record with another `plan` and `source`.
+ * Docs add-on, API keys, /mcp and watchlists. This record on the account says so (invites.ts and scripts/access.mjs
+ * write it), or a paid subscription (billing.ts); `entitlement()` is the one place that reads them.
  */
 export interface AccessRecord {
   on: boolean;
@@ -22,6 +21,8 @@ export interface AccessRecord {
   /** The invite code's id, or `script`. */
   source: string;
   revoked_at?: string;
+  /** Taken away by a maintainer: a subscription and a new code give none either, until `grant` or `unblock`. */
+  blocked?: true;
 }
 
 export interface Entitlement {
@@ -32,10 +33,12 @@ export interface Entitlement {
   source?: string;
 }
 
-export function entitlementOf(a: Pick<Account, "access"> | undefined): Entitlement {
+export function entitlementOf(a: Pick<Account, "access" | "billing"> | undefined): Entitlement {
+  const by = accessBy(a);
+  if (by === "paid") return { access: true, plan: PRO_PLAN, limits: limitsOf(PRO_PLAN), source: a!.billing!.subscription };
   const r = a?.access;
   const plan = r?.plan ?? DEFAULT_PLAN;
-  return { access: r?.on === true, plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
+  return { access: by === "given", plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
 }
 
 /** An account is read again after this long: what was revoked elsewhere stops within a minute. */
