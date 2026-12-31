@@ -119,7 +119,14 @@ def _masked(raw: str) -> tuple[str, list[str]]:
         elif ch == "“" and depth:
             depth -= 1
             # "думите „А „Б“, „В „Б“ и „Г“ се заменят": the outer quote of the first left open
-            if depth == 1 and short and re.match(r"\s*(?:,|и|или)\s+(?:дум\w+\s+)?„", raw[i + 1 :]):
+            # "думите „фонд „А“ се заменят с …" likewise: an order never stands inside a quote
+            if (
+                depth == 1
+                and short
+                and re.match(
+                    r"\s*(?:,|и|или)\s+(?:дум\w+\s+)?„|,?\s+се\s+(?:замен|заличав)", raw[i + 1 :]
+                )
+            ):
                 depth = 0
             if depth == 0:
                 out.append(f"\x01{len(quotes)}\x02")
