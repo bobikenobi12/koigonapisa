@@ -2425,7 +2425,7 @@ class ActState:
             stood = [(n, i) for n, i in hits if not _inside_put(n, i, needle, added)]
             if stood and len(stood) < len(hits):
                 step.warnings.append(f"„{needle}“ of the words just added left unchanged")
-                hits, op = stood, replace(op, near=None)
+                hits = stood
         if put:
             hits = [(n, i) for n, i in hits if not _inside_put(n, i, needle, put)]
             clear = [
@@ -2961,6 +2961,12 @@ class ActState:
             # (ДВ бр. 15/2018, § 13, КСО чл. 345), "след „чл. 104“ се добавя „105а – 105ж““ (ДВ
             # бр. 101/2009, § 62, ЗЗО чл. 106): two numbers cited in a row are a list
             sep = ", "
+        if new in ("и", "или") and text[j : j + 2] == ", " and "запета" not in op.raw:
+            # "след думите „глава девета „а““ се добавя „и“" in "глава девета „а“, глава девета
+            # „б“ …" (ДВ бр. 26/2025, § 27, ЗКПО ДР § 1, т. 85), "след думите „Агенция Митници“ се
+            # добавя съюзът „и“" (ДВ бр. 52/2013, § 20, ЗКНВП чл. 95): the conjunction joins the
+            # last two members in place of the comma
+            return text[:j] + " " + new + text[j + 1 :]
         if new.endswith(".") and text[j : j + 1] == "." and text[j + 1 : j + 2] != ".":
             # "се добавя „освен ако със закон не е установено друго.“" before the unit's own
             # full stop (ДВ бр. 93/1998, § 4, ЗДС ПЗР § 6а): one dot
@@ -4970,6 +4976,17 @@ def _list_goes_on(old: str, new: str) -> bool:
     if first in ("по", "от", "за", "при", "в", "във", "с", "със") and first != m["w"]:
         # "думите „или субектите, …“ се заменят с „по чл. 9а, ал. 2 или субектите, …““ (ДВ бр.
         # 25/2022, § 2, ЗПФИ чл. 3, ал. 3): said of the member before, not another one
+        return False
+    if first != m["w"] and (
+        first == "до" or (len(first) > 3 and first.strip(",") in m["rest"].split()[1:])
+    ):
+        # "между … и реципиента" made "… до реципиента и обратно" (ДВ бр. 36/2009, § 12, ЗТОТК);
+        # "държавна и служебна тайна" made "държавна тайна и изискванията …" (ДВ бр. 45/2002, §
+        # 15, ЗВЗ): the new words go on with the member before
+        return False
+    if re.search(rf"\bсе\s+{re.escape(m['rest'])}", new) and not re.search(r"\bсе\b", old):
+        # "думите „и предоставят“ се заменят с „писмено и се предоставят“" (ДВ бр. 79/2024, § 54,
+        # ЗНФОИСУ чл. 55, ал. 2): a second verb, not a list
         return False
     return m["rest"] in new or first == m["w"]
 
