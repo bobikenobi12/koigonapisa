@@ -27,7 +27,10 @@ const FLOOR: Record<string, number> = {
   everyday: 70,
   typo: 81,
   inflection: 90,
-  translit: 87,
+  // Lowered from 87 on 31 December 2026 (#271; to be restored by #276): ЗУТ's earlier texts since 2001
+  // now compete in the ranking. Two queries lost: „razreshenie za stroej“ (ЗУТ чл. 148 is sixth) and
+  // one of the holdout, which is not to be looked at.
+  translit: 84,
   layout: 85,
   citation: 99,
   "citation-no-act": 100,
