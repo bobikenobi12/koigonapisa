@@ -3113,6 +3113,11 @@
       again: "2008-01-01"
       reason: "ДВ бр. 34/2006, § 22, wrote т. 1 anew from 1.01.2008 for the търговски регистър; this later law adds at its end the document of the companies registered in the European Union, which the new wording has not. ДВ бр. 102/2018, § 35, writes the same document into чл. 40. OUR READING."
 2726:  # ДВ бр. 86/2006 (ЗППЦК)
+  reads:
+    - was: "а след думите „дружеството заявител“ се поставя запетая и се добавя „определени съгласно чл. 148“"
+      read: "а след думите „дружеството – заявител“ се поставя запетая и се добавя „определени съгласно чл. 148“"
+      for_amended: true
+      reason: "чл. 64, ал. 1, т. 6 has a dash between the two words."
   again:
     - was: [chl-92/al-4]
       instruction: "§ 63"
