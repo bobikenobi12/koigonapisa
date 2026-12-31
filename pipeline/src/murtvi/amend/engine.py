@@ -2929,8 +2929,8 @@ class ActState:
                         added.append((slug, k, op.new))
                 if op.kind == "replace-words" and op.new and not op.heading:
                     # "„и 24п“ → „, 24п““ (a conjunction for a comma): 24п itself was there
-                    kept = op.new.startswith(", ") and needle.split(" ", 1)[1:] == [op.new[2:]]
-                    put.append((slug, i, ", " if kept else op.new))
+                    comma = op.new.startswith(", ") and needle.split(" ", 1)[1:] == [op.new[2:]]
+                    put.append((slug, i, ", " if comma else op.new))
             after = _tidy(text)
             if op.kind == "replace-words" and eop.new and eop.new not in after:
                 raise StepError("after-check failed: new words absent")
