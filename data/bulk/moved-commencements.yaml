@@ -281,3 +281,23 @@
         и думите „2024 г.“ се заменят с „2025 г.““, new т. 2: § 20, т. 4 and 5 from 1.07.2024. ДВ бр. 44/2025, § 21,
         т. 4: § 39, т. 2 from 31.12.2027; § 48 относно чл. 175, ал. 3 (all § 48 has) from 31.12.2025. One `moves`
         line („§ 66, т. 1“, 2024-07-01 → 2025-07-01) would take § 20, т. 4 and 5 along, so the clause is written out.
+4404:  # Закон за биологичното разнообразие, ДВ бр. 94/2007 (ЗБР)
+  clauses:
+    - unit: "§ 72"
+      reads:
+        - "Параграф 66, т. 1 и 3 влизат в сила от 1 юни 2008 г."
+      reason: >-
+        ДВ: „Забраната за използване на оловни сачми във влажните зони влиза в сила от 1 юни 2008 г.“
+        Only that ban waits: the two new rows of приложение № 5 (§ 66, т. 1 and т. 2, буква „б“,
+        which is т. 3 in our reading of § 66). The rest of the law is in force three days after
+        16 November 2007.
+235620:  # Закон за тютюна, тютюневите и свързаните с тях изделия, ДВ бр. 54/2025 (ЗТТСТИ)
+  clauses:
+    - unit: "§ 32"
+      reads:
+        - "Параграф 1, т. 4 влиза в сила от деня на обнародването на закона в „Държавен вестник“."
+        - "Параграф 13, т. 3, буква „в“ влиза в сила 12 месеца след обнародването на закона в „Държавен вестник“."
+      reason: >-
+        ДВ names „чл. 43з, ал. 3, т. 6“, the provision of the amended law; the step that creates it is
+        § 13, т. 3, буква „в“. The general rule of § 32 (the end of the EU objection periods)
+        gives no day and is left as it is read today.
