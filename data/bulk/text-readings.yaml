@@ -1398,7 +1398,7 @@
       reason: "„към глава втора, раздел VI“ is part of the annex's name; the annex itself has no sections."
 132294:  # Закон за изменение и допълнение на Закона за данък върху добавената стойност, ДВ бр. 98/2018 (ЗМДТ)
   reads:
-    - was: "формулата в текста преди т. 1 се изменя така:\n„К х = 1 + кк 1 + кк 2 “;"
+    - was: "формулата в текста преди т. 1 се изменя така:\n„Кх = 1 + кк1 + кк2“;"
       read: "думите „кк 2 + кк 3“ се заменят с „кк 2“;"
       for_amended: true
       reason: "The new formula leaves out only the last addend; т. 3, which defines it, is repealed by the next letter."
