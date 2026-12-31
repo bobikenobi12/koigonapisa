@@ -16,6 +16,7 @@ import pytest
 from murtvi.export import build
 from murtvi.export.build import Consolidated, consolidate_sources
 from murtvi.legal.paths import parse_slug, path_slug
+from murtvi.parse.amending import _Ctx, classify_text
 from tests.test_failed_steps import ZID, src
 
 BASE = ["ЗАКОН", "за примерните препратки",
@@ -202,3 +203,14 @@ def test_a_change_only_the_wording_to_come_can_take(monkeypatch: pytest.MonkeyPa
 def test_a_section_waits_without_its_chapter(named: list[str], meant: list[str]) -> None:
     got = build._in_their_chapters([parse_slug(x) for x in named])
     assert [path_slug(x) for x in got] == meant
+
+
+def test_several_sections_of_a_chapter_in_a_commencement_clause() -> None:
+    """ЗПУО, ДВ бр. 79/2015, § 60, т. 1: раздели I, II and III of глава шеста come into force
+    before the rest; its раздели IV – IX with the act."""
+    text = ("член 22, ал. 3, глава шеста, раздели I, II и III и § 58, които влизат в сила един "
+            "месец след обнародването на закона в „Държавен вестник“;")  # fmt: skip
+    [op] = classify_text(text, _Ctx(), unit="par-60", in_supplementary=True)[0]
+    assert [path_slug(x) for x in build._in_their_chapters(op.targets)] == [
+        "glava-6/razdel-1", "glava-6/razdel-2", "glava-6/razdel-3", "chl-22/al-3", "par-58",
+    ]  # fmt: skip

@@ -4939,6 +4939,13 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 r"§ \1, \2",
                 clause,
             )
+        # "глава шеста, раздели I, II и III и § 58" (ДВ бр. 79/2015, § 60, т. 1, ЗПУО): three of
+        # the nine раздели of the глава
+        clause = regex.sub(
+            r"\bраздели\s+([IVXІХ]+[а-я]?(?:(?:,\s*|\s+и\s+)[IVXІХ]+[а-я]?)+)(?!\w)",
+            lambda x: ", ".join(f"раздел {n}" for n in regex.split(r",\s*|\s+и\s+", x[1])),
+            clause,
+        )
         tg = _citations(clause)
         if not tg and _OF_AN_ORDER_RE.search(clause):
             continue
