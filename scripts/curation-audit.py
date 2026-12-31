@@ -42,12 +42,12 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from murtvi.bulk import census as census_mod
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
 from murtvi.export import aireview
 from murtvi.legal.alphabet import index_letter, suffix_slug
+from murtvi.parse.amending import mask_quotes
 from murtvi.sources.fetcher import Fetcher
 from murtvi.sources.http import PoliteClient
 from murtvi.store import RawStore
@@ -294,11 +294,84 @@ def cmd_steps(a: argparse.Namespace) -> None:
     a.out.write_text("\n".join(md) + "\n", "utf-8")
 
 
+#: outside the quotes: a repeal, and an end of the text struck out
+_REPEAL = re.compile(r"\bсе\s+отменят?\b")
+_TO_END = re.compile(r"\bтекст\w*\s+до\s*кра\w*\s+се\s+заличава")
+#: before a quote that names something instead of giving words: a letter, a title, a new text
+_NAMES = re.compile(r"(?:\bбукв[аи]|\bб\.|\bподбукв[аи]|\bфонд|\b(?:глав|част|дял)\w*\s+\w+|\bраздел\s+\w+|:|\bЗакона?\s\S*|\d[а-я]?)\s*$")
+
+
+_AFTER = re.compile(r"\bслед\s+(?:дум\w+|числото|цифрата|абревиатурата|съкращението)\s*$")
+_WHICH = re.compile(r"\s*(?:думите|думата|числото|цифрата|съюзът|предлогът|тирето)\s+„")
+
+
+def _quotes(raw: str) -> list[tuple[str, str]]:
+    """The outermost quotes with the words before each."""
+    out, depth, at = [], 0, 0
+    for i, ch in enumerate(raw):
+        if ch == "„":
+            if depth == 0:
+                at = i
+            depth += 1
+        elif ch == "“" and depth:
+            depth -= 1
+            if depth == 0:
+                # "след думите „А“ съюзът „и“ се заменя": „А“ only says which „и“ is meant, and
+                # the log does not keep it
+                if not (_AFTER.search(raw[max(0, at - 30) : at]) and _WHICH.match(raw, i + 1)):
+                    out.append((raw[max(0, at - 30) : at], raw[at + 1 : i]))
+    return out
+
+
+def not_read(raw: str, ops: list[dict[str, Any]]) -> list[str]:
+    """What an instruction orders and no operation read from it holds: quoted words that are in
+    none, a repeal more than the operations repeal, an end of the text not struck out."""
+    bare = lambda x: re.sub(r"\W+", "", x).lower()
+    held = "|".join(bare(json.dumps(o.get(k), ensure_ascii=False)) for o in ops
+                    for k in ("old", "new", "anchor", "payload", "note") if o.get(k))  # fmt: skip
+    if any(o["kind"] in ("insert", "replace", "unparsed", "set-heading") for o in ops):
+        held = ""  # the new text itself is not in the log
+        lost = []
+    else:
+        lost = [q for before, q in _quotes(raw)
+                if not _NAMES.search(before) and len(bare(q)) > 1 and bare(q) not in held]  # fmt: skip
+    out = [f"words „{ps.cut(q, 90)}“" for q in lost]
+    masked = mask_quotes(raw)
+    gone = sum(1 for o in ops if o["kind"] in ("repeal", "delete-words") and not o.get("old"))
+    if len(_REPEAL.findall(masked)) > gone:
+        out.append("a repeal")
+    if _TO_END.search(masked) and not any("докрая" in (o.get("note") or "") or o["kind"] in
+                                          ("delete-words", "replace-words") for o in ops):  # fmt: skip
+        out.append("the text to the end")
+    return out
+
+
+def cmd_silent(a: argparse.Namespace) -> None:
+    """Instructions with a part dropped without a failed step (ДВ бр. 18/2003, § 32, т. 1 on ЗННД
+    чл. 69: „… става ал. 1 и в нея изречение второ се отменя“). A list to read."""
+    acts = a.acts.split() or [x["slug"] for x in load(a.export / "index.json")["acts"]]
+    rows = []
+    for slug in acts:
+        by: dict[tuple[str, str, str], list[Any]] = defaultdict(list)
+        for s in load(a.export / "consolidation" / f"{slug}.json")["steps"]:
+            by[s["source"], s["instruction"], s["op"].get("raw") or ""].append(s)
+        for (_, ins, raw), steps in by.items():
+            if not all(x["ok"] for x in steps):
+                continue  # a failed step is listed as one already
+            if what := not_read(raw, [x["op"] for x in steps]):
+                kinds = ", ".join(sorted(x["op"]["kind"] for x in steps))
+                at = ",".join(dict.fromkeys(t for x in steps for t in x["touched"][:2]))
+                tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", raw)
+                rows.append(f"- {slug} {steps[0]['dv']} {ins} [{at}] read: {kinds}; not read: "
+                            f"{'; '.join(what)}\n  > {tail[-420:]}")  # fmt: skip
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + "\n", "utf-8")
+    print(f"{len(rows)} instructions with a part not read", file=sys.stderr)
+
+
 def cmd_issues(a: argparse.Namespace) -> None:
     """For each ДВ issue item (a) flags: what the index holds of it that names the act, and
     the ДВ lines. ``a.facts`` is the facts file; ``a.acts`` empty means every act."""
     recs = list(scan_mod.load(a.index))
-    by = {r["id_mat"]: r for r in recs}
     of_issue: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for r in recs:
         of_issue[(r["number"], r["year"])].append(r)
@@ -520,12 +593,12 @@ def excerpt(text: str, pats: list[re.Pattern[str]], cap: int = 1800) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("facts", "sample", "steps", "issues"):
+    for name in ("facts", "sample", "steps", "issues", "silent"):
         p = sub.add_parser(name)
         p.add_argument("--export", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--acts", default="")
-        if name != "steps":
+        if name not in ("steps", "silent"):
             p.add_argument("--data", type=Path, required=True)
         if name in ("facts", "issues"):
             p.add_argument("--index", type=Path, required=True)
@@ -538,7 +611,7 @@ def main() -> int:
             p.add_argument("--also", default="")
             p.add_argument("--curation", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "curation")
     a = ap.parse_args()
-    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps,
+    {"facts": cmd_facts, "sample": cmd_sample, "steps": cmd_steps, "silent": cmd_silent,
      "issues": cmd_issues}[a.cmd](a)
     return 0
 

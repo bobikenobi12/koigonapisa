@@ -293,7 +293,12 @@ def _load_lines(
     id_mat = int(spec["idMat"])
     shared = {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)}
     lines = apply_reads(apply_reads(mat.lines, shared), spec)
-    if reads := _material_reads().get(id_mat):
+    # ``amended: true``: how a later law wrote an amending paragraph anew before it was in force
+    # (ДВ бр. 63/2025, § 99 on § 15 of the euro law, бр. 70/2024): for the acts the paragraph
+    # amends; the law itself keeps its text, and is amended by the later law
+    if reads := [
+        r for r in _material_reads().get(id_mat) or [] if slug is None or not r.get("amended")
+    ]:
         lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
     return src, with_pdf_annexes(id_mat, lines)
 
@@ -871,6 +876,10 @@ _AMOUNT_WORDS_RE = re.compile(
 _EURO_AMOUNT_RE = re.compile(r"(?:\d[\d ]*(?:,\d+)?\s+до\s+)?\d[\d ]*(?:,\d+)?\s*евро\b")
 
 
+#: "относно думите „12 месеца“" (ДВ бр. 21/2006, § 15, ЗСПД)
+_ABOUT_WORDS_RE = re.compile(r"думите\s+„(?P<w>[^„“]+)“(?:,.*)?$")
+
+
 def _early_amount(op: AmendOp, what: str) -> tuple[AmendOp | None, bool]:
     """What of ``op`` a clause "по отношение на промяната на размера на глобата …" puts in
     force early, and whether the rest stays for the act's own date: a change of the words
@@ -916,6 +925,18 @@ def split_partial(
         what = (c.note or "").removeprefix(PARTIAL_NOTE).strip()
         main = resolve_in_force(promulgated, rest, loc.instruction.path)
         early = in_force_date(promulgated, c.in_force_rule, c.in_force)
+        if (mw := _ABOUT_WORDS_RE.match(what)) is not None:
+            # "§ 9, т. 2 - относно думите “12 месеца”" (ДВ бр. 21/2006, § 15, ЗСПД): the change
+            # of those words waits, „Досегашната ал. 2 става ал. 3“ beside it does not. In a
+            # new text, which no words can be cut out of here, the whole text
+            mine = [x.op for x in located if x.instruction is loc.instruction]
+            has = [
+                o for o in mine if o.kind.endswith("-words") and mw["w"] in (o.new or o.old or "")
+            ]
+            late = not has or any(o is loc.op for o in has)
+            day = (early[0], f"{early[1]} ({c.note})") if late else main
+            out.append(replace(loc, in_force=day))
+            continue
         op, keep = _early_amount(loc.op, what)
         if op is not None and early[0] < main[0]:
             out.append(replace(loc, op=op, in_force=(early[0], f"{early[1]} ({c.note})")))
@@ -1762,7 +1783,7 @@ def consolidate_sources(
         for c in own_clauses:
             day, _ = in_force_date(base_src.promulgated, c.in_force_rule, c.in_force)
             if c.targets and day > base_in_force:
-                for t in c.targets:
+                for t in (own_section(x, state) for x in c.targets):
                     if t and path_slug(t) in state.nodes:
                         base_later[path_slug(t)] = max(day, base_later.get(path_slug(t), day))
     amendments = adoption_order(apply_corrections(amendments))
@@ -1943,6 +1964,19 @@ def _words_date(words: str) -> str | None:
     return next((o.in_force for o in ops if o.kind == "set-in-force" and o.in_force), None)
 
 
+def own_section(t: Path, state: ActState) -> Path:
+    """„… с изключение на: 1. чл. 73, ал. 3 и § 16 и 18, които влизат в сила от 1 януари 2020 г.“
+    in the act's own last § (ДВ бр. 105/2018, § 28, ЗХУ): § 16 of the ПЗР the clause stands in;
+    a § of the ДР is named with them."""
+    if not t or t[0].t != "sec" or t[0].zone is not None:
+        return t
+    for zone in ("pzr", "zr", "pr", "dzr"):
+        at = (t[0].model_copy(update={"zone": zone}), *t[1:])
+        if path_slug(at[:1]) in state.nodes:
+            return at
+    return t
+
+
 def _postpone_base_later(base_later: dict[str, str], groups: list[Group]) -> None:
     """A later law moves the day the base puts some of its units in force: „В параграф 14 от
     преходните и заключителните разпоредби думите „1 януари 2022 г.“ се заменят с „31
@@ -2089,8 +2123,11 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             anchor=ov.get("anchor", loc.op.anchor),
             old=ov.get("old", loc.op.old),
             new=ov.get("new", loc.op.new),
+            sentence=ov.get("sentence", loc.op.sentence),
             note=note,
-        ))  # fmt: skip
+        # „§ 46, т. 3 относно думите …, които влизат в сила от 1 юли 2028 г.“ (ДВ бр. 110/2026,
+        # ЗДДС): the day of one op of an instruction whose clause names only other words of it
+        ), in_force=(ov["in_force"], "date") if "in_force" in ov else loc.in_force)  # fmt: skip
     return loc
 
 
@@ -2191,6 +2228,12 @@ def _ks_amending(
     # от Закона за изменение и допълнение …“, КС Решение № 11/2011 on ЗДС: not a § named
     # elsewhere in the ruling)
     ruling = ks_sentence(lines, op.unit)
+    # "§ 1 и § 2 от Закона за изменение … (ДВ, бр. 13 от 2010 г.)" (КС Решение № 15/2010, ГПК чл.
+    # 519 and 520): the law named after the second is the law of both
+    ruling = re.sub(
+        r"(§\s*\d+)\s+и\s+(§\s*\d+)(\s+от\s+Закона\s+за\s+изменение[^()]*\([^()]*\))",
+        r"\1\3 и \2\3", ruling,
+    )  # fmt: skip
     if mp := _KS_POINTS_RE.search(ruling):
         # the units those points created, by the points: the ruling's own list has a slip („чл.
         # 35, ал. 1, 2 и 3“ for чл. 35в)

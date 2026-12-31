@@ -21,6 +21,9 @@
 # batch   — every law in force with a ДВ HTML base: recipes generated from the law index of
 #           bulk run <from_run> (bulk.yml crawl), exported with the curated acts, certified;
 #           and every law promulgated before 2003 that data/bulk/pre2003.json cut from the PDFs
+# dry     — a batch up to the judged export (artifact `scale-export-uncertified`, some 50 minutes):
+#           for reading the rebuilt texts (curation.yml, release=run-<id>); never certified,
+#           never published
 # diagnose — the amendment steps not applied of the held-back acts of scale run <from_run>
 #           (scripts/failed-steps.py over its prepare pickles; <acts>: these acts instead)
 # pre2003 — the laws in force promulgated before ДВ HTML (2003), not curated: base and
@@ -64,7 +67,7 @@ on:
         description: What to run
         required: true
         type: choice
-        options: [certify, export, batch, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep, pages]
+        options: [certify, export, batch, dry, compare, sample, pre2003, diagnose, dossiers, step-dossiers, reprep, pages]
       acts:
         description: "export: act slugs, space-separated, in corpus order"
         required: false
@@ -123,6 +126,7 @@ jobs:
     outputs:
       ref: ${{ steps.p.outputs.ref }}
       job: ${{ steps.p.outputs.job }}
+      dry: ${{ steps.p.outputs.dry }}
       acts: ${{ steps.p.outputs.acts }}
       as_of: ${{ steps.p.outputs.as_of }}
       compare: ${{ steps.p.outputs.compare }}
@@ -154,7 +158,7 @@ jobs:
         run: |
           if [ -f .github/scale-request.json ]; then src=.github/scale-request.json; else echo "$INPUTS" > /tmp/in.json; src=/tmp/in.json; fi
           jq -r --arg ref "$REF" '
-            {ref: (.ref // $ref), job: .job, acts: (.acts // ""), as_of: (.as_of // ""),
+            {ref: (.ref // $ref), job: (if .job == "dry" then "batch" else .job end), dry: ((.job == "dry") | tostring), acts: (.acts // ""), as_of: (.as_of // ""),
              compare: (.compare // ""), from_run: (.from_run // ""), shards: (.shards // "16"),
              exclude: (.exclude // ""), limit: (.limit // "0"), publish: ((.publish // false) | tostring),
              data_run: ((.data_run // "") as $d | if $d != "" then $d else (.from_run // "") end), seed: (.seed // "20261215" | tostring), n: (.n // "40" | tostring),
@@ -392,6 +396,7 @@ jobs:
             pipeline
             packages/schema
             data/registry
+            data/bulk
             data/review/applier
       - uses: astral-sh/setup-uv@v5
       - uses: actions/download-artifact@v4
@@ -400,6 +405,8 @@ jobs:
           path: scalework/data
           run-id: ${{ needs.params.outputs.from_run }}
           github-token: ${{ github.token }}
+      - name: The ref's own facts read in ДВ, not the batch's
+        run: cp data/bulk/*.yaml "$W/data/bulk/"
       - name: Rebuild this shard's acts
         working-directory: pipeline
         env:
@@ -691,8 +698,10 @@ jobs:
           git add -A data/dvpdf/auto data/bulk/pre2003.json data/bulk/pre2003-fetches.jsonl
           git commit -m "pre2003: laws before ДВ HTML cut from the issue PDFs (scale run ${GITHUB_RUN_ID})"
           fi
-          git pull --rebase origin "${{ needs.params.outputs.ref }}"
-          git push origin "HEAD:${{ needs.params.outputs.ref }}"
+          # a commit given as <ref> is no place to push to: then the branch of the run
+          to="$REF"; [[ "$to" =~ ^[0-9a-f]{40}$ ]] && to="$BRANCH"
+          git pull --rebase origin "$to"
+          git push origin "HEAD:refs/heads/$to"
 
   # ------------------------------------------------------------------ export, sharded by act
   step-dossiers:
@@ -1013,7 +1022,8 @@ jobs:
   certify-plan:
     needs: [params, export-judge]
     if: >-
-      always() && (needs.params.outputs.job == 'certify' || needs.export-judge.result == 'success')
+      always() && needs.params.outputs.dry != 'true' &&
+      (needs.params.outputs.job == 'certify' || needs.export-judge.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write # sees the draft that holds the export (scripts/export-store.py)
@@ -1390,6 +1400,8 @@ jobs:
       - name: The export to a release asset, data/export.json to the branch
         env:
           GH_TOKEN: ${{ github.token }}
+          REF: ${{ needs.params.outputs.ref }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           tag="export-$(jq -r .asOf "$W/export/index.json")-${GITHUB_RUN_ID}"
           python3 scripts/export-store.py publish "$W/export" "$tag"
@@ -1397,6 +1409,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/export.json
           git commit -m "export: $tag, certified on Actions (scale run ${GITHUB_RUN_ID})"
-          git pull --rebase origin "${{ needs.params.outputs.ref }}"
-          git push origin "HEAD:${{ needs.params.outputs.ref }}"
+          # a commit given as <ref> is no place to push to: then the branch of the run
+          to="$REF"; [[ "$to" =~ ^[0-9a-f]{40}$ ]] && to="$BRANCH"
+          git pull --rebase origin "$to"
+          git push origin "HEAD:refs/heads/$to"
           { echo "Published $tag"; echo '```'; head -12 data/export.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

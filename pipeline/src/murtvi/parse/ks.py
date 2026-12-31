@@ -383,7 +383,14 @@ _ZONE_SHORT_RE = re.compile(r"(§\s*\d+[а-я]?(?:,\s*(?:ал|т)\.\s*\d+)*)\s+(
 def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
     """Ops (``repeal`` with note ``ks-voided``, or ``unparsed``) that the ruling in
     ``lines`` imposes on the act called by any of ``names`` (genitive forms)."""
-    text = _one_by_one(normalize_inline(" ".join(lines)))
+    text = normalize_inline(" ".join(lines))
+    # "§ 1 от Закона за изменение и допълнение на Гражданскопроцесуалния кодекс" (КС Решение №
+    # 3/2008, ДВ бр. 63/2008; № 15/2010, бр. 5/2011): the code under its other name
+    if not any("Гражданскопроцесуалния" in x for x in names):
+        text = re.sub(
+            r"\bГражданскопроцесуалния\s+кодекс\b", "Гражданския процесуален кодекс", text
+        )
+    text = _one_by_one(text)
     # „§ 6 ПЗР на ЗДС“ (КС Решение № 7/2001, ДВ бр. 38/2001): the zone in full, as the citation
     # reader knows it
     text = _ZONE_SHORT_RE.sub(lambda z: f"{z[1]} от {_ZONES[z[2]]}", text)
@@ -437,9 +444,13 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
             if re.search(r"(?:изменение|допълнение)$", before):
                 # "§ 1 от Закона за изменение … на <our act>": voiding an amendment revives
                 # the text it changed; the engine cannot replay that, so it is logged
-                ops.append(AmendOp(kind="unparsed", unit=f"т. {k}",
-                                   raw=f"Обявява за противоконституционна {what.strip()}",
-                                   note="voids an amending provision"))  # fmt: skip
+                # "§ 1 и § 2 от Закона за изменение …" (КС Решение № 15/2010): each its own
+                two = re.match(r"\s*(?P<a>§\s*\d+)\s+и\s+(?P<b>§\s*\d+)(?P<rest>\s+от\s.*)$", what,
+                               re.S)  # fmt: skip
+                each = [two["a"] + two["rest"], two["b"] + two["rest"]] if two else [what]
+                ops += [AmendOp(kind="unparsed", unit=f"т. {k}",
+                                raw=f"Обявява за противоконституционна {x.strip()}",
+                                note="voids an amending provision") for x in each]  # fmt: skip
                 continue
             # the qualifier may follow the act's name directly or after a clause about how
             # the provision was made ("…, създадена с § 3, т. 4 от …, относно думите „…“"),

@@ -441,6 +441,9 @@ def split_instructions(lines: list[str]) -> list[Instruction]:
     # 42 се правят следните поправки: 1. …" (ДВ бр. 16/2018): an erratum has no §; its one
     # paragraph is its one instruction
     lines = [re.sub(r"^Поправка\.\s+(?=В\s)", "§ 1. ", x) for x in lines]
+    # "В Закона за лова и опазване на дивеча ( ДВ, бр. 78 от 2000 г.) се правят …" (ДВ бр.
+    # 26/2001, § 12, a scan): the space kept the act from being named
+    lines = [re.sub(r"\(\s+(?=(?:обн\.?,?\s+)?ДВ\b)", "(", x) for x in lines]
     # "a) в ал. 1:" with a Latin „a“ (ДВ бр. 16/2013, § 30, т. 3 on the ЗЧРБ): a letter that
     # only looks Cyrillic is the Cyrillic one
     lines = [_LATIN_LETTER_RE.sub(lambda m: m[1].translate(_LATIN_TO_CYR), x) for x in lines]
@@ -714,6 +717,9 @@ _IN_THE_ACT_RE = re.compile(
     r"^(?:\(\d+\)\s*)?(?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
     # "§ 4. Навсякъде в текста думите …" (ДВ бр. 20/2000, ЗСБТ)
     r"(?:в|на|от)\s+(?:закона|кодекса|правилника|текста)\b"
+    # "Заключителна разпоредба § 22. Навсякъде думите … се заменят съответно с …" (ДВ бр.
+    # 14/2000, ЗОЗЗ): no act named, so the act the ЗИД is of
+    r"|^Навсякъде\s+(?:думите|думата)\s+„"
 )
 #: "§ 8. (1) Навсякъде в закона думите … (2) Навсякъде в закона думата …" (ДВ бр. 81/2025, ЗЖТ)
 _EVERYWHERE_PARA_RE = re.compile(

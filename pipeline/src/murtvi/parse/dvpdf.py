@@ -503,7 +503,10 @@ def drop_joined_heads(line: str) -> str:
     return _JOINED_HEAD_RE.sub(join, line)
 
 
-_BROI_LINE_RE = re.compile(r"^Б\s?Р\s?О\s?Й$")
+_BROI_LINE_RE = re.compile(r"^(?:ИЗВЪНРЕДЕН\s+)?Б\s?Р\s?О\s?Й$")
+#: "… и повишават продуктивните им качества. ИЗВЪНРЕДЕН БРОЙ Цена 20 лв." (ДВ бр. 35/1996,
+#: ЗОЗЗ чл. 3): the masthead of an extraordinary issue at the end of a provision
+_EXTRA_ISSUE_RE = re.compile(r"\s+ИЗВЪНРЕДЕН\s+БРОЙ(?:\s+Цена\s+[\d ,]+лв\.)?\s*$")
 _PRICE_RE = re.compile(r"^Цена\s+[\d ,]+лв\.(?:\s*\([\d ,]+лв\.\))?\s*")
 
 
@@ -519,7 +522,7 @@ def drop_heads(lines: list[str], number: int) -> list[str]:
         if head:
             x = _PRICE_RE.sub("", re.sub(rf"^{number}(?!\S)\s*", "", x))
         head = _BROI_LINE_RE.match(x.strip()) is not None
-        y = "" if head else drop_joined_heads(x)
+        y = "" if head else drop_joined_heads(_EXTRA_ISSUE_RE.sub("", x))
         if y.strip():
             out.append(y)
     return out
