@@ -177,9 +177,11 @@
           Законът влиза в сила от 1 януари 2020 г., с изключение на: 1. параграф 3, т. 2, буква
           „б“ и т. 6, буква „а“, които влизат в сила от 1 януари 2022 г.; 2. параграф 3, т. 10,
           21, 22, § 4 и 5, които влизат в сила от деня на обнародването му в „Държавен вестник“.
+        - >-
+          Параграф 3, т. 2, буква „а“ относно чл. 5, ал. 7, т. 4 влиза в сила от 1 януари 2022 г.
       reason: >-
         „параграф 3, т. 2, буква „а“ относно чл. 5, ал. 7, т. 4 и буква „б“, и т. 6, буква „а““:
-        the exception inside т. 2 hid буква „б“ and т. 6.
+        the exception inside т. 2 hid буква „б“ and т. 6; of the new чл. 5, ал. 7 only т. 4 waits.
 185262:  # Закон за изменение и допълнение на Гражданския процесуален кодекс, ДВ бр. 11/2023
   moves:
     - {unit: "§ 25", old: "2024-07-01", new: "2025-07-01", dv: "67/2024", idMat: 224080}
@@ -357,6 +359,12 @@
       reason: >-
         „параграф 43, т. 2 – относно чл. 4, т. 65, т. 4, буква „а“, т. 5, …“: the points after
         „т. 65“ are points of § 43 again (ЗАДС), not of чл. 4.
+    - unit: "§ 70, т. 9"
+      reads:
+        - "Параграф 43, т. 11 относно чл. 47, ал. 4, т. 2 влиза в сила от 25 януари 2020 г."
+      reason: >-
+        ЗАДС чл. 47, ал. 4, т. 2 was to take effect on 28 юли 2020 г.; ДВ бр. 9/2020, § 27 repealed
+        ал. 4 – 6 from 25.01.2020, before that day. It is put on the day of the repeal.
 1129:  # Закон за националната акредитация на органи за оценяване на съответствието, ДВ бр. 100/2005
   clauses:
     - unit: "§ 5"
@@ -694,13 +702,13 @@ pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
         г. for the heavier ones; the text is shown from the first day it applies to anyone.
 133304:  # Постановление за изменение на Правилника за прилагане на Закона за пътищата, ДВ бр. 107/2018
   clauses:
-    - unit: "§ 4, т. 1"
+    - unit: "§ 4"
       reads:
-        - >-
-          Параграф 1, т. 1 влиза в сила от 1 януари 2019 г.
+        - "Постановлението влиза в сила от деня на обнародването му в „Държавен вестник“."
+        - "Параграф 1, т. 1 и 2 влизат в сила от 1 януари 2019 г."
       reason: >-
-        In two steps, by the weight of the vehicle: 1 януари and 16 август 2019 г.; the text
-        is shown from the first.
+        Т. 1 gives § 1, т. 1 in two steps, by the weight of the vehicle, each on a line of its
+        own: 1 януари and 16 август 2019 г.; the text is shown from the first.
 1042:  # Закон за изменение и допълнение на Закона за автомобилните превози, ДВ бр. 92/2005
   clauses:
     - unit: "§ 31, т. 3"
@@ -962,3 +970,132 @@ pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
         2021 г.“: the annex of § 21 is one text with us, and the exception for four rows of one
         table moved the whole of it to 2021. It is shown from the day of the rest; the four
         rows are therefore shown three years early.
+139551:  # Закон за изменение и допълнение на Закона за устройството на Черноморското крайбрежие, ДВ бр. 56/2019
+  clauses:
+    - unit: "§ 15"
+      reads:
+        - "Законът влиза в сила от деня на обнародването му в „Държавен вестник“."
+        - "Параграф 9 влиза в сила от 1 октомври 2026 г."
+      reason: >-
+        § 9 (чл. 24в) waits a year from the day the ordinance under чл. 10а, ал. 3 takes effect:
+        Наредба № РД-02-21-1 (ДВ бр. 77/2025, idMat 237413), § 2: from 1 октомври 2025 г.
+103417:  # Закон за изменение и допълнение на Закона за устройството на Черноморското крайбрежие, ДВ бр. 36/2016
+  clauses:
+    - unit: "§ 3"
+      reads:
+        - "Параграф 2 влиза в сила от 16 юли 2019 г."
+      reason: >-
+        § 2 (чл. 10а) waits for the conditions for camping outside the camp sites in the Закон за
+        туризма. No version of that act has them; ДВ бр. 56/2019, § 2 wrote чл. 10а anew, in force
+        from 16.07.2019: the text of 2016 had not taken effect. It is put on that day, when бр.
+        56/2019 writes over it.
+17813:  # Закон за изпълнение на наказанията и задържането под стража, ДВ бр. 25/2009
+  clauses:
+    - unit: "§ 13"
+      reads:
+        - "Законът влиза в сила от 1 юни 2009 г."
+        - "Член 43, ал. 3 влиза в сила от 7 февруари 2017 г."
+      reason: >-
+        Чл. 43, ал. 3 waited three years from the adoption of the programme under § 11; before they
+        ended ДВ бр. 103/2012 put „от 1 януари 2019 г.“ in § 13, and ДВ бр. 13/2017 repealed ал. 3
+        from 7.02.2017: it never took effect. It is put on that day, when it is repealed.
+29054:  # Правилник за прилагане на Закона за изпълнение на наказанията и задържането под стража, ДВ бр. 9/2010
+  clauses:
+    - unit: "§ 6"
+      reads:
+        - "Правилникът влиза в сила от 1 февруари 2010 г."
+        - "Член 20 влиза в сила от 9 септември 2013 г."
+      reason: >-
+        Чл. 20 waits three years from the adoption of the programme under § 11 of the act. The
+        Council of Ministers' portal for strategic documents (strategy.bg) gives the programme from
+        8 септември 2010 г.; the decision itself was not found.
+102518:  # Постановление № 73 за приемане на Правилника за прилагане на Закона за обществените поръчки, ДВ бр. 28/2016
+  clauses:
+    - unit: "§ 2"
+      reads:
+        - "Правилникът влиза в сила от 15 април 2016 г."
+        - "Член 10, ал. 3, т. 1 влиза в сила от 1 юни 2017 г."
+      reason: >-
+        § 2 of the decree: „… чл. 10, ал. 3, т. 1 … по отношение на Единната национална електронна
+        уеббазирана платформа …, който влиза в сила от 1 юни 2017 г.“ Т. 1 has nothing but the
+        platform. No later decree on the regulation moves the day.
+33215:  # Закон за изменение и допълнение на Закона за управление на отпадъците, ДВ бр. 41/2010
+  clauses:
+    - unit: "§ 117"
+      reads:
+        - "Параграф 50, § 105 и § 112, т. 2 влизат в сила от 1 януари 2011 г."
+        - "Параграф 50 относно чл. 71д влиза в сила от 5 юни 2010 г."
+      reason: >-
+        „§ 50 (с изключение на чл. 71д), § 105 и § 112, т. 2“: чл. 71д takes effect with the rest of
+        the law, on the third day after ДВ.
+128419:  # Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 58/2018
+  clauses:
+    - unit: "§ 30"
+      reads:
+        - "Правилникът влиза в сила от деня на обнародването му в „Държавен вестник“."
+        - "Параграфи 14 и 27 влизат в сила от 13 октомври 2018 г."
+      reason: >-
+        „§ 14 и 27, които влизат в сила три месеца след влизане в сила на този правилник“: the
+        regulation is in force from its promulgation, 13 юли 2018 г.
+134355:  # Закон за изменение и допълнение на Кодекса за социално осигуряване, ДВ бр. 12/2019
+  clauses:
+    - unit: "pzr/par-49/al-2"
+      reads:
+        - "Параграф 45, т. 1 и 3 влизат в сила от 21 ноември 2017 г."
+      reason: >-
+        „Параграф 45, с изключение на т. 2, влиза в сила от 21 ноември 2017 г.“: § 45 has three
+        points.
+117533:  # Закон за изменение и допълнение на Гражданския процесуален кодекс, ДВ бр. 84/2003
+  clauses:
+    - unit: "§ 18"
+      reads:
+        - "Параграфи 2, 3, 4, 5, 12, 15, 16 и 17 влизат в сила от 27 септември 2003 г."
+      reason: >-
+        The law waits for the promulgation of two conventions on children, „с изключение на § 2, 3,
+        4, 5, …, § 12, 15, 16 и 17“: those, the only ones on acts still in force (ЗДТ, ЗПСК, ЗВ,
+        ЗМДТ), take effect on the third day after ДВ. The days of the rest are not read here.
+123329:  # Закон за енергетиката, ДВ бр. 107/2003
+  clauses:
+    - unit: "§ 6"
+      reads:
+        - "Член 4, ал. 2, т. 11 влиза в сила от 8 септември 2006 г."
+      reason: >-
+        Т. 11 waits for the system of green certificates, which no text we have introduces. ДВ бр.
+        74/2006 wrote another т. 11, in force from 8.09.2006: the first one is put on that day, when
+        the later law writes over it.
+    - unit: "pzr/par-9/al-1"
+      reads:
+        - "Член 102, ал. 1, т. 1 влиза в сила от 1 януари 2007 г."
+      reason: >-
+        From the act by which the country becomes a member of the European Union: 1 януари 2007 г.
+        ДВ бр. 74/2006 wrote чл. 102 without the point before that day: it never took effect.
+128654:  # Закон за административното регулиране на икономическите дейности, свързани с нефт и продукти от нефтен произход, ДВ бр. 62/2018
+  clauses:
+    - unit: "§ 9"
+      reads:
+        - "Законът влиза в сила от 28 януари 2019 г."
+        - "Член 4, ал. 4, § 6 и § 8 влизат в сила от деня на обнародването му в „Държавен вестник“."
+      reason: >-
+        Т. 2 delays § 2 (ЗАДС чл. 47, ал. 4) only „относно минималния складов капацитет …
+        на втечнен нефтен газ (LPG)“, not the whole of it. ДВ бр. 98/2018, § 43, т. 11 wrote ал. 4
+        anew before 28.01.2019, with the capacity for LPG in a point of its own and its own day.
+        Т. 1 is given in the words of 2018: ДВ бр. 13/2019 took „§ 8“ out of it on 28.01.2019, when
+        § 8 had been in force since the promulgation.
+1617:  # Закон за вътрешния одит в публичния сектор, ДВ бр. 27/2006
+  clauses:
+    - unit: "§ 6"
+      reads:
+        - "Член 19, ал. 2, т. 4 влиза в сила от 18 октомври 2006 г."
+        - "Член 20 влиза в сила от 18 юли 2008 г."
+      reason: >-
+        The terms run from the ordinance under чл. 53: Наредба № Н-6 от 2006 г. (ДВ бр. 57/2006 of
+        14.07.2006, idMat 2214), in force on the third day after ДВ, 18.07.2006. Чл. 19, ал. 2, т. 4
+        comes in two steps, three months later for the central unit and two years later for the
+        auditors; the text is shown from the first.
+7615:  # Закон за изменение и допълнение на Кодекса на търговското корабоплаване, ДВ бр. 71/2008
+  clauses:
+    - unit: "§ 13"
+      reads:
+        - "Параграф 9, т. 6 относно чл. 115м, ал. 1, т. 14 влиза в сила от 1 януари 2009 г."
+      reason: >-
+        „§ 9, т. 6 относно чл. 115м, т. 14“: the point § 9, т. 6 adds to ал. 1 of the article.

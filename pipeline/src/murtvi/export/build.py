@@ -847,8 +847,14 @@ def split_by_clauses(
                     if not (len(u) > 1 and path_slug(u[:1]) in created and u[0].t == "art"
                             and _named_date(u[:1], spec, rest) > d[0])]  # fmt: skip
             pieces = _split_insert(loc, spec)
-            out += [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
-                    for x in pieces]  # fmt: skip
+            pieces = [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
+                      for x in pieces]  # fmt: skip
+            for x in pieces:
+                # „§ 23 относно чл. 39а, ал. 2, т. 5 – 7 и 9“ from 1.01.2021 on the new чл. 39а
+                # of 1.11.2019 (ДВ бр. 86/2018, § 141, ЗОП): the points come on their day
+                own = x.in_force or rest
+                later = [(u, d) for u, d in spec if d[0] > own[0]]
+                out += _split_points(x, later, strict=False) or [x]
             continue
         if (
             loc.op.kind == "replace"
@@ -1225,29 +1231,59 @@ def _is_art_heading(rest: list[str]) -> bool:
 
 
 _POINT_LINE_RE = re.compile(r"„?(\d+)([а-я]?)\.\s")
+_LETTER_LINE_RE = re.compile(r"„?([а-я])\)\s")
 
 
-def _split_points(loc: Located, late: list[tuple[Path, tuple[str, str]]]) -> list[Located] | None:
-    """A new text of one article or paragraph, whose points ``late`` names stand from a later
-    day: the text without them (the old points stay until then), then each point. None when a
-    unit of ``late`` is no point of that text."""
-    whole = loc.op.targets[0]
-    if any(len(u) != len(whole) + 1 or u[:-1] != whole or u[-1].t != "item" for u, _ in late):
+def _split_points(
+    loc: Located, late: list[tuple[Path, tuple[str, str]]], *, strict: bool = True
+) -> list[Located] | None:
+    """A new text whose points or букви ``late`` names stand from a later day („§ 19 относно чл.
+    80а, ал. 2, т. 1“, ДВ бр. 64/2025, § 113, ЗДвП): the text without them (what stood there
+    before stays until then), then each of them. None when one is not in that text, or, not
+    ``strict``, when none is."""
+    dates = {path_slug(u): (u, d) for u, d in late if u[-1].t in ("item", "letter")}
+    if not dates or (strict and len(dates) != len(late)):
         return None
-    dates = {path_slug(u): (u, d) for u, d in late}
+    whole = loc.op.targets[0] if len(loc.op.targets) == 1 else ()
+    if whole and whole[-1].t in ("item", "letter") and loc.op.kind == "insert":
+        whole = whole[:-1]
+    elif len(up := {t[:-1] for t in loc.op.targets if t[-1].t == "item"}) == 1 and not whole:
+        # "В чл. 115м, ал. 1 се създават т. 12 – 14" with т. 14 from 1.01.2009 (ДВ бр. 71/2008)
+        (whole,) = up
+    if any(x.t == "letter" for x in whole):
+        return None
+    cur: Path = whole
     rest: list[str] = []
     taken: dict[str, list[str]] = {}
+    stay: list[Path] = []  # the points of the text left
     now: str | None = None
     for line in loc.op.payload:
-        if (m := _POINT_LINE_RE.match(line)) is not None:
-            seg = Segment(t="item", n=int(m[1]), s=letter_index(m[2]) if m[2] else 0)
-            now = path_slug((*whole, seg))
-            if now not in dates or now in taken:
-                now = None
-        elif _PARA_LINE_RE.match(line) or (now and not re.match(r"„?[а-я]{1,2}\)", line)):
+        if (h := _ART_LINE_RE.match(line)) is not None:
+            cur, now = (_art_seg(h),), None
+            if (mp := _PARA_LINE_RE.match(line[h.end() :].strip())) is not None:
+                cur = (*cur, _para_seg(mp.group(1)))
+        elif (mp := _PARA_LINE_RE.match(line)) is not None:
+            cur, now = (*(x for x in cur if x.t not in ("para", "item", "letter")),
+                        _para_seg(mp.group(1))), None  # fmt: skip
+        elif (m := _POINT_LINE_RE.match(line)) is not None or (
+            m := _LETTER_LINE_RE.match(line)
+        ) is not None:
+            item = m[1].isdigit()
+            seg = (
+                Segment(t="item", n=int(m[1]), s=letter_index(m[2]) if m[2] else 0)
+                if item
+                else Segment(t="letter", n=letter_index(m[1]))
+            )
+            cur = (*(x for x in cur if x.t != "letter" and not (item and x.t == "item")), seg)
+            now = next((k for k, (u, _) in dates.items() if cur[: len(u)] == u), None)
+            if now in taken and path_slug(cur) == now:
+                now = None  # its number once more, in a text it quotes
+            if now is None and item and cur[:-1] == whole and cur not in stay:
+                stay.append(cur)
+        elif not re.match(r"„?[а-я]{1,2}\)", line):
             now = None
         (rest if now is None else taken.setdefault(now, [])).append(line)
-    if taken.keys() != dates.keys() or not rest:
+    if not taken or not rest or (strict and taken.keys() != dates.keys()):
         return None
     for piece in (rest, *taken.values()):
         # the “ that closes the whole text goes with its last point
@@ -1256,10 +1292,17 @@ def _split_points(loc: Located, late: list[tuple[Path, tuple[str, str]]]) -> lis
             piece[-1] += "“"
         elif over < 0 and piece[-1].endswith("“"):
             piece[-1] = piece[-1][:-1]
-    out = [replace(loc, op=replace(loc.op, payload=rest, keep=[u for u, _ in dates.values()]))]
+    replaced = loc.op.kind == "replace"
+    held = [dates[k][0] for k in taken] if replaced else loc.op.keep
+    frame = replace(loc.op, payload=rest, keep=held)
+    if any(path_slug(t) in taken for t in loc.op.targets):
+        if not stay:
+            return None
+        frame = replace(frame, targets=stay, ranges=[])
+    out = [replace(loc, op=frame)]
     for slug, lines in taken.items():
         unit, day = dates[slug]
-        op = replace(loc.op, payload=lines, targets=[unit], late=True)
+        op = replace(loc.op, payload=lines, targets=[unit], ranges=[], keep=[], late=replaced)
         out.append(replace(loc, op=op, in_force=day))
     return out
 
