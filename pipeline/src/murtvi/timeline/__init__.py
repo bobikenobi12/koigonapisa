@@ -178,6 +178,8 @@ class History:
     base_in_force: str = ""
     #: units the base puts in force later than itself, and the day (``run``'s base_later)
     base_later: dict[str, str] = field(default_factory=dict)
+    #: units the base puts in force before the rest of it, and the day (``run``'s base_earlier)
+    base_earlier: dict[str, str] = field(default_factory=dict)
 
 
 def build_groups(
@@ -384,6 +386,7 @@ def run(
     base_later: dict[str, str] | None = None,
     *,
     base_words: dict[str, tuple[str, str]] | None = None,
+    base_earlier: dict[str, str] | None = None,
 ) -> History:
     """Apply all groups in in-force order and record per-unit versions.
 
@@ -392,8 +395,20 @@ def run(
     ``base_later`` maps units of the base (by slug) to a later day the base itself puts them
     in force on: "Законът влиза в сила от 1 януари 2016 г., с изключение на чл. 48 – 52,
     които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ бр. 95/2015, § 29). Until that day
-    they are pending."""
+    they are pending. ``base_earlier``: the other way round, units in force before the rest: „…
+    с изключение на § 7, който влиза в сила от деня на обнародването“ (ЗПУ, ДВ бр. 31/2025)."""
     groups = _everywhere_again(groups)
+    if not base_source.seed:
+        # „§ 29. … в чл. 13 …“ of ДВ бр. 107/2003, in force on 13.12.2003, on the ЗОАРАКСД (бр.
+        # 55/2003), in force itself only from 18.12.2003: no text of an act is in force before
+        # the act is
+        for g in groups:
+            ahead = any(
+                path_slug(t[:1]) in (base_earlier or {}) for x in g.ops for t in x.op.targets
+            )
+            if g.in_force < base_in_force and not ahead:
+                g.in_force = base_in_force
+                g.rule = f"{g.rule}; измененият акт влиза в сила на тази дата"
     hist = History(sources={base_source.id: base_source}, groups=groups)
     hist.base_in_force = base_in_force
     for g in groups:
@@ -525,6 +540,7 @@ def run(
                 node = _copy.copy(snap[slug].node)
                 node.text = (node.text or "").replace(words, "")
                 snap[slug] = Snap(node)
+    hist.base_earlier = dict(base_earlier or {})
     hist.versions = _versions(snaps, hist, base_source, unborn)
     hist.parallel = _versions(held, hist, base_source)
     return hist
@@ -795,6 +811,11 @@ def _versions(
             # too. Not a unit of the act's history.
             del out[slug]
             continue
+        early = next((day for x, day in hist.base_earlier.items()
+                      if slug == x or slug.startswith(x + "/")), None)  # fmt: skip
+        if early is not None and recs[0].source is base_source and recs[0].pending_from is None \
+                and early < recs[0].start == hist.base_in_force:  # fmt: skip
+            recs[0].start = early
         _pending(recs)
         out[slug] = recs
     return out

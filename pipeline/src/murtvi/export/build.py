@@ -147,6 +147,7 @@ from murtvi.timeline import (
     History,
     Source,
     VersionRec,
+    add_months,
     build_groups,
     in_force_date,
     resolve_in_force,
@@ -1415,6 +1416,24 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
             ):
                 by = f"срокът е изменен с ДВ, бр. {mv['dv']}"
                 out[k] = replace(o, in_force=mv["new"], in_force_rule="date", raw=f"{o.raw} [{by}]")
+    return terms_from_own_day(src.promulgated, out)
+
+
+def terms_from_own_day(promulgated: str, ops: list[AmendOp]) -> list[AmendOp]:
+    """ "§ 10. Законът влиза в сила в 14-дневен срок след обнародването му … с изключение на: 1.
+    член 51, който влиза в сила 12 месеца след влизането в сила на този закон" (ДВ бр. 32/2026,
+    ЗОТ): the term runs from the law's own day, which another line of the clause (or another §)
+    gives. Read alone, the point is counted from the third day after ДВ (ЗНА чл. 40)."""
+    own = next((o for o in ops if o.kind == "set-in-force" and not o.targets), None)
+    if own is None:
+        return ops
+    day, _ = in_force_date(promulgated, own.in_force_rule, own.in_force)
+    out = list(ops)
+    for k, o in enumerate(out):
+        m = re.fullmatch(r"promulgation\+3d\+(\d+)([my])", o.in_force_rule or "")
+        if o.kind == "set-in-force" and o.targets and o.in_force is None and m is not None:
+            end = add_months(dt.date.fromisoformat(day), int(m[1]) * (1 if m[2] == "m" else 12))
+            out[k] = replace(o, in_force=end.isoformat(), in_force_rule="date")
     return out
 
 
@@ -1630,7 +1649,10 @@ def rest_excludes(located: list[Located]) -> list[Located]:
     заменят с „Описание на имуществото и местонахождението му“; … вв) навсякъде думите „или
     доказателствата“ … се заличават." (ДВ бр. 16/2018, § 4, on ЗПИПИАОИ): the remaining
     texts are those the law does not change by name for the same words; a unit it names for
-    them is left to that instruction."""
+    them is left to that instruction. "4. В чл. 31, ал. 2, изречение второ думата „Молбата“ се
+    заменя с „Искането“. 5. В останалите текстове на закона думата „молба“ се заменя с
+    „искане“" (ДВ бр. 24/2026, § 84, ЗТИС): only that sentence of ал. 2 is named, and
+    изречение първо is among the remaining texts."""
     out = list(located)
     for k, loc in enumerate(out):
         op = loc.op
@@ -1638,7 +1660,7 @@ def rest_excludes(located: list[Located]) -> list[Located]:
             continue
         words = _fold_ws(op.old)
         named = [
-            t
+            (t, other.op.sentence)
             for other in out
             if other.op.targets and other is not loc
             for w in (other.op.old, other.op.anchor)
@@ -1646,7 +1668,10 @@ def rest_excludes(located: list[Located]) -> list[Located]:
             for t in other.op.targets
         ]
         if named:
-            out[k] = replace(loc, op=replace(op, exclude=[*op.exclude, *named]))
+            whole = [t for t, s in named if s is None]
+            parts = [(t, s) for t, s in named if s is not None and t not in whole]
+            out[k] = replace(loc, op=replace(op, exclude=[*op.exclude, *whole],
+                                             exclude_sentences=parts))  # fmt: skip
     return out
 
 
@@ -1815,6 +1840,7 @@ def consolidate_sources(
         raise ValueError(f"{slug}: no base act in {base_src.url}")
     promulgated = base_src.dv
     base_later: dict[str, str] = {}
+    base_earlier: dict[str, str] = {}
     base_words: dict[str, tuple[str, str]] = {}
     unknown = (recipe.base.get("unknown") if recipe else None) or None
     if unknown is not None:
@@ -1850,6 +1876,13 @@ def consolidate_sources(
                         # 42/2009, § 12): its articles stand under it, not in its path
                         for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
                             base_later[sub] = max(day, base_later.get(sub, day))
+            elif c.targets and base_src.promulgated <= day < base_in_force:
+                # "Законът влиза в сила един месец след обнародването му …, с изключение на § 7,
+                # който влиза в сила от деня на обнародването" (ЗПУ, ДВ бр. 31/2025, § 9)
+                for t in (own_section(x, state) for x in c.targets):
+                    if t and path_slug(t) in state.nodes:
+                        for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
+                            base_earlier[sub] = day
         for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
             # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
             if (node := state.nodes.get(w["unit"])) is not None:
@@ -1988,7 +2021,8 @@ def consolidate_sources(
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
-    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words)
+    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words,
+               base_earlier=base_earlier)  # fmt: skip
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,
@@ -4631,8 +4665,24 @@ def _from_deferral(
 ) -> list[Reference]:
     """ "7. член 232, който влиза в сила от 1 септември 2016 г." (ЗОП, ПЗР § 29): the clause
     that puts a unit of the base in force later cites it as not yet in force. Until that
-    day the citation is the deferral itself, not a citation of a pending unit."""
+    day the citation is the deferral itself, not a citation of a pending unit. The same for a
+    unit in force before the rest of the act („§ 7 … от деня на обнародването“) that cites the
+    act's other units: those citations count from the day the act is in force."""
     later = c.history.base_later
+    if c.history.base_earlier:
+        early = c.history.base_earlier
+        first = c.history.base_in_force
+
+        def ahead(slug: str) -> bool:
+            return any(slug == x or slug.startswith(x + "/") for x in early)
+
+        refs = [
+            r if r.live.from_ >= first or r.tgt.act != c.slug or ahead(r.tgt.slug)
+            else r.model_copy(update={"live": r.live.model_copy(update={"from_": first})})
+            for r in refs
+            if not (r.live.to is not None and r.live.to <= first and r.live.from_ < first
+                    and r.tgt.act == c.slug and not ahead(r.tgt.slug))
+        ]  # fmt: skip
     if not later:
         return refs
     out: list[Reference] = []
