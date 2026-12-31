@@ -1109,3 +1109,18 @@ def test_a_history_note_broken_over_two_lines_still_names_its_act() -> None:
         ]
     )
     assert (m.name, m.role) == ("Закона за митниците", "amend")
+
+
+def test_a_reading_of_an_op_without_a_target_names_its_instruction() -> None:
+    """„Досегашният текст става ал. 1“ names no unit: a reading with ``was: []`` alone takes every
+    such op of the material, those of other acts too (ДВ бр. 61/2014, § 86 for ЗПК took § 32 and
+    52, of the ЗЗП)."""
+    from pathlib import Path
+
+    import yaml
+
+    at = Path(__file__).resolve().parents[2] / "data/bulk/text-readings.yaml"
+    rows = yaml.safe_load(at.read_text("utf-8"))
+    for mat, entry in rows.items():
+        for ov in entry.get("overrides") or []:
+            assert ov.get("was") != [] or ov.get("instruction") or ov.get("quoted"), mat

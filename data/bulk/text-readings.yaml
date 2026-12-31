@@ -2738,7 +2738,8 @@
       kind: "insert"
       targets: ["pril-3/chast-5/b-b/t-4"]
       reason: "т. 5, б. „г“: т. 4 goes in буква „б“ of the old part V, before it takes number VI."
-    - was: []
+    - instruction: "§ 86"
+      was: []
       kind: "renumber"
       targets: ["pril-3/chast-5"]
       to: ["pril-3/chast-6"]
