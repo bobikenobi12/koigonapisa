@@ -1570,6 +1570,10 @@
       reason: "ЗВ чл. 155, ал. 1, т. 20. The second place is the term „международен район за басейново управление“, which the same law leaves so in чл. 148 and 148а."
 992:  # Закон за биологичното разнообразие, ДВ бр. 88/2005 (ЗБР)
   reads:
+    - was: "Накрая се добавя „Сем. Котки Felidae“ с вида „Рис Felis lynx“."
+      read: "Накрая се добавя „Сем. Котки Felidae Рис Felis lynx“."
+      reason: >-
+        The family and its species are two lines of the list, both added.
     - was: "38а „Учебна сбирка“ е"
       read: "38а. „Учебна сбирка“ е"
       for_amended: true
