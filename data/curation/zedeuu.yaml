@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zedeuu
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   80/2006: {kind: commencement, why: "Законът за изменение на Закона за търговския регистър (idMat 2626) само премества началото на § 56 от бр. 34/2006 от 1.10.2006 г. на 1.7.2007 г.; текстът на закона не се променя."}
   53/2007: {kind: commencement, why: "Законът за изменение на Закона за търговския регистър (idMat 3885) само премества същото начало на 1.1.2008 г.; промените от бр. 34/2006 при нас са с тази дата."}
@@ -12,3 +12,7 @@ sample:
   - round: 1
     export: run-52850367364
     read: [chl-1, chl-25a, chl-25, chl-23, chl-28, chl-6, chl-7, chl-5, chl-42, chl-46, chl-27]
+  - round: 2
+    export: run-52876039263
+    read: [chl-18a, chl-45, dr/par-1, chl-21, chl-34, chl-32a, chl-3, chl-11, zr/par-3, chl-12, chl-46/al-1, chl-26, chl-32/al-3, chl-43/al-2, zr/par-5, chl-27, chl-27/al-1/t-6]
+    older: [chl-27/al-1/t-6]

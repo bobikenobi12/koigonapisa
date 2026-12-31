@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zg
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   67/2024: {kind: commencement, why: "ЗИД на ГПК (idMat 224080), § 2 сменя в § 25 на ЗИД ГПК (бр. 11/2023) „1 юли 2024 г.“ с „1 юли 2025 г.“. Промяната ни в чл. 263, ал. 3 от § 22 на бр. 11/2023 е от 1.07.2025."}
   37/2025: {kind: note-error, why: "Имат се предвид промените от бр. 35/2025 (§ 9, чл. 54, ал. 1, т. 2), които са приложени. В бр. 37/2025 има само Решение № 3 на КС по к.д. № 18/2023 (idMat 234344) за Закона за опазване на земеделските земи."}
@@ -15,3 +15,7 @@ sample:
   - round: 1
     export: run-52850367364
     read: [chl-155, chl-11, chl-271, dr/par-1, chl-88, chl-238, chl-221, chl-161, chl-42, chl-65, chl-55, chl-63, chl-109, chl-36, chl-120, chl-32, chl-62, chl-75, chl-77, chl-81, chl-84, chl-70, chl-56, chl-54, chl-108, chl-211, chl-263]
+  - round: 2
+    export: run-52876039263
+    read: [chl-61, chl-167, chl-202, chl-233, chl-73, pzr/par-15a, chl-175, chl-170, chl-153, chl-40, chl-110]
+    unsettled: [chl-61]

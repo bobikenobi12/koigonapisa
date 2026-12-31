@@ -2,10 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zlphm
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   65/2009: {kind: note-error, why: "Има се предвид ДВ бр. 65/2008 (Решение № 5 на КС от 2008 г., idMat 6505), което е приложено. За 2009 г. бележките в ДВ сочат само бр. 10, 23, 41, 88 и 102."}
 sample:
   - round: 1
     export: run-52850367364
     read: [chl-230, chl-223, chl-266, chl-285a, chl-213, chl-284zh, pzr/par-15, pzr/par-12, chl-179, chl-219, chl-266b, chl-272b, chl-284g, chl-272v, chl-288b, chl-268, chl-266a, chl-228]
+  - round: 2
+    export: run-52876039263
+    read: [chl-8, chl-262_1, chl-262a, chl-241a, chl-227a, chl-262_3, chl-21, chl-201, chl-273, chl-174, chl-228/al-5/t-1, chl-262_2, glava-9/razdel-1, glava-9/razdel-2, glava-4/razdel-9]

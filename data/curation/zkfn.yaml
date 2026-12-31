@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zkfn
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   21/2022: {kind: note-error, why: "Само една бележка пише „бр. 21, 16, 25 и 51 от 2022 г.“; другите имат „бр. 21 от 2021 г., бр. 16, 25 и 51 от 2022 г.“ (напр. ДВ бр. 54/2025). Има се предвид ДВ бр. 21/2021, който е приложен."}
 steps:
@@ -52,3 +52,7 @@ sample:
     read: [chl-13, chl-15, chl-17, chl-18, chl-30, chl-12, chl-25, chl-1, pzr/par-11, pzr/par-5a, chl-7, chl-2, pzr/par-5, chl-19, chl-10, chl-4, pzr/par-7, pzr/par-4, chl-17a]
     wrong: [chl-17, pzr/par-11]
     older: [chl-13, chl-12, chl-25]
+  - round: 4
+    export: run-52876039263
+    read: [chl-15, chl-17, chl-18, chl-30, chl-1, pzr/par-11, chl-33, chl-29, chl-12, chl-13, chl-25, chl-16/t-10]
+    older: [chl-12, chl-13, chl-25]

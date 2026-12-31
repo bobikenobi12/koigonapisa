@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zsu
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   30/2026: {kind: note-error, why: "Прочетени са всички седем закона в броя (idMat 241981, 241982, 242046, 242169, 242170, 242171, 242221); нито един не споменава Закона за социалните услуги. В броя е допълнен Законът за социално подпомагане."}
 sample:
@@ -10,3 +10,7 @@ sample:
     export: run-52850367364
     read: [chl-169, dr/par-1, chl-149, pzr/par-31, chl-148, chl-170, chl-158, chl-145, chl-164, chl-85, chl-168, chl-166, pzr/par-36, chl-155, chl-64, pzr/par-44, chl-117, chl-67, pzr/par-38, pzr/par-45]
     older: [pzr/par-36]
+  - round: 2
+    export: run-52876039263
+    read: [pzr/par-36, chl-87, chl-81, pzr/par-39, chl-116, chl-3, chl-115, pzr/par-20, pzr/par-37, chl-114, pzr/par-7, pzr/par-44]
+    older: [pzr/par-36, pzr/par-37, pzr/par-20]

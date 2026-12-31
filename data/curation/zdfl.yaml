@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdfl
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   28/2020: {kind: no-change, why: "ЗМДВИП (ДВ бр. 28/2020, § 27 и 28, idMat 147150) само удължава за 2020 г. срокове по чл. 47, 50, 51 и 53 от ЗДДФЛ, без да променя текста му."}
   14/2021: {kind: other-act, why: "ДВ бр. 14/2021, § 7, idMat 155972 допълва преходните разпоредби на ЗИД на ЗДДС от бр. 104/2020 (§ 81а: облекчението по чл. 48, ал. 6 от ЗДДФЛ може да се ползва до 31.12.2022 г.); текстът на ЗДДФЛ не се променя."}
@@ -20,3 +20,7 @@ sample:
     read: [chl-37, chl-24, chl-43, chl-73, dr/par-1, chl-13, chl-22z, chl-32, chl-30, chl-31, chl-41a, chl-11, pzr/par-5, chl-85, pzr/par-17]
     wrong: [dr/par-1]
     older: [chl-43, chl-73]
+  - round: 3
+    export: run-52876039263
+    read: [chl-37, chl-24, dr/par-1, pzr/par-10a, chl-26, chl-54, chl-74, chl-48, pzr/par-10b, chl-51, pzr/par-18, chl-62, pzr/par-7, chl-43, chl-73, chl-43/al-8, chl-73/al-1/t-4]
+    older: [chl-43/al-8, chl-73/al-1/t-4]

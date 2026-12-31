@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdvp
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   98/2016: {kind: no-change, why: "Четирите закона в ДВ бр. 98/2016 (idMat 109662, 109994, 109995, 109996: ЗИД на ЗОВСРБ и трите бюджетни закона за 2017 г.) не споменават Закона за движението по пътищата; бележките, които изброяват броя, са сгрешени."}
   45/2002: {kind: other-act, why: "ЗИД на данъчния процесуален закон (ДВ бр. 45/2002); § 93 само урежда как се събират глоби по чл. 186 от ЗДвП и не променя текста на ЗДвП."}
@@ -26,3 +26,7 @@ sample:
     read: [chl-104a, chl-184, chl-145a, chl-154, chl-91, chl-139, chl-80a, chl-167a, chl-179, dr/par-6, chl-143, chl-138a, chl-57, chl-172, chl-178e, chl-167b, chl-175a, chl-95, chl-4, chl-32, chl-65]
     wrong: [chl-143, dr/par-6]
     older: [chl-80a, chl-167a, chl-179]
+  - round: 3
+    export: run-52876039263
+    read: [chl-104a, chl-80a, chl-167a, chl-179, chl-143, dr/par-6, chl-73, dr/par-6g, chl-178d, chl-86, chl-166b, chl-138b, chl-183a, chl-131, chl-71, chl-11, chl-139, chl-145a, chl-154, chl-184, chl-91]
+    older: [chl-80a, chl-167a, chl-179, dr/par-6]

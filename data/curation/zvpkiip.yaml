@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zvpkiip
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 sample:
   - round: 1
     export: run-52812640573
@@ -13,3 +13,7 @@ sample:
     export: run-52850367364
     read: [chl-68, chl-97, dr/par-2, chl-69d, chl-32, pzr/par-17, chl-18, chl-82, chl-3, chl-67, chl-123, chl-134, chl-135, dr/par-4a, chl-2a, chl-26, chl-138]
     older: [chl-3, chl-67, chl-68, chl-123, chl-134, chl-135, dr/par-4a, chl-2a, chl-26, chl-138]
+  - round: 3
+    export: run-52876039263
+    read: [chl-68, chl-3, chl-123, chl-134, chl-135, chl-26, chl-90, chl-95, chl-72, chl-27, chl-28a, chl-89, chl-96, chl-67, chl-2a, chl-138, chl-72v, chl-86, chl-34, dr/par-4a, chl-61/al-1/t-1, chl-63/al-1/t-1]
+    older: [chl-61/al-1/t-1, chl-63/al-1/t-1]

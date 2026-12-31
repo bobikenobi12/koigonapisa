@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zv
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   32/2009: {kind: commencement, why: "Законът за допълнение на ДОПК (idMat 19420), параграф единствен, добавя към § 68 на ЗИД ДОПК (бр. 12/2009), че §§ 37 – 51 влизат в сила от 1.01.2010. Стъпката ни от § 43 на бр. 12/2009 е с тази дата."}
   17/2019: {kind: other-act, why: "§ 4 (idMat 134930) изменя § 62, ал. 4 от преходните разпоредби на ЗИД на Закона за водите (бр. 58/2015), а не текст на самия закон."}
@@ -20,4 +20,8 @@ sample:
     export: run-52850367364
     read: [chl-130, chl-40, chl-176, chl-3, chl-156k, chl-198g, pzr/par-4, pzr/par-15, chl-105, pzr/par-30, chl-141, chl-139g, chl-198a, chl-19b, chl-198l, chl-10d, chl-9, chl-19a, pzr/par-4b, chl-198p, chl-139v, pzr/par-4d, chl-139b, chl-117a, pzr/par-4g, pzr/par-4a, chl-141b, dr/par-1]
     wrong: [pzr/par-4b]
+    unsettled: [pzr/par-4b]
+  - round: 2
+    export: run-52876039263
+    read: [pzr/par-4b, chl-151, pril-1, chl-19, chl-146a, chl-190, chl-156zh, chl-50, chl-146n, chl-42, chl-119a, dr/par-2, chl-136, chl-85]
     unsettled: [pzr/par-4b]

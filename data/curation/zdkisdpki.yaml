@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdkisdpki
 read: "2026-12-30"
-export: run-52850367364
+export: run-52876039263
 issues:
   28/2020: {kind: no-change, why: "ЗМДВИП (ДВ бр. 28/2020, § 47, idMat 147150) само временно удължава сроковете по чл. 51, 52, 60, 64, 92 и 191; текста на закона не изменя."}
 steps:
@@ -17,3 +17,8 @@ sample:
   - round: 1
     export: run-52850367364
     read: [chl-228a, chl-259, chl-207, chl-99, chl-112, pzr/par-20, chl-133, chl-238, chl-252, chl-277, chl-259b, chl-169, chl-147, chl-24zh, chl-242a, chl-52, chl-224, chl-229, chl-253, chl-1, chl-90, chl-100/al-1, chl-157, chl-273/al-2, chl-273/al-4]
+  - round: 2
+    export: run-52876039263
+    read: [chl-154, chl-95, chl-40, chl-176, chl-187, chl-181, chl-24a, chl-143, pzr/par-12, chl-66, chl-90/al-2, chl-100/al-1/t-8, chl-157/al-5, chl-201/al-2/t-1/b-v, chl-201/al-2/t-1/b-zh, chl-269/al-2, chl-273/al-2/t-7, dr/par-1/t-18/b-v, dr/par-1/t-44, dr/par-1/t-53, dr/par-2/t-10, dr/par-2/t-11, chl-55]
+    wrong: [chl-55]
+    older: [dr/par-1/t-44]
