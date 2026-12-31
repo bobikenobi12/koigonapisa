@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zzvvhvs
 read: "2026-12-31"
-export: run-52905796834
+export: run-52932659346
 issues:
   80/2006: {kind: commencement, why: "В бр. 80/2006 този закон не се изменя. Там е законът за изменение на Закона за търговския регистър, който отлага датата, от която важат промените по § 46 от бр. 34/2006."}
   53/2007: {kind: commencement, why: "В бр. 53/2007 този закон не се изменя. Там е законът за изменение на Закона за търговския регистър, който отново отлага датата, от която важат промените по § 46 от бр. 34/2006."}
@@ -20,3 +20,7 @@ sample:
     export: run-52905796834
     read: [chl-20b, chl-17v, chl-18, chl-17i, chl-21a, chl-22zh, chl-30a, pzr/par-4, chl-37, pzr/par-2, chl-33a, chl-36, chl-4a, chl-31, dr/par-1a, chl-24v, chl-24g, dr/par-1, chl-1, chl-35, chl-27, chl-3, chl-25, chl-28a, chl-28, chl-8, chl-9, chl-10, chl-11, glava-3, glava-6, chl-30]
     wrong: [dr/par-1, chl-8, chl-9, chl-10, chl-11, glava-3, glava-6, chl-30]
+  - round: 2
+    export: run-52932659346
+    read: [dr/par-1, chl-8, chl-9, chl-10, chl-11, glava-3, glava-6, chl-30, chl-20a, chl-20v, chl-21g, chl-17p, chl-17d, chl-21b1, chl-22g, chl-20g, chl-22d, chl-18d]
+    older: [chl-30, dr/par-1]
