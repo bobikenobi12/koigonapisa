@@ -245,3 +245,10 @@
 - "was": "по упойващите вещества от 1961 г. 43. „Пускане на пазара“"
   "read": "по упойващите вещества от 1961 г.\n43. „Пускане на пазара“"
   "reason": "§ 75: т. 43 stands on the last line of т. 42."
+"zid-zsp-2002-120.txt":
+- "was": "„3.“Социално включване“ е създаването"
+  "read": "„3. „Социално включване“ е създаването"
+  "reason": "§ 31, т. 1: the opening quotation mark of the term is printed as a closing one, right after „3.“."
+- "was": "се заменят съответно с „500 лв. „и „1000 лв.“."
+  "read": "се заменят съответно с „500 лв.“ и „1000 лв.“."
+  "reason": "§ 28: the closing quotation mark after „500 лв.“ is printed as an opening one, before „и“."

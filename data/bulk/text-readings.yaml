@@ -270,6 +270,10 @@
     - was: "в нея след думата „изготвя“ се добавя „и актуализира“;"
       read: "в нея думите „изготвя други“ се заменят с „изготвя и актуализира други“;"
       reason: "„изготвя“ stands twice in the point („изготвя други анализи …, както и изготвя доклади“); the first is meant, as in т. 2 which the same § creates („изготвя и актуализира оценка“)."
+    - was: "В чл. 269, ал. 2, текста преди т. 1 след думите „чл. 93, ал. 1, т. 1, 2“ съюзът „и“ се заличава, поставя се запетая и след цифрата „6“ се добавя „и 11“."
+      read: "В чл. 269, ал. 2 в текста преди т. 1 думите „чл. 93, ал. 1, т. 1, 2 и 6“ се заменят с „чл. 93, ал. 1, т. 1, 2, 6 и 11“."
+      for_amended: true
+      reason: "The three small changes written as one; the place is the text before т. 1."
 150150:  # Закон за изменение и допълнение на Закона за хазарта, ДВ бр. 69/2020, § 91 (ЗМИП)
   overrides:
     - instruction: "§ 91, т. 7"
@@ -615,6 +619,10 @@
       read: "101. В чл. 607, ал. 2 думата „заместник-председателят“"
       for_amended: true
       reason: "ДВ quotes the word in another form than the text has it; the place is named and the word stands there once."
+    - was: "В чл. 157, ал. 4 след думата „проверки“ се добавя „а комисията, съответно заместник-председателят, могат“, а съюзът „и“ се заличава."
+      read: "В чл. 157, ал. 4 думите „проверки и“ се заменят с „проверки а комисията, съответно заместник-председателят, могат“."
+      for_amended: true
+      reason: "The „и“ struck is the one right after „проверки“ („проверки и да прилага“)."
   overrides:
     - instruction: "§ 30, т. 7, б. „а“"
       everywhere: true
@@ -640,6 +648,14 @@
       read: "жж) в т. 7 думите „10 000 до 50 000 лв,“ се заменят с „5000 до 25 000 евро,“"
       for_amended: true
       reason: "The words were put after „лв.“ at the end of the paragraph (ДВ бр. 103/2012), where the text has „лв,“ now."
+    - was: "след думите „квалификация и опит“ се поставя запетая и се добавя „включително:\nаа) описание на ролята"
+      read: "думите „квалификация и опит;“ се заменят с „квалификация и опит, включително:“ и се създават подбукви „аа“ – „гг“:\n„аа) описание на ролята"
+      for_amended: true
+      reason: "The words added go on with four sub-letters; the order written as the words and the sub-letters it creates. The last one ends with the semicolon of the letter."
+    - was: "а след думите „трето лице“ се поставя запетая и се добавя „съдържащи най-малко следната информация:\nаа) данни"
+      read: "а думите „трето лице;“ се заменят с „трето лице, съдържащи най-малко следната информация:“ и се създават подбукви „аа“ – „гг“:\n„аа) данни"
+      for_amended: true
+      reason: "The same form: words added that go on with four sub-letters."
 99637:  # Кодекс за застраховането, ДВ бр. 102/2015, § 44 (ЗКФН чл. 30, ал. 1)
   reads:
     - was: "б) досегашните т. 10, 11, 12, 13, 14 и 15 стават съответно т. 11, 12, 13, 14, 15 и 16.\n§ 45."
@@ -729,6 +745,18 @@
       read: "Забраната"
       for_amended: true
       reason: "An end-of-line hyphen of the paper issue."
+    - was: "„Чл. 2621. (1)"
+      read: "„Чл. 262¹. (1)"
+      for_amended: true
+      reason: "The superscript of the number, as in the order itself."
+    - was: "Създават се чл. 262¹ – 262³:"
+      read: "Създават се чл. 262¹, 262² и 262³:"
+      for_amended: true
+      reason: "The range of superscripts, written as the three numbers."
+    - was: "\nЧл. 2622. Министерството на здравеопазването"
+      read: "\nЧл. 262². Министерството на здравеопазването"
+      for_amended: true
+      reason: "The superscript of the number, as in the order itself (чл. 262³ has it)."
 3218:  # Закон за допълнение на Закона за здравното осигуряване, ДВ бр. 11/2007
   reads:
     - was: "Параграф единствен: В преходните"
@@ -1051,3 +1079,149 @@
       read: "§ 25. В чл. 10, ал. 3, чл. 36, ал. 2, т. 1 и 3, чл. 51, ал. 3, 4 и 5, чл. 54, ал. 3 и чл. 68, ал. 1 и 2 навсякъде думата „Общността“ се заменя със „Съюза“."
       for_amended: true
       reason: "OUR READING: the exception for § 3 is not read; these are all the other provisions that have the word on that day."
+125942:  # Закон за изменение и допълнение на Закона за енергетиката, ДВ бр. 38/2018 (ЗЕ чл. 8)
+  reads:
+    - was: "В ал. 1 и 2 думите „Енергийна стратегия“"
+      read: "В ал. 1 и 2 думите „Енергийната стратегия“"
+      for_amended: true
+      reason: "чл. 8, ал. 1 and 2 have the words with the article („Енергийната стратегия на Република България“, ДВ бр. 107/2003); the § quotes them without it. The new words stay as ДВ prints them."
+201222:  # Закон за изменение и допълнение на Закона за енергетиката, ДВ бр. 96/2023: orders whose units § 66 puts in force on two days
+  reads:
+    - was: "5. Създават се т. 8е, 8ж, 8з, 8и и 8к:\n„8е."
+      read: "5. Създава се т. 8е:\n„8е."
+      for_amended: true
+      reason: "§ 66, т. 1 gives т. 8е and 8к a later day than т. 8ж – 8и: one order written as three, so each has its day (goes with the clause of § 66 under `moves`)."
+    - was: "\n8ж. наблюдава развитието на пазара"
+      read: "“\n5а. Създават се т. 8ж, 8з и 8и:\n„8ж. наблюдава развитието на пазара"
+      for_amended: true
+      reason: "The second of the three: in force from the day of the law."
+    - was: "\n8к. извършва оценка"
+      read: "“\n5б. Създава се т. 8к:\n„8к. извършва оценка"
+      for_amended: true
+      reason: "The third of the three."
+    - was: "2. Създават се т. 9 и 10:\n„9. вноските по чл. 36м;\n10. средства"
+      read: "2. Създава се т. 9:\n„9. вноските по чл. 36м;“\n2а. Създава се т. 10:\n„10. средства"
+      for_amended: true
+      reason: "§ 66, т. 1 gives т. 9 of чл. 36д, ал. 1 a later day than т. 10: one order written as two."
+    - was: "„Чл. 36л. (1) Фондът сключва"
+      read: "„Чл. 36л.\n(1) Фондът сключва"
+      for_amended: true
+      reason: "Ал. 1 on a line of its own: § 66 leaves it on the day of the law, while ал. 2 – 7 come later."
+235130:  # Закон за изменение и допълнение на Закона за енергетиката, ДВ бр. 44/2025 (ЗЕ чл. 80а)
+  reads:
+    - was: "В ал. 1 в изречение първо след думите „осъществяващи дейности“ и в изречение второ след думите „отчетната им дейност“ се добавя „при цени по чл. 30а и“."
+      read: "В ал. 1 в изречение първо след думите „осъществяващи дейности“ се добавя „при цени по чл. 30а и“, а в изречение второ след думите „отчетната им дейност“ се добавя „при цени по чл. 30а и“."
+      for_amended: true
+      reason: "One order for two sentences, written out for each."
+128998:  # ДВ бр. 64/2018, § 4 (ЗЕ чл. 36ж, ал. 3; the text of 7.08.2018 – 8.10.2019)
+  reads:
+    - was: "В ал. 3 навсякъде числото „150“, думите „най-високата“ и числото „12“ се заменят съответно със „100“, със „средната аритметична“ и с „6“."
+      read: "В ал. 3 навсякъде числото „150“ се заменя със „100“, навсякъде думите „най-високата“ се заменят със „средната аритметична“ и навсякъде числото „12“ се заменя с „6“."
+      for_amended: true
+      reason: "„съответно“ pairs three old and three new words; the numbers were paired with each other („12“ became „100“)."
+131142:  # ДВ бр. 91/2018, § 22 (ЗЕ чл. 36ж, ал. 3; the text of 6.11.2018 – 8.10.2019)
+  reads:
+    - was: "в ал. 3, изречение трето в текста преди т. 1 след думата „предоставя“ се добавя"
+      read: "в ал. 3, изречение трето в текста преди т. 1 след думите „Обезпечението се предоставя“ се добавя"
+      for_amended: true
+      reason: "The word stands in the first sentence too; sentence three („Обезпечението се предоставя в една от следните форми:“) is the one named."
+94242:  # Закон за възстановяване … (ДВ бр. 34/2015), § 59 (ЗДКИСДПКИ чл. 90, ал. 2)
+  reads:
+    - was: "в ал. 2 се създава изречение второ: „Собствен капитал“ е капитал"
+      read: "в ал. 2 се създава изречение второ: „„Собствен капитал“ е капитал"
+      for_amended: true
+      reason: "One opening quotation mark for the sentence and for the words it opens with."
+104082:  # ДВ бр. 42/2016, § 45 (ЗДКИСДПКИ ДР § 1, т. 18; чл. 273, ал. 2, т. 4, now т. 7)
+  reads:
+    - was: "аа) т. 18, буква „в“ се създава"
+      read: "аа) в т. 18, буква „в“ се създава"
+      for_amended: true
+      reason: "The preposition „в“ is missing in print."
+    - was: "„4. за нарушения по ал. 1, т. 4 – от 20 000 до 40 000 лв;"
+      read: "„4. за нарушения по ал. 1, т. 4 – от 20 000 до 40 000 лв.;"
+      for_amended: true
+      reason: "„лв“ is printed without its full stop; ДВ бр. 71/2026, § 52 quotes the same words with it."
+107955:  # ДВ бр. 76/2016, § 6 (ЗДКИСДПКИ чл. 100, ал. 1, т. 6)
+  reads:
+    - was: "се заменят с „чл. 14 и 15 от Регламент (ЕС) № 596/2014, а думите „на Закона срещу пазарните"
+      read: "се заменят с „чл. 14 и 15 от Регламент (ЕС) № 596/2014“, а думите „на Закона срещу пазарните"
+      for_amended: true
+      reason: "The closing quotation mark after „№ 596/2014“ is missing in print."
+238811:  # ДВ бр. 99/2025, § 65 (ЗДКИСДПКИ ДР § 2)
+  reads:
+    - was: "б) в § 2 се създава т. 10:\n„10. Директива (ЕС) 2024/2994"
+      read: "б) в § 2 се създава т. 11:\n„11. Директива (ЕС) 2024/2994"
+      for_amended: true
+      reason: "In force on 25.06.2026 (§ 70); ДВ бр. 25/2026, § 17, т. 13 had by then made another directive т. 10 and this one т. 11, and бр. 71/2026, § 58 goes on with т. 12."
+241742:  # ДВ бр. 25/2026, § 17 (ЗДКИСДПКИ ДР § 2)
+  reads:
+    - was: "20 декември 2023 г.).“;\nв) досегашната т. 10 става т. 11."
+      read: "20 декември 2023 г.).“."
+      for_amended: true
+      reason: "The т. 10 it moves comes into force later (ДВ бр. 99/2025, § 65, on 25.06.2026) and is read there as т. 11."
+55424:  # ДВ бр. 60/2011, § 28 (ЗЛПХМ чл. 228)
+  reads:
+    - was: "в т. 1 думите „т. 1, 2, 3, 4, 5, 6 и 7“ се заменят с „т. 1 – 7а“"
+      read: "в т. 1 думите „т. 1, 2, 4, 5, 6 и 7“ се заменят с „т. 1 – 7а“"
+      for_amended: true
+      reason: "The point reads „т. 1, 2, 4, 5, 6 и 7“ since ДВ бр. 102/2009, § 2; the § quotes it with a „3“."
+139551:  # Закон за изменение и допълнение на Закона за устройството на Черноморското крайбрежие, ДВ бр. 56/2019, § 14 (ЗУО приложение № 3)
+  reads:
+    - was: "след текста „НР 14 „Токсични за околната среда“: отпадъци, които представляват или могат да представляват непосредствени или проявяващи се след време рискове за един или повече компоненти на околната среда.“ се добавя"
+      read: "след думите „непосредствени или проявяващи се след време рискове за един или повече компоненти на околната среда.“ се добавя"
+      for_amended: true
+      reason: "The same place by the end of the text ДВ quotes; the whole quotation has quotation marks inside."
+    - was: "свойство HP 14:\n1.1. Отпадъци"
+      read: "свойство HP 14: 1.1. Отпадъци"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: " 0,1 %.\n[с (Н420)"
+      read: " 0,1 %. [с (Н420)"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "0,1 %]\n1.2. Отпадъци"
+      read: "0,1 %] 1.2. Отпадъци"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "от 0,1 %.\n[Σс (Н400)"
+      read: "от 0,1 %. [Σс (Н400)"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "(Н400) > 25 %]\n1.3. Отпадъци"
+      read: "(Н400) > 25 %] 1.3. Отпадъци"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "от 1 %.\n[100 х Σс"
+      read: "от 1 %. [100 х Σс"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "(Н412) > 25 %]\n1.4. Отпадъци"
+      read: "(Н412) > 25 %] 1.4. Отпадъци"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "от 1 %.\n[Σс Н410 +"
+      read: "от 1 %. [Σс Н410 +"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "> 25 %],\nкъдето:"
+      read: "> 25 %], където:"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "където:\nΣ = сбор"
+      read: "където: Σ = сбор"
+      for_amended: true
+      reason: "The text added is one text here, as the rest of приложение № 3 is."
+    - was: "Забележката под таблица 9: „Присъждането HP 14"
+      read: "В приложение № 3 към § 1, т. 12 от допълнителните разпоредби думите „Забележка: Присъждането HP 14"
+      for_amended: true
+      reason: "The note under table 9, by its words; the annex is the one the point before names."
+    - was: "етикетирането на опасни вещества.“ се заличава."
+      read: "етикетирането на опасни вещества.“ се заличават."
+      for_amended: true
+      reason: "„думите … се заличават“, as the reading before it says."
+86743:  # Решение № 11/2014 на Конституционния съд, ДВ бр. 61/2014 (ЗУО чл. 39, ал. 3)
+  reads:
+    - was: "в частта „ ,безвъзмездно за всяка от страните“."
+      read: "в частта „, безвъзмездно за всяка от страните“."
+      for_amended: true
+      reason: "чл. 39, ал. 3 reads „…, безвъзмездно за всяка от страните.“; the ruling quotes the comma with its space before it."
