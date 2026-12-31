@@ -3065,7 +3065,7 @@ No new problem, none gone, one changed: `zmpvvpprb-chl-115zh-al-2-t-3--r1` went 
 of current readings. 214 provisions have a new version. Every
 problem of an act that passes the checklist has two readings or more that hold; 12 of the others have none.
 
-### Wave 11 (31.12.2026 – 1.01.2027, `curate-wave-11`)
+### Waves 11 and 12 (31.12.2026 – 1.01.2027, `curate-wave-12`)
 
 <!-- figures: after the batch -->
 
@@ -3080,9 +3080,16 @@ problem of an act that passes the checklist has two readings or more that hold; 
 | A law promulgated earlier but in force later overwrote what a newer law had written in the same place | the newer law's words are applied again on the older one's wording | `overwritten` | КСО (from 1.01.2027), ЗП чл. 28в, ЗСБТ чл. 18, ЗКПО чл. 188, ЗМДТ чл. 67, ЗБР чл. 31, ЗДвП чл. 148, ЗЛЗ чл. 40, 47, 51а, ЗППЦК чл. 92, ЗООС чл. 103а, ЗЗ чл. 215 |
 | „Навсякъде в закона думите „X“ се заменят“ changed nothing where X stands with an article, a case ending or a capital | the same phrase in its other forms, the new words in the same form; what no rule can settle is read | `wordsLeft` | ППЗДП, ППЗСПЗЗ, ЗООС, ЗКВНВП, ППЗСП, ЗСПЗЗ, ЗЕСМФИ, ЗУЕС, ЗВНАУА, ЗЕВИ, ЗПФ, ЗЗХОКТВТП, ЗЗБ, ЗДСл, ППЗП, ЗЛПХМ, ЗЛОД, ТЗ, ЗП, ЗАДС |
 | Words that stand several times in a provision: only the first place was changed | rules for the wordings that name the place; the rest read one by one (249: 87 repaired, 145 right, 17 not settled) | `firstPlaces` | not settled: КЗ, ППЗАДС, ППЗФИ, ППЗЛОД, ППЗСПД, ЗЕС, ЗГР, ЗОП, ЗПФИ, ЗППЦК, ЗПУ, ЗВД, ЗЗВВХВС |
+| Words struck or added with no „навсякъде“, where they stand several times: every place was changed | the places that can be meant (not inside a longer citation, a title, words the same § adds; the sentence, the point or the sign ДВ names); what no rule can settle is read (126 instructions: 54 repaired, 72 right) | `firstPlaces`, kind `all` | ИК, ППЗАДС, ППЗЧРБ, ППЗДАНС, ППЗЛОД, ППЗНИ, ППЗНСО, ППЗОВСРБ, ЗА, ЗАДС, ЗАТУРБ, ЗБН, ЗЧРБ, ЗДДФЛ, ЗДФО, ЗДКИСДПКИ, ЗДОИ, ЗДСл, ЗЕС, ЗМСФТРОМУ, ЗОбС, ЗППЦК, ЗУСЕФСУ, ЗВ, ЗВД, ЗВПКИИП |
+| An instruction with several parts was applied in part and logged as applied (a sentence missing or doubled, added words lost, a sign named by its word left) | each form read as ДВ writes it | `partlyRead`: every quoted passage, order and sign of an instruction is looked for in what it changed; one that is not there fails `steps` until it is repaired or a reader has said why the text is right | КСО, КЗ, ИК, ЗЕ, ЗЗБ, ЗУО, ЗППК, ЗСПЗЗ, ЗПУ, ЗЗ, ЗКВНВП, ЗАП, ЗПФИ and правилници |
 | A commencement clause no rule read left the default day | new forms by rule, 26 clauses by reading | `unreadInForce` | ЗКРПТ, ЗИБКП…, ЗОМРБ, ЗСВТС and the acts with a `commencement` record |
 | A decree or a ruling of the ВАС that changes a regulation gave no step | decrees that rename bodies in every act of the Council; more wordings of rulings | a decree or ruling of the act with no step fails `issues` | ППЗОЗЗ, ППЗАДС, ППЗЛОД, ППЗИНЗС, ППЗНЗ, ППЗВВ (1998) and other правилници |
 | „Приложението към чл. N се изменя така“ replaced the article | the annex named by its article is the annex | covered by `sample` | ЗДС чл. 42 (wrong on the site since ДВ бр. 69/2011) |
+
+**Problems.** Both stores of readings (docs/REVIEW-AI.md) settle item 5. A problem that readers have refuted
+since the export was built is still shown until the next one: it is `refuted` in the figures and its act does
+not pass meanwhile. So before a publishing batch a dry batch is judged first, the problems whose text it
+changed are read, and the publishing batch is built with those readings.
 
 **Days ДВ does not print.** Some provisions start on a day set by an act outside „Държавен вестник“ (a
 decision of the Commission or the Council). (a) When a later ДВ issue shows that the provision is in force,
