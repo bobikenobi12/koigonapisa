@@ -508,12 +508,17 @@ ACCESSION_DAY = "2007-01-01"
 _NUM_WORDS = {"един": 1, "една": 1, "два": 2, "две": 2, "три": 3, "четири": 4, "пет": 5, "шест": 6,
               "седем": 7, "осем": 8, "девет": 9, "десет": 10, "дванадесет": 12}  # fmt: skip
 
+#: brackets of a title, not the start of its history note: „Закона за изпълнение на Регламент
+#: (ЕС) 2019/125 на Европейския парламент …“ (ДВ бр. 41/2024, § 29; the same in bulk.scan)
+_IN_NAME = r"(?:[^()]|\((?:(?:ЕО|ЕС|ЕИО|ЕОВС|ОВППС|Евратом|EC|EU)(?:\s*,\s*|(?=\))))+\))"
 _CTX_ACT_RE = regex.compile(
     # "В Указ № 904 от 1963 г. за борба с дребното хулиганство (обн., …)" (ЗМВР, ПЗР § 71)
     r"^(?:Във|В)\s+(?P<act>(?:Закона|Кодекса|Конституцията|Правилника|Наредбата|Наредба|"
     r"Указа|Указ\s+№|"
     # "Наказателно-процесуалня кодекс" (sic, ДВ бр. 20/2021, § 345)
-    r"[А-Я][а-я-]+(?:ия|ния|ския|ня)\s+[^()]*?)[^()]*?)\s*\((?:обн|обнародван|ДВ)"
+    r"[А-Я][а-я-]+(?:ия|ния|ския|ня)\s+[^()]*?)"
+    + _IN_NAME
+    + r"*?)\s*(?P<note>\()(?:обн|обнародван|ДВ)"
 )
 _ZONE_RX = re.compile(ZONE_PHRASE, re.IGNORECASE)
 _ZONE_OF_ACT_RE = regex.compile(
@@ -524,7 +529,7 @@ _ZONE_OF_ACT_RE = regex.compile(
     # "В § 47, ал. 1 от преходните и заключителните разпоредби към Постановление № 188 на
     # Министерския съвет от 2011 г. за изменение и допълнение на Правилника … (ДВ, …)" (ДВ
     # бр. 74/2017, § 98 on ППЗОВСРБ): the decree's own provisions (engine round 6)
-    r"Наредбата|Постановление)[^()]*?)\s*\((?:обн|ДВ)",
+    r"Наредбата|Постановление)" + _IN_NAME + r"*?)\s*(?P<note>\()(?:обн|ДВ)",
     regex.IGNORECASE,
 )
 #: "Параграф 46 от преходните и заключителните разпоредби на Закона за изменение и допълнение
@@ -534,7 +539,8 @@ _SEC_OF_ACT_ZONE_RE = regex.compile(
     r"^(?:Параграф|§)\s*\d+[а-я]?(?:,\s*(?:ал\.|алинея|т\.|точка)\s*\d+[а-я]?)*\s+от\s+"
     + ZONE_PHRASE
     + r"\s+(?:на|към)\s+(?P<act>(?:Закона|Кодекса|Правилника|Наредбата|Постановление)"
-    r"[^()]*?)\s*\((?:обн|ДВ)",
+    + _IN_NAME
+    + r"*?)\s*(?P<note>\()(?:обн|ДВ)",
     regex.IGNORECASE,
 )
 #: "В преходните и заключителните разпоредби на Постановление № 288 на Министерския съвет от
@@ -1196,7 +1202,7 @@ def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
     rest = regex.sub(r"^В(?=(?:Закона|Кодекса)\s)", "В ", text)
     if m := _CTX_ACT_RE.match(rest):
         ctx = _Ctx(act=" ".join(m.group("act").split()), path=(), zone=None, stacked=False)
-        paren = rest.find("(", m.start("act"))
+        paren = m.start("note")
         # "В Правилника за … (ДВ, бр. 72 от 2018 г.), навсякъде думите „А“, „Б“ и „В“ се
         # заменят съответно с …" (ДВ бр. 9/2024, § 67 on ППЗДП): the comma after the note
         # goes, so „навсякъде“ opens the instruction and holds for every pair of words
@@ -1205,7 +1211,7 @@ def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
         if not rest.startswith("В "):
             return ctx, rest
     if (zf := _SEC_OF_ACT_ZONE_RE.match(rest)) is not None and regex.search(
-        r"\w", rest[_skip_parens(rest, rest.find("(", zf.start("act"))) :]
+        r"\w", rest[_skip_parens(rest, zf.start("note")) :]
     ):
         # the § is that act's: an amending law's own provisions are no unit of the act it
         # amended. Read on without the act's name, as "Параграф 46 от преходните и
@@ -1214,7 +1220,7 @@ def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
         # 90/1993, § 6). An item of a list with no verb of its own („Отменят се: 1. Параграф
         # 6 от … (обн., …).“) is left as before
         head = regex.sub(r"\s+(?:на|към)\s*$", "", rest[: zf.start("act")])
-        tail = rest[_skip_parens(rest, rest.find("(", zf.start("act"))) :].strip()
+        tail = rest[_skip_parens(rest, zf.start("note")) :].strip()
         return _Ctx(act=" ".join(zf.group("act").split()), path=(), zone=None,
                     stacked=False), f"{head} {tail}".strip()  # fmt: skip
     if (zd := _ZONE_OF_DECREE_RE.match(rest)) is not None:
@@ -1244,7 +1250,7 @@ def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
             # § 2): the § and its zone are the context of what follows
             path = _apply_zone(cz.targets[-1].start, cz.zone)
         ctx = _Ctx(act=" ".join(zo.group("act").split()), path=path, zone=zone)
-        paren = rest.find("(", zo.start("act"))
+        paren = zo.start("note")
         return ctx, rest[_skip_parens(rest, paren) :].strip()
     mv = regex.match(r"^(?:Във|В)\s+", rest)
     if mv is None:
@@ -1284,7 +1290,7 @@ def _read_context(text: str, inherited: _Ctx) -> tuple[_Ctx, str]:
             tail.startswith("от ")
         ):
             ctx.act = " ".join(ma.group("act").split())
-            paren = tail.find("(")
+            paren = len(tail) - (len(ma.string) - ma.start("note"))
             rest = tail[_skip_parens(tail, paren) :].strip()
             if sent is not None:
                 rest = f"{sent.group(1)} {rest}"
@@ -2671,7 +2677,7 @@ def _qualified_units(text: str) -> list[str] | None:
         return None
     pos, prefix = m0.end(), "В "
     if (ma := _CTX_ACT_RE.match(text)) is not None:
-        end = _skip_parens(text, text.find("(", ma.start("act")))
+        end = _skip_parens(text, ma.start("note"))
         if (mb := regex.match(r"\s*,?\s*(?:в|във)\s+", text[end:])) is None:
             return None
         prefix, pos = text[:end] + " в ", end + mb.end()

@@ -121,6 +121,12 @@ _STARTER_RE = re.compile(
 )
 _NOTE_RE = re.compile(r"\(\s*(?:обн|ДВ)[^()]*(?:\([^()]*\)[^()]*)*\)")
 _BAD_IN_NAME = re.compile(r"[.;:()\n]|\s—\s")
+#: Brackets that belong to a title: „Закона за изпълнение на Регламент (ЕС) 2019/125 …“, „…
+#: Регламент на Съвета (ЕО) № 1236/2005 …“, „… с Указ № 88 … (необнародван) недвижими и движими
+#: имоти …“, „… превози (COTIF)“. Any other bracket ends a name, a history note first of all.
+_BRACKET_IN_NAME = re.compile(
+    r"\((?:(?:ЕО|ЕС|ЕИО|ЕОВС|ОВППС|Евратом|EC|EU)(?:\s*,\s*|(?=\))))+\)|\(необнародван\)|\([A-Z]{3,}\)"
+)
 #: (not the date of a numbered act: „Закона за медиацията и Наредба № 10 от 30 октомври 2023 г.
 #: …“ names two acts)
 _MONTH = r"(?:януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември)"
@@ -138,8 +144,11 @@ def dated_title(name: str) -> bool:
 
 def reread_title(name: str) -> bool:
     """A title the crawl of the index cut and today's reading has whole: one with a date in
-    words (:func:`dated_title`), or „Закона за някои права на лицата, които са били президенти
+    words (:func:`dated_title`), one with brackets in it (ДВ бр. 82/2020, § 3 repealed a law
+    named so and nobody saw it), or „Закона за някои права на лицата, които са били президенти
     на Република България“, whose verb ended it."""
+    if name.startswith(("Закон", "Кодекс")) and _BRACKET_IN_NAME.search(name):
+        return True
     return dated_title(name) or (name.startswith("Закон") and ", които са били " in name)
 
 
@@ -297,7 +306,9 @@ def _name_before(text: str, end: int) -> tuple[int, str] | None:
         # решение на Народното събрание от 13 март 2020 г., и за преодоляване на последиците
         # (обн., ДВ, бр. 28 от 2020 г.; …)“: a date in words is part of the title, its „г.“
         # no end of a sentence
-        bare = _DATE_IN_NAME.sub("DATE", span) if span.startswith(("Закон", "Кодекс")) else span
+        bare = span
+        if span.startswith(("Закон", "Кодекс")):
+            bare = _BRACKET_IN_NAME.sub("BRACKET", _DATE_IN_NAME.sub("DATE", span))
         # „Закона за някои права на лицата, които са били президенти на Република България“
         plain = re.sub(r"които\s+са\s+били", "бивши", span)
         if not span or _BAD_IN_NAME.search(bare) or _VERB_IN_NAME.search(plain):
