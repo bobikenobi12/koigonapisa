@@ -232,6 +232,8 @@ export const Finding = z
     lexifinaKind: LexifinaKind.optional(),
     /** A member inside a range (a Сигнал): the range's key, shared by its members. */
     range: z.string().optional(),
+    /** The citing words are in the second unit under the number of `src`, as on its reference. */
+    parallel: z.boolean().optional(),
     review: Review.optional(),
     lawyers: LawyerReview.optional(),
   })

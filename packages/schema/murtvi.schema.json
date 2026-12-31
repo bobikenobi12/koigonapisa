@@ -650,6 +650,10 @@
           "type": "string",
           "description": "For a member strictly inside a range (a Сигнал): the range's key, shared by its members, so a range is counted once."
         },
+        "parallel": {
+          "type": "boolean",
+          "description": "The citing words are in the second unit under the number of src (Unit.parallel), as on its reference."
+        },
         "review": {
           "$ref": "#/$defs/Review"
         },

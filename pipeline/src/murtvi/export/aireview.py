@@ -142,9 +142,13 @@ def fingerprint(
     tgt_unit: Mapping[str, Any] | None,
 ) -> str:
     """What a verdict on ``finding`` rests on, hashed. Units in export form (JSON dicts):
-    ``src_unit`` the citing unit, ``tgt_unit`` the target unit or its nearest ancestor."""
+    ``src_unit`` the citing unit, ``tgt_unit`` the target unit or its nearest ancestor. Words of
+    the second unit under a number (``Finding.parallel``) stand in that unit's text."""
     day = str(finding["asOf"])
-    citing = _version_at(list(src_unit["versions"]), day) if src_unit else None
+    read = (finding.get("parallel") and src_unit and src_unit.get("parallel")) or (
+        src_unit["versions"] if src_unit else []
+    )
+    citing = _version_at(list(read), day)
     target = (
         [
             [v["span"]["from"], v["span"].get("to"), v["status"], _text_key(v)]

@@ -3589,6 +3589,7 @@ def build_findings(
         broken all the same (docs/REVIEW-AI.md §5): then it goes on as a finding."""
         entry = _deliberate(r, kind, rule, broken)
         fd = {**entry.model_dump(mode="json", by_alias=True, exclude_none=True), "asOf": as_of}
+        fd["parallel"] = r.parallel
         if aireview.lifted(r.id, rule, lambda: aireview.finding_fingerprint(fd, target_slugs.get)):
             return False
         kept.append(entry)
@@ -4406,6 +4407,7 @@ def _finding(
         brokenSince=BrokenSince(date=broken, cause=cause) if broken else None,
         anchors=anchors,
         explanation=Explanation(bg=bg, en=en),
+        parallel=r.parallel,
     )
 
 
@@ -4812,7 +4814,7 @@ def _repealed_act_finding(
         f" (State Gazette {no}, {provision}). The words were written before the repeal and have"
         f" not been changed since. {_UNREVIEWED_EN}"
     )
-    origin = c.history.versions.get(r.src.slug) or []
+    origin = (c.history.parallel if r.parallel else c.history.versions).get(r.src.slug) or []
     rec = next((y for y in origin if y.start == x.version.span.from_), origin[-1])
     return Finding(
         id=r.id, act=c.slug, reference=r.id, src=r.src, tgt=r.tgt, kind="act-repealed",
@@ -4827,6 +4829,7 @@ def _repealed_act_finding(
         ],
         explanation=Explanation(bg=bg, en=en),
         lexifinaKind=LEXIFINA_KIND["act-repealed"],
+        parallel=r.parallel,
     )  # fmt: skip
 
 

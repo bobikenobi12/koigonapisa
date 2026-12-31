@@ -60,11 +60,13 @@ function textKey(v: Version | undefined): string {
  * as Python's json.dumps(sort_keys=True, separators=(",", ":"), ensure_ascii=False).
  */
 export function fingerprint(
-  f: Pick<Finding, "asOf" | "kind" | "tgt">,
+  f: Pick<Finding, "asOf" | "kind" | "tgt" | "parallel">,
   srcUnit: Pick<Unit, "versions" | "parallel"> | undefined,
   tgtUnit: Pick<Unit, "slug" | "versions" | "parallel"> | undefined,
 ): string {
-  const citing = srcUnit ? versionAt(ownVersions(srcUnit), f.asOf) : undefined;
+  // words of the second unit under a number stand in that unit's text
+  const read = srcUnit && ((f.parallel && srcUnit.parallel?.length ? srcUnit.parallel : undefined) ?? ownVersions(srcUnit));
+  const citing = read ? versionAt(read, f.asOf) : undefined;
   const payload = {
     at: tgtUnit ? tgtUnit.slug : null,
     citing: textKey(citing),
@@ -77,7 +79,7 @@ export function fingerprint(
 
 /** The fingerprint of a finding from its acts' units (`unitsOf(act)`: slug → unit). */
 export function findingFingerprint(
-  f: Pick<Finding, "asOf" | "kind" | "tgt" | "src">,
+  f: Pick<Finding, "asOf" | "kind" | "tgt" | "src" | "parallel">,
   unitsOf: (act: string) => ReadonlyMap<string, Unit> | undefined,
 ): string {
   const src = unitsOf(f.src.act)?.get(f.src.slug);

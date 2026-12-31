@@ -90,6 +90,117 @@
    },
    "tgt": null,
    "fingerprint": "461cbc7bb4b39358"
+  },
+  {
+   "finding": {
+    "asOf": "2026-12-28",
+    "kind": "repealed",
+    "tgt": {
+     "act": "zks",
+     "slug": "chl-4/t-3"
+    },
+    "src": {
+     "act": "zes",
+     "slug": "chl-21/al-6"
+    },
+    "parallel": true
+   },
+   "src": {
+    "slug": "chl-21/al-6",
+    "versions": [
+     {
+      "span": {
+       "from": "2025-11-25"
+      },
+      "status": "live",
+      "text": "Комисията изпълнява функциите на Координатор за цифровите услуги."
+     }
+    ],
+    "parallel": [
+     {
+      "span": {
+       "from": "2026-02-13",
+       "to": "2026-02-17"
+      },
+      "status": "pending",
+      "text": "Субектите по чл. 4, т. 3 от Закона за киберсигурност."
+     },
+     {
+      "span": {
+       "from": "2026-02-17"
+      },
+      "status": "live",
+      "text": "Комисията е компетентен орган за субектите по чл. 4, т. 3 от Закона за киберсигурност."
+     }
+    ]
+   },
+   "tgt": {
+    "slug": "chl-4/t-3",
+    "versions": [
+     {
+      "span": {
+       "from": "2018-11-17"
+      },
+      "status": "repealed"
+     }
+    ]
+   },
+   "fingerprint": "b48a1523a71dcd04"
+  },
+  {
+   "finding": {
+    "asOf": "2026-12-28",
+    "kind": "repealed",
+    "tgt": {
+     "act": "zks",
+     "slug": "chl-4/t-3"
+    },
+    "src": {
+     "act": "zes",
+     "slug": "chl-21/al-6"
+    }
+   },
+   "src": {
+    "slug": "chl-21/al-6",
+    "versions": [
+     {
+      "span": {
+       "from": "2025-11-25"
+      },
+      "status": "live",
+      "text": "Комисията изпълнява функциите на Координатор за цифровите услуги."
+     }
+    ],
+    "parallel": [
+     {
+      "span": {
+       "from": "2026-02-13",
+       "to": "2026-02-17"
+      },
+      "status": "pending",
+      "text": "Субектите по чл. 4, т. 3 от Закона за киберсигурност."
+     },
+     {
+      "span": {
+       "from": "2026-02-17"
+      },
+      "status": "live",
+      "text": "Комисията е компетентен орган за субектите по чл. 4, т. 3 от Закона за киберсигурност."
+     }
+    ]
+   },
+   "tgt": {
+    "slug": "chl-4/t-3",
+    "versions": [
+     {
+      "span": {
+       "from": "2018-11-17"
+      },
+      "status": "repealed"
+     }
+    ]
+   },
+   "fingerprint": "c75351ac4dc04e5b"
   }
  ],
  "decide": [

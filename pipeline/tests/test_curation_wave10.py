@@ -155,3 +155,27 @@ def test_a_ruling_that_voids_by_the_abbreviation_of_the_act() -> None:
     assert recipes.voids([void + "ЗМПВВПП.", named.replace("пристанищата", "пристанища")], a)
     assert not recipes.voids([void + "ЗМПВВПП."], a)  # the act is named nowhere in full
     assert not recipes.voids([void + "ЗИДЗМПВВПП.", named], a)
+
+
+def test_a_verdict_on_words_of_the_second_unit_expires_with_its_text() -> None:
+    """ЗЕС чл. 21, ал. 6: two laws gave the number; the first unit's text says nothing of a
+    reference that stands in the second."""
+    import copy
+    import json
+    from pathlib import Path
+
+    from murtvi.export.aireview import finding_fingerprint, fingerprint
+
+    cases = json.loads((Path(__file__).parent / "fixtures/lawyers/cases.json").read_text("utf-8"))
+    case = next(c for c in cases["fingerprints"] if c["finding"].get("parallel"))
+    f, src, tgt = case["finding"], case["src"], case["tgt"]
+    units = {f["src"]["act"]: {src["slug"]: src}, f["tgt"]["act"]: {tgt["slug"]: tgt}}
+    assert finding_fingerprint(f, units.get) == case["fingerprint"]
+    second, first = copy.deepcopy(src), copy.deepcopy(src)
+    second["parallel"][1]["text"] += " Нов край."
+    first["versions"][0]["text"] += " Нов край."
+    assert fingerprint(f, second, tgt) != case["fingerprint"]
+    assert fingerprint(f, first, tgt) == case["fingerprint"]
+    own = {**f, "parallel": None}  # a reference of the first unit: the other way round
+    assert fingerprint(own, second, tgt) == fingerprint(own, src, tgt)
+    assert fingerprint(own, first, tgt) != fingerprint(own, src, tgt)
