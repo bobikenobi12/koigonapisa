@@ -18,6 +18,7 @@ import type { Skeleton } from "../catalog";
 import { byStart, issueKey, stepOf, type ChangeKind } from "./changes";
 import { inOrder } from "./doc-order";
 import { parsePathSlug, pathLabel, pathSlug, type Seg } from "./path";
+import { firstSlug } from "./second-unit";
 import { sameText } from "./text-table";
 import { inSpan } from "./timeline";
 
@@ -68,7 +69,9 @@ export const newsFrom = yearBefore;
 /** The log begins there or at the first follow, whichever is earlier: a provision is followed through every new number. */
 export const watchedFrom = (asOf: string) => (yearBefore(asOf) < FIRST_FOLLOWED ? yearBefore(asOf) : FIRST_FOLLOWED);
 
-const under = (slug: string, base: string) => slug === base || slug.startsWith(`${base}/`);
+const within = (slug: string, base: string) => slug === base || slug.startsWith(`${base}/`);
+/** Who follows a number follows both texts under it. */
+const under = (slug: string, base: string) => within(slug, base) || within(firstSlug(slug), base);
 
 /** What each issue since `since` did to each provision of the act, in the act's own order. */
 export function changeLines(act: Pick<Act, "units">, since: string): ChangeLine[] {
@@ -193,7 +196,7 @@ function changesOf(f: Follow, changes: ChangeLine[]): ChangeLine[] {
 }
 
 /** A provision's label from its slug: „чл. 45, ал. 2“. Not for chapters, which the law counts in words. */
-export const slugLabel = (slug: string): string => pathLabel(parsePathSlug(slug) ?? []) || slug;
+export const slugLabel = (slug: string): string => pathLabel(parsePathSlug(firstSlug(slug)) ?? []) || slug;
 
 export type NewsFinding = Pick<Finding, "id" | "src" | "tgt" | "kind" | "tier" | "brokenSince" | "timing">;
 

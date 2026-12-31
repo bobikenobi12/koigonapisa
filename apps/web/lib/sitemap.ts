@@ -9,6 +9,7 @@
  */
 
 import { getActsLight, getAllFindings, getIndex, getSkeleton } from "./data";
+import { isSecond } from "./legal/second-unit";
 import { supportEnabled } from "./support";
 
 /** URLs per part: under the protocol's 50 000, and a part stays a few MB. */
@@ -54,7 +55,7 @@ export function sitemapEntries(): SitemapEntry[] {
     const checked = day(a.summary.kernel?.asOf ?? asOf);
     entries.push({ path: `/akt/${slug}`, lastmod: checked }, { path: `/akt/${slug}/izmenenia`, lastmod: checked });
     for (const e of a.timeline) if (e.dv.number) entries.push({ path: `/akt/${slug}/izmenenia/${e.dv.year}-${e.dv.number}`, lastmod: day(e.dv.date) });
-    for (const u of getSkeleton(slug)?.units ?? []) entries.push({ path: `/akt/${slug}/${u.slug}`, lastmod: lastChange(u.versions, asOf, checked) });
+    for (const u of getSkeleton(slug)?.units ?? []) if (!isSecond(u.slug)) entries.push({ path: `/akt/${slug}/${u.slug}`, lastmod: lastChange(u.versions, asOf, checked) });
   }
   for (const f of getAllFindings()) entries.push({ path: `/nahodka/${f.id}`, lastmod: day(f.asOf) });
   const seen = new Set<string>();

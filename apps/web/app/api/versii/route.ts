@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getAct, getIndex } from "@/lib/data";
+import { secondUnder } from "@/lib/legal/second-unit";
 import { isIsoDate } from "@/lib/legal/timeline";
 import { compareOn } from "@/lib/provision-history";
 import { LIMITS, limited } from "@/lib/rate-limit";
@@ -20,7 +21,7 @@ export const GET = limited(LIMITS.inspect, (req: Request) => {
   const refuse = (status: number, error: string) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
   if (!/^[a-z0-9-]{1,40}$/.test(act) || !slug || slug.length > 120 || !isIsoDate(from) || !isIsoDate(to)) return refuse(400, "bad request");
   const known = getAct(act);
-  const units = known ? unitsUnder(known, slug) : [];
+  const units = known ? [...unitsUnder(known, slug), ...secondUnder(known, slug)] : [];
   if (!units.length) return refuse(404, "not found");
   const { asOf } = getIndex();
   const [a, b] = from <= to ? [from, to] : [to, from];

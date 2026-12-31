@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
 import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { splitRuns } from "@/lib/legal/highlight";
+import { isSecond } from "@/lib/legal/second-unit";
 import { hasTable, sliceRuns, versionText } from "@/lib/legal/text-table";
 import type { RefMark } from "@/lib/legal/ref-mark";
 import { partsOn, tableOn, wordsOf, type Part } from "@/lib/provision-text";
@@ -161,7 +162,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
     if (own) {
       close();
       base = p.depth;
-      rows.push({ id: p.depth ? p.unit.slug.slice(units[0]!.slug.length + 1).replaceAll("/", "-") : undefined, marker: p.marker || undefined, text: body(p), block: hasTable(versionText(p.version) ?? ""), blame: blameOf(p, above), parts: [p] });
+      rows.push({ id: p.depth && !isSecond(units[0]!.slug) ? p.unit.slug.slice(units[0]!.slug.length + 1).replaceAll("/", "-") : undefined, marker: p.marker || undefined, text: body(p), block: hasTable(versionText(p.version) ?? ""), blame: blameOf(p, above), parts: [p] });
       return;
     }
     if (!rows.length || other) {

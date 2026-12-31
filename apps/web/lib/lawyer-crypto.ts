@@ -23,6 +23,7 @@ import { createHash, createHmac } from "node:crypto";
 import type { Finding, Unit } from "@murtvi/schema";
 import { nearestUnit, normalizeNumber, versionAt, type Route } from "./lawyer";
 import { sealKey } from "./seal";
+import { ownVersions } from "./legal/second-unit";
 
 export { lawyerSecret, personKey, same, seal, unseal, type Purpose } from "./seal";
 
@@ -60,15 +61,15 @@ function textKey(v: Version | undefined): string {
  */
 export function fingerprint(
   f: Pick<Finding, "asOf" | "kind" | "tgt">,
-  srcUnit: Pick<Unit, "versions"> | undefined,
-  tgtUnit: Pick<Unit, "slug" | "versions"> | undefined,
+  srcUnit: Pick<Unit, "versions" | "parallel"> | undefined,
+  tgtUnit: Pick<Unit, "slug" | "versions" | "parallel"> | undefined,
 ): string {
-  const citing = srcUnit ? versionAt(srcUnit.versions, f.asOf) : undefined;
+  const citing = srcUnit ? versionAt(ownVersions(srcUnit), f.asOf) : undefined;
   const payload = {
     at: tgtUnit ? tgtUnit.slug : null,
     citing: textKey(citing),
     kind: f.kind,
-    target: tgtUnit ? tgtUnit.versions.map((v) => [v.span.from, v.span.to ?? null, v.status, textKey(v)]) : [],
+    target: tgtUnit ? ownVersions(tgtUnit).map((v) => [v.span.from, v.span.to ?? null, v.status, textKey(v)]) : [],
     tgt: `${f.tgt.act}/${f.tgt.slug}`,
   };
   return sha256(JSON.stringify(payload)).slice(0, 16);
