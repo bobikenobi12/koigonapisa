@@ -308,6 +308,11 @@ def cmd_facts(a: argparse.Namespace) -> None:
     as_of = index["asOf"]
     recs = [r for r in scan_mod.load(a.index) if (r.get("date") or "") <= as_of]
     by = {r["id_mat"]: r for r in recs}
+    # a decree of the Council or a ruling of ВАС is not in the laws' index: its issue by idObj
+    listed = a.index.parent / "issues.jsonl"
+    of_issue = {i["id_obj"]: (i["number"], i["year"])
+                for i in map(json.loads, listed.read_text("utf-8").splitlines())
+                } if listed.exists() else {}  # fmt: skip
     ks = [r for r in recs if r["kind"] == "ks"]
     first = min((r for r in recs if r.get("date")), key=lambda r: r["date"])
     html_from = (first["year"], first["number"])
@@ -352,6 +357,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 acts, s["title"], s.get("promulgated") or g.get("promulgated") or {})
             have_mat = {int(x["idMat"]) for x in rec.get("amendments") or [] if x.get("idMat")}
             have = {(by[i]["number"], by[i]["year"]) for i in have_mat if i in by}
+            have |= {of_issue[x["idObj"]] for x in rec.get("amendments") or []
+                     if x.get("idMat") and int(x["idMat"]) not in by and x.get("idObj") in of_issue}
             have |= {(x["pdf"]["number"], x["pdf"]["year"]) for x in rec.get("amendments") or [] if x.get("pdf")}
             from_pdf = {(x["pdf"]["number"], x["pdf"]["year"], norm(x.get("act") or ""))
                         for x in rec.get("amendments") or [] if x.get("pdf")}
