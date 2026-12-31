@@ -2252,7 +2252,8 @@ def _in_their_chapters(targets: list[Path]) -> list[Path]:
     out: list[Path] = []
     sections: list[Path] = []  # waiting for the глава named after them
     chapter: Path | None = None  # the глава the next раздели are of
-    after = bool(targets) and kind(targets[0]) == "section"
+    # „чл. 82, ал. 1 и 4 и раздел II на глава шеста“ (ЗООС, ДВ бр. 91/2002, § 10, ал. 2)
+    after = next((k for p in targets if (k := kind(p)) in ("section", "chapter")), "") == "section"
     for p in targets:
         if after and kind(p) == "section":
             sections.append(p)

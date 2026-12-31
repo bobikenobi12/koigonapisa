@@ -15,6 +15,7 @@ import pytest
 
 from murtvi.export import build
 from murtvi.export.build import Consolidated, consolidate_sources
+from murtvi.legal.paths import parse_slug, path_slug
 from tests.test_failed_steps import ZID, src
 
 BASE = ["ЗАКОН", "за примерните препратки",
@@ -184,3 +185,20 @@ def test_a_change_only_the_wording_to_come_can_take(monkeypatch: pytest.MonkeyPa
     rows = _texts(got, "chl-2/al-2/t-2")
     assert rows[0] == ("2026-03-17", "2027-01-01", "pending", "декларация.")
     assert rows[1][:3] == ("2027-01-01", None, "repealed")
+
+
+@pytest.mark.parametrize(
+    ("named", "meant"),
+    [
+        # „Член 81, ал. 1, т. 1 и ал. 3, чл. 82, ал. 1 и 4 и раздел II на глава шеста влизат в
+        # сила от 1 юли 2004 г.“ (ЗООС, ДВ бр. 91/2002, § 10, ал. 2): not all of глава шеста
+        (["chl-81/al-3", "chl-82/al-1", "razdel-2", "glava-6"],
+         ["chl-81/al-3", "chl-82/al-1", "glava-6/razdel-2"]),
+        # „чл. 22, … глава шеста, раздели I и II“ (ЗПУО, ДВ бр. 79/2015, § 60, т. 1)
+        (["chl-22/al-3", "glava-6", "razdel-1", "razdel-2"],
+         ["chl-22/al-3", "glava-6/razdel-1", "glava-6/razdel-2"]),
+    ],
+)  # fmt: skip
+def test_a_section_waits_without_its_chapter(named: list[str], meant: list[str]) -> None:
+    got = build._in_their_chapters([parse_slug(x) for x in named])
+    assert [path_slug(x) for x in got] == meant
