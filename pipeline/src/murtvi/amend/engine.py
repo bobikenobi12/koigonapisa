@@ -751,6 +751,8 @@ class ActState:
     #: Words just put in by an instruction (its raw text → (unit, new words)): a later
     #: edit in the same instruction reads the text as it stood before it.
     _put: dict[str, list[tuple[str, int, str]]] = field(default_factory=dict)
+    #: the same for the words an instruction added after or before others
+    _added: dict[str, list[tuple[str, int, str]]] = field(default_factory=dict)
     #: The in-force day of the ops being applied (set by the timeline).
     today: str = ""
     #: Units kept aside because their number was taken (see :class:`Held`).
@@ -1831,6 +1833,10 @@ class ActState:
             # of a compound; a compound alone is what the instruction means
             alone = [(n, i) for n, i in hits if not re.search(r"[^\W\d]-$", n.text[:i])]
             hits = alone or hits
+        for t, named in op.exclude_sentences:
+            # "В останалите текстове на закона …": not the sentence another point names
+            hits = [(n, i) for n, i in hits if n.path != t or (sp := _sentence_span(n.text, named))
+                    is None or not sp[0] <= i < sp[1]]  # fmt: skip
         return hits
 
     @staticmethod
@@ -2388,6 +2394,15 @@ class ActState:
             # in the same act ("В останалите текстове на закона …", ДВ бр. 93/2009)
             new = _fold(op.new)
             hits = [(n, i) for n, i in hits if not _fold(n.text).startswith(new, i)]
+        if op.everywhere and op.kind == "replace-words" and op.new and op.old and (
+            op.new.endswith(" " + op.old)
+        ):  # fmt: skip
+            # "Навсякъде в закона думите „статистически бюра“ … се заменят … с „териториални
+            # статистически бюра“" (ДВ бр. 98/2008, § 42, т. 2, ЗСтат): §§ 7 and 10 of the same law
+            # had just written „териториалните статистически бюра“
+            head = op.new[: -len(op.old)].rstrip()
+            has_it = re.compile(re.escape(_fold(head)) + r"(?:те|та|то|ят|ът|я|а|т)?\s+$", re.I)
+            hits = [(n, i) for n, i in hits if not has_it.search(_fold(n.text)[:i])]
         if op.everywhere and _OFFICE_RE.search(needle):
             # "навсякъде думите „министъра на икономиката“ се заменят с „…“" (ДВ бр. 41/2024, §
             # 44, ЗНС) beside "министъра на икономиката и енергетиката": another office
@@ -2402,6 +2417,15 @@ class ActState:
         # edit does not touch the words the first one put in
         key = f"{change.source}|{change.by_label}|{op.raw}"
         put = self._put.setdefault(key, [])
+        added = self._added.setdefault(key, [])
+        if op.kind == "replace-words" and not op.everywhere and added and len(hits) > 1:
+            # "след думите „15 дни“ се добавя „веднъж годишно“ и думата „веднъж“ се заменя с „общо
+            # два пъти“" (ДВ бр. 54/2014, § 3, ЗВВ чл. 16): the word that stood in the text, not
+            # the one the same instruction just added
+            stood = [(n, i) for n, i in hits if not _inside_put(n, i, needle, added)]
+            if stood and len(stood) < len(hits):
+                step.warnings.append(f"„{needle}“ of the words just added left unchanged")
+                hits, op = stood, replace(op, near=None)
         if put:
             hits = [(n, i) for n, i in hits if not _inside_put(n, i, needle, put)]
             clear = [
@@ -2713,6 +2737,10 @@ class ActState:
                 # words put in earlier by this instruction move with the edit
                 d = len(text) - before
                 put[:] = [(sl, st + d if sl == slug and st > i else st, w) for sl, st, w in put]
+                added[:] = [(sl, st + d if sl == slug and st > i else st, w) for sl, st, w in added]
+                if op.kind == "insert-words" and op.new and not op.heading:
+                    at = i if (op.note or "").startswith("пред") else i + len(needle) + 1
+                    added.append((slug, at, op.new))
                 if op.kind == "replace-words" and op.new and not op.heading:
                     # "„и 24п“ → „, 24п““ (a conjunction for a comma): 24п itself was there
                     kept = op.new.startswith(", ") and needle.split(" ", 1)[1:] == [op.new[2:]]
@@ -2777,6 +2805,8 @@ class ActState:
                 # "думите „5000 до 20 000 лв,“ се заменят с „2500 до 10 000 евро,“" (ДВ бр.
                 # 71/2026, § 68, ЗППЦК чл. 221, ал. 6) where the text has „лв.,“
                 j += 2
+            if _list_goes_on(needle, new) and re.search(r"[\w)“%]\s$", text[:i]):
+                return text[:i].rstrip() + ", " + new + text[j:]
             return text[:i] + new + text[j:]
         if (
             op.kind == "delete-words"
@@ -2914,6 +2944,23 @@ class ActState:
             # „сигурност“ се добавя „или на Министерството …“" in "Агенция „Национална
             # сигурност“" (ДВ бр. 14/2015, § 107)
             j += 1
+        if sep == " " and (own := re.match(r"[^\W\d]{3,}", new)) is not None and re.search(
+            r"(?<!\w)" + re.escape(own.group(0)) + r"$", text[:j], re.I
+        ):  # fmt: skip
+            # "след думата „жени“ се добавя „жени в напреднал етап на лечение ин-витро“" (ДВ бр.
+            # 103/2009, § 13, ЗДСл чл. 87), "след думата „изделия“ се добавя „изделия, различни от
+            # …“" (ДВ бр. 79/2024, § 3, ЗТТСТИ чл. 35): another member of the list; without a
+            # comma the word stands twice in a row
+            sep = ", "
+        if (
+            sep == " "
+            and re.match(r"(?:чл\.\s)?\d+(?:[а-я]\d*)?(?![\w.])", new)
+            and re.search(r"(?:чл|ал|т)\.\s(?:[\s,–-]|и\s|\d+[а-я]?\d*)*\d[а-я]?\d*$", text[:j])
+        ):
+            # "след думите „по чл. 344, ал. 2“ се добавя „чл. 344а, ал. 1 и чл. 346а, ал. 1 и 2“"
+            # (ДВ бр. 15/2018, § 13, КСО чл. 345), "след „чл. 104“ се добавя „105а – 105ж““ (ДВ
+            # бр. 101/2009, § 62, ЗЗО чл. 106): two numbers cited in a row are a list
+            sep = ", "
         if new.endswith(".") and text[j : j + 1] == "." and text[j + 1 : j + 2] != ".":
             # "се добавя „освен ако със закон не е установено друго.“" before the unit's own
             # full stop (ДВ бр. 93/1998, § 4, ЗДС ПЗР § 6а): one dot
@@ -4907,6 +4954,26 @@ def _takes_comma_before(op: AmendOp, needle: str) -> bool:
     )
 
 
+def _list_goes_on(old: str, new: str) -> bool:
+    """ "думите „и 3“ се заменят с „3 и 5“" in "по ал. 1, т. 2 и 3" (ДВ бр. 39/2016, § 106, ИК),
+    "думите „или застрахователен посредник“ се заменят със „застрахователен посредник или
+    посредник, предлагащ …“" (ДВ бр. 101/2018, § 65, КЗ чл. 336): the conjunction before the
+    last member of a list moves to the new last member, and a comma takes its place. ДВ writes
+    this instruction without naming the comma; "т. 2 3 и 5" is no text it ever quotes. Only
+    where the new words begin as the old ones do after the conjunction, or hold them whole."""
+    m = re.match(r"(?:и|или)\s+(?P<rest>(?P<w>\S+).*)$", old, re.S)
+    if m is None or not re.match(r"[\w„]", new) or re.match(r"(?:и|или|както|а|но)\s", new):
+        return False
+    if re.search(r"\s(?:и|или)\s+\S", new) is None:
+        return False
+    first = new.split(" ", 1)[0]
+    if first in ("по", "от", "за", "при", "в", "във", "с", "със") and first != m["w"]:
+        # "думите „или субектите, …“ се заменят с „по чл. 9а, ал. 2 или субектите, …““ (ДВ бр.
+        # 25/2022, § 2, ЗПФИ чл. 3, ал. 3): said of the member before, not another one
+        return False
+    return m["rest"] in new or first == m["w"]
+
+
 #: a state body named with its article, which opens no continuation of another's name
 _A_BODY_RE = re.compile(
     r"(?:Националната|Държавната|Изпълнителната|Главната)\s+(?:агенция|комисия|дирекция|инспекция)\b"
@@ -4915,7 +4982,12 @@ _A_BODY_RE = re.compile(
     # § 152, ЗДДФЛ чл. 24), in "чл. … от Закона за Държавна агенция „Национална сигурност“"
     r"|Закона\s+за\b"
 )
-_ORDER_ON_WORDS_RE = re.compile(r"\bдум(?:ите|ата)\s+„.*\sсе\s+заменят?\b", re.S)
+#: "4. В чл. 6, ал. 2 накрая се добавя „съгласувано с министъра на земеделието и храните“" (ЗБАБХ, §
+#: 28 of its ПЗР, on the Закон за храните): words added or struck out as well as replaced
+_ORDER_ON_WORDS_RE = re.compile(
+    r"\bдум(?:ите|ата)\s+„.*\sсе\s+(?:заменят?|заличават?)\b|\bсе\s+добавят?\s+(?:дум\w+\s+)?„",
+    re.S,
+)
 
 
 _ORDER_ON_ACT_RE = re.compile(

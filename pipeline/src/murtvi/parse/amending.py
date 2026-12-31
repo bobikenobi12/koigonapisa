@@ -106,6 +106,8 @@ class AmendOp:
     #: Headings an op "everywhere" leaves out ("… с изключение на глава втора, …"): their
     #: units are not in its scope
     exclude: list[Path] = field(default_factory=list)
+    #: Single sentences it leaves out: (unit, "второ"); the unit's other sentences are in scope
+    exclude_sentences: list[tuple[Path, str]] = field(default_factory=list)
     #: A row of an annex's table named by its words („в колона 6 на ред „Група жилищни
     #: устройствени зони““, ДВ бр. 31/2018, § 21 on ЗУЗСО): the targets hold
     #: :data:`NAMED_ROW` in its place, which the engine reads off the table
@@ -143,6 +145,8 @@ class AmendOp:
             d["everywhere"] = True
         if self.exclude:
             d["exclude"] = [p(t) for t in self.exclude]
+        if self.exclude_sentences:
+            d["excludeSentences"] = [{**p(t), "sentence": s} for t, s in self.exclude_sentences]
         if self.heading:
             d["heading"] = True
         if self.payload:
@@ -1408,6 +1412,53 @@ _SENT = "(?:първо|второ|трето|четвърто|пето|шест�
 #: A conjunction put after a list item's new comma: the item no longer ends the list
 _CONJ_ONLY = regex.compile(r"и|или|както\s+и")
 _PUNCT_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
+    # "Съюзът „и“ след цифрата „4“ се заменя със запетая, а след цифрата „5“ се добавя „и 6“"
+    # (ДВ бр. 41/2001, § 2, т. 1, ЗБГ чл. 13): the number „4“ itself was replaced
+    (
+        regex.compile(
+            r"(?P<a>(?:съюзът|съюза)\s+„[^„“]+“\s+след\s+)(?:цифрата|цифрите|числото|числата|буквата)"
+            r"(?=\s+„[^„“]+“\s+се\s+(?:заменя|заличава))",
+            regex.IGNORECASE,
+        ),
+        r"\g<a>думата",
+    ),
+    (
+        regex.compile(
+            r"(?P<a>[Сс]лед\s+)(?:цифрата|цифрите|числото|числата|буквата)"
+            r"(?=\s+„[^„“]+“\s+(?:съюзът|съюза)\s+„[^„“]+“\s+се\s+(?:заменя|заличава))"
+        ),
+        r"\g<a>думата",
+    ),
+    # "В т. 5 накрая точката се заменя със запетая и след нея се добавя съюзът „и“" (ДВ бр.
+    # 41/2001, § 1, т. 2, ЗБГ чл. 12): the conjunction was left out
+    (
+        regex.compile(
+            r"(?P<a>се\s+заменя(?:т)?\s+с(?:ъс)?\s+(?:точка\s+и\s+запетая|запетая)\s+и)\s+след\s+нея"
+            r"(?=\s+се\s+(?:добавя|поставя)\s+)"
+        ),
+        r"\g<a>",
+    ),
+    # "В т. 2 след думата „гражданин“ се добавя „при условията на пълно осиновяване“, а точката
+    # се заменя с точка и запетая" (ДВ бр. 41/2001, § 5, т. 2, ЗБГ чл. 15): the unit's final
+    # mark, with no words named before it
+    (
+        regex.compile(
+            r"(?P<a>“,?\s+(?:а|и)\s+)(?=(?:точката|точката\s+и\s+запетаята)\s+се\s+заменя(?:т)?\s+"
+            r"с(?:ъс)?\s+(?:точка\s+и\s+запетая|запетая|точка)\s*[.;]?\s*$)"
+        ),
+        r"\g<a>накрая ",
+    ),
+    # "след думата „освобождават“ предлогът „от“ се заличава и се добавя „със заповед на …“" (ДВ
+    # бр. 81/2005, § 11, т. 2, ЗСтат чл. 14, ал. 3): only the deletion was made
+    (
+        regex.compile(
+            r"след\s+(?:думите|думата)\s+„(?P<x>[^„“]+)“\s+(?:съюзът|съюза|предлогът|предлога|думата|"
+            r"думите)\s+„(?P<c>[^„“]+)“\s+се\s+заличава(?:т)?\s+и\s+се\s+добавя(?:т)?\s+"
+            r"(?:(?:думите|думата)\s+)?„(?P<y>[^„“]+)“",
+            regex.IGNORECASE,
+        ),
+        r"думите „\g<x> \g<c>“ се заменят с „\g<x> \g<y>“",
+    ),
     # "В ал. 3 след думите „на общината“ се поставя наклонена черта и се добавя „района“" (ДВ
     # бр. 6/2023, § 5 on ППЗНЗ чл. 14): the words joined to the anchor by a slash, „на
     # общината/района“ (engine round 6)
@@ -4829,7 +4880,11 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         if o.old and regex.search(
             rf"навсякъде\s+(?:думите|думата|числото|числата)\s+„{regex.escape(o.old)}“"
             # "а думите „чл. 13, ал. 2“ навсякъде се заменят" (ДВ бр. 42/2015, ЗСРС чл. 29)
-            rf"|(?:думите|думата|числото|числата)\s+„{regex.escape(o.old)}“\s+навсякъде\s+се\s",
+            rf"|(?:думите|думата|числото|числата)\s+„{regex.escape(o.old)}“\s+навсякъде\s+се\s"
+            # "и в него навсякъде думите „чл. 53а“ се заменят с „чл. 53з“ и думите „чл. 53б“ се
+            # заменят с „чл. 53и“" (ДВ бр. 97/2012, § 37, ЗФ чл. 53л): one „навсякъде“ for both
+            r"|\bв\s+(?:него|нея|тях)\s+навсякъде\s+(?:думите|думата)\s+„[^„“]+“\s+се\s+заменят?\s+"
+            rf"с(?:ъс)?\s+„[^„“]+“\s+и\s+(?:думите|думата)\s+„{regex.escape(o.old)}“\s+се\s+замен",
             text,
         ):
             o.everywhere = True
