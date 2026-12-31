@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zsp
 read: "2026-12-30"
-export: run-52876039263
+export: run-52890009116
 issues:
   101/2019: {kind: commencement, why: "ЗИ на ЗСУ (ДВ бр. 101/2019, idMat 144195): в § 45 „думите „1 януари 2020 г.“ се заменят с „1 юли 2020 г.““. Нашите дати за промените от бр. 24/2019 в ЗСП вече са 1.07.2020 г."}
 sample:
@@ -13,3 +13,6 @@ sample:
     export: run-52876039263
     read: [chl-3, chl-2, chl-27, chl-29, dr/par-1, chl-6, chl-6a, zr/par-3, chl-11, chl-4, chl-36/al-2, dr/par-1/t-3, dr/par-1/t-4]
     wrong: [dr/par-1/t-3, dr/par-1/t-4, chl-36/al-2]
+  - round: 3
+    export: run-52890009116
+    read: [chl-14, chl-12b, chl-26, chl-24, chl-31, chl-5, chl-14v, chl-32, chl-34, chl-25, dr/par-1/t-3, dr/par-1/t-4, chl-36/al-2]

@@ -384,9 +384,9 @@ def cmd_silent(a: argparse.Namespace) -> None:
                     raw = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", op.get("raw") or "")
                     many.append(f"- {slug}/{t} {s['dv']} {s['instruction']}: {n} times „{ps.cut(op['new'], 80)}“\n"
                                 f"  > {raw[-300:]}\n  = {text[:1500]}")  # fmt: skip
-    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many)} additions that "
+    a.out.write_text(f"{len(rows) - 1} instructions\n" + "\n".join(rows) + f"\n\n## {len(many)} additions that "
                      "stand more than once\n" + "\n".join(many) + "\n", "utf-8")  # fmt: skip
-    print(f"{len(rows)} instructions with a part not read, {len(many)} repeated", file=sys.stderr)
+    print(f"{len(rows) - 1} instructions with a part not read, {len(many)} repeated", file=sys.stderr)
 
 
 def cmd_issues(a: argparse.Namespace) -> None:

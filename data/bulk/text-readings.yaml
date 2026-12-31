@@ -1605,6 +1605,24 @@
     - was: "имо-ти-собственост"
       read: "имоти-собственост"
       reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "енергопреобра-зуващата"
+      read: "енергопреобразуващата"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 51, ал. 5)."
+    - was: "ползвате-лят"
+      read: "ползвателят"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 68, ал. 1)."
+    - was: "топло-снабдителна"
+      read: "топлоснабдителна"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 125, ал. 2)."
+    - was: "адми-нистративнонаказващия"
+      read: "административнонаказващия"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 225, ал. 5, now ал. 7)."
+    - was: "топло-обмен"
+      read: "топлообмен"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text (§ 1, т. 37 от ДР)."
+    - was: "серви-тут"
+      read: "сервитут"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text (§ 27, т. 2 от ПЗР)."
 57010:  # ЗДКИСДПКИ, ДВ бр. 77/2011 (чл. 55)
   reads:
     - was: "са не-разделна част"
@@ -1732,3 +1750,9 @@
       read: "В чл. 303, ал. 1 и 2 думите „кризи по Закона за управление при кризи“"
       for_amended: true
       reason: "чл. 303, ал. 1 and 2 have „кризи по Закона за управление при кризи“; ДВ quotes them with „смисъла на“."
+2506:  # Закон за изменение и допълнение на Закона за енергетиката, ДВ бр. 74/2006 (ЗЕ): past dates only
+  reads:
+    - was: "от датата на вписване в Търговския регистър на решението за преобразуването на „Национална електрическа компания“ - ЕАД, но не по-късно от датата на влизане в сила на Договора за присъединяване"
+      read: "от датата на влизане в сила на Договора за присъединяване"
+      for_amended: true
+      reason: "OUR READING: § 141, т. 3 ties the §§ to the entry of the transformation of НЕК in the register, \"но не по-късно от\" the accession. The day of the entry is not in ДВ; the latest day ДВ allows, 1.01.2007, is taken. Now they stand from 8.09.2006, as if т. 3 were not there."
