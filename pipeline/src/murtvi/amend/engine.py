@@ -712,8 +712,11 @@ def _cuts_word(text: str, i: int, needle: str) -> bool:
 
 
 def _tidy(text: str) -> str:
-    t = re.sub(r"\s{2,}", " ", text)
-    t = re.sub(r"\s+([,.;:])", r"\1", t)
+    # a table's rows are lines: the last cell of a row struck („по автомагистрала 120 км/час“ for
+    # категория В, ДВ бр. 9/2023, ППЗДвП чл. 73, ал. 1) leaves the row and the next one apart
+    t = re.sub(r"[^\S\n]*\n\s*", "\n", text)
+    t = re.sub(r"[^\S\n]{2,}", " ", t)
+    t = re.sub(r"[^\S\n]+([,.;:])", r"\1", t)
     t = re.sub(r",\s*,", ",", t)
     # deleting the last words of a sentence leaves the comma before them ("… направили,
     # а разноските … се заплащат …" with those words struck, ДВ бр. 55/2025)
@@ -3378,12 +3381,22 @@ class ActState:
         for t in op.targets:
             if (
                 (n := self.get(t)) is not None
-                and n.status == "voided"
+                and (
+                    n.status == "voided"
+                    or (
+                        n.status == "repealed"
+                        and n.change is not None
+                        and re.match(r"Отменя\s+(?!се\b)", n.change.raw or "") is not None
+                    )
+                )
                 and not (op.heading or op.sentence or op.note)
             ):
                 # "В чл. 351 ал. 2 се изменя така:" (ДВ бр. 96/2018), a month after КС
                 # Решение № 14/2018 voided it: the legislator enacts it anew
-                step.warnings.append(f"{n.slug} enacted anew after the КС voided it")
+                step.warnings.append(
+                    f"{n.slug} enacted anew after the "
+                    f"{'КС voided' if n.status == 'voided' else 'ВАС annulled'} it"
+                )
             elif (
                 n is not None
                 and n.status == "repealed"
@@ -5011,7 +5024,8 @@ class ActState:
                 h.status = "repealed"
                 self._touch(h, change, step, "repealed")
             return
-        # A Constitutional Court ruling voids a provision (parse.ks); the legislator repeals.
+        # A Constitutional Court ruling voids a provision (parse.ks); the legislator repeals, and
+        # the ВАС annuls („Отменя чл. 87а … от Правилника“): „отменен“, by its ruling
         voided = op.note == "ks-voided"
         for t in op.targets:
             for n in self.subtree(t) + self._members(t):
