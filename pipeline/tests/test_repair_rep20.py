@@ -17,6 +17,7 @@ from murtvi.export.build import _cause, _ks_amending, check_rulings, put_rulings
 from murtvi.model import DvIssue, Segment
 from murtvi.parse.amending import AmendOp
 from murtvi.parse.ks import ks_ops
+from murtvi.sources.dv import parse_material
 from murtvi.timeline import Source, VersionRec, ruling_note
 
 ZSV = "Закона за съдебната власт"
@@ -170,3 +171,20 @@ def test_the_export_refuses_a_ruling_that_names_no_decision() -> None:
     check_rulings(act("Решение № 5095 от 21 май 2025 г. по административно дело № 1/2025 г."))
     with pytest.raises(ValueError, match="kt: chl-1: not a ruling"):
         check_rulings(act("Консолидиран текст (Министерство на правосъдието), към ДВ бр. 99/2026"))
+
+
+def test_words_after_a_nested_paragraph_keep_their_place() -> None:
+    # ДВ бр. 58/2024, § 26 (ППЗСПЗЗ чл. 104а): a span of the lead line holds ал. 1, and ал. 2
+    # stands after it; in ДВ бр. 48/2006, § 44, т. 2 stood before the text of т. 1, б. „б“
+    page = parse_material(
+        "<div style='width:100%'><p>§ 26.<span> Създава се чл. 104а:"
+        "<p>„Чл. 104а. (1) Пасищата …</p></span><span>(2) Директорите …</span></p>"
+        "<p>(3) Общинският съвет …“</p><div><p>а) първо<p></p></p></div></div>"
+    )
+    assert page.lines == [
+        "§ 26. Създава се чл. 104а:",
+        "„Чл. 104а. (1) Пасищата …",
+        "(2) Директорите …",
+        "(3) Общинският съвет …“",
+        "а) първо",
+    ]
