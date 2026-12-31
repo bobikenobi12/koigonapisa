@@ -1809,3 +1809,33 @@
       read: "В § 4а навсякъде думите „Министерството на транспорта и съобщенията“ и „министъра"
       for_amended: true
       reason: "OUR READING: both names stand in ал. 1, 2 and 3 of § 4а; the ministry of that name was gone, so the change is of each."
+245132:  # Закон за изменение и допълнение на Изборния кодекс, ДВ бр. 71/2026 (ИК ДР § 1, т. 15; step 6a6d6ebefa)
+  reads:
+    - was: "В § 1, т. 15 от допълнителните разпоредби в изречение трето накрая се добавя"
+      read: "В § 1, т. 15, буква „б“, подбуква „бб“ от допълнителните разпоредби накрая се добавя"
+      for_amended: true
+      reason: "ДВ counts the sentences of the whole point; the third is the last one of буква „б“, бб) („Не са медийни услуги социалните мрежи …“), as ДВ бр. 21/2019, § 34 names it too."
+182520:  # Закон за изменение и допълнение на Изборния кодекс, ДВ бр. 104/2022 (ИК чл. 450, ал. 1, т. 7)
+  reads:
+    - was: "т. 7 думите „потвърдените гласове от машинното гласуване“ се заличават"
+      read: "т. 7 думите „и потвърдените гласове от машинното гласуване“ се заличават"
+      for_amended: true
+      reason: "OUR READING: the words came in as „и потвърдените гласове …“ (ДВ бр. 36/2021, § 61); struck without the „и“, they leave it hanging, and ДВ бр. 71/2026, § 60 adds „и потвърдените гласове …“ again."
+27569:  # Решение № 10/2009 на Конституционния съд, ДВ бр. 97/2009 (ЗУПГМЖСВ чл. 7, ал. 3)
+  reads:
+    - was: "Обявява противоконституционността на чл. 7, ал. 3 от Закона"
+      read: "Обявява за противоконституционна разпоредбата на чл. 7, ал. 3 от Закона"
+      for_amended: true
+      reason: "т. 2 of the operative part voids the paragraph in a rarer form of words; т. 1 has the usual one."
+101484:  # Закон за изменение и допълнение на Закона за железопътния транспорт, ДВ бр. 19/2016, § 45
+  reads:
+    - was: "В т. 27 думите „Сертификат за безопасност на железопътен превозвач“ е документ"
+      read: "В т. 27 думите „„Сертификат за безопасност на железопътен превозвач“ е документ"
+      for_amended: true
+      reason: "The opening quotation mark of the term defined is printed once; the new words bring their own."
+2816:  # Закон за изменение и допълнение на Закона за железопътния транспорт, ДВ бр. 92/2006, § 29
+  reads:
+    - was: "преди думата „Правата“ се добавя „Лицензията се отнема и“ и думите „издадената"
+      read: "думата „Правата“ се заменя с „Лицензията се отнема и правата“ и думите „издадената"
+      for_amended: true
+      reason: "The same words; the capital of the old first word goes, as it is no longer the first."
