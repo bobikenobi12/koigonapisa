@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""Wrong words of today's text found by the readers of 31.12.2026 (docs/SCALE.md): each test
+takes ДВ's own words through the repair kept in ``data/bulk/text-readings.yaml``."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from murtvi.export import build
+from murtvi.export.build import consolidate_sources
+from murtvi.legal.paths import parse_slug
+from tests.test_curation_wave1 import _run
+from tests.test_failed_steps import ZID, src
+from tests.test_heldback_round1 import _live
+
+
+def _read(id_mat: int, words: str) -> str:
+    """``words`` of the material as the repair kept for it has them."""
+    found = [r for r in build._material_reads()[id_mat] if r["was"] in words]
+    assert found, id_mat
+    for r in found:
+        words = words.replace(r["was"], r["read"])
+    return words
+
+
+def test_words_added_in_the_first_sentence_only() -> None:
+    """ДВ бр. 85/2026, § 24, т. 2, б. „г“ on ДОПК ДР § 1а, т. 6, б. „б“: the addition of the
+    first sentence was made in the second too, which has one of its own."""
+    order = _read(245886, "в изречение първо, в буква „б“ след думите „финансови активи“ се "
+                  "добавя „или криптоактиви, за които се предоставя информация“, в изречение "
+                  "второ след думите „търговия с финансови активи“ се добавя")  # fmt: skip
+    first = order.split("в буква „б“ ")[1].split(", в изречение второ")[0]
+    st, steps = _run(
+        ["Чл. 1. Доходът е от финансови активи, ако образуванието се управлява от друго. Доходът "
+         "е от търговия с финансови активи за целите на закона."],
+        [f"§ 1. В чл. 1 {first}.",
+         "§ 2. В чл. 1, изречение второ след думите „търговия с финансови активи“ се добавя „или "
+         "с криптоактиви, за които се предоставя информация“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1"] == (
+        "Доходът е от финансови активи или криптоактиви, за които се предоставя информация, ако "
+        "образуванието се управлява от друго. Доходът е от търговия с финансови активи или с "
+        "криптоактиви, за които се предоставя информация за целите на закона."
+    )
+
+
+def _dated(slug: str, base: list[str], later: tuple[str, list[str]], early: list[str], id_mat: int
+           ) -> str:  # fmt: skip
+    """Today's text of ``slug``: ``later`` creates the unit, ``early``, in force before that
+    day, amends it; the override of ``id_mat`` gives ``early`` the unit's day."""
+    head = ["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки"]
+    end = ["ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА", "§ 9. Законът влиза в сила от деня на обнародването му в "
+           "„Държавен вестник“."]  # fmt: skip
+    day, make = later
+    c = consolidate_sources(
+        slug="zpp", short="ЗПП", title="Закон за примерните препратки", kind="zakon",
+        base=(src("zpp", 12, "2005-01-01"), ["ЗАКОН", "за примерните препратки", *base]),
+        amendments=[
+            (src("zid-a-2005-38", 38, "2005-05-03", ZID),
+             [*head, *make, "ЗАКЛЮЧИТЕЛНА РАЗПОРЕДБА", f"§ 9. Законът влиза в сила от {day}."]),
+            (replace(src("zid-b-2005-104", 104, "2005-12-27", ZID), id_mat=id_mat),
+             [*head, *early, *end]),
+        ],
+    )  # fmt: skip
+    assert not [s.reason for _, s in c.history.steps if not s.ok]
+    return c.history.versions[slug][-1].node.text
+
+
+def test_a_sentence_added_before_its_paragraph_is_in_force() -> None:
+    """КСО чл. 5, ал. 10: ДВ бр. 104/2005 (in force 27.12.2005) adds a second sentence to the
+    paragraph ДВ бр. 38/2005 makes from 1.01.2006; lost, it let бр. 99/2019 write over the
+    sentence on striking the employer off the register."""
+    text = _dated(
+        "chl-5/al-10",
+        ["Чл. 5. (1) Осигурител е лице."],
+        ("1 януари 2006 г.", ["§ 1. В чл. 5 се създава ал. 10:",
+                              "„(10) Ведомостите се предават. При заличаване се издава "
+                              "удостоверение.“"]),
+        ["§ 1. В чл. 5, ал. 10 се създава ново изречение второ: „Прилагат се и договорите.“"],
+        1188,
+    )  # fmt: skip
+    assert text == (
+        "Ведомостите се предават. Прилагат се и договорите. При заличаване се издава удостоверение."
+    )
+
+
+def test_the_override_of_a_renumbered_point_waits_for_its_number() -> None:
+    """КСО чл. 176, ал. 1, т. 11, б. „а“: ДВ бр. 51/2022, § 28 names т. 11 as ДВ бр. 25/2022
+    numbers it from 8.07.2022, three days later."""
+    (ov,) = build._text_readings()[174424]
+    assert ov["was"] == ["chl-176/al-1/t-11/b-a"] and parse_slug(ov["was"][0])
+    assert ov["in_force"] == "2022-07-08"

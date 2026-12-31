@@ -4137,8 +4137,7 @@ class ActState:
             step.touched.append(node.slug)
         for hr, ns in aside.items():
             self._hold(hr, ns, step, clash[hr])
-            # the act's text at that number is not all there while the clash lasts
-            self.mark_partial(replace(op, targets=[hr], to=[]), change, step)
+            # the unit there keeps its own words and cause; the second one is ``parallel``
         if all(RANK[p.path[-1].t] < 0 for p in pnodes):
             self._adopt_following(pnodes[-1].path, op.raw, step)
 
@@ -4583,7 +4582,6 @@ class ActState:
             src = occ.change.source if occ.change else "?"
             clash = f"{path_slug(dst)} is also {src}'s {occ.slug} (from {occ.since})"
             self.held.append(Held(dst, moved, h.step, clash))
-            self.mark_partial(replace(step.op, targets=[dst], to=[]), change, step)
             step.warnings.append(
                 f"numbering clash: {clash}; kept aside until a later law numbers it"
             )
