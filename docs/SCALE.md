@@ -2812,7 +2812,7 @@ wait for the proof certificates.
 | ЗНИ | 4 → 1 | 30, 14 | 0, 0 | passes |
 | ЗСПД | 2 → 1 | 10 | 0 | passes |
 | ЗННД | 0 → 0 | 10, 22, 17, 28, 17, 18 | 1, 2, 1, 1, 0, 2 | no: two words keep the line hyphens of ДВ’s page („инспектор-но-тариус“, чл. 46 and 80в); a reading is on the next branch |
-| ЗЗКИ | 10 → 8 | 12 | 1 | no: a correction in ДВ бр. 5/2003 that dv.parliament.bg does not carry; § 1, т. 2 от ДР keeps words changed by ДВ бр. 48/2011, § 7 |
+| ЗЗКИ | 10 → 8 | 12 | 1 | no: a correction in ДВ бр. 5/2003 that dv.parliament.bg does not carry; the sample read again is due |
 | ЗФИ | 2 → 2 | 17 | 0 | no: Решение № 1/2011 (ДВ бр. 31/2011) voids a change of чл. 17 and is not applied; today’s чл. 17 is of 2021 and right |
 | АПК | 0 → 0 | 30 | 0 | passes |
 | ГПК | 0 → 0 | 30, 13 | 2, 0 | passes |
