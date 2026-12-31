@@ -985,5 +985,98 @@
   ],
   "title": "Постановление № 50 от 28 февруари 1995 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
   "from": "the issue PDF’s own text layer (cp1251 read as Latin-1), its quotes, dashes and line ends set as printed from the page images"
+ },
+ "1991-060-pms140-ppzspzz.txt": {
+  "issue": "бр. 60/1991",
+  "idFileAtt": 270132,
+  "sha256": "c1a5d85b3901c07555c2bace1982b1fd35de9850e70780d1c11b53a3347fd4e9",
+  "pages": [
+   4,
+   5
+  ],
+  "title": "Постановление № 140 от 18 юли 1991 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan; in the title of the decree the gazette prints „закона“"
+ },
+ "1991-080-pms184-ppzspzz.txt": {
+  "issue": "бр. 80/1991",
+  "idFileAtt": 282903,
+  "sha256": "601624a7540a3972547cfea7b40d4817bb9cf538c47f280bfdbab82948390561",
+  "pages": [
+   15,
+   16
+  ],
+  "title": "Постановление № 184 от 20 септември 1991 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan"
+ },
+ "1992-034-pms65-ppzspzz.txt": {
+  "issue": "бр. 34/1992",
+  "idFileAtt": 256902,
+  "sha256": "2c66d4bd86806fbdf6ef5a0f1a65291db8e81d8b1053f22935a0a94e8ffd732a",
+  "pages": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "title": "Постановление № 65 от 21 април 1992 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan; the gazette’s own misprint „организицията“ stays"
+ },
+ "1993-008-pms6-ppzspzz.txt": {
+  "issue": "бр. 8/1993",
+  "idFileAtt": 222062,
+  "sha256": "a0af727462d0175b8884d2c25d265a9023382c9f4fab6f7844a9cf7c39705027",
+  "pages": [
+   2
+  ],
+  "title": "Постановление № 6 от 22 януари 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan"
+ },
+ "1991-034-pms74-ppzspzz.txt": {
+  "issue": "бр. 34/1991",
+  "idFileAtt": 259349,
+  "sha256": "5829d5b5574124f2960ff5649940dc5c04ada332b156b364a61b70ec741b963d",
+  "pages": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "title": "Постановление № 74 от 25 април 1991 г. за приемане на Правилник за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan (the decree and the act it adopts, one paragraph a line as printed); the gazette’s own misprints stay („изполват“ in чл. 4, ал. 2, т. 3, „съгластно“ in чл. 18, ал. 1, т. 5)"
+ },
+ "1993-072-pms161-ppzspzz.txt": {
+  "issue": "бр. 72/1993",
+  "idFileAtt": 237628,
+  "sha256": "2cb031a14e66d9ca9b35096312f690ef2c4d16db4185cf4db4b36a14dffda45c",
+  "pages": [
+   5,
+   6,
+   7
+  ],
+  "title": "Постановление № 161 от 12 август 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan; the closing quotation mark of the new ал. 3 in § 10, left out in print, is set"
+ },
+ "1994-100-pms288-ppzspzz.txt": {
+  "issue": "бр. 100/1994",
+  "idFileAtt": 248076,
+  "sha256": "5c9757652930a6f2e283056c947c52cbd69ceb57f31c903d1651a8edabea1bda",
+  "pages": [
+   9,
+   10
+  ],
+  "title": "Постановление № 288 от 30 ноември 1994 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan"
  }
 }

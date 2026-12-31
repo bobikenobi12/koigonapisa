@@ -1137,11 +1137,12 @@ pdf-190382:  # Закон за изменение и допълнение на �
         - >-
           Член 71, ал. 2, т. 3, чл. 72, ал. 3, т. 4, ал. 4, т. 1, чл. 73, ал. 2, т. 3, ал. 3, т. 1 и
           чл. 100 влизат в сила от 14 септември 2019 г.
+        - "Член 47 влиза в сила от 5 септември 2019 г."
       reason: >-
         18 months after the technical standards under чл. 98, пар. 4 of Директива (ЕС) 2015/2366
         enter into force: Делегиран регламент (ЕС) 2018/389 (OJ L 69, 13.3.2018), чл. 38, in force
         on the day after, applies from 14 септември 2019 г. Чл. 47 waits for a brochure of the
-        European Commission whose day was not found: data/curation/zpups.yaml.
+        European Commission, which its own site dates 5.09.2019 (data/curation/zpups.yaml).
 94242:  # Закон за изменение и допълнение на Закона за пазарите на финансови инструменти, ДВ бр. 34/2015
   clauses:
     - unit: "§ 56"
@@ -1164,11 +1165,11 @@ pdf-190382:  # Закон за изменение и допълнение на �
   clauses:
     - unit: "§ 47"
       reads:
-        - "Законът влиза в сила от 3 март 2020 г."
+        - "Законът влиза в сила от деня на обнародването му в „Държавен вестник“."
       reason: >-
         The changes of чл. 65, ал. 3 and 4 hold „за одити на финансови отчети за отчетни периоди,
-        завършващи на 31 декември 2019 г.“: audits, not a day. They stand from the day of the law,
-        the third after ДВ (28.02.2020).
+        завършващи на 31 декември 2019 г.“: audits, not a day. They stand from the day of the law
+        (§ 66), its promulgation: 28.02.2020.
 pdf-234423:  # Закон за изменение и допълнение на Търговския закон, ДВ бр. 61/1993
   clauses:
     - unit: "§ 6"
@@ -1176,3 +1177,11 @@ pdf-234423:  # Закон за изменение и допълнение на �
         - "Този закон влиза в сила един месец от деня на обнародването му."
       reason: >-
         The scanned text of ДВ has „един месецот деня на обнародването му“, two words run together.
+1639:  # Закон за геодезията и картографията, ДВ бр. 29/2006 (ЗКИР чл. 18, ал. 2)
+  clauses:
+    - unit: "§ 18"
+      reads:
+        - "Параграф 7, т. 8, буква „б“ влиза в сила от 15 декември 2006 г."
+      reason: >-
+        „след учредяването на Камарата на инженерите по геодезия“: the chamber's own site gives its
+        founding assembly as 15.12.2006 (kig-bg.org, „История“). OUR READING takes the day itself.

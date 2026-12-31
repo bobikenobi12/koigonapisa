@@ -17,8 +17,9 @@ material of its recipe comes from, and the materials of the recipe that gave no 
 independent of both, every passage of every stored ДВ material that amends the act by its title and
 gave it no step, or repeals it (murtvi.bulk.bytitle);
 (b) the amendment steps not applied and not superseded, each with a key, those applied to the
-first of several places where ДВ's words do not say which (``firstPlaces``), and the changes of a
-later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
+first of several places where ДВ's words do not say which (``firstPlaces``), the instructions of which
+a part was applied and a part is in no step (``partlyRead``, murtvi.amend.accounted), and the changes
+of a later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
 
@@ -47,6 +48,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from murtvi.amend.accounted import partly_read
 from murtvi.amend.forms import left_standing
 from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
@@ -493,6 +495,9 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "openKeys": sorted({step_key(x) for x in opened}),
                 "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
                 "firstPlaces": first_places(log),
+                "partlyRead": {p.key: {"dv": p.steps[0]["dv"], "unit": p.steps[0]["op"].get("unit"),
+                                       "lost": [ps.cut(x, 120) for x in p.lost]}
+                               for p in partly_read(log, act["_by_slug"])},
                 "wordsLeft": {step_key(x): w for x in log if (w := words_left(x, act["units"]))},
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
@@ -549,8 +554,17 @@ def cmd_steps(a: argparse.Namespace) -> None:
             md += [ps.cut(w, 300) for w in said]
             md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
             md.append(f"<{s['url']}>")
-        # applied, but nothing changed while the act of that day has the words (``words_left``)
         units = load(a.export / "acts" / f"{slug}.json")["units"]
+        partly = partly_read(con["steps"], {u["slug"]: u for u in units})
+        md.append(f"\n# {slug}: {len(partly)} read in part")
+        for p in partly:
+            s = p.steps[0]
+            at = ", ".join(dict.fromkeys(t for x in p.steps for t in x["touched"][:3]))
+            md.append(f"\n## {p.key} {s['dv']} {s['op'].get('unit')} READ IN PART [{at}] in force {s['inForce']}")
+            md.append(f"in no step: {'; '.join(p.lost)}")
+            md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
+        # applied, but nothing changed while the act of that day has the words (``words_left``)
         for s in con["steps"]:
             if (k := step_key(s)) in seen or not (left := words_left(s, units)):
                 continue
@@ -563,76 +577,20 @@ def cmd_steps(a: argparse.Namespace) -> None:
     a.out.write_text("\n".join(md) + "\n", "utf-8")
 
 
-#: outside the quotes: a repeal, and an end of the text struck out
-_REPEAL = re.compile(r"\bсе\s+отменят?\b")
-_TO_END = re.compile(r"\bтекст\w*\s+до\s*кра\w*\s+се\s+заличава")
-#: before a quote that names something instead of giving words: a letter, a title, a new text
-_NAMES = re.compile(r"(?:\bбукв[аи]|\bб\.|\bподбукв[аи]|\bфонд|\b(?:глав|част|дял)\w*\s+\w+|\bраздел\s+\w+|:|\bЗакона?\s\S*|\d[а-я]?)\s*$")
-
-
-_AFTER = re.compile(r"\bслед\s+(?:дум\w+|числото|цифрата|абревиатурата|съкращението)\s*$")
-_WHICH = re.compile(r"\s*(?:думите|думата|числото|цифрата|съюзът|предлогът|тирето)\s+„")
-
-
-def _quotes(raw: str) -> list[tuple[str, str]]:
-    """The outermost quotes with the words before each."""
-    out, depth, at = [], 0, 0
-    for i, ch in enumerate(raw):
-        if ch == "„":
-            if depth == 0:
-                at = i
-            depth += 1
-        elif ch == "“" and depth:
-            depth -= 1
-            if depth == 0:
-                # "след думите „А“ съюзът „и“ се заменя": „А“ only says which „и“ is meant, and
-                # the log does not keep it
-                if not (_AFTER.search(raw[max(0, at - 30) : at]) and _WHICH.match(raw, i + 1)):
-                    out.append((raw[max(0, at - 30) : at], raw[at + 1 : i]))
-    return out
-
-
-def not_read(raw: str, ops: list[dict[str, Any]]) -> list[str]:
-    """What an instruction orders and no operation read from it holds: quoted words that are in
-    none, a repeal more than the operations repeal, an end of the text not struck out."""
-    bare = lambda x: re.sub(r"\W+", "", x).lower()
-    held = "|".join(bare(json.dumps(o.get(k), ensure_ascii=False)) for o in ops
-                    for k in ("old", "new", "anchor", "payload", "note") if o.get(k))  # fmt: skip
-    if any(o["kind"] in ("insert", "replace", "unparsed", "set-heading") for o in ops):
-        held = ""  # the new text itself is not in the log
-        lost = []
-    else:
-        lost = [q for before, q in _quotes(raw)
-                if not _NAMES.search(before) and len(bare(q)) > 1 and bare(q) not in held]  # fmt: skip
-    out = [f"words „{ps.cut(q, 90)}“" for q in lost]
-    masked = mask_quotes(raw)
-    gone = sum(1 for o in ops if o["kind"] in ("repeal", "delete-words") and not o.get("old"))
-    if len(_REPEAL.findall(masked)) > gone:
-        out.append("a repeal")
-    if _TO_END.search(masked) and not any(o.get("note") == "to end" or "докрая" in (o.get("note") or "")
-                                          for o in ops):  # fmt: skip
-        out.append("the text to the end")
-    return out
-
-
 def cmd_silent(a: argparse.Namespace) -> None:
-    """Instructions with a part dropped without a failed step (ДВ бр. 18/2003, § 32, т. 1 on ЗННД
-    чл. 69: „… става ал. 1 и в нея изречение второ се отменя“). A list to read."""
+    """Instructions with a part dropped without a failed step (``partlyRead`` of the facts), and
+    marks of the same kind of loss in the texts. A list to read."""
     acts = a.acts.split() or [x["slug"] for x in load(a.export / "index.json")["acts"]]
     rows = []
     for slug in acts:
-        by: dict[tuple[str, str, str], list[Any]] = defaultdict(list)
-        for s in load(a.export / "consolidation" / f"{slug}.json")["steps"]:
-            by[s["source"], s["instruction"], s["op"].get("raw") or ""].append(s)
-        for (_, ins, raw), steps in by.items():
-            if not all(x["ok"] for x in steps):
-                continue  # a failed step is listed as one already
-            if what := not_read(raw, [x["op"] for x in steps]):
-                kinds = ", ".join(sorted(x["op"]["kind"] for x in steps))
-                at = ",".join(dict.fromkeys(t for x in steps for t in x["touched"][:2]))
-                tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", raw)
-                rows.append(f"- {slug} {steps[0]['dv']} {ins} [{at}] read: {kinds}; not read: "
-                            f"{'; '.join(what)}\n  > {tail[-420:]}")  # fmt: skip
+        units = {u["slug"]: u for u in load(a.export / "acts" / f"{slug}.json")["units"]}
+        for p in partly_read(load(a.export / "consolidation" / f"{slug}.json")["steps"], units):
+            op = p.steps[0]["op"]
+            at = ",".join(dict.fromkeys(t for x in p.steps for t in x["touched"][:2]))
+            tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", op.get("raw") or "")
+            rows.append(f"- {p.key} {slug} {p.steps[0]['dv']} {op.get('unit')} [{at}] read: "
+                        f"{', '.join(sorted(x['op']['kind'] for x in p.steps))}; in no step: "
+                        f"{'; '.join(p.lost)}\n  > {tail[-420:]}")  # fmt: skip
     # words added after every place of an anchor that stands more than once, still in the text of
     # the day (ДВ бр. 79/2024, § 78 on ЗНФОИСУ чл. 89: „след думата „срок“ се добавя …“, there twice)
     many = []

@@ -32,6 +32,9 @@ ITEMS = ("issues", "steps", "start", "sample", "problems", "annexes")
 ISSUE_KINDS = {"no-change", "corrigendum", "commencement", "other-act", "note-error", "ruling-rejects", "open"}
 #: why a step not applied leaves the text right
 STEP_KINDS = {"slip", "no-op", "replaced", "annex", "parallel", "open"}
+#: only for an instruction the figures call read in part (``partlyRead``): a reader compared the
+#: text with ДВ and all of the instruction is in it
+WHOLE_KIND = "whole"
 #: why a number missing from a run of units is right
 GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
 #: why a later law's change that an earlier law's wording overwrites is rightly gone
@@ -63,7 +66,7 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     for f in ("read", "export"):
         if not d.get(f):
             bad.append(f"no {f}")
-    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS), ("places", PLACE_KINDS), ("gaps", GAP_KINDS),
+    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS | {WHOLE_KIND}), ("places", PLACE_KINDS), ("gaps", GAP_KINDS),
                         ("overwritten", OVERWRITTEN_KINDS)):  # fmt: skip
         for k, v in (d.get(name) or {}).items():
             if v.get("kind") not in kinds:
@@ -163,7 +166,9 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
             "not looked for in the issues of 1989 - 2002 (bulk early)" if f.get("earlyUnread")
             else "not in the law index: its history note was not compared")  # fmt: skip
 
-    said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] not in ("open", "parallel")}
+    settled = {k for k, v in (d.get("steps") or {}).items() if v["kind"] not in ("open", "parallel")}
+    partly = [k for k in f.get("partlyRead") or {} if k not in settled]
+    said = {k for k in settled if d["steps"][k]["kind"] != WHOLE_KIND}
     said |= {k for k, v in (d.get("steps") or {}).items() if v["kind"] == "parallel" and second_read(k, f, d)}
     keys = [k for k in f["openKeys"] if k not in said]
     holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
@@ -175,7 +180,7 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     # not applied, until the record says why nothing had to change
     stand = [k for k in f.get("wordsLeft") or {} if k not in said and k not in keys]
     open_steps = {"missingUnits": holes[:20], "overwritten": lost[:20], "placeNotSettled": firsts[:20],
-                  "wordsLeft": stand[:20]}  # fmt: skip
+                  "wordsLeft": stand[:20], "partlyRead": partly[:20]}  # fmt: skip
     out["steps"] = "pass" if not keys and not any(open_steps.values()) else "fail"
     if out["steps"] == "fail":
         why["steps"] = {"notApplied": len(keys), **{k: v for k, v in open_steps.items() if v}}
