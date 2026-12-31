@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdsl
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   103/2017: {kind: commencement, why: "§ 67 (idMat 121172) заменя „1 януари 2018 г.“ с „1 октомври 2019 г.“ в § 52 от ЗИД на ЗДСл (ДВ бр. 57/2016), тоест отлага централизирания тест. Засегнатите промени от бр. 57/2016 при нас са от 1.10.2019 г."}
   38/2010: {kind: note-error, why: "Бележката в ДВ бр. 81/2016 (idMat 108165) сочи „бр. 38 от 2010 г.“ за Решение № 5 на Конституционния съд от 2016 г.; вярното е ДВ бр. 38/2016, както е в останалите бележки. Единственият закон в ДВ бр. 38/2010 (ЗРАСРБ, idMat 33083) не споменава ЗДСл."}
@@ -17,3 +17,6 @@ sample:
     export: run-53024480370
     read: [chl-118]
     wrong: [chl-118]
+  - round: 3
+    export: run-53055985659
+    read: [chl-73, chl-118, pzr/par-8v, chl-43, chl-68, chl-74, chl-56, chl-50, chl-36, pzr/par-11, chl-54, chl-97]

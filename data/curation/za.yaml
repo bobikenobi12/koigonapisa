@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: za
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 places:
   "77ec6d86ba": {kind: first, why: "ДВ бр. 97/2012, § 79 (chl-131): Новите думи съдържат „адвокатът“ и стоят преди „и младши адвокатът“, което остава."}
   "dec0972ee3": {kind: first, why: "ДВ бр. 97/2012, § 90 (chl-148/al-3): Второто място е в името на Единния регистър на чуждестранните адвокати, което не е сменено."}
@@ -19,3 +19,6 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/za.yam
     export: run-53024480370
     read: [chl-28]
     wrong: [chl-28]
+  - round: 4
+    export: run-53055985659
+    read: [chl-19a, chl-28, chl-75a, chl-94, chl-111, chl-24, chl-55, chl-19b, chl-57, chl-112, chl-7, chl-125]

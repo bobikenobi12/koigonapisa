@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zmsftromu
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 steps:
   "bf8a373a62": {kind: slip, why: "ДВ бр. 54/2025, § 19, т. 2, буква „в“ изменя чл. 15, ал. 10, която вече е отменена с ДВ бр. 49/2025, § 20, т. 6."}
 sample:
@@ -24,3 +24,7 @@ sample:
     export: run-53024480370
     read: [chl-16]
     wrong: [chl-16]
+  - round: 5
+    export: run-53055985659
+    read: [chl-6, chl-9, chl-11, chl-3, chl-15, chl-16]
+    older: [chl-3, chl-15]

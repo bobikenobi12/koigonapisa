@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zppk
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   85/2018: {kind: note-error, why: "Бележките на ДВ в бр. 39/2024 и бр. 21/2021 изброяват за 2018 г. само бр. 91; в бр. 85/2018 няма закон. Промяната е § 56 от ДВ бр. 91/2018, която имаме."}
 places:
@@ -19,3 +19,6 @@ sample:
     export: run-53024480370
     read: [dr/par-5]
     wrong: [dr/par-5]
+  - round: 4
+    export: run-53055985659
+    read: [chl-60, dr/par-5, chl-82a, dr/par-3b, chl-15, chl-98, chl-86, chl-8, chl-37, chl-87, chl-7, chl-65]

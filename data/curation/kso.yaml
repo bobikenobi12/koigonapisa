@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: kso
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   16/2018: {kind: corrigendum, why: "Поправка (idMat 122976) в Закона за пазарите на финансови инструменти, ДВ бр. 15/2018: в § 13 „т. 12“ да се чете „т. 13“. Засяга само влизането в сила; датите ни 16.02.2018 и 18.11.2018 са според нея."}
   80/2006: {kind: commencement, why: "ЗИ на Закона за търговския регистър отлага ЗТР (ДВ бр. 34/2006), с който се изменя и КСО. Промените от бр. 34/2006, § 11, при нас действат от 1.01.2008 г., тоест отлагането е отчетено."}
@@ -41,4 +41,9 @@ sample:
     read: [chl-5, chl-176, dr/par-1, dr/par-1a, chl-122k, chl-123b, chl-123v, chl-48a, chl-52a, chl-178, chl-318, pzr/par-6a, chl-113, chl-259v, chl-13a, chl-213a, pzr/par-15, chl-173, chl-3]
     wrong: [dr/par-1, chl-178]
     older: [chl-5]
+    unsettled: [chl-178]
+  - round: 4
+    export: run-53055985659
+    read: [chl-5, chl-176, dr/par-1, dr/par-1a, chl-122k, chl-123b, chl-123v, chl-48a, chl-52a, chl-178, chl-232, chl-192, chl-153, chl-186, chl-54z, chl-192a, chl-122i, chl-43, chl-31, pzr/par-12, chl-6, pzr/par-22]
+    older: [chl-5, chl-6]
     unsettled: [chl-178]

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdkisdpki
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   28/2020: {kind: no-change, why: "ЗМДВИП (ДВ бр. 28/2020, § 47, idMat 147150) само временно удължава сроковете по чл. 51, 52, 60, 64, 92 и 191; текста на закона не изменя."}
 steps:
@@ -30,3 +30,6 @@ sample:
     export: run-53024480370
     read: [chl-204, chl-212]
     wrong: [chl-204, chl-212]
+  - round: 5
+    export: run-53055985659
+    read: [chl-55, chl-204, chl-212, chl-274a, chl-108, chl-131, chl-172, chl-192, chl-203, chl-246, chl-115, pzr/par-17, pzr/par-18]

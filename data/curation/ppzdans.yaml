@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzdans
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 issues:
   66/2016: {kind: corrigendum, why: "ДВ бр. 66/2016 поправя образците в приложения № 4 и 5 от ДВ бр. 63/2016, §§ 12 и 13; двата образеца не са възстановени, а ДВ бр. 92/2025 ги подменя."}
@@ -29,3 +29,6 @@ sample:
     export: run-53024480370
     read: [chl-5, chl-61, chl-110v, chl-105a, chl-136, chl-4, chl-32e, chl-37, chl-75, chl-97, chl-110b, chl-68, chl-47, chl-138, chl-40, dr/par-1, chl-41, chl-43a, chl-110g, chl-41a, chl-46, chl-32d, chl-44, chl-43, chl-32g, chl-45, chl-110a, chl-46a, chl-110d, chl-32p]
     wrong: [chl-32p]
+  - round: 2
+    export: run-53055985659
+    read: [chl-32p, chl-66b, chl-9, chl-110zh, chl-108, chl-32l, chl-133, chl-129, chl-100, chl-118, chl-73]
