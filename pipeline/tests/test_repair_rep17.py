@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from murtvi.export import build
@@ -94,3 +96,17 @@ def test_a_reading_puts_a_second_unit_under_a_number_an_older_law_gave() -> None
     (step,) = apply_group(st, [(replace(loc.op, note=SECOND_NOTE), ch)])
     assert st.nodes["chl-11/al-2"].text == "Стара."
     assert [n.text for h in st.held for n in h.nodes] == ["Нова."]
+
+
+def test_the_forms_of_ppzni_are_whole_and_end_with_the_signature() -> None:
+    """ППЗНИ, приложение № 1: „ВИЖ приложението“ on the pages of ДВ бр. 95/2020 and 80/2025;
+    the form from its address to „Имена и длъжност“, its five секции in their order."""
+    root = Path(__file__).resolve().parents[2] / "data" / "dvpdf" / "annex"
+    for name in ("ppzni-pril-1-2020-95.txt", "ppzni-pril-1-2025-80.txt"):
+        lines = (root / name).read_text("utf-8").splitlines()
+        assert lines[0].startswith("ДО ИЗПЪЛНИТЕЛНИЯ ДИРЕКТОР")
+        assert lines[-1].endswith("Имена и длъжност:")
+        heads = [x.split(".")[0] for x in lines if x.startswith("Секция ")]
+        assert [h.replace("І", "I") for h in heads] == [
+            f"Секция {n}" for n in ("I", "II", "III", "IV", "V")
+        ]

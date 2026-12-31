@@ -15,5 +15,8 @@ sample:
     export: run-53024480370
     read: [chl-6a, chl-31a, chl-19a, dr/par-2v, chl-68z, chl-21, chl-68g, pzr/par-4, pzr/par-5, chl-27, chl-69, chl-47, chl-48, chl-61v, chl-68zh, chl-30, chl-66a, chl-28, chl-3a, chl-34, chl-30a, chl-61a, chl-50, chl-14, chl-3, pzr/par-10, chl-41, chl-4, chl-49, chl-57, chl-33a]
     wrong: [chl-6a, chl-33a]
+  - round: 2
+    export: run-53024480370
+    read: [chl-6a, chl-33a, chl-66, dr/par-1, chl-20, chl-63, chl-36, chl-25, chl-68b, pzr/par-7, chl-32, pzr/par-11]
 annexes:
   "pril-3": "Образецът на заявление (на български и английски) е само в печатния брой 59/2025; при нас стои препратката на ДВ към него."
