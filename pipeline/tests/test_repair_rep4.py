@@ -140,3 +140,54 @@ def test_commas_around_words_that_end_with_a_name_in_quotes() -> None:
                 f"предоставя дирекция „Социално подпомагане{close} и се поставя запетая."
             )
             assert [(x.op.anchor, x.op.new) for x in got] == want
+
+
+def test_a_unit_named_before_its_act() -> None:
+    title = "Правилник за прилагане на Закона за пътищата"
+    name = "Правилника за прилагане на Закона за пътищата"
+
+    def ops(*lines: str) -> list[tuple[str, str]]:
+        got, _ = ops_for_act(
+            split_instructions(list(lines)), own=False, target_title=title, aliases=[name]
+        )
+        return [(x.op.kind, path_slug(x.op.targets[0])) for x in got]
+
+    # ДВ бр. 54/2006, ПМС № 161/2006
+    assert ops(
+        f"§ 2. В глава трета от {name}, приет с Постановление № 245 на Министерския съвет от "
+        "2000 г. (обн., ДВ, бр. 98 от 2000 г.), раздел III „Концесии“ се отменя."
+    ) == [("repeal", "glava-3/razdel-3")]
+    # ДВ бр. 83/2006, ПМС № 270/2006
+    assert ops(
+        f"§ 12. Член 52а от {name} (обн., ДВ, бр. 98 от 2000 г.), се изменя така:",
+        "„Чл. 52а. Забранява се продажбата.“",
+    ) == [("replace", "chl-52a")]
+    # an amending act's own §, and a rule that only applies the act: nothing of ours changes
+    assert (
+        ops(
+            "§ 3. В § 35 от заключителните разпоредби на Постановление № 5 за изменение на "
+            f"{name} (ДВ, бр. 1 от 2003 г.) думите „А“ се заменят с „Б“.",
+            f"§ 4. Член 12 от {name} се прилага и за заварените случаи.",
+        )
+        == []
+    )
+
+
+def test_a_word_that_falls_after_others() -> None:
+    # ВАС Решение № 7268/2012, ДВ бр. 43/2012, ППЗИНЗС
+    act = "Правилника за прилагане на Закона за изпълнение на наказанията"
+    [op] = ks_ops(
+        [
+            "РЕШИ:",
+            f"Отменя частично нормата на чл. 295, ал. 6 от {act} (обн., ДВ, бр. 9 от 2010 г.), "
+            "която гласи „… а за адвокатите – и адвокатска карта.“, като след израза „а за "
+            "адвокатите – “ отпада съюзът „и“.",
+        ],
+        [act],
+    )
+    assert (op.kind, op.old, op.new) == (
+        "replace-words",
+        "а за адвокатите – и",
+        "а за адвокатите –",
+    )
+    assert path_slug(op.targets[0]) == "chl-295/al-6"

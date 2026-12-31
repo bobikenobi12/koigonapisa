@@ -51,7 +51,8 @@ _VOIDS_RE = re.compile(
     r"(?:Обявява\s+за\s+противоконституцион\w*|"
     r"Обявява\s+противоконституционност\w*\s+на|Установява\s+противоконституционност\w*\s+на|"
     # „Отменя като незаконосъобразна разпоредбата на § 4, ал. 2 …“ (ВАС, ДВ бр. 73/2001)
-    r"Отменя(?:\s+като\s+незаконосъобразн\w+)?(?=\s+(?:разпоредб|текст|чл\.|§)))\s+"
+    # „Отменя частично нормата на чл. 295, ал. 6 …“ (ВАС, ДВ бр. 43/2012)
+    r"Отменя(?:\s+като\s+незаконосъобразн\w+|\s+частично)?(?=\s+(?:разпоредб|норма|текст|чл\.|§)))\s+"
     # „Отклонява искането … за … чл. 24, ал. 7 в частта „…“ от Закона …“ (КС Решение № 4/2025,
     # ДВ бр. 37/2025, ЗОЗЗ): what the court did not rule on is not voided
     r"(?P<what>.*?)(?=Обявява|Установява|Отхвърля|Отклонява|Отменя|Прекратява|Оставя|Осъжда|"
@@ -383,6 +384,15 @@ _ZONES = {
 _ZONE_SHORT_RE = re.compile(r"(§\s*\d+[а-я]?(?:,\s*(?:ал|т)\.\s*\d+)*)\s+(?:от\s+)?(ПЗР|ДР|ЗР)\b")
 
 
+#: "Отменя частично нормата на чл. 295, ал. 6 от Правилника …, като след израза „а за адвокатите
+#: – “ отпада съюзът „и“." (ВАС Решение № 7268/2012, ДВ бр. 43/2012): one word goes, found by the
+#: words before it
+_FALLS_AFTER_RE = re.compile(
+    r"като\s+след\s+(?:израза|думите|думата)\s+„(?P<after>[^„“]+)“\s+отпада(?:т)?\s+"
+    r"(?:съюзът|думата|думите|изразът)\s+„(?P<gone>[^„“]+)“"
+)
+
+
 def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
     """Ops (``repeal`` with note ``ks-voided``, or ``unparsed``) that the ruling in
     ``lines`` imposes on the act called by any of ``names`` (genitive forms)."""
@@ -414,6 +424,16 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
             ops += added
             continue
         what = _strip_parens(v.group("what"))
+        if falls := _FALLS_AFTER_RE.search(what):
+            hit = next((what.index(n) for n in names if n in what), None)
+            cited = _expand(_citations(what[:hit])) if hit is not None else []
+            if len(cited) == 1:
+                kept = falls["after"].strip()
+                gone = falls["gone"].strip()
+                ops.append(AmendOp(kind="replace-words", unit=f"т. {k}",
+                                   raw=f"Отменя {what.strip()}",
+                                   targets=cited, old=f"{kept} {gone}", new=kept))  # fmt: skip
+            continue
         if mw := re.search(r"\bв\s+(?:редакцията|редакция)\s+(?:след|преди|с|по)\b", what):
             # "чл. 84а, ал. 1, т. 1 … в редакция след промените, осъществени с § 14 …" (КС
             # Решение № 3/2019, ДВ бр. 23/2019, ЗДСл): one wording of the units voided, the

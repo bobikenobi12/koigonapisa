@@ -27,6 +27,7 @@ from murtvi.bulk.recipes import Generated, generate
 from murtvi.bulk.regs import _law_key, material_short, ppz_law, ppz_name
 from murtvi.bulk.scan import name_key
 from murtvi.legal.alphabet import transliterate
+from murtvi.parse.ks import is_vas_ruling
 from murtvi.sources import dv
 from murtvi.sources.discover import acronym
 
@@ -493,7 +494,7 @@ def add_regs(
             "amendments": [*pre_ams, *(
                 {"idMat": a["idMat"], "idObj": a["idObj"], "parliament": None,
                  "short": a.get("short") or material_short(a["title"]), "act": a["title"],
-                 **({"ks": True} if a.get("ks") else {})}
+                 **({"ks": True} if a.get("ks") or is_vas_ruling([a["title"]]) else {})}
                 for a in ams
             )],
             "complete": {

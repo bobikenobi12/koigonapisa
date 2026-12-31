@@ -826,6 +826,49 @@ _PZR_REPEAL_RE = re.compile(
 )
 
 
+_UNIT_OF_ACT_RE = re.compile(
+    r"^(?P<in>В(?:ъв)?\s+)?(?P<unit>(?:чл\.|член|§|параграф|глава|раздел|приложени|наименованието\s+на)"
+    r"(?:[^„“()]|„[а-я]{1,2}“)*?)\s+(?:от|на|към)\s+$",
+    re.I,
+)
+#: ", приет с Постановление № 245 … (обн., ДВ, бр. 98 от 2000 г.; …),": what stands between the
+#: act's name and what is done to the unit
+_ACT_TAIL_RE = re.compile(
+    r"^(?:,\s*(?:приет|издаден|утвърден|одобрен)[^„“()]*)?(?:\s*\((?:[^()]|\([^()]*\))*\))?"
+)
+
+
+#: What the unit named before its act is changed by; "се прилага" and the like change nothing.
+_CHANGED_RE = re.compile(r"\bсе\s+(?:\w+\s+)?(?:измен|отмен|създава|правят|замен|добав|заличав)")
+
+
+def _act_first(text: str, names: Sequence[str]) -> str | None:
+    """ "В глава трета от Правилника за прилагане на Закона за пътищата, приет с … (обн., …),
+    раздел III „Концесии“ се отменя" (ДВ бр. 54/2006), "В § 1, т. 10, буква „в“ от
+    допълнителната разпоредба на Правилника … (обн., …) след думите …" (бр. 41/2010), "Член 52а
+    от Правилника …, се изменя така:" (бр. 83/2006): the unit named before its act, read as
+    "В Правилника …, в глава трета раздел III …". None where the text is not so built, or
+    the unit is an amending act's own ("В § 35 от … Закона за изменение … на <act>")."""
+    for n in names:
+        i = text.find(n)
+        if i < 0 or (m := _UNIT_OF_ACT_RE.match(text[:i])) is None:
+            continue
+        if re.search(r"\b(?:изменение|допълнение|относно)\b", m["unit"]):
+            continue
+        rest = text[i + len(n) :]
+        tail = _ACT_TAIL_RE.match(rest)
+        after = rest[tail.end() if tail else 0 :].lstrip(" ,")
+        # "Член 35, т. 4 … от Закона за ветеринарномедицинската дейност от 1999 г. (… отм. …)"
+        # (ДВ бр. 13/2008): the earlier act of that name
+        if not tail or re.match(r"от\s+\d{4}\b", after) or _CHANGED_RE.search(after) is None:
+            continue
+        unit = m["unit"][:1].lower() + m["unit"][1:]
+        unit = re.sub(r"^член(?=\s+\d)", "чл.", re.sub(r"^параграф(?=\s+\d)", "§", unit))
+        lead = "в " if m["in"] else ""
+        return f"В {n}{rest[: tail.end()].rstrip(' ,')} {lead}{unit} {after}"
+    return None
+
+
 def ops_for_act(
     tops: list[Instruction],
     *,
@@ -891,6 +934,22 @@ def ops_for_act(
                 in_supplementary=ins.zone is not None,
             )
         )
+        if (
+            not own
+            and ctx.act is None
+            and (sub.act is None or _norm_name(sub.act) not in want)
+            and not any(o.act is not None and _norm_name(o.act) in want for o in ops)
+            and (
+                first := _act_first(text, [target_genitive or act_genitive(target_title), *aliases])
+            )
+        ):
+            again, then = classify_text(
+                first, ctx, unit=ins.label, payload=ins.payload, in_supplementary=False
+            )
+            if (then.act is not None and _norm_name(then.act) in want) or any(
+                o.act is not None and _norm_name(o.act) in want for o in again
+            ):
+                ops, sub, text = again, then, first
         ops = [part_of_annex(o, text) for o in ops]
         if not ops and ins.payload and not ins.children and _VERB_RE.search(text):
             # new words the parser found no place for, and no points below: never lost in
