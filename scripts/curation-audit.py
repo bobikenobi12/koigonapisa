@@ -364,8 +364,26 @@ def cmd_silent(a: argparse.Namespace) -> None:
                 tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", raw)
                 rows.append(f"- {slug} {steps[0]['dv']} {ins} [{at}] read: {kinds}; not read: "
                             f"{'; '.join(what)}\n  > {tail[-420:]}")  # fmt: skip
-    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + "\n", "utf-8")
-    print(f"{len(rows)} instructions with a part not read", file=sys.stderr)
+    # words added after every place of an anchor that stands more than once, still in the text of
+    # the day (ДВ бр. 79/2024, § 78 on ЗНФОИСУ чл. 89: „след думата „срок“ се добавя …“, there twice)
+    many = []
+    for slug in acts:
+        units = {u["slug"]: u for u in load(a.export / "acts" / f"{slug}.json")["units"]}
+        for s in load(a.export / "consolidation" / f"{slug}.json")["steps"]:
+            op = s["op"]
+            if not s["ok"] or op["kind"] != "insert-words" or not op.get("new") or op.get("everywhere"):
+                continue
+            for t in s["touched"]:
+                vs = (units.get(t) or {}).get("versions") or [{}]
+                text = vs[-1].get("text") or ""
+                n = text.count(op["new"].strip(" ,"))
+                if vs[-1].get("status") == "live" and n > 1 and len(op["new"].strip(" ,")) > 3:
+                    raw = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", op.get("raw") or "")
+                    many.append(f"- {slug}/{t} {s['dv']} {s['instruction']}: {n} times „{ps.cut(op['new'], 80)}“\n"
+                                f"  > {raw[-300:]}\n  = {text[:1500]}")  # fmt: skip
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many)} additions that "
+                     "stand more than once\n" + "\n".join(many) + "\n", "utf-8")  # fmt: skip
+    print(f"{len(rows)} instructions with a part not read, {len(many)} repeated", file=sys.stderr)
 
 
 def cmd_issues(a: argparse.Namespace) -> None:
