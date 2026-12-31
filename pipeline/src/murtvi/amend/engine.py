@@ -5168,6 +5168,11 @@ def _one_body_for_another(old: str, new: str) -> bool:
     39/2005, § 127, ЗППЦК) fits only where the office is the subject, so that is not one."""
     if not (_BODY_RE.match(old) and _BODY_RE.match(new)):
         return False
+    if "," in new and re.fullmatch(r"[\w-]+", old):
+        # "думата „министерството“ се заменя с „Министерството на отбраната, структурите на
+        # пряко подчинение … и Българската армия“" (ДВ бр. 16/2010, § 8, ЗОВСРБ чл. 27, т. 6): one
+        # body gives way to several; ДВ бр. 98/2016, § 7 quotes the second place unchanged
+        return False
     subject = re.compile(r"[\w-]+(?:ят|ът)\b")
     masculine = re.compile(r"(?:Министър|Заместник)", re.I)
     if masculine.match(old) and masculine.match(new):

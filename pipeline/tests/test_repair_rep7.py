@@ -221,3 +221,17 @@ def test_every_place_of_one_unit_read_so() -> None:
         "2 occurrences of „пътя“ in chl-1; all changed: read so",
         "2 occurrences of „пътя“ in chl-3; the first changed",
     ]
+
+
+def test_one_body_for_several_is_the_first_place() -> None:
+    """ДВ бр. 16/2010, § 8 on ЗОВСРБ чл. 27, т. 6: ДВ бр. 98/2016, § 7 quotes the second place."""
+    st, steps = _run(
+        ["Чл. 1. Длъжностите в министерството и удостояване на офицери от министерството."],
+        ["§ 1. В чл. 1 думата „министерството“ се заменя с „Министерството на отбраната, "
+         "структурите на пряко подчинение и Българската армия“."],
+    )  # fmt: skip
+    assert _live(st)["chl-1"] == (
+        "Длъжностите в Министерството на отбраната, структурите на пряко подчинение и "
+        "Българската армия и удостояване на офицери от министерството."
+    )
+    assert steps[0].warnings == ["2 occurrences of „министерството“ in chl-1; the first changed"]
