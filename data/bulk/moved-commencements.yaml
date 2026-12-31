@@ -1187,3 +1187,15 @@ pdf-234423:  # Закон за изменение и допълнение на �
       reason: >-
         „след учредяването на Камарата на инженерите по геодезия“: the chamber's own site gives its
         founding assembly as 15.12.2006 (kig-bg.org, „История“). OUR READING takes the day itself.
+1173:  # Закон за изменение и допълнение на Закона за защита на личните данни, ДВ бр. 103/2005
+  clauses:
+    - unit: "§ 51"
+      reads:
+        - "Параграф 1 относно чл. 1, ал. 3, т. 3 влиза в сила от 14 ноември 2006 г."
+        - >-
+          Параграф 8, т. 1, буква „в“, § 39, § 40 и § 48, т. 5 относно т. 14 от допълнителната
+          разпоредба влизат в сила от 1 януари 2007 г.
+      reason: >-
+        All from the accession to the European Union, 1.01.2007. ДВ бр. 91/2006, § 1 makes ал. 3 of
+        чл. 1 its ал. 4 from 14.11.2006, before т. 3 has its own day, with a new ал. 3 in front: т. 3
+        is put on that day, or it would stand in the new ал. 3.
