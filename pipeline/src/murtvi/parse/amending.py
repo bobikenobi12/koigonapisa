@@ -4666,20 +4666,23 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             continue
         iso = rule = None
         if m.group("rn"):
-            # only of provisions named, and only from the day the first clause gives the law
-            if not tg or general is None:
+            # only of provisions named, from the day the first clause gives the law, or else from
+            # the third day after ДВ („Параграфи 7 и 8 влизат в сила 6 месеца след влизането в
+            # сила на закона.“, the whole of § 39 of ДВ бр. 96/2026 on ЗЧОД)
+            if not tg:
                 continue
+            by = general or (None, "promulgation+3d")
             k = m.group("rn").lower()
             num = int(k) if k.isdigit() else _NUM_WORDS[k]
             u = "m" if m.group("ru").lower().startswith("м") else "y"
-            if general[0] is not None:
-                day = dt.date.fromisoformat(general[0])
+            if by[0] is not None:
+                day = dt.date.fromisoformat(by[0])
                 months = day.month - 1 + num * (1 if u == "m" else 12)
                 year, month = day.year + months // 12, months % 12 + 1
                 last = calendar.monthrange(year, month)[1]
                 iso, rule = dt.date(year, month, min(day.day, last)).isoformat(), "date"
             else:
-                rule = f"{general[1]}+{num}{u}"
+                rule = f"{by[1]}+{num}{u}"
         elif m.group("euro"):
             iso, rule = EURO_DAY, "date"
         elif m.group("eu"):

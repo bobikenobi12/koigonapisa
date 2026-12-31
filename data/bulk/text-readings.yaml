@@ -281,6 +281,11 @@
       sentence: "първо"
       reason: "„Национална сигурност“ stands in both sentences of чл. 123, ал. 1; the other half of the same order changes sentence one only, and sentence two already refers to „органа за надзор по изречение първо“."
 104959:  # Закон за изменение и допълнение на Закона за електронното управление, ДВ бр. 50/2016
+  reads:
+    - was: "§ 58. В Закона за електронната идентификация (ДВ, бр. 38 от 2016 г.) навсякъде думите „министъра на транспорта, информационните технологии и съобщенията“, „Министерството на транспорта, информационните технологии и съобщенията“ и „министерството“ се заменят съответно с „председателя на Държавна агенция „Електронно управление“, „Държавна агенция „Електронно управление“ и „агенцията“."
+      read: "§ 58. В Закона за електронната идентификация (ДВ, бр. 38 от 2016 г.) се правят следните изменения:\n1. Навсякъде думите „министъра на транспорта, информационните технологии и съобщенията“ и „Министерството на транспорта, информационните технологии и съобщенията“ се заменят съответно с „председателя на Държавна агенция „Електронно управление“ и „Държавна агенция „Електронно управление“.\n2. В чл. 9, ал. 1, изречение второ думата „министерството“ се заменя с „агенцията“."
+      for_amended: true
+      reason: "The bare „министерството“ stands in the act only in чл. 9, ал. 1, изречение второ; read everywhere it also turned „Министерството на вътрешните работи“ in чл. 10, ал. 1 and чл. 19, ал. 1 into „Агенцията на вътрешните работи“."
   overrides:
     - was: [chl-22/al-3]
       in_force: "2017-05-21"
@@ -1605,24 +1610,6 @@
     - was: "имо-ти-собственост"
       read: "имоти-собственост"
       reason: "A line-end hyphen left inside the word in ДВ's electronic text."
-    - was: "енергопреобра-зуващата"
-      read: "енергопреобразуващата"
-      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 51, ал. 5)."
-    - was: "ползвате-лят"
-      read: "ползвателят"
-      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 68, ал. 1)."
-    - was: "топло-снабдителна"
-      read: "топлоснабдителна"
-      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 125, ал. 2)."
-    - was: "адми-нистративнонаказващия"
-      read: "административнонаказващия"
-      reason: "A line-end hyphen left inside the word in ДВ's electronic text (чл. 225, ал. 5, now ал. 7)."
-    - was: "топло-обмен"
-      read: "топлообмен"
-      reason: "A line-end hyphen left inside the word in ДВ's electronic text (§ 1, т. 37 от ДР)."
-    - was: "серви-тут"
-      read: "сервитут"
-      reason: "A line-end hyphen left inside the word in ДВ's electronic text (§ 27, т. 2 от ПЗР)."
 57010:  # ЗДКИСДПКИ, ДВ бр. 77/2011 (чл. 55)
   reads:
     - was: "са не-разделна част"
@@ -1756,3 +1743,9 @@
       read: "от датата на влизане в сила на Договора за присъединяване"
       for_amended: true
       reason: "OUR READING: § 141, т. 3 ties the §§ to the entry of the transformation of НЕК in the register, \"но не по-късно от\" the accession. The day of the entry is not in ДВ; the latest day ДВ allows, 1.01.2007, is taken. Now they stand from 8.09.2006, as if т. 3 were not there."
+174425:  # Закон за изменение и допълнение на Закона за управление на средствата от ЕСИФ, ДВ бр. 51/2022 (ЗУСЕФСУ)
+  reads:
+    - was: "думите „с изключение на тези по чл. 39 от Регламент (ЕС) № 1303/2013“, запетаята пред тях и запетаята след тях се заличават"
+      read: "думите „, с изключение на тези по чл. 39 от Регламент (ЕС) № 1303/2013,“ се заличават"
+      for_amended: true
+      reason: "§ 7, т. 1 names the two commas in words; they are put inside the quotation, as they stand in чл. 5, ал. 1."

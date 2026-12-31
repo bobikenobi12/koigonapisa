@@ -122,7 +122,13 @@ from murtvi.parse.dvpdf import (
 from murtvi.parse.ks import _OPERATIVE_RE as KS_OPERATIVE_RE
 from murtvi.parse.ks import _VOIDS_RE as KS_VOIDS_RE
 from murtvi.parse.ks import is_vas_ruling, ks_ops
-from murtvi.parse.normalize import join_broken_words, normalize_inline, pronoun, text_tables
+from murtvi.parse.normalize import (
+    join_broken_words,
+    join_known_breaks,
+    normalize_inline,
+    pronoun,
+    text_tables,
+)
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
 from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
 from murtvi.refs.extract import (
@@ -250,7 +256,7 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
     lines: list[str] = sections_read_as_digits(
         [
-            ocr_glue(repair_words(pronoun(x), fixes))
+            join_known_breaks(ocr_glue(repair_words(pronoun(x), fixes)))
             for x in drop_heads(text.splitlines(), int(spec.get("number") or 0))
         ]
     )

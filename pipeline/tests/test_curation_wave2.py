@@ -859,6 +859,13 @@ def test_a_word_a_line_end_broke() -> None:
     assert join_broken_words(lines)[1] == "На топлопреносно предприятие."
     kept = ["Социално-педагогически интернат; по-добре; лице-изпълнител."]
     assert join_broken_words(kept) == kept
+    # a break the text itself does not show, from the list made over the corpus
+    assert join_broken_words(["ограничава се правото на серви-тут."]) == [
+        "ограничава се правото на сервитут."
+    ]
+    assert join_broken_words(["научно-изследователска дейност"]) == [
+        "научно-изследователска дейност"
+    ]
 
 
 def test_a_new_text_has_none_of_the_repealed_points() -> None:
@@ -1055,3 +1062,20 @@ def test_words_that_open_the_text_before_the_points() -> None:
     )  # fmt: skip
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert _live(st)["chl-1/al-3"].startswith("В съответствие с чл. 5 ")
+
+
+def test_a_term_from_the_day_of_a_law_without_a_day_of_its_own() -> None:
+    """„§ 39. Параграфи 7 и 8 влизат в сила 6 месеца след влизането в сила на закона.“ (ДВ бр.
+    96/2026, ЗЧОД): the law is in force on the fourth day, the two §§ six months later."""
+    from murtvi.parse.amending import _Ctx, classify_text
+    from murtvi.timeline import in_force_date
+
+    ops, _ = classify_text(
+        "Параграфи 7 и 8 влизат в сила 6 месеца след влизането в сила на закона.",
+        _Ctx(),
+        unit="par-39",
+        in_supplementary=True,
+    )
+    (o,) = [o for o in ops if o.kind == "set-in-force"]
+    assert [t[0].n for t in o.targets] == [7, 8]
+    assert in_force_date("2026-10-20", o.in_force_rule, o.in_force)[0] == "2027-04-24"
