@@ -1253,6 +1253,9 @@ def _split_points(
     if any(x.t == "letter" for x in whole):
         return None
     cur: Path = whole
+    if not whole and len(arts := {t[:1] for t in loc.op.targets if len(t) > 1}) == 1:
+        # "Създават се ал. 8 – 15" with ал. 15, т. 2 half a year later (ДВ бр. 14/2022, ЗДДС)
+        (cur,) = arts
     rest: list[str] = []
     taken: dict[str, list[str]] = {}
     stay: list[Path] = []  # the points of the text left
