@@ -38,6 +38,7 @@ from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
     CLASH_DAYS,
+    PARENT_ANEW,
     SECOND_NOTE,
     ActState,
     Change,
@@ -1311,6 +1312,48 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
     return out
 
 
+def written_anew_meanwhile(groups: list[Group]) -> list[Group]:
+    """A new unit that waits for its day goes with the text it was part of: чл. 6, ал. 1, т. 5
+    of ЗАвП (ДВ бр. 92/2005, § 4, from 18.11.2007) when бр. 85/2006, § 1, in force on 1.01.2007,
+    writes ал. 1 anew without it; чл. 40, ал. 1, т. 1, буква „г“ of ЗЗО (бр. 74/2002, § 100, from
+    1.01.2003) when бр. 107/2002 writes чл. 40 anew, and бр. 50/2003 creates a буква „г“ again.
+    Only units under what is written anew: a new wording of the same unit may be for the time
+    until the other's day (ЗСч чл. 19, ДВ бр. 70 and 72/2024)."""
+    anew = [
+        (h, loc.op.targets)
+        for h in groups
+        for loc in h.ops
+        if loc.op.kind == "replace"
+        and not (loc.op.late or loc.op.sentence or loc.op.heading or loc.op.old or loc.op.note)
+        and loc.op.targets
+        and not h.source.ks
+    ]
+
+    def gone(g: Group, op: AmendOp) -> Group | None:
+        if not op.targets or not (op.kind == "insert" or (op.kind == "replace" and op.late)):
+            return None
+        if op.sentence or op.heading or op.note:
+            return None
+        return next(
+            (
+                h
+                for h, paths in anew
+                if h.source.id != g.source.id
+                and (h.source.dv.date or "") > (g.source.dv.date or "")
+                and h.in_force < g.in_force
+                and all(any(len(p) < len(t) and is_prefix(p, t) for p in paths) for t in op.targets)
+            ),
+            None,
+        )
+
+    for g in groups:
+        for loc in g.ops:
+            if (h := gone(g, loc.op)) is not None:
+                dv = h.source.dv
+                loc.op = replace(loc.op, note=f"{PARENT_ANEW}бр. {dv.number}/{dv.year}")
+    return groups
+
+
 def _is_art_heading(rest: list[str]) -> bool:
     """The last line kept is an article's heading: plain text, not a designator, not a
     chapter's or section's own title (the line after "Глава …" / "Раздел …")."""
@@ -1327,6 +1370,7 @@ def _is_art_heading(rest: list[str]) -> bool:
 
 _POINT_LINE_RE = re.compile(r"„?(\d+)([а-я]?)\.\s")
 _LETTER_LINE_RE = re.compile(r"„?([а-я])\)\s")
+_DESIGNATED_RE = re.compile(r"„?(?:Чл\.|§|\(\d+[а-я]?\)|\d+[а-я]?\.\s|[а-я]{1,2}\)\s)")
 
 
 def _ends_quoted(piece: list[str]) -> bool:
@@ -1365,7 +1409,7 @@ def _split_points(
     taken: dict[str, list[str]] = {}
     stay: list[Path] = []  # the points of the text left
     now: str | None = None
-    for line in loc.op.payload:
+    for k_line, line in enumerate(loc.op.payload):
         if (h := _ART_LINE_RE.match(line)) is not None:
             cur, now = (_art_seg(h),), None
             if (mp := _PARA_LINE_RE.match(line[h.end() :].strip())) is not None:
@@ -1388,7 +1432,16 @@ def _split_points(
                 now = None  # its number once more, in a text it quotes
             if now is None and item and cur[:-1] == whole and cur not in stay:
                 stay.append(cur)
-        elif not re.match(r"„?[а-я]{1,2}\)", line):
+        elif not re.match(r"„?[а-я]{1,2}\)", line) and not (
+            # "3. има издаден сертификат …: а) … б) …, / или / за случаите по тази точка не са
+            # изтекли повече от 5 години …; / 4. …" (ДВ бр. 92/2005, § 4, ЗАвП чл. 6, ал. 1):
+            # lines of a point that another point follows are not the end of the алинея
+            now is not None
+            and any(x.t == "item" for x in cur)
+            and (nx := next((x for x in loc.op.payload[k_line + 1 :] if _DESIGNATED_RE.match(x)),
+                            None)) is not None
+            and (_POINT_LINE_RE.match(nx) or _LETTER_LINE_RE.match(nx))
+        ):  # fmt: skip
             now = None
         (rest if now is None else taken.setdefault(now, [])).append(line)
     if not taken or not rest or (strict and taken.keys() != dates.keys()):
@@ -2291,7 +2344,7 @@ def consolidate_sources(
         )
     if base_later:
         _postpone_base_later(base_later, groups)
-    groups = defer_to_pending(groups)
+    groups = written_anew_meanwhile(defer_to_pending(groups))
     groups += given or []
     if unknown is not None:
         state = assume_units(state, base_src, base_in_force, groups)

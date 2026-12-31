@@ -622,6 +622,10 @@ _EDITED_WORDS_RE = re.compile(
 #: "ал. 1 т. 1": a designator followed by a deeper one without the comma between.
 _COMMALESS_RE = re.compile(r"(\b(?:чл|ал|т)\.\s*\d+[а-я]?)\s+(?=(?:ал|т|б)\.\s*[\dа-я„])")
 
+#: The note of an op on a unit whose parent a later law wrote anew before the op's day
+#: (``export.build.written_anew_meanwhile``)
+PARENT_ANEW = "parent-anew: "
+
 _SENTENCE_ORD = {
     "първо": 1, "второ": 2, "трето": 3, "четвърто": 4, "пето": 5, "шесто": 6,
     # "В ал. 2 изречение седмо се изменя така:" (ДВ бр. 33/2024, § 3, ЗСПЗЗ чл. 37в): read as no
@@ -1153,6 +1157,12 @@ class ActState:
         if op.note and "redundant" in op.note.split("; "):
             # the recipe records that an earlier law already did this (#120)
             step.warnings.append("expected no-op: an earlier law already made this change")
+            return step
+        if op.note and op.note.startswith(PARENT_ANEW):
+            step.warnings.append(
+                f"not made: {op.note.removeprefix(PARENT_ANEW)} wrote the text it is part of anew "
+                "before its day"
+            )
             return step
         if (
             not op.targets
