@@ -2829,11 +2829,29 @@ wait for the proof certificates.
 A step that stays not applied is explained in `data/curation/<act>.yaml`: the words are not in the
 act, another step did the same, the unit was replaced later, or it is in an annex that is not kept.
 
-@@CMP@@
+**Against main** (export-2026-12-28-52756887371 → export-2026-12-28-52840079161):
 
-Every visible problem (tier „Вероятно“) has been read at least twice on its present text
-(`data/review/ai`, `data/review/ai2`), the second time without the first reader's verdict, and a third
-time where the two differed: 89 needed it in these waves.
+| | main | waves 2–3 |
+|---|---|---|
+| visible problems, a range counted once | 786 | 786 |
+| visible problems, per provision | 863 | 863 |
+| „Вероятно“, 49 acts with a recipe + 347 automatic | 121 + 418 | 121 + 420 |
+| ranges („За проверка“) | 91 + 156 | 91 + 154 |
+| amendment steps not applied | 858 + 1229 | 813 + 1183 |
+| references checked | 86 333 + 133 228 | 86 470 + 133 245 |
+
+One new problem (ЗХУ ПЗР § 6, ал. 6, a range), one gone (ППЗУПГМЖСВ ДР § 10, ал. 1), three more are
+„Вероятно“ (ППЗАДС чл. 35, ал. 3; ППЗУПГМЖСВ ДР § 1; ЗТРРЮЛНЦ чл. 40, ал. 3) and three of ППЗАДС ПЗР § 1а
+changed their kind. 1202 provisions have a new last version, most of them in ЗВД (352), ЗЗВВХВС
+(252) and ЗЗП (123): a point or paragraph under an article a later law repealed or wrote anew now ends
+that day, where it had an empty version after it.
+
+Every visible problem has been read at least twice on its present text (`data/review/ai`,
+`data/review/ai2`), the second time without the first reader's verdict, and a third time where the
+two differ. For four the third read decided (ППЗСПД ПЗР § 6, ал. 5 and § 7, ал. 2; ЗЧРБ чл. 33к, ал.
+23; ЗОВСРБ чл. 28, ал. 5). Two are „Вероятно“ in this export and should not be, and the next export
+takes them down: ЗВ ПЗР § 19 (`zv-pzr-par-19--r1`: its term ran out in 2004; its later reads had gone
+stale) and ЗМИП чл. 46, ал. 1, т. 5 (`zmip-chl-46-al-1-t-5--r3`: ДВ does not settle it).
 
 ## as_of move (runbook)
 
