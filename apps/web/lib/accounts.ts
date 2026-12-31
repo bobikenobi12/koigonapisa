@@ -5,6 +5,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Device } from "./devices";
+import type { BillingRecord } from "./billing";
 import type { AccessRecord } from "./entitlement";
 import type { Route } from "./lawyer";
 import { accountKey, isAccountId, relyingParty } from "./account-id";
@@ -12,7 +13,7 @@ import { dropGrant } from "./kep-grant";
 import { REGISTRY } from "./lawyer-data";
 import { NonceLedger } from "./lawyer-kep";
 import { lawyerSecret, seal, unseal } from "./seal";
-import { store, update, type Store } from "./store";
+import { store, StoreConflict, update, type Store, type Stored } from "./store";
 import { verifyAssertion, verifyRegistration, type Alg, type AssertionInput, type Expected, type RegistrationInput, type WebAuthnFailure } from "./webauthn";
 
 /**
@@ -66,6 +67,10 @@ export interface Account {
   /** What the owner gave this account (entitlement.ts), and the applications linked to it (devices.ts). */
   access?: AccessRecord;
   devices?: Device[];
+  /** The invite codes it has used, by id: each gives access once (invites.ts). */
+  codes?: string[];
+  /** Its customer and subscription at Stripe (billing.ts). */
+  billing?: BillingRecord;
 }
 
 export interface AccountSession {
@@ -334,22 +339,30 @@ export async function currentAccount(): Promise<Account | undefined> {
  * Deletes the signed-in account: its record, its holder index and what it follows. Public records (answers under the
  * lawyer pseudonym, the registry issue) stay, as the privacy note says. Ends the session. False:
  * nobody is signed in to an account, nothing was deleted. Throws when the store does not answer: the
- * session stays, and asking again finishes what is left.
+ * session stays, and asking again finishes what is left. `before` is done first, on the very version
+ * that is then deleted: when it changes meanwhile, once more.
  */
-export async function deleteAccount(): Promise<boolean> {
+export async function deleteAccount(before?: (a: Account) => Promise<void>): Promise<boolean> {
   const s = store();
   const id = (await accountSession())?.a;
   if (!s || !isAccountId(id)) return false;
-  const got = await s.get<Account>(accountKey(id));
-  if (got) {
-    const holder = got.data.lawyer?.holder;
+  for (let i = 1; ; i++) {
+    const got: Stored<Account> | undefined = await s.get<Account>(accountKey(id));
+    if (!got) break;
+    await before?.(got.data);
+    const holder: string | undefined = got.data.lawyer?.holder;
     if (holder) {
-      const h = await s.get<{ account: string }>(holderKey(holder));
+      const h: Stored<{ account: string }> | undefined = await s.get<{ account: string }>(holderKey(holder));
       if (h && h.data.account === id) await s.del(holderKey(holder), h.sha, "holder: account deleted");
     }
     const w = await s.get(watchKey(id));
     if (w) await s.del(watchKey(id), w.sha, "watches: account deleted");
-    await s.del(accountKey(id), got.sha, "account: deleted");
+    try {
+      await s.del(accountKey(id), got.sha, "account: deleted");
+      break;
+    } catch (e) {
+      if (!(e instanceof StoreConflict) || i === 5) throw e;
+    }
   }
   await endSession();
   return true;
