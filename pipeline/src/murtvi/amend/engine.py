@@ -1747,6 +1747,8 @@ class ActState:
             left = {n.slug for e in op.exclude for n in [*self.subtree(e), *self._members(e)]}
             return [n for n in self.ordered() if n.status == "live" and n.slug not in left
                     and not _written_by(n, change)
+                    and (not op.texts_of or (n.change is not None
+                                             and n.change.source in op.texts_of))
                     and not _quoted_in_an_order(n.text, op.old)]  # fmt: skip
         if not op.targets:
             raise StepError("no target unit")

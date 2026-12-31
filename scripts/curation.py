@@ -34,6 +34,8 @@ ISSUE_KINDS = {"no-change", "corrigendum", "commencement", "other-act", "note-er
 STEP_KINDS = {"slip", "no-op", "replaced", "annex", "parallel", "open"}
 #: why a number missing from a run of units is right
 GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
+#: why a later law's change that an earlier law's wording overwrites is rightly gone
+OVERWRITTEN_KINDS = {"contained", "old-wording-only", "open"}
 #: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
 FIRST_ONLINE = "1989-02-01"
 SAMPLE_MIN = 10
@@ -50,7 +52,7 @@ def load(slug: str) -> dict[str, Any]:
 def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     """What is wrong with the file itself."""
     bad: list[str] = []
-    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "gaps", "start", "sample", "annexes", "notes"}
+    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "gaps", "overwritten", "start", "sample", "annexes", "notes"}
     if extra:
         bad.append(f"unknown fields {sorted(extra)}")
     if d.get("act") != slug:
@@ -58,7 +60,8 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     for f in ("read", "export"):
         if not d.get(f):
             bad.append(f"no {f}")
-    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS), ("gaps", GAP_KINDS)):
+    for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS), ("gaps", GAP_KINDS),
+                        ("overwritten", OVERWRITTEN_KINDS)):  # fmt: skip
         for k, v in (d.get(name) or {}).items():
             if v.get("kind") not in kinds:
                 bad.append(f"{name} {k}: kind {v.get('kind')!r}")
@@ -152,9 +155,12 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     said |= {k for k, v in (d.get("steps") or {}).items() if v["kind"] == "parallel" and second_read(k, f, d)}
     keys = [k for k in f["openKeys"] if k not in said]
     holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
-    out["steps"] = "pass" if not keys and not holes else "fail"
-    if keys or holes:
-        why["steps"] = {"notApplied": len(keys), **({"missingUnits": holes[:20]} if holes else {})}
+    kept = {k for k, v in (d.get("overwritten") or {}).items() if v["kind"] != "open"}
+    lost = [f"{r['key']} {r['units'][0]}" for r in f.get("overwritten") or [] if r["key"] not in kept]
+    out["steps"] = "pass" if not keys and not holes and not lost else "fail"
+    if keys or holes or lost:
+        why["steps"] = {"notApplied": len(keys), **({"missingUnits": holes[:20]} if holes else {}),
+                        **({"overwritten": lost[:20]} if lost else {})}  # fmt: skip
 
     prom = (f.get("promulgated") or {}).get("date") or ""
     if f["base"] in ("html", "pdf"):

@@ -1970,7 +1970,8 @@ def consolidate_sources(
                         o, in_force=new_date, in_force_rule="date", raw=f"{o.raw} [{by}]"
                     )
         ops = move_commencement(src, ops)
-        located = rest_excludes([_override(loc, src, recipe) for loc in located])
+        located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
+        located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
         located = words_that_wait(src, located)
@@ -2227,6 +2228,25 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         # ЗДДС): the day of one op of an instruction whose clause names only other words of it
         ), in_force=(ov["in_force"], "date") if "in_force" in ov else loc.in_force)  # fmt: skip
     return loc
+
+
+def _again_on(loc: Located, printed: Located, src: Source) -> list[Located]:
+    """A law amends a provision an earlier law has already written anew from a later day: „В ал.
+    1 думите „представено разрешението, издадено“ се заменят …“ (ДВ бр. 85/2006, § 16, ЗСБТ чл.
+    18, from 20.10.2006), where the wording of ДВ бр. 34/2006, § 31, enters into force on
+    1.01.2008 with the same words. ``again: <day>`` in data/bulk/text-readings.yaml carries the
+    op out on that day once more; ``was``, ``instruction``, ``kind`` and ``quoted`` pick it as
+    in ``overrides``, by the words printed."""
+    days = [
+        str(r["again"])
+        for r in _text_readings("again").get(src.id_mat or 0, [])
+        if ("was" not in r or r["was"] == [path_slug(t) for t in printed.op.targets])
+        and r.get("instruction", printed.instruction.label) == printed.instruction.label
+        and r.get("kind", printed.op.kind) == printed.op.kind
+        and ("quoted" not in r or r["quoted"] in (printed.op.old, printed.op.anchor))
+    ]
+    return [loc, *(replace(loc, op=replace(loc.op, again=True), in_force=(d, "date"))
+                   for d in days)]  # fmt: skip
 
 
 #: "§ 45, т. 3 от Закона за изменение и допълнение на … (ДВ, бр. 64 от 2025 г.)"

@@ -15,7 +15,8 @@ Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
 that no material of its recipe comes from, and the materials of the recipe that gave no step; and,
 independent of both, every passage of every stored ДВ material that amends the act by its title and
 gave it no step, or repeals it (murtvi.bulk.bytitle);
-(b) the amendment steps not applied and not superseded, each with a key; (c) where its history
+(b) the amendment steps not applied and not superseded, each with a key, and the changes of a
+later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
 
@@ -153,6 +154,69 @@ def gaps(act: dict[str, Any]) -> list[str]:
             out += [f"{lead}{pre}-{n}{suffix_slug(s)}" for s in range(1, max(suffix, default=0))
                     if s not in suffix and index_letter(s) not in SKIPPED_LETTERS]
     return sorted(out)
+
+
+def overwritten(steps: list[dict[str, Any]], units: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Changes of a law adopted later that the wording of an earlier law overwrites: ДВ бр.
+    34/2006, § 31, wrote ЗСБТ чл. 18 anew from 1.01.2008; ДВ бр. 85/2006, § 16, changed its words
+    from 20.10.2006, and on 1.01.2008 they were gone, though the later law had the new wording
+    before it. Not when the change is carried out again on that day (``timeline._everywhere_again``,
+    ``again`` in text-readings.yaml), when the new wording says it already, or when words of a
+    provision change that the earlier law repeals. Each with a key for ``overwritten`` in
+    data/curation/<act>.yaml, where a reader settles it. A change not applied counts too: words
+    it does not find may be those of the wording to come."""
+    whole = [(j, x, [t["slug"] for t in x["op"].get("targets") or []]) for j, x in enumerate(steps)
+             if x["ok"] and x["op"]["kind"] in ("replace", "repeal")
+             and "redundant" not in (x["op"].get("note") or "")
+             and not x["op"].get("heading") and issue_of(x["dv"])]  # fmt: skip
+    done: dict[str, list[str]] = defaultdict(list)
+    for s in steps:
+        done[step_key(s)].append(s["inForce"])
+
+    def text(slug: str, day: str) -> str:
+        v = ps.at(units.get(slug) or {"versions": []}, day)
+        return f"{v.get('heading') or ''} {v.get('text') or ''}" if v and v["status"] == "live" else ""
+
+    out: dict[str, dict[str, Any]] = {}
+    for j, x, heads in whole:
+        n, y = issue_of(x["dv"]) or (0, 0)
+        for s in steps[:j]:
+            got = issue_of(s["dv"])
+            if got is None or (got[1], got[0]) <= (y, n) or s["inForce"] >= x["inForce"]:
+                continue
+            op = s["op"]
+            named = [t["slug"] for t in op.get("targets") or []]
+            # an insertion also moves the units after it: only what it names
+            hit = sorted({u for u in (named if op["kind"] == "insert" or not s["ok"] else s["touched"])
+                          if any(u == h or u.startswith(h + "/") for h in heads)})  # fmt: skip
+            if not hit or op["kind"] in ("set-in-force", "renumber", "ks-void", "revive"):
+                continue
+            words = op["kind"].endswith("-words")
+            if words and x["op"]["kind"] == "repeal":
+                continue
+            key = step_key(s)
+            if any(d >= x["inForce"] for d in done[key]):
+                continue
+            now = " ".join(text(u, x["inForce"]) for u in sorted(units)
+                           if any(u == h or u.startswith(h + "/") for h in heads))  # fmt: skip
+            old, new, anchor = op.get("old"), op.get("new"), op.get("anchor")
+            if op["kind"] == "replace-words" and old and old not in now and (
+                op.get("everywhere") or (new and new in now)
+            ):
+                continue
+            if op["kind"] == "delete-words" and old and old not in now:
+                continue
+            if op["kind"] == "insert-words" and anchor and new and re.search(
+                re.escape(anchor) + r"[\s,]*" + re.escape(new), now
+            ):
+                continue
+            both = hashlib.sha256(f"{key}|{step_key(x)}".encode()).hexdigest()[:10]
+            row = out.setdefault(both, {
+                "key": both, "units": [], "by": f"{n}/{y} {x['instruction']}", "from": x["inForce"],
+                "lost": f"{got[0]}/{got[1]} {s['instruction']}", "since": s["inForce"],
+                "kind": op["kind"], "applied": s["ok"], "raw": ps.cut(op.get("raw") or "", 300)})  # fmt: skip
+            row["units"] = sorted({*row["units"], *hit})
+    return sorted(out.values(), key=lambda r: (r["from"], r["units"]))
 
 
 def changed_in(us: list[dict[str, Any]]) -> set[tuple[int, int]]:
@@ -320,6 +384,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "openKeys": sorted({step_key(x) for x in opened}),
                 "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
                 "gaps": gaps(act),
+                "overwritten": overwritten(log, act["_by_slug"]),
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
                 "annexes": sorted({t for t in groups if t.startswith("pril")}),

@@ -118,6 +118,12 @@ class AmendOp:
     keep: list[Path] = field(default_factory=list)
     #: That later part: it takes the place of the old paragraph, or is new where there is none
     late: bool = False
+    #: Carried out once more on a later day, on the wording an earlier law puts in force then
+    #: (``timeline._everywhere_again``; ``again`` in data/bulk/text-readings.yaml)
+    again: bool = False
+    #: An op "everywhere" carried out again on the wordings of these laws (source ids), promulgated
+    #: before it and in force after it (``timeline._everywhere_again``): only on their texts
+    texts_of: tuple[str, ...] = ()
 
     def to_json(self) -> dict[str, Any]:
         def p(path: Path) -> dict[str, str]:
