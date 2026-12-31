@@ -863,3 +863,38 @@ def test_a_new_text_has_none_of_the_repealed_points() -> None:
     )  # fmt: skip
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert "chl-1/al-1/t-2" not in st.nodes
+
+
+def test_a_section_whose_paragraphs_change_two_acts() -> None:
+    """ДВ бр. 112/2001, § 78 on ЗЕДЕП: nothing was read of it."""
+    from murtvi.amend.instructions import ops_for_act, split_instructions
+
+    tops = split_instructions(
+        [
+            "ЗАКОН",
+            "за изменение и допълнение на Закона за далекосъобщенията",
+            "§ 78. (1) В Закона за електронния документ и електронния подпис (ДВ, бр. 34 от 2001 "
+            "г.) навсякъде думите „Комисията“ се заменят с „Агенцията“.",
+            "(2) В Закона за националната стандартизация (ДВ, бр. 55 от 1999 г.) в чл. 9, ал. 2 "
+            "думите „Комисията“ се заменят с „Съвета“.",
+            "§ 79. Този закон влиза в сила 37 дни след обнародването му.",
+        ]
+    )
+    for title, new in (
+        ("Закон за електронния документ и електронния подпис", "Агенцията"),
+        ("Закон за националната стандартизация", "Съвета"),
+    ):
+        ops, _ = ops_for_act(tops, own=False, target_title=title)
+        assert [(x.op.new, x.op.unit) for x in ops] == [(new, "§ 78")]
+
+
+def test_words_after_an_abbreviation_keep_its_full_stop() -> None:
+    """ЗСУ ПЗР § 36 (ДВ бр. 110/2020, § 27)."""
+    st, steps = _run(
+        ["Чл. 1. (1) Редът се прилага до 1 януари 2021 г.", "(2) Друго."],
+        ["§ 1. В чл. 1, ал. 1 накрая се добавя „с изключение на домовете във Варна“."],
+    )
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert st.nodes["chl-1/al-1"].text == (
+        "Редът се прилага до 1 януари 2021 г. с изключение на домовете във Варна."
+    )

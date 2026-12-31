@@ -430,6 +430,35 @@ def _this_law_repeals(lines: list[str]) -> list[str]:
     return out
 
 
+_ACT_NAMED = (
+    r"В\s+(?:Закона\s+за|Кодекса\s+(?:за|на)|[А-Я][а-я]+(?:-[а-я]+)?(?:ия|ния)\s+(?:кодекс|закон)\b"
+    r"|Наредба|Правилника\s+за)"
+)
+_SEC_OF_ACTS_RE = re.compile(rf"^(§\s*\d+[а-я]?\.)\s*\(1\)\s*(?={_ACT_NAMED})")
+
+
+def _acts_by_paragraph(lines: list[str]) -> list[str]:
+    """ "§ 78. (1) В Закона за електронния документ … навсякъде думите …“ / "(2) В Закона за
+    националната стандартизация … в чл. 9, ал. 2 …" (ДВ бр. 112/2001 on the ЗДС, §§ 78, 79): a
+    § whose алинеи each change another act is that many instructions. Read as one it gave
+    nothing for the first act and put the second act's change on the first."""
+    out: list[str] = []
+    sec = ""
+    depth = 0
+    for x in lines:
+        y = x
+        if depth <= 0:
+            if m := _SEC_OF_ACTS_RE.match(x):
+                sec, y = m[1], f"{m[1]} {x[m.end() :]}"
+            elif _SEC_RE.match(x) or _CLOSING_RE.match(x) or parse_zone(x) is not None:
+                sec = ""
+            elif sec and (m := re.match(r"^\(\d+[а-я]?\)\s+(?=[А-Я])", x)):
+                y = f"{sec} {x[m.end() :]}"
+        depth = max(depth, 0) + _quote_balance(x)
+        out.append(y)
+    return out
+
+
 def split_instructions(lines: list[str]) -> list[Instruction]:
     """Top-level § instructions of every act in a material, in document order.
 
@@ -465,7 +494,7 @@ def split_instructions(lines: list[str]) -> list[Instruction]:
         _LATIN_SUFFIX_RE.sub(lambda m: m[1] + m[2].translate(_LATIN_TO_CYR) + m[3], x)
         for x in lines
     ]
-    lines = _this_law_repeals(_heading_after_colon(lines))
+    lines = _this_law_repeals(_heading_after_colon(_acts_by_paragraph(lines)))
     tops: list[Instruction] = []
     stack: list[Instruction] = []  # sec, item, letter, subletter
     zone: Zone | None = None

@@ -2975,6 +2975,10 @@ class ActState:
                     # 105/2014 on ЗКПО чл. 182, ал. 1): the list goes on after the
                     # conjunction; the point's final mark goes (precision round 11)
                     trail = ""
+                if trail == "." and re.search(r"\d\s*(?:г|лв|ст)$|\s(?:др|пр)$", core):
+                    # "до 1 януари 2021 г." + „с изключение на …“ (ДВ бр. 110/2020, § 27, ЗСУ
+                    # ПЗР § 36): the full stop is also the abbreviation's
+                    core += "."
                 out = core + sep + new + ("" if re.search(r"[.;:,]$", new) else trail)
                 if (
                     re.search(r"добавя\s+следният\s+текст", op.raw)
