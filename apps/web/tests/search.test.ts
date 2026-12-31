@@ -71,6 +71,25 @@ describe("search on the demo dataset", () => {
     expect(search(i2, "люлчица").hits[0]).not.toHaveProperty("day");
   });
 
+  it("a word of today's text weighs more than one only an earlier text has, and old texts make a provision little longer", () => {
+    const base = ds.acts.find((a) => a.summary.slug === "zpp")!;
+    const v = (from: string, text: string, to?: string) => ({ span: { from, ...(to ? { to } : {}) }, status: "live", cause: { type: "enacted" }, text });
+    const unit = (n: number, versions: unknown[]) => ({ slug: `chl-${n}`, path: [{ t: "art", n }], label: `чл. ${n}`, versions });
+    const units = [
+      unit(900, [v("2015-01-01", "Щъркелница.", "2020-01-01"), v("2020-01-01", "Кошница.")]),
+      unit(901, [v("2015-01-01", "Кошница.", "2020-01-01"), v("2020-01-01", "Щъркелница.")]),
+      unit(902, [v("2015-01-01", "Щъркелница.")]),
+      // repealed: its last text is its text
+      unit(903, [v("2015-01-01", "Кошница.", "2020-01-01"), { ...v("2020-01-01", ""), status: "repealed" }]),
+    ];
+    const i2 = searchIndex([{ ...base, units } as unknown as typeof base], ds.index.asOf);
+    expect([...i2.postings(stem("щъркелница"))!.tf]).toEqual([1, 2, 2]);
+    expect([0, 1, 2, 3].map((id) => i2.length(id))).toEqual([3, 3, 2, 2]);
+    const hits = search(i2, "щъркелница").hits.map((h) => h.slug);
+    expect(hits.indexOf("chl-901")).toBeLessThan(hits.indexOf("chl-900"));
+    expect(hits).toContain("chl-900");
+  });
+
   it("an empty query returns nothing", () => {
     expect(search(idx, "  ").hits).toEqual([]);
   });

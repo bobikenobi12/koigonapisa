@@ -83,7 +83,9 @@ ended with the act's abbreviation), `top` (`jump`, `act`, `issue` or `finding`: 
   often other provisions cite it; less for automatic and repealed acts, for text not in force, for
   transitional provisions, annexes and headings. „Закон“, „кодекс“ and the like are not searched
   beside other words. Of a provision's versions, the one that says a word
-  most counts, so ten amendments do not make it ten times more relevant. The first 80 are re-read
+  most counts, so ten amendments do not make it ten times more relevant; and a word only an earlier text has
+  weighs half a word of today's, in the match and in the provision's length, so an article amended often is not
+  ranked lower as a long one. The first 80 are re-read
   for words side by side and for headings that say the query. A chapter whose heading
   is the question („Подкуп“) puts its first articles forward even where they do not repeat its words,
   the first the most; so does an act whose title is the question. A text that starts by defining the
@@ -235,8 +237,11 @@ Everyday words and the wrong layout (whose queries use such words) lost on purpo
 entries no act proves are out of the dictionary. Their floors were lowered that once. A topic query now
 also passes through `alsoHits`, which the engine before did not have.
 
-On the export of #271 (six acts with their texts since the promulgation) transliteration is 28 of 33, 85%:
-its floor went from 87 to 84 until #276 weights the current text above earlier versions.
+The export of #271 (six acts with their texts since the promulgation) lost two transliterated queries. The cause was
+BM25's length, which took a provision for as long as all its versions' words together: ЗУТ чл. 148 went from 685 words
+to 919 with not a word of it changed today ([52909492437](https://github.com/bobikenobi12/koigonapisa/actions/runs/52909492437),
+one mechanism switched at a time). With earlier texts at half weight (#276) the same export gives 30 of 33 again, and
+744 of 856 in all, where it gave 739.
 
 The golden set passes, p50 15 ms and p95 63 ms on the runner. The queries were written by the author
 of the engine, not taken from what visitors type; the log below is to change that. Still weak: topics
