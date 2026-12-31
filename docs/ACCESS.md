@@ -6,8 +6,8 @@ SPDX-License-Identifier: CC0-1.0
 # Access to the paid features
 
 The Word add-in, the browser extension, the Google Docs add-on, API keys, `/mcp` and watchlists are for
-accounts that were given access. Nothing is sold yet: access comes from an invite code or from a
-maintainer. Reading the site and checking by hand on `/proveri` need no account.
+accounts that were given access: by an invite code, by a maintainer, or by a subscription, which is
+switched off ([`BILLING.md`](BILLING.md)). Reading the site and checking by hand on `/proveri` need no account.
 
 One record on the account says it, in the private store ([`ACCOUNTS.md`](ACCOUNTS.md)):
 
@@ -26,12 +26,14 @@ node scripts/invite.mjs mint --label "Кантора Х" --count 3   # prints ea
 node scripts/invite.mjs list                                 # who used which
 node scripts/invite.mjs revoke <id>                          # a code nobody used yet
 node scripts/access.mjs grant U-0123456789 [--plan invite] [--per-minute 600] [--per-day 20000]
-node scripts/access.mjs revoke U-0123456789
+node scripts/access.mjs revoke U-0123456789 [--given]        # blocks; --given: takes only what was given
+node scripts/access.mjs unblock U-0123456789                 # codes and a subscription give access again
 node scripts/access.mjs list                                 # with today's requests and linked applications
 ```
 
-A person signs in, opens `/dostup` and enters the code. A code is for one account. It cannot bring back
-access that was taken away: use `grant` or a new code. The label is for the maintainer; no e-mail addresses.
+A person signs in, opens `/dostup` and enters the code. A code is for one account and gives access
+once, whatever came after: once it was taken away with `revoke --given`, use `grant` or a new code. `revoke` blocks the account, also one
+without access: no code and no subscription gives it any until `grant` or `unblock`. The label is for the maintainer; no e-mail addresses.
 
 Access that is taken away stops within five minutes on every server (an account is read again after one
 minute, a key after five). The exception: while GitHub does not answer, an account read in the last hour
@@ -39,7 +41,7 @@ goes on.
 
 ## Plans
 
-`apps/web/lib/plans.ts`: `invite` is 600 requests a minute and 20 000 a day, for the account as a whole,
+`apps/web/lib/plans.ts`: `invite` and `pro` (a subscription) are each 600 requests a minute and 20 000 a day, for the account as a whole,
 over every endpoint and application, and 200 followed acts and provisions. `access.limits` on the account replaces them.
 
 - The minute is counted in each server's memory, so with four servers it can reach four times as much.
@@ -124,10 +126,11 @@ without `--account` works by itself and has no daily budget: only for our own te
 day. `check-decree` with a whole `text` always needs a credential: the site's page sends only the citations
 it found on the device.
 
-## A payment later
+## A subscription
 
-A paid plan writes the same record: `on: true`, its own `plan` (add it to `PLANS`), `source` the
-subscription's id; when it ends, `on: false` and `revoked_at`. No route, page or application changes.
+It is kept apart from the record above ([`BILLING.md`](BILLING.md)), on the account's `billing`: while it is paid,
+`entitlement` answers `pro`. `access.mjs revoke` holds against it too, and leaves the subscription to be ended in
+Stripe; `revoke --given` takes only what a code or `grant` gave.
 
 ## What this does and does not stop
 

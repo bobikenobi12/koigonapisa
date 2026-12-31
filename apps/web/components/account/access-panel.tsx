@@ -15,6 +15,7 @@ import { ACCOUNT_CHANGED, RATE_WINDOW, believe, loadWho, runOp, type Note, type 
 import type { AccountOp } from "@/lib/account-ops";
 import type { Client } from "@/lib/devices";
 import { PasskeyButton } from "./passkey-button";
+import { Subscription } from "./subscription";
 import { WaitError } from "./wait-error";
 
 /**
@@ -44,6 +45,8 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
       live = false;
     };
   }, []);
+
+  const changed = useCallback(() => load(true), [load]);
 
   const act = async (op: AccountOp) => {
     if (working.current) return;
@@ -114,6 +117,7 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
       ) : (
         <p role="status" className="flex items-start gap-2 text-item"><Icon name="check" className="mt-1 text-blue" />{t("have")}</p>
       )}
+      {view.billing ? <Subscription key={view.access ? "have" : "none"} onChange={changed} /> : null}
     </div>
   );
 }

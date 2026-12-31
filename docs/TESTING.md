@@ -40,6 +40,9 @@ Everywhere here Stripe is a stand-in (`e2e/mocks.ts`). The real card fields are 
 cards, 3-D Secure, a lost answer, the monthly donation and its stop, each checked in Stripe's API. It runs
 when the donation's code changes on a `redesign*` branch; the artifact `stripe-shots` has the pictures.
 
+The same workflow, started by hand with `what: billing` or `what: billing-staging`, walks a subscription
+(`billing-sandbox.spec.ts`, [`BILLING.md`](BILLING.md)) on the runner or on staging.
+
 ## Pictures while building
 
 `preview.yml` builds a branch and photographs the pages of `e2e/routes.ts` and the states of `e2e/surfaces.ts`

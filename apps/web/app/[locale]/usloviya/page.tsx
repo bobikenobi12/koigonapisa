@@ -6,9 +6,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
+import { billingSince } from "@/lib/billing";
 import { REPO_URL, formatDate } from "@/lib/format";
 import { staticPageMeta } from "@/lib/meta";
-import { CC0_UNTIL, TERMS_FROM } from "@/lib/terms";
+import { CC0_UNTIL, termsFrom } from "@/lib/terms";
+
+/** Drawn when asked for: whether subscriptions are taken is the server's setting, not the build's (docs/BILLING.md). */
+export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   return staticPageMeta("usloviya");
@@ -21,12 +25,14 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pages.terms");
+  const tb = await getTranslations("billing");
+  const billing = billingSince();
   const to = (href: string) => function To(words: ReactNode) {
     return <TextLink href={href}>{words}</TextLink>;
   };
   return (
     <Wrap className="pb-16">
-      <PageHead title={t("title")} deck={t("deck", { date: formatDate(TERMS_FROM, "bg") })} />
+      <PageHead title={t("title")} deck={t("deck", { date: formatDate(termsFrom(billing), "bg") })} />
       <div className="max-w-[46em]">
         <Section id="svobodno" title={t("open")} className="!mt-8">
           <Rows tight>
@@ -57,6 +63,16 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
             <li>{t("accessBeta")}</li>
           </Rows>
         </Section>
+        {billing ? (
+          <Section id="abonament" title={tb("terms")}>
+            <Rows tight>
+              <li>{tb("termsRenew")}</li>
+              <li>{tb("termsCancel")}</li>
+              <li>{tb("termsDelete")}</li>
+              <li>{tb.rich("termsLost", { mail: to("mailto:inquiry@koigonapisa.bg") })}</li>
+            </Rows>
+          </Section>
+        ) : null}
         <Section id="danni" title={t("data")}>
           <Rows tight>
             <li>{t("dataWhat")}</li>

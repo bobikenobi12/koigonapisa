@@ -6,6 +6,8 @@
 # repository's secrets; they go to the site and the tests and are never printed. e2e.yml walks the same
 # pages with a stand-in for Stripe.
 #   gh workflow run stripe-e2e.yml --ref redesign
+# `what: billing` walks the subscription (e2e/tests/billing-sandbox.spec.ts, docs/BILLING.md) instead, with the
+# sandbox's events brought by `stripe listen`; `what: billing-staging` walks it on staging and builds nothing.
 # Artifact: stripe-shots (the form and every end state, light and dark, desktop and phone).
 name: stripe-e2e
 on:
@@ -23,15 +25,46 @@ on:
       - "apps/web/e2e/tests/stripe-live-sandbox.spec.ts"
       - ".github/workflows/stripe-e2e.yml"
   workflow_dispatch:
+    inputs:
+      what:
+        description: "What to walk"
+        type: choice
+        options: [donations, billing, billing-staging]
+        default: donations
 permissions:
   contents: read
 concurrency:
-  group: stripe-e2e-${{ github.ref }}
+  group: stripe-e2e-${{ github.ref }}-${{ inputs.what }}
   cancel-in-progress: true
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  PRICE: price_1UsUBzK0OzDeA1yU4yvjd9Cu # the sandbox's, a placeholder (docs/BILLING.md)
 jobs:
+  staging:
+    if: ${{ inputs.what == 'billing-staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+      - name: Subscribe on staging
+        env:
+          E2E_NO_DATA: "1"
+          E2E_BASE_URL: https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+        run: |
+          curl -sS --retry 10 --retry-all-errors --max-time 60 -o /dev/null "$E2E_BASE_URL/api/version"
+          pnpm --filter web exec playwright test --project=billing --reporter=list,github
   walk:
+    if: ${{ inputs.what != 'billing-staging' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # sees the draft that holds the export (scripts/export-store.py)
@@ -62,10 +95,42 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
           STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }}
           SUPPORT_STRIPE_FROM: "2026-12-01"
+          BILLING: ${{ inputs.what == 'billing' }}
+          STRIPE_PRICE_PRO: ${{ inputs.what == 'billing' && env.PRICE || '' }}
         run: |
           [ -n "$STRIPE_SECRET_KEY" ] && [ -n "$STRIPE_PUBLISHABLE_KEY" ] || { echo "::error::the sandbox's keys are not set"; exit 1; }
+          if [ "$BILLING" = true ]; then
+            case "$STRIPE_SECRET_KEY" in sk_test_* | rk_test_*) ;; *) echo "::error::not a test key"; exit 1 ;; esac
+            v=1.55.14
+            mkdir -p "$RUNNER_TEMP/stripe-cli"
+            curl -sSfL "https://github.com/stripe/stripe-cli/releases/download/v$v/stripe_${v}_linux_x86_64.tar.gz" | tar xz -C "$RUNNER_TEMP/stripe-cli" stripe
+            export STRIPE_API_KEY=$STRIPE_SECRET_KEY
+            # the signing secret of this listener, for this run only
+            STRIPE_WEBHOOK_SECRET=$("$RUNNER_TEMP/stripe-cli/stripe" listen --print-secret)
+            echo "::add-mask::$STRIPE_WEBHOOK_SECRET"
+            export STRIPE_WEBHOOK_SECRET
+            export BILLING_FROM=2026-12-01 STRIPE_PORTAL_CONFIG=bpc_1UsUC1K0OzDeA1yU8le36LmL
+            # those of docs/BILLING.md
+            events=checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed,customer.deleted,invoice.paid,invoice.payment_failed
+            nohup "$RUNNER_TEMP/stripe-cli/stripe" listen --events "$events" --forward-to localhost:3020/api/stripe/webhook > "$RUNNER_TEMP/listen.log" 2>&1 &
+            for _ in $(seq 30); do grep -q "Ready" "$RUNNER_TEMP/listen.log" && break; sleep 1; done
+            sed -E 's/whsec_[A-Za-z0-9]+/whsec_…/g' "$RUNNER_TEMP/listen.log"
+            grep -q "Ready" "$RUNNER_TEMP/listen.log" || { echo "::error::stripe listen is not ready"; exit 1; }
+          fi
           apps/web/e2e/scripts/serve.sh
+      - name: Walk the subscription
+        if: ${{ inputs.what == 'billing' }}
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          STRIPE_PRICE_PRO: ${{ env.PRICE }}
+        run: |
+          pnpm --filter web exec playwright test --project=billing --reporter=list,github || {
+            grep -E "^(billing|stripe webhook)|Error" apps/web/e2e/.out/server.log | tail -40
+            sed -E 's/whsec_[A-Za-z0-9]+/whsec_…/g' "$RUNNER_TEMP/listen.log" | tail -60
+            exit 1
+          }
       - name: Walk the donation
+        if: ${{ inputs.what != 'billing' }}
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
         run: pnpm --filter web exec playwright test --project=stripe-desktop --project=stripe-phone --reporter=list,github
@@ -73,14 +138,14 @@ jobs:
         if: ${{ failure() }}
         run: grep -E "^donate|Error" apps/web/e2e/.out/server.log | tail -40 || true
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.what != 'billing' }}
         with:
           name: stripe-shots
           path: apps/web/e2e/.out/stripe
           include-hidden-files: true
           retention-days: 14
       - name: The same pictures on a few small sheets
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.what != 'billing' }}
         run: |
           command -v montage >/dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq imagemagick >/dev/null; }
           cd apps/web/e2e/.out/stripe && mkdir -p /tmp/sheets
@@ -91,7 +156,7 @@ jobs:
           done
           ls -lh /tmp/sheets
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.what != 'billing' }}
         with:
           name: stripe-sheets
           path: /tmp/sheets
