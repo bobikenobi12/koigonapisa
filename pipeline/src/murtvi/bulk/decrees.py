@@ -74,7 +74,10 @@ _SECTION_RE = re.compile(
 )
 #: „МИНИСТЕРСТВО“ / „НА ТРАНСПОРТА“: a ministry's section, when an act's heading follows
 _MINISTRY_RE = re.compile(rf"^{_spaced('МИНИСТЕРСТВО')}(?:\s+НА\s.*)?$")
-_PM_RE = re.compile(r"^(?:За\s+)?[Мм]инистър-председател\s*:")
+#: „Председател на Министерския съвет: Димитър Попов“: until the Constitution of July 1991
+_PM_RE = re.compile(
+    r"^(?:За\s+)?(?:[Мм]инистър-председател|[Пп]редседател\s+на\s+Министерския\s+съвет)\s*:"
+)
 #: what ends a material's text: the material's number, an ornament
 _TRAILER_RE = re.compile(r"^(?:\d{3,6}|[^\w\s]{1,8}|\$[%\"#$&]+)$")
 _TITLE_END_RE = re.compile(r"^М\s?И\s?Н\s?И\s?С\s?Т\s?Е\s?Р\s?С\s?К\s?И\s?Я\s?Т")
@@ -225,14 +228,17 @@ def hand_materials(hand: list[pre.HandText]) -> list[Material]:
 #: the decree's closing lines, which a paragraph read runs on into its last provision
 _SIGN_SPLIT_RE = re.compile(
     r"(?<!\bЗа)\s+(?=(?:(?:За\s+)?[Мм]инистър-председател|(?:За\s+)?[Гг]лавен\s+секретар\s+на\s+"
-    r"Министерския|Министър\s+на\s+[а-я ]+:)\s*)"
+    r"Министерския|(?:За\s+)?[Пп]редседател\s+на\s+Министерския\s+съвет\s*:|"
+    r"Министър\s+на\s+[а-я ]+:)\s*)"
 )
 _DECREED_RE = re.compile(
     r"^(МИНИСТЕРСКИЯТ\s+СЪВЕТ)\s+П\s?О\s?С\s?Т\s?А\s?Н\s?О\s?В\s?И\s*:\s*(.*)$"
 )
 
 
-_SIGNED_LINE_RE = re.compile(r"^(?:За\s+)?(?:[Гг]лавен\s+секретар|[Мм]инистър)[^:]*:")
+_SIGNED_LINE_RE = re.compile(
+    r"^(?:За\s+)?(?:[Гг]лавен\s+секретар|[Мм]инистър|[Пп]редседател\s+на\s+Министерския\s+съвет)[^:]*:"
+)
 _ORNAMENT_TAIL_RE = re.compile(r"(?:\s+[!%$#&\"„“”'*]+)+$")
 _CITED_SEC_RE = re.compile(r"^§\s*\d+[а-я]?\s+(?:от|на|и|към|във|в)\s")
 

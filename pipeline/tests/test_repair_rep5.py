@@ -313,3 +313,19 @@ def test_a_paragraph_changed_as_follows_holds_its_changes_below() -> None:
     assert o.kind == "renumber"
     assert [format_path(p) for p in o.targets] == ["§ 16", "§ 17"]
     assert [format_path(p) for p in o.to] == ["§ 18", "§ 19"]
+
+
+def test_a_decree_of_1991_is_signed_by_the_chairman_of_the_council() -> None:
+    """„Председател на Министерския съвет: Димитър Попов“ (ПМС № 74, 140 and 184/1991) signs a
+    decree as „Министър-председател: …“ does after the Constitution of July 1991."""
+    name = "Правилника за прилагане на Закона за собствеността"
+    title = f"Постановление № 140 от 19 юли 1991 г. за изменение на {name}"
+    text = (
+        f"ПОСТАНОВЛЕНИЕ № 140\nОТ 19 ЮЛИ 1991 Г.\nза изменение на {name}\nМИНИСТЕРСКИЯТ СЪВЕТ\n"
+        "ПОСТАНОВИ:\n§ 1. В чл. 5 ал. 2 се отменя.\nПредседател на Министерския съвет: Д. Попов"
+    )
+    (m,) = dc.hand_materials([HandText("x.txt", title, text)])
+    assert m.signed
+    assert dc._SIGN_SPLIT_RE.split("се отменя. Председател на Министерския съвет: Д. Попов") == [
+        "се отменя.", "Председател на Министерския съвет: Д. Попов"
+    ]  # fmt: skip
