@@ -41,6 +41,7 @@ from murtvi.amend.engine import (
     SECOND_NOTE,
     ActState,
     Change,
+    Node,
     StepRescuer,
     is_prefix,
     order_key,
@@ -636,9 +637,13 @@ def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
 def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe) -> Consolidated:
     ract = registry.get(slug)
     ai = ai_applier(slug, registry)
-    amendments = []
+    amendments: list[tuple[Source, list[str]]] = []
+    given: list[Group] = []
     for spec in recipe.amendments:
         src, lines = _load_lines(fetcher, spec, spec.get("short") or "ЗИД", None)
+        if spec.get("denomination"):
+            given.append(denomination(src, spec["denomination"], len(amendments) * 100_000))
+            continue
         if spec.get("ks"):
             src = replace(src, ks=True)
         amendments.append((src, lines))
@@ -675,6 +680,9 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             id_mat=0,
             seed=True,
         )
+        copied = None
+        if u.get("words"):
+            copied = StateCopy(*load_seed({**u["words"], "slug": slug}, ract.kind), u["words"])
         word, _, rest = ract.title.partition(" ")
         return consolidate_sources(
             slug=slug,
@@ -688,6 +696,8 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             ks_names=act_forms(ract),
             ai=ai,
             whole_annexes=recipe.annexes != "not-modelled",
+            copied=copied,
+            given=given,
         )
     base_src, base_lines = _load_lines(fetcher, recipe.base, ract.short, slug)
     return consolidate_sources(
@@ -1910,6 +1920,8 @@ def consolidate_sources(
     voided_before: dict[str, tuple[Source, Path]] | None = None,
     ai: StepRescuer | None = None,
     whole_annexes: bool = True,
+    copied: StateCopy | None = None,
+    given: list[Group] | None = None,
 ) -> Consolidated:
     """Pure core of :func:`consolidate`: material lines in, history out. ``ai``: asked about
     every step the engine fails (the AI step applier, docs/AI-STEPS.md)."""
@@ -2110,14 +2122,19 @@ def consolidate_sources(
     if base_later:
         _postpone_base_later(base_later, groups)
     groups = defer_to_pending(groups)
+    groups += given or []
     if unknown is not None:
         state = assume_units(state, base_src, base_in_force, groups)
+        if copied is not None:
+            put_words(slug, state, copied, (base_src, base_in_force), groups)
     state.ai = ai
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
     hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words,
                base_earlier=base_earlier)  # fmt: skip
+    if copied is not None:
+        hist.sources[copied.source.id] = copied.source
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,
@@ -2245,6 +2262,154 @@ def assume_units(
     for q in trial.assumed:
         out.put_unknown(q)
     return out
+
+
+@dataclass
+class StateCopy:
+    """A consolidated text on a state site, for the words no ДВ issue we hold prints
+    (``base.unknown.words``): the fields of a seed, and
+
+    - ``before``: what the ДВ issues between the first day we hold and the copy's last issue
+      changed in those words: ``now`` in the copy read ``was`` before (the issues in ``dv``).
+      The amendments then put the change back themselves, so a wrong entry shows as a step
+      that fails or as a difference from the copy (:func:`put_words`);
+    - ``differs``: units where ДВ has other words than the copy; ДВ's stand;
+    - ``zone``: the zone our paths give the §§ the copy prints outside one."""
+
+    source: Source
+    doc: SeedDoc
+    spec: dict[str, Any]
+
+
+def denomination(src: Source, spec: dict[str, Any], order: int) -> Group:
+    """„С влизането в сила на закона всички числа в стари левове, посочени в законите … се
+    заменят с намалени 1000 пъти числа в нови левове“ (ДВ бр. 20/1999, ПЗР, § 4, ал. 1): the
+    amounts of the act that stood in old leva that day, each by its unit."""
+    raw = "Всички числа в стари левове се заменят с намалени 1000 пъти числа в нови левове."
+    label = str(spec["unit"])
+    ins = Instruction(path=parse_slug("pzr/par-4"), text=raw, line=0)
+    ops = [
+        AmendOp(kind="replace-words", unit=label, raw=raw, targets=[parse_slug(x["unit"])],
+                old=str(x["was"]), new=str(x["now"]), everywhere=True)
+        for x in spec["amounts"]
+    ]  # fmt: skip
+    return Group(src, ins.path, label, [Located(o, ins, ins) for o in ops], str(spec["inForce"]),
+                 str(spec["rule"]), order)  # fmt: skip
+
+
+def put_words(
+    slug: str,
+    state: ActState,
+    copied: StateCopy,
+    start: tuple[Source, str],
+    groups: list[Group],
+) -> None:
+    """Give the starting state of an act whose earliest text is not available
+    (:func:`assume_units`) the words a consolidated copy prints and no ДВ issue does.
+
+    The amendments through the copy's last issue are run first. A unit whose words they give is
+    left as it was: ДВ is its source. Any other unit of the copy is put in from the first day,
+    under the number it had then, with the copy's words and the later changes taken back
+    (``before``). Then they are run again, and must arrive at the copy, unit by unit, but for
+    ``differs``."""
+    doc, spec = copied.doc, copied.spec
+    zone = spec.get("zone")
+    parsed = next(a for a in parse_structure(doc.lines) if not a.amending)
+    theirs = {
+        path_slug(q): n
+        for n in seed_state(parsed, doc, copied.source).nodes.values()
+        for q in [_in_zone(n.path, zone)]
+    }
+    last = (doc.last.year, doc.last.number)
+    until = [g for g in groups if (g.source.dv.year, g.source.dv.number) <= last]
+
+    def replay() -> ActState:
+        # the last issue's changes may enter into force after those of a later issue: only the
+        # issues the copy has are run
+        st = copy.deepcopy(state)
+        run(st, *start, copy.deepcopy(until))
+        return st
+
+    ours = replay()
+    first = {n.lineage: n.path for n in state.nodes.values()}
+    before: dict[str, list[dict[str, Any]]] = {}
+    for x in spec.get("before") or []:
+        before.setdefault(x["unit"], []).append(x)
+    used: set[str] = set()
+    was: dict[str, Path] = {}  # the copy's slug → the unit's path on the first day
+    for s, n in theirs.items():
+        o = ours.nodes.get(s)
+        if o is not None and o.lineage in first:
+            was[s] = first[o.lineage]
+        elif o is None and (n.status == "live" or _gone_since(n, start[0])):
+            q = _in_zone(n.path, zone)
+            up = path_slug(q[:-1])
+            if len(q) > 1 and up not in was:
+                raise ValueError(f"{slug}: {s} is in the copy only, under a unit ДВ created")
+            was[s] = (*was[up], q[-1]) if len(q) > 1 else q
+        if s in was and o is None and n.status != "live":
+            state.put_unknown(was[s])  # an article of a раздел the amendments repeal by its name
+        if s not in was or n.status != "live" or (o is not None and not o.unknown):
+            continue
+        text = n.text
+        for x in before.get(s, []):
+            if text.count(x["now"]) != 1:
+                raise ValueError(f"{slug}: {s}: „{x['now']}“ does not stand there once")
+            text = text.replace(x["now"], x["was"])
+            used.add(s)
+        key = path_slug(was[s])
+        if key not in state.nodes:
+            state.put_unknown(was[s])
+        node = state.nodes[key]
+        node.text, node.heading, node.unknown = text, n.heading, False
+        node.consolidation, node.change = "derived", Change("seed", copied.source.id)
+    if unused := sorted(set(before) - used):
+        raise ValueError(f"{slug}: base.unknown.words.before: no such unit to fill: {unused}")
+    # in the copy's order: an article stands under the heading before it
+    order = {path_slug(q): k for k, q in enumerate(was.values())}
+    rest = len(order)
+    state.nodes = dict(sorted(state.nodes.items(), key=lambda kv: order.get(kv[0], rest)))
+    under: str | None = None
+    for key, node in state.nodes.items():
+        if key in order and node.path[0].t in ("part", "division", "chapter", "section"):
+            under = key
+        elif key in order and len(node.path) == 1 and node.path[0].t == "art":
+            node.parent = under
+    ours, apart = replay(), []
+    for s, n in theirs.items():
+        o = ours.nodes.get(s)
+        if (o is None or o.status != "live") != (n.status != "live") or (
+            o is not None and n.status == "live" and _bare(o.text) != _bare(n.text)
+        ):
+            apart.append(s)
+    apart += [s for s, o in ours.nodes.items() if o.status == "live" and s not in theirs]
+    told = {x["unit"] for x in spec.get("differs") or []}
+    if set(apart) != told:
+        seen = {
+            k: [f"{x.status}: {x.text}" if (x := y.get(k)) else None for y in (theirs, ours.nodes)]
+            for k in sorted(set(apart) - told)
+        }
+        raise ValueError(
+            f"{slug}: the copy and the act rebuilt through its last issue differ: {seen}; "
+            f"said to differ and equal: {sorted(told - set(apart))}"
+        )
+
+
+def _gone_since(n: Node, start: Source) -> bool:
+    """The copy says that a ДВ issue since the first day we hold repealed the unit."""
+    dv = n.change.dv if n.change is not None else None
+    return dv is not None and dv.date >= start.dv.date
+
+
+def _in_zone(q: Path, zone: str | None) -> Path:
+    if zone is None or q[0].t != "sec" or q[0].zone is not None:
+        return q
+    return (q[0].model_copy(update={"zone": zone}), *q[1:])
+
+
+def _bare(text: str) -> str:
+    """The words and numbers of a text: a copy's punctuation is its editor's."""
+    return " ".join(re.findall(r"\w+", text.lower()))
 
 
 #: "изм. с РКС № 13 от 2024 г. - ДВ, бр. 66 от 2024 г." (a seed's note): a КС ruling
@@ -4752,6 +4917,14 @@ def timeline(c: Consolidated) -> list[TimelineEntry]:
                 "степента на сигурност на проблемите е най-много „Вероятно“.",
             )
         )
+    for sid, src in c.history.sources.items():
+        if src.seed and sid != c.base.id:  # base.unknown.words
+            out.append(
+                TimelineEntry(
+                    dv=src.dv,
+                    change=f"Думите, които броевете на ДВ след 1989 г. не печатат: {src.title}.",
+                )
+            )
     seen: dict[str, list[str]] = {}
     fails: dict[str, int] = {}
     for g, s in c.history.steps:
