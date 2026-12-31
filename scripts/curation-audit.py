@@ -147,6 +147,10 @@ def live(us: list[dict[str, Any]], day: str) -> bool:
     return any((v := ps.at(u, day)) and v["status"] == "live" and v.get("text") for u in us)
 
 
+def norm(title: str) -> str:
+    return " ".join(title.lower().split())
+
+
 def cmd_facts(a: argparse.Namespace) -> None:
     index = load(a.export / "index.json")
     as_of = index["asOf"]
@@ -196,6 +200,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
             have_mat = {int(x["idMat"]) for x in rec.get("amendments") or [] if x.get("idMat")}
             have = {(by[i]["number"], by[i]["year"]) for i in have_mat if i in by}
             have |= {(x["pdf"]["number"], x["pdf"]["year"]) for x in rec.get("amendments") or [] if x.get("pdf")}
+            from_pdf = {(x["pdf"]["number"], x["pdf"]["year"], norm(x.get("act") or ""))
+                        for x in rec.get("amendments") or [] if x.get("pdf")}
             log = con["steps"]
             stepped = {i for x in log if (i := issue_of(x["dv"]))}
             have |= stepped
@@ -213,7 +219,9 @@ def cmd_facts(a: argparse.Namespace) -> None:
                     (missing if (y, n) > lo else before).append(f"{n}/{y}")
                 extra = [{"idMat": e["idMat"], "dv": f"{e['number']}/{e['year']}", "act": e["act"]}
                          for e in gen.amendments
-                         if e["idMat"] not in have_mat and (e["year"], e["number"]) > lo]
+                         if e["idMat"] not in have_mat and (e["year"], e["number"]) > lo
+                         # read from its issue's PDF: the page of the material is empty
+                         and (e["number"], e["year"], norm(e["act"])) not in from_pdf]
             silent = sorted({f"{n}/{y}" for (n, y) in have - stepped if (y, n) > lo})
             # (b)
             bad = [x for x in log if not x["ok"]]

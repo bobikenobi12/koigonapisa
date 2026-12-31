@@ -152,5 +152,6 @@ def test_a_ruling_that_voids_by_the_abbreviation_of_the_act() -> None:
     void = "1. Обявява за противоконституционни разпоредбите на § 46, с който се създава чл. 115а "
     named = "3. Отхвърля искането за § 77 от Закона за морските пространства, вътрешните водни пътища и пристанищата."  # noqa: E501
     assert recipes.voids([void + "ЗМПВВПП.", named], a)
+    assert recipes.voids([void + "ЗМПВВПП.", named.replace("пристанищата", "пристанища")], a)
     assert not recipes.voids([void + "ЗМПВВПП."], a)  # the act is named nowhere in full
     assert not recipes.voids([void + "ЗИДЗМПВВПП.", named], a)

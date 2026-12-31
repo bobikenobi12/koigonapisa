@@ -114,6 +114,11 @@ def _ks_short(title: str) -> str:
     return f"Решение № {m.group(1)} на КС" if m else "Решение на КС"
 
 
+def _bare(s: str) -> str:
+    """``s`` with the definite articles of its words left out."""
+    return re.sub(r"(?<=\w\w\w)(?:та|то|те|ът|ят)\b", "", s)
+
+
 def voids(dispositive: list[str], a: Act) -> bool:
     """Does a Constitutional Court decision declare a provision of ``a`` unconstitutional?
     Only its operative lines that do so count („Обявява за противоконституционен чл. 5 от
@@ -123,10 +128,11 @@ def voids(dispositive: list[str], a: Act) -> bool:
     if a.kind == "konstitutsiya":
         names = {"Закона за изменение и допълнение на Конституцията"}
     elif len(short := acronym(a.title or "")) > 3 and any(
-        n in ln for ln in dispositive for n in names
+        _bare(n) in _bare(ln) for ln in dispositive for n in names
     ):
         # „Обявява за противоконституционни … § 46, с който се създава чл. 115а ЗМПВВППРБ“ (КС
         # Решение № 5/2005): the abbreviation, of an act another line of the ruling names in full
+        # („… и пристанища на Република България“ there, without the article)
         names = names | {short}
     said = re.compile("|".join(rf"(?<!\w){re.escape(n)}(?!\w)" for n in names) or r"(?!)")
     for ln in dispositive:
