@@ -17,6 +17,7 @@ import { Code, Disclosure } from "@/components/ui/navigation";
 import { GlossaryTerm } from "@/components/ui/term";
 import { formatDate, formatDv } from "@/lib/format";
 import { dvIssueUrl } from "@/lib/legal/check";
+import { citingHistory } from "@/lib/legal/second-unit";
 import { spansOf } from "@/lib/method";
 import { problemView } from "@/lib/problem";
 import { trustBoundary } from "@/lib/trust";
@@ -47,7 +48,7 @@ export function MethodSteps({ finding: f, reference, act, target, asOf }: { find
     );
 
   const view = problemView(f, reference, act, target);
-  const src = act.units.find((u) => u.slug === f.src.slug);
+  const src = citingHistory(act.units, { ...reference, src: f.src });
   const tgt = target.units.find((u) => u.slug === f.tgt.slug);
   const rows = [
     { key: "src", label: <CiteText label={f.src.label} act={act.summary} />, spans: spansOf(src, reference?.quote) },

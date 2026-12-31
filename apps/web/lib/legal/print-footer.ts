@@ -12,6 +12,7 @@
  */
 
 import type { Act } from "@murtvi/schema";
+import { inSecond } from "./second-unit";
 
 const FOOTER = `Източник:\\s*Правно-информационни\\s+системи\\s*["„“”«]?\\s*(?:Сиела|Апис|Лакорда)\\s*["“”»]?(?:\\s*\\d{1,2}[./]\\d{1,2}[./]\\d{4}(?:\\s*г\\.)?)?`;
 /** A line of its own goes with its line break; inside a line one space is left. */
@@ -51,18 +52,20 @@ export function cutPrintFooters(text: string, keepLines = false): { text: string
 /** The act with the footers cut from its provisions' texts, in place. */
 export function withoutPrintFooters(act: Act): Act {
   const moved = new Map<string, { was: string; at: (i: number) => number }[]>();
+  // the second unit under a number has the same slug and words of its own
+  const key = (slug: string, second?: boolean) => (second ? `${slug}|2` : slug);
   for (const u of act.units)
-    for (const v of [...u.versions, ...(u.parallel ?? [])]) {
+    for (const [v, second] of [...u.versions.map((x) => [x, false] as const), ...(u.parallel ?? []).map((x) => [x, true] as const)]) {
       if (!v.text) continue;
       // a listed table is found by its line's number: no line is taken out before it
       const cut = cutPrintFooters(v.text, !!v.tables);
       if (cut.text === v.text) continue;
-      moved.set(u.slug, [...(moved.get(u.slug) ?? []), { was: v.text, at: cut.at }]);
+      moved.set(key(u.slug, second), [...(moved.get(key(u.slug, second)) ?? []), { was: v.text, at: cut.at }]);
       v.text = cut.text;
     }
   for (const r of act.references) {
     if (r.start === undefined || r.end === undefined) continue;
-    const cut = moved.get(r.src.slug)?.find((c) => c.was.slice(r.start, r.end) === r.quote);
+    const cut = moved.get(key(r.src.slug, inSecond(r)))?.find((c) => c.was.slice(r.start, r.end) === r.quote);
     if (cut) [r.start, r.end] = [cut.at(r.start), cut.at(r.end)];
   }
   return act;

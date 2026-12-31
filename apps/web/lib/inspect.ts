@@ -13,7 +13,7 @@ import { getAct, getActLight, getFinding, getIndex, findingOfReference } from ".
 import { citeState } from "./legal/cite-state";
 import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
-import { issueIn, secondUnder } from "./legal/second-unit";
+import { citingUnit, inSecond, issueIn, secondUnder, unitHref } from "./legal/second-unit";
 import { referenceLiveAt, versionAt } from "./legal/timeline";
 import { cutText, hasTable, versionText } from "./legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "./provision-text";
@@ -72,7 +72,7 @@ export function inspectCitation(act: string, id: string, day: string, t: Inspect
     facts.push({ label: t("version"), value: t("versionFrom", { issue: formatDv(version.cause.dv, "bg"), date: formatDate(version.span.from, "bg") }) });
   }
   // the same words often name several provisions; the panel shows one of them and says which else
-  const others = src.references.filter((r) => r !== ref && r.src.slug === ref.src.slug && r.quote === ref.quote && r.start === ref.start && referenceLiveAt(r, day));
+  const others = src.references.filter((r) => r !== ref && r.src.slug === ref.src.slug && r.quote === ref.quote && r.start === ref.start && inSecond(r) === inSecond(ref) && referenceLiveAt(r, day));
   if (others.length) {
     const names = others.map((r) => {
       const f = findingOfReference(r.id);
@@ -124,8 +124,7 @@ export function inspectCiting(act: string, id: string, day: string, t: InspectWo
   const asOf = getIndex().asOf;
   const src = getAct(act);
   const ref = src?.references.find((r) => r.id === id);
-  const units = src && ref ? unitsUnder(src, ref.src.slug) : [];
-  const unit = units[0];
+  const unit = src && ref ? citingUnit(src.units, ref, day) : undefined;
   if (!src || !ref || !unit) return undefined;
   const version = versionAt(unit, day);
   const words = versionText(version);
@@ -137,6 +136,6 @@ export function inspectCiting(act: string, id: string, day: string, t: InspectWo
     state: stateOfVersion(version?.status),
     ...(e ? { text: `${e.before}${e.match}${e.after}` } : {}),
     facts: [{ label: t("quote"), value: `„${ref.quote}“` }],
-    href: day === asOf ? `/akt/${act}/${unit.slug}` : `/akt/${act}/${unit.slug}?den=${day}`,
+    href: unitHref(act, unit.slug, day === asOf ? "" : `?den=${day}`),
   };
 }

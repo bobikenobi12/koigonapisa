@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { Anchor, Cause, Finding, Unit } from "@murtvi/schema";
+import type { Anchor, Cause, Finding, Reference, Unit } from "@murtvi/schema";
 import { childUnits, findReference, getAct } from "./data";
 import { causeLabel, formatDate, formatDv } from "./format";
 import { nearestUnit, versionAt } from "./lawyer";
 import { dvIssueUrl } from "./legal/check";
+import { citingUnit } from "./legal/second-unit";
 import { joinTexts, versionText } from "./legal/text-table";
 import { plainFinding } from "./plain";
 import { excerptAround, problemView, type ProblemView } from "./problem";
@@ -46,13 +47,14 @@ function row(v: Unit["versions"][number]): HistoryRow {
 }
 
 /** The citing provision's text on the day: its own, or its parts' when it has none of its own. */
-function citingText(act: string, slug: string, day: string): string | undefined {
-  const a = getAct(act);
-  const unit = a?.units.find((u) => u.slug === slug);
+function citingText(f: Finding, ref: Reference | undefined): string | undefined {
+  const day = f.asOf;
+  const a = getAct(f.src.act);
+  const unit = a && citingUnit(a.units, { ...ref, src: f.src }, day);
   if (!a || !unit) return undefined;
   const own = versionText(versionAt(unit.versions, day));
   if (own) return own;
-  const parts = childUnits(a, slug)
+  const parts = childUnits(a, unit.slug)
     .map((c) => {
       const t = versionText(versionAt(c.versions, day));
       return t ? { lead: `${c.label}.`, text: t } : undefined;
@@ -118,7 +120,7 @@ export function buildDossier(f: Finding): Dossier {
   return {
     finding: f,
     date: formatDate(f.asOf, "bg"),
-    citing: { label: f.src.label, ...(ref?.quote ? { quote: ref.quote } : {}), text: citingText(f.src.act, f.src.slug, f.asOf) },
+    citing: { label: f.src.label, ...(ref?.quote ? { quote: ref.quote } : {}), text: citingText(f, ref) },
     target: {
       label: unit?.label ?? f.tgt.label,
       exact: unit?.slug === f.tgt.slug,
