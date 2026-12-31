@@ -797,6 +797,21 @@ _ACT_WORDS_RE = re.compile(
 _EVERY_COUNCIL_ACT_RE = re.compile(
     r"^В\s+нормативните\s+актове\s+на\s+Министерския\s+съвет\s*:\s*$"
 )
+#: "§ 47. … (2) Навсякъде в правилника и в другите подзаконови нормативни актове, приети от
+#: Министерския съвет, думите „поземлена комисия“ … се заменят съответно с …" (ПМС № 86/2003, ДВ
+#: бр. 31/2003, a decree on ППЗСПЗЗ): the same, for every other act of the Council
+_OTHER_COUNCIL_ACTS_RE = re.compile(
+    r"(?:^|\s\(\d+\)\s+)Навсякъде\s+в\s+правилника\s+и\s+в\s+другите\s+подзаконови\s+нормативни\s+"
+    r"актове,\s+приети\s+от\s+Министерския\s+съвет,\s+(?P<words>думите\s.*)$",
+    re.DOTALL,
+)
+#: "§ 34. Навсякъде в правилника и в другите нормативни актове на Министерския съвет по това
+#: постановление: 1. Думите …" (ПМС № 188/2009, ДВ бр. 62/2009): the правилник the decree is
+#: about, and the acts its other §§ change; no other act of the Council
+_ACTS_OF_THE_DECREE_RE = re.compile(
+    r"^Навсякъде\s+в\s+правилника\s+и\s+в\s+другите\s+нормативни\s+актове\s+на\s+Министерския\s+"
+    r"съвет\s+по\s+това\s+постановление\s*:\s*$"
+)
 
 _NEW_SEC_EVERYWHERE_RE = re.compile(
     r"^„?§\s*\d+[а-я]?\.\s*((?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
@@ -903,6 +918,7 @@ def ops_for_act(
     want = {_norm_name(x) for x in (target_genitive or act_genitive(target_title), *aliases)}
     mine: list[Located] = []
     in_force: list[Located] = []
+    names = [target_genitive or act_genitive(target_title), *aliases]
 
     def visit(
         ins: Instruction,
@@ -936,9 +952,15 @@ def ops_for_act(
             # ал. 2: „(2) …“" (ДВ бр. 49/1999, § 13, ЗВСГЗГФ): no new text of its own, the
             # changes are its letters, as after "се правят следните изменения"
             text = f"В {m.group(1)[:1].lower()}{m.group(1)[1:]} се правят следните изменения:"
-        council = not own and target_title.startswith("Правилник") and (
-            _EVERY_COUNCIL_ACT_RE.match(text) is not None
-        )  # fmt: skip
+        council = False
+        if target_title.startswith("Правилник"):
+            council = (not own and _EVERY_COUNCIL_ACT_RE.match(text) is not None) or (
+                _ACTS_OF_THE_DECREE_RE.match(text) is not None
+                and (own or any(n in t.text for t in tops if t is not top for n in names))
+            )
+            if not own and (m := _OTHER_COUNCIL_ACTS_RE.search(text)) is not None:
+                text = f"Навсякъде {m['words']}"
+                ctx = _Ctx(act=target_genitive or act_genitive(target_title))
         ops, sub = (
             ([], _Ctx(act=target_genitive or act_genitive(target_title), everywhere=True))
             if council

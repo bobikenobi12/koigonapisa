@@ -228,7 +228,7 @@ def test_a_unit_of_volume_quoted_together_and_written_apart() -> None:
         amendments=[(src("zid-2002-119", 119, "2002-12-30", ZID), zid)],
     )  # fmt: skip
     assert all(s.ok for _, s in c.history.steps), [s.reason for _, s in c.history.steps]
-    assert _live(c)["chl-101/t-1"].text == "за пясък –;"
+    assert _live(c)["chl-101/t-1"].text == "за пясък;"
 
 
 def test_a_pair_of_words_replaced_after_a_dash_with_no_dumite() -> None:

@@ -180,11 +180,20 @@ _BLOCK_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li"}
 _SUP = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
-def _element_lines(el: lhtml.HtmlElement) -> list[str]:
-    """Paragraph → lines, with raw source whitespace folded and <br> as a break."""
+def _element_lines(
+    el: lhtml.HtmlElement, after: dict[lhtml.HtmlElement, list[str]] | None = None
+) -> list[str]:
+    """Paragraph → lines, with raw source whitespace folded and <br> as a break.
+
+    A block nested in it is read on its own. The paragraph's words that follow such a block
+    are lines after it: they go to ``after`` under the block, for the reader to put in their
+    place (ППЗСПЗЗ чл. 104а, ал. 2, ДВ бр. 58/2024 § 26: a span opened in the lead line of the
+    § holds the title and ал. 1 as paragraphs, and ал. 2 stands after it)."""
     buf: list[str] = []
+    parts: list[tuple[lhtml.HtmlElement | None, list[str]]] = [(None, buf)]
 
     def walk(node: lhtml.HtmlElement) -> None:
+        nonlocal buf
         if node.tag == "br":
             buf.append(_BR)
         elif isinstance(node.tag, str) and node.text:
@@ -208,13 +217,22 @@ def _element_lines(el: lhtml.HtmlElement) -> list[str]:
             buf.append(text)
         for child in node:
             if isinstance(child.tag, str) and child.tag.lower() in _BLOCK_TAGS:
-                continue  # nested blocks are emitted on their own
-            walk(child)
+                buf = []  # nested blocks are emitted on their own
+                parts.append((child, buf))
+            else:
+                walk(child)
             if child.tail:
                 buf.append(_WS_RE.sub(" ", child.tail))
 
     walk(el)
-    return [t for piece in "".join(buf).split(_BR) if (t := normalize_text(piece))]
+    own: list[str] = []
+    for block, words in parts:
+        lines = [t for piece in "".join(words).split(_BR) if (t := normalize_text(piece))]
+        if block is None or after is None:
+            own += lines
+        elif lines:
+            after[block] = lines
+    return own
 
 
 #: a value of a table: a number, a rate, a dash, a word that stands for one
@@ -274,7 +292,13 @@ def material_lines(body: lhtml.HtmlElement) -> list[str]:
     lines: list[str] = []
     done: set[lhtml.HtmlElement] = set()
     heading = 0  # how many lines the heading just read has, when it is broken over lines
-    for el in body.iter():
+    after: dict[lhtml.HtmlElement, list[str]] = {}  # words that follow a nested block
+    for event, el in etree.iterwalk(body, events=("start", "end")):
+        if event == "end":
+            if words := after.pop(el, None):
+                lines.extend(words)
+                heading = 0
+            continue
         if not isinstance(el.tag, str) or el in done:
             continue
         if el.tag.lower() == "table":
@@ -287,7 +311,7 @@ def material_lines(body: lhtml.HtmlElement) -> list[str]:
             lines.extend(rows)
             done.update(el.iter())
         elif el.tag.lower() in _BLOCK_TAGS:
-            got = _element_lines(el)
+            got = _element_lines(el, after)
             if got and _ARTICLE_RE.match(got[0]) and 1 < heading <= len(lines):
                 lines[-heading:] = [" ".join(lines[-heading:])]
             if got:

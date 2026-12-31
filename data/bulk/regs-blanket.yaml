@@ -4,8 +4,9 @@
 # Materials of the Министерски съвет that change words in every act of the Council at once
 # („В нормативните актове на Министерския съвет: …“), read against ДВ (docs/research-
 # regulations.md, „Wave 1c“). The history notes of a правилник adopted by a decree list such
-# an issue; `bulk regs-index` takes it as explained by the material here. It is not applied:
-# its words name no unit, and the rebuild keeps the earlier wording of the names it changes.
+# an issue; `bulk regs-index` takes it as explained by the material here, and the rebuild
+# applies it to the act. ``also``: an act that had the old words on that day, though no history
+# note lists the issue (looked for in every правилник of the Council, 31.12.2026).
 - idMat: 3999
   issue: 62/2007
   act: ПМС № 168/2007
@@ -17,6 +18,9 @@
     на земеделието и продоволствието“. 2. Думите „Министерството на земеделието и горите“ …
     се заменят …“. No other material of бр. 62/2007 names the ППЗОЗЗ, ППЗЛОД or ППЗТТСТИ,
     whose notes list бр. 62/2007.
+  also:
+    - "2006-78:правилник за прилагане на закона за държавната собственост"
+    - "1991-34:правилник за прилагане на закона за собствеността и ползването на земеделските земи"
 - idMat: 7720
   issue: 71/2008
   act: ПМС № 194/2008
@@ -27,3 +31,5 @@
     храните“ и „министъра на земеделието и храните“. 2. Думите „Министерството на земеделието
     и продоволствието“ … се заменят …“. No other material of бр. 71/2008 names the ППЗОЗЗ,
     ППЗЛОД or ППЗТТСТИ, whose notes list бр. 71/2008.
+  also:
+    - "2006-78:правилник за прилагане на закона за държавната собственост"

@@ -547,6 +547,18 @@ def strike_words(text: str, words: str) -> str:
     return f"{head} {tail}" if head else tail
 
 
+_SEED_RULING_RE = re.compile(
+    r"(?:РКС|Решение)\s+№\s*(\d+)\s+(?:на\s+Конституционния\s+съд\s+)?от\s+(\d{4})\s*г\."
+)
+
+
+def seed_ruling(note: str) -> str:
+    """The ruling a seed's note names („обявена за противоконституционна с РКС № 13 от 2022 г. –
+    ДВ, бр. 79 от 2022 г.“, НК чл. 329), the last one; empty when it gives no number."""
+    found = _SEED_RULING_RE.findall(note)
+    return f"Решение № {found[-1][0]} от {found[-1][1]} г. на Конституционния съд" if found else ""
+
+
 def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
     """The seed's units as an :class:`ActState`: every unit ``Change("seed")``,
     consolidation ``derived`` (not read from ДВ); units whose text is only an
@@ -610,7 +622,8 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
                 dv = DvIssue(year=y, number=num, date=date) if date else None
             for k in st.subtree(n.path):
                 k.status = "voided"
-                k.change = Change("ks-voided", src.id, raw=f"({void.raw})", dv=dv)
+                k.change = Change("ks-voided", src.id, raw=f"({void.raw})", dv=dv,
+                                  ruling=seed_ruling(void.raw))  # fmt: skip
     return st
 
 
@@ -624,16 +637,25 @@ def put_headings(slug: str, state: ActState, headings: Sequence[dict[str, Any]] 
         n.heading = h["heading"]
 
 
-def put_rulings(slug: str, state: ActState, rulings: dict[str, str] | None) -> None:
-    """The ruling behind the text of a seed's unit, and what it leaves unsaid (a seed's
-    ``rulings``: the unit and the words of the version's ``cause.ruling``): „Решение № 17/2026
-    … не посочва какво важи на мястото на …“ (КТ чл. 355, ДВ бр. 99/2026). The text and the
-    status of the unit stay as they are."""
-    for unit, words in (rulings or {}).items():
+def put_rulings(slug: str, state: ActState, rulings: dict[str, Any] | None) -> None:
+    """The ruling behind units of a seed that starts after it (a seed's ``rulings``): the words
+    of ``cause.ruling`` alone for a unit the ruling voided (НК чл. 259а), or ``ruling`` and
+    ``text`` when it struck the unit as a law had amended it, so that the wording before that
+    law stands (docs/METHODOLOGY.md) and the seed prints the struck one (КТ чл. 355, ДВ бр.
+    99/2026). Only a unit that is void in the seed or whose own note names a ruling."""
+    for unit, r in (rulings or {}).items():
         n = state.nodes.get(unit)
-        if n is None or n.change is None or n.status not in ("live", "voided"):
-            raise ValueError(f"{slug}: ruling of {unit}: no such unit in the seed")
-        n.change = replace(n.change, ruling=words)
+        if (
+            n is None
+            or n.change is None
+            or not (n.status == "voided" or _SEED_RULING_RE.search(n.change.raw))
+        ):
+            raise ValueError(f"{slug}: ruling of {unit}: no such unit struck in the seed")
+        words = {"ruling": r} if isinstance(r, str) else r
+        if text := words.get("text"):
+            n.text, n.status = text, "live"
+        kind = "seed" if n.status == "live" else n.change.type
+        n.change = replace(n.change, type=kind, ruling=words["ruling"])
 
 
 def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
@@ -2613,6 +2635,17 @@ _KS_WORDING_RE = re.compile(
     r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?:\d{1,2}\.\d{1,2}\.)?(?P<y>\d{4})\s*г\."
 )
 
+#: „… разпоредбата на чл. 218, ал. 2 в частта „…“ от Закона за съдебната власт (…), изменена с
+#: § 21, т. 1 от преходните и заключителните разпоредби на Закона за държавния бюджет … (ДВ,
+#: бр. 69 от 2026 г.).“, „…, както са изменени с § 11, т. 1 – 4 от …“ (КС Решение № 17/2026, ДВ
+#: бр. 99/2026), „в редакцията, дадена с § …“: the same. At the end of the sentence, so that it
+#: is about every provision the sentence names
+_KS_AS_AMENDED_RE = re.compile(
+    r"\),?\s+(?:(?:както\s+(?:е|са)\s+)?изменен[аио]?|в\s+редакция(?:та)?(?:\s+(?:им|му|ѝ|й))?,?"
+    r"\s+(?:дадена|изменена))\s+с\s+§[^()]*"
+    r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?:\d{1,2}\.\d{1,2}\.)?(?P<y>\d{4})\s*г\.\)\.?\s*$"
+)
+
 #: „точки 2 и 3 от § 6 от заключителните разпоредби на Закона за държавния бюджет за 2014 г.
 #: (ДВ, бр. 109 от 2013 г.), с които са създадени чл. 35а …“ (КС Решение № 13/2014, ДВ бр.
 #: 65/2014, ЗЕВИ): points of a § of another act, which only created units
@@ -2689,6 +2722,18 @@ def _ks_amending(
     created units ("Създава се ал. 9а"), those units are voided; a point that changed
     existing text would revive the old text, which the engine cannot replay, so it stays
     ``unparsed``."""
+    if op.note in ("ks-voided", "ks-voided-words") and op.targets:
+        # the Constitutional Court strikes the units „както са изменени с § …“: they take back
+        # their words of the day before that law. A ruling of the ВАС („Отменя …“) does not: an
+        # annulled provision of a regulation has no effect from that day (АПК чл. 195)
+        sentence = ks_sentence(lines, op.unit)
+        ma = _KS_AS_AMENDED_RE.search(sentence)
+        if ma is None or not sentence.startswith("Обявява"):
+            return op
+        if (int(ma["n"]), int(ma["y"])) not in seen:
+            return op
+        return AmendOp(kind="revive", unit=op.unit, raw=sentence, targets=op.targets,
+                       anchor=f"{int(ma['n'])}/{int(ma['y'])}", note="voids a wording")  # fmt: skip
     if op.kind == "unparsed" and op.note == "voids an amending law":
         # the law of this sentence of the ruling, not the first one it names („Обявява за
         # противоконституционен Закона … (ДВ, бр. 20 от 1995 г.). Обявява за
