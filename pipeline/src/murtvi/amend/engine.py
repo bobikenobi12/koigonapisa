@@ -27,6 +27,7 @@ from typing import Any, Literal, Protocol
 from murtvi.legal.alphabet import index_letter, letter_index
 from murtvi.legal.ordinals import ordinal_word, to_roman
 from murtvi.legal.paths import (
+    DOUBLED,
     RANK,
     ZONES,
     in_annex,
@@ -210,7 +211,7 @@ _OPENING_PREPOSITIONS = frozenset(
     ]
 )
 _PARA_RE = re.compile(r"^\((\d+)([а-я])?\)\s*(.*)$")
-_ITEM_RE = re.compile(r"^(\d+)([а-я])?\.(?!\d)\s*(\S.*)$")
+_ITEM_RE = re.compile(rf"^(\d+)({DOUBLED}|[а-я])?\.(?!\d)\s*(\S.*)$")
 _LETTER_RE = re.compile(r"^([а-я])\)\s*(\S.*)$")
 #: "Чл. 143я1." (stacked suffix, plain digits) or "Чл. 166¹." (a superscript on bare digits)
 _ART_RE = re.compile(
@@ -324,7 +325,7 @@ def strip_outer_quotes(lines: list[str]) -> list[str]:
         # again before the next; т. 45 was read as words of т. 44
         a, b = out[k - 1].rstrip(), out[k]
         if (
-            re.match(r"„(?:\(\d+[а-я]?\)|\d+[а-я]?\.|[а-я]{1,2}\))\s", b)
+            re.match(r"„(?:\(\d+[а-я]?\)|\d+[а-я]{0,2}\.|[а-я]{1,2}\))\s", b)
             and a.endswith("“")
             and a.count("“") - a.count("„") == (0 if k == 1 and a.startswith("„") else 1)
         ):

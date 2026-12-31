@@ -1062,6 +1062,10 @@
       read: "\nи) в т. 45 накрая"
       for_amended: true
       reason: "As for я1."
+    - was: "в т. 9 след думата „срок“ се добавя „от една“"
+      read: "в т. 9 думите „за срок до три години“ се заменят със „за срок от една до три години“"
+      for_amended: true
+      reason: "The word „срок“ stands twice in чл. 89, ал. 2, т. 9; ДВ means the first („за срок до три години“), not „в разумен срок“ at the end."
 209844:  # Закон за изменение и допълнение на Закона за професионалното образование и обучение, ДВ бр. 27/2024 (ЗПОО)
   reads:
     - was: "1. В ал. 1, т. 5 думите „възпитателни училища интернати и социално-педагогически интернати“ и тирето преди тях се заличават."
@@ -1516,3 +1520,78 @@
       read: "\n„(1) Предприятията, предоставящи обществени електронни съобщителни мрежи и/или услуги, не могат да отказват свързване"
       for_amended: true
       reason: "The quotation mark that opens the new ал. 1 and 2 is missing; the one that closes them is there."
+123329:  # Закон за енергетиката, ДВ бр. 107/2003: words join_broken_words does not join
+  reads:
+    - was: "придружават от технико-иконо-мически,"
+      read: "придружават от технико-икономически,"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "документация и технико-иконо-мическа"
+      read: "документация и технико-икономическа"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "приобре-тателя"
+      read: "приобретателя"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "газораз-пределителна"
+      read: "газоразпределителна"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "оправомо-щен"
+      read: "оправомощен"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "топлоснабди-телната"
+      read: "топлоснабдителната"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "измерване-соб-ственост"
+      read: "измерване-собственост"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "газоизмервател-ни"
+      read: "газоизмервателни"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "14-дне-вен"
+      read: "14-дневен"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "газоизмер-вателна"
+      read: "газоизмервателна"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "топлоизточ-ника"
+      read: "топлоизточника"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "зад-лъжнялост"
+      read: "задлъжнялост"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "потребители-те-неизправни"
+      read: "потребителите-неизправни"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "газотран-спортната"
+      read: "газотранспортната"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "газораз-пределителни"
+      read: "газоразпределителни"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+    - was: "имо-ти-собственост"
+      read: "имоти-собственост"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+57010:  # ЗДКИСДПКИ, ДВ бр. 77/2011 (чл. 55)
+  reads:
+    - was: "са не-разделна част"
+      read: "са неразделна част"
+      reason: "A line-end hyphen left inside the word in ДВ's electronic text."
+118838:  # ЗИД на ЗЕДЕП, ДВ бр. 85/2017, § 22 (ЗЕДЕУУ чл. 27, ал. 1, т. 6)
+  reads:
+    - was: "1. В ал. 1 се създават т. 4, 5 и 6:"
+      read: "1. В ал. 1 се създават т. 4 и 5:"
+      for_amended: true
+      reason: "§ 80 gives т. 6 of чл. 27, ал. 1 a later day than т. 4 and 5: one order written as two, the second as т. 5 of § 22, so it has its own day (goes with the clause of § 80 under `moves`)."
+    - was: "юридическото лице на титуляря;\n6. при постъпило уведомление по чл. 32, ал. 4, чл. 49, ал. 5 и чл. 59, ал. 8 от Закона за българските лични документи.“"
+      read: "юридическото лице на титуляря;“"
+      for_amended: true
+      reason: "§ 80 gives т. 6 of чл. 27, ал. 1 a later day than т. 4 and 5: one order written as two, the second as т. 5 of § 22, so it has its own day (goes with the clause of § 80 under `moves`)."
+    - was: "4. Алинея 4 се отменя.\n§ 23. "
+      read: "4. Алинея 4 се отменя.\n5. В ал. 1 се създава т. 6:\n„6. при постъпило уведомление по чл. 32, ал. 4, чл. 49, ал. 5 и чл. 59, ал. 8 от Закона за българските лични документи.“\n§ 23. "
+      for_amended: true
+      reason: "§ 80 gives т. 6 of чл. 27, ал. 1 a later day than т. 4 and 5: one order written as two, the second as т. 5 of § 22, so it has its own day (goes with the clause of § 80 under `moves`)."
+201800:  # Закон за изменение и допълнение на Закона за корпоративното подоходно облагане, ДВ бр. 106/2023 (§ 17 – ЗДДФЛ)
+  reads:
+    - was: "точка 4 се изменя така:\n„4. по чл. 13, ал. 1, т. 6 – 9, 15 – 18, 22, дневните командировъчни пари по т. 23, когато годишният размер на дохода, изплатен на физическо лице, превишава 1000 лв., т. 24, когато годишният размер на дохода, изплатен на физическо лице, превишава 3000 лв., и т. 27 в полза на местни физически лица;“\nв) създава се т. 5:"
+      read: "в т. 4, буква „б“ думите „24 и 27“ се заменят с „24, когато годишният размер на дохода, изплатен на физическо лице, превишава 3000 лв., и 27“;\nв) точка 4 се изменя така:\n„4. по чл. 13, ал. 1, т. 6 – 9, 15 – 18, 22, дневните командировъчни пари по т. 23, когато годишният размер на дохода, изплатен на физическо лице, превишава 1000 лв., т. 24, когато годишният размер на дохода, изплатен на физическо лице, превишава 3000 лв., и т. 27 в полза на местни физически лица;“\nг) създава се т. 5:"
+      for_amended: true
+      reason: "OUR READING: § 25 puts only the words „т. 24, когато годишният размер на дохода … превишава 3000 лв.“ of the new т. 4 in force from 1 януари 2023 г. and the rest from 1 януари 2024 г. For 2023 the threshold is written into т. 4, буква „б“ of ДВ бр. 102/2022 (idMat 181904); the whole new т. 4 follows on 1 януари 2024 г. Goes together with the clause of § 25 under moves."

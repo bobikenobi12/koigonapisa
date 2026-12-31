@@ -32,15 +32,21 @@ assert len(_SLUG_SUFFIX) == len(_SUFFIX_SLUG), "suffix slug table must be inject
 
 
 def letter_index(letter: str) -> int:
-    """'а' → 1 … 'я' → 30. Raises ValueError for anything else."""
-    i = BG_ALPHABET.find(letter.lower())
+    """'а' → 1 … 'я' → 30, and the doubled suffix of a точка after them: 'аа' → 31 … 'яя' → 60
+    („Създава се т. 27аа“, ДВ бр. 96/2023, § 49, ЗЕ). Raises ValueError for anything else."""
+    low = letter.lower()
+    if len(low) == 2 and low[0] == low[1] and low[0] in BG_ALPHABET:
+        return BG_ALPHABET.index(low[0]) + 1 + len(BG_ALPHABET)
+    i = BG_ALPHABET.find(low)
     if len(letter) != 1 or i < 0:
         raise ValueError(f"not a Bulgarian letter: {letter!r}")
     return i + 1
 
 
 def index_letter(index: int) -> str:
-    """1 → 'а' … 30 → 'я'."""
+    """1 → 'а' … 30 → 'я', 31 → 'аа' … 60 → 'яя'."""
+    if len(BG_ALPHABET) < index <= 2 * len(BG_ALPHABET):
+        return BG_ALPHABET[index - 1 - len(BG_ALPHABET)] * 2
     if not 1 <= index <= len(BG_ALPHABET):
         raise ValueError(f"letter index out of range: {index}")
     return BG_ALPHABET[index - 1]
@@ -53,13 +59,19 @@ def suffix_text(index: int) -> str:
 
 def suffix_slug(index: int) -> str:
     """Suffix index → reversible Latin slug fragment ('' for 0)."""
-    return "" if index == 0 else _SUFFIX_SLUG[index_letter(index)]
+    if index == 0:
+        return ""
+    letters = index_letter(index)
+    return _SUFFIX_SLUG[letters[0]] * len(letters)
 
 
 def parse_suffix_slug(fragment: str) -> int:
     """Inverse of :func:`suffix_slug`."""
     if fragment == "":
         return 0
+    half = fragment[: len(fragment) // 2]
+    if fragment not in _SLUG_SUFFIX and fragment == half * 2 and half in _SLUG_SUFFIX:
+        return letter_index(_SLUG_SUFFIX[half] * 2)
     try:
         return letter_index(_SLUG_SUFFIX[fragment])
     except KeyError:

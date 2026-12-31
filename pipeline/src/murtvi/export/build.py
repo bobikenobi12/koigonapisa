@@ -1776,6 +1776,7 @@ def consolidate_sources(
         raise ValueError(f"{slug}: no base act in {base_src.url}")
     promulgated = base_src.dv
     base_later: dict[str, str] = {}
+    base_words: dict[str, tuple[str, str]] = {}
     unknown = (recipe.base.get("unknown") if recipe else None) or None
     if unknown is not None:
         state = ActState(unknown_base=True, unknown_source=base_src.id)
@@ -1807,6 +1808,13 @@ def consolidate_sources(
                 for t in (own_section(x, state) for x in c.targets):
                     if t and path_slug(t) in state.nodes:
                         base_later[path_slug(t)] = max(day, base_later.get(path_slug(t), day))
+        for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
+            # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
+            if (node := state.nodes.get(w["unit"])) is not None:
+                if (node.text or "").count(w["words"]) != 1:
+                    raise ValueError(f"moved-commencements.yaml: {base_src.id_mat}, {w['unit']}: "
+                                     "the words do not stand there once")  # fmt: skip
+                base_words[w["unit"]] = (w["words"], w["date"])
     amendments = adoption_order(apply_corrections(amendments))
     # an amending act read from a scan: OCR's damage to its designators, repaired from
     # context (amend.ocr; ДВ бр. 26/2001 on ЗВСВГЗГФ)
@@ -1934,7 +1942,7 @@ def consolidate_sources(
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
-    hist = run(state, base_src, base_in_force, groups, base_later)
+    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words)
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,

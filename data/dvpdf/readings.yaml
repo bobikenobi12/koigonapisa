@@ -305,3 +305,10 @@
 - "was": "за предоставяне на статут.\nПроизводство за отнемане и прекратяване на предоставена закрила"
   "read": "за предоставяне на статут. Производство за отнемане и прекратяване на предоставена закрила"
   "reason": "ЗУБ: one heading of глава шеста, раздел IV, set in two lines; its second sentence was lost, and ДВ бр. 52/2007, § 61 and бр. 80/2015, § 68 change words of it."
+"auto/2002-120-4.txt":
+- "was": "„3.“Социално включване“ е създаването"
+  "read": "„3. „Социално включване“ е създаването"
+  "reason": "ЗСП, § 31, т. 1: the opening quotation mark of the term is printed as a closing one, right after „3.“."
+- "was": "се заменят съответно с „500 лв. „и „1000 лв.“."
+  "read": "се заменят съответно с „500 лв.“ и „1000 лв.“."
+  "reason": "ЗСП, § 28: the closing quotation mark after „500 лв.“ is printed as an opening one, before „и“."

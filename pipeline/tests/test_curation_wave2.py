@@ -11,11 +11,12 @@ import pytest
 
 from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.export.build import consolidate_sources
-from murtvi.legal.paths import path_slug
+from murtvi.legal.paths import format_path, parse_slug, path_slug
 from murtvi.model import Segment
 from murtvi.parse.amending import AmendOp
 from murtvi.parse.dvpdf import drop_heads
 from murtvi.parse.structure import parse_structure
+from murtvi.timeline import _covers, run
 from tests.test_curation_wave1 import _run
 from tests.test_failed_steps import ZID as _ZID
 from tests.test_failed_steps import src
@@ -1002,3 +1003,43 @@ def test_new_words_that_open_with_a_name_in_quotes() -> None:
     assert _live(st)["chl-1"] == (
         "Издава се „карта за пребиваване“ на продължително пребиваващ член на семейство."
     )
+
+
+def test_a_point_with_a_doubled_letter() -> None:
+    """ДВ бр. 96/2023, § 49, т. 11 on ЗЕ: „Създава се т. 27аа:“, after т. 27а."""
+    st, steps = _run(
+        ["Чл. 1. По смисъла на закона:", "1. „Газ“ е газ.", "1а. „Енергия“ е енергия.",
+         "1б. „Общност“ е общност.", "2. „Мрежа“ е мрежа."],
+        ["§ 1. В чл. 1 се правят следните допълнения:", "1. Създава се т. 1аа:",
+         "„1аа. „Енергийна общност“ е лице.“",
+         "2. В т. 1аа накрая се добавя „с нестопанска цел“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    live = _live(st)
+    assert live["chl-1/t-1aa"] == "„Енергийна общност“ е лице с нестопанска цел."
+    assert live["chl-1/t-1a"] == "„Енергия“ е енергия."
+    assert parse_slug("chl-1/t-1aa") == st.nodes["chl-1/t-1aa"].path
+    assert format_path(parse_slug("chl-1/t-1aa")) == "чл. 1, т. 1аа"
+    assert path_slug(parse_slug("chl-1/al-1/b-gg")) == "chl-1/al-1/b-gg"
+
+
+def test_a_subletter_named_in_a_commencement_clause() -> None:
+    """ДВ бр. 37/2019, § 64 on ЗВПКИИП: „§ 18, т. 1, буква „б“, подбуква „аа““."""
+    top = (Segment(t="sec", n=18), Segment(t="item", n=1), Segment(t="letter", n=2))
+    clause = (*top, Segment(t="letter", n=1, s=1))
+    assert _covers(clause, (*top, Segment(t="letter", n=1))) == 4
+    assert _covers(clause, (*top, Segment(t="letter", n=2))) == 0
+    assert _covers(clause, top) == 0
+
+
+def test_one_sentence_of_a_base_text_in_force_later() -> None:
+    """ДВ бр. 51/2026, § 93 on ЗПКСЛЗПД: „ал. 12, изречение второ“ from 6.12.2027."""
+    act = parse_structure(["ЗАКОН", "за пример", "Чл. 1. (1) Първо. Второ.", "(2) Друго."])[0]
+    base = src("dv-51", 51, "2026-06-05")
+    state = ActState.from_parsed(act, base.id)
+    hist = run(state, base, "2026-06-05", [], base_words={"chl-1/al-1": (" Второ.", "2027-12-06")})
+    got = [(v.start, v.stop, v.node.text) for v in hist.versions["chl-1/al-1"]]
+    assert got == [
+        ("2026-06-05", "2027-12-06", "Първо."), ("2027-12-06", None, "Първо. Второ."),
+    ]  # fmt: skip
+    assert len(hist.versions["chl-1/al-2"]) == 1
