@@ -2073,9 +2073,11 @@ def _mark_struck(m: regex.Match[str]) -> str:
 
 def _after_conj(m: regex.Match[str]) -> str:
     """ "след думите „А“ съюзът „и“ се заменя със запетая и се добавя „Б“": what the conjunction
-    joined goes on after „Б“, with a comma, unless „Б“ ends with a conjunction of its own."""
+    joined goes on after „Б“, with a comma, unless „Б“ ends with a conjunction of its own or with
+    the first word of what follows ("… оръжия и изстреляните" before "боеприпаси", ДВ бр. 37/2019,
+    § 34, ЗОБВВПИ чл. 95а)."""
     a, x = m["a"][1:-1], m["x"][1:-1]
-    more = "" if regex.search(r"(?:\s(?:и|или)|[,;.:])$", x) else ","
+    more = "" if regex.search(r"(?:\s(?:и|или)(?:\s\w+(?:ите|ата|ото|ия|ият))?|[,;.:])$", x) else ","
     return f"думите „{a} {m['c']}“ се заменят с „{a}, {x}{more}“"
 
 
