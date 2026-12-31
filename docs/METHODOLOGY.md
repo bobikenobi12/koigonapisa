@@ -169,6 +169,30 @@ Commercial consolidations (lex.bg, APIS, Ciela) are **not fetched from their own
 
 Unless the act says otherwise, it takes effect **three days after promulgation** (Конституция, чл. 5, ал. 5). The day of promulgation is not counted (ЗНА чл. 41, ал. 3) and the term ends at 24.00 of its last day (ал. 4). The act is in force from the following day, so the date is ДВ date + 4: ДВ бр. 27/27.03.2018 → 31.03.2018. A term in months ends on the date of the final month that corresponds to the issue date (ЗЗД чл. 60, ал. 2), and the act is in force the next day: ДВ 26.04.2022 + 3 месеца ends 26.07.2022, in force 27.07.2022. Clauses in the amending act override the default, for the whole act or per §: „от деня на обнародването“, „от 1 януари 2027 г.“, „§ 5 … от …“. This reading follows long-standing official practice. A lawyer's confirmation is tracked in #31.
 
+### After a ruling
+
+When the operative part of a Constitutional Court ruling strikes words as a named law or § had amended them („както са изменени с § …“, „в редакцията, дадена с § …“, or the amending law or § itself), we show the wording from before that amendment, from the day the ruling takes effect, and the version names the ruling and the § it struck. When the ruling does not name the amendment, we only take out what it strikes and bring nothing back. When the Supreme Administrative Court (ВАС) annuls a provision of a regulation, the provision stops applying on the day its ruling takes effect, with the ruling named, and no earlier wording returns, even if the ruling says which amendment wrote it.
+
+This is our reading of the rulings' own words; a ruling does not always say what applies next. Earlier wording is shown in these places:
+
+| Act | Provisions | Ruling (ДВ) | Amendment struck (ДВ) |
+|---|---|---|---|
+| Конституция | чл. 23; 84, т. 16; 99, ал. 7; 110; 126, ал. 2; 129; 130; 130а; 130б; 130в, т. 1; 133 | № 13/2024 (66/2024) | 106/2023, §§ 1 – 20 |
+| КТ | чл. 355, ал. 1 – 4 | № 17/2026 (99/2026) | 69/2026, § 11, т. 1 – 4 |
+| ЗСВ | чл. 218, ал. 2 | № 17/2026 (99/2026) | 69/2026, § 21, т. 1 |
+| ГПК | чл. 84, т. 1 | № 3/2008 (63/2008) | 50/2008, § 1 |
+| ГПК | чл. 519, 520 | № 15/2010 (5/2011) | 13/2010, §§ 1, 2 |
+| ДОПК | чл. 179, ал. 1 | № 2/2014 (14/2014) | 94/2012, § 44, т. 5 |
+| ЗДСл | чл. 7, ал. 2, т. 8; 84а, ал. 1, т. 1; 103, ал. 1, т. 4 | № 3/2019 (23/2019) | 103/2018, § 14 |
+| ЗФИ | чл. 17 | № 1/2011 (31/2011) | 99/2010, § 83 |
+| ЗМСМА | чл. 19, ал. 1, т. 5 – 10; 39, ал. 1 | № 4/2011 (36/2011) | 9/2011, § 19, т. 2, 7 |
+| ЗСПЗЗ | чл. 10, ал. 1 and 7; 15, ал. 2; 17, ал. 3; ПЗР § 4 – 4ж | № 7/1995 and № 8/1995 (59/1995) | 45/1995, §§ 4, 11, 12, 22 |
+| ЗСПЗЗ | чл. 10, ал. 7 | № 20/1996 (103/1996) | 79/1996, § 5, т. 3 |
+| ЗВСОНИ | every provision the laws changed | № 9/1995 (66/1995) | 20/1995 and 40/1995, the whole laws |
+| ЗВСОНИ | every provision the law changed | № 20/1995 (94/1995) | 87/1995, the whole law |
+
+Later laws have since rewritten some of these provisions, so the wording may be in their history and not in today's text. ЗНАФ is not in the table: ruling № 8/2010 (43/2010) struck the whole law of 103/2009, but the law of 59/2010 made new changes to the same provisions in force from 12 June 2010, the day the ruling took effect. КТ чл. 35, ал. 1, т. 5 is void: ruling № 7/2012 (49/2012) names the amendment, but the wording before it had no т. 5. The annulled provisions of regulations with a named amendment are ППЗЛОД чл. 73, ал. 3 and чл. 19, ал. 2.
+
 ## 6. Act health
 
 For act *A* on day *d*:

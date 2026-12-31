@@ -594,6 +594,36 @@ def _voided_issue(op: AmendOp) -> tuple[int, int]:
     return (int(m[2]), int(m[1])) if m is not None else (0, 0)
 
 
+def ruling_note(op: AmendOp, source: Source, *, live: bool = True) -> str:
+    """What ``cause.ruling`` says of a wording a ruling brought back: the ruling, its ДВ issue
+    and the change it struck, so that the text is not taken for a new enactment. A unit that
+    was not in force before that change either (``live`` false: Конституция чл. 129, ал. 4,
+    voided in 2006; чл. 130, ал. 5) shows no text, and the note says so."""
+    m = re.match(r"^(\d+/\d+)(?:\s+(§.*))?$", op.anchor or "")
+    if m is None:
+        return source.title
+    ruling = f"{source.title} (ДВ, бр. {source.dv.number}/{source.dv.year})"
+    named = re.search(r"\b(?:осъществени|изменен[аио]?)\s+с\s+(§.*?)\s+от\s+(?!§)", op.raw)
+    section = m[2] or (named[1] if named else None)
+    if section is None:
+        return (f"{ruling} обявява за противоконституционен закона в ДВ, бр. {m[1]}, който "
+                "измени тази разпоредба. "
+                + ("Показан е текстът отпреди него." if live
+                   else "И преди него разпоредбата не е действала."))  # fmt: skip
+    return (f"{ruling} обявява за противоконституционно изменението с {section} от закона в "
+            f"ДВ, бр. {m[1]}. "
+            + ("Показан е текстът отпреди това изменение." if live
+               else "И преди това изменение разпоредбата не е действала."))  # fmt: skip
+
+
+def _revived(old: Node, op: AmendOp, g: Group) -> Node:
+    """The unit as it stood before the struck change, with the ruling as the source of it."""
+    back = _copy.copy(old)
+    note = ruling_note(op, g.source, live=old.status == "live")
+    back.change = Change("amended", g.source.id, g.top, g.top_label, op.raw, ruling=note)
+    return back
+
+
 def _revive(
     st: ActState,
     op: AmendOp,
@@ -650,14 +680,11 @@ def _revive(
         # възстановяване собствеността …" (КС, ДВ бр. 94/1995, on the ЗИД of бр. 87/1995, which
         # renumbered §§ and retitled a zone), and no other law changed the act since: the
         # act's text of the day before that law, whole; what the law alone created is voided
-        change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
         gone = [k for k in st.nodes if k not in before]
         for slug, snap in before.items():
             cur = st.nodes.get(slug)
             if cur is None or Snap(cur).key() != snap.key():
-                old = _copy.copy(snap.node)
-                old.change = change
-                st.nodes[slug] = old
+                st.nodes[slug] = _revived(snap.node, op, g)
         for slug in gone:
             nd = st.nodes[slug]
             if nd.status != "voided":
@@ -670,12 +697,9 @@ def _revive(
     touched = named or {t for s in steps if s.ok for t in s.touched}
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
     under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
-    change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
     for slug in sorted(under, key=lambda k: k.count("/")):
         if slug in before:
-            old = _copy.copy(before[slug].node)
-            old.change = change
-            st.nodes[slug] = old
+            st.nodes[slug] = _revived(before[slug].node, op, g)
         elif (n := st.nodes.get(slug)) is not None and n.status != "voided":
             n.status = "voided"
             n.change = Change("ks-voided", g.source.id, g.top, g.top_label, op.raw)
@@ -740,16 +764,13 @@ def _revive_point(
             "its words build on the voided ones"
         )
         return step
-    change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
     # the points the voided wording dropped come back too (чл. 130а, ал. 2, т. 1–8 of the
     # Конституция: rewritten by § 16 of ДВ бр. 106/2023, voided by КС Решение № 13/2024)
     under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
     for slug in sorted(under, key=lambda k: k.count("/")):
         if slug in before:
-            old = _copy.copy(before[slug].node)
-            old.change = change
-            st.nodes[slug] = old
+            st.nodes[slug] = _revived(before[slug].node, op, g)
         elif (n := st.nodes.get(slug)) is not None and n.status != "voided":
             n.status = "voided"
             n.change = Change("ks-voided", g.source.id, g.top, g.top_label, op.raw)
