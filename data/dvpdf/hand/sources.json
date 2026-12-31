@@ -19,7 +19,7 @@
    2
   ],
   "title": "Законът за имуществото на Българската комунистическа партия, Българския земеделски народен съюз, Отечествения фронт, Димитровския комунистически младежки съюз, Съюза на активните борци против фашизма и капитализма и Българските професионални съюзи",
-  "from": "read from the page images of the scan (its OCR loses чл. 4) and checked word by word against them; ДВ's straight quotes set as „“, its misprint „сз“ (чл. 4, ал. 2) kept"
+  "from": "read from the page images of the scan (its OCR loses чл. 4) and checked word by word against them; ДВ's straight quotes set as „“, the damaged „са“ of чл. 4, ал. 2, cut as „сз“, is read in readings.yaml"
  },
  "1992-062-zid-zupgmzhsv.txt": {
   "issue": "бр. 62/1992",
