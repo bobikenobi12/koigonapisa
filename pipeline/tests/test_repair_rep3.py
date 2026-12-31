@@ -47,3 +47,20 @@ def test_a_correction_only_the_pdf_has_joins_the_html_sources() -> None:
     got = g.with_pdf(g.base or {}, [{"short": "Поправка", "act": "Поправка в …", "pdf": pdf}])
     assert got.base == {"idMat": 100327} and got.unresolved == []
     assert [e["date"] for e in got.amendments] == ["2003-04-22", "2005-01-01"]
+
+
+def test_a_correction_before_the_act_is_in_force_waits_for_it() -> None:
+    """ЗДВ (ДВ бр. 89/1995, in force 7.11.1995), corrected in бр. 92/1995 of 17.10.1995."""
+    from murtvi.export.build import from_entry
+    from murtvi.model import DvIssue
+    from murtvi.timeline import Group, Source
+
+    def day(title: str, in_force: str) -> str:
+        src = Source(id="s", title=title, short="x", url="", sha256="", id_mat=0,
+                     dv=DvIssue(year=1995, number=92, date="1995-10-17"))  # fmt: skip
+        g = Group(src, (), "Поправка", [], in_force, "default", 1)
+        return from_entry(src, [g], "1995-11-07")[0].in_force
+
+    assert day("Поправка в Закона за „Държавен вестник“", "1995-10-21") == "1995-11-07"
+    assert day("Поправка в Закона за „Държавен вестник“", "1996-01-05") == "1996-01-05"
+    assert day("Закон за изменение на Закона за „Държавен вестник“", "1995-10-21") == "1995-10-21"

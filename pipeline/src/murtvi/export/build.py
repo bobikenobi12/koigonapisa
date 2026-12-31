@@ -1969,7 +1969,9 @@ def consolidate_sources(
         located = split_by_clauses(located, ops, src.promulgated)
         located = words_that_wait(src, located)
         seen[(src.dv.number, src.dv.year)] = located
-        groups += build_groups(src, located, ops, order0=i * 100_000)
+        groups += from_entry(
+            src, build_groups(src, located, ops, order0=i * 100_000), base_in_force
+        )
     if base_later:
         _postpone_base_later(base_later, groups)
     groups = defer_to_pending(groups)
@@ -2041,6 +2043,16 @@ def own_section(t: Path, state: ActState) -> Path:
         if path_slug(at[:1]) in state.nodes:
             return at
     return t
+
+
+def from_entry(src: Source, groups: list[Group], base_in_force: str) -> list[Group]:
+    """A „Поправка“ of the act's own text published before the act is in force (ЗДВ: ДВ бр.
+    89/1995, in force 7.11.1995, corrected in бр. 92/1995): the act enters into force as
+    corrected, no part of it earlier."""
+    if src.title.startswith("Поправка"):
+        for g in groups:
+            g.in_force = max(g.in_force, base_in_force)
+    return groups
 
 
 def _postpone_base_later(base_later: dict[str, str], groups: list[Group]) -> None:
