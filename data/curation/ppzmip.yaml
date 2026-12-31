@@ -14,4 +14,5 @@ annexes:
 sample:
   - round: 1
     export: run-53024480370
-    read: [chl-69, chl-38, chl-7, chl-17, chl-66, pzr/par-8a, chl-51, pzr/par-5, dr/par-2, chl-23, chl-9, chl-75, chl-80, chl-18, chl-70, chl-67, chl-30, chl-40, chl-43, chl-35, chl-59, chl-73, chl-16, chl-8, chl-72, chl-54, chl-55, chl-77, chl-60, chl-2]
+    read: [chl-69, chl-38, chl-7, chl-17, chl-66, pzr/par-8a, chl-51, pzr/par-5, dr/par-2, chl-23, chl-9, chl-75, chl-80, chl-18, chl-70, chl-67, chl-30, chl-40, chl-43, chl-35, chl-59, chl-73, chl-16, chl-8, chl-72, chl-54, chl-55, chl-77, chl-60, chl-2, pril-2]
+    wrong: [pril-2]

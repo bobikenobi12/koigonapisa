@@ -52,5 +52,5 @@ sample:
     read: [pzr/par-4, chl-222, chl-155, chl-126d, chl-119, chl-114, chl-89v, chl-147, chl-100i1, chl-165, chl-110v, chl-100o1, chl-123, pzr/par-11, pzr/par-2, pzr/par-13]
   - round: 4
     export: run-53024480370
-    read: [chl-150, chl-212, chl-216]
-    wrong: [chl-150, chl-212, chl-216]
+    read: [chl-150, chl-212, chl-216, chl-222a]
+    wrong: [chl-150, chl-212, chl-216, chl-222a]

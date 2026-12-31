@@ -17,4 +17,5 @@ sample:
     wrong: [chl-136]
   - round: 2
     export: run-53024480370
-    read: [chl-136, chl-53, chl-152, chl-160, chl-68v, chl-29g, chl-115, chl-60a, chl-220, chl-76, chl-43]
+    read: [chl-136, chl-53, chl-152, chl-160, chl-68v, chl-29g, chl-115, chl-60a, chl-220, chl-76, chl-43, chl-37]
+    wrong: [chl-37]
