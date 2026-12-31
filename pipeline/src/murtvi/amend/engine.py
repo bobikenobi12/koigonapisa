@@ -3064,6 +3064,14 @@ class ActState:
                 # (ДВ бр. 59/2024, § 42, ППЗАДС прил. 10): the first of the numbers cited goes
                 # with the comma after it
                 j += mc.end()
+            elif (
+                re.search(r"\s–\s*$", text[:i])
+                and (mc := re.match(r",\s+(\w+)", text[j:]))
+                and needle.split(maxsplit=1)[0] == mc.group(1)
+            ):
+                # "за пакетни услуги – условията за продължаване …, условията за прекратяване …"
+                # (ДВ бр. 99/2025, § 13, ЗЕС чл. 226): the first item of a list after a dash
+                j += mc.start(1)
             elif (md := re.search(r"\s–\s*$", text[:i])) and re.match(
                 r"\s*(?:[,.;:)]|$)", text[j:]
             ):

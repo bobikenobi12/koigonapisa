@@ -1049,6 +1049,12 @@
       old: "200 000 евро, а за данъчно задължено лице, което осъществява автомобилни товарни превози за чужда сметка или срещу възнаграждение – праг от 100 000"
       again: "2026-01-01"
       reason: "The threshold of 300 000 евро (Регламент (ЕС) 2023/2831, which the same law puts into ал. 1, т. 2) takes the place of the two thresholds in the wording of ДВ бр. 70/2024, § 36, too; that wording only leaves out „левовата равностойност на“. § 29 of the later law keeps the relief under it up to 31.12.2030. OUR READING."
+  overrides:
+    - was: [chl-16/al-2]
+      kind: insert-words
+      quoted: "доходите, подлежащи на облагане с"
+      place: {chl-16/al-2: 1}
+      reason: "ЗДДФЛ чл. 16, ал. 2. „алтернативен данък по чл. 41а и/или с окончателни данъци по реда на този закон“: a tax of this law; the second place is about ЗМДТ."
 4576:  # Закон за Държавна агенция „Национална сигурност“, ДВ бр. 109/2007, § 16 (ЗДвП)
   reads:
     - was: "а думите „Сигурност - Военна полиция и Военно контраразузнаване“"
@@ -4084,6 +4090,11 @@
         ЗЕС чл. 280, ал. 2. The same § gives ал. 1, т. 2, which this paragraph cites,
         „стандартизационни документи“ for „спецификации“; the second place is the same term.
         OUR READING: both places.
+    - was: [chl-83/al-2/t-3]
+      kind: insert-words
+      quoted: "несъстоятелност"
+      place: {chl-83/al-2/t-3: 2}
+      reason: "ЗЕС чл. 83, ал. 2, т. 3. The condition („ако лицето не е регистрирано …“) ends the point; so in the text of the regulator (crc.bg)."
 5325:  # ДВ бр. 54/2008 (ЗФ чл. 56, ал. 1)
   overrides:
     - instruction: "§ 59, т. 1"
@@ -4419,3 +4430,10 @@
       quoted: "адвокатите"
       place: {chl-28/al-1: 1}
       reason: "ЗА чл. 28, ал. 1. The qualification of the lawyers from the EU too; the second place is the name of the Center."
+16610:  # Закон за изменение и допълнение на ЗЕС, ДВ бр. 17/2009
+  overrides:
+    - was: [chl-81/al-1]
+      kind: insert-words
+      quoted: "ограничен ресурс"
+      place: {chl-81/al-1: 1}
+      reason: "ЗЕС чл. 81, ал. 1. A comma follows the words added, so the sentence goes on after them; the ministry's text of the law (mtc.government.bg) has them at the first place only."
