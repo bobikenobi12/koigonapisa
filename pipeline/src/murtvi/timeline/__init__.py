@@ -527,7 +527,17 @@ def run(
                         revives.append((loc.op, g))
                         continue
                     pairs.append(
-                        (loc.op, Change("amended", g.source.id, g.top, g.top_label, loc.op.raw))
+                        (
+                            loc.op,
+                            Change(
+                                "amended",
+                                g.source.id,
+                                g.top,
+                                g.top_label,
+                                loc.op.raw,
+                                day=g.in_force,
+                            ),
+                        )
                     )
             # one ruling voids two amending laws (бр. 20 and 40/1995, ДВ бр. 66/1995, ЗВСОНИ,
             # чл. 6): the later law is undone first, and the text before the earlier one stands

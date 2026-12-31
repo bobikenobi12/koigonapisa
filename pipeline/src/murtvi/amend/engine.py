@@ -80,6 +80,7 @@ class Change:
     prev: Path | None = None  # previous path, for renumbering
     #: The ДВ issue of the change when it is not the source's own (a seed's "Отм." note).
     dv: DvIssue | None = None
+    day: str = field(default="", compare=False)  # the day the instruction comes into force
 
 
 @dataclass
@@ -5737,7 +5738,7 @@ def _written_by(n: Node, change: Change | None, today: str = "") -> bool:
     ал. 4 – 6 ЗАДС („началникът на митницата“, from 1.01.2019) and „навсякъде“ of т. 36 of the
     same § from 7.01.2019 (ДВ бр. 98/2018, § 43 and § 70, т. 3)."""
     c = n.change
-    if c is not None and c.type == "inserted" and n.since and n.since < today:
+    if c is not None and c.day and c.day < today:
         return False
     return (
         change is not None

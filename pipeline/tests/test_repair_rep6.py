@@ -103,10 +103,12 @@ def test_everywhere_from_a_later_day_reaches_the_same_laws_earlier_text() -> Non
     zid = ["§ 1. В закона се правят следните изменения и допълнения:",
            "1. В чл. 1 се създава ал. 2:",
            "„(2) Отказва началникът на митницата.“",
-           "2. Навсякъде в закона думите „началникът на митницата“ се заменят с „директорът на "
+           "2. В чл. 2 се създава изречение второ: „Той уведомява.“",
+           "3. Навсякъде в закона думите „началникът на митницата“ се заменят с „директорът на "
            "дирекцията“."]  # fmt: skip
     for later, want in ((True, "директорът на дирекцията"), (False, "началникът на митницата")):
-        st, _ = _run(["Чл. 1. (1) Разрешава началникът на митницата."], [])
+        st, _ = _run(["Чл. 1. (1) Разрешава началникът на митницата.",
+                      "Чл. 2. Удостоверението издава началникът на митницата."], [])  # fmt: skip
         head = ["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки"]
         located, _ = ops_for_act(
             split_instructions([*head, *zid, "Законът е приет от 99-ото Народно събрание."]),
@@ -115,9 +117,14 @@ def test_everywhere_from_a_later_day_reaches_the_same_laws_earlier_text() -> Non
         for i, loc in enumerate(located, start=1):
             st.today = "2019-01-07" if later and loc.op.everywhere else "2019-01-01"
             by = (Segment(t="sec", n=1), Segment(t="item", n=i))
-            _ok(apply_group(st, [(loc.op, Change("amended", "zid", by, "§ 1", loc.op.raw))]))
+            change = Change("amended", "zid", by, "§ 1", loc.op.raw, day=st.today)
+            _ok(apply_group(st, [(loc.op, change)]))
         assert _live(st)["chl-1/al-2"] == f"Отказва {want}."
         assert _live(st)["chl-1/al-1"] == "Разрешава директорът на дирекцията."
+        if later:  # a unit the same § only added a sentence to
+            assert _live(st)["chl-2"] == (
+                "Удостоверението издава директорът на дирекцията. Той уведомява."
+            )
 
 
 def test_an_everywhere_that_changed_nothing_while_the_words_stand_is_reported() -> None:
