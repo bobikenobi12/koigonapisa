@@ -253,6 +253,13 @@
       reason: "Corrected in ДВ бр. 40/2004 (idMat 68674): „в § 17 в чл. 18, ал. 4 текстът „частна и общинска собственост“ да се чете „частна общинска собственост“.“"
 72906:  # Закон за публичните финанси, ДВ бр. 15/2013 (ЗНИ)
   overrides:
+    - instruction: "§ 63, т. 4"
+      was: [pzr/par-5/al-2]
+      quoted: "бюджетни кредити"
+      every: [pzr/par-5/al-2]
+      reason: >-
+        ЗЛЗ, § 5, ал. 2 ПЗР. The law on public finance renames „разпоредител с бюджетни
+        кредити“; the paragraph has a second-level and a first-level one. OUR READING: both.
     - instruction: "§ 98"
       was: [chl-15/al-3]
       targets: [chl-15/al-5]
@@ -296,6 +303,16 @@
       reason: "The three small changes written as one; the place is the text before т. 1."
 150150:  # Закон за изменение и допълнение на Закона за хазарта, ДВ бр. 69/2020, § 91 (ЗМИП)
   overrides:
+    - instruction: "§ 64, т. 2"
+      was: [chl-86/al-2]
+      quoted: "на Комисията"
+      old: "да върне на Комисията"
+      new: "да върне в Централно управление на Националната агенция за приходите"
+      reason: >-
+        ЗХ чл. 86, ал. 2. The words are twice in the paragraph: „решението на Комисията“ and
+        „да върне на Комисията удостоверението“. A certificate is returned „в Централно
+        управление“; the decision is „на изпълнителния директор“, by the other pair of the
+        same instruction.
     - instruction: "§ 91, т. 7"
       kind: "insert-words"
       sentence: "първо"
@@ -535,6 +552,30 @@
       again: "2007-01-01"
       instead: true
       reason: "ЗБР чл. 31, ал. 12 is of ДВ бр. 88/2005, § 12, in force from 1.01.2007: the words are only in that wording, and the change waits for it."
+  overrides:
+    - instruction: "§ 9, т. 1"
+      was:
+        - chl-41/al-3
+        - chl-95/al-1
+        - chl-97
+        - chl-134/al-5
+        - chl-147/al-3
+        - chl-153/al-7
+        - chl-156/al-1
+        - chl-157/al-2
+        - chl-160/al-6
+        - chl-187/al-1/t-1
+        - chl-187/al-1/t-3
+        - chl-197/al-2
+        - chl-197/al-4
+        - chl-268/al-1
+        - chl-268/al-2
+      quoted: "окръжния"
+      every: [chl-268/al-1]
+      reason: >-
+        ДОПК чл. 268, ал. 1. чл. 268, ал. 1 names one court twice: the appeal goes to it,
+        and the file is sent to it. OUR READING: both places, as the reform moved the case
+        to the administrative court.
 16046:  # Закон за изменение и допълнение на Закона за закрила на детето, ДВ бр. 14/2009
   reads:
     - was: "2. В ал. 2 думата „всяко“ се заличава."
@@ -672,6 +713,14 @@
       for_amended: true
       reason: "The „и“ struck is the one right after „проверки“ („проверки и да прилага“)."
   overrides:
+    - instruction: "§ 30, т. 70, б. „а“"
+      was: [chl-271/al-1]
+      quoted: "заместник-председателят"
+      every: [chl-271/al-1]
+      reason: >-
+        КЗ чл. 271, ал. 1. The § moves the powers of the заместник-председател to the
+        Commission; the second sentence of the paragraph is about the same office acting
+        when the Commission is asked. OUR READING: both places.
     - instruction: "§ 30, т. 7, б. „а“"
       everywhere: true
       reason: "OUR READING. КЗ чл. 68, ал. 2 has the word twice, both times for the one to whom the same notice is given; the decision of ал. 1 passes to the commission, so both do."
@@ -854,6 +903,28 @@
       read: "думите „с висок рисков потенциал или с нисък рисков потенциал“ се заменят с „с висок рисков потенциал или обратно“"
       for_amended: true
       reason: "§ 1, т. 31г, б. „б“: „с нисък рисков потенциал“ stands twice; т. 31е of the same paragraph has „с висок рисков потенциал или обратно“."
+  overrides:
+    - instruction: "§ 18, т. 1"
+      was: [chl-105/al-1/t-1]
+      quoted: "предприятие и/или съоръжение"
+      every: [chl-105/al-1]
+      reason: >-
+        ЗООС чл. 105, ал. 1. The lead-in names the operator of an enterprise with low and
+        with high risk. OUR READING: the same term, both places.
+    - instruction: "§ 51"
+      was: [chl-157v/al-2]
+      quoted: "предприятието и/или съоръжението"
+      every: [chl-157v/al-2]
+      reason: >-
+        ЗООС чл. 157в, ал. 2. One enterprise, named twice in the paragraph. OUR READING:
+        both places.
+    - instruction: "§ 55, т. 1"
+      was: [dr/par-1/t-29b]
+      quoted: "предприятие и/или съоръжение"
+      every: [dr/par-1/t-29b]
+      reason: >-
+        ЗООС ДР § 1, т. 29б. The definition has the term twice in the singular; the same
+        instruction changes its other forms everywhere. OUR READING: both places.
 27997:  # Закон за изменение и допълнение на Закона за опазване на околната среда, ДВ бр. 103/2009
   reads:
     - was: "\n(4) „В случаите"
@@ -1156,6 +1227,15 @@
       read: "в т. 9 думите „за срок до три години“ се заменят със „за срок от една до три години“"
       for_amended: true
       reason: "The word „срок“ stands twice in чл. 89, ал. 2, т. 9; ДВ means the first („за срок до три години“), not „в разумен срок“ at the end."
+  overrides:
+    - instruction: "§ 30, т. 1, б. „б“"
+      was: [chl-31/al-1/t-2]
+      quoted: "одиторски"
+      old: "приложимите одиторски стандарти"
+      new: "приложимите професионални стандарти"
+      reason: >-
+        ЗНФОИСУ чл. 31, ал. 1, т. 2. The word is twice in the point; the new one is in the
+        plural and fits only „приложимите … стандарти“, not „поетия … ангажимент“.
 209844:  # Закон за изменение и допълнение на Закона за професионалното образование и обучение, ДВ бр. 27/2024 (ЗПОО)
   reads:
     - was: "1. В ал. 1, т. 5 думите „възпитателни училища интернати и социално-педагогически интернати“ и тирето преди тях се заличават."
@@ -1821,6 +1901,16 @@
       read: "В чл. 22 след думите „маркировка за съответствие“ се поставя запетая"
       for_amended: true
       reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+  overrides:
+    - instruction: "§ 20"
+      was: [chl-15a]
+      quoted: "на което"
+      old: "или на което е отнето"
+      new: "или нотифициран орган, на който е отнето"
+      reason: >-
+        ЗТИП чл. 15а. The words are twice in the article. Only a body already notified has a
+        permission to be withdrawn: „Лице, на което е отказано …, или нотифициран орган, на
+        който е отнето …“; at the first place the sentence has no sense. OUR READING.
 99819:  # ПИД на ППЗАДС, ДВ бр. 2/2016, § 50 (чл. 108б, ал. 1, т. 1 – 3)
   reads:
     - was: "б) в т. 1, 2 и 3 след думата „продукти“ се добавя"
@@ -2064,6 +2154,14 @@
       read: "3. В ал. 5, изречение първо думите „биоциден препарат“ се заменят с „биоцид“, а в изречение второ думите „Биоцидният препарат“ се заменят с „Биоцидът“."
       for_amended: true
       reason: "One order over two sentences split in two."
+  overrides:
+    - instruction: "§ 41, т. 6"
+      was: [dr/par-1/t-25, dr/par-1/t-27, dr/par-1/t-28, dr/par-1/t-29, dr/par-1/t-30]
+      quoted: "биоцидния препарат"
+      every: [dr/par-1/t-27]
+      reason: >-
+        ЗЗВВХВС ДР § 1, т. 27. The point names the product three times. OUR READING: every
+        place, as the § changes the term in all its forms.
 99638:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества и смеси, ДВ бр. 102/2015
   reads:
     - was: "„Регламент № (ЕО) 689/2008“"
@@ -2648,6 +2746,13 @@
       targets: ["pril-3/chast-5"]
       to: ["pril-3/chast-6"]
       reason: "The part of приложение № 3 that the new part V displaces."
+    - instruction: "§ 81, т. 4, б. „а“"
+      was: [dr/par-13/t-5]
+      quoted: "Европейската общност"
+      every: [dr/par-13/t-5]
+      reason: >-
+        ЗЗП, § 13, т. 5 ДР. The importer brings the goods into the territory in which they
+        are to be sold. OUR READING: one territory, both places.
   reads:
     - was: "а) наименованието на приложението се изменя така:\n„Приложение № 3 към чл. 5, ал. 14 и чл. 8, ал. 2\nСтандартен европейски формуляр за предоставяне на информация за договори за овърдрафт и за договори по чл. 5, ал. 14“;"
       read: "а) думите „Стандартен европейски формуляр за предоставяне на информация за договорите за овърдрафт“ се заменят със „Стандартен европейски формуляр за предоставяне на информация за договори за овърдрафт и за договори по чл. 5, ал. 14“;"
@@ -2757,6 +2862,14 @@
       kind: "insert"
       in_force: "2007-01-01"
       reason: "§ 101, т. 3: from the day Bulgaria joined the European Union, 1 January 2007."
+    - instruction: "§ 51, т. 2"
+      was: [chl-54/t-1]
+      quoted: "услуги и"
+      old: "другите услуги и дейности"
+      new: "другите търговски дейности"
+      reason: >-
+        ЗПУ чл. 54, т. 1. The words are twice in the point; „търговски“ fits only „за
+        другите … дейности“, not „неуниверсалните пощенски … за другите“.
   reads:
     - was: "които влизат в сила от датата на присъединяване на Република България към Европейския съюз.\nЗаконът е приет"
       read: "които влизат в сила от 1 януари 2007 г.\nЗаконът е приет"
@@ -3098,6 +3211,17 @@
       reason: >-
         Цифрата 6 е изпусната: § 9 е за чл. 16б, § 11 за чл. 17, а протоколът от теоретичния
         изпит, документацията с т. 3 и ал. 3 са в чл. 16г (ДВ бр. 41/2003).
+  overrides:
+    - instruction: "§ 13, т. 3"
+      was: [chl-18/al-6]
+      quoted: "и"
+      old: "станции и в Лесотехническия"
+      new: "станции или в Лесотехническия"
+      reason: >-
+        ППЗЛОД чл. 18, ал. 6. ал. 6 has no „ловни стопанства“; the only „и“ after a name of
+        such places is in „по държавни дивечовъдни станции и в Лесотехническия университет“,
+        as in ал. 5, where the same § puts „или“ between the two. The first „и“ („график и
+        състав“) is not a place for „или“.
 136378:  # ПМС № 60/2019, ДВ бр. 28/2019 — ППЗЛОД
   reads:
     - was: "в основния текст думите „Изпълнителната агенция по горите“ се заменят"
@@ -3154,6 +3278,14 @@
       read: "„Чл. 16в. (1) На колежаните"
       reason: >-
         Пред номера на новия член липсва „Чл.“: уводът казва „Създава се чл. 16в“.
+  overrides:
+    - instruction: "§ 42"
+      was: [chl-71m]
+      quoted: "и/или модернизация на въоръжение, техника и оборудване"
+      every: [chl-71m]
+      reason: >-
+        ППЗОВСРБ чл. 71м. The § names the whole article; ал. 1 and ал. 2 have the same
+        phrase about the same posts. OUR READING: both.
 54097:  # ПМС № 188/2011, ДВ бр. 53/2011 — ППЗОВСРБ
   reads:
     - was: "4. В § 7 числото „2012“ се заменя с „2013“, а след всяка от думите „младши сержант“, „сержант“ и „ефрейтор“ се поставя наклонена черта и се добавя съответно „старшина II степен“, „старшина I степен“ и „старши матрос“."
@@ -3254,6 +3386,14 @@
         стане ал. 9; ал. 8 е досегашната ал. 7, както я намират ДВ бр. 36/2023, § 1 и бр.
         59/2024, § 8.
       was: "както и смазочните препарати и препаратите за омасляване“.\n9. Досегашната ал. 8 става ал. 9."
+  overrides:
+    - instruction: "§ 35"
+      was: [pril-7r]
+      quoted: "чл. 20, ал. 2, т. 6"
+      every: [pril-7r]
+      reason: >-
+        ППЗАДС, приложение № 7р. The form names its ground twice, in its title and after „На
+        основание“. OUR READING: one and the same ground, both places.
 221260:  # ПМС, ДВ бр. 59/2024 — ППЗАДС
   reads:
     - read: "думите „чл. 76в, ал. 4, т. 1 и“, „чл. 76в, ал. 4, т. 2 и“ и „чл. 76в,“ се заличават."
@@ -3299,6 +3439,14 @@
       read: "В т. 7 след думите „на чл. 114“ се добавя „от закона“ и след думите „по чл. 117, ал. 2“ се добавя „от закона“."
       reason: >-
         Чл. 60, ал. 4, т. 7 е отпечатан с „отговаря на изискванията на чл. 114“ (ДВ бр. 3/2007).
+  overrides:
+    - instruction: "§ 25, т. 4"
+      was: [chl-83/al-5]
+      quoted: "длъжника"
+      every: [chl-83/al-5]
+      reason: >-
+        ППЗДДС чл. 83, ал. 5. The second sentence is about the notice of the one who has the
+        choice under the first. OUR READING: both places.
 112846:  # ПМС, ДВ бр. 24/2017 — ППЗДДС
   reads:
     - was: "от вносни мита“, а думите „или обработка под митнически контрол“ се заличават.\n2. В ал. 4"
@@ -3402,6 +3550,10 @@
         Чл. 17, ал. 4 цитира наредбата само с „(ДВ, бр. 50 от 2004 г.)“ (ДВ бр. 27/2010); целият
         израз се заменя с новия.
       was: "специализации в чужбина, приета с ПМС № 115 от 2004 г. (обн., ДВ, бр. 50 от 2004 г.; изм. и доп., бр. 80 и 86 от 2004 г., бр. 36 и 96 от 2005 г., бр. 2 от 2006 г., бр. 23 и 98 от 2007 г., бр. 64 от 2008 г., бр. 10 от 2009 г., бр. 73 от 2010 г., бр. 19, 105 и 106 от 2011 г., бр. 61 от 2012 г., бр. 51 и 57 от 2015 г. и бр. 27 от 2016 г.)“ се заменят със"
+    - was: "§ 31. В приложение № 1a се правят следните изменения:"
+      read: "§ 31. В приложение № 1а се правят следните изменения:"
+      reason: >-
+        The „a“ is a Latin letter; the § was read as of приложение № 1, which § 30 amends.
 140586:  # ДВ бр. 65/2019 — ППЗСП
   reads:
     - read: "4. Досегашната ал. 4 става ал. 5 и в нея думите „бр. 51 и 57 от 2015 г. и“ се заменят с „бр. 51 и 57 от 2015 г.,“ и след"
@@ -3429,6 +3581,15 @@
         брои и ДВ по-късно: бр. 95/2012, § 9 създава ал. 6, а бр. 80/2015, § 29 заличава „по
         време на брака“ в ал. 5 и отменя ал. 6.
       was: "3. Досегашните ал. 2 - 4 стават съответно ал. 4 - 6."
+  overrides:
+    - instruction: "§ 10"
+      was: [chl-14]
+      quoted: "трето"
+      every: [chl-14]
+      reason: >-
+        ППЗСПД чл. 14. чл. 6, ал. 3 of the law, which this article carries out, reads
+        „второ“ in both places as amended in 2006: „един от които е второ дете …, в размера
+        за второ дете“.
 133359:  # ДВ бр. 107/2018 — ППЗСПД
   reads:
     - read: "накрая се добавя „(само в случай че тази информация не може да бъде проверена по служебен път)“"
@@ -3519,6 +3680,14 @@
         В ал. 2 думите не са членувани: „в границите на населени места и селищни образувания“
         (ДВ бр. 42/2001).
       was: "§ 17. В чл. 51, ал. 1, т. 2 и ал. 2 думите „населените места и селищните образувания“ се заменят с „урбанизираните територии“."
+  overrides:
+    - instruction: "§ 17"
+      was: [chl-51/al-1/t-2, chl-51/al-2]
+      quoted: "населените места и селищните образувания"
+      every: [chl-51/al-1/t-2]
+      reason: >-
+        ППЗП чл. 51, ал. 1, т. 2. The point sets the road outside and inside the same
+        territories. OUR READING: both places.
 109010:  # ДВ бр. 90/2016 — ППЗП
   reads:
     - read: "б) в ал. 3, т. 1 думите „изпълнителния директор на Агенция „Пътна инфраструктура““ се заменят с „председателя на Управителния съвет на Агенция „Пътна инфраструктура“ след решение на Управителния съвет“;\nв) в ал. 3, т. 2 думите „изпълнителния директор Агенция „Пътна инфраструктура““ се заменят с „председателя на Управителния съвет на Агенция „Пътна инфраструктура“ след решение на Управителния съвет“."
@@ -3644,6 +3813,14 @@
       reason: >-
         Т. 3 е отменена с ДВ бр. 27/2019 и сега получава нов текст.
       was: "г) точка 3 се изменя така:\n„3. в случаите по чл. 25, ал. 1, т. 6, буква „в“"
+  overrides:
+    - instruction: "§ 2, т. 1"
+      was: [chl-39/al-1]
+      quoted: "чл. 25, ал. 1, т. 6, 7 и 17"
+      every: [chl-39/al-1]
+      reason: >-
+        ППЗЧРБ чл. 39, ал. 1. The paragraph is about residence on these grounds and about
+        the document that proves them. OUR READING: the same grounds, both places.
 239936:  # ДВ бр. 109/2025 — ППЗЧРБ
   reads:
     - read: "а) в ал. 1 след думите „пунктове (ГКПП)“ се добавя"
@@ -3711,3 +3888,141 @@
       reason: >-
         В § 1, т. 1 от ДР буква „в“ е отпечатана два пъти; ДВ бр. 101/2006, § 38, т. 1 поправя
         втората на „г“, преди правилникът да започне да се прилага.
+21369:  # ДВ бр. 41/2009 (КСО чл. 90, ал. 2)
+  overrides:
+    - instruction: "§ 89, т. 11, б. „б“"
+      was: [chl-90/al-2]
+      quoted: "със загубена работоспособност"
+      every: [chl-90/al-2]
+      reason: >-
+        КСО чл. 90, ал. 2. The paragraph sets one pension for two groups of the same persons
+        („над 90 на сто“ and „от 71 до 90 на сто“). OUR READING: both groups are named anew.
+61595:  # ДВ бр. 15/2012 (ППЗДДС чл. 85, ал. 1 и 2)
+  overrides:
+    - instruction: "§ 8"
+      was: [chl-85/al-1, chl-85/al-2]
+      quoted: "туристът"
+      every: [chl-85/al-2]
+      reason: >-
+        ППЗДДС чл. 85, ал. 1 и 2. ал. 2 speaks of the same person in the two terms of its
+        formula. OUR READING: both places.
+184380:  # ДВ бр. 6/2023 (ППЗНЗ ДР § 1, т. 12)
+  overrides:
+    - instruction: "§ 35"
+      was: [dr/par-1/t-12]
+      quoted: "който"
+      every: [dr/par-1/t-12]
+      reason: >-
+        ППЗНЗ ДР § 1, т. 12. With „писмен документ“ struck out the pronoun stands for „част
+        от плана“ (feminine) in both clauses: „която включва … и която определя“.
+71000:  # ДВ бр. 99/2012 (ЗАП чл. 14, ал. 3)
+  overrides:
+    - instruction: "§ 1, т. 2"
+      was: [chl-14/al-3]
+      quoted: "удостоверението"
+      every: [chl-14/al-3]
+      reason: >-
+        ЗАП чл. 14, ал. 3. The paragraph speaks of one document, its term and the day the
+        term ends. OUR READING: both places.
+73795:  # ДВ бр. 23/2013 (ЗЧРБ чл. 42з, ал. 3)
+  overrides:
+    - instruction: "§ 24, т. 2"
+      was: [chl-42z/al-3]
+      quoted: "в Република България"
+      every: [chl-42z/al-3]
+      reason: >-
+        ЗЧРБ чл. 42з, ал. 3. The two sentences set the usual and the longer term of one and
+        the same ban. OUR READING: both places.
+59799:  # ДВ бр. 105/2011 (ЗЕС чл. 280, ал. 2)
+  overrides:
+    - instruction: "§ 181, т. 2"
+      was: [chl-280/al-2]
+      quoted: "спецификации"
+      every: [chl-280/al-2]
+      reason: >-
+        ЗЕС чл. 280, ал. 2. The same § gives ал. 1, т. 2, which this paragraph cites,
+        „стандартизационни документи“ for „спецификации“; the second place is the same term.
+        OUR READING: both places.
+5325:  # ДВ бр. 54/2008 (ЗФ чл. 56, ал. 1)
+  overrides:
+    - instruction: "§ 59, т. 1"
+      was: [chl-56/al-1]
+      quoted: "производители и търговци на фуражи"
+      every: [chl-56/al-1]
+      reason: >-
+        ЗФ чл. 56, ал. 1. The paragraph defines the organisations of these operators by the
+        operators themselves. OUR READING: both places.
+140070:  # ДВ бр. 62/2019 (ЗКН чл. 84, ал. 11)
+  overrides:
+    - instruction: "§ 5, т. 4"
+      was: [chl-84/al-11]
+      quoted: "по ал. 6"
+      every: [chl-84/al-11]
+      reason: >-
+        ЗКН чл. 84, ал. 11. The opinions and the term to prepare them are both of ал. 7
+        since the same §; ал. 6 is about irregularities in the documents.
+109996:  # ДВ бр. 98/2016 (ЗПУО, § 9, ал. 6 ПЗР)
+  overrides:
+    - instruction: "§ 14, т. 4, б. „в“"
+      was: [pzr/par-9/al-6]
+      quoted: "закона"
+      every: [pzr/par-9/al-6]
+      reason: >-
+        ЗПУО, § 9, ал. 6 ПЗР. The property is given to the schools before the order and
+        passes on the day of the same act. OUR READING: both places; property cannot pass
+        before the order that changes the financing body.
+235699:  # ДВ бр. 54/2025 (ЗВ, § 4б, ал. 1 ПЗР)
+  overrides:
+    - instruction: "§ 2, т. 2, б. „а“"
+      was: [pzr/par-4b/al-1]
+      quoted: "обществената услуга за защита от вредното въздействие на водите"
+      every: [pzr/par-4b/al-1]
+      reason: >-
+        ЗВ, § 4б, ал. 1 ПЗР. One service, which the company provides and accounts for. OUR
+        READING: both places.
+130770:  # ДВ бр. 88/2018 (ЗЗКИ чл. 127)
+  overrides:
+    - instruction: "§ 14"
+      was: [chl-127]
+      quoted: "чл. 93"
+      every: [chl-127]
+      reason: >-
+        ЗЗКИ чл. 127. The § names the whole article; ал. 2 punishes the head who allows the
+        violation of ал. 1. чл. 93 has another rule since the same law: its old one is in
+        чл. 91, ал. 2.
+100317:  # ДВ бр. 8/2003 (ЗЗО чл. 95 и 96)
+  overrides:
+    - instruction: "§ 12, т. 6"
+      was: [chl-95, chl-96]
+      quoted: "директора/ът на агенцията"
+      every: [chl-95, chl-96]
+      reason: >-
+        ЗЗО чл. 95 и 96. The § names the two articles whole; each names the office more than
+        once. OUR READING: the office is replaced in every place.
+27994:  # ДВ бр. 101/2009 (ЗЗО чл. 40, ал. 1, т. 3, б. „а“)
+  overrides:
+    - instruction: "§ 27, т. 1, б. „в“"
+      was: [chl-40/al-1/t-3/b-a, chl-40/al-1/t-3/b-b]
+      quoted: "нормативно признатите разходи"
+      every: [chl-40/al-1/t-3/b-a]
+      reason: >-
+        ЗЗО чл. 40, ал. 1, т. 3, б. „а“. The letter names the same deduction twice. OUR
+        READING: both places.
+4030:  # ДВ бр. 64/2007 (ЗЗП чл. 69, ал. 2, т. 2)
+  overrides:
+    - instruction: "§ 19, т. 2"
+      was: [chl-69/al-2/t-2]
+      quoted: "Република България"
+      every: [chl-69/al-2/t-2]
+      reason: >-
+        ЗЗП чл. 69, ал. 2, т. 2. The importer answers when the producer, not established
+        there, has no representative there: one territory. OUR READING: both places.
+111586:  # Закон за изменение и допълнение на Закона за устройство на територията, ДВ бр. 13/2017 (ЗГ)
+  overrides:
+    - instruction: "§ 56, т. 3, б. „а“"
+      was: [chl-56/al-1/t-1]
+      quoted: "т. 4, 5 и 6"
+      every: [chl-56/al-1]
+      reason: >-
+        The words stand twice in the text before т. 1. ДВ бр. 83/2018, § 31 quotes them as
+        already changed „навсякъде“ there: both places were meant.
