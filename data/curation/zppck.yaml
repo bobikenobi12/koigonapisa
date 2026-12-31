@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zppck
-read: "2026-12-30"
-export: run-52850367364
+read: "2026-12-31"
+export: run-53024480370
 issues:
   103/2013: {kind: note-error, why: "Бележките (напр. ДВ бр. 71/2026, § 68) пишат „бр. 103 и 109 от 2013 г.“; става дума за бр. 103/2012, който изменя ЗППЦК и е приложен. В бр. 103/2013 има само ЗИД на Закона за водите."}
   28/2020: {kind: no-change, why: "§ 45 от Закона за мерките и действията по време на извънредното положение само удължава срокове по ЗППЦК за 2020 г., без да променя текста му."}
@@ -50,3 +50,7 @@ sample:
   - round: 3
     export: run-52850367364
     read: [pzr/par-4, chl-222, chl-155, chl-126d, chl-119, chl-114, chl-89v, chl-147, chl-100i1, chl-165, chl-110v, chl-100o1, chl-123, pzr/par-11, pzr/par-2, pzr/par-13]
+  - round: 4
+    export: run-53024480370
+    read: [chl-150, chl-212, chl-216]
+    wrong: [chl-150, chl-212, chl-216]

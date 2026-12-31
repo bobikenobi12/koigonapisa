@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zgr
 read: "2026-12-31"
-export: run-52905796834
+export: run-53024480370
 issues:
   101/2019: {kind: commencement, why: "Законът за изменение на Закона за социалните услуги (ДВ бр. 101/2019, idMat 144195) мести влизането в сила на ДВ бр. 24/2019 от 1.01.2020 на 1.07.2020 г. Нашите текстове от ДВ бр. 24/2019, § 29 (чл. 92 и 99) носят този ден."}
 steps:
@@ -13,3 +13,7 @@ sample:
   - round: 1
     export: run-52905796834
     read: [chl-51, chl-59, chl-40, chl-77, chl-60, chl-106, pzr/par-1b, chl-63, chl-66, chl-17, chl-92, dr/par-1, chl-116a, chl-97a, chl-93, chl-99b, chl-99a, chl-116, chl-76]
+  - round: 2
+    export: run-53024480370
+    read: [chl-105]
+    wrong: [chl-105]

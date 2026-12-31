@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zmdt
 read: "2026-12-31"
-export: run-52905796834
+export: run-53024480370
 issues:
   106/2023: {kind: commencement, why: "Промените за патентния данък на юридическите лица (чл. 61з, 61и, 61л и 61н) чакаха решение на Европейската комисия. ДВ бр. 110/2026, § 20 отменя тази клауза от 1.01.2027 г., а промените са писани наново без тях: не са влизали в сила и при нас не действат. Нанесено в data/bulk/moved-commencements.yaml."}
   109/2000: {kind: note-error, why: "Никой материал в ДВ бр. 109/2000 не изменя закона. Изменението е от ДВ бр. 109/2001 и е приложено."}
@@ -54,6 +54,9 @@ sample:
     export: run-52905796834
     read: [chl-1, pril-4, chl-54, chl-14, chl-43, chl-18, chl-51, chl-128, chl-64, pzr/par-2, chl-71b, chl-123, chl-11, chl-2, chl-92, chl-61ts, chl-20, pzr/par-8, pzr/par-5, chl-109, chl-61z, chl-61i, chl-61l, chl-61n]
     unsettled: [chl-61z, chl-61i, chl-61l, chl-61n]
+  - round: 5
+    export: run-53024480370
+    read: [chl-54, chl-43, chl-61z, chl-61i, chl-61l, chl-61n, chl-14, chl-18, chl-51, chl-128, chl-64, pzr/par-2, pril-4, chl-1, chl-44, chl-110, chl-61t, chl-84, chl-61f, chl-61p, chl-9, pzr/par-12, pzr/par-6, pzr/par-7]
 annexes:
   "pril-2": "Таблиците в приложение № 2 са отпечатани в ДВ бр. 117/1997 в колони; редовете им са подредени от нас. Таблици № 3 и № 4 към чл. 6 от ДВ бр. 100/2005 са само в PDF-а на броя и липсват в текста ни за 2006 г."
   "pril-4": "Приложение № 4 (ДВ бр. 110/2007) е отпечатано в две колони, дейност и размер на данъка; при нас всяка точка е на един ред с двете колони."

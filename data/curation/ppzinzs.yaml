@@ -2,5 +2,11 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzinzs
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
+sample:
+  - round: 1
+    export: run-53024480370
+    read: [chl-291, chl-370, chl-147, chl-277a, chl-330, chl-350, chl-348, chl-166, chl-89, chl-280, chl-82]
+    wrong: [chl-291]
+    older: [chl-147, chl-330, chl-166, chl-89, chl-280, chl-82]

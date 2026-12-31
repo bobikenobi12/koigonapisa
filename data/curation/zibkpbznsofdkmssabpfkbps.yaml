@@ -2,10 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zibkpbznsofdkmssabpfkbps
 read: "2026-12-31"
-export: run-52948460569
+export: run-53024480370
 sample:
   - round: 1
     export: run-52948460569
     read: [chl-1, chl-2, chl-3, chl-4, chl-5, chl-6, chl-7, pzr/par-1, pzr/par-2, pzr/par-2 (целият закон)]
     wrong: [chl-4]
     older: [chl-1, chl-2, chl-3, chl-5, chl-6, chl-7, pzr/par-1, pzr/par-2 (целият закон)]
+  - round: 2
+    export: run-53024480370
+    read: [chl-4, chl-1, chl-2, chl-3, chl-5, chl-6, chl-7, pzr/par-1, pzr/par-2]

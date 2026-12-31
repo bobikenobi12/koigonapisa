@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zpfi
-read: "2026-12-30"
-export: run-52812640573
+read: "2026-12-31"
+export: run-53024480370
 issues:
   34/2020: {kind: note-error, why: "Бележката в заглавието на ЗИД на ЗПФИ (ДВ бр. 25/2022) изброява „бр. 26, 34 и 64 от 2020 г.“; всички по-късни бележки (ДВ бр. 51/2022, 67/2026) дават на същото място бр. 28/2020. Бр. 34/2020 не изменя ЗПФИ, грешка на бележката."}
   28/2020: {kind: commencement, why: "ДВ бр. 28/2020: § 46 удължава само за 2020 г. сроковете по чл. 128, ал. 4 и чл. 190, ал. 1, без да мени текста им; § 48 мени срок в § 82, т. 1 от ДВ бр. 83/2019, който засяга друг закон. Нито една наша дата не се мести."}
@@ -20,3 +20,7 @@ sample:
     export: run-52812640573
     read: [chl-192, chl-89, chl-10, chl-290, dr/par-2, chl-106, chl-13, chl-112, chl-75b, chl-191a, chl-62, dr/par-5, pzr/par-9, pzr/par-18, chl-73]
     older: [dr/par-2]
+  - round: 3
+    export: run-53024480370
+    read: [glava-15, chl-10]
+    wrong: [glava-15, chl-10]
