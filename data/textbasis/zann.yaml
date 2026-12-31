@@ -284,7 +284,7 @@ units:
   chl-81g/al-2: dv 109/2020 57b3f5af31
   chl-83/al-3: dv 109/2020 32c063d7ea
   chl-83/al-4: dv 109/2020 7d1aa2a4ba
-  chl-83a/al-1: dv 61/2025 981ff4225e
+  chl-83a/al-1: dv 61/2025 52f6758e93
   chl-83a/al-1/t-1: dv 79/2005 bfe6dcda17
   chl-83a/al-1/t-2: dv 79/2005 78d692b8ba
   chl-83a/al-1/t-3: dv 79/2005 70fb256cd6
@@ -431,7 +431,8 @@ units:
   chl-83e/al-8: dv 81/2015 6bc36459a6
   chl-83zh: dv 81/2015 f7ed2de513
   chl-85a: dv 10/2011 f6fa97d06d
-  dr/par-1/al-1: dv 109/2020 851a54270b
+  dr/par-1/al-1: dv 81/2015 bee33d8f32
+  dr/par-1/al-1/t-1: dv 10/2011 82545dfd7a
   dr/par-1/al-1/t-2: dv 61/2025 289f69e24d
   dr/par-1/al-1/t-3: dv 61/2025 dedd636dd1
   dr/par-1/al-1/t-4: dv 109/2020 efbc7a16b6
