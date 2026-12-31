@@ -169,9 +169,13 @@ def overwritten(steps: list[dict[str, Any]], units: dict[str, dict[str, Any]]) -
              if x["ok"] and x["op"]["kind"] in ("replace", "repeal")
              and "redundant" not in (x["op"].get("note") or "")
              and not x["op"].get("heading") and issue_of(x["dv"])]  # fmt: skip
+    def order(s: dict[str, Any]) -> str:
+        # the words replaced may be read as the wording to come has them
+        return step_key({**s, "op": {**s["op"], "old": s["op"].get("new"), "anchor": None}})
+
     done: dict[str, list[str]] = defaultdict(list)
     for s in steps:
-        done[step_key(s)].append(s["inForce"])
+        done[order(s)].append(s["inForce"])
 
     def text(slug: str, day: str) -> str:
         v = ps.at(units.get(slug) or {"versions": []}, day)
@@ -188,14 +192,16 @@ def overwritten(steps: list[dict[str, Any]], units: dict[str, dict[str, Any]]) -
             named = [t["slug"] for t in op.get("targets") or []]
             # an insertion also moves the units after it: only what it names
             hit = sorted({u for u in (named if op["kind"] == "insert" or not s["ok"] else s["touched"])
-                          if any(u == h or u.startswith(h + "/") for h in heads)})  # fmt: skip
+                          # a sentence written anew leaves the points under it
+                          if any(u == h or (u.startswith(h + "/") and not x["op"].get("sentence"))
+                                 for h in heads)})  # fmt: skip
             if not hit or op["kind"] in ("set-in-force", "renumber", "ks-void", "revive"):
                 continue
             words = op["kind"].endswith("-words")
             if words and x["op"]["kind"] == "repeal":
                 continue
             key = step_key(s)
-            if any(d >= x["inForce"] for d in done[key]):
+            if any(d >= x["inForce"] for d in done[order(s)]):
                 continue
             now = " ".join(text(u, x["inForce"]) for u in sorted(units)
                            if any(u == h or u.startswith(h + "/") for h in heads))  # fmt: skip

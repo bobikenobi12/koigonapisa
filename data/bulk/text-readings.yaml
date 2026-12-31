@@ -11,6 +11,11 @@
 # exactly once in it, `read` takes its place. For an instruction whose place ДВ names as the
 # act stood when it was adopted, or in a form no rule reads.
 #
+# again: an op carried out on its own day and once more on the day given: a law amends a
+# provision that an earlier law has already written anew from that day on, and its change holds
+# for the wording to come too. `was`, `instruction`, `kind`, `quoted` pick the op as printed;
+# `old`, `new`, `anchor` give its words as the wording to come has them, where they differ.
+#
 # A `reads` entry with `line` and `as` (the form of a recipe's `reads`) is a whole line read
 # otherwise than printed, for every act the text amends: also a clause whose day depends on an
 # event, once the event is on record.
@@ -512,6 +517,11 @@
       read: "1. В чл. 27, ал. 5 думите „Закона за административното производство“"
       for_amended: true
       reason: "ДВ бр. 38/2006, § 15, т. 5, promulgated later but in force earlier (13.05.2006), made ал. 4 into ал. 5; the words stand there on 12.07.2006."
+  overrides:
+    - was: [chl-31/al-12]
+      instruction: "§ 25, т. 1"
+      in_force: "2007-01-01"
+      reason: "ЗБР чл. 31, ал. 12 is of ДВ бр. 88/2005, § 12, in force from 1.01.2007: the words are only in that wording, and the change waits for it."
 16046:  # Закон за изменение и допълнение на Закона за закрила на детето, ДВ бр. 14/2009
   reads:
     - was: "2. В ал. 2 думата „всяко“ се заличава."
@@ -906,6 +916,16 @@
       read: "т. 85 след думите „глава девета „а““ се добавя „и“, а думите"
       for_amended: true
       reason: "The quotation closes one mark short; the place is between „глава девета „а““ and „глава девета „б““."
+  again:
+    - instruction: "§ 27, т. 4, б. „а“, аа)"
+      quoted: "последните"
+      again: "2026-01-01"
+      reason: "ЗКПО чл. 188, ал. 1, изречение първо is written anew by ДВ бр. 70/2024, § 36 (the euro), from 1.01.2026, with „последните три години“. The later law makes them „предходните“ through the whole article and gives in its § 28 and 29 the rules for „предходните три години“ up to 2030."
+    - instruction: "§ 27, т. 4, б. „а“, аа)"
+      quoted: "200 000 евро, а за данъчно задължено лице, което осъществява автомобилни товарни превози за чужда сметка или срещу възнаграждение – праг от левовата равностойност на 100 000"
+      old: "200 000 евро, а за данъчно задължено лице, което осъществява автомобилни товарни превози за чужда сметка или срещу възнаграждение – праг от 100 000"
+      again: "2026-01-01"
+      reason: "The threshold of 300 000 евро (Регламент (ЕС) 2023/2831, which the same law puts into ал. 1, т. 2) takes the place of the two thresholds in the wording of ДВ бр. 70/2024, § 36, too; that wording only leaves out „левовата равностойност на“. § 29 of the later law keeps the relief under it up to 31.12.2030. OUR READING."
 4576:  # Закон за Държавна агенция „Национална сигурност“, ДВ бр. 109/2007, § 16 (ЗДвП)
   reads:
     - was: "а думите „Сигурност - Военна полиция и Военно контраразузнаване“"
@@ -1536,6 +1556,15 @@
       read: "В приложение № 4 т. 21 се отменя."
       for_amended: true
       reason: "„към глава втора, раздел VI“ is part of the annex's name; the annex itself has no sections."
+  overrides:
+    - was: [chl-67/al-13]
+      instruction: "§ 39, т. 19, б. „а“"
+      in_force: "2026-01-01"
+      reason: "ЗМДТ чл. 67 has an ал. 13 only in the wording of ДВ бр. 88/2017, § 6, whose entry into force was put off to 1.01.2026; the change waits for it."
+    - was: [chl-67/al-14]
+      instruction: "§ 39, т. 19, б. „б“"
+      in_force: "2026-01-01"
+      reason: "ЗМДТ чл. 67 has an ал. 14 only in the wording of ДВ бр. 88/2017, § 6, whose entry into force was put off to 1.01.2026; the change waits for it."
 144176:  # Закон за изменение и допълнение на Закона за корпоративното подоходно облагане, ДВ бр. 102/2019 (ЗМДТ)
   reads:
     - was: "В приложение № 4 към глава втора, раздел VI т. 1 се изменя така:"
@@ -2072,6 +2101,11 @@
       read: "а думите „чл. 222а, т. 3 – в размер от 5000 до 50 000 лв.“ се заменят"
       for_amended: true
       reason: "§ 118, т. 2, б. „д“ (чл. 237, ал. 2): the new words end with „лв.“ and the old ones are quoted without it, which leaves „лв. лв.“."
+  again:
+    - was: [chl-103a/al-3/t-3]
+      instruction: "§ 144, т. 1"
+      again: "2013-01-01"
+      reason: "ДВ бр. 32/2012, § 21, wrote ал. 3 anew from 1.01.2013 with „схеми и“ and „чл. 121, ал. 2“, the words this later law strikes and replaces (ЗООС чл. 103а)."
 154572:  # Закон за изменение и допълнение на ЗРТ, ДВ бр. 109/2020 (step c75d6401e6)
   overrides:
     - was: [chl-88]
@@ -2763,3 +2797,73 @@
     - was: "след думата „Пенсии“ се поставя запетая и се добавя „Пенсии за лицата по чл. 69“"
       read: "след думата „Пенсии“ се поставя запетая и се добавя „„Пенсии за лицата по чл. 69““"
       reason: "§ 1 on КСО чл. 2, ал. 3: the paragraph lists the funds by their names, each in its quotes; ДВ gives the new name only the quotes of the instruction."
+2717:  # ЗИД на Закона за стоковите борси и тържищата, ДВ бр. 85/2006
+  again:
+    - was: [chl-18/al-1]
+      instruction: "§ 16, т. 1"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 31, wrote чл. 18 anew from 1.01.2008 with the words this later law replaces. ДВ бр. 42/2011, § 11, quotes „представена лицензията, издадена“: the change held for the new wording."
+    - was: [chl-18/al-2]
+      instruction: "§ 16, т. 2"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 31, wrote чл. 18 with its ал. 2 (стоково тържище) anew from 1.01.2008. This later law repeals ал. 2 as it takes the licence of the тържище out of the whole act; the same §, т. 1, holds for the new wording (ДВ бр. 42/2011, § 11)."
+3389:  # ЗИД на Закона за движението по пътищата, ДВ бр. 22/2007
+  again:
+    - was: [chl-148/al-3/t-1]
+      instruction: "§ 2, т. 2"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 34, wrote т. 1 anew from 1.01.2008; its text has „нестопанска цел“ too, and this later law adds the document of a person registered in another state of the European Union after these words. OUR READING."
+3950:  # ЗИД на Закона за лечебните заведения, ДВ бр. 59/2007
+  again:
+    - was: [chl-40/al-1/t-1]
+      instruction: "§ 6, т. 1"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 22, wrote т. 1 anew from 1.01.2008 for the търговски регистър; this later law adds at its end the document of the companies registered in the European Union, which the new wording has not. ДВ бр. 102/2018, § 35, writes the same document into чл. 40. OUR READING."
+    - was: [chl-47/t-1]
+      instruction: "§ 7, т. 1"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 22, wrote т. 1 anew from 1.01.2008 for the търговски регистър; this later law adds at its end the document of the companies registered in the European Union, which the new wording has not. ДВ бр. 102/2018, § 35, writes the same document into чл. 40. OUR READING."
+    - was: [chl-51a/al-2/t-1]
+      instruction: "§ 8"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 22, wrote т. 1 anew from 1.01.2008 for the търговски регистър; this later law adds at its end the document of the companies registered in the European Union, which the new wording has not. ДВ бр. 102/2018, § 35, writes the same document into чл. 40. OUR READING."
+2726:  # ДВ бр. 86/2006 (ЗППЦК)
+  again:
+    - was: [chl-92/al-4]
+      instruction: "§ 63"
+      again: "2008-01-01"
+      reason: "ДВ бр. 34/2006, § 53, т. 7, wrote ал. 4 anew from 1.01.2008 with the same reference to чл. 79, ал. 1, т. 3, 4, 5, 6 и 8 that this later law replaces."
+147150:  # ЗИД на Закона за мерките и действията по време на извънредното положение, ДВ бр. 28/2020 (ЗЗ чл. 215)
+  again:
+    - was: [chl-215]
+      instruction: "§ 22, т. 4"
+      again: "2020-03-14"
+      reason: "Promulgated on 24.03.2020 with effect from 13.03.2020, it writes чл. 215 anew; the sentence of ДВ бр. 23/2020, § 2, in force on 14.03.2020, was part of the text it replaced."
+109964:  # ЗИД на Закона за влизането, пребиваването и напускането на гражданите на ЕС, ДВ бр. 97/2016
+  overrides:
+    - was: [chl-43a/al-2]
+      instruction: "§ 61, т. 1"
+      in_force: "2017-01-01"
+      reason: "ЗМВР чл. 43а, ал. 2 (дирекция „Миграция“) is so numbered and worded by ДВ бр. 81/2016, § 15, in force from 1.01.2017; until then ал. 2 is of another дирекция and has not the words."
+1721:  # Закон за търговския регистър, ДВ бр. 34/2006, in force from 1.01.2008 (ЗАРПОДМ, ЗЗВВХВС, ЗППЦК)
+  overrides:
+    - was: [chl-20/al-2/t-2]
+      instruction: "§ 37, т. 7, б. „б“"
+      redundant: true
+      reason: "ЗАРПОДМ чл. 20, ал. 2: the т. 2 meant is т. 3 since ДВ бр. 84/2007, § 8, which writes it with the удостоверение за вписване в търговския регистър already; the new т. 2 is of another document."
+    - was: [chl-19z/al-1/t-1]
+      instruction: "§ 46, т. 4"
+      redundant: true
+      reason: "The chapter these articles stood in was repealed by ДВ бр. 95/2006, § 14, and a new one took their numbers (§ 15, from 1.01.2007). This §, published before that, speaks of the old чл. 19з, ал. 1, т. 1: „удостоверение за актуално състояние на съдебната регистрация“ or the change of the съдебна регистрация. The new т. 1 is of the way of use."
+    - was: [chl-19s/t-1]
+      instruction: "§ 46, т. 5"
+      redundant: true
+      reason: "The chapter these articles stood in was repealed by ДВ бр. 95/2006, § 14, and a new one took their numbers (§ 15, from 1.01.2007). This §, published before that, speaks of the old чл. 19с, т. 1: „удостоверение за актуално състояние на съдебната регистрация“ or the change of the съдебна регистрация. The new ал. 2, т. 1 names the търговски регистър already."
+    - was: [chl-19u/al-1/t-2]
+      instruction: "§ 46, т. 6"
+      redundant: true
+      reason: "The chapter these articles stood in was repealed by ДВ бр. 95/2006, § 14, and a new one took their numbers (§ 15, from 1.01.2007). This §, published before that, speaks of the old чл. 19у, ал. 1, т. 2: „удостоверение за актуално състояние на съдебната регистрация“ or the change of the съдебна регистрация. The new т. 2 is of a request; its т. 3 speaks of the търговска регистрация."
+    - was: [chl-115/al-2]
+      instruction: "§ 53, т. 9"
+      targets: [chl-115/al-3]
+      reason: "ЗППЦК чл. 115: the ал. 2 meant (the notice of the general meeting, to be announced in the register) is ал. 3 since ДВ бр. 52/2007, § 7; the new ал. 2 is of what the notice says."

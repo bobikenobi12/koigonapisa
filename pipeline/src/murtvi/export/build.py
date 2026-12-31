@@ -2321,16 +2321,23 @@ def _again_on(loc: Located, printed: Located, src: Source) -> list[Located]:
     1.01.2008 with the same words. ``again: <day>`` in data/bulk/text-readings.yaml carries the
     op out on that day once more; ``was``, ``instruction``, ``kind`` and ``quoted`` pick it as
     in ``overrides``, by the words printed."""
-    days = [
-        str(r["again"])
+    rows = [
+        r
         for r in _text_readings("again").get(src.id_mat or 0, [])
         if ("was" not in r or r["was"] == [path_slug(t) for t in printed.op.targets])
         and r.get("instruction", printed.instruction.label) == printed.instruction.label
         and r.get("kind", printed.op.kind) == printed.op.kind
         and ("quoted" not in r or r["quoted"] in (printed.op.old, printed.op.anchor))
     ]
-    return [loc, *(replace(loc, op=replace(loc.op, again=True), in_force=(d, "date"))
-                   for d in days)]  # fmt: skip
+    # ``old``, ``new``, ``anchor``: the words as the wording to come has them
+    return [loc, *(
+        replace(
+            loc,
+            op=replace(loc.op, again=True, **{k: r[k] for k in ("old", "new", "anchor") if k in r}),
+            in_force=(str(r["again"]), "date"),
+        )
+        for r in rows
+    )]  # fmt: skip
 
 
 #: "§ 45, т. 3 от Закона за изменение и допълнение на … (ДВ, бр. 64 от 2025 г.)"
