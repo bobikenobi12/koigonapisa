@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from murtvi.amend.engine import ActState, Change
-from murtvi.amend.instructions import Located
+from murtvi.amend.instructions import Located, ops_for_act, split_instructions
 from murtvi.export.build import _cause, _ks_amending, check_rulings, put_rulings, seed_ruling
 from murtvi.model import DvIssue, Segment
 from murtvi.parse.amending import AmendOp
@@ -188,3 +188,40 @@ def test_words_after_a_nested_paragraph_keep_their_place() -> None:
         "(3) Общинският съвет …“",
         "а) първо",
     ]
+
+
+def renamed(lines: list[str], about: str, *, own: bool = False) -> list[tuple[str | None, ...]]:
+    located, _ = ops_for_act(
+        split_instructions(lines), own=own, target_title=f"Правилник за прилагане на {about}",
+        target_genitive=f"Правилника за прилагане на {about}",
+    )  # fmt: skip
+    return [(x.op.old, x.op.new) for x in located if x.op.everywhere]
+
+
+def test_a_renaming_in_every_other_act_of_the_council() -> None:
+    # ПМС № 86/2003, ДВ бр. 31/2003, § 47, ал. 2: a decree on ППЗСПЗЗ
+    lines = [
+        "§ 47. (1) В чл. 25, ал. 5 думата „комисията“ се заменя с „службата“.",
+        "(2) Навсякъде в правилника и в другите подзаконови нормативни актове, приети от "
+        "Министерския съвет, думите „поземлена комисия“ и „поземлената комисия“ се заменят "
+        "съответно с „общинска служба“ и „общинската служба“.",
+    ]
+    assert renamed(lines, "Закона за опазване на земеделските земи") == [
+        ("поземлена комисия", "общинска служба"),
+        ("поземлената комисия", "общинската служба"),
+    ]
+
+
+def test_a_renaming_in_the_acts_of_one_decree_only() -> None:
+    # ПМС № 188/2009, ДВ бр. 62/2009, § 34: „по това постановление“
+    lines = [
+        "§ 28. В чл. 48 от Правилника за прилагане на Закона за опазване на земеделските земи "
+        "(обн., ДВ, бр. 84 от 1996 г.) ал. 2 се отменя.",
+        "§ 34. Навсякъде в правилника и в другите нормативни актове на Министерския съвет по "
+        "това постановление:",
+        "1. Думите „служба по земеделие и гори“ се заменят със „служба по земеделие“.",
+    ]
+    new = [("служба по земеделие и гори", "служба по земеделие")]
+    assert renamed(lines, "Закона за опазване на земеделските земи") == new
+    assert renamed(lines, "Закона за насърчаване на заетостта") == []
+    assert renamed(lines, "Закона за собствеността", own=True) == new

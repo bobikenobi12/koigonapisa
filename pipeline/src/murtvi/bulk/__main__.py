@@ -972,8 +972,9 @@ def regs_index(
     for x in (yaml.safe_load(bl_path.read_text("utf-8")) or []) if bl_path.exists() else []:
         n_, y_ = (int(v) for v in str(x["issue"]).split("/"))
         blanket[(n_, y_)].append(
-            {"idMat": int(x["idMat"]), "act": x["act"], "evidence": x["evidence"]}
-        )
+            {"idMat": int(x["idMat"]), "act": x["act"], "evidence": x["evidence"],
+             "also": x.get("also") or []}
+        )  # fmt: skip
     # materials that amend a правилник by an abbreviation they give it, read against ДВ
     ab_path = wave1_file.parent / "regs-abbrevs.yaml"
     abbrevs = (yaml.safe_load(ab_path.read_text("utf-8")) or {}) if ab_path.exists() else {}

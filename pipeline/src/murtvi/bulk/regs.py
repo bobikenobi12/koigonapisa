@@ -1036,6 +1036,15 @@ def index_entry(
         if hits and str(e.get("adoptedBy") or "").startswith("ПМС"):
             blank += [{"issue": f"{i[0]}/{i[1]}", **h} for h in hits]
             unresolved.remove(i)
+    # an act that had the words on that day, though no history note lists the issue (``also``)
+    for i, hits in (blanket or {}).items():
+        issue = f"{i[0]}/{i[1]}"
+        blank += [
+            {"issue": issue, **h}
+            for h in hits
+            if e["id"] in h.get("also", ()) and all(b["issue"] != issue for b in blank)
+        ]
+    blank = [{k: v for k, v in b.items() if k != "also"} for b in blank]
     if blank:
         e = {**e, "blanket": blank}
     ams = sorted(found.values(), key=lambda x: (x["date"], x["idMat"]))
