@@ -125,6 +125,9 @@ def gaps(act: dict[str, Any]) -> list[str]:
             out += [f"{lead}{pre}-{n}" for n in range(x + 1, y)][:3]
         for n in nums:
             suffix = {s for m, s in have if m == n and s}
+            # a doubled letter (т. 27аа of the ДР of ЗЕ) is put between two units already
+            # lettered: it follows its letter, and closes no run
+            suffix = {s for s in suffix if s <= 30}
             out += [f"{lead}{pre}-{n}{suffix_slug(s)}" for s in range(1, max(suffix, default=0))
                     if s not in suffix and index_letter(s) not in SKIPPED_LETTERS]
     return sorted(out)

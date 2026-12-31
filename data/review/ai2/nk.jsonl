@@ -8,3 +8,7 @@
 {"id": "nk-chl-58a-al-5--r9", "fingerprint": "71732f136c3e53f1", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "nk-chl-78a-al-7--r2", "fingerprint": "2a6f50f270c6004b", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "nk-chl-78a-al-7--r3", "fingerprint": "91a22d8cd1f8d9c1", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "nk-chl-78a-al-7--r2", "fingerprint": "2a6f50f270c6004b", "read": 3, "verdict": "false", "date": "2026-12-31"}
+{"id": "nk-chl-78a-al-7--r3", "fingerprint": "91a22d8cd1f8d9c1", "read": 3, "verdict": "false", "date": "2026-12-31"}
+{"id": "nk-chl-114-al-1--r3", "fingerprint": "c6264292f3561b2b", "read": 3, "verdict": "false", "date": "2026-12-31"}
+{"id": "nk-chl-114u-al-1--r3", "fingerprint": "c6264292f3561b2b", "read": 3, "verdict": "false", "date": "2026-12-31"}
