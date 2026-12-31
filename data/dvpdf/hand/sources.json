@@ -419,14 +419,26 @@
   "idFileAtt": 142379,
   "sha256": "89c947d7609206edf35afce6617e73488ee17465a8bd00c8a8b79587b4b57d84",
   "pages": [
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
    89,
+   90,
    91,
    92,
-   93
+   93,
+   94,
+   95,
+   96
   ],
   "title": "Постановление № 276 от 2 декември 2002 г. за приемане на Правилник за прилагане на Закона за защита на класифицираната информация",
-  "kind": "annexes",
-  "from": "приложения № 14, 15, 17, 18, 19 and 20 of the Правилник, printed as images (no text layer on pp. 89, 91, 92): read from the page images (110 and 220 dpi) and checked word by word against them; put into the text layer’s cut of the decree, № 14 and 15 before приложение № 16 and № 17 – 20 after it (decrees.Cutter.annexes). Rows of dots or underscores to fill in are set as one run each, their length not kept; the boxes for the ЕГН in приложение № 17 left out; table cells parted by „|“, the empty rows of the forms left out; приложение № 20's specimen row kept as printed; приложение № 21 (p. 93) has a text layer, which reads its body before its heading (the heading at the page's top right), so the cut put the body at the end of приложение № 16: its body is set here as the layer's lines, verbatim (checked against the page image), and the cutter moves those lines under its heading"
+  "kind": "annexes-whole",
+  "from": "§ 6 of the closing provisions and приложения № 1 – 25 of the Правилник, in their order, in place of the same part of the text layer’s cut (decrees.Cutter.annexes): the layer reads the forms' columns through each other, sets the title of приложение № 1 on § 6 and the bodies of № 24 and 25 before their headings. № 14, 15, 17, 18, 19 and 20 (images, no text layer on pp. 89, 91, 92) read from the page images (110 and 220 dpi); № 1 – 8, 10 – 13 and 23 (I – II) set from the layer's words in the order of the page images and checked against them; № 9, 16, 21, 22, 23 (III – VI), 24 and 25 the layer's words. Rows of dots or underscores to fill in are set as one run each, their length not kept; the boxes for the ЕГН in приложение № 17 left out; table cells parted by „|“, the empty rows of the forms left out; приложение № 20's specimen row kept as printed"
  },
  "2001-058-pms151-ppzlod.txt": {
   "issue": "бр. 58/2001",
