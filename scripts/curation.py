@@ -156,10 +156,12 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     left += [f"title: {x[:120]}" for x in f.get("titleSteps") or []]
     # a file with nothing but places is no reading of the act's issues
     d_read = set(d) - {"act", "read", "export", "places"}
-    known = f["inCensus"] or bool(d.get("issuesRead"))
+    known = (f["inCensus"] or bool(d.get("issuesRead"))) and not f.get("earlyUnread")
     out["issues"] = "pass" if not left and known else "fail" if d_read or not known else "unread"
     if left or not known:
-        why["issues"] = left or "not in the law index: its history note was not compared"
+        why["issues"] = left or (
+            "not looked for in the issues of 1989 - 2002 (bulk early)" if f.get("earlyUnread")
+            else "not in the law index: its history note was not compared")  # fmt: skip
 
     said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] not in ("open", "parallel")}
     said |= {k for k, v in (d.get("steps") or {}).items() if v["kind"] == "parallel" and second_read(k, f, d)}

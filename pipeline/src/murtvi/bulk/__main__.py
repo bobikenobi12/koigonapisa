@@ -673,6 +673,43 @@ def regs_coverage(
         typer.echo(f"{k:5} {kind} {'published' if have else 'missing'}")
 
 
+@app.command("early")
+def early_list(
+    *,
+    texts: Annotated[list[Path], typer.Option()],
+    census: Annotated[Path, typer.Option()],
+    registry: Annotated[Path, typer.Option()],
+    out: Annotated[Path, typer.Option()] = Path("../data/bulk/pre2003-named.json"),
+    jobs: Annotated[int, typer.Option()] = 4,
+) -> None:
+    """What the issues of 1989 - 2002 change in the published acts (bulk.early), from the texts
+    pdf-sweep keeps. Of two texts of an issue the longer one is read. ``registry`` is the one
+    ``batch`` wrote (all published acts, not only the curated)."""
+    import json  # noqa: PLC0415
+    from concurrent.futures import ProcessPoolExecutor  # noqa: PLC0415
+
+    import yaml  # noqa: PLC0415
+
+    from murtvi.bulk import early  # noqa: PLC0415
+
+    published = yaml.safe_load(registry.read_text("utf-8"))["acts"]
+    rows = [json.loads(ln) for ln in census.read_text("utf-8").splitlines() if ln.strip()]
+    acts = early.names_of(published, rows)
+    files: dict[str, Path] = {}
+    for p in sorted(x for d in texts for x in d.glob("*.txt*")):
+        key = p.name.split(".")[0]
+        if key not in files or early.length(p) > early.length(files[key]):
+            files[key] = p
+    with ProcessPoolExecutor(jobs) as pool:
+        got = [
+            r
+            for rs in pool.map(early.read_text, ((p, acts) for p in files.values()), chunksize=8)
+            for r in rs
+        ]
+    early.write(got, acts, out)
+    typer.echo(f"{len(files)} issues, {len(acts)} acts, {len(got)} places")
+
+
 @app.command("pdf-sweep")
 def pdf_sweep(
     *,

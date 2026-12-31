@@ -11,8 +11,9 @@ Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
   uv run python ../scripts/curation-audit.py issues --export E --data W --index laws.jsonl \
       --facts F [--acts "a b"] --out FILE.md
 
-``facts``: one JSON line an act. (a) the ДВ issues its history notes and the law index name
-that no material of its recipe comes from, and the materials of the recipe that gave no step; and,
+``facts``: one JSON line an act. (a) the ДВ issues its history notes, the law index and, for
+1989 - 2002, the issues' own texts (data/bulk/pre2003-named.json, bulk.early) name that no
+material of its recipe comes from, and the materials of the recipe that gave no step; and,
 independent of both, every passage of every stored ДВ material that amends the act by its title and
 gave it no step, or repeals it (murtvi.bulk.bytitle);
 (b) the amendment steps not applied and not superseded, each with a key, those applied to the
@@ -49,6 +50,7 @@ import yaml
 from murtvi.amend.forms import left_standing
 from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
+from murtvi.bulk import early
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
 from murtvi.export import aireview, textbasis
@@ -64,6 +66,7 @@ ds = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ds)
 ps = ds.ps
 
+EARLY = Path(__file__).resolve().parents[1] / "data" / "bulk" / "pre2003-named.json"
 WHOLE = {"replace", "insert"}
 RECENT_YEARS = 3
 N_AMENDED, N_OTHER, N_RECENT = 7, 3, 20
@@ -397,6 +400,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
             if t and t != s["slug"]:
                 cited[t] += 1
                 citers[t].add(s["slug"])
+    early_named = early.load(EARLY)
     recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
     with a.out.open("w", encoding="utf-8") as out:
         for s in index["acts"]:
@@ -438,6 +442,11 @@ def cmd_facts(a: argparse.Namespace) -> None:
             own = bytitle.Own(slug, act_titles(s, c, g), issue_no(s.get("promulgated") or g.get("promulgated")),
                               (lo[1], lo[0]))
             unread = bytitle.unanswered(own, by_title[0], log, by_title[1])
+            # what the issues of 1989 - 2002 themselves say amends it: an act nothing amended since
+            # 2002 has no note that would count them (ЗАВОИ, ДВ бр. 9 and 34/2000)
+            for r in early.silent(early_named.get(slug) or [], have, (lo[0], lo[1])):
+                if (i := f"{r['number']}/{r['year']}") not in missing:
+                    missing.append(i)
             silent = sorted({f"{n}/{y}" for (n, y) in have - stepped if (y, n) > lo})
             # (b)
             bad = [x for x in log if not x["ok"]]
@@ -472,6 +481,9 @@ def cmd_facts(a: argparse.Namespace) -> None:
                         else "pdf" if (rec.get("base") or {}).get("pdf") else "html",
                 "seedThrough": (seed or {}).get("through"), "seedPublisher": (seed or {}).get("publisher"),
                 "start": min(starts, default=None), "inCensus": c is not None,
+                # promulgated before 2003 and not looked for in the issues of those years
+                "earlyUnread": (s.get("promulgated") or {}).get("year", 9999) <= early.LAST_YEAR
+                and slug not in early_named,
                 "issues": len({i for i in have if (i[1], i[0]) > lo}),
                 "missingIssues": missing, "beforeStart": before, "silentIssues": silent,
                 "missingMaterials": extra, "byTitle": unread,
@@ -680,6 +692,7 @@ def cmd_issues(a: argparse.Namespace) -> None:
     fx = Fetcher(RawStore(a.data / "raw"), a.data / "manifests", PoliteClient(min_interval=2.5),
                  refetch_missing=True)  # fmt: skip
     mats = ds.Materials(fx, a.data, 40)
+    early_named = early.load(EARLY)
     want = set(a.acts.split())
     md: list[str] = []
     for ln in a.facts.read_text("utf-8").splitlines():
@@ -697,6 +710,9 @@ def cmd_issues(a: argparse.Namespace) -> None:
         for what, i in flagged:
             n, y = (int(x) for x in i.split("/"))
             md.append(f"\n## {slug} {what} бр. {i}")
+            for r in early_named.get(slug) or []:
+                if (r["number"], r["year"]) == (n, y):
+                    md.append(f"- the issue's PDF: {r['where']} of {r['material']}")
             roles = {m: r for _, m, r in (c.seen if c else [])}
             mine = [r for r in of_issue.get((n, y), []) if r["id_mat"] in roles]
             if not mine:
