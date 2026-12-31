@@ -3183,6 +3183,8 @@ class ActState:
             return
         if not op.targets:
             raise StepError("no target unit")
+        if op.note == "whole heading":
+            op = replace(op, targets=[self._chapter_with_section(op.targets[0]), *op.targets[1:]])
         if (
             op.note is None
             and len(op.targets) > 2

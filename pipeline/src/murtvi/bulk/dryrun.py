@@ -473,9 +473,19 @@ def add_regs(
                                         + " (generated, murtvi.bulk regs wave 1)"},
         })  # fmt: skip
         through = max([b["date"], *(a["date"] for a in ams)])
+        # materials that change words in every act of the Council (data/bulk/regs-blanket.yaml):
+        # „В нормативните актове на Министерския съвет: 1. Думите …“ (ДВ бр. 62/2007, § 6)
+        for x in e.get("blanket") or []:
+            n_, y_ = (int(v) for v in x["issue"].split("/"))
+            if x.get("idMat") and (y_, n_) > since and (not as_of or y_ < int(as_of[:4])):
+                short = x["act"].replace("№ ", "")
+                ams.append({"idMat": x["idMat"], "idObj": None, "title": x["act"],
+                            "short": short, "year": y_, "number": n_})  # fmt: skip
+        if e.get("blanket"):
+            ams.sort(key=lambda a: (a.get("year") or int(a["date"][:4]), a.get("number") or 0))
         blank = "".join(
             f" Issue бр. {x['issue']} ({x['act']}) changes words in every act of the Council "
-            "(data/bulk/regs-blanket.yaml), not applied."
+            "(data/bulk/regs-blanket.yaml)."
             for x in e.get("blanket") or []
         )
         rec["acts"][slug] = {

@@ -774,6 +774,14 @@ _ACT_WORDS_RE = re.compile(
 )
 
 
+#: "§ 6. В нормативните актове на Министерския съвет: 1. Думите „министърът на земеделието и
+#: горите“ … се заменят …" (ПМС № 168/2007, ДВ бр. 62/2007; ПМС № 194/2008, бр. 71/2008): the
+#: words change throughout every act of the Council; only for a правилник whose recipe names the
+#: material (data/bulk/regs-blanket.yaml, ``apply``)
+_EVERY_COUNCIL_ACT_RE = re.compile(
+    r"^В\s+нормативните\s+актове\s+на\s+Министерския\s+съвет\s*:\s*$"
+)
+
 _NEW_SEC_EVERYWHERE_RE = re.compile(
     r"^„?§\s*\d+[а-я]?\.\s*((?:Навсякъде|В\s+останалите\s+(?:текстове|разпоредби))\s+"
     r"(?:в|на|от)\s+(?:закона|кодекса)\b.*?)“?$"
@@ -869,12 +877,19 @@ def ops_for_act(
             # ал. 2: „(2) …“" (ДВ бр. 49/1999, § 13, ЗВСГЗГФ): no new text of its own, the
             # changes are its letters, as after "се правят следните изменения"
             text = f"В {m.group(1)[:1].lower()}{m.group(1)[1:]} се правят следните изменения:"
-        ops, sub = classify_text(
-            text,
-            ctx,
-            unit=ins.label,
-            payload=ins.payload,
-            in_supplementary=ins.zone is not None,
+        council = not own and target_title.startswith("Правилник") and (
+            _EVERY_COUNCIL_ACT_RE.match(text) is not None
+        )  # fmt: skip
+        ops, sub = (
+            ([], _Ctx(act=target_genitive or act_genitive(target_title), everywhere=True))
+            if council
+            else classify_text(
+                text,
+                ctx,
+                unit=ins.label,
+                payload=ins.payload,
+                in_supplementary=ins.zone is not None,
+            )
         )
         ops = [part_of_annex(o, text) for o in ops]
         if not ops and ins.payload and not ins.children and _VERB_RE.search(text):

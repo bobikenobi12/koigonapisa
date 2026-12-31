@@ -569,12 +569,19 @@ def cmd_silent(a: argparse.Namespace) -> None:
             words.update(re.findall(r"[а-я]+(?:-[а-я]+)*", text))
             for w in set(re.findall(r"(?<![а-я-])[а-я]{2,}-[а-я]{2,}(?![а-я-])", text)):
                 broken[w].append(f"{x['slug']}/{u['slug']}")
+    # the material's own number, the last line of ДВ's page, kept as text („… на сключения с тях
+    # договор. 6525“, ДВ бр. 20/2012, ППЗРВСРБ § 7 of ПЗР)
+    numbered = [f"- {slug}/{u['slug']}: …{ps.cut(text[-60:], 80)}"
+                for slug in acts for u in load(a.export / "acts" / f"{slug}.json")["units"]
+                for text in dict.fromkeys(v.get("text") or "" for v in u.get("versions") or [])
+                if re.search(r"[.:“”)]\s+\d{4,6}$", text)]  # fmt: skip
     split = [f"- {w} ({words[w]}, joined {words[w.replace('-', '')]}): {' '.join(at[:6])}"
              for w, at in sorted(broken.items()) if words[w] <= 3 and words[w.replace("-", "")] >= 3]
     many.append(f"\n## {len(split)} words broken by a hyphen\n" + "\n".join(split))
-    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many) - 1} additions that "
+    many.append(f"\n## {len(numbered)} texts that end with a number\n" + "\n".join(numbered))
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many) - 2} additions that "
                      "stand more than once\n" + "\n".join(many) + "\n", "utf-8")  # fmt: skip
-    print(f"{len(rows)} instructions with a part not read, {len(many) - 1} repeated", file=sys.stderr)
+    print(f"{len(rows)} instructions with a part not read, {len(many) - 2} repeated", file=sys.stderr)
 
 
 def cmd_issues(a: argparse.Namespace) -> None:

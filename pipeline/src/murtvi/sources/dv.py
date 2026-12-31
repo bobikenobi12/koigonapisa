@@ -314,6 +314,22 @@ def _broken_heading(el: lhtml.HtmlElement, pieces: list[str]) -> bool:
     )
 
 
+#: ДВ's page ends with the material's own number, alone on its line
+_OWN_NUMBER_RE = re.compile(r"\d{2,7}")
+
+
+def without_own_number(lines: list[str]) -> list[str]:
+    """The lines without the material's own number at the end of the page ("9720" after the
+    last § of ППЗВВ, ДВ бр. 20/2008, idMat 4846): it is no word of the act, and where no
+    signature stands before it, it was read into the last paragraph."""
+    end = len(lines)
+    while end and not lines[end - 1].strip():
+        end -= 1
+    if end > 1 and _OWN_NUMBER_RE.fullmatch(lines[end - 1].strip()):
+        return lines[: end - 1]
+    return lines
+
+
 def parse_material(text: str) -> Material:
     """Parse a ``showMaterialDV.jsp`` page (already decoded)."""
     doc = lhtml.fromstring(text)
@@ -342,7 +358,7 @@ def parse_material(text: str) -> Material:
         section=section,
         issuer=issuer,
         page=page,
-        lines=material_lines(body),
+        lines=without_own_number(material_lines(body)),
     )
 
 
