@@ -2201,7 +2201,19 @@
       "idObj": 4912,
       "text": "dvpdf/auto/1998-045-1.txt",
       "textSha256": "55189f777fb2da43664e93ccc7762ec009a431ed436f8a98a3fe80a5e40dfd45",
-      "denominate": true
+      "denominate": true,
+      "reads": [
+       {
+        "was": "§ 4. В § 1, т. 1 от преходните и заключителните разпоредби се правят следните изменения и допълнения:\n1. Създава се нова буква „б“: „б) създава се ал. 1а:\n",
+        "read": "§ 4. В чл. 2 от Закона за възстановяване собствеността върху одържавени недвижими имоти се правят следните изменения и допълнения:\n1. Създава се ал. 1а:\n",
+        "reason": "§ 1, т. 1 of the ЗОСОИ's преходни и заключителни разпоредби amends чл. 2 of this act (ДВ бр. 107/1997); its new буква „б“ is one more change of чл. 2."
+       },
+       {
+        "was": "2. Досегашната буква „б“ става буква „в“ и в ал. 2 накрая числото „1962“ се заменя с „1989“, а досегашната буква „в“ става буква „г“.",
+        "read": "2. В ал. 2 числото „1962“ се заменя с „1989“.",
+        "reason": "The new чл. 2, ал. 2 of this act (ДВ бр. 107/1997), changed through the § that created it."
+       }
+      ]
      }
     },
     {
@@ -2669,9 +2681,10 @@
       "number": 10,
       "date": "1999-02-05",
       "idObj": 4640,
-      "text": "dvpdf/auto/1999-010-0.txt",
-      "textSha256": "ace66d056d6d65e4d3d933676ce20e695058f7f8ed0248f8b74c67adf780dd71",
-      "denominate": true
+      "text": "dvpdf/hand/1999-010-zaturb.txt",
+      "textSha256": "d899ab4a15c3f60fc6f98e5fe2d78aad7f034211ea3cb5ef52406008a17803da",
+      "denominate": true,
+      "checked": "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
      }
     },
     {

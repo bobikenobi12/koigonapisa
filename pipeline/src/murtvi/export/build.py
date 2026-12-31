@@ -251,6 +251,11 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"ДВ PDF text {path}: sha256 {got} != recorded {spec['textSha256']}")
     text = _pdf_readings(str(spec["text"]), text)
+    # ``reads`` of the source itself: how this one act's recipe reads the cut. A § that changes
+    # an amending § of its own law („В § 1, т. 1 от преходните и заключителните разпоредби … се
+    # създава нова буква „б“: …“, ДВ бр. 45/1998, ЗОСОИ) changes, for the act that § amended
+    # (ЗВСОНИ, чл. 2), the act itself
+    text = _read_as(str(spec["text"]), text, spec.get("reads") or [])
     fixes = config.data_dir() / "dvpdf/repairs.json"
     # a § whose sign the OCR read as a digit („61. По смисъла на този закон:“, ДВ бр. 1/2002,
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made

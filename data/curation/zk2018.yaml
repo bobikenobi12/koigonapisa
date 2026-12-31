@@ -3,6 +3,8 @@
 act: zk2018
 read: "2026-12-31"
 export: run-52948460569
+gaps:
+  chl-29a: {kind: never-written, why: "ДВ, бр. 17/2026, § 36 и 37 минават от чл. 29 направо към чл. 29б. Член 29а не е създаван."}
 sample:
   - round: 1
     export: run-52948460569
