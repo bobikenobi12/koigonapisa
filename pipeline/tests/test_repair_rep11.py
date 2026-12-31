@@ -240,3 +240,12 @@ def test_a_regulation_named_with_no_history_note() -> None:
         target_genitive=title.replace("Правилник ", "Правилника "),
     )
     assert [path_slug(o.op.targets[0]) for o in mine] == ["chl-29/al-2/t-8", "chl-51/al-1"]
+
+
+def test_the_only_paragraph_is_paragraph_one() -> None:
+    """ЗБГ, ДВ бр. 11/2012: „Параграф единствен“ of the ratification is the step „§ 1“."""
+    from murtvi.bulk.bytitle import _same_unit
+
+    assert _same_unit("Параграф единствен", "§ 1")
+    assert _same_unit("Параграф единствен", "Параграф единствен")
+    assert not _same_unit("Параграф единствен", "§ 2")
