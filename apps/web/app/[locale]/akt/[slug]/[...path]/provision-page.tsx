@@ -235,7 +235,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
     second[0] && versionAt(second[0], on) ? (
       <section id={second[0].slug} data-testid="second-text" className={`${older ? "mb-8" : "mt-8"} scroll-mt-24`}>
         <h2 className="mb-2 text-item"><Label label={under(local(second[0]), parent ? local(parent) : "")} /></h2>
-        <TextOnDay act={act} units={second} day={on} refs={[]} />
+        <TextOnDay act={act} units={second} day={on} refs={refs} />
       </section>
     ) : null;
 

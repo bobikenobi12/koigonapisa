@@ -5,7 +5,7 @@ import type { Act, Unit } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { findingActiveAt, versionAt } from "@/lib/legal/timeline";
-import { unitHref } from "@/lib/legal/second-unit";
+import { citingSlug, firstSlug, unitHref } from "@/lib/legal/second-unit";
 import { inWords } from "@/lib/legal/text-table";
 import { isDivision, plainTextOn } from "@/lib/provision-text";
 import { bareLabel } from "@/lib/ui/cite-words";
@@ -31,7 +31,12 @@ export function UnitList({ act, units, parent, day, dayQuery, level = 0 }: { act
         const v = versionAt(u, day)!;
         const inner = isDivision(u);
         const text = inner || u.heading ? undefined : inWords(plainTextOn([u, ...units.filter((x) => x.slug.startsWith(`${u.slug}/`))], day) ?? "").text;
-        const bad = inner ? [] : byRange(act.findings.filter((f) => (f.src.slug === u.slug || f.src.slug.startsWith(`${u.slug}/`)) && findingActiveAt(f, act.references.find((r) => r.id === f.reference), undefined, day)));
+        const bad = inner ? [] : byRange(act.findings.filter((f) => {
+          if (f.src.slug !== firstSlug(u.slug) && !f.src.slug.startsWith(`${firstSlug(u.slug)}/`)) return false;
+          const ref = act.references.find((r) => r.id === f.reference);
+          const at = (ref && citingSlug(act.units, ref, day)) ?? f.src.slug;
+          return (at === u.slug || at.startsWith(`${u.slug}/`)) && findingActiveAt(f, ref, undefined, day);
+        }));
         return (
           <li key={u.slug} className="min-w-0 [overflow-wrap:anywhere]">
             <div className={inner ? "text-item font-serif" : undefined}>
@@ -41,7 +46,7 @@ export function UnitList({ act, units, parent, day, dayQuery, level = 0 }: { act
             {v.status !== "live" || bad.length ? (
               <Meta className="mt-1">
                 {v.status !== "live" ? <StateMark state={stateOfVersion(v.status)}>{t(`rowState.${v.status}`, { date: formatDate(v.span.from, "bg") })}</StateMark> : null}
-                {bad.length ? <TextLink href={`/akt/${slug}/${u.slug}${dayQuery}#problemi`}>{t("problemsShort", { count: bad.length })}</TextLink> : null}
+                {bad.length ? <TextLink href={`/akt/${slug}/${firstSlug(u.slug)}${dayQuery}#problemi`}>{t("problemsShort", { count: bad.length })}</TextLink> : null}
               </Meta>
             ) : null}
             {inner && level < 1 ? <div className="mt-2 sm:pl-6"><UnitList act={act} units={units} parent={u.slug} day={day} dayQuery={dayQuery} level={level + 1} /></div> : null}

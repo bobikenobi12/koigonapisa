@@ -17,6 +17,9 @@
  * give it out ({@link asExported}, {@link firstSlug}). It is the anchor of the second text on the page
  * of the number ({@link unitHref}). A citation to the number is to the unit without `--2`.
  *
+ * A reference whose words are in the second one (`Reference.parallel`) has the slug of the number too:
+ * {@link citingUnit} says in which text they are.
+ *
  * Pure, and small: the search box has it too.
  */
 
@@ -136,4 +139,36 @@ export const comesFirst = (second: readonly Unit[], first: Unit): boolean => (se
 export function secondUnder(act: Pick<Act, "units">, slug: string): Unit[] {
   const own = `${slug}${SECOND}`;
   return isSecond(slug) ? [] : act.units.filter((u) => u.slug === own || u.slug.startsWith(`${own}/`));
+}
+
+/** What is read of a reference here; `parallel` is in the contract from the export that first has it. */
+interface Citing {
+  src: { slug: string };
+  parallel?: boolean | undefined;
+}
+/** The words of the reference are in the second unit under the number of its `src`. */
+export const inSecond = (r: Citing): boolean => r.parallel === true;
+const inForce = (u: Unit | undefined, day: string): Version | undefined => u?.versions.find((v) => v.span.from <= day && (!v.span.to || day < v.span.to));
+
+/**
+ * The unit of `units` in whose text the words of a reference are on `day`: `start` and `end` are places
+ * in it. For words of a second unit that is the one beside the first, or the number itself once only the
+ * second is left; none when its text is not among `units` that day.
+ */
+export function citingUnit(units: readonly Unit[], r: Citing, day: string): Unit | undefined {
+  const first = units.find((u) => u.slug === r.src.slug);
+  if (!inSecond(r)) return first;
+  const beside = units.find((u) => isSecond(u.slug) && firstSlug(u.slug) === r.src.slug);
+  if (inForce(beside, day)) return beside;
+  const now = inForce(first, day);
+  return now && first!.parallel?.some((v) => equal(v, now)) ? first : undefined;
+}
+
+/** The slug of {@link citingUnit}; read for thousands of references, so an ordinary one is not looked up. */
+export const citingSlug = (units: readonly Unit[], r: Citing, day: string): string | undefined => (inSecond(r) ? citingUnit(units, r, day)?.slug : r.src.slug);
+
+/** The number with the whole history of the text a reference is in. */
+export function citingHistory(units: readonly Unit[], r: Citing): Unit | undefined {
+  const u = units.find((x) => x.slug === r.src.slug);
+  return inSecond(r) && u?.parallel ? { ...u, versions: u.parallel } : u;
 }

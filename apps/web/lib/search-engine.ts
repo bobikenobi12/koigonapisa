@@ -25,6 +25,7 @@ import { isChecked } from "./curation";
 import { matchActs, resolveAct, type ActEntry } from "./search-acts";
 import { AMENDING, parseBarePath } from "./search-cite";
 import { pathSlug } from "./legal/path";
+import { firstSlug } from "./legal/second-unit";
 import { cutText, hasTable } from "./legal/text-table";
 import { citationJump, search, stem, terms, type SearchHit, type SearchIndex, type SearchJump, type SearchResult, textBelow, textOn, type SearchDoc } from "./search";
 import { LIVE } from "./search-meta";
@@ -177,7 +178,7 @@ function findingsFor(list: readonly Finding[], q: string, jump: SearchJump | und
 
 /** How many problems are in or point at each article, `act/chl-5` → count. Built once per findings list. */
 const problemCounts = new WeakMap<readonly Finding[], Map<string, number>>();
-const articleKey = (act: string, slug: string) => `${act}/${/^(?:[a-z]+\/)?(?:chl|par)-[^/]+/.exec(slug)?.[0] ?? slug}`;
+const articleKey = (act: string, slug: string) => `${act}/${/^(?:[a-z]+\/)?(?:chl|par)-[^/]+/.exec(firstSlug(slug))?.[0] ?? firstSlug(slug)}`;
 function problemsOf(list: readonly Finding[]): Map<string, number> {
   let m = problemCounts.get(list);
   if (!m) {

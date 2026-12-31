@@ -11,6 +11,7 @@
 import type { Act, Cause, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { latinLookalikes } from "./legal/homoglyph";
 import { locate, type Span } from "./legal/highlight";
+import { citingUnit, unitHref } from "./legal/second-unit";
 import { cutText, hasTable, joinTexts, versionText } from "./legal/text-table";
 import { inSpan } from "./legal/timeline";
 
@@ -127,8 +128,6 @@ export interface ProblemView {
   intended?: { label: string; href: string; text?: string };
 }
 
-const unitHref = (act: string, slug: string) => `/akt/${act}/${slug}`;
-
 /** Drop the act from a label when it is the act of the page („чл. 37, ал. 5 от ППЗПП (2019)“ → „чл. 37, ал. 5“). */
 export function shortLabel(label: string, actShort: string): string {
   const tail = ` от ${actShort}`;
@@ -142,12 +141,12 @@ export function problemView(
   tgtAct: Pick<Act, "units"> | undefined,
   day: string = f.asOf,
 ): ProblemView {
-  const srcUnit = srcAct?.units.find((u) => u.slug === f.src.slug);
+  const srcUnit = srcAct && citingUnit(srcAct.units, { ...ref, src: f.src }, day);
   const srcText = srcUnit && srcAct ? textOn(srcAct.units, srcUnit, day) : undefined;
   const hint = ref?.start !== undefined && ref.end !== undefined ? { start: ref.start, end: ref.end } : undefined;
   const citing = {
     label: f.src.label,
-    href: unitHref(f.src.act, f.src.slug),
+    href: unitHref(f.src.act, srcUnit?.slug ?? f.src.slug),
     ...(srcText ? { excerpt: excerptAround(srcText, ref?.quote, 140, hint) } : {}),
   };
 

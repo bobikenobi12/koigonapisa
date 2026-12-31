@@ -12,7 +12,7 @@ import { dayGap, type DayGap } from "./legal/day-scope";
 import { parseCitation, type ActName } from "./legal/citation";
 import { checkDecree, checkReading, readDecree } from "./legal/decree";
 import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
-import { firstSlug, isSecond, secondUnder } from "./legal/second-unit";
+import { firstSlug, inSecond, isSecond, secondUnder } from "./legal/second-unit";
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
 import { SITE_URL } from "./format";
@@ -129,7 +129,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     text: v?.text ?? null,
     versionSpan: v?.span ?? null,
     ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
-    references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind })),
+    references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind, ...(inSecond(r) && other ? { parallel: true } : {}) })),
     findings: findings.map((f) => presentFinding(f)),
     findingsCitingThis: citedBy.map((f) => presentFinding(f)),
     ...pastNote(ds, d),
