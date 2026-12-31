@@ -1991,11 +1991,13 @@
       for_amended: true
       reason: "OUR READING: § 25 puts only the words „т. 24, когато годишният размер на дохода … превишава 3000 лв.“ of the new т. 4 in force from 1 януари 2023 г. and the rest from 1 януари 2024 г. For 2023 the threshold is written into т. 4, буква „б“ of ДВ бр. 102/2022 (idMat 181904); the whole new т. 4 follows on 1 януари 2024 г. Goes together with the clause of § 25 under moves."
 148426:  # Закон за управление на агрохранителната верига, ДВ бр. 51/2020, § 3 (ЗВД чл. 8)
-  reads:
-    - was: "1. В чл. 8 се създава ал. 3:\n„(3) Лицата по ал. 1 осъществяват"
-      read: "1. В чл. 8, ал. 3 накрая се добавя „(3) Лицата по ал. 1 осъществяват"
-      for_amended: true
-      reason: "ДВ бр. 13/2020, § 4 had made an ал. 3 of чл. 8 four months before; neither replaces the other, so both stand under the number."
+  overrides:
+    - instruction: "§ 3, т. 1"
+      was: [chl-8/al-3]
+      second: true
+      reason: >-
+        „В чл. 8 се създава ал. 3“, а чл. 8 има ал. 3 от ДВ бр. 13/2020, § 4, и никой брой не
+        я преномерира или заменя: двете стоят под един номер.
 185481:  # ЗИД на ЗГ, ДВ бр. 11/2023, § 9 (чл. 241, ал. 1)
   reads:
     - was: "В чл. 241, ал. 1 след думата „стопанства“ се добавя"
