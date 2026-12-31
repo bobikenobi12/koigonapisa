@@ -3126,6 +3126,26 @@ class ActState:
                 # (ДВ бр. 59/2024, § 42, ППЗАДС прил. 10): the first of the numbers cited goes
                 # with the comma after it
                 j += mc.end()
+            elif (
+                re.search(r"\s[–—-]\s*$", text[:i])
+                and (mc := re.match(r",\s+(\w+)", text[j:]))
+                and (
+                    needle.split(maxsplit=1)[0] == mc.group(1)
+                    or re.match(r",\s+\w+(?:,\s+\w+)*,\s", text[j:])
+                )
+            ):
+                # "за пакетни услуги – условията за продължаване …, условията за прекратяване …"
+                # (ДВ бр. 99/2025, § 13, ЗЕС чл. 226), "данни за … заведение – номер …, име,
+                # седалище, …" (бр. 34/2006, § 22, ЗЛЗ чл. 41): the first item of a list
+                j += mc.start(1)
+            elif (md := re.search(r"\s[–—-]\s*$", text[:i])) and re.match(
+                r"\s*(?:[,.;:)]|[–—-]\s|$)", text[j:]
+            ):
+                # "думите „от 1,4 до 3,5 лв.“ се заличават" in "за издаване на скица – от 1,4 до
+                # 3,5 лв.;" (ДВ бр. 119/2002, § 34, ЗМДТ чл. 107), "абревиатурата „МВР“ и тирето
+                # пред нея" in "дирекция „Миграция“ – МВР, …" (бр. 57/2015, § 3, ППЗЧРБ чл. 39):
+                # the dash that joined the words goes with them
+                start = md.start()
             return text[:start] + " " + text[j:]
         # insert-words
         new = _balance_quotes(op.new or "")
