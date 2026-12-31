@@ -1,9 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zgv
-read: '2026-12-31'
-export: '2026-12-28'
+read: "2026-12-31"
+export: run-53024480370
 start:
   from: '2026-04-16'
   why: "Законът е обнародван в ДВ бр. 94/1972, а dv.parliament.bg започва от 1989 г. Текстът ни тръгва от консолидирания текст на Главна дирекция „Гражданска въздухоплавателна администрация“ до ДВ бр. 32/2026. От действащите 1277 разпоредби 898 са дума по дума по ДВ след 1989 г., а 379 засега почиват само на консолидирания текст."
   needs: "Само ДВ бр. 94/1972: преди 1990 г. законът не е изменян. Дневникът от 21.11.1972 г. отпраща за текста на закона към приложение, което не е публикувано на parliament.bg."
+sample:
+  - round: 1
+    export: run-53024480370
+    read: [dr/par-3, chl-122a, chl-16b, chl-53, chl-53v, chl-16g, chl-10, chl-36, chl-43zh, dr/par-2, chl-43, chl-141, chl-16zh, chl-51, chl-120, chl-50, chl-49, chl-43a, chl-142, chl-122v, chl-64b, chl-25a, chl-16a, pzr/par-6, chl-148, chl-25, chl-53a]
+    wrong: [chl-122a]
+    unsettled: [chl-36, chl-43, chl-141, chl-148]
