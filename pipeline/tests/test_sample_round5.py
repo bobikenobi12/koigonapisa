@@ -1215,7 +1215,7 @@ def test_a_range_younger_than_the_note_of_its_member(registry: Registry) -> None
     („чл. 219 – 252“, 2016) is written over a gap of 1991; НПК чл. 173, ал. 5 („чл. 301 – 305“,
     June 2015) is older than the repeal of чл. 303 (September 2015), though ДВ бр. 61/2025 then
     replaced another word of the same list."""
-    from types import SimpleNamespace as NS
+    from types import SimpleNamespace as Ns
 
     from murtvi.export.build import _gap_older_than_range, finish_act, prepare_act
 
@@ -1231,8 +1231,8 @@ def test_a_range_younger_than_the_note_of_its_member(registry: Registry) -> None
     quote = "чл. 114а, чл. 219 – 252 и чл. 301 – 305 от Наказателния кодекс"
 
     def older(n: int, day: str) -> bool:
-        since = NS(date="2026-06-20", beforeHistory=True, cause=NS(dv=NS(date=day)))
-        f = NS(brokenSince=since, tgt=NS(path=[NS(t="art", n=n, s=0, sup=0)]))
+        since = Ns(date="2026-06-20", beforeHistory=True, cause=Ns(dv=Ns(date=day)))
+        f = Ns(brokenSince=since, tgt=Ns(path=[Ns(t="art", n=n, s=0, sup=0)]))
         return _gap_older_than_range(
             c, ref.model_copy(update={"quote": quote}), cast("Any", f), unit, "2026-12-14"
         )
