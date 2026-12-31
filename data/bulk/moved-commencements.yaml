@@ -925,3 +925,40 @@ pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
       reason: >-
         „от учебната 2025/2026 г.“: ДВ gives no day. OUR READING takes 15 септември, the day
         the school year begins (ЗПУО чл. 101, ал. 3, and the rules of ЗНП before it).
+94929:  # Закон за изменение и допълнение на НПК, ДВ бр. 42/2015
+  clauses:
+    - unit: "§ 34"
+      reads:
+        - "Параграф 6, т. 2 влиза в сила от 2 август 2021 г."
+      reason: >-
+        „след влизане в сила на закона по чл. 68, ал. 2“: the law on the documents that stand in
+        for those taken away is ДВ бр. 60/2020 (idMat 149550), § 96, whose чл. 32а – 32г of ЗБЛД
+        name НПК чл. 68, ал. 2 as their ground. By its § 105, ал. 4 they are in force from
+        2 август 2021 г.
+83186:  # Закон за изменение и допълнение на НПК, ДВ бр. 21/2014
+  clauses:
+    - unit: "§ 8"
+      reads:
+        - "Параграф 4 относно чл. 395д влиза в сила от 27 май 2014 г."
+      reason: >-
+        „от деня на влизане в сила на наредбата по чл. 403, ал. 2 от ЗСВ“: Наредба № Н-1 of
+        16.05.2014, ДВ бр. 43 of 23.05.2014 (idMat 85069). It has no clause of its own, so it
+        took effect three days after the issue (ЗНА чл. 40).
+20036:  # Закон за изменение и допълнение на ЗСВ, ДВ бр. 33/2009
+  clauses:
+    - unit: "pzr/par-123/al-1"
+      reads:
+        - "Параграф 56 влиза в сила от 1 януари 2010 г."
+      reason: >-
+        „от деня на влизането в сила на наредбата по чл. 209а“: Наредба № 1 of 5.11.2009, ДВ
+        бр. 93/2009 (idMat 26919), in force from 01.01.2010 by its § 2.
+120011:  # Закон за изменение и допълнение на ЗКФН, ДВ бр. 95/2017
+  clauses:
+    - unit: "§ 32"
+      reads:
+        - "Законът влиза в сила от 1 януари 2018 г."
+      reason: >-
+        „с изключение на § 21 относно раздел III, ред 1 – 4, които влизат в сила от 1 януари
+        2021 г.“: the annex of § 21 is one text with us, and the exception for four rows of one
+        table moved the whole of it to 2021. It is shown from the day of the rest; the four
+        rows are therefore shown three years early.
