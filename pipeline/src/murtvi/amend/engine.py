@@ -1190,6 +1190,8 @@ class ActState:
                 # that wait keep the words they had
                 self.nodes[kn.slug] = kn
             self._each_named(resolved, change, step)
+            if self.held and resolved.everywhere and resolved.kind.endswith("-words"):
+                self._everywhere_aside(resolved, change, step)
             if resolved.kind == "insert":
                 self._closing_sentences(resolved, change, step)
             if self.held and resolved.kind in ("replace", "repeal") and not resolved.sentence:
@@ -1212,6 +1214,16 @@ class ActState:
                     done = True
                 except StepError as e2:
                     reason = str(e2)
+            if (
+                not done
+                and self.held
+                and resolved is not None
+                and resolved.everywhere
+                and resolved.kind.endswith("-words")
+                and reason.startswith("text not found")
+            ):
+                # the words stand in the second unit alone
+                done = self._everywhere_aside(resolved, change, step)
             if not done and (
                 self.ai is None
                 or not self.ai.rescue(
@@ -4753,6 +4765,38 @@ class ActState:
             self.nodes.update(there)
         st.warnings.append(f"applied to the unit kept aside as {root}")
         return st
+
+    def _everywhere_aside(self, op: AmendOp, change: Change, step: Step) -> bool:
+        """An order for every text of the act, or of the unit it names, holds for the units kept
+        aside too, whatever their number: ППЗЛОД чл. 108 has had two ал. 5 since ДВ бр. 101/2003.
+        False when none of them has the words."""
+        done = False
+        for h in self.held:
+            if op.targets and not any(
+                len(t) < len(h.root) and is_prefix(t, h.root)
+                or any(n.path == h.root[:1] for n in self._members(t))
+                for t in op.targets
+            ):
+                continue
+            if any(is_prefix(e, h.root) for e in op.exclude):
+                continue
+            tree = self.nodes
+            was = {n.slug: (n.heading, n.text) for n in h.nodes}
+            self.nodes = {n.slug: n for n in h.nodes}
+            aside = Step(op=op, source=step.source, ok=True)
+            try:
+                self._words_any(replace(op, targets=[]), change, aside)
+            except StepError as e:
+                if not str(e).startswith("text not found"):
+                    raise
+            finally:
+                self.nodes = tree
+            changed = [n.slug for n in h.nodes if was[n.slug] != (n.heading, n.text)]
+            if changed:
+                done = True
+                step.touched += [s for s in changed if s not in step.touched]
+                step.warnings.append(f"applied to the second {path_slug(h.root)} kept aside too")
+        return done
 
     def _settle_aside(self, step: Step) -> None:
         """A unit a cascade moved aside takes its number once the unit that held it is gone
