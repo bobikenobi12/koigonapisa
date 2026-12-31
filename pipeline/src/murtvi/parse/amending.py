@@ -4833,6 +4833,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 pts = [t for t in o.targets if len(t) > 1 and t[-1].t == "item" and t[-1].n == n_]
                 others = [t for t in o.targets if t not in pts]
                 o.targets = others or list(dict.fromkeys(t[:-1] for t in pts))
+                if pts:
+                    points.add(id(o))  # the target is the lead-in's own unit already
         for o in ops:
             if id(o) in points:
                 continue

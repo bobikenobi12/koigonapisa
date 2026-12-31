@@ -1043,3 +1043,15 @@ def test_one_sentence_of_a_base_text_in_force_later() -> None:
         ("2026-06-05", "2027-12-06", "Първо."), ("2027-12-06", None, "Първо. Второ."),
     ]  # fmt: skip
     assert len(hist.versions["chl-1/al-2"]) == 1
+
+
+def test_words_that_open_the_text_before_the_points() -> None:
+    """ДВ бр. 70/2024, § 43, т. 2, б. „а“ on ЗКИ чл. 79, ал. 3."""
+    st, steps = _run(
+        ["Чл. 1. (1) Друго.", "(3) При упражняване на надзора банката:", "1. събира;"],
+        ["§ 43. В чл. 1 се правят следните допълнения:", "1. В ал. 3:",
+         "а) в текста преди т. 1 в началото се добавя „В съответствие с чл. 5“;",
+         "б) в т. 1 накрая се добавя „данни“."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert _live(st)["chl-1/al-3"].startswith("В съответствие с чл. 5 ")

@@ -1542,6 +1542,9 @@
       reason: "The quotation mark that opens the new ал. 1 and 2 is missing; the one that closes them is there."
 123329:  # Закон за енергетиката, ДВ бр. 107/2003: words join_broken_words does not join
   reads:
+    - was: "посочени в лицензията. (5) Комисията извършва последващ контрол"
+      read: "посочени в лицензията.\n(5) Комисията извършва последващ контрол"
+      reason: "Ал. 5 of чл. 76 runs on in the line of the last point of ал. 4."
     - was: "придружават от технико-иконо-мически,"
       read: "придружават от технико-икономически,"
       reason: "A line-end hyphen left inside the word in ДВ's electronic text."
