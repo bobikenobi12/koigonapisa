@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zksd
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  32/2009: {kind: commencement, why: "ДВ бр. 32/2009 (Закон за допълнение на ДОПК, idMat 19420) допълва § 68 от закона в ДВ бр. 12/2009, така че § 37 – 51 от него влизат в сила от 1 януари 2010 г. вместо от 1 май 2009 г. Сред тях е § 49, който изменя чл. 14, ал. 4; при нас тази редакция е от 01.01.2010, както трябва."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-8, chl-12, chl-10, chl-18, chl-6, chl-11, chl-27, chl-25, chl-19, chl-23, chl-20, chl-5, chl-15]
