@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as _dt
+import itertools
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
@@ -2980,7 +2981,11 @@ class ActState:
                 # "думите „когато …“ и запетаята пред тях се заменят със „само когато …“"
                 # (ДВ бр. 96/2019, § 30): the comma goes with the words
                 return text[: mc.start()] + " " + new + text[j:]
-            if re.match(r"[\s,;]", needle) and re.match(r"\w", new) and re.search(r"\w$", text[:i]):
+            if (
+                re.match(r"[\s,;]", needle)
+                and re.match(r"\w", new)
+                and re.search(r"[\w“)]$", text[:i])
+            ):
                 # "думите „А“ се заменят с „Б“ и запетаята пред тях се заличава" (ДВ бр.
                 # 26/2025, § 26, ЗДДФЛ чл. 66): „, А“ gives way to „Б“, a space stays
                 return text[:i] + " " + new + text[j:]
@@ -3033,6 +3038,14 @@ class ActState:
             return text[: i - 1] + text[j:]
         if (
             op.kind == "delete-words"
+            and re.fullmatch(r"\w+", needle)
+            and re.search(r"(?:^|[\s(])$", text[:i])
+            and re.match(r"/\w", text[j:])
+        ):
+            # the same in "решение на ДЕЛК/ТЕЛК/НЕЛК" (ДВ бр. 95/2012, § 15, ППЗСПД чл. 16)
+            return text[:i] + text[j + 1 :]
+        if (
+            op.kind == "delete-words"
             and re.search(r"запета(?:ята|ите)\s+пред\s+и\s+след\s+(?:тях|нея|него)", op.raw)
             and (mb := re.search(r",\s*$", text[:i])) is not None
             and (ma := re.match(r"\s*,", text[j:])) is not None
@@ -3075,6 +3088,11 @@ class ActState:
         if re.search(r"\w/$", new):
             # "след думите „решение на“ се добавя „ДЕЛК“ и се поставя наклонена черта" before
             # „ТЕЛК“ (ДВ бр. 41/2010, § 43, ППЗСПД)
+            if (mc := re.match(r",\s+(?=\w)", text[j:])) is not None:
+                # "след думата „управление“ се добавя „ЕИК“ и се поставя наклонена черта" in
+                # „адрес на управление, БУЛСТАТ“ (ДВ бр. 94/2024, § 10, ППЗДФИ чл. 24а): the
+                # stroke joins two words, not a word and a comma
+                j += mc.end()
             return f"{text[:j].rstrip()} {new}{text[j:].lstrip()}"
         if needle.count("„") > needle.count("“") and text[j : j + 1] == "“":
             # "след думите „букви „б“ се поставя запетая и се добавя „д“" (ДВ бр. 105/2018,
@@ -3926,6 +3944,22 @@ class ActState:
                 raise StepError(f"sentence '{two['b']}' not found in {n.slug}")
             span = (span[0], last[1])
         if len(payload) > 1:
+            if (
+                n.text[span[1] :].strip()
+                and len(payload) > 1
+                and payload[0].rstrip().endswith(":")
+                and payload[0].lstrip().startswith("„")
+                and payload[-1].rstrip(" .;").endswith("“")
+            ):
+                # "първият абзац след буква „д“ се изменя така: „В случаите … се прибавят: / аа) … /
+                # бб) …“" (ДВ бр. 92/2017, § 150, КСО § 1, ал. 2, т. 4), and more after it:
+                # points in the middle of a unit's text are no units of it, they stay in the text
+                new = " ".join(x.strip() for x in payload).lstrip("„").rstrip(" ")
+                new = new[: new.rindex("“")].rstrip()
+                n.text = _tidy(n.text[: span[0]] + new + " " + n.text[span[1] :])
+                self._reenact_if_cites(n, replace(op, new=new))
+                self._touch(n, change, step)
+                return
             self._replace_last_sentence_with_points(n, span, payload, change, step)
             return
         q = re.match(r"„(?:[^„“]|„[^„“]*“)*“", payload[0].strip())
@@ -4033,7 +4067,8 @@ class ActState:
         m = re.search(
             # "В ал. 2 накрая се създава изречение: „…“" (ДВ бр. 106/2023, § 9, ЗКПО чл. 209):
             # no ordinal
-            r"създава(?:т)?\s+(?:ново\s+|нови\s+)?изречени[ея](?:\s+[\w\s,]+?)?\s*:\s*"
+            # "създава се ново изречение трето: „…“" (ДВ бр. 39/2016, § 18, ИК чл. 33)
+            r"създава(?:т)?\s+(?:се\s+)?(?:ново\s+|нови\s+)?изречени[ея](?:\s+[\w\s,]+?)?\s*:\s*"
             r"(„(?:[^„“]|„[^„“]*“)*“)",
             op.raw,
         ) or re.search(r"изречени[ея]\s+[\w\s,]+?:\s*(„(?:[^„“]|„[^„“]*“)*“)", op.raw)
@@ -5014,7 +5049,11 @@ class ActState:
                 op = replace(op, targets=[t for t in op.targets if t not in inner])
             # "Точки 15 – 36 се отменят" (ДВ бр. 98/2020, § 1, т. 10, ППЗСП § 1), where the list has
             # т. 16а, 21а and 21б: the numbers between go with it
-            for t in op.targets[:-1]:
+            # ("раздел VI … с чл. 67 – 73", ДВ бр. 19/2011, § 7, ЗАДС: the range is of articles, the
+            # раздели VIа – VIв stay)
+            for t, up in itertools.pairwise(op.targets):
+                if (up[:-1], up[-1].t, up[-1].n) != (t[:-1], t[-1].t, t[-1].n + 1):
+                    continue
                 between = [
                     n.path
                     for n in self.nodes.values()
@@ -5026,7 +5065,7 @@ class ActState:
                     == (t[-1].t, t[-1].n, t[-1].sup, t[-1].zone)
                     and n.path[-1].s > t[-1].s
                     and not (n.change is not None and n.change.source == change.source)
-                    and order_key(n.path) < order_key(op.targets[-1])
+                    and order_key(n.path) < order_key(up)
                 ]
                 if between:
                     step.warnings.append(

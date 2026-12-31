@@ -57,6 +57,10 @@ from murtvi.legal.paths import (
 from murtvi.model import Path, Segment, Zone
 from murtvi.parse.structure import ParsedAct, ParsedUnit
 
+# regex keeps at most 500 compiled patterns and throws half of them away beyond that. The tables
+# below hold theirs themselves; the room is for the patterns written where they are used.
+regex.cache_all(False)
+
 OpKind = Literal[
     "replace",
     "replace-words",
@@ -4865,13 +4869,13 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             if (
                 not payload
                 and _SENT_MENTION_RE.match(what.strip()) is not None
-                and "„" in rest[: mi.start()]
                 and (fresh := _top_quotes(rest[mi.end() :]))
                 and regex.match(r"\s*„", rest[mi.end() :])
+                and regex.search(r"създава(?:т)?\s+(?:се\s+)?(?:нов[ои]\s+)?изречени", text) is None
             ):
-                # "изречение второ се изменя така: „А“, създава се ново изречение трето: „Б“, а
-                # досегашното …" (ДВ бр. 39/2016, § 18, ИК чл. 33; бр. 83/2018, § 6, ЗЕ чл. 47): the
-                # new sentence is „Б“; „А“ was put in twice
+                # "… добавя се ново изречениевторо: „…“, а досегашното изречение второ …" (ДВ бр.
+                # 24/2010, § 64, ППЗАДС чл. 80), "се съдава изречение трето: „…“" (ibid.): the
+                # engine finds the text of a new sentence by „създава“; here it is given
                 payload = [fresh[0]]
             kw: dict[str, Any] = {"payload": payload, "note": None if paths else what.strip()}
             # a раздел with no глава named: the engine nests it in the глава of the article
