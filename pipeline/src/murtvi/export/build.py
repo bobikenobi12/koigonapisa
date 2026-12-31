@@ -103,6 +103,7 @@ from murtvi.model import (
 from murtvi.parse.amending import (
     _CTX_ACT_RE,
     _MONTHS,
+    EVERY_NOTE,
     PARTIAL_NOTE,
     AmendOp,
     _citations,
@@ -2334,6 +2335,10 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         note = "; ".join(x for x in (loc.op.note, "ambiguous" if ov.get("ambiguous")
                                      else None, "redundant" if ov.get("redundant")
                                      else None) if x) or None  # fmt: skip
+        if ov.get("every"):
+            # "В чл. 51, ал. 1, т. 2 и ал. 2 думите …" (ДВ бр. 18/2006, § 17, ППЗП): every place
+            # in т. 2; ``everywhere`` would pass over an ал. 2 without the words in silence
+            note = "; ".join(x for x in (note, EVERY_NOTE + " ".join(ov["every"])) if x)
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         return replace(loc, op=replace(

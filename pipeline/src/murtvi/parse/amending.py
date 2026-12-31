@@ -177,6 +177,10 @@ _PUNCT = (
     # 111/1999, § 17, ЗУНК чл. 12а, ал. 3)
     r"|точката\s+се\s+заменя\s+със?\s+запетая)\s+и\s+)?"
 )
+#: What the words after „след“ are called: "след числото „92“ съюзът „и“ се заменя със запетая"
+#: (ДВ бр. 13/2020, § 22, ЗПУПС), "след абревиатурата „(НУБА)“ съюзът „и“ …" (бр. 105/2016, §
+#: 12, ЗУО)
+_ANCH = r"(?:думите|думата|числото|числата|цифрата|абревиатурата|съкращението)"
 #: "след думите „X“ съюзът „и“ се заменя със запетая" = replace "X и" with "X,".
 RE_CONJ_COMMA = _rx(
     # "след думите „Министерството на вътрешните работи“ думите „или е“ се заменят със
@@ -191,7 +195,7 @@ RE_CONJ_DELETE = _rx(
     # (precision round 11: any words, "след думите „т. 1, 2, 3“ числото „4“ се заличава", ДВ
     # бр. 69/2003 on ЗМСМА; "след думите „български граждани и“ думите „лични регистрационни
     # картони“ се заличават", ЗГР чл. 31)
-    r"след\s+(?:думите|думата)\s+(?P<anchor>" + _Q + r")\s+" + _WORDS + r"\s+(?P<old>" + _Q
+    r"след\s+" + _ANCH + r"\s+(?P<anchor>" + _Q + r")\s+" + _WORDS + r"\s+(?P<old>" + _Q
     + r")\s+се\s+заличава(?:т)?(?P<comma>\s+и\s+се\s+поставя\s+запетая)?"
 )  # fmt: skip
 #: not, for words other than a conjunction, when more is done there: "предлогът „на“ се
@@ -203,13 +207,13 @@ _MORE_THERE_RE = regex.compile(
 #: "абревиатурата „БНБ“ след думата „финансиране“ се заменя с „…“" (ДВ бр. 70/2024, § 6, ЗКИ
 #: чл. 14, ал. 2): the words after the anchor are replaced, not the anchor.
 RE_REPLACE_WORDS_AFTER = _rx(
-    _WORDS + r"\s+(?P<old>" + _Q + r")\s+след\s+(?:думите|думата)\s+(?P<anchor>" + _Q
+    _WORDS + r"\s+(?P<old>" + _Q + r")\s+след\s+" + _ANCH + r"\s+(?P<anchor>" + _Q
     + r")\s+се\s+заменя(?:т)?\s+(?:с|със)\s+(?P<new>" + _Q + ")"
 )  # fmt: skip
 #: "след думите „Министерския съвет“ съюзът „и“ се заменя с „или“" (ДВ бр. 74/2025, § 15, ЗООС
 #: чл. 88, ал. 4): the words after the anchor
 RE_AFTER_REPLACE_WORDS = _rx(
-    r"след\s+(?:думите|думата)\s+(?P<anchor>" + _Q + r")\s+" + _WORDS + r"\s+(?P<old>" + _Q
+    r"след\s+" + _ANCH + r"\s+(?P<anchor>" + _Q + r")\s+" + _WORDS + r"\s+(?P<old>" + _Q
     + r")\s+се\s+заменя(?:т)?\s+(?:с|със)\s+(?P<new>" + _Q + ")"
 )  # fmt: skip
 #: "съюзът „и“ след думите „X“ се заменя със запетая" (ДВ бр. 1/2011, § 51): the same.
@@ -2263,7 +2267,23 @@ _WHOLE_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
 ]
 
 
+#: "след думите „контролна точка“ съюзът „и“ се заменя със „запетая“" (ДВ бр. 13/2017, §§ 6 and
+#: 7, ППЗАДС): the name of the mark set in quotes; the text took the word
+_COMMA_QUOTED_RE = regex.compile(r"(?<=се\s+заменят?\s+с(?:ъс)?\s+)„запетая“")
+#: "точката и запетаята след думата „нарушение“ се заменя със запетая и се добавя „като е“" (ДВ
+#: бр. 17/2021, § 62, ЗЗК чл. 101, ал. 1, т. 2): the mark, not the word before it
+_SEMICOLON_AFTER_RE = regex.compile(
+    r"точката\s+и\s+запетаята\s+след\s+(?:думите|думата)\s+„(?P<a>[^„“]+)“\s+се\s+заменят?\s+"
+    r"със?\s+запетая(?:\s+и\s+се\s+добавят?\s+(?:(?:думите|думата)\s+)?„(?P<b>[^„“]+)“)?"
+)
+
+
 def _punctuation_as_words(text: str) -> str:
+    text = _COMMA_QUOTED_RE.sub("запетая", text)
+    text = _SEMICOLON_AFTER_RE.sub(
+        lambda m: f"думите „{m['a']};“ се заменят с „{m['a']},{' ' + m['b'] if m['b'] else ''}“",
+        text,
+    )
     for rx, repl in _WHOLE_REWRITES:
         text = rx.sub(repl, text)
     text = _WORDS_THEN_SENTENCE_RE.sub(_sentence_first, text)
@@ -2293,6 +2313,32 @@ def _punctuation_as_words(text: str) -> str:
     for rx, repl in _PUNCT_REWRITES:
         text = rx.sub(repl, text)
     return text
+
+
+#: Of several occurrences, the last one is meant ("накрая думата „X“ се заменя …")
+LAST_NOTE = "at the end"
+#: A reading: in the units named after it (slugs) every occurrence is meant, though ДВ does not
+#: say „навсякъде“ (``every`` of an override, export.build)
+EVERY_NOTE = "every place in "
+_EVERY_PAIR = (
+    r"(?:думите|думата|числото|числата)\s+(?P<old>„(?:[^„“]|„[^„“]*“)+“)\s+се\s+заменят?\s+"
+    r"с(?:ъс)?\s+„(?:[^„“]|„[^„“]*“)+“"
+)
+_EVERY_FIRST_RE = regex.compile(r"\bнавсякъде\s+" + _EVERY_PAIR, regex.I)
+_EVERY_NEXT_RE = regex.compile(r"\s*(?:,|\s+и)\s+" + _EVERY_PAIR)
+
+
+def _everywhere_lists(text: str) -> list[list[str]]:
+    """The words replaced by each list of pairs that „навсякъде“ opens."""
+    lists: list[list[str]] = []
+    for m in _EVERY_FIRST_RE.finditer(text):
+        olds, at = [_unquote(m["old"])], m.end()
+        while (nxt := _EVERY_NEXT_RE.match(text, at)) is not None:
+            olds.append(_unquote(nxt["old"]))
+            at = nxt.end()
+        if len(olds) > 1:
+            lists.append(olds)
+    return lists
 
 
 #: "относно чл. 360о – 360т"; "§ 34 относно глава тридесет и четвърта „м“ и глава тридесет и
@@ -5017,6 +5063,32 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             text,
         ):
             o.everywhere = True
+    # "и в него навсякъде думите „чл. 53а“ се заменят с „чл. 53з“ и думите „чл. 53б“ се
+    # заменят с „чл. 53и“" (ДВ бр. 97/2012, § 37, ЗФ чл. 53л): one list, its head holds for
+    # every pair ("а думите …" opens another clause)
+    for olds in _everywhere_lists(text):
+        for o in ops:
+            if o.kind == "replace-words" and o.old in olds:
+                o.everywhere = True
+    # "В т. 46 накрая думата „Костенец“ се заменя с „Момин проход“" (ДВ бр. 55/2018, § 27, ЗВ,
+    # приложение № 2), "а накрая думите „и с. Волуяк“ се заменят …" (бр. 90/1999, § 1, ЗТДСОГГ
+    # чл. 2, ал. 2, т. 20): of several, the last
+    for o in ops:
+        if (
+            o.kind in ("replace-words", "delete-words")
+            and o.old
+            and not o.everywhere
+            and regex.search(
+                rf"накрая\s+{_WORDS}\s+„{regex.escape(o.old)}“?\s+се\s+за(?:меня|личава)", text
+            )
+        ):
+            o.note = "; ".join(x for x in (o.note, LAST_NOTE) if x)
+    # "В секция „Адрес:“ думите „лице по чл. 76в от закона“ се заменят с …" (ДВ бр. 59/2024,
+    # § 43, ППЗАДС, приложение № 11): the words that follow the title of the section
+    if titled := regex.search(rf"\bв\s+секция(?:та)?\s+„([^„“]+:)“\s+{_WORDS}\s+„", text, regex.I):
+        for o in ops:
+            if o.kind in ("replace-words", "delete-words") and o.near is None:
+                o.near = titled[1]
     # "в текста преди т. 1" = the lead-in of the unit, not т. 1 itself.
     if regex.search(
         r"в\s+текста\s+преди\s+(?:т\.|точка|ал\.|алинея|б\.|буква|подб\.|подбуква)", text, regex.I

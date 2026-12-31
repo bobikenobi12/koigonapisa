@@ -38,7 +38,14 @@ from murtvi.legal.paths import (
     path_slug,
 )
 from murtvi.model import DvIssue, Path, Segment, Zone
-from murtvi.parse.amending import EXCEPTED_NOTE, NAMED_ROW, AmendOp, mask_quotes
+from murtvi.parse.amending import (
+    EVERY_NOTE,
+    EXCEPTED_NOTE,
+    LAST_NOTE,
+    NAMED_ROW,
+    AmendOp,
+    mask_quotes,
+)
 from murtvi.parse.dvpdf import denominate_leva, denominated_number
 from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
@@ -751,7 +758,8 @@ class ActState:
     #: Words just put in by an instruction (its raw text → (unit, new words)): a later
     #: edit in the same instruction reads the text as it stood before it.
     _put: dict[str, list[tuple[str, int, str]]] = field(default_factory=dict)
-    #: the same for the words an instruction added after or before others
+    #: Words a § has added to a unit (law|§ → (unit, position, words)): a replacement of the
+    #: same § means the words that stood there (:meth:`_words_in_texts`)
     _added: dict[str, list[tuple[str, int, str]]] = field(default_factory=dict)
     #: The in-force day of the ops being applied (set by the timeline).
     today: str = ""
@@ -2417,15 +2425,6 @@ class ActState:
         # edit does not touch the words the first one put in
         key = f"{change.source}|{change.by_label}|{op.raw}"
         put = self._put.setdefault(key, [])
-        added = self._added.setdefault(key, [])
-        if op.kind == "replace-words" and not op.everywhere and added and len(hits) > 1:
-            # "след думите „15 дни“ се добавя „веднъж годишно“ и думата „веднъж“ се заменя с „общо
-            # два пъти“" (ДВ бр. 54/2014, § 3, ЗВВ чл. 16): the word that stood in the text, not
-            # the one the same instruction just added
-            stood = [(n, i) for n, i in hits if not _inside_put(n, i, needle, added)]
-            if stood and len(stood) < len(hits):
-                step.warnings.append(f"„{needle}“ of the words just added left unchanged")
-                hits = stood
         if put:
             hits = [(n, i) for n, i in hits if not _inside_put(n, i, needle, put)]
             clear = [
@@ -2438,6 +2437,16 @@ class ActState:
                 # получаващи“ се заличават" (ДВ бр. 41/2022, § 6, ЗНЗ чл. 18): the words that
                 # stood there, not „лица, “ and the new „получаващи“
                 hits = clear
+        added = self._added.setdefault(f"{change.source}|{op.unit.split(',')[0]}", [])
+        if added and len(hits) > 1 and op.kind in ("replace-words", "delete-words"):
+            # "след думите „15 дни“ се добавя „веднъж годишно“ и думата „веднъж“ се заменя с
+            # „общо два пъти“" (ДВ бр. 54/2014, § 3, ЗВВ чл. 16); "след думите „чл. 112, ал. 4“ се
+            # добавя „или ал. 6“, а думите „ал. 6“ се заменят с „ал. 7“" (бр. 42/2022, § 28,
+            # ЗООС чл. 115): the words that stood there, not the ones the § has just added
+            stood = [(n, i) for n, i in hits if not _inside_put(n, i, needle, added)]
+            if stood and len(stood) < len(hits):
+                step.warnings.append(f"„{needle}“ in words the same § added left unchanged")
+                hits = stood
         if not hits and op.sentence and not op.heading:
             # "В ал. 1, т. 1, буква „в“, изречение второ думите „…“" where ДВ counts the
             # part after ";" as a sentence (бр. 90/2017, § 10), or a sentence named for the
@@ -2684,10 +2693,64 @@ class ActState:
             chosen: list[tuple[Node, int]] = []
             for t in op.targets:
                 mine = [(n, i) for n, i in hits if is_prefix(t, n.path)]
+                last = LAST_NOTE in (op.note or "").split("; ")
+                if len(mine) > 1 and any(
+                    x.startswith(EVERY_NOTE) and path_slug(t) in x[len(EVERY_NOTE) :].split()
+                    for x in (op.note or "").split("; ")
+                ):
+                    # a reading recorded with its reason (data/bulk/text-readings.yaml): the
+                    # other units the instruction names are changed as without it
+                    step.warnings.append(
+                        f"{len(mine)} occurrences of „{needle}“ in {path_slug(t)}; all changed: "
+                        "read so"
+                    )
+                    chosen += [h for h in mine if h not in chosen]
+                    continue
+                if (
+                    len(mine) > 1
+                    and op.near is None
+                    and op.kind in ("replace-words", "delete-words")
+                    and re.fullmatch(r"(?:и|или)", needle)
+                    and (joins := [(n, i) for n, i in mine if not _in_quotes(n.text, i)])
+                    and len(joins) < len(mine)
+                ):
+                    # "съюзът „и“ се заменя със запетая" in "фондовете „Пенсии“, „Общо
+                    # заболяване и майчинство“ и „Трудова злополука …“" (ДВ бр. 1/2002, § 17,
+                    # КСО чл. 20, ал. 2, т. 1): the one that joins the names, not one inside a name
+                    step.warnings.append(f"„{needle}“ inside a quoted name left unchanged")
+                    mine = joins
+                if (
+                    len(mine) > 1
+                    and op.kind == "replace-words"
+                    and op.near is None
+                    and not last
+                    and _one_body_for_another(needle, op.new or "")
+                ):
+                    # "В чл. 78, ал. 2 думите „Агенцията за приватизация и следприватизационен
+                    # контрол“ се заменят с „Агенцията за публичните предприятия и контрол“" (ДВ
+                    # бр. 79/2019, § 12, ЗДС), "В чл. 29, … думите „Комисията за финансов надзор“
+                    # се заменят с „комисията“" (бр. 39/2005, § 134, ЗППЦК): a body gives way to
+                    # another, or its name is shortened: no place of the unit keeps the old one.
+                    # The points under the unit stay (they are named when they are meant).
+                    own = [
+                        (n, i) for n, i in mine
+                        if (n.path == t or (len(t) == 1 and len(n.path) == 2
+                                            and n.path[-1].t == "para"))
+                        and not _MORE_OF_OFFICE_RE.match(n.text[i + len(needle) :])
+                        and not _IN_ACT_TITLE_RE.search(n.text[max(0, i - 90) : i])
+                    ]  # fmt: skip
+                    if len(own) > 1:
+                        step.warnings.append(
+                            f"{len(own)} occurrences of „{needle}“ in {path_slug(t)}; all changed: "
+                            "one body for another"
+                        )
+                        chosen += [h for h in own if h not in chosen]
+                        continue
                 if (
                     len(mine) > 1
                     and op.kind == "delete-words"
                     and op.near is None
+                    and not last
                     and re.fullmatch(r"(?:и|или|на|в|във|за|с|със|от|по|а|но)", needle)
                 ):
                     # "В т. 4 преди думите „чл. 51б“ съюзът „и“ се заличава …" (ДВ бр.
@@ -2701,12 +2764,9 @@ class ActState:
                 if len(mine) > 1:
                     # "след думите „X“ съюзът „или“ се заличава": the one after X
                     first = op.kind == "replace-words" or (
-                        op.kind == "delete-words" and op.near is not None
+                        op.kind == "delete-words" and (op.near is not None or last)
                     )
-                    step.warnings.append(
-                        f"{len(mine)} occurrences of „{needle}“ in {path_slug(t)}; "
-                        + ("the first changed" if first else "all changed")
-                    )
+                    many = len(mine)
                     if first and op.kind == "replace-words" and op.old and op.new:
                         for n, _ in mine[:1]:
                             self.first_only.setdefault(n.slug, []).append((op.old, op.new))
@@ -2721,7 +2781,16 @@ class ActState:
                             (n, i) for n, i in past
                             if op.near and _fold(n.text).find(_fold(op.near)) + len(op.near) <= i
                         ]  # fmt: skip
-                        mine = (beyond or past or mine)[:1]
+                        mine = mine[-1:] if last else (beyond or past or mine)[:1]
+                    # settled by ДВ's own words when it stands right after those it names
+                    step.warnings.append(
+                        f"{many} occurrences of „{needle}“ in {path_slug(t)}; "
+                        + ("the last changed" if last
+                           else "all changed" if not first
+                           else f"the one after „{op.near}“ changed"
+                           if _right_after(mine[0][0].text, op.near, mine[0][1])
+                           else "the first changed")
+                    )  # fmt: skip
                 chosen += [h for h in mine if h not in chosen]
             if op.targets:
                 hits = chosen
@@ -2751,8 +2820,9 @@ class ActState:
                 put[:] = [(sl, st + d if sl == slug and st > i else st, w) for sl, st, w in put]
                 added[:] = [(sl, st + d if sl == slug and st > i else st, w) for sl, st, w in added]
                 if op.kind == "insert-words" and op.new and not op.heading:
-                    at = i if (op.note or "").startswith("пред") else i + len(needle) + 1
-                    added.append((slug, at, op.new))
+                    k = text.find(op.new, max(0, i - len(op.new) - 3))
+                    if k != -1:
+                        added.append((slug, k, op.new))
                 if op.kind == "replace-words" and op.new and not op.heading:
                     # "„и 24п“ → „, 24п““ (a conjunction for a comma): 24п itself was there
                     kept = op.new.startswith(", ") and needle.split(" ", 1)[1:] == [op.new[2:]]
@@ -5082,6 +5152,40 @@ def _balance_quotes(new: str) -> str:
     """ "„председателят … на Държавна агенция „Национална сигурност“" (ДВ бр. 52/2013, §
     25): one “ closed the inner and the outer quote in ДВ; the inner one is put back."""
     return new + "“" * max(0, new.count("„") - new.count("“"))
+
+
+#: The first words of a name of a body or an office, in any form
+_BODY_RE = re.compile(
+    r"(?:Министър|Министерств|Комисия|Агенция|Дирекци|Заместник[ -]председател|Българска\w*\s+"
+    r"народна\s+банка|БНБ\b|териториал\w+\s+поделени)",
+    re.I,
+)
+
+
+def _one_body_for_another(old: str, new: str) -> bool:
+    """Whether a replacement puts the name of a body or an office for another, in the same
+    grammatical role: „заместник-председателя, ръководещ …“ → „заместник-председателят“ (ДВ бр.
+    39/2005, § 127, ЗППЦК) fits only where the office is the subject, so that is not one."""
+    if not (_BODY_RE.match(old) and _BODY_RE.match(new)):
+        return False
+    subject = re.compile(r"[\w-]+(?:ят|ът)\b")
+    masculine = re.compile(r"(?:Министър|Заместник)", re.I)
+    if masculine.match(old) and masculine.match(new):
+        return (subject.match(old) is None) == (subject.match(new) is None)
+    return True
+
+
+def _right_after(text: str, near: str | None, at: int) -> bool:
+    """``near`` stands once in the text and only marks and spaces part it from ``at``."""
+    folded = _fold(text)
+    if not near or len(folded) != len(text) or folded.count(_fold(near)) != 1:
+        return False
+    end = folded.find(_fold(near)) + len(near)
+    return end <= at and not re.search(r"\w", text[end:at])
+
+
+def _in_quotes(text: str, i: int) -> bool:
+    return text.count("„", 0, i) > text.count("“", 0, i)
 
 
 def _inside_put(n: Node, i: int, needle: str, put: list[tuple[str, int, str]]) -> bool:
