@@ -2446,6 +2446,35 @@ def about_spans(clause: str) -> list[tuple[int, int]]:
     return out
 
 
+_POINT_AFTER_DAY_RE = regex.compile(
+    r"(?P<day>\bвлизат?\s+в\s+сила\s+(?:от|на)\s+(?:\d{1,2}\s+\p{L}+\s+\d{4}\s*г\.|деня\s+на\s+[^,;.§]{5,70})"
+    r"(?:,\s+(?:и\s+)?|\s+и\s+))(?=(?P<of>т\.\s*\d|буква\s+„))"
+)
+
+
+def _same_paragraph(text: str) -> str:
+    """ "параграф 34, т. 7, която влиза в сила от 1 януари 2016 г., т. 21, буква „а“ …, която
+    влиза в сила от 1 юли 2015 г., и т. 2, …, които …" (ДВ бр. 105/2014, § 46, т. 3, ЗАДС): the
+    points after a day are still of § 34, which only the first of them had."""
+    shift = 0
+    for m in _POINT_AFTER_DAY_RE.finditer(text):
+        before = text[: m.start()]
+        stop = max(before.rfind(";"), before.rfind("с изключение на"))
+        secs = list(regex.finditer(r"(?:§|\b[Пп]араграф)\s*(\d+[а-я]?)(?!\w)", before))
+        if not secs or secs[-1].start() < stop:
+            continue
+        name = f"§ {secs[-1][1]}, "
+        if m["of"].startswith("б"):
+            own = regex.sub(r"\bотносно\s[^;]*$", "", before[secs[-1].end() :])
+            if not (pts := regex.findall(r"\bт\.\s*(\d+[а-я]?)(?!\w)", own)):
+                continue
+            name += f"т. {pts[-1]}, "
+        at = m.end() + shift
+        text = text[:at] + name + text[at:]
+        shift += len(name)
+    return text
+
+
 _STRAY_AND_RE = regex.compile(r"(след\s+(?:думите|думата)\s+„[^„“]*“)\s+и\s+(се\s+добавя)")
 #: "Отменя се чл. 38 от Закона за административните нарушения и наказания (обн., …)." (ДВ
 #: бр. 94/1990, § 3): the verb first, the act after the units it repeals
@@ -3151,7 +3180,7 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
         text,
     )
     if "в сила" in text:
-        text = about_in_brackets(text)
+        text = _same_paragraph(about_in_brackets(text))
     text = _COMPANY_OPENS_RE.sub(r"\g<h>„", text)
     # "навсякъде думите „А“, „Б“ и абревиатурата „В“ се заменят съответно с „А1“, „Б1“ и „В1“"
     # (ДВ бр. 9/2024, § 64, ППЗОЗЗ): one list of three; read apart, „В“ took the first new words
