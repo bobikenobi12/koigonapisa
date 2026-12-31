@@ -1926,6 +1926,7 @@ def consolidate_sources(
             target_genitive=target_gen,
             aliases=names,
         )
+        located = [x for x in located if not _of_namesake(x, am_lines, base_src.dv)]
         for words, by in rewritten.get((src.dv.number, src.dv.year), []):
             for loc in located:
                 if words in loc.op.raw:
@@ -2066,6 +2067,29 @@ def from_entry(src: Source, groups: list[Group], base_in_force: str) -> list[Gro
         for g in groups:
             g.in_force = max(g.in_force, base_in_force)
     return groups
+
+
+#: „В Закона за Българската народна банка (обн., ДВ, бр. 46 от 1997 г.; …“
+_PROMULGATED_IN_RE = re.compile(
+    r"^\s*§\s*\d+[а-я]*\.\s*В(?:ъв)?\s+(?P<name>[А-Я][^()]*?)\s*"
+    r"\((?:обн\.,?\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?P<y>\d{4})\b"
+)
+
+
+def _of_namesake(loc: Located, lines: list[str], base: DvIssue) -> bool:
+    """An op of a § that amends the earlier law of the same title: ДВ бр. 50/2025, § 9 amends
+    Закона за Българската народна банка of бр. 46/1997 and § 10 the one of бр. 13/2024, not yet
+    in force that day. Only where the material itself has a § for each, so that a slip in a
+    lone history note leaves out nothing."""
+    m = _PROMULGATED_IN_RE.match(f"{loc.top.label}. {loc.top.text}".replace("..", "."))
+    if m is None or (int(m["n"]), int(m["y"])) == (base.number, base.year):
+        return False
+    return any(
+        " ".join(x["name"].split()) == " ".join(m["name"].split())
+        and (int(x["n"]), int(x["y"])) == (base.number, base.year)
+        for x in map(_PROMULGATED_IN_RE.match, lines)
+        if x is not None
+    )
 
 
 def _postpone_base_later(base_later: dict[str, str], groups: list[Group]) -> None:

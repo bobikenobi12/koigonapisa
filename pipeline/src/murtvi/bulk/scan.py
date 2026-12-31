@@ -146,10 +146,13 @@ def reread_title(name: str) -> bool:
     """A title the crawl of the index cut and today's reading has whole: one with a date in
     words (:func:`dated_title`), one with brackets in it (ДВ бр. 82/2020, § 3 repealed a law
     named so and nobody saw it), or „Закона за някои права на лицата, които са били президенти
-    на Република България“, whose verb ended it."""
+    на Република България“, or „Закона за влизането, … на гражданите на Европейския съюз, които
+    не са български граждани, и …“ (ДВ бр. 34/2019, § 25), whose verb ended it."""
     if name.startswith(("Закон", "Кодекс")) and _BRACKET_IN_NAME.search(name):
         return True
-    return dated_title(name) or (name.startswith("Закон") and ", които са били " in name)
+    return dated_title(name) or (
+        name.startswith("Закон") and re.search(r", които (?:са били|не са) ", name) is not None
+    )
 
 
 #: a sentence, not a title: „Този закон отменя Закона за хазарта (…)“, „Законът влиза в сила …“
@@ -310,7 +313,8 @@ def _name_before(text: str, end: int) -> tuple[int, str] | None:
         if span.startswith(("Закон", "Кодекс")):
             bare = _BRACKET_IN_NAME.sub("BRACKET", _DATE_IN_NAME.sub("DATE", span))
         # „Закона за някои права на лицата, които са били президенти на Република България“
-        plain = re.sub(r"които\s+са\s+били", "бивши", span)
+        # „…, които не са български граждани, и членовете на техните семейства“
+        plain = re.sub(r"които\s+(?:са\s+били|не\s+са)(?![\w-])", "бивши", span)
         if not span or _BAD_IN_NAME.search(bare) or _VERB_IN_NAME.search(plain):
             continue
         if (

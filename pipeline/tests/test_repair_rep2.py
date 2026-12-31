@@ -76,3 +76,40 @@ def test_one_ruling_voids_two_amending_laws_the_later_first() -> None:
     assert c.failed == []
     last = c.history.versions["chl-6/al-1"][-1]
     assert last.status == "live" and last.node.text == "Срокът е 3 години."
+
+
+def test_a_title_with_who_are_not_is_read_whole() -> None:
+    """ДВ бр. 34/2019, § 25: „…, които не са български граждани, и …“ is part of the title."""
+    from murtvi.bulk.scan import mentions, reread_title
+
+    name = (
+        "Закона за влизането, пребиваването и напускането на Република България на гражданите на "
+        "Европейския съюз, които не са български граждани, и членовете на техните семейства"
+    )
+    got = mentions([f"§ 25. В {name} (обн., ДВ, бр. 80 от 2006 г.) чл. 2 се отменя."])
+    assert [(m.name, m.role) for m in got] == [(name, "amend")]
+    assert reread_title(name)
+
+
+def test_a_section_on_the_earlier_law_of_the_same_title_is_left_out() -> None:
+    """ДВ бр. 50/2025: § 9 amends the law of бр. 46/1997, § 10 the one of бр. 13/2024."""
+    from murtvi.amend.instructions import ops_for_act, split_instructions
+    from murtvi.export.build import _of_namesake
+    from murtvi.model import DvIssue
+
+    law = "В Закона за Българската народна банка (обн., ДВ, бр. "
+    lines = [
+        f"§ 9. {law}46 от 1997 г.) чл. 5 се отменя.",
+        f"§ 10. {law}13 от 2024 г.) чл. 6 се отменя.",
+    ]
+    title = "Закон за Българската народна банка"
+
+    def kept(lines: list[str], year: int, number: int) -> list[str]:
+        ops, _ = ops_for_act(split_instructions(lines), own=False, target_title=title)
+        dv = DvIssue(year=year, number=number, date=f"{year}-02-13")
+        return [x.top.label for x in ops if not _of_namesake(x, lines, dv)]
+
+    assert kept(lines, 2024, 13) == ["§ 10"]
+    assert kept(lines, 1997, 46) == ["§ 9"]
+    # a lone § whose note gives another issue is a slip of the note
+    assert kept(lines[:1], 2024, 13) == ["§ 9"]

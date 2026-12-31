@@ -211,7 +211,7 @@ def test_a_note_printed_with_another_laws_history_lists_none_of_its_issues() -> 
 def test_the_committed_facts_carry_their_evidence() -> None:
     facts = census.load_facts()
     renames = facts["renames"]
-    assert len(renames) == 20
+    assert len(renames) == 21
     for f in renames:
         for x in f["former"]:
             by = x["renamedBy"]
