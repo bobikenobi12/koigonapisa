@@ -384,7 +384,6 @@ def run(
     base_later: dict[str, str] | None = None,
     *,
     base_words: dict[str, tuple[str, str]] | None = None,
-    base_early: dict[str, str] | None = None,
 ) -> History:
     """Apply all groups in in-force order and record per-unit versions.
 
@@ -393,9 +392,7 @@ def run(
     ``base_later`` maps units of the base (by slug) to a later day the base itself puts them
     in force on: "Законът влиза в сила от 1 януари 2016 г., с изключение на чл. 48 – 52,
     които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ бр. 95/2015, § 29). Until that day
-    they are pending. ``base_early`` maps the units it puts in force before itself („с
-    изключение на чл. 4, ал. 4, § 6 и § 8, които влизат в сила от деня на обнародването му“,
-    ДВ бр. 62/2018, § 9, ЗАРИДСНПНП) to that day."""
+    they are pending."""
     groups = _everywhere_again(groups)
     hist = History(sources={base_source.id: base_source}, groups=groups)
     hist.base_in_force = base_in_force
@@ -521,8 +518,6 @@ def run(
             if any(k == x or k.startswith(x + "/") for x in base_later)
         } if snaps else {}  # fmt: skip
         snaps = _defer_base_units(snaps, base_later)
-    if base_early:
-        snaps = _advance_base_units(snaps, base_early)
     for slug, (words, day) in (base_words or {}).items():
         snaps = _defer_base_units(snaps, {"": day})  # a snapshot on that day
         for d, snap in snaps:
@@ -733,24 +728,6 @@ def _defer_base_units(
         res.append((d, {k: v for k, v in snap.items()
                         if not any(k == x or k.startswith(x + "/") for x in hide)}))  # fmt: skip
     return res
-
-
-def _advance_base_units(
-    snaps: list[tuple[str, dict[str, Snap]]], early: dict[str, str]
-) -> list[tuple[str, dict[str, Snap]]]:
-    """Put before the base's own first day a snapshot for each earlier day, with the units in
-    force by then as the base writes them, the units under them and those that hold them."""
-    if not snaps:
-        return snaps
-    first, whole = snaps[0]
-    out: list[tuple[str, dict[str, Snap]]] = []
-    for day in sorted({d for d in early.values() if d < first}):
-        now = [x for x, d in early.items() if d <= day]
-        out.append((day, {
-            k: v for k, v in whole.items()
-            if any(k == x or k.startswith(x + "/") or x.startswith(k + "/") for x in now)
-        }))  # fmt: skip
-    return out + snaps
 
 
 def _held_snapshot(st: ActState) -> dict[str, Snap]:

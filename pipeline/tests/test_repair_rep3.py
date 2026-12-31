@@ -67,23 +67,3 @@ def test_a_correction_before_the_act_is_in_force_waits_for_it() -> None:
     assert day("Поправка в Закона за „Държавен вестник“", "1995-10-21") == "1995-11-07"
     assert day("Поправка в Закона за „Държавен вестник“", "1996-01-05") == "1996-01-05"
     assert day("Закон за изменение на Закона за „Държавен вестник“", "1995-10-21") == "1995-10-21"
-
-
-def test_units_the_act_puts_in_force_before_itself() -> None:
-    """ЗАРИДСНПНП (ДВ бр. 62/2018, § 9): in force six months after ДВ, but чл. 4, ал. 4 and § 8
-    from the day of ДВ. They start then, and what holds them; the rest waits for the act."""
-    from murtvi.amend.engine import ActState
-    from murtvi.model import DvIssue
-    from murtvi.parse.structure import parse_structure
-    from murtvi.timeline import Source, run
-
-    lines = ["ЗАКОН", "за проба", "Чл. 1. Едно.", "Чл. 4. (1) Две.", "(4) Наредба.", "Чл. 5. Три."]
-    state = ActState.from_parsed(parse_structure(lines)[0], "base")
-    src = Source(id="base", title="Закон за проба", short="ЗП", url="", sha256="", id_mat=1,
-                 dv=DvIssue(year=2018, number=62, date="2018-07-27"))  # fmt: skip
-    got = run(state, src, "2019-01-28", [], base_early={"chl-4/al-4": "2018-07-27"}).versions
-    live = {k: next(v.start for v in vs if v.status != "pending") for k, vs in got.items()}
-    assert live["chl-4"] == live["chl-4/al-4"] == "2018-07-27"
-    assert live["chl-4/al-1"] == live["chl-1"] == live["chl-5"] == "2019-01-28"
-    assert [v.status for v in got["chl-1"]] == ["pending", "live"]
-    assert [v.status for v in got["chl-4/al-4"]] == ["live"]

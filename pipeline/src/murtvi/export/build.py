@@ -1815,7 +1815,6 @@ def consolidate_sources(
         raise ValueError(f"{slug}: no base act in {base_src.url}")
     promulgated = base_src.dv
     base_later: dict[str, str] = {}
-    base_early: dict[str, str] = {}
     base_words: dict[str, tuple[str, str]] = {}
     unknown = (recipe.base.get("unknown") if recipe else None) or None
     if unknown is not None:
@@ -1851,11 +1850,6 @@ def consolidate_sources(
                         # 42/2009, § 12): its articles stand under it, not in its path
                         for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
                             base_later[sub] = max(day, base_later.get(sub, day))
-            elif c.targets and base_src.promulgated <= day < base_in_force:
-                for t in (own_section(x, state) for x in c.targets):
-                    if t and path_slug(t) in state.nodes:
-                        for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
-                            base_early[sub] = min(day, base_early.get(sub, day))
         for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
             # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
             if (node := state.nodes.get(w["unit"])) is not None:
@@ -1994,8 +1988,7 @@ def consolidate_sources(
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
-    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words,
-               base_early=base_early)  # fmt: skip
+    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words)
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,
