@@ -2673,7 +2673,7 @@ nothing above „Вероятно“.
 | | Item | Passes when |
 |---|---|---|
 | 1 | `issues` | every ДВ issue that the act's history notes or the ДВ law index name as amending it is in the recipe, and every material of the recipe gave at least one step; each exception has a reason |
-| 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
+| 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; a step that creates a unit under a number already taken counts as applied under the rule below; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
 | 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues. For an act promulgated before 1989, a later day can pass too: „A later start“ below |
 | 4 | `sample` | a reader compared at least ten provisions, drawn by the act's name so that nobody picks them (seven amended, three not), and up to twenty more of those changed in the last three years, with ДВ. The last round found nothing wrong today and left nothing unsettled |
 | 5 | `problems` | every problem shown in the act has a current verdict against ДВ, „holds“, „false“ or „spent“ (docs/REVIEW-AI.md) |
@@ -2689,6 +2689,15 @@ Rules that keep it honest:
   the act. The site shows history, so these are fixed too, in the engine's rounds.
 - The gates do not move: 10 % for held-back acts, the cap on automatic acts, no verdict above
   „Вероятно“. Passing the checklist changes none of them.
+
+**Two units under one number.** ДВ sometimes creates „ал. 6“ where an ал. 6 already stands. The engine
+logs that step as not applied, because no number is free for it. Since 31.12.2026 the step counts as
+applied when all of these hold: the export holds every unit the step creates, the second one as
+`parallel` (`secondUnits` in the figures, computed, not written by a reader); so the site shows both; and
+the last round that read the provision compared the second text with ДВ and found nothing wrong or
+unsettled. The reader records it as `kind: parallel` with the two issues. Without the unit in the export
+the record passes nothing. It can let ЗЕС (чл. 21, ал. 6), КСО (ДР § 1, ал. 2, т. 38) and ЗСВ (чл. 37,
+ал. 9, once an export holds it) pass this item.
 
 **Where it is kept.** `data/curation/<act>.yaml` holds what a reader settled: reasons, which provisions
 each round read and which were wrong, annexes left out. The reading records themselves (what was wrong,

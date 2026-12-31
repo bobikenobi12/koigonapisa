@@ -81,6 +81,25 @@ def issue_of(dv: str) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+def held_seconds(step: dict[str, Any], units: dict[str, dict[str, Any]]) -> list[str]:
+    """The second units of a step that ДВ gave numbers already taken, when the export holds
+    everything the step creates: each unit from that issue, at least one of them ``parallel``.
+    Else nothing: the step is not applied."""
+    op, issue = step["op"], issue_of(step["dv"])
+    made = [x["slug"] for x in op.get("targets") or []]
+    if step["ok"] or op.get("kind") != "insert" or not made:
+        return []
+
+    def of_it(versions: list[dict[str, Any]] | None) -> bool:
+        return any((v["cause"].get("dv") or {}).get("number") == issue[0]
+                   and (v["cause"].get("dv") or {}).get("year") == issue[1]
+                   for v in versions or []) if issue else False
+
+    second = [s for s in made if of_it((units.get(s) or {}).get("parallel"))]
+    rest = [s for s in made if s not in second]
+    return second if second and all(of_it((units.get(s) or {}).get("versions")) for s in rest) else []
+
+
 def tops(act: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     out: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for u in act["units"]:
@@ -263,6 +282,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "openBody": sum(1 for x in opened if x["scope"] == "body"),
                 "openAnnex": sum(1 for x in opened if x["scope"] == "annex"),
                 "openKeys": sorted({step_key(x) for x in opened}),
+                "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
                 "gaps": gaps(act),
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
@@ -535,11 +555,13 @@ def cmd_sample(a: argparse.Namespace) -> None:
             label = next((u["label"] for u in us if u["slug"] == top), top)
             since = since_whole(steps, top)
             md += [f"## `{slug}/{top}` ({why}) {label}", "", f"### Rebuilt text on {as_of}", ""]
-            for u in us:
-                v = ps.at(u, as_of)
+            # the second unit ДВ gave a number already taken, right after the first
+            both = [(u, no) for u in us for no in ("", " [втора под този номер]") if not no or u.get("parallel")]
+            for u, no in both:
+                v = ps.at({**u, "versions": u["parallel"]} if no else u, as_of)
                 if not v or (v["status"] == "live" and not v.get("text")):
                     continue
-                mark = "" if v["status"] == "live" else f" [{v['status']}]"
+                mark = no if v["status"] == "live" else f"{no} [{v['status']}]"
                 if v.get("consolidation") in ("partial", "ai"):
                     mark += f" [{v['consolidation']}]"
                 dv = v["cause"].get("dv") or {}

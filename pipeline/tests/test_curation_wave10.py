@@ -5,7 +5,10 @@ takes ДВ's own words through the repair kept in ``data/bulk/text-readings.yaml
 
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import replace
+from pathlib import Path
+from typing import Any
 
 from murtvi.export import build
 from murtvi.export.build import consolidate_sources
@@ -277,3 +280,50 @@ def test_the_void_unit_moves_on_when_the_one_in_its_place_also_changed_words() -
     assert live["chl-1/al-2"] == "Нова."
     assert live["chl-1/al-3"] == "Втора."
     assert "chl-1/al-4" not in live
+
+
+def test_a_second_unit_under_one_number_counts_as_applied_only_when_held_and_read() -> None:
+    """ЗЕС чл. 21, ал. 6: ДВ бр. 17/2026, § 52 creates it where бр. 99/2025 already had."""
+    audit, curation = _script("curation-audit"), _script("curation")
+
+    def version(number: int, year: int) -> dict[str, Any]:
+        return {"cause": {"type": "inserted", "dv": {"number": number, "year": year}}}
+
+    step = {
+        "ok": False,
+        "dv": "бр. 17/2026",
+        "instruction": "§ 52",
+        "op": {"kind": "insert", "targets": [{"slug": "chl-21/al-6"}, {"slug": "chl-21/al-7"}]},
+    }
+    first = {"versions": [version(99, 2025)]}
+    held = {
+        "chl-21/al-6": {**first, "parallel": [version(17, 2026)]},
+        "chl-21/al-7": {"versions": [version(17, 2026)]},
+    }
+    assert audit.held_seconds(step, held) == ["chl-21/al-6"]
+    # not in the export, of another issue, or a part of the step missing: not applied
+    assert not audit.held_seconds(step, {**held, "chl-21/al-6": first})
+    other = {**first, "parallel": [version(18, 2026)]}
+    assert not audit.held_seconds(step, {**held, "chl-21/al-6": other})
+    assert not audit.held_seconds(step, {"chl-21/al-6": held["chl-21/al-6"]})
+    # an instruction that creates nothing is not one
+    changed = {**step, "op": {**step["op"], "kind": "replace"}}
+    assert not audit.held_seconds(changed, held)
+
+    f = {"secondUnits": {"k": ["chl-21/al-6"]}}
+    read = {"sample": [{"read": ["chl-21"]}]}
+    assert curation.second_read("k", f, read)
+    assert not curation.second_read("k", {}, read)  # the reader's word is not enough
+    assert not curation.second_read("k", f, {"sample": [{"read": ["chl-3"]}]})
+    assert not curation.second_read("k", f, {"sample": [{"read": ["chl-21"], "wrong": ["chl-21"]}]})
+    later = [*read["sample"], {"read": ["chl-21"], "unsettled": ["chl-21"]}]
+    assert not curation.second_read("k", f, {"sample": later})
+
+
+def _script(name: str) -> Any:
+    path = Path(__file__).resolve().parents[2] / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod

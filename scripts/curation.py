@@ -31,7 +31,7 @@ ITEMS = ("issues", "steps", "start", "sample", "problems", "annexes")
 #: why a ДВ issue that names the act gives its recipe nothing
 ISSUE_KINDS = {"no-change", "corrigendum", "commencement", "other-act", "note-error", "ruling-rejects", "open"}
 #: why a step not applied leaves the text right
-STEP_KINDS = {"slip", "no-op", "replaced", "annex", "open"}
+STEP_KINDS = {"slip", "no-op", "replaced", "annex", "parallel", "open"}
 #: why a number missing from a run of units is right
 GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
 #: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
@@ -78,6 +78,22 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     return bad
 
 
+def second_read(key: str, f: dict[str, Any], d: dict[str, Any]) -> bool:
+    """A step that creates a unit under a number already taken counts as applied only when the
+    export holds that second unit (the figures say so, not the reader) and the last round that
+    read its provision found nothing wrong or unsettled in it."""
+    units = (f.get("secondUnits") or {}).get(key)
+    if not units:
+        return False
+    for u in units:
+        parts = u.split("/")
+        top = parts[0] if parts[0].startswith(("chl-", "pril-")) else "/".join(parts[:2])
+        last = next((r for r in reversed(d.get("sample") or []) if top in r["read"]), None)
+        if last is None or top in [*(last.get("wrong") or []), *(last.get("unsettled") or [])]:
+            return False
+    return True
+
+
 def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     """The six items for one act: ``pass``, ``fail`` or, where a reader is needed and there is
     no record, ``unread``; with what is open."""
@@ -92,7 +108,8 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     if left or not known:
         why["issues"] = left or "not in the law index: its history note was not compared"
 
-    said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] != "open"}
+    said = {k for k, v in (d.get("steps") or {}).items() if v["kind"] not in ("open", "parallel")}
+    said |= {k for k, v in (d.get("steps") or {}).items() if v["kind"] == "parallel" and second_read(k, f, d)}
     keys = [k for k in f["openKeys"] if k not in said]
     holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
     out["steps"] = "pass" if not keys and not holes else "fail"
