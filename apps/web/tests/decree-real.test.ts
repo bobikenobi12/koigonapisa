@@ -97,15 +97,30 @@ describe("real penalty decrees, checked end to end", () => {
   const ds = { index: index as unknown as Index, acts, knownFrom: (act: string) => seeds[act] };
   const today = (index as unknown as Index).asOf;
 
-  // Round np-0 (review/rounds/np-0, D1): ЗАНН and ДОПК cited before their seeds were reported
-  // „absent“; the courts applied them as law in force. Before the seed nothing is checked (#110).
-  it.each([["23", "dopk"]])("%s: %s cited before its seed is not checked, and never a defect", (id, act) => {
+  // Round np-0 (review/rounds/np-0, D1): acts cited before their seeds were reported „absent“; the
+  // courts applied them as law in force. Before the seed nothing is checked (#110). КТ is still such
+  // an act: its text starts in 2026, the decrees are of 2018 and 2022.
+  it.each([
+    ["12", "kt"],
+    ["25", "kt"],
+  ])("%s: %s cited before its seed is not checked, and never a defect", (id, act) => {
     const r = checkDecree(ds, readFileSync(path.join(DIR, `${id}.txt`), "utf8"), undefined, today) as DecreeCheck;
     const mine = r.links.filter((l) => l.citation.act === act);
     expect(mine.length).toBeGreaterThan(0);
     for (const l of mine) expect(l.result.type).toBe("before-seed");
     expect(r.counts.defects).toBe(0);
     expect(r.counts.unchecked).toBe(mine.length);
+  });
+
+  // #271: ДОПК is rebuilt from its promulgation (ДВ бр. 105/2005, in force 1.01.2006), so a decree of
+  // 2019 is checked against the text of its day.
+  it("23: dopk is checked on the day of the violation, in force", () => {
+    const r = checkDecree(ds, readFileSync(path.join(DIR, "23.txt"), "utf8"), undefined, today) as DecreeCheck;
+    const mine = r.links.filter((l) => l.citation.act === "dopk");
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.map((l) => [l.citation.raw, l.result.type === "verdict" ? l.result.verdict : l.result.type])).toEqual(mine.map((l) => [l.citation.raw, "ok"]));
+    expect(r.counts.defects).toBe(0);
+    expect(r.counts.unchecked).toBe(0);
   });
 
   // #138: ЗАНН is rebuilt from its amendments in ДВ from бр. 94/1990 on. The provisions these

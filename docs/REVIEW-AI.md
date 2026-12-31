@@ -189,3 +189,27 @@ run 52641031707: 859 findings, 97 of them with a term that has passed; 144 `spen
 `false`. Four rejections were wrong and came back. The two reads differed on 50 of 1,045 findings when
 `spent`, new with this read, is left out. Five findings are unsettled, and one, found by a corrected
 date, has a single read. All readers are the same model.
+
+## 5. A problem shown despite a deliberate-reference rule (`data/review/broken-despite-rule.jsonl`)
+
+Some defective references are taken for deliberate ones and are not findings (docs/METHODOLOGY.md §3a).
+The rules are general and can be wrong about one reference. They are never switched off. One reference is
+put back among the findings by an entry of its own:
+
+```json
+{"id": "…", "fingerprint": "…", "rule": "repealed-together", "date": "2026-12-31"}
+```
+
+- Two blind reads must say that the reference is broken although the rule covers it. The question is put to
+  the readers in those words. Both outcomes are in `data/review/ai2` (reads 1 and 2, `holds`), on the same
+  fingerprint. The rows with reasons and quotes are in the private repository.
+- The entry works for that id, that rule and that fingerprint only. When the citing text or the target
+  changes, the entry is void and the rule applies again.
+- The finding then has the tier its facts give it, never above „Вероятно“. For `predecessor-act` the day it
+  broke is marked as not known: the words worked while the former act was in force.
+- `python3 scripts/ai-review.py check` fails on an entry without two such reads.
+- An entry is added by decision, one at a time.
+
+On 31.12.2026 there are two: ТЗ чл. 47, ал. 5 → чл. 4 (`repealed-together`: ДВ бр. 38/2006 repealed чл. 4 and
+amended чл. 47, and left „в срока по чл. 4“) and ТЗ чл. 262р, ал. 2 → чл. 488а ГПК (`predecessor-act`: the
+words are of 2003, and the ГПК of 2007 has no чл. 488а).

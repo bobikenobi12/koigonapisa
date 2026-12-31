@@ -2674,7 +2674,7 @@ nothing above „Вероятно“.
 |---|---|---|
 | 1 | `issues` | every ДВ issue that the act's history notes or the ДВ law index name as amending it is in the recipe, and every material of the recipe gave at least one step; each exception has a reason |
 | 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
-| 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues |
+| 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues. For an act promulgated before 1989, a later day can pass too: „A later start“ below |
 | 4 | `sample` | a reader compared at least ten provisions, drawn by the act's name so that nobody picks them (seven amended, three not), and up to twenty more of those changed in the last three years, with ДВ. The last round found nothing wrong today and left nothing unsettled |
 | 5 | `problems` | every problem shown in the act has a current verdict against ДВ, „holds“, „false“ or „spent“ (docs/REVIEW-AI.md) |
 | 6 | `annexes` | every annex is rebuilt without a gap, or named as out of scope with the reason |
@@ -2706,6 +2706,19 @@ python scripts/curation.py status --facts facts.jsonl    # writes status.json
 The recipe's own field, `curation: curated | automatic` (Decisions, below), still says how an act was
 built and still decides the cap and the headline totals. Whether the headline should count acts that
 pass the checklist instead is open: see „The 49 against the checklist“.
+
+**A later start.** An act promulgated before 1989 also passes `start` from a later day when all of
+these hold:
+
+1. the text of that day is authored or published by a state body on its own site, and is not a
+   republished export of a commercial database, whoever hosts it;
+2. it is current through a named ДВ issue and pinned by sha256;
+3. every ДВ amendment after that issue is applied, with no step left open;
+4. the result is the latest official text, and each difference is explained;
+5. the new texts of the last ДВ amendments before that day were looked up in the start text, and the
+   reading is recorded;
+6. the act's page says the day our text starts;
+7. the issues needed to start earlier are listed in #266.
 
 ### The 49 against the checklist
 
@@ -2745,6 +2758,14 @@ Plovdiv (docs/research-pre1989.md).
 КРБ, ТЗ, ЗУТ, ДОПК, КСО and ЗДСл can be rebuilt from the first text with what dv.parliament.bg has.
 ЗНА, ЗЗД, КТ and НК pass the item once their history reaches 1989, and say so; their first texts wait
 for the scans.
+
+**Since then (`history-core`, 31.12.2026).** КРБ, ТЗ, ЗУТ, ДОПК, КСО and ЗДСл start from the text first
+promulgated in ДВ. НК, КТ, ЗЗД and ЗНА keep the starts of the table and **do not pass**. Earlier texts
+of the four were found on state sites (Държавна агенция за бежанците, Главна инспекция по труда,
+Агенция по вписванията, Районен съд Кърджали) and refused: their notes and layout are those of a
+commercial database's export. The Ministry of Justice texts the four start from now have the layout of
+such an export too, as their recipes say, so by condition 1 they do not pass either. ЗАНН does not
+pass: it has no text for the units no later law rewrites.
 
 ### Wave 1 (29–30.12.2026, `curate-wave-1`)
 
