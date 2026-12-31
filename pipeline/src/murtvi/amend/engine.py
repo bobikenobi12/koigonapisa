@@ -4176,7 +4176,23 @@ class ActState:
             raise StepError("new sentence text not found")
         k = _SENTENCE_ORD.get(op.sentence or "", 0)
         starts = [0, *(x.end() for x in _SPLIT_RE.finditer(n.text))]
-        if op.sentence == "последно" or k == len(starts) + 1:
+        former = (
+            re.search(
+                rf"\bдосегашн\w+\s+изречени[ея]\s+{op.sentence}\b[^„“]*?\bстава", op.raw, re.I
+            )
+            if k
+            else None
+        )
+        if former is not None and (cl := _last_clause(n.text, op.sentence or "")) is not None:
+            # "в т. 17 се създават ново изречение второ и изречения трето и четвърто: „…“, а
+            # досегашното изречение второ става изречение пето" (ДВ бр. 33/2016, § 5, ЗБН чл. 31,
+            # ал. 1): the old second one is the part after the semicolon, and goes after the new
+            step.warnings.append(f"sentence {op.sentence} read as the part after „;“")
+            tail = n.text[cl[0] + 1 :].strip()
+            if re.search(r"[.!?]$", new):
+                tail = tail[:1].upper() + tail[1:]
+            n.text = _tidy(n.text[: cl[0] + 1] + " " + new + " " + tail)
+        elif op.sentence == "последно" or k == len(starts) + 1:
             if re.search(r"накрая\s+се\s+поставя\s+точка\s+и\s+запетая\s+и\s+се\s+създава", op.raw):
                 # "в т. 2 накрая се поставя точка и запетая и се създава изречение второ: „от
                 # деня на публикуване …“" (ДВ бр. 86/2018, § 54, ЗОП чл. 100, ал. 7)
