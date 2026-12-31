@@ -242,7 +242,6 @@ def test_every_table_is_sound() -> None:
         assert d is not None and tb.problems(p.stem, d) == [], p.stem
 
 
-<<<<<<< HEAD
 def test_a_clause_nobody_read_and_an_old_title_fail_the_act() -> None:
     """A commencement clause no rule reads leaves our day a default; an act renamed since keeps
     its old title. The first is settled by a record of the issue, the second only by the title."""
@@ -252,7 +251,8 @@ def test_a_clause_nobody_read_and_an_old_title_fail_the_act() -> None:
     said = {"issues": {"45/2016": {"kind": "commencement", "why": "…"}}}
     assert curation.judge(f, said)["issues"] == "pass"
     assert curation.judge(facts(table(), titleSteps=["бр. 97/2016 § 55"]), said)["issues"] == "fail"
-=======
+
+
 def test_a_note_without_the_name_of_the_gazette_is_no_text() -> None:
     from murtvi.parse.seed import strip_notes
 
@@ -277,4 +277,3 @@ def test_an_in_force_note_before_the_words_is_no_text() -> None:
     for unit in ("(4)", "Чл. 5.", "Чл. 5. (2)", "3.", "а)"):
         line = f"{unit} (В сила от 01.01.2016 г.) Средствата се утвърждават."
         assert _LEAD_IN_FORCE_RE.sub(r"\1", line) == f"{unit} Средствата се утвърждават."
->>>>>>> f23ad2b8 (seed: an amendment note that names its issue without „ДВ“, or only a day in force, is no text of the provision (КТ, КТК, ЗГВ))
