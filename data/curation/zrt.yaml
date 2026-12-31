@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zrt
 read: "2026-12-31"
-export: run-52905796834
+export: run-52948460569
 issues:
   105/2004: {kind: note-error, why: "В ДВ бр. 105/2004 няма закони. Става дума за ДВ бр. 105/2005 (§ 46 и § 79), което имаме; по-късните бележки пишат „бр. 88, 93 и 105 от 2005 г.“."}
   80/2006: {kind: commencement, why: "ДВ бр. 80/2006, § 1 (idMat 2626) отлага Закона за търговския регистър (ДВ бр. 34/2006) на 1.07.2007 г. Засяга само чл. 111, т. 2, изменена с § 19 от ДВ бр. 34/2006; у нас датата вече е 1.01.2008 г., след второто отлагане."}
@@ -13,3 +13,10 @@ sample:
     export: run-52905796834
     read: [chl-126a, chl-24, chl-99, chl-76, chl-5b, chl-35, chl-3, chl-103, chl-95, pzr/par-6, pzr/par-2, chl-2, chl-41, chl-28a, chl-30, chl-32, glava-4, dr/par-1, glava-2/razdel-2, glava-2/razdel-3, chl-23, chl-26, chl-27, chl-28, chl-31, chl-34, chl-36, chl-37, chl-40, chl-57, chl-58, chl-60, chl-61, chl-62, chl-65, chl-66, chl-67, chl-68, chl-97, chl-98, chl-101, chl-105, chl-106, chl-117, chl-119, chl-127, pzr/par-3]
     wrong: [chl-24, chl-99, chl-35, chl-103, pzr/par-2, chl-41, chl-32, chl-28a, chl-30, glava-4, dr/par-1, glava-2/razdel-2, glava-2/razdel-3, chl-23, chl-26, chl-27, chl-28, chl-31, chl-34, chl-36, chl-37, chl-40, chl-57, chl-58, chl-60, chl-61, chl-62, chl-65, chl-66, chl-67, chl-68, chl-97, chl-98, chl-101, chl-105, chl-106, chl-117, chl-119, chl-127, pzr/par-3]
+  - round: 2
+    export: run-52932659346
+    read: [chl-24, chl-99, chl-35, chl-103, pzr/par-2, chl-41, chl-32, chl-28a, chl-30, glava-4, dr/par-1, glava-2/razdel-2, glava-2/razdel-3, chl-23, chl-26, chl-27, chl-28, chl-31, chl-34, chl-36, chl-37, chl-40, chl-57, chl-58, chl-60, chl-61, chl-62, chl-65, chl-66, chl-67, chl-68, chl-97, chl-98, chl-101, chl-105, chl-106, chl-117, chl-119, chl-127, pzr/par-3, chl-126b, chl-125e, chl-109, chl-78, chl-33, chl-125z, chl-125p, chl-96, chl-50, pzr/par-8]
+    wrong: [chl-106]
+  - round: 3
+    export: run-52948460569
+    read: [chl-106, chl-47, chl-8v, chl-93, chl-125o, chl-102, chl-110, chl-126g, chl-53, pzr/par-4, chl-100]

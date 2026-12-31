@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ztip
 read: "2026-12-31"
-export: run-52905796834
+export: run-52932659346
 steps:
   "b2656d706c": {kind: slip, why: "ДВ бр. 45/2005, § 66 заличава „системите на“ пред „Министерството на вътрешните работи“, но в § 4 от ДВ бр. 86/1999 там стои само „на“. Втората част на промяната е нанесена."}
 sample:
@@ -14,3 +14,6 @@ sample:
     export: run-52905796834
     read: [chl-55, dr/par-4a, chl-3, chl-30z, chl-26m, chl-30d, chl-21, chl-52a, chl-6, chl-16, chl-29]
     wrong: [dr/par-4a]
+  - round: 3
+    export: run-52932659346
+    read: [chl-55, dr/par-4a, chl-12, chl-33, chl-26k, chl-14v, chl-47, chl-5, chl-41, chl-26i, dr/par-6b, chl-41a]

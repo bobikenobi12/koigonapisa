@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zt2013
 read: "2026-12-31"
-export: run-52905796834
+export: run-52932659346
 issues:
   44/2020: {kind: other-act, why: "В бр. 44/2020 е само законът за изменение и допълнение на Закона за здравето, който изменя Закона за мерките и действията по време на извънредното положение. Броят стои само в бележките на бр. 41/2024 и бр. 80/2025; бележките в бр. 60/2020, бр. 21/2021 и бр. 55/2026 не го дават."}
 steps:
@@ -12,3 +12,6 @@ sample:
     export: run-52905796834
     read: [chl-11, chl-190, chl-62, pzr/par-7, chl-104, chl-96, chl-68, chl-15, chl-164, pzr/par-12, chl-146a, chl-63, chl-82, chl-143b, chl-231a, chl-7, chl-116, chl-84, chl-146, chl-166, chl-61, chl-147, chl-113, chl-129, chl-115, chl-143e, chl-219, chl-117, chl-140, chl-23, chl-141, chl-177, dr/par-1, glava-7/razdel-2, glava-7/razdel-3]
     wrong: [chl-147, chl-23, chl-141, chl-177, dr/par-1, glava-7/razdel-2, glava-7/razdel-3]
+  - round: 2
+    export: run-52932659346
+    read: [chl-147, chl-23, chl-141, chl-177, dr/par-1, glava-7/razdel-2, glava-7/razdel-3, chl-94, chl-167, chl-103, chl-90, chl-107, chl-93, chl-207, chl-31, pzr/par-17, chl-1]

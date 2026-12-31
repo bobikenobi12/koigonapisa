@@ -110,7 +110,10 @@ def spent_refs(units: list[Unit], refs: Iterable[Reference], as_of: str) -> set[
     for r in refs:
         if not r.src.path or path_slug(r.src.path[:1]) not in secs:
             continue
-        v = _at(by[r.src.slug], as_of) if r.src.slug in by else None
+        u = by.get(r.src.slug)
+        if u is not None and r.parallel and u.parallel:
+            u = u.model_copy(update={"versions": u.parallel})  # the second unit's own words
+        v = _at(u, as_of) if u is not None else None
         if v is not None and v.status == "live":
             out.add(r.id)
     return out

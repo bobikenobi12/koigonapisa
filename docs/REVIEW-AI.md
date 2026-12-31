@@ -18,7 +18,8 @@ range member stays „За проверка“ even when it holds, because range
 
 A verdict is **current** only while its `fingerprint` matches the finding. The fingerprint is
 a hash of the finding's kind and target, the citing provision's text on the finding's day, and
-the target unit's versions. If the export changes any of them, the verdict goes stale, is
+the target unit's versions. For words in the second unit under a number (`Finding.parallel`) the
+citing text is that unit's. If the export changes any of them, the verdict goes stale, is
 ignored, and the finding comes back in the next `unreviewed` dossiers.
 
 ## 1. Start the dossiers job

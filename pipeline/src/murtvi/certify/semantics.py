@@ -106,9 +106,11 @@ def check(c: Corpus, r: Ref, d: int) -> Verdict:
     now = [v for v in mine if v.span.contains(d)]
     # only records of the unit the words meant count as its repeal (Check.lineageOk, #114)
     meant = [v for v in now if r.intended is None or v.lineage == r.intended]
-    for status in ("repealed", "voided", "pending"):
-        if any(v.status == status for v in meant):
-            return ("defect", status)
+    # of two units with one number, one in force holds it whatever became of the other
+    if not any(v.status == "live" for v in meant):
+        for status in ("repealed", "voided", "pending"):
+            if any(v.status == status for v in meant):
+                return ("defect", status)
     if not now:
         return ("defect", "absent")
     # two units in force under the cited number, of two lineages: a numbering clash in ДВ

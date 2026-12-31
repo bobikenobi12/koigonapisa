@@ -243,3 +243,19 @@ def test_a_dashed_list_after_the_act() -> None:
         ("repeal", ["чл. 29, ал. 5"]),
         ("repeal", ["§ 1 от ПЗР"]),
     ]
+
+
+def test_the_formula_with_the_unconstitutionality_of() -> None:
+    """КС Решение № 10/2009 (ДВ бр. 97/2009): „Обявява противоконституционността на чл. …“."""
+    from murtvi.legal.paths import format_path
+    from murtvi.parse.ks import ks_ops
+
+    law = "Закона за уреждане правата на граждани с многогодишни жилищно-спестовни влогове"
+    lines = ["Конституционният съд РЕШИ:",
+             f"2. Обявява противоконституционността на чл. 7, ал. 3 от {law}.",
+             f"3. Отхвърля искането за противоконституционност на чл. 2, ал. 1 от {law}.",
+             "Председател: Румен Янков"]  # fmt: skip
+    ops = ks_ops(lines, [law])
+    assert [(o.kind, [format_path(t) for t in o.targets]) for o in ops] == [
+        ("repeal", ["чл. 7, ал. 3"])
+    ]

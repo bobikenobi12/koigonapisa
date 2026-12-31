@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zap
 read: "2026-12-31"
-export: run-52905796834
+export: run-52932659346
 issues:
   70/2005: {kind: note-error, why: "Сгрешена бележка: ДВ бр. 32/2016, 81/2015, 41/2024 и други пишат „бр. 70, 88, 92 … от 2005 г.“; иска се бр. 70 от 2004 г., който е приложен (§ 6, чл. 52). ДВ бр. 80/2007 и 99/2025 го пишат вярно."}
   65/2006: {kind: note-error, why: "Само бележката в ДВ бр. 80/2007 (idMat 4224) пише „бр. 30 и 65 от 2006 г.“; иска се бр. 85 от 2006 г., който е приложен. Всички по-късни закони изброяват бр. 30, 85, 92 и 102 от 2006 г."}
@@ -20,3 +20,6 @@ sample:
     read: [chl-93, dr/par-2, chl-92, chl-24v, chl-30, chl-96b, chl-104, chl-46, chl-74, chl-76, chl-91, chl-19, chl-2, chl-22, chl-89, chl-24g1, chl-90a, chl-24g, chl-106b, chl-106a, chl-96e, chl-7, chl-6, chl-12b, chl-24a]
     wrong: [chl-2, chl-91, chl-7, chl-6, chl-12b]
     older: [chl-24a]
+  - round: 2
+    export: run-52932659346
+    read: [chl-2, chl-91, chl-7, chl-6, chl-12b, chl-24a, chl-24, chl-41, zr/par-5, chl-89g, chl-93g, chl-87, chl-31, chl-66, chl-73, chl-75]

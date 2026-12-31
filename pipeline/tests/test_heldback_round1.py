@@ -214,6 +214,42 @@ def test_a_repealed_point_goes_with_its_text() -> None:
     assert _live(st)["chl-1/al-1/t-3"] == "патентен;"
 
 
+def test_a_point_of_an_annex_in_the_quoted_words_is_left_alone() -> None:
+    """ДВ бр. 106/2023, § 12 (ЗМДТ чл. 61з, ал. 1): „т. 2 от приложение № 4“ stands inside the
+    words added."""
+    st, steps = _run(
+        ["Чл. 1. Лице, извършващо дейности (патентни дейности), се облага."],
+        ["§ 1. В чл. 1 след думите „(патентни дейности)“ се добавя „а за дейността по т. 2 от "
+         "приложение № 4 – и юридическо лице“."],
+    )  # fmt: skip
+    _ok(steps)
+    assert "а за дейността по т. 2 от приложение № 4 – и" in _live(st)["chl-1"]
+
+
+def test_a_history_note_broken_over_two_lines_is_known() -> None:
+    lines = ["§ 81. В чл. 10 от Закона за митниците (обн., ДВ, бр. 15 от 1998 г.; изм., бр. 63 от",
+             "2000 г., бр. 37 от 2003 г.) думата „пряка“ се заличава."]  # fmt: skip
+    (half,) = scan.broken_notes(lines)
+    (m,) = [m for m in scan.mentions(lines) if m.role == "amend"]
+    assert m.key == "закон за митниците" and m.note is not None and m.note.startswith(half)
+
+
+def test_quoted_words_are_not_the_end_of_a_compound() -> None:
+    """ДВ бр. 59/2010, § 5 (ЗЛЗ чл. 8): „дентален център“ struck, „медико-дентален център“
+    stays."""
+    st, steps = _run(
+        ["Чл. 1. Медицински център, дентален център и медико-дентален център.",
+         "Чл. 2. Само медико-дентален център."],
+        ["§ 1. В чл. 1 думите „дентален център“ се заличават.",
+         "§ 2. В чл. 2 думите „дентален център“ се заменят с „център“."],
+    )  # fmt: skip
+    _ok(steps)
+    live = _live(st)
+    assert live["chl-1"].endswith("и медико-дентален център.") and "дентален" not in live[
+        "chl-1"].replace("медико-дентален", "")  # fmt: skip
+    assert live["chl-2"] == "Само медико-център."
+
+
 def _rec(id_mat: int, date: str, number: int, title: str, lines: list[str]) -> dict[str, Any]:
     return {
         "id_mat": id_mat, "id_obj": id_mat // 10, "number": number, "year": int(date[:4]),

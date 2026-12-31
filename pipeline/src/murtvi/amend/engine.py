@@ -1823,6 +1823,12 @@ class ActState:
                 ):
                     hits.append((n, i))
                 i = text.find(ndl, i + len(ndl))
+        if needle[:1].isalpha():
+            # „думите „дентален център“ се заличават“ (ДВ бр. 59/2010, § 5, ЗЛЗ чл. 8) of
+            # „дентален център и медико-дентален център“: the words themselves, not the end
+            # of a compound; a compound alone is what the instruction means
+            alone = [(n, i) for n, i in hits if not re.search(r"[^\W\d]-$", n.text[:i])]
+            hits = alone or hits
         return hits
 
     @staticmethod
@@ -4131,8 +4137,7 @@ class ActState:
             step.touched.append(node.slug)
         for hr, ns in aside.items():
             self._hold(hr, ns, step, clash[hr])
-            # the act's text at that number is not all there while the clash lasts
-            self.mark_partial(replace(op, targets=[hr], to=[]), change, step)
+            # the unit there keeps its own words and cause; the second one is ``parallel``
         if all(RANK[p.path[-1].t] < 0 for p in pnodes):
             self._adopt_following(pnodes[-1].path, op.raw, step)
 
@@ -4577,7 +4582,6 @@ class ActState:
             src = occ.change.source if occ.change else "?"
             clash = f"{path_slug(dst)} is also {src}'s {occ.slug} (from {occ.since})"
             self.held.append(Held(dst, moved, h.step, clash))
-            self.mark_partial(replace(step.op, targets=[dst], to=[]), change, step)
             step.warnings.append(
                 f"numbering clash: {clash}; kept aside until a later law numbers it"
             )
@@ -4765,6 +4769,14 @@ class ActState:
                     prev = next((n for n in reversed(order[:k]) if len(n.path) == 1
                                  and n.path[0].t == "chapter"), None)  # fmt: skip
                     into = prev.slug if prev is not None else None
+                elif t[-1].t == "section" and h.parent:
+                    # „Наименованието „Раздел ІІ Реклама“ се заличава“ (ДВ бр. 12/2010, § 42,
+                    # ЗРТ): чл. 75 – 81 go on in раздел I, which now runs up to them
+                    order = [n for n in self.ordered() if n.status == "live"]
+                    k = order.index(h) if h in order else 0
+                    before = next((n for n in reversed(order[:k]) if n.path[-1].t == "section"
+                                   and n.parent == h.parent), None)  # fmt: skip
+                    into = before.slug if before is not None else into
                 for n in self.nodes.values():
                     if n.parent == h.slug:
                         n.parent = into
@@ -4903,12 +4915,27 @@ _A_BODY_RE = re.compile(
 _ORDER_ON_WORDS_RE = re.compile(r"\bдум(?:ите|ата)\s+„.*\sсе\s+заменят?\b", re.S)
 
 
+_ORDER_ON_ACT_RE = re.compile(
+    r"В\s.*\sсе\s+(?:отменят?|изменят?|създават?|добавят?|заменят?|заличават?|правят?)\b", re.S
+)
+_PROMULGATED_RE = re.compile(r"\s*\((?:обн|Обн)\.")
+
+
 def _quoted_in_an_order(text: str, old: str | None) -> bool:
     """„§ 8. Навсякъде в закона думите „министърът на правосъдието“ … се заменят съответно с
     „министърът на правосъдието и правната евроинтеграция“ …“ (ЗННД, ДВ бр. 123/1997): a later
     „навсякъде в закона“ (бр. 18/2003, § 46) changes the law's own words, not the ones such an
     order quotes."""
-    if not old or old not in text or _ORDER_ON_WORDS_RE.search(text) is None:
+    if not old or old not in text:
+        return False
+    if _ORDER_ON_ACT_RE.match(text) and all(
+        _PROMULGATED_RE.match(text, m.end()) for m in re.finditer(re.escape(old), text)
+    ):
+        # „§ 7. В чл. 34 от Закона за административното производство (обн., ДВ, бр. 90 от
+        # 1979 г.; …) т. 3 се отменя.“ (ПЗР на ЗМ): the act that order amended, not the АПК of
+        # „навсякъде думите … се заменят с „Административнопроцесуалния кодекс““ (бр. 30/2006)
+        return True
+    if _ORDER_ON_WORDS_RE.search(text) is None:
         return False
     return all(
         text.rfind("„", 0, m.start() + 1) > text.rfind("“", 0, m.start())

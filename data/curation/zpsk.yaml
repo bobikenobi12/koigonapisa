@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zpsk
 read: "2026-12-31"
-export: run-52905796834
+export: run-52932659346
 issues:
   34/2015: {kind: other-act, why: "ДВ бр. 34/2015, параграф единствен, отменя § 8 от преходните разпоредби на ЗИД на ЗПСК (ДВ бр. 72/2006), а не текст на самия закон."}
 steps:
@@ -16,3 +16,6 @@ sample:
     export: run-52905796834
     read: [chl-22g, dr/par-2, dr/par-11v, chl-25, dr/par-1, chl-31, chl-34a, dr/par-4, chl-34, pzr/par-23, chl-32, chl-39, chl-22v, chl-22d, chl-3, chl-1, pril-1/razdel-3, pril-1/razdel-6, pril-1/razdel-7, pril-1/razdel-10, pril-1/razdel-12]
     wrong: [pril-1/razdel-3, pril-1/razdel-6, pril-1/razdel-7, pril-1/razdel-10, pril-1/razdel-12]
+  - round: 2
+    export: run-52932659346
+    read: [chl-2, chl-28, chl-32v, chl-32a, dr/par-11a, chl-22b, chl-41, pzr/par-38, pzr/par-39, pzr/par-21, pril-1/razdel-3, pril-1/razdel-6, pril-1/razdel-7, pril-1/razdel-10, pril-1/razdel-12]

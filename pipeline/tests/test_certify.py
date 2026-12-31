@@ -244,6 +244,32 @@ def test_the_repeal_of_a_unit_that_took_the_cited_number_is_a_misdirection() -> 
     assert sem.check(c, plain, sem.day("2026-12-13")) == ("defect", "repealed")
 
 
+def test_of_two_units_with_one_number_the_one_in_force_holds_it() -> None:
+    """ЗЗО чл. 40, ал. 1, т. 1, б. „г“: two units from 2003, the first repealed in 2008, the
+    second in force until 2010."""
+    from murtvi.certify import semantics as sem
+
+    u = ("zzo", (("art", 40, 0, 0, ""), ("letter", 4, 0, 0, "")))
+    y2003, y2008, y2010 = (sem.day(x) for x in ("2003-06-03", "2008-01-01", "2010-01-02"))
+    recs = (
+        sem.Rec(u, sem.Span(y2003, y2008), "live", 1),
+        sem.Rec(u, sem.Span(y2008, None), "repealed", 1),
+        sem.Rec(u, sem.Span(y2003, y2010), "live", 2),
+    )
+    acts = (sem.ActRec("zzo", sem.Span(sem.day("1998-01-01"), None), "inForce"),)
+
+    def at(day: str, intended: int | None) -> sem.Verdict:
+        ref = sem.Ref("r", ("y", ()), u, "explicit", sem.Span(y2003, None), intended)
+        return sem.check(sem.Corpus(acts, recs), ref, sem.day(day))
+
+    assert at("2005-01-01", None) == ("defect", "ambiguous")
+    assert at("2009-01-01", None) == "ok"
+    assert at("2009-01-01", 2) == "ok"
+    # the words meant the repealed one: its repeal stands
+    assert at("2009-01-01", 1) == ("defect", "repealed")
+    assert at("2011-01-01", None) == ("defect", "repealed")
+
+
 def _broken_since(
     live_from: str, runs: list[tuple[str, str | None, str]], as_of: str = "2026-12-28"
 ) -> tuple[str | None, str | None]:

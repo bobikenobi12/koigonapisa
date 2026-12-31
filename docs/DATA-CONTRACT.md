@@ -172,6 +172,7 @@ One citation in a provision's text that points to another provision or act.
 | `quote`, `start?`, `end?` | string, int | The citing words and their offsets in the source text |
 | `live` | `Interval` | When the citing text is in force |
 | `intended?`, `carriedFrom?`, `waitsFrom?` | int, Date, Date | Renumbering and same-issue details |
+| `parallel?` | bool | The citing words are in the second unit under the number (`Unit.parallel`): `start` and `end` are places in its text |
 | `kernel?` | `RefKernel` | `theorem`, `index`, `verdict` (`ok`, `inactive`, `defect:<kind>`), or `scope` (`outside`, `act`, `spent`), or `unchecked` |
 
 The citation graph (`/api/v1/graph.json`, 25 MB) flattens all references:
@@ -198,6 +199,7 @@ renumbering. The page is `/nahodka/<id>`.
 | `proof?` | `Proof` | `{module, theorem, statement, source, axioms, checked, leanVersion}`: the Lean theorem |
 | `timing?` | `{case, enacted?}` | `ended-after-source`, `born-broken`, `before-coverage`, `undetermined` |
 | `basis?`, `lexifinaKind?`, `range?` | | How it is known. `range`: the shared key of a signal range, counted once |
+| `parallel?` | bool | The citing words are in the second unit under the number (`Unit.parallel`), as on its reference |
 | `review?` | `Review` | AI check against ДВ: `{by:"ai", date, verdict, reason, until?, lapsed?, reads?, agree?}`. `verdict` is `holds`; in the act's `rejected` list `false`, or `spent`: the reference is broken, but the citing paragraph limits itself to a period that ended on `until`. `reads` (2 or 3) says how many independent AI reads there are, when more than one; `agree: true`: all gave this verdict, `false`: a third read settled it. Can only lift a finding to „Вероятно“ |
 | `lawyers?` | `LawyerReview` | See Lawyer opinion |
 

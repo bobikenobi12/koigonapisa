@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ik
 read: "2026-12-31"
-export: run-52905796834
+export: run-52932659346
 issues:
   85/2017: {kind: other-act, why: "§ 79 на ДВ бр. 85/2017 (idMat 118838) сменя думи само в § 145, ал. 14, т. 31 от преходните и заключителните разпоредби на Закона за изменение и допълнение на Изборния кодекс (ДВ бр. 39/2016). Текст на самия кодекс не се променя."}
   94/2018: {kind: other-act, why: "§ 10 на ДВ бр. 94/2018 (idMat 131638) сменя думи само в § 145, ал. 14, т. 27 от преходните и заключителните разпоредби на Закона за изменение и допълнение на Изборния кодекс (ДВ бр. 39/2016). Текст на самия кодекс не се променя."}
@@ -29,3 +29,6 @@ sample:
     read: [chl-238, chl-444, chl-333, chl-437, chl-54, chl-140, chl-247, chl-395, chl-323, chl-302, chl-86, chl-446, chl-277, chl-335, chl-375, chl-73, chl-447, chl-208, chl-249, chl-88, chl-206, chl-11, chl-278, chl-271, chl-439, chl-438, chl-270, chl-288, chl-450, chl-57a, dr/par-1, chl-57]
     wrong: [chl-450, dr/par-1]
     older: [chl-249, chl-247, chl-57]
+  - round: 2
+    export: run-52932659346
+    read: [chl-450, dr/par-1, chl-249, chl-247, chl-57, chl-440, chl-102, chl-46, chl-495, chl-28, chl-382, chl-50, chl-326, chl-381, chl-203]

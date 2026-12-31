@@ -255,6 +255,11 @@ class Mention:
 _OPEN_NOTE_RE = re.compile(r"\(\s*обн\.[^()]*$")
 
 
+def broken_notes(lines: list[str]) -> list[str]:
+    """The first halves of the history notes a material breaks over two lines."""
+    return [m[0].strip() for ln in lines if (m := _OPEN_NOTE_RE.search(ln)) is not None]
+
+
 def _join_notes(lines: list[str]) -> list[str]:
     """A note printed on its own line under a heading belongs to the line above."""
     out: list[str] = []

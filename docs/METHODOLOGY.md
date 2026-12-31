@@ -29,6 +29,8 @@ A reference is judged **only on days when its own citing text is in force** (`Re
 | Пренасочена | Misdirected | `misdirected` | The citation still resolves, but after renumbering it now points to different content than when the citing words were enacted |
 | Осиротял подзаконов акт | Orphaned regulation | `classify … = orphanDelegation` | Any of the above, where the reference is the statutory basis of a secondary act (правилник, наредба) |
 
+When two units hold one number and one of them is in force, the number is in force: a repealed, voided or not yet effective unit decides only if no unit the words can mean is in force that day.
+
 When several hold at once, the most fundamental is reported, in the order shown. The kernel proves that **no defective reference is ever reported as in order** (`check_complete`).
 
 **Never a defect:** a citation of an act outside the corpus. It is reported as *out of scope*, not as broken.

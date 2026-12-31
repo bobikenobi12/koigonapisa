@@ -1289,12 +1289,19 @@ def _facts(name: str) -> Any:
     return yaml.safe_load(p.read_text(encoding="utf-8"))
 
 
+def _material(key: int | str) -> int:
+    """A material of moved-commencements.yaml: its idMat, or „pdf-<idFileAtt>“ (kept negative)
+    for one that is read from its issue's PDF and has no page."""
+    k = str(key)
+    return -int(k.removeprefix("pdf-")) if k.startswith("pdf-") else int(k)
+
+
 @cache
 def _moved_commencements() -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/moved-commencements.yaml``: laws whose own commencement clause a later law
     moved before the day came (ЗТР: 1.10.2006, then 1.7.2007, then 1.1.2008), by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v.get("moves") or []) for k, v in raw.items()}
+    return {_material(k): list(v.get("moves") or []) for k, v in raw.items()}
 
 
 @cache
@@ -1303,7 +1310,7 @@ def _clause_readings() -> dict[int, list[dict[str, Any]]]:
     reads as ДВ means it (exceptions inside exceptions, a day tied to an event), written out in
     the plain form with its reason, by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["clauses"]) for k, v in raw.items() if v.get("clauses")}
+    return {_material(k): list(v["clauses"]) for k, v in raw.items() if v.get("clauses")}
 
 
 @cache
@@ -1311,7 +1318,7 @@ def _waiting_words() -> dict[int, list[dict[str, Any]]]:
     """The ``words`` of ``data/bulk/moved-commencements.yaml``: words of a new text a clause
     puts in force later than the rest of it („§ 4 относно думите „…““), by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["words"]) for k, v in raw.items() if v.get("words")}
+    return {_material(k): list(v["words"]) for k, v in raw.items() if v.get("words")}
 
 
 @cache
@@ -1319,7 +1326,7 @@ def _early_paras() -> dict[int, list[dict[str, Any]]]:
     """The ``early`` of ``data/bulk/moved-commencements.yaml``: a paragraph of a new text in
     force before the rest of it, by idMat."""
     raw = _facts("moved-commencements.yaml") or {}
-    return {int(k): list(v["early"]) for k, v in raw.items() if v.get("early")}
+    return {_material(k): list(v["early"]) for k, v in raw.items() if v.get("early")}
 
 
 def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
@@ -1386,7 +1393,9 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
         for text in c["reads"]:
             got, _ = classify_text(text, _Ctx(), unit=f"par-{n}", in_supplementary=True)
             out += [o for o in got if o.kind == "set-in-force"]
-    for mv in _moved_commencements().get(src.id_mat, []) if src.id_mat else []:
+    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
+    key = src.id_mat or (-int(att[1]) if att else 0)
+    for mv in _moved_commencements().get(key, []):
         for k, o in enumerate(out):
             if (
                 o.kind == "set-in-force"
@@ -2678,7 +2687,7 @@ def build_references(
 
     by_lineage: dict[int, list[tuple[str, str, str | None]]] = {}
     for u in units:
-        for v in u.versions:
+        for v in [*u.versions, *(u.parallel or [])]:
             if v.lineage is not None:
                 by_lineage.setdefault(v.lineage, []).append((u.slug, v.span.from_, v.span.to))
     refs: list[Reference] = []
@@ -2691,7 +2700,7 @@ def build_references(
     # new ал. 4, not the one that stands there while the change is pending.
     #: the live versions of each (lineage, enactment), under whatever number they stood
     carried: dict[tuple[int, int], list[tuple[str, str | None, str]]] = {}
-    for recs in c.history.versions.values():
+    for recs in [*c.history.versions.values(), *c.history.parallel.values()]:
         for rec in recs:
             if rec.status != "live":
                 continue
@@ -2712,6 +2721,19 @@ def build_references(
     def exists(p: Path) -> bool:
         return path_slug(p) in by_slug
 
+    #: the text read now is a second unit's: what stands around it is its own where it has it
+    second = False
+
+    def around(path: Path, date: str) -> Version | None:
+        u = by_slug.get(path_slug(path))
+        if u is None:
+            return None
+        return next(
+            (x for x in [*((u.parallel or []) if second else []), *u.versions]
+             if x.span.from_ <= date and (x.span.to is None or date < x.span.to)),
+            None,
+        )  # fmt: skip
+
     crime_units = {
         u.slug
         for u in by_slug.values()
@@ -2725,14 +2747,7 @@ def build_references(
         """Units cited by the lead-in ("… :") of the citing unit's parent on ``date``."""
         if len(path) < 2:
             return ()
-        parent = by_slug.get(path_slug(path[:-1]))
-        if parent is None:
-            return ()
-        v = next(
-            (x for x in parent.versions
-             if x.span.from_ <= date and (x.span.to is None or date < x.span.to)),
-            None,
-        )  # fmt: skip
+        v = around(path[:-1], date)
         if v is None or not v.text or not v.text.rstrip().endswith(":"):
             return ()
         found = extract_refs(v.text, act=c.slug, src=path[:-1], registry=registry)
@@ -2757,17 +2772,11 @@ def build_references(
         # the подбуква before „вв“ is „бб“
         k = last.n - 1
         before = Segment(t=last.t, n=k, s=k if is_subletter(last) else 0)
-        prev = by_slug.get(path_slug((*path[:-1], before)))
-        if prev is None:
-            return None
-        v = next(
-            (x for x in prev.versions
-             if x.span.from_ <= date and (x.span.to is None or date < x.span.to)),
-            None,
-        )  # fmt: skip
+        prev = (*path[:-1], before)
+        v = around(prev, date)
         if v is None or not v.text:
             return None
-        found = extract_refs(v.text, act=c.slug, src=tuple(prev.path), registry=registry)
+        found = extract_refs(v.text, act=c.slug, src=prev, registry=registry)
         named = [(m.act, m.act_text) for m in found if m.path and m.act != c.slug]
         if named and last.t == "letter":
             # "6а. … изискванията: а) на чл. 26, ал. 2, т. 1, буква „а“ от Закона за пътищата;
@@ -2786,14 +2795,7 @@ def build_references(
         return memo[k]
 
     def text_on(path: Path, date: str) -> str | None:
-        u = by_slug.get(path_slug(path))
-        if u is None:
-            return None
-        v = next(
-            (x for x in u.versions
-             if x.span.from_ <= date and (x.span.to is None or date < x.span.to)),
-            None,
-        )  # fmt: skip
+        v = around(path, date)
         return v.text if v is not None else None
 
     def crimes_lead(path: Path, date: str) -> tuple[str, str | None] | None:
@@ -2909,7 +2911,12 @@ def build_references(
             return m
         return replace(m, act=UNRESOLVED, act_text=src.title)
 
-    for slug, recs in c.history.versions.items():
+    #: ids already given to the references of a slug: a second unit's go on after them
+    given: dict[str, int] = {}
+    for slug, recs, second in [
+        *((s, x, False) for s, x in c.history.versions.items()),
+        *((s, x, True) for s, x in c.history.parallel.items()),
+    ]:
         if slug in spent:
             continue
         keyed: dict[tuple[str, str, str, str], list[_Span]] = {}
@@ -2953,7 +2960,9 @@ def build_references(
             key=lambda x: (x[0], x[1]),
         )
         src_path = recs[-1].node.path
-        for i, (_, _, ikey, sp) in enumerate(items, start=1):
+        first = given.get(slug, 0) + 1
+        given[slug] = first - 1 + len(items)
+        for i, (_, _, ikey, sp) in enumerate(items, start=first):
             m, _ = meta[ikey]
             rid = f"{c.slug}-{slug.replace('/', '-')}--r{i}"
             tgt_label_act = (
@@ -3024,6 +3033,7 @@ def build_references(
                         "end": m.end,
                         "live": {"from": sp.start, **({"to": sp.stop} if sp.stop else {})},
                         **({"intended": intended} if intended is not None else {}),
+                        **({"parallel": True} if second else {}),
                     }
                 )
             )
@@ -3252,6 +3262,13 @@ def _deferred_together(
     )  # fmt: skip
 
 
+def _citing_unit(by_slug: dict[str, Unit], r: Reference) -> Unit | None:
+    """The unit the citing words are in; for words of the second unit under a number
+    (``Reference.parallel``) that one, with its own versions."""
+    u = by_slug.get(r.src.slug)
+    return u.model_copy(update={"versions": u.parallel}) if r.parallel and u and u.parallel else u
+
+
 def _version_at(u: Unit | None, date: str) -> Version | None:
     if u is None:
         return None
@@ -3272,7 +3289,7 @@ def _enacted(c: Consolidated, r: Reference, by_slug: dict[str, Unit]) -> str:
     2021)."""
     if c.seed is None or not c.promulgated:
         return r.live.from_
-    unit = by_slug.get(r.src.slug)
+    unit = _citing_unit(by_slug, r)
     if unit is None or any(v.cause.type != "seed" for v in unit.versions):
         return r.live.from_
     noted = {u.slug for u in c.base_act.units if c.seed.notes.get(u.line)}
@@ -3581,6 +3598,7 @@ def build_findings(
         broken all the same (docs/REVIEW-AI.md §5): then it goes on as a finding."""
         entry = _deliberate(r, kind, rule, broken)
         fd = {**entry.model_dump(mode="json", by_alias=True, exclude_none=True), "asOf": as_of}
+        fd["parallel"] = r.parallel
         if aireview.lifted(r.id, rule, lambda: aireview.finding_fingerprint(fd, target_slugs.get)):
             return False
         kept.append(entry)
@@ -3640,7 +3658,7 @@ def build_findings(
         ):
             continue
         if kind == "pending" and _deferred_together(
-            r, by_slug.get(r.src.slug), tgt_unit,
+            r, _citing_unit(by_slug, r), tgt_unit,
             target_slugs[r.tgt.act].get(r.tgt.slug.split("/")[0]),
         ) and keep(r, kind, "deferred-together", broken):  # fmt: skip
             continue
@@ -3662,7 +3680,7 @@ def build_findings(
             tgt_v, gone_with = gone if gone else (None, None)
         else:
             gone_with = None
-        src_unit = by_slug.get(r.src.slug)
+        src_unit = _citing_unit(by_slug, r)
         rule = _kept_on_purpose(
             kind, r, broken=broken, as_of=as_of, tgt_unit=tgt_unit, tgt_v=tgt_v,
             src_unit=src_unit, units=units, enacted=_words_enacted(c, r, src_unit),
@@ -3765,7 +3783,9 @@ def build_findings(
     noted = {
         f.reference
         for f in out
-        if _gap_older_than_range(c, by_ref[f.reference], f, by_slug.get(f.src.slug), as_of)
+        if _gap_older_than_range(
+            c, by_ref[f.reference], f, _citing_unit(by_slug, by_ref[f.reference]), as_of
+        )
     }
     got = _range_members_as_signals(out, refs, kept, noted)
     return [
@@ -4083,7 +4103,9 @@ def _range_members_as_signals(
     whose range still has a working member is a signal: the text never names that unit, and
     the range still leads somewhere. Endpoints and enumerated units („чл. 78 и 78а“) are named
     explicitly and keep their tier."""
-    span: dict[str, _SpanKey] = {r.id: (r.src.slug, r.start, r.end) for r in refs}
+    span: dict[str, _SpanKey] = {
+        r.id: (r.src.slug + ("|2" if r.parallel else ""), r.start, r.end) for r in refs
+    }
     members: dict[_SpanKey, list[str]] = {}
     for r in refs:
         members.setdefault(span[r.id], []).append(r.id)
@@ -4394,6 +4416,7 @@ def _finding(
         brokenSince=BrokenSince(date=broken, cause=cause) if broken else None,
         anchors=anchors,
         explanation=Explanation(bg=bg, en=en),
+        parallel=r.parallel,
     )
 
 
@@ -4596,7 +4619,7 @@ def carry_renumbered(units: list[Unit], refs: list[Reference]) -> list[Reference
             before.setdefault((r.src.slug, r.tgt.act, r.tgt.slug, r.quote), []).append(i)
     for i in sorted(range(len(out)), key=lambda i: out[i].live.from_):
         r = out[i]
-        su = by_slug.get(r.src.slug)
+        su = _citing_unit(by_slug, r)
         v = None if su is None else _version_at(su, r.live.from_)
         if v is None or v.cause.type != "renumbered" or not v.cause.from_ or v.lineage is None:
             continue
@@ -4605,7 +4628,11 @@ def carry_renumbered(units: list[Unit], refs: list[Reference]) -> list[Reference
         if pu is None or su is None:
             continue
         # the day the unit left its old number, and the first day it stood live under the new
-        left = [w.span.to for w in pu.versions if w.lineage == v.lineage and w.span.to]
+        left = [
+            w.span.to
+            for w in [*pu.versions, *(pu.parallel or [])]
+            if w.lineage == v.lineage and w.span.to
+        ]
         here = min((w.span.from_ for w in su.versions if w.lineage == v.lineage
                     and w.status == "live"), default=r.live.from_)  # fmt: skip
         for j in before.get((prev, r.tgt.act, r.tgt.slug, r.quote), []):
@@ -4634,7 +4661,7 @@ def wait_for_deferred(units: list[Unit], refs: list[Reference], as_of: str) -> l
     for i, r in enumerate(out):
         if r.tgt.act != r.src.act or r.carriedFrom is not None:
             continue
-        su, tu = by_slug.get(r.src.slug), by_slug.get(r.tgt.slug)
+        su, tu = _citing_unit(by_slug, r), by_slug.get(r.tgt.slug)
         cit = _version_at(su, r.live.from_)
         pend = _version_at(tu, r.live.from_)
         if (
@@ -4796,7 +4823,7 @@ def _repealed_act_finding(
         f" (State Gazette {no}, {provision}). The words were written before the repeal and have"
         f" not been changed since. {_UNREVIEWED_EN}"
     )
-    origin = c.history.versions.get(r.src.slug) or []
+    origin = (c.history.parallel if r.parallel else c.history.versions).get(r.src.slug) or []
     rec = next((y for y in origin if y.start == x.version.span.from_), origin[-1])
     return Finding(
         id=r.id, act=c.slug, reference=r.id, src=r.src, tgt=r.tgt, kind="act-repealed",
@@ -4811,6 +4838,7 @@ def _repealed_act_finding(
         ],
         explanation=Explanation(bg=bg, en=en),
         lexifinaKind=LEXIFINA_KIND["act-repealed"],
+        parallel=r.parallel,
     )  # fmt: skip
 
 

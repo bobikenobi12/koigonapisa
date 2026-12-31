@@ -36,8 +36,6 @@ describe("kernel timelines", () => {
             const k = kernelVerdictAt(u, d);
             const site = checkUnit(act, unit.path, d).verdict;
             n++;
-            // Check.lean lets a repealed or a coming unit decide for its number; the site, the one in force beside it
-            if (site === "ok" && unit.parallel?.length && (k === "repealed" || k === "ks-voided" || k === "pending")) continue;
             if (k !== site && bad.length < 10) bad.push(`${tl.act}/${u.unit} @ ${d}: kernel ${k}, site ${site}`);
           }
         }

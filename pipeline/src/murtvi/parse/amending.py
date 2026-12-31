@@ -2533,6 +2533,19 @@ _POINT_OF_ANNEX_RE = regex.compile(
     r"(?:\b[Вв]\s+)?(?<!,\s)\b(?P<u>(?:т\.|[Тт]очка)\s*\d+[а-я]?)\s+(?:на|от)\s+"
     r"(?P<a>приложени(?:ето|е)\b)"
 )
+
+
+def _point_of_annex(text: str) -> regex.Match[str] | None:
+    """The first such point the instruction names itself, not one in its quoted words: „се
+    добавя „а за дейността по т. 2 от приложение № 4 – и юридическо лице“" (ДВ бр. 106/2023,
+    § 12, ЗМДТ чл. 61з, ал. 1)."""
+    for m in _POINT_OF_ANNEX_RE.finditer(text):
+        before = text[: m.start("u")]
+        if before.count("„") <= before.count("“"):
+            return m
+    return None
+
+
 #: "Точка 28 от приложението към чл. 9, ал. 1, т. 2 се изменя така:": a unit of an annex
 _UNIT_OF_ANNEX_RE = regex.compile(
     r"^(?P<unit>(?:[Тт]очк[аи]|т\.)\s*\d+[а-я]?(?:\s*(?:,|и|–|-)\s*\d+[а-я]?)*)\s+от\s+"
@@ -3765,7 +3778,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # ЗВСВОНИ чл. 2, ал. 1): the words go on after the unit's
         text, payload = f"{text.rstrip()[:-1].rstrip()} {payload[0].strip()}", []
     if (
-        (mu := _POINT_OF_ANNEX_RE.search(text)) is not None
+        (mu := _point_of_annex(text)) is not None
         and (ma := ANNEX_RE.match(text, mu.start("a"))) is not None
         and (end := _annex_of_end(text, ma.end())) is not None
     ):

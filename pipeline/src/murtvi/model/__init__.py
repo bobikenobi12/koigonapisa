@@ -213,6 +213,9 @@ class Reference(_Model):
     #: обнародването …", ЗДД ПЗР § 6): the citation waits for it, and the kernel checks the
     #: reference from then (:func:`murtvi.export.build.wait_for_deferred`).
     waitsFrom: Date | None = None  # noqa: N815
+    #: The citing words are in the second unit under the number of ``src`` (``Unit.parallel``);
+    #: ``start`` and ``end`` are places in its text, not in the text of ``versions``.
+    parallel: bool | None = None
     kernel: RefKernel | None = None
 
     @property
@@ -308,6 +311,8 @@ class Finding(_Model):
     lexifinaKind: LexifinaKind | None = None  # noqa: N815
     #: A member inside a range („чл. 164, ал. 1 – 7“): the range's key, shared by its members
     range: str | None = None
+    #: The citing words are in the second unit under the number of ``src``, as on its reference
+    parallel: bool | None = None
     review: Review | None = None
     lawyers: LawyerReview | None = None
 
