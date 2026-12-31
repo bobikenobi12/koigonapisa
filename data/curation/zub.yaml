@@ -2,10 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zub
 read: "2026-12-31"
-export: run-52850367364
+export: run-52884737163
 issues:
   101/2019: {kind: commencement, why: "Законът за изменение на Закона за социалните услуги (ДВ бр. 101/2019) отлага влизането в сила на ЗСУ (бр. 24/2019), а с него и § 14 за ЗУБ, от 1.01.2020 на 1.07.2020 г.; при нас чл. 29, ал. 10, т. 1 е с датата 1.07.2020 г."}
 sample:
   - round: 1
     export: run-52850367364
     read: [chl-63, chl-29, chl-9, chl-80, chl-61, chl-86, chl-45d, pzr/par-10, chl-28, pzr/par-9, chl-34, dr/par-1]
+  - round: 2
+    export: run-52884737163
+    read: [chl-40, chl-67b, chl-78, chl-10, chl-81, chl-37, chl-52, chl-50, pzr/par-6, pzr/par-7, glava-6/razdel-4, chl-77]

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zmdt
 read: "2026-12-31"
-export: run-52850367364
+export: run-52884737163
 issues:
   109/2000: {kind: note-error, why: "Никой материал в ДВ бр. 109/2000 не изменя закона. Изменението е от ДВ бр. 109/2001 и е приложено."}
   119/2003: {kind: note-error, why: "Никой материал в ДВ бр. 119/2003 не изменя закона. Изменението е от ДВ бр. 119/2002 и е приложено."}
@@ -27,9 +27,18 @@ steps:
   "236e26f7f3": {kind: replaced, why: "Чл. 54, ал. 3 стана ал. 6 и е написана наново с ДВ бр. 105/2014."}
   "1cf9ed77b8": {kind: replaced, why: "Изречение второ на чл. 54, ал. 7 (тогава ал. 4) е заличено с ДВ бр. 96/2019, § 27; днес изменението от 2009 г. няма върху какво да действа."}
   "067569ef24": {kind: replaced, why: "Т. 1 от приложение № 4 е написана наново с ДВ бр. 102/2019, § 10."}
+annexes:
+  "pril-2": "Таблиците в приложение № 2 са отпечатани в ДВ бр. 117/1997 в колони; редовете им са подредени от нас. Таблици № 3 и № 4 към чл. 6 от ДВ бр. 100/2005 са само в PDF-а на броя и липсват в текста ни за 2006 г."
+  "pril-4": "Приложение № 4 (ДВ бр. 110/2007) е отпечатано в две колони, дейност и размер на данъка; при нас всяка точка е на един ред с двете колони."
 sample:
   - round: 1
     export: run-52850367364
     read: [pzr/par-4v, chl-79, chl-107, chl-71a, chl-73, pzr/par-9, chl-13, chl-24, chl-71v, chl-15, chl-56, chl-63, chl-3, chl-128, chl-51, chl-52, chl-64, chl-66, chl-124, chl-62, chl-126a, chl-71, chl-55, chl-54, chl-14, chl-43, chl-18, chl-61z, chl-61i, chl-61l, chl-61n]
     wrong: [chl-54, chl-14, chl-43, chl-18, chl-61z, chl-61i, chl-61l, chl-61n]
     older: [chl-54, chl-51, chl-128, chl-64]
+  - round: 2
+    export: run-52884737163
+    read: [chl-54, chl-14, chl-43, chl-18, chl-51, chl-128, chl-64, chl-34, chl-118, chl-36, chl-60, chl-57, chl-61r, chl-4, chl-72, chl-53, chl-106, chl-16, chl-32, chl-41, chl-47, chl-112, chl-120, pzr/par-2, pril-2/chl-3, pril-2/chl-5, pril-2/chl-6, pril-2/chl-7, pril-2/chl-8, pril-2/chl-20, pril-2/chl-24, pril-4, chl-61z, chl-61i, chl-61l, chl-61n]
+    wrong: [pzr/par-2, pril-2/chl-6, pril-2/chl-8, pril-2/chl-20, pril-2/chl-24, pril-2/chl-7, pril-2/chl-5, pril-4]
+    older: [chl-64, pril-2/chl-20]
+    unsettled: [chl-61z, chl-61i, chl-61l, chl-61n]
