@@ -487,3 +487,9 @@
         results for the number of the population on 3.10.2022
         (https://www.nsi.bg/en/news/nsi-announces-final-results-for-population-number-in-bulgaria-1375).
         Results on other subjects followed in stages.
+238447:  # Закон за изменение и допълнение на Закона за защита на конкуренцията, ДВ бр. 95/2025
+  clauses:
+    - unit: "§ 43"
+      reads:
+        - "Законът влиза в сила от деня на обнародването му в „Държавен вестник“ с изключение на § 10, който влиза в сила от 7 февруари 2026 г."
+      reason: "„… с изключение на § 10, който влиза в сила в срок три месеца след влизането в сила на този закон“; the law took effect on 7 ноември 2025 г., the day of the issue."

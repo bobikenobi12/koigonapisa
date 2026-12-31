@@ -552,6 +552,10 @@
       read: "думите „в заместник-председателя, ръководещ управление „Надзор на инвестиционната дейност“ се заменят с „до комисията“"
       for_amended: true
       reason: "The text reads „подава в заместник-председателя …“ (чл. 126г, ал. 2)."
+    - was: "т. 10 „Българска фондова борса“ - АД, София“ и т. 11 „Централен депозитар“ - АД, София“ се заличават."
+      read: "т. 10 и 11 се заличават."
+      for_amended: true
+      reason: "ДВ names each point with its whole text; the two points of раздел X are struck out."
   overrides:
     - instruction: "§ 135"
       everywhere: true
@@ -1463,6 +1467,18 @@
       read: "В приложение № 4 в т."
       for_amended: true
       reason: "„към глава втора, раздел VI“ is part of the annex's name; the annex itself has no sections."
+    - was: "Чл. 23. Министърът на икономиката, енргетиката и туризма"
+      read: "Чл. 23. Министърът на икономиката, енергетиката и туризма"
+      reason: "Misprint „енргетиката“; the order of ДВ бр. 9/2015, § 2 for the whole act, and after it ДВ бр. 77/2018, § 119, т. 1, did not find the words."
+    - was: "(4) По искане на министъра на икономиката, енргетиката и туризма"
+      read: "(4) По искане на министъра на икономиката, енергетиката и туризма"
+      reason: "The same misprint in чл. 24, ал. 4."
+    - was: "(5) Министърът на икономиката, енргетиката и туризма"
+      read: "(5) Министърът на икономиката, енергетиката и туризма"
+      reason: "The same misprint in чл. 24, ал. 5, which today still names the old minister."
+    - was: "(8) Министърът на икономиката, енргетиката и туризма"
+      read: "(8) Министърът на икономиката, енергетиката и туризма"
+      reason: "The same misprint in чл. 24, ал. 8, which today still names the old minister."
 132294:  # Закон за изменение и допълнение на Закона за данък върху добавената стойност, ДВ бр. 98/2018 (ЗМДТ)
   reads:
     - was: "В чл. 8, изречение първо думата „Митници“ се заменя с „Териториални дирекции“"
@@ -1839,3 +1855,109 @@
       read: "думата „Правата“ се заменя с „Лицензията се отнема и правата“ и думите „издадената"
       for_amended: true
       reason: "The same words; the capital of the old first word goes, as it is no longer the first."
+125764:  # Закон за изменение и допълнение на Закона за туризма, ДВ бр. 37/2018
+  reads:
+    - was: "Наименованието на раздел II се изменя така"
+      read: "Наименованието на раздел II на глава седма се изменя така"
+      for_amended: true
+      reason: "§ 23 stands between the changes of чл. 77 and чл. 79, so the раздел is that of глава седма; ДВ leaves the chapter out."
+    - was: "Наименованието на раздел III се изменя така"
+      read: "Наименованието на раздел III на глава седма се изменя така"
+      for_amended: true
+      reason: "§ 42 stands between the changes of чл. 96 and чл. 97, so the раздел is that of глава седма; ДВ leaves the chapter out."
+146039:  # Закон за изменение и допълнение на Закона за туризма, ДВ бр. 17/2020
+  reads:
+    - was: "думите „по решение на съответната ЕККСТО се“"
+      read: "думите „по решение на ЕККСТО се“"
+      for_amended: true
+      reason: "чл. 141, ал. 7 (ДВ бр. 37/2018, § 76) reads „по решение на ЕККСТО се“; ДВ quotes it with „съответната“."
+    - was: "в т. 1 цифрата „7“ се заменя с „5“, букви „а“ и „б“ се отменят, а в буква „в“ след думата „некатегоризиран“ се добавя „или нерегистриран“;"
+      read: "в т. 1:\nаа) цифрата „7“ се заменя с „5“;\nбб) букви „а“ и „б“ се отменят;\nвв) в буква „в“ след думата „некатегоризиран“ се добавя „или нерегистриран“;"
+      for_amended: true
+      reason: "One order split in three: the repeal of букви „а“ and „б“ was read as places of the added words."
+    - was: "В т. 19 изречение второ се заличава."
+      read: "В т. 19, буква „в“ изречение второ се заличава."
+      for_amended: true
+      reason: "The sentences of т. 19 after its letters („Апартаментният туристически комплекс, независимо от броя …“) are kept at the end of буква „в“; its second sentence is the one struck out."
+237490:  # Закон за изменение и допълнение на Закона за туризма, ДВ бр. 80/2025
+  reads:
+    - was: "В чл. 147, ал. 2, буква „б“ след думите"
+      read: "В чл. 147, ал. 2, т. 1, буква „б“ след думите"
+      for_amended: true
+      reason: "ДВ leaves the point out; the words „Конфедерация Швейцария“ stand only in т. 1, буква „б“."
+244129:  # Закон за изменение и допълнение на Закона за защита на конкуренцията, ДВ бр. 58/2026
+  reads:
+    - was: "В дял втори наименованието на глава четвърта се изменя така"
+      read: "Наименованието на глава четвърта се изменя така"
+      for_amended: true
+      reason: "The act has one глава четвърта, numbered through its дялове; it is kept under the part, not under the дял ДВ names."
+124342:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества, препарати и продукти, ДВ бр. 114/2003
+  reads:
+    - was: "\n33.\n34. „Междинен продукт“"
+      read: "\n34. „Междинен продукт“"
+      for_amended: true
+      reason: "ДВ prints т. 33 of § 1 of the ДР empty: a bare number, which was joined to т. 32."
+4246:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества и препарати, ДВ бр. 82/2007
+  reads:
+    - was: "Точки 33, 34 и 35 се отменят."
+      read: "Точки 34 и 35 се отменят."
+      for_amended: true
+      reason: "т. 33 was printed empty (ДВ бр. 114/2003, § 38; the reading of 124342), so there is no text of it to repeal."
+35538:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества и препарати, ДВ бр. 63/2010
+  reads:
+    - was: "§ 12. Създава се нова глава трета:"
+      read: "§ 12. Глава трета се изменя така:"
+      for_amended: true
+      reason: "The articles of the old глава трета (чл. 8 – 13) were repealed by ДВ бр. 82/2007, § 9 and 10, which left its heading; the new глава трета with чл. 8 – 11 takes its place."
+    - was: "3. В ал. 5 в изречение първо думите „биоциден препарат“ и в изречение второ думите „Биоцидният препарат“ се заменят съответно с „биоцид“ и „Биоцидът“."
+      read: "3. В ал. 5, изречение първо думите „биоциден препарат“ се заменят с „биоцид“, а в изречение второ думите „Биоцидният препарат“ се заменят с „Биоцидът“."
+      for_amended: true
+      reason: "One order over two sentences split in two."
+99638:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества и смеси, ДВ бр. 102/2015
+  reads:
+    - was: "„Регламент № (ЕО) 689/2008“"
+      read: "„Регламент (ЕО) № 689/2008“"
+      for_amended: true
+      reason: "The heading of глава шеста (ДВ бр. 63/2010, § 26) reads „Регламент (ЕО) № 689/2008“; ДВ misplaces the sign „№“ in the quotation."
+103943:  # Закон за изменение и допълнение на Закона за приватизация и следприватизационен контрол, ДВ бр. 31/2003
+  reads:
+    - was: "„Агроводинвест“ - ЕАД, София 12. „Институт"
+      read: "„Агроводинвест“ - ЕАД, София\n12. „Институт"
+      for_amended: true
+      reason: "Two points, т. 11 and 12 of раздел III, are printed on one line."
+    - was: "„3. БУЛ БИО - НЦЗПБ“ - ЕООД, София 4. „Специализирана болница"
+      read: "„3. „БУЛ БИО - НЦЗПБ“ - ЕООД, София\n4. „Специализирана болница"
+      for_amended: true
+      reason: "Two points, т. 3 and 4 of раздел VII, are printed on one line, and the opening mark of the name in т. 3 is missing."
+    - was: "9. Създава се „XII Министерство на вътрешните работи“:\n1. „Безконтактни"
+      read: "9. Създава се раздел XII:\n„XII. Министерство на вътрешните работи\n1. „Безконтактни"
+      for_amended: true
+      reason: "The heading of the new раздел stands in the instruction itself; written as the first line of the new text, as ДВ does for раздел XIII (бр. 14/2015, § 53)."
+66286:  # Закон за изменение и допълнение на Закона за лечебните заведения, ДВ бр. 54/2012, § 21 (ЗПСК)
+  reads:
+    - was: "„Национална кардиологична болница“ – ЕАД – София;“"
+      read: "„Национална кардиологична болница““ – ЕАД – София;“"
+      for_amended: true
+      reason: "The closing mark of the outer name is missing, so that т. 38 ran on into the next order and т. 40 – 43 were lost."
+    - was: "„Н. И. Пирогов“ – ЕАД – София;“"
+      read: "„Н. И. Пирогов““ – ЕАД – София;“"
+      for_amended: true
+      reason: "The same mark is missing in т. 10; the closing mark of the quotation stayed in the text („София“;“)."
+    - was: "„Св. Екатерина“ – ЕАД – София;“"
+      read: "„Св. Екатерина““ – ЕАД – София;“"
+      for_amended: true
+      reason: "The same mark is missing in т. 26; the closing mark of the quotation stayed in the text („София“;“)."
+    - was: "„Света Петка Българска“ – ЕООД – Велинград;“"
+      read: "„Света Петка Българска““ – ЕООД – Велинград;“"
+      for_amended: true
+      reason: "The same mark is missing in т. 19; the closing mark of the quotation stayed in the text („Велинград“;“)."
+97877:  # Закон за предучилищното и училищното образование, ДВ бр. 79/2015, § 52 (ЗЗБ)
+  overrides:
+    - instruction: "§ 52, т. 1"
+      kind: "replace-words"
+      redundant: true
+      reason: "ДВ бр. 51/2016, § 10, promulgated later and in force earlier (5.07.2016), wrote чл. 16 anew with the new words already in ал. 1."
+    - instruction: "§ 52, т. 2"
+      kind: "replace-words"
+      redundant: true
+      reason: "ДВ бр. 51/2016, § 10, promulgated later and in force earlier (5.07.2016), wrote чл. 16 anew; ал. 3 already says „предучилищното и училищното образование“ and no longer has the other words."
