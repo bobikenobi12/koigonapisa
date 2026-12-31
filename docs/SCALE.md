@@ -2874,6 +2874,115 @@ two differ. For four the third read decided (ППЗСПД ПЗР § 6, ал. 5 a
 takes them down: ЗВ ПЗР § 19 (`zv-pzr-par-19--r1`: its term ran out in 2004; its later reads had gone
 stale) and ЗМИП чл. 46, ал. 1, т. 5 (`zmip-chl-46-al-1-t-5--r3`: ДВ does not settle it).
 
+### Waves 4 to 10 (31.12.2026, `curate-wave-6`)
+
+Publishing batch 52909468153 (dry batches 52895953539 and 52905796834). **103 acts pass all six items**
+(34 before), 77 of them among the hundred most cited. No act that passed before fails now.
+
+The new ones, most cited first. „Not applied“: steps of the act the engine did not carry out, each
+explained in the act's file (annexes that stand only as a picture, a step a later law overtook, a note
+in ДВ that is wrong). „Wrong“: provisions wrong **today**, by round; the last round counts.
+
+| act | cited by | not applied | read, by round | wrong, by round |
+|---|---|---|---|---|
+| ЗУТ | 690 | 4 | 30 | 0 |
+| ЗЗ | 363 | 0 | 30, 10 | 0, 0 |
+| ЗДСл | 357 | 1 | 31 | 0 |
+| ЗППЦК | 356 | 23 | 30, 25, 16 | 5, 2, 0 |
+| КРБ | 352 | 0 | 19 | 0 |
+| ЗСч | 331 | 0 | 30, 10 | 0, 0 |
+| НПК | 329 | 0 | 30, 11 | 0, 0 |
+| ЗКФН | 294 | 108 | 30, 18, 19, 12 | 5, 2, 2, 0 |
+| КЗ | 293 | 0 | 30, 18 | 0, 0 |
+| ЗООС | 286 | 59 | 16, 14 | 2, 0 |
+| ЗП | 280 | 1 | 30, 13 | 1, 0 |
+| ЗЗО | 223 | 9 | 30, 21, 20 | 3, 1, 0 |
+| ЗСУ | 214 | 0 | 20, 12 | 0, 0 |
+| ЗЕ | 212 | 6 | 20, 35, 30, 20 | 0, 14, 6, 0 |
+| ЗДП | 210 | 0 | 10, 10 | 0, 0 |
+| ЗПФ | 209 | 0 | 30 | 0 |
+| ЗК | 202 | 0 | 21, 19 | 2, 0 |
+| ЗЕДЕУУ | 200 | 0 | 11, 17 | 0, 0 |
+| ЗПКСЛЗПД | 197 | 0 | 11, 11, 11 | 0, 1, 0 |
+| ЗСмП | 191 | 0 | 24, 10 | 0, 0 |
+| ЗДКИСДПКИ | 176 | 5 | 25, 23, 13 | 0, 1, 0 |
+| ЗКПО | 175 | 6 | 30, 14, 17 | 0, 2, 0 |
+| ЗСП | 172 | 0 | 12, 13, 13 | 0, 3, 0 |
+| ЗВО | 169 | 0 | 28 | 0 |
+| ЗЛПХМ | 159 | 0 | 18, 15 | 0, 0 |
+| ЗУО | 159 | 1 | 20, 13 | 0, 0 |
+| ЗВД | 152 | 2 | 33, 17, 14 | 3, 2, 0 |
+| ЗПУО | 135 | 0 | 25, 12 | 1, 0 |
+| ЗА (1998) | 132 | 2 | 12, 10 | 0, 0 |
+| ЗБР | 124 | 38 | 11, 17, 14 | 0, 1, 0 |
+| ЗПУПС | 123 | 0 | 30 | 0 |
+| ЗХ (2020) | 121 | 0 | 14, 10, 11 | 0, 1, 0 |
+| СК | 118 | 0 | 20, 12 | 0, 0 |
+| ЗДвП | 118 | 7 | 30, 21, 21 | 1, 2, 0 |
+| ЗНФОИСУ | 117 | 0 | 30, 11, 12 | 1, 1, 0 |
+| ЗЕКПСОИТДУ | 114 | 0 | 30, 12 | 2, 0 |
+| ЗДДФЛ | 113 | 0 | 30, 15, 17 | 2, 1, 0 |
+| ЗДФИ | 112 | 0 | 18, 13 | 3, 0 |
+| ЗРВСРБ | 112 | 0 | 11 | 0 |
+| ЗКН | 97 | 0 | 13, 12 | 0, 0 |
+| ЗПОО | 95 | 6 | 32, 16 | 6, 0 |
+| ЗРР | 93 | 0 | 10, 10 | 0, 0 |
+| ЗЕВИ | 91 | 0 | 30, 10 | 0, 0 |
+| ЗВПКИИП | 89 | 0 | 30, 17, 22 | 1, 0, 0 |
+| ЗЗТ | 88 | 2 | 10, 12, 12 | 0, 2, 0 |
+| ЗАПСМП | 80 | 3 | 17, 15 | 3, 0 |
+| ЗБН | 80 | 1 | 30 | 0 |
+| ЗУБ | 79 | 0 | 12, 12 | 0, 0 |
+| ЗЗБ | 79 | 6 | 11 | 0 |
+| ЗПП (2019) | 73 | 0 | 15 | 0 |
+| ЗК (1999) | 71 | 0 | 10 | 0 |
+| ЗБЛД | 69 | 3 | 30, 20, 18, 19 | 4, 0, 1, 0 |
+| ЗНСО | 67 | 0 | 13 | 0 |
+| ЗПССИ | 67 | 0 | 10 | 0 |
+| ЗЕТ | 66 | 0 | 11 | 0 |
+| ЗЕЕ | 64 | 0 | 30 | 0 |
+| ЗВП (2011) | 64 | 0 | 13 | 0 |
+| ЗДАР | 63 | 0 | 14 | 0 |
+| ЗУСЕФСУ | 59 | 1 | 12, 11 | 1, 0 |
+| ЗЧОД | 58 | 0 | 31, 12 | 2, 0 |
+| ЗЕИ | 55 | 0 | 14, 12 | 2, 0 |
+| ЗРАСРБ | 53 | 2 | 13 | 0 |
+| ЗМСП | 49 | 1 | 16, 11 | 1, 0 |
+| ЗПФКПП | 45 | 0 | 10 | 0 |
+| ЗМИ | 44 | 0 | 21 | 0 |
+| ЗППК | 44 | 0 | 23, 11 | 1, 0 |
+| ЗПП (2005) | 42 | 0 | 15 | 0 |
+| ЗГР | 23 | 1 | 19 | 0 |
+| ЗННД | 12 | 0 | 10, 22, 17, 28, 17, 18, 19 | 1, 2, 1, 1, 0, 2, 0 |
+
+**Read, and not passing on this export.**
+
+- *Repaired on the next branch, wrong today:* КСО (чл. 5, ал. 10; чл. 176, ал. 1, т. 11, б. „а“), ДОПК
+  (ДР § 1а, т. 6, б. „б“), ЗЛЗ (чл. 8, 11 and 16: „дентален център“ replaced inside „медико-дентален
+  център“), ЗДСИЦДС, ЗТИП, ЗМ (1998), ИК, ЗАП, ЗМПВВППРБ, ЗПБ, ЗПЗП, ЗРТ, ЗТ (2013), ЗУПГМЖСВ, ЗВСГЗГФ,
+  ЗЗК, ЗЗВВХВС, ЗПСК. ТЗ: only past versions (ДВ бр. 25/1992).
+- *Two units under one number* (issue #266, „Parallel units“): ЗЕС чл. 21, ал. 6; КСО ДР § 1, ал. 2, т. 38.
+- *„Държавен вестник“ or the export does not settle it:* ЗАДС, ЗФИ, ЗМИП, ЗЧРБ, ЗМСМА, ЗСПЗЗ, ЗСВ, ЗТРРЮЛНЦ,
+  ЗЗДет, ЗЗКИ, ЗТТСТИ, ЗВ, ЗГ, ЗЖТ, and ЗМДТ until the data goes past 1.01.2027. What is open is in each
+  act's file.
+
+**What a reader finds outside the sample counts too.** A fault seen in a provision that was not on the
+list is now recorded in the last round as read and wrong. Before that, ДОПК and ЗЖТ would have passed.
+
+**Visible problems** (against main, export-2026-12-28-52884844825; job `compare`, run 52934624337):
+
+| | main | here |
+|---|---|---|
+| „Вероятно“ | 554 | 552 |
+| and in ranges, per provision | 737 | 713 |
+| and in ranges, each range once | 663 | 655 |
+
+Gone: 22 members of ranges written after the member was repealed (14 in ЗОП чл. 54 and 157, 3 in НПК
+чл. 35, ал. 2, 1 in ЗДАНС чл. 42а, ал. 3, 4 in НК чл. 78а, 114 and 114у), and two problems that went to „За
+проверка“: `zmip-chl-46-al-1-t-5--r3` (which алинея is meant is a legal question) and
+`ppzinzs-chl-295-al-6--r1` (its readings are of an earlier text). Every visible problem has two
+readings that hold.
+
 ## as_of move (runbook)
 
 Every export judges on one day, `asOf` (scale.yml `as_of`, `murtvi export --as-of`). It is

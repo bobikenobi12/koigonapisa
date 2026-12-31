@@ -35,6 +35,7 @@ import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSumma
 import { isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
 import { mayHavePrintFooter, withoutPrintFooters } from "./legal/print-footer";
+import { withSecondUnits } from "./legal/second-unit";
 import { changeLines, endedRefs, mendsOf, watchedFrom, type ChangeLog, type EndedRef, type MendLine } from "./legal/watch";
 import { Lru } from "./lru";
 import type { SearchIndex } from "./search";
@@ -78,8 +79,8 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-/** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 12;
+/** Bump when the layout of the cache directory changes, or what the search index counts. */
+const CACHE_FORMAT = 14;
 
 interface CatalogFile {
   format: number;
@@ -125,11 +126,11 @@ export interface Store {
 
 const actFile = (dir: string, slug: string) => path.join(/* turbopackIgnore: true */ dir, "acts", `${slug}.json`);
 
-/** Every act comes in here, so what is cut from its text is cut for every page, search and API. */
+/** Every act comes in here, so what is cut from its text or put among its units is so for every page, search and API. */
 function readAct(file: string, parse = (json: unknown) => json as Act): Act {
   const raw = readFileSync(file, "utf8");
   const act = parse(JSON.parse(raw));
-  return mayHavePrintFooter(raw) ? withoutPrintFooters(act) : act;
+  return withSecondUnits(mayHavePrintFooter(raw) ? withoutPrintFooters(act) : act);
 }
 
 /**

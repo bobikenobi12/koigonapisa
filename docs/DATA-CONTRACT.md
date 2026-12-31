@@ -109,6 +109,11 @@ whole history.
 | `versions` | `Version[]` | Non-overlapping, in time order |
 | `parallel?` | `Version[]` | A second unit under the same number while a ДВ numbering clash lasts |
 
+The site shows the unit in `parallel` beside the one that has the number, with the slug plus `--2`
+(`chl-21/al-6--2`) as its anchor on the page of the number; no slug here has `--`, and the API gives the
+unit as above. When `versions` have ended and `parallel` goes on, `parallel` is what is in force under
+the number (`apps/web/lib/legal/second-unit.ts`).
+
 A version's `text` may hold a table (the speed limits of чл. 21, ал. 1 ЗДвП): each row is a line of its
 own (`\n`), its cells separated by ` | `. Two or more such lines, one right after another, are a table;
 a line with a bar by itself is prose. Every row of a table has a cell for every column. The version's

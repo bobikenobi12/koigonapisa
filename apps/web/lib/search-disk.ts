@@ -11,8 +11,8 @@
  * Files, in one directory:
  * - `terms.json`: `{ size, avgLength, acts: { [act]: first doc }, terms: [[term, first, count, forms?], …] }`,
  *   sorted by term, positions in postings.bin; `forms`: its commonest written forms, space-separated, when not just the term;
- * - `postings.bin`: little-endian uint32 pairs (doc id, weight), each term's run by doc id;
- * - `lengths.bin`: uint32 per document, its length in terms (BM25);
+ * - `postings.bin`: little-endian uint32 pairs (doc id, weight in units of 1/UNIT), each term's run by doc id;
+ * - `lengths.bin`: uint32 per document, its length in terms (BM25), in the same units;
  * - `docs.bin`: the documents ({@link SearchDoc}) as UTF-8 JSON, back to back;
  * - `offsets.bin`: float64 byte offsets into docs.bin, one per document plus the end;
  * - `meta.bin`: per document its parent and article (int32), references to it (uint16) and flags

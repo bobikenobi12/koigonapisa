@@ -18,6 +18,7 @@ import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
 import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
+import { isSecond, issueIn } from "./second-unit";
 import { findingActiveAt, inSpan, isIsoDate, versionAt } from "./timeline";
 import type { ActCore } from "../catalog";
 
@@ -204,14 +205,18 @@ function actRecords(act: Act): ActRecord[] {
   return [{ span: { from }, status: act.summary.status === "repealed" ? "repealed" : "inForce" }];
 }
 
+const unitOf = (act: Act, path: Seg[]): Unit | undefined => act.units.find((u) => u.path.length > 0 && !isSecond(u.slug) && samePath(u.path, path));
+
 /** `Check.lean`'s `check`, for a citation of a covered act that is in force as text. */
 export function checkUnit(act: Act, path: Seg[], day: string): { verdict: CheckVerdict; unit?: Unit; version?: Version } {
   if (actRecords(act).some((a) => inSpan(a.span, day) && a.status === "repealed")) return { verdict: "act-repealed" };
-  const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));
+  const unit = unitOf(act, path);
   if (!unit || unit.versions.length === 0) return { verdict: "dangling" };
   // a second unit under the same number in a numbering clash (`Unit.parallel`) is a record too
   const now = [...unit.versions, ...(unit.parallel ?? [])].filter((v) => inSpan(v.span, day));
-  for (const [status, verdict] of [
+  const live = now.filter((v) => v.status === "live");
+  // one of the two in force: the number is, whatever became of the other
+  if (!live.length) for (const [status, verdict] of [
     ["repealed", "repealed"],
     ["voided", "ks-voided"],
     ["pending", "pending"],
@@ -220,9 +225,8 @@ export function checkUnit(act: Act, path: Seg[], day: string): { verdict: CheckV
     if (v) return { verdict, unit, version: v };
   }
   if (now.length === 0) return { verdict: "absent", unit };
-  const live = now.filter((v) => v.status === "live");
   if (new Set(live.map((v) => v.lineage)).size > 1) return { verdict: "ambiguous", unit, version: live[0] };
-  return { verdict: "ok", unit, version: now[0] };
+  return { verdict: "ok", unit, version: live[0] };
 }
 
 const TIER_RANK: Record<Tier, number> = { proven: 0, probable: 1, signal: 2 };
@@ -237,7 +241,7 @@ function problemsIn(ds: CheckDataset, act: Act, path: Seg[], day: string): Provi
     .filter((f) => {
       if (!isPrefix(article, f.src.path)) return false;
       // on the data's own day every published problem stands; an earlier one asks its target
-      const target = day === ds.index.asOf ? undefined : fullActOf(ds, f.tgt.act)?.units.find((u) => samePath(u.path, f.tgt.path));
+      const target = day === ds.index.asOf ? undefined : fullActOf(ds, f.tgt.act)?.units.find((u) => !isSecond(u.slug) && samePath(u.path, f.tgt.path));
       return findingActiveAt(f, refs.get(f.reference), target, day);
     })
     .map((f) => ({ id: f.id, tier: f.tier, kind: f.kind, own: isPrefix(path, f.src.path), src: f.src.label, tgt: f.tgt.label }))
@@ -300,15 +304,16 @@ export function checkCitation(ds: CheckDataset, input: string, date: string | un
   const parsed = parseCitation(text, actNames(ds));
   if (!parsed) return { type: "unparsed", input: text };
   const result = checkParsed(ds, text, parsed, d);
-  return result.type === "verdict" && result.verdict === "ok" ? { ...result, ...partsOf(fullAct(ds, result.act.slug)!, result.path, d) } : result;
+  return result.type === "verdict" && (result.verdict === "ok" || result.verdict === "ambiguous") ? { ...result, ...partsOf(fullAct(ds, result.act.slug)!, result.path, d, result.verdict === "ambiguous") } : result;
 }
 
-/** Most of an article is in its алинеи, and those are units of their own. */
-function partsOf(act: Act, path: Seg[], day: string): Pick<CheckVerdictResult, "parts"> {
+/** Most of an article is in its алинеи, and those are units of their own. `both`: with the second text under the same number, marked by its issue. */
+function partsOf(act: Act, path: Seg[], day: string, both: boolean): Pick<CheckVerdictResult, "parts"> {
   const parts = act.units.flatMap((u) => {
-    if (u.path.length <= path.length || !isPrefix(path, u.path)) return [];
+    const second = both && isSecond(u.slug) && samePath(u.path, path);
+    if (!second && (u.path.length <= path.length || !isPrefix(path, u.path))) return [];
     const v = u.versions.find((x) => inSpan(x.span, day) && x.status === "live");
-    return v?.text ? [{ marker: partMarker(u.path.at(-1)!), text: v.text, ...(v.tables ? { tables: v.tables } : {}) }] : [];
+    return v?.text ? [{ marker: second ? (issueIn(u.label) ?? "") : partMarker(u.path.at(-1)!), text: v.text, ...(v.tables ? { tables: v.tables } : {}) }] : [];
   });
   return parts.length ? { parts } : {};
 }
@@ -347,7 +352,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   }
   const path = candidates[0]!;
   if (d > ds.index.asOf) {
-    const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));
+    const unit = unitOf(act, path);
     return {
       type: "after-data",
       input: text,
@@ -360,7 +365,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   }
   const knownFrom = ds.knownFrom?.(act.summary.slug);
   if (knownFrom && d < knownFrom) {
-    const unit = act.units.find((u) => u.path.length > 0 && samePath(u.path, path));
+    const unit = unitOf(act, path);
     return {
       type: "before-seed",
       input: text,

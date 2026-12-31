@@ -4,6 +4,7 @@
 import type { Finding, Unit } from "@murtvi/schema";
 import { signalRanges } from "@/lib/buckets";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
+import { isSecond } from "@/lib/legal/second-unit";
 import { articleLabel, bareNumber, esc, partHref, zoneOf, type ReaderLayout, type Zone } from "@/lib/reader-html";
 
 /**
@@ -93,7 +94,7 @@ export function contentsHtml(nodes: ContentsNode[], { slug, day, asOf, part, par
     const name = n.heading || (n.label ? "" : labels.articles);
     const count = countProblems(n.problems);
     const arts = n.articles.map((u) => {
-      const label = (u.path.at(-1)!.t === "annex" ? u.label : articleLabel(u)) || u.label;
+      const label = (u.path.at(-1)!.t === "annex" || isSecond(u.slug) ? u.label : articleLabel(u)) || u.label;
       return `<a href='${esc(href(u.slug))}'${broken.has(u.slug) ? " data-dead=''" : ""}>${esc(label)}</a>`;
     });
     return (
