@@ -13,5 +13,5 @@ issues:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-263e, chl-760i, chl-330, chl-700a, chl-206, chl-780, chl-442, chl-145, chl-216, chl-55, chl-265ya, chl-265zh, chl-761, chl-265e, chl-717a, chl-117, chl-760z, chl-265k, chl-309a, chl-614, chl-265i, chl-261, chl-265sh, chl-161, chl-265d, chl-265g, chl-129, chl-162, chl-265f, chl-265r]
-    older: [chl-161]
+    read: [chl-263e, chl-760i, chl-330, chl-700a, chl-206, chl-780, chl-442, chl-145, chl-216, chl-55, chl-265ya, chl-265zh, chl-761, chl-265e, chl-717a, chl-117, chl-760z, chl-265k, chl-309a, chl-614, chl-265i, chl-261, chl-265sh, chl-161, chl-265d, chl-265g, chl-129, chl-162, chl-265f, chl-265r, chl-149, chl-647]
+    older: [chl-161, chl-149, chl-647]

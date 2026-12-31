@@ -12,5 +12,5 @@ steps:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-7, chl-67, chl-12, chl-23, chl-57b, chl-34, chl-41, pzr/par-8, chl-72, pzr/par-5, chl-39, chl-85, dr/par-1, chl-20, chl-75, chl-21, chl-25, chl-29]
-    wrong: [chl-29, dr/par-1]
+    read: [chl-7, chl-67, chl-12, chl-23, chl-57b, chl-34, chl-41, pzr/par-8, chl-72, pzr/par-5, chl-39, chl-85, dr/par-1, chl-20, chl-75, chl-21, chl-25, chl-29, chast-1/glava-4]
+    wrong: [chl-29, dr/par-1, chast-1/glava-4]

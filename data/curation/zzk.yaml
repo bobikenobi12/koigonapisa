@@ -8,4 +8,6 @@ issues:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-8, chl-103, chl-42, chl-28a, chl-11, chl-113, chl-100, pzr/par-12, chl-17, chl-6, chl-21v, chl-67, chl-38a, chl-52, dr/par-4, chl-34, chl-9, chl-81, chl-53, chl-40, chl-91, chl-54, chl-4, chl-60, chl-88, chl-27a, chl-69, chl-46, chl-79, chl-38]
+    read: [chl-8, chl-103, chl-42, chl-28a, chl-11, chl-113, chl-100, pzr/par-12, chl-17, chl-6, chl-21v, chl-67, chl-38a, chl-52, dr/par-4, chl-34, chl-9, chl-81, chl-53, chl-40, chl-91, chl-54, chl-4, chl-60, chl-88, chl-27a, chl-69, chl-46, chl-79, chl-38, chast-1/glava-4, chl-37b]
+    wrong: [chast-1/glava-4]
+    older: [chl-37b]

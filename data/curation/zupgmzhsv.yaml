@@ -11,5 +11,6 @@ steps:
 sample:
   - round: 1
     export: run-52905796834
-    read: [dr/par-4, dr/par-1, dr/par-7, dr/par-5, dr/par-4a, chl-3, chl-4, chl-4a, dr/par-3, chl-1]
+    read: [dr/par-4, dr/par-1, dr/par-7, dr/par-5, dr/par-4a, chl-3, chl-4, chl-4a, dr/par-3, chl-1, chl-7]
     wrong: [dr/par-4]
+    older: [chl-7]

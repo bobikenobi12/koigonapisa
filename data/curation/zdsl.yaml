@@ -9,4 +9,5 @@ issues:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-35, chl-10b, chl-14, chl-10d, chl-94, chl-28, dr/par-1a, chl-41, chl-115, pzr/par-16, chl-112, chl-35a, chl-51a, chl-15, chl-13a, chl-11, chl-82, chl-38, chl-81a, chl-110, chl-123, chl-107, chl-10, chl-121, chl-7a, chl-103, chl-113, chl-10a, chl-92, chl-111]
+    read: [chl-35, chl-10b, chl-14, chl-10d, chl-94, chl-28, dr/par-1a, chl-41, chl-115, pzr/par-16, chl-112, chl-35a, chl-51a, chl-15, chl-13a, chl-11, chl-82, chl-38, chl-81a, chl-110, chl-123, chl-107, chl-10, chl-121, chl-7a, chl-103, chl-113, chl-10a, chl-92, chl-111, chl-73]
+    older: [chl-73]

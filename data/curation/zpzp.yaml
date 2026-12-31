@@ -19,4 +19,6 @@ steps:
 sample:
   - round: 1
     export: run-52905796834
-    read: [chl-8, chl-36, chl-9b, chl-28b, chl-21, dr/par-1a, chl-10b, pzr/par-3, pzr/par-2, chl-9zh, chl-47v, dr/par-1, chl-28, chl-38v, chl-59, chl-54, chl-71, chl-84, chl-10v, chl-68a, chl-60, chl-14, chl-12, chl-82, chl-43a, chl-56, chl-74, chl-70, chl-20, chl-72]
+    read: [chl-8, chl-36, chl-9b, chl-28b, chl-21, dr/par-1a, chl-10b, pzr/par-3, pzr/par-2, chl-9zh, chl-47v, dr/par-1, chl-28, chl-38v, chl-59, chl-54, chl-71, chl-84, chl-10v, chl-68a, chl-60, chl-14, chl-12, chl-82, chl-43a, chl-56, chl-74, chl-70, chl-20, chl-72, chl-20a, chl-47e, chl-33a]
+    wrong: [chl-20a]
+    older: [chl-47e, chl-33a]
