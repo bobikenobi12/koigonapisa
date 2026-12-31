@@ -2716,18 +2716,19 @@ The recipe's own field, `curation: curated | automatic` (Decisions, below), stil
 built and still decides the cap and the headline totals. Whether the headline should count acts that
 pass the checklist instead is open: see „The 49 against the checklist“.
 
-**A later start.** An act promulgated before 1989 also passes `start` from a later day when all of
-these hold:
+**A later start.** An act promulgated before 1989 also passes `start` from a later day when all of these hold:
 
-1. the text of that day is authored or published by a state body on its own site, and is not a
-   republished export of a commercial database, whoever hosts it;
-2. it is current through a named ДВ issue and pinned by sha256;
-3. every ДВ amendment after that issue is applied, with no step left open;
-4. the result is the latest official text, and each difference is explained;
-5. the new texts of the last ДВ amendments before that day were looked up in the start text, and the
-   reading is recorded;
-6. the act's page says the day our text starts;
-7. the issues needed to start earlier are listed in #266.
+1. every provision in force that day of the export is in `data/textbasis/<act>.yaml` in exactly one class, and none is `copy`:
+   `dv`, written or last changed by a ДВ issue we hold and equal to it; `supported`, equal word for word to a second official text, with what the ДВ issues we hold changed in it since; `copy`, resting on the consolidated copy alone or different from the second text in a word. „Word for word“ allows typographic normalisation, the listed old spellings (`OLD_SPELLING`), and a letter OCR misread that the page's image settles; a different word is a difference. A stale or missing line, or a provision whose words we do not have, fails the item too, and the item's line gives the counts;
+2. the act's curation file states each second text (`start.sources`): kind, what, its day, URL, sha256, the day it was read, why it is independent of the copy, and what was compared to see that (marks, typos, footers). Two copies that descend from one database export are one text;
+3. the text is current through a named ДВ issue and pinned by sha256, every later amendment is applied with no issue or step open, the result was compared with the latest official text, and the start day is stated;
+4. no provision's text carries a database's name or footer (the export checks it).
+
+When a second text is the bill as adopted in plenary (`kind: adopted`), it is not the promulgated text: the item is `pass-limited`, the act „passes, with a stated limitation“, and is counted in `curatedWithLimitation`, never in `curated`. The export carries it in `summary.textBasis.secondTexts`. An act without a table is judged by its history note as before. The export carries the table's figures.
+
+The list replaces the one of 29.12.2026, whose first condition was that the text is not a republished
+export of a commercial database, whoever hosts it. What is asked now is asked of each provision, not of
+the file. **No act passes because of this change** (31.12.2026).
 
 ### The 49 against the checklist
 
@@ -3063,6 +3064,30 @@ stored verdict, so no stored fingerprint changes.
 No new problem, none gone, one changed: `zmpvvpprb-chl-115zh-al-2-t-3--r1` went to „За проверка“ for want
 of current readings. 214 provisions have a new version. Every
 problem of an act that passes the checklist has two readings or more that hold; 12 of the others have none.
+
+### Wave 11 (31.12.2026 – 1.01.2027, `curate-wave-11`)
+
+<!-- figures: after the batch -->
+
+**General faults repaired, and the check that finds each one from now on.** The checks run in
+`scripts/curation-audit.py facts`; `scripts/curation.py` fails the item until a record in
+`data/curation/<act>.yaml` says why the text is right.
+
+| fault | rule | check | acts it touched |
+|---|---|---|---|
+| A law whose title has a second pair of brackets („(ЕС)“, „(ЕО) № 1236/2005“) or „които не са …“ was cut short, so the laws that amend or repeal it were missed | the title is read whole | `byTitle`: every stored ДВ material is searched by the act's titles; an order to amend or repeal it that gave no step fails `issues` | the repealed law on Регламент (ЕО) № 1236/2005 (out: 352 laws, 395 acts), the act on Регламент (ЕС) 2019/125, ЗВПНРБЕСГЕСЧТС (four laws were missing), КЗ, ЗАНН, ППЗНЗ, ППЗП, ППЗСП, ППЗТТСТИ, ЗКСНС, ЗДВ, ЗТТСТИ, ЗЕЗ |
+| A renamed act kept its old title | the last title ДВ gives | `titleSteps` | ЗСВТС, ЗДФОПН, ЗИФОДРЮПДРСТЛТДС, ЗВПНРБ-ЕС, ЗВВРБ, ЗПООПЗПЕС, ЗСОМСААМСЗПФ, ЗИБКП… |
+| A law promulgated earlier but in force later overwrote what a newer law had written in the same place | the newer law's words are applied again on the older one's wording | `overwritten` | КСО (from 1.01.2027), ЗП чл. 28в, ЗСБТ чл. 18, ЗКПО чл. 188, ЗМДТ чл. 67, ЗБР чл. 31, ЗДвП чл. 148, ЗЛЗ чл. 40, 47, 51а, ЗППЦК чл. 92, ЗООС чл. 103а, ЗЗ чл. 215 |
+| „Навсякъде в закона думите „X“ се заменят“ changed nothing where X stands with an article, a case ending or a capital | the same phrase in its other forms, the new words in the same form; what no rule can settle is read | `wordsLeft` | ППЗДП, ППЗСПЗЗ, ЗООС, ЗКВНВП, ППЗСП, ЗСПЗЗ, ЗЕСМФИ, ЗУЕС, ЗВНАУА, ЗЕВИ, ЗПФ, ЗЗХОКТВТП, ЗЗБ, ЗДСл, ППЗП, ЗЛПХМ, ЗЛОД, ТЗ, ЗП, ЗАДС |
+| Words that stand several times in a provision: only the first place was changed | rules for the wordings that name the place; the rest read one by one (249: 87 repaired, 145 right, 17 not settled) | `firstPlaces` | not settled: КЗ, ППЗАДС, ППЗФИ, ППЗЛОД, ППЗСПД, ЗЕС, ЗГР, ЗОП, ЗПФИ, ЗППЦК, ЗПУ, ЗВД, ЗЗВВХВС |
+| A commencement clause no rule read left the default day | new forms by rule, 26 clauses by reading | `unreadInForce` | ЗКРПТ, ЗИБКП…, ЗОМРБ, ЗСВТС and the acts with a `commencement` record |
+| A decree or a ruling of the ВАС that changes a regulation gave no step | decrees that rename bodies in every act of the Council; more wordings of rulings | a decree or ruling of the act with no step fails `issues` | ППЗОЗЗ, ППЗАДС, ППЗЛОД, ППЗИНЗС, ППЗНЗ, ППЗВВ (1998) and other правилници |
+| „Приложението към чл. N се изменя така“ replaced the article | the annex named by its article is the annex | covered by `sample` | ЗДС чл. 42 (wrong on the site since ДВ бр. 69/2011) |
+
+**Days ДВ does not print.** Some provisions start on a day set by an act outside „Държавен вестник“ (a
+decision of the Commission or the Council). (a) When a later ДВ issue shows that the provision is in force,
+the record is `commencement` with the latest possible day and the limitation is stated. (b) When nothing
+shows it took effect, the record is `open` and the act does not pass.
 
 ## as_of move (runbook)
 
