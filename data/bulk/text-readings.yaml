@@ -2846,6 +2846,13 @@
       in_force: "2017-01-01"
       reason: "ЗМВР чл. 43а, ал. 2 (дирекция „Миграция“) is so numbered and worded by ДВ бр. 81/2016, § 15, in force from 1.01.2017; until then ал. 2 is of another дирекция and has not the words."
 1721:  # Закон за търговския регистър, ДВ бр. 34/2006, in force from 1.01.2008 (ЗАРПОДМ, ЗЗВВХВС, ЗППЦК)
+  reads:
+    - was: "9. В чл. 115 ал. 2 се изменя така:"
+      read: "9. В чл. 115 ал. 3 се изменя така:"
+      reason: "ЗППЦК: the ал. 2 meant (the notice of the general meeting, to be announced in the register) is ал. 3 since ДВ бр. 52/2007, § 7; the new ал. 2 is of what the notice says."
+    - was: "„(2) Дружеството е длъжно да обяви поканата по чл. 223, ал. 4"
+      read: "„(3) Дружеството е длъжно да обяви поканата по чл. 223, ал. 4"
+      reason: "The same: the number it has since ДВ бр. 52/2007, § 7."
   overrides:
     - was: [chl-20/al-2/t-2]
       instruction: "§ 37, т. 7, б. „б“"
@@ -2863,7 +2870,3 @@
       instruction: "§ 46, т. 6"
       redundant: true
       reason: "The chapter these articles stood in was repealed by ДВ бр. 95/2006, § 14, and a new one took their numbers (§ 15, from 1.01.2007). This §, published before that, speaks of the old чл. 19у, ал. 1, т. 2: „удостоверение за актуално състояние на съдебната регистрация“ or the change of the съдебна регистрация. The new т. 2 is of a request; its т. 3 speaks of the търговска регистрация."
-    - was: [chl-115/al-2]
-      instruction: "§ 53, т. 9"
-      targets: [chl-115/al-3]
-      reason: "ЗППЦК чл. 115: the ал. 2 meant (the notice of the general meeting, to be announced in the register) is ал. 3 since ДВ бр. 52/2007, § 7; the new ал. 2 is of what the notice says."

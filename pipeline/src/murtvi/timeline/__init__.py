@@ -320,7 +320,10 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
     force later: "10. В останалите текстове на кодекса думата „комисията“ се заменя с
     „Комисията“" (ДВ бр. 104/2026, § 24, КСО, from 21.11.2026), where ДВ бр. 27/2026 writes
     sixty provisions anew with the old word from 1.01.2027. There it runs again only on the
-    texts of those earlier laws: what a later law wrote is not older than the replacement."""
+    texts of those earlier laws: what a later law wrote is not older than the replacement. And
+    not at all where a law after both still quotes the old words in such a wording: "В чл. 23,
+    ал. 4 думите „и удостоверение за квалифициран електронен подпис“ се заличават" (ДВ бр.
+    58/2019, § 7, ЗБЛД), two years after ДВ бр. 85/2017 replaced them everywhere in the law."""
     out: list[Group] = []
     #: by day: words a replacement carried out again puts in, which a still later one may quote
     put: dict[str, list[tuple[str, str, str]]] = {}
@@ -357,6 +360,7 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
                 )
                 for loc in ops
                 if loc.op.old and re.search(re.escape(loc.op.old), text, _case_of(loc.op, own))
+                and (own or not _still_quoted(loc.op, g, hs, groups))
             ]  # fmt: skip
             if again:
                 put.setdefault(day, []).extend(
@@ -366,6 +370,21 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
                     replace(g, ops=again, in_force=day, order=max(g.order, *(h.order for h in hs)))
                 )
     return groups + out
+
+
+def _still_quoted(op: AmendOp, g: Group, hs: list[Group], groups: list[Group]) -> bool:
+    """A law after ``g`` quotes the words ``op`` replaced in a provision ``hs`` write anew."""
+    units = [path_slug(t) for h in hs for loc in h.ops for t in loc.op.targets]
+    return any(
+        re.search(re.escape(op.old or ""), quoted, _case_of(op, False))
+        and any(u == t or u.startswith(t + "/") or t.startswith(u + "/") for u in units)
+        for z in groups
+        if z.source.promulgated > g.source.promulgated and z.in_force >= hs[0].in_force
+        for loc in z.ops
+        for quoted in (loc.op.old, loc.op.anchor)
+        if quoted
+        for t in map(path_slug, loc.op.targets)
+    )
 
 
 def _again(g: Group) -> bool:
@@ -763,6 +782,18 @@ def _versions(
 ) -> dict[str, list[VersionRec]]:
     out: dict[str, list[VersionRec]] = {}
     slugs: list[str] = []
+    #: day → (law, words) of the changes carried out again on it (``again``)
+    again: dict[str, set[tuple[str, str | None]]] = {}
+    for g in filter(_again, hist.groups):
+        again.setdefault(g.in_force, set()).update((g.source.id, x.op.raw) for x in g.ops)
+
+    def waiting(day: list[VersionRec]) -> VersionRec | None:
+        """The wording of the day as the law that wrote it published it."""
+        done = again[day[-1].start]
+        own = [r for r in day
+               if (c := r.node.change) is None or (c.source, c.raw) not in done]  # fmt: skip
+        return own[-1] if own else None
+
     for _, s in snaps:
         slugs += [k for k in s if k not in out]
         for k in s:
@@ -781,19 +812,23 @@ def _versions(
                 recs.append(VersionRec(date, None, cur.node.status, cur.node, src.promulgated, src))
             prev = cur
         orig = recs[0] if recs else None
-        day_first = {r.start: r for r in reversed(recs)}
+        by_day: dict[str, list[VersionRec]] = {}
+        for r in recs:
+            by_day.setdefault(r.start, []).append(r)
         recs = [r for r in recs if r.stop is None or r.stop > r.start]
         for a, b in list(pairwise(recs)):
             if a.stop == b.start and Snap(a.node).key() == Snap(b.node).key():
                 # a law's own words, overwritten and carried out again on one day (``again``)
                 b.start, b.published = a.start, a.published
                 recs.remove(a)
-            elif a.stop is not None and a.stop < b.start and day_first[b.start] is not b:
+            elif a.stop is not None and a.stop < b.start and b.start in again:
                 # created again after a while without it, and changed the same day (КСО чл. 180а,
                 # ал. 1, т. 1: ДВ бр. 27/2026, then бр. 104/2026)
-                b.pending_from = day_first[b.start]
+                b.pending_from = waiting(by_day[b.start])
         if recs and orig is not None and orig is not recs[0] and orig.start == recs[0].start:
             # created and changed on one day: the pending period is the creating act's
+            if orig.start in again:
+                orig = waiting(by_day[orig.start])
             recs[0] = VersionRec(recs[0].start, recs[0].stop, recs[0].status, recs[0].node,
                                  recs[0].published, recs[0].source, pending_from=orig)  # fmt: skip
         if recs and unborn and slug in unborn and recs[0].status == "repealed":

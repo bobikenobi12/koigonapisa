@@ -138,3 +138,27 @@ def test_an_overwritten_change_is_reported() -> None:
     assert not _lost(_built((27, "2026-03-17", EARLIER), (104, "2026-11-17", _zid(
         ["§ 1. В чл. 1 думата „Решението“ се заменя с „Разрешението“."]))))  # fmt: skip
     assert not _lost(_built((20, "2026-02-17", _zid(CHANGE)), (27, "2026-03-17", EARLIER)))
+
+
+def test_everywhere_stops_where_a_later_law_quotes_the_old_words() -> None:
+    """ДВ бр. 58/2019, § 7 (ЗБЛД), strikes „и удостоверение за квалифициран електронен подпис“
+    from a wording to come, two years after ДВ бр. 85/2017 replaced the words everywhere."""
+    every = _zid(["§ 1. Навсякъде в закона думата „комисията“ се заменя с „агенцията“."])
+    strike = _zid(["§ 1. В чл. 1 думите „от комисията“ се заличават."], "1 януари 2027 г.")
+    got = _built(
+        (27, "2026-03-17", EARLIER), (104, "2026-11-17", every), (110, "2026-12-08", strike)
+    )
+    assert all(s.ok for _, s in got.history.steps)
+    assert _texts(got, "chl-1")[-1][3] == "Разрешението се дава."
+
+
+def test_the_pending_wording_is_the_last_one_published() -> None:
+    """ДВ бр. 62/2006 wrote the articles of a chapter (ЗВО, глава дванадесета) anew that ДВ бр.
+    77/2005 had published for 1.01.2007; ДВ бр. 30/2006 replaced words everywhere in between."""
+    every = _zid(["§ 1. Навсякъде в закона думата „комисията“ се заменя с „агенцията“."])
+    anew = _zid(["§ 1. В чл. 2, ал. 2 точка 1 се изменя така:", "„1. скица;“"], "1 януари 2027 г.")
+    got = _built((27, "2026-03-17", EARLIER), (104, "2026-11-17", every), (110, "2026-12-08", anew))
+    assert _texts(got, "chl-2/al-2/t-1") == [
+        ("2026-12-08", "2027-01-01", "pending", "скица;"),
+        ("2027-01-01", None, "live", "скица;"),
+    ]
