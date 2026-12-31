@@ -299,3 +299,37 @@
   # бр. 52/2000 of 27.06.2000: the day after the three days that follow it (Конституция, чл. 5,
   # ал. 5)
   inForce: "2000-07-01"
+
+"1951-104:закон за държавните такси":
+  url: "https://parliament.bg/bills/41/254-01-10.pdf"
+  original: "https://parliament.bg/bills/41/254-01-10.pdf"
+  publisher: "Народно събрание"
+  origin: >-
+    The whole text of the act as the bill № 254-01-10 of the 41st Народно събрание (31.01.2012)
+    carries it, on parliament.bg, current through ДВ бр. 82/2009, with the changes the bill
+    proposes to чл. 2 set in after it (taken out below; no ДВ issue carries them).
+    No database's name, mark or footer is in it, but its history line („Обн. ДВ. бр.104 от 28
+    Декември 1951г., доп. ДВ. …“) has the layout of the mjs.bg seeds (ЗЗД, НК, ЗНА), so its
+    authors took it from the same commercial database's software. The ministry in charge
+    (Министерство на финансите) was not found to publish a text. Compared, with the ДВ issues of
+    2011 – 2021 applied, with the copy of the Окръжен съд – Кюстендил
+    (kyustendil-os.justice.bg/bg/12881, sha256
+    c8446480f9a80c479383724bef5cb16fd13758f5fd2919ab5698b1953b0f985d, through ДВ бр. 99/2011),
+    which carries the marks of another database (АПИС).
+  captured: "2026-12-31"
+  fetched: "2026-12-31"
+  sha256: 87251d584e07c510c3f4dc3062658a6132317c9a85cc05be3990df286d2b871e
+  format: "application/pdf"
+  converter: "pdftotext -layout (poppler) + murtvi.parse.seed.unwrap_pdf_text"
+  text: seeds/zdt.txt
+  textSha256: 0caf7e554665b13cae771dd82165a9cb8d3cea84b8515fc10f761b8448fc2300
+  reads:
+    - was: "Чл. 2. (1) Държавните такси са прости и пропорционални. Те се заплащат с държавна таксова марка, в брой или по банков път. Министърът на финансите определя как се унищожават таксовите марки и в кои случаи таксите се събират в брой и по банков път.\n(7) Органите по чл. 1, ал. 1 осигуряват възможност за заплащане на държавните такси в брой или с таксова марка в помещенията, в които се предявяват исканията подлежащи на таксуване.\n(8) Органите по чл. 1, ал. 1 могат да събират държавните такси и по банков път, само в случай, че са осигурили възможностите по ал. 7., като задължително е осигурена възможността за заплащане с банкова карта през терминално устройство в помещенията, в които се предявяват исканията подлежащи на таксуване.\n"
+      read: ""
+      reason: "the bill's own proposal for чл. 2, not the act"
+    - {was: "в 14- дневен", read: "в 14-дневен", reason: "a line's end"}
+    - {was: "дава 7- дневен", read: "дава 7-дневен", reason: "a line's end"}
+    - {was: "по- малко", read: "по-малко", reason: "a line's end"}
+  through: {year: 2009, number: 82}
+  # бр. 82/2009 of 16.10.2009, § 79: no day of its own, three days after
+  inForce: "2009-10-20"
