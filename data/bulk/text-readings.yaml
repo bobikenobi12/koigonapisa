@@ -2544,8 +2544,8 @@
   overrides:
     - was: ["pril-3/chast-4/t-4"]
       kind: "insert"
-      targets: ["pril-3/chast-6/b-b/t-4"]
-      reason: "т. 5, б. „г“: т. 4 goes in буква „б“ of the old part V, now VI."
+      targets: ["pril-3/chast-5/b-b/t-4"]
+      reason: "т. 5, б. „г“: т. 4 goes in буква „б“ of the old part V, before it takes number VI."
     - was: []
       kind: "renumber"
       targets: ["pril-3/chast-5"]
