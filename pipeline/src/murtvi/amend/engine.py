@@ -24,6 +24,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal, Protocol
 
+from murtvi.amend.forms import left_standing, quoted, same_words
 from murtvi.legal.alphabet import index_letter, letter_index
 from murtvi.legal.ordinals import ordinal_word, to_roman
 from murtvi.legal.paths import (
@@ -1756,7 +1757,7 @@ class ActState:
         if op.everywhere and not op.targets:
             left = {n.slug for e in op.exclude for n in [*self.subtree(e), *self._members(e)]}
             return [n for n in self.ordered() if n.status == "live" and n.slug not in left
-                    and not _written_by(n, change)
+                    and not _written_by(n, change, self.today)
                     and (not op.texts_of or (n.change is not None
                                              and n.change.source in op.texts_of))
                     and not _quoted_in_an_order(n.text, op.old)]  # fmt: skip
@@ -1774,7 +1775,7 @@ class ActState:
                 # "в глава втора навсякъде думата …": the units under the heading too
                 out += [n for n in self._members(t) if n.status == "live"]
         if op.everywhere:
-            out = [n for n in out if not _written_by(n, change)]
+            out = [n for n in out if not _written_by(n, change, self.today)]
         return out
 
     def _occurrences(self, nodes: list[Node], needle: str, op: AmendOp) -> list[tuple[Node, int]]:
@@ -2097,14 +2098,68 @@ class ActState:
             # act whose text never got the name the words quote (a renaming made by a general
             # rule, or one form of several the instruction lists): there is nothing to change.
             # The step is applied as nothing and says so; it touches no unit.
+            missed: StepError | None = None
             try:
                 self._words_any(op, change, step)
             except StepError as e:
                 if not str(e).startswith("text not found"):
                     raise
-                step.warnings.append(f"no occurrence in the act, nothing changed: {e}")
+                missed = e
+            if self._same_words_otherwise(op, change, step) or missed is None:
+                return
+            step.warnings.append(f"no occurrence in the act, nothing changed: {missed}")
+            alike = {
+                n.slug: got for n in self._scope(op, change)
+                if (got := left_standing(n.text, op.old, op.new or "", op.raw))
+            }  # fmt: skip
+            if alike:
+                step.warnings.append(
+                    f"„{op.old}“ stands in another form, left unchanged: "
+                    + "; ".join(f"{k} „{v}“" for k, v in list(alike.items())[:5])
+                )
             return
         self._words_or_heading(op, change, step)
+
+    def _same_words_otherwise(self, op: AmendOp, change: Change, step: Step) -> bool:
+        """„Навсякъде … думите „Министърът на земеделието, храните и горите“ и „министъра на
+        …“ се заменят“ (ДВ бр. 9/2024, § 63, ППЗСПЗЗ) in "При настъпване на … министърът на
+        земеделието, храните и горите издава заповед": the same name in a form the list leaves
+        out. Only another case or another article on a first word the new words keep
+        (``amend.forms``); a form the instruction names is its own op's; a longer name and
+        words the instruction quotes with more around them are not touched."""
+        if op.kind != "replace-words" or not op.old or not op.new or op.note or op.sentence:
+            return False
+        named = quoted(op.raw)
+        longer = [x for x in named if len(x) > len(op.old)]
+        found: dict[str, str] = {}
+        kept: dict[str, list[Path]] = {}
+        for n in self._scope(op, change):
+            for text in (n.text, n.heading or ""):
+                for got, put in same_words(text, op.old, op.new).items():
+                    if got in named or _fold(got) == _fold(op.old):
+                        continue
+                    found[got] = put
+                    after = [text[m.end() :] for m in re.finditer(re.escape(got), text)]
+                    if any(x.lower() in text.lower() and got.lower() in x.lower()
+                           for x in longer) or any(
+                        _LONGER_NAME_RE.match(x) and not _OTHER_NAME_RE.match(x)
+                        and not (got + x).startswith(put) for x in after
+                    ):  # fmt: skip
+                        kept.setdefault(got, []).append(n.path)
+        done = False
+        for got, put in found.items():
+            left = kept.get(got, [])
+            for p in left:
+                step.warnings.append(f"{path_slug(p)}: „{got}“ in a longer name left unchanged")
+            try:
+                self._words_once(
+                    replace(op, old=got, new=put, exclude=[*op.exclude, *left]), change, step
+                )
+            except StepError:
+                continue
+            done = True
+            step.warnings.append(f"„{op.old}“ also as „{got}“, now „{put}“ (the same words)")
+        return done
 
     def _words_or_heading(self, op: AmendOp, change: Change, step: Step) -> None:
         """ "В глава единадесета, раздел І думата „рецидива“ се заменя с „риска от рецидив“" (ДВ
@@ -5030,6 +5085,17 @@ _MORE_OF_OFFICE_RE = re.compile(
     r"храните|продоволствието|благоустройството|водите|строителството)\b"
 )
 
+#: "министърът на икономиката и енергетиката": words that may carry on a name after it, and
+#: those that open another one
+_LONGER_NAME_RE = re.compile(
+    r",?\s+и\s+(?:на\s+)?[а-я]+(?:та|то|те|ия|ят|ът)\b|,\s+(?:на\s+)?[а-я]+(?:та|то|те)(?=\s+и\s|,)"
+)
+_OTHER_NAME_RE = re.compile(
+    r",?\s+и?\s*(?:на\s+)?(?:министър|министерство|председател|директор|началник|агенция|"
+    r"комисия|служба|кмет|областни|органи|лица)",
+    re.I,
+)
+
 
 def _takes_comma_before(op: AmendOp, needle: str) -> bool:
     """Whether the instruction strikes out the comma before ``needle`` with it:
@@ -5662,13 +5728,17 @@ def _full_article(old: str, new: str) -> tuple[str, str] | None:
     return mo["w"] + "т" + old[mo.end() :], new_full
 
 
-def _written_by(n: Node, change: Change | None) -> bool:
+def _written_by(n: Node, change: Change | None, today: str = "") -> bool:
     """``n``'s text is new text of the § that makes ``change``: "Навсякъде в закона думата
     „комисията“ се заменя …" (ДВ бр. 8/2003, § 8, т. 3, ЗКФН) does not reach the „комисията“
     of чл. 8, ал. 1 as т. 1 of the same § wrote it. A § of its own does ("§ 137. Навсякъде в
     глава трета, … думите „разрешение“ … се заменят …", ДВ бр. 39/2005, ЗИД на ЗППЦК, on the
-    texts its §§ 100 – 110 wrote)."""
+    texts its §§ 100 – 110 wrote). So does one that comes into force later than the text: чл. 57,
+    ал. 4 – 6 ЗАДС („началникът на митницата“, from 1.01.2019) and „навсякъде“ of т. 36 of the
+    same § from 7.01.2019 (ДВ бр. 98/2018, § 43 and § 70, т. 3)."""
     c = n.change
+    if c is not None and c.type == "inserted" and n.since and n.since < today:
+        return False
     return (
         change is not None
         and c is not None

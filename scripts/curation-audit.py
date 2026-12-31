@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from murtvi.amend.forms import left_standing
 from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
 from murtvi.bulk import recipes as recipes_mod
@@ -320,6 +321,40 @@ def titles_read(data: Path, exported: list[dict[str, Any]], acts: list[Any], reg
     return found, others
 
 
+def words_left(step: dict[str, Any], units: list[dict[str, Any]]) -> dict[str, str]:
+    """„Навсякъде в закона думите „X“ се заменят …“ that changed nothing, while the act of that day
+    has X: in what units, in what form. Such a step is applied („no occurrence“) and nothing else
+    tells it from one that had nothing to do. Not what the same issue wrote with those words."""
+    op, issue, day = step["op"], issue_of(step["dv"]), step["inForce"]
+    old = op.get("old")
+    if (not step["ok"] or step["touched"] or not op.get("everywhere") or op.get("targets") or not old
+            or op.get("kind") not in ("replace-words", "delete-words")):  # fmt: skip
+        return {}
+    out_of = [x["slug"] for x in op.get("exclude") or []]
+    got: dict[str, str] = {}
+    for u in units:
+        if any(u["slug"] == x or u["slug"].startswith(x + "/") for x in out_of):
+            continue
+        vs = [v for v in u["versions"] if v["status"] == "live" and v["span"]["from"] <= day]
+        if not vs or not live([u], day):
+            continue
+        last = vs[-1]
+        dv = last["cause"].get("dv") or {}
+        texts = [last]
+        if issue and (dv.get("number"), dv.get("year")) == issue:
+            texts = vs[-2:]  # the issue changed the unit too: words it had before and has still
+            if len(texts) < 2:
+                continue
+        found = [
+            left_standing(f"{v.get('heading') or ''}\n{v.get('text') or ''}", old, op.get("new") or "",
+                          op.get("raw") or "")
+            for v in texts
+        ]  # fmt: skip
+        if all(found) and found[-1]:
+            got[u["slug"]] = found[-1]
+    return got
+
+
 def cmd_facts(a: argparse.Namespace) -> None:
     index = load(a.export / "index.json")
     as_of = index["asOf"]
@@ -446,6 +481,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "openKeys": sorted({step_key(x) for x in opened}),
                 "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
                 "firstPlaces": first_places(log),
+                "wordsLeft": {step_key(x): w for x in log if (w := words_left(x, act["units"]))},
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
                 # a commencement clause no rule read: the date of what it names is a default
@@ -499,6 +535,17 @@ def cmd_steps(a: argparse.Namespace) -> None:
                 continue
             md.append(f"\n## {step_key(s)} {s['dv']} {s['instruction']} {s['op'].get('kind')} in force {s['inForce']}")
             md += [ps.cut(w, 300) for w in said]
+            md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
+        # applied, but nothing changed while the act of that day has the words (``words_left``)
+        units = load(a.export / "acts" / f"{slug}.json")["units"]
+        for s in con["steps"]:
+            if (k := step_key(s)) in seen or not (left := words_left(s, units)):
+                continue
+            seen.add(k)
+            md.append(f"\n## {k} {s['dv']} {s['instruction']} WORDS LEFT, in force {s['inForce']}")
+            md.append(f"old: „{ps.cut(s['op']['old'], 200)}“ new: „{ps.cut(s['op'].get('new') or '', 200)}“")
+            md.append("; ".join(f"{u} „{w}“" for u, w in list(left.items())[:20]))
             md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
             md.append(f"<{s['url']}>")
     a.out.write_text("\n".join(md) + "\n", "utf-8")

@@ -169,7 +169,11 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     lost = [f"{r['key']} {r['units'][0]}" for r in f.get("overwritten") or [] if r["key"] not in kept]
     firsts = [k for k in f.get("firstPlaces") or {}
               if (d.get("places") or {}).get(k, {}).get("kind", "open") == "open"]  # fmt: skip
-    open_steps = {"missingUnits": holes[:20], "overwritten": lost[:20], "placeNotSettled": firsts[:20]}
+    # applied „everywhere“ with nothing changed, while the act of that day has the words: as a step
+    # not applied, until the record says why nothing had to change
+    stand = [k for k in f.get("wordsLeft") or {} if k not in said and k not in keys]
+    open_steps = {"missingUnits": holes[:20], "overwritten": lost[:20], "placeNotSettled": firsts[:20],
+                  "wordsLeft": stand[:20]}  # fmt: skip
     out["steps"] = "pass" if not keys and not any(open_steps.values()) else "fail"
     if out["steps"] == "fail":
         why["steps"] = {"notApplied": len(keys), **{k: v for k, v in open_steps.items() if v}}
