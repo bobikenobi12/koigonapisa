@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zzrn
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  1/2001: {kind: note-error, why: "Грешно изписана година в бележка за историята: измененията са в ДВ бр. 1/2000 (ЗДБРБ за 2000 г., § 38: чл. 4, ал. 2, т. 3 и чл. 15, ал. 5 и 6) и вече са нанесени. В бр. 1/2001 (ЗУТ) законът не е споменат."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-23d, chl-28, chl-15a, chl-29, chl-22, chl-15, dr/par-1, chl-12, pzr/par-4, pzr/par-9, chl-32, chl-27, chl-31, chl-32v, chl-34, chl-32g, chl-29a, chl-30, chl-26, chl-24, chl-32b, chl-17, chl-14, chl-37, chl-25, chl-38, chl-10, chl-21, chl-32a, chl-24a]
+    wrong: [dr/par-1]
+    older: [chl-29, chl-30]
