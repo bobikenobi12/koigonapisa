@@ -1199,3 +1199,12 @@ pdf-234423:  # Закон за изменение и допълнение на �
         All from the accession to the European Union, 1.01.2007. ДВ бр. 91/2006, § 1 makes ал. 3 of
         чл. 1 its ал. 4 from 14.11.2006, before т. 3 has its own day, with a new ал. 3 in front: т. 3
         is put on that day, or it would stand in the new ал. 3.
+pdf-197859:  # Закон за автомобилните превози, ДВ бр. 82/1999
+  clauses:
+    - unit: "§ 6"
+      reads:
+        - "Този закон влиза в сила от деня на обнародването му."
+        - "Член 2, ал. 2, 3, 4 и 5 влизат в сила от 1 януари 2000 г."
+      reason: >-
+        „Този закон влиза в сила от деня на обнародването му в „Държавен вестник“, а разпоредбите
+        на чл. 2, ал. 2, 3, 4 и 5 – от 1 януари 2000 г.“: the second day has no verb of its own.
