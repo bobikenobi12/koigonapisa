@@ -1870,7 +1870,7 @@ def consolidate_sources(
         for c in own_clauses:
             day, _ = in_force_date(base_src.promulgated, c.in_force_rule, c.in_force)
             if c.targets and day > base_in_force:
-                for t in (own_section(x, state) for x in c.targets):
+                for t in (own_section(x, state) for x in _in_their_chapters(c.targets)):
                     if t and path_slug(t) in state.nodes:
                         # „глава седма, която влиза в сила от 1.01.2010 г.“ (ЗОБ, ДВ бр.
                         # 42/2009, § 12): its articles stand under it, not in its path
@@ -1879,7 +1879,7 @@ def consolidate_sources(
             elif c.targets and base_src.promulgated <= day < base_in_force:
                 # "Законът влиза в сила един месец след обнародването му …, с изключение на § 7,
                 # който влиза в сила от деня на обнародването" (ЗПУ, ДВ бр. 31/2025, § 9)
-                for t in (own_section(x, state) for x in c.targets):
+                for t in (own_section(x, state) for x in _in_their_chapters(c.targets)):
                     if t and path_slug(t) in state.nodes:
                         for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
                             base_earlier[sub] = day
@@ -2194,6 +2194,34 @@ def voided_before(
                 if pn.path and k not in have and m and re.search(issue, note[: m.start()]):
                     out[k] = (ks_src, pn.path)
     return out
+
+
+def _in_their_chapters(targets: list[Path]) -> list[Path]:
+    """„Раздел V … от глава трета и раздел III … от глава четвърта влизат в сила от 1 януари 2003
+    г.“ (ЗБИЯЕ, ДВ бр. 63/2002, § 7), „глава четвърта, раздел II“ (§ 8): the раздел of that
+    глава, not the whole глава and a раздел of none."""
+
+    def kind(p: Path) -> str:
+        return p[0].t if len(p) == 1 else ""
+
+    out: list[Path] = []
+    sections: list[Path] = []  # waiting for the глава named after them
+    chapter: Path | None = None  # the глава the next раздели are of
+    after = bool(targets) and kind(targets[0]) == "section"
+    for p in targets:
+        if after and kind(p) == "section":
+            sections.append(p)
+        elif after and kind(p) == "chapter" and sections:
+            out += [(*p, *x) for x in sections]
+            sections = []
+        elif not after and kind(p) == "section" and chapter is not None:
+            if out[-1] == chapter:
+                out.pop()
+            out.append((*chapter, *p))
+        else:
+            out.append(p)
+            chapter = p if kind(p) == "chapter" else None
+    return out + sections
 
 
 def _standing_under(state: ActState, head: str) -> list[str]:

@@ -227,6 +227,21 @@ def test_a_part_of_the_act_in_force_before_the_rest() -> None:
     assert [v.start for v in c.history.versions["chl-1"] if v.status == "live"] == ["2005-03-01"]
 
 
+def test_a_section_of_a_chapter_that_waits_does_not_hold_back_the_chapter() -> None:
+    """ДВ бр. 63/2002, ЗБИЯЕ, §§ 7 and 8; ДВ бр. 33/2016, § 8."""
+    c = _act(
+        ["Глава първа", "ОБЩИ", "Раздел I", "Едно", "Чл. 1. Едно.", "Раздел II", "Две",
+         "Чл. 2. Две.", "Глава втора", "ДРУГИ", "Раздел I", "Три", "Чл. 3. Три.", "Раздел II",
+         "Четири", "Чл. 4. Четири.", "ЗАКЛЮЧИТЕЛНИ РАЗПОРЕДБИ",
+         "§ 1. Раздел II от глава първа и раздел I от глава втора влизат в сила от 1 юли 2005 г.",
+         "§ 2. Глава втора, раздел II влиза в сила от 1 август 2005 г."]
+    )  # fmt: skip
+    day = {s: next(v.start for v in c.history.versions[s] if v.status == "live")
+           for s in ("chl-1", "chl-2", "chl-3", "chl-4")}  # fmt: skip
+    assert day == {"chl-1": "2005-01-08", "chl-2": "2005-07-01", "chl-3": "2005-07-01",
+                   "chl-4": "2005-08-01"}  # fmt: skip
+
+
 def test_no_amendment_is_in_force_before_the_act_it_amends() -> None:
     """ДВ бр. 107/2003, § 29 on ЗОАРАКСД чл. 13, five days ahead of the law itself."""
     c = _act(
