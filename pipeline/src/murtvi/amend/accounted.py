@@ -350,6 +350,8 @@ _TWO_RE = re.compile(r"“,?\s*(?:и|или|,)\s+(?:дум\w+\s+)?„")
 
 def _held(p: _Part, ops: Sequence[Op], texts: Texts | None) -> bool:
     vals = _values(ops, _FIELDS[p.role])
+    if p.sign == ";" and p.role == "old" and _ends_anew(ops):
+        return True
     if p.sign and p.sign != "и":
         if any(c in v for v in vals for c in p.sign):
             return True
@@ -425,6 +427,13 @@ def lost_text(ops: Sequence[Op], texts: Texts) -> list[str]:
     return out
 
 
+def _ends_anew(ops: Sequence[Op]) -> bool:
+    """Words added at the end with the mark that takes the place of the final one before them."""
+    return any(
+        o["kind"] == "append-words" and re.match(r"[,;:.]", str(o.get("new") or "")) for o in ops
+    )
+
+
 def unheld(raw: str, ops: Sequence[Op], texts: Texts | None = None) -> list[str]:
     """What ``raw`` orders and none of ``ops`` holds; empty when all of it was read. With the
     ``texts`` of the units, what the text of the act shows as done is not reported."""
@@ -457,6 +466,9 @@ def unheld(raw: str, ops: Sequence[Op], texts: Texts | None = None) -> list[str]
     ):
         out.append(f"only a part of the unit: „{m[0][:60]}“")
     kinds = [o["kind"] for o in ops]
+    if _ends_anew(ops):
+        # "накрая точката се заменя със запетая и се добавя „…“": one addition, „, …“
+        kinds.append("replace-words")
     for v in dict.fromkeys(verbs):
         if any(k in _KINDS[v] for k in kinds) or (v == "add" and any(o.get("new") for o in ops)):
             continue
