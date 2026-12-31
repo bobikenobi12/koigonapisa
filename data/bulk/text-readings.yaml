@@ -4435,7 +4435,7 @@
       reason: "ЗА чл. 28, ал. 1. The qualification of the lawyers from the EU too; the second place is the name of the Center."
 16610:  # Закон за изменение и допълнение на ЗЕС, ДВ бр. 17/2009
   overrides:
-    - was: [chl-81/al-1]
+    - was: [chl-81/al-1, chl-81/al-2]
       kind: insert-words
       quoted: "ограничен ресурс"
       place: {chl-81/al-1: 1}
