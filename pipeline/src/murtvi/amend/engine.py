@@ -3100,8 +3100,12 @@ class ActState:
                 # (ДВ бр. 54/2023, § 6 on ЗДРВЗ чл. 19, ал. 7)
                 mb = re.search(r",\s*$", text[:i])
                 start = mb.start() if mb is not None else i
-            elif re.search(r"запетаята\s+след", op.raw) and (mc := re.match(r"\s*,", text[j:])):
-                # "думите „по образци“ и запетаята след тях се заличават" (ДВ бр. 29/2020)
+            elif re.search(
+                rf"запетаята\s+след|„{re.escape(op.old or needle)}“\s+и\s+запетаята\s+се\s+заличав",
+                op.raw,
+            ) and (mc := re.match(r"\s*,", text[j:])):
+                # "думите „по образци“ и запетаята след тях се заличават" (ДВ бр. 29/2020);
+                # "думата „кризи“ и запетаята се заличават" (бр. 35/2009, § 13, ЗЕС чл. 20)
                 j += mc.end()
             elif _comma_to_conj(text, i, needle, op):
                 start = i - 2
