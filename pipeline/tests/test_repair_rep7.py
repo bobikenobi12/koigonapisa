@@ -235,3 +235,25 @@ def test_one_body_for_several_is_the_first_place() -> None:
         "Българската армия и удостояване на офицери от министерството."
     )
     assert steps[0].warnings == ["2 occurrences of „министерството“ in chl-1; the first changed"]
+
+
+@pytest.mark.parametrize(
+    ("order", "after"),
+    [
+        # ДВ бр. 50/2010, § 56 (ЗПОО чл. 25): the conjunction, not the letter of „Прием“
+        ("съюзът „и“ се заменя със запетая и след думата „изкуствата“ се добавя „и в спортни "
+         "училища“.",
+         "Прием в професионалните колежи, в училищата по изкуствата и в спортни училища"),
+        # ДВ бр. 59/2016, § 35 (ЗПОО, раздел IV): the one after the words ДВ names
+        ("след думата „колежи“ съюзът „и“ се заличава.",
+         "Прием в професионалните колежи в училищата по изкуствата"),
+    ],
+)  # fmt: skip
+def test_a_word_of_a_heading_is_not_a_letter_of_another(order: str, after: str) -> None:
+    base = [
+        "Прием в професионалните колежи и в училищата по изкуствата",
+        "Чл. 1. Приемът е по наредба.",
+    ]
+    st, steps = _run(base, [f"§ 1. В заглавието на чл. 1 {order}"])
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert st.nodes["chl-1"].heading == after

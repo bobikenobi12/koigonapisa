@@ -1808,10 +1808,14 @@ class ActState:
                     # „и“" (ДВ бр. 114/2003, § 22, ЗЗВВХВС): a heading in capitals, a word of
                     # it put in lower case by the step before
                     h, want = h.lower(), want.lower()
-                i = h.find(want)
+                at, i = [], h.find(want)
                 while i != -1:
-                    hits.append((n, i))
+                    at.append(i)
                     i = h.find(want, i + len(want))
+                # "В заглавието съюзът „и“ се заменя със запетая" in "Прием в професионалните
+                # училища …" (ДВ бр. 50/2010, § 56, ЗПОО чл. 25): the word, not the letter
+                whole = [i for i in at if not _cuts_word(h, i, want)]
+                hits += [(n, i) for i in whole or at]
             return hits
         for n in nodes:
             lo, hi = 0, len(n.text)
@@ -2691,6 +2695,10 @@ class ActState:
             # a replacement changes the first occurrence in the cited unit; ДВ бр. 110/2026,
             # § 48 quotes the others unchanged, and so does НАП's text
             chosen: list[tuple[Node, int]] = []
+
+            def said(n: Node) -> str:
+                return (n.heading or "") if op.heading else n.text
+
             for t in op.targets:
                 mine = [(n, i) for n, i in hits if is_prefix(t, n.path)]
                 last = LAST_NOTE in (op.note or "").split("; ")
@@ -2711,7 +2719,7 @@ class ActState:
                     and op.near is None
                     and op.kind in ("replace-words", "delete-words")
                     and re.fullmatch(r"(?:и|или)", needle)
-                    and (joins := [(n, i) for n, i in mine if not _in_quotes(n.text, i)])
+                    and (joins := [(n, i) for n, i in mine if not _in_quotes(said(n), i)])
                     and len(joins) < len(mine)
                 ):
                     # "съюзът „и“ се заменя със запетая" in "фондовете „Пенсии“, „Общо
@@ -2773,13 +2781,13 @@ class ActState:
                     if first:
                         past = [
                             (n, i) for n, i in mine
-                            if op.near and 0 <= _fold(n.text).find(_fold(op.near)) <= i
+                            if op.near and 0 <= _fold(said(n)).find(_fold(op.near)) <= i
                         ]  # fmt: skip
                         # "след думите „на хартиен и“ предлогът „на“ се заличава" (ДВ бр.
                         # 21/2021, § 30, ЗЕЕ чл. 46): not the „на“ of the words themselves
                         beyond = [
                             (n, i) for n, i in past
-                            if op.near and _fold(n.text).find(_fold(op.near)) + len(op.near) <= i
+                            if op.near and _fold(said(n)).find(_fold(op.near)) + len(op.near) <= i
                         ]  # fmt: skip
                         mine = mine[-1:] if last else (beyond or past or mine)[:1]
                     # settled by ДВ's own words when it stands right after those it names
@@ -2788,7 +2796,7 @@ class ActState:
                         + ("the last changed" if last
                            else "all changed" if not first
                            else f"the one after „{op.near}“ changed"
-                           if _right_after(mine[0][0].text, op.near, mine[0][1])
+                           if _right_after(said(mine[0][0]), op.near, mine[0][1])
                            else "the first changed")
                     )  # fmt: skip
                 chosen += [h for h in mine if h not in chosen]
