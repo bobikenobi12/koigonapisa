@@ -85,15 +85,19 @@ def step_key(s: dict[str, Any]) -> str:
 
 #: the engine's words for a choice ДВ did not make: the unit has the words more than once
 _FIRST_PLACE = re.compile(r"\d+ occurrences of .*; (?:the first changed|comma after the first)$", re.S)
+#: … or it struck out, or added to, every one of them, and ДВ did not say „навсякъде“
+_ALL_PLACES = re.compile(r"\d+ occurrences of .*; all changed$", re.S)
 
 
 def first_places(steps: list[dict[str, Any]]) -> dict[str, list[str]]:
     """The applied steps that changed the first of several places of the words ДВ names, by key,
     with the engine's words. A reading that names the place (data/bulk/text-readings.yaml) takes
-    a step out of here; so does a reader's record under ``places`` that the first is meant."""
+    a step out of here; so does a reader's record under ``places`` that the first is meant. The
+    steps that struck out or added words at all of several places are here too: ``all`` settles
+    those."""
     out: dict[str, list[str]] = {}
     for s in steps:
-        said = [w for w in s.get("warnings") or [] if _FIRST_PLACE.search(w)]
+        said = [w for w in s.get("warnings") or [] if _FIRST_PLACE.search(w) or _ALL_PLACES.search(w)]
         if s["ok"] and said:
             out.setdefault(step_key(s), []).extend(w for w in said if w not in out.get(step_key(s), []))
     return out
@@ -522,7 +526,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
 
 def cmd_steps(a: argparse.Namespace) -> None:
     """Every step not applied and not superseded of the acts, with its key and ДВ words; then those
-    that changed the first of several places."""
+    that changed the first, or all, of several places."""
     md = []
     for slug in a.acts.split():
         con = load(a.export / "consolidation" / f"{slug}.json")
@@ -546,7 +550,7 @@ def cmd_steps(a: argparse.Namespace) -> None:
             md.append(f"> {ps.cut(op.get('raw') or '', 500)}")
             md.append(f"<{s['url']}>")
         firsts = first_places(con["steps"])
-        md.append(f"\n# {slug}: {len(firsts)} applied to the first of several places")
+        md.append(f"\n# {slug}: {len(firsts)} applied to the first, or all, of several places")
         for s in con["steps"]:
             if (said := firsts.pop(step_key(s), None)) is None:
                 continue
