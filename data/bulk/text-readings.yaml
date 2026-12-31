@@ -570,7 +570,7 @@
       read: "б) в т. 2, буква „г“ накрая се създава изречение пето:\n„Ако клиент вече е категоризиран като професионален клиент съгласно вътрешните политики и процедури на инвестиционния посредник за категоризиране на клиентите, неговите отношения с инвестиционния посредник не се засягат от нови правила, приети съгласно това приложение.“"
       reason: "A closing paragraph of a раздел has no number of its own; it stands with the last point, as the closing sentences of other lists do."
   overrides:
-    - was: [chl-212/al-1]
+    - was: [chl-212/al-1/t-1]
       kind: insert-words
       quoted: "заместник-председателя"
       place: {chl-212/al-1: 1}
