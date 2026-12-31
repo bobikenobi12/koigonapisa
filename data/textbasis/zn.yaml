@@ -1,0 +1,226 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗН: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст. Вторият текст (ns-1949) е описан в data/curation/zn.yaml, start.sources.
+act: zn
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2009-10-01', why: "Показваме закона от 1.10.2009 г.: консолидираният текст на Министерството на правосъдието включва промените до ДВ бр. 47/2009."}
+latest: {matches: true, with: "консолидирания текст на mjs.bg, от който тръгваме (до ДВ бр. 47/2009)"}
+notes:
+- "Целият текст е прочетен на изображенията на страниците успоредно с консолидирания текст и е сравнен с разчитане на сканирания дневник."
+- "Законопроектът е четен и гласуван член по член. Поправката в ДВ бр. 41/1949 засяга чл. 35, 41, 56, 67, 70 и 77 и не е на държавен сайт; от тези членове само чл. 67, ал. 2 и чл. 70 се различават от дневника."
+- "Изписани с думи алинеи („алинея първа“) и числа („десет“ срещу „10“) са броени като различие в думи."
+differences:
+  chl-3/b-b: {with: ns-1949, ours: "с лишаване от свобода или с по-тежко наказание", theirs: "със строг тъмничен затвор или с по-тежко наказание", about: sense}
+  chl-3/b-a: {with: ns-1949, ours: "съучастникът", theirs: "съучастника", about: wording}
+  chl-3/b-v: {with: ns-1949, ours: "да измени или отмени завещанието … поправил", theirs: "да измени или да отмени завещание … подправил", about: sense}
+  chl-14/al-2: {with: ns-1949, ours: "накърняват", theirs: "накърнят", about: wording}
+  chl-27/al-3: {with: ns-1949, ours: "завещанието, и от нотариуса", theirs: "завещанието от нотариуса", about: wording}
+  chl-70: {with: ns-1949, ours: "към съставяне", theirs: "към съставянето", about: wording}
+  chl-44/al-3/t-7: {with: ns-1949, ours: "Изпълнител на завещанията", theirs: "Изпълнители по завещанията", about: wording}
+  chl-5/al-3: {with: ns-1949, ours: "При осиновяване по чл. 102 от Семейния кодекс осиновените …", theirs: "Осиновените …", about: sense}
+  chl-6: {with: ns-1949, ours: "по равно", theirs: "поравно", about: wording}
+  chl-7: {with: ns-1949, ours: "по равно", theirs: "поравно", about: wording}
+  chl-8/al-2: {with: ns-1949, ours: "две трети … една трета", theirs: "2/3 … 1/3", about: wording}
+  chl-9/al-2: {with: ns-1949, ours: "десет години … една трета", theirs: "10 години … 1/3", about: wording}
+  chl-18: {with: ns-1949, ours: "унищожаването", theirs: "унищожението", about: wording}
+  chl-22/al-2: {with: ns-1949, ours: "чл. 48 – 54", theirs: "членове 48 – 54", about: wording}
+  chl-24/al-3: {with: ns-1949, ours: "не може да се подпише", theirs: "не може да подпише", about: wording}
+  chl-27/al-2: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-27/al-4: {with: ns-1949, ours: "чл. 25, ал. 2", theirs: "чл. 25, алинея втора", about: wording}
+  chl-31: {with: ns-1949, ours: "чл. 12, ал. 2", theirs: "чл. 12, алинея втора", about: wording}
+  chl-34: {with: ns-1949, ours: "няколко имота … чл. 32 – 33", theirs: "няколко имоти … членове 32 – 33", about: wording}
+  chl-42/b-b: {with: ns-1949, ours: "чл. 25, ал. 1", theirs: "чл. 25, алинея първа", about: wording}
+  chl-45/al-2: {with: ns-1949, ours: "районният съдия", theirs: "околийският съдия", about: sense}
+  chl-46/al-3: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-47: {with: ns-1949, ours: "Районният съдия", theirs: "Околийският съдия", about: sense}
+  chl-49/al-1: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-51/al-1: {with: ns-1949, ours: "районният съдия", theirs: "околийският съдия", about: sense}
+  chl-51/al-3: {with: ns-1949, ours: "ал. 1", theirs: "алинея първа", about: wording}
+  chl-52: {with: ns-1949, ours: "ал. 1", theirs: "алинея първа", about: wording}
+  chl-59/al-1: {with: ns-1949, ours: "районният съдия", theirs: "околийският съдия", about: sense}
+  chl-59/al-2: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-61/al-1: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-63: {with: ns-1949, ours: "в Гражданския процесуален кодекс", theirs: "в закона за гражданското съдопроизводство", about: sense}
+  chl-64: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-65/al-1: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-66/al-1: {with: ns-1949, ours: "районният съдия", theirs: "околийският съдия", about: sense}
+  chl-66/al-2: {with: ns-1949, ours: "предявяват правата си", theirs: "предявят правата си", about: wording}
+  chl-67/al-2: {with: ns-1949, ours: "районния съдия", theirs: "околийския съдия", about: sense}
+  chl-69/al-3: {with: ns-1949, ours: "във или близо … до размер на средния … частно трудово земеделско", theirs: "в или близо … до размера на средния … частно трудово-земеделско", about: wording}
+  chl-74/al-1: {with: ns-1949, ours: "с повече от 1/4", theirs: "с повечето от 1/4", about: wording}
+  chl-78/al-2: {with: ns-1949, ours: "по реда на чл. 74", theirs: "и по реда на чл. 74", about: sense}
+  chl-80: {with: ns-1949, ours: "ал. 3", theirs: "алинея трета", about: wording}
+  chl-89/al-2: {with: ns-1949, ours: "заинтересованите", theirs: "заинтересуваните", about: wording}
+  chl-91: {with: ns-1949, ours: "за наследства, открити", theirs: "за наследствата, открити", about: wording}
+units:
+  chl-1: supported ns-1949 3379fa01e8
+  chl-2/al-1: supported ns-1949 a315bd2361
+  chl-2/al-1/b-a: supported ns-1949 db0733faa8
+  chl-2/al-1/b-b: supported ns-1949 0de181fad5
+  chl-2/al-2: supported ns-1949 006b0efc59
+  chl-3: supported ns-1949 abacfaad4a
+  chl-3/b-a: copy 5838ac98be
+  chl-3/b-b: copy d4294d2bf9
+  chl-3/b-v: copy 43826a13c0
+  chl-4/al-1: supported ns-1949 676e92dc44
+  chl-4/al-2: supported ns-1949 9f6459c316
+  chl-5/al-1: supported ns-1949 10f78ef473
+  chl-5/al-2: supported ns-1949 e0d875ab06
+  chl-5/al-3: copy 74efd97d74
+  chl-6: copy b142037f0d
+  chl-7: copy 1eeb55840f
+  chl-8/al-1: supported ns-1949 db6275d20f
+  chl-8/al-2: copy 3f265bae85
+  chl-8/al-3: supported ns-1949 16cc0b2134
+  chl-8/al-4: dv 60/1992 c3f455dfcb
+  chl-9/al-1: supported ns-1949 04d44383a1
+  chl-9/al-2: copy 5aac153c69
+  chl-9/al-3: supported ns-1949+60/1992 02a7b6c0bd
+  chl-9a: dv 60/1992 58c66f4631
+  chl-10/al-1: supported ns-1949 e7a3cc872a
+  chl-10/al-2: supported ns-1949 e6bcfb73ba
+  chl-10/al-3: supported ns-1949 bf775757de
+  chl-10/al-4: supported ns-1949 ca53d03da6
+  chl-10a: dv 117/1997 dc5689fd2e
+  chl-11: supported ns-1949+96/1999 c972ab5730
+  chl-12/al-1: supported ns-1949 6e6ad1b68d
+  chl-12/al-2: supported ns-1949 cfea256fc1
+  chl-13: supported ns-1949 d96b1531ab
+  chl-14/al-1: supported ns-1949+60/1992 65495bbf84
+  chl-14/al-2: copy 714de0bbe0
+  chl-15: supported ns-1949 8ab9ba609f
+  chl-16/al-1: supported ns-1949 a3d03769e6
+  chl-16/al-2: supported ns-1949 50cb37da79
+  chl-17/al-1: supported ns-1949 6c3e2910d1
+  chl-17/al-2: supported ns-1949 253604c51a
+  chl-18: copy b51e408562
+  chl-19/al-1: supported ns-1949 9429bfb2b0
+  chl-19/al-2: supported ns-1949 cd5a8a85d1
+  chl-20: supported ns-1949 4405f04655
+  chl-21/al-1: supported ns-1949 7a53f73324
+  chl-21/al-2: supported ns-1949 6d4d19cc5c
+  chl-22/al-1: supported ns-1949 81bab0dac1
+  chl-22/al-2: copy 344daeb8f3
+  chl-22/al-2/t-2: supported ns-1949 199894f875
+  chl-23: supported ns-1949 2637b9496d
+  chl-24/al-1: supported ns-1949 f8eb0c0107
+  chl-24/al-2: supported ns-1949+104/1996+59/2007 da0702fc9f
+  chl-24/al-3: copy a07e9009e7
+  chl-25/al-1: supported ns-1949 ff2933b97e
+  chl-25/al-2: supported ns-1949 e15d64dbe5
+  chl-26/al-1: supported ns-1949 63ebec5cab
+  chl-26/al-2: supported ns-1949 153c04ddeb
+  chl-27/al-1: supported ns-1949 9578205b23
+  chl-27/al-2: copy f7d35dc0d4
+  chl-27/al-3: copy 10024fe583
+  chl-27/al-4: copy 4392a2e5fc
+  chl-27/al-4/t-3: supported ns-1949 81f8745a99
+  chl-28/al-1: supported ns-1949 0ac0041c61
+  chl-28/al-2: supported ns-1949 8e3b4e8034
+  chl-29/al-1: supported ns-1949 a950eea5f2
+  chl-29/al-2: supported ns-1949 7af0315022
+  chl-29/al-3: supported ns-1949 487ff3d647
+  chl-29/al-3/t-4: supported ns-1949 5574c52599
+  chl-30/al-1: supported ns-1949 d4c20b1743
+  chl-30/al-2: supported ns-1949 38802e56c1
+  chl-31: copy d35e13f406
+  chl-32: supported ns-1949 c00b679610
+  chl-33: supported ns-1949 59748038aa
+  chl-34: copy ae8e711352
+  chl-35/al-1: supported ns-1949 34995394a1
+  chl-35/al-2: supported ns-1949 f7043cd0c5
+  chl-35/al-3: supported ns-1949 f00b663faf
+  chl-35/al-4: supported ns-1949 4dcd92f331
+  chl-36/al-1: supported ns-1949 cfffc8b66e
+  chl-36/al-2: supported ns-1949 a5e01ef4a3
+  chl-36/al-3: supported ns-1949 1336fc536e
+  chl-37/al-1: supported ns-1949 bd88d9d0ad
+  chl-37/al-2: supported ns-1949 6d5eb1123f
+  chl-37/al-3: supported ns-1949 293371f7e2
+  chl-37/al-3/t-5: supported ns-1949 f45f5ac068
+  chl-38: supported ns-1949 b6134e48ea
+  chl-39: supported ns-1949 25bc7c98c7
+  chl-40: supported ns-1949 92d0b5edc4
+  chl-41/al-1: supported ns-1949 680894503b
+  chl-41/al-2: supported ns-1949 a965b567c9
+  chl-41/al-2/t-6: supported ns-1949 8600d9e313
+  chl-42: supported ns-1949 0565e3c9e7
+  chl-42/b-a: supported ns-1949 fbfebb6cb9
+  chl-42/b-b: copy 5eda014411
+  chl-42/b-v: supported ns-1949 d9f3087d8f
+  chl-43/al-1: supported ns-1949 4e15faf220
+  chl-43/al-1/b-a: supported ns-1949 358ffea97f
+  chl-43/al-1/b-b: supported ns-1949 e4359ae865
+  chl-43/al-2: supported ns-1949 14000e3a86
+  chl-44/al-1: supported ns-1949 bd6d6cf3ae
+  chl-44/al-2: supported ns-1949 23ef03a8a9
+  chl-44/al-3: supported ns-1949 e603679546
+  chl-44/al-3/t-7: copy ab4669d537
+  chl-45/al-1: supported ns-1949 990664b3b2
+  chl-45/al-2: copy 428d768e9a
+  chl-46/al-1: supported ns-1949 025a5fa40b
+  chl-46/al-2: supported ns-1949 a3761ce9b8
+  chl-46/al-3: copy ee8ea6af7d
+  chl-47: copy 998fd2c8c0
+  chl-48: supported ns-1949 95c9515c5e
+  chl-49/al-1: copy 0b715506b0
+  chl-49/al-2: supported ns-1949 92f9e16502
+  chl-51/al-1: copy 00ddc3e2f2
+  chl-51/al-2: supported ns-1949 9838cb69bc
+  chl-51/al-3: copy 9fb9004048
+  chl-52: copy 4250ada9de
+  chl-53: supported ns-1949 6fe7e56906
+  chl-54/al-1: supported ns-1949 e0719e4c8f
+  chl-54/al-2: supported ns-1949 5ce9c058eb
+  chl-55: supported ns-1949 903524216e
+  chl-56/al-1: supported ns-1949 f07a9fdcd6
+  chl-56/al-2: supported ns-1949 e3670330f4
+  chl-57: supported ns-1949 5d08dabf3c
+  chl-58: supported ns-1949 0d950bb324
+  chl-59/al-1: copy d4ef58a441
+  chl-59/al-2: copy 91a8de5cd6
+  chl-60/al-1: supported ns-1949 6301b44493
+  chl-60/al-2: supported ns-1949 d832f00c60
+  chl-61/al-1: copy cc414142d7
+  chl-61/al-2: supported ns-1949 a3768f1e61
+  chl-62: supported ns-1949 fa5df48222
+  chl-63: copy bed5677217
+  chl-64: copy a6bfd8ad85
+  chl-65/al-1: copy a9ba9428f7
+  chl-65/al-2: supported ns-1949 5c4c896df4
+  chl-66/al-1: copy 349cf24450
+  chl-66/al-2: copy d0989057a5
+  chl-67/al-1: supported ns-1949 f5c04fc166
+  chl-67/al-2: copy a2a4b58f40
+  chl-67/al-3: supported ns-1949 9deb321cd7
+  chl-68: supported ns-1949 277d3acb04
+  chl-69/al-1: supported ns-1949 7622de642a
+  chl-69/al-2: supported ns-1949 265247fac9
+  chl-69/al-3: copy c94b7fff57
+  chl-70: copy d7a2cf09cd
+  chl-72: supported ns-1949 31b568429f
+  chl-73/al-1: supported ns-1949 b65e7d51f0
+  chl-73/al-2: supported ns-1949 d1ce88031f
+  chl-74/al-1: copy cc0616d851
+  chl-74/al-2: supported ns-1949 4836cc6ca6
+  chl-74/al-3: supported ns-1949 c75b88403a
+  chl-75/al-1: supported ns-1949 f10099f09f
+  chl-75/al-2: supported ns-1949 0f44a3b19f
+  chl-76: supported ns-1949 415fc21d28
+  chl-77/al-1: supported ns-1949 d61734e576
+  chl-77/al-2: supported ns-1949 177f3a77ac
+  chl-78/al-1: supported ns-1949 d753d7f2b2
+  chl-78/al-2: copy 5564b33908
+  chl-79: supported ns-1949 ffa699f5e6
+  chl-80: copy 0b73407b0c
+  chl-89/al-1: supported ns-1949 2ecb7a86be
+  chl-89/al-2: copy 84548f9fc7
+  chl-90/al-1: supported ns-1949 9e80bac942
+  chl-90/al-2: supported ns-1949 f58218ceba
+  chl-90a: dv 60/1992 16d56a15c9
+  chl-91: copy 9cd511aac3
+  chl-91a: dv 60/1992 34cd938c38
+  chl-92: supported ns-1949 8a8f90ea60
+  chl-93: supported ns-1949 7949f7d3c6
