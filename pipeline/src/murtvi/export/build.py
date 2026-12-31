@@ -3694,7 +3694,13 @@ def build_findings(
             out[-1] = out[-1].model_copy(
                 update={"brokenSince": since.model_copy(update={"beforeHistory": True})}
             )
-    got = _range_members_as_signals(out, refs, kept)
+    by_ref = {r.id: r for r in refs}
+    noted = {
+        f.reference
+        for f in out
+        if _gap_older_than_range(c, by_ref[f.reference], f, by_slug.get(f.src.slug), as_of)
+    }
+    got = _range_members_as_signals(out, refs, kept, noted)
     return [
         f.model_copy(update={"timing": _never_worked(f.timing, targets[f.tgt.act][0])})
         if f.kind == "dangling" and f.timing is not None
@@ -3975,8 +3981,35 @@ def _between_ends(last: Segment, quote: str) -> bool:
     return False
 
 
+def _gap_older_than_range(
+    c: Consolidated, r: Reference, f: Finding, src_unit: Unit | None, as_of: str
+) -> bool:
+    """A range written after its member was repealed, where the cited act's text starts later and
+    only its note names the ДВ issue: „чл. 219 – 252“ of ЗОП чл. 54 (ДВ бр. 13/2016) over НК чл.
+    221, repealed by ДВ бр. 1/1991. The day of the range alone counts: another word of the list
+    replaced later („чл. 108а“, ДВ бр. 61/2025) does not write „чл. 301 – 305“ of НПК чл. 173
+    anew, which is older than the repeal of чл. 303 (бр. 74/2015). A citing text that is itself
+    of a consolidated copy gives no such day."""
+    since = f.brokenSince
+    if since is None or not since.beforeHistory or since.cause is None or since.cause.dv is None:
+        return False
+    gone = since.cause.dv.date
+    v = _version_at(src_unit, as_of)
+    last = f.tgt.path[-1] if f.tgt.path else None
+    if gone is None or last is None or v is None or (v.cause.type == "seed" and c.seed is not None):
+        return False
+    for m in re.finditer(r"(?<!\w)(\d+)[а-я]?\s*[–-]\s*(\d+)[а-я]?(?!\w)", r.quote or ""):
+        if int(m[1]) < last.n < int(m[2]):
+            day = text_enacted(c, r.model_copy(update={"quote": m[0]}), src_unit, as_of)
+            return day is not None and day > gone
+    return False
+
+
 def _range_members_as_signals(
-    findings: list[Finding], refs: list[Reference], kept: list[Deliberate] | None = None
+    findings: list[Finding],
+    refs: list[Reference],
+    kept: list[Deliberate] | None = None,
+    noted: set[str] | None = None,
 ) -> list[Finding]:
     """A range („чл. 164, ал. 1 – 7“) expands to one reference per member, all with the same
     span of the citing text. A defect in a member strictly inside the range (ал. 2–6 here)
@@ -4003,13 +4036,17 @@ def _range_members_as_signals(
             inside
             and working
             and kept is not None
-            and f.timing is not None
-            and f.timing.case == "born-broken"
+            and (
+                (f.timing is not None and f.timing.case == "born-broken")
+                or f.reference in (noted or set())
+            )
         ):
             # "т. 1 – 8" written (ДВ бр. 8/2016, ЗРБ чл. 10, ал. 5) across a т. 2 repealed in
             # 2006: the gap was there when the legislator wrote the range around it
             r = next(r for r in refs if r.id == f.reference)
             since = f.brokenSince.date if f.brokenSince is not None else None
+            if f.reference in (noted or set()) and f.brokenSince and f.brokenSince.cause:
+                since = f.brokenSince.cause.dv.date if f.brokenSince.cause.dv else since
             kept.append(_deliberate(r, f.kind, "range-gap", since))
             continue
         if inside and working and f.tier != "signal":
