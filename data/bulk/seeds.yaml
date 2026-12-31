@@ -63,6 +63,10 @@
   converter: "pdftotext -layout (poppler 26.09.0) + murtvi.parse.seed.indented_pdf_layout_text"
   text: seeds/zgv.txt
   textSha256: 79476ad2893805b477a4fc9fc934c3d4ae53749c239d28bdd074667c01dbe6f3
+  reads:
+    - was: "помощи, дарения, обучение и квалификация;"
+      read: "помощи, дарения, обучение, квалификация;"
+      reason: "чл. 122а, ал. 2, т. 4: ДВ бр. 85/1998, § 71 has „обучение, квалификация и преквалификация“, and бр. 34/2001, § 17 strikes „и преквалификация“ alone; the „и“ is the consolidator's."
   through: {year: 2026, number: 32}
   # бр. 32/2026: „в сила от 16.04.2026 г.“ (the seed's history line)
   inForce: "2026-04-16"

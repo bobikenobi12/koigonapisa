@@ -133,7 +133,7 @@ from murtvi.parse.normalize import (
     text_tables,
 )
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
-from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
+from murtvi.parse.structure import ParsedAct, join_lines, parse_structure, text_sha256
 from murtvi.refs.extract import (
     PREVIOUS_ARTICLE_RE,
     UNRESOLVED,
@@ -490,6 +490,10 @@ def load_seed(spec: dict[str, Any], kind: str) -> tuple[Source, SeedDoc]:
     text = path.read_text(encoding="utf-8")
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"seed {path}: sha256 {got} != recorded {spec['textSha256']}")
+    # words of the consolidator's where ДВ has others (ЗГВ чл. 122а, ал. 2, т. 4: „обучение и
+    # квалификация“ for „обучение, квалификация“): put right here, each with ДВ's issue; the
+    # committed text stays as it was published
+    text = _read_as(str(spec["text"]), text, spec.get("reads") or [])
     doc = read_seed(text, type_word=_TYPE_WORD.get(kind, "ЗАКОН"), layout=spec.get("layout"))
     last = doc.last
     want = spec.get("through") or {}
@@ -543,6 +547,19 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
         owner[u.line] = u.slug
     for u in parsed.units:
         n = st.nodes[u.slug]
+        if REPEALED_MARK in u.text_lines[:1] and len(u.text_lines) > 1 and u.parent:
+            # „г) (отм. – ДВ, бр. 15 от 2010 г.)“ / „Когато в периодите по букви „а“ – „в“ …“
+            # (КТ, ДР § 1, т. 9): the sentence after a repealed letter is not the letter's; it
+            # closes the point (ДВ бр. 52/2004, § 36 puts it after the letters), and stands
+            # after the last letter in force, as every sentence that closes a point does
+            before = [
+                st.nodes[x.slug]
+                for x in parsed.units[: parsed.units.index(u)]
+                if x.parent == u.parent and st.nodes[x.slug].status == "live"
+            ]
+            up = before[-1] if before else st.nodes[u.parent]
+            up.text = join_lines(x for x in (up.text, *u.text_lines[1:]) if x)
+            n.text = ""
         n.text = n.text.replace(REPEALED_MARK, "").strip()
         n.consolidation = "derived"
         n.change = Change("seed", src.id)
