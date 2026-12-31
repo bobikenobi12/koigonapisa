@@ -274,7 +274,8 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
         ]
     )
     if spec.get("denominate"):
-        small = int(spec.get("year") or 9999) < 1999
+        # ``denominate: all``: a text of 1999 with every amount in old leva, small ones too
+        small = spec["denominate"] == "all" or int(spec.get("year") or 9999) < 1999
         lines = [denominate_leva(x, small=small) for x in lines]
     return lines
 

@@ -734,7 +734,8 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-4.txt",
-      "textSha256": "8bcf7083c36f563b75cd4dc4f851126f5d4796ceed59f1d84f177588a2e002bc"
+      "textSha256": "8bcf7083c36f563b75cd4dc4f851126f5d4796ceed59f1d84f177588a2e002bc",
+      "denominate": true
      }
     },
     {
@@ -1656,7 +1657,8 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-3.txt",
-      "textSha256": "b1f5c453ff775b494eb6a1d2e29987048d24516768a8c6a358015b1fff87913c"
+      "textSha256": "b1f5c453ff775b494eb6a1d2e29987048d24516768a8c6a358015b1fff87913c",
+      "denominate": true
      }
     },
     {
@@ -3442,7 +3444,8 @@
       "date": "1999-07-16",
       "idObj": 5032,
       "text": "dvpdf/auto/1999-064-1.txt",
-      "textSha256": "d493b374ca3b509a7d2bce2486e34d648682d9432815740df9fe702837c78a01"
+      "textSha256": "d493b374ca3b509a7d2bce2486e34d648682d9432815740df9fe702837c78a01",
+      "denominate": true
      }
     },
     {
@@ -5490,7 +5493,8 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-3.txt",
-      "textSha256": "b1f5c453ff775b494eb6a1d2e29987048d24516768a8c6a358015b1fff87913c"
+      "textSha256": "b1f5c453ff775b494eb6a1d2e29987048d24516768a8c6a358015b1fff87913c",
+      "denominate": true
      }
     },
     {
@@ -5644,7 +5648,8 @@
       "date": "1999-07-27",
       "idObj": 5092,
       "text": "dvpdf/auto/1999-067-4.txt",
-      "textSha256": "8bcf7083c36f563b75cd4dc4f851126f5d4796ceed59f1d84f177588a2e002bc"
+      "textSha256": "8bcf7083c36f563b75cd4dc4f851126f5d4796ceed59f1d84f177588a2e002bc",
+      "denominate": true
      }
     },
     {
@@ -6627,7 +6632,8 @@
      "date": "1999-07-27",
      "idObj": 5092,
      "text": "dvpdf/auto/1999-067-3.txt",
-     "textSha256": "b1f5c453ff775b494eb6a1d2e29987048d24516768a8c6a358015b1fff87913c"
+     "textSha256": "b1f5c453ff775b494eb6a1d2e29987048d24516768a8c6a358015b1fff87913c",
+     "denominate": true
     }
    },
    "amendments": [

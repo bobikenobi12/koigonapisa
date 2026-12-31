@@ -8756,6 +8756,9 @@ acts:
         date: "1999-07-27"
         idObj: 5092
         text: dvpdf/history/zdsl-1999-067.txt
+        # adopted on 16.06.1999, printed on 27.07.1999: in old leva throughout (ЗДЛ § 4, ал. 1, ДВ
+        # бр. 20/1999, amended by бр. 65/1999), also the amounts under 1000 that § 15 quotes
+        denominate: all
         textSha256: 270f1cf30b525dcfcba358e926b728acec8f2e4dab0f4cca665dfde5306c8986
     amendments:
       - short: ЗДБРБГ
@@ -11303,7 +11306,10 @@ acts:
     base:
       pdf: {idFileAtt: 191072, sha256: 81b109f387ff2b7618aaf81781002febfd20687ca389fc9f73375881dd10b894,
             year: 1999, number: 62, date: "1999-07-09", idObj: 5030,
-            text: dvpdf/zlz-1999-62.txt, denominate: true,
+            text: dvpdf/zlz-1999-62.txt,
+            # every amount of the issue's text is in old leva, also those under 1000 that § 9 quotes
+            # from the Закон за народното здраве ("200 до 1000 лв." → "0,2 до 1 лв.")
+            denominate: all,
             textSha256: d1e2ae57c0da1082ecc62bc46e9e3ade7e26d0ac6b0407f01eef81c34d6fcf52}
     amendments:
       # бр. 88/1999: the Закон за допълнение (Параграф единствен). The issue sets it beside the

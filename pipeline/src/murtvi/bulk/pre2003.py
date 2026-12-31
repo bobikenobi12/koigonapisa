@@ -67,6 +67,12 @@ FIRST_YEAR = 1989
 DENOMINATION = "1999-07-05"
 #: a law is held back when more than this share of its pre-2003 amending issues is unresolved
 MAX_UNRESOLVED = 1 / 3
+#: the day a law was first adopted, at the end of its text
+_ADOPTED_1999_RE = re.compile(
+    r"Законът\s+е\s+приет\s+от\s+[ХX]+[VУ]I+\s+Народно\s+събрание\s+на\s+(?P<day>\d{1,2})\s+"
+    r"(?P<month>май|юни|юли|август|септември)\s+1999"
+)
+_MONTHS_1999 = {"май": 5, "юни": 6, "юли": 7, "август": 8, "септември": 9}
 #: an act that states amounts in new leva itself: ЗДЛ, „1000 стари лева се заменят за 1 нов
 #: лев“, „думите „1000 лева“ се заменят с „1 лев““ (ДВ бр. 20/1999, чл. 1, § 3)
 _NEW_LEVA_RE = re.compile(r"\bнов(?:и\s+лев(?:а|ове)|\s+лев)\b")
@@ -911,6 +917,23 @@ def text_path(issue: tuple[int, int], block: int, annexed: bool = False) -> str:
     return f"dvpdf/auto/{y}-{n:03d}-{block}{'a' if annexed else ''}.txt"
 
 
+def in_old_leva(date: str, text: str) -> bool:
+    """Whether the denomination divides the amounts of a law of this issue: every law printed
+    before 5.07.1999, and one printed in the weeks after it that was first adopted before it
+    (ЗДЛ § 4, ал. 1, as ДВ бр. 65/1999 changed it): „Законът е приет от ХХХVIII Народно събрание
+    на 23 юни 1999 г., повторно приет на 21 юли 1999 г.“ (ДВ бр. 67/1999, ЗГР; бр. 39/2011
+    quotes its fines divided). The first day counts; a cut without the day stays as printed."""
+    if date < DENOMINATION:
+        return True
+    if not date.startswith("1999-0"):
+        return False
+    days = [
+        f"1999-{_MONTHS_1999[m['month']]:02d}-{int(m['day']):02d}"
+        for m in _ADOPTED_1999_RE.finditer(text)
+    ]
+    return bool(days) and max(days) < DENOMINATION
+
+
 def pdf_spec(ip: IssuePdf, c: Cut, text: str) -> dict[str, Any]:
     spec: dict[str, Any] = {
         "idFileAtt": ip.id_file_att,
@@ -922,7 +945,7 @@ def pdf_spec(ip: IssuePdf, c: Cut, text: str) -> dict[str, Any]:
         "text": text_path(c.issue, c.block, c.annexed),
         "textSha256": sha256_hex(text.encode("utf-8")),
     }
-    if ip.date < DENOMINATION and not _NEW_LEVA_RE.search(text):
+    if in_old_leva(ip.date, text) and not _NEW_LEVA_RE.search(text):
         spec["denominate"] = True
     if ip.ocr:
         spec["ocr"] = True
