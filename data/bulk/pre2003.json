@@ -118,6 +118,23 @@
    "reason": "promulgated in ДВ бр. 104/1951, before the oldest issue dv.parliament.bg offers (1989)",
    "amendments": [
     {
+     "short": "ЗИД на ЗДТ",
+     "act": "Закон за изменение и допълнение на Закона за държавните такси",
+     "pdf": {
+      "idFileAtt": 269922,
+      "sha256": "02556e1039d7cdc8673e943ef7ba6ce80dbe5eb1b73ac51174edd9a0d67d2015",
+      "year": 1991,
+      "number": 55,
+      "date": "1991-07-12",
+      "idObj": 7200,
+      "text": "dvpdf/auto/1991-055-6.txt",
+      "textSha256": "ed1a52f8f2b0f4fce73a700e915178f128af1de6ca99ea65b01aa9fe8857804d",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
      "short": "ЗИД на ЗИАЕМЦ",
      "act": "Закон за изменение и допълнение на Закона за използуване на атомната енергия за мирни цели",
      "pdf": {
@@ -314,10 +331,6 @@
      1990
     ],
     [
-     55,
-     1991
-    ],
-    [
      100,
      1992
     ]
@@ -325,9 +338,6 @@
    "problems": {
     "1990-21": [
      "no act amends it; acts: Законът за изменение на Кодекса на труда (Обн., ДВ, бр. 26 и 27 от 1986 г.; доп., бр. 6 от 1988 г.); Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36; Законът за уреждане на колективните трудови спорове"
-    ],
-    "1991-55/1": [
-     "no § and no article"
     ],
     "1992-100/1": [
      "no § and no article"
@@ -8523,6 +8533,34 @@
       "textSha256": "cb35fb36e2932cbec4560b2aed7ffc8d15fda21d07a14fedf16e5b14b3050c8b",
       "denominate": true
      }
+    },
+    {
+     "short": "ЗИД на ЗОСОИ",
+     "act": "Закон за изменение и допълнение на Закона за обезщетяване на собственици на одържавени имоти",
+     "pdf": {
+      "idFileAtt": 148487,
+      "sha256": "9cbcc054284d248fe53090043458d567c21f992f2cc107da5925eed5b9eaf576",
+      "year": 2000,
+      "number": 9,
+      "date": "2000-02-01",
+      "idObj": 4105,
+      "text": "dvpdf/auto/2000-009-0.txt",
+      "textSha256": "71bd43c45b4f5b005086559e118fe1d22ea29240e7be6998d81e58b4067a19b9"
+     }
+    },
+    {
+     "short": "ЗИД на ЗАВОИ",
+     "act": "Закон за допълнение на Закона за амнистия и връщане на отнети имущества",
+     "pdf": {
+      "idFileAtt": 151064,
+      "sha256": "6edf5a02b7d22e25ed90a52e178a97303797ac158077da1bbe59224d041b27a8",
+      "year": 2000,
+      "number": 34,
+      "date": "2000-04-25",
+      "idObj": 4196,
+      "text": "dvpdf/auto/2000-034-0.txt",
+      "textSha256": "b6fee5d990c3dbe300f8d5d8a2a95e84c714cdda8de19bd205f71f82cad9debb"
+     }
     }
    ],
    "unresolved": [],
@@ -8591,6 +8629,20 @@
       "text": "dvpdf/auto/1997-107-0.txt",
       "textSha256": "e9fd18e251a48df437d340c5d7bf8ff5a6d1d95cb706aaf4f0292edad59ce8b7",
       "denominate": true
+     }
+    },
+    {
+     "short": "ЗИД на ЗОС",
+     "act": "Закон за изменение и допълнение на Закона за общинската собственост",
+     "pdf": {
+      "idFileAtt": 203458,
+      "sha256": "528d91b9c2fd469e6304e42cdf949e0346c41bd8f3cee2300dc02b7befb88063",
+      "year": 1999,
+      "number": 96,
+      "date": "1999-11-05",
+      "idObj": 5429,
+      "text": "dvpdf/auto/1999-096-0.txt",
+      "textSha256": "29b123ba0027aaa262067b4079be9238888fd5d594f6b5b88b4e2d306797f8e3"
      }
     }
    ],

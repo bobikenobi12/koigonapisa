@@ -86,6 +86,7 @@ def facts(
         "promulgated": {"date": "1950-11-22"},
         "provisions": 3,
         "lastAmended": {},
+        "byTitle": [],
         "findings": [],
         "partialTops": [],
         "openAnnex": 0,

@@ -429,7 +429,7 @@ laws:
       собствеността
     promulgated: {number: 15, year: 1992}
     short: ЗВСОИ
-    amendedBy: [{number: 107, year: 1997}]
+    amendedBy: [{number: 107, year: 1997}, {number: 96, year: 1999}]
     evidence: "cited as in force by НК чл. 283б, with „ДВ, бр. 15 от 1992 г.“ in ЗОСОИ ПЗР § 2; no repeal found"
   - title: Закон за възстановяване собствеността върху някои магазини, работилници, складове и ателиета
     promulgated: {number: 105, year: 1991}
@@ -438,7 +438,7 @@ laws:
   - title: Закон за амнистия и връщане на отнети имущества
     promulgated: {number: 1, year: 1991}
     short: ЗАВОИ
-    amendedBy: [{number: 21, year: 1991}, {number: 62, year: 1997}]
+    amendedBy: [{number: 21, year: 1991}, {number: 62, year: 1997}, {number: 9, year: 2000}, {number: 34, year: 2000}]
     evidence: >-
       not only an amnesty: its restitution rules are cited by ЗОСОИ (ПЗР § 2, ал. 1) and
       ЗВСВОНИ (чл. 5, ал. 2); „изм., бр. 62 от 1997 г.“; no repeal found
