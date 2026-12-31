@@ -47,7 +47,13 @@ def _index(
     recs = list(scan_mod.load(path))
     more = repo_root() / "data" / "bulk" / "index-additions.jsonl"
     have = {r["id_mat"] for r in recs}
-    recs += [r for r in (scan_mod.load(more) if more.exists() else ()) if r["id_mat"] not in have]
+    # only to an index that has read the issue: one of other issues says nothing about it
+    read = {json.loads(ln).get("id_obj") for ln in path.read_text("utf-8").splitlines() if ln}
+    recs += [
+        r
+        for r in (scan_mod.load(more) if more.exists() else ())
+        if r["id_mat"] not in have and r["id_obj"] in read
+    ]
     recs = [r for r in recs if not as_of or (r.get("date") or "") <= as_of]
     by = {r["id_mat"]: r for r in recs}
     ks = [r for r in recs if r["kind"] == "ks"]

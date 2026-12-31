@@ -517,3 +517,7 @@
 - was: "СИО Ч ТСМЗ , СМЗО\n"
   read: "(СИО × ТСМЗ) / СМЗО,\n"
   reason: "The formula as printed (ДВ бр. 107/1997, p. 2): СИО × ТСМЗ over СМЗО; the text layer loses the fraction bar and gives „Ч“ for the sign ×."
+"auto/2000-008-0a.txt":
+- was: "е ратифицирана на 29 юни 1994 г. 2. „Организацията"
+  read: "е ратифицирана на 29 юни 1994 г.\n2. „Организацията"
+  reason: "The layout of the issue PDF (ДВ бр. 8/2000): т. 2 begins a line of its own."

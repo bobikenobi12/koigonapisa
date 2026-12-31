@@ -5,6 +5,7 @@ crawl leaves out by its title, an act of ДВ HTML corrected only in the issue's
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from murtvi.bulk import census, recipes
@@ -28,12 +29,14 @@ def test_a_ruling_that_writes_the_name_with_an_article() -> None:
 def test_the_index_has_the_laws_the_crawl_leaves_out_by_their_title(tmp_path: Path) -> None:
     """The ratification of ДВ бр. 11/2012 amends чл. 22, ал. 2 of Закон за българското
     гражданство in its one § (data/bulk/index-additions.jsonl)."""
-    empty = tmp_path / "laws.jsonl"
-    empty.write_text("", encoding="utf-8")
-    _, by, _ = _index(empty)
+    path = tmp_path / "laws.jsonl"
+    path.write_text(json.dumps({"kind": "issue-done", "id_obj": 1, "id_mat": -1}) + "\n")
+    assert 60939 not in _index(path)[1]  # an index that has not read бр. 11/2012
+    path.write_text(json.dumps({"kind": "issue-done", "id_obj": 2943, "id_mat": -2943}) + "\n")
+    _, by, _ = _index(path)
     (m,) = [x for x in by[60939]["mentions"] if x["role"] == "amend"]
     assert m["key"] == "закон за българското гражданство"
-    assert 60939 not in _index(empty, "2012-01-01")[1]
+    assert 60939 not in _index(path, "2012-01-01")[1]
 
 
 def test_a_correction_only_the_pdf_has_joins_the_html_sources() -> None:
