@@ -332,8 +332,10 @@ def unanswered(
 
 
 def _same_unit(unit: str, instruction: str) -> bool:
-    n = re.search(r"\d+[а-я]?|единствен", unit)
-    m = re.search(r"\d+[а-я]?|единствен", instruction)
+    """The parser calls the only paragraph of a law („Параграф единствен“) „§ 1“."""
+    unit, instruction = (re.sub(r"(?i)единствен", "1", x) for x in (unit, instruction))
+    n = re.search(r"\d+[а-я]?", unit)
+    m = re.search(r"\d+[а-я]?", instruction)
     return bool(n and m and n[0] == m[0])
 
 
