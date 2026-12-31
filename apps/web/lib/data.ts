@@ -78,8 +78,8 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-/** Bump when the layout of the cache directory changes. */
-const CACHE_FORMAT = 12;
+/** Bump when the layout of the cache directory changes, or what the search index counts. */
+const CACHE_FORMAT = 13;
 
 interface CatalogFile {
   format: number;

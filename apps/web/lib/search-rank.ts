@@ -17,7 +17,7 @@
 
 import { Lru } from "./lru";
 import { NICKNAMES, type ActEntry } from "./search-acts";
-import { textOn, type SearchDoc, type SearchIndex } from "./search";
+import { textOn, UNIT, type SearchDoc, type SearchIndex } from "./search";
 import { CORE_ACTS, inLexicon, lexiconMatches, lexiconWords, lexKey, type LexiconEntry } from "./search-lexicon";
 import { ANNEX, LIVE, STRUCTURE, TRANSITIONAL } from "./search-meta";
 import { readSyntax, type Syntax } from "./search-query";
@@ -382,7 +382,7 @@ function fill(index: SearchIndex, c: Concept, score: Float32Array, has: Uint8Arr
         if (!p) continue;
         for (let i = 0; i < p.ids.length; i++) {
           const id = p.ids[i]!;
-          const tf = p.tf[i]!;
+          const tf = p.tf[i]! / UNIT;
           const v = (w * tf) / (tf + K1 * (1 - B + (B * index.length(id)) / avg));
           if (sum) {
             // Per word of the phrase its best term; words are filled one after the other.
@@ -766,7 +766,7 @@ function compute(index: SearchIndex, q: string, opts: RankOptions): Ranked {
       for (let p = parent[r]!, up = 1; p >= 0 && up > 0.4; p = parent[p]!, up *= 0.8) {
         let says = 0;
         for (let k = 0; k < n; k++) says += (W[k]! / total) * (has[k]![p]! / 100);
-        if (says > 0.5) isTopic(says, index.length(p) / 3, before[r]! - before[p]! + 1, up);
+        if (says > 0.5) isTopic(says, index.length(p) / (3 * UNIT), before[r]! - before[p]! + 1, up);
       }
       if (titled > 0.5) isTopic(titled, titleOf(e).size, before[r]! - before[act.first]! + 1, 0.6);
     }

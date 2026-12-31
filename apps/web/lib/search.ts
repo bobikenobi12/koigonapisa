@@ -49,7 +49,7 @@ export interface SearchDoc {
   status?: string;
 }
 
-/** A term's postings: document ids ascending, and the term's weight in each. */
+/** A term's postings: document ids ascending, and the term's weight in each, in units of 1/{@link UNIT}. */
 export interface Postings {
   ids: Uint32Array;
   tf: Uint32Array;
@@ -69,9 +69,9 @@ export interface ActUnits {
 export interface SearchIndex {
   /** Number of documents. */
   size: number;
-  /** Mean document length in terms (BM25). */
+  /** Mean document length (BM25), in the units of {@link SearchIndex.length}. */
   avgLength: number;
-  /** A document's length in terms. */
+  /** A document's length in terms, in units of 1/{@link UNIT}. */
   length(id: number): number;
   postings(term: string): Postings | undefined;
   /** In how many documents a term occurs (0 when it does not): no disk read. */
@@ -101,7 +101,14 @@ export const textOn = (d: Pick<SearchDoc, "texts" | "spans">, day: string): stri
 /** Where a hit opens: the provision, on the day that has the matched words when they are not in force now. */
 export const hitHref = (h: Pick<SearchHit, "act" | "slug" | "day">): string => onDay(`/akt/${h.act}/${h.slug}`, h.day);
 
-/** A provision's document and its term weights (heading words count three times). */
+/**
+ * A word of the text in force weighs this many units in the index, a word only an earlier (or a
+ * coming) text has one: half. So a provision amended often is not taken for a long one, which BM25
+ * would rank lower for texts nobody reads today (#276), and its old words still find it.
+ */
+export const UNIT = 2;
+
+/** A provision's document and its term weights in units of 1/{@link UNIT} (heading words count three times). */
 export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc: SearchDoc; weights: Map<string, number>; surfaces: Map<string, Set<string>> } {
   const texts = [...new Set(u.versions.map(versionText).filter((t): t is string => !!t).map(latinLookalikes))];
   const days = texts.map((t) => {
@@ -136,7 +143,10 @@ export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc
   // Of the versions, the one that says a word most: a provision amended ten times is not ten times
   // more about it.
   for (const t of texts) for (const [k, n] of count(t, 1)) weights.set(k, Math.max(weights.get(k) ?? 0, n));
-  for (const [k, n] of count(u.heading ?? "", 3)) weights.set(k, (weights.get(k) ?? 0) + n);
+  // What today's text says counts again: in full, against half for the rest. A provision with no
+  // text today is read by its last one.
+  for (const [k, n] of count(current ?? texts.at(-1) ?? "", UNIT - 1)) weights.set(k, weights.get(k)! + n);
+  for (const [k, n] of count(u.heading ?? "", 3 * UNIT)) weights.set(k, (weights.get(k) ?? 0) + n);
   return { doc, weights, surfaces };
 }
 
