@@ -256,6 +256,9 @@
   "read": "се заменят съответно с „500 лв.“ и „1000 лв.“."
   "reason": "§ 28: the closing quotation mark after „500 лв.“ is printed as an opening one, before „и“."
 "auto/1993-101-0.txt":
+- "was": "площите за отглеждане на тютюн. Цена 3 лева"
+  "read": "площите за отглеждане на тютюн."
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
 - "was": "се осъществяват от Министерския съвет. Глава\n"
   "read": "се осъществяват от Министерския съвет.\n"
   "reason": "OCR: the word \"Глава\" of the next heading (\"Глава втора\") is read once more at the end of чл. 2."
@@ -574,3 +577,39 @@
   "read": "§ 5. В чл. 4а се правят следните изменения:"
   "reason": "ЗДТ: чл. 5а becomes чл. 4а and its ал. 1 and 2 are changed; the text of чл. 5а is older\
     \ than the ДВ issues held (бр. 55/1991), so only the new number is needed to place the changes."
+"auto/1995-089-0.txt":
+- "was": "т. 5 от Конституцията; Цена 10 лв."
+  "read": "т. 5 от Конституцията;"
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1995-045-0.txt":
+- "was": "по местонахождението на имота. Цена 10 лв."
+  "read": "по местонахождението на имота."
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1993-090-0.txt":
+- "was": "от или за сметка на изпълнителя; Цена 3 лева"
+  "read": "от или за сметка на изпълнителя;"
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1995-065-0.txt":
+- "was": "Член 9 се изменя така: Цена 10 лв. „Чл. 9."
+  "read": "Член 9 се изменя така:\n„Чл. 9."
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1995-020-0.txt":
+- "was": "в „Държавен вестник“. Цена 10 лв."
+  "read": "в „Държавен вестник“."
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1994-013-0.txt":
+- "was": "въпроси, свързани със: Цена 3 лева"
+  "read": "въпроси, свързани със:"
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1998-093-0.txt":
+- "was": "Всеобщо\nБРОЙ\nЦена 450 лв. предлагана услуга"
+  "read": "Всеобщо предлагана услуга"
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/1994-063-0.txt":
+- "was": "удоБРОЙ Цена 4,20 лв. влетворяване"
+  "read": "удовлетворяване"
+  "reason": "„Цена … лв.“ and „БРОЙ“ are the issue's masthead on the first page, run into the text."
+"auto/2001-112-4.txt":
+- "was": "в тях думата „означава“ се заменя с „е“, а думата „риск“ – с „рискът“."
+  "read": "в тях думите „означава риск за период“ се заменят с „е рискът за период“."
+  "reason": "§ 22, т. 4 (ЗЕЗ): „риск“ stands twice in each point; the word meant is the one after „означава“, as ДВ бр. 41/2007, § 8 prints the same points („„Краткосрочен риск“ е рискът за период“)."

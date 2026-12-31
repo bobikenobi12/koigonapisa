@@ -9422,6 +9422,9 @@ acts:
       # бр. 16/2026
       - {idMat: 241044, idObj: 12381, parliament: 166794, short: ЗИД на ЗСП,
          act: "Закон за изменение и допълнение на Закона за Сметната палата"}
+      # § 8, which names the code „Кодекса на застраховането“ (data/bulk/text-readings.yaml)
+      - {idMat: 241045, idObj: 12381, parliament: null, short: ЗОИБПАУПИПО,
+         act: "Закон за общите изисквания за безопасност при предоставяне на атракционни услуги, представляващи източник на повишена опасност"}
       # бр. 25/2026
       - {idMat: 241742, idObj: 12439, parliament: 166715, short: ЗИД на ЗППЦК,
          act: "Закон за изменение и допълнение на Закона за публичното предлагане на ценни книжа"}
@@ -9445,7 +9448,10 @@ acts:
         every КС act of each issue (every page of its contents) was searched for the code's
         name followed by "(обн." / "(ДВ": one material in each, two in бр. 92/2017 (ЗИД на
         ДОПК, ЗИД на КСО) and 84/2023 (ЗИД на ЗМИП, ЗПК). бр. 28/2020 (ЗМДВИП, § 44) only
-        extends a deadline of чл. 126 for 2020; it changes no text and is not applied. After
+        extends a deadline of чл. 126 for 2020; it changes no text and is not applied. бр. 16/2026 has a second law, idMat=241045,
+        whose § 8 names the code „Кодекса на застраховането“; it was found by a search for the words
+        of the title.
+        After
         бр. 97/2026 (#121): no law in бр. 98–111/2026 (11.12.2026, the latest) amends КЗ.
         From 2026-12-11 to бр. 116/2026 (23.12.2026): every law of the Народно събрание and
         every КС act in the ДВ law index (crawl 52251901950) and, from 8.12.2026, every material

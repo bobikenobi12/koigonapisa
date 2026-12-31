@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: ppzttsti
+read: "2026-12-31"
+export: export-2026-12-28-52948460569
+issues:
+  78/2005: {kind: no-change, why: "§ 2, т. 40 заменя „министърът на икономиката“, но към 1.10.2005 г. тези думи вече не са в правилника: разпоредбите с тях са отменени с ДВ бр. 71/2004."}

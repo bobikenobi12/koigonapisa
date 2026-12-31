@@ -220,3 +220,23 @@ def test_a_regulation_named_after_its_article() -> None:
         target_genitive=title.replace("Правилник ", "Правилника "),
     )
     assert [(o.op.kind, path_slug(o.op.targets[0])) for o in mine] == [("replace", "chl-52a")]
+
+
+def test_a_regulation_named_with_no_history_note() -> None:
+    title = "Правилник за прилагане на Закона за насърчаване на заетостта"
+    lines = [
+        "§ 27. В Правилника за прилагане на Закона за насърчаване на заетостта се правят "
+        "следните изменения:",
+        "1. В чл. 29:",
+        "а) в ал. 2 т. 8 се изменя така:",
+        "„8. копие от гаранция за произход;“",
+        "2. В чл. 51 ал. 1 се изменя така:",
+        "„(1) Работодател може да сключи договор.“",
+    ]
+    mine, _ = ops_for_act(
+        split_instructions(lines),
+        own=False,
+        target_title=title,
+        target_genitive=title.replace("Правилник ", "Правилника "),
+    )
+    assert [path_slug(o.op.targets[0]) for o in mine] == ["chl-29/al-2/t-8", "chl-51/al-1"]
