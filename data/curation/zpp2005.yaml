@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zpp2005
+read: "2026-12-31"
+export: run-52890009116
+issues:
+  101/2019: {kind: commencement, why: "Законът в ДВ бр. 101/2019 изменя само Закона за социалните услуги и мести началото му за 1.07.2020 г.; нашата промяна в чл. 22, ал. 1, т. 3 (ДВ бр. 24/2019, § 15) е от този ден."}
+sample:
+  - round: 1
+    export: run-52890009116
+    read: [chl-30, chl-30e, chl-40, chl-37, chl-34, chl-8, chl-24b, chl-41, chl-7, chl-2, chl-14, chl-15, chl-25, chl-28, chl-21]

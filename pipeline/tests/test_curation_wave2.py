@@ -1079,3 +1079,17 @@ def test_a_term_from_the_day_of_a_law_without_a_day_of_its_own() -> None:
     (o,) = [o for o in ops if o.kind == "set-in-force"]
     assert [t[0].n for t in o.targets] == [7, 8]
     assert in_force_date("2026-10-20", o.in_force_rule, o.in_force)[0] == "2027-04-24"
+
+
+def test_a_history_note_broken_over_two_lines_still_names_its_act() -> None:
+    """ДВ бр. 95/2003, § 81 (ЗМ чл. 10): „… бр. 63 от“ / „2000 г., … се заличава.“"""
+    from murtvi.bulk.scan import mentions
+
+    (m,) = mentions(
+        [
+            "§ 81. В чл. 10, ал. 2, т. 3 от Закона за митниците (обн., ДВ, бр. 15 от 1998 г.; "
+            "изм., бр. 89 и 153 от 1998 г., бр. 63 от",
+            "2000 г., бр. 110 от 2001 г., бр. 37 от 2003 г.) думата „пряка“ се заличава.",
+        ]
+    )
+    assert (m.name, m.role) == ("Закона за митниците", "amend")

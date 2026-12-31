@@ -251,11 +251,24 @@ class Mention:
     via: str | None = None
 
 
+#: a history note open at the end of a line
+_OPEN_NOTE_RE = re.compile(r"\(\s*обн\.[^()]*$")
+
+
 def _join_notes(lines: list[str]) -> list[str]:
     """A note printed on its own line under a heading belongs to the line above."""
     out: list[str] = []
     title = False  # inside a title broken over lines: „ЗАКОН“ / „за изменение на …,“ / „свързани …“
     for ln in lines:
+        if (
+            out
+            and _OPEN_NOTE_RE.search(out[-1])
+            and re.match(r"^\s*(?:\d{4}\s+г\.|бр\.|изм\.)", ln)
+        ):
+            # the note itself broken: „… бр. 63 от“ / „2000 г., …) думата „пряка“ се заличава.“
+            # (ДВ бр. 95/2003, § 81, ЗМ)
+            out[-1] = out[-1].rstrip() + " " + ln.lstrip()
+            continue
         if out and re.match(r"^\(\s*(?:обн|ДВ)", ln):
             out[-1] = out[-1] + " " + ln
             title = False
