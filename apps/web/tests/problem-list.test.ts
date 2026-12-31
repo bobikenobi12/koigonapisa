@@ -11,7 +11,7 @@ import { clipped, placeInAct, problemStrip, relatives, yearsBetween } from "@/li
 const f = (id: string, x: Partial<Finding> = {}): Finding =>
   ({ id, act: "zzd", reference: id, src: { act: "zzd", path: [], label: id, slug: id }, tgt: { act: "gpk", path: [], label: "чл. 1", slug: "chl-1" }, kind: "repealed", tier: "probable", asOf: "2026-12-19", anchors: [], explanation: { bg: "", en: "" }, ...x }) as Finding;
 const act = (slug: string, curation?: "automatic") => ({ slug, short: slug, title: slug, ...(curation ? { curation } : {}) }) as unknown as ActSummary;
-const row = (finding: Finding, a = act("zzd")): ProblemRow => ({ act: a, finding });
+const row = (finding: Finding, a = act("zdvp")): ProblemRow => ({ act: a, finding });
 const none = { akt: [], komisia: [], vid: [], problemi: [], defekt: [] };
 
 describe("the list of problems", () => {
