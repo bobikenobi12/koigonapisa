@@ -122,10 +122,17 @@ def voids(dispositive: list[str], a: Act) -> bool:
     names = {n for n in a.names if len(n) > 12}
     if a.kind == "konstitutsiya":
         names = {"Закона за изменение и допълнение на Конституцията"}
+    elif len(short := acronym(a.title or "")) > 3 and any(
+        n in ln for ln in dispositive for n in names
+    ):
+        # „Обявява за противоконституционни … § 46, с който се създава чл. 115а ЗМПВВППРБ“ (КС
+        # Решение № 5/2005): the abbreviation, of an act another line of the ruling names in full
+        names = names | {short}
+    said = re.compile("|".join(rf"(?<!\w){re.escape(n)}(?!\w)" for n in names) or r"(?!)")
     for ln in dispositive:
         if not re.match(r"^\s*(?:[\dIVXІХ]+\.\s*)?(?:Обявява|ОБЯВЯВА|Установява)\b", ln):
             continue
-        if "противоконституцион" in ln.lower() and any(n in ln for n in names):
+        if "противоконституцион" in ln.lower() and said.search(ln):
             return True
     return False
 

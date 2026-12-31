@@ -4769,6 +4769,14 @@ class ActState:
                     prev = next((n for n in reversed(order[:k]) if len(n.path) == 1
                                  and n.path[0].t == "chapter"), None)  # fmt: skip
                     into = prev.slug if prev is not None else None
+                elif t[-1].t == "section" and h.parent:
+                    # „Наименованието „Раздел ІІ Реклама“ се заличава“ (ДВ бр. 12/2010, § 42,
+                    # ЗРТ): чл. 75 – 81 go on in раздел I, which now runs up to them
+                    order = [n for n in self.ordered() if n.status == "live"]
+                    k = order.index(h) if h in order else 0
+                    before = next((n for n in reversed(order[:k]) if n.path[-1].t == "section"
+                                   and n.parent == h.parent), None)  # fmt: skip
+                    into = before.slug if before is not None else into
                 for n in self.nodes.values():
                     if n.parent == h.slug:
                         n.parent = into

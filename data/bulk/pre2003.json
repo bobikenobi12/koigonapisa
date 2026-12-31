@@ -7170,6 +7170,22 @@
       "text": "dvpdf/auto/2001-111-4.txt",
       "textSha256": "d9328e362b4a5b2fd68bbb46516d583a316f04ac99cc75fb08629a9e4d09b39b"
      }
+    },
+    {
+     "short": "ЗИД на ЗМПВВППРБ",
+     "act": "Закон за изменение и допълнение на Закона за морските пространства, вътрешните водни пътища и пристанищата на Република България",
+     "insteadOf": 14797,
+     "pdf": {
+      "idFileAtt": 82972,
+      "sha256": "ca88d3303f8fa0a9a2a261298ec664df62c371c6d660b32acd87220d3317f059",
+      "year": 2005,
+      "number": 11,
+      "date": "2005-02-01",
+      "idObj": 1021,
+      "text": "dvpdf/zid-zmpvvpprb-2005-11.txt",
+      "textSha256": "708efd03382ed84d992c6d04c1909d4b9660fda6ddba9d52cd8fb919673d9c6a",
+      "denominate": false
+     }
     }
    ],
    "unresolved": [],

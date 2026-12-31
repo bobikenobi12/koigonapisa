@@ -125,3 +125,32 @@ def test_citations_in_the_second_unit_under_a_number_are_read() -> None:
     unit = build._citing_unit({u.slug: u for u in units}, r)
     assert unit is not None and r.live.from_ == "2026-02-17"
     assert (unit.versions[-1].text or "")[r.start : r.end] == r.quote
+
+
+def test_the_articles_of_a_struck_section_heading_go_on_in_the_section_before() -> None:
+    """ДВ бр. 12/2010, § 42 on ЗРТ: чл. 75 – 81 were left in no раздел."""
+    st, steps = _run(
+        ["Глава първа", "Програми", "Раздел I", "Общи", "Чл. 1. Едно.", "Раздел II", "Реклама",
+         "Чл. 2. Две.", "Раздел III", "Други", "Чл. 3. Три."],
+        ["§ 1. В глава първа наименованието „Раздел II Реклама“ се заличава."],
+    )  # fmt: skip
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert [st.nodes[k].parent for k in ("chl-1", "chl-2", "chl-3")] == [
+        "glava-1/razdel-1",
+        "glava-1/razdel-1",
+        "glava-1/razdel-3",
+    ]
+
+
+def test_a_ruling_that_voids_by_the_abbreviation_of_the_act() -> None:
+    """КС Решение № 5/2005 (idMat 373) on ЗМПВВППРБ was no source of the act."""
+    from murtvi.bulk import census, recipes
+
+    title = "Закон за морските пространства, вътрешните водни пътища и пристанищата"
+    a = census.Act(key=title.lower(), base=(12, 2000), kind="zakon", title=title)
+    a.names.add("Закона за морските пространства, вътрешните водни пътища и пристанищата")
+    void = "1. Обявява за противоконституционни разпоредбите на § 46, с който се създава чл. 115а "
+    named = "3. Отхвърля искането за § 77 от Закона за морските пространства, вътрешните водни пътища и пристанищата."  # noqa: E501
+    assert recipes.voids([void + "ЗМПВВП.", named], a)
+    assert not recipes.voids([void + "ЗМПВВП."], a)  # the act is named nowhere in full
+    assert not recipes.voids([void + "ЗИДЗМПВВП.", named], a)
