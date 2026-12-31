@@ -2664,6 +2664,18 @@ class ActState:
             step.warnings.append(
                 f"двусмислена разпоредба в ДВ; „{needle}“ {how} – виж бележката в рецептата"
             )
+        if (
+            op.targets
+            and len(hits) > 1
+            and re.search(r"\bв\s+основния\s+текст\b", re.sub(r"„[^„“]*“", "", op.raw), re.I)
+        ):
+            # "1. В основния текст след думите „…“ се добавя „…“ … 3. В т. 3 след думите „…“ …"
+            # (ДВ бр. 21/2020, § 11, ППЗМИП чл. 14): the lead-in alone, never the points under
+            # it, which the same § changes on their own
+            own = [(n, i) for n, i in hits if n.path in op.targets]
+            if own and len(own) < len(hits):
+                step.warnings.append(f"„{needle}“ under the main text left unchanged")
+                hits = own
         if not op.everywhere:
             # "В чл. 132а, ал. 1 думите „този закон“ се заменят с „чл. 100, ал. 1“" with the
             # words three times in ал. 1 (ДВ бр. 115/2025, § 39, ЗДДС): without „навсякъде“

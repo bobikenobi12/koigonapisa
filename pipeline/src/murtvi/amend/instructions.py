@@ -96,6 +96,12 @@ class Instruction:
             yield from c.walk()
 
 
+_NEXT_ANNEX_SEC_RE = re.compile(
+    r"^§\s*\d+[а-я]?\.\s+(?:Досегашн\w+\s+приложени|Създава\w*\s+се\s|В\s+приложени\w+\s"
+    r"|Приложени\w+\s+(?:№|към)\s?.*?\bсе\s+(?:изменя|отменя|заличава))"
+)
+
+
 def _next_sec(line: str, prev: str, stack: list[Instruction]) -> bool:
     """„§ 9. (1) …“ right after a quoted text that ends with a closing quote, numbered next
     after the § open: the amending act's next §, the quoted text having opened one quote
@@ -108,9 +114,19 @@ def _next_sec(line: str, prev: str, stack: list[Instruction]) -> bool:
         # "§ 39. Член 88 се изменя така: „Чл. 88. … д) количеството … за друга цел.“ left
         # unclosed, then "§ 40. В чл. 89:" (ДВ бр. 2/2016 on ППЗАДС): an article's new text
         # holds no §, so the next § that reads as an instruction ends it
-        stack[-1].payload
-        and stack[-1].payload[0].lstrip("„").startswith("Чл.")
-        and re.match(r"^§\s*\d+[а-я]?\.\s+(?:В\s+|Създава|Член\s+\d|Чл\.\s*\d|Досегашн)", line)
+        (
+            stack[-1].payload
+            and stack[-1].payload[0].lstrip("„").startswith("Чл.")
+            and re.match(r"^§\s*\d+[а-я]?\.\s+(?:В\s+|Създава|Член\s+\d|Чл\.\s*\d|Досегашн)", line)
+        )
+        # "„Приложение № 4 към чл. 47, ал. 1" / "ВИЖ приложението" left unclosed, then "§ 13.
+        # Приложение № 5 към чл. 47, ал. 1 се изменя така:" (ДВ бр. 40/2024 on ППЗДАНС): the
+        # form is in the issue's PDF, and the next § stood in the annex as its text
+        or (
+            stack[-1].payload
+            and stack[-1].payload[0].lstrip("„").startswith("Приложение")
+            and _NEXT_ANNEX_SEC_RE.match(line)
+        )
     ):
         return False
     top = stack[0].path[0] if stack[0].path else None

@@ -8,6 +8,7 @@ from murtvi.amend.instructions import Located, ops_for_act, split_instructions
 from murtvi.legal.paths import path_slug
 from murtvi.parse.ks import ks_ops
 from murtvi.sources.dv import parse_material
+from tests.test_heldback_round1 import _live, _run
 
 LOV = "Правилник за прилагане на Закона за лова и опазване на дивеча"
 
@@ -191,3 +192,35 @@ def test_a_word_that_falls_after_others() -> None:
         "а за адвокатите –",
     )
     assert path_slug(op.targets[0]) == "chl-295/al-6"
+
+
+def test_a_form_left_unclosed_ends_at_the_next_section() -> None:
+    # ППЗДАНС, ДВ бр. 40/2024, § 12 – 13
+    tops = split_instructions(
+        [
+            "§ 12. Приложение № 4 към чл. 47, ал. 1 се изменя така:",
+            "„Приложение № 4 към чл. 47, ал. 1",
+            "ВИЖ приложението",
+            "§ 13. Приложение № 5 към чл. 47, ал. 1 се изменя така:",
+            "„Приложение № 5 към чл. 47, ал. 1",
+            "ВИЖ приложението“",
+        ]
+    )
+    assert [t.label for t in tops] == ["§ 12", "§ 13"]
+    assert tops[0].payload == ["„Приложение № 4 към чл. 47, ал. 1", "ВИЖ приложението"]
+
+
+def test_the_main_text_is_not_its_points() -> None:
+    # ППЗМИП чл. 14, ДВ бр. 21/2020, § 11: т. 1 is changed only by its own instruction
+    st, steps = _run(
+        ["Чл. 14. За контрола на дирекцията звеното:", "1. отговаря на дирекцията;", "2. пази."],
+        [
+            "§ 1. В чл. 14 се правят следните изменения:",
+            "1. В основния текст след думата „дирекцията“ се добавя „и банката“.",
+            "2. В т. 1 след думата „дирекцията“ се добавя „и банката“.",
+        ],
+    )
+    assert [s.ok for s in steps] == [True, True]
+    live = _live(st)
+    assert live["chl-14"] == "За контрола на дирекцията и банката звеното:"
+    assert live["chl-14/t-1"] == "отговаря на дирекцията и банката;"
