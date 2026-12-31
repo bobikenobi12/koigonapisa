@@ -2822,6 +2822,19 @@ def unit_label(path: Path, short: str) -> str:
     return f"{lab} {'на' if '§' in lab and ' от ' in lab else 'от'} {short}"
 
 
+#: A court decision by its number: „Решение № 8 от 23.06.2026 г. по к.д. № 19/2025 г.“
+_RULING_RE = re.compile(r"\b(?:[Рр]ешение|[Оо]пределение|[Пп]остановление)\s+№\s*\d+")
+
+
+def check_rulings(act: Act) -> None:
+    """``cause.ruling`` names a court decision, never the text the act starts from (КТ чл. 355,
+    ал. 2 said „Консолидиран текст …“): the export stops otherwise."""
+    for u in act.units:
+        for v in [*u.versions, *(u.parallel or [])]:
+            if v.cause.ruling is not None and not _RULING_RE.search(v.cause.ruling):
+                raise ValueError(f"{act.summary.slug}: {u.slug}: not a ruling: {v.cause.ruling}")
+
+
 def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     ch = rec.node.change
     typ = ch.type if ch else "enacted"
@@ -2840,7 +2853,11 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
         doc["by"] = dump(by)
     if ch and ch.ruling:
         doc["ruling"] = ch.ruling
-    elif typ == "ks-voided" or (typ == "repealed" and rec.source.ks):
+    elif (typ == "ks-voided" or (typ == "repealed" and rec.source.ks)) and _RULING_RE.search(
+        rec.source.title
+    ):
+        # a unit struck in a starting text has the seed for its source: without an entry in the
+        # seed's ``rulings`` its ruling is not recorded, and none is named
         doc["ruling"] = rec.source.title
     if prev:
         doc["from"] = [dump(s) for s in prev]
@@ -4664,7 +4681,7 @@ def _finding(
     elif kind == "ks-voided":
         ruling, by_bg = None, None
         en = f"{src_e} cites {tgt_e}, which has been declared unconstitutional"
-        if cause_src:
+        if cause_src and _RULING_RE.search(cause_src.title):
             ruling, (by_bg, e) = cause_src.title, _dv(cause_src)
             en += f" ({cause_src.title}, {e})"
         bg += " " + wording.voided(cited, ruling, by_bg)
@@ -5994,6 +6011,7 @@ def judge_all(
                     set(targets),
                     spent=spent_refs(p.units, p.refs, as_of),
                 )
+        check_rulings(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)

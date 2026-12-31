@@ -5,11 +5,14 @@ law that gave the struck ones; a ruling behind a seed's text is said in ``cause.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from typing import Any
+
 import pytest
 
 from murtvi.amend.engine import ActState, Change
 from murtvi.amend.instructions import Located
-from murtvi.export.build import _cause, _ks_amending, put_rulings
+from murtvi.export.build import _cause, _ks_amending, check_rulings, put_rulings
 from murtvi.model import DvIssue, Segment
 from murtvi.parse.ks import ks_ops
 from murtvi.timeline import Source, VersionRec
@@ -66,3 +69,28 @@ def test_ruling_of_a_seed_reaches_the_cause(kind: str) -> None:
 def test_ruling_of_a_unit_the_seed_lacks_is_an_error() -> None:
     with pytest.raises(ValueError, match="no such unit"):
         put_rulings("kt", seeded("seed"), {"chl-999": "Решение"})
+
+
+def test_a_struck_seed_unit_without_a_recorded_ruling_names_none() -> None:
+    n = seeded("ks-voided").nodes["chl-355/al-2"]
+    issue = DvIssue(year=2026, number=99, date="2026-10-30")
+    title = "Консолидиран текст (Министерство на правосъдието), към ДВ бр. 99/2026"
+    src = Source(id="seed-kt", title=title, short="seed", url="", sha256="",
+                 dv=issue, id_mat=0, seed=True)  # fmt: skip
+    rec = VersionRec(start="2026-11-03", stop=None, status=n.status, node=n, source=src,
+                     published="2026-10-30")  # fmt: skip
+    cause = _cause(rec, {})
+    assert cause.type == "ks-voided" and cause.ruling is None
+
+
+def test_the_export_refuses_a_ruling_that_names_no_decision() -> None:
+    def act(ruling: str | None) -> Any:
+        v = SimpleNamespace(cause=SimpleNamespace(ruling=ruling))
+        u = SimpleNamespace(slug="chl-1", versions=[v], parallel=None)
+        return SimpleNamespace(units=[u], summary=SimpleNamespace(slug="kt"))
+
+    check_rulings(act(None))
+    check_rulings(act("Текстът е след Решение № 17/2026 на Конституционния съд"))
+    check_rulings(act("Решение № 5095 от 21 май 2025 г. по административно дело № 1/2025 г."))
+    with pytest.raises(ValueError, match="kt: chl-1: not a ruling"):
+        check_rulings(act("Консолидиран текст (Министерство на правосъдието), към ДВ бр. 99/2026"))

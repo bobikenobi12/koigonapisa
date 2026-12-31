@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 @pytest.mark.parametrize("name", ["bulk/text-readings.yaml", "dvpdf/readings.yaml"])
 def test_no_key_twice(name: str) -> None:
     text = (DATA / name).read_text("utf-8")
-    tops = re.findall(r"(?m)^([^\s#][^\n]*?):", text)
+    tops = re.findall(r"(?m)^([^\s#-][^\n]*?):", text)
     assert len(tops) == len(set(tops))
     for block in re.split(r"(?m)^(?=\S)", text):
         keys = re.findall(r"(?m)^  (\w+):", block)
