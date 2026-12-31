@@ -111,6 +111,7 @@ from murtvi.parse.amending import (
     about_spans,
     classify_text,
     extract_in_force,
+    unread_in_force,
 )
 from murtvi.parse.dvpdf import (
     denominate_leva,
@@ -147,6 +148,7 @@ from murtvi.timeline import (
     History,
     Source,
     VersionRec,
+    _covers,
     add_months,
     build_groups,
     in_force_date,
@@ -416,6 +418,9 @@ class Consolidated:
     #: Units a seed lacks because a КС ruling before it voided them (seed "voidedBefore"):
     #: slug -> (the ruling's source, the path)
     voided_before: dict[str, tuple[Source, Path]] = field(default_factory=dict)
+    #: "… влиза в сила …" clauses that bear on this act and whose day no rule and no reading
+    #: gives (``unread_clauses``): the audit lists them (scripts/curation-audit.py)
+    unread_in_force: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def failed(self) -> list[dict[str, Any]]:
@@ -1437,6 +1442,40 @@ def terms_from_own_day(promulgated: str, ops: list[AmendOp]) -> list[AmendOp]:
     return out
 
 
+def unread_clauses(
+    src: Source, lines: list[str] | None, acts: list[ParsedAct], located: list[Located] | None
+) -> list[dict[str, str]]:
+    """The commencement clauses of ``acts`` (the acts of ``src``) no rule reads and no reading
+    of data/bulk/moved-commencements.yaml replaces, that bear on what ``located`` (the steps on
+    the act; None: the act itself) changes: so far they passed as the third day after ДВ."""
+    if lines is not None and not any("в сила" in x for x in lines):
+        return []
+    read = [c["unit"] for c in _clause_readings().get(src.id_mat, [])] if src.id_mat else []
+    out: list[dict[str, str]] = []
+    for o in (x for a in acts for x in unread_in_force(a)):
+        of = _clause_unit(o.unit)
+        if any(of == r or of.startswith(f"{r}, ") for r in read):
+            continue
+        if (
+            located is not None
+            and o.targets
+            and not any(
+                _covers(t, p)
+                for t in o.targets
+                for loc in located
+                for p in (loc.instruction.path, loc.top.path, *loc.op.targets)
+            )
+        ):
+            continue
+        if located is not None and not located:
+            continue
+        row = {"dv": f"бр. {src.dv.number}/{src.dv.year}", "url": src.url, "unit": of,
+               "text": o.raw}  # fmt: skip
+        if row not in out:
+            out.append(row)
+    return out
+
+
 def postponements(
     amendments: list[tuple[Source, list[str]]], names: list[str]
 ) -> dict[tuple[int, int], list[tuple[int, str, str, str, str]]]:
@@ -1841,6 +1880,7 @@ def consolidate_sources(
     promulgated = base_src.dv
     base_later: dict[str, str] = {}
     base_earlier: dict[str, str] = {}
+    unread: list[dict[str, str]] = []
     base_words: dict[str, tuple[str, str]] = {}
     unknown = (recipe.base.get("unknown") if recipe else None) or None
     if unknown is not None:
@@ -1862,6 +1902,8 @@ def consolidate_sources(
             # "§ 2. Постановлението влиза в сила от 15 април 2016 г." (ДВ бр. 28/2016): the
             # adopting decree's clause dates the act it adopts
             base_clauses = extract_in_force(decree)
+            unread = unread_clauses(base_src, None, [decree], None)
+        unread += unread_clauses(base_src, None, [base_act], None)
         base_in_force, _ = resolve_in_force(base_src.promulgated, base_clauses, ())
         # "… с изключение на чл. 48 – 52, които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ
         # бр. 95/2015, § 29): units of the base itself in force on a later day. Only the
@@ -2008,6 +2050,7 @@ def consolidate_sources(
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
         located = words_that_wait(src, located)
+        unread += unread_clauses(src, am_lines, parse_structure(am_lines), located)
         seen[(src.dv.number, src.dv.year)] = located
         groups += from_entry(
             src, build_groups(src, located, ops, order0=i * 100_000), base_in_force
@@ -2036,6 +2079,7 @@ def consolidate_sources(
         promulgated=promulgated,
         seed=seed,
         voided_before=voided_before or {},
+        unread_in_force=unread,
     )
 
 
@@ -5749,6 +5793,7 @@ def judge_all(
                 **({"unknownBase": c.recipe.base["unknown"]} if unknown_base(c) else {}),
                 **({"annexes": c.recipe.annexes} if c.recipe.annexes else {}),
                 "baseInForce": c.history.base_in_force,
+                **({"unreadInForce": c.unread_in_force} if c.unread_in_force else {}),
                 "steps": c.step_log(),
             },
         )

@@ -156,6 +156,38 @@ def gaps(act: dict[str, Any]) -> list[str]:
     return sorted(out)
 
 
+_TITLE_RE = re.compile(
+    r"(?:наименованието|заглавието)\s+на\s+(?:закона|кодекса|правилника|наредбата)\b", re.I
+)
+
+
+def title_behind(title: str, steps: list[dict[str, Any]], as_of: str) -> list[str]:
+    """The steps on „наименованието на закона“ in force by the day whose words the act's title does
+    not show: the act was renamed and data/bulk/census-facts.yaml has no entry for it."""
+    out: list[str] = []
+    ours = norm(title)
+    done = [s for s in steps if not s["op"].get("targets") and s["inForce"] <= as_of
+            and _TITLE_RE.search(mask_quotes(s["op"].get("raw") or ""))]  # fmt: skip
+    for k, s in enumerate(done):
+        op = s["op"]
+        new, old = (
+            norm((op.get("new") or "").strip(" ,„“.")),
+            norm((op.get("old") or "").strip(" ,")),
+        )
+        # a later step of the same kind may have changed the words again
+        later = " ".join(norm(json.dumps(x["op"], ensure_ascii=False)) for x in done[k + 1 :])
+        # "Наименованието на закона се изменя така: „Закон за …“": the whole title
+        if (
+            w := re.search(r"се\s+изменя\s+така\s*:\s*„(.+)“", op.get("raw") or "", re.S)
+        ) and k == len(done) - 1:
+            new = norm(w[1].strip(" .;"))
+        if (new and new not in ours and new not in later and k == len(done) - 1) or (
+            old and not new and old in ours
+        ):
+            out.append(f"{s['dv']} {s['instruction']}: {op.get('raw')}"[:400])
+    return out
+
+
 def overwritten(steps: list[dict[str, Any]], units: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """Changes of a law adopted later that the wording of an earlier law overwrites: ДВ бр.
     34/2006, § 31, wrote ЗСБТ чл. 18 anew from 1.01.2008; ДВ бр. 85/2006, § 16, changed its words
@@ -391,6 +423,9 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
+                # a commencement clause no rule read: the date of what it names is a default
+                "unreadInForce": con.get("unreadInForce") or [],
+                "titleSteps": title_behind(s["title"], log, as_of),
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
                 "annexes": sorted({t for t in groups if t.startswith("pril")}),
@@ -480,8 +515,8 @@ def not_read(raw: str, ops: list[dict[str, Any]]) -> list[str]:
     gone = sum(1 for o in ops if o["kind"] in ("repeal", "delete-words") and not o.get("old"))
     if len(_REPEAL.findall(masked)) > gone:
         out.append("a repeal")
-    if _TO_END.search(masked) and not any("докрая" in (o.get("note") or "") or o["kind"] in
-                                          ("delete-words", "replace-words") for o in ops):  # fmt: skip
+    if _TO_END.search(masked) and not any(o.get("note") == "to end" or "докрая" in (o.get("note") or "")
+                                          for o in ops):  # fmt: skip
         out.append("the text to the end")
     return out
 

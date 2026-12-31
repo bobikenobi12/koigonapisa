@@ -76,6 +76,9 @@ def in_force_date(promulgated: str, rule: str | None, iso: str | None) -> tuple[
         return iso, f"от {iso}"
     if rule == "promulgation":
         return p.isoformat(), "от деня на обнародването"
+    if rule == "month after promulgation":
+        # "от 1-во число на месеца, следващ месеца на обнародването му" (ДВ бр. 9/2024, § 68)
+        return add_months(p.replace(day=1), 1).isoformat(), "от първо число на следващия месец"
     if rule and rule.startswith("promulgation+"):
         k, *more = rule.removeprefix("promulgation+").split("+")
         if more:

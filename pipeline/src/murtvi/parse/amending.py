@@ -474,9 +474,19 @@ RE_IN_FORCE = _rx(
     r"(?:"
     # "от 1март 2019г." (ДВ бр. 17/2019, ПМС № 30, § 4): the space may be missing
     # "влиза в сила на 1 март 2023 г." (ДВ бр. 11/2023, § 23)
-    r"(?:от|на)\s+(?P<d>\d{1,2})\s*(?P<mon>" + "|".join(_MONTHS) + r")\s+(?P<y>\d{4})\s*г\s?\."
+    r"(?:от|на)\s+(?P<d>\d{1,2})\s*(?P<mon>"
+    + "|".join(_MONTHS)
+    + r")\s+(?:от\s+)?(?P<y>\d{4})\s*г\s?\."
+    # "от 1 януари от 2005 г." (ДВ бр. 88/2004, § 7)
     r"|от\s+(?P<dd>\d{1,2})\.(?P<mm>\d{1,2})\.(?P<yy>\d{4})"
     r"|от\s+(?:деня|датата)\s+на\s+обнародването"
+    # "Законът влиза в сила от обнародването му в „Държавен вестник““ (ДВ бр. 105/1991, § 2; бр.
+    # 102/2018, § 7), "в деня на обнародването му" (бр. 51/2016, § 62)
+    r"|(?:от|в\s+деня\s+на)\s+обнародването"
+    # "от 1-во число на месеца, следващ месеца на обнародването му" (ДВ бр. 9/2024, § 68), "…,
+    # следващ датата на обнародването му" (бр. 74/2016, § 19)
+    r"|(?P<next>от\s+(?:1(?:-?во)?|първо)\s+число\s+на\s+месеца,?\s+следващ\s+(?:месеца|датата)\s+на"
+    r"\s+обнародването)"
     # "…, които влизат в сила от деня на обнародване на закона в „Държавен вестник“" (ДВ бр.
     # 28/2004, § 12; бр. 37/2004, § 34)
     r"|от\s+(?:деня|датата)\s+на\s+обнародване\s+на\s+(?:закона|кодекса|постановлението)"
@@ -488,13 +498,20 @@ RE_IN_FORCE = _rx(
     # "от деня на влизане в сила на Договора за присъединяване на Република България към
     # Европейския съюз" (ППЗДДС, ДВ бр. 76/2006, § 12): 1.01.2007, see ACCESSION_DAY
     r"|(?P<eu>от\s+(?:деня|датата)\s+на\s+влизане(?:то)?\s+в\s+сила\s+на\s+Договора\s+за"
-    r"\s+присъединяване\s+на\s+Република\s+България\s+към\s+Европейския\s+съюз)"
+    r"\s+присъединяване\s+на\s+Република\s+България\s+към\s+Европейския\s+съюз"
+    # "от датата на присъединяването на Република България към Европейския съюз" (ДВ бр. 105/2005,
+    # § 34; бр. 37/2006, § 101), "от датата на приемането на Република България в …" (бр. 35/2009)
+    r"|от\s+(?:деня|датата)\s+на\s+(?:присъединяване(?:то)?|приемане(?:то)?)\s+на\s+Република\s+"
+    r"България\s+(?:към|в)\s+Европейския\s+съюз)"
     # "6 месеца от обнародването" (ДВ бр. 31/2005, § 11), "в срок три месеца от
     # обнародването" (ДВ бр. 36/2004, § 63): as "… след обнародването"
-    r"|(?:в\s+срок\s+)?"
+    # "три месеца след деня на обнародването му" (ДВ бр. 55/2007, § 53), "два месеца след датата
+    # на обнародването му" (бр. 101/2020, § 35)
+    r"|(?:в\s+срок\s+(?:от\s+)?)?"
     # "една година след обнародването" (ДВ бр. 46/2007, ЗЕУ § 7)
     r"(?P<n>\d+|една|един|два|две|три|четири|пет|шест|седем|осем|девет|десет|дванадесет)\s+"
-    r"(?P<unit>дни|ден|месеца|месец|години|година)\s+(?:след|от)\s+обнародването"
+    r"(?P<unit>дни|ден|месеца|месец|години|година)\s+(?:след|от)\s+"
+    r"(?:(?:деня|датата)\s+на\s+)?обнародването"
     # "Законът влиза в сила в 14-дневен срок след обнародването му" (ДВ бр. 51/2020, § 13;
     # бр. 32/2026, § 10): read before as no clause at all, so in force three days after ДВ
     r"|в\s+(?P<dn>\d+-|три|седем|десет)\s*дневен\s+срок\s+(?:от|след)\s+(?:деня\s+на\s+)?обнародването"
@@ -502,11 +519,21 @@ RE_IN_FORCE = _rx(
     r"|в\s+(?P<mn>\d+-|едно|дву|три|четири|пет|шест|девет|дванадесет)месечен\s+срок\s+"
     # "в 14-месечен срок след обнародването му" (ДВ бр. 94/2020, § 11)
     r"(?:от|след)\s+(?:деня\s+на\s+)?обнародването"
+    # "в едногодишен срок от обнародването на закона" (ДВ бр. 102/2018, § 7)
+    r"|в\s+(?P<yn>\d+-|едно|дву|три|пет)годишен\s+срок\s+(?:от|след)\s+(?:деня\s+на\s+)?обнародването"
     # "§ 22, който влиза в сила една година след влизането в сила на този закон" (ДВ бр.
     # 31/2007, § 37; бр. 66/2002, § 46; бр. 32/2026, § 10): a term from the law's own day
-    r"|(?P<rn>\d+|една|един|два|две|три|четири|пет|шест|девет|десет|дванадесет)\s+"
-    r"(?P<ru>месеца|месец|години|година)\s+(?:след|от)\s+влизането\s+в\s+сила\s+на\s+"
-    r"(?:този\s+)?закона?(?!\s+за\b)"
+    # also "в срок две години след …" (бр. 107/2005, § 8), "в едногодишен срок от …" (бр. 18/2004,
+    # § 81),
+    # "в 4-месечен срок …" (бр. 41/2024, § 26), "6 месеца след влизането му в сила" (бр. 98/2008,
+    # § 20)
+    r"|(?:(?:в\s+срок\s+(?:от\s+)?)?"
+    r"(?P<rn>\d+|една|един|два|две|три|четири|пет|шест|девет|десет|дванадесет)\s+"
+    r"(?P<ru>месеца|месец|години|година)"
+    r"|в\s+(?P<rm>\d+-|едно|дву|три|четири|пет|шест|девет|дванадесет)месечен\s+срок"
+    r"|в\s+(?P<ry>\d+-|едно|дву|три|пет)годишен\s+срок)\s+(?:след|от)\s+(?:датата\s+на\s+)?"
+    r"(?:влизане(?:то)?\s+в\s+сила\s+на\s+(?:този\s+)?закона?(?!\s+(?:за|по)\b)"
+    r"|влизането\s+му\s+в\s+сила\b)"
     r")"
 )
 #: The day the euro was introduced in Bulgaria: "1 януари 2026 г. – датата, определена в
@@ -1401,6 +1428,49 @@ def extract_in_force(act: ParsedAct) -> list[AmendOp]:
     return out
 
 
+#: the day put in place of words :data:`RE_IN_FORCE` does not read, to see what they are said of
+_UNREAD_DAY = "2999-01-01"
+_ENTERS_RE = regex.compile(r"(?<!\w)влизат?\s+в\s+сила(?!\w)", regex.IGNORECASE)
+#: "… уведомява … за датата, от която влиза в сила договорът": said of something else
+_ENTERS_OTHER_RE = regex.compile(r"(?:\bкой?(?:й|я|е|и)?то|\bкогато)\s*$")
+_THE_ACT_ENTERS_RE = regex.compile(
+    r"(?:Закон|Кодекс|Постановление|Правилник|Наредба)\w*(?:\s+(?:на|за)\s[^.;]*)?\s*$",
+    regex.IGNORECASE,
+)
+
+
+def unread_in_force(act: ParsedAct) -> list[AmendOp]:
+    """The "… влиза в сила …" clauses of an act's §§ whose day no rule reads („след
+    постановяване на положително решение от Европейската комисия“, „от учебната 2024 – 2025 г.“):
+    without a reading of the text or of the clause the units they name fall to the act's
+    own day or to the third day after ДВ. What they name is in ``targets`` (none: the act)."""
+    out: list[AmendOp] = []
+    for u in act.units:
+        if not u.path or u.path[0].t != "sec":
+            continue
+        text = " ".join(u.text_lines)
+        if not says_in_force(text):
+            continue
+        masked = mask_quotes(text)
+        read = [m.span() for m in RE_IN_FORCE.finditer(text)]
+        for m in reversed(list(_ENTERS_RE.finditer(masked))):
+            if any(a <= m.start() < b for a, b in read) or (
+                _ENTERS_OTHER_RE.search(masked, 0, m.start())
+                and regex.match(r"\s+(?:договор|този\s+закон)", masked[m.end() :])
+            ):
+                continue
+            marked = f"{text[: m.end()]} от 1 януари 2999 г.{text[m.end() :]}"
+            ops, _ = classify_text(marked, _Ctx(), unit=u.slug, in_supplementary=True)
+            for o in ops:
+                if o.kind != "set-in-force" or o.in_force != _UNREAD_DAY:
+                    continue
+                if not o.targets and not _THE_ACT_ENTERS_RE.search(masked, 0, m.start()):
+                    continue  # "Правилникът и наредбите по ал. 1 влизат в сила …"
+                said = " ".join(text[max(0, m.start() - 120) : m.end() + 160].split())
+                out.append(replace(o, in_force=None, in_force_rule="unread", raw=said))
+    return out
+
+
 # --------------------------------------------------------------------------- classify
 
 
@@ -1458,6 +1528,27 @@ _PUNCT_REWRITES: list[tuple[regex.Pattern[str], Any]] = [
             regex.IGNORECASE,
         ),
         r"думите „\g<x> \g<c>“ се заменят с „\g<x> \g<y>“",
+    ),
+    # "думите „индивидуализиращи данни“ се заменят с „индивидуални данни“ и текстът докрая се
+    # заличава" (ДВ бр. 61/2022, § 5, ЗСВТС чл. 5; бр. 93/2002, § 17, ЗТИП чл. 20): the text ends
+    # where the replaced words stood; with no words of its own the end was dropped
+    (
+        regex.compile(
+            r"(?P<w>думите|думата)\s+(?P<x>„(?:[^„“]|„[^„“]*“)+“)\s+се\s+заменят?\s+с(?:ъс)?\s+"
+            r"(?P<y>„(?:[^„“]|„[^„“]*“)+“)\s*,?\s+(?:и|а)\s+текстът\s+(?:докрая|до\s+края)\s+"
+            r"се\s+заличава\b"
+        ),
+        r"след \g<w> \g<x> текстът докрая се заличава, а \g<w> \g<x> се заменят с \g<y>",
+    ),
+    # "запетаята след думата „кметове“ и текстът до края се заличават" (ДВ бр. 69/1999, § 1, ЗМСМА
+    # чл. 2; бр. 62/2016, § 42, ППЗНЗ чл. 71): the comma opens the text struck out; only the comma
+    # went
+    (
+        regex.compile(
+            r"запетаята\s+след\s+(?P<w>думите|думата)\s+(?P<y>„(?:[^„“]|„[^„“]*“)+“)\s+и\s+текстът\s+"
+            r"(?:докрая|до\s+края)\s+се\s+заличават?\b"
+        ),
+        r"след \g<w> \g<y> текстът докрая се заличава",
     ),
     # "В ал. 3 след думите „на общината“ се поставя наклонена черта и се добавя „района“" (ДВ
     # бр. 6/2023, § 5 on ППЗНЗ чл. 14): the words joined to the anchor by a slash, „на
@@ -4762,16 +4853,21 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         if not tg and _OF_AN_ORDER_RE.search(clause):
             continue
         iso = rule = None
-        if m.group("rn"):
+        if m.group("rn") or m.group("rm") or m.group("ry"):
             # only of provisions named, from the day the first clause gives the law, or else from
             # the third day after ДВ („Параграфи 7 и 8 влизат в сила 6 месеца след влизането в
             # сила на закона.“, the whole of § 39 of ДВ бр. 96/2026 on ЗЧОД)
             if not tg:
                 continue
             by = general or (None, "promulgation+3d")
-            k = m.group("rn").lower()
-            num = int(k) if k.isdigit() else _NUM_WORDS[k]
-            u = "m" if m.group("ru").lower().startswith("м") else "y"
+            if m.group("rn"):
+                k = m.group("rn").lower()
+                num = int(k) if k.isdigit() else _NUM_WORDS[k]
+                u = "m" if m.group("ru").lower().startswith("м") else "y"
+            else:
+                k = (m.group("rm") or m.group("ry")).rstrip("-").lower()
+                num = int(k) if k.isdigit() else _MONTH_PREFIX[k]
+                u = "m" if m.group("rm") else "y"
             if by[0] is not None:
                 day = dt.date.fromisoformat(by[0])
                 months = day.month - 1 + num * (1 if u == "m" else 12)
@@ -4794,6 +4890,11 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             k = m.group("mn").rstrip("-").lower()
             num = int(k) if k.isdigit() else _MONTH_PREFIX[k]
             rule = f"promulgation+{num}m"
+        elif m.group("yn"):
+            k = m.group("yn").rstrip("-").lower()
+            rule = f"promulgation+{int(k) if k.isdigit() else _MONTH_PREFIX[k]}y"
+        elif m.group("next"):
+            rule = "month after promulgation"
         elif m.group("dn"):
             k = m.group("dn").rstrip("-").lower()
             rule = f"promulgation+{int(k) if k.isdigit() else _NUM_WORDS[k]}d"
@@ -5243,4 +5344,5 @@ __all__ = [
     "extract_in_force",
     "follow_new_unit",
     "says_in_force",
+    "unread_in_force",
 ]

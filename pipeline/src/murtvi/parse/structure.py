@@ -483,10 +483,35 @@ def _split_paras_run_on(lines: list[str]) -> list[str]:
     return out
 
 
+#: "З.трета степен - бронзов кръст …" between "2. втора степен …" and the next article (ДВ бр.
+#: 54/2003, ЗОМРБ чл. 7, ал. 2), "З.по т. 8 и 9 …" (ДВ бр. 26/2003, § 13, ЗНЗ): the letter З
+#: typed for the number 3
+_LETTER_THREE_RE = re.compile(r"^(?P<q>„?)З ?\.(?=\s*\S)")
+_LIST_NO_RE = re.compile(r"^„?(\d+)[а-я]?\s?\.(?!\d)")
+_NEW_LIST_RE = re.compile(r"^„?(?:Чл\.|Член\s|§|\(\d+[а-я]?\))")
+
+
+def _letter_threes(lines: list[str]) -> list[str]:
+    """ "З." typed for "3." where point 2 is the one before it in the same list; elsewhere the
+    letter stays (an initial, a буква)."""
+    out: list[str] = []
+    last = 0
+    for printed in lines:
+        line = printed
+        if last == 2 and (m := _LETTER_THREE_RE.match(line)) is not None:
+            line = f"{m['q']}3.{line[m.end() :]}"
+        if (n := _LIST_NO_RE.match(line)) is not None:
+            last = int(n[1])
+        elif _NEW_LIST_RE.match(line):
+            last = 0
+        out.append(line)
+    return out
+
+
 def _split_run_ins(lines: list[str]) -> list[str]:
     """Put an article heading and a first point that the HTML runs into the line before
     on lines of their own."""
-    lines = _split_paras_run_on(lines)
+    lines = _split_paras_run_on(_letter_threes(lines))
     out: list[str] = []
     for k, raw in enumerate(lines):
         line = _STACKED_DOT_RE.sub(r"\1\2", raw)
