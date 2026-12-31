@@ -1621,3 +1621,51 @@
       read: "1. В чл. 8, ал. 3 накрая се добавя „(3) Лицата по ал. 1 осъществяват"
       for_amended: true
       reason: "ДВ бр. 13/2020, § 4 had made an ал. 3 of чл. 8 four months before; neither replaces the other, so both stand under the number."
+185481:  # ЗИД на ЗГ, ДВ бр. 11/2023, § 9 (чл. 241, ал. 1)
+  reads:
+    - was: "В чл. 241, ал. 1 след думата „стопанства“ се добавя"
+      read: "В чл. 241, ал. 1 след думите „горски и ловни стопанства“ се добавя"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+95886:  # ЗИД на ЗПБ, ДВ бр. 56/2015, § 5 (чл. 22г, ал. 3)
+  reads:
+    - was: "а след думата „управление“ се добавя „на минните отпадъци“"
+      read: "а след думите „план за управление“ се добавя „на минните отпадъци“"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+145830:  # ЗИД на ЗПУПС, ДВ бр. 13/2020, § 36 (§ 1, т. 31 от ДР)
+  reads:
+    - was: "В т. 31 след думата „платеца“ се добавя"
+      read: "В т. 31 след думите „предприето от платеца“ се добавя"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+145456:  # ЗИД на ЗСВ, ДВ бр. 11/2020, § 48 (чл. 204а, ал. 1 и 2)
+  reads:
+    - was: "В ал. 1 и 2 след думата „атестирането“ се добавя"
+      read: "В ал. 1 и 2 след думите „провеждане на атестирането“ се добавя"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+146064:  # ЗИД на ЗВО, ДВ бр. 17/2020, § 50 (чл. 90, ал. 4)
+  reads:
+    - was: "2. В ал. 4 след думата „направление“ се поставя запетая"
+      read: "2. В ал. 4 след думите „отделно професионално направление“ се поставя запетая"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+4329:  # ЗИД на ЗТИП, ДВ бр. 86/2007, § 26 (чл. 22)
+  reads:
+    - was: "В чл. 22 след думите „за съответствие“ се поставя запетая"
+      read: "В чл. 22 след думите „маркировка за съответствие“ се поставя запетая"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+99819:  # ПИД на ППЗАДС, ДВ бр. 2/2016, § 50 (чл. 108б, ал. 1, т. 1 – 3)
+  reads:
+    - was: "б) в т. 1, 2 и 3 след думата „продукти“ се добавя"
+      read: "б) в т. 1, 2 и 3 след думите „маркирани енергийни продукти“ се добавя"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
+45095:  # ПИД на ППЗАДС, ДВ бр. 16/2011, § 39 (чл. 117, ал. 1)
+  reads:
+    - was: "1. В ал. 1 след думите „се издава“ се добавя „по образец съгласно приложение № 19б“"
+      read: "1. В ал. 1 след думите „изделия се издава“ се добавя „по образец съгласно приложение № 19б“"
+      for_amended: true
+      reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
