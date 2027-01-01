@@ -1266,7 +1266,8 @@
         "date": { "$ref": "#/$defs/Date" },
         "title": { "type": "string" },
         "url": { "type": "string" },
-        "sections": { "type": "integer", "minimum": 0, "description": "How many sections the whole text has." },
+        "sections": { "type": "integer", "minimum": 0, "description": "How many sections the whole text has; with part, how many of them we hold." },
+        "part": { "const": true, "description": "We hold only some of this text's sections: what is missing here may still be in the law." },
         "own": {
           "type": "array",
           "items": {
@@ -1892,6 +1893,153 @@
         },
         "superseded": {
           "$ref": "#/$defs/SupersededBy"
+        }
+      }
+    },
+    "EuMeasure": {
+      "description": "A measure Bulgaria notified to the European Commission for a directive, as notified (docs/EU.md). Not a statement that the directive is transposed.",
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "journal": {
+          "type": "string",
+          "description": "The official journal named in the notification: „Държавен вестник“."
+        },
+        "number": {
+          "type": "string",
+          "description": "The issue of that journal."
+        },
+        "date": {
+          "$ref": "#/$defs/Date",
+          "description": "The day of that issue."
+        },
+        "notified": {
+          "$ref": "#/$defs/Date"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "EuAct": {
+      "description": "An EU regulation, directive, decision or framework decision as CELLAR, the repository of the Publications Office of the European Union, states it on the day of the snapshot (docs/EU.md). Not part of the export: a line of the EU snapshot. An absent field means CELLAR states nothing: an absent inForce is never 'in force'.",
+      "type": "object",
+      "required": [
+        "celex",
+        "kind",
+        "year",
+        "number"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "celex": {
+          "type": "string",
+          "pattern": "^3[0-9]{4}[RLDF][0-9]{4}(\\([0-9]{2}\\))?$"
+        },
+        "kind": {
+          "enum": [
+            "R",
+            "L",
+            "D",
+            "F"
+          ],
+          "description": "R regulation, L directive, D decision, F framework decision."
+        },
+        "year": {
+          "type": "integer"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CELLAR's resource types: REG, REG_IMPL, REG_DEL, DIR, DEC …"
+        },
+        "title": {
+          "type": "string",
+          "description": "The Bulgarian title, when the act was published in Bulgarian."
+        },
+        "eli": {
+          "type": "string"
+        },
+        "inForce": {
+          "type": "boolean",
+          "description": "CELLAR's flag on the day of the snapshot. Absent: no data."
+        },
+        "entryIntoForce": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Date"
+          },
+          "description": "Every day CELLAR gives: entry into force and, for some acts, application. It does not say which is which."
+        },
+        "endOfValidity": {
+          "$ref": "#/$defs/Date",
+          "description": "The last day in force."
+        },
+        "openEnded": {
+          "const": true,
+          "description": "CELLAR says no end is set."
+        },
+        "endsStated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every value, when CELLAR holds more than one end of validity; then endOfValidity and openEnded are absent."
+        },
+        "repealedBy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^3[0-9]{4}[RLDF][0-9]{4}(\\([0-9]{2}\\))?$"
+          }
+        },
+        "implicitlyRepealedBy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^3[0-9]{4}[RLDF][0-9]{4}(\\([0-9]{2}\\))?$"
+          }
+        },
+        "replacedBy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^3[0-9]{4}[RLDF][0-9]{4}(\\([0-9]{2}\\))?$"
+          }
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EuMeasure"
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "inForce",
+              "endOfValidity",
+              "eli"
+            ]
+          },
+          "description": "Fields on which CELLAR holds more than one value; they are left out."
         }
       }
     }

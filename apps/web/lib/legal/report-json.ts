@@ -13,6 +13,8 @@ import bg from "@/messages/bg.json";
 import { SITE_URL } from "../format";
 import type { CheckDataset, CheckVerdict, CheckVerdictResult } from "./check";
 import { checkReading, type DecreeCheck } from "./decree";
+import type { EuAnswer } from "./eu-status";
+import { euDetails, euHeadline, euMeasureLine } from "./eu-words";
 import { decreeReport, headline, outcomeLine, reportWords, type ReportRow, type Words } from "./report";
 
 export interface ReportJson {
@@ -42,6 +44,22 @@ export interface ReportJson {
   }[];
   /** Cited, and not checked: `why` in words. */
   notChecked: { label: string; times: number; why: string }[];
+  /** The EU acts cited: what the snapshot of CELLAR says about each act (never its article), in words. Absent when none is cited or the server has no snapshot. */
+  euActs?: {
+    label: string;
+    celex?: string;
+    times: number;
+    state: EuAnswer["state"];
+    /** The answer in one line, then the days and who repealed it. */
+    line: string;
+    details: string[];
+    /** A directive: what Bulgaria notified to the Commission, as notified. */
+    measures?: string[];
+    url?: string;
+    /** The day of the snapshot, and the credit to show. */
+    asOf: string;
+    source: string;
+  }[];
   /** Places that begin as a citation and could not be read. */
   unread: number;
   /** The text was longer than what is read. */
@@ -80,7 +98,19 @@ export function reportJson(r: DecreeCheck): ReportJson {
       ...(problems.length ? { problems } : {}),
     });
   }
-  return { version: 1, url: rep.reportUrl, title: t("reportTitle"), date: rep.date, asOf: rep.asOf, summary: headline(rep, t, "bg"), provisions, notChecked, unread: rep.missed, truncated: rep.truncated, disclaimer: t("disclaimer") };
+  const euActs = rep.eu.map(({ cited, answer: a }) => ({
+    label: a.label,
+    ...(a.celex ? { celex: a.celex } : {}),
+    times: cited.count,
+    state: a.state,
+    line: euHeadline(a, tc, "bg"),
+    details: euDetails(a, tc, "bg").slice(0, -1),
+    ...(a.measures?.length ? { measures: a.measures.map((m) => euMeasureLine(m, tc, "bg")) } : {}),
+    ...(a.href ? { url: a.href } : {}),
+    asOf: a.asOf,
+    source: a.source,
+  }));
+  return { version: 1, url: rep.reportUrl, title: t("reportTitle"), date: rep.date, asOf: rep.asOf, summary: headline(rep, t, "bg"), provisions, notChecked, ...(euActs.length ? { euActs } : {}), unread: rep.missed, truncated: rep.truncated, disclaimer: t("disclaimer") };
 }
 
 /** The report of one citation with a verdict. */
