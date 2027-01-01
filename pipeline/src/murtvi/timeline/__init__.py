@@ -100,6 +100,12 @@ def in_force_date(promulgated: str, rule: str | None, iso: str | None) -> tuple[
     return (end + dt.timedelta(days=1)).isoformat(), "ЗНА чл. 40, ал. 1: три дни след обнародването"
 
 
+def ruling_day(promulgated: str) -> str:
+    """The day a ruling of the Constitutional Court takes effect: three days after its
+    promulgation (Конституция, чл. 151, ал. 2), counted as for a law."""
+    return in_force_date(promulgated, None, None)[0]
+
+
 def _covers(target: Path, path: Path) -> int:
     """Length of ``target`` if it names ``path`` or an ancestor of it, else 0. Zones are
     ignored: an in-force clause writes "параграф 34", the instruction sits in the ПЗР."""
@@ -974,5 +980,6 @@ __all__ = [
     "build_groups",
     "in_force_date",
     "resolve_in_force",
+    "ruling_day",
     "run",
 ]

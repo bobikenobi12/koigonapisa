@@ -161,6 +161,7 @@ from murtvi.timeline import (
     build_groups,
     in_force_date,
     resolve_in_force,
+    ruling_day,
     run,
 )
 
@@ -591,7 +592,10 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
             n.text = ""
         n.text = n.text.replace(REPEALED_MARK, "").strip()
         n.consolidation = "derived"
-        n.change = Change("seed", src.id)
+        # „Чл. 259а. (…, обявен за противоконституционен с РКС № 14 от 2000 г.) (1) … (2) …“ (НК):
+        # its ал. 2, read after the note, is void by it as its ал. 1
+        if n.status != "voided":
+            n.change = Change("seed", src.id)
         notes = doc.notes.get(u.line, []) if owner.get(u.line) == u.slug else []
         rep = next((x for x in reversed(notes) if x.repealed), None)
         if rep is not None and not n.text and not u.is_heading:
@@ -3204,6 +3208,48 @@ def check_rulings(act: Act) -> None:
                 raise ValueError(f"{act.summary.slug}: {u.slug}: not a ruling: {v.cause.ruling}")
 
 
+#: The year of a ruling („Решение № 7/2012 …“, „Решение № 8 от 23.06.2026 г. …“, „… от 19 юни 1995
+#: г. …“) and the issue that prints it, when the words name it („(ДВ, бр. 49/2012)“)
+_RULING_YEAR_RE = re.compile(
+    r"№\s*\d+\s*(?:/|от\s+(?:\d{1,2}\.\d{1,2}\.|\d{1,2}\s+[а-я]+\s+)?)(\d{4})"
+)
+_RULING_ISSUE_RE = re.compile(r"\(ДВ, бр\. (\d+)/(\d{4})\)")
+
+
+def check_voided(act: Act) -> None:
+    """A provision the Constitutional Court voided names the ruling, the ДВ issue that prints it
+    and the day it took effect, which is counted from that issue and is never the day the act's
+    text starts (КТ чл. 35, ал. 1, т. 5: voided in 2012, in a text of 2026), and no void version
+    has the starting text for its cause (КТ чл. 414а, ал. 2): the export stops otherwise."""
+    for u in act.units:
+        for v in [*u.versions, *(u.parallel or [])]:
+            c, where = v.cause, f"{act.summary.slug}: {u.slug} from {v.span.from_}"
+            if v.status != "voided" and c.type != "ks-voided":
+                if v.struckFrom is not None:
+                    raise ValueError(f"{where}: struckFrom on a version that is {v.status}")
+                continue
+            if c.type == "seed":
+                raise ValueError(f"{where}: void, and its cause is the starting text")
+            if c.type != "ks-voided" and v.struckFrom is None:
+                continue  # a later law moved the void unit: its cause is that law
+            if c.dv is None or c.ruling is None or not _RULING_RE.search(c.ruling):
+                raise ValueError(f"{where}: void, without a ruling and its issue")
+            day = ruling_day(c.dv.date)
+            if v.struckFrom is None:
+                raise ValueError(f"{where}: void, without the day of the ruling")
+            if v.struckFrom != day:
+                raise ValueError(f"{where}: void from {v.struckFrom}, its ruling from {day}")
+            # the issue is the ruling's own, not that of the starting text
+            year = _RULING_YEAR_RE.search(c.ruling)
+            named = _RULING_ISSUE_RE.search(c.ruling)
+            if (year is None or not 0 <= c.dv.year - int(year[1]) <= 1) or (
+                named is not None and (int(named[1]), int(named[2])) != (c.dv.number, c.dv.year)
+            ):
+                raise ValueError(
+                    f"{where}: ДВ бр. {c.dv.number}/{c.dv.year} is not the issue of {c.ruling}"
+                )
+
+
 def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     ch = rec.node.change
     typ = ch.type if ch else "enacted"
@@ -3238,6 +3284,16 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     return Cause.model_validate(doc)
 
 
+def _struck_from(rec: VersionRec) -> str | None:
+    """The day of the ruling a void version has for its cause. None for a void unit a later law
+    moved (its cause is that law), and where the starting text's note gives no issue."""
+    ch = rec.node.change
+    if rec.status != "voided" or ch is None:
+        return None
+    dv = ch.dv if ch.type == "ks-voided" and ch.dv else rec.source.dv if rec.source.ks else None
+    return ruling_day(dv.date) if dv else None
+
+
 def _version(rec: VersionRec, short_of: dict[str, str]) -> Version:
     n = rec.node
     text = n.text if rec.status != "repealed" and n.text else None
@@ -3246,6 +3302,7 @@ def _version(rec: VersionRec, short_of: dict[str, str]) -> Version:
             "span": {"from": rec.start, **({"to": rec.stop} if rec.stop else {})},
             "published": rec.published,
             "status": rec.status,
+            **({"struckFrom": struck} if (struck := _struck_from(rec)) else {}),
             "cause": dump(_cause(rec, short_of)),
             **({"text": text, "textSha256": text_sha256(text)} if text else {}),
             "tables": text_tables(text or "") or None,
@@ -5927,7 +5984,7 @@ def complete_seeded(prepared: list[Prepared]) -> None:
                     parent=anc.slug if anc else None,
                     versions=[Version.model_validate({
                         "span": {"from": t.c.history.base_in_force}, "published": ks.dv.date,
-                        "status": "voided",
+                        "status": "voided", "struckFrom": ruling_day(ks.dv.date),
                         "cause": {"type": "ks-voided", "dv": dump(ks.dv), "ruling": ks.title},
                         "consolidation": "derived",
                     })],
@@ -6410,6 +6467,7 @@ def judge_all(
                     spent=spent_refs(p.units, p.refs, as_of),
                 )
         check_rulings(a)
+        check_voided(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)
