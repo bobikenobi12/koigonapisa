@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2027 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# Numbers of §§ an amending text passes over, each read in „Държавен вестник“ and explained
+# (pipeline/src/murtvi/export/materials.py). A gap that is not here stops the export.
+# <idMat, or pdf:<hash of the lines cut from an issue>>: {"<gap>": "<why>"}
+"6283":
+  "§ 7 after § 5": >-
+    The page of ДВ drops the first line of § 6. Its points stand after § 5 („1. В чл. 1:“ … „7. Създава се
+    приложение № 9 към чл. 25, ал. 2“) and change another наредба: no rule of its own.

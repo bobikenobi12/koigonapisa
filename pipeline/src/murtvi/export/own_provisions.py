@@ -233,8 +233,10 @@ def _starts(lines: list[str], tops: list[Instruction]) -> list[tuple[int, int] |
             for m in [*heads, *(_SOLE_RE.finditer(lines[i]) if n == 1 else ())]:
                 if (i, m.start()) < at:
                     continue
-                rest = _key(" ".join([lines[i][m.end() :], *lines[i + 1 : i + 3]]))
-                if rest.startswith(want) or (want and rest[:24] and want.startswith(rest)):
+                words = " ".join([lines[i][m.end() :], *lines[i + 1 : i + 3]])
+                # „§ 78. (1) В Закона за …“: the splitter leaves out the „(1)“ of such a §
+                keys = [_key(words), _key(re.sub(r"^\s*\(1\)", "", words))]
+                if any(x.startswith(want) or (want and x and want.startswith(x)) for x in keys):
                     hit = (i, m.start())
                     break
             if hit:

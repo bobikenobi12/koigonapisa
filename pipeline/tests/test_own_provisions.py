@@ -139,4 +139,4 @@ def test_a_paragraph_of_two_laws_is_one() -> None:
     ]
     got = provisions(lines)
     assert [(p.label, p.fate) for p in got] == [("§ 77", AMENDS), ("§ 78", AMENDS), ("§ 79", OWN)]
-    assert gaps(got) == []
+    assert gaps(got) == ["§ 77 after § 0"]  # the piece begins there
