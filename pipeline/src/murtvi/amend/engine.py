@@ -1934,9 +1934,9 @@ class ActState:
             def one(p: Path) -> Path:
                 if not p or p[0].t != "sec" or p[0].zone != "pzr":
                     return p
-                zs = [q for z in ("pr", "zr")
-                      if self.get((q := (p[0].model_copy(update={"zone": z}), *p[1:]))) is not None]  # fmt: skip
-                return zs[0] if len(zs) == 1 else p
+                qs = [(p[0].model_copy(update={"zone": z}), *p[1:]) for z in ("pr", "zr")]
+                there = [q for q in qs if self.get(q) is not None]
+                return there[0] if len(there) == 1 else p
 
             op = replace(op, targets=[one(t) for t in op.targets])
         made: str | None = None
