@@ -113,13 +113,13 @@ def test_a_citation_of_a_unit_the_draft_itself_repeals_is_listed(export: Path) -
         "З А К О Н",
         "за изменение на Закона за пробата",
         "§ 1. В чл. 5 ал. 1 се отменя.",
-        "§ 2. В чл. 6 се създава ал. 2:",
-        "„(2) Регистърът съдържа пробите по чл. 5, ал. 1 и резултатите по чл. 5, ал. 2.“",
+        "§ 2. В чл. 6 думата „регистър“ се заменя с „регистър на пробите по чл. 5, ал. 1 и на "
+        "резултатите по чл. 5, ал. 2“.",
     ]
     rep = check_draft("\n".join(draft), slug="x", export=export, registry=REG)
-    assert rep["counts"]["applied"] == 2
+    assert rep["counts"]["applied"] == 2, rep["instructions"]
     assert [(c["in"]["slug"], c["target"]["slug"], c["state"]) for c in rep["citations"]] == [
-        ("chl-6/al-2", "chl-5/al-1", "repealed")
+        ("chl-6", "chl-5/al-1", "repealed")
     ]
 
 
@@ -151,9 +151,7 @@ def test_the_dopk_bill_52_602_01_10_on_the_day_it_was_introduced() -> None:
     """The case of docs/BLAST-RADIUS.md, carried out: the Council's bill of 7.5.2026 on the
     ДОПК as it stood that day."""
     text = (FIXTURES / "draftcheck" / "bill-52-602-01-10.txt").read_text(encoding="utf-8")
-    rep = check_draft(
-        text, slug="dopk", export=DOPK, registry=load_registry(), day="2026-05-07"
-    )
+    rep = check_draft(text, slug="dopk", export=DOPK, registry=load_registry(), day="2026-05-07")
     print(json.dumps({k: v for k, v in rep.items() if k != "instructions"}, ensure_ascii=False))
     for x in rep["instructions"]:
         if x["state"] != "applied":

@@ -13,9 +13,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from murtvi.amend.engine import ActState
 from murtvi.amend.instructions import act_genitive, split_instructions
 from murtvi.blast import draft_lines
-from murtvi.amend.engine import ActState
 from murtvi.draftcheck.check import carry_out, read_ops
 from murtvi.draftcheck.report import refusal, report
 from murtvi.draftcheck.state import state_from_export, version_on
@@ -61,7 +61,7 @@ def citations(
             target = path_slug(m.path)
             if m.act == slug:
                 hit = after.get(m.path)
-                state = "missing" if hit is None else hit.status
+                state = "missing" if hit is None else str(hit.status)
             else:
                 units = other(m.act)
                 if units is None:
@@ -139,6 +139,8 @@ def check_draft(
         day,
         seeded=bool(cons.get("seed")),
         whole_annexes=cons.get("annexes") != "not-modelled",
+        # a past day: the act as it was known then, without what later laws changed backwards
+        as_known=day < data_day,
     )
     sections = sum(1 for t in split_instructions(lines) if t.label.startswith("§"))
     # on the export's own day a unit's heading is the day's; on an earlier day it is not known
@@ -153,9 +155,7 @@ def check_draft(
         data_day=data_day,
         notes=notes,
         sections=sections,
-        citations=citations(
-            after, touched, slug=slug, day=day, export=export, registry=registry
-        ),
+        citations=citations(after, touched, slug=slug, day=day, export=export, registry=registry),
     )
 
 

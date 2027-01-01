@@ -149,6 +149,12 @@ def instruction(res: Result) -> dict[str, Any]:
     return out
 
 
+def _article(slug: str) -> str:
+    """„chl-5/al-2“ → „chl-5“; „dr/par-1/t-3“ → „dr/par-1“."""
+    parts = slug.split("/")
+    return "/".join(parts[: 2 if parts[0] in ("dr", "pzr", "pr", "zr") else 1])
+
+
 def refusal(code: str, text: str, **more: Any) -> dict[str, Any]:
     """An answer that checks nothing, and says so."""
     return {"schema": SCHEMA, "refused": {"code": code, "text": text}, **more}
@@ -177,11 +183,12 @@ def report(
             asOf=day,
         )
     counts = {s: sum(1 for x in lines if x["state"] == s) for s in STATES}
-    touched = {t["slug"] for x in lines for t in x["targets"]}
+    # units promulgated and not yet in force in the articles (or §§) the draft changes
+    touched = {_article(t["slug"]) for x in lines for t in x["targets"]}
     pending = [
         {"slug": s, "inForceFrom": d}
         for s, d in sorted(notes.pending.items())
-        if any(s == t or s.startswith(t + "/") or t.startswith(s + "/") for t in touched)
+        if _article(s) in touched
     ]
     return {
         "schema": SCHEMA,

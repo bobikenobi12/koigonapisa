@@ -34,7 +34,6 @@ from murtvi.legal.paths import format_path, path_slug
 from murtvi.parse.normalize import normalize_inline
 from murtvi.parse.rtf import rtf_text
 
-
 #: the most a document.xml may unpack to (a law of 500 pages is some 5 MB)
 _DOCX_MAX = 60_000_000
 _DOCX_PARA_RE = re.compile(r"<w:p[ >].*?</w:p>", re.DOTALL)

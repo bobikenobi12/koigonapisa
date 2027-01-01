@@ -495,7 +495,6 @@ def draft_cmd(
     бележка“, „не се прилага“ with the reason and the words that stand at the place, or „не е
     прочетена“. Reads the export; asks no network and no model."""
     from murtvi.draftcheck import check_draft  # noqa: PLC0415 — only this command needs it
-
     from murtvi.draftcheck.report import refusal  # noqa: PLC0415
 
     text = blast.bill_text(file.read_bytes(), file.name)
