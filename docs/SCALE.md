@@ -3181,6 +3181,45 @@ as such in the records: ЗЗКИ приложение № 2 (бр. 71/2016, § 1
 (бр. 60/2018, § 32) and № 7т (бр. 13/2017, § 30). The records excused 599 steps because they change an annex; wave
 14 applies them.
 
+### Wave 14 (1.01.2027, `curate-wave-14`)
+
+**Result: 372 of 395 acts pass the checklist (370 on main).** New: КСО and ЗЗП. None left the list. Of the hundred
+most cited, 91 pass (89 on main).
+
+**The 23 acts that do not pass:**
+
+| act | why |
+|---|---|
+| НК, КТ, КТК, ЗЗД, ЗС, ЗГВ, ЗН, ЗЛС, ЗОДОВ, ЗА (1988), ЗБСППМН, ЗОСИ, ЗНА | start late: part of today's text rests on one consolidated copy and is not confirmed in „Държавен вестник“ |
+| ЗАНН, ЗДТ | built from every issue since 1990; the words no issue since then prints rest on one copy of a court or on a bill |
+| ЗАДС, ЗЗДет | the first day of бр. 54/2025, § 32 depends on the European Commission and no state source gives it |
+| ЗТТСТИ | the same day, and the day of the ban in чл. 31б (бр. 101/2016, § 10) |
+| ЗВД чл. 139, ЗПУ чл. 19, ЗЗВВХВС чл. 28, ППЗУПГМЖСВ чл. 16 | the place of one change is not settled by „Държавен вестник“, nor by the bills and the committee reports |
+| ППЗЧРБ | чл. 39: in force by 8.11.2019 at the latest, the first day is not known |
+
+**General faults repaired, and what finds them from now on:**
+
+| fault | rule | check |
+|---|---|---|
+| A provision stood under the wrong heading (ЗЗП чл. 103а – 103в, shown as repealed) | a heading is placed where ДВ puts it; what ДВ itself misplaces is recorded (`structure`) | the export stops on a unit outside its heading or order |
+| The changes to annexes were excused, not applied | the annexes of ППЗДДС, ППЗАДС and 20 more acts are rebuilt with their changes | steps not applied fell from 1116 to 650 |
+| What ДВ applied only until a day stayed in force after it (ЗДДС чл. 36б and 64а, ЗАП, ЗВ, ЗМДВИП, ППЗДДС № 12) | it ends with its day (`ends`) | `ended` in the facts |
+| Words ДВ's page glued together or broke in two | one rule for what an amendment cannot explain, readings for the rest | tests |
+| A repeal older than our text had the first day of our text | `struckFrom` for repeals, where a source gives the day | the export check |
+| A point whose every word an amendment strikes out stayed in force as „;“ (ППЗАДС, бр. 13/2017, § 39, ten points) | it is repealed | a test |
+| A later change not yet in force excused an earlier one not applied (КСО чл. 246, repealed from 1.01.2027) | only a step in force on the day of the export does | a test |
+| The jobs on Actions did not check out `data/textbasis` and `data/reviews`: `summary.textBasis` was missing from the exports of waves 12 and 13. No act's result and no problem changed | the jobs check them out | a missing folder is an error; a test reads the workflows |
+
+**Problems:** 12 are new at „Вероятно“, each read blind twice and held both times; one is gone (ЗЛС чл. 159, ал. 1,
+r3). What the readings of the trial found not to hold is not shown.
+
+**Known to be wrong or missing:** 16 changes of columns in the annexes of ППЗАДС, ППЗЧРБ № 3 and 4 and ППЗВВ № 3 are not
+modelled; 107 records of changes to annexes are left. Six problems have a „false“ among their readings and stay at
+„Вероятно“ here by the rule in force until now (docs/REVIEW-AI.md): ППЗОВСРБ чл. 71ж, ал. 1, which
+holds after a further reading that answers the „false“ one, and five that do not hold, withheld on the site by id:
+ЗОВСРБ чл. 28, ал. 5, ППЗАДС чл. 35, ал. 3, ЗЕВИ чл. 68, ал. 1, ЗЛС чл. 159, ал. 1 (r4), ЗЧРБ чл. 33к, ал. 23.
+Wave 15 changes the rule.
+
 ### Issues no state site has: a list for a library
 
 Known limitation: fourteen acts cannot pass `start`, because the issue that promulgated them, or an early
