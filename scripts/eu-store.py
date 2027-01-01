@@ -5,8 +5,10 @@
 (scripts/export-store.py). Git holds ``data/eu.json``: which release, the asset's sha256, when the
 snapshot was taken, its totals, and the attribution that goes with every copy.
 
-    eu-store.py fetch [--dir data/eu]       download, verify, write acts.jsonl and meta.json;
-                                            no data/eu.json yet: nothing to do, exit 0
+    eu-store.py fetch [--dir data/eu]       download, verify, write acts.jsonl, meta.json and
+                                            shards/<kind><year>.jsonl (what the site reads,
+                                            apps/web/lib/eu.ts); no data/eu.json yet: nothing
+                                            to do, exit 0
     eu-store.py pack <dir> <asset>          deterministic gzip of <dir>/acts.jsonl
     eu-store.py publish <dir> <tag>         pack, create the draft, upload, write data/eu.json
 
@@ -68,13 +70,31 @@ def pointer(src: Path, asset: Path, tag: str) -> dict[str, object]:
     }
 
 
+def shard(dest: Path) -> int:
+    """acts.jsonl → shards/<kind><year>.jsonl, the acts of one type and year each: the site
+    opens only the shard of the act it is asked about."""
+    out = dest / "shards"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    by: dict[str, list[str]] = {}
+    with (dest / "acts.jsonl").open(encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                celex = json.loads(line)["celex"]
+                by.setdefault(celex[5] + celex[1:5], []).append(line if line.endswith("\n") else line + "\n")
+    for name, lines in by.items():
+        (out / f"{name}.jsonl").write_text("".join(lines), encoding="utf-8")
+    return len(by)
+
+
 def fetch(dest: Path, path: Path = POINTER) -> int:
     if not path.exists():
         print(f"no {path.name}: no EU snapshot has been published")
         return 0
     doc = json.loads(path.read_text(encoding="utf-8"))
     acts = dest / "acts.jsonl"
-    if acts.exists() and sha256(acts) == doc["acts"]:
+    if acts.exists() and sha256(acts) == doc["acts"] and (dest / "shards").is_dir():
         print(f"{dest}: already the snapshot of {doc['release']}")
         return 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -104,7 +124,8 @@ def fetch(dest: Path, path: Path = POINTER) -> int:
     keep = ("takenAt", "endpoint", "licence", "attribution", "attributionBg", "partial", "totals")
     meta = {k: doc[k] for k in keep if k in doc}
     (dest / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{dest}: the EU snapshot of {doc['release']} (taken {doc.get('takenAt')})")
+    n = shard(dest)
+    print(f"{dest}: the EU snapshot of {doc['release']} (taken {doc.get('takenAt')}), {n} shards")
     return 0
 
 
@@ -132,12 +153,17 @@ def main() -> int:
     k = sub.add_parser("pack")
     k.add_argument("src", type=Path)
     k.add_argument("out", type=Path)
+    h = sub.add_parser("shard")
+    h.add_argument("dir", type=Path)
     u = sub.add_parser("publish")
     u.add_argument("src", type=Path)
     u.add_argument("tag")
     a = ap.parse_args()
     if a.cmd == "fetch":
         return fetch(a.dir)
+    if a.cmd == "shard":
+        print(f"{shard(a.dir)} shards")
+        return 0
     if a.cmd == "pack":
         pack(a.src, a.out)
         return 0
