@@ -478,7 +478,8 @@ def entries(acts: set[str] | None) -> list[Entry]:
         if acts and slug not in acts:
             continue
         for am in recipe.amendments:
-            if am.get("parliament") and am.get("idMat"):
+            # a recipe may say „parliament: None“ in words: only a number is an id
+            if str(am.get("parliament") or "").isdigit() and am.get("idMat"):
                 out.append(
                     Entry(
                         slug,
