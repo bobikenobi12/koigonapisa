@@ -6,3 +6,5 @@
 {"id": "zzdet-pzr-par-2--r2", "fingerprint": "6b520fa1a517f063", "read": 3, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zzdet-pzr-par-2--r3", "fingerprint": "570ec2a8bc459863", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zzdet-pzr-par-2--r3", "fingerprint": "570ec2a8bc459863", "read": 3, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zzdet-pzr-par-2--r2", "fingerprint": "6b520fa1a517f063", "read": 4, "verdict": "false", "date": "2027-01-01"}
+{"id": "zzdet-pzr-par-2--r3", "fingerprint": "570ec2a8bc459863", "read": 4, "verdict": "false", "date": "2027-01-01"}
