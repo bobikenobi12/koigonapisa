@@ -105,6 +105,7 @@ from murtvi.model import (
     Path,
     Reference,
     Segment,
+    TextCopy,
     TimelineEntry,
     Timing,
     TimingCase,
@@ -5636,6 +5637,34 @@ def unknown_base(c: Consolidated) -> bool:
     return c.recipe is not None and "unknown" in (c.recipe.base or {})
 
 
+def text_copy(c: Consolidated) -> TextCopy | None:
+    """The consolidated copy the act's words start from (a seed, or the words of a text whose
+    first state no ДВ issue we hold gives)."""
+    r = c.recipe
+    x = (r.seed or ((r.base or {}).get("unknown") or {}).get("words")) if r else None
+    if not x:
+        return None
+    n, y = x["through"]["number"], x["through"]["year"]
+    return TextCopy(id=f"copy-{n}-{y}", publisher=x["publisher"], url=x["url"], through=f"{n}/{y}")
+
+
+def put_basis(a: Act, c: Consolidated, as_of: str) -> None:
+    """What the words in force rest on (data/textbasis): the act's counts, and the class of each
+    provision on its version in force."""
+    units = [u.model_dump(mode="json", by_alias=True) for u in a.units]
+    copy = text_copy(c)
+    a.summary.textBasis = textbasis.summary(a.summary.slug, units, as_of, copy=copy)
+    if a.summary.textBasis is None:
+        return
+    if copy is None:
+        raise ValueError(f"{a.summary.slug}: a table of its basis, and no copy it starts from")
+    of = textbasis.bases(a.summary.slug, units, as_of, copy)
+    for u in a.units:
+        if u.slug in of:
+            v = next(v for v in u.versions if v.span.from_ <= as_of < (v.span.to or "9999"))
+            v.basis = of[u.slug]
+
+
 @dataclass
 class Prepared:
     """An act's units and references, before its findings (#112: judged on the corpus)."""
@@ -6682,9 +6711,7 @@ def judge_all(
         if only is not None and slug not in only:
             continue
         a = finish_act(p, as_of, corpus=corpus, targets=targets, gone=gone)
-        a.summary.textBasis = textbasis.summary(
-            slug, (u.model_dump(mode="json", by_alias=True) for u in a.units), as_of
-        )
+        put_basis(a, c, as_of)
         changed = cap_automatic(a, by_slug)
         changed += provenance.cap(a, ai_units)  # at most „За проверка“, never lifted
         changed += aireview.apply(a, verdicts, units_of, auto, reread)  # docs/REVIEW-AI.md
@@ -6703,6 +6730,7 @@ def judge_all(
         check_rulings(a)
         check_voided(a, repeal_sources(c))
         structure.check(a)
+        textbasis.check(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)

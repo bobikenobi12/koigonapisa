@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 import yaml
@@ -17,6 +18,7 @@ from murtvi.config import repo_root
 from murtvi.export import textbasis as tb
 from murtvi.export.build import load_seed, seed_state
 from murtvi.legal.paths import format_path
+from murtvi.model import Act, TextBasis, TextCopy, VersionBasis
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.seed import read_seed
 from murtvi.parse.structure import parse_structure
@@ -218,9 +220,56 @@ def test_summary_counts_a_stale_line_as_the_copy(tmp_path: Path) -> None:
         "supported": 2,
         "copyOnly": 1,
         "secondTexts": [
-            {"kind": "adopted", "date": "1950-11-03", "url": "https://www.parliament.bg/x"}
+            {
+                "id": "ns-1950",
+                "kind": "adopted",
+                "date": "1950-11-03",
+                "url": "https://www.parliament.bg/x",
+            }
         ],
     }
+    copy = TextCopy(id="copy-35-2021", publisher="МП", url="https://mjs.bg/x", through="35/2021")
+    of = tb.bases("a", us, DAY, copy, root)
+    assert {u: b.kind for u, b in of.items()}["chl-1"] == "copy"
+    assert all((b.text == copy.id) == (b.kind == "copy") for b in of.values())
+    assert sorted(b.kind for b in of.values()) == ["copy", "supported", "supported"]
+
+
+def test_a_printed_issue_is_named_by_its_number() -> None:
+    assert [tb._issue(x) for x in ("12/1993", "iz-2-1950")] == ["12/1993", "2/1950"]
+
+
+def _act(basis: dict[str, object] | None, **counts: int) -> Act:
+    """One provision in force with a basis, and the act's counts."""
+    table = {"start": DAY, "dv": 0, "supported": 0, "copyOnly": 0, **counts,
+             "secondTexts": [{"id": "ns-1950", "kind": "adopted", "date": DAY, "url": "u"}],
+             "copies": [{"id": "c", "publisher": "p", "url": "u", "through": "35/2021"}]}  # fmt: skip
+    v = SimpleNamespace(basis=basis and VersionBasis.model_validate(basis))
+    return cast(Any, SimpleNamespace(
+        units=[SimpleNamespace(slug="chl-1", versions=[v])],
+        summary=SimpleNamespace(slug="a", textBasis=TextBasis.model_validate(table)),
+    ))  # fmt: skip
+
+
+@pytest.mark.parametrize(("basis", "counts"), [
+    ({"kind": "dv", "dv": ["12/1993"], "text": "c"}, {"dv": 1}),  # a text with dv
+    ({"kind": "dv"}, {"dv": 1}),  # no issue
+    ({"kind": "supported"}, {"supported": 1}),  # no text
+    ({"kind": "supported", "text": "c"}, {"supported": 1}),  # the copy is no second text
+    ({"kind": "copy", "text": "ns-1950"}, {"copyOnly": 1}),
+    ({"kind": "copy", "text": "c"}, {"dv": 1}),  # the counts do not agree
+])  # fmt: skip
+def test_the_export_stops_on_a_wrong_basis(
+    basis: dict[str, object], counts: dict[str, int]
+) -> None:
+    with pytest.raises(ValueError, match="basis"):
+        tb.check(_act(basis, **counts))
+
+
+def test_a_right_basis() -> None:
+    tb.check(_act({"kind": "dv", "dv": ["12/1993"]}, dv=1))
+    tb.check(_act({"kind": "supported", "text": "ns-1950", "dv": ["2/1950"]}, supported=1))
+    tb.check(_act({"kind": "copy", "text": "c"}, copyOnly=1))
 
 
 def test_old_spelling_only_by_the_list() -> None:

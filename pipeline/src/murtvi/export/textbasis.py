@@ -32,10 +32,12 @@ from typing import TYPE_CHECKING, Any, Literal
 import yaml
 
 from murtvi import config
-from murtvi.model import SecondText, TextBasis
+from murtvi.model import SecondText, TextBasis, TextCopy, VersionBasis
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+
+    from murtvi.model import Act
 
 Class = Literal["dv", "supported", "copy"]
 CLASSES = ("dv", "supported", "copy")
@@ -251,8 +253,35 @@ def judge(d: dict[str, Any], units: Iterable[dict[str, Any]], day: str) -> dict[
     }
 
 
+def _issue(part: str) -> str:
+    """„12/1993“ as it is; the number and year of a printed issue that is a source of its own
+    („iz-2-1950“ → „2/1950“)."""
+    m = re.fullmatch(r"[a-z]+-(\d+)-(\d{4})", part)
+    return f"{m[1]}/{m[2]}" if m else part
+
+
+def bases(slug: str, units: Iterable[dict[str, Any]], day: str, copy: TextCopy,
+          root: Path | None = None) -> dict[str, VersionBasis]:  # fmt: skip
+    """What the words of each provision in force on ``day`` rest on (``Version.basis``), for an
+    act with a table. A stale or missing line is ``copy``, as in :func:`summary`."""
+    if (d := load(slug, root)) is None:
+        return {}
+    lines = {u: line(v) for u, v in (d.get("units") or {}).items()}
+    out: dict[str, VersionBasis] = {}
+    for u, text in in_force(units, day)[0].items():
+        cls, src, fp = lines.get(u, ("copy", "", ""))
+        if cls == "copy" or fp != mark(text):
+            out[u] = VersionBasis(kind="copy", text=copy.id)
+        elif cls == "dv":
+            out[u] = VersionBasis(kind="dv", dv=[src])
+        else:
+            first, *since = src.split("+")
+            out[u] = VersionBasis(kind="supported", text=first, dv=[*map(_issue, since)] or None)
+    return out
+
+
 def summary(slug: str, units: Iterable[dict[str, Any]], day: str,
-            root: Path | None = None) -> TextBasis | None:  # fmt: skip
+            root: Path | None = None, copy: TextCopy | None = None) -> TextBasis | None:  # fmt: skip
     """The counts the export gives; a provision whose line is stale or missing counts as
     ``copy``: nothing vouches for its present text."""
     if (d := load(slug, root)) is None:
@@ -263,8 +292,32 @@ def summary(slug: str, units: Iterable[dict[str, Any]], day: str,
     used = {
         k for v in d["units"].values() if line(v)[0] == "supported" for k in line(v)[1].split("+")
     }
-    seconds = [SecondText(kind=x["kind"], date=str(x["date"]), url=x["url"])
+    seconds = [SecondText(id=k, kind=x["kind"], date=str(x["date"]), url=x["url"])
                for k, x in d["sources"].items() if k in used]  # fmt: skip
     return TextBasis(start=j["start"], dv=j["dv"], supported=j["supported"],
                      copyOnly=total - j["dv"] - j["supported"],
-                     noText=len(j["noText"]) or None, secondTexts=seconds or None)  # fmt: skip
+                     noText=len(j["noText"]) or None, secondTexts=seconds or None,
+                     copies=[copy] if copy else None)  # fmt: skip
+
+
+def check(a: Act) -> None:
+    """Every ``basis`` names a text the act's summary states, or none for ``dv``, and the three
+    kinds add up to the summary's counts. The pydantic model does not hold the first rule."""
+    s = a.summary.textBasis
+    at = a.summary.slug
+    given = [(u.slug, v.basis) for u in a.units for v in u.versions if v.basis is not None]
+    if s is None:
+        if given:
+            raise ValueError(f"{at}: {given[0][0]} has a basis, and the act has no table")
+        return
+    seconds = {x.id for x in s.secondTexts or []}
+    copies = {x.id for x in s.copies or []}
+    for slug, b in given:
+        known = {"dv": {None}, "supported": seconds, "copy": copies}[b.kind]
+        if b.text not in known or (b.kind != "dv" and b.text is None):
+            raise ValueError(f"{at}/{slug}: basis {b.kind}, text {b.text!r}")
+        if (b.kind == "dv" and not b.dv) or (b.kind == "copy" and b.dv):
+            raise ValueError(f"{at}/{slug}: basis {b.kind}, issues {b.dv}")
+    n = {k: sum(1 for _, b in given if b.kind == k) for k in CLASSES}
+    if n != (want := {"dv": s.dv, "supported": s.supported, "copy": s.copyOnly}):
+        raise ValueError(f"{at}: {n} provisions by their basis, {want} in the summary")
