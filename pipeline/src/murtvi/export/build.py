@@ -107,6 +107,7 @@ from murtvi.model import (
 from murtvi.parse.amending import (
     _CTX_ACT_RE,
     _MONTHS,
+    ANNEX_PART,
     EVERY_NOTE,
     PARTIAL_NOTE,
     PLACE_NOTE,
@@ -406,7 +407,9 @@ def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
 def _load(
     fetcher: Fetcher, spec: dict[str, Any], short: str, slug: str | None
 ) -> tuple[Source, Material]:
-    f, mat = fetch_material(fetcher, int(spec["idMat"]))
+    f, mat = fetch_material(
+        fetcher, int(spec["idMat"]), rows_whole=_rows_whole().get(int(spec["idMat"]), False)
+    )
     if mat.issue_number is None or mat.issue_date is None:
         raise ValueError(f"idMat={spec['idMat']}: issue number/date not found")
     dv = DvIssue(
@@ -2275,6 +2278,8 @@ def consolidate_sources(
             abbr = _named_short(am_lines, title, promulgated) if promulgated else None
             called = [*names, abbr] if abbr else names
             kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, called)]
+            if said := ruling_ops_read(src.id_mat):
+                kops = [*(o for o in kops if o.kind != "unparsed"), *said]
             for reading in corrected.get((src.dv.number, src.dv.year), []):
                 # the ruling as a later ruling of the court corrected it (КС Решение № 16/1996
                 # on № 11/1996, ЗВСВОНИ): what it voids is read in the corrected words
@@ -2369,6 +2374,7 @@ def consolidate_sources(
                     )
         ops = move_commencement(src, ops)
         located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
+        located += annex_parts_read(src.id_mat, located)
         located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
@@ -2771,6 +2777,52 @@ def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
 
 
 @cache
+def _rows_whole() -> dict[int, bool | frozenset[str]]:
+    """The materials whose tables are read row by row, long cells or not (``tables`` in
+    ``data/bulk/text-readings.yaml``, with the reason beside it): ``rows``, every table, or the
+    headings of the annexes whose tables are („Приложение № 17аб“, ППЗАДС)."""
+    raw = _facts("text-readings.yaml") or {}
+    return {
+        int(k): True if v["tables"] == "rows" else frozenset(v["tables"])
+        for k, v in raw.items() if v.get("tables")
+    }  # fmt: skip
+
+
+def ruling_ops_read(id_mat: int | None) -> list[AmendOp]:
+    """What a ruling annuls in a part of the act it describes and does not quote: cells of an
+    annex's table („минималният изискван сбор точки …, таблица 1 …, по група показатели „Г“ –
+    200 точки“, ВАС, ДВ бр. 76/2023). ``ruling`` in ``data/bulk/text-readings.yaml``: the unit,
+    the words it has and the words that are left, as a reader found them in ДВ. Or ``text``: a
+    unit that stands again, the ruling having annulled its repeal (чл. 12, ал. 3, т. 4 of ППЗЛОД,
+    ВАС, ДВ бр. 10/2004)."""
+    return [
+        AmendOp(kind="insert" if "text" in r else "replace-words", unit=str(r["unit"]),
+                raw=str(r["raw"]), targets=[parse_slug(x) for x in r["targets"]],
+                old=r.get("old"), new=r.get("new"), payload=list(r.get("text") or []))
+        for r in _text_readings("ruling").get(id_mat or 0, [])
+    ]  # fmt: skip
+
+
+def annex_parts_read(id_mat: int | None, located: list[Located]) -> list[Located]:
+    """A part of an annex that ДВ's page leaves to the issue's PDF, when the annex itself is not
+    consolidated and later laws number on in that part („Основания за отказ …“, т. 1 – 5 of
+    приложение № 15 to ППЗДДС, ДВ бр. 101/2006; т. 6 is бр. 10/2011's). ``parts`` in
+    ``data/bulk/text-readings.yaml``: the instruction, the unit, its heading and its lines, as a
+    reader found them in the PDF."""
+    out: list[Located] = []
+    for r in _text_readings("parts").get(id_mat or 0, []):
+        at = next((x for x in located if x.instruction.label == r["instruction"]), None)
+        if at is None:
+            raise ValueError(f"text-readings.yaml: {id_mat}: no instruction {r['instruction']}")
+        op = AmendOp(
+            kind="insert", unit=at.op.unit, raw=at.op.raw, note=ANNEX_PART,
+            targets=[parse_slug(r["unit"])], payload=[r["heading"], *r["text"]],
+        )  # fmt: skip
+        out.append(replace(at, op=op))
+    return out
+
+
+@cache
 def _material_reads() -> dict[int, list[dict[str, Any]]]:
     """The ``reads`` of ``data/bulk/text-readings.yaml`` that give words (``was``, ``read``), not
     a line: read otherwise before the text is parsed, by idMat (as ``data/dvpdf/readings.yaml``
@@ -2840,6 +2892,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             old=ov.get("old", loc.op.old),
             new=ov.get("new", loc.op.new),
             sentence=ov.get("sentence", loc.op.sentence),
+            # the words changed are the heading of the part (ППЗДДС, приложение № 15)
+            heading=bool(ov.get("heading", loc.op.heading)),
             note=note,
         # „§ 46, т. 3 относно думите …, които влизат в сила от 1 юли 2028 г.“ (ДВ бр. 110/2026,
         # ЗДДС): the day of one op of an instruction whose clause names only other words of it
