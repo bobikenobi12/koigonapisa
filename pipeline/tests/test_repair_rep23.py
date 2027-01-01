@@ -11,7 +11,7 @@ from murtvi.model import Segment
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.ks import ks_ops
 from murtvi.parse.normalize import normalize_inline
-from murtvi.parse.structure import parse_structure
+from murtvi.parse.structure import annex_units, parse_structure
 
 
 def _state(*lines: str) -> ActState:
@@ -75,3 +75,15 @@ def test_a_part_of_another_acts_provision_does_not_hold_ours_back() -> None:
     assert got == [("repeal", ["chl-64/al-3"])]
     whole = _ruling(f"Отменя чл. 64, ал. 3 от {_PPZMIP}, приета с § 28 от Постановление № 42.")
     assert whole == [("repeal", ["chl-64/al-3"])]
+
+
+def test_a_line_that_leads_boxes_is_text_of_the_part() -> None:
+    # ДВ бр. 21/2020, § 34, ППЗМИП, приложение № 1
+    act = parse_structure(["ЗАКОН", "за проба", "Чл. 1. Текст.", "Приложение № 1 към чл. 1",
+                           "І. Попадам в следната категория (посочва се):", "□ държавни глави;",
+                           "□ кметове.", "ІІ. Съпрузи", "□ съпрузите."])[0]  # fmt: skip
+    units = {u.slug: (u.heading, " ".join(u.text_lines)) for u in annex_units(act.annexes[0])}
+    assert units["pril-1/razdel-1"] == (
+        None, "Попадам в следната категория (посочва се): □ държавни глави; □ кметове."
+    )  # fmt: skip
+    assert units["pril-1/razdel-2"] == ("Съпрузи", "□ съпрузите.")

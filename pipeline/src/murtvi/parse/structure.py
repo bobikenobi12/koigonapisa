@@ -969,6 +969,8 @@ _LATIN_CAPITALS = str.maketrans("ABEKMHOPCTX", "АВЕКМНОРСТХ")
 #: a раздел of an annex designated by a Roman number, as the laws amending it name it („в
 #: приложение № 1, раздел II, т. 5“)
 _ANNEX_ROMAN_RE = re.compile(r"^([IVXІХ]{1,6})\.\s+(\S.*)$")
+#: "□ държавни глави, …": a box of a form
+_BOX_LINE_RE = re.compile(r"[□☐❏◻]")
 _PAREN_LETTER_RE = re.compile(r"^\(([а-я])\)\s*(\S.*)$")
 _PAREN_IN_ITEM_RE = re.compile(r"^(\d+)\.\s*\(([а-я])\)\s*(\S.*)$")
 #: "УКАЗАНИЯ ЗА ПОПЪЛВАНЕ НА ПРИЛОЖЕНИЕ № 2:" (ЗПК): a form's guide after the form
@@ -1170,6 +1172,12 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
                 # (ДВ бр. 28/2000, § 14 on ЗЗТ, приложение № 2)
                 name = mt[1]
                 u.text_lines.append(mt[2])
+            if name.endswith(":") and _BOX_LINE_RE.match("".join(annex.lines[k + 1 : k + 2])):
+                # „І. Попадам в следната категория по чл. 36, ал. 2 от ЗМИП (посочва се конкретната
+                # категория):“ and the boxes to tick (ДВ бр. 21/2020, § 34, ППЗМИП, приложение №
+                # 1): words of the form that lead its list, no title
+                u.text_lines.append(name)
+                name = ""
             u.heading = name or None
             heads.append(u)
             item = letter = sub = lead = None
