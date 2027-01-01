@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzdvp
 read: "2027-01-01"
-export: run-53038601487
+export: run-53070434308
 issuesRead: '2026-12-31'
 notes: >-
   Текстът тръгва от обнародването в бр. 25/1996 (ПМС № 36/1996), прочетено от изображенията на
@@ -21,3 +21,7 @@ sample:
     export: run-53038601487
     read: [chl-73, chl-183, chl-30, chl-66, chl-56, chl-44, chl-62, chl-188, chl-133, chl-177, chl-194]
     wrong: [chl-73, chl-66]
+  - round: 3
+    export: run-53070434308
+    read: [chl-73, chl-66, chl-54, chl-55, chl-50, chl-42, chl-18, chl-46, chl-163, chl-190, chl-200, chl-189]
+    wrong: [chl-54, chl-55]
