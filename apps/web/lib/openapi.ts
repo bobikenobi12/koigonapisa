@@ -145,7 +145,7 @@ export function openApi(siteUrl: string, demo: boolean) {
         post: {
           operationId: "startDevice",
           summary: "An application asks for a code; its user confirms it at `verification_uri`",
-          requestBody: body({ client: { enum: ["word", "extension", "gdocs"] }, label: { type: "string", maxLength: 200 } }, ["client"]),
+          requestBody: body({ client: { enum: ["word", "extension", "gdocs", "outlook"] }, label: { type: "string", maxLength: 200 } }, ["client"]),
           responses: {
             "200": json({ type: "object", required: ["device_code", "user_code", "verification_uri", "verification_uri_complete", "interval", "expires_in"], properties: { device_code: { type: "string" }, user_code: { type: "string" }, verification_uri: { type: "string" }, verification_uri_complete: { type: "string" }, interval: { type: "integer" }, expires_in: { type: "integer" } } }, "The code"),
             "400": error("Malformed body"),

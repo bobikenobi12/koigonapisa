@@ -73,6 +73,7 @@ export async function POST(req: Request): Promise<Response> {
     }
     if (op.op === "delete") {
       const id = (await accountSession())?.a;
+      if ((await currentAccount())?.review) return answer({ ok: false, reason: "review" }, 409);
       // first: nobody goes on paying for an account that is gone
       if (!(await deleteAccount(endBilling))) return answer({ ok: false, reason: "signed-out" }, 401);
       if (id) accountsById.forget(id);

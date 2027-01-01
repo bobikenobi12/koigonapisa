@@ -5,11 +5,11 @@ Everyone may have an account; only a verified lawyer may confirm or dispute a pr
 | Role | How | May |
 |---|---|---|
 | reader | no account | read everything |
-| user | a passkey (the profile dialog in the top bar, „Създайте профил“) | read, follow, take part in the forum when it is on |
+| user | an e-mail and a password, or a passkey (`/vlizane`) | use the add-ins ([`ACCESS.md`](ACCESS.md)), take part in the forum when it is on |
 | verified lawyer | an account a КЕП sign-in linked to a register number the register or a maintainer confirmed (docs/REVIEW-LAWYERS.md §3) | answer problems: their answers count toward „Потвърдено от юрист“ |
 | maintainer | a lawyer pseudonym or account id in `MAINTAINERS` (forum moderation) | hide and delete forum posts |
 
-- **No email to sign in.** Sign-in is a passkey (WebAuthn, checked on our server, `lib/webauthn.ts`)
+- **Ways in.** An e-mail and a password (below), a passkey (WebAuthn, checked on our server, `lib/webauthn.ts`)
   or a КЕП. The lawyers' email route („Нямате КЕП?“, the email link, the sign-in link mailed after
   an approval) is gone: a lawyer becomes one only with a КЕП (card or signed file), and after a
   maintainer's approval signs in again with the same КЕП (`kepSignIn`: `returning`). Letters only
@@ -30,13 +30,14 @@ each other. Reads by path are direct (no search index).
 
 | File | Holds |
 |---|---|
-| `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key; for a subscription, the ids of its customer and subscription at Stripe, whether and until when it is paid ([`BILLING.md`](BILLING.md)); the ids of the invite codes it has used |
+| `accounts/U-xxxxxxxxxx.json` | the pseudonym, the date, passkeys' ids and public keys (SPKI) with their counters, and for a lawyer the lawyer pseudonym, route and КЕП holder key; for a subscription, the ids of its customer and subscription at Stripe, whether and until when it is paid ([`BILLING.md`](BILLING.md)); the ids of the invite codes it has used; for one that opens with an e-mail, the keyed hash of the address |
+| `logins/<32 hex digits>.json` | named by the keyed hash of an address: which account it opens, and the password as scrypt leaves it |
 | `holders/H-xxxxxxxxxxxxxxxx.json` | which account a КЕП holder key belongs to |
 | `watches/U-xxxxxxxxxx.json` | the acts and provisions an account follows, and since which day of the data (below „Followed acts and provisions“) |
 | `apikeys/keys.json` | the API keys given by hand: id, SHA-256, whom it is for, dates (below „API keys“) |
 | `lawyers/live.json` | lawyers approved and answers given since the last daily collection, the numbers and states of requests, which letters were sent (docs/REVIEW-LAWYERS.md §4 „The live state“) |
 
-No email, no name, no ЕГН. Public keys are not secret, but the files are personal data
+No email (only its keyed hash), no name, no ЕГН. Public keys are not secret, but the files are personal data
 (pseudonymous), so the repository is private. The profile dialog deletes an account, its holder entry and its list
 (the public answers stay under the lawyer pseudonym).
 
@@ -58,7 +59,7 @@ No email, no name, no ЕГН. Public keys are not secret, but the files are pers
   link changes (so a session from a removed passkey can no longer answer). A КЕП joins the
   signed-in account only when the answer form named that account; the returning „Вход с КЕП“ never
   joins one.
-- **The last passkey** can't be removed (409 `last-passkey`): there is no email and no recovery. A
+- **The last passkey** can't be removed (409 `last-passkey`) from an account without a password: there is no recovery. A
   lawyer whose КЕП has a personal number may, after confirming (`confirm-last`): the КЕП finds the
   account. Decided inside the store's compare-and-swap, so two tabs can't leave an account with none.
 - **Unknown is not signed out.** When the store does not answer, `GET /api/account` is 503 and the
@@ -67,6 +68,65 @@ No email, no name, no ЕГН. Public keys are not secret, but the files are pers
 - **RP ID** is the site's host: `koigonapisa.bg` since 25.12.2026 (the site moved from
   zakon.alethialabs.io, which now redirects). Passkeys made on the old host no longer work there;
   their owners add a new one. A lawyer can always sign in with the КЕП.
+
+## E-mail and password
+
+`/vlizane`, `POST /api/account/email`, `apps/web/lib/email-login.ts`, `lib/password.ts`. КЕП sign-in and the
+lawyers' answers have no part in it.
+
+- **The address is not kept.** The store is a git repository: what is written there stays in its history after an
+  account is deleted. So only a keyed hash is written, and a letter goes to what the person has just typed. We
+  cannot write to users or list them, and a forgotten address cannot be looked up.
+- **The password** is put through HMAC with a key of the server, then scrypt (N = 32768, r = 8, p = 3, 32 MB; Node's own, no
+  dependency). Twelve characters at least, five of them different, not the address; nobody outside is asked. At
+  most two are worked on at once and thirty wait; more get 429.
+- **Three keys**, one for addresses, one for passwords, one for codes, derived from `LAWYER_SECRET` with HKDF and a label each: none
+  leads to another or to the secret. **`LAWYER_SECRET` cannot be changed**: every address and password here depends on
+  it, and after a change nobody with an e-mail could sign in or get a new password.
+- **The code** (six digits, fifteen minutes) is stored nowhere. Its keyed hash waits in a sealed cookie of the browser that asked, bound
+  to the address and to what it is for. It works once on every server: a sign-up's dies because the address
+  then has an account, a reset's because it names the password it replaces. Five wrong tries end it: the cookie
+  carries the count, and each server remembers it. Whoever keeps the first cookie and sends it again to another server
+  gets five more there, so with four servers twenty guesses in a million for one letter.
+- **Who has an account is not told.** The answers, the cookie's length and the work done are the same; the letter goes
+  after the answer. An address that has one gets a letter that says so, one that has none gets nothing when a new password is asked for.
+- **Counted**, in each server's memory: 40 requests in 10 minutes and 20 letters an hour from one network address; for one
+  e-mail 10 passwords in 15 minutes, 5 letters and 20 codes an hour; 200 letters an hour in all. So somebody who knows
+  an address can keep its holder from the password for a while; a passkey still opens the account.
+- **A new password ends every session**, and a session that was ended (also by a removed passkey) is signed out everywhere: before, it could still add a passkey. Linked applications stay linked; they are ended one by one in the profile.
+- **Not there:** changing the address of an account, adding an e-mail to an account made with a passkey, a letter that a password was changed.
+
+### Opening sign-up
+
+`SIGNUP_OPEN=<day>` on the container app opens it from that day for everyone; `/usloviya` and `/poveritelnost` then say what
+changes, with that day as their date. Without it nobody can make an account with an e-mail, and the page offers a passkey as before.
+Before that day `SIGNUP_ALLOW=<hash>,<hash>` lets single addresses in, on `/vlizane?vid=nov`. The hash of an
+address (read without showing it):
+
+```sh
+read -rs EMAIL && export EMAIL
+LAWYER_SECRET="$(az containerapp secret show -g koigonapisa -n koigonapisa --secret-name lawyer-secret --query value -o tsv)" \
+  node scripts/email-account.mjs hash
+```
+
+To close it again remove `SIGNUP_OPEN`: whoever has an account goes on signing in. What a new account may do is the plan `free` in
+`apps/web/lib/plans.ts` ([`ACCESS.md`](ACCESS.md)); the numbers are only there.
+
+### The stores' review account
+
+Reviewers of the add-ins sign in with an e-mail and a password, without a letter. The account has the plan `invite`, works also while sign-up is
+closed, and cannot be deleted from the site. Once more with the same address: a new password, and every session ends.
+
+```sh
+read -rs EMAIL && read -rs REVIEW_PASSWORD && export EMAIL REVIEW_PASSWORD
+# staging
+TEST_HOOK_SECRET="$(az containerapp secret show -g koigonapisa -n koigonapisa-staging --secret-name test-hook-secret --query value -o tsv)" \
+  node scripts/email-account.mjs review --site https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io
+# production
+ACCOUNTS_REPO=bobikenobi12/koigonapisa-accounts \
+LAWYER_SECRET="$(az containerapp secret show -g koigonapisa -n koigonapisa --secret-name lawyer-secret --query value -o tsv)" \
+  node scripts/email-account.mjs review
+```
 
 ## Owner setup
 
@@ -120,8 +180,8 @@ Set up on 25.12.2026, when the site moved to koigonapisa.bg.
   SES's account-level suppression list keeps bounce and complaint addresses.
   DMARC is strict and the MAIL FROM is a subdomain, so a letter passes by DKIM alone. The server's log
   has `mail-sent` with SES's id for each letter of the lawyer channel (never the address), or `mail-failed`: the id is the start of the letter's Message-ID.
-- **What is sent.** Only transactional mail. To the team (`REVIEW_NOTIFY_TO`): a lawyer's details
+- **What is sent.** Only transactional mail. To whoever makes a profile with an e-mail or replaces a password: the code (above „E-mail and password“). To the team (`REVIEW_NOTIFY_TO`): a lawyer's details
   when a maintainer must check them (with the approval link), and forum reports. To a lawyer who typed an address in the КЕП form: that their request
   is received, and that it was approved or not (docs/REVIEW-LAWYERS.md §3 „Letters“); and the day's
-  list of answers, only when they ask for it. Nothing goes to other visitors, and there is no
+  list of answers, only when they ask for it. Nothing else goes to visitors, and there is no
   newsletter. The three kinds to lawyers reply to `inquiry@koigonapisa.bg`.

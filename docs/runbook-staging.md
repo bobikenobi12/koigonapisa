@@ -9,7 +9,8 @@ Container Apps environment as production, running the very image production will
 | URL | https://koigonapisa.bg | https://koigonapisa-staging.wittypebble-d3e177d8.germanywestcentral.azurecontainerapps.io (default FQDN only, no DNS) |
 | Replicas | 1–4 | 0–1 (scales to zero; the first request after a quiet spell takes a while) |
 | Indexed | yes | never: `SITE_NOINDEX=1` sends `X-Robots-Tag: noindex, nofollow` on every page and a `Disallow: /` robots.txt (`apps/web/lib/noindex.ts`, `proxy.ts`) |
-| E-mail | SES | off: no `SES_REGION`, no AWS keys |
+| E-mail | SES | off: no `SES_REGION`, no AWS keys; with `LAWYER_DRY_RUN=/tmp/letters` letters become files, and `POST /api/test/letter` `{"email": "…"}` gives the last one to an address |
+| Sign-up with an e-mail ([`ACCOUNTS.md`](ACCOUNTS.md)) | closed until `SIGNUP_OPEN` | `SIGNUP_OPEN=2027-01-01` with `LAWYER_DRY_RUN` |
 | Accounts store | `ACCOUNTS_REPO` + token | its own folder in the container (`ACCOUNTS_DIR=/tmp/accounts`), lost at scale to zero and at a deploy; staging must never write to the real accounts repository |
 | Lawyer review, КЕП | on | off: no `LAWYER_SECRET`, no `KEP_GATEWAY_*` (the gateway answers only to production) |
 | Review issues | `GITHUB_REVIEW_TOKEN` | none (staging must not file issues on the real repository) |

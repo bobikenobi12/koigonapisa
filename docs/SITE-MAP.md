@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-44 pages, 70 addresses and 134 states. Every address is opened by `smoke`, `a11y`, `design`,
+45 pages, 72 addresses and 142 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -38,11 +38,29 @@ Home: search, the three questions, one real problem shown whole, the map of the 
 | `state-profile-failed` | the profile when the server fails |  |
 | `state-profile-reader` | a reader's profile |  |
 | `state-profile-devices` | a profile with linked applications |  |
+| `state-profile-email` | a profile with an e-mail, without a passkey |  |
 | `state-profile-lawyer` | a lawyer's profile, with the way to delete it open |  |
 | `state-profile-last-key` | removing a lawyer's last passkey |  |
 | `state-going` | another page is on its way |  |
 | `state-plain-404` | a missing file, outside the site's shell (app/not-found.tsx) |  |
 | `state-home-nojs` | the home page without JavaScript | no JavaScript |
+
+### /vlizane
+
+Sign-in with an e-mail and a password or a passkey; a new profile; a new password (docs/ACCOUNTS.md). Also in: `accounts`, `access`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `sign-in` | `/vlizane` | not indexed |
+| `sign-up` | `/vlizane?vid=nov` | not indexed |
+| `new-password` | `/vlizane?vid=parola` | not indexed |
+| `state-sign-in-wrong` | a wrong password |  |
+| `state-sign-in-limited` | too many tries |  |
+| `state-sign-in-inside` | signed in already |  |
+| `state-sign-up-weak` | a password that is easy to guess |  |
+| `state-sign-up-code` | a new profile, waiting for the code |  |
+| `state-sign-up-code-wrong` | a wrong code |  |
+| `state-new-password-code` | a new password, with the code |  |
 
 ### /dostup
 
@@ -50,13 +68,12 @@ An invite code gives the account access (docs/ACCESS.md). Also in: `access`.
 
 | Id | Address or state | |
 | --- | --- | --- |
-| `access` | `/dostup` | not indexed |
 | `state-access-code` | signed in, without access |  |
 | `state-access-have` | signed in, with access |  |
 
 ### /svurzhi
 
-Links the Word pane, the extension or the Google Docs add-on to the account, by the code it shows. Also in: `access`.
+Links the Word or Outlook pane, the extension or the Google Docs add-on to the account, by the code it shows. Also in: `access`.
 
 | Id | Address or state | |
 | --- | --- | --- |
@@ -565,6 +582,7 @@ Drawn under another address; asked for directly they redirect.
 | `/api/version` | The commit the server runs, for deploys | scripts/smoke-pages.mjs |
 | `/api/account` | Who is signed in; sign out, name, delete | accounts, states |
 | `/api/sledeni` | What the signed-in account follows; follow, stop | watch, states |
+| `/api/account/email` | Signs in with an e-mail and a password, makes a profile, replaces a password | accounts, access |
 | `/api/account/passkey` | Passkey ceremonies | accounts |
 | `/api/lawyer/answer` | A signed-in lawyer's answer | lawyers |
 | `/api/lawyer/kep` | A statement signed with a КЕП | states |

@@ -24,8 +24,8 @@ import { WaitError } from "./wait-error";
 import { Whole } from "@/components/ui/whole";
 
 /**
- * The profile in the top bar (docs/DESIGN.md „Navigation“): an avatar that opens a dialog. Profiles
- * are lawyers': signed out, it takes a passkey and shows the way to the КЕП; signed in, the
+ * The profile in the top bar (docs/DESIGN.md „Navigation“): an avatar that opens a dialog: signed
+ * out, it leads to /vlizane, takes a passkey and shows the way to the КЕП; signed in, the
  * passkeys, sign out, delete. Only with the forum on may a reader make one here, and give it a
  * name. A link to `#profil` on any page opens it too (the old URLs redirect to `/#profil`). Who is
  * signed in comes from /api/account after load, so no page reads the session cookie and pages stay
@@ -171,12 +171,12 @@ export function AccountMenu() {
             )
           ) : !view?.signedIn ? (
             <>
-              <p>{t(view?.forum ? "signInLedeForum" : "signInLede")}</p>
               {!view?.configured ? (
                 <p className="text-ink-2">{t("notConfigured")}</p>
               ) : (
                 <>
-                  <PasskeyButton kind="login" label={t("login")} primary onDone={() => void changed()} onUnsure={() => void changed()} />
+                  <div><ButtonLink href="/vlizane" variant="primary" size="lg" onClick={close}>{t("signIn")}</ButtonLink></div>
+                  <PasskeyButton kind="login" label={t("login")} onDone={() => void changed()} onUnsure={() => void changed()} />
                   {view.forum ? (
                     <div>
                       <PasskeyButton kind="create" label={t("create")} onDone={() => void changed()} onUnsure={() => void changed()} />
@@ -202,8 +202,15 @@ export function AccountMenu() {
                   {view.lawyer ? null : `${t("notLawyer")} `}
                   <TextLink href="/za-yuristi" look="action" onClick={close}>{t(view.lawyer ? "toProblems" : "kepLink")}</TextLink>
                 </p>
-                {view.access ? <p className="mt-2"><TextLink href="/sledeni" prefetch={false} look="action" onClick={close}>{t("follow.page")}</TextLink></p> : null}
+                {view.access && !view.free ? <p className="mt-2"><TextLink href="/sledeni" prefetch={false} look="action" onClick={close}>{t("follow.page")}</TextLink></p> : null}
               </div>
+
+              {view.email ? (
+                <section aria-labelledby="account-email">
+                  <h3 id="account-email" className="mb-1 text-item">{t("emailTitle")}</h3>
+                  <p><TextLink look="action" href="/vlizane?vid=parola" onClick={close}>{t("changePassword")}</TextLink></p>
+                </section>
+              ) : null}
 
               {view.id ? (
                 <section aria-labelledby="account-keys">
@@ -229,7 +236,7 @@ export function AccountMenu() {
                       ))}
                     </Rows>
                   ) : null}
-                  {view.passkeys.length < 2 ? <p className="my-2 text-small text-ink-2">{t(view.passkeys.length ? "secondKey" : "noPasskey")}</p> : null}
+                  {view.passkeys.length < 2 && !view.email ? <p className="my-2 text-small text-ink-2">{t(view.passkeys.length ? "secondKey" : "noPasskey")}</p> : null}
                   <div className="mt-3"><PasskeyButton kind="add" label={t("add")} onDone={() => void changed()} onUnsure={() => void changed()} /></div>
                 </section>
               ) : null}

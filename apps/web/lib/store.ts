@@ -42,7 +42,7 @@ export interface Store {
 
 /** Keys are a few fixed folders and safe ids: nothing a client can steer outside them. */
 export function safeKey(key: string): boolean {
-  return /^(accounts|holders|forum|lawyers|apikeys|invites|devices|usage|watches)\/[A-Za-z0-9_-]{1,80}\.json$/.test(key);
+  return /^(accounts|holders|forum|lawyers|apikeys|invites|devices|usage|watches|logins)\/[A-Za-z0-9_-]{1,80}\.json$/.test(key);
 }
 
 function dirStore(dir: string): Store {

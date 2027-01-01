@@ -7,7 +7,7 @@ import { accountKey } from "./account-id";
 import type { Account } from "./accounts";
 import { plainCode } from "./codes";
 import { accountsById } from "./entitlement";
-import { accessBy, DEFAULT_PLAN } from "./plans";
+import { DEFAULT_PLAN, fullAccess } from "./plans";
 import { store, update } from "./store";
 
 /**
@@ -33,7 +33,7 @@ export interface InvitesFile {
 
 /** Gives the account access for a code. Asked again after a lost answer it finishes what was begun. */
 export async function redeemInvite(account: Account, typed: string): Promise<"ok" | "bad-code"> {
-  if (accessBy(account)) return "ok";
+  if (fullAccess(account)) return "ok";
   // what a maintainer took away only a maintainer gives back; the code stays unused
   if (account.access?.blocked) return "bad-code";
   const code = plainCode(typed, INVITE_LENGTH);
@@ -59,7 +59,7 @@ export async function redeemInvite(account: Account, typed: string): Promise<"ok
     s,
     accountKey(account.id),
     (cur) => {
-      given = Boolean(accessBy(cur));
+      given = fullAccess(cur);
       // this code has given what it gives: whatever came after, the same code does not bring it again
       if (!cur || cur.access?.blocked || cur.codes?.includes(id!)) return undefined;
       const codes = [...(cur.codes ?? []), id!];

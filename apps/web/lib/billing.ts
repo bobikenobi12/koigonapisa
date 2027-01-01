@@ -6,7 +6,7 @@ import type Stripe from "stripe";
 import { accountKey, isAccountId, relyingParty } from "./account-id";
 import type { Account } from "./accounts";
 import { accountsById } from "./entitlement";
-import { accessBy } from "./plans";
+import { fullAccess } from "./plans";
 import { store, StoreConflict, update } from "./store";
 import { stripeClient } from "./stripe-donate";
 
@@ -57,7 +57,7 @@ function begun(now: Date): boolean {
 export const billingSince = (now = new Date()): string | undefined => (begun(now) ? setting("BILLING_FROM") : undefined);
 
 /** Whether this account may start a subscription. */
-export const maySubscribe = (a: Account): boolean => !accessBy(a) && !a.access?.blocked && billingOpen();
+export const maySubscribe = (a: Account): boolean => !fullAccess(a) && !a.access?.blocked && billingOpen();
 /** Whether the page has anything to show this account. */
 export const hasBilling = (a: Account | undefined): boolean => Boolean(a && (a.billing?.subscription || maySubscribe(a)));
 

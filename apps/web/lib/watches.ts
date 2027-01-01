@@ -28,8 +28,8 @@ export type Watcher = { ok: true; id: string; limit: number } | { ok: false; rea
 export async function watcher(): Promise<Watcher> {
   const account = await presentAccount();
   if (!account) return { ok: false, reason: "signed-out" };
-  const { access, limits } = entitlementOf(account);
-  return access ? { ok: true, id: account.id, limit: limits.follows } : { ok: false, reason: "no-access" };
+  const { full, limits } = entitlementOf(account);
+  return full ? { ok: true, id: account.id, limit: limits.follows } : { ok: false, reason: "no-access" };
 }
 
 export async function followsOf(id: string): Promise<Follow[]> {

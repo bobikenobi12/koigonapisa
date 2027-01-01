@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC0-1.0
 
 The Word add-in, the browser extension, the Google Docs add-on, API keys, `/mcp` and watchlists are for
 accounts that were given access: by an invite code, by a maintainer, or by a subscription, which is
-switched off ([`BILLING.md`](BILLING.md)). Reading the site and checking by hand on `/proveri` need no account.
+switched off ([`BILLING.md`](BILLING.md)). An account made with an e-mail has the applications by itself (the plan `free`). Reading the site and checking by hand on `/proveri` need no account.
 
 One record on the account says it, in the private store ([`ACCOUNTS.md`](ACCOUNTS.md)):
 
@@ -44,6 +44,10 @@ goes on.
 `apps/web/lib/plans.ts`: `invite` and `pro` (a subscription) are each 600 requests a minute and 20 000 a day, for the account as a whole,
 over every endpoint and application, and 200 followed acts and provisions. `access.limits` on the account replaces them.
 
+`free` is what an account made with an e-mail has from the start ([`ACCOUNTS.md`](ACCOUNTS.md) „Opening sign-up“): it links
+Word, Outlook, Google Docs and the extension and checks with them, 60 requests a minute and 400 a day. Not
+followed acts, `/mcp` or API keys: those answer 403 `no_access`. An invite code, `grant` or a subscription gives the rest. No page names a number.
+
 - The minute is counted in each server's memory, so with four servers it can reach four times as much.
 - The day is counted across servers in `usage/<day>.json` (UTC) in the private store. Each server adds its
   share every five minutes, so the budget can be passed by what the servers count in that time.
@@ -55,12 +59,12 @@ gets a token of its own.
 
 | Request | Answer |
 |---|---|
-| `POST /api/v1/device/start` `{"client": "word" \| "extension" \| "gdocs", "label"?: "…"}` | 200 `{device_code, user_code: "XXXX-XXXX", verification_uri, verification_uri_complete, interval: 5, expires_in: 600}` |
+| `POST /api/v1/device/start` `{"client": "word" \| "extension" \| "gdocs" \| "outlook", "label"?: "…"}` | 200 `{device_code, user_code: "XXXX-XXXX", verification_uri, verification_uri_complete, interval: 5, expires_in: 600}` |
 | `POST /api/v1/device/token` `{"device_code": "…"}` | 428 `{"status": "pending"}`; 410 `{"status": "expired"}`; 403 `{"error": "no_access"}`; 200 `{access_token, token_type: "Bearer", expires_in, plan}` |
 | `GET /api/v1/me` with the token | 200 `{access: true, plan, limits: {per_minute, per_day}, account: {handle}}`; 401; 403 |
 | `DELETE /api/v1/device/token` with the token | 204: the application signs itself out |
 
-The person opens `verification_uri_complete` (`/svurzhi?code=…`), signs in, enters an invite code if the
+The person opens `verification_uri_complete` (`/svurzhi?code=…`), signs in on `/vlizane` and comes back, enters an invite code if the
 account has no access, and presses „Свържете“. `/dostup?code=…` leads there too, and an application's code
 typed on `/dostup` for the invite code is kept for that step. The profile lists the linked applications, each with
 „Прекратете“.
@@ -118,7 +122,8 @@ without `--account` works by itself and has no daily budget: only for our own te
 | | Without a credential | With one |
 |---|---|---|
 | `check`, `check-decree` | only the site's own `/proveri` | yes |
-| `/mcp`, `/api/v1/me` | no | yes |
+| `/mcp` | no | yes, not with the plan `free` |
+| `/api/v1/me` | no | yes |
 | whole files | 404 | keys: yes; applications: `index.json` |
 | lists, search, one problem | yes, per address | yes |
 
@@ -166,5 +171,5 @@ curl -sS -X POST "$S/api/test/approve" -H "Content-Type: application/json" \
 ```
 
 `approve` confirms a code, `revoke` ends the account's links, `access` (`"access": true|false`) gives or takes
-access, `invite` makes a code, `key` an API key. `account` is `test-with-access` or `test-no-access`.
+access, `invite` makes a code, `key` an API key, `letter` gives the last letter to `email`, `review` makes the stores' review account. `account` is `test-with-access` or `test-no-access`.
 None of them signs a browser in: for a page such as `/sledeni`, register a passkey there and enter a code made by `invite`.

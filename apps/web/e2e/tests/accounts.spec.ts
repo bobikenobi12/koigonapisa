@@ -6,7 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { LOCAL } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
-import { passkeys } from "../people.ts";
+import { codeFor, passkeys } from "../people.ts";
 import bg from "../../messages/bg.json" with { type: "json" };
 
 /**
@@ -98,4 +98,34 @@ test("accounts/thread.double: a double click on „Публикувайте“ m
   await expect(page).toHaveURL(inThread);
   await page.waitForTimeout(1500);
   expect(sent).toBe(1);
+});
+
+test("accounts/password: a forgotten password is replaced with a code, and the old one is no good", async ({ page, request }) => {
+  test.slow();
+  const email = `parola-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.invalid`;
+  const made = await request.post("/api/test/review", { headers: { "X-Test-Secret": "e2e-only-hook-not-a-secret-0000000000000" }, data: { email, password: "старата парола 1" } });
+  expect(made.status()).toBe(200);
+  const main = page.locator("main");
+  await open(page, "/vlizane");
+  await main.getByRole("link", { name: bg.signin.forgot }).click();
+  await expect(page).toHaveURL(/vid=parola/);
+  await main.locator('[name="email"]').fill(email);
+  await main.getByRole("button", { name: bg.signin.sendCode }).click();
+  await expect(main.locator('[name="code"]')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => codeFor(email)).toMatch(/^\d{6}$/);
+  await main.locator('[name="code"]').fill(codeFor(email));
+  await main.locator('[name="password"]').fill("новата парола 2");
+  await main.getByRole("button", { name: bg.signin.save }).click();
+  await expect(main).toContainText(bg.signin.inside, { timeout: 20_000 });
+
+  await hooks.accountOpen(page).click();
+  await button(page, "sign-out", bg.account.signOut).click();
+  await page.keyboard.press("Escape");
+  await open(page, "/vlizane");
+  for (const [password, says] of [["старата парола 1", bg.signin.errors["bad-login"]], ["новата парола 2", bg.signin.inside]] as const) {
+    await main.locator('[name="email"]').fill(email);
+    await main.locator('[name="password"]').fill(password);
+    await main.getByRole("button", { name: bg.signin.signIn, exact: true }).click();
+    await expect(main).toContainText(says, { timeout: 20_000 });
+  }
 });

@@ -6,5 +6,8 @@ export const CC0_UNTIL = "2026-12-29";
 /** The day /usloviya and /poveritelnost are from. */
 export const TERMS_FROM = "2026-12-30";
 
-/** The day they are from as shown: with subscriptions they say more, from the day those are taken (lib/billing.ts). */
-export const termsFrom = (billing: string | undefined): string => (billing && billing > TERMS_FROM ? billing : TERMS_FROM);
+/** /poveritelnost names what each add-in reads since this day. */
+export const PRIVACY_FROM = "2027-01-02";
+
+/** The day they are from as shown: they say more from the day subscriptions are taken (lib/billing.ts) and from the day sign-up opens (lib/signup.ts). */
+export const termsFrom = (...later: (string | undefined)[]): string => [TERMS_FROM, ...later].reduce<string>((a, b) => (b && b > a ? b : a), TERMS_FROM);

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import "server-only";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { IssueDraft } from "./lawyer";
 import { dryRunDir } from "./lawyer-config";
@@ -27,6 +27,18 @@ function dryWrite(kind: "mail" | "issue", payload: object): number {
   const n = readdirSync(dir).length + 1;
   writeFileSync(path.join(dir, `${String(n).padStart(3, "0")}-${kind}.json`), JSON.stringify(payload, null, 2));
   return n;
+}
+
+/** The last letter a dry run wrote to this address; nothing outside a dry run. */
+export function lastLetter(to: string): Mail | undefined {
+  const dir = dryRunDir();
+  if (!dir || !existsSync(dir)) return undefined;
+  const files = readdirSync(dir).filter((f) => f.endsWith("-mail.json")).sort((a, b) => parseInt(b) - parseInt(a));
+  for (const f of files) {
+    const mail = JSON.parse(readFileSync(path.join(dir, f), "utf8")) as Mail;
+    if (mail.to.includes(to.trim().toLowerCase())) return mail;
+  }
+  return undefined;
 }
 
 /** Files a public issue (or, in a dry run, writes it down). */

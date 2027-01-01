@@ -11,6 +11,7 @@ import type { Route } from "./lawyer";
 import { accountKey, isAccountId, relyingParty } from "./account-id";
 import { dropGrant } from "./kep-grant";
 import { REGISTRY } from "./lawyer-data";
+import { loginKey, type Login } from "./password";
 import { NonceLedger } from "./lawyer-kep";
 import { lawyerSecret, seal, unseal } from "./seal";
 import { store, StoreConflict, update, type Store, type Stored } from "./store";
@@ -18,14 +19,14 @@ import { verifyAssertion, verifyRegistration, type Alg, type AssertionInput, typ
 
 /**
  * Accounts (docs/ACCOUNTS.md). Everyone may have one; it is a pseudonym (`U-` and ten hex
- * digits) with passkeys, and nothing else unless its holder connects a КЕП: then it also carries
+ * digits) with passkeys, or with an e-mail and a password (email-login.ts), and nothing else unless its holder connects a КЕП: then it also carries
  * the lawyer's register pseudonym (`L-…`), route and holder key. Only an account with a lawyer
  * link may answer a problem as a lawyer (za-yuristi/actions.ts submitVerdict), and only a link made
  * by a КЕП sign-in that the register or a maintainer confirmed exists (lawyer-flow.ts finishKep).
  *
  * Kept in the private store (store.ts): `accounts/<id>.json` (public keys, the lawyer link) and
  * `holders/<H-…>.json` (which account a КЕП holder's key belongs to) and `watches/<id>.json` (what it
- * follows, watches.ts). No email, no name.
+ * follows, watches.ts). No email (only its keyed hash), no name.
  *
  * The session is a sealed cookie (`kn_session`, purpose account-v1, 180 days): the account id and,
  * for a lawyer, the lawyer pseudonym and route. Without a configured store a КЕП sign-in still
@@ -59,10 +60,14 @@ export interface Account {
   id: string;
   created: string;
   passkeys: Passkey[];
+  /** The keyed hash of the address it opens with (email-login.ts); the password is in `logins/<…>.json`. */
+  login?: string;
+  /** The stores' reviewers share it (scripts/email-account.mjs): it cannot be deleted from the site. */
+  review?: true;
   lawyer?: LawyerLink;
   /** A name the holder chose to show in the forum instead of the pseudonym (opt-in). */
   name?: string;
-  /** Session generation: bumped when a passkey is removed or the lawyer link changes; older sessions lose their powers. */
+  /** Session generation: bumped when a passkey is removed, the password replaced or the lawyer link changed; older sessions are signed out. */
   gen?: number;
   /** What the owner gave this account (entitlement.ts), and the applications linked to it (devices.ts). */
   access?: AccessRecord;
@@ -91,7 +96,7 @@ const holderKey = (h: string) => `holders/${h}.json`;
 
 export { relyingParty };
 
-const cookieOptions = (maxAgeMs: number) => ({
+export const cookieOptions = (maxAgeMs: number) => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
   sameSite: "lax" as const,
@@ -120,6 +125,9 @@ export async function endSession(): Promise<void> {
 
 /** The session for an account; a lawyer link whose registry entry is revoked carries no powers. */
 const sessionOf = (a: Account): AccountSession => ({ a: a.id, g: a.gen ?? 0, ...(a.lawyer && !revoked(a.lawyer.id) ? { l: a.lawyer.id, r: a.lawyer.route } : {}) });
+
+/** Signs this browser in to the account. */
+export const openSession = (a: Account, secret: string): Promise<void> => startAccountSession(sessionOf(a), secret);
 
 /** Whether a session is still of the account's current generation. */
 export const current = (session: AccountSession, a: Pick<Account, "gen">) => (session.g ?? 0) === (a.gen ?? 0);
@@ -202,6 +210,8 @@ export async function registerPasskey(kind: "create" | "add", input: Registratio
   if (kind === "add") {
     const session = await accountSession();
     if (session?.a !== ch.a) return { ok: false, reason: "expired" };
+    // a session that was ended elsewhere must not leave itself a way back
+    if (!(await presentAccount())) return { ok: false, reason: "unknown" };
   }
   const v = verifyRegistration(input, expected(ch.c));
   if (!v.ok) return v;
@@ -309,11 +319,11 @@ export async function signInLawyer(link: { id: string; route: Route; holder?: st
     return session;
   }
   const full: LawyerLink = { ...link, since: today() };
-  const current = await accountSession();
+  const session = (await currentAccount()) ? await accountSession() : undefined;
   const owner = link.holder ? await accountOfHolder(link.holder) : undefined;
   // the signed-in account only if it started this КЕП sign-in (the page said which account it
   // joins) and is not another lawyer's; else the КЕП's own account, or a new one
-  const mine = current?.a && startedBy === current.a ? await s.get<Account>(accountKey(current.a)) : undefined;
+  const mine = session?.a && startedBy === session.a ? await s.get<Account>(accountKey(session.a)) : undefined;
   const same = mine?.data.lawyer && link.holder !== undefined && mine.data.lawyer.holder === link.holder && mine.data.lawyer.id === link.id;
   const joinable = mine && (!mine.data.lawyer || same) ? mine.data.id : undefined;
   let target = owner?.id ?? joinable;
@@ -322,17 +332,18 @@ export async function signInLawyer(link: { id: string; route: Route; holder?: st
     await s.put(accountKey(target), { v: 1, id: target, created: today(), passkeys: [] } satisfies Account, undefined, "account: new (КЕП)");
   }
   const account = await linkAccount(s, target, full);
-  const session = account ? sessionOf(account) : { a: target, l: link.id, r: link.route };
-  await startAccountSession(session, secret);
-  return session;
+  const opened = account ? sessionOf(account) : { a: target, l: link.id, r: link.route };
+  await startAccountSession(opened, secret);
+  return opened;
 }
 
-/** The signed-in account's record. */
+/** The signed-in account's record; none when its session was ended elsewhere (Account.gen). */
 export async function currentAccount(): Promise<Account | undefined> {
   const s = store();
-  const id = (await accountSession())?.a;
-  if (!s || !isAccountId(id)) return undefined;
-  return (await s.get<Account>(accountKey(id)))?.data;
+  const session = await accountSession();
+  if (!s || !isAccountId(session?.a)) return undefined;
+  const a = (await s.get<Account>(accountKey(session.a)))?.data;
+  return a && current(session, a) ? a : undefined;
 }
 
 /**
@@ -344,16 +355,22 @@ export async function currentAccount(): Promise<Account | undefined> {
  */
 export async function deleteAccount(before?: (a: Account) => Promise<void>): Promise<boolean> {
   const s = store();
-  const id = (await accountSession())?.a;
+  const session = await accountSession();
+  const id = session?.a;
   if (!s || !isAccountId(id)) return false;
   for (let i = 1; ; i++) {
     const got: Stored<Account> | undefined = await s.get<Account>(accountKey(id));
     if (!got) break;
+    if (!current(session!, got.data) || got.data.review) return false;
     await before?.(got.data);
     const holder: string | undefined = got.data.lawyer?.holder;
     if (holder) {
       const h: Stored<{ account: string }> | undefined = await s.get<{ account: string }>(holderKey(holder));
       if (h && h.data.account === id) await s.del(holderKey(holder), h.sha, "holder: account deleted");
+    }
+    if (got.data.login) {
+      const l: Stored<Login> | undefined = await s.get<Login>(loginKey(got.data.login));
+      if (l && l.data.account === id) await s.del(loginKey(got.data.login), l.sha, "login: account deleted");
     }
     const w = await s.get(watchKey(id));
     if (w) await s.del(watchKey(id), w.sha, "watches: account deleted");
@@ -368,43 +385,42 @@ export async function deleteAccount(before?: (a: Account) => Promise<void>): Pro
   return true;
 }
 
-/** The signed-in account, when its session is still of the current generation: for what an old session may not do. */
-export async function presentAccount(): Promise<Account | undefined> {
-  const session = await accountSession();
-  const a = session?.a ? await currentAccount() : undefined;
-  return a && current(session!, a) ? a : undefined;
-}
+/** The same, for what changes something. */
+export const presentAccount = currentAccount;
 
 /** Sets (or, with undefined, removes) the name shown instead of the pseudonym. False: there is no account to change. */
 export async function setDisplayName(name: string | undefined): Promise<boolean> {
+  let mine = false;
   const s = store();
-  const id = (await accountSession())?.a;
+  const session = await accountSession();
+  const id = session?.a;
   if (!s || !isAccountId(id)) return false;
   const a = await update<Account>(
     s,
     accountKey(id),
     (cur) => {
-      if (!cur) return undefined;
+      if (!cur || !(mine = current(session!, cur))) return undefined;
       const { name: _old, ...rest } = cur;
       void _old;
       return name ? { ...rest, name } : rest;
     },
     "account: name",
   );
-  return Boolean(a);
+  return Boolean(a) && mine;
 }
 
 export type RemovePasskey = { ok: true } | { ok: false; reason: "signed-out" | "unknown" | "last-passkey" | "confirm-last" };
 
 /**
  * Removes one of the signed-in account's passkeys (a key added from a borrowed device, say). Never
- * the last one of an account with no other way in: there is no email and no recovery, so its holder
+ * the last one of an account with no other way in (no password, no КЕП): there is no recovery, so its holder
  * adds another first, or deletes the account. A lawyer whose КЕП finds the account (accountOfHolder)
  * may, after confirming it.
  */
 export async function removePasskey(id: string, confirmed = false): Promise<RemovePasskey> {
   const s = store();
-  const account = (await accountSession())?.a;
+  const session = await accountSession();
+  const account = session?.a;
   if (!s || !isAccountId(account)) return { ok: false, reason: "signed-out" };
   let refused: "signed-out" | "unknown" | "last-passkey" | "confirm-last" | undefined;
   const a = await update<Account>(
@@ -413,10 +429,10 @@ export async function removePasskey(id: string, confirmed = false): Promise<Remo
     (cur) => {
       // decided on the version being replaced: two tabs can't remove one key each and leave none
       refused = undefined;
-      if (!cur) refused = "signed-out";
+      if (!cur || !current(session!, cur)) refused = "signed-out";
       else if (!cur.passkeys.some((p) => p.id === id)) refused = "unknown";
-      else if (cur.passkeys.length === 1 && !(cur.lawyer?.holder && !revoked(cur.lawyer.id))) refused = "last-passkey";
-      else if (cur.passkeys.length === 1 && !confirmed) refused = "confirm-last";
+      else if (cur.passkeys.length === 1 && !cur.login && !(cur.lawyer?.holder && !revoked(cur.lawyer.id))) refused = "last-passkey";
+      else if (cur.passkeys.length === 1 && !cur.login && !confirmed) refused = "confirm-last";
       if (refused || !cur) return undefined;
       return { ...cur, passkeys: cur.passkeys.filter((p) => p.id !== id), gen: (cur.gen ?? 0) + 1 };
     },

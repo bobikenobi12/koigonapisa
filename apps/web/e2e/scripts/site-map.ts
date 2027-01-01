@@ -18,8 +18,9 @@ export const FILE = path.join(WEB, "../../docs/SITE-MAP.md");
 /** Page file under app/[locale] → what it is for, and the spec files that test it by name. */
 const PAGES: Record<string, [purpose: string, specs: string[]]> = {
   "": ["Home: search, the three questions, one real problem shown whole, the map of the curated acts", ["home", "data", "search", "keyboard"]],
+  vlizane: ["Sign-in with an e-mail and a password or a passkey; a new profile; a new password (docs/ACCOUNTS.md)", ["accounts", "access"]],
   dostup: ["An invite code gives the account access (docs/ACCESS.md)", ["access"]],
-  svurzhi: ["Links the Word pane, the extension or the Google Docs add-on to the account, by the code it shows", ["access"]],
+  svurzhi: ["Links the Word or Outlook pane, the extension or the Google Docs add-on to the account, by the code it shows", ["access"]],
   tarsene: ["Search results over acts, provisions, problems and issues of ДВ", ["search", "data", "nojs", "states"]],
   aktove: ["Every act, with filters and sorting", ["nojs", "states", "ui"]],
   "akt/[slug]": ["An act: its problems and its whole text, on any day, in parts", ["act", "data"]],
@@ -104,6 +105,7 @@ const HANDLERS: Record<string, [address: string, purpose: string, test: string]>
   "api/version/route.ts": ["/api/version", "The commit the server runs, for deploys", "scripts/smoke-pages.mjs"],
   "api/account/route.ts": ["/api/account", "Who is signed in; sign out, name, delete", "accounts, states"],
   "api/sledeni/route.ts": ["/api/sledeni", "What the signed-in account follows; follow, stop", "watch, states"],
+  "api/account/email/route.ts": ["/api/account/email", "Signs in with an e-mail and a password, makes a profile, replaces a password", "accounts, access"],
   "api/account/passkey/route.ts": ["/api/account/passkey", "Passkey ceremonies", "accounts"],
   "api/lawyer/answer/route.ts": ["/api/lawyer/answer", "A signed-in lawyer's answer", "lawyers"],
   "api/lawyer/kep/route.ts": ["/api/lawyer/kep", "A statement signed with a КЕП", "states"],

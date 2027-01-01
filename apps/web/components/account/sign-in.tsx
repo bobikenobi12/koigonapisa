@@ -1,0 +1,168 @@
+// SPDX-FileCopyrightText: 2026 Borislav Borisov
+// SPDX-License-Identifier: AGPL-3.0-only
+
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
+import { Checkbox, Field, Input } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
+import { TextLink } from "@/components/ui/link";
+import { SkeletonBlock } from "@/components/ui/states";
+import { Whole } from "@/components/ui/whole";
+import { ACCOUNT_CHANGED, loadWho, type Who } from "@/lib/account-client";
+import { signInHref, type SignInView } from "@/lib/back-to";
+import { emailStep, fieldOf, type EmailResult, type EmailStep } from "@/lib/email-client";
+import { PasskeyButton } from "./passkey-button";
+import { WaitError } from "./wait-error";
+
+/**
+ * /vlizane: an e-mail and a password, or a passkey; a new profile; a new password. The last two go on with
+ * the code from the letter, on the same page. What the server answers is the same whether or not an address
+ * has a profile, and so is what is said here. Whoever is signed in goes on to where they came from.
+ */
+export function SignIn({ view, back, offer }: { view: SignInView; back?: string; offer: { signUp: boolean; mail: boolean } }) {
+  const t = useTranslations("signin");
+  const ta = useTranslations("account");
+  const router = useRouter();
+  const [who, setWho] = useState<Who>({ at: "loading" });
+  const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState<Extract<EmailResult, { ok: false }>>();
+  const [shown, setShown] = useState(false);
+  /** A letter is on its way: what it was asked with, kept here only, to ask for another. */
+  const [asked, setAsked] = useState<Extract<EmailStep, { email: string }>>();
+  const [again, setAgain] = useState(false);
+  const working = useRef(false);
+
+  useEffect(() => {
+    let live = true;
+    void loadWho().then((now) => {
+      if (live) setWho(now);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const inside = who.at === "known" && who.view.signedIn;
+  useEffect(() => {
+    if (inside && back && view !== "reset") router.replace(back);
+  }, [inside, back, view, router]);
+
+  const entered = async () => {
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+    setWho(await loadWho());
+    if (view === "reset") router.replace(back ?? "/vlizane");
+  };
+  const run = async (body: EmailStep): Promise<boolean> => {
+    if (working.current) return false;
+    working.current = true;
+    setBusy(true);
+    setWrong(undefined);
+    setAgain(false);
+    const r = await emailStep(body);
+    working.current = false;
+    setBusy(false);
+    if (!r.ok) setWrong(r);
+    return r.ok;
+  };
+  const submit = (then: (f: (name: string) => string) => Promise<void>) => (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    void then((name) => String(data.get(name) ?? ""));
+  };
+  const ask = async (body: Extract<EmailStep, { email: string }>) => {
+    if (await run(body)) setAsked(body);
+  };
+
+  if (who.at === "loading" || (inside && back && view !== "reset")) return <SkeletonBlock count={3} label={ta("checking")} />;
+  if (inside && view !== "reset")
+    return (
+      <div className="grid grid-cols-1 gap-5">
+        <p role="status" className="flex items-start gap-2 text-item"><Icon name="check" className="mt-1 text-blue" />{t("inside")}</p>
+        <div className="flex flex-wrap gap-2.5">
+          <ButtonLink href="/dobavki" variant="primary">{t("toAddins")}</ButtonLink>
+          <ButtonLink href="#profil">{ta("title")}</ButtonLink>
+        </div>
+      </div>
+    );
+
+  const at = wrong && wrong.error !== "rate" ? fieldOf(wrong.error) : undefined;
+  const errorAt = (field: "email" | "password" | "code") => (wrong && wrong.error !== "rate" && at === field ? t(`errors.${wrong.error}`) : undefined);
+  const said = !wrong || at ? null : wrong.error === "rate" ? <WaitError seconds={wrong.retryAfter} /> : <ErrorState inline reason={wrong.error === "offline" ? "offline" : "failed"} title={t(`errors.${wrong.error}`)} />;
+  const send = (label: ReactNode) => (
+    <div><Button type="submit" variant="primary" size="lg" state={busy ? "pending" : "idle"} stateLabel={ta("waiting")}>{label}</Button></div>
+  );
+  const email = (
+    <Field label={t("email")} error={errorAt("email")}>
+      {(ids) => <Input {...ids} name="email" type="email" required maxLength={254} autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} />}
+    </Field>
+  );
+  const password = (fresh: boolean) => (
+    <div className="grid grid-cols-1 gap-2">
+      <Field label={t(view === "reset" ? "newPassword" : "password")} hint={fresh ? t("rule") : undefined} error={errorAt("password")}>
+        {(ids) => <Input {...ids} name="password" type={shown ? "text" : "password"} required minLength={fresh ? 12 : undefined} maxLength={200} autoComplete={fresh ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false} />}
+      </Field>
+      <Checkbox checked={shown} onChange={(e) => setShown(e.currentTarget.checked)}>{t("show")}</Checkbox>
+    </div>
+  );
+
+  if (asked)
+    return (
+      <form
+        key="code"
+        method="post"
+        className="grid grid-cols-1 gap-5"
+        onSubmit={submit(async (f) => {
+          const code = f("code");
+          if (await run(view === "reset" ? { step: "new-password", code, password: f("password") } : { step: "confirm", code })) await entered();
+        })}
+      >
+        <p role="status"><Whole>{t(view === "reset" ? "sentReset" : "sent", { email: asked.email.trim() })}</Whole></p>
+        {said}
+        <Field label={t("code")} error={errorAt("code")}>
+          {(ids) => <Input {...ids} name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={12} pattern="[0-9 ]{6,12}" autoFocus spellCheck={false} />}
+        </Field>
+        {view === "reset" ? password(true) : null}
+        {send(t(view === "reset" ? "save" : "confirm"))}
+        <div className="-ml-2.5 flex flex-wrap items-center gap-x-4">
+          <Button variant="quiet" disabled={busy} onClick={() => void run(asked).then((ok) => setAgain(ok))}>{t("again")}</Button>
+          <Button variant="quiet" disabled={busy} onClick={() => { setAsked(undefined); setWrong(undefined); setAgain(false); }}>{t("otherEmail")}</Button>
+        </div>
+        {again ? <p role="status" className="text-small text-ink-2">{t("sentAgain")}</p> : null}
+      </form>
+    );
+
+  if (view === "new" || view === "reset")
+    return (
+      <form key="ask" method="post" className="grid grid-cols-1 gap-5" onSubmit={submit(async (f) => ask(view === "new" ? { step: "sign-up", email: f("email"), password: f("password") } : { step: "reset", email: f("email") }))}>
+        {said}
+        {email}
+        {view === "new" ? password(true) : null}
+        {view === "new" ? <p className="text-small text-ink-2">{t.rich("terms", { terms: (c) => <TextLink href="/usloviya">{c}</TextLink>, privacy: (c) => <TextLink href="/poveritelnost">{c}</TextLink> })}</p> : null}
+        {send(t(view === "new" ? "create" : "sendCode"))}
+        <p><TextLink look="action" href={signInHref("in", back)}>{t("toSignIn")}</TextLink></p>
+      </form>
+    );
+
+  const passkeyDone = () => void entered();
+  return (
+    <div className="grid grid-cols-1 gap-7">
+      <form key="in" method="post" className="grid grid-cols-1 gap-5" onSubmit={submit(async (f) => { if (await run({ step: "sign-in", email: f("email"), password: f("password") })) await entered(); })}>
+        {said}
+        {email}
+        {password(false)}
+        {send(t("signIn"))}
+        {offer.mail ? <p><TextLink look="action" href={signInHref("reset", back)}>{t("forgot")}</TextLink></p> : null}
+      </form>
+      <div className="grid grid-cols-1 gap-3 border-t border-rule pt-6">
+        <PasskeyButton kind="login" label={ta("login")} onDone={passkeyDone} onUnsure={passkeyDone} />
+        {offer.signUp ? null : <PasskeyButton kind="create" label={ta("create")} onDone={passkeyDone} onUnsure={passkeyDone} />}
+      </div>
+      {offer.signUp ? <p>{t("noProfile")} <TextLink look="action" href={signInHref("new", back)}>{t("create")}</TextLink></p> : null}
+    </div>
+  );
+}
