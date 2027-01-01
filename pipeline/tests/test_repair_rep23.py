@@ -5,13 +5,16 @@ anew without алинеи, rulings that void a part named late in the sentence."
 
 from __future__ import annotations
 
-from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.amend.engine import PARENT_ANEW, ActState, Change, apply_group
+from murtvi.amend.instructions import Instruction, Located
+from murtvi.export.build import written_anew_meanwhile
 from murtvi.legal.paths import path_slug
-from murtvi.model import Segment
+from murtvi.model import DvIssue, Segment
 from murtvi.parse.amending import _Ctx, classify_text
 from murtvi.parse.ks import ks_ops
 from murtvi.parse.normalize import normalize_inline
 from murtvi.parse.structure import annex_units, parse_structure
+from murtvi.timeline import Group, Source
 
 
 def _state(*lines: str) -> ActState:
@@ -87,3 +90,39 @@ def test_a_line_that_leads_boxes_is_text_of_the_part() -> None:
         None, "Попадам в следната категория (посочва се): □ държавни глави; □ кметове."
     )  # fmt: skip
     assert units["pril-1/razdel-2"] == ("Съпрузи", "□ съпрузите.")
+
+
+def _later_and_anew(later: str, anew: list[str]) -> list[str | None]:
+    """The notes of a law of 2013 in force in 2018 when one of 2016 wrote ``anew`` at once."""
+    groups = []
+    for k, (lines, dv, day) in enumerate(
+        ((anew, DvIssue(year=2016, number=97, date="2016-12-06"), "2016-12-10"),
+         ([later], DvIssue(year=2013, number=23, date="2013-03-08"), "2018-07-10"))
+    ):  # fmt: skip
+        ctx = _Ctx()
+        ops = [o for line in lines[:1] for o in classify_text(line, ctx, unit="par-4")[0]]
+        if len(lines) > 1:
+            ops[0].payload = lines[1:]
+        src = Source(f"law-{k}", "", "", dv, "", "", k)
+        where = Instruction((), lines[0], 0)
+        groups.append(Group(src, (), "§ 4", [Located(o, where, where) for o in ops], day, "", k))
+    written_anew_meanwhile(groups)
+    return [x.op.note for x in groups[1].ops]
+
+
+def test_renumbering_waits_for_a_text_that_is_gone() -> None:
+    """ЗЧРБ чл. 9г: ДВ бр. 23/2013, § 4, т. 4 waits for 2018; бр. 97/2016, § 10 wrote чл. 9г
+    anew. Its ал. 5 is not the one that was to become ал. 6."""
+    later = "В чл. 9г досегашната ал. 5 става ал. 6 и в нея думите „ал. 3“ се заменят с „ал. 4“."
+    notes = _later_and_anew(later, ["Член 9г се изменя така:", "„Чл. 9г. (1) Едно.", "(2) Две.“"])
+    assert notes == [f"{PARENT_ANEW}бр. 97/2016"] * 2
+
+
+def test_words_of_a_unit_written_anew_without_them() -> None:
+    """ЗЧРБ чл. 42з, ал. 1 (ДВ бр. 23/2013, § 24, т. 1 and бр. 70/2013, § 21, т. 9)."""
+    later = "В чл. 42з, ал. 1 думите „в Република България“ се заменят с „на територията“."
+    head = "В чл. 42з алинея 1 се изменя така:"
+    gone = _later_and_anew(later, [head, "„(1) Забрана за влизане на територията се налага.“"])
+    assert gone == [f"{PARENT_ANEW}бр. 97/2016"]
+    kept = _later_and_anew(later, [head, "„(1) Забрана за влизане в Република България.“"])
+    assert kept == [None]

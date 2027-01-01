@@ -1318,9 +1318,11 @@ def written_anew_meanwhile(groups: list[Group]) -> list[Group]:
     writes ал. 1 anew without it; чл. 40, ал. 1, т. 1, буква „г“ of ЗЗО (бр. 74/2002, § 100, from
     1.01.2003) when бр. 107/2002 writes чл. 40 anew, and бр. 50/2003 creates a буква „г“ again.
     Only units under what is written anew: a new wording of the same unit may be for the time
-    until the other's day (ЗСч чл. 19, ДВ бр. 70 and 72/2024)."""
+    until the other's day (ЗСч чл. 19, ДВ бр. 70 and 72/2024). So with the renumbering a law
+    makes round a new unit, and the words it changes there: ал. 2 – 6 of чл. 9г of ЗЧРБ (бр.
+    23/2013, § 4, from 2018), written anew by бр. 97/2016, § 10."""
     anew = [
-        (h, loc.op.targets)
+        (h, loc.op.targets, " ".join(loc.op.payload or []))
         for h in groups
         for loc in h.ops
         if loc.op.kind == "replace"
@@ -1330,14 +1332,16 @@ def written_anew_meanwhile(groups: list[Group]) -> list[Group]:
     ]
 
     def gone(g: Group, op: AmendOp) -> Group | None:
-        if not op.targets or not (op.kind == "insert" or (op.kind == "replace" and op.late)):
+        if not op.targets or not (
+            op.kind in ("insert", "renumber") or (op.kind == "replace" and op.late)
+        ):
             return None
         if op.sentence or op.heading or op.note:
             return None
         return next(
             (
                 h
-                for h, paths in anew
+                for h, paths, _ in anew
                 if h.source.id != g.source.id
                 and (h.source.dv.date or "") > (g.source.dv.date or "")
                 and h.in_force < g.in_force
@@ -1346,11 +1350,43 @@ def written_anew_meanwhile(groups: list[Group]) -> list[Group]:
             None,
         )
 
+    def unsaid(g: Group, op: AmendOp) -> Group | None:
+        """Words to be changed in a unit that a later law wrote anew before the day, without
+        those words: „в Република България“ in чл. 42з, ал. 1 of ЗЧРБ (бр. 23/2013, § 24, from
+        2018), written anew by бр. 70/2013, § 21."""
+        if op.kind != "replace-words" or op.note or not op.old or len(op.targets) != 1:
+            return None
+        return next(
+            (
+                h
+                for h, paths, text in anew
+                if h.source.id != g.source.id
+                and (h.source.dv.date or "") > (g.source.dv.date or "")
+                and h.in_force < g.in_force
+                and len(paths) == 1
+                and paths[0] == op.targets[0]
+                and text
+                and op.old not in text
+            ),
+            None,
+        )
+
     for g in groups:
+        lost: dict[Path, Group] = {}  # the parents of what the group no longer makes
         for loc in g.ops:
-            if (h := gone(g, loc.op)) is not None:
+            h = gone(g, loc.op)
+            if h is not None:
+                lost.update({t[:-1]: h for t in loc.op.targets})
+        for loc in g.ops:
+            op = loc.op
+            h = gone(g, op)
+            if h is None and op.kind == "replace-words" and not op.note and op.targets:
+                # „Досегашната ал. 5 става ал. 6 и в нея думите „ал. 3“ се заменят с „ал. 4““
+                h = lost.get(op.targets[0][:-1]) if len(op.targets) == 1 else None
+                h = h or unsaid(g, op)
+            if h is not None:
                 dv = h.source.dv
-                loc.op = replace(loc.op, note=f"{PARENT_ANEW}бр. {dv.number}/{dv.year}")
+                loc.op = replace(op, note=f"{PARENT_ANEW}бр. {dv.number}/{dv.year}")
     return groups
 
 
