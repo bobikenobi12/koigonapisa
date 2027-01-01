@@ -3069,7 +3069,12 @@ class ActState:
             if op.kind == "replace-words" and eop.new and eop.new not in after:
                 raise StepError("after-check failed: new words absent")
             if op.heading:
-                n.heading = _mend(n.heading or "", after, op)
+                name = _mend(n.heading or "", after, op)
+                if op.kind == "delete-words" and not (n.heading or "").endswith(","):
+                    # „Действие на решението, вписване и обнародване“ without „вписване и
+                    # обнародване“ (ДВ бр. 38/2006, § 135, ТЗ чл. 712)
+                    name = re.sub(r",\s*$", "", name)
+                n.heading = name
             else:
                 n.text = _mend(n.text, after, op)
                 self._reenact_if_cites(n, op)

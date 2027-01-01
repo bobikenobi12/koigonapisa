@@ -3230,6 +3230,22 @@ def table_label(path: Path, versions: dict[str, list[Any]]) -> str:
     return ", ".join(x for x in (head, f"ред „{name}“", tail) if x)
 
 
+def heading_marks(heading: str | None) -> str | None:
+    """The heading with its own marks: the end of „… научна степен „доктор“.“ or the beginning of
+    „„Гражданска отговорност“ на …“ went with the quotation of the new wording (ДВ бр. 19/2011
+    on ППЗРАСРБ, глава втора), the opening mark of „„Пенсионен договор | Чл. 169а. …“ stayed
+    (бр. 67/2003, § 77, КСО), and so did the full stop of „Част І. Термини …“ (ЗВСН, прил. 2)."""
+    if not heading:
+        return heading
+    h = re.sub(r"^\.\s+", "", heading)
+    opened, closed = h.count("„"), h.count("“")
+    if opened == closed + 1:
+        return h[1:] if h.startswith("„") and opened == 1 else h + "“"
+    if closed == opened + 1 and re.match(r"[^„]+“", h):
+        return h[:-1] if h.endswith("“") and closed == 1 else "„" + h
+    return h
+
+
 def build_units(c: Consolidated) -> list[Unit]:
     st = c.history.final
     assert st is not None
@@ -3250,7 +3266,7 @@ def build_units(c: Consolidated) -> list[Unit]:
                 slug=slug,
                 path=list(last.path),
                 label=table_label(last.path, c.history.versions),
-                heading=last.heading,
+                heading=heading_marks(last.heading),
                 # a parent changes without a new version ("наименованието „Раздел І …“ се
                 # заличава", ДВ бр. 63/2017, § 37 on НПК): the final state's
                 parent=st.nodes[slug].parent if slug in st.nodes else last.parent,

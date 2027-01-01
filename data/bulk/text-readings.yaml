@@ -5222,6 +5222,9 @@
       reason: "ЗДФО чл. 16, ал. 2. The chapters of Regulation (EU) 2021/23 stand beside глава петнадесета и шестнадесета, on whose strength the restrictions apply; the second place is about the safeguards of глава седемнадесета."
 3005:  # Закон за изменение и допълнение на ДОПК, ДВ бр. 105/2006
   reads:
+    - was: "на дарение,свързано с"
+      read: "на дарение, свързано с"
+      reason: "Two words joined on ДВ's page."
     - was: "като „sociйtй anonyme“/ "
       read: "като „société anonyme“/ "
       reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
@@ -6471,3 +6474,8 @@
     - was: "назначи проверител–регистриран"
       read: "назначи проверител – регистриран"
       reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
+55030:  # ДВ бр. 57/2011 (zues)
+  reads:
+    - was: "собстве- ниците"
+      read: "собствениците"
+      reason: "A word broken in two on ДВ's page."
