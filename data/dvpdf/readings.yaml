@@ -7,6 +7,9 @@
 # each reading was made against the text of the amended act and gives its reason.
 # Read by export.build._pdf_readings.
 "auto/2002-001-2.txt":
+- "was": "назначава иосвобождава"
+  "read": "назначава и освобождава"
+  "reason": "ЗЗЛД чл. 11, т. 3: two words joined in the cut."
 - "was": "а) е подал молба за освобождаване; 6) е извършил"
   "read": "а) е подал молба за освобождаване;\nб) е извършил"
   "reason": "OCR: буква „б)“ of чл. 8, ал. 4, т. 2 ЗЗЛД read as „6)“, on the line of буква „а)“."
@@ -1007,7 +1010,7 @@
   "read": "§ 3. В глава трета раздел VII се отменя."
   "reason": "ДВ names the раздел by its title, not by its глава: it is the only раздел VII of ЗАНН,\
     \ in глава трета, with чл. 65 – 69."
-"zid-kzoo-2000-64.txt":  # ЗИД на КЗОО, ДВ бр. 64/2000 (КСО)
+"history/kso-2000-064.txt":  # ЗИД на КЗОО, ДВ бр. 64/2000 (КСО)
 - "was": "1. В ал. 2 думите „без вноските за офицерите и сержантите по чл. 86 и по чл. 120 във връзка с чл. 86 от Закона за Министерството на вътрешните работи“ се заличават."
   "read": "1. В ал. 2 думите „ без вноските за офицерите и сержантите по чл. 86 и по чл. 120, във връзка с чл. 86 от Закона за Министерството на вътрешните работи,“ се заличават."
   "reason": "ДВ бр. 110/1999, чл. 6, ал. 2 has a comma after „чл. 120“, and the words stand between commas: one of them goes with the words."
@@ -1018,3 +1021,20 @@
 - "was": "думите „на редовно обучение и в средните училища“ се заменят с „които се обучават"
   "read": "думите „на редовно обучение в средните и в средните специални училища“ се заменят с „които се обучават"
   "reason": "ДВ бр. 133/1998, чл. 10, ал. 3, т. 5 reads „на редовно обучение в средните и в средните специални училища“; бр. 97/2001 quotes it short."
+"history/tz-1991-048.txt":  # Търговски закон, ДВ бр. 48/1991
+- "was": "неограничено от СТР. 11 говорните"
+  "read": "неограничено отговорните"
+  "reason": "The word is broken or joined in the cut."
+- "was": "се вписвав търговския"
+  "read": "се вписва в търговския"
+  "reason": "The word is broken or joined in the cut."
+- "was": "вкл ючва"
+  "read": "включва"
+  "reason": "The word is broken or joined in the cut."
+- "was": "съдру жници"
+  "read": "съдружници"
+  "reason": "The word is broken or joined in the cut."
+"history/tz-1993-061.txt":  # ЗИД на Търговския закон, ДВ бр. 61/1993
+- "was": "са длъжнида уведомят"
+  "read": "са длъжни да уведомят"
+  "reason": "Two words joined in the cut."
