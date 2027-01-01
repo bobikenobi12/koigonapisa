@@ -12,14 +12,14 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-liberation fonts-dejavu-core >/dev/null
       - run: |
           mkdir -p /tmp/t/scans /tmp/t/out && cp scripts/ocr-trial/run.mjs /tmp/t/ && cd /tmp/t
-          sudo sed -i "s,rights=\"none\" pattern=\"@\*\",rights=\"read\" pattern=\"@*\"," /etc/ImageMagick-6/policy.xml || true; npm init -y >/dev/null && npm i --silent tesseract.js@6 && du -sh node_modules/tesseract.js-core && ls -l node_modules/tesseract.js-core/*lstm*.wasm* node_modules/tesseract.js/dist/*.min.js
+          npm init -y >/dev/null && npm i --silent tesseract.js@6 && du -sh node_modules/tesseract.js-core && ls -l node_modules/tesseract.js-core/*lstm*.wasm* node_modules/tesseract.js/dist/*.min.js
           i=0
           for f in $(ls $GITHUB_WORKSPACE/apps/web/tests/fixtures/np/*.txt | head -40 | awk 'NR%8==1' | head -3); do
             i=$((i+1)); n=doc$i; echo "$n = $(basename $f)"
             head -c 4200 $f | iconv -c -f utf-8 -t utf-8 > scans/$n.txt
             font=Liberation-Serif; [ $i = 2 ] && font=Liberation-Sans
             # A4 at 200 dpi, 11 pt
-            convert -size 1400x -background white -fill black -font $font -density 200 -pointsize 11 caption:@scans/$n.txt -bordercolor white -border 120x120 page.png
+            convert -size 1400x -background white -fill black -font $font -density 200 -pointsize 11 caption:"$(cat scans/$n.txt)" -bordercolor white -border 120x120 page.png
             convert page.png -colorspace Gray scans/${n}__1clean200.png
             convert page.png -colorspace Gray -rotate 1.2 -blur 0x0.9 -attenuate 0.5 +noise Gaussian -level 8%,92% -quality 45 t.jpg && convert t.jpg scans/${n}__2scan200.png
             convert page.png -colorspace Gray -resize 50% -rotate -2 -blur 0x0.5 -attenuate 0.6 +noise Gaussian -quality 35 t.jpg && convert t.jpg -resize 200% scans/${n}__3poor100.png
