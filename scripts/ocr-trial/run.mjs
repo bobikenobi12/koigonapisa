@@ -11,11 +11,11 @@ function dist(a, b) {
   }
   return p[b.length];
 }
-for (const [model, langPath] of [["fast", "https://cdn.jsdelivr.net/npm/@tesseract.js-data/bul/4.0.0_fast"], ["best_int", "https://cdn.jsdelivr.net/npm/@tesseract.js-data/bul/4.0.0_best_int"]]) {
-  const head = await fetch(`${langPath}/bul.traineddata.gz`);
-  console.log(`MODEL ${model} status=${head.status} gz_bytes=${(await head.arrayBuffer()).byteLength}`);
+for (const [model, langPath, gzip = true] of [["fast", "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main", false], ["best_int", "https://cdn.jsdelivr.net/npm/@tesseract.js-data/bul/4.0.0_best_int"]]) {
+  const head = await fetch(`${langPath}/bul.traineddata${gzip ? ".gz" : ""}`);
+  console.log(`MODEL ${model} status=${head.status} ${gzip ? "gz_" : "raw_"}bytes=${(await head.arrayBuffer()).byteLength}`);
   const t0 = performance.now();
-  const w = await createWorker("bul", 1, { langPath, cachePath: `/tmp/${model}`, cacheMethod: "none" });
+  const w = await createWorker("bul", 1, { langPath, gzip, cachePath: `/tmp/${model}`, cacheMethod: "none" });
   console.log(`  start_ms=${Math.round(performance.now() - t0)}`);
   for (const f of readdirSync("scans").filter((x) => x.endsWith(".png")).sort()) {
     const t = performance.now();
