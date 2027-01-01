@@ -2538,6 +2538,8 @@ class StateCopy:
       changed in those words: ``now`` in the copy read ``was`` before (the issues in ``dv``).
       The amendments then put the change back themselves, so a wrong entry shows as a step
       that fails or as a difference from the copy (:func:`put_words`);
+    - ``later``: units with words no source prints until the step (``dv``, ``by``) that takes
+      them out: unknown until then, and from it the copy's words, ``before`` taken back;
     - ``differs``: units where ДВ has other words than the copy; ДВ's stand;
     - ``zone``: the zone our paths give the §§ the copy prints outside one."""
 
@@ -2600,6 +2602,7 @@ def put_words(
     before: dict[str, list[dict[str, Any]]] = {}
     for x in spec.get("before") or []:
         before.setdefault(x["unit"], []).append(x)
+    later = {x["unit"]: x for x in spec.get("later") or []}
     used: set[str] = set()
     was: dict[str, Path] = {}  # the copy's slug → the unit's path on the first day
     for s, n in theirs.items():
@@ -2626,20 +2629,32 @@ def put_words(
         if key not in state.nodes:
             state.put_unknown(was[s])
         node = state.nodes[key]
+        if (x := later.pop(s, None)) is not None:
+            at = [g for g in groups if f"{g.source.dv.number}/{g.source.dv.year}" == x["dv"]
+                  and any(o.op.unit == x["by"] for o in g.ops)]  # fmt: skip
+            if not at:
+                raise ValueError(f"{slug}: {s}: no step {x['by']} of ДВ {x['dv']}")
+            state.arrives[(at[0].source.id, x["by"], key)] = text
+            continue
         node.text, node.heading, node.unknown = text, n.heading, False
         node.consolidation, node.change = "derived", Change("seed", copied.source.id)
     if unused := sorted(set(before) - used):
         raise ValueError(f"{slug}: base.unknown.words.before: no such unit to fill: {unused}")
+    if later:
+        raise ValueError(f"{slug}: base.unknown.words.later: no such unit: {sorted(later)}")
     # in the copy's order: an article stands under the heading before it
     order = {path_slug(q): k for k, q in enumerate(was.values())}
     rest = len(order)
     state.nodes = dict(sorted(state.nodes.items(), key=lambda kv: order.get(kv[0], rest)))
     under: str | None = None
+    moved = {path_slug(q) for s, q in was.items() if theirs[s].path[0].t != q[0].t}
     for key, node in state.nodes.items():
         if key in order and node.path[0].t in ("part", "division", "chapter", "section"):
             under = key
         elif key in order and len(node.path) == 1 and node.path[0].t == "art":
-            node.parent = under
+            # an article that is a § in the copy (ЗДТ чл. 8 and 9, ДВ бр. 100/1996, § 7) stood
+            # under a раздел the copy no longer prints
+            node.parent = under if key not in moved else None
     ours, apart = replay(), []
     for s, n in theirs.items():
         o = ours.nodes.get(s)
@@ -3202,7 +3217,12 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
             f" от {rec.source.dv.year} г.)",
         )
     prev = list(ch.prev) if ch and ch.prev is not None and typ == "renumbered" else None
-    doc: dict[str, Any] = {"type": typ, "dv": dump(ch.dv if ch and ch.dv else rec.source.dv)}
+    doc: dict[str, Any] = {"type": typ}
+    # words from a consolidated copy under an unknown start (put_words): no ДВ issue we hold
+    # prints them, and the first issue we hold, the source of that day, says nothing of them
+    copied = ch is not None and typ == "seed" and not ch.dv and ch.source != rec.source.id
+    if not (copied and rec.source.id.startswith("unknown-")):
+        doc["dv"] = dump(ch.dv if ch and ch.dv else rec.source.dv)
     if by:
         doc["by"] = dump(by)
     if ch and ch.ruling:

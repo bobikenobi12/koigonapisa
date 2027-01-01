@@ -138,6 +138,8 @@ class Step:
     missed: list[Path] = field(default_factory=list)
     #: The op as the law gives it, when ``op`` is a part of it (:func:`_missed_steps`)
     part_of: AmendOp | None = None
+    #: The unit's words are known from this step on (:attr:`ActState.arrives`)
+    arrived: bool = False
 
 
 @dataclass
@@ -898,6 +900,10 @@ class ActState:
     first_only: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
     #: The paths put in by :meth:`_assume`, in order.
     assumed: list[Path] = field(default_factory=list)
+    #: Units whose words are known only from a step on: (the law's source id, the
+    #: instruction's label, the unit's slug) → the words it leaves (``build.put_words``, its
+    #: ``later``). The step takes out words no source we hold prints.
+    arrives: dict[tuple[str, str, str], str] = field(default_factory=dict)
     #: Asked about every op that fails (the AI step applier, docs/AI-STEPS.md); None: off
     ai: StepRescuer | None = None
     #: A renumbering into a number its § leaves taken is a numbering clash in ДВ: the unit
@@ -1378,6 +1384,8 @@ class ActState:
             if self.unknown_base:
                 if self.assume:
                     self._assume(zoned)
+                if self._arrive(zoned, change, step):
+                    return step
                 self._needs_words(zoned)
             resolved = self._resolved(zoned, step)
             handler(self, resolved, change, step)
@@ -1982,6 +1990,21 @@ class ActState:
             parent=path_slug(q[:-1]) if len(q) > 1 else None,
             unknown=True,
         )
+
+    def _arrive(self, op: AmendOp, change: Change, step: Step) -> bool:
+        """An op on words of a unit that takes out words no source we hold prints: the unit's
+        words are known from here on (:attr:`arrives`)."""
+        if len(op.targets) != 1:
+            return False
+        n = self.live(op.targets[0])
+        text = self.arrives.get((change.source, op.unit, n.slug)) if n is not None else None
+        if n is None or text is None:
+            return False
+        n.text, n.unknown, n.consolidation = text, False, "derived"
+        self._touch(n, change, step)
+        step.arrived = True
+        step.warnings.append(f"the words of {n.slug} are known from this step on")
+        return True
 
     def _needs_words(self, op: AmendOp) -> None:
         """An op on words cannot be checked or applied in a unit whose words are unknown."""
@@ -4901,6 +4924,10 @@ class ActState:
             for n in self.nodes.values()
             if len(n.path) == 1 and not _is_heading(n) and order_key(n.path) < order_key(path)
         ]
+        if path[0].t == "sec" and path[0].zone is not None:
+            # „След чл. 87 се създава „Допълнителна разпоредба“ с § 1“ (ДВ бр. 10/2011, § 10,
+            # ЗАНН): the §§ stand under a title of their own, not in the глава of чл. 87
+            before = [n for n in before if n.path[0].zone == path[0].zone]
         if not before:
             return None
         parent = max(before, key=lambda n: order_key(n.path)).parent

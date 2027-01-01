@@ -305,6 +305,10 @@
   inForce: "2000-07-01"
 
 "1951-104:закон за държавните такси":
+  # Only for the words no ДВ issue since 1989 prints: the act is rebuilt from its first issue in
+  # the archive (бр. 21/1990) through every amendment, and through бр. 82/2009 must then be this
+  # text, unit by unit (export.build.put_words)
+  for: words
   url: "https://parliament.bg/bills/41/254-01-10.pdf"
   original: "https://parliament.bg/bills/41/254-01-10.pdf"
   publisher: "Народно събрание"
@@ -336,5 +340,50 @@
     - {was: "по- малко", read: "по-малко", reason: "a line's end"}
     - {was: "сираците в случаите", read: "сираците, в случаите", reason: "ДВ бр. 55/1991 and 100/1996 (чл. 5, б. „о“)"}
   through: {year: 2009, number: 82}
-  # бр. 82/2009 of 16.10.2009, § 79: no day of its own, three days after
-  inForce: "2009-10-20"
+  # words no state site has: бр. 82/1997 takes out the third and fourth sentence, бр. 62/2002 the
+  # words „и преглед“ and the old first sentence
+  later:
+    - {unit: chl-2/al-2, dv: "82/1997", by: "§ 1"}
+    - {unit: chl-4/b-a, dv: "62/2002", by: "§ 3, т. 1"}
+    - {unit: chl-7/al-1, dv: "62/2002", by: "§ 7"}
+  before:
+    - {unit: chl-2/al-2, now: " Простите такси се определят въз основа на необходимите материално-технически и административни разходи по предоставяне на услугата.", was: "", dv: "62/2002"}
+    - {unit: chl-3/al-1, now: "искането за", was: "искането при", dv: "100/1996"}
+    - {unit: chl-3/al-1, now: "и/или", was: "или", dv: "62/2002"}
+    - {unit: chl-4/b-d, now: "подмяна на български лични документи", was: "заменяване на паспорти", dv: "62/2002, 82/2009"}
+    - {unit: chl-4/b-k, now: "пътни превозни средства", was: "моторни возила", dv: "62/2002"}
+    - {unit: chl-5/b-a, now: "Президента на републиката", was: "Държавния съвет на Народна република България", dv: "55/1991, 100/1996"}
+    - {unit: chl-5/b-b, now: "работниците и служителите", was: "трудещите се", dv: "62/2002"}
+    - {unit: chl-5/b-k, now: "промени на кооперации", was: "промени на държавните предприятия, ТКЗС и ТПК", dv: "55/1991"}
+    - {unit: chl-5/b-m, now: "учебно-възпитателните заведения за получаване на основно и средно образование", was: "учебно-възпитателните заведения", dv: "55/1991"}
+    - {unit: chl-5/b-m, now: "Министерството на образованието, младежта и науката", was: "Министерството на просветата и културата", dv: "62/2002, 74/2009"}
+    - {unit: chl-7/al-1, now: "органите на Агенцията за държавна финансова инспекция", was: "ведомственият контрол", dv: "33/2006"}
+    - {unit: chl-7/al-2, now: "Закона за административните нарушения и наказания", was: "Наказателно-процесуалния кодекс", dv: "55/1991"}
+    - {unit: pr/par-2, now: ", както и таксите, събирани по Закона за опазване на околната среда, Закона за железопътния транспорт, Закона за пътищата, Закона за безопасно използване на ядрената енергия, Закона за управление на отпадъците, Закона за морските пространства, вътрешните водни пътища и пристанищата на Република България и Закона за защитените територии", was: "", dv: "100/1992, 69/1995, 86/1997, 133/1998, 97/2000, 63/2002, 86/2003, 24/2004, 43/2008"}
+  overrides:
+    # § 2 (чл. 8): each law adds its „и Закона за …“ at the end of the list; the list is set with
+    # commas and one „и“, as the bill prints it
+    "100/1992":
+      - {instruction: "§ 25", new: ", както и таксите, събирани по Закона за опазване на околната среда", reason: "a comma before „както и“"}
+    "86/1997":
+      - {instruction: "§ 6", as_kind: replace-words, sentence: null, old: " и Закона за използуване на атомната енергия за мирни цели", new: ", Закона за използуване на атомната енергия за мирни цели и Закона за ограничаване на вредното въздействие на отпадъците върху околната среда",
+         reason: "one „и“ in the list"}
+    "133/1998":
+      - {instruction: "§ 13", as_kind: replace-words, sentence: null, targets: [pr/par-2], old: " и Закона за ограничаване на вредното въздействие на отпадъците върху околната среда", new: ", Закона за ограничаване на вредното въздействие на отпадъците върху околната среда и Закона за защитените територии",
+         reason: "one „и“ in the list; § 2 of the преходни разпоредби, which ДВ calls „преходни и заключителни“"}
+    "97/2000":
+      - {instruction: "§ 10", new: ", Закона за железопътния транспорт", reason: "a comma in the list"}
+    "43/2008":
+      - {instruction: "§ 21", new: ", Закона за пътищата", reason: "a comma in the list"}
+    "62/2002":
+      - {instruction: "§ 7", targets: [chl-7/al-1], reason: "the first sentence of чл. 7 is in its ал. 1"}
+    "55/1991":
+      - {instruction: "§ 3, т. 4", kind: unparsed, as_kind: renumber, targets: [chl-4/b-n], to: [chl-4/b-o],
+         reason: "„Предишната буква „н“ става буква „о““"}
+    "100/1996":
+      - {instruction: "§ 5, т. 1", quoted: "президента", as_kind: replace-words, old: "Председателя (президента)", new: "президента",
+         reason: "„думата „Председателя“ и скобите на думата „президента“ се заличават“"}
+      - {instruction: "§ 7, т. 1", redundant: true,
+         reason: "the heading of раздел IV „Преходни разпореждания“ becomes „Преходни разпоредби“, the zone of § 2 and 3; a zone's name is no unit of ours"}
+      - {instruction: "§ 7, т. 2", kind: unparsed, as_kind: renumber, targets: [chl-8, chl-9], to: [pr/par-2, pr/par-3],
+         reason: "„Членове 8 и 9 стават съответно § 2 и 3“"}

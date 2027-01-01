@@ -118,6 +118,23 @@
    "reason": "promulgated in ДВ бр. 104/1951, before the oldest issue dv.parliament.bg offers (1989)",
    "amendments": [
     {
+     "short": "ЗИД на ЗСГ",
+     "act": "Закон за изменение и допълнение на Закона за собствеността на гражданите",
+     "pdf": {
+      "idFileAtt": 315982,
+      "sha256": "06bad140ab8ec868ef2c27317b0f1bd74e0899b025c74c482f5057106f4a1c4e",
+      "year": 1990,
+      "number": 21,
+      "date": "1990-03-13",
+      "idObj": 8283,
+      "text": "dvpdf/history/zdt-1990-021.txt",
+      "textSha256": "4c80f1926212c53f5c2d177d96ca622c983aa307026c566beaff3cf161a7c14a",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images; § 25 alone"
+     }
+    },
+    {
      "short": "ЗИД на ЗДТ",
      "act": "Закон за изменение и допълнение на Закона за държавните такси",
      "pdf": {
@@ -132,6 +149,35 @@
       "denominate": true,
       "ocr": true,
       "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ЗИД на ЗООС",
+     "act": "Закон за изменение и допълнение на Закона за опазване на околната среда",
+     "pdf": {
+      "idFileAtt": 284561,
+      "sha256": "aff9b98ddebdfb78f7f9f838b2286d63b31327572a31a4c0168050a7d6c075e5",
+      "year": 1992,
+      "number": 100,
+      "date": "1992-12-10",
+      "idObj": 7660,
+      "text": "dvpdf/history/zdt-1992-100.txt",
+      "textSha256": "6e846ef6eded61a2be2b765590184b5f4aeb5792778583b71b7da88997d17135",
+      "denominate": true,
+      "ocr": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images; § 25, т. 2 alone",
+      "reads": [
+       {
+        "was": "§ 25. В преходните и заключителните разпоредби се правят следните изменения:\n2. Създава се нов § 6 със следното съдържание:\n„§ 6. В чл. 8",
+        "read": "§ 25. В чл. 8",
+        "reason": "the new § 6 of the ЗООС (ДВ бр. 86/1991) amends чл. 8 of this act"
+       },
+       {
+        "was": "околната среда“.“",
+        "read": "околната среда“.",
+        "reason": "the closing quote of the new § 6"
+       }
+      ]
      }
     },
     {
@@ -191,7 +237,19 @@
       "idObj": 5566,
       "text": "dvpdf/auto/1996-100-2.txt",
       "textSha256": "493c2c2572b6dd31c46bbe5e4a79830b65a9794266b9624bfc41227d3cfb5968",
-      "denominate": true
+      "denominate": true,
+      "reads": [
+       {
+        "was": "„1. Държавните такси се събират от органите на съдебната власт",
+        "read": "„Чл. 1. (1) Държавните такси се събират от органите на съдебната власт",
+        "reason": "ДВ бр. 100/1996 prints чл. 1 as two paragraphs without numbers, on pages 9 and 10: its two алинеи"
+       },
+       {
+        "was": "е предвидено друго. Министерският съвет може да определя",
+        "read": "е предвидено друго.\n(2) Министерският съвет може да определя",
+        "reason": "the second of the two paragraphs (see above)"
+       }
+      ]
      }
     },
     {
@@ -325,24 +383,8 @@
      }
     }
    ],
-   "unresolved": [
-    [
-     21,
-     1990
-    ],
-    [
-     100,
-     1992
-    ]
-   ],
-   "problems": {
-    "1990-21": [
-     "no act amends it; acts: Законът за изменение на Кодекса на труда (Обн., ДВ, бр. 26 и 27 от 1986 г.; доп., бр. 6 от 1988 г.); Законът за измененне н допълнение на Закона за изпълнение на наказанията (Обн., ДВ, бр. 30 от 1969 г.; изм. и доп., бр. 34 от 1974 г., бр. 84 от 1977 г., бр. 36; Законът за уреждане на колективните трудови спорове"
-    ],
-    "1992-100/1": [
-     "no § and no article"
-    ]
-   }
+   "unresolved": [],
+   "problems": {}
   },
   "1958-13:закон за борба срещу противообществените прояви на малолетните и непълнолетните": {
    "id": "1958-13:закон за борба срещу противообществените прояви на малолетните и непълнолетните",

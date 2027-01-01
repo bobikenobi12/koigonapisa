@@ -301,7 +301,7 @@ def test_a_renumbering_in_between_breaks_the_chain() -> None:
         op = SimpleNamespace(kind=kind, targets=[parse_slug(t) for t in targets],
                              to=[parse_slug(t) for t in to or []], heading=False,
                              sentence=None, note=None)  # fmt: skip
-        return SimpleNamespace(op=op, ok=ok)
+        return SimpleNamespace(op=op, ok=ok, arrived=False)
 
     g = SimpleNamespace(top_label="§ 9", source=SimpleNamespace(
         id="z", dv=SimpleNamespace(number=1, year=2024)), in_force="2024-01-01")  # fmt: skip
