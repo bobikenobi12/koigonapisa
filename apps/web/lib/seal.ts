@@ -35,6 +35,8 @@ export type Purpose =
   | "device-code"
   /** The code a person was sent by mail, waiting in their browser (email-login.ts). */
   | "mail-code"
+  /** What a browser asked Google with (google-signin.ts). */
+  | "google"
   | "page";
 
 /** A key for `label`, derived from `secret`. */

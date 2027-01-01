@@ -106,6 +106,8 @@ const HANDLERS: Record<string, [address: string, purpose: string, test: string]>
   "api/account/route.ts": ["/api/account", "Who is signed in; sign out, name, delete", "accounts, states"],
   "api/sledeni/route.ts": ["/api/sledeni", "What the signed-in account follows; follow, stop", "watch, states"],
   "api/account/email/route.ts": ["/api/account/email", "Signs in with an e-mail and a password, makes a profile, replaces a password", "accounts, access"],
+  "api/account/google/route.ts": ["/api/account/google", "Where „Вход с Google“ sends the browser", "accounts"],
+  "api/account/google/callback/route.ts": ["/api/account/google/callback", "Google sends the browser back here", "accounts"],
   "api/account/passkey/route.ts": ["/api/account/passkey", "Passkey ceremonies", "accounts"],
   "api/lawyer/answer/route.ts": ["/api/lawyer/answer", "A signed-in lawyer's answer", "lawyers"],
   "api/lawyer/kep/route.ts": ["/api/lawyer/kep", "A statement signed with a КЕП", "states"],
