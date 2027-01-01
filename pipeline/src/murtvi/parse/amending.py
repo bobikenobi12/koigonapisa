@@ -2734,6 +2734,13 @@ _ABOUT_SAID_RE = regex.compile(
     r"(?:(?:изменени(?:е|ето|ята)|промяната|създаване(?:то)?|отмяна(?:та)?|разпоредб(?:ата|ите))"
     r"\s+(?:в|на|по)\s+(?:нов[аи]?\s+)?)?(?=(?:чл\.|член|ал\.|т\.)\s*\d)"
 )
+_QUOTED = r"„(?:[^„“]|„[^„“]*“)*“"
+_ABOUT_QUOTED_RE = regex.compile(
+    r"\s+относно\s+(?:(?:заличаването|замяната|добавянето)\s+на\s+)?"
+    rf"(?:думите|думата|числото)\s+{_QUOTED}(?:(?:,|\s+и)\s+(?:думите|думата|числото)\s+{_QUOTED})*"
+    # „… относно думите „и отчетните регистри по чл. 124“ се заличават“ и т. 4“ (бр. 110/2026, ЗДДС)
+    r"(?:\s+се\s+заличават?“)?(?=(?:,|\s+и)\s+(?:т\.\s*\d|буква\s+„))"
+)
 _NUMS = r"\d+[а-я]?(?:\s*(?:,|и|[–-])\s*\d+[а-я]?(?!\w))*"
 _LETTERS = r"букв[аи]\s+„[а-я]{1,2}“(?:(?:,\s*|\s+и\s+|\s*[–-]\s*)„[а-я]{1,2}“)*"
 _ITEMS = rf"т\.\s*{_NUMS}(?:,\s*{_LETTERS})?"
@@ -5389,6 +5396,11 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             clause = ""
         for lo, hi, _ in reversed(inside_spans(clause)):
             clause = clause[:lo] + clause[hi:]
+        # "§ 32, т. 3 относно § 1, т. 13 от допълнителните разпоредби" (ДВ бр. 23/2013, ЗЧРБ): a §
+        # of the amended act is no § of this law
+        for lo, hi in reversed(about_spans(clause)):
+            if regex.match(r"\s+относно\s+§", clause[lo:hi]):
+                clause = clause[:lo] + clause[hi:]
         # "§ 51, т. 2 относно изречение първо, т. 3, буква „б“ и т. 14" (ДВ бр. 97/2017, § 62,
         # ЗДвП): the points after the sentence are of § 51 too
         clause = regex.sub(
@@ -5396,6 +5408,10 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             "",
             clause,
         )
+        # "§ 45, т. 4, буква „а“ относно заличаването на думите „…“ и т. 5", "§ 97, т. 1 относно
+        # думите „…“ и думите „…“ и числото „166“ и т. 12" (ДВ бр. 64/2025, § 113, ЗДвП): the
+        # points after the words are of that § too
+        clause = _ABOUT_QUOTED_RE.sub("", clause)
         clause = regex.sub(r"\s+относно\s+думите\s+„[^;]*;(?=\s*§)", ",", clause)
         # "т. 6 – относно част втора на приложение № 2 към глава деветнадесета „а“, и т. 7"
         # (ДВ бр. 104/2013, § 5), "§ 18, т. 2 в частта относно „…“" (бр. 24/2019, § 45): the

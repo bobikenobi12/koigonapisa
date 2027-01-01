@@ -966,7 +966,9 @@ def _clauses_about(
         # относно чл. 36а, ал. 5 и § 23 относно чл. 39а, ал. 2, т. 5 – 7 и 9 и ал. 3, които
         # …" (ЗИД на ЗОП, ДВ бр. 86/2018, § 141, т. 4); its units run to the next § named
         qualified: list[Path] = []
-        said = c.raw  # without the spans read: „§ 17, т. 37 относно чл. 264а и т. 39 относно …“
+        # without the spans read: „§ 17, т. 37 относно чл. 264а и т. 39 относно …“, „§ 51, т. 2
+        # относно изречение първо, т. 3 …, и т. 14, буква „а“ относно т. 68“
+        said = _SENTENCE_RE.sub(lambda m: " " * len(m[0]), c.raw)
         spans: list[tuple[int, int, str | None]] = [(a, b, None) for a, b in about_spans(c.raw)]
         spans = sorted([*spans, *inside_spans(c.raw)], key=lambda x: x[0])
         for i, (a, b, inside) in enumerate(spans):
@@ -993,18 +995,28 @@ def _clauses_about(
                 units = _with_its_points(units, c.raw[b:], q, located)
             about.append((q, units, date, _units_of(exc["what"]) if exc else []))
             qualified.append(q)
+        for m in _SENTENCE_RE.finditer(c.raw):
+            before = _citations(_SENTENCE_RE.sub(lambda x: " " * len(x[0]), c.raw[: m.start()]))
+            of = before[-1].start if before else ()
+            if unread is not None and of in c.targets and not any(
+                _names(of, x.instruction.path) and x.op.sentence == m[1] for x in located
+            ):  # fmt: skip
+                unread.append((of, c.raw[m.start() : m.start() + 90].strip()))
         for m in _NARROWS_RE.finditer(said):
             if unread is None:
                 break
             before = _citations(said[: m.start()])
             of = before[-1].start if before else ()
-            sent = _SENTENCE_RE.match(said, m.start())
-            if sent is not None and any(
-                _names(of, x.instruction.path) and x.op.sentence == sent[1] for x in located
-            ):
-                continue  # _sentences_on_days
             if of and of[0].t == "sec" and of in c.targets and of not in qualified:
                 unread.append((of, c.raw[m.start() : m.start() + 90].strip()))
+        last: Path = ()
+        for t in c.targets:
+            # „…, т. 8 относно …, в текста преди т. 1 за числото „166“ и т. 4 и 5, т. 10“: a point
+            # left without its §
+            if t and t[0].t == "sec":
+                last = t[:1]
+            elif unread is not None and last and t and t[0].t in ("item", "letter"):
+                unread.append(((*last, *t), f"{format_path(t)} без параграф в клаузата"))
         rest_targets = [t for t in c.targets if t not in qualified]
         if not qualified:
             others.append(c)
@@ -1024,7 +1036,7 @@ def _sentences_on_days(
     out = list(located)
     for c in clauses:
         for m in _SENTENCE_RE.finditer(c.raw):
-            before = _citations(c.raw[: m.start()])
+            before = _citations(_SENTENCE_RE.sub(lambda x: " " * len(x[0]), c.raw[: m.start()]))
             of = before[-1].start if before else ()
             if not of or of[0].t != "sec" or of not in c.targets:
                 continue
@@ -1238,6 +1250,8 @@ def _article_from_first_day(
         if art is not None and (mp := _PARA_LINE_RE.match(text)) is not None:
             held[path_slug(art)][1].append((*art, _para_seg(mp.group(1))))
     made = {path_slug(t) for t in loc.op.targets if t[-1].t == "art"}
+    if all(t[-1].t == "art" or t[-1].t in _HEADS for t in loc.op.targets):
+        made |= held.keys()  # „глава първа „а“ с чл. 7а – 7ж“: the range names its ends alone
     early = {
         k: min(d for _, d in first)
         for k, (a, paras) in held.items()

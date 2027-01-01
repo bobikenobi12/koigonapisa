@@ -271,3 +271,70 @@ def test_words_that_narrow_a_step_and_are_not_read_are_told() -> None:
     got = split_by_clauses(located, clauses, "2018-03-06")
     assert [w for _, _, w, _ in days_missed(got, clauses, "2018-03-06")] == [
         "„относно изречение първо, който влиза в сила от 1 януари 2019 г.“"]  # fmt: skip
+
+
+def _each(lines: list[str], promulgated: str) -> dict[str, str]:
+    return {t: d for ts, d in _days(lines, promulgated).items() for t in ts}
+
+
+def test_a_repealed_range_on_three_days() -> None:
+    """ДВ бр. 86/2018, §§ 24 and 141 on ЗОП: чл. 40 – 43 had all one day."""
+    law = [
+        "§ 24. Членове 40 – 43 се отменят.",
+        "§ 41. Законът влиза в сила от 1 март 2019 г., с изключение на:",
+        "1. параграф 24 относно отмяна на чл. 40 и 41, който влиза в сила от 18 октомври 2018 г.;",
+        "2. параграф 24 относно отмяна на чл. 43, който влиза в сила от 1 ноември 2019 г.",
+    ]
+    assert _days(law, "2018-10-16") == {
+        ("chl-40", "chl-41"): "2018-10-18",
+        ("chl-42",): "2019-03-01",
+        ("chl-43",): "2019-11-01",
+    }
+
+
+def test_a_new_section_of_the_act_on_two_days() -> None:
+    """ДВ бр. 52/2022, § 44 on ЗДДС, § 15д of its ПЗР: "§ 25, т. 9 относно § 15д, ал. 1, т. 2"."""
+    got = _each([
+        "§ 3. В преходните и заключителните разпоредби се създава § 15д:",
+        "„§ 15д. (1) Ставката се прилага за:", "1. хляб;", "2. услуги.", "(2) Втора.",
+        "(3) Трета.“",
+        "§ 9. Законът влиза в сила от 1 юли 2022 г. с изключение на § 3 относно § 15д, ал. 1, т. 2 "
+        "и ал. 3, които влизат в сила от 9 юли 2022 г.",
+    ], "2022-06-30")  # fmt: skip
+    assert got == {
+        "pzr/par-15d": "2022-07-01",
+        "pzr/par-15d/al-1/t-2": "2022-07-09",
+        "pzr/par-15d/al-3": "2022-07-09",
+    }
+
+
+def test_sentences_and_the_points_after_them() -> None:
+    """ДВ бр. 97/2017, § 56 on ЗДвП: "§ 51, т. 2 относно изречение второ, т. 7, буква „б“": т. 7
+    was cut off from its §, and both sentences had one day."""
+    law = [
+        "§ 5. В Закона за примерните препратки се правят следните изменения:",
+        "1. В чл. 4, ал. 2 в изречение първо думите „едно“ се заменят с „две“, а в изречение второ "
+        "думите „три“ се заменят с „четири“.",
+        "2. Член 7 се отменя.",
+        f"{LAW_9.replace('§ 9', '§ 6')}§ 5, т. 1 относно изречение второ и т. 2, които влизат в "
+        "сила от 1 юни 2018 г.",
+    ]  # fmt: skip
+    located, clauses = _located(law)
+    got = split_by_clauses(located, clauses, "2017-12-05")
+    assert days_missed(got, clauses, "2017-12-05") == []
+    assert [x.in_force and x.in_force[0] for x in got if x.op.sentence == "второ"] == ["2018-06-01"]
+    assert all(x.in_force is None for x in got if x.op.sentence == "първо")
+    assert ("sec", 5) in {(t[0].t, t[0].n) for c in clauses for t in c.targets if len(t) == 2}
+
+
+def test_points_after_quoted_words() -> None:
+    """ДВ бр. 110/2026, § 106 on ЗДДС: "§ 46, … т. 3 относно думите „…“ се заличават“ и т. 4": т. 4
+    had the day of the law, a year and a half early."""
+    _, clauses = _located([
+        "§ 46. В чл. 4 се правят следните изменения:", "1. Алинея 1 се отменя.",
+        "2. В ал. 2 думите „едно“ се заличават.", "3. Алинея 3 се отменя.",
+        "§ 106. Законът влиза в сила от 1 януари 2027 г. с изключение на § 46, т. 2 относно думите "
+        "„едно“ и т. 3, които влизат в сила от 1 юли 2028 г.",
+    ])  # fmt: skip
+    late = [c for c in clauses if c.in_force == "2028-07-01"]
+    assert [path_slug(t) for c in late for t in c.targets] == ["par-46/t-2", "par-46/t-3"]
