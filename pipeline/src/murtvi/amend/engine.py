@@ -753,6 +753,65 @@ def _tidy(text: str) -> str:
     return t.strip()
 
 
+#: A word that stands twice only where two texts meet: „издадена от“ put before „от
+#: Националната агенция“. Not a letter of a number before it („чл. 130в в деня“, „чл. 57 е е“).
+_TWICE_RE = re.compile(
+    r"(?<=[^\W\d]\s|[,;)“]\s)(на|в|във|от|с|със|за|по|до|при|към|е|се|да)\s\1(?=\s)"
+)
+#: What a full stop may belong to: „… до 1000 лв.“, „… и др.“
+_ABBREVIATED_RE = re.compile(
+    r"(?<!\w)(?:[^\W\d]|лв|хил|млн|млрд|бр|ал|чл|др|пр|гр|кв|куб|стр|изм|доп|обн|вкл|напр|св|ул|"
+    r"бул|изр|рег|сл|см|мм|км|кг|мин|сек|евр|ст|ред)\.$"
+)
+
+
+def _mend(was: str, now: str, op: AmendOp) -> str:
+    """The marks and the words that meet where the instruction put words in or took them out.
+    ``was``: the text before; what it had already is ДВ's."""
+    t = now
+    for m in reversed(list(_TWICE_RE.finditer(t))):
+        # „след думата „определени“ се добавя „с инструкция, издадена от““ in „определени от
+        # Националната агенция“ (ДВ бр. 27/2026, § 45, КСО чл. 140, ал. 4); „500 до 5000“ →
+        # „от 1000 до 8000“ in „глоба от 500 до 5000 лв.“ (бр. 49/2007, § 5, ЗЕ чл. 219)
+        if not re.search(rf"(?<!\w){m.group(0)}(?!\w)", was):
+            t = t[: m.start()] + t[m.start() + len(m.group(1)) + 1 :]
+    if re.match(r",[а-я]{2}", new := op.new or ""):
+        # „,като земеделски производители …“ (ДВ бр. 112/2003, § 3, КСО чл. 262, ал. 1, т. 6)
+        t = t.replace(new, ", " + new[1:])
+    if not re.search(r"лв\.?\sлв\.", was):
+        # „200 до 800“ → „400 до 1000 лв“ in „от 200 до 800 лв.“ (ДВ бр. 94/2005, ЗРА чл. 62)
+        t = re.sub(r"(?<=\d\s)лв\.?\s(?=лв\.)", "", t)
+    if new.endswith(".") and not _ABBREVIATED_RE.search(new):
+        # new words quoted with the full stop of ДВ's own sentence, put before the end of ours:
+        # „думите „ал. 1 – 7“ се заменят с „ал. 1 – 6.““ in „по реда на ал. 1 – 7, той …“ (ДВ
+        # бр. 33/2019, § 13, ЗБН чл. 85, ал. 9)
+        # (new words of several sentences end with their own)
+        on = r"\.(?=\s*[,;])" if re.search(r"\.\s[А-Я]", new) else r"\.(?=\s*[,;]|\s+[а-я])"
+        t = re.sub(re.escape(new[:-1]) + on, lambda m: new[:-1], t)
+    if re.search(r";\s*\.$", t) and not re.search(r";\s*\.$", was):
+        # the last words of a list struck („…; селскостопанското имущество – …“, ДВ бр. 96/2026,
+        # § 32, ЗЧОД): the unit's own full stop ends it; new words that end with „;“ (бр.
+        # 52/2022, § 25, ЗДДС чл. 6, ал. 4, т. 4, буква „ж“) have a next item after them
+        t = re.sub(r";\s*\.$", ";" if new.endswith(";") else ".", t)
+    if (
+        op.kind == "replace-words"
+        and re.search(r"\w“$", new)
+        and new.count("“") == new.count("„")
+        and was.count("“") == was.count("„") == t.count("„") == t.count("“") - 1
+        and t.count(new) == 1
+    ):
+        # „„Регламент“ се заменя с „Делегиран регламент““ in „наричан „Регламент (ЕС) 2017/565““
+        # (ДВ бр. 71/2026, § 64, ЗПФИ ДР § 4): the name goes on to its own closing quote
+        t = t.replace(new, new[:-1])
+    if op.kind == "delete-words":
+        if ":," not in was:
+            # „служебни: карти, знаци, оръжия“ without „карти, знаци“ (бр. 108/2013, § 18, ППЗДАНС)
+            t = re.sub(r":,(?=\s)", ":", t)
+        # „диворастящи билки, гъби и плодове)“ without „гъби и плодове“ (бр. 106/2023, § 5, ЗДДФЛ)
+        t = re.sub(r",\s*\)", ")", t)
+    return t
+
+
 # --------------------------------------------------------------------------- state
 
 
@@ -2996,9 +3055,9 @@ class ActState:
             if op.kind == "replace-words" and eop.new and eop.new not in after:
                 raise StepError("after-check failed: new words absent")
             if op.heading:
-                n.heading = after
+                n.heading = _mend(n.heading or "", after, op)
             else:
-                n.text = after
+                n.text = _mend(n.text, after, op)
                 self._reenact_if_cites(n, op)
             self._touch(n, change, step)
 
@@ -3058,6 +3117,20 @@ class ActState:
                 j += 2
             if _list_goes_on(needle, new) and re.search(r"[\w)“%]\s$", text[:i]):
                 return text[:i].rstrip() + ", " + new + text[j:]
+            if (
+                needle.count("“") == needle.count("„") + 1
+                and text[i - 1 : i] == "„"
+                and new.count("“") == new.count("„") > 0
+            ):
+                # "думите „категория Б“ – всички“ се заменят с „категория „Б“ са всички“" in
+                # "съоръжения „категория Б“ – всички" (ДВ бр. 56/2015, § 3, ЗПБ чл. 22б; бр.
+                # 14/2017, § 94, ППЗИНЗС чл. 188): the name's opening quote goes with it
+                i -= 1
+            if needle.endswith("“") and re.search(r"\w$", new) and re.match(r"\w", text[j:]):
+                # "думите „дирекция „Бюро по труда“ се заменят с „… Агенцията по заетостта“" (ДВ
+                # бр. 26/2024, § 4, ППЗНЗ чл. 8) in "дирекция „Бюро по труда“и:" (бр. 98/2010):
+                # no space stands after the quotes that go, one stands between the words
+                return text[:i] + new + " " + text[j:]
             return text[:i] + new + text[j:]
         if (
             op.kind == "delete-words"
@@ -3165,6 +3238,16 @@ class ActState:
                 # пред нея" in "дирекция „Миграция“ – МВР, …" (бр. 57/2015, § 3, ППЗЧРБ чл. 39):
                 # the dash that joined the words goes with them
                 start = md.start()
+            if (
+                start == i
+                and needle[:1].isupper()
+                and re.search(r"[.!?]\s*$", text[:i])
+                and (mc := re.match(r"\s*,\s*(?=[а-я])", text[j:]))
+            ):
+                # „Когато концесията е за строителство или за услуги, изменението …“ without its
+                # first words (ДВ бр. 17/2021, § 80, ЗКН чл. 90): the sentence begins after them
+                j += mc.end()
+                return f"{text[:start].rstrip()} {text[j].upper()}{text[j + 1 :]}"
             return text[:start] + " " + text[j:]
         # insert-words
         new = _balance_quotes(op.new or "")
