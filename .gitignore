@@ -16,6 +16,8 @@ data/raw/
 # The certified export is a release asset named by data/export.json (docs/SCALE.md);
 # make fetch-export downloads it here
 data/export/
+# The EU snapshot is a release asset named by data/eu.json (docs/EU.md)
+data/eu/
 # OS / env
 .DS_Store
 .env*
