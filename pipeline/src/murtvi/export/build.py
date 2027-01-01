@@ -63,6 +63,7 @@ from murtvi.export import (
     furniture,
     lawyerreview,
     repealed_acts,
+    structure,
     textbasis,
     wording,
 )
@@ -6445,6 +6446,7 @@ def judge_all(
                     spent=spent_refs(p.units, p.refs, as_of),
                 )
         check_rulings(a)
+        structure.check(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)

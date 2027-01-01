@@ -43,6 +43,9 @@ OVERWRITTEN_KINDS = {"contained", "old-wording-only", "open"}
 #: first to be the one meant. Another place is a reading in data/bulk/text-readings.yaml instead.
 #: ``all`` settles a step that struck out or added words at every one of the places, and only that.
 PLACE_KINDS = {"first", "all", "open"}
+#: a unit that stands where no other of its heading does, and ДВ put it there: the kinds of
+#: pipeline/src/murtvi/export/structure.py
+STRUCTURE_KINDS = {"parent", "prefix", "dead", "split", "direct", "none", "order", "empty"}
 #: the oldest ДВ issue dv.parliament.bg has: an act promulgated before it can reach no further
 FIRST_ONLINE = "1989-02-01"
 SAMPLE_MIN = 10
@@ -66,7 +69,7 @@ def place_kind(said: list[str]) -> str:
 def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     """What is wrong with the file itself."""
     bad: list[str] = []
-    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "places", "gaps", "overwritten", "start", "sample", "annexes", "notes"}
+    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "places", "gaps", "overwritten", "structure", "start", "sample", "annexes", "notes"}
     if extra:
         bad.append(f"unknown fields {sorted(extra)}")
     if d.get("act") != slug:
@@ -75,7 +78,7 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
         if not d.get(f):
             bad.append(f"no {f}")
     for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS | {WHOLE_KIND}), ("places", PLACE_KINDS), ("gaps", GAP_KINDS),
-                        ("overwritten", OVERWRITTEN_KINDS)):  # fmt: skip
+                        ("overwritten", OVERWRITTEN_KINDS), ("structure", STRUCTURE_KINDS)):  # fmt: skip
         for k, v in (d.get(name) or {}).items():
             if v.get("kind") not in kinds:
                 bad.append(f"{name} {k}: kind {v.get('kind')!r}")
