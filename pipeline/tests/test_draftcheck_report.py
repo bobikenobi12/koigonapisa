@@ -103,3 +103,18 @@ def test_a_word_document_is_read_paragraph_by_paragraph(export: Path) -> None:
     text = bill_text(buf.getvalue(), "проект.docx")
     assert text.splitlines() == DRAFT
     assert check_draft(text, slug="x", export=export, registry=REG)["counts"]["applied"] == 2
+
+
+def test_a_citation_of_a_unit_the_draft_itself_repeals_is_listed(export: Path) -> None:
+    draft = [
+        "З А К О Н",
+        "за изменение на Закона за пробата",
+        "§ 1. В чл. 5 ал. 1 се отменя.",
+        "§ 2. В чл. 6 се създава ал. 2:",
+        "„(2) Регистърът съдържа пробите по чл. 5, ал. 1 и резултатите по чл. 5, ал. 2.“",
+    ]
+    rep = check_draft("\n".join(draft), slug="x", export=export, registry=REG)
+    assert rep["counts"]["applied"] == 2
+    assert [(c["in"]["slug"], c["target"]["slug"], c["state"]) for c in rep["citations"]] == [
+        ("chl-6/al-2", "chl-5/al-1", "repealed")
+    ]

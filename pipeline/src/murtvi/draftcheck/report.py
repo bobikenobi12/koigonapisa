@@ -147,6 +147,7 @@ def report(
     data_day: str,
     notes: StateNotes,
     sections: int,
+    citations: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The whole answer. ``sections``: the §§ found in the draft, read or not, so that a reader
     sees how much of the draft the answer covers."""
@@ -179,4 +180,8 @@ def report(
         # promulgated changes to the same units that are not yet in force on the day: the
         # draft was read against a text that is about to change there
         "pending": pending,
+        # citations in the texts the draft writes that name a unit not in force once the
+        # draft is carried out. Read by the extractor the site's findings rest on, but not
+        # measured on bills yet (docs/DRAFT-CHECK.md): a list to look at, not a verdict
+        "citations": citations or [],
     }

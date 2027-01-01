@@ -15,14 +15,69 @@ from typing import Any
 
 from murtvi.amend.instructions import act_genitive, split_instructions
 from murtvi.blast import draft_lines
-from murtvi.draftcheck.check import check_ops, read_ops
+from murtvi.amend.engine import ActState
+from murtvi.draftcheck.check import carry_out, read_ops
 from murtvi.draftcheck.report import refusal, report
-from murtvi.draftcheck.state import state_from_export
+from murtvi.draftcheck.state import state_from_export, version_on
+from murtvi.legal.paths import format_path, path_slug
+from murtvi.refs.extract import UNRESOLVED, extract_refs
 from murtvi.refs.registry import Registry
 
 
 def _bg(day: str) -> str:
     return f"{day[8:10]}.{day[5:7]}.{day[:4]} г."
+
+
+def citations(
+    after: ActState,
+    touched: list[str],
+    *,
+    slug: str,
+    day: str,
+    export: Path,
+    registry: Registry,
+) -> list[dict[str, Any]]:
+    """Citations in the units the draft wrote or changed that name a unit which is not in
+    force: of this act, as the draft leaves it; of another act of the export, on ``day``.
+    A citation of a whole act, of an act outside the export, or one the extractor could not
+    resolve is left out: nothing is said about it."""
+    others: dict[str, dict[str, Any] | None] = {}
+
+    def other(act: str) -> dict[str, Any] | None:
+        if act not in others:
+            p = export / "acts" / f"{act}.json"
+            doc = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+            others[act] = {u["slug"]: u for u in doc["units"]} if doc else None
+        return others[act]
+
+    out: list[dict[str, Any]] = []
+    for s in touched:
+        node = after.nodes.get(s)
+        if node is None or node.status != "live" or not node.text:
+            continue
+        for m in extract_refs(node.text, act=slug, src=node.path, registry=registry):
+            if m.act == UNRESOLVED or not m.path:
+                continue
+            target = path_slug(m.path)
+            if m.act == slug:
+                hit = after.get(m.path)
+                state = "missing" if hit is None else hit.status
+            else:
+                units = other(m.act)
+                if units is None:
+                    continue
+                v = version_on(units[target]["versions"], day) if target in units else None
+                state = "missing" if v is None else str(v["status"])
+            if state != "live":
+                out.append(
+                    {
+                        "in": {"slug": s, "label": format_path(node.path)},
+                        "quote": m.quote,
+                        "target": {"act": m.act, "slug": target, "label": format_path(m.path)},
+                        "state": state,
+                    }
+                )
+    return out
 
 
 def check_draft(
@@ -86,14 +141,18 @@ def check_draft(
         whole_annexes=cons.get("annexes") != "not-modelled",
     )
     sections = sum(1 for t in split_instructions(lines) if t.label.startswith("§"))
+    results, after, touched = carry_out(state, located, day)
     return report(
-        check_ops(state, located, day),
+        results,
         act=slug,
         title=ract.title,
         day=day,
         data_day=data_day,
         notes=notes,
         sections=sections,
+        citations=citations(
+            after, touched, slug=slug, day=day, export=export, registry=registry
+        ),
     )
 
 

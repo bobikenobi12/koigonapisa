@@ -193,6 +193,19 @@ def check_ops(
     :class:`Result` per instruction, in the draft's order. ``state`` is left as it was.
     ``pending``: the units promulgated and not yet in force (``StateNotes.pending``).
     ``headings_exact``: the state's headings are the day's (true on the export's own day)."""
+    return carry_out(state, located, day, pending=pending, headings_exact=headings_exact)[0]
+
+
+def carry_out(
+    state: ActState,
+    located: list[Located],
+    day: str,
+    *,
+    pending: Iterable[str] = (),
+    headings_exact: bool = False,
+) -> tuple[list[Result], ActState, list[str]]:
+    """:func:`check_ops`, and with the results the act as the draft leaves it and the units
+    the draft wrote or changed (their slugs, in the order it touched them)."""
     pending = list(pending)
     work = copy.deepcopy(state)
     work.ai = None
@@ -205,8 +218,11 @@ def check_ops(
     base = Source(id="state", title="", short="", dv=src.dv, url="", sha256="", id_mat=0, seed=True)
     hist = run(work, base, day, groups)
     done: dict[int, list[Any]] = {}
+    touched: list[str] = []
     for _, step in hist.steps:
         done.setdefault(id(step.part_of or step.op), []).append(step)
+        if step.ok:
+            touched += [t for t in step.touched if t not in touched]
     out: list[Result] = []
     #: §§ with a structural instruction that was not carried out, so far
     broken: set[str] = set()
@@ -258,7 +274,7 @@ def check_ops(
         else:
             res.state = "applied-note" if res.notes else "applied"
         out.append(res)
-    return out
+    return out, work, touched
 
 
 def content_key(op: AmendOp) -> tuple[str, tuple[str, ...], tuple[str, ...], str, str, str]:
