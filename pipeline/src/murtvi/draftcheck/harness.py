@@ -274,7 +274,9 @@ def changed_by(
     issue of the law itself, left out."""
     out: list[str] = []
     for slug, u in units.items():
-        if not any(slug == t or slug.startswith(t + "/") or t.startswith(slug + "/") for t in slugs):
+        if not any(
+            slug == t or slug.startswith(t + "/") or t.startswith(slug + "/") for t in slugs
+        ):
             continue
         for v in u["versions"]:
             dv = v["cause"].get("dv")
@@ -589,10 +591,10 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
     out += _table("Instructions by state", Counter(x["state"] for x in ins))
     na = [x for x in ins if x["state"] == "not-applied"]
     out += _table("Not applied: reason", Counter(str(x.get("reason_class")) for x in na))
-    out += _table("Not checked: why",
-                  Counter(str(x.get("unchecked")) for x in ins if x["state"] == "not-checked"))  # fmt: skip
-    out += _table("Not read: why", Counter(
-        str(x.get("reason_class") or x["kind"]) for x in ins if x["state"] == "not-read"))  # fmt: skip
+    quiet_why = Counter(str(x.get("unchecked")) for x in ins if x["state"] == "not-checked")
+    out += _table("Not checked: why", quiet_why)
+    unread = [x for x in ins if x["state"] == "not-read"]
+    out += _table("Not read: why", Counter(str(x.get("reason_class") or x["kind"]) for x in unread))
     out += _table("Not applied: what is known about the unit", Counter(hint(x) for x in na))
     out += ["### False alarms", ""]
     # applicable on the day of introduction, by what happened: adopted as written, carried
