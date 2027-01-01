@@ -1,2 +1,4 @@
 {"id": "zpf-chl-37-al-1-t-4--r1", "fingerprint": "7f47a420a9a18862", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zpf-pzr-par-10-al-1--r2", "fingerprint": "f03fe1a5b07e8126", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zpf-pzr-par-18-t-1--r2", "fingerprint": "53e5d5b8a3c8f430", "read": 1, "verdict": "holds", "lapsed": true, "date": "2027-01-01"}
+{"id": "zpf-pzr-par-18-t-1--r2", "fingerprint": "53e5d5b8a3c8f430", "read": 2, "verdict": "holds", "lapsed": true, "date": "2027-01-01"}

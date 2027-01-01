@@ -51,3 +51,6 @@
 {"id": "zzo-pzr-par-19m--r2", "fingerprint": "68c6850f0350c2a7", "read": 3, "verdict": "spent", "date": "2026-12-31", "until": "2011-02-28"}
 {"id": "zzo-chl-72-al-10--r6", "fingerprint": "c1aba18dc035d466", "read": 1, "verdict": "holds", "date": "2026-12-31"}
 {"id": "zzo-chl-72-al-10--r6", "fingerprint": "c1aba18dc035d466", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "zzo-chl-80a-al-4--r4", "fingerprint": "7aa611f4ed129700", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "zzo-chl-80a-al-4--r3", "fingerprint": "99db13ddea2da7dc", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "zzo-chl-80a-al-4--r2", "fingerprint": "81f8daaa47e442e2", "read": 2, "verdict": "holds", "date": "2027-01-01"}

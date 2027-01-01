@@ -56,3 +56,5 @@
 {"id": "zads-pzr-par-12-t-1--r240", "fingerprint": "5a6b361a236c7737", "read": 2, "verdict": "spent", "date": "2026-12-30", "until": "2006-07-01"}
 {"id": "zads-pzr-par-5--r9", "fingerprint": "d5240113e2bff497", "read": 2, "verdict": "holds", "date": "2026-12-30", "lapsed": true}
 {"id": "zads-pzr-par-12-t-1--r240", "fingerprint": "5a6b361a236c7737", "read": 3, "verdict": "spent", "date": "2026-12-30", "until": "2006-07-01"}
+{"id": "zads-pzr-par-12-t-1--r136", "fingerprint": "dea580bf9eff921d", "read": 1, "verdict": "spent", "until": "2006-07-01", "date": "2027-01-01"}
+{"id": "zads-pzr-par-12-t-1--r136", "fingerprint": "dea580bf9eff921d", "read": 2, "verdict": "spent", "until": "2006-07-01", "date": "2027-01-01"}
