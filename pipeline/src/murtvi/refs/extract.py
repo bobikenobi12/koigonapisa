@@ -24,7 +24,7 @@ the name in the label, so nothing is dropped silently.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
 from murtvi.legal.alphabet import letter_index
@@ -834,10 +834,43 @@ def _same_number(a: Segment, b: Segment) -> bool:
 
 
 #: A run of words in capitals that cites an article ("… ПО ЧЛ. 96, АЛ. 2 И 3 ОТ ЗАКОНА ЗА …")
+#: The letter of an article's number is a capital there too ("ПО ЧЛ. 176В, АЛ. 10 ЗДДС", ППЗДДС,
+#: приложение № 36)
 _CAPS_CITING_RE = re.compile(
-    r"(?<![А-Яа-я])(?:[А-Я„“][А-Я„“\-]*[,.]?\s+|\d+[а-я]?[,.]?\s+)*"
-    r"ЧЛ\.\s*\d+(?:[,.]?\s+(?:[А-Я„“][А-Я„“\-]*|\d+[а-я]?)[,.;]?)*"
+    r"(?<![А-Яа-я])(?:[А-Я„“][А-Я„“\-]*[,.]?\s+|\d+[А-Яа-я]?[,.]?\s+)*"
+    r"ЧЛ\.\s*\d+(?:[А-Яа-я](?![А-Яа-я]))?"
+    r"(?:[,.]?\s+(?:[А-Я„“][А-Я„“\-]*|\d+[А-Яа-я]?)[,.;]?)*"
 )
+
+
+def _lower_caps(run: str, registry: Registry) -> str:
+    """A run in capitals in lower case, but for the short name of an act where a citation
+    names one ("… АЛ. 10 ЗДДС", "… АЛ. 15 ОТ ЗДДС"): it is written in capitals anywhere. „ЗА“
+    there is the preposition, not the Закон за адвокатурата."""
+    return re.sub(
+        r"(?P<lead>\d[А-Яа-я]?\s+(?:ОТ\s+)?)?(?P<word>[А-Я]+)",
+        lambda m: (
+            (m["lead"] or "").lower() + m["word"]
+            if m["lead"] and m["word"] != "ЗА" and registry.resolve(m["word"])
+            else m.group(0).lower()
+        ),
+        run,
+    )
+
+
+#: "член 1 член 2 член 3 …" heading a table: the members of a commission (ППЗФИ, приложение №
+#: 9а), no articles, which are never listed without a comma or "и"
+_MEMBERS_RE = re.compile(r"член\s+\d+\s+(?=член\s+\d+(?![\dа-я]))")
+#: A word in capitals that is no short name of a law or a правилник ("ЗТТИ", "ППЗДС")
+_NOT_ACT_CAPS_RE = re.compile(r"\s+(?!З|ПП|ДФЕС)[А-Я]{2,}(?![\w-])")
+_LEADS_IN_RE = re.compile(r"(?<![А-Яа-я])(?:на|по|съгласно|от|в|с|при)\s+$", re.IGNORECASE)
+
+
+def _words_before(text: str, pos: int) -> str | None:
+    """The two words and the preposition that lead into a citation ("вътреобщностна доставка
+    по"), or None when they are not words of one phrase."""
+    m = re.search(r"([А-Яа-я]{2,}\s+[А-Яа-я]{4,}\s+(?:по|на|от|съгласно))\s+$", text[:pos][-120:])
+    return " ".join(m.group(1).lower().split()) if m else None
 
 
 _COMMA_AND_ART_RE = re.compile(r"(\bал\.\s*\d+[а-я]?), и (\d+[а-я]?,\s*ал\.)")
@@ -860,7 +893,9 @@ def extract_refs(
     names_crimes: Callable[[Path], bool] | None = None,
     sibling: tuple[str, str | None] | None = None,
     basis_has: Callable[[Path], bool] | None = None,
+    basis_had: Callable[[Path], bool] | None = None,
     crimes_of: tuple[str, str | None] | None = None,
+    annexes: Callable[[], Iterable[str]] | None = None,
 ) -> list[RefMatch]:
     """All references in one unit's normalized text, in order of appearance.
 
@@ -887,13 +922,18 @@ def extract_refs(
 
     ``basis_has`` (optional) tells whether the law a правилник implements has a unit on
     the day of the citing text. "чл. 99, ал. 7" of a правилник whose own чл. 99 never had
-    an ал. 7 is the law's, when the law's чл. 99 has one that day.
+    an ал. 7 is the law's, when the law's чл. 99 has one that day. ``basis_had`` (optional)
+    tells whether the law has or had it by that day: a repealed point of an алинея the
+    правилник's own article never had is the law's too.
+
+    ``annexes`` (optional) gives the texts of the act's annexes on the day of the citing text,
+    for a citation in one of them: what one names with an act, another cites without it.
     """
     original = text
     # "ЧАСТ Ж ИНФОРМАЦИЯ, КОЯТО ПРЕДОСТАВЯТ ЦЕНТРАЛНИТЕ ОРГАНИ ЗА ПОКУПКИ ПО ЧЛ. 96, АЛ. 2 И 3 ОТ
     # ЗАКОНА ЗА ОБЩЕСТВЕНИТЕ ПОРЪЧКИ" (ППЗОП, приложение № 3): a heading set in capitals cites
     # as the same words in lower case would; the same length, so every offset stays
-    text = _CAPS_CITING_RE.sub(lambda m: m.group(0).lower(), text)
+    text = _CAPS_CITING_RE.sub(lambda m: _lower_caps(m.group(0), registry), text)
     # "в нарушение на чл. 12, ал. 3, и 13, ал. 1 от Закона за събранията …" (НК чл. 174а, ал.
     # 2): the comma before „и“ joins two articles as „и“ alone does
     text = _COMMA_AND_ART_RE.sub(r"\1 и  \2", text)
@@ -922,7 +962,33 @@ def extract_refs(
         ):
             return False
         missing = next((k for k in range(2, len(path) + 1) if not exists(path[:k])), None)
-        return missing is not None and basis_has(path)
+        if missing is None:
+            return False
+        # "се прилагат документите по чл. 48, ал. 2, т. 6, 7, … 12, 14, 19 и 20" (ППЗАДС,
+        # приложение № 5, ДВ бр. 26/2019): the правилник's чл. 48 never had алинеи; т. 14 of
+        # ЗАДС чл. 48, ал. 2, repealed by then, is cited there as its neighbours are
+        return basis_has(path) or (
+            missing == 2 and basis_had is not None and basis_has(path[:2]) and basis_had(path)
+        )
+
+    def named_elsewhere(start: int, end: int) -> tuple[str, str | None] | None:
+        """The act an annex names with the same citation under the same words: "– вътреобщностна
+        доставка по чл. 7, ал. 1, по която получател е …" (ППЗДДС, приложение № 39), where the
+        list of codes above has "42 вътреобщностна доставка по чл. 7, ал. 1 от ЗДДС". So do
+        the act's other annexes; one that names the правилник itself leaves it as it is."""
+        lead, quote = _words_before(text, start), text[start:end]
+        if lead is None or not in_annex(src):
+            return None
+        acts: dict[str, str | None] = {}
+        for other in (text, *(annexes() if annexes is not None else ())):
+            for m in re.finditer(re.escape(quote) + r"(?![\dа-я])", other):
+                if _words_before(other, m.start()) != lead:
+                    continue
+                t = _act_tail(other, m.end(), registry, act)
+                if t is not None:
+                    acts.setdefault(t[0], t[1])
+        named = next(iter(acts)) if len(acts) == 1 else None
+        return (named, acts[named]) if named not in (None, act, UNRESOLVED) else None
 
     # "за лицата по чл. 69а – 15,8 на сто" (КСО чл. 6, ал. 1, т. 2, б. „а“): a rate after a
     # dash is no range end; masked, offsets kept
@@ -1039,6 +1105,12 @@ def extract_refs(
                     if t.start and seg_rank(t.start[0]) > seg_rank(aseg[-1]) else t
                     for t in cm.targets
                 ))  # fmt: skip
+        if in_annex(src) and (
+            _MEMBERS_RE.match(text, k.start())
+            or re.search(r"(?<![а-я])член\s+\d+\s+$", text[max(0, k.start() - 12) : k.start()])
+        ):
+            pos = k.end()
+            continue
         end = cm.end
         if re.match(r"\.(?:\d|[A-ZА-Я]\.\d)", text[end : end + 4]) or _FOREIGN_PART_RE.match(
             text, end
@@ -1074,6 +1146,16 @@ def extract_refs(
             # данъчните складове" (ЗВНАУА чл. 3, т. 2): a note on the unit before its act
             end = mnote.end()
         tail = _act_tail(text, end, registry, act)
+        if (
+            tail is not None
+            and tail[0] == UNRESOLVED
+            and in_annex(src)
+            and re.search(r"(?<![а-я])към\s+$", text[: k.start()])
+            and _NOT_ACT_CAPS_RE.match(text, end)
+        ):
+            # "към чл. 111б, ал. 1, чл. 111г, ал. 1 и чл. 111и ТД на НАП/офис …" (ППЗДДС,
+            # приложение № 36): the annex's own basis, then the form's first word
+            tail = None
         if tail is not None and tail[0] != UNRESOLVED:
             tail = _by_promulgation(text, tail, registry)
         if (
@@ -1231,6 +1313,15 @@ def extract_refs(
             # т. 2): an article the правилник never had is its law's, before any act named
             # further on
             target_act, act_text = basis, None
+            tail = (target_act, act_text, end, False)
+        if (
+            tail is None
+            and len(cm.targets) == 1
+            and len(cm.targets[0].start) > 1
+            and cm.targets[0].start[0].t == "art"
+            and (ne := named_elsewhere(k.start(), end)) is not None
+        ):
+            target_act, act_text = ne
             tail = (target_act, act_text, end, False)
         if (
             tail is None
@@ -1477,6 +1568,28 @@ def extract_refs(
             assert exists is not None
             return [t.start, *[x for x in inner if exists(_complete(src, x))], t.end]
 
+        #: "при условията на ал. 1 и чл. 3, ал. 1 от Закона за съсловната организация на
+        #: магистър-фармацевтите" (ЗЗ чл. 183, ал. 5): the алинея before the other act's first
+        #: article is of the citing article, which has it; no act writes its own article's
+        #: алинея before the article
+        own_head = 0
+        if (
+            not same_act
+            and exists is not None
+            and src
+            and src[0].t == "art"
+            and art_before is None
+            # not "… изречение първо и ал. 4, чл. 12, параграф 1 … от Регламент (ЕС) …" (ЗПФИ
+            # чл. 290, ал. 1, т. 3): a list of that act's units already under way
+            and _LEADS_IN_RE.search(text[: k.start()])
+            and (fa := next((i for i, t in enumerate(cm.targets) if t.start[0].t == "art"), 0))
+            and all(
+                t.start[0].t == "para" and exists(_complete(src, p))
+                for t in cm.targets[:fa]
+                for p in t.expand()
+            )
+        ):
+            own_head = fa
         expanded = [p for t in cm.targets for p in members(t)]
         if (
             same_act
@@ -1493,8 +1606,13 @@ def extract_refs(
             and all(exists(_complete(prev_same, p)) for p in expanded)
         ):
             under = prev_same
-        for t in cm.targets:
+        for it, t in enumerate(cm.targets):
             for p in members(t):
+                if it < own_head:
+                    out.append(
+                        RefMatch(start, end, text[start:end], kind, act, None, _complete(src, p))
+                    )
+                    continue
                 if under is not None:
                     out.append(
                         RefMatch(start, end, text[start:end], kind, act, None, _complete(under, p))

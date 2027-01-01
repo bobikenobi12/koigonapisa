@@ -75,6 +75,7 @@ from murtvi.legal.paths import (
     RANK,
     ZONES,
     format_path,
+    in_annex,
     is_subletter,
     letter_text,
     parse_citation,
@@ -3772,7 +3773,8 @@ def build_references(
     by_slug = {u.slug: u for u in units}
     law_slug = {u.slug: u for u in law or []}
 
-    def law_has(day: str) -> Callable[[Path], bool] | None:
+    def law_has(day: str, *, ever: bool = False) -> Callable[[Path], bool] | None:
+        """Whether the law has a unit on ``day``; with ``ever``, has it or had it by then."""
         if not law_slug:
             return None
 
@@ -3781,7 +3783,7 @@ def build_references(
             return u is not None and any(
                 v.status in ("live", "pending")
                 and v.span.from_ <= day
-                and (v.span.to is None or day < v.span.to)
+                and (ever or v.span.to is None or day < v.span.to)
                 for v in u.versions
             )
 
@@ -3887,6 +3889,21 @@ def build_references(
             # no reading of it, and this act never had the unit: of an act not known
             return UNRESOLVED, None
         return named[-1] if named else None
+
+    def annexes_on(path: Path, date: str) -> Callable[[], list[str]] | None:
+        """The texts of the act's annexes on ``date``, for a citing unit of an annex."""
+        if not in_annex(path):
+            return None
+        return lambda: [
+            r.node.text
+            for recs in c.history.versions.values()
+            for r in recs
+            if r.status == "live"
+            and r.node.text
+            and in_annex(r.node.path)
+            and r.start <= date
+            and (r.stop is None or date < r.stop)
+        ]
 
     memo: dict[tuple[str, str], list[Any]] = {}
 
@@ -4041,7 +4058,9 @@ def build_references(
                 ),
                 names_crimes=names_crimes,
                 basis_has=law_has(rec.start),
+                basis_had=law_has(rec.start, ever=True),
                 crimes_of=crimes_lead(rec.node.path, rec.start),
+                annexes=annexes_on(rec.node.path, rec.start),
             ):
                 m = writers_own_sec(m0, rec.node.change)
                 key = (m.act, path_slug(m.path), m.kind, m.quote)
