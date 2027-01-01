@@ -376,6 +376,17 @@ class _ActBuilder:
         self.top = self.para = self.item = self.letter = self.subletter = None
 
     def top_unit(self, seg: Segment, rest: str, line: int) -> None:
+        chapter = self.heads.get("chapter")
+        if (
+            seg.t == "art"
+            and chapter is not None
+            and (chapter.heading or "").isupper()
+            and re.fullmatch(r"[А-Я]{4,}(?:\s+[А-Я]+)*\s+РАЗПОРЕДБИ", self.pending_heading or "")
+        ):
+            # „АДМИНИСТРАТИВНОНАКАЗАТЕЛНИ РАЗПОРЕДБИ“ over „Чл. 36.“, set as the titles of the
+            # nine chapters before it but with no number (ДВ бр. 101/1993, ЗТТСТИ, today over
+            # чл. 44): a part of its own, whose articles are not of the last chapter
+            self.heads = {}
         parent = None if seg.t == "sec" else self.heading_parent()
         u = self.add((seg,), "", parent, line)
         if self.pending_heading and seg.t == "art":
@@ -832,7 +843,11 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             and len(line) < 250
             and not line.endswith((".", ";", ":", ","))
         ):
-            if last_head == i - 1 and few_headed:
+            if last_head == i - 1 and re.match(r"^[АA]\)\s", line):
+                # „2. ДОГОВОРИ“ / „А) СКЛЮЧВАНЕ НА ДОГОВОРИТЕ“ over „Чл. 8.“ (ЗЗД), with „Б)“,
+                # „В)“ and „Г)“ over later articles: the first of them, no part of the title
+                b.pending_heading = line
+            elif last_head == i - 1 and few_headed:
                 # „Раздел VI / Подготовка на резервистите. / Подготовка на гражданите за защита
                 # на отечеството“ (ДВ бр. 20/2012, ЗРВСРБ), in a law whose articles have no
                 # headings: the title's second line
@@ -936,6 +951,10 @@ def _heads_in_capitals(line: str, after: str) -> bool:
     return re.match(r"^§\s*1\.", after) is not None
 
 
+#: „Д24 „Автобусна спирка““: a road sign's mark and its name
+_MARKED_ROW_RE = re.compile(r"^([А-Я])\d{1,3}[а-я]?\s+„[^„“]+“$")
+
+
 def _is_last_row(lines: list[str], i: int) -> bool:
     """„Я, я Ya, ya“ over „Чл. 5.“, „България Bulgaria“ over „Чл. 7.“ (ДВ бр. 19/2009, Закон за
     транслитерацията), „Генерал Адмирал“ over „Чл. 139.“ (ДВ бр. 35/2009, ЗОВСРБ): the last row
@@ -946,6 +965,10 @@ def _is_last_row(lines: list[str], i: int) -> bool:
         # „32. (…, отм. – ДВ, бр. 61 от 2025 г.)“ / „Особена разпоредба“ / „Чл. 94.“ (НК, a
         # consolidated text): a repealed point has no rows; the line is the article's heading
         return False
+    if (mark := _MARKED_ROW_RE.match(lines[i])) and (up := _MARKED_ROW_RE.match(before)):
+        # „Д23 „Тролейбусна спирка““ / „Д24 „Автобусна спирка““ over „Чл. 55.“ (ДВ бр. 25/1996,
+        # ППЗДвП чл. 54, ал. 5): the last of a list of signs, each with its mark and its name
+        return mark[1] == up[1]
     return before.endswith(":") or (
         _may_head(before) and not before.endswith(("“", ")")) and not before.isupper()
     )

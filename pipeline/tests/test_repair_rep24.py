@@ -175,3 +175,56 @@ def test_a_list_of_an_annex_from_the_issue_pdf() -> None:
     _apply(st, [AmendOp(kind="insert", unit="§ 39", raw="", targets=[
         parse_slug("pril-15/red-1/t-3")], payload=["„3. Друго.“"])], "b")  # fmt: skip
     assert st.nodes["pril-15/red-1/t-3"].text == "Друго."
+
+
+def test_the_last_of_a_list_of_signs_is_no_heading() -> None:
+    """ДВ бр. 25/1996, ППЗДвП чл. 54, ал. 5: „Д24 „Автобусна спирка““ over „Чл. 55.“."""
+    body = [f"Чл. {n}. Водачите са длъжни да спират." for n in range(1, 10)]
+    act = parse_structure(
+        ["ПРАВИЛНИК", "за движението", *body,
+         "Чл. 10. Знаците имат следните наименования:", "Д22 „Трамвайна спирка“",
+         "Д23 „Тролейбусна спирка“", "Д24 „Автобусна спирка“",
+         "Чл. 11. Пътен знак Д1 се поставя на път с две ленти."]
+    )[0]  # fmt: skip
+    units = {u.slug: u for u in act.units}
+    assert units["chl-11"].heading is None
+    assert units["chl-10"].text_lines[-1] == "Д24 „Автобусна спирка“"
+
+
+def test_the_first_lettered_heading_is_no_part_of_the_title() -> None:
+    """ЗЗД, раздел 2: „А) СКЛЮЧВАНЕ НА ДОГОВОРИТЕ“ over чл. 8, as „Б)“ over чл. 20а."""
+    body = [f"Чл. {n}. Страните са свободни." for n in range(4, 20)]
+    act = parse_structure(
+        ["ЗАКОН", "за договорите", "Раздел I", "ДОГОВОРИ", "А) СКЛЮЧВАНЕ НА ДОГОВОРИТЕ",
+         "Чл. 1. Договорът е съглашение.", "Чл. 2. Страните са две.",
+         "Б) ДЕЙСТВИЕ НА ДОГОВОРИТЕ", "Чл. 3. Договорът има сила на закон.", *body]
+    )[0]  # fmt: skip
+    got = {u.slug: u.heading for u in act.units if u.heading}
+    assert got == {
+        "razdel-1": "ДОГОВОРИ",
+        "chl-1": "А) СКЛЮЧВАНЕ НА ДОГОВОРИТЕ",
+        "chl-3": "Б) ДЕЙСТВИЕ НА ДОГОВОРИТЕ",
+    }
+
+
+def test_the_dash_before_a_struck_abbreviation() -> None:
+    """ДВ бр. 60/2014, § 8, ППЗЧРБ чл. 74, ал. 1: „дирекция „Миграция“ – МВР го снабдяват“."""
+    st = _state(["ПРАВИЛНИК", "за проба", "Чл. 1. (1) Органите на дирекция „Миграция“ – МВР го "
+                 "снабдяват с документ.", "(2) Службите дават становище."])  # fmt: skip
+    ops, _ = classify_text(
+        normalize_inline("В чл. 1, ал. 1 абревиатурата „МВР“ се заличава."), _Ctx(), unit="§ 8"
+    )
+    _apply(st, ops)
+    text = st.nodes["chl-1/al-1"].text
+    assert text == "Органите на дирекция „Миграция“ го снабдяват с документ."
+
+
+def test_a_part_without_a_number_ends_the_last_chapter() -> None:
+    """ДВ бр. 101/1993, ЗТТСТИ: „АДМИНИСТРАТИВНОНАКАЗАТЕЛНИ РАЗПОРЕДБИ“ after глава девета."""
+    act = parse_structure(
+        ["ЗАКОН", "за проба", "Глава първа", "ТЪРГОВИЯ", "Чл. 1. Търговията е свободна.",
+         "АДМИНИСТРАТИВНОНАКАЗАТЕЛНИ РАЗПОРЕДБИ", "Чл. 2. Който купи, се наказва.",
+         "Чл. 3. Който продаде, се наказва."]
+    )[0]  # fmt: skip
+    got = {u.slug: u.parent for u in act.units}
+    assert got == {"glava-1": None, "chl-1": "glava-1", "chl-2": None, "chl-3": None}
