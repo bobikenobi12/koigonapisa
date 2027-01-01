@@ -838,6 +838,17 @@ def _versions(
         prev: Snap | None = None
         for date, s in snaps:
             cur = s.get(slug)
+            if (
+                prev is not None
+                and cur is not None
+                and prev.node.status == cur.node.status == "repealed"
+                and prev.node.lineage == cur.node.lineage
+                and cur.node.change is not None
+                and cur.node.change.type == "amended"
+            ):
+                # words changed in a unit repealed before: чл. 15, ал. 10 of ЗМСФТРОМУ, repealed by
+                # ДВ бр. 49/2025, § 20 and named by бр. 54/2025, § 19; it stays as it went
+                cur = prev
             if prev is not None and (cur is None or cur.key() != prev.key()):
                 recs[-1].stop = date
             if cur is not None and (prev is None or cur.key() != prev.key()):

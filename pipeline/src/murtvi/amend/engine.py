@@ -622,6 +622,10 @@ _EDITED_WORDS_RE = re.compile(
 #: "ал. 1 т. 1": a designator followed by a deeper one without the comma between.
 _COMMALESS_RE = re.compile(r"(\b(?:чл|ал|т)\.\s*\d+[а-я]?)\s+(?=(?:ал|т|б)\.\s*[\dа-я„])")
 
+#: The note of an op on a unit whose parent a later law wrote anew before the op's day
+#: (``export.build.written_anew_meanwhile``)
+PARENT_ANEW = "parent-anew: "
+
 _SENTENCE_ORD = {
     "първо": 1, "второ": 2, "трето": 3, "четвърто": 4, "пето": 5, "шесто": 6,
     # "В ал. 2 изречение седмо се изменя така:" (ДВ бр. 33/2024, § 3, ЗСПЗЗ чл. 37в): read as no
@@ -1154,6 +1158,12 @@ class ActState:
             # the recipe records that an earlier law already did this (#120)
             step.warnings.append("expected no-op: an earlier law already made this change")
             return step
+        if op.note and op.note.startswith(PARENT_ANEW):
+            step.warnings.append(
+                f"not made: {op.note.removeprefix(PARENT_ANEW)} wrote the text it is part of anew "
+                "before its day"
+            )
+            return step
         if (
             not op.targets
             and not op.everywhere
@@ -1572,7 +1582,19 @@ class ActState:
         kids = [n for n in self.nodes.values() if n.status == "live" and n.parent == art.slug]
         if any(k.path[-1].t == "para" for k in kids):
             return None
-        if any(self.get((*art.path, Segment(t="para", n=k))) is not None for k in (1, 2)):
+        if any(
+            (old := self.get((*art.path, Segment(t="para", n=k)))) is not None
+            and not (
+                # „Параграф 3 … се отменя и се създава нов параграф 3“ (ДВ бр. 28/1992, § 32,
+                # ЗСПЗЗ), one text without алинеи; бр. 45/1995, § 21 then adds ал. 2, 3 и 4: the
+                # алинеи went with the § before, by the same law that wrote the text
+                art.text
+                and art.change is not None
+                and old.change is not None
+                and art.change.source == old.change.source
+            )
+            for k in (1, 2)
+        ):
             return None  # it had алинеи once: they were repealed, not never there
         return art if (art.text or any(k.path[-1].t == "item" for k in kids)) else None
 
@@ -4176,7 +4198,23 @@ class ActState:
             raise StepError("new sentence text not found")
         k = _SENTENCE_ORD.get(op.sentence or "", 0)
         starts = [0, *(x.end() for x in _SPLIT_RE.finditer(n.text))]
-        if op.sentence == "последно" or k == len(starts) + 1:
+        former = (
+            re.search(
+                rf"\bдосегашн\w+\s+изречени[ея]\s+{op.sentence}\b[^„“]*?\bстава", op.raw, re.I
+            )
+            if k
+            else None
+        )
+        if former is not None and (cl := _last_clause(n.text, op.sentence or "")) is not None:
+            # "в т. 17 се създават ново изречение второ и изречения трето и четвърто: „…“, а
+            # досегашното изречение второ става изречение пето" (ДВ бр. 33/2016, § 5, ЗБН чл. 31,
+            # ал. 1): the old second one is the part after the semicolon, and goes after the new
+            step.warnings.append(f"sentence {op.sentence} read as the part after „;“")
+            tail = n.text[cl[0] + 1 :].strip()
+            if re.search(r"[.!?]$", new):
+                tail = tail[:1].upper() + tail[1:]
+            n.text = _tidy(n.text[: cl[0] + 1] + " " + new + " " + tail)
+        elif op.sentence == "последно" or k == len(starts) + 1:
             if re.search(r"накрая\s+се\s+поставя\s+точка\s+и\s+запетая\s+и\s+се\s+създава", op.raw):
                 # "в т. 2 накрая се поставя точка и запетая и се създава изречение второ: „от
                 # деня на публикуване …“" (ДВ бр. 86/2018, § 54, ЗОП чл. 100, ал. 7)
