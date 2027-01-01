@@ -190,6 +190,10 @@
             "$ref": "#/$defs/Segment"
           },
           "description": "Previous path, for 'renumbered'."
+        },
+        "material": {
+          "$ref": "#/$defs/MaterialId",
+          "description": "The amending text that did it: its file is materials/<id>.json, when there is one."
         }
       }
     },
@@ -1246,6 +1250,54 @@
         }
       }
     },
+    "MaterialId": {
+      "type": "string",
+      "description": "An amending text: its idMat in ДВ, or pdf-N-YYYY-k for the k-th one cut from the PDF of an issue.",
+      "pattern": "^([0-9]+|pdf-[0-9]{1,3}-[0-9]{4}-[0-9]+)$"
+    },
+    "Material": {
+      "type": "object",
+      "description": "One amending text and the sections that stay in it instead of going into the act it amends: transitional and final provisions, and when it comes into force (materials/<id>.json). The words as printed; what they mean for a case is not stated.",
+      "required": ["id", "dv", "date", "title", "url", "sections", "own"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/MaterialId" },
+        "dv": { "type": "string", "pattern": "^[0-9]{1,3}/[0-9]{4}$" },
+        "date": { "$ref": "#/$defs/Date" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "sections": { "type": "integer", "minimum": 0, "description": "How many sections the whole text has." },
+        "own": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "text", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "description": "As printed, e.g. '§ 19'." },
+              "zone": { "enum": ["dr", "pr", "zr", "pzr", "pdr", "dzr"] },
+              "text": { "type": "string", "description": "The whole section." },
+              "kind": { "enum": ["own", "in-force"], "description": "in-force: says when the text comes into force." },
+              "tags": {
+                "type": "array",
+                "description": "What the words speak of, to find the section by. Not an answer to which text applies.",
+                "items": { "enum": ["pending-cases", "applies-from", "deadline"] }
+              },
+              "names": {
+                "type": "array",
+                "description": "Provisions the section names.",
+                "items": {
+                  "type": "object",
+                  "required": ["act", "slug"],
+                  "additionalProperties": false,
+                  "properties": { "act": { "$ref": "#/$defs/ActSlug" }, "slug": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Act": {
       "type": "object",
       "required": [
@@ -1305,6 +1357,21 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Finding"
+          }
+        },
+        "materials": {
+          "type": "array",
+          "description": "The amending texts with sections of their own (materials/<id>.json), in date order.",
+          "items": {
+            "type": "object",
+            "required": ["id", "dv", "own", "pending"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/MaterialId" },
+              "dv": { "type": "string", "pattern": "^[0-9]{1,3}/[0-9]{4}$" },
+              "own": { "type": "integer", "minimum": 0, "description": "How many of its sections are its own." },
+              "pending": { "type": "integer", "minimum": 0, "description": "How many of those are tagged pending-cases." }
+            }
           }
         },
         "deliberate": {

@@ -20,6 +20,8 @@ Date = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 #: An issue of ДВ, „59/2007“
 IssueNo = Annotated[str, StringConstraints(pattern=r"^[0-9]{1,3}/[0-9]{4}$")]
+#: An amending text: its idMat in ДВ, or „pdf-59-2007-1“ when cut from the PDF of an issue
+MaterialId = Annotated[str, StringConstraints(pattern=r"^([0-9]+|pdf-[0-9]{1,3}-[0-9]{4}-[0-9]+)$")]
 ActSlug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]*$")]
 
 ActKind = Literal[
@@ -133,6 +135,8 @@ class Cause(_Model):
     by: UnitRef | None = None
     ruling: str | None = None
     from_: list[Segment] | None = Field(default=None, alias="from")
+    #: The amending text that did it (:class:`Material`)
+    material: MaterialId | None = None
 
 
 class TextTable(_Model):
@@ -460,12 +464,52 @@ class TimelineEntry(_Model):
     units: list[str] | None = None
 
 
+class NamedProvision(_Model):
+    act: ActSlug
+    slug: str
+
+
+class OwnSection(_Model):
+    """A section that stays in the amending text. ``tags`` say what its words speak of, to find it
+    by: never which text applies to a case."""
+
+    label: str
+    zone: Zone | None = None
+    text: str
+    kind: Literal["own", "in-force"]
+    tags: list[Literal["pending-cases", "applies-from", "deadline"]] | None = None
+    names: list[NamedProvision] | None = None
+
+
+class Material(_Model):
+    """One amending text and its own sections: ``materials/<id>.json``."""
+
+    id: MaterialId
+    dv: IssueNo
+    date: Date
+    title: str
+    url: str
+    sections: int = Field(ge=0)
+    own: list[OwnSection]
+
+
+class ActMaterial(_Model):
+    """An amending text of the act that has sections of its own."""
+
+    id: MaterialId
+    dv: IssueNo
+    own: int = Field(ge=0)
+    pending: int = Field(ge=0)
+
+
 class Act(_Model):
     summary: ActSummary
     timeline: list[TimelineEntry]
     units: list[Unit]
     references: list[Reference]
     findings: list[Finding]
+    #: in date order
+    materials: list[ActMaterial] | None = None
     deliberate: list[Deliberate] | None = None
     #: findings a review found false against ДВ, or of a provision that has run out: out of the
     #: counts, kept for the engine's fixes
@@ -643,6 +687,7 @@ SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "ActKernel": ActKernel,
     "ActSummary": ActSummary,
     "Act": Act,
+    "Material": Material,
     "Graph": Graph,
     "HeldBack": HeldBack,
     "Totals": Totals,
@@ -673,6 +718,8 @@ __all__ = [
     "Index",
     "Interval",
     "LawyerReview",
+    "Material",
+    "MaterialId",
     "Path",
     "Proof",
     "RefKernel",

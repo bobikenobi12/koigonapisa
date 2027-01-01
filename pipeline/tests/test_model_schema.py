@@ -53,7 +53,7 @@ REFERENCE = m.Reference(
     id="chl-388ts/al-1--r1", src=SRC, tgt=TGT, kind="explicit", quote="по чл. 388т, ал. 3",
     start=37, end=55, live=m.Interval(**{"from": "2026-10-09"}),
 )  # fmt: skip
-CAUSE = m.Cause(type="renumbered", dv=DV, by=ref("zid-gpk-2026-92", "§ 1"),
+CAUSE = m.Cause(type="renumbered", dv=DV, by=ref("zid-gpk-2026-92", "§ 1"), material="246208",
                 **{"from": [m.Segment(t="art", n=388)]})  # fmt: skip
 FINDING = m.Finding(
     id="gpk-chl-388ts-al-1--r1", act="gpk", reference=REFERENCE.id, src=SRC, tgt=TGT,
@@ -81,11 +81,22 @@ UNIT = m.Unit(
                         status="live", cause=m.Cause(type="inserted", dv=DV), text="…",
                         textSha256="a" * 64, consolidation="verbatim")],
 )  # fmt: skip
+MATERIAL = m.Material(
+    id="246208", dv="92/2026", date="2026-10-06", title="ЗИД на ГПК", sections=20,
+    url="https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=246208",
+    own=[
+        m.OwnSection(label="§ 19", zone="pzr", text="Образуваните производства се довършват …",
+                     kind="own", tags=["pending-cases"],
+                     names=[m.NamedProvision(act="gpk", slug="chl-388ts")]),
+        m.OwnSection(label="§ 20", text="Законът влиза в сила от …", kind="in-force"),
+    ],
+)  # fmt: skip
 ACT = m.Act(
     summary=SUMMARY,
     timeline=[m.TimelineEntry(dv=DV, change="ЗИД", by=ref("zid-gpk-2026-92", "§ 1"),
                               units=["chl-388s"])],
     units=[UNIT], references=[REFERENCE], findings=[FINDING], deliberate=[DELIBERATE],
+    materials=[m.ActMaterial(id="246208", dv="92/2026", own=2, pending=1)],
     rejected=[FINDING.model_copy(update={"review": m.Review(by="ai", date="2026-12-16",
                                                             verdict="false")})],
 )  # fmt: skip
@@ -154,6 +165,7 @@ SAMPLES: dict[str, Any] = {
         leanVersion="4.36.0",
     ),
     "Act": ACT,
+    "Material": MATERIAL,
     "Graph": GRAPH,
     "HeldBack": HELD,
     "Totals": INDEX.totals,
