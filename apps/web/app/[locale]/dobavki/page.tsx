@@ -18,7 +18,7 @@ function Shot({ name, alt, size, phone }: { name: "word" | "docs"; alt: string; 
   return (
     <picture>
       <source media="(max-width: 47.99rem)" srcSet={`/dobavki/${name}-phone.webp`} width={phone[0]} height={phone[1]} />
-      <img src={`/dobavki/${name}.webp`} alt={alt} width={size[0]} height={size[1]} loading="lazy" decoding="async" className="mt-5 h-auto max-w-full border border-line" />
+      <img src={`/dobavki/${name}.webp`} alt={alt} width={size[0]} height={size[1]} className="mt-5 h-auto max-w-full border border-line" />
     </picture>
   );
 }
