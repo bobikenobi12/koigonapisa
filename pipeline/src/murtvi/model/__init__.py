@@ -489,7 +489,10 @@ class Material(_Model):
     date: Date
     title: str
     url: str
+    #: of the whole text; with ``part``, of what we hold
     sections: int = Field(ge=0)
+    #: only some of its sections are held: a missing one may still be in the law
+    part: Literal[True] | None = None
     own: list[OwnSection]
 
 
@@ -662,10 +665,53 @@ def dump(model: BaseModel) -> dict[str, Any]:
 
 
 #: Map of schema ``$defs`` name → model, for contract tests and codegen checks.
+EuKind = Literal["R", "L", "D", "F"]
+Celex = Annotated[str, StringConstraints(pattern=r"^3[0-9]{4}[RLDF][0-9]{4}(\([0-9]{2}\))?$")]
+
+
+class EuMeasure(_Model):
+    """A measure Bulgaria notified to the Commission for a directive, as notified (docs/EU.md)."""
+
+    id: str
+    title: str | None = None
+    type: str | None = None
+    journal: str | None = None
+    number: str | None = None
+    date: Date | None = None
+    notified: Date | None = None
+    url: str | None = None
+
+
+class EuAct(_Model):
+    """An EU act as CELLAR states it on the day of the snapshot (docs/EU.md). Not part of the
+    export. An absent field means CELLAR states nothing: an absent ``inForce`` is never
+    "in force"."""
+
+    celex: Celex
+    kind: EuKind
+    year: int
+    number: int
+    types: list[str] | None = None
+    title: str | None = None
+    eli: str | None = None
+    inForce: bool | None = None  # noqa: N815 - schema property name
+    entryIntoForce: list[Date] | None = None  # noqa: N815
+    endOfValidity: Date | None = None  # noqa: N815
+    openEnded: Literal[True] | None = None  # noqa: N815
+    endsStated: list[str] | None = None  # noqa: N815
+    repealedBy: list[Celex] | None = None  # noqa: N815
+    implicitlyRepealedBy: list[Celex] | None = None  # noqa: N815
+    replacedBy: list[Celex] | None = None  # noqa: N815
+    measures: list[EuMeasure] | None = None
+    conflicts: list[Literal["inForce", "endOfValidity", "eli"]] | None = None
+
+
 SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "Segment": Segment,
     "UnitRef": UnitRef,
     "DvIssue": DvIssue,
+    "EuAct": EuAct,
+    "EuMeasure": EuMeasure,
     "Interval": Interval,
     "Cause": Cause,
     "TextTable": TextTable,
@@ -697,6 +743,7 @@ SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "StepLogEntry": StepLogEntry,
 }
 
+
 __all__ = [
     "SCHEMA_MODELS",
     "Act",
@@ -711,6 +758,8 @@ __all__ = [
     "Date",
     "Deliberate",
     "DvIssue",
+    "EuAct",
+    "EuMeasure",
     "Finding",
     "Graph",
     "Health",

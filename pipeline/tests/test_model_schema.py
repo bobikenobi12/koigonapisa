@@ -82,7 +82,7 @@ UNIT = m.Unit(
                         textSha256="a" * 64, consolidation="verbatim")],
 )  # fmt: skip
 MATERIAL = m.Material(
-    id="246208", dv="92/2026", date="2026-10-06", title="ЗИД на ГПК", sections=20,
+    id="246208", dv="92/2026", date="2026-10-06", title="ЗИД на ГПК", sections=20, part=True,
     url="https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=246208",
     own=[
         m.OwnSection(label="§ 19", zone="pzr", text="Образуваните производства се довършват …",
@@ -127,6 +127,16 @@ AI_STEP = m.AiStep(
 SUPERSEDED = m.SupersededBy(by="§ 1", source="zid-zpp-2024-10", dv="бр. 10/2024",
                             inForce="2024-03-01", unit="chl-2", kind="replace")  # fmt: skip
 
+EU_MEASURE = m.EuMeasure(
+    id="270696",
+    title="Закон за изменение и допълнение на Закона за защита на личните данни",
+    type="Закон",
+    journal="Държавен вестник",
+    number="17",
+    date="2019-02-26",
+    notified="2019-03-15",
+)
+
 SAMPLES: dict[str, Any] = {
     "Segment": m.Segment(t="sec", n=5, s=1, zone="pzr"),
     "UnitRef": SRC,
@@ -165,6 +175,18 @@ SAMPLES: dict[str, Any] = {
         leanVersion="4.36.0",
     ),
     "Act": ACT,
+    "EuMeasure": EU_MEASURE,
+    "EuAct": m.EuAct(
+        celex="32016L0680",
+        kind="L",
+        year=2016,
+        number=680,
+        types=["DIR"],
+        inForce=True,
+        entryIntoForce=["2016-05-05"],
+        openEnded=True,
+        measures=[EU_MEASURE],
+    ),
     "Material": MATERIAL,
     "Graph": GRAPH,
     "HeldBack": HELD,
