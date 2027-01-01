@@ -401,6 +401,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const zoneAssumed = path === parsed.path ? undefined : path.find((s) => s.t === "sec")?.zone;
 
   const { verdict, unit, version } = checkUnit(act, path, d);
+  const isPartial = (v?: Version) => v?.consolidation === "partial";
   const inForce = verdict === "ok" || verdict === "ambiguous";
   const parts = unit && inForce ? act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`) || (verdict === "ambiguous" && isSecond(u.slug) && isPrefix(path, u.path))) : [];
   const whole = version && inForce ? wholeSpan(version, parts, d) : undefined;
@@ -430,7 +431,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
     ...(problems.length ? { problems } : {}),
     ...(shown?.text ? { text: shown.text, ...(shown.tables ? { tables: shown.tables } : {}) } : {}),
-    ...(shown ? { version: { from: (whole ?? shown.span).from, ...((whole ?? shown.span).to ? { to: (whole ?? shown.span).to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
+    ...(shown ? { version: { from: (whole ?? shown.span).from, ...((whole ?? shown.span).to ? { to: (whole ?? shown.span).to } : {}), ...(isPartial(shown) || parts.some((u) => isPartial(versionAt(u, d))) ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
     source: sourceFor(act, verdict, whole ? whole.dv : version?.cause.dv),
     ...(unit && inForce && ds.acts.some((a) => a.summary.slug === EURO_RULE.act) && readInEuro([unit, ...parts], d) ? { euro: { label: EURO_RULE.label, href: EURO_RULE.href } } : {}),
     ...(basis ? { basis } : {}),
