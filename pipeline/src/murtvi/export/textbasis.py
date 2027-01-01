@@ -6,7 +6,8 @@
 
 ``dv``         written or last changed by a ДВ issue we hold, and equal to what the issue says;
 ``supported``  equal word for word to a second official text made independently of the copy, as a
-               ДВ issue we hold changed it since, if one did („ns-1950+12/1993“);
+               ДВ issue we hold changed it since, if one did („ns-1950+12/1993“), or as an issue
+               before 1989 that is stated among the sources did („dv-275-1950+iz-2-1950“);
 ``copy``       resting on the consolidated copy alone, or different in a word from what it was
                compared with (``differences`` holds both wordings).
 
@@ -198,7 +199,12 @@ def problems(slug: str, d: dict[str, Any]) -> list[str]:
         ):
             bad.append(f"{u}: {src!r} is not a ДВ issue we can hold")
         first, *since = src.split("+")
-        if cls == "supported" and (first not in sources or not all(map(_held, since))):
+        if cls == "supported" and (
+            first not in sources
+            or not all(
+                _held(x) or (sources.get(x) or {}).get("kind") == "promulgated" for x in since
+            )
+        ):
             bad.append(f"{u}: no source {src!r}")
         if u in diffs and cls != "copy":
             bad.append(f"{u}: a difference is listed, so its class is copy")
@@ -254,7 +260,9 @@ def summary(slug: str, units: Iterable[dict[str, Any]], day: str,
     us = list(units)
     j = judge(d, us, day)
     total = len(in_force(us, day)[0])
-    used = {line(v)[1].split("+")[0] for v in d["units"].values() if line(v)[0] == "supported"}
+    used = {
+        k for v in d["units"].values() if line(v)[0] == "supported" for k in line(v)[1].split("+")
+    }
     seconds = [SecondText(kind=x["kind"], date=str(x["date"]), url=x["url"])
                for k, x in d["sources"].items() if k in used]  # fmt: skip
     return TextBasis(start=j["start"], dv=j["dv"], supported=j["supported"],
