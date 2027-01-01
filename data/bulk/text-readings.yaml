@@ -5699,9 +5699,6 @@
       reason: "приложение № 2, т. 7: „и скобите“, the brackets around the struck words, go with them (ДВ бр. 77/2005, § 99)."
 30306:  # Закон за потребителския кредит, ДВ бр. 18/2010
   reads:
-    - was: "365дни"
-      read: "365 дни"
-      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "като годишен процент от общия раз-\n(%\nТук се посочва представителен пример, в който се посочват всички допускания, използвани за изчисляването на лихвения процент)\nмер на предоставения кредит)"
       read: "като годишен процент от общия размер на предоставения кредит)\n(%\nТук се посочва представителен пример, в който се посочват всички допускания, използвани за изчисляването на лихвения процент)"
       reason: "приложение № 3, част III, т. 2: the second column of the form is printed inside the word „раз-мер“ of the first."
@@ -6477,9 +6474,6 @@
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 98800:  # ДВ бр. 92/2015 (zads)
   reads:
-    - was: "33на"
-      read: "33 на"
-      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 154573:  # ДВ бр. 109/2020 (zann)
   reads:
     - was: "производство,когато"
@@ -6554,9 +6548,6 @@
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 119002:  # ДВ бр. 84/2017 (zsrs)
   reads:
-    - was: "5години“."
-      read: "5 години“."
-      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 117517:  # ДВ бр. 83/2003 (ztotk)
   reads:
     - was: "ал.6,"
