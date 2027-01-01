@@ -243,7 +243,8 @@ def _act(basis: dict[str, object] | None, **counts: int) -> Act:
     """One provision in force with a basis, and the act's counts."""
     table = {"start": DAY, "dv": 0, "supported": 0, "copyOnly": 0, **counts,
              "secondTexts": [{"id": "ns-1950", "kind": "adopted", "date": DAY, "url": "u"}],
-             "copies": [{"id": "c", "publisher": "p", "url": "u", "through": "35/2021"}]}  # fmt: skip
+             "copies": [{"id": "c", "publisher": "p", "url": "u",
+                         "through": "35/2021"}]}  # fmt: skip
     v = SimpleNamespace(basis=basis and VersionBasis.model_validate(basis))
     summary = SimpleNamespace(slug="a", textBasis=TextBasis.model_validate(table))
     units = [SimpleNamespace(slug="chl-1", versions=[v])]

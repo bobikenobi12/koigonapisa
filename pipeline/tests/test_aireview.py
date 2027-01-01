@@ -86,7 +86,8 @@ def test_holds_lifts_an_automatic_finding_to_probable(
     by = {f["id"]: f for f in a["findings"]}
     assert by[fid]["tier"] == "probable"
     assert by[fid]["review"] == {"by": "ai", "date": "2026-12-30", "verdict": "holds",
-                                 "reason": "Чл. 9 няма в ДВ.", "reads": 2, "agree": True}  # fmt: skip
+                                 "reason": "Чл. 9 няма в ДВ.", "reads": 2,
+                                 "agree": True}  # fmt: skip
     assert aireview.AI_HOLDS_BG in by[fid]["explanation"]["bg"]
     assert "най-много „За проверка“" not in by[fid]["explanation"]["bg"]
     other = fps["chl-8>chl-10"][0]
