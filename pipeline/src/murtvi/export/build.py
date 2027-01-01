@@ -345,6 +345,40 @@ def _load_lines(
     return src, with_pdf_annexes(id_mat, join_broken_words(lines))
 
 
+def lines_as_printed(fetcher: Fetcher, spec: dict[str, Any]) -> list[str]:
+    """An amending text as ДВ has it, for the §§ that are its own (:mod:`murtvi.export.materials`).
+    A recipe's ``reads``, and those ``for_amended``, write a text anew for the act being rebuilt
+    (ДВ бр. 101/2016, § 3, is left out for ЗДАНС): they are not applied. What ДВ's page misprints
+    or leaves to the issue's PDF is, as it is the same for every act."""
+    if "pdf" in spec:
+        return load_pdf_lines({k: v for k, v in spec["pdf"].items() if k != "denominate"})
+    id_mat = int(spec["idMat"])
+    _, mat = _load(fetcher, spec, "", "")
+    lines = apply_reads(mat.lines, {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)})
+    if reads := [r for r in _material_reads().get(id_mat) or [] if not r.get("for_amended")]:
+        lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
+    return with_pdf_annexes(id_mat, join_broken_words(lines))
+
+
+#: the laws read already, by idMat: one law amends many acts
+_MATERIALS: dict[int, materials.Read] = {}
+
+
+def _material(fetcher: Fetcher, spec: dict[str, Any], src: Source) -> materials.Read:
+    if (known := _MATERIALS.get(src.id_mat)) is None:
+        known = materials.read(
+            src.id,
+            src.dv,
+            lines_as_printed(fetcher, spec),
+            title=src.title,
+            url=src.url,
+            id_mat=src.id_mat,
+        )
+        if src.id_mat:
+            _MATERIALS[src.id_mat] = known
+    return replace(known, source=src.id)
+
+
 #: "(Забележка на редакцията: виж приложението в PDF-а на броя)" (ДВ бр. 106/2006, ЗУЗСО):
 #: the HTML page leaves the material's annex to the issue's PDF
 _SEE_PDF_RE = re.compile(r"^\(?Забележка на редакцията:\s*виж\s+приложени\w*\s+в\s+PDF", re.I)
@@ -762,10 +796,7 @@ def _consolidate(
         if spec.get("ks"):
             src = replace(src, ks=True)
         else:
-            text = materials.read(
-                src.id, src.dv, lines, title=src.title, url=src.url, id_mat=src.id_mat
-            )
-            reads.append(text)
+            reads.append(_material(fetcher, spec, src))
         amendments.append((src, lines))
     if recipe.seed is not None:
         seed_src, doc = load_seed({**recipe.seed, "slug": slug}, ract.kind)
