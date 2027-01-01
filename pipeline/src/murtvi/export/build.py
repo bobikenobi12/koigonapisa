@@ -364,7 +364,7 @@ def lines_as_printed(fetcher: Fetcher, spec: dict[str, Any]) -> list[str]:
 _MATERIALS: dict[int, materials.Read] = {}
 
 
-def _material(fetcher: Fetcher, spec: dict[str, Any], src: Source) -> materials.Read:
+def _own_sections(fetcher: Fetcher, spec: dict[str, Any], src: Source) -> materials.Read:
     if (known := _MATERIALS.get(src.id_mat)) is None:
         known = materials.read(
             src.id,
@@ -796,7 +796,7 @@ def _consolidate(
         if spec.get("ks"):
             src = replace(src, ks=True)
         else:
-            reads.append(_material(fetcher, spec, src))
+            reads.append(_own_sections(fetcher, spec, src))
         amendments.append((src, lines))
     if recipe.seed is not None:
         seed_src, doc = load_seed({**recipe.seed, "slug": slug}, ract.kind)
