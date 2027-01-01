@@ -3237,13 +3237,13 @@ def heading_marks(heading: str | None) -> str | None:
     (бр. 67/2003, § 77, КСО), and so did the full stop of „Част І. Термини …“ (ЗВСН, прил. 2)."""
     if not heading:
         return heading
-    h = re.sub(r"^\.\s+", "", heading)
+    h = re.sub(r"^\.(?:\s+|$)", "", heading)
     opened, closed = h.count("„"), h.count("“")
-    if opened == closed + 1:
+    if opened == closed + 1 and not h.endswith("“"):
         return h[1:] if h.startswith("„") and opened == 1 else h + "“"
     if closed == opened + 1 and re.match(r"[^„]+“", h):
         return h[:-1] if h.endswith("“") and closed == 1 else "„" + h
-    return h
+    return h or None
 
 
 def build_units(c: Consolidated) -> list[Unit]:

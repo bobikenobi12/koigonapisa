@@ -181,9 +181,12 @@ def test_a_heading_keeps_its_own_marks() -> None:
         ("„Пенсионен договор", "Пенсионен договор"),
         (". Термини за захарта", "Термини за захарта"),
         ("„Едно“ и „друго“", "„Едно“ и „друго“"),
+        # one mark closes both names, as ДВ prints them (ЗЗБ, глава девета)
+        ("Фонд „Център „Закрила“", "Фонд „Център „Закрила“"),
     ):
         assert heading_marks(was) == now
     assert heading_marks(None) is None
+    assert heading_marks(".") is None
 
 
 def test_a_heading_has_no_comma_left_at_its_end() -> None:
