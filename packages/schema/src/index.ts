@@ -546,6 +546,50 @@ export const StepLogEntry = z
   })
   .strict();
 
+/** A measure Bulgaria notified to the Commission for a directive, as notified (docs/EU.md). */
+export const EuMeasure = z
+  .object({
+    id: z.string(),
+    title: z.string().optional(),
+    type: z.string().optional(),
+    journal: z.string().optional(),
+    number: z.string().optional(),
+    date: DateStr.optional(),
+    notified: DateStr.optional(),
+    url: z.string().optional(),
+  })
+  .strict();
+
+const Celex = z.string().regex(/^3[0-9]{4}[RLDF][0-9]{4}(\([0-9]{2}\))?$/);
+
+/**
+ * An EU act as CELLAR states it on the day of the snapshot (docs/EU.md). Not part of the export.
+ * An absent field means CELLAR states nothing: an absent `inForce` is never "in force".
+ */
+export const EuAct = z
+  .object({
+    celex: Celex,
+    kind: z.enum(["R", "L", "D", "F"]),
+    year: z.number().int(),
+    number: z.number().int(),
+    types: z.array(z.string()).optional(),
+    title: z.string().optional(),
+    eli: z.string().optional(),
+    inForce: z.boolean().optional(),
+    /** Entry into force and, for some acts, application; CELLAR does not say which is which. */
+    entryIntoForce: z.array(DateStr).optional(),
+    /** The last day in force. */
+    endOfValidity: DateStr.optional(),
+    openEnded: z.literal(true).optional(),
+    endsStated: z.array(z.string()).optional(),
+    repealedBy: z.array(Celex).optional(),
+    implicitlyRepealedBy: z.array(Celex).optional(),
+    replacedBy: z.array(Celex).optional(),
+    measures: z.array(EuMeasure).optional(),
+    conflicts: z.array(z.enum(["inForce", "endOfValidity", "eli"])).optional(),
+  })
+  .strict();
+
 export type AiStep = z.infer<typeof AiStep>;
 export type SupersededBy = z.infer<typeof SupersededBy>;
 export type StepLogEntry = z.infer<typeof StepLogEntry>;
@@ -589,3 +633,5 @@ export type Graph = z.infer<typeof Graph>;
 export type Index = z.infer<typeof Index>;
 export type Totals = z.infer<typeof Totals>;
 export type HeldBack = z.infer<typeof HeldBack>;
+export type EuMeasure = z.infer<typeof EuMeasure>;
+export type EuAct = z.infer<typeof EuAct>;
