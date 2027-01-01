@@ -264,6 +264,21 @@ def test_changes_name_the_acts_whose_validity_moved():
     assert lines[1].startswith("31995L0046: inForce: True → False; endOfValidity: None → ")
 
 
+def test_a_count_that_moved_by_more_than_a_few_percent_is_not_believed():
+    old = [{"celex": f"3201{i % 10}L{i:04d}", "kind": "L"} for i in range(100)]
+    acts = [cellar.EuAct(celex=d["celex"], kind="L", year=2010, number=1) for d in old]
+    assert cellar.moved(old, acts[:97]) == []
+    assert cellar.moved(old, acts[:96]) == ["directive: 96 acts, 100 before"]
+    assert cellar.moved(old, []) == ["directive: 0 acts, 100 before"]
+    assert cellar.moved([], acts) == []
+
+
+def test_framework_decisions_are_acts():
+    acts, _, odd = cellar.build_acts("F", [{"celex": "32008F0977", "force": "0"}])
+    assert [a.kind for a in acts] == ["F"] and odd == []
+    assert cellar.totals(acts)["frameworkDecision"]["notInForce"] == 1
+
+
 def test_select_pages_sends_a_generic_agent_and_nothing_else(monkeypatch):
     monkeypatch.setattr(cellar, "PAGE", 2)
     seen: list[httpx.Request] = []

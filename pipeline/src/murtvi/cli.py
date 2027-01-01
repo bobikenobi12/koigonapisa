@@ -366,7 +366,7 @@ def eu_snapshot_cmd(
     out: Annotated[Path, typer.Option(help="Directory for acts.jsonl and meta.json.")],
     kind: Annotated[
         list[str] | None,
-        typer.Option(help="Only this CELEX type: R, L or D; repeatable."),
+        typer.Option(help="Only this CELEX type: R, L, D or F; repeatable."),
     ] = None,
     year: Annotated[
         list[int] | None, typer.Option(help="Only this year; repeatable (a sample).")
@@ -377,16 +377,16 @@ def eu_snapshot_cmd(
     ] = None,
     interval: Annotated[float, typer.Option(help="Seconds between two requests.")] = 1.0,
 ) -> None:
-    """Snapshot the EU regulations, directives and decisions CELLAR holds, with their validity
-    and Bulgaria's notified measures (docs/EU.md).
+    """Snapshot the EU regulations, directives, decisions and framework decisions CELLAR holds,
+    with their validity and Bulgaria's notified measures (docs/EU.md).
 
-    Exit status 3 when a full snapshot fails its two known answers: nothing should be
-    published from it."""
+    Exit status 3 when a full snapshot fails its two known answers, or its count of acts of a
+    kind is more than 3 % away from the snapshot before: nothing should be published from it."""
     from murtvi.sources import cellar  # noqa: PLC0415
 
     kinds = [k.upper() for k in kind] if kind else list(cellar.KINDS)
     if any(k not in cellar.KINDS for k in kinds):
-        raise typer.BadParameter("kind is R, L or D")
+        raise typer.BadParameter("kind is R, L, D or F")
     partial = bool(kind or year)
     with PoliteClient(min_interval=interval, timeout=180.0) as client:
         acts = list(
@@ -401,19 +401,22 @@ def eu_snapshot_cmd(
     )
     typer.echo(json.dumps(doc["totals"], ensure_ascii=False, indent=1))
     typer.echo(f"{len(acts)} acts, {sent} requests")
+    bad: list[str] = []
     if previous and previous.exists():
         with previous.open(encoding="utf-8") as f:
             old = [json.loads(line) for line in f if line.strip()]
         (out / "changes.md").write_text(
             "\n".join(f"- {line}" for line in cellar.changes(old, acts)) + "\n", encoding="utf-8"
         )
+        if not partial:
+            bad = [f"moved: {line}" for line in cellar.moved(old, acts)]
     by_celex = {a.celex: a for a in acts}
     if not partial or {"32016R0679", "31995L0046"} <= by_celex.keys():
-        bad = cellar.canaries(by_celex)
-        for line in bad:
-            typer.echo(f"known answer failed: {line}", err=True)
-        if bad:
-            raise typer.Exit(3)
+        bad += [f"known answer failed: {line}" for line in cellar.canaries(by_celex)]
+    for line in bad:
+        typer.echo(line, err=True)
+    if bad:
+        raise typer.Exit(3)
 
 
 @app.command("watch-apply")

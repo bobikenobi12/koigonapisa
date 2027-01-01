@@ -1,6 +1,6 @@
 # EU acts
 
-What the site knows about the regulations, directives and decisions of the EU that Bulgarian
+What the site knows about the regulations, directives, decisions and framework decisions of the EU that Bulgarian
 texts cite, and where it comes from. First part: the data. Reading citations and the answers
 come in later steps and are added here.
 
@@ -45,16 +45,16 @@ snapshot.
 
 | Field | From (CDM property) | Note |
 | --- | --- | --- |
-| `celex` | `resource_legal_id_celex` | sector 3, types R, L, D. Corrigenda (`…R(01)`) are separate works without validity data and are left out |
-| `kind`, `year`, `number` | the CELEX number | `R` regulation, `L` directive, `D` decision |
+| `celex` | `resource_legal_id_celex` | sector 3, types R, L, D, F. **Corrigenda are left out**: each is a separate work (`…R(01)`) without validity data, not an act |
+| `kind`, `year`, `number` | the CELEX number | `R` regulation, `L` directive, `D` decision, `F` framework decision. The mapping from a citation is by type and number only; a title can confirm it, never decide it |
 | `types` | `work_has_resource-type` | `REG`, `REG_IMPL`, `REG_DEL`, `DIR`, `DEC` … |
 | `title` | `expression_title` of the Bulgarian expression | absent for acts never published in Bulgarian |
 | `eli` | `resource_legal_eli` | the link to the act |
 | `inForce` | `resource_legal_in-force` | **absent on most older acts: then there is no data. Never read as in force** |
 | `entryIntoForce` | `resource_legal_date_entry-into-force` | a list: 32016R0679 has 2016-05-24 and 2018-05-25 (entry into force and application). CELLAR does not say which is which, and neither do we |
-| `endOfValidity` | `resource_legal_date_end-of-validity` | the last day of validity |
+| `endOfValidity` | `resource_legal_date_end-of-validity` | the **last day** in force: „действа до 24.05.2018“, „не действа от 25.05.2018“ |
 | `openEnded` | the same, value 9999-12-31 | no end is set |
-| `endsStated`, `conflicts` | | CELLAR holds two values: both are kept, none is chosen |
+| `endsStated`, `conflicts` | | CELLAR holds two values: both are kept, none is chosen; the answer is „няма данни“ |
 | `repealedBy`, `implicitlyRepealedBy`, `replacedBy` | `resource_legal_repeals_resource_legal`, `…_implicitly_repeals_…`, `…_replaces_…`, read from the other act | CELEX numbers. Says that the other act repeals it, not whether wholly |
 | `measures` | `measure_national_implementing_*`, country BGR | directives only: `id`, `title`, `type`, `journal`, `number`, `date` (of the ДВ issue), `notified`, `url`. As Bulgaria notified them; not a statement that the directive is transposed |
 
@@ -62,15 +62,17 @@ snapshot.
 `totals` (per kind: acts, in force, not in force, no flag, with a Bulgarian title).
 
 Checks in the run: two known answers (32016R0679 in force with no end; 31995L0046 ended on
-2018-05-24, repealed by 32016R0679) — a full snapshot that fails them exits with an error; a
-snapshot with more than 2 % fewer acts of a kind than the published one is not published; the
-run's summary lists the acts whose validity changed since the published snapshot.
+2018-05-24, repealed by 32016R0679), and the count of acts of each kind within 3 % of the
+published snapshot's. A full snapshot that fails either exits with an error, the nightly run
+opens an issue, and nothing is published. The run's summary lists the acts whose validity
+changed since the published snapshot.
 
 ## Where it lives
 
 Not in git. As with the export (`data/export.json`, docs/SCALE.md): the file
 `eu-acts.jsonl.gz` is an asset of a draft release `eu-YYYY-MM-DD-<run>`, and git holds
 `data/eu.json` (release, sha256 of the asset and of the acts, `takenAt`, totals, credit).
-`scripts/eu-store.py fetch` downloads and verifies it into `data/eu/`. Until publishing is
-switched on (the workflow's `publish` input, or the variable `EU_SNAPSHOT_PUBLISH`), every run
-keeps its snapshot as an artifact for 14 days and publishes nothing.
+`scripts/eu-store.py fetch` downloads and verifies it into `data/eu/`. The snapshot is taken
+every night and kept as an artifact of the run for 14 days; it is published once a week (the
+Monday run), and only when publishing is switched on (the variable `EU_SNAPSHOT_PUBLISH`, or
+the workflow's `publish` input by hand).

@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2027 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
 """EU acts from CELLAR, the Publications Office's repository: one snapshot of the regulations,
-directives and decisions (CELEX sector 3, types R, L, D) with what CELLAR states about their
-validity, and the measures Bulgaria notified for each directive (docs/EU.md).
+directives, decisions and framework decisions (CELEX sector 3, types R, L, D, F) with what
+CELLAR states about their validity, and the measures Bulgaria notified for each directive
+(docs/EU.md).
 
 Read on 2027-01-01:
 
@@ -11,9 +12,9 @@ Read on 2027-01-01:
   gives the licence as the Commission's reuse decision, 2011/833/EU: reuse for commercial and
   non-commercial purposes, free, without an application (art. 4); the source is acknowledged and
   the meaning is not distorted (art. 6(2)). :data:`ATTRIBUTION` goes with every copy.
-* Every sector-3 work of type R, L or D has ``resource_legal_year``, so the years partition
-  them. A corrigendum is a work of its own (CELEX ``…R(01)``) with no validity data: it is not
-  an act and is left out.
+* Every sector-3 work of type R, L, D or F has ``resource_legal_year``, so the years
+  partition them. A corrigendum is a work of its own (CELEX ``…R(01)``) with no validity
+  data: it is not an act and is left out.
 * ``resource_legal_in-force`` is missing on most older works. A missing flag stays missing
   here (:attr:`EuAct.in_force` is ``None``): it is never read as "in force".
 * ``resource_legal_date_entry-into-force`` may hold several days (32016R0679: 2016-05-24 and
@@ -54,7 +55,15 @@ ATTRIBUTION_BG = (
 )
 
 #: CELEX type letter → what the act is.
-KINDS: dict[str, str] = {"R": "regulation", "L": "directive", "D": "decision"}
+KINDS: dict[str, str] = {
+    "R": "regulation",
+    "L": "directive",
+    "D": "decision",
+    "F": "frameworkDecision",
+}
+#: a snapshot whose count of acts of a kind differs by more than this share from the one
+#: before is not believed
+MAX_MOVE = 0.03
 PAGE = 5000
 OPEN_END = "9999-12-31"
 
@@ -67,7 +76,7 @@ BUL = "<http://publications.europa.eu/resource/authority/language/BUL>"
 
 # An act's CELEX: sector 3, year, type, number; „(01)“ tells apart acts published under one
 # number. A corrigendum ends in „R(01)“ and does not match.
-_CELEX = re.compile(r"^3(\d{4})([RLD])(\d{4})(\(\d{2}\))?$")
+_CELEX = re.compile(r"^3(\d{4})([RLDF])(\d{4})(\(\d{2}\))?$")
 _CORRIGENDUM = re.compile(r"R\(\d+\)$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -485,6 +494,22 @@ def changes(old: Iterable[dict[str, Any]], new: Iterable[EuAct], limit: int = 20
     return head + lines[:limit]
 
 
+def moved(old: Iterable[dict[str, Any]], new: Iterable[EuAct]) -> list[str]:
+    """The kinds whose count of acts differs by more than :data:`MAX_MOVE` from the snapshot
+    before: CELLAR answered differently, or in part."""
+    was: dict[str, int] = {}
+    now: dict[str, int] = {}
+    for d in old:
+        was[d["kind"]] = was.get(d["kind"], 0) + 1
+    for a in new:
+        now[a.kind] = now.get(a.kind, 0) + 1
+    return [
+        f"{KINDS.get(k, k)}: {now.get(k, 0)} acts, {n} before"
+        for k, n in sorted(was.items())
+        if abs(now.get(k, 0) - n) > MAX_MOVE * n
+    ]
+
+
 def dump_jsonl(acts: Iterable[EuAct]) -> str:
     """One act a line, CELEX order: the same acts always give the same bytes."""
     lines = [
@@ -508,6 +533,7 @@ __all__ = [
     "changes",
     "dump_jsonl",
     "meta",
+    "moved",
     "partitions",
     "snapshot",
     "sparql_select",

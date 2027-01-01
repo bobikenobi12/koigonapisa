@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # EU acts (docs/EU.md): every night, read from CELLAR, the Publications Office's repository, the
-# regulations, directives and decisions with what it states about their validity, and the
-# measures Bulgaria notified for each directive (`murtvi eu-snapshot`). Small queries, one a
-# second, a generic User-Agent; nothing of ours is sent. The snapshot is kept as an artifact of
-# the run, with what changed in validity since the published one in the run's summary.
+# regulations, directives, decisions and framework decisions with what it states about their
+# validity, and the measures Bulgaria notified for each directive (`murtvi eu-snapshot`). Small
+# queries, one a second, a generic User-Agent; nothing of ours is sent. The snapshot is kept as
+# an artifact of the run, with what changed in validity since the published one in the run's
+# summary. The run fails, and the nightly one opens an issue, when the two known answers
+# (32016R0679, 31995L0046) stop holding or the count of acts of a kind is more than 3 % away
+# from the published snapshot's.
 #
-# Publishing (a draft release with the snapshot, data/eu.json committed to main) happens only
-# when asked: the `publish` input by hand, or the repository variable EU_SNAPSHOT_PUBLISH = 1 for
-# the nightly run. A snapshot that fails its two known answers, or that lost more than 2 % of
-# the acts of the published one, is never published, and the failed run opens an issue.
+# Publishing (a draft release with the snapshot, data/eu.json committed to main) is weekly and
+# happens only when switched on: the repository variable EU_SNAPSHOT_PUBLISH = 1 makes the
+# Monday run publish; the `publish` input does it by hand. A failed run publishes nothing.
 #
 # On a pull request that touches the reader it takes a sample (directives and regulations of
 # 1995 and 2016) and publishes nothing.
@@ -25,7 +27,7 @@ on:
         type: boolean
         default: false
       kinds:
-        description: "A sample: only these CELEX types, e.g. 'L' or 'R L' (empty: all)"
+        description: "A sample: only these CELEX types (R L D F), e.g. 'L' or 'R L' (empty: all)"
         required: false
       years:
         description: "A sample: only these years, e.g. '1995 2016' (empty: all)"
@@ -94,16 +96,9 @@ jobs:
         run: |
           gunzip -k "$RUNNER_TEMP/eu/eu-acts.jsonl.gz"
           mv "$RUNNER_TEMP/eu/eu-acts.jsonl" "$RUNNER_TEMP/eu/acts.jsonl"
-          python3 - "$RUNNER_TEMP/eu/meta.json" <<'PY'
-          import json, pathlib, sys
-          new = json.load(open(sys.argv[1]))["totals"]
-          old = pathlib.Path("data/eu.json")
-          if old.exists():
-              was = json.loads(old.read_text())["totals"]
-              for kind in ("regulation", "directive", "decision"):
-                  if new[kind]["acts"] < 0.98 * was[kind]["acts"]:
-                      sys.exit(f"{kind}: {new[kind]['acts']} acts, {was[kind]['acts']} before: not published")
-          PY
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 1 ]; then
+            echo "published on Mondays"; exit 0
+          fi
           if [ -f data/eu.json ] && [ "$(sha256sum < "$RUNNER_TEMP/eu/acts.jsonl" | cut -d' ' -f1)" = "$(python3 -c "import json; print(json.load(open('data/eu.json'))['acts'])")" ]; then
             echo "nothing changed since the published snapshot"; exit 0
           fi
