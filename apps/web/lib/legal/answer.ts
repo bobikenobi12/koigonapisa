@@ -21,7 +21,7 @@ export interface Answer {
  * for an act that we have only from some day on, that is not known.
  */
 export function answerOf(r: Pick<CheckVerdictResult, "verdict" | "label" | "path" | "act" | "date" | "version">, lang: Lang): Answer {
-  const from = r.version ? formatDate(r.version.from, lang) : "";
+  const from = r.version && !r.version.startUnknown ? formatDate(r.version.from, lang) : "none";
   const to = r.version?.to ? formatDate(r.version.to, lang) : "";
   const missing = r.verdict === "dangling" || r.verdict === "absent";
   const key = {

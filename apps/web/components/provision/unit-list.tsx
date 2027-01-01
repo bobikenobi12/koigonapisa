@@ -3,8 +3,8 @@
 
 import type { Act, Unit } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
-import { formatDate } from "@/lib/format";
 import { findingActiveAt, versionAt } from "@/lib/legal/timeline";
+import { struckWords } from "@/lib/legal/unit-status";
 import { citingSlug, firstSlug, unitHref } from "@/lib/legal/second-unit";
 import { inWords } from "@/lib/legal/text-table";
 import { isDivision, plainTextOn } from "@/lib/provision-text";
@@ -45,7 +45,7 @@ export function UnitList({ act, units, parent, day, dayQuery, level = 0 }: { act
             </div>
             {v.status !== "live" || bad.length ? (
               <Meta className="mt-1">
-                {v.status !== "live" ? <StateMark state={stateOfVersion(v.status)}>{t(`rowState.${v.status}`, { date: formatDate(v.span.from, "bg") })}</StateMark> : null}
+                {v.status !== "live" ? <StateMark state={stateOfVersion(v.status)}>{t(`rowState.${v.status}`, struckWords(u, v))}</StateMark> : null}
                 {bad.length ? <TextLink href={`/akt/${slug}/${firstSlug(u.slug)}${dayQuery}#problemi`}>{t("problemsShort", { count: bad.length })}</TextLink> : null}
               </Meta>
             ) : null}

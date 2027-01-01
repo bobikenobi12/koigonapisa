@@ -15,6 +15,7 @@ import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
 import { citingUnit, inSecond, issueIn, secondUnder, unitHref } from "./legal/second-unit";
 import { referenceLiveAt, versionAt } from "./legal/timeline";
+import { struckWords } from "./legal/unit-status";
 import { cutText, hasTable, versionText } from "./legal/text-table";
 import { isDivision, lastTextBy, plainTextOn } from "./provision-text";
 import { excerptAround } from "./problem";
@@ -66,7 +67,7 @@ export function inspectCitation(act: string, id: string, day: string, t: Inspect
   }
   if (version && version.status !== "live" && !finding) {
     // nothing is claimed about the reference, but the cited text itself does not apply that day
-    facts.push({ label: t("textState"), value: t(`status.${version.status}`, { date: formatDate(version.span.from, "bg") }) });
+    facts.push({ label: t("textState"), value: t(`status.${version.status}`, version.status === "pending" ? { date: formatDate(version.span.from, "bg") } : struckWords(unit, version)) });
   }
   if (version?.status === "live" && version.cause.dv) {
     facts.push({ label: t("version"), value: t("versionFrom", { issue: formatDv(version.cause.dv, "bg"), date: formatDate(version.span.from, "bg") }) });

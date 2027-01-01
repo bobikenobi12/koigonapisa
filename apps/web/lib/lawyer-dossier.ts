@@ -4,6 +4,7 @@
 import type { Anchor, Cause, Finding, Reference, Unit } from "@murtvi/schema";
 import { childUnits, findReference, getAct } from "./data";
 import { causeLabel, formatDate, formatDv } from "./format";
+import { struckDay } from "./legal/unit-status";
 import { nearestUnit, versionAt } from "./lawyer";
 import { dvIssueUrl } from "./legal/check";
 import { citingUnit } from "./legal/second-unit";
@@ -15,7 +16,8 @@ import { excerptAround, problemView, type ProblemView } from "./problem";
 export const DV_HOME = "https://dv.parliament.bg/DVWeb/broeveList.faces";
 
 export interface HistoryRow {
-  from: string;
+  /** Absent when it was struck before our text begins. */
+  from?: string;
   to?: string;
   status: Unit["versions"][number]["status"];
   cause: string;
@@ -33,11 +35,11 @@ export interface Dossier {
   anchors: Anchor[];
 }
 
-function row(v: Unit["versions"][number]): HistoryRow {
+function row(unit: Unit, v: Unit["versions"][number]): HistoryRow {
   const c: Cause = v.cause;
   const url = c.dv ? (dvIssueUrl(c.dv) ?? DV_HOME) : undefined;
   return {
-    from: formatDate(v.span.from, "bg"),
+    ...(v.status === "live" || v.status === "pending" || struckDay(unit, v) ? { from: formatDate(v.span.from, "bg") } : {}),
     ...(v.span.to ? { to: formatDate(v.span.to, "bg") } : {}),
     status: v.status,
     cause: causeLabel(c.type, "bg") + (c.ruling ? ` (${c.ruling})` : ""),
@@ -73,7 +75,7 @@ export interface Facts {
   targetText?: string;
   intendedText?: string;
   /** When and through what it stopped being in force. */
-  since?: { date: string; cause: string; dv?: { label: string; url: string } };
+  since?: { date?: string; cause: string; dv?: { label: string; url: string } };
 }
 
 const SHORT = 170;
@@ -95,10 +97,10 @@ export function buildFacts(f: Finding): Facts {
     view,
     targetText: cut(view.target.state === "live" ? text : lastWords(f)),
     intendedText: cut(view.intended?.text),
-    ...(since && cause
+    ...(cause
       ? {
           since: {
-            date: formatDate(since, "bg"),
+            ...(since ? { date: formatDate(since, "bg") } : {}),
             cause: causeLabel(cause.type, "bg"),
             ...(cause.dv ? { dv: { label: formatDv(cause.dv, "bg"), url: dvIssueUrl(cause.dv) ?? DV_HOME } } : {}),
           },
@@ -124,7 +126,7 @@ export function buildDossier(f: Finding): Dossier {
     target: {
       label: unit?.label ?? f.tgt.label,
       exact: unit?.slug === f.tgt.slug,
-      rows: (unit?.versions ?? []).map(row),
+      rows: unit ? unit.versions.map((v) => row(unit, v)) : [],
     },
     ...(kernel ? { kernel } : {}),
     anchors: f.anchors,
