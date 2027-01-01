@@ -362,7 +362,12 @@ both are acts. `measures` (directives): what Bulgaria notified to the Commission
 assessment of transposition. `asOf` is the day of the snapshot and `source` the credit; both are
 shown with every answer. A user's citation is never sent to the EU's endpoint. An EU act named alone
 („Директива 95/46/ЕО“) is answered the same way, with an empty `label` of the provision. MCP:
-`resolve_citation` and `validate_citations` carry the same `eu`. A line of the snapshot is `EuAct`
+`resolve_citation` carries the same `eu`. A document (`check-decree`, MCP `check_decree`): the
+reading may carry `eu: [{kind, celex, alt?, label, count}]`, the EU acts cited as read on the device,
+and the result then has `eu: [{cited, answer}]`, one per act; `report.euActs[]` says the same in
+words (`{label, celex?, times, state, line, details, measures?, url?, asOf, source}`); MCP
+`validate_citations` has `euActs`. They stand beside the provisions and are not counted in them. A
+document with no citation of a provision is still `no-citations`. A line of the snapshot is `EuAct`
 in the schema (not part of the export).
 
 ### Search results

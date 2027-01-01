@@ -6,6 +6,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { EuAct } from "@murtvi/schema";
 import { checkCitation } from "@/lib/legal/check";
+import { checkDecree, checkReading, parseReading, readDecree, strippedReading } from "@/lib/legal/decree";
+import { decreeFragment, readDecreeFragment } from "@/lib/legal/permalink";
+import { decreeReport, reportText } from "@/lib/legal/report";
+import { reportJson } from "@/lib/legal/report-json";
 import { findEuCitations } from "@/lib/legal/eu-cite";
 import { euAnswer, eurLexUrl, euStatus, nextDay, resolveEu } from "@/lib/legal/eu-status";
 import { euActName, euDetails, euHeadline, euMeasureLine } from "@/lib/legal/eu-words";
@@ -174,5 +178,69 @@ describe("the answer in words", () => {
   it("writes a measure with its ДВ issue", () => {
     expect(euMeasureLine({ id: "1", title: "Закон за Министерство на вътрешните работи", number: "66", date: "2026-07-21" }, t, "bg")).toBe("Закон за Министерство на вътрешните работи, ДВ, бр. 66 от 21.07.2026");
     expect(euMeasureLine({ id: "1", type: "Закон" }, t, "bg")).toBe("Закон");
+  });
+});
+
+describe("a document that cites EU acts", () => {
+  const ds = demoDataset();
+  const eu = { takenAt: TAKEN, attributionBg: "Източник: Служба за публикации на Европейския съюз, CELLAR, © Европейски съюз.", get: lookup };
+  const day = ds.index.asOf;
+  const TEXT = "На основание чл. 7 от ЗПП и в съответствие с Регламент (ЕС) 2016/679, който отмени Директива 95/46/ЕО, както и чл. 6 от Регламент (ЕС) 2016/679.";
+  const words = (ns: Record<string, unknown>) => (key: string, values: Record<string, string | number> = {}) => {
+    const v = key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], ns);
+    return typeof v === "string" ? v.replace(/\{(\w+)[^}]*\}/g, (_, k: string) => String(values[k] ?? "")) : key;
+  };
+  const tc = words(bg.check);
+  const t = words(bg.decree);
+
+  it("reads each EU act once, on the device, with how often it is cited", () => {
+    const r = readDecree(TEXT, [{ slug: "zpp", short: "ЗПП", title: "Закон за примерните препратки" }])!;
+    expect(r.eu).toEqual([
+      { kind: "R", celex: "32016R0679", label: "Регламент (ЕС) 2016/679", count: 2 },
+      { kind: "L", celex: "31995L0046", label: "Директива 95/46/ЕО", count: 1 },
+    ]);
+    expect(strippedReading(r).eu).toEqual(r.eu);
+    expect(parseReading(JSON.parse(JSON.stringify(strippedReading(r))))).toMatchObject({ eu: r.eu });
+    expect(readDecree("чл. 7 от ЗПП", [])).not.toHaveProperty("eu");
+  });
+
+  it("answers for each from the snapshot, beside the provisions and not counted in them", () => {
+    const with_ = checkDecree({ ...ds, eu }, TEXT, undefined, day);
+    const without = checkDecree(ds, TEXT, undefined, day);
+    if (with_.type !== "decree" || without.type !== "decree") throw new Error("not checked");
+    expect(with_.eu!.map((e) => [e.cited.label, e.answer.state, e.cited.count])).toEqual([
+      ["Регламент (ЕС) 2016/679", "in-force", 2],
+      ["Директива 95/46/ЕО", "not-in-force", 1],
+    ]);
+    expect(without).not.toHaveProperty("eu");
+    expect(with_.counts).toEqual(without.counts);
+    expect(with_.links.map((l) => l.result.type)).toEqual(without.links.map((l) => l.result.type));
+  });
+
+  it("refuses a malformed EU act in a posted reading", () => {
+    const base = { citations: [], dates: [] };
+    expect(parseReading({ ...base, eu: [{ kind: "R", celex: "32016R0679; DROP", label: "x" }] })).toBe("Malformed EU act.");
+    expect(parseReading({ ...base, eu: [{ kind: "X", celex: "32016R0679", label: "x" }] })).toBe("Malformed EU act.");
+    expect(parseReading({ ...base, eu: "all" })).toMatch(/reading\.eu/);
+  });
+
+  it("the report and its link carry them; the text says the day and the source once", () => {
+    const r = checkDecree({ ...ds, eu }, TEXT, undefined, day);
+    if (r.type !== "decree") throw new Error("not checked");
+    const back = readDecreeFragment(decreeFragment(r))!;
+    expect(back.reading.eu).toEqual(r.eu!.map((e) => e.cited));
+    const again = checkReading({ ...ds, eu }, back.reading, back.date, day);
+    expect(again.type === "decree" && again.eu).toEqual(r.eu);
+    const rep = decreeReport(r, { lang: "bg", kind: "document" });
+    const text = reportText(rep, t, tc, "bg");
+    expect(text).toContain("Право на ЕС\n• Регламент (ЕС) 2016/679: действа. Дати на влизане в сила: 24.05.2016, 25.05.2018. https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679\n• Директива 95/46/ЕО: не действа от 25.05.2018. В сила от 13.12.1995. Отмяна или замяна: CELEX 32016R0679.");
+    expect(text).toContain(`Проверяваме акта, не отделния член. Данни към 01.01.2027. ${eu.attributionBg}`);
+    expect(text.split(eu.attributionBg).length).toBe(2);
+    expect(reportJson(r).euActs).toEqual([
+      { label: "Регламент (ЕС) 2016/679", celex: "32016R0679", times: 2, state: "in-force", line: "Регламент (ЕС) 2016/679: действа", details: ["Дати на влизане в сила: 24.05.2016, 25.05.2018."], url: "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679", asOf: TAKEN, source: eu.attributionBg },
+      { label: "Директива 95/46/ЕО", celex: "31995L0046", times: 1, state: "not-in-force", line: "Директива 95/46/ЕО: не действа от 25.05.2018", details: ["В сила от 13.12.1995.", "Отмяна или замяна: CELEX 32016R0679."], url: "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:31995L0046", asOf: TAKEN, source: eu.attributionBg },
+    ]);
+    const plain = checkDecree(ds, TEXT, undefined, day);
+    expect(plain.type === "decree" && reportJson(plain)).not.toHaveProperty("euActs");
   });
 });

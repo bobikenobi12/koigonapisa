@@ -986,6 +986,8 @@
     "searchFor": "Търсете „{q}“",
     "noAct": "От кой акт е {label}?",
     "noActDetail": "Изберете акта или го допишете в полето, например „{example}“.",
+    "euTitle": "Право на ЕС",
+    "euMore": "и още {count}",
     "euInForce": "{act}: действа",
     "euInForceUntil": "{act}: действа до {until}",
     "euNotInForce": "{act}: не действа от {since}",

@@ -22,6 +22,7 @@ import { dateLine, decreeReport, headline, laterLine, reportSources, reportText,
 import type { Lang } from "@/lib/trust";
 import { decreeQuestion } from "./decree-question";
 import { RowName, RowState, UnreadList } from "./decree-result";
+import { EuSection } from "./eu-section";
 import { useAsk } from "./use-ask";
 
 /** A URL without its scheme, for paper: the reader types it, the PDF keeps the link. */
@@ -158,6 +159,7 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
       </div>
       {decree && rep.rows.some((r) => r.later.length) ? <p className="mt-4 text-small text-ink-2">{t("laterNote")}</p> : null}
       {rep.rows.some((r) => r.qualifiers.length) ? <p className="mt-2 text-small text-ink-2">{t("qualifierNote")}</p> : null}
+      <EuSection eu={rep.eu} lang={lang} />
       <UnreadList unread={rep.unread} missed={rep.missed} kind={rep.kind} />
       {rep.truncated ? <p className="mt-3 text-small">{t("truncated", { max: MAX_DECREE_CHARS })}</p> : null}
 

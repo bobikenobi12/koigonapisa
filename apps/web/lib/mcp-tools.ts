@@ -333,6 +333,8 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
     citations,
     problems: citations.filter((c) => c.flag !== "ok" && c.flag !== "uncovered" && c.flag !== "unchecked").length,
     ...(r.unread.length ? { unread: r.unread.map((u) => u.raw) } : {}),
+    // the EU acts cited, from the EU snapshot: about each act, never its article
+    ...(r.eu?.length ? { euActs: r.eu.map((e) => e.answer) } : {}),
     note: "'invented': no version of the act ever had this provision. 'uncovered': the act is outside the corpus, so nothing is claimed. 'unchecked': the act is covered only from `knownFrom` (built from an official consolidated text), so nothing is claimed before that day; with reason 'unknown-unit', the act's earliest text is not available and no amendment names the provision, so nothing is claimed about it; with reason 'after-data', the day is after the data's. Only existence and force on the date are checked, not whether the provision says what the text claims.",
   });
 }
