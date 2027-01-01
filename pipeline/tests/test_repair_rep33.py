@@ -1,0 +1,187 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""Repairs rep33: units of one step with days of their own, and the heading of the export's day."""
+
+from __future__ import annotations
+
+import importlib.util
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+from murtvi.amend.instructions import Located, ops_for_act, split_instructions
+from murtvi.export.build import build_units, consolidate_sources, days_missed, split_by_clauses
+from murtvi.legal.paths import path_slug
+from murtvi.model import DvIssue
+from murtvi.parse.amending import AmendOp
+from murtvi.timeline import Source
+
+TITLE = "Закон за примерните препратки"
+
+
+def _located(lines: list[str]) -> tuple[list[Located], list[AmendOp]]:
+    located, clauses = ops_for_act(
+        split_instructions(["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки",
+                            *lines]),
+        own=True, target_title=TITLE, target_genitive="Закона за примерните препратки",
+    )  # fmt: skip
+    return located, [c.op for c in clauses]
+
+
+def _days(lines: list[str], promulgated: str) -> dict[tuple[str, ...], str]:
+    located, clauses = _located(lines)
+    got = split_by_clauses(located, clauses, promulgated)
+    assert days_missed(got, clauses, promulgated) == []
+    return {tuple(path_slug(t) for t in x.op.targets): x.in_force[0] for x in got if x.in_force}
+
+
+def _source(n: int, date: str, title: str) -> Source:
+    return Source(id=f"s{n}", title=title, short="ЗИД", url=f"https://example.org/{n}", sha256="",
+                  id_mat=n, dv=DvIssue(year=int(date[:4]), number=n, date=date))  # fmt: skip
+
+
+def _built(base: list[str], *laws: tuple[int, str, list[str]]) -> Any:
+    return consolidate_sources(
+        slug="proba", short="ЗПП", title=TITLE, kind="law",
+        base=(_source(1, "2000-01-01", TITLE), ["ЗАКОН", "за примерните препратки", *base]),
+        amendments=[
+            (_source(n, day, "Закон за изменение и допълнение на Закона за примерните препратки"),
+             ["ЗАКОН", "за изменение и допълнение на Закона за примерните препратки", *lines])
+            for n, day, lines in laws
+        ],
+        genitive="Закона за примерните препратки",
+    )  # fmt: skip
+
+
+LAW_61 = [
+    "§ 3. В чл. 4, ал. 3 се създават т. 6 и 7:", "„6. шеста;", "7. седма.“",
+    "§ 60. Законът влиза в сила от 1 януари 2016 г. с изключение на параграф 3 относно чл. 4, "
+    "ал. 3, т. 6, който влиза в сила три дни след обнародването му в „Държавен вестник“.",
+]  # fmt: skip
+
+
+def test_one_of_two_new_points_comes_first() -> None:
+    """ДВ бр. 61/2015, §§ 3 and 60 on КСО чл. 4а, ал. 3: т. 6 waited for the day of т. 7."""
+    assert _days(LAW_61, "2015-08-11") == {
+        ("chl-4/al-3/t-7",): "2016-01-01",
+        ("chl-4/al-3/t-6",): "2015-08-15",
+    }
+    c = _built(["Чл. 4. (1) Едно.", "(2) Две.", "(3) Три:", "1. първа;", "2. втора."],
+               (61, "2015-08-11", LAW_61))  # fmt: skip
+    units = {u.slug: u for u in build_units(c)}
+    six, seven = units["chl-4/al-3/t-6"], units["chl-4/al-3/t-7"]
+    assert [(v.status, v.span.from_) for v in six.versions] == [
+        ("pending", "2015-08-11"), ("live", "2015-08-15"),
+    ]  # fmt: skip
+    assert [(v.status, v.span.from_) for v in seven.versions] == [
+        ("pending", "2015-08-11"), ("live", "2016-01-01"),
+    ]  # fmt: skip
+    assert six.versions[-1].text == "шеста;" and seven.versions[-1].text == "седма."
+
+
+def test_every_new_point_named_and_new_letters() -> None:
+    """All the points of a step named: the day of the clause, not that of the law."""
+    tail = "които влизат в сила от 1 юли 2016 г."
+    law = "§ 9. Законът влиза в сила от 1 януари 2016 г. с изключение на параграф 3 относно чл. 4, "
+    points = ["§ 3. В чл. 4, ал. 3 се създават т. 6 и 7:", "„6. шеста;", "7. седма.“"]
+    assert _days([*points, f"{law}ал. 3, т. 6 и 7, {tail}"], "2015-08-11") == {
+        ("chl-4/al-3/t-6", "chl-4/al-3/t-7"): "2016-07-01"}  # fmt: skip
+    letters = ["§ 3. В чл. 4, ал. 3, т. 1 се създават букви „в“ и „г“:", "„в) трета;",
+               "г) четвърта.“"]  # fmt: skip
+    got = _days([*letters, f"{law}ал. 3, т. 1, буква „г“, която влиза в сила от 1 юли 2015 г."],
+                "2015-08-11")  # fmt: skip
+    assert got == {("chl-4/al-3/t-1/b-v",): "2016-01-01", ("chl-4/al-3/t-1/b-g",): "2015-07-01"}
+
+
+def test_words_changed_in_two_units_on_two_days() -> None:
+    """One op on two provisions: the day of the one named was given to both."""
+    got = _days([
+        "§ 3. В чл. 4 и 5 думите „едно“ се заменят с „две“.",
+        "§ 9. Законът влиза в сила от 1 януари 2016 г. с изключение на параграф 3 относно чл. 5, "
+        "който влиза в сила от 1 юли 2016 г.",
+    ], "2015-08-11")  # fmt: skip
+    assert got == {("chl-4",): "2016-01-01", ("chl-5",): "2016-07-01"}
+
+
+def test_new_paragraphs_of_an_article_a_clause_names() -> None:
+    """ДВ бр. 79/2015, §§ 17 and 31 on КСО чл. 69, ал. 5 and 5а: they took the day of the law."""
+    got = _days([
+        "§ 17. В чл. 69 се създават ал. 5 и 6:", "„(5) Пета.", "(6) Шеста.“",
+        "§ 31. Законът влиза в сила от 1 ноември 2015 г., с изключение на § 17 относно чл. 69, "
+        "който влиза в сила от 1 януари 2016 г.",
+    ], "2015-10-13")  # fmt: skip
+    assert got == {("chl-69/al-5", "chl-69/al-6"): "2016-01-01"}
+
+
+def test_a_new_article_stands_from_the_day_of_its_first_paragraphs() -> None:
+    """ДВ бр. 27/2026, §§ 30 and 197 on КСО чл. 123и3: ал. 1 and 2 in force, ал. 3 later."""
+    law = [
+        "§ 30. Създава се чл. 2а:", "„Извършване на плащанията", "Чл. 2а. (1) Първа:", "1. точка.",
+        "(2) Втора.", "(3) Трета.“",
+        "§ 197. Законът влиза в сила от 1 януари 2027 г., с изключение на § 30 в частта относно "
+        "чл. 2а, ал. 1 и 2, които влизат в сила три дни след обнародването му в „Държавен "
+        "вестник“.",
+    ]  # fmt: skip
+    assert _days(law, "2026-03-17") == {
+        ("chl-2a",): "2026-03-21", ("chl-2a/al-3",): "2027-01-01"}  # fmt: skip
+    c = _built(["Чл. 1. Едно.", "Чл. 2. Две."], (27, "2026-03-17", law))
+    units = {u.slug: u for u in build_units(c, "2026-12-28")}
+    assert units["chl-2a"].heading == "Извършване на плащанията"
+    assert {k: u.versions[-1].span.from_ for k, u in units.items() if k.startswith("chl-2a")} == {
+        "chl-2a": "2026-03-21", "chl-2a/al-1": "2026-03-21", "chl-2a/al-1/t-1": "2026-03-21",
+        "chl-2a/al-2": "2026-03-21", "chl-2a/al-3": "2027-01-01",
+    }  # fmt: skip
+
+
+def test_a_day_the_split_does_not_give_is_told() -> None:
+    """The check reads the steps anew: the step of ДВ бр. 61/2015, § 3 left whole is named."""
+    located, clauses = _located(LAW_61)
+    day = ("2016-01-01", "")
+    whole = [replace(x, in_force=day) for x in located if x.op.kind == "insert"]
+    assert [(path_slug(t), at, want, has)
+            for t, at, want, has in days_missed(whole, clauses, "2015-08-11")] == [
+        ("chl-4/al-3/t-6", "§ 3", "2015-08-15", "2016-01-01")]  # fmt: skip
+
+
+LAW_27 = [
+    "§ 79. Член 2 се изменя така:", "„Ново заглавие", "Чл. 2. Ново.“",
+    "§ 197. Законът влиза в сила от 1 януари 2027 г.",
+]  # fmt: skip
+
+
+def test_the_heading_is_that_of_the_day() -> None:
+    """ДВ бр. 27/2026, § 79 on КСО чл. 178: the heading of 1.01.2027 was shown before it."""
+    c = _built(["Чл. 1. Едно.", "Старо заглавие", "Чл. 2. Старо."], (27, "2026-03-17", LAW_27))
+
+    def heading(day: str | None) -> str | None:
+        return next(u.heading for u in build_units(c, day) if u.slug == "chl-2")
+
+    assert heading("2026-12-28") == "Старо заглавие"
+    assert heading("2027-01-01") == heading(None) == "Ново заглавие"
+
+
+def _audit() -> Any:
+    path = Path(__file__).resolve().parents[2] / "scripts" / "curation-audit.py"
+    spec = importlib.util.spec_from_file_location("curation_audit_rep33", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_audit_finds_a_heading_of_a_later_day() -> None:
+    base = ["Чл. 1. Едно.", "Старо заглавие", "Чл. 2. Старо.", "Общо заглавие", "Чл. 3. Три.",
+            "Средства на фонд", "Чл. 4. Четири."]  # fmt: skip
+    law = [
+        *LAW_27[:3], "§ 80. Член 3 се изменя така:", "„Общо заглавие", "Чл. 3. Ново три.“",
+        "§ 81. В заглавието на чл. 4 думата „фонд“ се заменя с „подфонд“.", LAW_27[3],
+    ]  # fmt: skip
+    c = _built(base, (27, "2026-03-17", law))
+    ahead, log = _audit().headings_ahead, c.step_log()
+    for day, built_on, want in (
+        ("2026-12-28", "2026-12-28", []),
+        ("2027-01-01", "2027-01-01", []),
+        ("2026-12-28", None, ["chl-2", "chl-4"]),
+    ):
+        units = [u.model_dump(mode="json", by_alias=True) for u in build_units(c, built_on)]
+        assert sorted(x["unit"] for x in ahead(units, log, day, lambda: base)) == want

@@ -44,6 +44,8 @@ import random
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Callable
+from functools import partial
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -287,6 +289,69 @@ def overwritten(steps: list[dict[str, Any]], units: dict[str, dict[str, Any]]) -
     return sorted(out.values(), key=lambda r: (r["from"], r["units"]))
 
 
+def first_text(mats: Any, data: Path, rec: dict[str, Any], title: str) -> list[str] | None:
+    """The lines of the text an act's history starts from: its seed's, or ДВ's."""
+    if rec.get("seed"):
+        return (data / rec["seed"]["text"]).read_text("utf-8").splitlines()
+    base = rec.get("base") or {}
+    got = mats.get(base, title) if base.get("idMat") or base.get("pdf") else None
+    return None if got is None or isinstance(got, str) else got[0]
+
+
+def headings_ahead(
+    units: list[dict[str, Any]], steps: list[dict[str, Any]], as_of: str,
+    written: Callable[[], list[str] | None] = lambda: None,
+) -> list[dict[str, Any]]:
+    """Units shown on ``as_of`` under a heading of a later day (ДВ бр. 27/2026, § 79, КСО чл. 178,
+    from 1.01.2027). An export keeps one heading a unit, which must be its day's. A later step on the
+    heading itself tells: the heading has its new words, or lacks those it struck. A later new text
+    of the whole unit prints a heading too, mostly the old one again; it tells when no earlier step
+    and no line of the act's first text (``written``; None: it cannot be read) has that heading."""
+    def norm_(x: str) -> str:
+        return " ".join(re.sub(r"[„“]", " ", x).split()).rstrip(" .").lower()
+
+    def prints(s: dict[str, Any]) -> set[str]:
+        return {norm_(x) for x in [*(s["op"].get("payload") or []), *re.findall(r"„([^“]+)“", s["op"].get("raw") or "")]}
+
+    def puts(s: dict[str, Any], head: str) -> bool:
+        op = s["op"]
+        old, new = norm_(op.get("old") or ""), norm_(op.get("new") or "")
+        if op["kind"] == "replace":
+            return head in prints(s)
+        if op["kind"] == "delete-words":
+            return bool(old) and old not in head
+        return bool(new) and new in head and not (old and old not in new and old in head)
+
+    on: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for s in steps:
+        if s["ok"]:
+            for k in {*(s.get("touched") or []), *(t["slug"] for t in s["op"].get("targets") or [])}:
+                on[k].append(s)
+    out = []
+    for u in units:
+        head = norm_(u.get("heading") or "")
+        later = [s for s in on.get(u["slug"], []) if s["inForce"] > as_of]
+        if not head or not later or not any(
+            v["span"]["from"] <= as_of and v["status"] != "pending" for v in u["versions"]
+        ):
+            continue
+        by = next((s for s in later if s["op"].get("heading") and puts(s, head)), None)
+        if by is None and (by := next((s for s in later if not s["op"].get("heading") and (
+            head in prints(s) if s["op"].get("payload") else s["op"].get("everywhere") and puts(s, head)
+        )), None)) is not None:
+            first = written()
+            if first is None or head in {norm_(x) for x in first} or any(
+                # words changed in the heading: what it became is printed nowhere (КСО чл. 122д)
+                head in prints(s) or (s["op"].get("heading") and s["op"]["kind"].endswith("-words"))
+                for s in on[u["slug"]] if s["inForce"] <= as_of
+            ):
+                by = None
+        if by:
+            out.append({"unit": u["slug"], "dv": by["dv"], "instruction": by["instruction"],
+                        "inForce": by["inForce"], "heading": u["heading"]})
+    return out
+
+
 def changed_in(us: list[dict[str, Any]]) -> set[tuple[int, int]]:
     out = set()
     for u in us:
@@ -416,6 +481,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 cited[t] += 1
                 citers[t].add(s["slug"])
     early_named = early.load(EARLY)
+    mats = ds.Materials(Fetcher(RawStore(a.data / "raw"), a.data / "manifests", PoliteClient(min_interval=2.5),
+                                refetch_missing=True), a.data, 40)  # fmt: skip
     recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
     terms = until.read_store(a.data, {
         int(m[1]) for s in index["acts"]
@@ -527,6 +594,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 # a commencement clause no rule read: the date of what it names is a default
                 "unreadInForce": con.get("unreadInForce") or [],
                 "titleSteps": title_behind(s["title"], log, as_of),
+                "headingsAhead": headings_ahead(act["units"], log, as_of, partial(first_text, mats, a.data, rec, s["title"])),
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
                 "annexes": sorted({t for t in groups if t.startswith("pril")}),

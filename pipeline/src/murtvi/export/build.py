@@ -916,16 +916,13 @@ _EXCEPT_RE = re.compile(
 )
 
 
-def split_by_clauses(
-    located: list[Located], clauses: list[AmendOp], promulgated: str
-) -> list[Located]:
-    """An in-force clause on some articles of a § that creates several ("2. параграф 194
-    относно чл. 360о – 360т, които влизат в сила 6 месеца след обнародването"; "3.
-    параграф 194 относно чл. 360в, ал. 2, чл. 360ж, чл. 360з, ал. 1 и чл. 360м, които
-    влизат в сила три години след обнародването", ДВ бр. 62/2016, § 229): those articles,
-    or paragraphs, are created on their own date; the rest of the § on the § date."""
-    #: (the unit "относно" qualifies, the units it names, their date, the units excepted)
-    about: list[tuple[Path, list[Path], tuple[str, str], list[Path]]] = []
+#: (the unit "относно" qualifies, the units it names, their date, the units excepted)
+type _About = tuple[Path, list[Path], tuple[str, str], list[Path]]
+
+
+def _clauses_about(clauses: list[AmendOp], promulgated: str) -> tuple[list[_About], list[AmendOp]]:
+    """The "относно чл. …" clauses among ``clauses``, and the others, which date whole §§."""
+    about: list[_About] = []
     others: list[AmendOp] = []
     for c in clauses:
         # each "относно" qualifies the unit named right before it: "параграф 194 относно чл.
@@ -956,6 +953,18 @@ def split_by_clauses(
             others.append(c)
         elif rest_targets:
             others.append(replace(c, targets=rest_targets))
+    return about, others
+
+
+def split_by_clauses(
+    located: list[Located], clauses: list[AmendOp], promulgated: str
+) -> list[Located]:
+    """An in-force clause on some articles of a § that creates several ("2. параграф 194
+    относно чл. 360о – 360т, които влизат в сила 6 месеца след обнародването"; "3.
+    параграф 194 относно чл. 360в, ал. 2, чл. 360ж, чл. 360з, ал. 1 и чл. 360м, които
+    влизат в сила три години след обнародването", ДВ бр. 62/2016, § 229): those articles,
+    or paragraphs, are created on their own date; the rest of the § on the § date."""
+    about, others = _clauses_about(clauses, promulgated)
     if not about:
         return located
     out: list[Located] = []
@@ -992,17 +1001,24 @@ def split_by_clauses(
             out += [x if x.in_force else replace(x, in_force=early) for x in pieces]
             continue
         if loc.op.kind == "insert" and loc.op.payload:
-            # "§ 43 относно чл. 157а, ал. 4 … от 1 април 2021 г." on a new чл. 157а in force
-            # from 1 юли 2021 г. (ЗИД на ЗДДС, ДВ бр. 104/2020, § 125): a paragraph cannot
-            # stand before the article the op creates; it comes with it
+            # a paragraph cannot stand before the article the op creates; where the article
+            # cannot be cut (_article_from_first_day), it comes with it
+            if (first := _article_from_first_day(loc, spec, rest)) is not None:
+                out += first
+                continue
             created = {path_slug(t) for t in loc.op.targets if t[-1].t == "art"}
             spec = [(u, d) for u, d in spec
                     if not (len(u) > 1 and path_slug(u[:1]) in created and u[0].t == "art"
                             and _named_date(u[:1], spec, rest) > d[0])]  # fmt: skip
             pieces = _split_insert(loc, spec)
-            pieces = [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
-                      for x in pieces]  # fmt: skip
-            for x in pieces:
+            gone = {path_slug(x) for q, _, _, exc in about for x in exc}
+            pieces = [
+                x if x.in_force
+                else replace(x, in_force=_frame_date(x, spec) or _named_through(x, spec, gone)
+                             or rest)
+                for x in pieces
+            ]  # fmt: skip
+            for x in (y for p in pieces for y in _points_on_days(p, spec, rest)):
                 # „§ 23 относно чл. 39а, ал. 2, т. 5 – 7 и 9“ from 1.01.2021 on the new чл. 39а
                 # of 1.11.2019 (ДВ бр. 86/2018, § 141, ЗОП): the points come on their day
                 own = x.in_force or rest
@@ -1060,9 +1076,148 @@ def split_by_clauses(
             out += parts
             continue
         # a clause added later ("… се добавя „която влиза в сила …“") overrides
-        hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
-        out.append(replace(loc, in_force=hit[-1] if hit else rest))
+        out += _targets_on_days(loc, spec, rest)
     return out
+
+
+def _named_through(
+    loc: Located, spec: list[tuple[Path, tuple[str, str]]], gone: set[str]
+) -> tuple[str, str] | None:
+    """The day of new paragraphs or points whose article a clause names: „§ 17, т. 4 относно чл.
+    69, който влиза в сила от 1 януари 2016 г.“ on „В чл. 69 създават се нови ал. 5 и 5а“, the law
+    from 1.11.2015 (ДВ бр. 79/2015, § 31, ЗДАР on КСО). None for what the clause excepts."""
+    ts = loc.op.targets
+    if not ts or any(len(t) < 2 or path_slug(t) in gone for t in ts):
+        return None
+    none = ("", "")
+    days = {_clause_day(t, [(u, d) for u, d in spec if len(u) < len(t)], none) for t in ts}
+    return next(iter(days)) if len(days) == 1 and none not in days else None
+
+
+def _article_from_first_day(
+    loc: Located, spec: list[tuple[Path, tuple[str, str]]], rest: tuple[str, str]
+) -> list[Located] | None:
+    """A new article some of whose paragraphs a clause puts in force before the rest of it:
+    „§ 30 в частта относно чл. 123и3, ал. 1 и 2 …, които влизат в сила три дни след
+    обнародването“, the law from 1.01.2027 (ДВ бр. 27/2026, § 197, КСО); „§ 43 относно чл. 157а,
+    ал. 4“ from 1.04.2021, the rest from 1.07.2021 (бр. 104/2020, § 125, ЗДДС). The article stands
+    from that first day with those paragraphs, and the others come on theirs."""
+    held: dict[str, tuple[Path, list[Path]]] = {}  # the articles printed, with their paragraphs
+    art: Path | None = None
+    for line in loc.op.payload:
+        text = line
+        if (head := _ART_LINE_RE.match(line)) is not None:
+            art = (_art_seg(head),)
+            held[path_slug(art)] = (art, [])
+            text = line[head.end() :].strip()
+        if art is not None and (mp := _PARA_LINE_RE.match(text)) is not None:
+            held[path_slug(art)][1].append((*art, _para_seg(mp.group(1))))
+    made = {path_slug(t) for t in loc.op.targets if t[-1].t == "art"}
+    early = {
+        k: min(d for _, d in first)
+        for k, (a, paras) in held.items()
+        if k in made
+        and (first := [(u, d) for u, d in spec
+                       if len(u) == 2 and u in paras and d[0] < _named_date(a, spec, rest)])
+    }  # fmt: skip
+    if len(set(early.values())) != 1:
+        return None
+    day = next(iter(early.values()))
+    late: list[tuple[Path, tuple[str, str]]] = []
+    for k, (a, paras) in held.items():
+        units = paras if k in early else [a]
+        late += [(u, d) for u in units if (d := _clause_day(u, spec, rest))[0] != day[0]]
+    frame, *parts = _split_insert(loc, late)
+    return [replace(frame, in_force=day), *parts]
+
+
+def days_missed(
+    located: list[Located], clauses: list[AmendOp], promulgated: str
+) -> list[tuple[Path, str, str, str]]:
+    """What :func:`split_by_clauses` left on a day its clause does not give: the unit, its § or
+    point, the day of the clause and the day of the step. Read anew from the steps, so a form of
+    clause or step the split does not know shows here instead of passing as the day of the §."""
+    about, others = _clauses_about(clauses, promulgated)
+    out: list[tuple[Path, str, str, str]] = []
+    for loc in located:
+        mine = [x for x in about if _names(x[0], loc.instruction.path)]
+        if not mine:
+            continue
+        rest = resolve_in_force(promulgated, others, loc.instruction.path)
+        day = (loc.in_force or resolve_in_force(promulgated, clauses, loc.instruction.path))[0]
+        at = loc.instruction.label
+        spec = [(u, d) for _, units, d, _ in mine for u in units if u[-1].t not in _HEADS]
+        headed = len(spec) < sum(len(units) for _, units, _, _ in mine)
+        for t in loc.op.targets:
+            if t[-1].t in _HEADS or headed:
+                continue  # it stands from the day of its first article
+            own = [(u, d) for _, units, d, exc in mine for u in units
+                   if not any(_names(x, t) for x in exc)]  # fmt: skip
+            want = {_clause_day(t, own, rest)[0]}
+            if len(t) == 1 and t[0].t == "art":
+                # from the first day of a paragraph or point of its own
+                want |= {d[0] for u, d in spec if len(u) > 1 and u[:1] == t}
+            if day not in want:
+                out.append((t, at, min(want), day))
+        for u, d in spec:
+            # named inside a text that has one day: no step of its own, and not kept back
+            if (
+                d[0] != day
+                and any(len(t) < len(u) and u[: len(t)] == t for t in loc.op.targets)
+                and u not in loc.op.keep
+                and not any(u in x.op.targets and (x.in_force or ("",))[0] == d[0] for x in located)
+                and _clause_day(u, spec, rest) == d
+            ):
+                out.append((u, at, d[0], day))
+    return out
+
+
+def _clause_day(
+    t: Path, spec: list[tuple[Path, tuple[str, str]]], rest: tuple[str, str]
+) -> tuple[str, str]:
+    """The day the clauses give ``t``: of the nearest unit they name that is ``t`` or holds it (the
+    last such clause, when two name it), else the day of the rest of the §."""
+    near = max((len(u) for u, _ in spec if u == t[: len(u)]), default=None)
+    return rest if near is None else [d for u, d in spec if len(u) == near and u == t[:near]][-1]
+
+
+def _points_on_days(
+    loc: Located, spec: list[tuple[Path, tuple[str, str]]], rest: tuple[str, str]
+) -> list[Located]:
+    """Points (or букви) one instruction creates in a text the act has, when the clauses name some
+    of them: „параграф 3 относно чл. 4а, ал. 3, т. 6 …, които влизат в сила три дни след
+    обнародването“ on „В чл. 4а, ал. 3 се създават т. 6 и 7“, the law from 1.01.2016 (ДВ бр.
+    61/2015, § 60, КСО): т. 6 on its own day, т. 7 on the law's. Only a later day was read."""
+    ts = loc.op.targets
+    if not ts or not loc.op.payload or any(t[-1].t not in ("item", "letter") for t in ts):
+        return [loc]
+    days = [(t, _clause_day(t, spec, rest)) for t in ts]
+    if len({d for _, d in days}) == 1:
+        named = any(u == t[: len(u)] for u, _ in spec for t in ts)
+        return [replace(loc, in_force=days[0][1])] if named else [loc]
+    main = rest if any(d == rest for _, d in days) else days[0][1]
+    parts = _split_points(loc, [(t, d) for t, d in days if d != main], strict=False)
+    if parts is None:
+        return [loc]
+    return [replace(parts[0], in_force=main), *parts[1:]]
+
+
+def _targets_on_days(
+    loc: Located, spec: list[tuple[Path, tuple[str, str]]], rest: tuple[str, str]
+) -> list[Located]:
+    """An op that says the same of several units (words changed, units repealed), some of them named
+    in a clause: each on its own day. The day of one was given to all."""
+    days = [(t, _clause_day(t, spec, rest)) for t in loc.op.targets]
+    each = list(dict.fromkeys(d for _, d in days))
+    if len(each) < 2:
+        return [replace(loc, in_force=each[0] if each else rest)]
+    if loc.op.ranges or loc.op.to or loc.op.payload:
+        hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
+        return [replace(loc, in_force=hit[-1])]
+    return [
+        replace(loc, op=replace(loc.op, targets=[t for t, x in days if x == d]), in_force=d)
+        for d in each
+    ]
 
 
 #: "по отношение на промяната на размера на глобата от лева в евро" (ДВ бр. 27/2026, § 197)
@@ -1490,7 +1645,10 @@ def _split_points(
     whole = loc.op.targets[0] if len(loc.op.targets) == 1 else ()
     if whole and whole[-1].t in ("item", "letter") and loc.op.kind == "insert":
         whole = whole[:-1]
-    elif len(up := {t[:-1] for t in loc.op.targets if t[-1].t == "item"}) == 1 and not whole:
+    elif (
+        len(up := {t[:-1] for t in loc.op.targets if t[-1].t in ("item", "letter")}) == 1
+        and not whole
+    ):
         # "В чл. 115м, ал. 1 се създават т. 12 – 14" with т. 14 from 1.01.2009 (ДВ бр. 71/2008)
         (whole,) = up
     if any(x.t == "letter" for x in whole):
@@ -1524,7 +1682,7 @@ def _split_points(
             now = next((k for k, (u, _) in dates.items() if cur[: len(u)] == u), None)
             if now in taken and path_slug(cur) == now:
                 now = None  # its number once more, in a text it quotes
-            if now is None and item and cur[:-1] == whole and cur not in stay:
+            if now is None and cur[:-1] == whole and cur not in stay:
                 stay.append(cur)
         elif not re.match(r"„?[а-я]{1,2}\)", line) and not (
             # "3. има издаден сертификат …: а) … б) …, / или / за случаите по тази точка не са
@@ -2489,6 +2647,12 @@ def consolidate_sources(
         located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
+        issue = f"бр. {src.dv.number}/{src.dv.year}"
+        unread += [
+            {"dv": issue, "url": src.url, "unit": at,
+             "text": f"{format_path(unit)}: {want} по ДВ, {has} в стъпката"}
+            for unit, at, want, has in days_missed(located, ops, src.promulgated)
+        ]  # fmt: skip
         located = words_that_wait(src, located)
         unread += unread_clauses(src, am_lines, parse_structure(am_lines), located)
         seen[(src.dv.number, src.dv.year)] = located
@@ -3563,7 +3727,7 @@ def is_annex_op(op: Any, heads: list[str] | None = None) -> bool:
     return any(_ANNEX_LEAD_RE.match(h or "") for h in heads or [])
 
 
-def table_label(path: Path, versions: dict[str, list[Any]]) -> str:
+def table_label(path: Path, versions: dict[str, list[Any]], as_of: str | None = None) -> str:
     """A unit's label; a row of an annex's table without a number is named by its words, as
     ДВ names it: „Приложение, ред „Група жилищни устройствени зони“, колона 6“ (the row's
     number among such rows is only its place)."""
@@ -3572,11 +3736,12 @@ def table_label(path: Path, versions: dict[str, list[Any]]) -> str:
     if k is None:
         return label
     recs = versions.get(path_slug(path[: k + 1])) or []
-    name = recs[-1].node.heading if recs else None
-    if not name and recs and k == 1 and recs[-1].node.text.rstrip().endswith(":"):
+    node = rec_on(recs, as_of).node if recs else None
+    name = node.heading if node else None
+    if not name and node and k == 1 and node.text.rstrip().endswith(":"):
         # a list of a form, named by the line that leads it („ред „Прилагам следните
         # документи:““, murtvi.parse.structure._form_lists)
-        name = recs[-1].node.text
+        name = node.text
     if not name:
         return label
     name = " ".join(name.split())
@@ -3601,7 +3766,20 @@ def heading_marks(heading: str | None) -> str | None:
     return h or None
 
 
-def build_units(c: Consolidated) -> list[Unit]:
+def rec_on(recs: list[VersionRec], as_of: str | None) -> VersionRec:
+    """The record of a unit on ``as_of``: the one that runs that day, else the last that began by
+    it (the unit is gone), else the first (published later); without a day, the last."""
+    if as_of is None:
+        return recs[-1]
+    began = [r for r in recs if r.start <= as_of]
+    runs = [r for r in began if r.stop is None or as_of < r.stop]
+    return runs[-1] if runs else began[-1] if began else recs[0]
+
+
+def build_units(c: Consolidated, as_of: str | None = None) -> list[Unit]:
+    """The act's units with every version. A unit has one heading, and a table's row one name:
+    those of ``as_of``. ДВ бр. 27/2026, § 79 gives чл. 178 of КСО a new heading from 1.01.2027;
+    until that day the old one is shown, and the new one comes in when the day is moved."""
     st = c.history.final
     assert st is not None
     short_of = {s.id: s.short for s in c.history.sources.values()}
@@ -3620,8 +3798,8 @@ def build_units(c: Consolidated) -> list[Unit]:
             Unit(
                 slug=slug,
                 path=list(last.path),
-                label=table_label(last.path, c.history.versions),
-                heading=heading_marks(last.heading),
+                label=table_label(last.path, c.history.versions, as_of),
+                heading=heading_marks(rec_on(recs, as_of).node.heading),
                 # a parent changes without a new version ("наименованието „Раздел І …“ се
                 # заличава", ДВ бр. 63/2017, § 37 on НПК): the final state's
                 parent=st.nodes[slug].parent if slug in st.nodes else last.parent,
@@ -5703,7 +5881,7 @@ def _from_deferral(
 def prepare_act(
     c: Consolidated, registry: Registry, as_of: str, law: list[Unit] | None = None
 ) -> Prepared:
-    units = build_units(c)
+    units = build_units(c, as_of)
     since: dict[str, str] = {}
     refs, origin = build_references(c, units, registry, law, since)
     refs = _from_deferral(c, refs, origin)
