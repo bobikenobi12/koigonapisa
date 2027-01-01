@@ -153,6 +153,13 @@ is given for rulings only, not for repeals. A void provision that a later law mo
 for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. `basis?` is below. A `ks-voided` cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
 
+`cause.material?` is the id of the amending text that did it. `Act.materials?` (`[{id, dv, own, pending}]`, in date
+order) lists the amending texts with sections of their own: how many, and how many of those speak of pending cases.
+The sections are in `materials/<id>.json` (`Material`), one file per amending text, whichever acts it amends: `{id, dv, date,
+title, url, sections, own: [{label, zone?, text, kind: own | in-force, tags?, names?: [{act, slug}]}]}`. `id` is the
+text's idMat in ДВ, or `pdf-N-YYYY-k`. `tags` (`pending-cases`, `applies-from`, `deadline`) are for finding a section;
+no field says which text applies to a case, and nothing we publish may be read so.
+
 `basis?` (`{kind, dv?, text?}`) says what the words rest on, only on the version in force on the
 export's date and only in acts with a table (`data/textbasis`). `kind`: `dv` (written or last changed
 by a ДВ issue we hold, and equal to it), `supported` (word for word equal to a second official text
