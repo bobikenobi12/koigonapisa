@@ -357,7 +357,8 @@ def lines_as_printed(fetcher: Fetcher, spec: dict[str, Any]) -> list[str]:
     lines = apply_reads(mat.lines, {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)})
     if reads := [r for r in _material_reads().get(id_mat) or [] if not r.get("for_amended")]:
         lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
-    return with_pdf_annexes(id_mat, join_broken_words(lines))
+    # §§ are what is read here; an annex a recipe makes room for has none
+    return with_pdf_annexes(id_mat, join_broken_words(lines), all_of_them=False)
 
 
 #: the laws read already, by idMat: one law amends many acts
@@ -398,12 +399,13 @@ def pdf_annexes(path: FsPath | None = None) -> dict[int, list[dict[str, Any]]]:
     return out
 
 
-def with_pdf_annexes(id_mat: int, lines: list[str]) -> list[str]:
+def with_pdf_annexes(id_mat: int, lines: list[str], *, all_of_them: bool = True) -> list[str]:
     """A material's lines with the annexes its HTML leaves to the issue's PDF put in
     (:func:`pdf_annexes`): where the page says so, or after the line the entry names (ДВ бр.
     77/2005, ЗООС: one note for two annexes, under the first), or, with ``instead``, in place of
     the line that follows it (бр. 21/2020, ППЗМИП: „ВИЖ приложението“ under two headings). Each
-    text is checked against its sha256."""
+    text is checked against its sha256. Without ``all_of_them`` one whose line is not there is
+    left out: a recipe may give the line it stands after (ДВ бр. 59/2022, ППЗДДС)."""
     for spec in pdf_annexes().get(id_mat) or []:
         path = config.data_dir() / str(spec["text"])
         text = path.read_text(encoding="utf-8")
@@ -422,6 +424,8 @@ def with_pdf_annexes(id_mat: int, lines: list[str]) -> list[str]:
                 for i, x in enumerate(lines)
                 if (x.strip() == after if after else _SEE_PDF_RE.match(x.strip()))
             ]
+        if not hits and not all_of_them:
+            continue
         if len(hits) != 1:
             what = f"„{instead or after}“" if after else "the note on the PDF's annex"
             raise ValueError(f"idMat={id_mat}: {what} found {len(hits)}×")
