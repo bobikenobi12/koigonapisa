@@ -14,7 +14,8 @@ import pytest
 
 from murtvi.blast import bill_text
 from murtvi.draftcheck import check_draft
-from murtvi.draftcheck.report import SCHEMA, understood
+from murtvi.draftcheck.check import NOT_UNDERSTOOD
+from murtvi.draftcheck.report import SCHEMA
 from murtvi.refs.registry import Registry, RegistryAct
 from tests.test_draftcheck import ACT, DRAFT
 
@@ -87,9 +88,9 @@ def test_refusals_check_nothing_and_say_so(export: Path) -> None:
 
 
 def test_what_the_machine_did_not_understand_is_not_the_drafters_fault() -> None:
-    assert not understood("insertion point not understood: ред 5б в таблицата")
-    assert not understood("no target unit")
-    assert understood("text not found: „петдневен срок“")
+    assert NOT_UNDERSTOOD.search("insertion point not understood: ред 5б в таблицата")
+    assert NOT_UNDERSTOOD.search("no target unit")
+    assert not NOT_UNDERSTOOD.search("text not found: „петдневен срок“")
 
 
 def test_a_word_document_is_read_paragraph_by_paragraph(export: Path) -> None:

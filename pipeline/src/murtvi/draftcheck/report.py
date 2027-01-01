@@ -43,7 +43,7 @@ REASONS: list[tuple[re.Pattern[str], str, str]] = [
          "Цитираните думи не са намерени на посоченото място."),
         (r"^sentence .* not found|has \d+ sentences", "sentence-not-found",
          "Посоченото изречение не е намерено в разпоредбата."),
-        (r"^parent \S+ does not exist|^no parent unit", "parent-missing",
+        (r"^parent \S+ does not exist", "parent-missing",
          "Разпоредбата, в която се създава новият текст, не съществува към този ден."),
         (r"does not exist", "unit-missing",
          "Посочената разпоредба не съществува към този ден."),
@@ -60,13 +60,6 @@ REASONS: list[tuple[re.Pattern[str], str, str]] = [
          "Цитираните думи се срещат повече от веднъж и не е ясно кои са."),
     ]
 ]  # fmt: skip
-
-#: reasons that say the machine did not understand, not that the draft is at fault: the
-#: instruction counts as not read
-NOT_UNDERSTOOD = re.compile(
-    r"^insertion point not understood|^no target unit|^op kind|cannot be applied$"
-    r"|^an instruction of kind|^the instruction was not understood"
-)
 
 #: the engine's note on an instruction it carried out → (code, Bulgarian)
 NOTES: list[tuple[re.Pattern[str], str, str]] = [
@@ -107,15 +100,9 @@ def _match(table: list[tuple[re.Pattern[str], str, str]], words: str) -> dict[st
     return {"code": "other", "text": "Виж бележката на машината.", "engine": words}
 
 
-def understood(reason: str | None) -> bool:
-    return not (reason and NOT_UNDERSTOOD.search(reason))
-
-
 def instruction(res: Result) -> dict[str, Any]:
     """One instruction's line of the report."""
     state = res.state
-    if state == "not-applied" and not understood(res.reason):
-        state = "not-read"
     out: dict[str, Any] = {
         "section": res.section,
         "unit": res.unit,
