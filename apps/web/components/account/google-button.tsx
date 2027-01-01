@@ -36,7 +36,7 @@ export function GoogleButton({ back }: { back?: string }) {
     <div className="grid grid-cols-1 gap-3">
       <div>
         <Button state={busy ? "pending" : "idle"} stateLabel={ta("waiting")} onClick={() => void go()} data-testid={busy ? "pending" : "google"}>
-          <span className="inline-flex items-center gap-2.5"><Mark />{t("google")}</span>
+          <span className="flex items-center gap-2.5"><Mark />{t("google")}</span>
         </Button>
       </div>
       {!wrong ? null : "wait" in wrong ? <WaitError seconds={wrong.wait} /> : <ErrorState inline reason={wrong.key} title={t(`errors.${wrong.key}`)} />}
