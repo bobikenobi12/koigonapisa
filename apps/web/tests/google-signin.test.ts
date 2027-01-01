@@ -84,7 +84,7 @@ const mail = async (body: object) => {
 };
 const codeTo = (to: string) => {
   const all = readdirSync(LETTERS).sort().map((f) => JSON.parse(readFileSync(path.join(LETTERS, f), "utf8")) as { to: string[]; text: string });
-  return /^\d{6}$/m.exec(all.filter((m) => m.to.includes(to)).at(-1)!.text)![0];
+  return /^[A-Z2-9]{4}-[A-Z2-9]{4}$/m.exec(all.filter((m) => m.to.includes(to)).at(-1)!.text)![0];
 };
 const files = (folder: string) => (existsSync(path.join(STORE, folder)) ? readdirSync(path.join(STORE, folder)) : []);
 const everything = () => ["accounts", "logins"].flatMap((d) => files(d).map((f) => f + readFileSync(path.join(STORE, d, f), "utf8"))).join("\n");
@@ -215,6 +215,19 @@ describe("one person, one profile", () => {
     jar.clear();
     expect(await mail({ step: "sign-in", email: "ivan@gmail.com", password: PASSWORD })).toBe(200);
     expect(await me()).toBe(id);
+  });
+
+  it("does not make anyone a lawyer, also when the account is one", async () => {
+    await through();
+    const id = (await me())!;
+    const { signInLawyer } = await import("@/lib/accounts");
+    const { currentSession } = await import("@/lib/lawyer-session");
+    await signInLawyer({ id: "L-00000000f1", route: "advocate", holder: "H-00000000000000f1" }, process.env.LAWYER_SECRET!, id);
+    expect(await currentSession({ fresh: true })).toBeTruthy();
+    jar.clear();
+    await through();
+    expect(await me()).toBe(id);
+    expect(await currentSession({ fresh: true })).toBeUndefined();
   });
 
   it("an address Google does not give out does not open a profile that has a password", async () => {

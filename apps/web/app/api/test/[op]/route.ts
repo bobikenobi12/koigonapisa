@@ -83,19 +83,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ op: str
       const mail = lastLetter(email);
       return mail ? answer({ ok: true, subject: mail.subject, text: mail.text }) : gone();
     }
-    case "review":
+    case "review": {
+      const key = lawyerSecret();
+      if (!key) return answer({ error: "not_configured" }, 503);
       try {
         const made = await setReviewAccount(
           { read: async (key) => (await s.get(key)) ?? {}, write: (key, data, sha, message) => s.put(key, data, sha, message) },
           email,
           password,
-          lawyerSecret() ?? "",
+          key,
         );
         accountsById.forget(made);
         return answer({ ok: true, account: made });
       } catch {
         return answer({ error: "invalid_request" }, 400);
       }
+    }
     default:
       return gone();
   }

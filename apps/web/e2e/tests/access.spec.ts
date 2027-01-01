@@ -38,7 +38,7 @@ async function signUp(page: Page): Promise<string> {
   await button(page, bg.signin.create).click();
   const code = page.locator('main [name="code"]');
   await expect(code).toBeVisible({ timeout: 20_000 });
-  await expect.poll(() => codeFor(email)).toMatch(/^\d{6}$/);
+  await expect.poll(() => codeFor(email)).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   await code.fill(codeFor(email));
   await button(page, bg.signin.confirm).click();
   return email;

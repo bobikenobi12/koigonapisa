@@ -26,6 +26,7 @@ beforeAll(() => {
   process.env.LAWYER_SECRET = SECRET;
   process.env.ACCOUNTS_DIR = dir;
   process.env.LAWYER_DRY_RUN = dir;
+  process.env.WEBAUTHN_ORIGIN = "http://localhost:3020";
   process.env.FORUM_MAINTAINERS = "U-aaaaaaaaaa";
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

@@ -94,7 +94,7 @@ export async function me(): Promise<{ author: Author; maintainer: boolean; creat
   // a session from before a passkey was removed writes nothing
   if (!account || !current(session, account)) return undefined;
   return {
-    author: { id: account.id, ...(account.name ? { name: account.name } : {}), ...(account.lawyer && !revoked(account.lawyer.id) ? { lawyer: true } : {}) },
+    author: { id: account.id, ...(account.name ? { name: account.name } : {}), ...(session.l && session.l === account.lawyer?.id && !revoked(session.l) ? { lawyer: true } : {}) },
     maintainer: forumMaintainers().has(account.id),
     created: account.created,
   };

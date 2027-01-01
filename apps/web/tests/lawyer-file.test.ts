@@ -44,6 +44,7 @@ const dir = mkdtempSync(path.join(tmpdir(), "kn-file-"));
 beforeAll(() => {
   process.env.LAWYER_SECRET = "test-secret-test-secret-test-secret-0000";
   process.env.LAWYER_DRY_RUN = dir;
+  process.env.WEBAUTHN_ORIGIN = "http://localhost:3020";
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 beforeEach(() => {

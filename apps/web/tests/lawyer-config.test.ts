@@ -15,7 +15,9 @@ describe("what the lawyer channel needs (lib/lawyer-config.ts)", () => {
     expect(teamReachable(mail)).toBe(true);
     for (const k of Object.keys(mail)) expect(teamReachable({ ...mail, [k]: undefined }), k).toBe(false);
     expect(teamReachable({ ...mail, REVIEW_NOTIFY_TO: " , " })).toBe(false);
-    expect(teamReachable({ LAWYER_DRY_RUN: "/tmp/x" })).toBe(true);
+    expect(teamReachable({ LAWYER_DRY_RUN: "/tmp/x", WEBAUTHN_ORIGIN: "http://localhost:3020" })).toBe(true);
+    // on production a dry run would leave people's letters in a folder
+    for (const o of [{}, { WEBAUTHN_ORIGIN: "https://koigonapisa.bg" }]) expect(teamReachable({ LAWYER_DRY_RUN: "/tmp/x", ...o })).toBe(false);
   });
 
   it("warns when the channel is on and the team or the store is missing, naming the settings", () => {

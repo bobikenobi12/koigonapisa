@@ -135,7 +135,7 @@ export function SignIn({ view, back, offer, google }: { view: SignInView; back?:
         <p role="status"><Whole>{t(view === "reset" ? "sentReset" : "sent", { email: asked.email.trim() })}</Whole></p>
         {said}
         <Field label={t("code")} error={errorAt("code")}>
-          {(ids) => <Input {...ids} name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={12} pattern="[0-9 ]{6,12}" autoFocus spellCheck={false} />}
+          {(ids) => <Input {...ids} name="code" required autoComplete="one-time-code" autoCapitalize="characters" maxLength={20} autoFocus spellCheck={false} />}
         </Field>
         {view === "reset" ? password(true) : null}
         {send(t(view === "reset" ? "save" : "confirm"))}

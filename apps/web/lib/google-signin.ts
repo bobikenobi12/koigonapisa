@@ -5,7 +5,7 @@ import "server-only";
 import { createHash, createPublicKey, randomBytes, verify, type JsonWebKey } from "node:crypto";
 import { cookies } from "next/headers";
 import { accountKey, relyingParty } from "./account-id";
-import { cookieOptions, newAccountId, openSession, type Account } from "./accounts";
+import { cookieOptions, newAccountId, openMailSession, type Account } from "./accounts";
 import { emailKey, keyedHash, loginKey, plainEmail, type Login } from "./password";
 import { FREE_PLAN } from "./plans";
 import { lawyerSecret, same, seal, unseal } from "./seal";
@@ -18,7 +18,8 @@ import { store, StoreConflict, update } from "./store";
  * Google's. The address leads to the same account as an e-mail and a password.
  */
 
-export const GOOGLE_COOKIE = "kn_google";
+/** `__Host-`, as CODE_COOKIE of email-login.ts. */
+export const GOOGLE_COOKIE = process.env.NODE_ENV === "production" ? "__Host-kn_google" : "kn_google";
 const TTL = 10 * 60_000;
 const AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN = "https://oauth2.googleapis.com/token";
@@ -128,7 +129,7 @@ export async function backFromGoogle(q: URLSearchParams): Promise<GoogleEnd> {
   const [c, secret, s] = [client(), lawyerSecret(), store()];
   const jar = await cookies();
   const raw = jar.get(GOOGLE_COOKIE)?.value;
-  jar.delete(GOOGLE_COOKIE);
+  jar.set(GOOGLE_COOKIE, "", cookieOptions(0));
   const asked = raw && secret ? unseal<Asked>(raw, "google", secret) : undefined;
   if (!c || !secret || !s || !asked || !same(q.get("state") ?? "", asked.s)) return { ok: false, reason: "failed" };
   const back = asked.b ? { back: asked.b } : {};
@@ -147,7 +148,7 @@ export async function backFromGoogle(q: URLSearchParams): Promise<GoogleEnd> {
   if (!who) return { ok: false, reason: "failed", ...back };
   const got = await accountFor(who, secret);
   if (typeof got === "string") return { ok: false, reason: got, ...back };
-  await openSession(got, secret);
+  await openMailSession(got, secret);
   return { ok: true, ...back };
 }
 

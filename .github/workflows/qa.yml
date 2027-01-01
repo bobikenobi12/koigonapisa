@@ -57,6 +57,7 @@ jobs:
         env:
           LAWYER_SECRET: qa-only-not-a-secret-${{ github.run_id }}-00000000000000
           LAWYER_DRY_RUN: ${{ github.workspace }}/dry
+          WEBAUTHN_ORIGIN: http://localhost:3020
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter web build

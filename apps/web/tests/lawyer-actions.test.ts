@@ -33,6 +33,7 @@ const dir = mkdtempSync(path.join(tmpdir(), "kn-lawyer-"));
 beforeAll(() => {
   process.env.LAWYER_SECRET = SECRET;
   process.env.LAWYER_DRY_RUN = dir;
+  process.env.WEBAUTHN_ORIGIN = "http://localhost:3020";
   process.env.REVIEW_NOTIFY_TO = "team@example.invalid";
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

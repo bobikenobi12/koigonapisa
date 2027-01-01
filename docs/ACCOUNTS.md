@@ -83,17 +83,22 @@ lawyers' answers have no part in it.
 - **Three keys**, one for addresses, one for passwords, one for codes, derived from `LAWYER_SECRET` with HKDF and a label each: none
   leads to another or to the secret. **`LAWYER_SECRET` cannot be changed**: every address and password here depends on
   it, and after a change nobody with an e-mail could sign in or get a new password.
-- **The code** (six digits, fifteen minutes) is stored nowhere. Its keyed hash waits in a sealed cookie of the browser that asked, bound
+- **The code** (eight letters and digits of `ALPHABET` in `lib/codes.ts`, so 32⁸ of them; fifteen minutes) is stored nowhere. Its keyed hash waits in a sealed cookie of the browser that asked, bound
   to the address and to what it is for. It works once on every server: a sign-up's dies because the address
   then has an account, a reset's because it names the password it replaces. Five wrong tries end it: the cookie
   carries the count, and each server remembers it. Whoever keeps the first cookie and sends it again to another server
-  gets five more there, so with four servers twenty guesses in a million for one letter.
+  gets five more there: of 32⁸ codes that is nothing.
 - **Who has an account is not told.** The answers, the cookie's length and the work done are the same; the letter goes
   after the answer. An address that has one gets a letter that says so, one that has none gets nothing when a new password is asked for.
 - **Counted**, in each server's memory: 40 requests in 10 minutes and 20 letters an hour from one network address; for one
-  e-mail 10 passwords in 15 minutes, 5 letters and 20 codes an hour; 200 letters an hour in all. So somebody who knows
+  e-mail 10 passwords in 15 minutes, 5 letters an hour and 10 a day, 20 codes an hour; in all 200 letters really sent an hour, and 200
+  addresses looked up in 15 minutes, known or not. The last one is for GitHub: an unknown address is one of the 5000 requests an hour the whole store
+  has, and when it is used up nobody gets in for the rest of the 15 minutes except with a passkey. Somebody who knows
   an address can keep its holder from the password for a while; a passkey still opens the account.
-- **A new password ends every session**, and a session that was ended (also by a removed passkey) is signed out everywhere: before, it could still add a passkey. Linked applications stay linked; they are ended one by one in the profile.
+- **A mailbox is no proof of a lawyer.** A session opened with a password, a code or Google never carries the lawyer
+  link, also when the account has one: it cannot answer a problem, and its forum posts have no lawyer's mark. The КЕП gives the link, and a passkey added in a session
+  that has it. A passkey added in a session opened by e-mail is marked `mail` and opens one like it, whenever the КЕП came; after the КЕП the same device can be added again.
+- **A new password ends every session**, and a session that was ended (also by a removed passkey) is signed out everywhere: before, it could still add a passkey. Linked applications and passkeys stay: each is ended by itself in the profile.
 - **Not there:** changing the address of an account, adding an e-mail to an account made with a passkey, a letter that a password was changed.
 
 ### Sign-in with Google
@@ -117,7 +122,7 @@ OpenID Connect, authorization code with PKCE, scopes `openid email`, no library.
 
 `SIGNUP_OPEN=<day>` on the container app opens it from that day for everyone; `/usloviya` and `/poveritelnost` then say what
 changes, with that day as their date. Without it nobody can make an account with an e-mail, and the page offers a passkey as before.
-Before that day `SIGNUP_ALLOW=<hash>,<hash>` lets single addresses in, on `/vlizane?vid=nov`. The hash of an
+Before that day `SIGNUP_ALLOW=<hash>,<hash>` lets single addresses in, on `/vlizane?vid=nov`; any other address gets the same answer there, and no letter. The hash of an
 address (read without showing it):
 
 ```sh
@@ -132,7 +137,8 @@ To close it again remove `SIGNUP_OPEN`: whoever has an account goes on signing i
 ### The stores' review account
 
 Reviewers of the add-ins sign in with an e-mail and a password, without a letter. The account has the plan `invite`, works also while sign-up is
-closed, and cannot be deleted from the site. Once more with the same address: a new password, and every session ends.
+closed, and cannot be deleted from the site. Once more with the same address: a new password, and every session, passkey and linked application ends. No
+passkey can be added to it, and no КЕП joins it.
 
 ```sh
 read -rs EMAIL && read -rs REVIEW_PASSWORD && export EMAIL REVIEW_PASSWORD
