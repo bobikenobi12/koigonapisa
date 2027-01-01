@@ -775,7 +775,14 @@ def _mend(was: str, now: str, op: AmendOp) -> str:
         # „от 1000 до 8000“ in „глоба от 500 до 5000 лв.“ (бр. 49/2007, § 5, ЗЕ чл. 219)
         if not re.search(rf"(?<!\w){m.group(0)}(?!\w)", was):
             t = t[: m.start()] + t[m.start() + len(m.group(1)) + 1 :]
-    if re.match(r",[а-я]{2}", new := op.new or ""):
+    new = op.new or ""
+    if (tail := re.search(r"(?<!\w)[а-я]{3,}\s[а-я]{3,}$", new)) is not None:
+        # „обитаване от риби и черупкови организми“ for „рибовъдство и за развъждане на“ in „за
+        # развъждане на черупкови организми“ (ДВ бр. 65/2006, ЗВ чл. 135, т. 8)
+        twice = f"{tail.group(0)} {tail.group(0)}"
+        if twice not in was:
+            t = re.sub(re.escape(twice) + r"(?!\w)", tail.group(0), t)
+    if re.match(r",[а-я]{2}", new):
         # „,като земеделски производители …“ (ДВ бр. 112/2003, § 3, КСО чл. 262, ал. 1, т. 6)
         t = t.replace(new, ", " + new[1:])
     if not re.search(r"лв\.?\sлв\.", was):
@@ -809,6 +816,13 @@ def _mend(was: str, now: str, op: AmendOp) -> str:
             t = re.sub(r":,(?=\s)", ":", t)
         # „диворастящи билки, гъби и плодове)“ without „гъби и плодове“ (бр. 106/2023, § 5, ЗДДФЛ)
         t = re.sub(r",\s*\)", ")", t)
+        # „семейството; пострадали при …, ветерани“ without the first member after the semicolon
+        # (бр. 54/2014, § 7, ЗЗО чл. 37, ал. 4)
+        t = re.sub(r";\s*,(?=\s)", ";", t)
+        # „верига „от врата до врата“ се“, „раздел I „Обща безопасност …“ се“: the marks go with
+        # all the words between them (бр. 92/2006, § 35, ЗЖТ чл. 56; бр. 13/2026, § 16, ЗЗП)
+        if not re.search(r"„\s*“", was):
+            t = re.sub(r"\s*„\s*“", "", t)
     return t
 
 
@@ -3427,6 +3441,10 @@ class ActState:
                     # упражняване на макропруденциалния надзор …“ (ДВ бр. 70/2024 on ЗКИ чл. 79,
                     # ал. 3): the old opening preposition goes on in lower case
                     out = new + " " + seg[:1].lower() + seg[1:]
+                elif new.endswith(",") and seg.split(" ", 1)[0] == new.split(" ", 1)[0]:
+                    # „Фондовете за … осигуряване“ and a comma before „Фондовете за … осигуряване
+                    # по професионални схеми“ (ДВ бр. 25/2026, § 42, КСО чл. 216а): a list of them
+                    out = f"{new} {seg[:1].lower()}{seg[1:]}"
                 else:
                     out = new + " " + seg
             else:
@@ -3539,7 +3557,12 @@ class ActState:
             pn = [PNode(n.path, pn[0].text, pn[0].heading), *pn[1:]]
         if pn and pn[0].path and pn[0].path != n.path:
             raise StepError(f"new text is for {path_slug(pn[0].path)}, not {n.slug}")
-        n.text = _tidy(pn[0].text if pn else line)
+        text = _tidy(pn[0].text if pn else line)
+        if text.count("“") == text.count("„") + 1 and re.match(r"[^„“]+“\s+е\s", text):
+            # „се изменя така: „Куриерска услуга“ е пощенска услуга …“ (ДВ бр. 53/2019, § 64, ЗПУ
+            # ДР § 1, т. 18): one opening mark printed for the new text and for its term
+            text = "„" + text
+        n.text = text
         n.enactment = self._enact()
         if n.unknown:
             n.unknown = False
