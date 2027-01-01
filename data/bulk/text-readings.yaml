@@ -1246,6 +1246,9 @@
       reason: "The text has „L 193/1“."
 101650:  # Закон за изменение и допълнение на Закона за нотариусите и нотариалната дейност, ДВ бр. 18/2003
   reads:
+    - was: "приподпи-сано"
+      read: "приподписано"
+      reason: "A word broken in two on ДВ's page."
     - was: "инспектор-но-тариус"
       read: "инспектор-нотариус"
       for_amended: true
@@ -1783,6 +1786,9 @@
       reason: "OUR READING: the closing text of чл. 97, ал. 1 stands in our text with т. 8, the last point of 1993."
 124491:  # Закон за изменение и допълнение на Закона за авторското право и сродните му права, ДВ бр. 28/2018 (ЗАПСП)
   reads:
+    - was: "срокнай-малко"
+      read: "срок най-малко"
+      reason: "Two words joined on ДВ's page."
     - was: "споразумение.Необоснован"
       read: "споразумение. Необоснован"
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -1878,6 +1884,9 @@
       reason: "The annex named after the article: чл. 3 of приложение № 2, not of the law."
 74314:  # Закон за туризма, ДВ бр. 30/2013 (ЗМДТ)
   reads:
+    - was: "с ниска етаж-ност"
+      read: "с ниска етажност"
+      reason: "A word broken in two on ДВ's page."
     - was: "В приложение № 4 към глава втора, раздел VІ в т."
       read: "В приложение № 4 в т."
       for_amended: true
@@ -3728,6 +3737,18 @@
       reason: "ППЗНИ чл. 6а, ал. 5. The check against the aid schemes is made when the measures are state aid; the second place is in the title of the Methodology."
 104552:  # ПМС № 94/2003, ДВ бр. 41/2003 — ППЗЛОД
   reads:
+    - was: "зоогради-ни"
+      read: "зооградини"
+      reason: "A word broken in two on ДВ's page."
+    - was: "прономе-рован"
+      read: "прономерован"
+      reason: "A word broken in two on ДВ's page."
+    - was: "фоксте-риер"
+      read: "фокстериер"
+      reason: "A word broken in two on ДВ's page."
+    - was: "ароматиза-тор"
+      read: "ароматизатор"
+      reason: "A word broken in two on ДВ's page."
     - {was: "за придо6иване право на под6орно ловуване всеки", read: "за придобиване право на подборно ловуване всеки", reason: "§ 16: цифрата 6 е на мястото на буквата „б“."}
     - {was: "от учебния план по чл. 176, ал. 2", read: "от учебния план по чл. 17б, ал. 2", reason: "§ 16: цифрата 6 е на мястото на буквата „б“; чл. 18б, ал. 1 от същия параграф сочи учебния план по чл. 17б, ал. 2."}
     - {was: "върху които ра6отят кандидатите", read: "върху които работят кандидатите", reason: "§ 16: цифрата 6 е на мястото на буквата „б“."}
@@ -5715,6 +5736,9 @@
         the texts cited are the same either way.
 101680:  # Закон за посевния и посадъчния материал, ДВ бр. 20/2003 (ЗППМ чл. 29, ал. 2, т. 2)
   reads:
+    - was: "фито-и ентомологична"
+      read: "фито- и ентомологична"
+      reason: "Printed without its spaces on ДВ's page."
     - was: "по ал.1"
       read: "по ал. 1"
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -5958,6 +5982,12 @@
       reason: "Two words joined on ДВ's page."
 123297:  # ДВ бр. 105/2003 (zfi)
   reads:
+    - was: "канал-най-малко"
+      read: "канал - най-малко"
+      reason: "Printed without its spaces on ДВ's page."
+    - was: "информация-тапри"
+      read: "информацията при"
+      reason: "A word broken in two and joined with the next on ДВ's page."
     - was: "12-годиш-на"
       read: "12-годишна"
       reason: "A word broken in two on ДВ's page."
@@ -6259,6 +6289,21 @@
       reason: "Two words joined on ДВ's page."
 114128:  # ДВ бр. 67/2003 (kso)
   reads:
+    - was: "дава на банка-та-попечител"
+      read: "дава на банката-попечител"
+      reason: "A word broken in two on ДВ's page."
+    - was: "от страна на банка-та-попечител"
+      read: "от страна на банката-попечител"
+      reason: "A word broken in two on ДВ's page."
+    - was: "изплащани на банка-та-попечител"
+      read: "изплащани на банката-попечител"
+      reason: "A word broken in two on ДВ's page."
+    - was: "банката-по-печител"
+      read: "банката-попечител"
+      reason: "A word broken in two on ДВ's page."
+    - was: "пенсиооносигури-телното"
+      read: "пенсиооносигурителното"
+      reason: "A word broken in two on ДВ's page. ДВ's letters are kept."
     - was: "ал.4."
       read: "ал. 4."
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -6300,6 +6345,12 @@
       reason: "Two words joined on ДВ's page."
 2588:  # ДВ бр. 78/2006 (ppzds1996)
   reads:
+    - was: "и за всеки седми и по-високетаж"
+      read: "и за всеки седми и по-висок етаж"
+      reason: "Two words joined on ДВ's page."
+    - was: "за всекипълни"
+      read: "за всеки пълни"
+      reason: "Two words joined on ДВ's page."
     - was: "№ Показатели Нама- Увели-\nпо ление чение\nред в про- в про-\nцент цент\nдо до\n1 2 3 4"
       read: "№ по ред Показатели Намаление в процент до Увеличение в процент до\n1 2 3 4"
       reason: "The head of a table of four columns, its words broken at the lines of each column."
@@ -6308,6 +6359,9 @@
       reason: "A word broken in two on ДВ's page."
 108266:  # ДВ бр. 58/2003 (tz)
   reads:
+    - was: "съ-собствено"
+      read: "съсобствено"
+      reason: "A word broken in two on ДВ's page."
     - was: "чл.262п."
       read: "чл. 262п."
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -6398,6 +6452,9 @@
       reason: "A word broken in two on ДВ's page."
 101532:  # ДВ бр. 13/2003 (zk1999)
   reads:
+    - was: "трудово-производител-ните"
+      read: "трудово-производителните"
+      reason: "A word broken in two on ДВ's page."
     - was: "вреди от неговите действия.“ § 21. В чл. 28, ал. 3 думите „ал. 3“ се заменят\nс „ал. 4“."
       read: "вреди от неговите действия.“\n§ 21. В чл. 28, ал. 3 думите „ал. 3“ се заменят с „ал. 4“."
       reason: "ДВ's page runs § 21 on in the line of чл. 26а."
@@ -6421,6 +6478,15 @@
       reason: "Printed without the space on ДВ's page."
 114095:  # ДВ бр. 65/2003 (zut)
   reads:
+    - was: "са не-поделяеми"
+      read: "са неподеляеми"
+      reason: "A word broken in two on ДВ's page."
+    - was: "от подробни инженер-но-геоложки"
+      read: "от подробни инженерно-геоложки"
+      reason: "A word broken in two on ДВ's page."
+    - was: "се извършват инженер-но-геоложки"
+      read: "се извършват инженерно-геоложки"
+      reason: "A word broken in two on ДВ's page."
     - was: "чл.134,"
       read: "чл. 134,"
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -6505,6 +6571,9 @@
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 101679:  # ДВ бр. 20/2003 (ziss)
   reads:
+    - was: "професионално-със-ловните"
+      read: "професионално-съсловните"
+      reason: "A word broken in two on ДВ's page."
     - was: "чл.9,"
       read: "чл. 9,"
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -6534,6 +6603,9 @@
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 108251:  # ДВ бр. 57/2003 (zp2003)
   reads:
+    - was: "резерват-ни"
+      read: "резерватни"
+      reason: "A word broken in two on ДВ's page."
     - was: "управлението,селекцията"
       read: "управлението, селекцията"
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -6550,6 +6622,9 @@
   reads:
 117517:  # ДВ бр. 83/2003 (ztotk)
   reads:
+    - was: "са-мовъзстановяващ"
+      read: "самовъзстановяващ"
+      reason: "A word broken in two on ДВ's page."
     - was: "ал.6,"
       read: "ал. 6,"
       reason: "Printed without the space on ДВ's page; the issue's PDF has it."
@@ -6729,3 +6804,13 @@
     - was: "„(2) 3аявителят представя"
       read: "„(2) Заявителят представя"
       reason: "На страницата на ДВ първата буква е набрана като цифрата 3."
+107024:  # ДВ бр. 54/2003 (zomrb)
+  reads:
+    - was: "носене-умалено"
+      read: "носене - умалено"
+      reason: "Printed without its spaces on ДВ's page."
+103847:  # ДВ бр. 22/2003 (zrkzgt)
+  reads:
+    - was: "обезопасена-до отпадане"
+      read: "обезопасена - до отпадане"
+      reason: "Printed without its spaces on ДВ's page."
