@@ -36,6 +36,7 @@ import path from "node:path";
 import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Skeleton } from "./catalog";
 import { incomingLines, incomingRef, incomingTo, type IncomingLine, type IncomingRef } from "./incoming";
 import { copiesOf, type CopySource } from "./legal/text-basis";
+import { euTable, type EuTable } from "./eu";
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
 import { inHeadline, isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
@@ -608,6 +609,8 @@ export function getDataset(): {
   timelines: (act: string) => KernelIndex | undefined;
   knownFrom: (act: string) => string | undefined;
   copies: (act: string) => CopySource[];
+  /** The EU snapshot, when one was fetched (lib/eu.ts, docs/EU.md). */
+  eu: EuTable | null;
 } {
   const s = load();
   return {
@@ -620,5 +623,6 @@ export function getDataset(): {
     timelines: getTimelines,
     knownFrom,
     copies: getCopies,
+    eu: euTable(findRepoRoot()),
   };
 }

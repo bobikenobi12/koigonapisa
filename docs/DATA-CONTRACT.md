@@ -347,6 +347,31 @@ url?}, url, changedSince? {date, verdict, dv?}, problems? [{id, url}]}`. `notChe
 `unread` is how many places begin as a citation and could not be read: a client that reads the text itself sends
 it as `reading.missed`.
 
+### EU acts
+
+[`EU.md`](EU.md). A cited EU regulation, directive, decision or framework decision is outside the
+corpus, so the check answers `uncovered`; with an EU snapshot on the server the result also carries
+`eu?` (`lib/legal/eu-status.ts` `EuAnswer`): `{label, kind: R|L|D|F, state: in-force|not-in-force|
+not-yet|no-data|unknown, reason?, why?, celex?, title?, starts?, until?, since?, ends?, by?: [{celex, title?,
+href}], measures?, href?, asOf, source}`. It is about the act, never its article. `until` is the last
+day in force and `since` the day after it. `starts` holds every entry-into-force day CELLAR gives
+(for some acts also the day of application) and does not say which is which. `no-data` (`reason:
+no-flag|two-flags|two-ends|no-end|no-start|disagree`) is never read as in force, and is no fault:
+it is said in the tone of „not checked“. With `two-ends`, `ends` holds both days as CELLAR states
+them (`9999-12-31`: no end) and none is chosen. `unknown` (`why:
+not-in-table|two-readings`): the act is not in the snapshot, or its two numbers read both ways and
+both are acts. `measures` (directives): what Bulgaria notified to the Commission, as notified; not an
+assessment of transposition. `asOf` is the day of the snapshot and `source` the credit; both are
+shown with every answer. A user's citation is never sent to the EU's endpoint. An EU act named alone
+(„Директива 95/46/ЕО“) is answered the same way, with an empty `label` of the provision. MCP:
+`resolve_citation` carries the same `eu`. A document (`check-decree`, MCP `check_decree`): the
+reading may carry `eu: [{kind, celex, alt?, label, count}]`, the EU acts cited as read on the device,
+and the result then has `eu: [{cited, answer}]`, one per act; `report.euActs[]` says the same in
+words (`{label, celex?, times, state, line, details, measures?, url?, asOf, source}`); MCP
+`validate_citations` has `euActs`. They stand beside the provisions and are not counted in them. A
+document with no citation of a provision is still `no-citations`. A line of the snapshot is `EuAct`
+in the schema (not part of the export).
+
 ### Search results
 
 `/api/v1/search?q=&limit=&offset=|page=&mode=instant` (docs/SEARCH.md): `jump` (a citation →

@@ -16,6 +16,7 @@ import { firstSlug, inSecond, isSecond, secondUnder } from "./legal/second-unit"
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
 import { wholeSpan } from "./legal/newest-change";
+import { euAnswer } from "./legal/eu-status";
 import { basisOf } from "./legal/text-basis";
 import { struckBy, struckDay } from "./legal/unit-status";
 import { inHeadline } from "./curation";
@@ -232,7 +233,11 @@ export function toolResolveCitation(ds: Dataset, text: string, date?: string) {
   if (!parsed) return envelope(ds, { input: text, error: "Not a structural citation (expected чл./ал./т./б./§ …)." });
   const d = day(ds, date);
   const base = { input: text, date: d, parsed: { act: parsed.act ?? null, actText: parsed.actText ?? null, path: parsed.path, slug: pathSlug(parsed.path) } };
-  if (!parsed.act) return envelope(ds, { ...base, resolved: false, reason: parsed.actText ? `Unknown act '${parsed.actText}'.` : "No act named; add 'от <акт>'." });
+  if (!parsed.act) {
+    // an EU act: what the EU snapshot says about the act on the day (never about its article)
+    const eu = parsed.eu && ds.eu ? euAnswer(parsed.eu, ds.eu, d) : undefined;
+    return envelope(ds, { ...base, resolved: false, reason: parsed.actText ? `Unknown act '${parsed.actText}'.` : "No act named; add 'от <акт>'.", ...(eu ? { eu } : {}) });
+  }
   const act = actOf(ds, parsed.act)!;
   const hit = deepestUnit(act, parsed.path);
   if (!hit) {
@@ -321,13 +326,15 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
     if (res.type === "before-seed") return { citation: res.label, flag: "unchecked" as const, knownFrom: res.knownFrom, ...(res.reason ? { reason: res.reason } : {}) };
     if (res.type === "after-data") return { citation: res.label, flag: "unchecked" as const, reason: "after-data" as const, asOf: res.asOf };
     const flag: CitationFlag = res.type === "uncovered" ? "uncovered" : res.type === "ambiguous" ? "ambiguous" : "no-act";
-    return { citation: l.citation.raw, flag, ...(l.citation.actText ? { act: l.citation.actText } : {}) };
+    return { citation: l.citation.raw, flag, ...(l.citation.actText ? { act: l.citation.actText } : {}), ...(res.type === "uncovered" && res.eu ? { eu: res.eu } : {}) };
   });
   return envelope(ds, {
     date: d,
     citations,
     problems: citations.filter((c) => c.flag !== "ok" && c.flag !== "uncovered" && c.flag !== "unchecked").length,
     ...(r.unread.length ? { unread: r.unread.map((u) => u.raw) } : {}),
+    // the EU acts cited, from the EU snapshot: about each act, never its article
+    ...(r.eu?.length ? { euActs: r.eu.map((e) => e.answer) } : {}),
     note: "'invented': no version of the act ever had this provision. 'uncovered': the act is outside the corpus, so nothing is claimed. 'unchecked': the act is covered only from `knownFrom` (built from an official consolidated text), so nothing is claimed before that day; with reason 'unknown-unit', the act's earliest text is not available and no amendment names the provision, so nothing is claimed about it; with reason 'after-data', the day is after the data's. Only existence and force on the date are checked, not whether the provision says what the text claims.",
   });
 }
