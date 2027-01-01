@@ -281,6 +281,26 @@ def _cut(lines: list[str], start: tuple[int, int], end: tuple[int, int] | None) 
     return _ADOPTED_RE.sub("", "\n".join(x.strip() for x in got)).strip()
 
 
+def _provision(
+    lines: list[str],
+    tops: list[Instruction],
+    at: list[tuple[int, int] | None],
+    k: int,
+    what: str,
+) -> Provision:
+    seg = tops[k].path[0]
+    letter = index_letter(seg.s) if seg.s else ""
+    label = f"§ {seg.n}{letter}"
+    text = ""
+    if what != AMENDS:
+        if (start := at[k]) is None:
+            raise ValueError(f"{label}: not found in the material's lines")
+        text = _cut(lines, start, next((x for x in at[k + 1 :] if x is not None), None))
+    return Provision(
+        label, (seg.n, letter), seg.zone, text, what, tags(text) if what == OWN else []
+    )
+
+
 def provisions(lines: list[str]) -> list[Provision]:
     """Every § of a material in its order, those that amend too (their text is left empty: it is
     in the acts). Raises when a § the splitter read is not found in the lines."""
@@ -291,19 +311,18 @@ def provisions(lines: list[str]) -> list[Provision]:
         # a correction („В Закона за … (ДВ, бр. 9 от 2003 г.) да се чете: …“): the splitter counts
         # it as § 1, ДВ gives it no §
         return []
-    out = []
+    out: list[Provision] = []
     for k, top in enumerate(tops):
         seg = top.path[0]
         letter = index_letter(seg.s) if seg.s else ""
-        label = f"§ {seg.n}{letter}"
         what = fate(top)
-        text = ""
-        if what != AMENDS:
-            if (start := at[k]) is None:
-                raise ValueError(f"{label}: not found in the material's lines")
-            text = _cut(lines, start, next((x for x in at[k + 1 :] if x is not None), None))
-        out.append(Provision(label, (seg.n, letter), seg.zone, text, what,
-                             tags(text) if what == OWN else []))  # fmt: skip
+        if out and at[k] is None and out[-1].number == (seg.n, letter):
+            # „§ 78. (1) В Закона за … (2) В Закона за …“ (ДВ бр. 112/2001): the splitter makes an
+            # instruction of each алинея; one of them that is a rule makes the § the law's own
+            if what == OWN and out[-1].fate == AMENDS:
+                out[-1] = _provision(lines, tops, at, k - 1, OWN)
+            continue
+        out.append(_provision(lines, tops, at, k, what))
     # a page of ДВ that gives the end of its text twice (idMat 196638)
     half = len(out)
     for k in range(1, len(out)):
