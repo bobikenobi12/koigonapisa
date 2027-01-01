@@ -137,7 +137,7 @@ test("accounts/google: to Google with what we ask, and back to where the person 
     return r.fulfill({ contentType: "text/html", body: `<a href="${asked.get("redirect_uri")}?error=access_denied&amp;state=${asked.get("state")}">No</a>` });
   });
   await open(page, "/vlizane?kam=/dostup");
-  await button(page, "google", bg.signin.google).click();
+  await page.locator("main").getByRole("button", { name: bg.signin.google, exact: true }).click();
   await page.getByRole("link", { name: "No" }).click({ timeout: 20_000 });
   expect(asked.get("scope")).toBe("openid email");
   expect(asked.get("redirect_uri")).toBe(new URL("/api/account/google/callback", page.url()).href);
