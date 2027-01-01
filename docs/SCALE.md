@@ -3067,7 +3067,32 @@ problem of an act that passes the checklist has two readings or more that hold; 
 
 ### Waves 11 and 12 (31.12.2026 – 1.01.2027, `curate-wave-12`)
 
-<!-- figures: after the batch -->
+**Result: 359 of 395 acts pass the checklist (116 on main); 245 are new, 2 left the list.** Of the hundred
+most cited, 88 pass (79 on main).
+
+| left the list | provision | why |
+|---|---|---|
+| ЗБН | чл. 31, ал. 1, т. 17 | the sentences of the point stand in the wrong order. Repaired in wave 13 |
+| ЗВД | чл. 139 | „Държавен вестник“ does not say at which place the words on „субстанции“ go; чл. 34 and 143 were wrong too and are repaired |
+
+No act passes because of the rule on `start`. ЗБИЯЕ passes because two units under one number, both in
+force as printed, no longer count as a step not applied.
+
+**The 36 acts that do not pass:**
+
+| act | why |
+|---|---|
+| НК, КТ, КТК, ЗЗД, ЗС, ЗАНН, ЗДТ, ЗГВ, ЗН, ЗЛС, ЗОДОВ, ЗА (1988), ЗБСППМН, ЗОСИ, ЗНА | start late: part of today's text rests on one consolidated copy and is not confirmed in „Държавен вестник“ |
+| ЗМИП, ЗХ | one problem each without a verdict (чл. 46, ал. 1, т. 5; ПЗР § 4а, ал. 2, т. 3) |
+| ЗАДС, ЗЗДет, ЗТТСТИ | one day that depends on the European Commission and is not in „Държавен вестник“ (бр. 54/2025, § 32) |
+| КСО | чл. 178 has two ал. 16 until 31.12.2026; settles with the data of January |
+| ЗВД, ЗПУ, ЗЗВВХВС, ППЗУПГМЖСВ | the place of one change is not settled by „Държавен вестник“; in ЗПУ also ДР § 1, т. 28 and 31 (wave 13) |
+| ЗБН, ППЗСП, ППЗОЗЗ, ППЗДвП, ППЗСПЗЗ | wrong today in чл. 31; чл. 25; чл. 19, 37, 54; чл. 66; чл. 104а. Repairs in wave 13 |
+| ППЗЧРБ | чл. 39: two laws on the same points, the first day of бр. 81/2017, § 19 not read |
+| ППЗАДС, ППЗДДС | annexes: forms or boxes that are not separate units with us |
+| ППЗНЗ, ППЗЛОД, ППЗРАСРБ | a heading in the wrong place; an annulment of 2004 in older text; an annulment in the table to чл. 1а |
+
+<!-- visible problems: after the batch -->
 
 **General faults repaired, and the check that finds each one from now on.** The checks run in
 `scripts/curation-audit.py facts`; `scripts/curation.py` fails the item until a record in
