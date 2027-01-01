@@ -135,6 +135,14 @@ In memory: the term dictionary and vocabulary, document lengths and offsets, a 2
 postings and a 256-entry LRU of ranked lists (so the next page and the same query typed again are
 free). Texts are read from disk for the hits shown.
 
+A query's time does not grow with the length of one provision. ППЗДДС приложение № 12 has 47 000
+characters and 17 texts, and every query that met it read and stemmed them all. So `docs.bin` keeps
+each document in two parts, today's text and all it ever had, and the second is read only when today's
+text does not answer. For a text longer than `LONG` (8 000 characters) the index also has its words
+and where each first stands; the re-ranking reads its first piece, and the excerpt is cut where the
+first of the words is. Only words between quotes still need the whole text, and of a long one only
+when it has all of them. `tests/search-long.test.ts` counts the characters stemmed.
+
 ## Engine choice
 
 The constraints: one Azure Container App with 1 vCPU and 2 GiB, Node with a 1 GiB heap that the
