@@ -560,7 +560,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
             recent = [t for t in prov
                       if any(v["span"]["from"] >= recent_from and v["cause"]["type"] not in ("enacted", "seed")
                              for u in groups[t] for v in u["versions"])]
-            partial = sorted({top_of(u["slug"]) for u in act["units"]
+            in_part = sorted({top_of(u["slug"]) for u in act["units"]
                               if (v := ps.at(u, as_of)) and v.get("consolidation") == "partial"})
             ai = sorted({top_of(u["slug"]) for u in act["units"]
                          if (v := ps.at(u, as_of)) and v.get("consolidation") == "ai"})
@@ -598,7 +598,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
                 "annexes": sorted({t for t in groups if t.startswith("pril")}),
-                "partialTops": partial, "aiTops": ai,
+                "partialTops": in_part, "aiTops": ai,
                 "provisions": len(prov), "amendedProvisions": sum(1 for t in prov if changed_in(groups[t])),
                 "recentProvisions": len(recent),
                 "refs": len(act["references"]), "citedBy": cited[slug], "citingActs": len(citers[slug]),
