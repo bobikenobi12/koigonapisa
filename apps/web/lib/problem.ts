@@ -14,6 +14,7 @@ import { locate, type Span } from "./legal/highlight";
 import { citingUnit, unitHref } from "./legal/second-unit";
 import { cutText, hasTable, joinTexts, versionText } from "./legal/text-table";
 import { inSpan } from "./legal/timeline";
+import { struckDay } from "./legal/unit-status";
 
 export interface Excerpt {
   before: string;
@@ -134,6 +135,12 @@ export function shortLabel(label: string, actShort: string): string {
   return label.endsWith(tail) ? label.slice(0, -tail.length) : label;
 }
 
+/** Of a text struck before ours begins the day is not known. */
+const sinceOf = (unit: Unit, v: Version): { since?: string } => {
+  const since = v.status === "pending" ? v.span.from : struckDay(unit, v);
+  return since ? { since } : {};
+};
+
 export function problemView(
   f: Pick<Finding, "src" | "tgt" | "kind" | "asOf"> & Partial<Pick<Finding, "brokenSince">>,
   ref: Pick<Reference, "quote" | "start" | "end" | "intended"> | undefined,
@@ -170,7 +177,7 @@ export function problemView(
       state: v?.status ?? "absent",
       ...(text ? { text } : {}),
       ...(stem ? { stem } : {}),
-      ...(v && v.status !== "live" ? { since: v.span.from, cause: v.cause } : {}),
+      ...(v && v.status !== "live" ? { ...sinceOf(tgtUnit, v), cause: v.cause } : {}),
     };
   }
 

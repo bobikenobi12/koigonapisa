@@ -26,7 +26,7 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
     : none || target.state === "absent" ? t(kind === "dangling" ? "stamp.none" : "stamp.gone")
     : kind === "misdirected" && target.state === "live" ? t("stamp.other")
     : t(`stamp.${target.state}`);
-  const by = facts.since ? `, ${facts.since.dv ? facts.since.dv.label : facts.since.date}` : "";
+  const by = facts.since?.dv?.label ?? facts.since?.date;
   return (
     <Compare
       from={{
@@ -51,10 +51,10 @@ export async function ProblemFacts({ facts, kind }: { facts: Facts; kind: Findin
               <p className="text-ink-2">{t(none ? "targetNever" : "citingNone")}</p>
             )}
             {none && target.href ? <p className="text-small"><TextLink look="action" href={target.href}>{t("nearest")}</TextLink></p> : null}
-            {facts.since?.dv ? <p className="text-small text-ink-2">{t("targetSince", { date: facts.since.date })} <TextLink href={facts.since.dv.url}>{joined(facts.since.dv.label)}</TextLink></p> : null}
+            {facts.since?.dv ? <p className="text-small text-ink-2">{facts.since.date ? `${t("targetSince", { date: facts.since.date })} ` : null}<TextLink href={facts.since.dv.url}>{joined(facts.since.dv.label)}</TextLink></p> : null}
           </>
         ),
-        foot: <Stamp>{`${stamp}${gone || target.state === "pending" ? by : ""}`}</Stamp>,
+        foot: <Stamp>{`${stamp}${by && (gone || target.state === "pending") ? `, ${by}` : ""}`}</Stamp>,
       }}
       then={
         intended ? (

@@ -4,7 +4,7 @@
 import type { Act, Finding, Reference, Unit, Version } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { formatDate } from "@/lib/format";
+import { struckWords } from "@/lib/legal/unit-status";
 import { issueKey } from "@/lib/legal/changes";
 import { citeState, worstFirst } from "@/lib/legal/cite-state";
 import { splitRuns } from "@/lib/legal/highlight";
@@ -121,7 +121,7 @@ export function TextOnDay({ act, units, day, refs, dead }: Props) {
     if (v.status === "repealed" || v.status === "voided") {
       return (
         <StateMark state={stateOfVersion(v.status)}>
-          {t(`struckPart.${v.status}`, { date: formatDate(v.span.from, "bg") })}
+          {t(`struckPart.${v.status}`, struckWords(p.unit, v))}
         </StateMark>
       );
     }

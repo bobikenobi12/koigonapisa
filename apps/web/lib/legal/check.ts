@@ -20,6 +20,7 @@ import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zon
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
 import { isSecond, issueIn } from "./second-unit";
 import { findingActiveAt, inSpan, isIsoDate, versionAt } from "./timeline";
+import { struckDay } from "./unit-status";
 import type { ActCore } from "../catalog";
 
 export interface CheckDataset {
@@ -106,8 +107,8 @@ export interface CheckVerdictResult {
    * that is not.
    */
   problems?: ProvisionProblem[];
-  /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). */
-  version?: { from: string; to?: string; partial?: boolean };
+  /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). `startUnknown`: struck before our text begins, so `from` is not the day it was struck. */
+  version?: { from: string; to?: string; partial?: boolean; startUnknown?: boolean };
   source?: CheckSource;
   /** Site path (no locale prefix) of the finding, the provision, or the act. */
   href: string;
@@ -416,7 +417,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
     ...(problems.length ? { problems } : {}),
     ...(shown?.text ? { text: shown.text, ...(shown.tables ? { tables: shown.tables } : {}) } : {}),
-    ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}) } } : {}),
+    ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}) } } : {}),
     source: sourceFor(act, verdict, version),
     href,
     ...(zoneAssumed ? { zoneAssumed } : {}),
