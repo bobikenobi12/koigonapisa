@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzspzz
 read: "2027-01-01"
-export: run-53070434308
+export: run-53089210215
 issuesRead: '2026-12-31'
 issues:
   103/1994: {kind: corrigendum, why: "Поправка (ДВ бр. 103/1994, стр. 32): новите параграфи в ПМС № 288/1994 и ПМС № 161/1993 да се четат „§ 6в“ и „§ 6б“. Двата са прочетени така и номерата у нас са верните."}
@@ -39,3 +39,6 @@ sample:
   - round: 2
     export: run-53070434308
     read: [chl-104a, chl-4a, chl-26b, chl-49, chl-57, chl-70, chl-73, chl-20, chl-19b, chl-77b, chl-104zh, chl-117, chl-72, chl-107, chl-18d, chl-14, chl-27b]
+  - round: 3
+    export: run-53089210215
+    read: [chl-104a, chl-4a, chl-26b, chl-49, chl-57, chl-70, chl-73, dr/par-1k, chl-47e, pzr/par-6v, chl-104d, chl-114, chl-86, dr/par-1, chl-56k, chl-104u, chl-3]

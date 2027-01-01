@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzdds
 read: "2027-01-01"
-export: run-53055985659
+export: run-53089210215
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 issues:
   16/2012: {kind: corrigendum, why: "ДВ бр. 16/2012 поправя номерата в § 20 от ДВ бр. 15/2012 (кога влизат в сила §§ 14, 17 и 18); дните при нас са по поправката."}
@@ -393,3 +393,6 @@ sample:
   - round: 2
     export: run-53055985659
     read: [chl-74, dr/par-1, chl-51a, chl-111i, chl-104zh, chl-123, chl-97a, chl-111zh, chl-36a, chl-113, pzr/par-6, chl-84, chl-43, chl-87a]
+  - round: 3
+    export: run-53089210215
+    read: [chl-74, dr/par-1, chl-51a, chl-57, chl-49a, chl-38, chl-100a, chl-56a, chl-105, chl-48, pzr/par-8, chl-17, chl-108]

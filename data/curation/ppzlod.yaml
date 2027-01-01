@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzlod
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53089210215
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 steps:
   "6de4ad31e1": {kind: whole, why: "ДВ бр. 10/2004: Решение № 654 на ВАС отменя само заличаването на „други юридически лица“ в чл. 12, ал. 3; думите стоят отново до новата редакция от ДВ бр. 15/2009."}
@@ -26,3 +26,6 @@ sample:
   - round: 2
     export: run-53024480370
     read: [chl-108, chl-65, chl-18a, chl-25, chl-73, chl-16a, chl-8, chl-66, chl-9zh, chl-5, pzr/par-5, chl-56, pzr/par-9]
+  - round: 3
+    export: run-53089210215
+    read: [chl-108, chl-65, chl-18a, chl-90, chl-116a, chl-9d, chl-27, chl-65d, pzr/par-11, chl-22, chl-96, chl-103, chl-76]

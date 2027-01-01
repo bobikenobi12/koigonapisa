@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzozz
 read: "2027-01-01"
-export: run-53070434308
+export: run-53089210215
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 steps:
   "bdb76fb88e": {kind: slip, why: "ДВ бр. 100/1997, § 58, т. 3 сочи т. 3 на приложение № 3, а думите стоят в т. 2 (ДВ бр. 84/1996). Точка 2 при нас е оставена, както е отпечатана."}
@@ -27,3 +27,6 @@ sample:
   - round: 3
     export: run-53070434308
     read: [chl-37, chl-54, chl-19, chl-9, chl-40, pzr/par-3, chl-67a, chl-57, chl-26, chl-44, chl-64a, chl-51, chl-59]
+  - round: 4
+    export: run-53089210215
+    read: [chl-37, chl-54, chl-19, chl-20, chl-46, chl-38, chl-67, chl-49, chl-70a, chl-4, chl-1, chl-42, chl-68]

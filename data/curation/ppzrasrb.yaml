@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzrasrb
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53089210215
 issues:
   16/2026: {kind: no-change, why: "ДВ бр. 16/2026 обнародва решение на ВАС за чл. 59, който вече е отменен с ДВ бр. 59/2025; днешният текст не се променя."}
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
@@ -18,3 +18,6 @@ sample:
   - round: 1
     export: run-53024480370
     read: [chl-41, chl-55, chl-32, chl-54, chl-53, dr/par-1, chl-15, chl-19, chl-10, chl-20, chl-13a]
+  - round: 2
+    export: run-53089210215
+    read: [chl-3, chl-4, chl-62, chl-57a, chl-40, chl-58, chl-2, dr/par-3, pzr/par-6, dr/par-5]
