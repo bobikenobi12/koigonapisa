@@ -338,7 +338,8 @@ def apply(
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],
                           reason=v.get("reason") or None, until=v.get("until"),
                           lapsed=v.get("lapsed") or None,
-                          reads=min(reads, MAX_READS) if reads > 1 else None, agree=agree)  # fmt: skip
+                          reads=min(reads, MAX_READS) if reads > 1 else None,
+                          agree=agree)  # fmt: skip
         changed += 1
         if v["verdict"] in ("false", "spent"):
             rejected.append(f)

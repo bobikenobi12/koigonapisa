@@ -101,6 +101,10 @@ def superseded(
         if s.ok or k in out:
             continue
         targets = _slugs(s.op.targets)
+        if s.op.note and "lead text" in s.op.note:
+            # „В текста преди т. 1 …“ names т. 1 and means the words before it: a new т. 1 does
+            # not take them (ДВ бр. 38/2006, § 28, ЗЗДет чл. 43в)
+            targets = [t.rpartition("/")[0] or t for t in targets]
         if not targets:
             continue  # a step that names no unit may have touched any
         for j, w in whole:

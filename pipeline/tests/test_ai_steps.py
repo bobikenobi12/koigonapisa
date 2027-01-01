@@ -310,6 +310,12 @@ def test_a_renumbering_in_between_breaks_the_chain() -> None:
              (g, st("replace", ["chl-2"], True))]  # fmt: skip
     assert provenance.superseded(cast(Any, steps)) == {}
     assert 0 in provenance.superseded(cast(Any, [steps[0], steps[2]]))
+    lead = (g, st("replace-words", ["chl-2/al-1/t-1"], False))
+    lead[1].op.note = "lead text"  # the words before т. 1
+    assert (
+        provenance.superseded(cast(Any, [lead, (g, st("replace", ["chl-2/al-1/t-1"], True))])) == {}
+    )
+    assert 0 in provenance.superseded(cast(Any, [lead, (g, st("replace", ["chl-2/al-1"], True))]))
     # a change not yet in force on the day of the export leaves that day's text without the words
     assert provenance.superseded(cast(Any, [steps[0], steps[2]]), "2023-12-31") == {}
     assert 0 in provenance.superseded(cast(Any, [steps[0], steps[2]]), "2024-01-01")
