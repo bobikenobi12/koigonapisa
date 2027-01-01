@@ -1,0 +1,117 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""Repairs of the acts that failed the checklist for one item: an annex set out by fields of
+science with its tables row by row, a ruling that annuls cells of such a table, a heading moved
+after an article."""
+
+from __future__ import annotations
+
+from murtvi.amend.engine import ActState, Change, apply_group
+from murtvi.export.build import ruling_ops_read
+from murtvi.legal.paths import path_slug
+from murtvi.model import Segment
+from murtvi.parse.amending import HEADING_MOVED, AmendOp, _Ctx, classify_text
+from murtvi.parse.normalize import normalize_inline
+from murtvi.parse.structure import parse_structure
+from murtvi.sources.dv import parse_material
+
+_ACT = [
+    "ПРАВИЛНИК", "за проба", "Глава първа", "ОБУЧЕНИЕ", "Раздел I", "Ограмотяване",
+    "Чл. 1. Първи.", "Раздел II", "Квалификация", "Чл. 2. Втори.", "Чл. 3. Трети.",
+    "Чл. 4. Четвърти.",
+]  # fmt: skip
+
+_ANNEX = [
+    "ПРАВИЛНИК", "за проба", "Чл. 1. Изискванията са в приложението.",
+    "Приложение към чл. 1", "Минимални изисквания по области",
+    "Област 1. Педагогически науки",
+    "А | 1. Дисертационен труд | 50",
+    "Област 2. Природни науки",
+    "Професионално направление 2.1. Физически науки, 2.2. Химически науки",
+    "Таблица 1",
+    "А | 1. Дисертационен труд | 50",
+    "Забележки:",
+    "1. Първа бележка.",
+    "2. Втора бележка.",
+]  # fmt: skip
+
+
+def _state(lines: list[str]) -> ActState:
+    return ActState.from_parsed(parse_structure(lines)[0], "base")
+
+
+def _apply(st: ActState, ops: list[AmendOp], source: str = "a") -> None:
+    change = Change("amended", source, (Segment(t="sec", n=1),), "§ 1")
+    for step in apply_group(st, [(o, change) for o in ops]):
+        assert step.ok, step.reason
+
+
+def test_a_heading_moved_after_an_article() -> None:
+    # ДВ бр. 95/2005, § 22, ППЗНЗ: раздел II of глава единадесета begins after чл. 58
+    st = _state(_ACT)
+    text = "Наименованието на глава първа, раздел II „Квалификация“ се поставя след чл. 3."
+    ops, _ = classify_text(normalize_inline(text), _Ctx(), unit="§ 22")
+    (op,) = ops
+    assert (op.kind, op.note, path_slug(op.targets[0]), path_slug(op.to[0])) == (
+        "provision", HEADING_MOVED, "glava-1/razdel-2", "chl-3")  # fmt: skip
+    _apply(st, ops)
+    assert [st.nodes[f"chl-{n}"].parent for n in (1, 2, 3, 4)] == [
+        *["glava-1/razdel-1"] * 3, "glava-1/razdel-2"]  # fmt: skip
+    assert [st.nodes[f"chl-{n}"].text for n in (2, 3)] == ["Втори.", "Трети."]
+
+
+def test_an_annex_by_fields_of_science() -> None:
+    # ДВ бр. 56/2018, ППЗРАСРБ, приложение към чл. 1а, ал. 1
+    st = _state(_ANNEX)
+    rows = {s: (n.heading, n.text) for s, n in st.nodes.items() if s.startswith("pril/")}
+    assert rows == {
+        "pril/red-1": ("Област 1. Педагогически науки", "А | 1. Дисертационен труд | 50"),
+        "pril/red-2": (
+            "Област 2. Природни науки",
+            "Професионално направление 2.1. Физически науки, 2.2. Химически науки Таблица 1\n"
+            "А | 1. Дисертационен труд | 50",
+        ),
+        "pril/red-3": (None, "Забележки:"),
+        "pril/red-3/t-1": (None, "Първа бележка."),
+        "pril/red-3/t-2": (None, "Втора бележка."),
+    }
+
+
+def test_a_field_written_anew_in_two_parts() -> None:
+    # ДВ бр. 15/2019, § 3, т. 1: област 4 gets tables of its own for направление 4.4
+    st = _state(_ANNEX)
+    row = st.nodes["pril/red-2"].path
+    new = ["„Област 2. Природни науки", "Професионално направление 2.1. Физически науки",
+           "А | 1. Труд | 50", "Професионално направление 2.2. Химически науки",
+           "А | 1. Труд | 60“"]  # fmt: skip
+    _apply(st, [AmendOp(kind="replace", unit="§ 3", raw="", targets=[row], payload=new)])
+    assert st.nodes["pril/red-2"].text == ""
+    assert st.nodes["pril/red-2/red-1"].text == "А | 1. Труд | 50"
+    second = st.nodes["pril/red-2/red-2"]
+    assert second.heading == "Професионално направление 2.2. Химически науки"
+    assert (second.text, second.parent) == ("А | 1. Труд | 60", "pril/red-2")
+
+
+def test_a_ruling_that_annuls_cells_and_a_repeal() -> None:
+    cells = ruling_ops_read(199238)  # ВАС, ДВ бр. 76/2023, ППЗРАСРБ, направление 4.4
+    assert {path_slug(t) for o in cells for t in o.targets} == {"pril/red-4/red-2"}
+    assert all(o.kind == "replace-words" and o.old and o.new is not None for o in cells)
+    (back,) = ruling_ops_read(21995)  # ВАС, ДВ бр. 10/2004, ППЗЛОД
+    assert (back.kind, path_slug(back.targets[0])) == ("insert", "chl-12/al-3/t-4")
+    assert ruling_ops_read(None) == []
+
+
+def test_a_table_read_row_by_row() -> None:
+    def td(x: str) -> str:
+        return f"<td><p>{x}</p></td>"
+
+    rows = "".join(f"<tr>{td(a)}{td(b)}{td(c)}</tr>" for a, b, c in [
+        ("Група", "Показател", "Точки"), ("А", "1. Труд за<br>присъждане на степен", "50"),
+        ("", "2. Монография", "100")])  # fmt: skip
+    page = (
+        '<html><body><span class="tdHead1">Правилник</span><div>'
+        f"<p>Приложение към чл. 1</p><table>{rows}</table></div></body></html>"
+    )
+    whole = [x.strip() for x in parse_material(page, rows_whole=True).lines]
+    assert "А | 1. Труд за присъждане на степен | 50" in whole
+    assert not any("|" in x for x in parse_material(page).lines)

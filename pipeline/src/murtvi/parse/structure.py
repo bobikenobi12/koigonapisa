@@ -1076,6 +1076,8 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
         root.text_lines.append(run_on)
     if TABLE_OPEN in annex.lines:
         return table_units(root, annex)
+    if (areas := _area_units(root, annex)) is not None:
+        return areas
     if _ANNEX_ARTS_RE.match("\n".join(annex.lines)) is not None:
         return article_units(root, annex)
     units = [root]
@@ -1226,6 +1228,61 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
     root.text_lines = list(annex.lines)
     form = _form_lists(root, annex)
     return _blank_lists(form) if form else [root]
+
+
+#: "Област 4. Природни науки, математика и информатика", "Професионално направление 4.4. Науки
+#: за земята": the parts of an annex set out by the classifier of the fields of science, which a
+#: law names so („Област 4 … се изменя така:“, ДВ бр. 15/2019; „в Област 4. …, Професионално
+#: направление 4.4. Науки за земята, се изменя така:“, бр. 23/2025, ППЗРАСРБ)
+_AREA_RE = re.compile(r"^Област\s+(\d+)\.\s+\S")
+_FIELD_RE = re.compile(r"^Професионално\s+направление\s+\d+\.\d+\.")
+
+
+def is_area(heading: str | None) -> bool:
+    return bool(heading) and bool(_AREA_RE.match(heading or "") or _FIELD_RE.match(heading or ""))
+
+
+def area_rows(path: Path, parent: str | None, lines: list[str], line: int = 0) -> list[ParsedUnit]:
+    """One part of such an annex: its first line the heading, its tables and the notes under
+    them its text, row by row; when it has more than one „Професионално направление …“ with
+    tables of its own, each is a part of it."""
+    head = ParsedUnit(path=path, heading=lines[0], parent=parent, line=line)
+    at = [i for i, x in enumerate(lines) if i and _FIELD_RE.match(x)]
+    if len(at) < 2 or at[0] != 1:
+        head.text_lines = lines[1:]
+        return [head]
+    out = [head]
+    for k, (a, b) in enumerate(zip(at, [*at[1:], len(lines)], strict=True), 1):
+        out += area_rows((*path, Segment(t="row", n=k)), head.slug, lines[a:b], line + a)
+    return out
+
+
+def _area_units(root: ParsedUnit, annex: Annex) -> list[ParsedUnit] | None:
+    """An annex whose parts are the fields of science, „Област 1. …“, „Област 2. …“ in order,
+    each with its tables: every part is a row of the annex (``pril/red-4``), the notes after the
+    last („Забележки:“) a row with their points. None when it is not one."""
+    at = [i for i, x in enumerate(annex.lines) if _AREA_RE.match(x)]
+    numbers = [int(m[1]) for i in at if (m := _AREA_RE.match(annex.lines[i]))]
+    if len(at) < 2 or numbers != list(range(1, len(at) + 1)):
+        return None
+    notes = next((i for i, x in enumerate(annex.lines)
+                  if i > at[-1] and re.match(r"^Забележк[аи]:$", x)), len(annex.lines))  # fmt: skip
+    root.text_lines += annex.lines[: at[0]]
+    out = [root]
+    for k, (a, b) in enumerate(zip(at, [*at[1:], notes], strict=True), 1):
+        out += area_rows((*root.path, Segment(t="row", n=k)), root.slug, annex.lines[a:b],
+                         annex.line + 1 + a)  # fmt: skip
+    if notes < len(annex.lines):
+        path = (*root.path, Segment(t="row", n=len(at) + 1))
+        row = ParsedUnit(path=path, parent=root.slug, line=annex.line + 1 + notes)
+        sub = annex_units(Annex(title=annex.title, lines=annex.lines[notes + 1 :], line=row.line))
+        row.text_lines = [annex.lines[notes], *sub[0].text_lines]
+        out.append(row)
+        for u in sub[1:]:
+            u.parent = row.slug + (u.parent or root.slug)[len(root.slug) :]
+            u.path = (*path, *u.path[len(root.path) :])
+            out.append(u)
+    return out
 
 
 #: "ЧАСТ Б", "Раздел I": a part of an annex, which a form's lists never are

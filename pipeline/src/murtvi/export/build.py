@@ -406,7 +406,9 @@ def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
 def _load(
     fetcher: Fetcher, spec: dict[str, Any], short: str, slug: str | None
 ) -> tuple[Source, Material]:
-    f, mat = fetch_material(fetcher, int(spec["idMat"]))
+    f, mat = fetch_material(
+        fetcher, int(spec["idMat"]), rows_whole=int(spec["idMat"]) in _rows_whole()
+    )
     if mat.issue_number is None or mat.issue_date is None:
         raise ValueError(f"idMat={spec['idMat']}: issue number/date not found")
     dv = DvIssue(
@@ -2275,6 +2277,8 @@ def consolidate_sources(
             abbr = _named_short(am_lines, title, promulgated) if promulgated else None
             called = [*names, abbr] if abbr else names
             kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, called)]
+            if said := ruling_ops_read(src.id_mat):
+                kops = [*(o for o in kops if o.kind != "unparsed"), *said]
             for reading in corrected.get((src.dv.number, src.dv.year), []):
                 # the ruling as a later ruling of the court corrected it (КС Решение № 16/1996
                 # on № 11/1996, ЗВСВОНИ): what it voids is read in the corrected words
@@ -2768,6 +2772,29 @@ def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
         for k, v in rows.items()
         if (kept := [x for x in v if form != "reads" or "line" in x])
     }
+
+
+@cache
+def _rows_whole() -> frozenset[int]:
+    """The materials whose tables are read row by row, long cells or not (``tables: rows`` in
+    ``data/bulk/text-readings.yaml``, with the reason beside it)."""
+    raw = _facts("text-readings.yaml") or {}
+    return frozenset(int(k) for k, v in raw.items() if v.get("tables") == "rows")
+
+
+def ruling_ops_read(id_mat: int | None) -> list[AmendOp]:
+    """What a ruling annuls in a part of the act it describes and does not quote: cells of an
+    annex's table („минималният изискван сбор точки …, таблица 1 …, по група показатели „Г“ –
+    200 точки“, ВАС, ДВ бр. 76/2023). ``ruling`` in ``data/bulk/text-readings.yaml``: the unit,
+    the words it has and the words that are left, as a reader found them in ДВ. Or ``text``: a
+    unit that stands again, the ruling having annulled its repeal (чл. 12, ал. 3, т. 4 of ППЗЛОД,
+    ВАС, ДВ бр. 10/2004)."""
+    return [
+        AmendOp(kind="insert" if "text" in r else "replace-words", unit=str(r["unit"]),
+                raw=str(r["raw"]), targets=[parse_slug(x) for x in r["targets"]],
+                old=r.get("old"), new=r.get("new"), payload=list(r.get("text") or []))
+        for r in _text_readings("ruling").get(id_mat or 0, [])
+    ]  # fmt: skip
 
 
 @cache

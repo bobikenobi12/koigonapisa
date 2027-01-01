@@ -2633,6 +2633,12 @@ EVERY_NOTE = "every place in "
 #: A reading: in each unit named after it („chl-4/al-2=1“) the occurrence of that number is the one
 #: meant (``place`` of an override, export.build)
 PLACE_NOTE = "place read in "
+#: A heading put after an article further on ("… се поставя след чл. 58"); ``to`` is the article
+HEADING_MOVED = "heading moved"
+_HEADING_MOVED_RE = _rx(
+    r"^Наименованието\s+на\s+(?P<head>[^„“]+?)(?:\s+(?P<q>„(?:[^„“]++|(?&qq))*+“))?"
+    r"\s+се\s+(?:поставя|премества)\s+след\s+(?P<after>чл\.\s*\d+[а-я]?)\.?$"
+)
 _EVERY_PAIR = (
     r"(?:думите|думата|числото|числата)\s+(?P<old>„(?:[^„“]|„[^„“]*“)+“)\s+се\s+заменят?\s+"
     r"с(?:ъс)?\s+„(?:[^„“]|„[^„“]*“)+“"
@@ -3956,6 +3962,16 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
                           targets=[(Segment(t="sec", n=0, zone=za),)],
                           to=[(Segment(t="sec", n=0, zone=zb),)])  # fmt: skip
             return [zop], replace(ctx, path=(), zone=zb)
+    if (hm := _HEADING_MOVED_RE.match(text.strip())) is not None:
+        # "Наименованието на глава …, раздел II „…“ се поставя след чл. 58." (ДВ бр. 95/2005, §
+        # 22, ППЗНЗ): the heading stands further on; the articles it leaves go on in the раздел
+        # before it
+        names = [parse_heading(x[:1].upper() + x[1:]) for x in regex.split(r",\s*", hm["head"])]
+        after = _expand(_citations(hm["after"]))
+        if all(names) and len(after) == 1 and len(after[0]) == 1:
+            return [AmendOp(kind="provision", unit=unit, raw=text, act=ctx.act,
+                            targets=[tuple(x[0] for x in names if x)],
+                            to=after, note=HEADING_MOVED)], ctx  # fmt: skip
     if _GRAPHIC_RE.match(text.strip()):
         # "Графичното изображение на държавния печат … в приложение № 1 … да се приведе в
         # съответствие с изискванията по § 1." (ДВ бр. 33/1999, § 2, ЗДПНЗРБ): an image is

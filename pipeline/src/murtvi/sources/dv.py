@@ -26,7 +26,7 @@ Verified 2026-12-10 (see pipeline/README.md for the full list):
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from urllib.parse import urlencode
 
@@ -243,9 +243,10 @@ _UNIT_START_RE = re.compile(r"(?:Чл\.|§|\(\d+[а-я]?\)|[а-я]\))\s*\S")
 _ANCHOR_RE = re.compile(r"^„?(?:Чл\.|§|\d+\.|Приложени|ПРИЛОЖЕНИ)")
 
 
-def _cells(table: lhtml.HtmlElement) -> list[list[str]]:
+def _cells(table: lhtml.HtmlElement, said: Iterator[str] | None = None) -> list[list[str]]:
     """The cells of a table, row by row. A merged cell has its words in the first of the places it
-    covers, and the others are empty: every row has a cell in every column."""
+    covers, and the others are empty: every row has a cell in every column. ``said``: the words
+    of each cell in turn, read otherwise than as they stand in the markup."""
     rows: list[list[str]] = []
     taken: set[tuple[int, int]] = set()  # places a cell of a row above, or to the left, covers
 
@@ -260,7 +261,8 @@ def _cells(table: lhtml.HtmlElement) -> list[list[str]]:
                 continue
             while (y, len(row)) in taken:
                 row.append("")
-            words = " ".join(_WS_RE.sub(" ", str(t)) for t in td.itertext())
+            words = (next(said) if said is not None
+                     else " ".join(_WS_RE.sub(" ", str(t)) for t in td.itertext()))  # fmt: skip
             across, down = span(td, "colspan"), span(td, "rowspan")
             taken |= {(y + dy, len(row) + dx) for dy in range(1, down) for dx in range(across)}
             row += [normalize_text(" ".join(words.split())), *[""] * (across - 1)]
@@ -288,7 +290,25 @@ def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
     return [table_row(r) for r in rows]
 
 
-def material_lines(body: lhtml.HtmlElement) -> list[str]:
+def _whole_rows(table: lhtml.HtmlElement) -> list[str] | None:
+    """The rows of any table that is a grid (every row with a place in every column), its words
+    in cells or not: for a material a reader marked so (``rows``), an annex whose tables have a
+    row as long as a provision („5. Публикувана монография, …“ | 30, ППЗРАСРБ, ДВ бр. 56/2018).
+    A cell's lines are one line."""
+    if table.xpath(".//table"):
+        return None
+    rows: list[list[str]] = []
+    words = iter(" ".join(material_lines(td)) for tr in table.iter("tr") for td in tr
+                 if td.tag in ("td", "th"))  # fmt: skip
+    for r in _cells(table, words):
+        if any(r):
+            rows.append(r)
+    if len(rows) < 3 or len({len(r) for r in rows}) != 1 or len(rows[0]) < 2:
+        return None
+    return [table_row(r) for r in rows]
+
+
+def material_lines(body: lhtml.HtmlElement, *, rows_whole: bool = False) -> list[str]:
     lines: list[str] = []
     done: set[lhtml.HtmlElement] = set()
     heading = 0  # how many lines the heading just read has, when it is broken over lines
@@ -304,7 +324,10 @@ def material_lines(body: lhtml.HtmlElement) -> list[str]:
         if el.tag.lower() == "table":
             # an annex's tables are read in their own markup, or as lines (docs/dvpdf)
             at = next((x for x in reversed(lines) if _ANCHOR_RE.match(x)), "")
-            if "риложени" in at or "РИЛОЖЕНИ" in at or (rows := _grid_rows(el)) is None:
+            if rows_whole:
+                if (rows := _whole_rows(el)) is None:
+                    continue
+            elif "риложени" in at or "РИЛОЖЕНИ" in at or (rows := _grid_rows(el)) is None:
                 continue
             if lines and is_table_row(lines[-1]):
                 rows[0] = f"\n{rows[0]}"  # an empty line keeps two tables apart
@@ -362,8 +385,9 @@ def without_own_number(lines: list[str]) -> list[str]:
     return lines
 
 
-def parse_material(text: str) -> Material:
-    """Parse a ``showMaterialDV.jsp`` page (already decoded)."""
+def parse_material(text: str, *, rows_whole: bool = False) -> Material:
+    """Parse a ``showMaterialDV.jsp`` page (already decoded). ``rows_whole``: every table of it
+    that is a grid is read row by row (:func:`_whole_rows`)."""
     doc = lhtml.fromstring(text)
     etree.strip_elements(doc, etree.Comment, "script", "style", with_tail=False)
     title_el = elems(doc, '//span[@class="tdHead1"]')
@@ -390,7 +414,7 @@ def parse_material(text: str) -> Material:
         section=section,
         issuer=issuer,
         page=page,
-        lines=without_own_number(material_lines(body)),
+        lines=without_own_number(material_lines(body, rows_whole=rows_whole)),
     )
 
 
@@ -517,9 +541,11 @@ def fetch_issue_all(fetcher: Fetcher, id_obj: int) -> tuple[list[Fetched], Issue
                            result_count=toc.result_count)  # fmt: skip
 
 
-def fetch_material(fetcher: Fetcher, id_mat: int) -> tuple[Fetched, Material]:
+def fetch_material(
+    fetcher: Fetcher, id_mat: int, *, rows_whole: bool = False
+) -> tuple[Fetched, Material]:
     f = fetcher.get(material_url(id_mat))
-    return f, parse_material(decode_html(f.content, f.content_type))
+    return f, parse_material(decode_html(f.content, f.content_type), rows_whole=rows_whole)
 
 
 _PROVISION_RE = re.compile(r"^(?:Чл\.|Член|§)\s*\d")
