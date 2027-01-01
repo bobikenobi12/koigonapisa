@@ -171,6 +171,9 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     # a commencement clause no rule and no reading reads: our day for it is only the default
     left += [f"{dv}: commencement of {x['unit']} not read" for x in f.get("unreadInForce") or []
              if (dv := x["dv"].removeprefix("бр. ")) not in said]  # fmt: skip
+    # a heading that is not in force yet is shown as today's: a fault of the export
+    left += [f"heading of {x['unit']} is of {x['inForce']} ({x['dv']}, {x['instruction']})"
+             for x in f.get("headingsAhead") or []]  # fmt: skip
     # the act was renamed and our title is the old one: no record settles it
     left += [f"title: {x[:120]}" for x in f.get("titleSteps") or []]
     # a file with nothing but places is no reading of the act's issues

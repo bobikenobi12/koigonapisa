@@ -2681,7 +2681,10 @@ def _everywhere_lists(text: str) -> list[list[str]]:
 
 #: "относно чл. 360о – 360т"; "§ 34 относно глава тридесет и четвърта „м“ и глава тридесет и
 #: четвърта „н“, раздели I и II" (ЗИД на ЗКПО, ДВ бр. 110/2026, § 56)
-_ABOUT_AT_RE = regex.compile(r"\s+относно\s+(?=чл\.|член|глава\s|раздел\s)")
+#: "§ 25, т. 9 относно § 15д, ал. 1, т. 2, ал. 2, 3 и 6" (ДВ бр. 52/2022, ЗДДС): a § of the act
+_ABOUT_AT_RE = regex.compile(
+    r"\s+относно\s+(?=чл\.|член|глава\s|раздел\s|§\s*\d+[а-я]?,\s*(?:ал|т)\.)"
+)
 _ABOUT_END_RE = regex.compile(
     r"(?:,\s*(?:и\s+)?|\s+и\s+)(?:§|параграф)|,\s*(?:който|която|което|които)\s"
     r"|\s+влиза(?:т)?\s+в\s+сила|,\s*с\s+изключение|$"
@@ -2722,10 +2725,66 @@ _OF_AN_ORDER_RE = regex.compile(
 _ABOUT_IN_BRACKETS_RE = regex.compile(r"\s*\((?:само\s+)?относно\s+((?:чл\.|член)[^()]*)\)")
 
 
+#: "§ 24 – по отношение на чл. 118, ал. 2 и 3" (ДВ бр. 14/2016, § 25, ЗВД), "§ 24 относно отмяна
+#: на чл. 40 и 41" (бр. 86/2018, § 141, ЗОП), "§ 103 относно създаването на чл. 172б" (бр. 74/2006,
+#: ЗЕ), "§ 1, т. 1, относно разпоредбата по чл. 11, ал. 1, т. 9" (бр. 65/2006, ЗООС): as
+#: "относно чл. …"
+_ABOUT_SAID_RE = regex.compile(
+    r",?\s+(?:[–-]\s*)?(?P<b>\()?(?:(?:в\s+частта\s+)?относно|по\s+отношение\s+на)\s+"
+    r"(?:(?:изменени(?:е|ето|ята)|промяната|създаване(?:то)?|отмяна(?:та)?|разпоредб(?:ата|ите))"
+    r"\s+(?:в|на|по)\s+(?:нов[аи]?\s+)?)?(?=(?:чл\.|член|ал\.|т\.)\s*\d)"
+)
+_QUOTED = r"„(?:[^„“]|„[^„“]*“)*“"
+_ABOUT_QUOTED_RE = regex.compile(
+    r"\s+относно\s+(?:(?:заличаването|замяната|добавянето)\s+на\s+)?"
+    rf"(?:думите|думата|числото)\s+{_QUOTED}(?:(?:,|\s+и)\s+(?:думите|думата|числото)\s+{_QUOTED})*"
+    # „… относно думите „и отчетните регистри по чл. 124“ се заличават“ и т. 4“ (бр. 110/2026, ЗДДС)
+    r"(?:\s+се\s+заличават?“)?(?=(?:,|\s+и)\s+(?:т\.\s*\d|буква\s+„))"
+)
+_NUMS = r"\d+[а-я]?(?:\s*(?:,|и|[–-])\s*\d+[а-я]?(?!\w))*"
+_LETTERS = r"букв[аи]\s+„[а-я]{1,2}“(?:(?:,\s*|\s+и\s+|\s*[–-]\s*)„[а-я]{1,2}“)*"
+_ITEMS = rf"т\.\s*{_NUMS}(?:,\s*{_LETTERS})?"
+#: „ал. 10 и 11, т. 8“: after two paragraphs the point is not of the last one (ДВ бр. 12/2009, ЗНАП)
+_PARAS = rf"ал\.\s*(?:\d+[а-я]?,\s*{_ITEMS}|{_NUMS})"
+#: "т. 3 относно ал. 7, т. 5", "т. 4 относно ал. 8, т. 7 и ал. 9, т. 7", "т. 9 относно т. 49 и 50",
+#: "буква „е“ – относно т. 71 – 74": the units of the provision a point of the § changes, named
+#: without it (ДВ бр. 9/2017, § 28, ЗДвП; бр. 54/2012, § 70, ЗАДС; бр. 105/2014, § 46, ЗКПО)
+_ABOUT_INSIDE_RE = regex.compile(
+    r"(?:(?<=§\s*\d+[а-я]?)(?=\s+относно\s+(?:ал\.|т\.[^;§]*\sна\s+§))|(?<=\bт\.\s*(?:\d+[а-я]?\s*(?:,|и|[–-])\s*)*\d+[а-я]?)|(?<=\bбуква\s+„[а-я]{1,2}“))"
+    r"(?:\s+от\s+преходните\s+и\s+заключителните\s+разпоредби)?"
+    r"\s+(?P<in>\()?относно\s+"
+    rf"(?P<what>{_PARAS}(?:(?:,\s*|\s+и\s+){_PARAS})*|{_ITEMS})"
+    # „относно ал. 9 и 10 на чл. 30“, „т. 20 и 21 на чл. 35, ал. 1“ (ДВ бр. 95/2006, ЗЗВВХВС)
+    r"(?:\s+на\s+чл\.\s*\d+[а-я]?(?:,\s*ал\.\s*\d+[а-я]?)?)?"
+    r"(?:\s+(?:на\s+§\s*\d+[а-я]?\s+)?от\s+(?:допълнителн|преходн|заключителн)\w+"
+    r"(?:\s+и\s+заключителн\w+)?\s+разпоредб\w+(?:\s+на\s+(?:Закона|Кодекса)\s[^,;§]*)?)?"
+    r"(?(in)\))(?=\s*(?:$|[;.)])|,?\s*(?:и\s+)?(?:§|[Пп]араграф)|,?\s+ко(?:й|я|е|и)то\b|\s+влиза"
+    r"|(?:,\s*(?:и\s+)?|\s+и\s+)(?:т\.\s*(?P<next>\d+)|буква\b))"
+)
+
+
+def inside_spans(clause: str) -> list[tuple[int, int, str]]:
+    """The qualifiers of an in-force clause that name paragraphs or points without the article
+    ("т. 3 относно ал. 7, т. 5"): (start, end, the words that name them). Which provision they are
+    of, the steps of that point tell (``export.build``). A list whose next number may still be its
+    own („т. 3 – относно ал. 3, т. 1 – 4, т. 5, буква „а“ и т. 6, и т. 4 – 8“, ДВ бр. 2/2018, § 25,
+    ЗДвП) is left alone: a reading of data/bulk/moved-commencements.yaml says what it means."""
+    out: list[tuple[int, int, str]] = []
+    for m in _ABOUT_INSIDE_RE.finditer(clause):
+        if m["next"] is not None and "т." in m["what"]:
+            last = max(int(x) for x in regex.findall(r"\d+", m["what"][m["what"].rfind("т.") :]))
+            if int(m["next"]) > last:
+                continue
+        out.append((m.start(), m.end(), m["what"]))
+    return out
+
+
 def about_in_brackets(text: str) -> str:
     """ "параграфи 9 (относно чл. 19, ал. 4), 53, 60 и 66 (относно чл. 98, ал. 5 и 6)" (ДВ бр.
     59/2010, § 77, ЗЛЗ; бр. 101/2009, § 77, ЗЗО): as "§ 9 относно чл. 19, ал. 4, § 53, …". The
     limit was dropped and the whole § waited for the later day."""
+    # „§ 6, т. 3 (относно отмяната на чл. 193, ал. 3 …)“ (ДВ бр. 18/2005, ЗВ): in brackets too
+    text = _ABOUT_SAID_RE.sub(lambda m: f" {m['b'] or ''}относно ", text)
     while (m := _ABOUT_IN_BRACKETS_RE.search(text)) is not None:
         head, tail = text[: m.start()], text[m.end() :]
         # a number of the list of §§, not of a point's
@@ -2745,7 +2804,8 @@ def about_spans(clause: str) -> list[tuple[int, int]]:
     12 …", ДВ бр. 66/2023, § 46), to the next point too: the list of points goes on."""
     out: list[tuple[int, int]] = []
     for m in _ABOUT_AT_RE.finditer(clause):
-        end = _ABOUT_END_RE.search(clause, m.end())
+        # past the „§“ of a § of the act itself
+        end = _ABOUT_END_RE.search(clause, m.end() + 1)
         stop = end.start() if end else len(clause)
         if (
             regex.search(r"\bт\.\s*\d+[а-я]?\s*$", clause[: m.start()])
@@ -5334,6 +5394,24 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         )
         if _ISSUED_UNDER_RE.match(regex.sub(r"\b(чл|ал|т|бр|г)\.", r"\1", clause)):
             clause = ""
+        for lo, hi, _ in reversed(inside_spans(clause)):
+            clause = clause[:lo] + clause[hi:]
+        # "§ 32, т. 3 относно § 1, т. 13 от допълнителните разпоредби" (ДВ бр. 23/2013, ЗЧРБ): a §
+        # of the amended act is no § of this law
+        for lo, hi in reversed(about_spans(clause)):
+            if regex.match(r"\s+относно\s+§", clause[lo:hi]):
+                clause = clause[:lo] + clause[hi:]
+        # "§ 51, т. 2 относно изречение първо, т. 3, буква „б“ и т. 14" (ДВ бр. 97/2017, § 62,
+        # ЗДвП): the points after the sentence are of § 51 too
+        clause = regex.sub(
+            r"(?<=\d|“)(?:,|\s+относно)?\s+изречени[ея]\s+\p{L}+(?=(?:,|\s+и)\s+(?:т\.|буква\b))",
+            "",
+            clause,
+        )
+        # "§ 45, т. 4, буква „а“ относно заличаването на думите „…“ и т. 5", "§ 97, т. 1 относно
+        # думите „…“ и думите „…“ и числото „166“ и т. 12" (ДВ бр. 64/2025, § 113, ЗДвП): the
+        # points after the words are of that § too
+        clause = _ABOUT_QUOTED_RE.sub("", clause)
         clause = regex.sub(r"\s+относно\s+думите\s+„[^;]*;(?=\s*§)", ",", clause)
         # "т. 6 – относно част втора на приложение № 2 към глава деветнадесета „а“, и т. 7"
         # (ДВ бр. 104/2013, § 5), "§ 18, т. 2 в частта относно „…“" (бр. 24/2019, § 45): the
@@ -5971,6 +6049,7 @@ __all__ = [
     "classify_text",
     "extract_in_force",
     "follow_new_unit",
+    "inside_spans",
     "says_in_force",
     "unread_in_force",
     "unread_in_force_text",

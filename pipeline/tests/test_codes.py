@@ -1270,6 +1270,7 @@ def test_in_force_clauses_with_two_qualified_sections_and_an_article_they_share(
         "chl-39a/al-1": "2019-11-01",
         "chl-39a/al-2": "2021-01-01",
         "chl-39a/al-3": "2019-11-01",
+        "chl-43": "2019-11-01",
     }
 
 
@@ -1306,10 +1307,10 @@ def test_in_force_clause_on_a_point_about_articles_then_more_points() -> None:
     }
 
 
-def test_a_paragraph_dated_before_its_new_article_comes_with_it() -> None:
+def test_a_new_article_comes_with_its_first_paragraph() -> None:
     """ЗИД на ЗДДС (ДВ бр. 104/2020), § 43 creates раздел IIIа with чл. 157а and 157б (from
-    1 юли 2021 г.); § 125, т. 2: "§ 43 относно чл. 157а, ал. 4 … от 1 април 2021 г.": a
-    paragraph cannot stand before the article the op creates, so ал. 4 comes with it."""
+    1 юли 2021 г.); § 125, т. 2: "§ 43 относно чл. 157а, ал. 4 … от 1 април 2021 г.": the
+    article stands from that day with ал. 4, and the rest comes in July."""
     from murtvi.amend.instructions import ops_for_act, split_instructions
     from murtvi.export.build import split_by_clauses
 
@@ -1324,9 +1325,13 @@ def test_a_paragraph_dated_before_its_new_article_comes_with_it() -> None:
     located, clauses = ops_for_act(split_instructions(lines), own=True, target_title="Закон за "
                                    "проба", target_genitive="Закона за проба")  # fmt: skip
     got = split_by_clauses(located, [c.op for c in clauses], "2020-12-08")
-    assert len(got) == 1 and got[0].in_force is not None
-    assert got[0].in_force[0] == "2021-07-01"
-    assert "(4) Четвърта." in got[0].op.payload
+    days = {path_slug(x.op.targets[-1]): (x.in_force or ("",))[0] for x in got}
+    assert days == {"chl-157a": "2021-04-01", "chl-157b": "2021-07-01"} | {
+        f"chl-157a/al-{k}": "2021-07-01" for k in (1, 2, 3, 5)
+    }
+    assert got[0].op.payload == [
+        "„Раздел IIIа", "Специален режим", "Чл. 157а.", "(4) Четвърта.“",
+    ]  # fmt: skip
 
 
 def test_heading_in_capitals_with_a_word_in_small_letters() -> None:
