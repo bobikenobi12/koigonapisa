@@ -22,7 +22,7 @@ from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
-from itertools import pairwise
+from itertools import groupby, pairwise
 from pathlib import Path as FsPath
 from typing import Any, Literal
 
@@ -130,6 +130,7 @@ from murtvi.parse.amending import (
     about_spans,
     classify_text,
     extract_in_force,
+    inside_spans,
     unread_in_force,
     unread_in_force_text,
 )
@@ -920,8 +921,41 @@ _EXCEPT_RE = re.compile(
 type _About = tuple[Path, list[Path], tuple[str, str], list[Path]]
 
 
-def _clauses_about(clauses: list[AmendOp], promulgated: str) -> tuple[list[_About], list[AmendOp]]:
-    """The "относно чл. …" clauses among ``clauses``, and the others, which date whole §§."""
+def _inside(what: str, of: Path, located: list[Located]) -> list[Path]:
+    """The units „ал. 7, т. 5“ or „т. 49 и 50“ names, in the provision that the point ``of`` of
+    the § changes: „§ 21, т. 3 относно ал. 7, т. 5“ on „В чл. 178ж … 3. Алинея 7 се изменя така:“
+    (ДВ бр. 9/2017, § 28, ЗДвП). Only what a step of that point writes; nothing when none does."""
+    steps = [x for x in located if _names(of, x.instruction.path)]
+    out: list[Path] = []
+    for u in _units_of(what):
+        part = tuple(s for s in u if s.t in ("para", "item", "letter"))
+        for loc in steps if part else []:
+            for t in loc.op.targets:
+                k = next((i for i, s in enumerate(t) if i and RANK[s.t] >= RANK[part[0].t]), len(t))
+                at = (*t[:k], *part)
+                inside = t == at[: len(t)] and bool(loc.op.payload)
+                if k and (at == t[: len(at)] or inside) and at not in out:
+                    out.append(at)
+    return out
+
+
+#: What narrows a point of a § to some of the units it changes, in any words. Not „§ 7 относно т.
+#: 1“, a point of the § itself (ДВ бр. 41/2019, § 42, ЗЕ).
+_NARROWS_RE = re.compile(
+    r"(?<!\w)(?:относно|по\s+отношение\s+на|в\s+частта(?:\s+за)?)\s+"
+    r"(?:\w+\s+(?:в|на|по|от)\s+)?(?:чл\.|член|ал\.|т\.|буква|изречени|§)"
+)
+
+
+def _clauses_about(
+    clauses: list[AmendOp],
+    promulgated: str,
+    located: list[Located],
+    unread: list[tuple[Path, str]] | None = None,
+) -> tuple[list[_About], list[AmendOp]]:
+    """The "относно чл. …" clauses among ``clauses``, and the others, which date whole §§.
+    ``unread`` takes the points of a § that a clause narrows to units in words not read here, with
+    those words: their whole step has the day of the clause."""
     about: list[_About] = []
     others: list[AmendOp] = []
     for c in clauses:
@@ -932,28 +966,99 @@ def _clauses_about(clauses: list[AmendOp], promulgated: str) -> tuple[list[_Abou
         # относно чл. 36а, ал. 5 и § 23 относно чл. 39а, ал. 2, т. 5 – 7 и 9 и ал. 3, които
         # …" (ЗИД на ЗОП, ДВ бр. 86/2018, § 141, т. 4); its units run to the next § named
         qualified: list[Path] = []
-        prev = 0
-        spans = about_spans(c.raw)
-        for i, (a, b) in enumerate(spans):
-            before = _citations(c.raw[prev:a])
+        said = c.raw  # without the spans read: „§ 17, т. 37 относно чл. 264а и т. 39 относно …“
+        spans: list[tuple[int, int, str | None]] = [(a, b, None) for a, b in about_spans(c.raw)]
+        spans = sorted([*spans, *inside_spans(c.raw)], key=lambda x: x[0])
+        for i, (a, b, inside) in enumerate(spans):
+            before = _citations(said[:a])
             q = before[-1].start if before and not before[-1].is_range else ()
-            what = c.raw[a:b].strip().removeprefix("относно")
-            prev = b
+            what = inside or c.raw[a:b].strip().removeprefix("относно")
+            said = said[:a] + " " * (b - a) + said[b:]
             if not q or q[0].t != "sec" or not any(t == q for t in c.targets):
                 continue
             date = in_force_date(promulgated, c.in_force_rule, c.in_force)
             # the exception after "… влизат в сила от …", before the next "относно"
             nxt = spans[i + 1][0] if i + 1 < len(spans) else len(c.raw)
             exc = _EXCEPT_RE.search(c.raw, b, nxt)
-            units = _heading_units(what) if _HEADING_WORD_RE.match(what) else _units_of(what)
+            if inside is not None:
+                units = _inside(inside, q, located)
+                if not units:
+                    if unread is not None:
+                        unread.append((q, c.raw[a:b].strip()))
+                    continue
+            elif _HEADING_WORD_RE.match(what):
+                units = _heading_units(what)
+            else:
+                units = [_zoned(u, q, located) for u in _units_of(what)]
+                units = _with_its_points(units, c.raw[b:], q, located)
             about.append((q, units, date, _units_of(exc["what"]) if exc else []))
             qualified.append(q)
+        for m in _NARROWS_RE.finditer(said):
+            if unread is None:
+                break
+            before = _citations(said[: m.start()])
+            of = before[-1].start if before else ()
+            sent = _SENTENCE_RE.match(said, m.start())
+            if sent is not None and any(
+                _names(of, x.instruction.path) and x.op.sentence == sent[1] for x in located
+            ):
+                continue  # _sentences_on_days
+            if of and of[0].t == "sec" and of in c.targets and of not in qualified:
+                unread.append((of, c.raw[m.start() : m.start() + 90].strip()))
         rest_targets = [t for t in c.targets if t not in qualified]
         if not qualified:
             others.append(c)
         elif rest_targets:
             others.append(replace(c, targets=rest_targets))
     return about, others
+
+
+#: „§ 51, т. 2 относно изречение второ“ (ДВ бр. 97/2017, § 62, ЗДвП)
+_SENTENCE_RE = re.compile(r"(?:относно|по\s+отношение\s+на)\s+изречение\s+(\w+)")
+
+
+def _sentences_on_days(
+    located: list[Located], clauses: list[AmendOp], promulgated: str
+) -> list[Located]:
+    """The steps in one sentence of a provision that a clause names, each on the day of its own."""
+    out = list(located)
+    for c in clauses:
+        for m in _SENTENCE_RE.finditer(c.raw):
+            before = _citations(c.raw[: m.start()])
+            of = before[-1].start if before else ()
+            if not of or of[0].t != "sec" or of not in c.targets:
+                continue
+            day = in_force_date(promulgated, c.in_force_rule, c.in_force)
+            out = [
+                replace(x, in_force=day)
+                if _names(of, x.instruction.path) and x.op.sentence == m[1] else x
+                for x in out
+            ]  # fmt: skip
+    return out
+
+
+def _with_its_points(units: list[Path], tail: str, of: Path, located: list[Located]) -> list[Path]:
+    """„§ 43, т. 2 относно чл. 4, т. 65“ (ДВ бр. 98/2018, § 74, ЗАДС): т. 65 may be read as a point
+    of § 43, as in „т. 10 относно чл. 182д, т. 11, 12“ (``about_spans``). It is of чл. 4 when the
+    step of т. 2 creates it there."""
+    m = re.match(r"\s*,\s*(т\.\s*\d+[а-я]?(?:\s*(?:,|и|[–-])\s*\d+[а-я]?(?!\w))*)", tail)
+    if m is None or not units or units[-1][-1].t not in ("art", "para"):
+        return units
+    points = [(*units[-1], *p) for p in _units_of(m[1])]
+    made = {t for x in located if _names(of, x.instruction.path) for t in x.op.targets}
+    return [*units[:-1], *points] if points and all(p in made for p in points) else units
+
+
+def _zoned(u: Path, of: Path, located: list[Located]) -> Path:
+    """„§ 25, т. 9 относно § 15д, ал. 1, т. 2“ (ДВ бр. 52/2022, § 44, ЗДДС): the § of the act in
+    the zone where the steps of that point have it."""
+    if not u or u[0].t != "sec" or u[0].zone is not None:
+        return u
+    return next(
+        ((t[0], *u[1:]) for x in located if _names(of, x.instruction.path)
+         for t in x.op.targets if t and _names(u[:1], t[:1])),
+        u,
+    )  # fmt: skip
 
 
 def split_by_clauses(
@@ -964,7 +1069,8 @@ def split_by_clauses(
     параграф 194 относно чл. 360в, ал. 2, чл. 360ж, чл. 360з, ал. 1 и чл. 360м, които
     влизат в сила три години след обнародването", ДВ бр. 62/2016, § 229): those articles,
     or paragraphs, are created on their own date; the rest of the § on the § date."""
-    about, others = _clauses_about(clauses, promulgated)
+    located = _sentences_on_days(located, clauses, promulgated)
+    about, others = _clauses_about(clauses, promulgated, located)
     if not about:
         return located
     out: list[Located] = []
@@ -1003,6 +1109,11 @@ def split_by_clauses(
         if loc.op.kind == "insert" and loc.op.payload:
             # a paragraph cannot stand before the article the op creates; where the article
             # cannot be cut (_article_from_first_day), it comes with it
+            if (first := _section_on_days(loc, spec, rest)) is not None:
+                for x in first:
+                    later = [(u, d) for u, d in spec if x.in_force and d[0] > x.in_force[0]]
+                    out += _split_points(x, later, strict=False) or [x]
+                continue
             if (first := _article_from_first_day(loc, spec, rest)) is not None:
                 out += first
                 continue
@@ -1065,7 +1176,13 @@ def split_by_clauses(
             and len(loc.op.targets) == 1
             and not loc.op.heading
             and not loc.op.sentence
-            and (late := [(u, d) for u, d in spec if d[0] > rest[0]])
+            and (
+                late := [
+                    (u, d)
+                    for u, d in spec
+                    if d[0] > rest[0] and u[: len(loc.op.targets[0])] == loc.op.targets[0]
+                ]
+            )
             and (points := _split_points(loc, late)) is not None
         ):
             # "а) алинея 7 се изменя така: …" with „параграф 3, т. 2, буква „а“ относно чл. 5,
@@ -1076,7 +1193,15 @@ def split_by_clauses(
             out += parts
             continue
         # a clause added later ("… се добавя „която влиза в сила …“") overrides
-        out += _targets_on_days(loc, spec, rest)
+        for x in _targets_on_days(loc, spec, rest):
+            # „§ 32, т. 1, относно чл. 141, ал. 1, т. 2 и 3“ from 1.01.2016 on „Алинеи 1 и 2 се
+            # изменят така“ (ДВ бр. 58/2015, ЗВ): those points of one of the two
+            day = (x.in_force or rest)[0]
+            later = [
+                (u, d) for u, d in spec
+                if d[0] > day and any(len(t) < len(u) and u[: len(t)] == t for t in x.op.targets)
+            ] if x.op.kind == "replace" and x.op.payload and not x.op.sentence else []  # fmt: skip
+            out += (_split_points(x, later) if later else None) or [x]
     return out
 
 
@@ -1131,14 +1256,57 @@ def _article_from_first_day(
     return [replace(frame, in_force=day), *parts]
 
 
+def _section_on_days(
+    loc: Located, spec: list[tuple[Path, tuple[str, str]]], rest: tuple[str, str]
+) -> list[Located] | None:
+    """A new § of the act some of whose paragraphs a clause names: „§ 25, т. 9 относно § 15д, ал.
+    1, т. 2, ал. 2, 3 и 6“ on „В преходните и заключителните разпоредби се създава § 15д“ (ДВ бр.
+    52/2022, § 44, ЗДДС); „§ 19, т. 2 относно § 4б, ал. 1 – 7“ (бр. 60/2011, КСО). It stands from
+    the day of its first paragraph, the others come on theirs."""
+    ts = loc.op.targets
+    if len(ts) != 1 or len(ts[0]) != 1 or ts[0][0].t != "sec":
+        return None
+    at, head = ts[0], re.match(r"„?§\s*\d+[а-я]?\d*\.\s*", loc.op.payload[0])
+    if head is None or _PARA_LINE_RE.match(loc.op.payload[0][head.end() :]) is None:
+        return None
+    paras: list[tuple[Path, list[str]]] = []
+    for i, line in enumerate(loc.op.payload):
+        if (mp := _PARA_LINE_RE.match(line[head.end() :] if i == 0 else line)) is not None:
+            paras.append(((*at, _para_seg(mp.group(1))), []))
+        paras[-1][1].append(line)
+    days = [_clause_day(u, spec, rest) for u, _ in paras]
+    first = min(days)
+    if days[0] != first:
+        return None  # the § cannot be cut from its own first line
+    frame = [x for (_, lines), d in zip(paras, days, strict=True) if d == first for x in lines]
+    out = [replace(loc, op=replace(loc.op, payload=frame), in_force=first)]
+    for (u, lines), d in zip(paras, days, strict=True):
+        if d != first:
+            out.append(replace(loc, op=replace(loc.op, payload=lines, targets=[u]), in_force=d))
+    for x in out:
+        text = x.op.payload
+        if (text[0].startswith("„") and text[-1] != loc.op.payload[-1]) or _ends_quoted(text):
+            text[-1] += "“"
+    return out
+
+
 def days_missed(
     located: list[Located], clauses: list[AmendOp], promulgated: str
 ) -> list[tuple[Path, str, str, str]]:
     """What :func:`split_by_clauses` left on a day its clause does not give: the unit, its § or
     point, the day of the clause and the day of the step. Read anew from the steps, so a form of
     clause or step the split does not know shows here instead of passing as the day of the §."""
-    about, others = _clauses_about(clauses, promulgated)
+    unread: list[tuple[Path, str]] = []
+    about, others = _clauses_about(clauses, promulgated, located, unread)
     out: list[tuple[Path, str, str, str]] = []
+    for of, words in dict.fromkeys(unread):
+        # the day is that of the whole step, whatever the words leave out of it
+        for loc in located:
+            if _names(of, loc.instruction.path) and loc.op.targets:
+                day = (
+                    loc.in_force or resolve_in_force(promulgated, clauses, loc.instruction.path)
+                )[0]
+                out.append((loc.op.targets[0], loc.instruction.label, f"„{words}“", day))
     for loc in located:
         mine = [x for x in about if _names(x[0], loc.instruction.path)]
         if not mine:
@@ -1154,7 +1322,7 @@ def days_missed(
             own = [(u, d) for _, units, d, exc in mine for u in units
                    if not any(_names(x, t) for x in exc)]  # fmt: skip
             want = {_clause_day(t, own, rest)[0]}
-            if len(t) == 1 and t[0].t == "art":
+            if len(t) == 1 and t[0].t in ("art", "sec"):
                 # from the first day of a paragraph or point of its own
                 want |= {d[0] for u, d in spec if len(u) > 1 and u[:1] == t}
             if day not in want:
@@ -1223,13 +1391,26 @@ def _targets_on_days(
             parts = _split_points(loc, late) or [loc]
         if len(parts) > 1:
             return [x if x.in_force else replace(x, in_force=main) for x in parts]
-    if loc.op.ranges or loc.op.to or loc.op.payload:
+    if loc.op.to or loc.op.payload:
         hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
         return [replace(loc, in_force=hit[-1])]
-    return [
-        replace(loc, op=replace(loc.op, targets=[t for t, x in days if x == d]), in_force=d)
-        for d in each
-    ]
+    out: list[Located] = []
+    for d in each:
+        # „Членове 40 – 43 се отменят“, чл. 40 and 41 at once, чл. 43 a year later (ДВ бр.
+        # 86/2018, §§ 24 and 141, ЗОП): what is left of each range on that day
+        mine = [t for t, x in days if x == d]
+        runs = [
+            (run[0], run[-1])
+            for a, b in loc.op.ranges
+            if a in loc.op.targets and b in loc.op.targets
+            for held, group in groupby(
+                loc.op.targets[loc.op.targets.index(a) : loc.op.targets.index(b) + 1],
+                mine.__contains__,
+            )
+            if held and len(run := list(group)) > 1
+        ]
+        out.append(replace(loc, op=replace(loc.op, targets=mine, ranges=runs), in_force=d))
+    return out
 
 
 #: "по отношение на промяната на размера на глобата от лева в евро" (ДВ бр. 27/2026, § 197)
@@ -1331,6 +1512,8 @@ def _frame_date(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> tuple
             return None
         return min((d for _, d in spec), default=None)
     paras = [_para_seg(m.group(1)) for x in loc.op.payload if (m := _PARA_LINE_RE.match(x))]
+    if not paras and art[-1].t == "item":
+        return None  # „т. 66“ of which буква „л“ is named (ДВ бр. 9/2017, § 23, т. 2, ЗДвП)
     dates = [d for u, d in spec if len(u) > len(art) and u[: len(art)] == art]
     for p in paras:
         if not any(len(u) > len(art) + 1 and u[: len(art) + 1] == (*art, p) for u, _ in spec):
@@ -1677,6 +1860,13 @@ def _split_points(
         if (h := _ART_LINE_RE.match(line)) is not None:
             cur, now = (_art_seg(h),), None
             if (mp := _PARA_LINE_RE.match(line[h.end() :].strip())) is not None:
+                cur = (*cur, _para_seg(mp.group(1)))
+        elif (
+            k_line == 0 and len(whole) == 1 and whole[0].t == "sec"
+            and (h := re.match(r"„?§\s*\d+[а-я]?\d*\.\s*", line)) is not None
+        ):  # fmt: skip
+            cur, now = whole, None
+            if (mp := _PARA_LINE_RE.match(line[h.end() :])) is not None:
                 cur = (*cur, _para_seg(mp.group(1)))
         elif (mp := _PARA_LINE_RE.match(line)) is not None:
             cur, now = (*(x for x in cur if x.t not in ("para", "item", "letter")),

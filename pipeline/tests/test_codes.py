@@ -1270,6 +1270,7 @@ def test_in_force_clauses_with_two_qualified_sections_and_an_article_they_share(
         "chl-39a/al-1": "2019-11-01",
         "chl-39a/al-2": "2021-01-01",
         "chl-39a/al-3": "2019-11-01",
+        "chl-43": "2019-11-01",
     }
 
 

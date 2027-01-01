@@ -13,7 +13,7 @@ from murtvi.amend.instructions import Located, ops_for_act, split_instructions
 from murtvi.export.build import build_units, consolidate_sources, days_missed, split_by_clauses
 from murtvi.legal.paths import path_slug
 from murtvi.model import DvIssue
-from murtvi.parse.amending import AmendOp
+from murtvi.parse.amending import AmendOp, about_in_brackets, inside_spans
 from murtvi.timeline import Source
 
 TITLE = "Закон за примерните препратки"
@@ -206,3 +206,68 @@ def test_the_audit_finds_a_heading_of_a_later_day() -> None:
     ):
         units = [u.model_dump(mode="json", by_alias=True) for u in build_units(c, built_on)]
         assert sorted(x["unit"] for x in ahead(units, log, day, lambda: base)) == want
+
+
+LAW_9 = (
+    "§ 9. Законът влиза в сила от деня на обнародването му в „Държавен вестник“ с изключение на "
+)
+
+
+def test_units_named_without_their_article() -> None:
+    """ДВ бр. 9/2017, § 28 on ЗДвП: "§ 21, т. 3 относно ал. 7, т. 5"; бр. 20/2018 on ЗКИ: "§ 16, т.
+    2, буква „в“ … относно ал. 8": the whole step had the day of the one unit."""
+    got = _days([
+        "§ 3. В чл. 4 се правят следните изменения и допълнения:",
+        "1. Алинея 1 се изменя така:", "„(1) Първа.“",
+        "2. Създават се ал. 5, 6 и 7:", "„(5) Пета.", "(6) Шеста.", "(7) Седма.“",
+        f"{LAW_9}§ 3, т. 2 относно ал. 5 и 6, които влизат в сила от 1 януари 2019 г.",
+    ], "2018-03-06")  # fmt: skip
+    assert got == {
+        ("chl-4/al-7",): "2018-03-06",
+        ("chl-4/al-5",): "2019-01-01",
+        ("chl-4/al-6",): "2019-01-01",
+    }
+
+
+def test_points_named_without_their_article() -> None:
+    """ДВ бр. 54/2012, § 70 on ЗАДС чл. 4: "§ 1, т. 9 относно т. 49 и 50"."""
+    got = _days([
+        "§ 1. В чл. 4, ал. 1 се правят следните допълнения:",
+        "1. Създават се т. 3, 4 и 5:", "„3. трета;", "4. четвърта;", "5. пета.“",
+        f"{LAW_9}§ 1, т. 1 относно т. 3 и 4, които влизат в сила от 1 април 2013 г.",
+    ], "2012-07-17")  # fmt: skip
+    days = {t: d for ts, d in got.items() for t in ts}
+    assert days["chl-4/al-1/t-3"] == days["chl-4/al-1/t-4"] == "2013-04-01"
+    assert days.get("chl-4/al-1/t-5", "2012-07-17") == "2012-07-17"
+
+
+def test_points_of_the_section_itself_are_not_units_of_the_act() -> None:
+    """ДВ бр. 41/2019, § 42 on ЗЕ: "§ 7 относно т. 1" is § 7, т. 1."""
+    text = "Параграфи 2, 6, § 7 относно т. 1, § 13, които влизат в сила от 1 юли 2019 г.;"
+    assert inside_spans(text) == []
+    # a list that may go on with points of the § is left to a reading (бр. 2/2018, § 26, ЗДвП)
+    text = ("§ 7, т. 3 – относно ал. 3, т. 1 – 4, т. 5, буква „а“ и т. 6, и т. 4 – 8, § 8, които "
+            "влизат в сила от 20 май 2018 г.")  # fmt: skip
+    assert inside_spans(text) == []
+
+
+def test_with_regard_to_and_repeal_of() -> None:
+    """ "§ 24 – по отношение на чл. 118, ал. 2 и 3" (ДВ бр. 14/2016, ЗВД); "§ 24 относно отмяна на
+    чл. 40 и 41" (бр. 86/2018, ЗОП)."""
+    assert about_in_brackets("§ 24 – по отношение на чл. 118, ал. 2 и 3, които") == (
+        "§ 24 относно чл. 118, ал. 2 и 3, които")  # fmt: skip
+    assert about_in_brackets("§ 24 относно отмяна на чл. 40 и 41, § 42") == (
+        "§ 24 относно чл. 40 и 41, § 42")  # fmt: skip
+    assert about_in_brackets("§ 7, т. 3 – относно създаването на нова т. 18, и") == (
+        "§ 7, т. 3 относно т. 18, и")  # fmt: skip
+
+
+def test_words_that_narrow_a_step_and_are_not_read_are_told() -> None:
+    law = [
+        "§ 3. В чл. 4 се създават ал. 5 и 6:", "„(5) Пета.", "(6) Шеста.“",
+        f"{LAW_9}§ 3 относно изречение първо, който влиза в сила от 1 януари 2019 г.",
+    ]  # fmt: skip
+    located, clauses = _located(law)
+    got = split_by_clauses(located, clauses, "2018-03-06")
+    assert [w for _, _, w, _ in days_missed(got, clauses, "2018-03-06")] == [
+        "„относно изречение първо, който влиза в сила от 1 януари 2019 г.“"]  # fmt: skip
