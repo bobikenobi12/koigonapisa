@@ -150,6 +150,8 @@ jobs:
         run: |
           tar -I zstd -xf /tmp/site/site.tar.zst && rm /tmp/site/site.tar.zst
           case $PART in pictures-*) export E2E_CLOCK=on NODE_OPTIONS="--import file://$GITHUB_WORKSPACE/apps/web/e2e/scripts/clock.ts" ;; esac
+          # the server reads data/review/withheld.jsonl when it starts (lib/withheld.ts): the pictures have their own, as at the build
+          case $PART in pictures-*) apps/web/e2e/scripts/pictures-data.sh use ;; esac
           apps/web/e2e/scripts/serve.sh
       - name: Run
         env:
