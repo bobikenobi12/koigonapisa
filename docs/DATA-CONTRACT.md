@@ -150,7 +150,7 @@ three days after the ruling's promulgation, Конституция чл. 151, а
 where our text of the act starts later (КТ чл. 35, ал. 1, т. 5: a ruling in ДВ бр. 49/2012, a text
 from 3.11.2026); print `struckFrom`, when present, as the day the provision was struck. For now it
 is given for rulings only, not for repeals. A void provision that a later law moved has that law
-for its cause and no `struckFrom`. A `ks-voided` cause always names the ruling and its ДВ issue;
+for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. A `ks-voided` cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
 
 **A provision on a day** is the version whose span contains the day. When no version does, the

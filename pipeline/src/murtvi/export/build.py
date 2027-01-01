@@ -3224,19 +3224,19 @@ def check_voided(act: Act) -> None:
     for u in act.units:
         for v in [*u.versions, *(u.parallel or [])]:
             c, where = v.cause, f"{act.summary.slug}: {u.slug} from {v.span.from_}"
-            if v.status != "voided" and c.type != "ks-voided":
-                if v.struckFrom is not None:
-                    raise ValueError(f"{where}: struckFrom on a version that is {v.status}")
-                continue
-            if c.type == "seed":
+            if v.status == "voided" and c.type == "seed":
                 raise ValueError(f"{where}: void, and its cause is the starting text")
-            if c.type != "ks-voided" and v.struckFrom is None:
-                continue  # a later law moved the void unit: its cause is that law
+            if c.type != "ks-voided":
+                if v.struckFrom is not None:
+                    raise ValueError(f"{where}: struckFrom, and its cause is {c.type}")
+                continue
             if c.dv is None or c.ruling is None or not _RULING_RE.search(c.ruling):
                 raise ValueError(f"{where}: void, without a ruling and its issue")
-            day = ruling_day(c.dv.date)
             if v.struckFrom is None:
                 raise ValueError(f"{where}: void, without the day of the ruling")
+            # counted here from the issue, apart from what filled the field: three whole days
+            # after the promulgation (Конституция, чл. 151, ал. 2), so the fourth day
+            day = (dt.date.fromisoformat(c.dv.date) + dt.timedelta(days=4)).isoformat()
             if v.struckFrom != day:
                 raise ValueError(f"{where}: void from {v.struckFrom}, its ruling from {day}")
             # the issue is the ruling's own, not that of the starting text
@@ -3285,12 +3285,12 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
 
 
 def _struck_from(rec: VersionRec) -> str | None:
-    """The day of the ruling a void version has for its cause. None for a void unit a later law
-    moved (its cause is that law), and where the starting text's note gives no issue."""
+    """The day of the ruling a void version has for its cause. None where a later law or a ruling
+    on another law is its cause, and where the starting text's note gives no issue."""
     ch = rec.node.change
-    if rec.status != "voided" or ch is None:
+    if ch is None or ch.type != "ks-voided":
         return None
-    dv = ch.dv if ch.type == "ks-voided" and ch.dv else rec.source.dv if rec.source.ks else None
+    dv = ch.dv or (None if rec.source.seed else rec.source.dv)
     return ruling_day(dv.date) if dv else None
 
 
