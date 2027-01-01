@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from murtvi.export import materials
+from murtvi.export import build, materials
 from murtvi.model import DvIssue
 
 DV = DvIssue(year=2017, number=12, date="2017-02-03")
@@ -67,3 +67,13 @@ def test_a_text_we_hold_in_part_says_so() -> None:
     assert part(_read("a", 0, LINES[2:])) == (2, True)
     # ДВ's page lacks a §
     assert part(_read("a", 7, [LINES[0], LINES[3]])) == (2, True)
+
+
+def test_a_reading_that_takes_a_section_away_is_not_of_the_print() -> None:
+    text = "§ 34. Член 55 се измнея така.\n§ 35. Раздел V става раздел VI."
+    reads = [
+        {"was": "измнея", "read": "изменя"},
+        {"was": "\n§ 35. Раздел V става раздел VI.", "read": ""},
+        {"was": "what the one before made", "read": ""},
+    ]
+    assert build._read_printed(text, reads) == text.replace("измнея", "изменя")

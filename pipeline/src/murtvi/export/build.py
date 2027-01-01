@@ -260,17 +260,33 @@ def _read_as(where: str, text: str, readings: list[dict[str, Any]]) -> str:
     return text
 
 
-def _pdf_readings(name: str, text: str) -> str:
+_SECTION_RE = re.compile(r"^\s*§\s*(\d+[а-я]?)\s*\.", re.M)
+
+
+def _read_printed(text: str, readings: list[dict[str, Any]]) -> str:
+    """The readings that leave every § where it is. One that puts a § into the one before it
+    („§ 35. Раздел V става раздел VI.“, ДВ бр. 66/2001) serves the act being rebuilt, and is no
+    slip of the print; nor is one that builds on it."""
+    for r in readings:
+        kept = set(_SECTION_RE.findall(r["was"])) <= set(_SECTION_RE.findall(r["read"]))
+        if kept and text.count(r["was"]) == 1:
+            text = text.replace(r["was"], r["read"])
+    return text
+
+
+def _pdf_readings(name: str, text: str, *, printed: bool = False) -> str:
     """``data/dvpdf/readings.yaml``: places of a committed cut that a slip of the OCR, or ДВ's
     own shorthand, makes unreadable, by the cut's file: ``was``, once in the text, is read as
     ``read``, with the reason. The cut and its recorded sha256 stay as they were made."""
     p = config.data_dir() / "dvpdf" / "readings.yaml"
     raw = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
-    return _read_as(f"readings.yaml: {name}", text,
-                    (raw or {}).get(name.removeprefix("dvpdf/"), []))  # fmt: skip
+    reads = (raw or {}).get(name.removeprefix("dvpdf/"), [])
+    return (
+        _read_printed(text, reads) if printed else _read_as(f"readings.yaml: {name}", text, reads)
+    )
 
 
-def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
+def load_pdf_lines(spec: dict[str, Any], *, printed: bool = False) -> list[str]:
     """Committed text of one act cut from a pre-2003 ДВ issue PDF (parse.dvpdf),
     checked against its recorded sha256. With ``denominate: true`` amounts in old leva
     are read as denominated (parse.dvpdf.denominate_leva); the committed text stays
@@ -279,12 +295,13 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     text: str = path.read_text(encoding="utf-8")
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"ДВ PDF text {path}: sha256 {got} != recorded {spec['textSha256']}")
-    text = _pdf_readings(str(spec["text"]), text)
+    text = _pdf_readings(str(spec["text"]), text, printed=printed)
     # ``reads`` of the source itself: how this one act's recipe reads the cut. A § that changes
     # an amending § of its own law („В § 1, т. 1 от преходните и заключителните разпоредби … се
     # създава нова буква „б“: …“, ДВ бр. 45/1998, ЗОСОИ) changes, for the act that § amended
     # (ЗВСОНИ, чл. 2), the act itself
-    text = _read_as(str(spec["text"]), text, spec.get("reads") or [])
+    own = spec.get("reads") or []
+    text = _read_printed(text, own) if printed else _read_as(str(spec["text"]), text, own)
     fixes = config.data_dir() / "dvpdf/repairs.json"
     # a § whose sign the OCR read as a digit („61. По смисъла на този закон:“, ДВ бр. 1/2002,
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
@@ -351,12 +368,13 @@ def lines_as_printed(fetcher: Fetcher, spec: dict[str, Any]) -> list[str]:
     (ДВ бр. 101/2016, § 3, is left out for ЗДАНС): they are not applied. What ДВ's page misprints
     or leaves to the issue's PDF is, as it is the same for every act."""
     if "pdf" in spec:
-        return load_pdf_lines({k: v for k, v in spec["pdf"].items() if k != "denominate"})
+        pdf = {k: v for k, v in spec["pdf"].items() if k != "denominate"}
+        return load_pdf_lines(pdf, printed=True)
     id_mat = int(spec["idMat"])
     _, mat = _load(fetcher, spec, "", "")
     lines = apply_reads(mat.lines, {"idMat": id_mat, "reads": _text_readings("reads").get(id_mat)})
     if reads := [r for r in _material_reads().get(id_mat) or [] if not r.get("for_amended")]:
-        lines = _read_as(f"text-readings.yaml: {id_mat}", "\n".join(lines), reads).split("\n")
+        lines = _read_printed("\n".join(lines), reads).split("\n")
     # §§ are what is read here; an annex a recipe makes room for has none
     return with_pdf_annexes(id_mat, join_broken_words(lines), all_of_them=False)
 
