@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zspzz
 read: "2027-01-01"
-export: run-53038601487
+export: run-53055985659
 issues:
   15/1997: {kind: other-act, why: "Решение № 3 на КС засяга § 23, т. 1, буква „а“ от ЗИД в ДВ бр. 79/1996, която изменя § 28 от ПЗР на ЗИД в бр. 45/1995, а не самия закон."}
   38/2004: {kind: other-act, why: "Изменя само § 35 от преходните разпоредби на ЗИД в ДВ бр. 99/2002 (срок „едногодишен“ става „тригодишен“), не самия закон."}
@@ -35,3 +35,6 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zspzz.
     export: run-53038601487
     read: [chl-37v, chl-35, chl-37i, pzr/par-4a, chl-10b, chl-37, chl-43, pzr/par-13, chl-37g, pzr/par-9, chl-24d, chl-24b, chl-24v, chl-19, pzr/par-12a]
     wrong: [chl-10b, pzr/par-13]
+  - round: 5
+    export: run-53055985659
+    read: [chl-37v, chl-35, chl-37i, pzr/par-4a, chl-10b, pzr/par-4, pzr/par-4d, chl-3v, chl-37p, chl-12, chl-31, chl-37o, chl-25, chl-37zh, pzr/par-4l, pzr/par-13]

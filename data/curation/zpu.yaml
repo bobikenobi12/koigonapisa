@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zpu
 read: "2027-01-01"
-export: run-53038601487
+export: run-53055985659
 issues:
   17/2006: {kind: no-change, why: "ДВ, бр. 17/2006, § 21 прилага правила от Закона за МВР към служители по чл. 11. Текстът на закона не се променя."}
   80/2006: {kind: commencement, why: "Тези броеве само преместват деня, в който влиза в сила Законът за търговския регистър (ДВ, бр. 34/2006): 1 януари 2008 г. Промените му в този закон са с тази дата."}
@@ -27,3 +27,8 @@ sample:
     export: run-53038601487
     read: [chl-13a, dr/par-1, chl-43, chl-59, chl-35, chl-74, chl-60, chl-63, chl-101, chl-29b, chl-54, chl-25, chl-65, pzr/par-4, chl-81, chl-83]
     wrong: [chl-35, chl-74, chl-65]
+  - round: 4
+    export: run-53055985659
+    read: [chl-13a, dr/par-1, chl-43, chl-59, chl-35, chl-74, chl-41, chl-39, chl-100b, chl-105b, chl-15a, chl-17, chl-104, pzr/par-9, pzr/par-12, pzr/par-11, chl-65]
+    wrong: [dr/par-1]
+    older: [chl-104, chl-105b]

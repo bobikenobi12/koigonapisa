@@ -14,4 +14,4 @@ sample:
     wrong: [chl-16]
   - round: 3
     export: run-53055985659
-    read: [chl-16]
+    read: [chl-16, chl-2, chl-3, chl-4, chl-6, chl-7, chl-8, chl-9, chl-10, chl-11, chl-13, chl-14]
