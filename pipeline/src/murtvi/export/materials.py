@@ -39,7 +39,10 @@ class Read:
     dv: DvIssue
     title: str
     url: str
+    #: how many §§ we hold
     sections: int
+    #: and whether the text may have more: cut from an issue's PDF, or with a § the page lacks
+    part: bool
     own: tuple[OwnSection, ...]
     gaps: tuple[str, ...]
 
@@ -64,6 +67,7 @@ def read(
         title=title,
         url=url,
         sections=len(found),
+        part=cut or bool(missing),
         own=tuple(
             OwnSection(
                 label=p.label,
@@ -149,6 +153,7 @@ def files(reads: Iterable[Read], named: Mapping[str, str]) -> dict[str, Material
             title=r.title,
             url=r.url,
             sections=r.sections,
+            part=True if r.part else None,
             own=list(r.own),
         )
     return out

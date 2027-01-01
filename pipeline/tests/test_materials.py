@@ -55,3 +55,15 @@ def test_a_lost_section_stops_the_export() -> None:
     materials.check([lost], {"7": {"§ 3 after § 1": "ДВ has no § 2"}})
     # an issue's PDF: only the §§ on our act are cut, so the first number may be any
     assert _read("a", 0, LINES[2:]).gaps == ()
+
+
+def test_a_text_we_hold_in_part_says_so() -> None:
+    def part(r: materials.Read) -> tuple[int, bool | None]:
+        (m,) = materials.files([r], materials.ids([r])).values()
+        return m.sections, m.part
+
+    assert part(_read("a", 7)) == (3, None)
+    # cut from an issue's PDF: what we hold is counted, and the law may have more
+    assert part(_read("a", 0, LINES[2:])) == (2, True)
+    # ДВ's page lacks a §
+    assert part(_read("a", 7, [LINES[0], LINES[3]])) == (2, True)
