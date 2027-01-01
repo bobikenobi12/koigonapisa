@@ -93,6 +93,9 @@ class Change:
     #: The ruling a text follows, for ``cause.ruling``: which change of the unit it struck
     #: (``timeline.ruling_note``), or a seed's own (``put_rulings``)
     ruling: str = field(default="", compare=False)
+    #: The day of a repeal older than the starting text (``Version.struckFrom``): the day the text's
+    #: own note states, else the repealing law's own clause (``export.build.put_repeal_days``)
+    struck: str = field(default="", compare=False)
 
 
 @dataclass

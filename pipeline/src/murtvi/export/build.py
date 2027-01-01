@@ -19,7 +19,7 @@ import datetime as dt
 import json
 import re
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
 from itertools import pairwise
@@ -138,7 +138,7 @@ from murtvi.parse.normalize import (
     pronoun,
     text_tables,
 )
-from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
+from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_note, read_seed, sha256_text
 from murtvi.parse.structure import ParsedAct, join_lines, parse_structure, text_sha256
 from murtvi.refs.extract import (
     PREVIOUS_ARTICLE_RE,
@@ -606,7 +606,8 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
                 dv = DvIssue(year=y, number=num, date=date) if date else None
             for k in st.subtree(n.path):
                 k.status = "repealed"
-                k.change = Change("repealed", src.id, raw=f"({rep.raw})", dv=dv)
+                k.change = Change("repealed", src.id, raw=f"({rep.raw})", dv=dv,
+                                  struck=rep.in_force or "")  # fmt: skip
             continue
         # "(1) (… обявена за противоконституционна в частта „часове“ с РКС № 17 от 2026 г. – ДВ,
         # бр. 99 от 2026 г.) …" (КТ чл. 355): the seed prints the voided words; strike them
@@ -666,6 +667,42 @@ def put_rulings(slug: str, state: ActState, rulings: dict[str, Any] | None) -> N
             n.text, n.status = text, "live"
         kind = "seed" if n.status == "live" else n.change.type
         n.change = replace(n.change, type=kind, ruling=words["ruling"])
+
+
+@cache
+def _repeal_days() -> dict[str, dict[str, dict[str, Any]]]:
+    """``data/registry/repeal-days.yaml`` (:mod:`murtvi.bulk.repeals`): the day a repealing law
+    from 2003 on gives to its § that repeals a provision of a starting text, by act and issue."""
+    p = config.registry_path().parent / "repeal-days.yaml"
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
+
+
+def law_repeal_days(slug: str) -> dict[str, tuple[str, str, str]]:
+    """Provision -> the repealing issue („18/2003“), the day its law gives, and the day the
+    starting text's own note states instead, "" when it does not differ."""
+    return {
+        unit: (issue, str(d["day"]), str(d.get("noteSays") or ""))
+        for issue, law in _repeal_days().get(slug, {}).items()
+        for d in law["days"]
+        for unit in d["units"]
+    }
+
+
+def put_repeal_days(slug: str, state: ActState) -> None:
+    """The day of each repeal older than the starting text, from the repealing law's own clause
+    where the note states none. The two differ only where the file says so, which is after
+    somebody read ДВ: „в сила от 31.01.2026 г.“ of the note (НК чл. 336б), six months after
+    29.07.2025 by the law, which is 30.01.2026 (ЗЗД чл. 60, ал. 2)."""
+    for unit, (issue, day, note_says) in law_repeal_days(slug).items():
+        n = state.nodes.get(unit)
+        ch = n.change if n is not None else None
+        if n is None or n.status != "repealed" or ch is None or ch.dv is None:
+            raise ValueError(f"{slug}: repeal-days.yaml: {unit} is not repealed in the seed")
+        if f"{ch.dv.number}/{ch.dv.year}" != issue:
+            raise ValueError(f"{slug}: repeal-days.yaml: {unit} is not repealed by {issue}")
+        if ch.struck != (note_says or (day if ch.struck else "")):
+            raise ValueError(f"{slug}: repeal-days.yaml: {unit} from {day}, its note: {ch.struck}")
+        n.change = replace(ch, struck=day)
 
 
 def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
@@ -2170,6 +2207,58 @@ def act_forms(ract: RegistryAct) -> list[str]:
     return [*ract.forms, *former]
 
 
+def moved_ops(
+    src: Source,
+    ops: list[AmendOp],
+    moved: dict[tuple[int, int], list[tuple[int, str, str, str, str]]],
+) -> list[AmendOp]:
+    """The in-force clauses ``ops`` of ``src`` with the days later laws moved
+    (:func:`postponements`)."""
+    ops = list(ops)
+    for sec, old_date, new_date, by, of in moved.get((src.dv.number, src.dv.year), []):
+        if of and not " ".join(src.title.split()).endswith(" на " + of):
+            continue
+        if old_date == "after":
+            pt, after, words = new_date.split("\x1f")
+            for o in list(ops):
+                if re.match(rf"§\s*{sec},\s*т\.\s*{pt}\b", o.unit) and after in o.raw:
+                    cut = o.raw.index(after) + len(after)
+                    added, _ = classify_text(f"{o.raw[:cut]}, {words}", _Ctx(), unit=o.unit)
+                    ops += [replace(a, raw=f"{a.raw} [{by}]")
+                            for a in added if a.kind == "set-in-force"]  # fmt: skip
+                    break
+            continue
+        if old_date == "repeal":
+            # the deferred units fall under the § again: its act-wide date, but not
+            # before the repeal is in force (ДВ бр. 84/2023, § 59 on бр. 60/2023, § 30)
+            pt, when = new_date.split("\x1f")
+            whole = next((o for o in ops if not o.targets), None)
+            general = in_force_date(
+                src.promulgated,
+                whole.in_force_rule if whole is not None else None,
+                whole.in_force if whole is not None else None,
+            )[0]
+            for k, o in enumerate(ops):
+                if not o.targets or not re.match(rf"§\s*{sec},\s*т\.\s*{pt}$", o.unit):
+                    continue
+                date, _ = in_force_date(src.promulgated, o.in_force_rule, o.in_force)
+                if date > when:
+                    ops[k] = replace(o, in_force=max(general, when), in_force_rule="date",
+                                     raw=f"{o.raw} [{by}: точката е отменена]")  # fmt: skip
+            continue
+        if old_date == "+":
+            added, _ = classify_text(new_date, _Ctx(), unit=f"§ {sec}")
+            ops += [replace(o, raw=f"{o.raw} [{by}]")
+                    for o in added if o.kind == "set-in-force"]  # fmt: skip
+            continue
+        for k, o in enumerate(ops):
+            if (
+                o.in_force == old_date or (o.in_force is None and o.in_force_rule == old_date)
+            ) and re.match(rf"§\s*{sec}\b", o.unit):
+                ops[k] = replace(o, in_force=new_date, in_force_rule="date", raw=f"{o.raw} [{by}]")
+    return ops
+
+
 def consolidate_sources(
     *,
     slug: str,
@@ -2220,6 +2309,8 @@ def consolidate_sources(
         state = seed_state(base_act, seed, base_src)
         put_headings(slug, state, (recipe.seed or {}).get("headings") if recipe else None)
         put_rulings(slug, state, (recipe.seed or {}).get("rulings") if recipe else None)
+        if recipe and (recipe.seed or {}).get("text"):  # the committed text the days are of
+            put_repeal_days(slug, state)
         base_in_force = str((recipe.seed or {}).get("inForce") if recipe else "") or ""
         if not base_in_force:
             raise ValueError(f"{slug}: a seed needs 'inForce' (the day its text is in force)")
@@ -2333,49 +2424,7 @@ def consolidate_sources(
                 if words in loc.op.raw:
                     loc.op = replace(loc.op, raw=f"{loc.op.raw} [{by}]")
         ops = [c.op for c in clauses]
-        for sec, old_date, new_date, by, of in moved.get((src.dv.number, src.dv.year), []):
-            if of and not " ".join(src.title.split()).endswith(" на " + of):
-                continue
-            if old_date == "after":
-                pt, after, words = new_date.split("\x1f")
-                for o in list(ops):
-                    if re.match(rf"§\s*{sec},\s*т\.\s*{pt}\b", o.unit) and after in o.raw:
-                        cut = o.raw.index(after) + len(after)
-                        added, _ = classify_text(f"{o.raw[:cut]}, {words}", _Ctx(), unit=o.unit)
-                        ops += [replace(a, raw=f"{a.raw} [{by}]")
-                                for a in added if a.kind == "set-in-force"]  # fmt: skip
-                        break
-                continue
-            if old_date == "repeal":
-                # the deferred units fall under the § again: its act-wide date, but not
-                # before the repeal is in force (ДВ бр. 84/2023, § 59 on бр. 60/2023, § 30)
-                pt, when = new_date.split("\x1f")
-                whole = next((o for o in ops if not o.targets), None)
-                general = in_force_date(
-                    src.promulgated,
-                    whole.in_force_rule if whole is not None else None,
-                    whole.in_force if whole is not None else None,
-                )[0]
-                for k, o in enumerate(ops):
-                    if not o.targets or not re.match(rf"§\s*{sec},\s*т\.\s*{pt}$", o.unit):
-                        continue
-                    date, _ = in_force_date(src.promulgated, o.in_force_rule, o.in_force)
-                    if date > when:
-                        ops[k] = replace(o, in_force=max(general, when), in_force_rule="date",
-                                         raw=f"{o.raw} [{by}: точката е отменена]")  # fmt: skip
-                continue
-            if old_date == "+":
-                added, _ = classify_text(new_date, _Ctx(), unit=f"§ {sec}")
-                ops += [replace(o, raw=f"{o.raw} [{by}]")
-                        for o in added if o.kind == "set-in-force"]  # fmt: skip
-                continue
-            for k, o in enumerate(ops):
-                if (
-                    o.in_force == old_date or (o.in_force is None and o.in_force_rule == old_date)
-                ) and re.match(rf"§\s*{sec}\b", o.unit):
-                    ops[k] = replace(
-                        o, in_force=new_date, in_force_rule="date", raw=f"{o.raw} [{by}]"
-                    )
+        ops = moved_ops(src, ops, moved)
         ops = move_commencement(src, ops)
         located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
         located += annex_parts_read(src.id_mat, located)
@@ -3216,16 +3265,59 @@ _RULING_YEAR_RE = re.compile(
 _RULING_ISSUE_RE = re.compile(r"\(ДВ, бр\. (\d+)/(\d{4})\)")
 
 
-def check_voided(act: Act) -> None:
+def repeal_sources(c: Consolidated) -> dict[str, set[str]]:
+    """Provision -> the days the program has a source for (:func:`check_voided`): what the notes of
+    the starting text state, read again from its text, and what the repealing laws give."""
+    out: dict[str, set[str]] = {}
+    if c.seed is None:
+        return out
+    for unit, n in seed_state(c.base_act, c.seed, c.base).nodes.items():
+        if n.status == "repealed" and n.change is not None:
+            out[unit] = {read_note(n.change.raw.strip("()")).in_force or ""} - {""}
+    for unit, (_, day, _) in law_repeal_days(c.slug).items():
+        out[unit] = {day}
+    return out
+
+
+def _check_repeal_day(v: Version, where: str, known: set[str] | None) -> None:
+    """The day of a repeal is given only for one older than our text, and only with a source."""
+    c, day = v.cause, v.struckFrom
+    if day is None:
+        return
+    if v.status != "repealed" or c.dv is None:
+        raise ValueError(f"{where}: struckFrom, and nothing repealed it")
+    if not c.dv.date <= day < v.span.from_:
+        raise ValueError(
+            f"{where}: repealed from {day}, not between ДВ бр. {c.dv.number}/{c.dv.year} "
+            f"({c.dv.date}) and our text"
+        )
+    if known is not None and day not in known:
+        raise ValueError(f"{where}: repealed from {day}, and no source says so")
+
+
+def check_voided(act: Act, repeals: Mapping[str, set[str]] | None = None) -> None:
     """A provision the Constitutional Court voided names the ruling, the ДВ issue that prints it
     and the day it took effect, which is counted from that issue and is never the day the act's
     text starts (КТ чл. 35, ал. 1, т. 5: voided in 2012, in a text of 2026), and no void version
-    has the starting text for its cause (КТ чл. 414а, ал. 2): the export stops otherwise."""
+    has the starting text for its cause (КТ чл. 414а, ал. 2): the export stops otherwise. The day
+    of a repeal older than the text (КТ чл. 288, ДВ бр. 18/2003) stands between its issue and the
+    text's first day and is one ``repeals`` (:func:`repeal_sources`) has for that provision."""
     for u in act.units:
         for v in [*u.versions, *(u.parallel or [])]:
             c, where = v.cause, f"{act.summary.slug}: {u.slug} from {v.span.from_}"
             if v.status == "voided" and c.type == "seed":
                 raise ValueError(f"{where}: void, and its cause is the starting text")
+            if c.type == "repealed":
+                # a unit cited under a repealed article is repealed with it (complete_seeded)
+                parts = u.slug.split("/")
+                above = ("/".join(parts[:k]) for k in range(len(parts), 0, -1))
+                known = (
+                    next((d for x in above if (d := repeals.get(x)) is not None), set[str]())
+                    if repeals is not None
+                    else None
+                )
+                _check_repeal_day(v, where, known)
+                continue
             if c.type != "ks-voided":
                 if v.struckFrom is not None:
                     raise ValueError(f"{where}: struckFrom, and its cause is {c.type}")
@@ -3286,8 +3378,13 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
 
 def _struck_from(rec: VersionRec) -> str | None:
     """The day of the ruling a void version has for its cause. None where a later law or a ruling
-    on another law is its cause, and where the starting text's note gives no issue."""
+    on another law is its cause, and where the starting text's note gives no issue. Of a repeal
+    older than the starting text, the day its note or the repealing law states; None when neither
+    does, and when the law put it back before its own issue (ЗГВ чл. 10, ал. 12: ДВ бр. 66 from
+    25.07.2008, in force from 16.07.2008)."""
     ch = rec.node.change
+    if ch is not None and ch.type == "repealed" and ch.struck and ch.dv is not None:
+        return ch.struck if ch.dv.date <= ch.struck < rec.start else None
     if ch is None or ch.type != "ks-voided":
         return None
     dv = ch.dv or (None if rec.source.seed else rec.source.dv)
@@ -6467,7 +6564,7 @@ def judge_all(
                     spent=spent_refs(p.units, p.refs, as_of),
                 )
         check_rulings(a)
-        check_voided(a)
+        check_voided(a, repeal_sources(c))
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)

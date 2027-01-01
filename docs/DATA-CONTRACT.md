@@ -148,9 +148,17 @@ renumbering), `struckFrom?` (`YYYY-MM-DD`, the day the provision stopped being i
 in `cause.dv`, when that is not `span.from`; always present for a `ks-voided` cause, where it is
 three days after the ruling's promulgation, Конституция чл. 151, ал. 2). It is before `span.from`
 where our text of the act starts later (КТ чл. 35, ал. 1, т. 5: a ruling in ДВ бр. 49/2012, a text
-from 3.11.2026); print `struckFrom`, when present, as the day the provision was struck. For now it
-is given for rulings only, not for repeals. A void provision that a later law moved has that law
-for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. A `ks-voided` cause always names the ruling and its ДВ issue;
+from 3.11.2026); print `struckFrom`, when present, as the day the provision was struck. A
+`repealed` cause has it only for a repeal older than our text of the act, and only where a source
+gives the day: the text's own note („Отм. – ДВ, бр. 25 от 2001 г., в сила от 31.03.2001 г.“), or, for
+issues from 2003 on, the repealing law's commencement clause applied to the § that repeals the
+provision, three days after ДВ when the law was read and has none (`data/registry/repeal-days.yaml`,
+made by `murtvi.bulk repeal-days`). It then stands between the issue's date and `span.from`. Absent
+means the day is not known: say so, never `span.from` (a repeal before 2003 whose note states no day;
+a law that put the repeal in force before its own issue). A repeal inside our history has no
+`struckFrom`: its day is `span.from`. A void provision that a later law moved has that law
+for its cause and no `struckFrom`; the export refuses the field on any other cause. A `ks-voided`
+cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
 
 **A provision on a day** is the version whose span contains the day. When no version does, the
