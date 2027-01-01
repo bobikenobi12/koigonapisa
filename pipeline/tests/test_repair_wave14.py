@@ -34,7 +34,8 @@ def _built(order: str) -> Consolidated:
 def test_a_point_left_without_a_word_is_out() -> None:
     c = _built("Навсякъде в правилника думите „удостоверение за липса на задължения“ се заличават.")
     last = c.history.versions["chl-1/al-1/t-2"][-1]
-    assert (last.status, last.change.type, last.text) == ("repealed", "repealed", "")
+    assert last.node.change is not None
+    assert (last.status, last.node.change.type, last.node.text) == ("repealed", "repealed", "")
     kept = c.history.versions["chl-1/al-1/t-3"][-1]
-    assert kept.status == "live" and kept.text.startswith("декларация")
+    assert kept.status == "live" and kept.node.text.startswith("декларация")
     assert c.history.versions["chl-1/al-1"][-1].status == "live"
