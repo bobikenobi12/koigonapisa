@@ -267,8 +267,16 @@ def add_acts(
         names |= {a.title, short, *forms}
         row = (pdf or {}).get(a.id) if not a.base.get("idMat") else None
         seed = (seeds or {}).get(a.id) if not a.base.get("idMat") else None
+        # ``for: words``: the seed only lends the act its words no ДВ issue prints; the act
+        # starts from its first amendment, as one without a text (export.build.put_words)
+        words = seed if seed is not None and seed.get("for") == "words" else None
+        seed = None if words is not None else seed
         part = is_partial(a) and seed is None
-        if seed is not None:
+        if words is not None:
+            row = row if row and row.get("status") == "partial" else None
+            where = (f"rebuilt from its amendments in ДВ; the words ДВ does not print: text of "
+                     f"{words['publisher']} ({words['url']}), data/bulk/seeds.yaml")  # fmt: skip
+        elif seed is not None:
             row = None
             where = f"starting text of {seed['publisher']} ({seed['url']}), data/bulk/seeds.yaml"
         elif part:
@@ -306,6 +314,18 @@ def add_acts(
             base = unknown_base(g, records)
             if base is None:
                 continue
+            if words is not None:
+                base["unknown"]["words"] = {
+                    k: v for k, v in words.items() if k not in ("for", "overrides")
+                }
+                own = dict(words.get("overrides") or {})
+                g = replace(g, amendments=[
+                    {**e, "overrides": own.pop(key)}
+                    if (key := "{1}/{0}".format(*_issue_of(e))) in own else e
+                    for e in g.amendments
+                ])  # fmt: skip
+                if own:
+                    raise ValueError(f"{a.id}: seeds.yaml overrides of no amendment: {list(own)}")
             g = replace(g, base=base)
         reg["acts"].append(entry)
         rec["acts"][slug] = g.recipe()

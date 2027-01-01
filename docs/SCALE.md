@@ -3134,6 +3134,53 @@ decision of the Commission or the Council). (a) When a later ДВ issue shows th
 the record is `commencement` with the latest possible day and the limitation is stated. (b) When nothing
 shows it took effect, the record is `open` and the act does not pass.
 
+### Wave 13 (1.01.2027, `curate-wave-13`)
+
+**Result: 370 of 395 acts pass the checklist (359 on main); 12 are new, 1 left the list.** Of the hundred most
+cited, 89 pass (88 on main).
+
+New: ЗБН, ЗМИП, ЗХ, ППЗАДС, ППЗДДС, ППЗДвП, ППЗЛОД, ППЗНЗ, ППЗОЗЗ, ППЗРАСРБ, ППЗСП, ППЗСПЗЗ.
+
+| left the list | provision | why |
+|---|---|---|
+| ЗЗП | чл. 103а, 103б, 103в | shown as repealed since 3.02.2026, and they are in force: бр. 13/2026, § 6 repeals раздел I with чл. 69 – 103 only, and we had the three under раздел I. Wrong on the site since бр. 13/2026 was applied; repaired in wave 14 with a check on every heading |
+
+**The 25 acts that do not pass:**
+
+| act | why |
+|---|---|
+| НК, КТ, КТК, ЗЗД, ЗС, ЗГВ, ЗН, ЗЛС, ЗОДОВ, ЗА (1988), ЗБСППМН, ЗОСИ, ЗНА | start late: part of today's text rests on one consolidated copy and is not confirmed in „Държавен вестник“ |
+| ЗАНН, ЗДТ | now built from every issue since 1990; the words no issue since then prints rest on one copy of a court or on a bill (docs/METHODOLOGY.md, „No earliest text“) |
+| ЗЗП | see above |
+| ЗАДС, ЗЗДет | the first day of бр. 54/2025, § 32 depends on the European Commission and no state source gives it |
+| ЗТТСТИ | the same day, and the day of the ban in чл. 31б (бр. 101/2016, § 10) |
+| КСО | чл. 178 has two ал. 16 until 31.12.2026; repaired in wave 14, and wholly new from 1.01.2027 |
+| ЗВД чл. 139, ЗПУ чл. 19, ЗЗВВХВС чл. 28, ППЗУПГМЖСВ чл. 16 | the place of one change is not settled by „Държавен вестник“, nor by the bills and the committee reports |
+| ППЗЧРБ | чл. 39: in force by 8.11.2019 at the latest, the first day is not known; two headings of annexes (wave 14) |
+
+**Visible problems:** „Вероятно“ 553 → 550, none new. Two fell to „За проверка“ because their text changed after
+the last readings (ЗТИП ДР § 3, ППЗАДС чл. 80б); both were read again and hold. One is gone: ТЗ чл. 47, ал. 5, put
+back by hand against a rule, whose entry lapses when its text changes. Twelve problems were read blind: 3 hold, 7
+do not, 2 are spent.
+
+**General faults repaired, and what finds them from now on:**
+
+| fault | rule | check |
+|---|---|---|
+| ЗАНН and ЗДТ began on the day of a late copy | rebuilt from бр. 21/1990 on; words of a copy are marked and never name a ДВ issue | `textbasis`; the export stops on the name of a commercial database |
+| A struck amendment left the provision void | where the operative part strikes „както са изменени с …“, the wording before that amendment is shown with a note (КТ чл. 355, ЗСВ чл. 218) | docs/METHODOLOGY.md; a test |
+| A provision struck before our text begins had the first day of our text | `struckFrom`: three days after the ruling's issue, on all 615 versions with a ruling for cause | the export stops on any other day, a missing one, or an issue that does not fit the ruling |
+| КТ чл. 414а, ал. 2 and НК чл. 259а, ал. 2 had the starting text for cause | the whole article is void by its ruling | the export stops on a void version without a ruling |
+| Words that meet where an instruction puts in or strikes words: doubled words and signs, glued words, lost dashes | joined by rule in the engine; spaces ДВ's page lost, by rule for numbers and citations, by readings for words | tests; 636 provisions of today in 122 acts changed after the first trial, all read |
+| A repeal left the numbers inside the article | the whole article is repealed | `gaps` |
+| A number moved onto one already taken counted as a step not applied | it counts when the export holds both units and the article was read (ППЗЛОД чл. 108) | `secondUnits` |
+
+**Read:** every provision whose words changed in the wave (431 after the first trial, 636 after the second part),
+and fresh samples of 11 acts: none wrong today in the samples. Wrong and not repaired here, all in annexes marked
+as such in the records: ЗЗКИ приложение № 2 (бр. 71/2016, § 17), ППЗСПД № 8 (бр. 29/2023, § 26), ППЗАДС № 5в
+(бр. 60/2018, § 32) and № 7т (бр. 13/2017, § 30). The records excused 599 steps because they change an annex; wave
+14 applies them.
+
 ### Issues no state site has: a list for a library
 
 Known limitation: fourteen acts cannot pass `start`, because the issue that promulgated them, or an early

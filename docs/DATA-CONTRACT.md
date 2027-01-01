@@ -144,7 +144,14 @@ tables.
 with `type` ∈ `enacted amended inserted renumbered repealed ks-voided lapsed seed`), `text?`,
 `published?`, `consolidation?` (`verbatim` from an official text, `derived` by applying
 amendments, `partial`, `ai` from a gated AI proposal), `lineage?` (content identity across
-renumbering).
+renumbering), `struckFrom?` (`YYYY-MM-DD`, the day the provision stopped being in force by the act
+in `cause.dv`, when that is not `span.from`; always present for a `ks-voided` cause, where it is
+three days after the ruling's promulgation, Конституция чл. 151, ал. 2). It is before `span.from`
+where our text of the act starts later (КТ чл. 35, ал. 1, т. 5: a ruling in ДВ бр. 49/2012, a text
+from 3.11.2026); print `struckFrom`, when present, as the day the provision was struck. For now it
+is given for rulings only, not for repeals. A void provision that a later law moved has that law
+for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. A `ks-voided` cause always names the ruling and its ДВ issue;
+the export stops otherwise (`check_voided`).
 
 **A provision on a day** is the version whose span contains the day. When no version does, the
 status is `absent` („Няма редакция“). The pages, `/api/v1/check` and the MCP tools

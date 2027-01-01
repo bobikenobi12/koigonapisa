@@ -2633,6 +2633,21 @@ EVERY_NOTE = "every place in "
 #: A reading: in each unit named after it („chl-4/al-2=1“) the occurrence of that number is the one
 #: meant (``place`` of an override, export.build)
 PLACE_NOTE = "place read in "
+#: A heading put after an article further on ("… се поставя след чл. 58"); ``to`` is the article
+HEADING_MOVED = "heading moved"
+#: A part of an annex taken from the issue's PDF (``parts``, export.build): its heading and lines
+ANNEX_PART = "annex part"
+#: "Поредни № 151 – 203 стават съответно 153 – 205.": the numbers of rows kept as lines of an
+#: annex's text; ``old`` and ``new`` are the first and the last of them
+ROWS_RENUMBERED = "rows renumbered"
+_ROWS_RENUMBERED_RE = _rx(
+    r"^(?:Досегашните\s+п|П)оредни\s+№\s*(?P<a>\d+)\s*(?P<d>–|-|и)\s*(?P<b>\d+)\s+стават"
+    r"(?:\s+съответно)?\s+(?:№\s*)?(?P<c>\d+)\s*(?:–|-|и)\s*(?P<e>\d+)\.?$"
+)
+_HEADING_MOVED_RE = _rx(
+    r"^Наименованието\s+на\s+(?P<head>[^„“]+?)(?:\s+(?P<q>„(?:[^„“]++|(?&qq))*+“))?"
+    r"\s+се\s+(?:поставя|премества)\s+след\s+(?P<after>чл\.\s*\d+[а-я]?)\.?$"
+)
 _EVERY_PAIR = (
     r"(?:думите|думата|числото|числата)\s+(?P<old>„(?:[^„“]|„[^„“]*“)+“)\s+се\s+заменят?\s+"
     r"с(?:ъс)?\s+„(?:[^„“]|„[^„“]*“)+“"
@@ -2919,13 +2934,13 @@ _WHOLE_ANNEXES_RE = regex.compile(
 #: ППЗФИ); "Приложението към чл. 42 „Класификатор на дипломатическите длъжности“ се изменя
 #: така:" (ДВ бр. 69/2011, § 50, ЗДС): the annex, never the article it belongs to
 _WHOLE_ANNEX_RE = regex.compile(
-    r"^(?:(?:[Дд]осегашното\s+)?(?P<rep>[Пп]риложение(?:то)?(?:\s*№\s*(?P<n>\d+)(?P<s>[а-яa])?)?)"
+    r"^(?:(?:[Дд]осегашното\s+)?(?P<rep>[Пп]риложение(?:то)?(?:\s*№\s*(?P<n>\d+)(?P<s>[а-ж][а-г]|[а-яa])?)?)"
     r"(?:\s+към\s+[^„:]*?)?(?:\s+„[^„“]*“)?"
     r"\s+се\s+изменя\s+така"
     r"|(?:[Сс]ъздава\s*се|[Сс]е\s+създава)\s*(?:ново\s+)?(?P<ins>приложение(?:\s*№\s*(?P<n2>\d+)"
     # "Създава се приложение към чл. 13, ал. 3:" (ДВ бр. 18/2025 on ЗВП (2011)): the act's one
     # annex, unnumbered (precision round 12)
-    r"(?P<s2>[а-яa])?|(?=\s+към\s)))(?:\s+към\s+[^„:]*?)?)\s*[:.]?\s*$"
+    r"(?P<s2>[а-ж][а-г](?![а-я])|[а-яa])?|(?=\s+към\s)))(?:\s+към\s+[^„:]*?)?)\s*[:.]?\s*$"
 )
 
 
@@ -2942,10 +2957,10 @@ _ANNEXES_WHOLE_RE = regex.compile(
     r"\s*[:.]?\s*$"
 )
 _LATIN_ANNEX_A_RE = regex.compile(r"^(„?\s*Приложение\s*№\s*\d+)a(?=\s|към|$)")
-_ANNEX_DESIG_RE = regex.compile(r"(?<![\w])(\d+)\s?([а-яa])?(?![\w])")
+_ANNEX_DESIG_RE = regex.compile(r"(?<![\w])(\d+)\s?((?<=\d)[а-ж][а-г]|[а-яa])?(?![\w])")
 #: an annex's heading in the new text: „Приложение № 9a към …“, „Приложение № 9бкъм …“
 _ANNEX_HEAD_RE = regex.compile(
-    r"^„?\s*Приложение\s*№\s*(\d+)\s?([а-яa])?(?:(?=към)|(?![\dа-я]))", regex.I
+    r"^„?\s*Приложение\s*№\s*(\d+)\s?((?<=\d)[а-ж][а-г]|[а-яa])?(?:(?=към)|(?![\dа-я]))", regex.I
 )
 
 
@@ -2957,7 +2972,10 @@ def _annex_list(words: str) -> list[Segment] | None:
     if not regex.match(r"^[Пп]риложени[ея]\b", w):
         return None
     body = regex.sub(r"[Пп]риложени[ея]\s*№?", " ", w)
-    if regex.search(r"[^\d\sа-яa,–\-]|\b(?!и\b)[а-я]{2,}", body.replace(" и ", " , ")):
+    if regex.search(
+        r"[^\d\sа-яa,–\-]|\b(?!и\b)[а-я]{2,}|(?<=\d)(?![а-ж][а-г]\b)[а-я]{2,}",
+        body.replace(" и ", " , "),
+    ):
         return None
     out: list[Segment] = []
     rng = regex.fullmatch(r"\s*(\d+)\s*[–-]\s*(\d+)\s*", body)
@@ -3137,7 +3155,7 @@ def _point_of_annex(text: str) -> regex.Match[str] | None:
 #: "Точка 28 от приложението към чл. 9, ал. 1, т. 2 се изменя така:": a unit of an annex
 _UNIT_OF_ANNEX_RE = regex.compile(
     r"^(?P<unit>(?:[Тт]очк[аи]|т\.)\s*\d+[а-я]?(?:\s*(?:,|и|–|-)\s*\d+[а-я]?)*)\s+от\s+"
-    r"(?P<annex>приложение(?:то)?(?:\s+№\s*\d+[а-я]?)?\s+към\s+[^„]+?)\s+(?P<rest>се\s.*)$"
+    r"(?P<annex>приложение(?:то)?(?:\s+№\s*\d+(?:[а-ж][а-г]|[а-я])?)?\s+към\s+[^„]+?)\s+(?P<rest>се\s.*)$"
 )
 #: "В останалите текстове на закона:", "Навсякъде в закона:", "Навсякъде в правилника:" (ДВ
 #: бр. 80/2010, § 45, ППЗЛОД): a lead, points below
@@ -3956,6 +3974,24 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
                           targets=[(Segment(t="sec", n=0, zone=za),)],
                           to=[(Segment(t="sec", n=0, zone=zb),)])  # fmt: skip
             return [zop], replace(ctx, path=(), zone=zb)
+    if (hm := _HEADING_MOVED_RE.match(text.strip())) is not None:
+        # "Наименованието на глава …, раздел II „…“ се поставя след чл. 58." (ДВ бр. 95/2005, §
+        # 22, ППЗНЗ): the heading stands further on; the articles it leaves go on in the раздел
+        # before it
+        names = [parse_heading(x[:1].upper() + x[1:]) for x in regex.split(r",\s*", hm["head"])]
+        after = _expand(_citations(hm["after"]))
+        if all(names) and len(after) == 1 and len(after[0]) == 1:
+            return [AmendOp(kind="provision", unit=unit, raw=text, act=ctx.act,
+                            targets=[tuple(x[0] for x in names if x)],
+                            to=after, note=HEADING_MOVED)], ctx  # fmt: skip
+    if in_annex(ctx.path) and (rn := _ROWS_RENUMBERED_RE.match(text.strip())) is not None:
+        # "3. Досегашните поредни № 149 и 150 стават съответно 151 и 152." (ДВ бр. 59/2024, § 48,
+        # ППЗАДС, приложение № 17аа)
+        lo, hi, lo2, hi2 = (int(rn[g]) for g in "abce")
+        if hi - lo == hi2 - lo2 and (hi - lo == 1 or (hi > lo and rn["d"] != "и")):
+            return [AmendOp(kind="provision", unit=unit, raw=text, act=ctx.act,
+                            targets=[ctx.path], old=f"{lo}-{hi}", new=f"{lo2}-{hi2}",
+                            note=ROWS_RENUMBERED)], ctx  # fmt: skip
     if _GRAPHIC_RE.match(text.strip()):
         # "Графичното изображение на държавния печат … в приложение № 1 … да се приведе в
         # съответствие с изискванията по § 1." (ДВ бр. 33/1999, § 2, ЗДПНЗРБ): an image is
@@ -4514,6 +4550,8 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
             new=after_words,
             note="after the point",
         )
+        # "3. След т. 10 се добавя:" (ДВ бр. 25/2019, § 38): in the list the § names
+        ops[-1].row = row_name if NAMED_ROW in ctx.path else None
         return ops, ctx
     in_chapter = len(ctx.path) == 1 and ctx.path[0].t == "chapter"
     hd = regex.match(r"наименованието\s+„(?P<h>Раздел\s+[^“]+)“\s+се\s+заличава\b", rest)

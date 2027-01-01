@@ -1,20 +1,72 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
-# На какво почива всяка действаща разпоредба на ЗАНН: ДВ, приетият в пленарно заседание текст или само
+# На какво почива всяка действаща разпоредба на ЗАНН: ДВ или само
 # консолидираният текст (data/curation/zann.yaml, start).
 act: zann
 read: '2026-12-31'
 export: '2026-12-28'
-start: {day: '1990-11-23', why: "Показваме закона от 23.11.1990 г.: това е първият негов изменителен брой в архива на ДВ (бр. 94/1990). По-ранният му текст не е на държавен сайт."}
-latest: {matches: false, with: "ДВ: текстът е сглобен само от изменителните закони след 1989 г."}
+start: {day: '1990-11-23', why: "Показваме закона от 23.11.1990 г.: това е първият негов изменителен брой в архива на ДВ (бр. 94/1990). Думите, които ДВ след това не печата, са от консолидиран текст до ДВ бр. 59/2007."}
+latest: {matches: true, with: "консолидирания текст на Административния съд – Кюстендил до ДВ бр. 64/2025, дума по дума, с промените до ДВ бр. 17/2026 по самите броеве"}
 notes:
-- "Няма консолидиран текст в основата: всяка разпоредба с думи е взета от ДВ след 1989 г. Посочен е последният брой, който я е писал."
-- "Разпоредбите, които нито един закон след 1989 г. не е писал изцяло, са в закона без думи; те са от ДВ бр. 92/1969 и измененията до 1987 г."
+- "„dv“: разпоредбата е изцяло в брой на ДВ след 1989 г. или е цяла в по-ранен брой и следващите са ѝ сменили думи. Посочен е последният брой."
+- "„copy“: думите са от консолидирания текст на Районния съд – Гълъбово до ДВ бр. 59/2007; промените в тях са приложени по броевете на ДВ. Районният съд – Ардино публикува същия текст дума по дума, затова двата са един източник."
+- "Текстът на Административния съд – Кюстендил носи знаците на друга правна база (АПИС) и е използван само за сравнение. „supported“ не се отбелязва: не сме установили, че двата текста са правени независимо един от друг."
+- "Законът, сглобен по ДВ до бр. 59/2007, съвпада дума по дума с текста от Гълъбово; разликата е само заглавието на глава трета, раздел VII, отменен с ДВ бр. 59/1998."
+- "Чл. 32, ал. 3: ДВ бр. 67/1999 пише сумите в стари левове („от 40 000 до 300 000 лв.“); след деноминацията (ДВ бр. 65/1999) са от 40 до 300 лв. Двата консолидирани текста казват същото."
+- "Чл. 34, ал. 2: пред „както и за нарушение“ липсват запетаи, защото изменителните закони не ги поставят."
 units:
+  chl-1: copy 74ef3f2ec1
+  chl-2/al-1: copy b60ac4185b
+  chl-2/al-2: copy 7b6264726d
+  chl-2/al-3: copy 8b1a427f3d
+  chl-3/al-1: copy 29311f2de8
+  chl-3/al-2: copy f418f3e963
+  chl-4: copy da8590d2c5
+  chl-5: copy 065ad7ae4b
+  chl-6: copy f37f6559e8
+  chl-7/al-1: copy 5f1ba22488
+  chl-7/al-2: copy 3d0096d74e
+  chl-8: copy 8d8b551642
+  chl-9/al-1: copy 0ff39b7d2c
+  chl-9/al-2: copy c907b848c4
+  chl-9/al-2/b-a: copy 9179aee1c8
+  chl-9/al-2/b-b: copy 66da81f8c2
+  chl-9/al-2/b-v: copy ebd2b2c3de
+  chl-10: copy be8cb8af54
+  chl-11: copy da80bf5e2c
+  chl-12: copy e5c7e46662
+  chl-13/al-1: copy 4f8b1c6432
+  chl-13/al-1/b-a: copy 4ab0514447
+  chl-13/al-1/b-b: copy 9998fe46d9
+  chl-13/al-1/b-v: copy 4446431e13
   chl-13/al-2: dv 109/2020 5076796bb4
+  chl-14: copy f32dc8fdc8
   chl-15/al-1: dv 102/1995 d258b1eaea
+  chl-15/al-2: copy 87e5fe2ce1
+  chl-16: copy 287f9a2445
   chl-16a/al-1: dv 109/2020 37699dc1a9
   chl-16a/al-2: dv 109/2020 e117b9b9b7
+  chl-17: copy cac80d4a92
+  chl-18: copy bdba073c81
+  chl-19: copy 3c1885a3a1
+  chl-20/al-1: copy 21bdbaaca8
+  chl-20/al-2: copy 2fdb5dc105
+  chl-20/al-3: copy 99014b800b
+  chl-20/al-4: copy 772ec60456
+  chl-21: copy ed66f11cc6
+  chl-22: copy 22a0b16f02
+  chl-23: copy 5af743e3c5
+  chl-24/al-1: copy e58c18c795
+  chl-24/al-2: copy 9b68ae63af
+  chl-25: copy b38ba8a574
+  chl-26/al-1: copy dcbdf43ae6
+  chl-26/al-2: copy 816e83a10d
+  chl-26/al-3: copy ebe4b5e347
+  chl-27/al-1: copy 766a237b7a
+  chl-27/al-2: copy 25c237c95f
+  chl-27/al-3: copy 85ebacb43f
+  chl-27/al-4: copy da62efd613
+  chl-27/al-5: copy 044b80ba77
   chl-28/al-1: dv 109/2020 30274ea577
   chl-28/al-2: dv 109/2020 cbd4d16c64
   chl-28/al-2/t-1: dv 109/2020 c80f5cc2ba
@@ -35,30 +87,93 @@ units:
   chl-28/al-7: dv 109/2020 6860132e3e
   chl-29: dv 109/2020 c8192ddfad
   chl-29a: dv 109/2020 025dab64c3
+  chl-30: copy b118490fb6
+  chl-31: copy f8d80cd384
+  chl-32/al-1: copy 7250254411
   chl-32/al-2: dv 61/2002 d442711a03
   chl-32/al-3: dv 67/1999 54b116c06d
+  chl-32/al-4: copy 16d227820d
+  chl-33/al-1: copy 7b6fa230c8
   chl-33/al-2: dv 63/2017 0617324ebb
+  chl-34/al-1: copy dc8fc5620e
+  chl-34/al-1/b-a: copy 2608b4c4c7
+  chl-34/al-1/b-b: copy 7ec8d21f1f
+  chl-34/al-1/b-v: copy 6328779270
   chl-34/al-2: dv 50/2025 383d05fd5e
+  chl-34/al-3: copy 7da2795f89
+  chl-35: copy 147cedbb43
+  chl-36/al-1: copy a2a9e1f1df
+  chl-36/al-2: copy f583a926a6
+  chl-37/al-1: copy 45ad567dda
+  chl-37/al-1/b-a: copy 0925e707f8
+  chl-37/al-1/b-b: copy 9139af505e
+  chl-37/al-2: copy be987ef0e5
   chl-37/al-3: dv 109/2020 903a162871
   chl-37/al-3/t-1: dv 109/2020 b62cd982dc
   chl-37/al-3/t-2: dv 109/2020 5707513e9f
   chl-37/al-4: dv 109/2020 f28593a338
   chl-37/al-4/t-1: dv 109/2020 87efa5e4e5
   chl-37/al-4/t-2: dv 109/2020 b806ef5cb0
+  chl-39/al-1: copy 8fd86f7366
+  chl-39/al-2: copy aa5eeac584
   chl-39/al-2a: dv 64/2025 8ec7da0373
+  chl-39/al-3: copy 630553b089
   chl-39/al-4: dv 10/2011 06f501dabd
+  chl-40/al-1: copy affc43256b
+  chl-40/al-2: copy 420a6b6f2f
+  chl-40/al-3: copy 5d4f11abcd
+  chl-40/al-4: copy 0472ef309e
   chl-40/al-5: dv 80/2023 ec0c6d24d9
+  chl-41: copy 186e438f40
+  chl-42/al-1: copy bd0c0dac9f
+  chl-42/al-1/t-1: copy cba7c07b2e
+  chl-42/al-1/t-2: copy 1c74626228
+  chl-42/al-1/t-3: copy ad97da5fa2
+  chl-42/al-1/t-4: copy f4f926c223
+  chl-42/al-1/t-5: copy ae214f9493
+  chl-42/al-1/t-6: copy 6093297955
   chl-42/al-1/t-7: dv 109/2020 5b541dac41
+  chl-42/al-1/t-8: copy 2e915797e3
+  chl-42/al-1/t-9: copy 2a4f83e043
+  chl-42/al-1/t-10: copy 04385f929c
   chl-42/al-2: dv 80/2023 14ecfc678d
+  chl-43/al-1: copy 26f1ebddb6
+  chl-43/al-2: copy d2bad53641
+  chl-43/al-3: copy 8bbd237815
+  chl-43/al-4: copy 0d2c637284
+  chl-43/al-5: copy 85cba9fec9
+  chl-43/al-6: copy ff777218bf
   chl-43/al-7: dv 80/2023 8c9c80cc4e
   chl-43/al-8: dv 80/2023 ffacb77e5b
   chl-43/al-9: dv 80/2023 234617d65a
   chl-43/al-10: dv 80/2023 cca4bfccf0
+  chl-44/al-1: copy 074f3235a7
+  chl-44/al-2: copy 3c57f2f95e
+  chl-44/al-3: copy c893f8b318
   chl-44/al-4: dv 109/2020 e08560156c
+  chl-45/al-1: copy f70431f821
+  chl-45/al-2: copy 3699e6fb9f
+  chl-46/al-1: copy 3da64359f8
+  chl-46/al-2: copy 2b285d8f86
+  chl-46/al-3: copy 0302eb76af
   chl-46/al-4: dv 109/2020 1a4b4e1d1f
+  chl-47/al-1: copy 3fbc397819
+  chl-47/al-1/b-a: copy 161183081c
+  chl-47/al-1/b-b: copy 7be93e3834
+  chl-47/al-1/b-v: copy fdea9c4694
+  chl-47/al-2: copy 02115f1e50
   chl-47a: dv 109/2020 2bf0fa1192
+  chl-48/al-1: copy 990bb4c576
   chl-48/al-2: dv 109/2020 46d0747e76
   chl-48/al-3: dv 109/2020 d6946e99a2
+  chl-48/al-4: copy abcf24310c
+  chl-49: copy d0a4c1587d
+  chl-50: copy dcbbf375e0
+  chl-51/al-1: copy f20863319e
+  chl-51/al-1/b-a: copy ec1268516e
+  chl-51/al-1/b-b: copy 88b4de93fd
+  chl-51/al-1/b-v: copy 2c0e07a40c
+  chl-51/al-2: copy 6c571d40b9
   chl-51/al-3: dv 109/2020 a2b5ccf04f
   chl-51/al-3/t-1: dv 109/2020 66cdcd5c46
   chl-51/al-3/t-2: dv 109/2020 c636d9529b
@@ -67,8 +182,13 @@ units:
   chl-51/al-4/t-1: dv 109/2020 44b3f53d48
   chl-51/al-4/t-2: dv 109/2020 053c156557
   chl-51/al-4/t-3: dv 109/2020 bb404102df
+  chl-52/al-1: copy 74d4ab05f6
+  chl-52/al-2: copy 5abb6ae105
+  chl-52/al-3: copy 4b1e9e5912
+  chl-52/al-4: copy 0d6008dcd0
   chl-52/al-5: dv 80/2023 7b9e63a7f3
   chl-53/al-1: dv 109/2020 c84e0a8726
+  chl-53/al-2: copy 38476de1bb
   chl-54/al-1: dv 109/2020 f53b819291
   chl-54/al-1/t-1: dv 109/2020 f2241d4953
   chl-54/al-1/t-2: dv 109/2020 b9e641c52d
@@ -100,13 +220,29 @@ units:
   chl-54/al-7: dv 109/2020 4d1861f176
   chl-54/al-8: dv 109/2020 b91cc7d71f
   chl-54/al-9: dv 109/2020 8735a25a54
+  chl-55/al-1: copy 32ee4aae41
+  chl-55/al-2: copy b288190ba3
+  chl-55/al-3: copy 47d71726c1
+  chl-56: copy 18bb2de168
+  chl-57/al-1: copy 9e9f225413
+  chl-57/al-1/t-1: copy fc33a5372c
+  chl-57/al-1/t-2: copy bab5402bb0
+  chl-57/al-1/t-3: copy 53860aa223
+  chl-57/al-1/t-4: copy ce6bd1b992
+  chl-57/al-1/t-5: copy 8cad502edd
+  chl-57/al-1/t-6: copy 8cf9f4b4a2
+  chl-57/al-1/t-7: copy 85696d6f54
   chl-57/al-1/t-8: dv 109/2020 887ed9d3aa
   chl-57/al-1/t-9: dv 109/2020 84768c0462
+  chl-57/al-1/t-10: copy 55ba9206b3
   chl-57/al-1/t-11: dv 109/2020 47ac270b78
+  chl-57/al-1/t-12: copy 9bd3196205
   chl-57/al-1/t-13: dv 109/2020 516c6a1091
+  chl-57/al-2: copy 531be41647
   chl-57/al-3: dv 109/2020 4122d33ad8
   chl-58/al-1: dv 80/2023 82cbc1b047
   chl-58/al-1a: dv 64/2025 8a659c8e76
+  chl-58/al-2: copy 67c4f86280
   chl-58/al-3: dv 109/2020 7eb8ddac03
   chl-58a: dv 109/2020 6c9879b299
   chl-58b/al-1: dv 109/2020 5cf1324277
@@ -167,6 +303,8 @@ units:
   chl-61/al-2/t-2: dv 109/2020 610246a819
   chl-61/al-2/t-3: dv 109/2020 eb9bf2a1e7
   chl-61/al-3: dv 109/2020 b6487f394e
+  chl-61/al-4: copy cb9bf070d2
+  chl-62: copy 023b6436ae
   chl-63/al-1: dv 109/2020 7bb19f8b65
   chl-63/al-2: dv 109/2020 953c49b21f
   chl-63/al-2/t-1: dv 109/2020 bd545c39b4
@@ -209,7 +347,7 @@ units:
   chl-63b/al-5/t-1/b-g: dv 109/2020 3d9c5dacf4
   chl-63b/al-5/t-1/b-d: dv 109/2020 43ac87bdc5
   chl-63b/al-5/t-2: dv 109/2020 1e0b1a5ad6
-  chl-63b/al-5/t-3: dv 109/2020 0ae3641016
+  chl-63b/al-5/t-3: dv 109/2020 58479def05
   chl-63b/al-6: dv 109/2020 8f4c2bfd19
   chl-63b/al-6/t-1: dv 109/2020 3956ff974a
   chl-63b/al-6/t-1/b-a: dv 109/2020 af83bf3b71
@@ -226,6 +364,10 @@ units:
   chl-63d/al-3: dv 109/2020 7395edbd81
   chl-63d/al-4: dv 109/2020 30adf025be
   chl-63d/al-5: dv 109/2020 1b3d68241a
+  chl-64: copy 7ca2f8dc44
+  chl-64/b-a: copy 79fe7b8e62
+  chl-64/b-b: copy 6e0e4a5c2e
+  chl-64/b-v: copy 400b34360c
   chl-70/al-1: dv 109/2020 666fad448f
   chl-70/al-1/t-1: dv 109/2020 a5df7a4f78
   chl-70/al-1/t-2: dv 109/2020 fbf5f3e801
@@ -265,12 +407,20 @@ units:
   chl-73/al-4/t-2: dv 109/2020 4219acdda0
   chl-73/al-4/t-3: dv 109/2020 c8a925cf36
   chl-73/al-5: dv 109/2020 4a9785721d
+  chl-74: copy 515594ea28
+  chl-75: copy 07a4ec9b30
+  chl-76: copy f69316d6ee
   chl-78: dv 59/2007 a323aea685
+  chl-79/al-1: copy 216e03f2f9
+  chl-79/al-2: copy bffbe4e175
   chl-79a: dv 51/2007 ff346ff66b
   chl-79b/al-1: dv 109/2020 8719a8ef9e
   chl-79b/al-2: dv 109/2020 e7daebb3bd
   chl-79b/al-3: dv 109/2020 966533cfac
   chl-79b/al-4: dv 109/2020 13eb9301f0
+  chl-80: copy b5d0d13752
+  chl-81/al-1: copy b20aaf0bbd
+  chl-81/al-2: copy 8c66490ac4
   chl-81a/al-1: dv 109/2020 1c4bb5cad9
   chl-81a/al-2: dv 109/2020 1f9a027e76
   chl-81a/al-3: dv 109/2020 e385f2db64
@@ -282,6 +432,15 @@ units:
   chl-81v: dv 109/2020 f1d8237897
   chl-81g/al-1: dv 109/2020 4d2ffa97fc
   chl-81g/al-2: dv 109/2020 57b3f5af31
+  chl-82/al-1: copy 407a28df01
+  chl-82/al-1/b-a: copy a2629768dd
+  chl-82/al-1/b-b: copy 729e30dd17
+  chl-82/al-1/b-v: copy cd29918b35
+  chl-82/al-2: copy 087297aea2
+  chl-82/al-3: copy 60ca63e3fe
+  chl-82/al-4: copy 961d3703e6
+  chl-83/al-1: copy 87bc002bf6
+  chl-83/al-2: copy 70844280c0
   chl-83/al-3: dv 109/2020 32c063d7ea
   chl-83/al-4: dv 109/2020 7d1aa2a4ba
   chl-83a/al-1: dv 61/2025 52f6758e93
@@ -430,7 +589,11 @@ units:
   chl-83e/al-7: dv 81/2015 14d8961116
   chl-83e/al-8: dv 81/2015 6bc36459a6
   chl-83zh: dv 81/2015 f7ed2de513
+  chl-84: copy 0f6a1522e1
+  chl-85: copy cf0ea9ba9c
   chl-85a: dv 10/2011 f6fa97d06d
+  chl-86: copy eeee04ba26
+  chl-87: copy a0d08b6ca1
   dr/par-1/al-1: dv 81/2015 bee33d8f32
   dr/par-1/al-1/t-1: dv 10/2011 82545dfd7a
   dr/par-1/al-1/t-2: dv 61/2025 289f69e24d
@@ -444,3 +607,9 @@ units:
   dr/par-1/al-1/t-7/b-v: dv 61/2025 06bc3ebb5e
   dr/par-1/al-1/t-8: dv 61/2025 0d799db092
   dr/par-1/al-2: dv 109/2020 864b8d4094
+  dr/par-1a: copy 888ca488bf
+  dr/par-2: copy 99ac23513a
+  dr/par-3: copy e4cc478ede
+  dr/par-4: copy d82106c6a8
+  dr/par-7: copy e31547f9cd
+  dr/par-8: copy ff62f890fc

@@ -30,6 +30,9 @@
       reason: >-
         The operative part says „чл. 17, ал. 1, т. 6“; ал. 1 has no points, and the request and
         the reasons of the same ruling speak of чл. 17, ал. 2, т. 6 throughout.
+131640:  # ЗИД на Закона за задължителното депозиране на печатни и други произведения, ДВ бр. 94/2018, § 10 (ЗЗРН чл. 31, ал. 1, т. 5б)
+  reads:
+    - {was: "7б от 3акона", read: "7б от Закона", reason: "The page has the digit 3 in place of the letter З."}
 130794:  # Решение № 10/2018 на Конституционния съд, ДВ бр. 87/2018 (НПК)
   overrides:
     - quoted: "в случаите на чл. 94, ал. 1"
@@ -242,6 +245,12 @@
       reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
 101575:  # Закон за мерките срещу финансирането на тероризма, ДВ бр. 16/2003
   reads:
+    - was: "по ал. 1 и2,"
+      read: "по ал. 1 и 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "държа-вата"
       read: "държавата"
       for_amended: true
@@ -324,14 +333,6 @@
     - was: "ибългарските"
       read: "и българските"
       reason: "A space lost."
-2045:  # Закон за изменение и допълнение на Кодекса на труда, ДВ бр. 48/2006, § 44 (ЗНЗ)
-  reads:
-    - was: "б) алинея 3 се изменя така:\n2. В чл. 70, ал. 4 думата „чужденци“ се заменя с „работници и служители“.\n"
-      read: "б) алинея 3 се изменя така:\n"
-      reason: "The page prints т. 2 between б. „б“ of т. 1 and its new text; put after т. 1, б. „в“."
-    - was: "копие от уведомлението по ал. 1 в срок три работни дни.“\n"
-      read: "копие от уведомлението по ал. 1 в срок три работни дни.“\n2. В чл. 70, ал. 4 думата „чужденци“ се заменя с „работници и служители“.\n"
-      reason: "The page prints т. 2 between б. „б“ of т. 1 and its new text; put after т. 1, б. „в“."
 199877:  # Закон за изменение и допълнение на Закона за мерките срещу изпирането на пари, ДВ бр. 84/2023, § 39 (ЗМИП)
   reads:
     - was: "в нея след думата „изготвя“ се добавя „и актуализира“;"
@@ -393,6 +394,9 @@
       reason: "The new § 15а is not closed; т. 26 is the next point of ДВ бр. 108/2006, § 101, not a point of it."
 80400:  # Закон за изменение и допълнение на Закона за данък върху добавената стойност, ДВ бр. 101/2013
   reads:
+    - was: "обрат- но"
+      read: "обратно"
+      reason: "A word broken in two on ДВ's page."
     - was: "с продъл- жителност за период"
       read: "с продължителност за период"
       reason: "A word broken at the end of ДВ's printed line, the hyphen left in the text."
@@ -529,6 +533,9 @@
         Думите „лев и“ стоят само в ал. 16 (ДВ бр. 92/2017). ДВ бр. 25/2022, § 11 преномерира
         алинеите след нея, без да премести самата нея, и ал. 17 няма.
   reads:
+    - was: "отРегламент"
+      read: "от Регламент"
+      reason: "Two words joined on ДВ's page."
     - was: "2. В чл. 10:\nа) в ал. 1 навсякъде и в ал. 2 и 3 думите „левовата равностойност на“ се заличават;\nб) в ал. 6 думите „1 000 000 лв.“ се заменят с „500 000 евро“.\n"
       read: "2. В чл. 10:\nа) в ал. 1 навсякъде и в ал. 2 и 3 думите „левовата равностойност на“ се заличават;\nв) в ал. 7 думите „левовата равностойност на“ се заличават.\n"
       for_amended: true
@@ -622,6 +629,9 @@
       reason: "ЗППЦК чл. 212, ал. 1. The list of what is infringed; the second place is about hindering control „от комисията или от заместник-председателя“."
 1655:  # Административнопроцесуален кодекс, ДВ бр. 30/2006, § 50 (ЗЗДет)
   reads:
+    - was: "г.)се"
+      read: "г.) се"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "1. В чл. 27, ал. 4 думите „Закона за административното производство“"
       read: "1. В чл. 27, ал. 5 думите „Закона за административното производство“"
       for_amended: true
@@ -836,6 +846,9 @@
       reason: "чл. 221, ал. 1, т. 2: the text has a comma there."
 245131:  # Закон за изменение и допълнение на Закона за дейността на колективните инвестиционни схеми, ДВ бр. 71/2026, § 68 (ЗППЦК чл. 221)
   reads:
+    - was: "1,ал."
+      read: "1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "б) в ал. 2 думите „чл. 30, параграф 2, букви „г“, „д“ и „е“"
       read: "б) в ал. 2 думите „30, параграф 2, букви „г“, „д“ и „е“"
       for_amended: true
@@ -1004,6 +1017,9 @@
       reason: "ДВ бр. 102/2005, § 8 made a § 19е too, in force the same day; neither replaces the other, so both stand under the number."
 132873:  # Закон за изменение и допълнение на Закона за движението по пътищата, ДВ бр. 105/2018, § 21 (ЗП)
   reads:
+    - was: "въгле-\nводородите"
+      read: "въглеводородите"
+      reason: "A word broken in two on ДВ's page."
     - was: "след думите „ЕВРО V“ се добавя „ЕВРО VI“ и се поставя запетая;"
       read: "думите „„ЕВРО V“, „EEV““ се заменят с „„ЕВРО V“, „ЕВРО VI“, „EEV““;"
       for_amended: true
@@ -1044,6 +1060,15 @@
       reason: "The quotation opens after the number."
 863:  # Закон за изменение и допълнение на Закона за опазване на околната среда, ДВ бр. 77/2005
   reads:
+    - was: "(хоспитализирани най- малко"
+      read: "(хоспитализирани най-малко"
+      reason: "A word broken in two on ДВ's page."
+    - was: "(хоспитализиран най- малко"
+      read: "(хоспитализиран най-малко"
+      reason: "A word broken in two on ДВ's page."
+    - was: "по- големи"
+      read: "по-големи"
+      reason: "A word broken in two on ДВ's page."
     - was: "метрология и технически надзор“, областния"
       read: "метрология и технически надзор, областния"
       for_amended: true
@@ -1060,6 +1085,12 @@
       reason: "чл. 186, ал. 4 reads „изискванията на чл. 162“."
 4554:  # Закон за изменение и допълнение на Закона за данък върху добавената стойност, ДВ бр. 108/2007, § 35 (ЗКПО)
   reads:
+    - was: "100, т. 1 се създава буква „ю“:\n„(ю) дружества съгласно румънското законодателство, известни като „sosietati pe actiuni“, „sosietati în comandita pe actiuni“, „sosietati cu raspundere limitata“."
+      read: "100, т. 1 се създава буква „ю“:\n„(ю) дружества съгласно румънското законодателство, известни като „sosietăţi pe acţiuni“, „sosietăţi în comandită pe acţiuni“, „sosietăţi cu răspundere limitată“."
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sosietati pe actiuni“, „sosietati în comandita pe actiuni“, „sosietati cu raspundere limitata“."
+      read: "„sosietăţi pe acţiuni“, „sosietăţi în comandită pe acţiuni“, „sosietăţi cu răspundere limitată“."
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
     - was: "В приложение № 3 към чл. 137, т. 1 се създава буква „ю“:\n„(ю) дружества"
       read: "В приложение № 3 към чл. 137, т. 1 се създава буква „ю“:\n„ю) дружества"
       for_amended: true
@@ -1070,6 +1101,18 @@
       reason: "The rows of the list are one text here."
 79440:  # Закон за изменение и допълнение на Закона за корпоративното подоходно облагане, ДВ бр. 91/2013
   reads:
+    - was: "наречени „dionicko društvo“,"
+      read: "наречени „dioničko društvo“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„dioničko društvo“, „društvo s ogranicenom odgovornošcu“, и други дружества, учредени"
+      read: "„dioničko društvo“, „društvo s ograničenom odgovornošću“, и други дружества, учредени"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„dionicko"
+      read: "„dioničko"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "ogranicenom odgovornošcu“,"
+      read: "ograničenom odgovornošću“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
     - was: "се създава буква „(я)“:\n„(я) дружества"
       read: "се създава буква „я“:\n„я) дружества"
       for_amended: true
@@ -1127,12 +1170,22 @@
       quoted: "доходите, подлежащи на облагане с"
       place: {chl-16/al-2: 1}
       reason: "ЗДДФЛ чл. 16, ал. 2. „алтернативен данък по чл. 41а и/или с окончателни данъци по реда на този закон“: a tax of this law; the second place is about ЗМДТ."
-4576:  # Закон за Държавна агенция „Национална сигурност“, ДВ бр. 109/2007, § 16 (ЗДвП)
+4576:  # Закон за Държавна агенция „Национална сигурност“, ДВ бр. 109/2007, § 10 (ЗЗКИ) and § 16 (ЗДвП)
   reads:
+    - was: "„финансите“ съюзът „и“ се заменя със запетая, а след думите „вътрешните работи“се"
+      read: "„финансите“ съюзът „и“ се заменя със запетая, а след думите „вътрешните работи“ се"
+      reason: "Printed without the space on ДВ's page."
+    - was: "„отбраната“ съюзът „и“ се заменя със запетая, а след думите „вътрешните работи“се"
+      read: "„отбраната“ съюзът „и“ се заменя със запетая, а след думите „вътрешните работи“ се"
+      reason: "Printed without the space on ДВ's page."
     - was: "а думите „Сигурност - Военна полиция и Военно контраразузнаване“"
       read: "а думите „Сигурност - военна полиция и военно контраразузнаване“"
       for_amended: true
       reason: "чл. 91, ал. 3 has the words in small letters, as чл. 125 and 169, for which the same § quotes them so."
+    - was: "б) в ал. 3, в текста преди т. 1 думите „служба „Сигурност - Военна полиция и Военно контраразузнаване“ към министъра на отбраната“"
+      read: "б) в ал. 3, в текста преди т. 1 думите „служба „Сигурност – военна полиция и военно контраразузнаване“ към министъра на отбраната“"
+      for_amended: true
+      reason: "ЗЗКИ чл. 11, ал. 3 has the name of the service in small letters and with a dash."
 43538:  # Закон за изменение и допълнение на Закона за движението по пътищата, ДВ бр. 10/2011
   reads:
     - was: "се създават т. 61 и 62:\n„61. „Системно“"
@@ -1177,6 +1230,12 @@
       reason: "чл. 84: the ал. 6 that was there (who enters or refuses the entry, and the appeal) has no new number and is not repealed in words; the new ал. 7 and 8 of the same § say the same anew in its place."
 201970:  # Закон за изменение и допълнение на Закона за подпомагане на земеделските производители, ДВ бр. 106/2023, § 18 (ЗДДФЛ)
   reads:
+    - was: "260я17,ал."
+      read: "260я17, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "наматериалните"
+      read: "на материалните"
+      reason: "Two words joined on ДВ's page."
     - was: "В т. 60 думите „Регламент (ЕС) № 702/2014 на Комисията от 25 юни 2014 година"
       read: "В т. 60 думите „Регламент (ЕС) № 702/2014 на Комисията от 25 юни 2014 г."
       for_amended: true
@@ -1389,6 +1448,9 @@
       reason: "A stray „?“ of ДВ's page."
 4752:  # Закон за признаване на професионални квалификации, ДВ бр. 13/2008, § 6 (ЗПОО)
   reads:
+    - was: "“Държава членка по произход"
+      read: "„Държава членка по произход"
+      reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
     - was: "2. Член 38, ал. 6, чл. 51, ал. 1, т. 12, глава осма „Признаване на право за упражняване на регулирана професия въз основа на професионална квалификация, придобита в чужда държава“ с чл. 63 - 79 и § 1а и 3а от допълнителните разпоредби се отменят."
       read: "2. Член 38, ал. 6, чл. 51, ал. 1, т. 12 и § 1а и 3а от допълнителните разпоредби се отменят.\n3. Глава осма с чл. 63 - 79 се отменя."
       for_amended: true
@@ -1472,12 +1534,28 @@
       reason: "The closing quotation mark after „№ 596/2014“ is missing in print."
 238811:  # ДВ бр. 99/2025, § 65 (ЗДКИСДПКИ ДР § 2)
   reads:
+    - was: "а) в ал. 1 се създават т. 12 и 13:\n„12."
+      read: "а) в ал. 1 се създава т. 12:\n„12."
+      for_amended: true
+      reason: "ЗПФИ ДР § 2, ал. 1. Т. 13 (Директива (ЕС) 2024/2994) is in force later, on 25.06.2026 (§ 70); it is read after буква „б“, as т. 14, the number it has by then (ДВ бр. 25/2026, § 30)."
+    - was: "на финансови инструменти (ОВ, L 2024/790 от 8 март 2024 г.).\n13. Директива (ЕС) 2024/2994 на Европейския парламент и на Съвета от 27 ноември 2024 г. за изменение на директиви 2009/65/ЕО, 2013/36/ЕС и (ЕС) 2019/2034 по отношение на третирането на риска от концентрация, произтичащ от експозициите към централни контрагенти, и на риска от контрагента при сделките с деривати, преминаващи централен клиринг (ОВ, L 2024/2994 от 4 декември 2024 г.).“;"
+      read: "на финансови инструменти (ОВ, L 2024/790 от 8 март 2024 г.).“;"
+      for_amended: true
+      reason: "See the reading before this one."
+    - was: "16. Регламент (ЕС) 2024/791 на Европейския парламент и на Съвета от 28 февруари 2024 г. за изменение на Регламент (ЕС) № 600/2014 във връзка с повишаване на прозрачността на данните, премахване на пречките пред създаването на системи за консолидирани данни, оптимизиране на задълженията за търговия и забрана за получаване на плащане за поток от нареждания (ОВ, L 2024/791 от 8 март 2024 г.).“"
+      read: "16. Регламент (ЕС) 2024/791 на Европейския парламент и на Съвета от 28 февруари 2024 г. за изменение на Регламент (ЕС) № 600/2014 във връзка с повишаване на прозрачността на данните, премахване на пречките пред създаването на системи за консолидирани данни, оптимизиране на задълженията за търговия и забрана за получаване на плащане за поток от нареждания (ОВ, L 2024/791 от 8 март 2024 г.).“;\nв) в ал. 1 се създава т. 14:\n„14. Директива (ЕС) 2024/2994 на Европейския парламент и на Съвета от 27 ноември 2024 г. за изменение на директиви 2009/65/ЕО, 2013/36/ЕС и (ЕС) 2019/2034 по отношение на третирането на риска от концентрация, произтичащ от експозициите към централни контрагенти, и на риска от контрагента при сделките с деривати, преминаващи централен клиринг (ОВ, L 2024/2994 от 4 декември 2024 г.).“."
+      for_amended: true
+      reason: "See above; буква „в“ is ours, for the day § 70 gives to т. 13 alone."
     - was: "б) в § 2 се създава т. 10:\n„10. Директива (ЕС) 2024/2994"
       read: "б) в § 2 се създава т. 11:\n„11. Директива (ЕС) 2024/2994"
       for_amended: true
       reason: "In force on 25.06.2026 (§ 70); ДВ бр. 25/2026, § 17, т. 13 had by then made another directive т. 10 and this one т. 11, and бр. 71/2026, § 58 goes on with т. 12."
 241742:  # ДВ бр. 25/2026, § 17 (ЗДКИСДПКИ ДР § 2)
   reads:
+    - was: "бб) досегашните т. 12 и 13 стават съответно т. 13 и 14;"
+      read: "бб) досегашната т. 12 става т. 13;"
+      for_amended: true
+      reason: "ЗПФИ ДР § 2, ал. 1. The old т. 13 comes into force later (ДВ бр. 99/2025, § 60 and 70, on 25.06.2026) and is read there as т. 14."
     - was: "20 декември 2023 г.).“;\nв) досегашната т. 10 става т. 11."
       read: "20 декември 2023 г.).“."
       for_amended: true
@@ -1490,6 +1568,9 @@
       reason: "The point reads „т. 1, 2, 4, 5, 6 и 7“ since ДВ бр. 102/2009, § 2; the § quotes it with a „3“."
 139551:  # Закон за изменение и допълнение на Закона за устройството на Черноморското крайбрежие, ДВ бр. 56/2019, § 14 (ЗУО приложение № 3)
   reads:
+    - was: "код(ове)на"
+      read: "код(ове) на"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "накрая се поста вя запетая"
       read: "накрая се поставя запетая"
       reason: "The word is printed apart."
@@ -1631,6 +1712,9 @@
       reason: "ЗВ чл. 155, ал. 1, т. 20. The second place is the term „международен район за басейново управление“, which the same law leaves so in чл. 148 and 148а."
 992:  # Закон за биологичното разнообразие, ДВ бр. 88/2005 (ЗБР)
   reads:
+    - was: "Код по При- Наименование\nДирekтива ори-\n92/43/ЕЕС1 тет"
+      read: "Код по Директива 92/43/ЕЕС1 Приоритет Наименование"
+      reason: "The heads of the columns set line by line on ДВ's page."
     - was: "накрая се добавя „Сем. Котки Felidae“ с вида „Рис Felis lynx“."
       read: "накрая се добавя „Сем. Котки Felidae Рис Felis lynx“."
       reason: >-
@@ -1699,6 +1783,45 @@
       reason: "OUR READING: the closing text of чл. 97, ал. 1 stands in our text with т. 8, the last point of 1993."
 124491:  # Закон за изменение и допълнение на Закона за авторското право и сродните му права, ДВ бр. 28/2018 (ЗАПСП)
   reads:
+    - was: "споразумение.Необоснован"
+      read: "споразумение. Необоснован"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "Заявлението по чл. 94б1,ал."
+      read: "Заявлението по чл. 94б1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "изискванията по чл. 94б1,ал."
+      read: "изискванията по чл. 94б1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "или по чл. 94б1,ал."
+      read: "или по чл. 94б1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "заявителя;регистрираната"
+      read: "заявителя; регистрираната"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "права,произведения"
+      read: "права, произведения"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "акт,че"
+      read: "акт, че"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл. 94рне е пречка"
+      read: "чл. 94р не е пречка"
+      reason: "Two words joined on ДВ's page (чл. 94ш1)."
+    - was: "единнияидентификационен"
+      read: "единния идентификационен"
+      reason: "Two words joined on ДВ's page."
+    - was: "илизапочването"
+      read: "или започването"
+      reason: "Two words joined on ДВ's page."
+    - was: "календарнатагодина"
+      read: "календарната година"
+      reason: "Two words joined on ДВ's page."
+    - was: "праваили"
+      read: "права или"
+      reason: "Two words joined on ДВ's page."
+    - was: "регистрациятаи"
+      read: "регистрацията и"
+      reason: "Two words joined on ДВ's page."
     - was: "в текста след т. 16 след думата „наказание“ се поставя точка и текстът до края се заличава и се създават изречения второ и трето: „Предметът на нарушението, независимо чия собственост е, може да се отнеме в полза на държавата. Отнетите вещи се предават за унищожаване на органите на Министерството на вътрешните работи.“"
       read: "в т. 8 думите „наказание и предметът на нарушението, независимо чия собственост е, се отнема в полза на държавата и се предава за унищожаване на органите на Министерството на вътрешните работи.“ се заменят с „наказание. Предметът на нарушението, независимо чия собственост е, може да се отнеме в полза на държавата. Отнетите вещи се предават за унищожаване на органите на Министерството на вътрешните работи.“"
       for_amended: true
@@ -1816,12 +1939,24 @@
       reason: "The description of code М1 in table № 1, written out in full as it stands, is replaced by the new one."
 197581:  # ДВ бр. 65/2023, § 6 (ЗБЛД чл. 18, ал. 1, т. 12)
   reads:
+    - was: "родителили"
+      read: "родител или"
+      reason: "Two words joined on ДВ's page."
     - was: "2. Създава се т. 12:\n„12. адрес на електронна поща.“"
       read: "2. В ал. 1 се създава т. 12:\n„12. адрес на електронна поща.“"
       for_amended: true
       reason: "OUR READING: the order names no paragraph; the one before it is on ал. 1, whose points end at 11, and ал. 2 and 3 have a т. 12 already."
 123923:  # ДВ бр. 24/2018, § 48, т. 2 (ЗБЛД чл. 14, ал. 3)
   reads:
+    - was: "24б,ал."
+      read: "24б, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(4) Когато нарушенията по ал. 1 и 2 са извършени повторно, се налага глобаот"
+      read: "(4) Когато нарушенията по ал. 1 и 2 са извършени повторно, се налага глоба от"
+      reason: "Two words joined on ДВ's page."
+    - was: "„(3) Когато нарушенията по ал. 1 и 2 са извършени повторно, се налага глобаот"
+      read: "„(3) Когато нарушенията по ал. 1 и 2 са извършени повторно, се налага глоба от"
+      reason: "Two words joined on ДВ's page."
     - was: "В чл. 14ал. 3 се изменя така:"
       read: "В чл. 14, ал. 3 се изменя така:"
       for_amended: true
@@ -1892,6 +2027,9 @@
       reason: "As in т. 1: „думите“ of the lead-in."
 26963:  # Закон за изменение и допълнение на Закона за Държавна агенция „Национална сигурност“, ДВ бр. 93/2009 (ЗЕС)
   reads:
+    - was: "председателяна"
+      read: "председателя на"
+      reason: "Two words joined on ДВ's page."
     - was: "2. В чл. 275, ал. 1 и 6 думата „Главна“ се заличава."
       read: "2. В чл. 275, ал. 1 думата „главна“ се заличава, а в ал. 6 думите „Главна дирекция“ се заменят с „Дирекция“."
       for_amended: true
@@ -1910,6 +2048,39 @@
       reason: "The quotation mark that opens the new ал. 1 and 2 is missing; the one that closes them is there."
 123329:  # Закон за енергетиката, ДВ бр. 107/2003: words join_broken_words does not join
   reads:
+    - was: "чл.60."
+      read: "чл. 60."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "на лицензия по чл.39,"
+      read: "на лицензия по чл. 39,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "определени с наредбата по чл.125,"
+      read: "определени с наредбата по чл. 125,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "на наредбата по чл.125,"
+      read: "на наредбата по чл. 125,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "определят с наредбата по чл.125,"
+      read: "определят с наредбата по чл. 125,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "получили лицензия по чл.39,"
+      read: "получили лицензия по чл. 39,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.215"
+      read: "чл. 215"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3"
+      read: "ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.73,"
+      read: "чл. 73,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.64, ал.9."
+      read: "чл. 64, ал. 9."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "измерванесобственост"
+      read: "измерване – собственост"
+      reason: "ДВ's page has lost the dash of чл. 195, ал. 1; the printed issue (p. 43) has it, as ал. 2 and 3 do."
     - was: "посочени в лицензията. (5) Комисията извършва последващ контрол"
       read: "посочени в лицензията.\n(5) Комисията извършва последващ контрол"
       reason: "Ал. 5 of чл. 76 runs on in the line of the last point of ал. 4."
@@ -2037,6 +2208,114 @@
       reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
 4329:  # ЗИД на ЗТИП, ДВ бр. 86/2007, § 26 (чл. 22)
   reads:
+    - was: "продукта по ал.1"
+      read: "продукта по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "така:\n„(2) Лицата по ал.1"
+      read: "така:\n„(2) Лицата по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "спецификации по ал.3"
+      read: "спецификации по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.6"
+      read: "по ал. 6"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.8.“"
+      read: "ал. 8.“"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "10, ал.1,"
+      read: "10, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "документите по ал.1"
+      read: "документите по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(2) Когато мерките по ал.1"
+      read: "(2) Когато мерките по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(3) Когато мерките по ал.1"
+      read: "(3) Когато мерките по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(4) Информацията по ал.3"
+      read: "(4) Информацията по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(5) Информацията по ал.3"
+      read: "(5) Информацията по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "случаите по ал.3"
+      read: "случаите по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.4."
+      read: "ал. 4."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "документите по ал.3"
+      read: "документите по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26л, ал.2."
+      read: "26л, ал. 2."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26л, ал.2,"
+      read: "26л, ал. 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "представител, задълженията по ал.1"
+      read: "представител, задълженията по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "30а, ал.1,"
+      read: "30а, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.3,"
+      read: "по ал. 3,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "изискванията по ал.2,"
+      read: "изискванията по ал. 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "случаите по ал.1,"
+      read: "случаите по ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "промените по ал.1"
+      read: "промените по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "с изискванията на чл. 34а, ал.2,"
+      read: "с изискванията на чл. 34а, ал. 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "предписанията по чл. 49, ал.1,"
+      read: "предписанията по чл. 49, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "мерки по чл. 49, ал.1,"
+      read: "мерки по чл. 49, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "експертизите по ал.2"
+      read: "експертизите по ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.2:\n„(2) Лицата по ал.1"
+      read: "ал.2:\n„(2) Лицата по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26, ал.1"
+      read: "26, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "30в, ал.1"
+      read: "30в, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "30ж, ал.1,"
+      read: "30ж, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "на задълженията по ал.1"
+      read: "на задълженията по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26а, ал.2."
+      read: "26а, ал. 2."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "5, ал.1"
+      read: "5, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "спецификации по чл. 5, ал.3"
+      read: "спецификации по чл. 5, ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "5, ал.3,"
+      read: "5, ал. 3,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "„ал.3, т. 2“ съюзът"
+      read: "„ал. 3, т. 2“ съюзът"
+      reason: "Printed without the space."
     - was: "В чл. 22 след думите „за съответствие“ се поставя запетая"
       read: "В чл. 22 след думите „маркировка за съответствие“ се поставя запетая"
       for_amended: true
@@ -2053,6 +2332,9 @@
         който е отнето …“; at the first place the sentence has no sense. OUR READING.
 99819:  # ПИД на ППЗАДС, ДВ бр. 2/2016, § 50 (чл. 108б, ал. 1, т. 1 – 3)
   reads:
+    - was: "1. Текстът след секция „Моля да бъда регистриран на основание чл. 57а, ал. 1 ЗАДС като:“ се изменя така:\n„[__] лице, което произвежда, внася или въвежда на територията на страната кокс или въглища/лице, което извършва сделки с кокс или въглища;\n[__] лице, получило лиценз по Закона за енергетиката, което продава електрическа енергия на потребители на електрическа енергия за битови или стопански нужди/лице, което продава природен газ за битови или стопански нужди и за моторно гориво;\n[__] лице, което потребява собствена електрическа енергия или природен газ за свои собствени нужди, получило лиценз по Закона за енергетиката за производство на електрическа енергия, за пренос или разпределение на електрическа енергия или природен газ, за търговия с електрическа енергия, за обществена доставка на електрическа енергия или природен газ или за снабдяване от крайни снабдители на електрическа енергия или природен газ/лице, добиващо природен газ, което потребява природен газ за собствени нужди;\n[__] лице, което продава собствена електрическа енергия, произведена от енергия от възобновяеми източници от централа с обща инсталирана мощност до 5 MW, на потребители за битови и/или стопански нужди;\n[__] лице, което потребява собствена електрическа енергия, произведена от енергия от възобновяеми източници за свои собствени нужди от централа с обща инсталирана мощност до 5 MW, с изключение на лицата, които потребяват собствена електрическа енергия за битови нужди;\n[__] данъчен представител на регистрираните лица за целите на ДДС в друга държава членка, които въвеждат акцизни стоки на територията на страната за извършване на доставки при условията на дистанционна продажба по смисъла на Закона за данък върху добавената стойност;\n[__] лице, което произвежда и продава биогаз за стопански нужди, както и лице, което произвежда и потребява биогаз за собствени нужди, с изключение на лице, което потребява собствен биогаз за битови нужди;\n[__] лице, което внася или въвежда на територията на страната, потребява собствен или продава компресиран или втечнен природен газ, както и лице, което извършва дейности по втечняване на природен газ или регазификация на втечнен придоден газ.“"
+      read: "1. Думите „\x7F лице, което произвежда, внася или въвежда на територията на страната кокс или въглища/лице, което извършва сделки с кокс или въглища; \x7F лице, получило лиценз по Закона за енергетиката, което продава електрическа енергия на потребители на електрическа енергия за битови или стопански нужди/лице, което продава природен газ за битови или стопански нужди и за моторно гориво; \x7F лице, което потребява собствена електрическа енергия или природен газ за свои собствени нужди, получило лиценз по Закона за енергетиката за производство на електрическа енергия, за пренос или разпределение на електрическа енергия или природен газ, за търговия с електрическа енергия, за обществена доставка на електрическа енергия или природен газ или за снабдяване от крайни снабдители на електрическа енергия или природен газ/лице, добиващо природен газ, което потребява природен газ за собствени нужди; \x7F данъчен представител на регистрираните лица за целите на ДДС в друга държава членка, които въвеждат акцизни стоки на територията на страната за извършване на доставки при условията на дистанционна продажба по смисъла на Закона за данък върху добавената стойност.“ се заменят с „[__] лице, което произвежда, внася или въвежда на територията на страната кокс или въглища/лице, което извършва сделки с кокс или въглища; [__] лице, получило лиценз по Закона за енергетиката, което продава електрическа енергия на потребители на електрическа енергия за битови или стопански нужди/лице, което продава природен газ за битови или стопански нужди и за моторно гориво; [__] лице, което потребява собствена електрическа енергия или природен газ за свои собствени нужди, получило лиценз по Закона за енергетиката за производство на електрическа енергия, за пренос или разпределение на електрическа енергия или природен газ, за търговия с електрическа енергия, за обществена доставка на електрическа енергия или природен газ или за снабдяване от крайни снабдители на електрическа енергия или природен газ/лице, добиващо природен газ, което потребява природен газ за собствени нужди; [__] лице, което продава собствена електрическа енергия, произведена от енергия от възобновяеми източници от централа с обща инсталирана мощност до 5 MW, на потребители за битови и/или стопански нужди; [__] лице, което потребява собствена електрическа енергия, произведена от енергия от възобновяеми източници за свои собствени нужди от централа с обща инсталирана мощност до 5 MW, с изключение на лицата, които потребяват собствена електрическа енергия за битови нужди; [__] данъчен представител на регистрираните лица за целите на ДДС в друга държава членка, които въвеждат акцизни стоки на територията на страната за извършване на доставки при условията на дистанционна продажба по смисъла на Закона за данък върху добавената стойност; [__] лице, което произвежда и продава биогаз за стопански нужди, както и лице, което произвежда и потребява биогаз за собствени нужди, с изключение на лице, което потребява собствен биогаз за битови нужди; [__] лице, което внася или въвежда на територията на страната, потребява собствен или продава компресиран или втечнен природен газ, както и лице, което извършва дейности по втечняване на природен газ или регазификация на втечнен природен газ.“."
+      reason: "Текстът след „като:“ е изброяването в искането, което т. 1 подменя цялото (ДВ бр. 25/2013); „придоден газ“ на последния ред е печатна грешка за „природен газ“, както е и в ДВ бр. 36/2023."
     - was: "б) в т. 1, 2 и 3 след думата „продукти“ се добавя"
       read: "б) в т. 1, 2 и 3 след думите „маркирани енергийни продукти“ се добавя"
       for_amended: true
@@ -2147,6 +2429,9 @@
       reason: "A new line in columns 4, 5 and 6 of the row of резерват „Калиакра“, said over the row as our table has it (after the reading of ДВ бр. 77/2002, § 11, т. 11)."
 20303:  # ДВ бр. 35/2009 (ЗЕС)
   reads:
+    - was: "законурежда"
+      read: "закон урежда"
+      reason: "Two words joined on ДВ's page."
     - was: "б) в т. 10 думите „и управление при кризи“ се заменят със „сигурност“."
       read: "б) в т. 10 думите „и управление при кризи“ се заличават."
       reason: "ЗА чл. 31, ал. 1, т. 10 (ДВ бр. 24/2006) reads „съвета по сигурност и управление при кризи“; the new word repeats the one that stays, „сигурност сигурност“. What is left is „съвета по сигурност“."
@@ -2193,6 +2478,18 @@
       reason: >-
         One post becomes three, each in its own quotation marks.
   reads:
+    - was: "ал.1:"
+      read: "ал. 1:"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "г.;изм.,"
+      read: "г.; изм.,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "осигурителен институт“се"
+      read: "осигурителен институт“ се"
+      reason: "Printed without the space on ДВ's page."
+    - was: "данъчна регистрация“се"
+      read: "данъчна регистрация“ се"
+      reason: "Printed without the space on ДВ's page."
     - was: "в ал. 5 думите „данъчните органи“ се заменят с „органите на Националната агенция за приходите“"
       read: "в ал. 5 навсякъде думите „данъчните органи“ се заменят с „органите на Националната агенция за приходите“"
       for_amended: true
@@ -2209,6 +2506,15 @@
       reason: "ДВ бр. 58/2016 prints чл. 16з, ал. 12 with a misprint. History only: ал. 12 is another since 2018."
 123132:
   reads:
+    - was: "чл.84"
+      read: "чл. 84"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "6-крат-ния"
+      read: "6-кратния"
+      reason: "A word broken in two on ДВ's page."
     - was: "бр. 63 от\n2000 г., бр. 110 от 2001 г., бр. 76 от 2002 г., бр. 37 от 2003 г.) думата „пряка“ се заличава."
       read: "бр. 63 от 2000 г., бр. 110 от 2001 г., бр. 76 от 2002 г., бр. 37 от 2003 г.) думата „пряка“ се заличава."
       for_amended: true
@@ -2300,6 +2606,9 @@
       reason: "The act has one глава четвърта, numbered through its дялове; it is kept under the part, not under the дял ДВ names."
 124342:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества, препарати и продукти, ДВ бр. 114/2003
   reads:
+    - was: "анализи,товарене"
+      read: "анализи, товарене"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "\n33.\n34. „Междинен продукт“"
       read: "\n34. „Междинен продукт“"
       for_amended: true
@@ -2336,6 +2645,12 @@
       reason: "The heading of глава шеста (ДВ бр. 63/2010, § 26) reads „Регламент (ЕО) № 689/2008“; ДВ misplaces the sign „№“ in the quotation."
 103943:  # Закон за изменение и допълнение на Закона за приватизация и следприватизационен контрол, ДВ бр. 31/2003
   reads:
+    - was: "чл.185,"
+      read: "чл. 185,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.2"
+      read: "ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "„Агроводинвест“ - ЕАД, София 12. „Институт"
       read: "„Агроводинвест“ - ЕАД, София\n12. „Институт"
       for_amended: true
@@ -2371,6 +2686,10 @@
       for_amended: true
       reason: "The same mark is missing in т. 19; the closing mark of the quotation stayed in the text („Велинград“;“)."
 97877:  # Закон за предучилищното и училищното образование, ДВ бр. 79/2015, § 52 (ЗЗБ)
+  reads:
+    - was: "кооперациитеили"
+      read: "кооперациите или"
+      reason: "Two words joined on ДВ's page."
   overrides:
     - instruction: "§ 52, т. 1"
       kind: "replace-words"
@@ -2569,6 +2888,21 @@
         say; written with the provision of the act, the form the parser reads.
 26300:  # Закон за изменение и допълнение на Закона за пощенските услуги, ДВ бр. 87/2009, § 62
   reads:
+    - was: "технически,технологични"
+      read: "технически, технологични"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "държавниоргани"
+      read: "държавни органи"
+      reason: "Two words joined on ДВ's page."
+    - was: "елементна пощенските"
+      read: "елемент на пощенските"
+      reason: "Words joined on ДВ's page (§ 1, т. 28 of the ДР)."
+    - was: "услугив помещение"
+      read: "услуги в помещение"
+      reason: "Words joined on ДВ's page (§ 1, т. 31 of the ДР)."
+    - was: "заизвършване"
+      read: "за извършване"
+      reason: "Words joined on ДВ's page (§ 1, т. 31 of the ДР)."
     - was: "4. В ал. 4 в началото се добавя „Пощенските оператори, извършващи услуги, включени в обхвата на универсалната пощенска услуга, и“."
       read: "4. В ал. 4 думата „Операторите“ се заменя с „Пощенските оператори, извършващи услуги, включени в обхвата на универсалната пощенска услуга, и операторите“."
       for_amended: true
@@ -2695,6 +3029,9 @@
       reason: "The comma after the deleted word goes with it: „Информация за предназначението, планирането …“ (ДВ бр. 45/2002)."
 86030:  # Закон за Министерството на вътрешните работи, ДВ бр. 53/2014, § 51, т. 2 (ЗЗКИ, приложение № 1)
   reads:
+    - was: "на 8-, 12или 24-часови"
+      read: "на 8-, 12 или 24-часови"
+      reason: "Two words joined on ДВ's page (чл. 187, ал. 3)."
     - was: "2. В приложение № 1 към чл. 25 в раздел ІІ „Информация, свързана с външната политика и вътрешната сигурност на страната“:"
       read: "2. В приложение № 1 към чл. 25 в раздел II се правят следните изменения и допълнения:"
       for_amended: true
@@ -2920,6 +3257,39 @@
       reason: "The points of чл. 7 stand in its ал. 1; § 2 (ДВ бр. 69/2008) names the article only."
 143373:  # Закон за марките и географските означения, ДВ бр. 98/2019, § 7 (ЗПД)
   reads:
+    - was: "причини.Съставът"
+      read: "причини. Съставът"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ведомство,или"
+      read: "ведомство, или"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "в размер, определенот Министерския съвет"
+      read: "в размер, определен от Министерския съвет"
+      reason: "Two words joined on ДВ's page."
+    - was: "вляз ло"
+      read: "влязло"
+      reason: "A word broken in two on ДВ's page."
+    - was: "възоб нови"
+      read: "възобнови"
+      reason: "A word broken in two on ДВ's page."
+    - was: "публикуват на интернет страницата на Патентното ведомство.\n(2) Патентното ведомство събира, организира, оповестява публично и съхранява дан ните"
+      read: "публикуват на интернет страницата на Патентното ведомство.\n(2) Патентното ведомство събира, организира, оповестява публично и съхранява данните"
+      reason: "A word broken in two on ДВ's page."
+    - was: "публикува на интернет страницата на Патентното ведомство.\n(2) Патентното ведомство събира, организира, оповестява публично и съхранява дан ните"
+      read: "публикува на интернет страницата на Патентното ведомство.\n(2) Патентното ведомство събира, организира, оповестява публично и съхранява данните"
+      reason: "A word broken in two on ДВ's page."
+    - was: "изиск ванията"
+      read: "изискванията"
+      reason: "A word broken in two on ДВ's page."
+    - was: "оттег лена"
+      read: "оттеглена"
+      reason: "A word broken in two on ДВ's page."
+    - was: "соб ственост"
+      read: "собственост"
+      reason: "A word broken in two on ДВ's page."
+    - was: "фак ти"
+      read: "факти"
+      reason: "A word broken in two on ДВ's page."
     - was: "а) в т. 4 думата „местен“ се заличава, а думите"
       read: "а) в т. 4 думите „Местен представител“ се заменят с „Представител“, а думите"
       reason: "The word opens the definition, with a capital (§ 1, т. 4 ДР, ДВ бр. 81/1999); without it „Представител“ opens it."
@@ -3500,6 +3870,18 @@
         текст на алинеята; решението не връща предишния.
 103948:  # ПМС № 86/2003, ДВ бр. 31/2003, § 56 — ППЗОЗЗ
   reads:
+    - was: "ал.4,"
+      read: "ал. 4,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.4"
+      read: "по ал. 4"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.28а,"
+      read: "чл. 28а,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.47в,"
+      read: "чл. 47в,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "5. Навсякъде думите „дирекция „Земя и поземлена собственост“ към Министерството на земеделието и горите (МЗГ)“ и „дирекция „Земя и поземлена собственост“ на МЗГ“ се заменят със"
       read: "5. Навсякъде думите „дирекция „Земя и поземлена собственост“ към Министерството на земеделието и горите (МЗГ)“, „дирекция „Земя и поземлена собственост“ на МЗГ“ и „дирекция „Земя и поземлена собственост““ се заменят със"
       reason: >-
@@ -3536,8 +3918,11 @@
     - was: "прехвърлят боно-вата"
       read: "прехвърлят боновата"
       reason: "A word broken at the end of a printed line; the hyphen is the line's."
+    - was: "думите „поземлена комисия“, „поземлената комисия“, „общинските"
+      read: "думите „общинската поземлена комисия“, „поземлена комисия“, „поземлената комисия“, „общинските"
+      reason: "ППЗОЗЗ, приложения № 1 и 3, has „общинската поземлена комисия“: the short name put in it alone would read „общинската общинска служба“. The full name is the one the § gives, „общинската служба по земеделие и гори“, as it does for „общинските поземлени комисии“."
     - was: "„общинските поземлени комисии“, „поземлени комисии“ и „поземлените комисии“ се заменят съответно с „общинска служба по земеделие и гори“, „общинската служба по земеделие и гори“, „общински служби по земеделие гори“ и „общинските служби по земеделие и гори“"
-      read: "„общинските поземлени комисии“, „поземлени комисии“ и „поземлените комисии“ се заменят съответно с „общинска служба по земеделие и гори“, „общинската служба по земеделие и гори“, „общинските служби по земеделие и гори“, „общински служби по земеделие и гори“ и „общинските служби по земеделие и гори“"
+      read: "„общинските поземлени комисии“, „поземлени комисии“ и „поземлените комисии“ се заменят съответно с „общинската служба по земеделие и гори“, „общинска служба по земеделие и гори“, „общинската служба по земеделие и гори“, „общинските служби по земеделие и гори“, „общински служби по земеделие и гори“ и „общинските служби по земеделие и гори“"
       reason: "Five names are replaced „съответно“ with four: „общинските служби по земеделие и гори“ is the form of both „общинските поземлени комисии“ and „поземлените комисии“. In „общински служби по земеделие гори“ the „и“ of the name, printed in the other three, is missing."
 103285:  # ПМС № 86/2016, ДВ бр. 34/2016 — ППЗОЗЗ
   reads:
@@ -3546,15 +3931,13 @@
       reason: >-
         Единственото тире в чл. 30, ал. 8, т. 3 е между тези две думи (ДВ бр. 35/2012).
     - was: "2. В ал. 5 думите „съответно от областната дирекция „Земеделие“ се заличават."
-      read: "2. В ал. 5 думите „, съответно от областната дирекция „Земеделие и гори““ се заличават."
+      read: "2. В ал. 5 думите „, съответно от областната дирекция „Земеделие““ се заличават."
       reason: >-
-        Чл. 37, ал. 5 завършва с „, съответно от областната дирекция „Земеделие и гори““ (ДВ бр.
-        66/2001); дирекцията е същата, преименувана, и отпада цялото уточнение със запетаята.
+        Чл. 37, ал. 5 завършва с „, съответно от областната дирекция „Земеделие““ (ДВ бр.
+        66/2001, името по ДВ бр. 62/2009, § 34); отпада цялото уточнение със запетаята.
     - was: "§ 23. В чл. 69, ал. 2 думите „областната дирекция „Земеделие“ се заменят с"
-      read: "§ 23. В чл. 69, ал. 2 думите „областната дирекция „Земеделие и гори““ се заменят с"
-      reason: >-
-        Чл. 69, ал. 2 назовава дирекцията „Земеделие и гори“ (ДВ бр. 66/2001, § 52; ДВ бр.
-        31/2003, § 56); § 23 я цитира със съкратеното име и заменя цялото.
+      read: "§ 23. В чл. 69, ал. 2 думите „областната дирекция „Земеделие““ се заменят с"
+      reason: "Името в кавички и цитираните думи завършват с една затваряща кавичка."
 245067:  # ПМС за изменение на ППЗОВСРБ — чл. 16в
   reads:
     - was: "„16в. (1) На колежаните"
@@ -3630,18 +4013,48 @@
       was: "В чл. 6 след цифрата 5 се добавя „и 6“."
 18989:  # ПМС, ДВ бр. 28/2009 — ППЗАДС
   reads:
+    - was: "„Приложение № 7e към чл. 37в, ал. 3"
+      read: "„Приложение № 7е към чл. 37в, ал. 3"
+      reason: "„7e“ в заглавието е отпечатано с латинско „e“; § 26 изменя приложение № 7е."
     - read: "§ 13. В чл. 76, ал. 2, т. 3"
       reason: >-
         След знака за параграф има излишна точка; без нея § 13 е отделен от § 12.
       was: "§. 13. В чл. 76, ал. 2, т. 3"
 74121:  # ПМС, ДВ бр. 25/2013 — ППЗАДС
   reads:
+    - was: "МИНИСТЕРСТВО НАФИНАНСИТЕ"
+      read: "МИНИСТЕРСТВО НА ФИНАНСИТЕ"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "складове настоящотоудостоверение"
+      read: "складове настоящото удостоверение"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "прилагане наразпоредбата на"
+      read: "прилагане на разпоредбата на"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "акцизите и данъчнитескладове"
+      read: "акцизите и данъчните складове"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "приемо-предава-телния"
+      read: "приемо-предавателния"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "В приложение № 11 в таблицата в поле „Действително алкохолно съдържание по обем % vol“ се добавя „/дължина на цигарите без филтъра или мундщука“."
+      read: "В приложение № 11 след думите „Действително алкохолно съдържание по обем, % vol“ се добавя „/дължина на цигарите без филтъра или мундщука“."
+      reason: "Полето в главата на таблицата, както е отпечатано в ДВ бр. 78/2010, с пренесени думи; добавеното е в края му."
+    - was: "думите „Приложение № 12 към чл. 66, ал. 3“ се заменят с „Приложение № 12 към чл. 66, ал. 6“ и в поле „Действително алкохолно съдържание по обем % vol“ се добавя „/дължина на цигарите без филтъра или мундщука“."
+      read: "думите „към чл. 66, ал. 5“ се заменят с „към чл. 66, ал. 6“ и след думите „Действително алкохолно съдържание по обем % vol“ се добавя „/дължина на цигарите без филтъра или мундщука“."
+      reason: "Приложение № 12 е обнародвано „към чл. 66, ал. 5“ (ДВ бр. 24/2010); добавеното е в края на полето."
+    - was: "В приложение № 12а в поле „Действително алкохолно съдържание по обем % vol“ се добавя „/дължина на цигарите без филтъра или мундщука“."
+      read: "В приложение № 12а след думите „Действително алкохолно съдържание по обем % vol“ се добавя „/дължина на цигарите без филтъра или мундщука“."
+      reason: "Добавеното е в края на полето."
     - read: "думите „чл. 32, ал. 1, т. 8“ се заменят с „чл. 32, ал. 10“"
       reason: >-
         Отварящата кавичка е отпечатана след „чл.“ вместо пред него.
       was: "думите „чл. 32, ал. 1, т. 8“ се заменят с чл. „32, ал. 10“"
 81403:  # ПМС, ДВ бр. 110/2013 — ППЗАДС
   reads:
+    - was: "Година, за която се пре-\nдоставя отстъп-\nката на акциза\nКод, иден-\nтифици-\nращ етапа, за който е предоста-\nвен ваучерът\nРегистри-\nран/не-\nрегист-\nриран"
+      read: "Година, за която се предоставя отстъпката на акциза\nКод, идентифициращ етапа, за който е предоставен ваучерът\nРегистриран/нерегистриран"
+      reason: "Думи, пренесени на нов ред в тясната колона на таблицата; тиретата са от пренасянето. Приложение № 13а."
     - read: "1. В ал. 1 думите „30 х АСС1 + 10 х АСС2 + 150 х АСП + 20 х АСД“ се заменят с „20 х АСС1 + 0 х АСС2 + 100 х АСП + 20 х АСД“.\n„О="
       reason: >-
         Новата формула се различава от старата само в множителите на числителя: 20, 0, 100 и 20
@@ -3652,6 +4065,8 @@
         Новата формула се различава от старата само в множителите на числителя (ДВ бр. 25/2013).
       was: "2. В ал. 3 формулата се изменя така:\n20 x АСС1 + 0 x АСС2 + 100 x АСП + 20 x АСД\n„А="
 111640:  # ПМС, ДВ бр. 13/2017 — ППЗАДС
+  # таблиците на съответствието на кодовете, прочетени по редове: тесните колони са кодове
+  tables: ["Приложение № 17аа", "Приложение № 17аб"]
   reads:
     - read: "думите „описите за връщаните бандероли“ се заменят"
       reason: >-
@@ -3668,6 +4083,27 @@
       read: "т. 3, буква „л“ думите „а „1“ – собственост на вложител“ се заменят с „„1“"
       reason: >-
         Новите думи започват с цифра в кавички; пред нея липсва кавичката, която отваря думите.
+    - was: "В приложение № 10 след думите „Обща сума на акциза:“ в скоби се добавя „(попълва се само за алкохолните напитки)“, а думите"
+      read: "В приложение № 10 след думите „Обща сума на акциза:“ се добавя „(попълва се само за алкохолните напитки)“, а думите"
+      reason: "Скобите са в самите добавени думи."
+    - was: "§ 50. В приложение № 11а накрая се добавя:\n„Забележка:\nI. Случаите, когато описът се подава за връщане на бандероли, които не са облепвани върху акцизни стоки.\n1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия.\nII. Случаите, когато описът се подава за бандероли, които ще се бракуват.\n1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия.\nIII. В случаите по т. I и II, когато описът се подава от вносител на цигари, се попълват всички колони.“"
+      read: "§ 50. В приложение № 11а накрая се добавя „Забележка: I. Случаите, когато описът се подава за връщане на бандероли, които не са облепвани върху акцизни стоки. 1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки. 2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия. II. Случаите, когато описът се подава за бандероли, които ще се бракуват. 1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки. 2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия. III. В случаите по т. I и II, когато описът се подава от вносител на цигари, се попълват всички колони.“."
+      reason: "Бележката е прочетена като край на образеца; точките ѝ се повтарят в част I и част II."
+    - was: "думите „За тютюневи изделия се попълват задължително колони: 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17“ се заменят със: „За тютюневи изделия в т. 1, 2, 4, 5, 9 и 10 не се попълват колони 4, 9, 10, 11, 12 и 14.\nЗа цигарите в т. 8 не се попълва колона 4.\nВносителите на цигари попълват всички колони.“"
+      read: "думите „За тютюневи изделия се попълват задължително колони: 1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17“ се заменят със „За тютюневи изделия в т. 1, 2, 4, 5, 9 и 10 не се попълват колони 4, 9, 10, 11, 12 и 14. За цигарите в т. 8 не се попълва колона 4. Вносителите на цигари попълват всички колони“."
+      reason: "Образецът изброява колоните без празни места (ДВ бр. 25/2013)."
+    - was: "В приложение № 7a, в подразделението"
+      read: "В приложение № 7а, в подразделението"
+      reason: "„7a“ е отпечатано с латинско „a“; подразделението „Съгласно чл. 57б, ал. 6 ЗАДС прилагам следните документи:“ е в приложение № 7а."
+    - was: "В приложение № 11 след думите „Обща сума на акциза:“ в скоби се добавя „(попълва се само за алкохолните напитки)“, а накрая се добавя:\n„Забележка:\n1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17 и 18 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 15, 16 и 17 се попълват за тютюневи изделия.\n3. В случаите, когато приемно-предавателният протокол се съставя във връзка с подадено искане от вносител на цигари, се попълват всички колони.“"
+      read: "В приложение № 11 се правят следните допълнения:\n1. След думите „Обща сума на акциза:“ се добавя „(попълва се само за алкохолните напитки)“.\n2. Накрая се добавя „Забележка:“.\n3. Създават се т. 1, 2 и 3:\n„1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17 и 18 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 15, 16 и 17 се попълват за тютюневи изделия.\n3. В случаите, когато приемно-предавателният протокол се съставя във връзка с подадено искане от вносител на цигари, се попълват всички колони.“"
+      reason: "Бележката в края на образеца е с три точки, които следващите изменения (ДВ бр. 60/2019, 53/2020 и 59/2024) сочат по номер."
+    - was: "В приложение № 12 след думите „Обща сума на акциза:“ в скоби се добавя „(попълва се само за алкохолните напитки)“, а накрая се добавя:\n„Забележка:\n1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, и 17 се попълват за тютюневи изделия.\n3. В случаите, когато констативният протокол се съставя във връзка с връщани бандероли от вносител на цигари, се попълват всички колони.“"
+      read: "В приложение № 12 се правят следните допълнения:\n1. След думите „Обща сума на акциза:“ се добавя „(попълва се само за алкохолните напитки)“.\n2. Накрая се добавя „Забележка:“.\n3. Създават се т. 1, 2 и 3:\n„1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, и 17 се попълват за тютюневи изделия.\n3. В случаите, когато констативният протокол се съставя във връзка с връщани бандероли от вносител на цигари, се попълват всички колони.“"
+      reason: "Бележката в края на образеца е с три точки, които следващите изменения (ДВ бр. 60/2019, 53/2020 и 59/2024) сочат по номер."
+    - was: "В приложение № 12а накрая се добавя:\n„Забележка:\n1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14 и 17 се попълват за тютюневи изделия.\n3. В случаите, когато протоколът за бракуване се съставя във връзка с бракуване на бандероли от вносител на цигари, се попълват всички колони.“"
+      read: "В приложение № 12а се правят следните допълнения:\n1. Накрая се добавя „Забележка:“.\n2. Създават се т. 1, 2 и 3:\n„1. Колони 1, 2, 3, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за алкохол и алкохолни напитки.\n2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14 и 17 се попълват за тютюневи изделия.\n3. В случаите, когато протоколът за бракуване се съставя във връзка с бракуване на бандероли от вносител на цигари, се попълват всички колони.“"
+      reason: "Бележката в края на образеца е с три точки, които следващите изменения (ДВ бр. 60/2019, 53/2020 и 59/2024) сочат по номер."
     - read: "§ 59. Навсякъде в правилника:\n1. Думите „началника на компетентното митническо учреждение“ се заменят с „директора на компетентната териториална дирекция“.\n2. Думите „началникът на митницата“ се заменят с „директорът на териториалната дирекция“.\n3. Думите „началника на митницата“ се заменят с „директора на териториалната дирекция“.\n4. Думите „началникът на компетентната митница“ се заменят с „директорът на компетентната териториална дирекция“.\n5. Думите „началника на компетентната митница“ се заменят с „директора на компетентната териториална дирекция“.\n6. Думите „началникът на съответната митница“ се заменят с „директорът на съответната териториална дирекция“.\n7. Думите „началника на съответната митница“ се заменят с „директора на съответната териториална дирекция“.\n8. Думите „компетентната митница“ се заменят с „компетентната териториална дирекция“.\n9. Думите „митницата“ се заменят с „териториалната дирекция“.\n10. Думите „митница“ се заменят с „териториална дирекция“.\n11. Думите „териториално митническо управление“ се заменят с „териториално управление“.\n12. Думите „ТМУ“ се заменят с „ТУ“."
       reason: >-
         Дванадесетте думи са прочетени поотделно, всяка с новата си. Новите думи са единадесет:
@@ -3675,7 +4111,25 @@
         дирекция“, както е в останалите двойки.
       was: "§ 59. Навсякъде в правилника думите „началника на компетентното митническо учреждение“, „началникът на митницата“, „началника на митницата“, „началникът на компетентната митница“, „началника на компетентната митница“, „началникът на съответната митница“, „началника на съответната митница“, „митница“ и „митницата“, „компетентната митница“, „териториално митническо управление“ и „ТМУ“ се заменят съответно с „директора на компетентната териториална дирекция“, „директорът на териториалната дирекция“, „директора на териториалната дирекция“, „директорът на компетентната териториална дирекция“, „директора на компетентната териториална дирекция“, „директорът на съответната териториална дирекция“, „директора на съответната териториална дирекция“, „териториална дирекция“, „териториалната дирекция“, „териториално управление“ и „ТУ“."
 139909:  # ПМС, ДВ бр. 60/2019 — ППЗАДС
+  overrides:
+    - instruction: "§ 17, т. 1, б. „б“"
+      as_kind: "replace-words"
+      old: "3826 00 10, 3826 00 90"
+      new: "3826 00 10"
+      reason: "Със заличеното число отпада и запетаята пред него."
   reads:
+    - was: "се добавя „различни от пури и пурети“ и се създава нов ред „Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 и 15 се попълват за пури и пурети“."
+      read: "се добавя „различни от пури и пурети. Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 и 15 се попълват за пури и пурети“."
+      reason: "Нов ред в указанията под образеца; образецът е прочетен като един текст и редът стои след посочените думи."
+    - was: "§ 13. В приложение № 11а, в „Забележка“ се правят следните допълнения:\n1. В раздел I:\nа) в т. 2 накрая се добавя „различни от пури и пурети“;\nб) създава се т. 3:\n„3. Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11 (само за ръчно свити пури), 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за пури и пурети.“\n2. В раздел II:\nа) в т. 2 накрая се добавя „различни от пури и пурети“;\nб) създава се т. 3:\n„3. Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11 (само за ръчно свити пури), 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за пури и пурети.“"
+      read: "§ 13. В приложение № 11а се правят следните допълнения:\n1. Думите „2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия. II. Случаите, когато описът се подава за бандероли, които ще се бракуват.“ се заменят с „2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия, различни от пури и пурети. 3. Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11 (само за ръчно свити пури), 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за пури и пурети. II. Случаите, когато описът се подава за бандероли, които ще се бракуват.“.\n2. Думите „2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия. III. В случаите по т. I и II, когато описът се подава от вносител на цигари, се попълват всички колони.“ се заменят с „2. Колони 1, 2, 3, 5, 6, 7, 8, 13, 14, 17 и 19 се попълват за тютюневи изделия, различни от пури и пурети. 3. Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11 (само за ръчно свити пури), 12, 13, 14, 15, 16, 17, 18 и 19 се попълват за пури и пурети. III. В случаите по т. I и II, когато описът се подава от вносител на цигари, се попълват всички колони.“."
+      reason: "Точки 2 и 3 на част I и на част II са с едни и същи думи; всяка е прочетена със следващата част на бележката (ДВ бр. 25/2019)."
+    - was: "След думите „За цигарите в т. 8 не се попълва колона 4.“ се създава нов ред: „За пури"
+      read: "След думите „За цигарите в т. 8 не се попълва колона 4.“ се добавя „За пури"
+      reason: "Нов ред в указанията под образеца; образецът е прочетен като един текст и редът стои след посочените думи."
+    - was: "Думите „Обща сума за акциза: (попълва се само за алкохолните напитки)“ се заменят с „Обща сума за акциза: (попълва се само за алкохолните напитки и пури и пурети)“."
+      read: "Думите „(попълва се само за алкохолните напитки)“ се заменят с „(попълва се само за алкохолните напитки и пури и пурети)“."
+      reason: "Образецът е с „Обща сума на акциза:“ (ДВ бр. 24/2010); сменя се само текстът в скобите."
     - read: "В чл. 66б, ал. 2, т. 9 думите „(за тютюневите изделия)“ се заменят със „за тютюневите изделия, различни от пури и пурети, или регистрирана цена, посочена върху бандерола за пури и пурети“"
       reason: >-
         Скобите в точката ограждат „за тютюневите изделия“ (ДВ бр. 25/2019); предлогът остава и
@@ -3687,7 +4141,27 @@
         след отпадането им.
       was: "В чл. 66в, ал. 9, т. 11 думите „(тютюневите изделия)“ се заменят с „тютюневите изделия, различни от пури и пурети, или регистрирана цена, посочена върху бандерола за пури и пурети“"
 148975:  # ПМС, ДВ бр. 53/2020 — ППЗАДС
+  # таблиците на съответствието на кодовете, прочетени по редове: тесните колони са кодове
+  tables: ["Приложение № 17аа", "Приложение № 17аб"]
   reads:
+    - was: "4. Опис на облепените върху акцизните стоки бандероли:\n№ по ред\nТър-\nговско\nнаиме-\nнование\nна стоките\nТър-\nгов-\nска мар-\nка\nКод на акциз-\nния про-\nдукт\nКод по КН\nВмести-\nмост на потре-\nбител-\nската опа-\nковка\nМер-\nна еди-\nница\nДължина на цигарите без филтъра или мундщука\nПро-\nдажна цена на\nопа-\nковка\nРазмер на акциза за опа-\nковка\nЕми-\nсия на бан-\nдеро-\nлите\nСерия\nОт №\nДо №\nБрой на бан-\nдеро-\nлите\nОбщ раз-\nмер на акциза\n№ на приемо-\nпреда-\nвателния\nпротокол"
+      read: "4. Опис на облепените върху акцизните стоки бандероли:\n№ по ред\nТърговско\nнаименование\nна стоките\nТърговска марка\nКод на акцизния продукт\nКод по КН\nВместимост на потребителската опаковка\nМерна единица\nДължина на цигарите без филтъра или мундщука\nПродажна цена на\nопаковка\nРазмер на акциза за опаковка\nЕмисия на бандеролите\nСерия\nОт №\nДо №\nБрой на бандеролите\nОбщ размер на акциза\n№ на приемо-предавателния\nпротокол"
+      reason: "Думи, пренесени на нов ред в тясната колона на таблицата; тиретата са от пренасянето. Приложение № 7ч."
+    - was: "Уникален\nномер\nна видео-\nкамера\nПосока\nна дви-\nжение\nРазпознати\nномера\nза иденти-\nфикация на\nтранспортни\nсредства\nДата и\nчас на\nзасне-\nмане"
+      read: "Уникален\nномер\nна видеокамера\nПосока\nна движение\nРазпознати\nномера\nза идентификация на\nтранспортни\nсредства\nДата и\nчас на\nзаснемане"
+      reason: "Думи, пренесени на нов ред в тясната колона на таблицата; тиретата са от пренасянето. Приложение № 33."
+    - was: "Създават се приложение № 33 към чл. 56к, ал. 7, приложение № 34 към чл. 56л, ал. 6 и приложение № 35 към чл. 109в, ал. 1:"
+      read: "Създават се приложения № 33, 34 и 35:"
+      reason: "Трите приложения следват едно след друго, всяко със заглавието си."
+    - was: " „Унищожени бандероли, облепени върху акцизни стоки“ накрая се добавя:\n„Забележка: При промяна на седалището и адреса на управление на вносителите и лицата по чл. 76в от ЗАДС документът се изготвя от митническото учреждение, в което е подадено искането за бандероли.“"
+      read: " накрая се добавя „Забележка: При промяна на седалището и адреса на управление на вносителите и лицата по чл. 76в от ЗАДС документът се изготвя от митническото учреждение, в което е подадено искането за бандероли.“"
+      reason: "Т. 7 е посочена с наименованието си; бележката е в края ѝ."
+    - was: "§ 40. В приложение № 11а в раздел „Забележка“ се създава т. IV:\n„IV. При промяна на седалището и адреса на управление на вносителите и лицата по чл. 76в от ЗАДС документът се изготвя от митническото учреждение, в което е подадено искането за бандероли.“"
+      read: "§ 40. В приложение № 11а накрая се добавя „IV. При промяна на седалището и адреса на управление на вносителите и лицата по чл. 76в от ЗАДС документът се изготвя от митническото учреждение, в което е подадено искането за бандероли.“"
+      reason: "Част IV е прочетена като край на бележката, както са прочетени части I – III."
+    - was: "В приложение № 7и се създава т. 7:"
+      read: "В приложение № 7и, в подразделението „Прилагам съгласно чл. 58г, ал. 2 следните документи:“ се създава т. 7:"
+      reason: "Точката е документ, който се прилага: списъкът на документите в приложение № 7и е с т. 1 – 6 (ДВ бр. 25/2013)."
     - read: "В чл. 25 думите „чл. 23а, ал. 1 и чл. 23б, ал. 1“ се заменят с „чл. 23а, ал. 1, чл. 23б, ал. 1 и чл. 23г, ал. 1“."
       reason: >-
         Двете промени са върху един и същ съюз „и“; прочетени са заедно с целите думи (чл. 25,
@@ -3708,7 +4182,44 @@
         ППЗАДС, приложение № 7р. The form names its ground twice, in its title and after „На
         основание“. OUR READING: one and the same ground, both places.
 221260:  # ПМС, ДВ бр. 59/2024 — ППЗАДС
+  overrides:
+    - instruction: "§ 48, т. 1"
+      old: "74. | 2204 | 2204 22 10 | W200, W300"
+      new: "74. | 2204 | 2204 22 10 | W200"
+      as_kind: "replace-words"
+      reason: "Кодът се заличава само в пореден № 74; другите редове с W300 остават."
+    - instruction: "§ 48, т. 2"
+      as_kind: "replace-words"
+      targets: ["pril-17aa"]
+      old: "149. | 2208 | 2208 20 12 | S200"
+      new: "149. | 220810 | 3302 10 40 | S500\n150. | 220810 | 3302 10 90 | S500\n149. | 2208 | 2208 20 12 | S200"
+      reason: "Двата нови реда застават пред досегашния № 149, който т. 3 прави № 151."
+    - instruction: "§ 49, т. 1"
+      as_kind: "replace-words"
+      old: "и 2710 20 90 | Е007, E016"
+      new: "и 2710 20 90 | Е007, E016, Е021"
+      reason: "Пореден № 43 в таблицата; кодът се добавя накрая на неговата клетка."
+    - instruction: "§ 49, т. 2"
+      as_kind: "replace-words"
+      old: "82. | 3403 | 3403 | E020"
+      new: "82. | 3403 | 3403 | E020, Е021"
+      reason: "Пореден № 82 в таблицата; кодът се добавя накрая на неговата клетка."
   reads:
+    - was: "в абзац седми след думите „по смисъла на“ се добавя"
+      read: "след думите „при условията на дистанционни продажби по смисъла на“ се добавя"
+      reason: "Абзац седми е редът за регистрираните по ЗДДС лица, които изпращат стоки до друга държава членка (ДВ бр. 65/2022); същите думи стоят и в абзац шести."
+    - was: "2. В наименованието на приложението след думите „под режим отложено плащане на акциз“ се добавя"
+      read: "2. След думите „под режим отложено плащане на акциз“ се добавя"
+      reason: "Наименованието е първото изречение на образеца, който е прочетен като един текст; думите стоят в него веднъж."
+    - was: "4. След ред „е-АД“ № ………… от дата:…….“ се създава ред:\n„е-ОАД № ..................... от дата: ……………………“."
+      read: "4. Пред думите „е-АДД №“ се добавя „е-ОАД № ..................... от дата: ……………………“."
+      reason: "Новият ред е прочетен след реда за е-АД и пред следващия (ДВ бр. 53/2020); образецът е един текст."
+    - was: "след ред „Колони 1, 2, 3, 4, 5, 6, 7, 8, 14 и 15 се попълват за течности за електронни цигари, съдържащи никотин“ се създават нови редове:\n„Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14 и 15 се попълват за нагреваеми тютюневи изделия, попадащи в обхвата на чл. 12а от Закона за акцизите и данъчните складове.\nКолони 1, 2, 3, 4, 5, 6, 7, 8, 14 и 15 се попълват за течности за електронни цигари независимо дали съдържат никотин, заместителите на тютюна, съдържащи никотин, и нагреваеми изделия със съдържание, различно от тютюн.“"
+      read: "след думите „Колони 1, 2, 3, 4, 5, 6, 7, 8, 14 и 15 се попълват за течности за електронни цигари, съдържащи никотин“ се добавя „. Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14 и 15 се попълват за нагреваеми тютюневи изделия, попадащи в обхвата на чл. 12а от Закона за акцизите и данъчните складове. Колони 1, 2, 3, 4, 5, 6, 7, 8, 14 и 15 се попълват за течности за електронни цигари независимо дали съдържат никотин, заместителите на тютюна, съдържащи никотин, и нагреваеми изделия със съдържание, различно от тютюн“."
+      reason: "Нов ред в указанията под образеца; образецът е прочетен като един текст и редът стои след посочените думи."
+    - was: "се създава нов ред:\n„За тютюневи изделия, попадащи"
+      read: "се добавя „. За тютюневи изделия, попадащи"
+      reason: "Нов ред в указанията под образеца; образецът е прочетен като един текст и редът стои след посочените думи."
     - read: "думите „чл. 76в, ал. 4, т. 1 и“, „чл. 76в, ал. 4, т. 2 и“ и „чл. 76в,“ се заличават."
       reason: >-
         По-дългите думи са прочетени първи, защото започват с „чл. 76в,“ (чл. 56з, ал. 1, ДВ бр.
@@ -3748,11 +4259,52 @@
         Затварящата кавичка на новото изречение второ на чл. 65, ал. 2 липсва.
 43755:  # ПМС, ДВ бр. 10/2011 — ППЗДДС
   reads:
+    - was: "отТърговския"
+      read: "от Търговския"
+      reason: "Two words joined on ДВ's page."
+    - was: "оптичния носител, е представляващ\nсе заменя с „Полето"
+      read: "оптичния носител, е представляващ“ се заменя с „Полето"
+      reason: "Липсва затварящата кавичка след първата таблица; без нея букви „е“ и „ж“ се четат като нейно продължение."
     - was: "В т. 7 след думите „по чл. 114“ и след думите „по чл. 117, ал. 2“ се добавя „от закона“."
       read: "В т. 7 след думите „на чл. 114“ се добавя „от закона“ и след думите „по чл. 117, ал. 2“ се добавя „от закона“."
       reason: >-
         Чл. 60, ал. 4, т. 7 е отпечатан с „отговаря на изискванията на чл. 114“ (ДВ бр. 3/2007).
   overrides:
+    - instruction: "§ 39, т. 6, б. „в“, аа)"
+      as_kind: "unparsed"
+      reason: "Думите са за ред 3 от таблицата на секция „ВОД“, а таблиците на приложение № 15 не са възстановени; т. 6 от основанията за отказ не се променя."
+    - instruction: "§ 39, т. 5, б. „д“, аа)"
+      targets: ["pril-15/red-1"]
+      as_kind: "replace-words"
+      old: "Основания за отказ на приемането на магнитния или оптичния носител"
+      heading: true
+      new: "Основания за отказ на приемането на подадена по електронен път декларация"
+      reason: "ДВ говори за основанията за отказ при файла VIES.TXT, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 39, т. 5, б. „д“, бб)"
+      targets: ["pril-15/red-1"]
+      as_kind: "replace-words"
+      old: "Магнитният или оптичният носител, съдържащ файл VIES.TXT, не се приема"
+      new: "Подаденият файл VIES.TXT не се приема"
+      reason: "ДВ говори за основанията за отказ при файла VIES.TXT, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 39, т. 5, б. „д“, вв)"
+      targets: ["pril-15/red-1/t-6"]
+      reason: "ДВ говори за основанията за отказ при файла VIES.TXT, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 39, т. 6, б. „ж“, аа)"
+      targets: ["pril-15/red-2"]
+      as_kind: "replace-words"
+      old: "Основания за отказ на приемането на магнитния или оптичния носител или информацията, изпращана по електронен път"
+      heading: true
+      new: "Основания за отказ на приемането на информацията, подадена по електронен път"
+      reason: "ДВ говори за основанията за отказ при файла VIES.CSV, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 39, т. 6, б. „ж“, бб)"
+      targets: ["pril-15/red-2"]
+      as_kind: "replace-words"
+      old: "Магнитният или оптичният носител, съдържащ файл VIES.CSV, не се приема"
+      new: "Подаденият файл VIES.CSV не се приема"
+      reason: "ДВ говори за основанията за отказ при файла VIES.CSV, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 39, т. 6, б. „ж“, вв)"
+      targets: ["pril-15/red-2/t-6"]
+      reason: "ДВ говори за основанията за отказ при файла VIES.CSV, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
     - instruction: "§ 25, т. 4"
       was: [chl-83/al-5]
       quoted: "длъжника"
@@ -3824,6 +4376,9 @@
       was: "§ 19. В чл. 34, ал. 1, чл. 35, ал. 2,"
 104545:  # ПМС № 89/2003, ДВ бр. 40/2003 — ППЗСП
   reads:
+    - was: "думите „Ръководителят на Общинската служба за социално подпомагане“ и „ръководителя на общинската служба за социално подпомагане“ се заменят съответно с „Директорът на дирекция „Социално подпомагане“ и „директора на общинската служба за социално подпомагане“, думата"
+      read: "думите „Ръководителят на Общинската служба за социално подпомагане“ се заменят с „Директорът на дирекция „Социално подпомагане“, думите „ръководителя на общинската служба за социално подпомагане“ се заменят с „директора на общинската служба за социално подпомагане“, думата"
+      reason: "§ 37 заменя двата израза „съответно“ с два нови; кавичката след „Социално подпомагане“ е една и двойката е прочетена поотделно (ДВ бр. 40/2003). ДВ бр. 54/2006, § 6 намира в чл. 25, ал. 1 „общинската служба за социално подпомагане“."
     - read: "се изменят така:\n„Чл. 42. В Агенцията"
       reason: >-
         Новият текст на чл. 42 – 47 започва на реда на указанието; чл. 43 – 47 са на следващите
@@ -3888,6 +4443,9 @@
         поглъща и т. 4, която изменя ал. 8 (тя е от ДВ бр. 89/2016).
 18571:  # ДВ бр. 93/2004 — ППЗСПД
   reads:
+    - was: "г) в т. 8 думите в скоби „само в случаите за деца с трайни увреждания“"
+      read: "г) в т. 8 думите „само в случаите за деца с трайни увреждания“"
+      reason: "ППЗСПД чл. 17, ал. 3, т. 8: „в скоби“ only says where the words stand."
     - read: "4. В ал. 5 след думата „непълнолетни“ се добавя"
       reason: >-
         Чл. 7, ал. 5 е за „непълнолетни майки“, а ал. 4 – за „малолетни“ (ДВ бр. 67/2002);
@@ -3912,6 +4470,12 @@
         за второ дете“.
 133359:  # ДВ бр. 107/2018 — ППЗСПД
   reads:
+    - was: "4 думите „задължителна предучилищна подготовка“ се заменят със „задължително пред-\nучилищно"
+      read: "4 думите „задължителна предучилищна подготовка“ се заменят със „задължително предучилищно"
+      reason: "A word broken in two on ДВ's page."
+    - was: "8 думите „задължителна предучилищна подготовка“ се заменят със „задължително пред-\nучилищно"
+      read: "8 думите „задължителна предучилищна подготовка“ се заменят със „задължително предучилищно"
+      reason: "A word broken in two on ДВ's page."
     - read: "накрая се добавя „(само в случай че тази информация не може да бъде проверена по служебен път)“"
       reason: >-
         Добавените думи са в скоби, както нарежда ДВ бр. 107/2018, § 5.
@@ -3971,6 +4535,9 @@
       was: "§ 121. В досегашния § 2 на преходните и заключителните разпоредби"
 111724:  # ДВ бр. 14/2017 — ППЗИНЗС
   reads:
+    - was: "прокурор.Уведомлението"
+      read: "прокурор. Уведомлението"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - read: "В ал. 2 цифрата „10%“ се заменя"
       reason: >-
         В чл. 164, ал. 2 знакът е слят с числото (ДВ бр. 20/2014).
@@ -4091,15 +4658,13 @@
       reason: >-
         В чл. 55, ал. 2, т. 1 е отпечатано „а ако е обжалвано – не е“ (ДВ бр. 28/2016).
       was: "думите „а ако обжалвано – не е“ се заменят"
-5056:  # ДВ бр. 37/2008 — ППЗВВ
-  reads:
-    - read: "§ 7. В чл. 12 се правят следните изменения:\n1. Алинея 1 се изменя така:\n„(1) Пътуването на ветераните от войните в границата на областта, в която са регистрирани с постоянен адрес, и в градския трамваен и тролейбусен транспорт, метрото и по автомобилния транспорт в страната се извършва срещу издадена абонаментна карта за безплатно пътуване по автомобилния транспорт.“\n"
-      reason: >-
-        Новият текст стои един ред по-горе, след § 6; той повтаря чл. 12, ал. 1 от ДВ бр.
-        75/1999 и е този, който § 7, т. 1 обявява.
-      was: "„(1) Пътуването на ветераните от войните в границата на областта, в която са регистрирани с постоянен адрес, и в градския трамваен и тролейбусен транспорт, метрото и по автомобилния транспорт в страната се извършва срещу издадена абонаментна карта за безплатно пътуване по автомобилния транспорт.“\n§ 7. В чл. 12 се правят следните изменения:\n1. Алинея 1 се изменя така:\n"
 1089:  # ДВ бр. 95/2005 — ППЗНЗ
   reads:
+    - read: "§ 22. Наименованието на глава единадесета, раздел II „Обучение за придобиване"
+      reason: >-
+        Раздел II, чието наименование започва така, и чл. 58 са в глава единадесета (ДВ бр. 58/2003); ДВ бр.
+        60/2008, §§ 37 – 39 изменя чл. 58, после наименованието на раздел II, после чл. 59.
+      was: "§ 22. Наименованието на глава втора, раздел II „Обучение за придобиване"
     - read: "и „обучаваща организация“ се заменят съответно"
       reason: >-
         „Да се заменят“ е същото нареждане като „се заменят“ (ДВ бр. 95/2005, § 31).
@@ -4125,6 +4690,7 @@
         бр. 93/2006, § 33).
       was: "думите „отдел „Закрила на детето“ в дирекция „Социално подпомагане“ и „отдел „Закрила на детето“ се заменят съответно с „дирекция „Социално подпомагане“."
 128226:  # ДВ бр. 56/2018 — ППЗРАСРБ
+  tables: rows  # приложението към чл. 1а, ал. 1: клетките са по-дълги от стойност и без това се четат една под друга
   reads:
     - read: "след думите „изпраща за регистриране в МОМН“ се добавя"
       reason: >-
@@ -4161,6 +4727,21 @@
         the document that proves them. OUR READING: the same grounds, both places.
 239936:  # ДВ бр. 109/2025 — ППЗЧРБ
   reads:
+    - was: "11, ал. 1\nВИЖ приложението\n19. "
+      read: "11, ал. 1\nВИЖ приложението“\n19. "
+      reason: "The closing quotation mark of the annex is missing on ДВ's page."
+    - was: "5, ал. 1\nВИЖ приложението\n19. "
+      read: "5, ал. 1\nВИЖ приложението“\n19. "
+      reason: "The closing quotation mark of the annex is missing on ДВ's page."
+    - was: "ВИЖ приложението\n20. "
+      read: "ВИЖ приложението“\n20. "
+      reason: "The closing quotation mark of the annex is missing on ДВ's page."
+    - was: "ВИЖ приложението\n21. "
+      read: "ВИЖ приложението“\n21. "
+      reason: "The closing quotation mark of the annex is missing on ДВ's page."
+    - was: "ВИЖ приложението\n22. "
+      read: "ВИЖ приложението“\n22. "
+      reason: "The closing quotation mark of the annex is missing on ДВ's page."
     - read: "а) в ал. 1 след думите „пунктове (ГКПП)“ се добавя"
       reason: >-
         Съкращението е цитирано без кавички; в чл. 2, ал. 1 то стои след „пунктове“ (ДВ бр.
@@ -4182,6 +4763,63 @@
         43/2015); „военослужещите“ е печатна грешка.
 226680:  # ДВ бр. 74/2024 — ППЗЗДН
   reads:
+    - was: "консултиране,предполага"
+      read: "консултиране, предполага"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "Високо ниво на риск –налице"
+      read: "Високо ниво на риск – налице"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "Средно ниво на риск –налице"
+      read: "Средно ниво на риск – налице"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–увеличаването"
+      read: "– увеличаването"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "принуда/изнудване –практиката"
+      read: "принуда/изнудване – практиката"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–душенето"
+      read: "– душенето"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–използването"
+      read: "– използването"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–нарушенията"
+      read: "– нарушенията"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–докладваните"
+      read: "– докладваните"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–съществува"
+      read: "– съществува"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–контролиращото"
+      read: "– контролиращото"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–следенето"
+      read: "– следенето"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–прекомерната"
+      read: "– прекомерната"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–някои"
+      read: "– някои"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–често"
+      read: "– често"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–практиката показва,чедоведено"
+      read: "– практиката показва, чедоведено"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "или в риск“се"
+      read: "или в риск“ се"
+      reason: "Printed without the space on ДВ's page."
+    - was: "наналожена"
+      read: "на наложена"
+      reason: "Two words joined on ДВ's page."
+    - was: "навсяко"
+      read: "на всяко"
+      reason: "Two words joined on ДВ's page."
     - was: "§ 18. Отменя се приложението към чл. 13, ал. 1."
       read: "§ 18. Приложението към чл. 13, ал. 1 се отменя."
       reason: >-
@@ -4236,6 +4874,10 @@
         КСО чл. 90, ал. 2. The paragraph sets one pension for two groups of the same persons
         („над 90 на сто“ and „от 71 до 90 на сто“). OUR READING: both groups are named anew.
 61595:  # ДВ бр. 15/2012 (ППЗДДС чл. 85, ал. 1 и 2)
+  reads:
+    - was: "чл.101"
+      read: "чл. 101"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
   overrides:
     - instruction: "§ 8"
       was: [chl-85/al-1, chl-85/al-2]
@@ -4292,6 +4934,10 @@
       place: {chl-83/al-2/t-3: 2}
       reason: "ЗЕС чл. 83, ал. 2, т. 3. The condition („ако лицето не е регистрирано …“) ends the point; so in the text of the regulator (crc.bg)."
 5325:  # ДВ бр. 54/2008 (ЗФ чл. 56, ал. 1)
+  reads:
+    - was: "и на Съветаот 22 септември 2003 г."
+      read: "и на Съвета от 22 септември 2003 г."
+      reason: "Two words joined on ДВ's page."
   overrides:
     - instruction: "§ 59, т. 1"
       was: [chl-56/al-1]
@@ -4357,6 +5003,10 @@
         ЗЗО чл. 40, ал. 1, т. 3, б. „а“. The letter names the same deduction twice. OUR
         READING: both places.
 4030:  # ДВ бр. 64/2007 (ЗЗП чл. 69, ал. 2, т. 2)
+  reads:
+    - was: "безпо-късно"
+      read: "без по-късно"
+      reason: "A word broken in two on ДВ's page."
   overrides:
     - instruction: "§ 19, т. 2"
       was: [chl-69/al-2/t-2]
@@ -4376,6 +5026,9 @@
         already changed „навсякъде“ there: both places were meant.
 41376:  # ЗИД на Закона за здравето, ДВ бр. 98/2010, § 106 (ЗЛПХМ чл. 271, ал. 1)
   reads:
+    - was: "професионалнатаквалификация"
+      read: "професионалната квалификация"
+      reason: "Two words joined on ДВ's page."
     - was: "1. В ал. 2 думите „лекар“ и от“ се заменят с „лекар“ и/или от“."
       read: "1. В ал. 2 думите „и от други медицински специалисти“ се заменят с „и/или от други медицински специалисти“."
       for_amended: true
@@ -4478,6 +5131,9 @@
         самата буква и другите два абзаца остават.
 156144:  # Закон за изменение и допълнение на Закона за управление на отпадъците, ДВ бр. 19/2021
   reads:
+    - was: "съюзза"
+      read: "съюз за"
+      reason: "Two words joined on ДВ's page."
     - was: "и задължително включват:"
       read: "и задължително включват:“ и се създават т. 1 – 5:"
       reason: >-
@@ -4548,8 +5204,8 @@
 5206:  # ПМС № 85/2008, ДВ бр. 45/2008 (ППЗСПЗЗ)
   reads:
     - was: "§ 37. Навсякъде в правилника:\n1. Думите"
-      read: "§ 37. (1) Навсякъде в правилника думите „Министерството на земеделието и горите“, „министърът на земеделието и горите“ и „министъра на земеделието и горите“ се заменят съответно с „Министерството на земеделието и храните“, „министърът на земеделието и храните“ и „министъра на земеделието и храните“.\n(1а) Навсякъде в правилника думите"
-      reason: "The two points of the §, each read as its own „навсякъде“. ПМС № 168/2007 (ДВ бр. 62/2007) § 6 changed „земеделието и горите“ into „земеделието и продоволствието“ in every act of the Council, without naming them (data/bulk/regs-blanket.yaml); in this act the words still stand as ПМС № 109/2001 left them."
+      read: "§ 37. (1) Навсякъде в правилника думите"
+      reason: "The two points of the §, each read as its own „навсякъде“."
     - was: "„министъра на земеделието и храните“.\n2. Думите „Закона за административното производство“"
       read: "„министъра на земеделието и храните“.\n(2) Навсякъде в правилника думите „Закона за административното производство“"
       reason: "As above."
@@ -4558,11 +5214,11 @@
     - was: "които не отговарят на изискванията по ал. 4“ се заменят"
       read: "които не отговарят на изискванията на ал. 4“ се заменят"
       reason: "чл. 47щ, ал. 6, as in force since ДВ бр. 62/2009 and 21/2015, reads „на изискванията на ал. 4“; the § quotes it with „по“."
-23865:  # ПМС № 188/2009, ДВ бр. 62/2009 (ППЗСПЗЗ)
+23865:  # ПМС № 188/2009, ДВ бр. 62/2009 (ППЗСПЗЗ, ППЗОЗЗ), § 34
   reads:
-    - was: "§ 19. Глава осма „Планове за поземлено управление“ се отменя."
-      read: "§ 19. Глава осма „Планове за поземлено управление“ се отменя.\n§ 19а. Навсякъде в правилника думите „общинска служба по земеделие и гори“, „общинската служба по земеделие и гори“, „общински служби по земеделие и гори“ и „общинските служби по земеделие и гори“ се заменят съответно с „общинска служба по земеделие“, „общинската служба по земеделие“, „общински служби по земеделие“ и „общинските служби по земеделие“.\n§ 19б. Навсякъде в правилника думите „областна дирекция „Земеделие и гори““, „областната дирекция „Земеделие и гори““, „областни дирекции „Земеделие и гори““ и „областните дирекции „Земеделие и гори““ се заменят съответно с „областна дирекция „Земеделие““, „областната дирекция „Земеделие““, „областни дирекции „Земеделие““ и „областните дирекции „Земеделие““."
-      reason: "§ 34 of the decree („Навсякъде в правилника и в другите нормативни актове … по това постановление“) stands after the §§ that amend other acts, where „правилника“ is no longer read as this one; its two points are read here, before the supplementary provisions, with ДВ's words."
+    - was: "2. Думите „областна дирекция „Земеделие и гори“, „областната дирекция „Земеделие и гори“, „областни дирекции „Земеделие и гори“ и „областните дирекции „Земеделие и гори“ се заменят съответно с „областна дирекция „Земеделие“, „областната дирекция „Земеделие“, „областни дирекции „Земеделие“ и „областните дирекции „Земеделие“."
+      read: "2. Думите „областна дирекция „Земеделие и гори““, „областната дирекция „Земеделие и гори““, „областни дирекции „Земеделие и гори““ и „областните дирекции „Земеделие и гори““ се заменят съответно с „областна дирекция „Земеделие““, „областната дирекция „Земеделие““, „областни дирекции „Земеделие““ и „областните дирекции „Земеделие““."
+      reason: "The name in quotes and the quoted words end with one closing quote."
 50337:  # ПМС № 139/2011, ДВ бр. 39/2011 (ППЗСПЗЗ)
   reads:
     - was: "думите „от кмета на общината по реда на чл. 19, ал. 5“ се заменят"
@@ -4576,6 +5232,9 @@
       reason: "чл. 46, ал. 1, has a comma before „след“."
 118290:  # ПМС № 209/2017, ДВ бр. 79/2017 (ППЗСПЗЗ)
   reads:
+    - was: "–председател,"
+      read: "– председател,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "ПРЕХОДНИТЕ И ЗАКЛЮЧИТЕЛНИТЕ\nРАЗПОРЕДБИ НА ЗАКОНА ЗА ИЗМЕНЕНИЕ И ДОПЪЛНЕНИЕ НА ЗСПЗЗ\n(ДВ, бр. 61 от 2016 г.)"
       read: "ПРЕХОДНИТЕ И ЗАКЛЮЧИТЕЛНИТЕ РАЗПОРЕДБИ НА ЗАКОНА ЗА ИЗМЕНЕНИЕ И ДОПЪЛНЕНИЕ НА ЗСПЗЗ (ДВ, бр. 61 от 2016 г.)"
       reason: "The heading of глава тринадесета, printed on three lines."
@@ -4665,6 +5324,319 @@
       place: {chl-16/al-2: 1}
       reason: "ЗДФО чл. 16, ал. 2. The chapters of Regulation (EU) 2021/23 stand beside глава петнадесета и шестнадесета, on whose strength the restrictions apply; the second place is about the safeguards of глава седемнадесета."
 3005:  # Закон за изменение и допълнение на ДОПК, ДВ бр. 105/2006
+  reads:
+    - was: "на дарение,свързано с"
+      read: "на дарение, свързано с"
+      reason: "Two words joined on ДВ's page."
+    - was: "като „sociйtй anonyme“/ "
+      read: "като „société anonyme“/ "
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„naamloze vennootschap“, „sociйtй en commandite"
+      read: "„naamloze vennootschap“, „société en commandite"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " par actions“/ „commanditaire vennootschap op aandelen“, „sociйtй privйe а responsabilitй limitйe“/ „besloten vennootschap met beperkte aansprakelijkheid“, „sociйtй cooperative"
+      read: " par actions“/ „commanditaire vennootschap op aandelen“, „société privée à responsabilité limitée“/ „besloten vennootschap met beperkte aansprakelijkheid“, „sociйtй cooperative"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй cooperative а responsabilitй limitйe“/ „coцperatieve"
+      read: "„société cooperative à responsabilité limitée“/ „coöperatieve"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„coöperatieve vennootschap met beperkte aansprakelijkheid“, „sociйtй cooperative а responsabilitй ilimitйe“/ „coцperatieve vennootschap met onbeperkte aansprakelijkheid“, „sociйtй"
+      read: "„coöperatieve vennootschap met beperkte aansprakelijkheid“, „société cooperative à responsabilité ilimitée“/ „coöperatieve vennootschap met onbeperkte aansprakelijkheid“, „sociйtй"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„coöperatieve vennootschap met onbeperkte aansprakelijkheid“, „sociйtй en nom collectif“/ „vennootschap onder"
+      read: "„coöperatieve vennootschap met onbeperkte aansprakelijkheid“, „société en nom collectif“/ „vennootschap onder"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„société en nom collectif“/ „vennootschap onder firma“, „sociйtй en commandite simple“/ „gewone commanditaire vennootschap“, публични"
+      read: "„société en nom collectif“/ „vennootschap onder firma“, „société en commandite simple“/ „gewone commanditaire vennootschap“, публични"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„akciovб spolecnost“, “ spolecnost s rucenim omezenэm“;"
+      read: "„akciová společnost“, “ společnost s ručenim omezeným“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„Kommanditgesellschaft auf Aktien“, „Gesellschaft mit beschrдnkter Haftung“, „Versicherungsverein auf Gegenseitigkeit“, „Erwerbs- "
+      read: "„Kommanditgesellschaft auf Aktien“, „Gesellschaft mit beschränkter Haftung“, „Versicherungsverein auf Gegenseitigkeit“, „Erwerbs- "
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " und Wirtschaftsgenossenschaft“, „Betriebe gewerblicher Art von juristischen Personen des цffentlichen Rechts“, както и други дружества, учредени съгласно немското законодателство"
+      read: " und Wirtschaftsgenossenschaft“, „Betriebe gewerblicher Art von juristischen Personen des öffentlichen Rechts“, както и други дружества, учредени съгласно немското законодателство"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "облагат с немския корпоративен данък;\n(е) дружества съгласно естонското законодателство, известни като: „tдisьhing“, „usaldusьhing“, osaьhing“, „aktsiaselts“, „tulundusьhistu“;"
+      read: "облагат с немския корпоративен данък;\n(е) дружества съгласно естонското законодателство, известни като: „täisühing“, „usaldusühing“, osaühing“, „aktsiaselts“, „tulundusühistu“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„αν?νυμη εταιρε?α“, „εταιρε?α περιωρισμ?νης ευθ?νης“"
+      read: "„ανώνυμη εταιρεία“, „εταιρεία περιωρισμένης ευθύνης“"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " съгласно испанското законодателство, известни като: „sociedad anуnima“, „sociedad comanditaria por acciones“, „sociedad de resposabilidad"
+      read: " съгласно испанското законодателство, известни като: „sociedad anónima“, „sociedad comanditaria por acciones“, „sociedad de resposabilidad"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Sociedades“);\n(и) дружества съгласно френското законодателство, известни като „sociйtй anonyme“, „sociйtй en commandite par actions“, „sociйtй а responsabilitй limitйe“,"
+      read: "Sociedades“);\n(и) дружества съгласно френското законодателство, известни като „société anonyme“, „société en commandite par actions“, „sociйtй а responsabilitй limitйe“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„société en commandite par actions“, „sociйtй а responsabilitй limitйe“, „sociйtйs par actions simplifiйes“, „sociйtйs d’assurances mutuelles“, „caisses d’йpargne et"
+      read: "„société en commandite par actions“, „société à responsabilité limitée“, „sociétés par actions simplifiées“, „sociétés d’assurances mutuelles“, „caisses d’йpargne et"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociétés d’assurances mutuelles“, „caisses d’йpargne et de prйvoyance“, „sociйtйs civiles“, които нормално се"
+      read: "„sociétés d’assurances mutuelles“, „caisses d’épargne et de prévoyance“, „sociétés civiles“, които нормално се"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociétés civiles“, които нормално се облагат с корпоративен данък, „coopйratives“, „unions de coopйratives“, промишлени и търговски публични организации и предприятия, както и"
+      read: "„sociétés civiles“, които нормално се облагат с корпоративен данък, „coopératives“, „unions de coopératives“, промишлени и търговски публични организации и предприятия, както и"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "като „societа per azioni“, „societа in"
+      read: "като „società per azioni“, „società in"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„societа a responsabilitа limitata“, „societа cooperativе“, „societа"
+      read: "„società a responsabilità limitata“, „società cooperative“, „società"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„società di mutua assicurazione“, както и частни и публични лица, чиято дейност е изцяло или предимно търговска;\n(л) съгласно кипърското законодателство: „εταιρε?ες“, определени по законите за облагане на доходите;"
+      read: "„società di mutua assicurazione“, както и частни и публични лица, чиято дейност е изцяло или предимно търговска;\n(л) съгласно кипърското законодателство: „εταιρείες“, определени по законите за облагане на доходите;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„εταιρείες“, определени по законите за облагане на доходите;\n(м) дружества съгласно латвийското законодателство, известни като: „akciju sabiedriba“, „sabiedriba ar ierobezotu atbildibu“;"
+      read: "„εταιρείες“, определени по законите за облагане на доходите;\n(м) дружества съгласно латвийското законодателство, известни като: „akciju sabiedrība“, „sabiedrība ar ierobežotu atbildību“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Люксембург, известни като „sociйtй anonyme“, „sociйtй en commandite par"
+      read: "Люксембург, известни като „société anonyme“, „société en commandite par"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„société en commandite par actions“, „sociйtй а responsabilitй limitйe“, „sociйtй coopйrative“, „sociйtй coopйrative organisйe comme une sociйtй anonyme“, „association d’assurances mutuelles“, „association"
+      read: "„société en commandite par actions“, „société à responsabilité limitée“, „société coopérative“, „société coopérative organisée comme une société anonyme“, „association d’assurances mutuelles“, „association"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " d’йpargne-pension“, „enterprise"
+      read: " d’épargne-pension“, „enterprise"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„enterprise de nature commerciale, industrielle ou miniиre de l’Йtat, des communes, des syndicats de communes,"
+      read: "„enterprise de nature commerciale, industrielle ou minière de l’État, des communes, des syndicats de communes,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "l’État, des communes, des syndicats de communes, des йtablissements publics et des autres personnes morales de droit"
+      read: "l’État, des communes, des syndicats de communes, des établissements publics et des autres personnes morales de droit"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„kцzkereseti tбrsasбg“, „betйti tбrsasбg“, „kцzцs vбllalat“, „korlбtolt felelossйgu tбrsasбg“, „rйszvйnytбrsasбg“, „egyesьlйs“, „szцvetkezet“;"
+      read: "„közkereseti társaság“, „betéti társaság“, „közös vállalat“, „korlátolt felelősségű társaság“, „részvénytársaság“, „egyesülés“, „szövetkezet“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " „besloten vennootschap met beperkte aansprakelijkheid“, „Open commanditaire vennootschap“, „Coцperatie“, „onderlinge waarborgmaatschappij“, „Fonds voor gemene rekening“, „vereniging op цcoцperatieve"
+      read: " „besloten vennootschap met beperkte aansprakelijkheid“, „Open commanditaire vennootschap“, „Coöperatie“, „onderlinge waarborgmaatschappij“, „Fonds voor gemene rekening“, „vereniging op цcoцperatieve"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "цcoцperatieve"
+      read: "öcoöperatieve"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " mit beschrдnkter Haftung“, „Versicherungsvereine"
+      read: " mit beschränkter Haftung“, „Versicherungsvereine"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Kцrperschaften des цffentlichen"
+      read: "Körperschaften des öffentlichen"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "данък;\n(у) дружества съгласно полското законодателство, известни като: „spólka akcyjna“, „spólka z ograniczona odpowiedzialnoscia“;"
+      read: "данък;\n(у) дружества съгласно полското законодателство, известни като: „spółka akcyjna“, „spółka z ograniczoną odpowiedzialnością“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "предприятия, учредени съгласно португалското законодателство;\n(х) дружества съгласно словенското законодателство, известни като: „delniљka druzba“, „komanditna druzba“, „druzba z omejeno odgovornostjo“;"
+      read: "предприятия, учредени съгласно португалското законодателство;\n(х) дружества съгласно словенското законодателство, известни като: „delniška družba“, „komanditna družba“, „družba z omejeno odgovornostjo“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„akciovб spolocnost“, „spolocnost s rucenнm obmedzenэm“, „komanditnб spolocnost"
+      read: "„akciová spoločnosť“, „spoločnosť s ručením obmedzeným“, „komanditná spoločnosť"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "spoločnosť “;\n(ч) дружества съгласно финландското законодателство, известни като: „osakeyhtiц“/“aktiebolag“, „osuuskunta“/“andelslag“, „sддstцpankki“/“sparbank“ и „vakuutusyhtiц“/“fцrsдkringsbolag“;"
+      read: "spoločnosť “;\n(ч) дружества съгласно финландското законодателство, известни като: „osakeyhtiö“/“aktiebolag“, „osuuskunta“/“andelslag“, „säästöpankki“/“sparbank“ и „vakuutusyhtiö“/“försäkringsbolag“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„vakuutusyhtiö“/“försäkringsbolag“;\n(ш) дружества съгласно шведското законодателство, известни като: „aktiebolag“, „fцrsдkringsaktiebolag“, „ekonomiska fцreningar“, „sparbanker“, „цmsesidiga fцrsдkringsbolag“;"
+      read: "„vakuutusyhtiö“/“försäkringsbolag“;\n(ш) дружества съгласно шведското законодателство, известни като: „aktiebolag“, „försäkringsaktiebolag“, „ekonomiska föreningar“, „sparbanker“, „ömsesidiga försäkringsbolag“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "1\nСписък на данъците в държавите - членки на Европейския съюз\n– impфt des sociйtйs/vennootschapsbelasting в Белгия,"
+      read: "1\nСписък на данъците в държавите - членки на Европейския съюз\n– impôt des sociétés/vennootschapsbelasting в Белгия,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "sociétés/vennootschapsbelasting в Белгия,\n– selskabsskat в Дания,\n– Kцrperschaftsteuer във Федерална република Германия,"
+      read: "sociétés/vennootschapsbelasting в Белгия,\n– selskabsskat в Дания,\n– Körperschaftsteuer във Федерална република Германия,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Körperschaftsteuer във Федерална република Германия,\n– φ?ρος εισοδ?µατος νοµικ?ν προσ?πων κερδοσκοπικο? χαρακτ?ρα,в Гърция,"
+      read: "Körperschaftsteuer във Федерална република Германия,\n– φόρος εισοδήματος νομικών προσώπων κερδοσκοπικού χαρακτήρα,в Гърция,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "χαρακτήρα,в Гърция,\n– impuesto sobre sociedades в Испания,\n– impфt sur les sociйtйs във Франция,"
+      read: "χαρακτήρα,в Гърция,\n– impuesto sobre sociedades в Испания,\n– impôt sur les sociétés във Франция,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "giuridiche в Италия,\n– impфt sur le revenu des"
+      read: "giuridiche в Италия,\n– impôt sur le revenu des"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "impôt sur le revenu des collectivitйs в Люксембург,"
+      read: "impôt sur le revenu des collectivités в Люксембург,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "collectivités в Люксембург,\n– vennootschapsbelasting в Холандия,\n– imposto sobre o rendimento das pessoas colectivas в Португалия,\n– corporation tax в Обединено кралство Великобритания и Северна Ирландия,\n– Kцrperschaftsteuer в Австрия,"
+      read: "collectivités в Люксембург,\n– vennootschapsbelasting в Холандия,\n– imposto sobre o rendimento das pessoas colectivas в Португалия,\n– corporation tax в Обединено кралство Великобритания и Северна Ирландия,\n– Körperschaftsteuer в Австрия,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Körperschaftsteuer в Австрия,\n– yhteisцjen tulovero/inkomstskatten fцr samfund във Финландия,"
+      read: "Körperschaftsteuer в Австрия,\n– yhteisöjen tulovero/inkomstskatten för samfund във Финландия,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " Dan z príjmu právnických"
+      read: " Daň z příjmů právnických"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "osob в Чешката република,\n– Tulumaks в Естония,\n– φ?ρος εισοδ?ματος в Кипър,"
+      read: "osob в Чешката република,\n– Tulumaks в Естония,\n– φόρος εισοδήματος в Кипър,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "uznemumu ienakuma"
+      read: "uzņēmumu ienākuma"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Tбrsasбgi adу, osztalйkadу"
+      read: "Társasági adó, osztalékadó"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "osztalékadó в Унгария,\n– Taxxa fuq l-income в Малта,\n– Podatek dochodowy od osуb prawnych в Полша,"
+      read: "osztalékadó в Унгария,\n– Taxxa fuq l-income в Малта,\n– Podatek dochodowy od osób prawnych в Полша,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "osób prawnych в Полша,\n– Davek od dobicka pravnih oseb в Словения,"
+      read: "osób prawnych в Полша,\n– Davek od dobička pravnih oseb в Словения,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "dobička pravnih oseb в Словения,\n– Dan z prнjmov prбvnickэch osфb в Словакия."
+      read: "dobička pravnih oseb в Словения,\n– Daň z príjmov právnických osôb в Словакия."
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй anonyme“/“naamloze vennootschap“, „sociйtй"
+      read: "„société anonyme“/“naamloze vennootschap“, „société"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй privйe а responsabilitй limitйe“/"
+      read: "„société privée à responsabilité limitée“/"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй coopйrative а responsabilitй limitйe“/ „coцperatieve"
+      read: "„société coopérative à responsabilité limitée“/ „coöperatieve"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй cooperative а responsabilitй ilimitйe“/ „coцperatieve"
+      read: "„société cooperative à responsabilité ilimitée“/ „coöperatieve"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "aansprakelijkheid“, „sociйtй en"
+      read: "aansprakelijkheid“, „société en"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "firma“, „sociйtй en"
+      read: "firma“, „société en"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„akciovб spolecnost“, “ spolecnost s rucenнm omezenэm“;"
+      read: "„akciová společnost“, “ společnost s ručením omezeným“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " mit beschrдnkter Haftung“, „Versicherungsverein"
+      read: " mit beschränkter Haftung“, „Versicherungsverein"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "цffentlichen"
+      read: "öffentlichen"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„tдisьhing“, „usaldusьhing“, osaьhing“, „aktsiaselts“, „tulundusьhistu“;"
+      read: "„täisühing“, „usaldusühing“, osaühing“, „aktsiaselts“, „tulundusühistu“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„αν?νυμη εταιρε?α“, „εταιρε?α περιορισμ?νης ευθ?νης“"
+      read: "„ανώνυμη εταιρεία“, „εταιρεία περιορισμένης ευθύνης“"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "anуnima“,"
+      read: "anónima“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "като „sociйtй anonyme“, „sociйtй en"
+      read: "като „société anonyme“, „société en"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй а responsabilitй limitйe“, „sociйtйs par actions simplifiйes“, „sociйtйs"
+      read: "„société à responsabilité limitée“, „sociétés par actions simplifiées“, „sociétés"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "d’йpargne et de prйvoyance“, „sociйtйs"
+      read: "d’épargne et de prévoyance“, „sociétés"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„coopйratives“, „unions de coopйratives“,"
+      read: "„coopératives“, „unions de coopératives“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„societа per azioni“, „societа"
+      read: "„società per azioni“, „società"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„societа a responsabilitа limitata“, „societа cooperative“, „societа"
+      read: "„società a responsabilità limitata“, „società cooperative“, „società"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„εταιρε?ες“,"
+      read: "„εταιρείες“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "sabiedriba“, „sabiedriba ar ierobezotu atbildibu“;"
+      read: "sabiedrība“, „sabiedrība ar ierobežotu atbildību“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй anonyme“, „sociйtй"
+      read: "„société anonyme“, „société"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„sociйtй а responsabilitй limitйe“, „sociйtй coopйrative“, „sociйtй coopйrative organisйe comme une sociйtй"
+      read: "„société à responsabilité limitée“, „société coopérative“, „société coopérative organisée comme une société"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "d’йpargne-pension“,"
+      read: "d’épargne-pension“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "miniиre de l’Йtat,"
+      read: "minière de l’État,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "йtablissements"
+      read: "établissements"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„kцzkereseti tбrsasбg“, „betйti tбrsasбg“, „kцzцs vбllalat“, „korlбtolt felelossйgu tбrsasбg“, „rйszvйnytбrsasбg“, „egyesьlйs“, „kцzhasznъ tбrsasбg“, „szцvetkezet“;"
+      read: "„közkereseti társaság“, „betéti társaság“, „közös vállalat“, „korlátolt felelősségű társaság“, „részvénytársaság“, „egyesülés“, „közhasznú társaság“, „szövetkezet“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "ta? Responsabilita?"
+      read: "ta' Responsabilita'"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "tagh-om"
+      read: "tagħom"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„Coцperatie“,"
+      read: "„Coöperatie“,"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "coцperatieve"
+      read: "coöperatieve"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "beschrдnkter"
+      read: "beschränkter"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„spólka akcyjna“, „spólka z ograniczona odpowiedzialnoscia“;"
+      read: "„spółka akcyjna“, „spółka z ograniczoną odpowiedzialnością“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„delniљka druzba“, „komanditna druzba“, „druzba"
+      read: "„delniška družba“, „komanditna družba“, „družba"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„akciovб spolocnost “, „spolocnost s rucenнm obmedzenэm“, „komanditnб spolocnost"
+      read: "„akciová spoločnosť “, „spoločnosť s ručením obmedzeným“, „komanditná spoločnosť"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„osakeyhtiц“/“aktiebolag“, „osuuskunta“/“andelslag“, „sддstцpankki“/“sparbank“ и „vakuutusyhtiц“/“fцrsдkringsbolag“;"
+      read: "„osakeyhtiö“/“aktiebolag“, „osuuskunta“/“andelslag“, „säästöpankki“/“sparbank“ и „vakuutusyhtiö“/“försäkringsbolag“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "„fцrsдkringsaktiebolag“, „ekonomiska fцreningar“, „sparbanker“, „цmsesidiga fцrsдkringsbolag“;"
+      read: "„försäkringsaktiebolag“, „ekonomiska föreningar“, „sparbanker“, „ömsesidiga försäkringsbolag“;"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "impфt des sociйtйs/vennootschapsbelasting"
+      read: "impôt des sociétés/vennootschapsbelasting"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: " Kцrperschaftsteuer във"
+      read: " Körperschaftsteuer във"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "φ?ρος εισοδ?µατος νοµικ?ν προσ?πων κερδοσκοπικο? χαρακτ?ρα,в"
+      read: "φόρος εισοδήματος νομικών προσώπων κερδοσκοπικού χαρακτήρα,в"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "impфt sur les sociйtйs"
+      read: "impôt sur les sociétés"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "societа"
+      read: "società"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "impфt"
+      read: "impôt"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "collectivitйs"
+      read: "collectivités"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Kцrperschaftsteuer"
+      read: "Körperschaftsteuer"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "yhteisцjen tulovero/inkomstskatten fцr"
+      read: "yhteisöjen tulovero/inkomstskatten för"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Dan z príjmu prбvnickэch"
+      read: "Daň z příjmů právnických"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "φ?ρος εισοδ?ματος"
+      read: "φόρος εισοδήματος"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "uzn,emumu ienakuma"
+      read: "uzņēmumu ienākuma"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Tбrsasбgi adу"
+      read: "Társasági adó"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "osуb"
+      read: "osób"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "dobicka"
+      read: "dobička"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
+    - was: "Dan z prнjmov prбvnickэch osфb"
+      read: "Daň z príjmov právnických osôb"
+      reason: "The letters of a foreign name lost on ДВ's page; the issue's PDF prints them."
   overrides:
     - was: [chl-141/al-3]
       kind: insert-words
@@ -4743,15 +5715,51 @@
         the texts cited are the same either way.
 101680:  # Закон за посевния и посадъчния материал, ДВ бр. 20/2003 (ЗППМ чл. 29, ал. 2, т. 2)
   reads:
+    - was: "по ал.1"
+      read: "по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3"
+      read: "ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.8 се определят с наредбата по ал.5."
+      read: "ал. 8 се определят с наредбата по ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "реда, посочени в наредбите по чл.29,"
+      read: "реда, посочени в наредбите по чл. 29,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "определят в наредбите по чл.29, ал.6."
+      read: "определят в наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "с наредбите по чл.29, ал.6."
+      read: "с наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "срокове, посочени в наредбите по чл.29,"
+      read: "срокове, посочени в наредбите по чл. 29,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "посочено в наредбите по чл.29, ал.6."
+      read: "посочено в наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "посочени в наредбите по чл.29, ал.6."
+      read: "посочени в наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "28, ал.5."
+      read: "28, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.62."
+      read: "чл. 62."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "„Сортоизпитване“е"
+      read: "„Сортоизпитване“ е"
+      reason: "Printed without the space on ДВ's page."
+    - was: "странатаи"
+      read: "страната и"
+      reason: "Two words joined on ДВ's page."
     - was: "мотивите за неприз-наването"
       read: "мотивите за непризнаването"
       reason: "A word broken at the end of ДВ's printed line, the hyphen left in the text."
     - was: "за засяване през есен-та"
       read: "за засяване през есента"
       reason: "A word broken at the end of a line in print, joined with its hyphen left in."
-146063:  # Закон за изменение и допълнение на ЗБИЯЕ, ДВ бр. 17/2020, § 12 (чл. 120, ал. 1)
-  reads:
-    - {was: "6месеца преди", read: "6 месеца преди", reason: "The page has lost the space after the number."}
 1042:  # ЗИД на ЗАвП, ДВ бр. 92/2005 (чл. 6, ал. 1)
   reads:
     - was: "1. В ал. 1 думите „Неразделна част от лиценза и удостоверението за регистрация е списък на превозните средства, с които се извършват превозите“ се заменят с „Изпълнителна агенция"
@@ -4849,3 +5857,875 @@
         The ruling annuls ал. 3 only as far as it is about the members of the bar associations: with
         „(…)“ it leaves out the words about the notaries, the private bailiffs and the auditors, for
         whom the paragraph and its declaration stay. Only the words about the bar associations go.
+3789:  # Закон, изменящ ЗЗКИ, ДВ бр. 46/2007, § 71
+  reads:
+    - was: "чл. 11, ал. 3, т. 1 думите „наборници“ и „наборна“ се заличават"
+      read: "чл. 11, ал. 3, т. 1 думите „наборници,“ и „наборна“ се заличават"
+      reason: "ЗЗКИ чл. 11, ал. 3, т. 1. „български граждани – наборници, военнослужещи на …“: the first of a list goes with its comma."
+191440:  # ПМС, ДВ бр. 36/2023 — ППЗАДС
+  reads:
+    - was: "1. В абзац четвърти думите „мощност до 5 MW“ се заменят с „мощност над 1 MW до 5 MW“."
+      read: "1. Думите „мощност до 5 MW, на потребители“ се заменят с „мощност над 1 MW до 5 MW, на потребители“."
+      reason: "Абзац четвърти е редът за продажба „на потребители“ (ДВ бр. 2/2016); изброяването е един текст."
+    - was: "2. В абзац пети думите „мощност до 5 MW“ се заменят с „мощност над 1 MW до 5 MW“, а накрая след думите „битови нужди“ се добавя „или за производство на електрическа енергия“."
+      read: "2. Думите „мощност до 5 MW, с изключение на лицата, които потребяват собствена електрическа енергия за битови нужди“ се заменят с „мощност над 1 MW до 5 MW, с изключение на лицата, които потребяват собствена електрическа енергия за битови нужди или за производство на електрическа енергия“."
+      reason: "Абзац пети е редът за собственото потребление (ДВ бр. 2/2016); изброяването е един текст."
+    - was: "3. След абзаца „лице, което внася"
+      read: "3. След думите „лице, което внася"
+      reason: "Изброяването е един текст."
+    - was: "втечнен природен газ“ се създава нов ред:\n„ лица, които внасят или въвеждат компресиран природен газ, транспортиран със специализирани съдове“."
+      read: "втечнен природен газ“ се добавя „; лица, които внасят или въвеждат компресиран природен газ, транспортиран със специализирани съдове“."
+      reason: "Новият ред е прочетен след реда, който § 17 сочи."
+    - was: "след думите „Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 и 15 се попълват за пури и пурети“ се създава нов ред:\n„Колони 1, 2, 3, 4, 5, 6, 7, 8, 14 и 15 се попълват за течности за електронни цигари, съдържащи никотин.“"
+      read: "след думите „Колони 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 и 15 се попълват за пури и пурети“ се добавя „. Колони 1, 2, 3, 4, 5, 6, 7, 8, 14 и 15 се попълват за течности за електронни цигари, съдържащи никотин“."
+      reason: "Нов ред в указанията под образеца; образецът е прочетен като един текст и редът стои след посочените думи."
+175705:  # ПМС, ДВ бр. 65/2022 — ППЗАДС
+  reads:
+    - was: " се добавя нов ред:\n„[__] регистрирани по Закона за данък върху добавената стойност, които изпращат акцизни стоки, освободени за потребление на територията на страната, до територията на друга държава членка при условията на дистанционни продажби по смисъла на Закона за данък върху добавената стойност;“."
+      read: " се добавя „[__] регистрирани по Закона за данък върху добавената стойност, които изпращат акцизни стоки, освободени за потребление на територията на страната, до територията на друга държава членка при условията на дистанционни продажби по смисъла на Закона за данък върху добавената стойност;“."
+      reason: "Новият ред е прочетен след реда, който § 45 сочи; изброяването е един текст."
+128647:  # ПМС, ДВ бр. 60/2018 — ППЗАДС
+  # таблиците на съответствието на кодовете, прочетени по редове: тесните колони са кодове
+  tables: ["Приложение № 17аа", "Приложение № 17аб"]
+  reads:
+    - was: "„Приложение № 17аб\nкъм чл. 85в, ал. 2"
+      read: "„Приложение № 17аб към чл. 85в, ал. 2"
+      reason: "Заглавието на приложението е на два реда."
+    - was: "регистриранияизпращач"
+      read: "регистрирания изпращач"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "В приложение № 7е, в т. 3 думите „свидетелство за съдимост за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ от ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      read: "В приложение № 7е, в подразделението „Прилагам следните документи:“ в т. 3 думите „свидетелство за съдимост за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      reason: "Точката е от списъка на документите в образеца, където думите са „ЗАДС“ без „от“."
+    - was: "В приложение № 7г, в т. 3 думите „свидетелство за съдимост за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ от ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      read: "В приложение № 7г, в подразделението „Прилагам следните документи:“ в т. 3 думите „свидетелство за съдимост за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57в, ал. 1, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      reason: "Точката е от списъка на документите в образеца, където думите са „ЗАДС“ без „от“."
+    - was: "В приложение № 7в, в т. 1 думите „свидетелство за съдимост за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ от ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      read: "В приложение № 7в, в подразделението „Прилагам следните документи съгласно чл. 57б, ал. 6 ЗАДС:“ в т. 1 думите „свидетелство за съдимост за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      reason: "Точката е от списъка на документите в образеца, където думите са „ЗАДС“ без „от“."
+    - was: "В приложение № 7а, в т. 1 думите „свидетелство за съдимост за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ от ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      read: "В приложение № 7а, в подразделението „Съгласно чл. 57б, ал. 6 ЗАДС прилагам следните документи:“ в т. 1 думите „свидетелство за съдимост за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ ЗАДС, а ако лицата не са български граждани – декларация“ се заменят с „декларация за обстоятелствата по чл. 57а, ал. 2, т. 3, буква „а“ от ЗАДС, ако лицата не са български граждани“."
+      reason: "Точката е от списъка на документите в образеца, където думите са „ЗАДС“ без „от“."
+31375:  # ПМС, ДВ бр. 24/2010 — ППЗАДС
+  reads:
+    - was: "документсъгласноПриложение I"
+      read: "документ съгласно Приложение I"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "обособен,като помещенията"
+      read: "обособен, като помещенията"
+      reason: "Слети думи на страницата на ДВ."
+    - was: "уведомявалицето"
+      read: "уведомява лицето"
+      reason: "Двете думи са отпечатани слято."
+    - was: "„Приложение № 7e към чл. 37в, ал.3"
+      read: "„Приложение № 7е към чл. 37в, ал.3"
+      reason: "„7e“ в заглавието е отпечатано с латинско „e“; § 97 изменя приложение № 7е."
+14906:  # Закон за отнемане в полза на държавата на имущество, придобито от престъпна дейност, ДВ бр. 19/2005, § 6 (ЗМСФТРОМУ)
+  reads:
+    - was: "В чл. 3, ал. 2 съюзът „и“ се заличава, поставя се запетая, а накрая"
+      read: "В чл. 3, ал. 2 думите „министъра на вътрешните работи и министъра на финансите“ се заменят с „министъра на вътрешните работи, министъра на финансите“, а накрая"
+      for_amended: true
+      reason: "§ 6, т. 1 слага запетая на мястото на „и“ между двамата министри (ДВ бр. 16/2003, чл. 3, ал. 2)."
+110619:  # Закон за изменение и допълнение на Закона за чистотата на атмосферния въздух, ДВ бр. 105/2016 (ЗУО)
+  reads:
+    - was: "§ 61. В приложение № 2 към § 1, т. 13 от допълнителните разпоредби бележката (*) се изменя така:\n„(*) Това включва инсталации за изгаряне, предназначени за преработка на твърди битови отпадъци, единствено когато тяхната енергийна ефективност е равна или по-висока от:\n1. 0,60 за инсталациите, които са в експлоатация и са получили разрешение съгласно приложимото общностно законодателство преди 1 януари 2009 г.;\n2. 0,65 за инсталации, получили разрешение след 31 декември 2008 г., като се използва следната формула:\nЕнергийна ефективност = CCF х (Ер – (Ef+ Ei)/(0,97 х (Ew + Ef), където:\nCCF е корекционен коефициент за климатичните условия, изчислен и закръглен до третия десетичен знак, въз основа на следната формула:\nа) CCF за инсталациите, които са влезли в експлоатация и са получили разрешение съгласно действащото законодателство на ЕС преди 1 септември 2015 г.\nCCF = 1, ако HDD1>= 3350\nCCF = 1,25, ако HDD <= 2150\nCCF = – (0,25/1200) х HDD + 1,698, ако 2150 < HDD < 3350\nб) CCF за инсталациите, които са получили разрешение след 31 август 2015 г., както и за инсталациите по буква „а“ в периода след 31 декември 2029 г.\nCCF = 1, ако HDD >= 3350\nCCF = 1,12, ако HDD <= 2150\nCCF = – (0,12/1200) х HDD + 1,335, ако 2150 < HDD < 3350\nЕр е годишното производство на енергия под формата на топлина или електричество. Изчислява се, като енергията под формата на електричество се умножава по 2,6, а енергията под формата на топлина, произведена за търговска употреба, се умножава по 1,1 (GJ/годишно).\nEf е годишното количество енергия, вложена в системата от горива, участващи в производството на пара (GJ/годишно).\nEw е годишното количество енергия, съдържаща се в третираните отпадъци, изчислено въз основа на нетната топлинна стойност на изгаряне на отпадъците (GJ/годишно).\nEi е годишният внос на енергия, като се изключват Ew и Ef (GJ/годишно).\n0,97 е коефициент на загубите на енергия, дължащи се на дънната пепел и излъчването.\n(Така получената стойност на CCF се закръглява до третия десетичен знак.)\nЗабележка(1). Стойността на HDD (отоплителните денградуси) следва да е средноаритметичната стойност на годишните стойности на HDD за мястото, където е разположена инсталацията за изгаряне, изчислена за период от 20 последователни години преди годината, за която се изчислява CCF. За изчисляването на стойностите на HDD следва да се използва следният метод, възприет от Евростат: HDD е равно на (18 °С – Tm) х d, ако Тт е по-ниска или равна на 15 °С (прагова стойност за включване на отопление), и е равно на нула, ако Тт е по-висока от 15 °С, където Тт е средноаритметичната температура на външния въздух (Tmin + Tmax)/2 за период от d дни. Изчисленията се извършват на еднодневна база (d=1) и се сумират за период – до една година.\nТази формула се прилага в съответствие с референтния документ за най-добрите налични техники за изгаряне на отпадъци.“"
+      read: "§ 61. В приложение № 2 към § 1, т. 13 от допълнителните разпоредби думите „– 0,60 за инсталациите, които са в експлоатация и са получили разрешение съгласно приложимото общностно законодателство преди 1 януари 2009 г.; – 0,65 за инсталации, получили разрешение след 31 декември 2008 г., като се използва следната формула: Енергийна ефективност = (Ep – (Ef + Ei)/ (0,97 Ч (Ew + Ef), където: Ер е годишното производство на енергия под формата на топлина или електричество; изчислява се, като енергията под формата на електричество се умножава по 2,6, а енергията под формата на топлина, произведена за търговска употреба, се умножава по 1,1 (GJ/годишно); Ef – годишното количество енергия, вложена в системата от горива, участващи в производството на пара (GJ/годишно); Ew – годишното количество енергия, съдържаща се в третираните отпадъци, изчислено въз основа на нетната топлинна стойност на изгаряне на отпадъците (GJ/годишно); Ei – годишният внос на енергия, като се изключват Ew и Ef (GJ/годишно); 0,97 – коефициент на загубите на енергия, дължащи се на дънната пепел и излъчването. Тази формула се прилага в съответствие с референтния документ за най-добрите налични техники за изгаряне на отпадъци.“ се заменят с „1. 0,60 за инсталациите, които са в експлоатация и са получили разрешение съгласно приложимото общностно законодателство преди 1 януари 2009 г.; 2. 0,65 за инсталации, получили разрешение след 31 декември 2008 г., като се използва следната формула: Енергийна ефективност = CCF х (Ер – (Ef+ Ei)/(0,97 х (Ew + Ef), където: CCF е корекционен коефициент за климатичните условия, изчислен и закръглен до третия десетичен знак, въз основа на следната формула: а) CCF за инсталациите, които са влезли в експлоатация и са получили разрешение съгласно действащото законодателство на ЕС преди 1 септември 2015 г. CCF = 1, ако HDD1>= 3350 CCF = 1,25, ако HDD <= 2150 CCF = – (0,25/1200) х HDD + 1,698, ако 2150 < HDD < 3350 б) CCF за инсталациите, които са получили разрешение след 31 август 2015 г., както и за инсталациите по буква „а“ в периода след 31 декември 2029 г. CCF = 1, ако HDD >= 3350 CCF = 1,12, ако HDD <= 2150 CCF = – (0,12/1200) х HDD + 1,335, ако 2150 < HDD < 3350 Ер е годишното производство на енергия под формата на топлина или електричество. Изчислява се, като енергията под формата на електричество се умножава по 2,6, а енергията под формата на топлина, произведена за търговска употреба, се умножава по 1,1 (GJ/годишно). Ef е годишното количество енергия, вложена в системата от горива, участващи в производството на пара (GJ/годишно). Ew е годишното количество енергия, съдържаща се в третираните отпадъци, изчислено въз основа на нетната топлинна стойност на изгаряне на отпадъците (GJ/годишно). Ei е годишният внос на енергия, като се изключват Ew и Ef (GJ/годишно). 0,97 е коефициент на загубите на енергия, дължащи се на дънната пепел и излъчването. (Така получената стойност на CCF се закръглява до третия десетичен знак.) Забележка(1). Стойността на HDD (отоплителните денградуси) следва да е средноаритметичната стойност на годишните стойности на HDD за мястото, където е разположена инсталацията за изгаряне, изчислена за период от 20 последователни години преди годината, за която се изчислява CCF. За изчисляването на стойностите на HDD следва да се използва следният метод, възприет от Евростат: HDD е равно на (18 °С – Tm) х d, ако Тт е по-ниска или равна на 15 °С (прагова стойност за включване на отопление), и е равно на нула, ако Тт е по-висока от 15 °С, където Тт е средноаритметичната температура на външния въздух (Tmin + Tmax)/2 за период от d дни. Изчисленията се извършват на еднодневна база (d=1) и се сумират за период – до една година. Тази формула се прилага в съответствие с референтния документ за най-добрите налични техники за изгаряне на отпадъци.“."
+      for_amended: true
+      reason: "The note (*) is part of the one text of приложение № 2 here (ДВ бр. 53/2012): its first line stays, the rest of it is written anew."
+241886:  # ДВ бр. 27/2026 (kso)
+  reads:
+    - was: "отнася.Размерите"
+      read: "отнася. Размерите"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "активии"
+      read: "активи и"
+      reason: "Two words joined on ДВ's page."
+36759:  # ДВ бр. 73/2010 (zobvvpi)
+  reads:
+    - was: "Категория Дата на Печат на изда- Комен-\nиздаване ващия орган тар"
+      read: "Категория Дата на издаване Печат на издаващия орган Коментар"
+      reason: "The heads of the columns set line by line on ДВ's page."
+    - was: "врамките"
+      read: "в рамките"
+      reason: "Two words joined on ДВ's page."
+    - was: "транспортиранеМногократно"
+      read: "транспортиране Многократно"
+      reason: "Two words joined on ДВ's page."
+109662:  # ДВ бр. 98/2016 (zovsrb)
+  reads:
+    - was: "въздухоплаванесъщите"
+      read: "въздухоплаване същите"
+      reason: "Two words joined on ДВ's page."
+123297:  # ДВ бр. 105/2003 (zfi)
+  reads:
+    - was: "12-годиш-на"
+      read: "12-годишна"
+      reason: "A word broken in two on ДВ's page."
+    - was: "16-годиш-на"
+      read: "16-годишна"
+      reason: "A word broken in two on ДВ's page."
+2875:  # ДВ бр. 96/2006 (zpoopzpes)
+  reads:
+    - was: "горитеопределя"
+      read: "горите определя"
+      reason: "Two words joined on ДВ's page."
+22241:  # ДВ бр. 6/2004 (zp)
+  reads:
+    - was: "знаци;пътната"
+      read: "знаци; пътната"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "запревоз"
+      read: "за превоз"
+      reason: "Two words joined on ДВ's page."
+    - was: "изпълнениусловията"
+      read: "изпълнени условията"
+      reason: "Two words joined on ДВ's page."
+    - was: "оказванена"
+      read: "оказване на"
+      reason: "Two words joined on ДВ's page."
+    - was: "подобнидържавни"
+      read: "подобни държавни"
+      reason: "Two words joined on ДВ's page."
+    - was: "ал. 3само"
+      read: "ал. 3 само"
+      reason: "A word broken in two on ДВ's page."
+123921:  # ДВ бр. 22/2018 (zsa)
+  reads:
+    - was: "2се"
+      read: "2 се"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "инаучно-приложната"
+      read: "и научно-приложната"
+      reason: "Two words joined on ДВ's page."
+    - was: "неговитеспециализирани"
+      read: "неговите специализирани"
+      reason: "Two words joined on ДВ's page."
+820:  # ДВ бр. 74/2005 (zzshos)
+  reads:
+    - was: "индивидуалнитеадминистративни"
+      read: "индивидуалните административни"
+      reason: "Two words joined on ДВ's page."
+50213:  # ДВ бр. 39/2011 (zozz)
+  reads:
+    - was: "кактои"
+      read: "както и"
+      reason: "Two words joined on ДВ's page."
+123924:  # ДВ бр. 24/2018 (zmsma)
+  reads:
+    - was: "комисиии"
+      read: "комисии и"
+      reason: "Two words joined on ДВ's page."
+123922:  # ДВ бр. 24/2018 (zpfi)
+  reads:
+    - was: "конкретнитесделки"
+      read: "конкретните сделки"
+      reason: "Two words joined on ДВ's page."
+26302:  # ДВ бр. 88/2009 (zsrs)
+  reads:
+    - was: "навътрешното"
+      read: "на вътрешното"
+      reason: "Two words joined on ДВ's page."
+45515:  # ДВ бр. 18/2011 (zzp)
+  reads:
+    - was: "напотребителя"
+      read: "на потребителя"
+      reason: "Two words joined on ДВ's page."
+241028:  # ДВ бр. 16/2026 (zdvp)
+  reads:
+    - was: "науправление"
+      read: "на управление"
+      reason: "Two words joined on ДВ's page."
+72905:  # ДВ бр. 15/2013 (zznn)
+  reads:
+    - was: "нефтопродуктипо"
+      read: "нефтопродукти по"
+      reason: "Two words joined on ДВ's page."
+83185:  # ДВ бр. 22/2014 (zoik)
+  reads:
+    - was: "перфлуоро-\nвъглерод"
+      read: "перфлуоровъглерод"
+      reason: "A word broken in two on ДВ's page."
+65185:  # ДВ бр. 45/2012 (zvsn)
+  reads:
+    - was: "Суровина\nКоли-\nчество"
+      read: "Суровина\nКоличество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "за-\nхарно"
+      read: "захарно"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Сертифи-\nкат"
+      read: "Сертификат"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "документа\nПроизвод-\nствено"
+      read: "документа\nПроизводствено"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Производствено предназ-\nначение"
+      read: "Производствено предназначение"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "суровина)\nКоли-\nчество"
+      read: "суровина)\nКоличество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "фермен-\nтирал"
+      read: "ферментирал"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "(в куб. м)\nАлко-\nхолно съдър-\nжание"
+      read: "(в куб. м)\nАлкохолно съдър-\nжание"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Алкохолно съдър-\nжание"
+      read: "Алкохолно съдържание"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "наиме-\nнова-\nние"
+      read: "наименование"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "произ-\nход"
+      read: "произход"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "географ-\nско"
+      read: "географско"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "произход, географско наиме-\nнование\nколи-\nчество (в"
+      read: "произход, географско наименование\nколи-\nчество (в"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "наименование\nколи-\nчество"
+      read: "наименование\nколичество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "количество (в куб. м)\nзапи-\nсано в дневник №"
+      read: "количество (в куб. м)\nзаписано в дневник №"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "на впис-\nване\nколичество"
+      read: "на вписване\nколичество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "количество\n(в куб. м)\nзапи-\nсано в дневник №"
+      read: "количество\n(в куб. м)\nзаписано в дневник №"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "на впис-\nване\n1"
+      read: "на вписване\n1"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "отго-\nвор-\nния"
+      read: "отговорния"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "отговорния тех-\nнолог"
+      read: "отговорния технолог"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "наимено-\nвание"
+      read: "наименование"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "географско наиме-\nнование\nколи-"
+      read: "географско наименование\nколи-"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "наименование\nколи-\nчество"
+      read: "наименование\nколичество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "мани-\nпулация"
+      read: "манипулация"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "манипулация\nнаиме-\nнование"
+      read: "манипулация\nнаименование"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "наименование\nколи-\nчество"
+      read: "наименование\nколичество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "екстракт\nколи-\nчество"
+      read: "екстракт\nколичество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "количество\nзапи-\nсано"
+      read: "количество\nзаписано"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "вписване\nколи-\nчество\nзапи-"
+      read: "вписване\nколичество\nзапи-"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "количество\nзапи-\nсано"
+      read: "количество\nзаписано"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Вто-\nричен"
+      read: "Вторичен"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "продукт\nКоли-\nчество"
+      read: "продукт\nКоличество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "м)\nАлко-\nхолно"
+      read: "м)\nАлкохолно"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "съдър-\nжание"
+      read: "съдържание"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Полу-\nчен"
+      read: "Получен"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "дести-\nлат"
+      read: "дестилат"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Алко-\nхолно"
+      read: "Алкохолно"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "%)\nКоли-\nчество"
+      read: "%)\nКоличество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Производ-\nствено"
+      read: "Производствено"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "предназ-\nначение"
+      read: "предназначение"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "на отго-\nворния тех-"
+      read: "на отговорния тех-"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "тех-\nнолог"
+      read: "технолог"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "технолог\nколи-\nчество"
+      read: "технолог\nколичество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "м)\nзапи-\nсано в дневник"
+      read: "м)\nзаписано в дневник"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "коли-\nчество"
+      read: "количество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "запи-\nсано"
+      read: "записано"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "днев-\nник"
+      read: "дневник"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Търговско наиме-\nнование"
+      read: "Търговско наименование"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "наиме-\nнование"
+      read: "наименование"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Коли-\nчество"
+      read: "Количество"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Запри-\nходена"
+      read: "Заприходена"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "счето-\nводен"
+      read: "счетоводен"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "фирма-\nта"
+      read: "фирмата"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Фак-\nтура"
+      read: "Фактура"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "Запи-\nсано"
+      read: "Записано"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "впис-\nване"
+      read: "вписване"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "отго-\nворния"
+      read: "отговорния"
+      reason: "A word broken in two in a column's line on ДВ's page."
+    - was: "пред\nходната"
+      read: "предходната"
+      reason: "A word broken in two on ДВ's page."
+130773:  # ДВ бр. 88/2018 (zspd)
+  reads:
+    - was: "предходнатагодина"
+      read: "предходната година"
+      reason: "Two words joined on ДВ's page."
+80196:  # ДВ бр. 99/2013 (zpoopzpes)
+  reads:
+    - was: "продук- ти"
+      read: "продукти"
+      reason: "A word broken in two on ДВ's page."
+127886:  # ДВ бр. 56/2018 (zdans)
+  reads:
+    - was: "пътницитеи"
+      read: "пътниците и"
+      reason: "Two words joined on ДВ's page."
+118711:  # ДВ бр. 86/2003 (zzd2003)
+  reads:
+    - was: "7, ал.1,"
+      read: "7, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "4, ал.1,"
+      read: "4, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "саизвършени"
+      read: "са извършени"
+      reason: "Two words joined on ДВ's page."
+124266:  # ДВ бр. 112/2003 (zmdt)
+  reads:
+    - was: "слу-чаи-по"
+      read: "случаи – по"
+      reason: "A word broken in two on ДВ's page."
+73301:  # ДВ бр. 16/2013 (zni)
+  reads:
+    - was: "съветза"
+      read: "съвет за"
+      reason: "Two words joined on ДВ's page."
+114128:  # ДВ бр. 67/2003 (kso)
+  reads:
+    - was: "ал.4."
+      read: "ал. 4."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "документите по ал.1"
+      read: "документите по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "държавните слу-жители-офицери, сержанти"
+      read: "държавните служители-офицери, сержанти"
+      reason: "A word broken in two on ДВ's page."
+2662:  # ДВ бр. 82/2006 (КСО)
+  reads:
+    - was: "В чл. 262, ал. 1, т. 4 навсякъде думите „офицери, сержанти и граждански лица“ се заличават"
+      read: "В чл. 262, ал. 1, т. 4 навсякъде думите „-офицери, сержанти и граждански лица“ се заличават"
+      for_amended: true
+      reason: "КСО чл. 262, ал. 1, т. 4: the hyphen that joins them to „служители“ (ДВ бр. 67/2003) goes with the words."
+202220:  # ДВ бр. 2/2024 (ppzfi)
+  reads:
+    - was: "IIот"
+      read: "II от"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "отобщия"
+      read: "от общия"
+      reason: "Two words joined on ДВ's page."
+    - was: "прожекциив"
+      read: "прожекции в"
+      reason: "Two words joined on ДВ's page."
+    - was: "доб- ра"
+      read: "добра"
+      reason: "A word broken in two on ДВ's page."
+153552:  # ДВ бр. 98/2020 (ppzsu)
+  reads:
+    - was: "отизтичането"
+      read: "от изтичането"
+      reason: "Two words joined on ДВ's page."
+102518:  # ДВ бр. 28/2016 (ppzop)
+  reads:
+    - was: "посоченитев"
+      read: "посочените в"
+      reason: "Two words joined on ДВ's page."
+2588:  # ДВ бр. 78/2006 (ppzds1996)
+  reads:
+    - was: "№ Показатели Нама- Увели-\nпо ление чение\nред в про- в про-\nцент цент\nдо до\n1 2 3 4"
+      read: "№ по ред Показатели Намаление в процент до Увеличение в процент до\n1 2 3 4"
+      reason: "The head of a table of four columns, its words broken at the lines of each column."
+    - was: "сер-\nвизните"
+      read: "сервизните"
+      reason: "A word broken in two on ДВ's page."
+108266:  # ДВ бр. 58/2003 (tz)
+  reads:
+    - was: "чл.262п."
+      read: "чл. 262п."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "7.съгласията по чл.262р;"
+      read: "7.съгласията по чл. 262р;"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "доказателства, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал.5."
+      read: "доказателства, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "6.съгласията по чл.262р;"
+      read: "6.съгласията по чл. 262р;"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "им предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал.5."
+      read: "им предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.263,"
+      read: "чл. 263,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1;"
+      read: "ал. 1;"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "му предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал.5."
+      read: "му предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.263п."
+      read: "чл. 263п."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.264д."
+      read: "чл. 264д."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "„а по ал.2"
+      read: "„а по ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.72,"
+      read: "чл. 72,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.700а"
+      read: "чл. 700а"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "7 и ал. „."
+      read: "7 и ал.“."
+      reason: "The closing quotation mark is an opening one on ДВ's page; the issue's PDF prints „и ал. “ closed."
+146922:  # ДВ бр. 26/2020 (zarpodm)
+  reads:
+    - was: "по-\nръч-\nката"
+      read: "поръчката"
+      reason: "A word broken in two on ДВ's page."
+    - was: "(дого-\nвор"
+      read: "(договор"
+      reason: "A word broken in two on ДВ's page."
+    - was: "Парт-\nньор"
+      read: "Партньор"
+      reason: "A word broken in two on ДВ's page."
+    - was: "дого-\nвора"
+      read: "договора"
+      reason: "A word broken in two on ДВ's page."
+    - was: "Загла-\nвия"
+      read: "Заглавия"
+      reason: "A word broken in two on ДВ's page."
+    - was: "поръч-\nката"
+      read: "поръчката"
+      reason: "A word broken in two on ДВ's page."
+    - was: "Произ-\nведени"
+      read: "Произведени"
+      reason: "A word broken in two on ДВ's page."
+    - was: "коли-\nчества"
+      read: "количества"
+      reason: "A word broken in two on ДВ's page."
+    - was: "парти-\nдата"
+      read: "партидата"
+      reason: "A word broken in two on ДВ's page."
+    - was: "произ-\nводство"
+      read: "производство"
+      reason: "A word broken in two on ДВ's page."
+    - was: "техно-\nлогичен"
+      read: "технологичен"
+      reason: "A word broken in two on ДВ's page."
+    - was: "експе-\nдиция"
+      read: "експедиция"
+      reason: "A word broken in two on ДВ's page."
+    - was: "придружа-\nващия"
+      read: "придружаващия"
+      reason: "A word broken in two on ДВ's page."
+236330:  # ДВ бр. 63/2025 (zp)
+  reads:
+    - was: "въгле- водородите"
+      read: "въглеводородите"
+      reason: "A word broken in two on ДВ's page."
+101532:  # ДВ бр. 13/2003 (zk1999)
+  reads:
+    - was: "вреди от неговите действия.“ § 21. В чл. 28, ал. 3 думите „ал. 3“ се заменят\nс „ал. 4“."
+      read: "вреди от неговите действия.“\n§ 21. В чл. 28, ал. 3 думите „ал. 3“ се заменят с „ал. 4“."
+      reason: "ДВ's page runs § 21 on in the line of чл. 26а."
+241452:  # ДВ бр. 20/2026 (ppzfi)
+  reads:
+    - was: "§ 21. Навсякъде в текста на приложенията думата „e-mail“ да се замени с „електронен адрес или профил в ССЕВ“."
+      read: "§ 21. Навсякъде в приложенията думата „e-mail“ се заменя с „електронен адрес или профил в ССЕВ“."
+      reason: "„да се замени“ is the instruction „се заменя“."
+    - was: "ВИЖ приложението\n§ 21. "
+      read: "ВИЖ приложението“\n§ 21. "
+      reason: "The closing quotation mark of the annex is missing on ДВ's page."
+1178:  # ДВ бр. 103/2005 (zm2005)
+  reads:
+    - was: "“разходване на"
+      read: "„разходване на"
+      reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
+181:  # ДВ бр. 39/2005 (zrb)
+  reads:
+    - was: "и данъчен номер“се"
+      read: "и данъчен номер“ се"
+      reason: "Printed without the space on ДВ's page."
+114095:  # ДВ бр. 65/2003 (zut)
+  reads:
+    - was: "чл.134,"
+      read: "чл. 134,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.145."
+      read: "чл. 145."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3."
+      read: "ал. 3."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "изместване от възложителя „."
+      read: "изместване от възложителя“."
+      reason: "The closing quotation mark is an opening one on ДВ's page."
+149763:  # ДВ бр. 65/2020 (zzr)
+  reads:
+    - was: "г)\nМикро-\nорганизми"
+      read: "г)\nМикроорганизми"
+      reason: "A word broken in two on ДВ's page."
+    - was: "вещества\nМикро-\nорганизми"
+      read: "вещества\nМикроорганизми"
+      reason: "A word broken in two on ДВ's page."
+28006:  # ДВ бр. 101/2009 (ppzdans)
+  reads:
+    - was: "3,ал."
+      read: "3, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+81407:  # ДВ бр. 110/2013 (ppzdds)
+  reads:
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+219200:  # ДВ бр. 54/2024 (ppzdds)
+  reads:
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+108289:  # ДВ бр. 58/2003 (ppznz)
+  reads:
+    - was: "17, ал.1"
+      read: "17, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.1"
+      read: "по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+150658:  # ДВ бр. 70/2020 (ppzrr)
+  reads:
+    - was: "регионите за планиране от ниво2"
+      read: "регионите за планиране от ниво 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "регион за планиране от ниво2"
+      read: "регион за планиране от ниво 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+98800:  # ДВ бр. 92/2015 (zads)
+  reads:
+154573:  # ДВ бр. 109/2020 (zann)
+  reads:
+    - was: "производство,когато"
+      read: "производство, когато"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+103930:  # ДВ бр. 29/2003 (zbld)
+  reads:
+    - was: "чл.78"
+      read: "чл. 78"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+298:  # ДВ бр. 43/2005 (zchsi)
+  reads:
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+100327:  # ДВ бр. 9/2003 (zdrvz)
+  reads:
+    - was: "в наредбата по чл.10,"
+      read: "в наредбата по чл. 10,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.10, ал.1."
+      read: "чл. 10, ал. 1."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "тържищата по реда на наредбата по чл.10,"
+      read: "тържищата по реда на наредбата по чл. 10,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "запаси с нарушаване на наличностите се извършва по решение на Министерския съвет или на упълномощен от него орган от агенцията или от търговците и организациите съхранители по реда на наредбата по чл.10,"
+      read: "запаси с нарушаване на наличностите се извършва по решение на Министерския съвет или на упълномощен от него орган от агенцията или от търговците и организациите съхранители по реда на наредбата по чл. 10,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+101679:  # ДВ бр. 20/2003 (ziss)
+  reads:
+    - was: "чл.9,"
+      read: "чл. 9,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+101678:  # ДВ бр. 20/2003 (zkaiip)
+  reads:
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+123244:  # ДВ бр. 102/2003 (zkkk)
+  reads:
+    - was: "ал.2"
+      read: "ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3"
+      read: "ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+107036:  # ДВ бр. 55/2003 (zoaraksd)
+  reads:
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.7,"
+      read: "чл. 7,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+108251:  # ДВ бр. 57/2003 (zp2003)
+  reads:
+    - was: "управлението,селекцията"
+      read: "управлението, селекцията"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "обекти,свързани"
+      read: "обекти, свързани"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.18,"
+      read: "чл. 18,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+119002:  # ДВ бр. 84/2017 (zsrs)
+  reads:
+117517:  # ДВ бр. 83/2003 (ztotk)
+  reads:
+    - was: "ал.6,"
+      read: "ал. 6,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+126752:  # ДВ бр. 44/2018 (zzlznp)
+  reads:
+    - was: "чл.17а,"
+      read: "чл. 17а,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+110656:  # ДВ бр. 105/2016 (tz)
+  reads:
+    - was: "проверителят–регистриран"
+      read: "проверителят – регистриран"
+      reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
+    - was: "лице, проверител–регистриран"
+      read: "лице, проверител – регистриран"
+      reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
+    - was: "назначи проверител–регистриран"
+      read: "назначи проверител – регистриран"
+      reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
+55030:  # ДВ бр. 57/2011 (zues)
+  reads:
+    - was: "собстве- ниците"
+      read: "собствениците"
+      reason: "A word broken in two on ДВ's page."
+134905:  # ПМС № 26/2019, ДВ бр. 15/2019 (ППЗРАСРБ)
+  tables: rows  # приложението към чл. 1а, ал. 1: клетките са по-дълги от стойност и без това се четат една под друга
+  overrides:
+    - instruction: "§ 3, т. 1"
+      as_kind: replace
+      targets: [pril/red-4]
+      reason: "§ 3, т. 1 изменя цяла Област 4 от приложението; тя е ред 4 от него."
+    - instruction: "§ 3, т. 2, б. „а“"
+      targets: [pril/red-10/t-4]
+      reason: "§ 3, т. 2 е за забележките след Област 9 (ДВ бр. 56/2018)."
+    - instruction: "§ 3, т. 2, б. „в“"
+      targets: [pril/red-10/t-9]
+      reason: "§ 3, т. 2 е за забележките след Област 9 (ДВ бр. 56/2018)."
+233529:  # ПМС № 17/2025, ДВ бр. 23/2025 (ППЗРАСРБ)
+  tables: rows  # приложението към чл. 1а, ал. 1: клетките са по-дълги от стойност и без това се четат една под друга
+  overrides:
+    - instruction: "§ 2"
+      as_kind: replace
+      targets: [pril/red-4/red-2]
+      reason: "§ 2 изменя цяло Професионално направление 4.4 от Област 4 (последно ДВ бр. 15/2019, § 3, т. 1)."
+240409:  # ПМС № 371/2025, ДВ бр. 1/2026 (ППЗРАСРБ)
+  overrides:
+    - instruction: "§ 3, т. 1, б. „а“"
+      targets: [pril/red-4/red-1]
+      reason: "Показател 18 от Професионално направление 4.1 – 4.3, 4.5 и 4.6 на Област 4 (ДВ бр. 15/2019, § 3, т. 1)."
+    - instruction: "§ 3, т. 1, б. „б“"
+      targets: [pril/red-4/red-2]
+      reason: "Показател 20 от Професионално направление 4.4 на Област 4 (ДВ бр. 23/2025, § 2)."
+    - instruction: "§ 3, т. 2"
+      targets: [pril/red-5]
+      reason: "Показател 22 от Област 5 (ДВ бр. 56/2018)."
+199238:  # Решение № 8442/2023 на ВАС, ДВ бр. 76/2023 (ППЗРАСРБ). Точка 7 от изброяването е празна в ДВ („и 7).“)
+  ruling:
+    - unit: "т. 1"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 1) минималният изискван сбор точки …, таблица 1 за академичните длъжности „доцент“ и „професор“ по група показатели „Г“ – 200 точки."
+      old: "Г | Сума от показателите от 5 до 9 | 30 | 100 | - | 200 | 200"
+      new: "Г | Сума от показателите от 5 до 9 | 30 | 100 | - | |"
+      reason: "Двете стойности „200“ са за доцент и професор (ДВ бр. 15/2019, § 3, т. 1); клетките остават празни."
+    - unit: "т. 2"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 2) минималният изискван сбор точки …, таблица 1 за академичната длъжност „професор“ по група показатели „Е“ – 150 точки."
+      old: "Е | Сума от показателите от 13 до края | - | - | - | - | 150"
+      new: "Е | Сума от показателите от 13 до края | - | - | - | - |"
+      reason: "Стойността „150“ е за професор (ДВ бр. 15/2019, § 3, т. 1)."
+    - unit: "т. 3"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 3) въвеждане в …, таблица 2, група „В“, позиция 4 на допълнителен критерий за не по-малко от 10 публикации в издания, реферирани и индексирани …."
+      old: "научни публикации (не по-малко от 10) в издания"
+      new: "научни публикации в издания"
+      reason: "Допълнителният критерий са думите в скобите в показател 4 (ДВ бр. 15/2019, § 3, т. 1)."
+    - unit: "т. 4"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 4) присъжданият брой точки в …, таблица 2, група „Г“, позиция 5 за публикувана монография, която не е представена като основен хабилитационен труд – 30 точки."
+      old: "5. Публикувана монография, която не е представена като основен хабилитационен труд | 30"
+      new: "5. Публикувана монография, която не е представена като основен хабилитационен труд |"
+      reason: "Отменен е броят точки в показател 5 (ДВ бр. 15/2019, § 3, т. 1)."
+    - unit: "т. 5"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 5) присъжданият брой точки в …, таблица 2, група „Г“, позиция 6 за публикувана книга на базата на защитен дисертационен труд … – 30 точки."
+      old: "присъждане на научна степен „доктор на науките“ | 30"
+      new: "присъждане на научна степен „доктор на науките“ |"
+      reason: "Отменен е броят точки в показател 6 (ДВ бр. 15/2019, § 3, т. 1)."
+    - unit: "т. 6"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 6) стойностите в …, таблица 2, присъждани по наукометрични показатели от група „Д“, позиции 10, 11 и 12, определени съответно на 5 т., 3 т. и 2 т.."
+      old: "информация или в монографии и колективни томове | 5"
+      new: "информация или в монографии и колективни томове |"
+      reason: "Отменена е стойността в показател 10 (ДВ бр. 15/2019, § 3, т. 1)."
+    - unit: "т. 6"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 6) стойностите в …, таблица 2, присъждани по наукометрични показатели от група „Д“, позиции 10, 11 и 12, определени съответно на 5 т., 3 т. и 2 т.."
+      old: "11. Цитирания в монографии и колективни томове с научно рецензиране | 3"
+      new: "11. Цитирания в монографии и колективни томове с научно рецензиране |"
+      reason: "Отменена е стойността в показател 11 (ДВ бр. 15/2019, § 3, т. 1)."
+    - unit: "т. 6"
+      targets: [pril/red-4/red-2]
+      raw: "Отменя части от Правилника … – приложението към чл. 1а, ал. 1 от него в частта: област 4. Природни науки, математика и информатика, Професионално направление 4.4. Науки за земята, а именно: 6) стойностите в …, таблица 2, присъждани по наукометрични показатели от група „Д“, позиции 10, 11 и 12, определени съответно на 5 т., 3 т. и 2 т.."
+      old: "12. Цитирания или рецензии в нереферирани списания с научно рецензиране | 2"
+      new: "12. Цитирания или рецензии в нереферирани списания с научно рецензиране |"
+      reason: "Отменена е стойността в показател 12 (ДВ бр. 15/2019, § 3, т. 1)."
+21995:  # Решение № 654 на ВАС, ДВ бр. 10/2004 (ППЗЛОД)
+  ruling:
+    - unit: "т. 1"
+      targets: [chl-12/al-3/t-4]
+      raw: "Отменя като незаконосъобразна т. 3 на § 6 от Постановление № 94 на Министерския съвет от 22.IV.2003 г. (ДВ, бр. 41 от 2003 г.) в частта, с която се отменя текстът „други юридически лица“ от т. 4 на предишната ал. 2 на чл. 12 от Правилника за прилагане на Закона за лова и опазване на дивеча."
+      text: ["4. други юридически лица."]
+      reason: >-
+        ДВ бр. 41/2003, § 6, т. 3 прави ал. 2 на ал. 3 и отменя в нея т. 2 и 4. Отменена е
+        отмяната на т. 4, затова точката стои пак с думите си от ДВ бр. 58/2001.
+37393:  # ДВ бр. 78/2010 — ППЗАДС
+  reads:
+    - was: "банде-\nролите\nТъргов-\nско наиме-\nно-\nвание\nна стоките\nТъргов-\nска\nмарка\nКод\nна акцизния\nпродукт\nКод по КН\nВмести-\nмост\nна\nпотреби-\nтелската\nопаковка\nМерна\nединица\nДействи-\nтелно алкохолно съдържание по обем, % vol\nПродажна цена на опаковка\nЦена на единична бройка ръчно свити\nпури\nРазмер\nна\nакциза за опаковка\nБрой на банде-\nролите\nОбщ размер"
+      read: "бандеролите\nТърговско наименование\nна стоките\nТърговска\nмарка\nКод\nна акцизния\nпродукт\nКод по КН\nВместимост\nна\nпотребителската\nопаковка\nМерна\nединица\nДействително алкохолно съдържание по обем, % vol\nПродажна цена на опаковка\nЦена на единична бройка ръчно свити\nпури\nРазмер\nна\nакциза за опаковка\nБрой на бандеролите\nОбщ размер"
+      reason: "Думи, пренесени на нов ред в тясната колона на таблицата; тиретата са от пренасянето. Приложение № 10."
+    - was: "на банде-\nролите\nТъргов-\nско наиме-\nнование\nна стоките\nТър-\nговска марка\nКод на акциз-\nния про-\nдукт\nКод по КН\nВмести-\nмост\nна потреби-\nтелската\nопаковка\nМерна\nеди-\nница\nДействи-\nтелно\nалкохолно съдър-\nжание\nпо обем,\n% vol\nПродажна\nцена\nна\nопаковка\nЦена на единична бройка ръчно свити\nпури\nРазмер\nна\nакциза\nза\nопаковка\nЕмисия\nна бандеро-\nлите\nСерия\nОт №\nДо №\nБрой\nна\nбанде-\nролите\nОбщ размер на акциза"
+      read: "на бандеролите\nТърговско наименование\nна стоките\nТърговска марка\nКод на акцизния продукт\nКод по КН\nВместимост\nна потребителската\nопаковка\nМерна\nединица\nДействително\nалкохолно съдържание\nпо обем,\n% vol\nПродажна\nцена\nна\nопаковка\nЦена на единична бройка ръчно свити\nпури\nРазмер\nна\nакциза\nза\nопаковка\nЕмисия\nна бандеролите\nСерия\nОт №\nДо №\nБрой\nна\nбандеролите\nОбщ размер на акциза"
+      reason: "Думи, пренесени на нов ред в тясната колона на таблицата; тиретата са от пренасянето. Приложение № 11."
+3542:  # ДВ бр. 19/2007 — ППЗАДС
+  reads:
+    - was: "№ Наимено- Седалище ЕИК Кодов Догово- Коли-\nвание на и адрес № при рено чество\nпотреби- на управ- ЕСО количе- енергиен\nтеля ление ство излишък,\nенергия MWh\nза пе-\nриода,\nMWh"
+      read: "№\nНаименование на потребителя\nСедалище и адрес на управление\nЕИК\nКодов № при ЕСО\nДоговорено количество енергия за периода, MWh\nКоличество енергиен излишък, MWh"
+      reason: "Имената на колоните в приложение № 22 са сложени в една таблица от редове и са се смесили; колоните са същите като в приложение № 22а (ДВ бр. 82/2020)."
+2963:  # ДВ бр. 101/2006 — ППЗДДС
+  parts:
+    - instruction: "§ 43"
+      unit: "pril-15/red-1"
+      heading: "Основания за отказ на приемането на магнитния или оптичния носител"
+      text: ["Магнитният или оптичният носител, съдържащ файл VIES.TXT, не се приема от териториалната дирекция на Националната агенция за приходите, когато:", "1. Файлът не може да се прочете.", "2. Файлът е с нарушена дължина или структура на записите.", "3. Файлът е с нарушена структура – във файла липсват или има допълнителни записи.", "4. Файлът е с непопълнени данни в задължителните полета.", "5. Полето „Идентификационен номер по ДДС на регистрираното лице“ от секцията „Регистрирано лице“ е с невярно съдържание."]
+      reason: "Списъкът с основанията за отказ при файла VIES.TXT е само в PDF-а на бр. 101/2006 (стр. 25); следващите точки са от бр. 10/2011, 25/2020 и 11/2021."
+    - instruction: "§ 43"
+      unit: "pril-15/red-2"
+      heading: "Основания за отказ на приемането на магнитния или оптичния носител или информацията, изпращана по електронен път"
+      text: ["Магнитният или оптичният носител, съдържащ файл VIES.CSV, не се приема от териториалната дирекция на Националната агенция за приходите, когато:", "1. Файлът не може да се прочете.", "2. Файлът съдържа полета, надвишаващи максималния брой символи или записи с нарушена структура.", "3. Файлът е с нарушена структура – във файла липсват или има допълнителни записи.", "4. Файлът е с непопълнени данни в задължителните полета.", "5. Полето „Идентификационен номер по ДДС на регистрираното лице“ от секцията „Регистрирано лице“ е с невярно съдържание."]
+      reason: "Списъкът с основанията за отказ при файла VIES.CSV е само в PDF-а на бр. 101/2006 (стр. 27); следващите точки са от бр. 10/2011, 25/2020 и 11/2021."
+  overrides:
+    - instruction: "§ 28"
+      as_kind: "replace-words"
+      old: "ОЦПро - ОЦПок СМ = ––––––––––------ , където: ОЦПок СМ е средният"
+      new: "СМ = (ОЦПро – ОЦПок) / ОЦПок, където: СМ е средният"
+      reason: "Формулата е само в PDF-а на броя (стр. 12): дроб с числител ОЦПро – ОЦПок и знаменател ОЦПок, записана тук на един ред."
+146904:  # ДВ бр. 25/2020 — ППЗДДС
+  overrides:
+    - instruction: "§ 30, т. 1, б. „ж“"
+      targets: ["pril-15/red-1/t-7", "pril-15/red-1/t-8"]
+      reason: "ДВ говори за основанията за отказ при файла VIES.TXT, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 30, т. 2, б. „ж“"
+      targets: ["pril-15/red-2/t-7", "pril-15/red-2/t-8"]
+      reason: "ДВ говори за основанията за отказ при файла VIES.CSV, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+155727:  # ДВ бр. 11/2021 — ППЗДДС
+  overrides:
+    - instruction: "§ 6, т. 1"
+      targets: ["pril-15/red-1/t-9", "pril-15/red-1/t-10", "pril-15/red-1/t-11", "pril-15/red-1/t-12", "pril-15/red-1/t-13"]
+      reason: "ДВ говори за основанията за отказ при файла VIES.TXT, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+    - instruction: "§ 6, т. 2"
+      targets: ["pril-15/red-2/t-9", "pril-15/red-2/t-10", "pril-15/red-2/t-11", "pril-15/red-2/t-12", "pril-15/red-2/t-13"]
+      reason: "ДВ говори за основанията за отказ при файла VIES.CSV, които са отделен списък в приложението (ДВ бр. 101/2006, PDF)."
+149187:  # ДВ бр. 57/2020 (ze)
+  reads:
+    - was: "В чл. 12, ал. 1, т. 2 текстът преди буква „а“ се изменя така: „притежават добра професионална репутация и не по-малко от 5 години“, а в буква „д“ след думата „стаж“ се добавя „на ръководна длъжност“."
+      read: "В чл. 12, ал. 1, т. 2:\nа) текстът преди буква „а“ се изменя така: „притежават добра професионална репутация и не по-малко от 5 години“;\nб) в буква „д“ след думата „стаж“ се добавя „на ръководна длъжност“."
+      reason: "Two instructions in one sentence, read as two: the second is of б. „д“, not of the new words."
+86723:  # ПМС № 207/2014, ДВ бр. 60/2014, § 8 (ППЗЧРБ)
+  reads:
+    - read: "се заменят с „дирекция „Миграция“ или началниците на териториалните й звена“;"
+      reason: "Чл. 57, ал. 1: затварящата кавичка след „Миграция“ е изпусната; ДВ бр. 57/2015, § 3, т. 16 цитира думите с нея."
+      was: "се заменят с „дирекция „Миграция или началниците на териториалните й звена“;"
+    - read: "„Началниците на териториалните звена на дирекция „Миграция““;\nв) в ал. 2 абревиатурата „МВР“ се заличава."
+      reason: "Чл. 57, ал. 2: втората промяна стои в същото изречение; дадена е отделно, за да не влезе в новия текст на първата."
+      was: "„Началниците на териториалните звена на дирекция „Миграция“, а абревиатурата „МВР“ се заличава."
+123585:  # ПМС № 28/2018, ДВ бр. 19/2018 (ППЗЕКПСОИТДУ)
+  reads:
+    - was: "„(2) 3аявителят представя"
+      read: "„(2) Заявителят представя"
+      reason: "На страницата на ДВ първата буква е набрана като цифрата 3."

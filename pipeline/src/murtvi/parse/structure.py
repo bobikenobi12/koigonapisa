@@ -207,7 +207,7 @@ _CLOSING_RE = re.compile(
     r"^(?:(?:Законът|Кодексът|Наредбата|Правилникът|Постановлението|Правилата)\s+(?:е|са)\s+"
     r"(?:приет|приета|прието|приети)\b|Председател на Народното събрание|Министър-председател\s*:)"
 )
-_ANNEX_RE = re.compile(r"^Приложение(?:\s*№\s*\d+[а-я]?)?(?:\s+(?:към|по)\s.*)?$")
+_ANNEX_RE = re.compile(r"^Приложение(?:\s*№\s*\d+(?:[а-ж][а-г]|[а-я])?)?(?:\s+(?:към|по)\s.*)?$")
 #: "Приложение № 1 Норми за данъчна оценка на недвижимите имоти" (ДВ бр. 117/1997, ЗМДТ, cut
 #: from the issue PDF): an annex's designator and its title on one line, after the chair's
 _ANNEX_TITLED_RE = re.compile(r"^Приложение\s*№\s*(\d+)[а-я]?\s+(?!към\s|по\s)[А-Я]")
@@ -376,6 +376,17 @@ class _ActBuilder:
         self.top = self.para = self.item = self.letter = self.subletter = None
 
     def top_unit(self, seg: Segment, rest: str, line: int) -> None:
+        chapter = self.heads.get("chapter")
+        if (
+            seg.t == "art"
+            and chapter is not None
+            and (chapter.heading or "").isupper()
+            and re.fullmatch(r"[А-Я]{4,}(?:\s+[А-Я]+)*\s+РАЗПОРЕДБИ", self.pending_heading or "")
+        ):
+            # „АДМИНИСТРАТИВНОНАКАЗАТЕЛНИ РАЗПОРЕДБИ“ over „Чл. 36.“, set as the titles of the
+            # nine chapters before it but with no number (ДВ бр. 101/1993, ЗТТСТИ, today over
+            # чл. 44): a part of its own, whose articles are not of the last chapter
+            self.heads = {}
         parent = None if seg.t == "sec" else self.heading_parent()
         u = self.add((seg,), "", parent, line)
         if self.pending_heading and seg.t == "art":
@@ -832,7 +843,11 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             and len(line) < 250
             and not line.endswith((".", ";", ":", ","))
         ):
-            if last_head == i - 1 and few_headed:
+            if last_head == i - 1 and re.match(r"^[АA]\)\s", line):
+                # „2. ДОГОВОРИ“ / „А) СКЛЮЧВАНЕ НА ДОГОВОРИТЕ“ over „Чл. 8.“ (ЗЗД), with „Б)“,
+                # „В)“ and „Г)“ over later articles: the first of them, no part of the title
+                b.pending_heading = line
+            elif last_head == i - 1 and few_headed:
                 # „Раздел VI / Подготовка на резервистите. / Подготовка на гражданите за защита
                 # на отечеството“ (ДВ бр. 20/2012, ЗРВСРБ), in a law whose articles have no
                 # headings: the title's second line
@@ -936,6 +951,10 @@ def _heads_in_capitals(line: str, after: str) -> bool:
     return re.match(r"^§\s*1\.", after) is not None
 
 
+#: „Д24 „Автобусна спирка““: a road sign's mark and its name
+_MARKED_ROW_RE = re.compile(r"^([А-Я])\d{1,3}[а-я]?\s+„[^„“]+“$")
+
+
 def _is_last_row(lines: list[str], i: int) -> bool:
     """„Я, я Ya, ya“ over „Чл. 5.“, „България Bulgaria“ over „Чл. 7.“ (ДВ бр. 19/2009, Закон за
     транслитерацията), „Генерал Адмирал“ over „Чл. 139.“ (ДВ бр. 35/2009, ЗОВСРБ): the last row
@@ -946,6 +965,10 @@ def _is_last_row(lines: list[str], i: int) -> bool:
         # „32. (…, отм. – ДВ, бр. 61 от 2025 г.)“ / „Особена разпоредба“ / „Чл. 94.“ (НК, a
         # consolidated text): a repealed point has no rows; the line is the article's heading
         return False
+    if (mark := _MARKED_ROW_RE.match(lines[i])) and (up := _MARKED_ROW_RE.match(before)):
+        # „Д23 „Тролейбусна спирка““ / „Д24 „Автобусна спирка““ over „Чл. 55.“ (ДВ бр. 25/1996,
+        # ППЗДвП чл. 54, ал. 5): the last of a list of signs, each with its mark and its name
+        return mark[1] == up[1]
     return before.endswith(":") or (
         _may_head(before) and not before.endswith(("“", ")")) and not before.isupper()
     )
@@ -969,6 +992,8 @@ _LATIN_CAPITALS = str.maketrans("ABEKMHOPCTX", "АВЕКМНОРСТХ")
 #: a раздел of an annex designated by a Roman number, as the laws amending it name it („в
 #: приложение № 1, раздел II, т. 5“)
 _ANNEX_ROMAN_RE = re.compile(r"^([IVXІХ]{1,6})\.\s+(\S.*)$")
+#: "□ държавни глави, …": a box of a form
+_BOX_LINE_RE = re.compile(r"[□☐❏◻]")
 _PAREN_LETTER_RE = re.compile(r"^\(([а-я])\)\s*(\S.*)$")
 _PAREN_IN_ITEM_RE = re.compile(r"^(\d+)\.\s*\(([а-я])\)\s*(\S.*)$")
 #: "УКАЗАНИЯ ЗА ПОПЪЛВАНЕ НА ПРИЛОЖЕНИЕ № 2:" (ЗПК): a form's guide after the form
@@ -1074,6 +1099,8 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
         root.text_lines.append(run_on)
     if TABLE_OPEN in annex.lines:
         return table_units(root, annex)
+    if (areas := _area_units(root, annex)) is not None:
+        return areas
     if _ANNEX_ARTS_RE.match("\n".join(annex.lines)) is not None:
         return article_units(root, annex)
     units = [root]
@@ -1170,6 +1197,12 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
                 # (ДВ бр. 28/2000, § 14 on ЗЗТ, приложение № 2)
                 name = mt[1]
                 u.text_lines.append(mt[2])
+            if name.endswith(":") and _BOX_LINE_RE.match("".join(annex.lines[k + 1 : k + 2])):
+                # „І. Попадам в следната категория по чл. 36, ал. 2 от ЗМИП (посочва се конкретната
+                # категория):“ and the boxes to tick (ДВ бр. 21/2020, § 34, ППЗМИП, приложение №
+                # 1): words of the form that lead its list, no title
+                u.text_lines.append(name)
+                name = ""
             u.heading = name or None
             heads.append(u)
             item = letter = sub = lead = None
@@ -1218,6 +1251,61 @@ def annex_units(annex: Annex) -> list[ParsedUnit]:
     root.text_lines = list(annex.lines)
     form = _form_lists(root, annex)
     return _blank_lists(form) if form else [root]
+
+
+#: "Област 4. Природни науки, математика и информатика", "Професионално направление 4.4. Науки
+#: за земята": the parts of an annex set out by the classifier of the fields of science, which a
+#: law names so („Област 4 … се изменя така:“, ДВ бр. 15/2019; „в Област 4. …, Професионално
+#: направление 4.4. Науки за земята, се изменя така:“, бр. 23/2025, ППЗРАСРБ)
+_AREA_RE = re.compile(r"^Област\s+(\d+)\.\s+\S")
+_FIELD_RE = re.compile(r"^Професионално\s+направление\s+\d+\.\d+\.")
+
+
+def is_area(heading: str | None) -> bool:
+    return bool(heading) and bool(_AREA_RE.match(heading or "") or _FIELD_RE.match(heading or ""))
+
+
+def area_rows(path: Path, parent: str | None, lines: list[str], line: int = 0) -> list[ParsedUnit]:
+    """One part of such an annex: its first line the heading, its tables and the notes under
+    them its text, row by row; when it has more than one „Професионално направление …“ with
+    tables of its own, each is a part of it."""
+    head = ParsedUnit(path=path, heading=lines[0], parent=parent, line=line)
+    at = [i for i, x in enumerate(lines) if i and _FIELD_RE.match(x)]
+    if len(at) < 2 or at[0] != 1:
+        head.text_lines = lines[1:]
+        return [head]
+    out = [head]
+    for k, (a, b) in enumerate(zip(at, [*at[1:], len(lines)], strict=True), 1):
+        out += area_rows((*path, Segment(t="row", n=k)), head.slug, lines[a:b], line + a)
+    return out
+
+
+def _area_units(root: ParsedUnit, annex: Annex) -> list[ParsedUnit] | None:
+    """An annex whose parts are the fields of science, „Област 1. …“, „Област 2. …“ in order,
+    each with its tables: every part is a row of the annex (``pril/red-4``), the notes after the
+    last („Забележки:“) a row with their points. None when it is not one."""
+    at = [i for i, x in enumerate(annex.lines) if _AREA_RE.match(x)]
+    numbers = [int(m[1]) for i in at if (m := _AREA_RE.match(annex.lines[i]))]
+    if len(at) < 2 or numbers != list(range(1, len(at) + 1)):
+        return None
+    notes = next((i for i, x in enumerate(annex.lines)
+                  if i > at[-1] and re.match(r"^Забележк[аи]:$", x)), len(annex.lines))  # fmt: skip
+    root.text_lines += annex.lines[: at[0]]
+    out = [root]
+    for k, (a, b) in enumerate(zip(at, [*at[1:], notes], strict=True), 1):
+        out += area_rows((*root.path, Segment(t="row", n=k)), root.slug, annex.lines[a:b],
+                         annex.line + 1 + a)  # fmt: skip
+    if notes < len(annex.lines):
+        path = (*root.path, Segment(t="row", n=len(at) + 1))
+        row = ParsedUnit(path=path, parent=root.slug, line=annex.line + 1 + notes)
+        sub = annex_units(Annex(title=annex.title, lines=annex.lines[notes + 1 :], line=row.line))
+        row.text_lines = [annex.lines[notes], *sub[0].text_lines]
+        out.append(row)
+        for u in sub[1:]:
+            u.parent = row.slug + (u.parent or root.slug)[len(root.slug) :]
+            u.path = (*path, *u.path[len(root.path) :])
+            out.append(u)
+    return out
 
 
 #: "ЧАСТ Б", "Раздел I": a part of an annex, which a form's lists never are

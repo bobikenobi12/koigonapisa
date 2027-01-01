@@ -226,6 +226,36 @@ def _mask_quotes(text: str) -> str:
     return re.sub(r"„[^“”]*[“”]", lambda q: "_" * len(q.group(0)), text)
 
 
+#: "приета с § 28 от Постановление № 42 …": how the act or the provision was made
+_MADE_WITH_RE = re.compile(r"\bс(?:ъс)?\s+(?:чл\.|§)[^;„]*?\s+(?:от|на)\s+")
+#: where the ruling's sentence ends: what follows (the next point, the separate opinions) says
+#: nothing of our provision
+_SENTENCE_END_RE = re.compile(
+    r"(?<!\bг)(?<!\bобн)(?<!\bизм)(?<!\bдоп)(?<!\bпосл)(?<!\bбр)\.\s+(?=[А-Я\d])"
+    r"|\s(?=(?:Отхвърля|Обявява|Отменя|Оставя|Решението|Председател|Съди[ия]|Особен|ОСОБЕН)\w*\b)"
+)
+_NEXT_LIST_RE = re.compile(r"(?:[;,]|\s+и)\s+(?:и\s+)?(?:на\s+)?(?:чл\.|Член|член|§)\s*\d")
+
+
+def _part_named_later(rest: str, sentence: bool = False) -> bool:
+    """Whether the ruling limits the voiding after a description of the act: "Отменя чл. 64,
+    ал. 3 от Правилника …, приета с § 28 от Постановление № 42 от 10.03.2020 г. …, в частта
+    относно думите: „…“" (ВАС, ДВ бр. 61/2025, ППЗМИП). ``rest`` is what follows the act's
+    name; a part said of the next list of provisions or after the ruling's sentence is not of
+    ours. With ``sentence`` the provision is itself a sentence of a unit ("чл. 96, ал. 3,
+    изречение второ …, в частта, с която: „Допуска се … пешеходци.“", ДВ бр. 107/2023, ППЗДвП):
+    quoting that whole sentence limits nothing."""
+    if sentence:
+        rest = re.sub(r"\bв\s+частта,?\s+с\s+която:?\s*„[А-Я][^“”]*[.!?][“”]", " ", rest)
+    rest = _mask_quotes(rest)
+    if stop := _SENTENCE_END_RE.search(rest):
+        rest = rest[: stop.start()]
+    rest = _MADE_WITH_RE.sub(" ", rest)
+    end = _NEXT_LIST_RE.search(rest)
+    rest = rest[: end.start()] if end else rest
+    return re.search(r"\bв\s+част(?:та|ите)\b|\bотносно\s+(?:дум|израз|текст)", rest) is not None
+
+
 def _struck_one_by_one(k: int, raw: str, chunk: str) -> list[AmendOp] | None:
     """The ops of a list of provisions, each voided whole or with its own words in quotes
     (:data:`_STRUCK_RE`); ``None`` when any of it reads otherwise."""
@@ -554,6 +584,14 @@ def ks_ops(lines: list[str], names: list[str]) -> list[AmendOp]:
                 # второ" leaves "чл. 251" behind): the chunk was not split right
                 for t in [wt, *(pt for pt, _, _ in parts)]:
                     ops.append(AmendOp(kind="unparsed", unit=f"т. {k}", raw=raw, targets=t,
+                                       note="partial unconstitutionality"))  # fmt: skip
+                continue
+            if after is None and _part_named_later(
+                what[am.end() + len(name) :], sentence=not wt and all(s for _, _, s in parts)
+            ):
+                # never the whole unit when the ruling speaks of a part of it further on
+                if targets := [*wt, *(t for pt, _, _ in parts for t in pt)]:
+                    ops.append(AmendOp(kind="unparsed", unit=f"т. {k}", raw=raw, targets=targets,
                                        note="partial unconstitutionality"))  # fmt: skip
                 continue
             for hs in _SECTION_VOID_RE.finditer(whole if after is None else ""):

@@ -12,7 +12,7 @@ annexes:
     annex: Приложение към чл. 3, ал. 2 (Общ устройствен план на Столична община. Правила и нормативи за устройство и застрояване)
     pdf: {idFileAtt: 77132, sha256: 88dcdbd647bb360cb50a93af3ff1cabc8d504f9053db13fb3786feeac367cba8, year: 2006, number: 106, date: "2006-12-27", idObj: 355, pages: "8 – 19"}
     text: dvpdf/annex/zuzso-2006-106.txt
-    textSha256: e6da7b2219f26a73c716182138b6a9e6874afb91ad1802623f0522777dc49a2c
+    textSha256: 3fc4b6ea28be4047b3e436f837beb2d7e1c11230c5038286051782cc740f98e8
     checked: "21.12.2026: 67 numbered rows (no т. 52 in the print), 19 rows without a number, the 9 notes after т. 68 as a row across the table; read against бр. 31/2018, § 21 and the other laws that quote it"
   - idMat: 863
     act: Закон за изменение и допълнение на Закона за опазване на околната среда
@@ -47,7 +47,7 @@ annexes:
     instead: "ВИЖ приложението"
     pdf: {idFileAtt: 410014, sha256: eeec8df5b21659c1a6017b9e7eeb3e9bc457ce97ceb5aa316d396b82a5c95c43, year: 2020, number: 95, date: "2020-11-06", idObj: 10259, pages: "10 – 29"}
     text: dvpdf/annex/ppzni-pril-1-2020-95.txt
-    textSha256: 37a3b201fd328b35e202293e6ff41ff75a1859010ec496158871527412c44f66
+    textSha256: 6b1614353e782477d392e5c5d3f43ca16a03fe6ccf99f4a83c26686d03130d0e
     checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the parts set side by side in two columns (pp. 13, 16 – 17) one after the other; the dotted fields are cut to one length"
   - idMat: 237565
     act: Постановление № 192 от 24 септември 2025 г. за изменение и допълнение на Правилника за прилагане на Закона за насърчаване на инвестициите
@@ -56,5 +56,23 @@ annexes:
     instead: "ВИЖ Приложението"
     pdf: {idFileAtt: 775631, sha256: b9ba79f0c4ff2dec2ab76022a07fd0618cc2dee0d595bf76d6640781c6efbadd, year: 2025, number: 80, date: "2025-09-30", idObj: 12106, pages: "18 – 41"}
     text: dvpdf/annex/ppzni-pril-1-2025-80.txt
-    textSha256: d5892d29cd2a8a349682570359193d1838ec39d89f449fcd2148f5f87c80abc1
+    textSha256: 5574f4247a2209fe2eb63e5314591a8b0d8554e92217eb6d885e9f90dfc4648b
     checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the two notes at the foot of pp. 18 and 19 after the line they belong to; the dotted fields are cut to one length"
+  - idMat: 31375
+    act: Постановление за изменение и допълнение на Правилника за прилагане на Закона за акцизите и данъчните складове, ДВ бр. 24/2010
+    annex: Приложение № 12 към чл. 66, ал. 5 (§ 102), Констативен протокол
+    after: "§ 102. Приложение № 12 към чл. 66, ал. 5 се изменя така:"
+    instead: "Забележка на редакцията: виж приложението в PDF-а на броя"
+    pdf: {idFileAtt: 86641, sha256: 47997661132514e7378a32f394d76746c7759c064df539d793a4ba4b601e9739, year: 2010, number: 24, date: "2010-03-26", idObj: 2048, pages: "66"}
+    text: dvpdf/annex/ppzads-pril-12-2010-24.txt
+    textSha256: 4b72bc30d2d18b9888142e60770733beb89921b261a1c9c09dac17da5112ba4d
+    checked: "31.12.2026: read from the page image and compared with the text layer; the head of the table in one row („|“ between the columns), its words, broken over the lines of a cell, written whole; the dotted fields are cut to one length"
+  - idMat: 31375
+    act: Постановление за изменение и допълнение на Правилника за прилагане на Закона за акцизите и данъчните складове, ДВ бр. 24/2010
+    annex: Приложение № 12а към чл. 66а, ал. 3 (§ 103), Протокол за бракуване на бандероли
+    after: "§ 103. Приложение № 12а към чл. 66а, ал. 3 се изменя така:"
+    instead: "Забележка на редакцията: виж приложението в PDF-а на броя"
+    pdf: {idFileAtt: 86641, sha256: 47997661132514e7378a32f394d76746c7759c064df539d793a4ba4b601e9739, year: 2010, number: 24, date: "2010-03-26", idObj: 2048, pages: "67"}
+    text: dvpdf/annex/ppzads-pril-12a-2010-24.txt
+    textSha256: e6081d8bd4ae6551784e6a250ad9c129f803083cf223350e62ce8d167e2ee996
+    checked: "31.12.2026: read from the page image and compared with the text layer; the head of the table in one row („|“ between the columns), its words, broken over the lines of a cell, written whole; the dotted fields are cut to one length"

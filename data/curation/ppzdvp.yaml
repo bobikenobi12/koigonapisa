@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzdvp
 read: "2027-01-01"
-export: run-53038601487
+export: run-53089210215
+issues:
+  53/2008: {kind: no-change, why: "§ 2 сменя името на министерството в 25 акта; т. 13 е за този правилник и е нанесена в единственото място с това име, чл. 158, ал. 3. Друго броят не променя в него."}
 issuesRead: '2026-12-31'
 notes: >-
   Текстът тръгва от обнародването в бр. 25/1996 (ПМС № 36/1996), прочетено от изображенията на
@@ -21,3 +23,10 @@ sample:
     export: run-53038601487
     read: [chl-73, chl-183, chl-30, chl-66, chl-56, chl-44, chl-62, chl-188, chl-133, chl-177, chl-194]
     wrong: [chl-73, chl-66]
+  - round: 3
+    export: run-53070434308
+    read: [chl-73, chl-66, chl-54, chl-55, chl-50, chl-42, chl-18, chl-46, chl-163, chl-190, chl-200, chl-189]
+    wrong: [chl-54, chl-55]
+  - round: 4
+    export: run-53089210215
+    read: [chl-73, chl-66, chl-54, chl-55, chl-59, chl-48, chl-41, chl-34, pzr/par-5, chl-64, chl-206, chl-207, chl-2, chl-157]

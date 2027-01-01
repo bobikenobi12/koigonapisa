@@ -38,9 +38,11 @@ from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
     CLASH_DAYS,
+    PARENT_ANEW,
     SECOND_NOTE,
     ActState,
     Change,
+    Node,
     StepRescuer,
     is_prefix,
     order_key,
@@ -105,6 +107,7 @@ from murtvi.model import (
 from murtvi.parse.amending import (
     _CTX_ACT_RE,
     _MONTHS,
+    ANNEX_PART,
     EVERY_NOTE,
     PARTIAL_NOTE,
     PLACE_NOTE,
@@ -158,6 +161,7 @@ from murtvi.timeline import (
     build_groups,
     in_force_date,
     resolve_in_force,
+    ruling_day,
     run,
 )
 
@@ -274,7 +278,8 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
         ]
     )
     if spec.get("denominate"):
-        small = int(spec.get("year") or 9999) < 1999
+        # ``denominate: all``: a text of 1999 with every amount in old leva, small ones too
+        small = spec["denominate"] == "all" or int(spec.get("year") or 9999) < 1999
         lines = [denominate_leva(x, small=small) for x in lines]
     return lines
 
@@ -403,7 +408,9 @@ def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
 def _load(
     fetcher: Fetcher, spec: dict[str, Any], short: str, slug: str | None
 ) -> tuple[Source, Material]:
-    f, mat = fetch_material(fetcher, int(spec["idMat"]))
+    f, mat = fetch_material(
+        fetcher, int(spec["idMat"]), rows_whole=_rows_whole().get(int(spec["idMat"]), False)
+    )
     if mat.issue_number is None or mat.issue_date is None:
         raise ValueError(f"idMat={spec['idMat']}: issue number/date not found")
     dv = DvIssue(
@@ -547,6 +554,18 @@ def strike_words(text: str, words: str) -> str:
     return f"{head} {tail}" if head else tail
 
 
+_SEED_RULING_RE = re.compile(
+    r"(?:РКС|Решение)\s+№\s*(\d+)\s+(?:на\s+Конституционния\s+съд\s+)?от\s+(\d{4})\s*г\."
+)
+
+
+def seed_ruling(note: str) -> str:
+    """The ruling a seed's note names („обявена за противоконституционна с РКС № 13 от 2022 г. –
+    ДВ, бр. 79 от 2022 г.“, НК чл. 329), the last one; empty when it gives no number."""
+    found = _SEED_RULING_RE.findall(note)
+    return f"Решение № {found[-1][0]} от {found[-1][1]} г. на Конституционния съд" if found else ""
+
+
 def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
     """The seed's units as an :class:`ActState`: every unit ``Change("seed")``,
     consolidation ``derived`` (not read from ДВ); units whose text is only an
@@ -573,7 +592,10 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
             n.text = ""
         n.text = n.text.replace(REPEALED_MARK, "").strip()
         n.consolidation = "derived"
-        n.change = Change("seed", src.id)
+        # „Чл. 259а. (…, обявен за противоконституционен с РКС № 14 от 2000 г.) (1) … (2) …“ (НК):
+        # its ал. 2, read after the note, is void by it as its ал. 1
+        if n.status != "voided":
+            n.change = Change("seed", src.id)
         notes = doc.notes.get(u.line, []) if owner.get(u.line) == u.slug else []
         rep = next((x for x in reversed(notes) if x.repealed), None)
         if rep is not None and not n.text and not u.is_heading:
@@ -610,7 +632,8 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
                 dv = DvIssue(year=y, number=num, date=date) if date else None
             for k in st.subtree(n.path):
                 k.status = "voided"
-                k.change = Change("ks-voided", src.id, raw=f"({void.raw})", dv=dv)
+                k.change = Change("ks-voided", src.id, raw=f"({void.raw})", dv=dv,
+                                  ruling=seed_ruling(void.raw))  # fmt: skip
     return st
 
 
@@ -624,16 +647,25 @@ def put_headings(slug: str, state: ActState, headings: Sequence[dict[str, Any]] 
         n.heading = h["heading"]
 
 
-def put_rulings(slug: str, state: ActState, rulings: dict[str, str] | None) -> None:
-    """The ruling behind the text of a seed's unit, and what it leaves unsaid (a seed's
-    ``rulings``: the unit and the words of the version's ``cause.ruling``): „Решение № 17/2026
-    … не посочва какво важи на мястото на …“ (КТ чл. 355, ДВ бр. 99/2026). The text and the
-    status of the unit stay as they are."""
-    for unit, words in (rulings or {}).items():
+def put_rulings(slug: str, state: ActState, rulings: dict[str, Any] | None) -> None:
+    """The ruling behind units of a seed that starts after it (a seed's ``rulings``): the words
+    of ``cause.ruling`` alone for a unit the ruling voided (НК чл. 259а), or ``ruling`` and
+    ``text`` when it struck the unit as a law had amended it, so that the wording before that
+    law stands (docs/METHODOLOGY.md) and the seed prints the struck one (КТ чл. 355, ДВ бр.
+    99/2026). Only a unit that is void in the seed or whose own note names a ruling."""
+    for unit, r in (rulings or {}).items():
         n = state.nodes.get(unit)
-        if n is None or n.change is None or n.status not in ("live", "voided"):
-            raise ValueError(f"{slug}: ruling of {unit}: no such unit in the seed")
-        n.change = replace(n.change, ruling=words)
+        if (
+            n is None
+            or n.change is None
+            or not (n.status == "voided" or _SEED_RULING_RE.search(n.change.raw))
+        ):
+            raise ValueError(f"{slug}: ruling of {unit}: no such unit struck in the seed")
+        words = {"ruling": r} if isinstance(r, str) else r
+        if text := words.get("text"):
+            n.text, n.status = text, "live"
+        kind = "seed" if n.status == "live" else n.change.type
+        n.change = replace(n.change, type=kind, ruling=words["ruling"])
 
 
 def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
@@ -649,9 +681,13 @@ def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
 def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe) -> Consolidated:
     ract = registry.get(slug)
     ai = ai_applier(slug, registry)
-    amendments = []
+    amendments: list[tuple[Source, list[str]]] = []
+    given: list[Group] = []
     for spec in recipe.amendments:
         src, lines = _load_lines(fetcher, spec, spec.get("short") or "ЗИД", None)
+        if spec.get("denomination"):
+            given.append(denomination(src, spec["denomination"], len(amendments) * 100_000))
+            continue
         if spec.get("ks"):
             src = replace(src, ks=True)
         amendments.append((src, lines))
@@ -688,6 +724,9 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             id_mat=0,
             seed=True,
         )
+        copied = None
+        if u.get("words"):
+            copied = StateCopy(*load_seed({**u["words"], "slug": slug}, ract.kind), u["words"])
         word, _, rest = ract.title.partition(" ")
         return consolidate_sources(
             slug=slug,
@@ -701,6 +740,8 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             ks_names=act_forms(ract),
             ai=ai,
             whole_annexes=recipe.annexes != "not-modelled",
+            copied=copied,
+            given=given,
         )
     base_src, base_lines = _load_lines(fetcher, recipe.base, ract.short, slug)
     return consolidate_sources(
@@ -1274,8 +1315,86 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
             out.append(replace(g, ops=keep))
         for k, (date, ops) in enumerate(sorted(later.items())):
             out.append(replace(g, ops=ops, in_force=date, rule=f"{g.rule}; with the unit it amends",
-                               order=g.order + k + 1))  # fmt: skip
+                               order=g.order + k + 1, own_day=g.in_force))  # fmt: skip
     return out
+
+
+def written_anew_meanwhile(groups: list[Group]) -> list[Group]:
+    """A new unit that waits for its day goes with the text it was part of: чл. 6, ал. 1, т. 5
+    of ЗАвП (ДВ бр. 92/2005, § 4, from 18.11.2007) when бр. 85/2006, § 1, in force on 1.01.2007,
+    writes ал. 1 anew without it; чл. 40, ал. 1, т. 1, буква „г“ of ЗЗО (бр. 74/2002, § 100, from
+    1.01.2003) when бр. 107/2002 writes чл. 40 anew, and бр. 50/2003 creates a буква „г“ again.
+    Only units under what is written anew: a new wording of the same unit may be for the time
+    until the other's day (ЗСч чл. 19, ДВ бр. 70 and 72/2024). So with the renumbering a law
+    makes round a new unit, and the words it changes there: ал. 2 – 6 of чл. 9г of ЗЧРБ (бр.
+    23/2013, § 4, from 2018), written anew by бр. 97/2016, § 10."""
+    anew = [
+        (h, loc.op.targets, " ".join(loc.op.payload or []))
+        for h in groups
+        for loc in h.ops
+        if loc.op.kind == "replace"
+        and not (loc.op.late or loc.op.sentence or loc.op.heading or loc.op.old or loc.op.note)
+        and loc.op.targets
+        and not h.source.ks
+    ]
+
+    def gone(g: Group, op: AmendOp) -> Group | None:
+        if not op.targets or not (
+            op.kind in ("insert", "renumber") or (op.kind == "replace" and op.late)
+        ):
+            return None
+        if op.sentence or op.heading or op.note:
+            return None
+        return next(
+            (
+                h
+                for h, paths, _ in anew
+                if h.source.id != g.source.id
+                and (h.source.dv.date or "") > (g.source.dv.date or "")
+                and h.in_force < g.in_force
+                and all(any(len(p) < len(t) and is_prefix(p, t) for p in paths) for t in op.targets)
+            ),
+            None,
+        )
+
+    def unsaid(g: Group, op: AmendOp) -> Group | None:
+        """Words to be changed in a unit that a later law wrote anew before the day, without
+        those words: „в Република България“ in чл. 42з, ал. 1 of ЗЧРБ (бр. 23/2013, § 24, from
+        2018), written anew by бр. 70/2013, § 21."""
+        if op.kind != "replace-words" or op.note or not op.old or len(op.targets) != 1:
+            return None
+        return next(
+            (
+                h
+                for h, paths, text in anew
+                if h.source.id != g.source.id
+                and (h.source.dv.date or "") > (g.source.dv.date or "")
+                and h.in_force < g.in_force
+                and len(paths) == 1
+                and paths[0] == op.targets[0]
+                and text
+                and op.old not in text
+            ),
+            None,
+        )
+
+    for g in groups:
+        lost: dict[Path, Group] = {}  # the parents of what the group no longer makes
+        for loc in g.ops:
+            h = gone(g, loc.op)
+            if h is not None:
+                lost.update({t[:-1]: h for t in loc.op.targets})
+        for loc in g.ops:
+            op = loc.op
+            h = gone(g, op)
+            if h is None and op.kind == "replace-words" and not op.note and op.targets:
+                # „Досегашната ал. 5 става ал. 6 и в нея думите „ал. 3“ се заменят с „ал. 4““
+                h = lost.get(op.targets[0][:-1]) if len(op.targets) == 1 else None
+                h = h or unsaid(g, op)
+            if h is not None:
+                dv = h.source.dv
+                loc.op = replace(op, note=f"{PARENT_ANEW}бр. {dv.number}/{dv.year}")
+    return groups
 
 
 def _is_art_heading(rest: list[str]) -> bool:
@@ -1294,6 +1413,7 @@ def _is_art_heading(rest: list[str]) -> bool:
 
 _POINT_LINE_RE = re.compile(r"„?(\d+)([а-я]?)\.\s")
 _LETTER_LINE_RE = re.compile(r"„?([а-я])\)\s")
+_DESIGNATED_RE = re.compile(r"„?(?:Чл\.|§|\(\d+[а-я]?\)|\d+[а-я]?\.\s|[а-я]{1,2}\)\s)")
 
 
 def _ends_quoted(piece: list[str]) -> bool:
@@ -1332,7 +1452,7 @@ def _split_points(
     taken: dict[str, list[str]] = {}
     stay: list[Path] = []  # the points of the text left
     now: str | None = None
-    for line in loc.op.payload:
+    for k_line, line in enumerate(loc.op.payload):
         if (h := _ART_LINE_RE.match(line)) is not None:
             cur, now = (_art_seg(h),), None
             if (mp := _PARA_LINE_RE.match(line[h.end() :].strip())) is not None:
@@ -1355,7 +1475,16 @@ def _split_points(
                 now = None  # its number once more, in a text it quotes
             if now is None and item and cur[:-1] == whole and cur not in stay:
                 stay.append(cur)
-        elif not re.match(r"„?[а-я]{1,2}\)", line):
+        elif not re.match(r"„?[а-я]{1,2}\)", line) and not (
+            # "3. има издаден сертификат …: а) … б) …, / или / за случаите по тази точка не са
+            # изтекли повече от 5 години …; / 4. …" (ДВ бр. 92/2005, § 4, ЗАвП чл. 6, ал. 1):
+            # lines of a point that another point follows are not the end of the алинея
+            now is not None
+            and any(x.t == "item" for x in cur)
+            and (nx := next((x for x in loc.op.payload[k_line + 1 :] if _DESIGNATED_RE.match(x)),
+                            None)) is not None
+            and (_POINT_LINE_RE.match(nx) or _LETTER_LINE_RE.match(nx))
+        ):  # fmt: skip
             now = None
         (rest if now is None else taken.setdefault(now, [])).append(line)
     if not taken or not rest or (strict and taken.keys() != dates.keys()):
@@ -2056,6 +2185,8 @@ def consolidate_sources(
     voided_before: dict[str, tuple[Source, Path]] | None = None,
     ai: StepRescuer | None = None,
     whole_annexes: bool = True,
+    copied: StateCopy | None = None,
+    given: list[Group] | None = None,
 ) -> Consolidated:
     """Pure core of :func:`consolidate`: material lines in, history out. ``ai``: asked about
     every step the engine fails (the AI step applier, docs/AI-STEPS.md)."""
@@ -2151,6 +2282,8 @@ def consolidate_sources(
             abbr = _named_short(am_lines, title, promulgated) if promulgated else None
             called = [*names, abbr] if abbr else names
             kops = [_ks_amending(o, am_lines, seen) for o in ks_ops(am_lines, called)]
+            if said := ruling_ops_read(src.id_mat):
+                kops = [*(o for o in kops if o.kind != "unparsed"), *said]
             for reading in corrected.get((src.dv.number, src.dv.year), []):
                 # the ruling as a later ruling of the court corrected it (КС Решение № 16/1996
                 # on № 11/1996, ЗВСВОНИ): what it voids is read in the corrected words
@@ -2245,6 +2378,7 @@ def consolidate_sources(
                     )
         ops = move_commencement(src, ops)
         located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
+        located += annex_parts_read(src.id_mat, located)
         located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
@@ -2256,15 +2390,20 @@ def consolidate_sources(
         )
     if base_later:
         _postpone_base_later(base_later, groups)
-    groups = defer_to_pending(groups)
+    groups = written_anew_meanwhile(defer_to_pending(groups))
+    groups += given or []
     if unknown is not None:
         state = assume_units(state, base_src, base_in_force, groups)
+        if copied is not None:
+            put_words(slug, state, copied, (base_src, base_in_force), groups)
     state.ai = ai
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
     hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words,
                base_earlier=base_earlier)  # fmt: skip
+    if copied is not None:
+        hist.sources[copied.source.id] = copied.source
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,
@@ -2394,6 +2533,169 @@ def assume_units(
     return out
 
 
+@dataclass
+class StateCopy:
+    """A consolidated text on a state site, for the words no ДВ issue we hold prints
+    (``base.unknown.words``): the fields of a seed, and
+
+    - ``before``: what the ДВ issues between the first day we hold and the copy's last issue
+      changed in those words: ``now`` in the copy read ``was`` before (the issues in ``dv``).
+      The amendments then put the change back themselves, so a wrong entry shows as a step
+      that fails or as a difference from the copy (:func:`put_words`);
+    - ``later``: units with words no source prints until the step (``dv``, ``by``) that takes
+      them out: unknown until then, and from it the copy's words, ``before`` taken back;
+    - ``differs``: units where ДВ has other words than the copy; ДВ's stand;
+    - ``zone``: the zone our paths give the §§ the copy prints outside one."""
+
+    source: Source
+    doc: SeedDoc
+    spec: dict[str, Any]
+
+
+def denomination(src: Source, spec: dict[str, Any], order: int) -> Group:
+    """„С влизането в сила на закона всички числа в стари левове, посочени в законите … се
+    заменят с намалени 1000 пъти числа в нови левове“ (ДВ бр. 20/1999, ПЗР, § 4, ал. 1): the
+    amounts of the act that stood in old leva that day, each by its unit."""
+    raw = "Всички числа в стари левове се заменят с намалени 1000 пъти числа в нови левове."
+    label = str(spec["unit"])
+    ins = Instruction(path=parse_slug("pzr/par-4"), text=raw, line=0)
+    ops = [
+        AmendOp(kind="replace-words", unit=label, raw=raw, targets=[parse_slug(x["unit"])],
+                old=str(x["was"]), new=str(x["now"]), everywhere=True)
+        for x in spec["amounts"]
+    ]  # fmt: skip
+    return Group(src, ins.path, label, [Located(o, ins, ins) for o in ops], str(spec["inForce"]),
+                 str(spec["rule"]), order)  # fmt: skip
+
+
+def put_words(
+    slug: str,
+    state: ActState,
+    copied: StateCopy,
+    start: tuple[Source, str],
+    groups: list[Group],
+) -> None:
+    """Give the starting state of an act whose earliest text is not available
+    (:func:`assume_units`) the words a consolidated copy prints and no ДВ issue does.
+
+    The amendments through the copy's last issue are run first. A unit whose words they give is
+    left as it was: ДВ is its source. Any other unit of the copy is put in from the first day,
+    under the number it had then, with the copy's words and the later changes taken back
+    (``before``). Then they are run again, and must arrive at the copy, unit by unit, but for
+    ``differs``."""
+    doc, spec = copied.doc, copied.spec
+    zone = spec.get("zone")
+    parsed = next(a for a in parse_structure(doc.lines) if not a.amending)
+    theirs = {
+        path_slug(q): n
+        for n in seed_state(parsed, doc, copied.source).nodes.values()
+        for q in [_in_zone(n.path, zone)]
+    }
+    last = (doc.last.year, doc.last.number)
+    until = [g for g in groups if (g.source.dv.year, g.source.dv.number) <= last]
+
+    def replay() -> ActState:
+        # the last issue's changes may enter into force after those of a later issue: only the
+        # issues the copy has are run
+        st = copy.deepcopy(state)
+        run(st, *start, copy.deepcopy(until))
+        return st
+
+    ours = replay()
+    first = {n.lineage: n.path for n in state.nodes.values()}
+    before: dict[str, list[dict[str, Any]]] = {}
+    for x in spec.get("before") or []:
+        before.setdefault(x["unit"], []).append(x)
+    later = {x["unit"]: x for x in spec.get("later") or []}
+    used: set[str] = set()
+    was: dict[str, Path] = {}  # the copy's slug → the unit's path on the first day
+    for s, n in theirs.items():
+        o = ours.nodes.get(s)
+        if o is not None and o.lineage in first:
+            was[s] = first[o.lineage]
+        elif o is None and (n.status == "live" or _gone_since(n, start[0])):
+            q = _in_zone(n.path, zone)
+            up = path_slug(q[:-1])
+            if len(q) > 1 and up not in was:
+                raise ValueError(f"{slug}: {s} is in the copy only, under a unit ДВ created")
+            was[s] = (*was[up], q[-1]) if len(q) > 1 else q
+        if s in was and o is None and n.status != "live":
+            state.put_unknown(was[s])  # an article of a раздел the amendments repeal by its name
+        if s not in was or n.status != "live" or (o is not None and not o.unknown):
+            continue
+        text = n.text
+        for x in before.get(s, []):
+            if text.count(x["now"]) != 1:
+                raise ValueError(f"{slug}: {s}: „{x['now']}“ does not stand there once")
+            text = text.replace(x["now"], x["was"])
+            used.add(s)
+        key = path_slug(was[s])
+        if key not in state.nodes:
+            state.put_unknown(was[s])
+        node = state.nodes[key]
+        if (x := later.pop(s, None)) is not None:
+            at = [g for g in groups if f"{g.source.dv.number}/{g.source.dv.year}" == x["dv"]
+                  and any(o.op.unit == x["by"] for o in g.ops)]  # fmt: skip
+            if not at:
+                raise ValueError(f"{slug}: {s}: no step {x['by']} of ДВ {x['dv']}")
+            state.arrives[(at[0].source.id, x["by"], key)] = text
+            continue
+        node.text, node.heading, node.unknown = text, n.heading, False
+        node.consolidation, node.change = "derived", Change("seed", copied.source.id)
+    if unused := sorted(set(before) - used):
+        raise ValueError(f"{slug}: base.unknown.words.before: no such unit to fill: {unused}")
+    if later:
+        raise ValueError(f"{slug}: base.unknown.words.later: no such unit: {sorted(later)}")
+    # in the copy's order: an article stands under the heading before it
+    order = {path_slug(q): k for k, q in enumerate(was.values())}
+    rest = len(order)
+    state.nodes = dict(sorted(state.nodes.items(), key=lambda kv: order.get(kv[0], rest)))
+    under: str | None = None
+    moved = {path_slug(q) for s, q in was.items() if theirs[s].path[0].t != q[0].t}
+    for key, node in state.nodes.items():
+        if key in order and node.path[0].t in ("part", "division", "chapter", "section"):
+            under = key
+        elif key in order and len(node.path) == 1 and node.path[0].t == "art":
+            # an article that is a § in the copy (ЗДТ чл. 8 and 9, ДВ бр. 100/1996, § 7) stood
+            # under a раздел the copy no longer prints
+            node.parent = under if key not in moved else None
+    ours, apart = replay(), []
+    for s, n in theirs.items():
+        o = ours.nodes.get(s)
+        if (o is None or o.status != "live") != (n.status != "live") or (
+            o is not None and n.status == "live" and _bare(o.text) != _bare(n.text)
+        ):
+            apart.append(s)
+    apart += [s for s, o in ours.nodes.items() if o.status == "live" and s not in theirs]
+    told = {x["unit"] for x in spec.get("differs") or []}
+    if set(apart) != told:
+        seen = {
+            k: [f"{x.status}: {x.text}" if (x := y.get(k)) else None for y in (theirs, ours.nodes)]
+            for k in sorted(set(apart) - told)
+        }
+        raise ValueError(
+            f"{slug}: the copy and the act rebuilt through its last issue differ: {seen}; "
+            f"said to differ and equal: {sorted(told - set(apart))}"
+        )
+
+
+def _gone_since(n: Node, start: Source) -> bool:
+    """The copy says that a ДВ issue since the first day we hold repealed the unit."""
+    dv = n.change.dv if n.change is not None else None
+    return dv is not None and dv.date >= start.dv.date
+
+
+def _in_zone(q: Path, zone: str | None) -> Path:
+    if zone is None or q[0].t != "sec" or q[0].zone is not None:
+        return q
+    return (q[0].model_copy(update={"zone": zone}), *q[1:])
+
+
+def _bare(text: str) -> str:
+    """The words and numbers of a text: a copy's punctuation is its editor's."""
+    return " ".join(re.findall(r"\w+", text.lower()))
+
+
 #: "изм. с РКС № 13 от 2024 г. - ДВ, бр. 66 от 2024 г." (a seed's note): a КС ruling
 _KS_NOTE_RE = re.compile(r"\bРКС\b|Решение\s+№\s*\d+\s+на\s+Конституционния\s+съд")
 
@@ -2494,6 +2796,52 @@ def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
 
 
 @cache
+def _rows_whole() -> dict[int, bool | frozenset[str]]:
+    """The materials whose tables are read row by row, long cells or not (``tables`` in
+    ``data/bulk/text-readings.yaml``, with the reason beside it): ``rows``, every table, or the
+    headings of the annexes whose tables are („Приложение № 17аб“, ППЗАДС)."""
+    raw = _facts("text-readings.yaml") or {}
+    return {
+        int(k): True if v["tables"] == "rows" else frozenset(v["tables"])
+        for k, v in raw.items() if v.get("tables")
+    }  # fmt: skip
+
+
+def ruling_ops_read(id_mat: int | None) -> list[AmendOp]:
+    """What a ruling annuls in a part of the act it describes and does not quote: cells of an
+    annex's table („минималният изискван сбор точки …, таблица 1 …, по група показатели „Г“ –
+    200 точки“, ВАС, ДВ бр. 76/2023). ``ruling`` in ``data/bulk/text-readings.yaml``: the unit,
+    the words it has and the words that are left, as a reader found them in ДВ. Or ``text``: a
+    unit that stands again, the ruling having annulled its repeal (чл. 12, ал. 3, т. 4 of ППЗЛОД,
+    ВАС, ДВ бр. 10/2004)."""
+    return [
+        AmendOp(kind="insert" if "text" in r else "replace-words", unit=str(r["unit"]),
+                raw=str(r["raw"]), targets=[parse_slug(x) for x in r["targets"]],
+                old=r.get("old"), new=r.get("new"), payload=list(r.get("text") or []))
+        for r in _text_readings("ruling").get(id_mat or 0, [])
+    ]  # fmt: skip
+
+
+def annex_parts_read(id_mat: int | None, located: list[Located]) -> list[Located]:
+    """A part of an annex that ДВ's page leaves to the issue's PDF, when the annex itself is not
+    consolidated and later laws number on in that part („Основания за отказ …“, т. 1 – 5 of
+    приложение № 15 to ППЗДДС, ДВ бр. 101/2006; т. 6 is бр. 10/2011's). ``parts`` in
+    ``data/bulk/text-readings.yaml``: the instruction, the unit, its heading and its lines, as a
+    reader found them in the PDF."""
+    out: list[Located] = []
+    for r in _text_readings("parts").get(id_mat or 0, []):
+        at = next((x for x in located if x.instruction.label == r["instruction"]), None)
+        if at is None:
+            raise ValueError(f"text-readings.yaml: {id_mat}: no instruction {r['instruction']}")
+        op = AmendOp(
+            kind="insert", unit=at.op.unit, raw=at.op.raw, note=ANNEX_PART,
+            targets=[parse_slug(r["unit"])], payload=[r["heading"], *r["text"]],
+        )  # fmt: skip
+        out.append(replace(at, op=op))
+    return out
+
+
+@cache
 def _material_reads() -> dict[int, list[dict[str, Any]]]:
     """The ``reads`` of ``data/bulk/text-readings.yaml`` that give words (``was``, ``read``), not
     a line: read otherwise before the text is parsed, by idMat (as ``data/dvpdf/readings.yaml``
@@ -2563,6 +2911,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             old=ov.get("old", loc.op.old),
             new=ov.get("new", loc.op.new),
             sentence=ov.get("sentence", loc.op.sentence),
+            # the words changed are the heading of the part (ППЗДДС, приложение № 15)
+            heading=bool(ov.get("heading", loc.op.heading)),
             note=note,
         # „§ 46, т. 3 относно думите …, които влизат в сила от 1 юли 2028 г.“ (ДВ бр. 110/2026,
         # ЗДДС): the day of one op of an instruction whose clause names only other words of it
@@ -2611,6 +2961,17 @@ _KS_AMENDING_RE = re.compile(
 _KS_WORDING_RE = re.compile(
     r"\bв\s+редакция(?:та)?(?:\s+(?:им|му|ѝ))?\s+след\s+промените,?\s+осъществени\s+с\s+§[^()]*"
     r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?:\d{1,2}\.\d{1,2}\.)?(?P<y>\d{4})\s*г\."
+)
+
+#: „… разпоредбата на чл. 218, ал. 2 в частта „…“ от Закона за съдебната власт (…), изменена с
+#: § 21, т. 1 от преходните и заключителните разпоредби на Закона за държавния бюджет … (ДВ,
+#: бр. 69 от 2026 г.).“, „…, както са изменени с § 11, т. 1 – 4 от …“ (КС Решение № 17/2026, ДВ
+#: бр. 99/2026), „в редакцията, дадена с § …“: the same. At the end of the sentence, so that it
+#: is about every provision the sentence names
+_KS_AS_AMENDED_RE = re.compile(
+    r"\),?\s+(?:(?:както\s+(?:е|са)\s+)?изменен[аио]?|в\s+редакция(?:та)?(?:\s+(?:им|му|ѝ|й))?,?"
+    r"\s+(?:дадена|изменена))\s+с\s+§[^()]*"
+    r"\((?:обн\.,\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?:\d{1,2}\.\d{1,2}\.)?(?P<y>\d{4})\s*г\.\)\.?\s*$"
 )
 
 #: „точки 2 и 3 от § 6 от заключителните разпоредби на Закона за държавния бюджет за 2014 г.
@@ -2689,6 +3050,18 @@ def _ks_amending(
     created units ("Създава се ал. 9а"), those units are voided; a point that changed
     existing text would revive the old text, which the engine cannot replay, so it stays
     ``unparsed``."""
+    if op.note in ("ks-voided", "ks-voided-words") and op.targets:
+        # the Constitutional Court strikes the units „както са изменени с § …“: they take back
+        # their words of the day before that law. A ruling of the ВАС („Отменя …“) does not: an
+        # annulled provision of a regulation has no effect from that day (АПК чл. 195)
+        sentence = ks_sentence(lines, op.unit)
+        ma = _KS_AS_AMENDED_RE.search(sentence)
+        if ma is None or not sentence.startswith("Обявява"):
+            return op
+        if (int(ma["n"]), int(ma["y"])) not in seen:
+            return op
+        return AmendOp(kind="revive", unit=op.unit, raw=sentence, targets=op.targets,
+                       anchor=f"{int(ma['n'])}/{int(ma['y'])}", note="voids a wording")  # fmt: skip
     if op.kind == "unparsed" and op.note == "voids an amending law":
         # the law of this sentence of the ruling, not the first one it names („Обявява за
         # противоконституционен Закона … (ДВ, бр. 20 от 1995 г.). Обявява за
@@ -2835,6 +3208,48 @@ def check_rulings(act: Act) -> None:
                 raise ValueError(f"{act.summary.slug}: {u.slug}: not a ruling: {v.cause.ruling}")
 
 
+#: The year of a ruling („Решение № 7/2012 …“, „Решение № 8 от 23.06.2026 г. …“, „… от 19 юни 1995
+#: г. …“) and the issue that prints it, when the words name it („(ДВ, бр. 49/2012)“)
+_RULING_YEAR_RE = re.compile(
+    r"№\s*\d+\s*(?:/|от\s+(?:\d{1,2}\.\d{1,2}\.|\d{1,2}\s+[а-я]+\s+)?)(\d{4})"
+)
+_RULING_ISSUE_RE = re.compile(r"\(ДВ, бр\. (\d+)/(\d{4})\)")
+
+
+def check_voided(act: Act) -> None:
+    """A provision the Constitutional Court voided names the ruling, the ДВ issue that prints it
+    and the day it took effect, which is counted from that issue and is never the day the act's
+    text starts (КТ чл. 35, ал. 1, т. 5: voided in 2012, in a text of 2026), and no void version
+    has the starting text for its cause (КТ чл. 414а, ал. 2): the export stops otherwise."""
+    for u in act.units:
+        for v in [*u.versions, *(u.parallel or [])]:
+            c, where = v.cause, f"{act.summary.slug}: {u.slug} from {v.span.from_}"
+            if v.status == "voided" and c.type == "seed":
+                raise ValueError(f"{where}: void, and its cause is the starting text")
+            if c.type != "ks-voided":
+                if v.struckFrom is not None:
+                    raise ValueError(f"{where}: struckFrom, and its cause is {c.type}")
+                continue
+            if c.dv is None or c.ruling is None or not _RULING_RE.search(c.ruling):
+                raise ValueError(f"{where}: void, without a ruling and its issue")
+            if v.struckFrom is None:
+                raise ValueError(f"{where}: void, without the day of the ruling")
+            # counted here from the issue, apart from what filled the field: three whole days
+            # after the promulgation (Конституция, чл. 151, ал. 2), so the fourth day
+            day = (dt.date.fromisoformat(c.dv.date) + dt.timedelta(days=4)).isoformat()
+            if v.struckFrom != day:
+                raise ValueError(f"{where}: void from {v.struckFrom}, its ruling from {day}")
+            # the issue is the ruling's own, not that of the starting text
+            year = _RULING_YEAR_RE.search(c.ruling)
+            named = _RULING_ISSUE_RE.search(c.ruling)
+            if (year is None or not 0 <= c.dv.year - int(year[1]) <= 1) or (
+                named is not None and (int(named[1]), int(named[2])) != (c.dv.number, c.dv.year)
+            ):
+                raise ValueError(
+                    f"{where}: ДВ бр. {c.dv.number}/{c.dv.year} is not the issue of {c.ruling}"
+                )
+
+
 def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     ch = rec.node.change
     typ = ch.type if ch else "enacted"
@@ -2848,7 +3263,12 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
             f" от {rec.source.dv.year} г.)",
         )
     prev = list(ch.prev) if ch and ch.prev is not None and typ == "renumbered" else None
-    doc: dict[str, Any] = {"type": typ, "dv": dump(ch.dv if ch and ch.dv else rec.source.dv)}
+    doc: dict[str, Any] = {"type": typ}
+    # words from a consolidated copy under an unknown start (put_words): no ДВ issue we hold
+    # prints them, and the first issue we hold, the source of that day, says nothing of them
+    copied = ch is not None and typ == "seed" and not ch.dv and ch.source != rec.source.id
+    if not (copied and rec.source.id.startswith("unknown-")):
+        doc["dv"] = dump(ch.dv if ch and ch.dv else rec.source.dv)
     if by:
         doc["by"] = dump(by)
     if ch and ch.ruling:
@@ -2864,6 +3284,16 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     return Cause.model_validate(doc)
 
 
+def _struck_from(rec: VersionRec) -> str | None:
+    """The day of the ruling a void version has for its cause. None where a later law or a ruling
+    on another law is its cause, and where the starting text's note gives no issue."""
+    ch = rec.node.change
+    if ch is None or ch.type != "ks-voided":
+        return None
+    dv = ch.dv or (None if rec.source.seed else rec.source.dv)
+    return ruling_day(dv.date) if dv else None
+
+
 def _version(rec: VersionRec, short_of: dict[str, str]) -> Version:
     n = rec.node
     text = n.text if rec.status != "repealed" and n.text else None
@@ -2872,6 +3302,7 @@ def _version(rec: VersionRec, short_of: dict[str, str]) -> Version:
             "span": {"from": rec.start, **({"to": rec.stop} if rec.stop else {})},
             "published": rec.published,
             "status": rec.status,
+            **({"struckFrom": struck} if (struck := _struck_from(rec)) else {}),
             "cause": dump(_cause(rec, short_of)),
             **({"text": text, "textSha256": text_sha256(text)} if text else {}),
             "tables": text_tables(text or "") or None,
@@ -2930,6 +3361,22 @@ def table_label(path: Path, versions: dict[str, list[Any]]) -> str:
     return ", ".join(x for x in (head, f"ред „{name}“", tail) if x)
 
 
+def heading_marks(heading: str | None) -> str | None:
+    """The heading with its own marks: the end of „… научна степен „доктор“.“ or the beginning of
+    „„Гражданска отговорност“ на …“ went with the quotation of the new wording (ДВ бр. 19/2011
+    on ППЗРАСРБ, глава втора), the opening mark of „„Пенсионен договор | Чл. 169а. …“ stayed
+    (бр. 67/2003, § 77, КСО), and so did the full stop of „Част І. Термини …“ (ЗВСН, прил. 2)."""
+    if not heading:
+        return heading
+    h = re.sub(r"^\.(?:\s+|$)", "", heading)
+    opened, closed = h.count("„"), h.count("“")
+    if opened == closed + 1 and not h.endswith("“"):
+        return h[1:] if h.startswith("„") and opened == 1 else h + "“"
+    if closed == opened + 1 and re.match(r"[^„]+“", h):
+        return h[:-1] if h.endswith("“") and closed == 1 else "„" + h
+    return h or None
+
+
 def build_units(c: Consolidated) -> list[Unit]:
     st = c.history.final
     assert st is not None
@@ -2950,7 +3397,7 @@ def build_units(c: Consolidated) -> list[Unit]:
                 slug=slug,
                 path=list(last.path),
                 label=table_label(last.path, c.history.versions),
-                heading=last.heading,
+                heading=heading_marks(last.heading),
                 # a parent changes without a new version ("наименованието „Раздел І …“ се
                 # заличава", ДВ бр. 63/2017, § 37 on НПК): the final state's
                 parent=st.nodes[slug].parent if slug in st.nodes else last.parent,
@@ -4918,6 +5365,14 @@ def timeline(c: Consolidated) -> list[TimelineEntry]:
                 "степента на сигурност на проблемите е най-много „Вероятно“.",
             )
         )
+    for sid, src in c.history.sources.items():
+        if src.seed and sid != c.base.id:  # base.unknown.words
+            out.append(
+                TimelineEntry(
+                    dv=src.dv,
+                    change=f"Думите, които броевете на ДВ след 1989 г. не печатат: {src.title}.",
+                )
+            )
     seen: dict[str, list[str]] = {}
     fails: dict[str, int] = {}
     for g, s in c.history.steps:
@@ -5529,7 +5984,7 @@ def complete_seeded(prepared: list[Prepared]) -> None:
                     parent=anc.slug if anc else None,
                     versions=[Version.model_validate({
                         "span": {"from": t.c.history.base_in_force}, "published": ks.dv.date,
-                        "status": "voided",
+                        "status": "voided", "struckFrom": ruling_day(ks.dv.date),
                         "cause": {"type": "ks-voided", "dv": dump(ks.dv), "ruling": ks.title},
                         "consolidation": "derived",
                     })],
@@ -6012,6 +6467,7 @@ def judge_all(
                     spent=spent_refs(p.units, p.refs, as_of),
                 )
         check_rulings(a)
+        check_voided(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)

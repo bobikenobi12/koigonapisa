@@ -100,6 +100,12 @@ def in_force_date(promulgated: str, rule: str | None, iso: str | None) -> tuple[
     return (end + dt.timedelta(days=1)).isoformat(), "ЗНА чл. 40, ал. 1: три дни след обнародването"
 
 
+def ruling_day(promulgated: str) -> str:
+    """The day a ruling of the Constitutional Court takes effect: three days after its
+    promulgation (Конституция, чл. 151, ал. 2), counted as for a law."""
+    return in_force_date(promulgated, None, None)[0]
+
+
 def _covers(target: Path, path: Path) -> int:
     """Length of ``target`` if it names ``path`` or an ancestor of it, else 0. Zones are
     ignored: an in-force clause writes "параграф 34", the instruction sits in the ПЗР."""
@@ -145,6 +151,9 @@ class Group:
     in_force: str
     rule: str
     order: int
+    #: the day of its own act, when the change waits for the unit it is made in
+    #: (``export.build.defer_to_pending``)
+    own_day: str | None = None
 
 
 @dataclass
@@ -450,6 +459,14 @@ def run(
                 # act voided before it entered into force): record them as created first,
                 # so their pending period dates from that act's promulgation
                 snaps.append((date, _snapshot(base)))
+            elif (
+                ordered[i].own_day is not None
+                and i > 0
+                and ordered[i - 1].in_force == date
+                and ordered[i - 1].own_day is None
+            ):
+                # so are the units a later act changes or repeals before their day
+                snaps.append((date, _snapshot(base)))
             elif _again(ordered[i]) and i > 0 and not _again(ordered[i - 1]):
                 # so are the units of an earlier law that a later one, already in force, changes
                 snaps.append((date, _snapshot(base)))
@@ -594,6 +611,36 @@ def _voided_issue(op: AmendOp) -> tuple[int, int]:
     return (int(m[2]), int(m[1])) if m is not None else (0, 0)
 
 
+def ruling_note(op: AmendOp, source: Source, *, live: bool = True) -> str:
+    """What ``cause.ruling`` says of a wording a ruling brought back: the ruling, its ДВ issue
+    and the change it struck, so that the text is not taken for a new enactment. A unit that
+    was not in force before that change either (``live`` false: Конституция чл. 129, ал. 4,
+    voided in 2006; чл. 130, ал. 5) shows no text, and the note says so."""
+    m = re.match(r"^(\d+/\d+)(?:\s+(§.*))?$", op.anchor or "")
+    if m is None:
+        return source.title
+    ruling = f"{source.title} (ДВ, бр. {source.dv.number}/{source.dv.year})"
+    named = re.search(r"\b(?:осъществени|изменен[аио]?)\s+с\s+(§.*?)\s+от\s+(?!§)", op.raw)
+    section = m[2] or (named[1] if named else None)
+    if section is None:
+        return (f"{ruling} обявява за противоконституционен закона в ДВ, бр. {m[1]}, който "
+                "измени тази разпоредба. "
+                + ("Показан е текстът отпреди него." if live
+                   else "И преди него разпоредбата не е действала."))  # fmt: skip
+    return (f"{ruling} обявява за противоконституционно изменението с {section} от закона в "
+            f"ДВ, бр. {m[1]}. "
+            + ("Показан е текстът отпреди това изменение." if live
+               else "И преди това изменение разпоредбата не е действала."))  # fmt: skip
+
+
+def _revived(old: Node, op: AmendOp, g: Group) -> Node:
+    """The unit as it stood before the struck change, with the ruling as the source of it."""
+    back = _copy.copy(old)
+    note = ruling_note(op, g.source, live=old.status == "live")
+    back.change = Change("amended", g.source.id, g.top, g.top_label, op.raw, ruling=note)
+    return back
+
+
 def _revive(
     st: ActState,
     op: AmendOp,
@@ -650,14 +697,11 @@ def _revive(
         # възстановяване собствеността …" (КС, ДВ бр. 94/1995, on the ЗИД of бр. 87/1995, which
         # renumbered §§ and retitled a zone), and no other law changed the act since: the
         # act's text of the day before that law, whole; what the law alone created is voided
-        change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
         gone = [k for k in st.nodes if k not in before]
         for slug, snap in before.items():
             cur = st.nodes.get(slug)
             if cur is None or Snap(cur).key() != snap.key():
-                old = _copy.copy(snap.node)
-                old.change = change
-                st.nodes[slug] = old
+                st.nodes[slug] = _revived(snap.node, op, g)
         for slug in gone:
             nd = st.nodes[slug]
             if nd.status != "voided":
@@ -670,12 +714,9 @@ def _revive(
     touched = named or {t for s in steps if s.ok for t in s.touched}
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
     under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
-    change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
     for slug in sorted(under, key=lambda k: k.count("/")):
         if slug in before:
-            old = _copy.copy(before[slug].node)
-            old.change = change
-            st.nodes[slug] = old
+            st.nodes[slug] = _revived(before[slug].node, op, g)
         elif (n := st.nodes.get(slug)) is not None and n.status != "voided":
             n.status = "voided"
             n.change = Change("ks-voided", g.source.id, g.top, g.top_label, op.raw)
@@ -740,16 +781,13 @@ def _revive_point(
             "its words build on the voided ones"
         )
         return step
-    change = Change("amended", g.source.id, g.top, g.top_label, op.raw)
     under = {k for k in st.nodes if any(k == t or k.startswith(t + "/") for t in touched)}
     # the points the voided wording dropped come back too (чл. 130а, ал. 2, т. 1–8 of the
     # Конституция: rewritten by § 16 of ДВ бр. 106/2023, voided by КС Решение № 13/2024)
     under |= {k for k in before if any(k == t or k.startswith(t + "/") for t in touched)}
     for slug in sorted(under, key=lambda k: k.count("/")):
         if slug in before:
-            old = _copy.copy(before[slug].node)
-            old.change = change
-            st.nodes[slug] = old
+            st.nodes[slug] = _revived(before[slug].node, op, g)
         elif (n := st.nodes.get(slug)) is not None and n.status != "voided":
             n.status = "voided"
             n.change = Change("ks-voided", g.source.id, g.top, g.top_label, op.raw)
@@ -801,6 +839,15 @@ def _versions(
     for g in filter(_again, hist.groups):
         again.setdefault(g.in_force, set()).update((g.source.id, x.op.raw) for x in g.ops)
 
+    #: (law, words) of a repeal of what still waited for its day → the day of that law
+    unmade = {
+        (g.source.id, x.op.raw): g.own_day
+        for g in hist.groups
+        if g.own_day is not None
+        for x in g.ops
+        if x.op.kind == "repeal"
+    }
+
     def waiting(day: list[VersionRec]) -> VersionRec | None:
         """The wording of the day as the law that wrote it published it."""
         done = again[day[-1].start]
@@ -817,6 +864,17 @@ def _versions(
         prev: Snap | None = None
         for date, s in snaps:
             cur = s.get(slug)
+            if (
+                prev is not None
+                and cur is not None
+                and prev.node.status == cur.node.status == "repealed"
+                and prev.node.lineage == cur.node.lineage
+                and cur.node.change is not None
+                and cur.node.change.type == "amended"
+            ):
+                # words changed in a unit repealed before: чл. 15, ал. 10 of ЗМСФТРОМУ, repealed by
+                # ДВ бр. 49/2025, § 20 and named by бр. 54/2025, § 19; it stays as it went
+                cur = prev
             if prev is not None and (cur is None or cur.key() != prev.key()):
                 recs[-1].stop = date
             if cur is not None and (prev is None or cur.key() != prev.key()):
@@ -846,6 +904,13 @@ def _versions(
                 orig = waiting(by_day[orig.start])
             recs[0] = VersionRec(recs[0].start, recs[0].stop, recs[0].status, recs[0].node,
                                  recs[0].published, recs[0].source, pending_from=orig)  # fmt: skip
+            gone = recs[0].node.change
+            if recs[0].status == "repealed" and gone is not None and orig is not None:
+                # чл. 10, ал. 3 of ЗЧРБ (ДВ бр. 9/2011, § 8, for 10.07.2018), repealed by бр.
+                # 97/2016, § 15: it waits no longer from the day of that law, not from its own
+                day_ = unmade.get((gone.source, gone.raw))
+                if day_ is not None and orig.published < day_ < recs[0].start:
+                    recs[0].start = day_
         if recs and unborn and slug in unborn and recs[0].status == "repealed":
             # "чл. 39, който влиза в сила от 18 октомври 2018 г." (ЗОП, ПЗР § 29, as ДВ бр.
             # 63/2017, § 68 put it), repealed that day by ДВ бр. 86/2018: never in force,
@@ -915,5 +980,6 @@ __all__ = [
     "build_groups",
     "in_force_date",
     "resolve_in_force",
+    "ruling_day",
     "run",
 ]

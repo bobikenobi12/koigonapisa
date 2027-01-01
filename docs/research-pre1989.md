@@ -221,6 +221,10 @@ These texts are in the APIS layout, like the НК/ЗЗД seeds. They are accepte
 authority publishes them as its own (#34). The rejected ЗАНН copy on rta.government.bg was a
 different case: an agency outside its own field.
 
+**Since 1.01.2027** ЗАНН and ЗДТ do start from such texts for the words „Държавен вестник“ has not printed
+since 1990: the copy of Районен съд – Гълъбово (ЗАНН) and the text in a bill on parliament.bg (ЗДТ). See
+METHODOLOGY.md, „No earliest text“; neither act passes the checklist on them.
+
 ## 5. Plan
 
 1. **Mon 21.12:** you send letters 1–4. They need nothing from the pipeline.

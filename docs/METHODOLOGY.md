@@ -161,13 +161,37 @@ members are gone.
 - **Народно събрание** (parliament.bg JSON API): adopted laws and the ДВ issue that published them.
 - **Конституционен съд** (constcourt.bg): rulings and their диспозитив.
 - **Seed texts**, for an act not yet rebuilt from its promulgation (ДВ is in HTML from 2003, as PDF of the whole issue from 1989, and not online before that): the consolidated text published by the public authority responsible for the act, on its own site. НК and ЗНА come from the Ministry of Justice (mjs.bg). `/pokritie?izvor=seed` lists them. Each seed is pinned by sha256 with its publisher and fetch date, and checked against every amendment in the ДВ archive. An act built from a seed is **unknown before the seed's date**: citations of it from earlier days are not checked (#110). Some ministry texts are laid out as APIS exports; their manifests say so.
-- **No earliest text** (ЗАНН, #138): the act (ДВ бр. 92/1969) and its amendments up to 1987 are not online at any public institution, and no authority publishes a text of its own. ЗАНН is rebuilt from its amendments alone, from ДВ бр. 94/1990 on. A provision an amendment names but does not rewrite whole is in the act with its words unknown (`partial`, no text); an amendment of its words is logged as not applied. A citation of a provision no amendment names is not checked (unknown, not dangling), and a finding that rests on a provision whose words are unknown is „За проверка“ at most.
+- **No earliest text** (ЗАНН, #138; ЗДТ): the act and its amendments before 1989 are not online at any public institution, and the ministry in charge publishes no text of its own. Every provision „Държавен вестник“ has printed since comes from „Държавен вестник“. The words it has not printed are taken from a consolidated text on another state site: for ЗАНН the copy of Районен съд – Гълъбово (through ДВ бр. 59/2007), for ЗДТ the text in a bill on parliament.bg (through ДВ бр. 82/2009). Each act starts from the first issue in the archive that amends it, every later amendment is applied, and the act rebuilt through the copy's last issue must be the copy, unit by unit. The layout of both suggests that they were made from a commercial database; no name, mark or footer of one is in them, and the export stops if one appears. Each provision that rests on such a text is marked as coming from a consolidated copy, and neither act passes the checklist while one does. In both the record says the start day, the document, its sha256 and the day it was read. A provision whose words no source gives stays in the act with its words unknown (`partial`, no text), and a problem that rests on it is „За проверка“ at most.
 
 Commercial consolidations (lex.bg, APIS, Ciela) are **not fetched from their own services**: their robots.txt and database rights forbid it, and we need an independent reconstruction anyway. Normative texts are free of copyright under ЗАПСП чл. 4, т. 1. Our data published up to 29.12.2026 is CC0; later data is all rights reserved.
 
 ### Entry into force
 
 Unless the act says otherwise, it takes effect **three days after promulgation** (Конституция, чл. 5, ал. 5). The day of promulgation is not counted (ЗНА чл. 41, ал. 3) and the term ends at 24.00 of its last day (ал. 4). The act is in force from the following day, so the date is ДВ date + 4: ДВ бр. 27/27.03.2018 → 31.03.2018. A term in months ends on the date of the final month that corresponds to the issue date (ЗЗД чл. 60, ал. 2), and the act is in force the next day: ДВ 26.04.2022 + 3 месеца ends 26.07.2022, in force 27.07.2022. Clauses in the amending act override the default, for the whole act or per §: „от деня на обнародването“, „от 1 януари 2027 г.“, „§ 5 … от …“. This reading follows long-standing official practice. A lawyer's confirmation is tracked in #31.
+
+### After a ruling
+
+When the operative part of a Constitutional Court ruling strikes words as a named law or § had amended them („както са изменени с § …“, „в редакцията, дадена с § …“, or the amending law or § itself), we show the wording from before that amendment, from the day the ruling takes effect, and the version names the ruling and the § it struck. When the ruling does not name the amendment, we only take out what it strikes and bring nothing back. When the Supreme Administrative Court (ВАС) annuls a provision of a regulation, the provision stops applying on the day its ruling takes effect, with the ruling named, and no earlier wording returns, even if the ruling says which amendment wrote it.
+
+This is our reading of the rulings' own words; a ruling does not always say what applies next. Earlier wording is shown in these places:
+
+| Act | Provisions | Ruling (ДВ) | Amendment struck (ДВ) |
+|---|---|---|---|
+| Конституция | чл. 23; 84, т. 16; 99, ал. 7; 110; 126, ал. 2; 129; 130; 130а; 130б; 130в, т. 1; 133 | № 13/2024 (66/2024) | 106/2023, §§ 1 – 20 |
+| КТ | чл. 355, ал. 1 – 4 | № 17/2026 (99/2026) | 69/2026, § 11, т. 1 – 4 |
+| ЗСВ | чл. 218, ал. 2 | № 17/2026 (99/2026) | 69/2026, § 21, т. 1 |
+| ГПК | чл. 84, т. 1 | № 3/2008 (63/2008) | 50/2008, § 1 |
+| ГПК | чл. 519, 520 | № 15/2010 (5/2011) | 13/2010, §§ 1, 2 |
+| ДОПК | чл. 179, ал. 1 | № 2/2014 (14/2014) | 94/2012, § 44, т. 5 |
+| ЗДСл | чл. 7, ал. 2, т. 8; 84а, ал. 1, т. 1; 103, ал. 1, т. 4 | № 3/2019 (23/2019) | 103/2018, § 14 |
+| ЗФИ | чл. 17 | № 1/2011 (31/2011) | 99/2010, § 83 |
+| ЗМСМА | чл. 19, ал. 1, т. 5 – 10; 39, ал. 1 | № 4/2011 (36/2011) | 9/2011, § 19, т. 2, 7 |
+| ЗСПЗЗ | чл. 10, ал. 1 and 7; 15, ал. 2; 17, ал. 3; ПЗР § 4 – 4ж | № 7/1995 and № 8/1995 (59/1995) | 45/1995, §§ 4, 11, 12, 22 |
+| ЗСПЗЗ | чл. 10, ал. 7 | № 20/1996 (103/1996) | 79/1996, § 5, т. 3 |
+| ЗВСОНИ | every provision the laws changed | № 9/1995 (66/1995) | 20/1995 and 40/1995, the whole laws |
+| ЗВСОНИ | every provision the law changed | № 20/1995 (94/1995) | 87/1995, the whole law |
+
+Later laws have since rewritten some of these provisions, so the wording may be in their history and not in today's text. ЗНАФ is not in the table: ruling № 8/2010 (43/2010) struck the whole law of 103/2009, but the law of 59/2010 made new changes to the same provisions in force from 12 June 2010, the day the ruling took effect. КТ чл. 35, ал. 1, т. 5 is void: ruling № 7/2012 (49/2012) names the amendment, but the wording before it had no т. 5. The annulled provisions of regulations with a named amendment are ППЗЛОД чл. 73, ал. 3 and чл. 19, ал. 2.
 
 ## 6. Act health
 

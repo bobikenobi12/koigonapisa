@@ -83,7 +83,7 @@ class Generated:
         )
 
 
-_RECIPE_KEYS = ("idMat", "idObj", "parliament", "short", "act", "ks", "pdf")
+_RECIPE_KEYS = ("idMat", "idObj", "parliament", "short", "act", "ks", "pdf", "overrides")
 
 
 def _sorted(xs: list[tuple[int, int]]) -> list[tuple[int, int]]:

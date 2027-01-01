@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzmip
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53070434308
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 places:
   "e528474403": {kind: first, why: "ДВ бр. 21/2020, § 18 (chl-34/al-4): ДВ сочи основния текст и запетая след новите думи; само първото място е там."}
@@ -17,3 +17,6 @@ sample:
   - round: 2
     export: run-53024480370
     read: [pril-2, chl-76, chl-15, chl-6, chl-64, chl-5, chl-4, chl-14, chl-27, pzr/par-4, chl-58]
+  - round: 3
+    export: run-53070434308
+    read: [pril-2, chl-12, chl-56, chl-34, chl-79, dr/par-2a, chl-20, chl-74, chl-53, chl-49, chl-31]

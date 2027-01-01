@@ -18,3 +18,7 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zzp.ya
   - round: 2
     export: run-52556254750
     read: [chl-165, chl-104, chl-121, pril-6, chl-233, chl-190z, chl-181z, chl-129a, chl-153, dr/par-6, chl-214, chl-232, pzr/par-30, pzr/par-27]
+  - round: 3
+    export: run-53089210215
+    read: [chl-103a, chl-103b, chl-103v]
+    wrong: [chl-103a, chl-103b, chl-103v]

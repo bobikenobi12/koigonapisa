@@ -51,6 +51,8 @@ def _covers(by: str, slug: str) -> bool:
 def _whole(step: Step) -> list[str]:
     """The units a step that applied replaced whole or repealed (none for other steps)."""
     op = step.op
+    if step.ok and step.arrived:
+        return _slugs(op.targets)
     if not step.ok or op.heading or op.sentence:
         return []
     if op.kind == "repeal":
