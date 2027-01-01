@@ -53,6 +53,7 @@ export function RowSource({ row: r, lang }: { row: ReportRow; lang: Lang }) {
         </>
       ) : null}
       {r.version?.partial ? <span className="block text-amber">{tc("versionPartial")}</span> : null}
+      {r.copy ? <span className="block">{tc("basis", { ...r.copy, act: r.act?.short ?? "" })}</span> : null}
     </>
   );
 }

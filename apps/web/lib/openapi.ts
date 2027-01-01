@@ -173,6 +173,18 @@ export function openApi(siteUrl: string, demo: boolean) {
                       type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "after-data", "verdict"] },
                       verdict: { enum: ["ok", "act-repealed", "dangling", "repealed", "ks-voided", "pending", "absent", "ambiguous"] },
                       tier: schema("Tier"),
+                      basis: {
+                        type: "object",
+                        required: ["scope", "kind"],
+                        description: "What the words of the text in force rest on. Absent: not stated, which does not mean confirmed in ДВ.",
+                        properties: {
+                          scope: { enum: ["act", "provision"], description: "act: known only of the act, that the words of some of its provisions are from a consolidated copy and not confirmed in ДВ" },
+                          kind: { enum: ["dv", "supported", "copy"], description: "dv: equal to the ДВ issue that last wrote or changed it; supported: word for word equal to a second official text; copy: from one consolidated copy alone" },
+                          part: { const: true, description: "Only some parts of the provision are from the copy" },
+                          sources: { type: "array", description: "The copies or the second texts", items: { type: "object", properties: { id: { type: "string" }, publisher: { type: "string" }, url: { type: "string" }, through: { type: "string", description: "The last ДВ issue in it, „59/2007“" }, kind: { type: "string" }, date: { type: "string" } } } },
+                          dv: { type: "array", items: { type: "string" }, description: "ДВ issues, oldest first, „12/1993“" },
+                        },
+                      },
                     },
                   },
                   note: { type: "object", description: "With 'before-seed': why nothing was checked", properties: { bg: { type: "string" }, en: { type: "string" } } },

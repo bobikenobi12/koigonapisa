@@ -74,6 +74,25 @@ export const TextTable = z
   })
   .strict();
 
+/** An issue of ДВ, „59/2007“. */
+const IssueNo = z.string().regex(/^[0-9]{1,3}\/[0-9]{4}$/);
+
+/**
+ * What the words of the version in force on the export's date rest on (only in acts with a table,
+ * data/textbasis). "dv": written or last changed by a ДВ issue we hold, and equal to it; "supported": equal to
+ * a second, independent official text; "copy": resting on the one consolidated copy. Absent never means confirmed.
+ */
+export const VersionBasis = z
+  .object({
+    kind: z.enum(["dv", "supported", "copy"]),
+    /** Oldest first: the issue that last wrote the words, or those that changed them since the second text. */
+    dv: z.array(IssueNo).optional(),
+    /** The id of the second text or the copy in `summary.textBasis`. */
+    text: z.string().optional(),
+  })
+  .strict()
+  .refine((b) => (b.kind === "dv") === (b.text === undefined), { error: "text is given with supported and copy, and only with them" });
+
 export const Version = z
   .object({
     span: Interval,
@@ -89,6 +108,7 @@ export const Version = z
     lineage: z.number().int().min(0).optional(),
     /** The day it stopped being in force by the act of `cause.dv`; `span.from` may be later, where the text we hold begins. */
     struckFrom: DateStr.optional(),
+    basis: VersionBasis.optional(),
   })
   .strict();
 
@@ -315,8 +335,11 @@ export const Coverage = z
  * plenary, which is not the promulgated text; a page that shows the act says so.
  */
 export const SecondText = z
-  .object({ kind: z.enum(["promulgated", "adopted", "published"]), date: z.string(), url: z.string() })
+  .object({ id: z.string().optional(), kind: z.enum(["promulgated", "adopted", "published"]), date: z.string(), url: z.string() })
   .strict();
+
+/** A consolidated copy an act starts from; `through`: the last ДВ issue it includes. */
+export const TextCopy = z.object({ id: z.string(), publisher: z.string(), url: z.string(), through: IssueNo }).strict();
 
 /** What the provisions in force rest on, for an act that starts from a consolidated copy: each counts once. */
 export const TextBasis = z
@@ -333,6 +356,7 @@ export const TextBasis = z
     noText: z.number().int().min(0).optional(),
     /** The texts "supported" was compared with. */
     secondTexts: z.array(SecondText).optional(),
+    copies: z.array(TextCopy).optional(),
   })
   .strict();
 
@@ -553,6 +577,8 @@ export type LawyerReview = z.infer<typeof LawyerReview>;
 export type Coverage = z.infer<typeof Coverage>;
 export type SecondText = z.infer<typeof SecondText>;
 export type TextBasis = z.infer<typeof TextBasis>;
+export type TextCopy = z.infer<typeof TextCopy>;
+export type VersionBasis = z.infer<typeof VersionBasis>;
 export type Health = z.infer<typeof Health>;
 export type ActKernel = z.infer<typeof ActKernel>;
 export type ActSummary = z.infer<typeof ActSummary>;
