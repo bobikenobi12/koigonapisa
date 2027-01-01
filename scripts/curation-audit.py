@@ -49,7 +49,7 @@ from typing import Any
 
 import yaml
 from murtvi.amend.accounted import partly_read
-from murtvi.amend.forms import left_standing
+from murtvi.amend.forms import capitals_standing, left_standing
 from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
 from murtvi.bulk import early
@@ -334,12 +334,17 @@ def titles_read(data: Path, exported: list[dict[str, Any]], acts: list[Any], reg
 def words_left(step: dict[str, Any], units: list[dict[str, Any]]) -> dict[str, str]:
     """„Навсякъде в закона думите „X“ се заменят …“ that changed nothing, while the act of that day
     has X: in what units, in what form. Such a step is applied („no occurrence“) and nothing else
-    tells it from one that had nothing to do. Not what the same issue wrote with those words."""
+    tells it from one that had nothing to do. Not what the same issue wrote with those words.
+
+    A step that did change something is asked only for the words in capitals: „МИТНИЦА“ of a form,
+    which „митница“ → „териториална дирекция“ passed by while it changed the articles (ДВ
+    бр. 25/2019, § 59, ППЗАДС)."""
     op, issue, day = step["op"], issue_of(step["dv"]), step["inForce"]
     old = op.get("old")
-    if (not step["ok"] or step["touched"] or not op.get("everywhere") or op.get("targets") or not old
+    if (not step["ok"] or not op.get("everywhere") or op.get("targets") or not old
             or op.get("kind") not in ("replace-words", "delete-words")):  # fmt: skip
         return {}
+    stands = capitals_standing if step["touched"] else left_standing
     out_of = [x["slug"] for x in op.get("exclude") or []]
     got: dict[str, str] = {}
     for u in units:
@@ -356,8 +361,8 @@ def words_left(step: dict[str, Any], units: list[dict[str, Any]]) -> dict[str, s
             if len(texts) < 2:
                 continue
         found = [
-            left_standing(f"{v.get('heading') or ''}\n{v.get('text') or ''}", old, op.get("new") or "",
-                          op.get("raw") or "")
+            stands(f"{v.get('heading') or ''}\n{v.get('text') or ''}", old, op.get("new") or "",
+                   op.get("raw") or "")
             for v in texts
         ]  # fmt: skip
         if all(found) and found[-1]:

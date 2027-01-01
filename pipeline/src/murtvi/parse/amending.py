@@ -2936,7 +2936,10 @@ _ANNEX_NUMBERED_RE = regex.compile(
 #: 93/2019, § 27, ППЗЧРБ): the same annex, of another provision
 _ANNEX_READDRESSED_RE = regex.compile(
     r"^[Пп]риложение\s+№\s*(?P<n>\d+)\s*(?P<s>[а-я])?\s+(?P<x>към\s+[^„“]+?)\s+става\s+"
-    r"„?[Пп]риложение\s+№\s*(?P=n)\s*(?P=s)?\s+(?P<y>към\s+[^„“]+?)“?\s*\.?\s*$"
+    r"„?[Пп]риложение\s+№\s*(?P=n)\s*(?P=s)?\s+(?P<y>към\s+(?:(?!\s+и\s+в\s+не(?:го|я)\s)[^„“])+?)“?"
+    # „… и в него се правят следните изменения:“ (ДВ бр. 59/2024, § 36, ППЗАДС, № 9в) opens the
+    # points after it and is no part of the title
+    r"(?:\s+и\s+в\s+не(?:го|я)\s+се\s+прав(?:и|ят)\s[^„“]*)?\s*[.:]?\s*$"
 )
 _ZONE_NAMED_RE = regex.compile(r"^\s*[Вв]\s+раздел(?:а)?\s+„(?P<z>[^„“]*разпоредб[аи])“\s+(?=\S)")
 _ZONE_RETITLED_RE = regex.compile(

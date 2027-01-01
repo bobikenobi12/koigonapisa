@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from murtvi.amend.engine import ActState, Change, apply_group, running_span
+from murtvi.amend.forms import capitals_standing
 from murtvi.model import Segment
 from murtvi.parse.amending import TEXT_PART, AmendOp, _Ctx, classify_text
 from murtvi.parse.normalize import normalize_inline
@@ -120,3 +121,23 @@ def test_a_field_of_a_form_keeps_the_comma_and_the_space_before_it() -> None:
     assert st.nodes["pril-1"].text == (
         "за нуждите на ........., за обект ......, ........ от: ....... към МЗГ, 199... г."
     )
+
+
+def test_the_points_after_a_new_address_are_no_part_of_the_title() -> None:
+    # ДВ бр. 59/2024, § 36, ППЗАДС
+    (op,) = _ops(
+        "Приложение № 9в към чл. 56д, ал. 2 и чл. 58б, ал. 2 става приложение № 9в към "
+        "чл. 58б, ал. 2 и в него се правят следните изменения:"
+    )
+    assert (op.old, op.new) == ("към чл. 56д, ал. 2 и чл. 58б, ал. 2", "към чл. 58б, ал. 2")
+
+
+def test_words_left_in_capitals_by_a_step_that_changed_others() -> None:
+    # ДВ бр. 25/2019, § 59, ППЗАДС: „НАЧАЛНИКА НА МИТНИЦА“ of the forms
+    def said(text: str, old: str = "митница", new: str = "териториална дирекция") -> str | None:
+        return capitals_standing(text, old, new, f"Думите „{old}“ се заменят с „{new}“.")
+
+    assert said("ДО НАЧАЛНИКА НА МИТНИЦА ......") == "МИТНИЦА"
+    assert said("АГЕНЦИЯ „МИТНИЦИ“, Митница София") is None
+    assert said("МИНИСТЕРСТВО НА ТРУДА И ГОРИТЕ", "труда", "труда и горите") is None
+    assert said("РИОСВ", "риосв", "инспекцията") == "РИОСВ"
