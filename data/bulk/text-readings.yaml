@@ -525,13 +525,6 @@
       targets: [dr/par-1/al-1/t-74/b-b]
       reason: "„ааа) в т. 74:“ is the line above."
 224950:  # Закон за въвеждане на еврото в Република България, ДВ бр. 70/2024
-  overrides:
-    - was: [chl-178/al-17]
-      quoted: "лев и"
-      targets: [chl-178/al-16]
-      reason: >-
-        Думите „лев и“ стоят само в ал. 16 (ДВ бр. 92/2017). ДВ бр. 25/2022, § 11 преномерира
-        алинеите след нея, без да премести самата нея, и ал. 17 няма.
   reads:
     - was: "отРегламент"
       read: "от Регламент"
@@ -578,8 +571,15 @@
       kind: "append-words"
       redundant: true
       reason: "ДВ бр. 24/2009, § 1, in force earlier (31.03.2009), wrote the point anew with the same words in it."
-171269:  # Закон за покритите облигации, ДВ бр. 25/2022, § 12 (ЗКИ)
+171269:  # Закон за покритите облигации, ДВ бр. 25/2022, § 11 (КСО) and § 12 (ЗКИ)
   reads:
+    - was: "е) досегашната ал. 17 става ал. 18 и в нея думите „т. 13“ се заменят с „т. 14“;"
+      read: "е) досегашната ал. 16 става ал. 17;\nе1) досегашната ал. 17 става ал. 18 и в нея думите „т. 13“ се заменят с „т. 14“;"
+      for_amended: true
+      reason: >-
+        КСО чл. 178. ДВ moves ал. 13, 14, 15, 17 and 18 one number on and leaves out ал. 16 (the
+        currencies), while the new ал. 16 takes its number and 17 stays free. ДВ бр. 70/2024, § 16,
+        т. 4 then strikes „лев и“ in „чл. 178, ал. 17“, words only the paragraph on the currencies has.
     - was: "„1606 София, ул. Владайска № 27, тел.: +359 2 953 1217, факс: +359 2 952 1100, e-mail: contact@dif.bg, URL: http://dif.bg“"
       read: "„1606 София, ул. Владайска № 27, тел: +359 2 953 1217, факс: +359 2 952 1100 e-mail: contact@dif.bg URL: http://dif.bg“"
       for_amended: true
