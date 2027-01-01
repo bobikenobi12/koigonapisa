@@ -33,6 +33,7 @@ from murtvi.refs.extract import extract_refs, to_references
 from murtvi.refs.registry import load_registry
 from murtvi.sources import constcourt, dv, parliament
 from murtvi.sources.fetcher import Fetched, Fetcher
+from murtvi.sources.http import PoliteClient
 from murtvi.store import RawStore
 from murtvi.timeline import in_force_date
 
@@ -358,6 +359,61 @@ def watch_cmd(
     typer.echo(text)
     if watch.alerts(reports):
         raise typer.Exit(3)
+
+
+@app.command("eu-snapshot")
+def eu_snapshot_cmd(
+    out: Annotated[Path, typer.Option(help="Directory for acts.jsonl and meta.json.")],
+    kind: Annotated[
+        list[str] | None,
+        typer.Option(help="Only this CELEX type: R, L or D; repeatable."),
+    ] = None,
+    year: Annotated[
+        list[int] | None, typer.Option(help="Only this year; repeatable (a sample).")
+    ] = None,
+    previous: Annotated[
+        Path | None,
+        typer.Option(help="The acts.jsonl before this one: changes.md says what differs."),
+    ] = None,
+    interval: Annotated[float, typer.Option(help="Seconds between two requests.")] = 1.0,
+) -> None:
+    """Snapshot the EU regulations, directives and decisions CELLAR holds, with their validity
+    and Bulgaria's notified measures (docs/EU.md).
+
+    Exit status 3 when a full snapshot fails its two known answers: nothing should be
+    published from it."""
+    from murtvi.sources import cellar  # noqa: PLC0415
+
+    kinds = [k.upper() for k in kind] if kind else list(cellar.KINDS)
+    if any(k not in cellar.KINDS for k in kinds):
+        raise typer.BadParameter("kind is R, L or D")
+    partial = bool(kind or year)
+    with PoliteClient(min_interval=interval, timeout=180.0) as client:
+        acts = list(
+            cellar.snapshot(lambda q: cellar.sparql_select(client, q), kinds, year, log=typer.echo)
+        )
+        sent = client.requests_sent
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "acts.jsonl").write_text(cellar.dump_jsonl(acts), encoding="utf-8")
+    doc = cellar.meta(acts, dt.datetime.now(dt.UTC), partial)
+    (out / "meta.json").write_text(
+        json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    typer.echo(json.dumps(doc["totals"], ensure_ascii=False, indent=1))
+    typer.echo(f"{len(acts)} acts, {sent} requests")
+    if previous and previous.exists():
+        with previous.open(encoding="utf-8") as f:
+            old = [json.loads(line) for line in f if line.strip()]
+        (out / "changes.md").write_text(
+            "\n".join(f"- {line}" for line in cellar.changes(old, acts)) + "\n", encoding="utf-8"
+        )
+    by_celex = {a.celex: a for a in acts}
+    if not partial or {"32016R0679", "31995L0046"} <= by_celex.keys():
+        bad = cellar.canaries(by_celex)
+        for line in bad:
+            typer.echo(f"known answer failed: {line}", err=True)
+        if bad:
+            raise typer.Exit(3)
 
 
 @app.command("watch-apply")
