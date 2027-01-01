@@ -18,8 +18,13 @@ export const WithheldLine = z
   .object({
     /** The problem's id, as in the export. One that is not in the export hides nothing. */
     id: z.string().regex(/^\S+$/),
-    /** Read by the pipeline's export check, which removes stale lines; the site goes by the id alone. */
-    fingerprint: z.string().min(1).optional(),
+    /**
+     * What the reading rested on (pipeline `aireview.fingerprint`: the citing words and every version of the target).
+     * The export does not carry it, and working it out here would take both acts whole and a second copy of the
+     * pipeline's hashing, so the site hides by id; the pipeline's export check removes a line whose fingerprint is
+     * no longer the problem's.
+     */
+    fingerprint: z.string().regex(/^[0-9a-f]{16}$/).optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     /** One line, English. */
     reason: z.string().regex(/^\S[^\n\r]*$/),
