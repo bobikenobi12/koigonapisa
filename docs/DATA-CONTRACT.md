@@ -156,8 +156,9 @@ the export stops otherwise (`check_voided`).
 `cause.material?` is the id of the amending text that did it. `Act.materials?` (`[{id, dv, own, pending}]`, in date
 order) lists the amending texts with sections of their own: how many, and how many of those speak of pending cases.
 The sections are in `materials/<id>.json` (`Material`), one file per amending text, whichever acts it amends: `{id, dv, date,
-title, url, sections, own: [{label, zone?, text, kind: own | in-force, tags?, names?: [{act, slug}]}]}`. `id` is the
-text's idMat in ДВ, or `pdf-N-YYYY-k`. `tags` (`pending-cases`, `applies-from`, `deadline`) are for finding a section;
+title, url, sections, part?, own: [{label, zone?, text, kind: own | in-force, tags?, names?: [{act, slug}]}]}`. `id` is the
+text's idMat in ДВ, or `pdf-N-YYYY-k`. `part: true`: we hold only some of its sections, `sections` counts those, and a
+section that is not here may still be in the law: say so, never „няма“. `tags` (`pending-cases`, `applies-from`, `deadline`) are for finding a section;
 no field says which text applies to a case, and nothing we publish may be read so.
 
 `basis?` (`{kind, dv?, text?}`) says what the words rest on, only on the version in force on the
