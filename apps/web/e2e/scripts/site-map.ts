@@ -32,6 +32,7 @@ const PAGES: Record<string, [purpose: string, specs: string[]]> = {
   proveri: ["Is a cited provision in force on a day", ["check", "states", "data", "ui"]],
   "proveri/np": ["Checks every citation of a penal decree; the words of the decree never leave the browser", ["check"]],
   "proveri/np/doklad": ["The report of such a check, for paper", ["check"]],
+  dobavki: ["The checker in Word, Google Docs and the browser, and how to start", []],
   komisii: ["Problems by the parliamentary committee they fall to", ["nojs"]],
   pokritie: ["What is checked, what is not and why", ["states", "nojs"]],
   metodologia: ["How the problems are found, what is not proved, corrections", ["reading"]],

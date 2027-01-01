@@ -414,6 +414,7 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/aktove` | Acts with the list filters |
 | `/tarsene?q=` | Search |
 | `/proveri?q=&den=`, `/proveri/np` | Check a citation, check a penalty decree |
+| `/dobavki` | The checker in Word, Google Docs and the browser |
 | `/komisii`, `/pokritie`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
 | `*.md`, `/api/v1/*`, `/mcp`, `/llms*.txt`, `/feed*.xml` | Machine surfaces above |
 
@@ -437,6 +438,7 @@ each page's data.
 | `/tarsene` | `searchEverything` | `/api/v1/search` |
 | `/proveri` | `getDataset`, `checkCitation` | `/api/v1/check`; MCP `resolve_citation` |
 | `/proveri/np`, `/proveri/np/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
+| `/dobavki` | none | none |
 | `/komisii` | `getActsLight`, `committees` | `/api/v1/digest?committees`; `acts?komisia=` |
 | `/pokritie` | `getActsLight`, `getConsolidation`, `index.heldBack`, `totals` (`lib/coverage`) | `index.json`; `acts?izvor=` (`source`) |
 | `/metodologia` | one real problem as the example (`lib/method`), deliberate references, `data/registry/corrections.json` (`lib/corrections`) | `findings?vid=kurirani`; `acts/<slug>.json` (`deliberate`); the corrections: the file in the repository and the data release |
