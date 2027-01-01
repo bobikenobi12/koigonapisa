@@ -219,6 +219,7 @@ function Text({ row: r, numbers, lang }: { row: ReportRow; numbers: number[]; la
         </sup>
       ))}
       {r.version?.partial ? <span className="mt-1 block text-amber">{tc("versionPartial")}</span> : null}
+      {r.copy ? <span className="mt-1 block">{tc("basis", { ...r.copy, act: r.act?.short ?? "" })}</span> : null}
     </span>
   );
 }

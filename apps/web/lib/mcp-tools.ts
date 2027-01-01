@@ -15,6 +15,7 @@ import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
 import { firstSlug, inSecond, isSecond, secondUnder } from "./legal/second-unit";
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
+import { basisOf } from "./legal/text-basis";
 import { struckBy, struckDay } from "./legal/unit-status";
 import { inHeadline } from "./curation";
 import { SITE_URL } from "./format";
@@ -117,6 +118,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
   // another unit under the same number, while the Gazette has two
   const [second] = secondUnder(act, unit.slug);
   const other = second && versionAt(second, d);
+  const basis = basisOf(act.summary, [unit, ...act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`))], d, ds.copies?.(act.summary.slug) ?? []);
   const refs = act.references.filter((r) => r.src.slug === unit.slug && referenceLiveAt(r, d));
   const findings = act.findings.filter((f) => f.src.slug === unit.slug && isActive(ds, f, d));
   const citedBy = ds.acts.flatMap((a) => a.findings).filter((f) => f.tgt.act === act.summary.slug && f.tgt.slug === unit.slug && isActive(ds, f, d));
@@ -133,6 +135,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     ...(v?.struckFrom ? { struckFrom: v.struckFrom } : {}),
     ...(v && (v.status === "repealed" || v.status === "voided") && !struckDay(unit, v) ? { struckBeforeHistory: `not known since when; our text starts on ${v.span.from}${struckBy(v) ? `. Struck by: ${struckBy(v)}` : ""}` } : {}),
     ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
+    ...(basis ? { basis } : {}),
     references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind, ...(inSecond(r) && other ? { parallel: true } : {}) })),
     findings: findings.map((f) => presentFinding(f)),
     findingsCitingThis: citedBy.map((f) => presentFinding(f)),

@@ -20,6 +20,7 @@ import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zon
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
 import { isSecond, issueIn } from "./second-unit";
 import { findingActiveAt, inSpan, isIsoDate, versionAt } from "./timeline";
+import { basisOf, type BasisNote, type CopySource } from "./text-basis";
 import { struckDay } from "./unit-status";
 import type { ActCore } from "../catalog";
 
@@ -39,6 +40,8 @@ export interface CheckDataset {
    * seed's entry into force. Before it we have no text of the act, so nothing is checked.
    */
   knownFrom?: (act: string) => string | undefined;
+  /** The consolidated copies part of an act's words rest on. */
+  copies?: (act: string) => CopySource[];
 }
 
 /** The Lean theorem that decides this verdict, when the unit has a certified timeline. */
@@ -110,6 +113,8 @@ export interface CheckVerdictResult {
   /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). `startUnknown`: struck before our text begins, so `from` is not the day it was struck. `struckFrom`: that day, when the data holds it. */
   version?: { from: string; to?: string; partial?: boolean; startUnknown?: boolean; struckFrom?: string };
   source?: CheckSource;
+  /** What the words of the text in force rest on, where the data says it (docs/DATA-CONTRACT.md). */
+  basis?: BasisNote;
   /** Site path (no locale prefix) of the finding, the provision, or the act. */
   href: string;
   /** Set when a § was cited without its zone and the act has exactly one such §. */
@@ -400,6 +405,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const shown = version ?? (unit ? versionAt(unit, d) : undefined);
   const tl = unit ? ds.timelines?.(act.summary.slug) : undefined;
   const tu = unit ? tl?.bySlug.get(unit.slug) : undefined;
+  const basis = unit && (verdict === "ok" || verdict === "ambiguous") ? basisOf(act.summary, [unit, ...act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`))], d, ds.copies?.(act.summary.slug) ?? []) : undefined;
   const kv = tu ? kernelVerdictAt(tu, d) : undefined;
   const kernel: KernelBacking | undefined =
     tl && tu && kv ? { theorem: tu.theorem, lemma: tl.file.lemma, lean: tl.file.lean, verdict: kv, agrees: kv === verdict } : undefined;
@@ -419,6 +425,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     ...(shown?.text ? { text: shown.text, ...(shown.tables ? { tables: shown.tables } : {}) } : {}),
     ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
     source: sourceFor(act, verdict, version),
+    ...(basis ? { basis } : {}),
     href,
     ...(zoneAssumed ? { zoneAssumed } : {}),
     ...(kernel ? { kernel } : {}),
