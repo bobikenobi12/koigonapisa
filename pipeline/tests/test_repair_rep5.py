@@ -117,6 +117,17 @@ def test_every_provision_in_force_in_one_class() -> None:
     assert start(facts(table(sources={"ns-1950": PRINTED}))) == "pass"
 
 
+def test_a_later_issue_before_1989_is_a_stated_source() -> None:
+    d = table(sources={"dv-275-1950": PRINTED, "iz-2-1950": PRINTED, "ns-1950": dict(ADOPTED)})
+    d["units"]["chl-2/al-1"] = f"supported dv-275-1950+iz-2-1950 {tb.mark('Втори')}"
+    d["units"]["chl-2/al-2"] = f"supported dv-275-1950+iz-2-1950+12/1993 {tb.mark('Трети')}"
+    assert tb.problems("a", d) == []
+    assert start(facts(d)) == "pass"
+    for since in ("69/1951", "iz-69-1951", "ns-1950"):  # not held, not stated, a bill
+        d["units"]["chl-2/al-1"] = f"supported dv-275-1950+{since} {tb.mark('Втори')}"
+        assert tb.problems("a", d) == [f"chl-2/al-1: no source 'dv-275-1950+{since}'"]
+
+
 def test_no_table_judged_as_before() -> None:
     assert start(facts(None)) == "fail"
     assert start(facts(None, start="1989-01-03")) == "pass"
