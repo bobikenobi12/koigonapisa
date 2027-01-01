@@ -120,6 +120,7 @@ from murtvi.parse.amending import (
     EVERY_NOTE,
     PARTIAL_NOTE,
     PLACE_NOTE,
+    TEXT_PART,
     WORDS_READ,
     AmendOp,
     _citations,
@@ -2929,6 +2930,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> list[Located]
             continue
         if "quoted" in ov and ov["quoted"] not in (loc.op.old, loc.op.anchor):
             continue  # one op of several in the instruction: the one quoting these words
+        if "says" in ov and ov["says"] not in loc.op.raw:
+            continue  # … or, where the program read no quote in it, the one with these words
         note = "; ".join(x for x in (loc.op.note, "ambiguous" if ov.get("ambiguous")
                                      else None, "redundant" if ov.get("redundant")
                                      else None) if x) or None  # fmt: skip
@@ -2943,6 +2946,16 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> list[Located]
             # отчета" (ДВ бр. 69/2003, § 14, ЗМСМА чл. 21): {unit: which of the places}
             at = PLACE_NOTE + " ".join(f"{k}={int(v)}" for k, v in ov["place"].items())
             note = "; ".join(x for x in (note, at) if x)
+        if "part" in ov:
+            # "Буква „й“ се изменя така: …" of a form that stands in one text (ДВ бр. 55/2011, § 5,
+            # ЗПИИАКОРНФС, приложение № 1): the words its part opens with and those after it
+            return replace(loc, op=replace(
+                loc.op, kind="replace-words", note=TEXT_PART,
+                targets=[parse_slug(x) for x in ov["targets"]] if "targets" in ov
+                else loc.op.targets, old=ov["part"][0], anchor=ov["part"][1],
+                new=ov.get("new", None if loc.op.payload else loc.op.new),
+                everywhere=False, heading=False,
+            ))  # fmt: skip
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         read = replace(loc, op=replace(

@@ -2647,6 +2647,9 @@ WORDS_READ = "words read"
 #: "Поредни № 151 – 203 стават съответно 153 – 205.": the numbers of rows kept as lines of an
 #: annex's text; ``old`` and ``new`` are the first and the last of them
 ROWS_RENUMBERED = "rows renumbered"
+#: A reading: a part of an annex that stands in one text (``part`` of an override, export.build);
+#: ``old`` opens it, ``anchor`` opens what stands after it
+TEXT_PART = "part of the text"
 _ROWS_RENUMBERED_RE = _rx(
     r"^(?:Досегашните\s+п|П)оредни\s+№\s*(?P<a>\d+)\s*(?P<d>–|-|и)\s*(?P<b>\d+)\s+стават"
     r"(?:\s+съответно)?\s+(?:№\s*)?(?P<c>\d+)\s*(?:–|-|и)\s*(?P<e>\d+)\.?$"
@@ -2920,6 +2923,20 @@ _ANNEX_RENUMBER_RE = regex.compile(
     r"\s+става\s+приложение\s+№\s*(?P<b>\d+)\s*(?P<bs>[а-я])?(?:\s+към\s+[^„“]*?)?"
     r"(?P<rest>\s+и\s+(?:се\s|в\s|във\s|думите\s|думата\s|наименованието\s|заглавието\s).*)?"
     r"\s*\.?\s*$"
+)
+#: „Приложение към чл. 99а става приложение № 1 към чл. 99а и се създава приложение № 2 …“ (ДВ бр.
+#: 63/2025, § 11, ЗДвП): the act's one annex gets a number, its second with it
+_ANNEX_NUMBERED_RE = regex.compile(
+    r"^[Пп]риложение(?:то)?\s+към\s+[^„“№]*?\s+става\s+„?[Пп]риложение\s+№\s*(?P<b>\d+)\s*(?P<bs>[а-я])?"
+    r"(?:\s+към\s+[^„“]*?)?“?(?:\s+и\s+(?P<rest>се\s+създава\s.*))?\s*\.?\s*$"
+    r"|^[Вв]\s+приложението(?:\s+към\s+[^„“]*?)?\s+след\s+думата\s+„Приложение“\s+се\s+добавя\s+"
+    r"„№\s*(?P<b2>\d+)“\s*\.?\s*$"
+)
+#: „Приложение № 6б към чл. 63к, ал. 1, т. 1 става приложение № 6б към чл. 63к, ал. 1.“ (ДВ бр.
+#: 93/2019, § 27, ППЗЧРБ): the same annex, of another provision
+_ANNEX_READDRESSED_RE = regex.compile(
+    r"^[Пп]риложение\s+№\s*(?P<n>\d+)\s*(?P<s>[а-я])?\s+(?P<x>към\s+[^„“]+?)\s+става\s+"
+    r"„?[Пп]риложение\s+№\s*(?P=n)\s*(?P=s)?\s+(?P<y>към\s+[^„“]+?)“?\s*\.?\s*$"
 )
 _ZONE_NAMED_RE = regex.compile(r"^\s*[Вв]\s+раздел(?:а)?\s+„(?P<z>[^„“]*разпоредб[аи])“\s+(?=\S)")
 _ZONE_RETITLED_RE = regex.compile(
@@ -3888,6 +3905,20 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
             return ops_an + more, ctx
         if ops_an:
             return ops_an, ctx
+    if (an := _ANNEX_NUMBERED_RE.match(text.strip())) is not None:
+        number = Segment(t="annex", n=int(an["b"] or an["b2"]),
+                         s=letter_index(an["bs"]) if an["bs"] else 0)  # fmt: skip
+        ops_nu = [AmendOp(kind="renumber", unit=unit, raw=text, act=ctx.act,
+                          targets=[(Segment(t="annex", n=0),)], to=[(number,)])]  # fmt: skip
+        if an["rest"]:
+            more, _ = classify_text(an["rest"][:1].upper() + an["rest"][1:], ctx, unit=unit,
+                                    payload=payload)  # fmt: skip
+            ops_nu += [replace(o, raw=text) for o in more]
+        return ops_nu, ctx
+    if (an := _ANNEX_READDRESSED_RE.match(text.strip())) is not None and not payload:
+        same = Segment(t="annex", n=int(an["n"]), s=letter_index(an["s"]) if an["s"] else 0)
+        return [AmendOp(kind="replace-words", unit=unit, raw=text, act=ctx.act, targets=[(same,)],
+                        old=an["x"], new=an["y"])], ctx  # fmt: skip
     if (mr := _ANNEX_RETITLED_RE.match(text.strip())) is not None:
         # "Заглавието „Приложение към чл. 3, ал. 1“ се заменя с „Приложение № 1 към чл. 3, ал.
         # 1“ и в „I Министерство …“ се създава т. 39:" (ДВ бр. 20/2003, § 4, ЗПСК): the annex

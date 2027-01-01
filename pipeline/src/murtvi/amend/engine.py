@@ -49,6 +49,7 @@ from murtvi.parse.amending import (
     NAMED_ROW,
     PLACE_NOTE,
     ROWS_RENUMBERED,
+    TEXT_PART,
     WORDS_READ,
     AmendOp,
     mask_quotes,
@@ -739,11 +740,13 @@ def _tidy(text: str) -> str:
     # категория В, ДВ бр. 9/2023, ППЗДвП чл. 73, ал. 1) leaves the row and the next one apart
     t = re.sub(r"[^\S\n]*\n\s*", "\n", text)
     t = re.sub(r"[^\S\n]{2,}", " ", t)
-    t = re.sub(r"[^\S\n]+([,.;:])", r"\1", t)
+    # … but a run of dots is a field to fill in, not a full stop: „за изграждането на …, ......“
+    # of a form (ДВ бр. 84/1996, ППЗОЗЗ, приложения № 1 – 3) keeps its comma and its spaces
+    t = re.sub(r"[^\S\n]+([,;:]|\.(?!\.))", r"\1", t)
     t = re.sub(r",\s*,", ",", t)
     # deleting the last words of a sentence leaves the comma before them ("… направили,
     # а разноските … се заплащат …" with those words struck, ДВ бр. 55/2025)
-    t = re.sub(r",(?=[.;])", "", t)
+    t = re.sub(r",(?=;|\.(?!\.))", "", t)
     t = re.sub(r"([;,:])\1+", r"\1", t)
     # new words that open a list replace the last words of a sentence: "… всяка заинтересовано
     # лице, като обхваща:" keeps no full stop after its colon (ДВ бр. 30/2018, § 31, ЗРАСРБ)
@@ -1288,6 +1291,159 @@ class ActState:
         n.text = "\n".join(lines)
         self._touch(n, change, step)
 
+    def _text_part(self, op: AmendOp, change: Change, step: Step) -> None:
+        """A part of an annex that stands in one text written anew, put in or struck: from the
+        words ``op.old``, which it has once, to the next place of ``op.anchor`` (empty: to the
+        end). With no ``op.old``, the new text goes before ``op.anchor``, or after all the rest."""
+        n = self.live(op.targets[0]) if len(op.targets) == 1 else None
+        if n is None:
+            raise StepError("no one unit to change")
+        text, first, then = n.text, op.old or "", op.anchor or ""
+        for w in [first] if first else [then] if then else []:
+            if text.count(w) != 1:
+                raise StepError(f"„{w}“ found {text.count(w)}× in {n.slug}")
+        i = text.find(first) if first else text.find(then) if then else len(text)
+        j = text.find(then, i + len(first)) if then else len(text)
+        if j < 0:
+            raise StepError(f"„{then}“ not found after „{first}“ in {n.slug}")
+        new = op.new if op.new is not None else join_lines(self._new_lines(op))
+        if not i and n.path[-1].t == "item" and op.new is None:
+            # "т. 3 се изменя така: „3. Посочете …“": the number is the unit's own
+            new = re.sub(rf"^{n.path[-1].n}\.\s+", "", new)
+        n.text = _joined(text[:i], new, text[j:])
+        self._touch(n, change, step)
+
+    def _in_running_text(self, op: AmendOp, change: Change, step: Step) -> bool:
+        """„В т. 18, буква „б“ числото „20“ се заменя с „200“.“, „Точка 17 се изменя така: …“ (ДВ
+        бр. 98/2018, § 32, ЗООС, приложение № 1) of an annex kept as one text: the words from the
+        point's number to the next one, when the annex has both once and in their order."""
+        if len(op.targets) != 1 or not in_annex(op.targets[0]) or op.heading:
+            return False
+        if not (op.kind.endswith("-words") or (op.kind == "replace" and not op.sentence)):
+            return False
+        t = op.targets[0]
+        k = next((k for k in range(len(t) - 1, 0, -1) if self.live(t[:k]) is not None), 0)
+        n = self.live(t[:k]) if k else None
+        if n is None or any(s.t not in ("section", "item", "letter") for s in t[k:]):
+            return False
+        text = n.text
+        i, j, closed = 0, len(text), False
+        for s in t[k:]:
+            got = running_span(text[i:j], s)
+            if got is None:
+                return False
+            lo, hi, closed = got
+            # the last of its list ends with the point the list is in
+            closed = closed or (hi == j - i and i > 0)
+            i, j = i + lo, i + hi
+        if op.kind == "replace":
+            new = join_lines(self._new_lines(op))
+            opens = running_span(new, t[-1])
+            if not closed or opens is None or opens[0] != 0:
+                return False
+            n.text = _joined(text[:i], new, text[j:])
+            self._touch(n, change, step)
+            return True
+        was = replace(n)
+        n.text = text[i:j].strip()
+        try:
+            self._words(replace(op, targets=[n.path], note="lead text"), change, step)
+        except StepError:
+            self.nodes[n.slug] = was
+            return False
+        n.text = _joined(text[:i], n.text, text[j:])
+        return True
+
+    def _new_lines(self, op: AmendOp) -> list[str]:
+        lines = [x for x in op.payload if x.strip() not in ("„", "“", "“.", "“;")]
+        # „ alone on a line opens the new text of a page that sets it apart
+        return strip_outer_quotes(lines)
+
+    def _decimal_point(self, op: AmendOp, change: Change, step: Step) -> bool:
+        """„В приложение № 5 … т. 5.2 се изменя така: …“, „Създава се т. 2.15: …“, „В т. 2.1 след
+        думата „общината“ се добавя …“ (ДВ бр. 39/2016, § 141, ИК; бр. 2/2016, § 86, ППЗАДС): a
+        point numbered „5.2.“ is no unit of ours but words of an annex's раздел or point, from its
+        number to the next one. False when the annex has not that number once, as it was before."""
+        if len(op.targets) != 1 or not in_annex(op.targets[0]):
+            return False
+        said = re.sub(r"„(?:[^„“]|„[^„“]*“)*“", "„“", op.raw).strip(" „“")
+        nodes = [n for n in self.subtree(op.targets[0][:1]) if n.status == "live"]
+        made = re.search(
+            r"(?:[Сс]ъздават?\s+се|се\s+създават?)\s+(?:нов[аи]\s+)?(?:т\.|точк[аи])\s*"
+            r"(\d+(?:\.\d+)+[а-я]?(?:(?:,|\s+и)\s*\d+(?:\.\d+)+[а-я]?)*)(?:,?\s*както\s+следва)?\s*:?$",
+            said,
+        )
+        if made:
+            return self._decimal_new(
+                op, re.findall(r"\d+(?:\.\d+)+[а-я]?", made[1]), nodes, change, step
+            )
+        m = re.findall(r"(?:\bт\.|\b[Тт]очка)\s*(\d+(?:\.\d+)+[а-я]?)(?![\d.]*\d)", said)
+        if len(m) != 1:
+            return False
+        no = m[0]
+        new = op.new if op.new is not None else join_lines(self._new_lines(op))
+        found = [(n, s) for n in nodes if (s := decimal_span(n.text, no))]
+        if len(found) != 1:
+            return False
+        n, (i, j) = found[0]
+        text = n.text
+        if re.search(r"(?:т\.|[Тт]очка)\s*[\d.]+[а-я]?\s+се\s+изменя\s+така", said):
+            if not new.startswith(no):
+                return False
+            n.text = _joined(text[:i], new, text[j:])
+            self._touch(n, change, step)
+            return True
+        if re.search(r"(?:т\.|[Тт]очка)\s*[\d.]+[а-я]?\s+се\s+(?:отменя|заличава)", said):
+            n.text = _joined(text[:i], "", text[j:])
+            self._touch(n, change, step)
+            return True
+        kind = op.kind
+        if kind == "unparsed" and op.new and re.search(r"накрая\s+се\s+добавя", said):
+            kind = "append-words"
+        if not kind.endswith("-words"):
+            return False
+        was = replace(n)
+        n.text = text[i:j].strip()
+        try:
+            self._words(replace(op, kind=kind, targets=[n.path], note="lead text"), change, step)
+        except StepError:
+            self.nodes[n.slug] = was
+            return False
+        n.text = _joined(text[:i], n.text, text[j:])
+        return True
+
+    def _decimal_new(
+        self, op: AmendOp, numbers: list[str], nodes: list[Node], change: Change, step: Step
+    ) -> bool:
+        """„Създават се т. 2.4а и 2.14: …“ (ДВ бр. 49/2015, § 50, ППЗАДС): each after the one before
+        it in its own list. ``numbers`` are all of the point the op names, „т. 2“."""
+        last = op.targets[0][-1]
+        if last.t != "item" or any(int(no.split(".")[0]) != last.n for no in numbers):
+            return False
+        lines = self._new_lines(op) if op.new is None else [op.new]
+        at = [next((k for k, x in enumerate(lines) if x.startswith(f"{no}.")), -1)
+              for no in numbers]  # fmt: skip
+        if at[0] != 0 or at != sorted(set(at)) or any(
+            decimal_span(n.text, no) for n in nodes for no in numbers
+        ):  # fmt: skip
+            return False
+        texts = {n.slug: n.text for n in nodes}
+        for no, a, b in zip(numbers, at, [*at[1:], len(lines)], strict=True):
+            ends = [
+                (k, s, e) for s, x in texts.items() if (g := last_before(x, no)) for k, e in [g]
+            ]
+            top = max((k for k, _, _ in ends), default=None)
+            places = [(s, e) for k, s, e in ends if k == top]
+            if len(places) != 1:
+                return False
+            ((s, e),) = places
+            texts[s] = _joined(texts[s][:e], join_lines(lines[a:b]), texts[s][e:])
+        for n in nodes:
+            if n.text != texts[n.slug]:
+                n.text = texts[n.slug]
+                self._touch(n, change, step)
+        return True
+
     def _part_from_pdf(self, op: AmendOp, change: Change, step: Step) -> None:
         """A part of an annex with a heading of its own and a list of points under it."""
         (t,) = op.targets
@@ -1379,6 +1535,14 @@ class ActState:
         if op.kind == "provision" and op.note == ROWS_RENUMBERED:
             self._rows_renumbered(op, change, step)
             return step
+        if op.note == TEXT_PART:
+            try:
+                self._text_part(op, change, step)
+            except StepError as e:
+                step.ok, step.reason = False, str(e)
+            return step
+        if "decimal point" in (op.note or "").split("; ") and self._decimal_point(op, change, step):
+            return step
         if op.kind == "provision" and op.note == "graphic image":
             # ДВ бр. 33/1999, § 2 (ЗДПНЗРБ): an annex's image to be redrawn, no words changed
             step.warnings.append("an image of an annex to be redrawn: no words change")
@@ -1467,6 +1631,8 @@ class ActState:
             ):
                 # the words stand in the second unit alone
                 done = self._everywhere_aside(resolved, change, step)
+            if not done and reason.endswith("does not exist") and not self.unknown_base:
+                done = self._in_running_text(tabled, change, step)
             if not done and (
                 self.ai is None
                 or not self.ai.rescue(
@@ -2978,6 +3144,17 @@ class ActState:
                         cased = cased[:1].upper() + cased[1:]
                     op = replace(op, old=got, new=cased)
                 needle = got
+        if not hits and not op.heading and (got := _dots_otherwise(scope, needle, op)):
+            # "след думите „месец .../... г.“ се добавя „или е отписано …“" (ДВ бр. 29/2023, § 26,
+            # ППЗСПД, приложение № 8) in "месец........./.... г.": a form's field with another
+            # number of dots
+            step.warnings.append(f"„{needle}“ read as „{got}“ (another number of dots)")
+            hits = self._occurrences(scope, got, op)
+            needle = got
+            if op.kind == "insert-words" or to_end:
+                op = replace(op, anchor=got)
+            else:
+                op = replace(op, old=got)
         if not hits and (got := _preposition_repeated(scope, needle, op)):
             # "думите „игралните зали и игралните казина“" in "В игралните зали и в
             # игралните казина …" (ДВ бр. 115/2026, § 31, т. 1, ЗХ чл. 45, ал. 2): the
@@ -6552,6 +6729,117 @@ def _case_otherwise(scope: list[Node], needle: str, op: AmendOp) -> str | None:
     if len(found) != 1 or found[0] == needle or len(found[0]) != len(needle):
         return None
     return found[0]
+
+
+def _joined(before: str, new: str, after: str) -> str:
+    """``new`` between two pieces of a text, a row of a table on a line of its own."""
+    out = before.rstrip(" ")
+    for x in (new.strip(), after.lstrip(" ")):
+        out = f"{out}{x}" if out.endswith("\n") or x.startswith("\n") else add_line(out, x)
+    return out
+
+
+_DECIMAL_RE = re.compile(r"(?:^|(?<=[.;:“)]\s))(\d+(?:\.\d+)*)([а-я]?)\.?\s+(?=[А-Яа-яA-Z„])")
+
+
+#: … a number named, not one that opens a point („над 1350 т. 9. Инсталации …“: a tonne before it)
+_CITED_RE = re.compile(r"(?:(?<!\d )\bт\.?|\b(?:чл|ал|стр|№)\.?|\bточк[аи]|[,–-]|\bи)\s$")
+
+
+def _decimals(text: str) -> list[tuple[int, tuple[tuple[int, ...], str]]]:
+    """Where the points numbered „5.2.“ and „6.“ of an annex's text begin: (place, number)."""
+    return [
+        (m.start(), (tuple(map(int, m[1].split("."))), m[2]))
+        for m in _DECIMAL_RE.finditer(text)
+        # not the number of a citation: „по т. 2.5. Всеки …“
+        if not _CITED_RE.search(text[: m.start()]) and ("." in m[1] or m[0].rstrip().endswith("."))
+    ]
+
+
+def _decimal_no(no: str) -> tuple[tuple[int, ...], str]:
+    return tuple(map(int, re.findall(r"\d+", no))), no[-1] if no[-1].isalpha() else ""
+
+
+def _point_end(points: list[tuple[int, tuple[tuple[int, ...], str]]], k: int, size: int) -> int:
+    """The end of the ``k``-th point: where the next one begins that is not under it."""
+    nums, letter = points[k][1]
+    for at, (other, _) in points[k + 1 :]:
+        under = not letter and len(other) > len(nums) and other[: len(nums)] == nums
+        # a list „1. … 2. …“ inside the point is its own
+        if not under and (len(other) > 1 or other[0] == nums[0] + 1):
+            return at
+    return size
+
+
+def decimal_span(text: str, no: str) -> tuple[int, int] | None:
+    """The point numbered ``no`` („5.2“) in an annex's running text, when it is there once."""
+    points = _decimals(text)
+    at = [k for k, (_, x) in enumerate(points) if x == _decimal_no(no)]
+    return (points[at[0]][0], _point_end(points, at[0], len(text))) if len(at) == 1 else None
+
+
+def running_span(text: str, s: Segment) -> tuple[int, int, bool] | None:
+    """A раздел, point or letter in an annex's running text: where it begins, where the next one
+    does, and whether there is a next one. ``None`` unless its number opens a sentence once."""
+
+    def at(n: int, letter: int, first: str = "") -> list[int]:
+        if s.t == "section":
+            pat = rf"(?:^|(?<=\s)){_roman_like(to_roman(n))}\.\s+(?=[А-Я„])"
+        elif s.t == "item":
+            no = f"{n}{index_letter(letter) if letter else ''}"
+            pat = rf"(?:^|(?<=[.;:“)]\s)|(?<=\n)){no}\.{first}\s+(?=[А-Яа-яA-Z„])"
+        else:
+            pat = rf"(?:^|(?<=\s)){index_letter(n)}\)\s"
+        return [m.start() for m in re.finditer(pat, text)
+                if not _CITED_RE.search(text[: m.start()])]  # fmt: skip
+
+    if not s.n or (s.t == "letter" and s.s):
+        return None
+    here = at(s.n, s.s)
+    if len(here) != 1:
+        return None
+    after = [p for nx in ((s.n, s.s + 1), (s.n + 1, 0)) if s.t == "item" or not nx[1]
+             for p in at(*nx) + at(*nx, r"1\.") if p > here[0]]  # fmt: skip
+    return (here[0], min(after), True) if after else (here[0], len(text), False)
+
+
+def _roman_like(number: str) -> str:
+    """A Roman number in either alphabet: „IХ“ with a Cyrillic Х, „ІІ“ with the Ukrainian І."""
+    return "".join({"I": "[IІ]", "X": "[XХ]", "V": "V"}.get(c, c) for c in number)
+
+
+def last_before(text: str, no: str) -> tuple[tuple[tuple[int, ...], str], int] | None:
+    """The point a new one numbered ``no`` goes after, of the same list: (its number, its end)."""
+    want, points = _decimal_no(no), _decimals(text)
+    cands = [
+        (x, k) for k, (_, x) in enumerate(points)
+        if len(x[0]) == len(want[0]) and x[0][:-1] == want[0][:-1] and x < want
+    ]  # fmt: skip
+    if not cands:
+        return None
+    x, k = max(cands)
+    return x, _point_end(points, k, len(text))
+
+
+#: A field to fill in: a run of dots, dashes under the line or „…“
+_FIELD = r"(?:\.{2,}|…|_{2,})(?:[ ]?[.…_])*"
+
+
+def _dots_otherwise(scope: list[Node], needle: str, op: AmendOp) -> str | None:
+    """The quoted words of a form in the unit, their fields of another length („в... форма на
+    обучение“ for "в.................................. форма на обучение"), once. Only words with
+    a field between letters: the dots alone say nothing."""
+    if op.everywhere or not re.search(_FIELD, needle) or len(re.findall(r"\w", needle)) < 6:
+        return None
+    parts = re.split(_FIELD, needle)
+    words = [r"\s*".join(re.escape(w) for w in p.split()) for p in parts]
+    pat = re.compile(rf"\s*{_FIELD}\s*".join(words))
+    found = [
+        m.group(0) for n in scope for m in pat.finditer(n.text)
+        if not (m.start() and n.text[m.start() - 1].isalnum() and needle[0].isalnum())
+        and not (n.text[m.end() : m.end() + 1].isalnum() and needle[-1].isalnum())
+    ]  # fmt: skip
+    return found[0] if len(found) == 1 and found[0] != needle else None
 
 
 def _opens_sentence(text: str, i: int) -> bool:

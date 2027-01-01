@@ -287,3 +287,12 @@ annexes:
     text: dvpdf/annex/ppzdds-pril-50-2026-116.txt
     textSha256: cbd44f250454ad4d6471e2f1f2f15eac29485dcbdefe81ff4a6beaabe0ae3854
     checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box or the empty cell to tick"
+  - idMat: 98738
+    act: Постановление № 308 от 11 ноември 2015 г. за изменение на Правилника за прилагане на Закона за ветераните от войните
+    annex: Приложения № 1 и 2 към чл. 4, ал. 1 (§ 3), бланки на удостоверения
+    after: "§ 3. Приложения № 1 и 2 се изменят така:"
+    instead: "ВИЖ приложенията"
+    pdf: {url: "https://dv.parliament.bg/DVPics/2015/89_15/89_pril_1_2.pdf", sha256: 65dc5e3f5083b984d8d8e2d56204a7bf0689d5c61b1aa32c226976cfedbed7bf, year: 2015, number: 89, date: "2015-11-17", pages: "1 – 4"}
+    text: dvpdf/annex/ppzvv-pril-1-2-2015-89.txt
+    textSha256: cfb549f95ecff2e369e835abfb71a5e03bf24b3e6af9bd5a53e16d1597abc131
+    checked: "1.01.2027: the two booklets page by page against the text layer of the file the material links to; the numbers of the booklets' pages are left out, a table repeated on several pages is written once, the dotted fields are cut to one length."
