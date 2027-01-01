@@ -9,3 +9,5 @@
 {"id": "zpsk-pzr-par-17a-al-1--r3", "fingerprint": "a18f1d1748cbb9d2", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zpsk-pzr-par-17a-al-4--r2", "fingerprint": "309841862c4b7677", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zpsk-pzr-par-17a-al-4--r2", "fingerprint": "309841862c4b7677", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
+{"id": "zpsk-pzr-par-17a-al-1--r3", "fingerprint": "03a52735f2351b5e", "read": 1, "verdict": "spent", "date": "2027-01-01", "until": "2003-09-30"}
+{"id": "zpsk-pzr-par-17a-al-1--r3", "fingerprint": "03a52735f2351b5e", "read": 2, "verdict": "spent", "date": "2027-01-01", "until": "2003-09-30"}
