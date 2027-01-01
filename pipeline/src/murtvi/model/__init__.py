@@ -287,7 +287,7 @@ class Review(_Model):
     reason: str | None = None
     until: Date | None = None
     lapsed: Literal[True] | None = None
-    reads: int | None = Field(default=None, ge=2, le=3)
+    reads: int | None = Field(default=None, ge=2, le=6)
     agree: bool | None = None
 
 

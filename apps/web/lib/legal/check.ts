@@ -18,6 +18,8 @@ import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
 import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
+import { EURO_RULE, readInEuro } from "./leva";
+import { wholeSpan } from "./newest-change";
 import { isSecond, issueIn } from "./second-unit";
 import { findingActiveAt, inSpan, isIsoDate, versionAt } from "./timeline";
 import { basisOf, type BasisNote, type CopySource } from "./text-basis";
@@ -110,9 +112,11 @@ export interface CheckVerdictResult {
    * that is not.
    */
   problems?: ProvisionProblem[];
-  /** When the version applied was in force (round np-0, W3), and whether we rebuilt it only in part (W4). `startUnknown`: struck before our text begins, so `from` is not the day it was struck. `struckFrom`: that day, when the data holds it. */
+  /** When the text, with its parts, read as it does (lib/legal/newest-change.ts) (round np-0, W3), and whether we rebuilt it only in part (W4). `startUnknown`: struck before our text begins, so `from` is not the day it was struck. `struckFrom`: that day, when the data holds it. */
   version?: { from: string; to?: string; partial?: boolean; startUnknown?: boolean; struckFrom?: string };
   source?: CheckSource;
+  /** It has amounts in leva, which the law reads in euro: the provision that says so. */
+  euro?: { label: string; href: string };
   /** What the words of the text in force rest on, where the data says it (docs/DATA-CONTRACT.md). */
   basis?: BasisNote;
   /** Site path (no locale prefix) of the finding, the provision, or the act. */
@@ -285,13 +289,13 @@ function zoneCandidates(act: Act, path: Seg[]): Seg[][] {
   return [...zones].map((zone) => path.map((s) => (s.t === "sec" && !s.zone ? { ...s, zone } : s)));
 }
 
-function sourceFor(act: Act, verdict: CheckVerdict, version: Version | undefined): CheckSource | undefined {
+function sourceFor(act: Act, verdict: CheckVerdict, by: DvIssue | undefined): CheckSource | undefined {
   if (verdict === "act-repealed") {
     const root = act.units.find((u) => u.path.length === 0);
     const dv = root?.versions.find((v) => v.status !== "live" && v.cause.dv)?.cause.dv;
     if (dv) return { dv, url: dvIssueUrl(dv), role: "version" };
   }
-  if (version?.cause.dv) return { dv: version.cause.dv, url: dvIssueUrl(version.cause.dv), role: "version" };
+  if (by) return { dv: by, url: dvIssueUrl(by), role: "version" };
   // No text to point at (dangling, absent): the act as amended up to its latest issue. A backing
   // finding's own anchors are one click away on its page.
   const dv = act.summary.lastAmended;
@@ -397,15 +401,18 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const zoneAssumed = path === parsed.path ? undefined : path.find((s) => s.t === "sec")?.zone;
 
   const { verdict, unit, version } = checkUnit(act, path, d);
+  const inForce = verdict === "ok" || verdict === "ambiguous";
+  const parts = unit && inForce ? act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`) || (verdict === "ambiguous" && isSecond(u.slug) && isPrefix(path, u.path))) : [];
+  const whole = version && inForce ? wholeSpan(version, parts, d) : undefined;
   const finding = backingFinding(ds, act, path, verdict, unit, d);
-  const problems = (verdict === "ok" || verdict === "ambiguous") ? problemsIn(ds, act, path, d) : [];
+  const problems = inForce ? problemsIn(ds, act, path, d) : [];
   const slug = pathSlug(path);
   const dayQuery = d === ds.index.asOf ? "" : `?den=${d}`;
   const href = finding ? `/nahodka/${finding.id}` : unit ? `/akt/${act.summary.slug}/${unit.slug}${dayQuery}` : `/akt/${act.summary.slug}${dayQuery}`;
   const shown = version ?? (unit ? versionAt(unit, d) : undefined);
   const tl = unit ? ds.timelines?.(act.summary.slug) : undefined;
   const tu = unit ? tl?.bySlug.get(unit.slug) : undefined;
-  const basis = unit && (verdict === "ok" || verdict === "ambiguous") ? basisOf(act.summary, [unit, ...act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`))], d, ds.copies?.(act.summary.slug) ?? []) : undefined;
+  const basis = unit && inForce ? basisOf(act.summary, [unit, ...act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`))], d, ds.copies?.(act.summary.slug) ?? []) : undefined;
   const kv = tu ? kernelVerdictAt(tu, d) : undefined;
   const kernel: KernelBacking | undefined =
     tl && tu && kv ? { theorem: tu.theorem, lemma: tl.file.lemma, lean: tl.file.lean, verdict: kv, agrees: kv === verdict } : undefined;
@@ -423,8 +430,9 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
     ...(problems.length ? { problems } : {}),
     ...(shown?.text ? { text: shown.text, ...(shown.tables ? { tables: shown.tables } : {}) } : {}),
-    ...(shown ? { version: { from: shown.span.from, ...(shown.span.to ? { to: shown.span.to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
-    source: sourceFor(act, verdict, version),
+    ...(shown ? { version: { from: (whole ?? shown.span).from, ...((whole ?? shown.span).to ? { to: (whole ?? shown.span).to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
+    source: sourceFor(act, verdict, whole ? whole.dv : version?.cause.dv),
+    ...(unit && inForce && ds.acts.some((a) => a.summary.slug === EURO_RULE.act) && readInEuro([unit, ...parts], d) ? { euro: { label: EURO_RULE.label, href: EURO_RULE.href } } : {}),
     ...(basis ? { basis } : {}),
     href,
     ...(zoneAssumed ? { zoneAssumed } : {}),

@@ -216,7 +216,7 @@ export const Review = z
     /** With "holds": the citing paragraph sets a duty whose term has passed; whether it was done is not known. Never above "signal". */
     lapsed: z.literal(true).optional(),
     /** How many independent AI reads there are, when more than one; "agree": all gave this verdict. */
-    reads: z.number().int().min(2).max(3).optional(),
+    reads: z.number().int().min(2).max(6).optional(),
     agree: z.boolean().optional(),
   })
   .strict();
