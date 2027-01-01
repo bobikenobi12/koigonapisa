@@ -8213,14 +8213,59 @@ acts:
     # own amending правилници, which have no parliament.bg entries. Issues: the history
     # note of бр. 54/2024; each issue's material from the ДВ issue list (broeveList.faces)
     # and its table of contents, all pages, the material page's issue number checked.
-    # Annexes (forms, tables and file layouts of the declarations) are not consolidated:
-    # their amending steps are logged as not modelled and their units marked partial.
-    annexes: not-modelled
+    # Annexes (forms, tables and file layouts of the declarations): the texts ДВ's pages leave
+    # to the issues' PDFs are in data/dvpdf/annexes.yaml.
     base: {idMat: 2549, idObj: 325, parliament: null}
     amendments:
       # бр. 101/2006
-      - {idMat: 2963, idObj: 350, parliament: null, short: ПИД на ППЗДДС,
-         act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност"}
+      - idMat: 2963
+        idObj: 350
+        parliament: null
+        short: ПИД на ППЗДДС
+        act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност"
+        reads:
+          - line: "§ 47. Създава се приложение № 22 към чл. 113, ал. 15. § 48. Създава се приложение № 23 към чл. 88, ал. 2:"
+            as:
+              - "§ 47. Създава се приложение № 22 към чл. 113, ал. 15."
+              - "§ 48. Създава се приложение № 23 към чл. 88, ал. 2:"
+            reason: >-
+              Two параграфа on one line of the ДВ page; in the issue's PDF (pp. 29 – 31) each
+              has its own annex under it, written out in data/dvpdf/annexes.yaml.
+          - line: "Полетата в условен формат „Символен“ могат да съдържат цифри, букви и разделители (като „/ - ;,. и др.). Съдържанието е ляво изравнено, като не се позволява допълване на празните позиции в полето с нули (0), за да се спази изискваната дължина на полето."
+            as: "Полетата в условен формат „Символен“ могат да съдържат цифри, букви и разделители (като „/ - ;,. и др.“). Съдържанието е ляво изравнено, като не се позволява допълване на празните позиции в полето с нули (0), за да се спази изискваната дължина на полето."
+            reason: >-
+              A mark of the quotation is missing or turned the wrong way on the ДВ page; unread,
+              the quoted annexes of § 41 broke off here.
+          - line: "За митническа декларация/митнически документ, удостоверяващ приключване на митническите формалности, в полето се попълва номерът, под който е издаден, съгласно митническото законодателство, без датата. Попълването на този номер включва: буквен код, кода на митническото учреждение, митническия режим, поредния номер от регистъра, както и разделители между тях „/“ или “ - “. Съдържанието е ляво изравнено. Полето се попълва задължително, като позициите, които не се използват, не следва да са запълнени със знак за „0“."
+            as: "За митническа декларация/митнически документ, удостоверяващ приключване на митническите формалности, в полето се попълва номерът, под който е издаден, съгласно митническото законодателство, без датата. Попълването на този номер включва: буквен код, кода на митническото учреждение, митническия режим, поредния номер от регистъра, както и разделители между тях „/“ или „-“. Съдържанието е ляво изравнено. Полето се попълва задължително, като позициите, които не се използват, не следва да са запълнени със знак за „0“."
+            reason: >-
+              A mark of the quotation is missing or turned the wrong way on the ДВ page; unread,
+              the quoted annexes of § 41 broke off here.
+          - line: "Полетата в условен формат „Цифров“ могат да съдържат само арабски цифри. Съдържанието е дясно изравнено. Когато полето описва стойност, то може да съдържа и разделител “.“ за стотинки и знак минус, без други знаци и разделители. Не се позволява допълване с нули (0) пред дадената сума, за да се спази изискваната дължина на полето. Попълнените стойности трябва да са в български левове."
+            as: "Полетата в условен формат „Цифров“ могат да съдържат само арабски цифри. Съдържанието е дясно изравнено. Когато полето описва стойност, то може да съдържа и разделител „.“ за стотинки и знак минус, без други знаци и разделители. Не се позволява допълване с нули (0) пред дадената сума, за да се спази изискваната дължина на полето. Попълнените стойности трябва да са в български левове."
+            reason: >-
+              The ДВ page opens the quotation with a closing mark; the issue's PDF (pp. 15 – 16)
+              prints both marks. Unread, the quoted annexes of § 41 broke off here.
+          - line: "Пример: Стойност -200,00 лв. - попълва се “ - 200.00“."
+            as: "Пример: Стойност -200,00 лв. - попълва се „-200.00“."
+            reason: >-
+              The ДВ page opens the quotation with a closing mark; the issue's PDF (pp. 15 – 16)
+              prints both marks. Unread, the quoted annexes of § 41 broke off here.
+          - line: "Пример: Полето е празно (не се попълва) - то съдържа “ „или “ / / “."
+            as: "Пример: Полето е празно (не се попълва) - то съдържа „ “ или „ / / “."
+            reason: >-
+              The ДВ page opens the quotation with a closing mark; the issue's PDF (pp. 15 – 16)
+              prints both marks. Unread, the quoted annexes of § 41 broke off here.
+          - line: "Пример: За документ, издаден от централното управление на регистрирано лице или от регистрирано лице, което няма клонове - попълва се “ „или „0“."
+            as: "Пример: За документ, издаден от централното управление на регистрирано лице или от регистрирано лице, което няма клонове - попълва се „ “ или „0“."
+            reason: >-
+              The ДВ page opens the quotation with a closing mark; the issue's PDF (pp. 15 – 16)
+              prints both marks. Unread, the quoted annexes of § 41 broke off here.
+          - line: "Пример: Полето е празно (не се попълва) - то съдържа “ „или „0.00“."
+            as: "Пример: Полето е празно (не се попълва) - то съдържа „ “ или „0.00“."
+            reason: >-
+              The ДВ page opens the quotation with a closing mark; the issue's PDF (pp. 15 – 16)
+              prints both marks. Unread, the quoted annexes of § 41 broke off here.
       # бр. 3/2007
       - {idMat: 3106, idObj: 360, parliament: null, short: ПИД на ППЗДДС,
          act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност"}
@@ -8331,8 +8376,8 @@ acts:
          act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност"}
       # бр. 116/2026 (извънреден, 23.12.2026), as_of intake for the move of ~5.1.2027 (#182, #203):
       # §§ 1–37, no in-force clause, so in force three days after promulgation (27.12.2026,
-      # ЗНА чл. 40, ал. 1); §§ 35–36 create приложения № 49 and 50 („ВИЖ приложението“, annexes
-      # not modelled). `published` keeps it out of an export judged before 23.12.2026: the
+      # ЗНА чл. 40, ал. 1); §§ 35–36 create приложения № 49 and 50 („ВИЖ приложението“, their
+      # texts from the PDF in data/dvpdf/annexes.yaml). `published` keeps it out of an export judged before 23.12.2026: the
       # published export (as_of 2026-12-19) is unchanged. On the move, `complete` below goes
       # to D with this evidence: its history note („(обн., ДВ, бр. 76 от 2006 г.; изм. и доп.,
       # бр. 101 от 2006 г., … и бр. 54 от 2024 г.)“) names every material above and no other;
@@ -8344,6 +8389,16 @@ acts:
         published: "2026-12-23"
         short: ПИД на ППЗДДС
         act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност"
+        reads:
+          - line: ["§ 26. Приложение № 4 към чл. 75, ал. 1 се отменя.", "„Приложение № 8 към чл. 77, ал. 1"]
+            as:
+              - "§ 26. Приложение № 4 към чл. 75, ал. 1 се отменя."
+              - "§ 27. Приложение № 8 към чл. 77, ал. 1 се изменя така:"
+              - "„Приложение № 8 към чл. 77, ал. 1"
+            reason: >-
+              The ДВ page leaves out the line of § 27, which the issue's PDF prints (p. 13); the
+              new text of the annex stands under it on both. Without it the annex kept the text
+              of бр. 59/2022.
         overrides:
           # § 5, т. 5 quotes чл. 73, ал. 9 without its „от закона“ (as_of rehearsal 26.12.2026, #182)
           - instruction: "§ 5, т. 5"

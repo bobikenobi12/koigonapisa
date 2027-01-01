@@ -76,3 +76,214 @@ annexes:
     text: dvpdf/annex/ppzads-pril-12a-2010-24.txt
     textSha256: e6081d8bd4ae6551784e6a250ad9c129f803083cf223350e62ce8d167e2ee996
     checked: "31.12.2026: read from the page image and compared with the text layer; the head of the table in one row („|“ between the columns), its words, broken over the lines of a cell, written whole; the dotted fields are cut to one length"
+  # --- ППЗДДС: the forms, tables and file layouts its issues leave to the PDF
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 5 към чл. 75, ал. 2, Удостоверение"
+    after: "Приложение № 5 към чл. 75, ал. 2"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "81"}
+    text: dvpdf/annex/ppzdds-pril-5-2006-76.txt
+    textSha256: 9d019dd85c16c57c8535148d6ff5983d445b0bcfd8e597eda1932836550da193
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; the lines of a name broken over several rows put together, the three languages as printed"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 9 към чл. 77, ал. 2, т. 4, Протокол-опис"
+    after: "Приложение № 9 към чл. 77, ал. 2, т. 4"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "84"}
+    text: dvpdf/annex/ppzdds-pril-9-2006-76.txt
+    textSha256: d3c271e60ad9b33dde03a7560c9294d8d64febb9bc976e5644c91b4e01ec5ba5
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 13 към чл. 116, ал. 1, Справка-декларация"
+    after: "Приложение № 13 към чл. 116, ал. 1"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "92 – 93"}
+    text: dvpdf/annex/ppzdds-pril-13-2006-76.txt
+    textSha256: c67c1601b046aa98bc4d6c96fda7e321a65fed52bae86fafbab3ebce7049957d
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 19 към чл. 101, ал. 1, Декларация"
+    after: "Приложение № 19 към чл. 101, ал. 1"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "101 – 102"}
+    text: dvpdf/annex/ppzdds-pril-19-2006-76.txt
+    textSha256: b762fab9769aca143ad5d93516b365f082332b0428ba0d12e44251ef848e6567
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 1 към чл. 74, ал. 1, Заявление за регистрация"
+    after: "Приложение № 1 към чл. 74, ал. 1"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "79"}
+    text: dvpdf/annex/ppzdds-pril-1-2006-76.txt
+    textSha256: e05bfa618880258abeb078fde8c454677714a21f7b5ef9d5f067c7a731557c24
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 2 към чл. 61, ал. 1, Опис"
+    after: "Приложение № 2 към чл. 61, ал. 1"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "80"}
+    text: dvpdf/annex/ppzdds-pril-2-2006-76.txt
+    textSha256: f68beb0f02c16aef040f78c310088522cea7edbb4982c21f4a4dd4216b0568e0
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 3 към чл. 61, ал. 2, Опис"
+    after: "Приложение № 3 към чл. 61, ал. 2"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "80"}
+    text: dvpdf/annex/ppzdds-pril-3-2006-76.txt
+    textSha256: 0e0128ddc7f4079dde6e3649b496990407019e2c9c3569b1ac3214b8139e7c74
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 4 към чл. 75, ал. 1, Удостоверение за регистрация"
+    after: "Приложение № 4 към чл. 75, ал. 1"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "81"}
+    text: dvpdf/annex/ppzdds-pril-4-2006-76.txt
+    textSha256: 97293224f51c7835e2e97fbae8992efa9120272668767e5bce6179e9a4a1118e
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 6 към чл. 68, ал. 4, Справка"
+    after: "Приложение № 6 към чл. 68, ал. 4"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "82"}
+    text: dvpdf/annex/ppzdds-pril-6-2006-76.txt
+    textSha256: c52cd46038d0a2705883adba819dc7940e8e98d359266cd3305e7ea9e079b7c5
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 7 към чл. 60, ал. 5, Опис"
+    after: "Приложение № 7 към чл. 60, ал. 5"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "82"}
+    text: dvpdf/annex/ppzdds-pril-7-2006-76.txt
+    textSha256: 9faf524d76ccf3bbeb79072de5422d8c9412690a9d571a8f5a472a0c1c943706
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 8 към чл. 77, ал. 1, Заявление за дерегистрация"
+    after: "Приложение № 8 към чл. 77, ал. 1"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "83"}
+    text: dvpdf/annex/ppzdds-pril-8-2006-76.txt
+    textSha256: 3414569926c7bd69584f8b646c852fd5149d9bbc509e31aa0ae9472af5cfad5b
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box"
+  - idMat: 2549
+    act: "Правилник за прилагане на Закона за данък върху добавената стойност, ДВ бр. 76/2006"
+    annex: "Приложение № 17 към чл. 119, ал. 3, the structure of the file SDELU"
+    after: "Приложение № 17 към чл. 119, ал. 3"
+    pdf: {idFileAtt: 79085, sha256: ad849c69984077a040484f5b1234e49e2990cc95d52123741b8a0eebcc9757bd, year: 2006, number: 76, date: "2006-09-15", idObj: 325, pages: "99 – 100"}
+    text: dvpdf/annex/ppzdds-pril-17-2006-76.txt
+    textSha256: 9a86fa812eb1d8e4bc784e6bb0315060c258cb725ca068d674d6e719cefa49af
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложение № 18 към чл. 96, ал. 2 (§ 45), the structure of the file ELREG"
+    after: "§ 45. Приложение № 18 към чл. 96, ал. 2 се изменя така:"
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "28 – 29"}
+    text: dvpdf/annex/ppzdds-pril-18-2006-101.txt
+    textSha256: a69eec8460cf734b408ce3531c481a375324ee67172d4586cb4f300f8548e52c
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложение № 10 към чл. 113, ал. 2 (§ 41), Дневник за продажбите"
+    after: "„Приложение № 10 към чл. 113, ал. 2"
+    instead: "(Забележка на редакцията: виж приложението в PDF-а на броя)"
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "14"}
+    text: dvpdf/annex/ppzdds-pril-10-2006-101.txt
+    textSha256: d909e273cf4c8937b07f98c44f005ab402d568a72378a0a3e3ff9ff0f841b3e3
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; the 25 columns with their printed numbers, the five notes under the table"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложение № 11 към чл. 113, ал. 3 (§ 41), Дневник за покупките"
+    after: "Приложение № 11 към чл. 113, ал. 3"
+    instead: "(Забележка на редакцията: виж приложението в PDF-а на броя)"
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "14"}
+    text: dvpdf/annex/ppzdds-pril-11-2006-101.txt
+    textSha256: bf0364f8226c648536b9e9c2704f67581b8160758ed5f9a017059d89ecb53c1a
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; the 15 columns with their printed numbers, the five notes under the table"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложение № 12 към чл. 113, ал. 4 (§ 41), the structures of DEKLAR.TXT, PRODAGBI.TXT and POKUPKI.TXT"
+    after: "Файлът „DEKLAR.ТХТ“ съдържа информация за регистрираното лице, периода, за които се подават данните, и сумарни стойности от дневник продажби и дневник покупки (за номера, отбелязани със „*“). Файлът съдържа единствен запис (ред) със следната структура:"
+    instead: "(виж таблицата в PDF-а на броя)"
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "17 – 22"}
+    text: dvpdf/annex/ppzdds-pril-12-2006-101.txt
+    textSha256: 4f3541c45dee73cef88f77db8ea3b27aa188c2825b8e684d2ee616fcf6567ad2
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; the numbers of the rows („02 – 04“) with the spaced dash; the words of the annex before the tables are in the HTML"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложения № 14 към чл. 117, ал. 1 и № 15 към чл. 118, ал. 1 (§ 43), VIES-декларация и файловете VIES.TXT и VIES.CSV"
+    after: "§ 43. Приложение №14 към чл. 117, ал. 1 и приложение № 15 към чл. 118, ал. 1 се изменят така:"
+    instead: "(Забележка на редакцията: виж приложенията в PDF-а на броя)"
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "23 – 27"}
+    text: dvpdf/annex/ppzdds-pril-14-15-2006-101.txt
+    textSha256: 53951c4c4a0dcac962d91fa85b58b935d13888ec61a3de7378157a5c7a662ed5
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box; the rest of № 15 (pp. 25 – 27: the two lists of grounds for refusal and the structure of VIES.CSV) is in text-readings.yaml as pril-15/red-1, red-2 and red-3"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложение № 22 към чл. 113, ал. 15 (§ 47)"
+    after: "§ 47. Създава се приложение № 22 към чл. 113, ал. 15."
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "29 – 30"}
+    text: dvpdf/annex/ppzdds-pril-22-2006-101.txt
+    textSha256: 7922628e192ec401670b0bb1a6c1e924d06146572471fc00910490a3900a057f
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length"
+  - idMat: 2963
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 101/2006"
+    annex: "Приложение № 23 към чл. 88, ал. 2 (§ 48), Уведомление"
+    after: "§ 48. Създава се приложение № 23 към чл. 88, ал. 2:"
+    pdf: {idFileAtt: 77365, sha256: b3a98a1b72d83d765c456f5b090c69f516e053f048ce910ff5156be648ef8279, year: 2006, number: 101, date: "2006-12-15", idObj: 350, pages: "31"}
+    text: dvpdf/annex/ppzdds-pril-23-2006-101.txt
+    textSha256: b1437c76915276388c7483f04902a02468d3867c96604851348a90a0819f983c
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box"
+  - idMat: 112846
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 24/2017"
+    annex: "Приложение № 37 към чл. 119а"
+    after: "ДАННИ ЗА НАСЛЕДСТВЕНИТЕ ДЯЛОВЕ НА НАСЛЕДНИЦИТЕ/ЗАВЕТНИЦИТЕ КЪМ СПРАВКА-ДЕКЛАРАЦИЯ ЗА ДАНЪК ВЪРХУ ДОБАВЕНАТА СТОЙНОСТ НА ……………………. (ИН ПО ЗДДС НА НАСЛЕДОДАТЕЛЯ) ЗА ДАНЪЧЕН ПЕРИОД ..../.......ММ/ГГГГ"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 254389, sha256: 222271273c345d52d5ab5f62ca8a6c587690fc136a368858282fd150f926261b, year: 2017, number: 24, date: "2017-03-21", idObj: 6621, pages: "149 – 150"}
+    text: dvpdf/annex/ppzdds-pril-37-2017-24.txt
+    textSha256: fddb25052470987971bb76d7304547ad70d8bb8d23f1ce0d8cb468dbc4ca1652
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box; the names of the fields follow one another in the order of their numbers"
+  - idMat: 156949
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 27/2021"
+    annex: "Приложение № 43 към чл. 95, ал. 7 (§ 42)"
+    after: "„Приложение № 43 към чл. 95, ал. 7"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 430197, sha256: 808d50ab945db699a1d8bebcd555a1daa52285ad23bf792628f9fb4d5791797d, year: 2021, number: 27, date: "2021-04-02", idObj: 10378, pages: "55 – 57"}
+    text: dvpdf/annex/ppzdds-pril-43-2021-27.txt
+    textSha256: 5582d98c398f5b853d49855845e046be37b584ca7d6dbb0b748b5a962a2415bc
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box or the empty cell to tick"
+  - idMat: 156949
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 27/2021"
+    annex: "Приложение № 44 към чл. 95, ал. 8 (§ 43)"
+    after: "„Приложение № 44 към чл. 95, ал. 8"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 430197, sha256: 808d50ab945db699a1d8bebcd555a1daa52285ad23bf792628f9fb4d5791797d, year: 2021, number: 27, date: "2021-04-02", idObj: 10378, pages: "58 – 60"}
+    text: dvpdf/annex/ppzdds-pril-44-2021-27.txt
+    textSha256: 3b098e52c1e3bd457e31e604691d6f01a613f39b37c8921839dfd886a03986be
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box or the empty cell to tick"
+  - idMat: 156949
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 27/2021"
+    annex: "Приложение № 45 към чл. 95, ал. 9 (§ 44)"
+    after: "„Приложение № 45 към чл. 95, ал. 9"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 430197, sha256: 808d50ab945db699a1d8bebcd555a1daa52285ad23bf792628f9fb4d5791797d, year: 2021, number: 27, date: "2021-04-02", idObj: 10378, pages: "61 – 62"}
+    text: dvpdf/annex/ppzdds-pril-45-2021-27.txt
+    textSha256: 9c558b4a098bbcab953151db06c79da096b0b79b5055a8660664636f08c6a1a1
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box or the empty cell to tick"
+  - idMat: 248680
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 116/2026"
+    annex: "Приложение № 49 към чл. 77б, ал. 1 (§ 35)"
+    after: "§ 35. Създава се приложение № 49 към чл. 77б, ал. 1:"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 884828, sha256: ff3b7eaee39b1c53d001d8834011edf2e82894638522d3504a329c4742524265, year: 2026, number: 116, date: "2026-12-23", idObj: 12799, pages: "15 – 18"}
+    text: dvpdf/annex/ppzdds-pril-49-2026-116.txt
+    textSha256: cdc6e12807e339ac1dce5f9088f167cdbc2c62e3db9055dbf94bd5476e01d824
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box or the empty cell to tick"
+  - idMat: 248680
+    act: "Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху добавената стойност, ДВ бр. 116/2026"
+    annex: "Приложение № 50 към чл. 77б, ал. 2 (§ 36)"
+    after: "§ 36. Създава се приложение № 50 към чл. 77б, ал. 2:"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 884828, sha256: ff3b7eaee39b1c53d001d8834011edf2e82894638522d3504a329c4742524265, year: 2026, number: 116, date: "2026-12-23", idObj: 12799, pages: "18 – 19"}
+    text: dvpdf/annex/ppzdds-pril-50-2026-116.txt
+    textSha256: cbd44f250454ad4d6471e2f1f2f15eac29485dcbdefe81ff4a6beaabe0ae3854
+    checked: "01.01.2027: read from the page images and checked word by word against the text layer; a row of the form or table a line („|“ between its fields), the dotted fields cut to one length; „□“ is the print's box or the empty cell to tick"

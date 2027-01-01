@@ -49,6 +49,7 @@ from murtvi.parse.amending import (
     NAMED_ROW,
     PLACE_NOTE,
     ROWS_RENUMBERED,
+    WORDS_READ,
     AmendOp,
     mask_quotes,
 )
@@ -1281,7 +1282,7 @@ class ActState:
                 enactment=enact, since=self.today,
             )  # fmt: skip
             step.touched.append(slug)
-        self.nodes[path_slug(t)].heading = op.payload[0]
+        self.nodes[path_slug(t)].heading = op.payload[0] or None
 
     def _is_area(self, op: AmendOp) -> bool:
         if op.kind != "replace" or len(op.targets) != 1 or not op.payload or op.heading:
@@ -3272,7 +3273,7 @@ class ActState:
             # were of the old name
             return text[: i - 1] + (op.new or "") + text[j + 1 :]
         if op.kind == "replace-words":
-            new = _balance_quotes(op.new or "")
+            new = _balance_quotes(op)
             if _comma_to_conj(text, i, needle, op):
                 return text[: i - 2] + " " + new + text[j:]
             if re.search(r"и\s+запетаята\s+пред\s+(?:тях|нея|него)\s+се\s+заменя", op.raw) and (
@@ -3435,7 +3436,7 @@ class ActState:
                 return f"{text[:start].rstrip()} {text[j].upper()}{text[j + 1 :]}"
             return text[:start] + " " + text[j:]
         # insert-words
-        new = _balance_quotes(op.new or "")
+        new = _balance_quotes(op)
         if re.match(r"/\w", new):
             # "след думите „младши сержант“ се поставя наклонена черта и се добавя „старшина II
             # степен“" (ДВ бр. 53/2011, § 42, ППЗОВСРБ)
@@ -5800,9 +5801,13 @@ def _comma_to_conj(text: str, i: int, needle: str, op: AmendOp) -> bool:
     return False
 
 
-def _balance_quotes(new: str) -> str:
+def _balance_quotes(op: AmendOp) -> str:
     """ "„председателят … на Държавна агенция „Национална сигурност“" (ДВ бр. 52/2013, §
-    25): one “ closed the inner and the outer quote in ДВ; the inner one is put back."""
+    25): one “ closed the inner and the outer quote in ДВ; the inner one is put back. A reader's
+    words have the marks they should have."""
+    new = op.new or ""
+    if WORDS_READ in (op.note or ""):
+        return new
     return new + "“" * max(0, new.count("„") - new.count("“"))
 
 
