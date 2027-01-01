@@ -45,6 +45,7 @@ const accounts = mkdtempSync(path.join(tmpdir(), "kn-live-acc-"));
 beforeAll(() => {
   process.env.LAWYER_SECRET = SECRET;
   process.env.LAWYER_DRY_RUN = dry;
+  process.env.WEBAUTHN_ORIGIN = "http://localhost:3020";
   process.env.ACCOUNTS_DIR = accounts;
   process.env.REVIEW_NOTIFY_TO = "team@example.invalid";
 });

@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import Stripe from "stripe";
 import { BASE_URL, LOCAL } from "../env.ts";
 import { hydrated } from "../fixtures.ts";
-import { passkeys } from "../people.ts";
+import { passkeys, signIn } from "../people.ts";
 import bg from "../../messages/bg.json" with { type: "json" };
 
 /**
@@ -36,11 +37,17 @@ const go = async (page: Page, to: string) => {
 };
 const back = (url: URL) => url.pathname === "/dostup" && url.origin === new URL(BASE_URL).origin;
 
-/** A new account with the browser's own passkey, on /dostup without access. */
+/** A new account with no access, on /dostup. */
 async function person(page: Page): Promise<string> {
-  await passkeys(page);
+  if (LOCAL) await signIn(page.context(), randomBytes(5).toString("hex"), { lawyer: false, access: false });
+  else {
+    // the browser's own passkey, offered while sign-up with an e-mail is closed there (lib/signup.ts)
+    await passkeys(page);
+    await go(page, "/vlizane");
+    await button(page, bg.account.create).click();
+    await expect(page.locator('main a[href="/dobavki"]')).toBeVisible(LONG);
+  }
   await go(page, "/dostup");
-  await button(page, bg.account.create).click();
   await expect(page.locator('main [name="code"]')).toBeVisible(LONG);
   return ((await (await page.request.get(`${BASE_URL}/api/account`)).json()) as { id: string }).id;
 }

@@ -9,6 +9,7 @@ import { TextLink } from "@/components/ui/link";
 import { billingSince } from "@/lib/billing";
 import { REPO_URL, formatDate } from "@/lib/format";
 import { staticPageMeta } from "@/lib/meta";
+import { signupSince } from "@/lib/signup";
 import { CC0_UNTIL, termsFrom } from "@/lib/terms";
 
 /** Drawn when asked for: whether subscriptions are taken is the server's setting, not the build's (docs/BILLING.md). */
@@ -27,12 +28,13 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
   const t = await getTranslations("pages.terms");
   const tb = await getTranslations("billing");
   const billing = billingSince();
+  const signup = signupSince();
   const to = (href: string) => function To(words: ReactNode) {
     return <TextLink href={href}>{words}</TextLink>;
   };
   return (
     <Wrap className="pb-16">
-      <PageHead title={t("title")} deck={t("deck", { date: formatDate(termsFrom(billing), "bg") })} />
+      <PageHead title={t("title")} deck={t("deck", { date: formatDate(termsFrom(billing, signup), "bg") })} />
       <div className="max-w-[46em]">
         <Section id="svobodno" title={t("open")} className="!mt-8">
           <Rows tight>
@@ -50,17 +52,17 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
         </Section>
         <Section id="profil" title={t("profile")}>
           <Rows tight>
-            <li>{t("profileKey")}</li>
+            <li>{t(signup ? "profileKeyEmail" : "profileKey")}</li>
             <li>{t("profileLawyer")}</li>
             <li>{t("profileDelete")}</li>
           </Rows>
         </Section>
-        <Section id="dostap" title={t("access")}>
+        <Section id="dostap" title={t(signup ? "accessOpen" : "access")}>
           <Rows tight>
-            <li>{t("accessInvite")}</li>
-            <li>{t("accessKeep")}</li>
+            <li>{t(signup ? "accessOpenWhat" : "accessInvite")}</li>
+            <li>{t(signup ? "accessOpenKeep" : "accessKeep")}</li>
             <li>{t("accessFair")}</li>
-            <li>{t("accessBeta")}</li>
+            <li>{t(signup ? "accessOpenChange" : "accessBeta")}</li>
           </Rows>
         </Section>
         {billing ? (

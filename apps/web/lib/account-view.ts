@@ -3,7 +3,7 @@
 
 import type { Account, AccountSession } from "./accounts";
 import type { Client } from "./devices";
-import { accessBy } from "./plans";
+import { accessBy, fullAccess } from "./plans";
 
 /**
  * The profile dialog in the top bar (components/account/account-menu.tsx) and the JSON it reads
@@ -32,6 +32,10 @@ export type AccountView =
       forum: boolean;
       /** The account may use the paid features (lib/entitlement.ts). */
       access?: true;
+      /** Only the applications, not followed acts (lib/plans.ts). */
+      free?: true;
+      /** It opens with an e-mail and a password. */
+      email?: true;
       /** There is something to ask GET /api/billing about (lib/billing.ts). */
       billing?: true;
       /** The applications linked to it. */
@@ -49,7 +53,8 @@ export function accountView(session: AccountSession | undefined, account: Accoun
     ...(account?.name ? { name: account.name } : {}),
     passkeys: (account?.passkeys ?? []).map((p) => ({ id: p.id, created: p.created })),
     forum: opts.forum && Boolean(session.a),
-    ...(accessBy(account) ? { access: true as const } : {}),
+    ...(accessBy(account) ? { access: true as const, ...(fullAccess(account) ? {} : { free: true as const }) } : {}),
+    ...(account?.login ? { email: true as const } : {}),
     ...(opts.billing ? { billing: true as const } : {}),
     ...(opts.devices?.length ? { devices: opts.devices } : {}),
   };

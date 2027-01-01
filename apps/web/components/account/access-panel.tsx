@@ -14,14 +14,14 @@ import { SkeletonBlock } from "@/components/ui/states";
 import { Whole } from "@/components/ui/whole";
 import { ACCOUNT_CHANGED, RATE_WINDOW, believe, loadWho, runOp, type Note, type Who } from "@/lib/account-client";
 import type { AccountOp } from "@/lib/account-ops";
+import { signInHref } from "@/lib/back-to";
 import { appCode } from "@/lib/codes";
 import type { Client } from "@/lib/devices";
-import { PasskeyButton } from "./passkey-button";
 import { Subscription } from "./subscription";
 import { WaitError } from "./wait-error";
 
 /**
- * /dostup and /svurzhi (docs/ACCESS.md): sign in, give the invite code when the account has no access, and,
+ * /dostup and /svurzhi (docs/ACCESS.md): whoever is signed out goes to /vlizane and comes back; give the invite code when the account has no access, and,
  * with `asked`, confirm the application that shows the code. An application's code typed for an invite code
  * is kept: with access given, its confirmation is next. Who is signed in is asked after load, as in
  * the profile dialog.
@@ -83,25 +83,19 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
   };
 
   const next = !asked && mixed && who.at === "known" && who.view.signedIn && who.view.access ? `/svurzhi?code=${mixed}` : undefined;
+  const out = who.at === "known" && who.view.configured && !(who.view.signedIn && who.view.id);
+  const go = next ?? (out ? signInHref("in", asked ? `/svurzhi?code=${asked.code}` : "/dostup") : undefined);
   useEffect(() => {
-    if (next) router.replace(next);
-  }, [next, router]);
+    if (go) router.replace(go);
+  }, [go, router]);
 
-  if (who.at === "loading" || next) return <SkeletonBlock count={3} label={ta("checking")} />;
+  if (who.at === "loading" || go) return <SkeletonBlock count={3} label={ta("checking")} />;
   if (who.at === "unknown") {
     const again = () => void load(false);
     return who.retryAfter ? <WaitError seconds={who.retryAfter} onRetry={again} /> : <ErrorState inline title={ta("unknown")} onRetry={again} />;
   }
   const { view } = who;
-  if (!view.signedIn || !view.id) {
-    if (!view.configured) return <p className="text-ink-2">{ta("notConfigured")}</p>;
-    return (
-      <div className="grid grid-cols-1 gap-3">
-        <PasskeyButton kind="login" label={ta("login")} primary onDone={() => void load(true)} onUnsure={() => void load(true)} />
-        <PasskeyButton kind="create" label={ta("create")} onDone={() => void load(true)} onUnsure={() => void load(true)} />
-      </div>
-    );
-  }
+  if (!view.signedIn || !view.id) return <p className="text-ink-2">{ta("notConfigured")}</p>;
 
   const bad = note?.key === "badCode";
   const said = !note || bad ? null : note.key === "rate" ? (
@@ -116,7 +110,7 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
   return (
     <div className="grid grid-cols-1 gap-5">
       {said}
-      {!view.access ? (
+      {!view.access || (view.free && !asked) ? (
         <form onSubmit={redeem} className="grid grid-cols-1 gap-4">
           {asked ? <p className="text-item">{t("first")}</p> : null}
           <Field label={t("code")} error={misplaced ? t("notInvite") : bad ? ta("note.badCode") : undefined}>

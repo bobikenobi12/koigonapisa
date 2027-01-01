@@ -71,6 +71,11 @@ const LAWYER = { signedIn: true, configured: true, id: "U-0123456789", lawyer: "
 
 const email = (page: Page) => page.locator('main [name="email"]');
 const send = (page: Page) => page.locator('main form:has([name="email"]) button[type="submit"]').first();
+async function credentials(page: Page) {
+  await email(page).fill("proba@example.invalid");
+  await page.locator('main [name="password"]').fill("пробна парола 1");
+  await send(page).click();
+}
 async function donate(page: Page, answers: StripeAnswers = {}, monthly = false) {
   await stubStripe(page, answers);
   await page.route("**/api/donate/intent", (route) => route.fulfill({ json: { clientSecret: "pi_e2e_secret_e2e" } }));
@@ -156,8 +161,16 @@ export const SURFACES: Surface[] = [
   { id: "profile-failed", page: "", what: "the profile when the server fails", reach: async (page) => { await fault(page, api("/api/account"), "500"); await open(page, "/aktove"); await hooks.accountOpen(page).click(); await error(hooks.dialog(page)); } },
   { id: "profile-reader", page: "", what: "a reader's profile", reach: (page) => profile(page, READER) },
   { id: "profile-devices", page: "", what: "a profile with linked applications", reach: (page) => profile(page, { ...READER, access: true, devices: [{ id: "00000001", client: "word", label: "Служебен компютър", last: "2026-12-29" }, { id: "00000002", client: "extension", last: "2026-12-01" }] }) },
+  { id: "sign-in-wrong", page: "vlizane", what: "a wrong password", reach: async (page) => { await page.route("**/api/account/email", (r) => r.fulfill({ status: 400, json: { ok: false, reason: "bad-login" } })); await open(page, "/vlizane"); await credentials(page); await error(page); } },
+  { id: "sign-in-limited", page: "vlizane", what: "too many tries", reach: async (page) => { await page.route("**/api/account/email", (r) => r.fulfill({ status: 429, headers: { "Retry-After": "600" }, json: { ok: false, reason: "rate-limited" } })); await open(page, "/vlizane"); await credentials(page); await error(page); } },
+  { id: "sign-in-inside", page: "vlizane", what: "signed in already", reach: async (page) => { await account(page, { ...READER, access: true }); await open(page, "/vlizane"); await expect(page.locator('main a[href="/dobavki"]')).toBeVisible(); } },
+  { id: "sign-up-weak", page: "vlizane", what: "a password that is easy to guess", reach: async (page) => { await page.route("**/api/account/email", (r) => r.fulfill({ status: 400, json: { ok: false, reason: "simple" } })); await open(page, "/vlizane?vid=nov"); await credentials(page); await expect(page.locator("main .k-err")).toBeVisible(); } },
+  { id: "sign-up-code", page: "vlizane", what: "a new profile, waiting for the code", reach: async (page) => { await page.route("**/api/account/email", (r) => r.fulfill({ json: { ok: true } })); await open(page, "/vlizane?vid=nov"); await credentials(page); await expect(page.locator('main [name="code"]')).toBeVisible(); } },
+  { id: "sign-up-code-wrong", page: "vlizane", what: "a wrong code", reach: async (page) => { await page.route("**/api/account/email", (r) => (r.request().postDataJSON().step === "confirm" ? r.fulfill({ status: 400, json: { ok: false, reason: "bad-code" } }) : r.fulfill({ json: { ok: true } }))); await open(page, "/vlizane?vid=nov"); await credentials(page); await page.locator('main [name="code"]').fill("ABCD-EFGH"); await page.locator('main form button[type="submit"]').click(); await expect(page.locator("main .k-err")).toBeVisible(); } },
+  { id: "new-password-code", page: "vlizane", what: "a new password, with the code", reach: async (page) => { await page.route("**/api/account/email", (r) => r.fulfill({ json: { ok: true } })); await open(page, "/vlizane?vid=parola"); await email(page).fill("proba@example.invalid"); await send(page).click(); await expect(page.locator('main [name="code"]')).toBeVisible(); } },
   { id: "access-code", page: "dostup", what: "signed in, without access", reach: async (page) => { await account(page, READER); await open(page, "/dostup"); await expect(page.locator('main [name="code"]')).toBeVisible(); } },
   { id: "access-have", page: "dostup", what: "signed in, with access", reach: async (page) => { await account(page, { ...READER, access: true }); await open(page, "/dostup"); await expect(page.locator('main [role="status"]').filter({ hasText: /\S/ }).first()).toBeVisible(); } },
+  { id: "profile-email", page: "", what: "a profile with an e-mail, without a passkey", reach: (page) => profile(page, { ...READER, forum: false, name: undefined, passkeys: [], email: true, access: true, free: true }) },
   { id: "profile-lawyer", page: "", what: "a lawyer's profile, with the way to delete it open", reach: async (page) => { await profile(page, LAWYER); await hooks.dialog(page).locator("details > summary").last().click(); } },
   { id: "profile-last-key", page: "", what: "removing a lawyer's last passkey", reach: async (page) => { await page.route("**/api/account", (r) => (r.request().method() === "POST" ? r.fulfill({ json: { ok: false, reason: "confirm-last" } }) : r.fallback())); await profile(page, { ...LAWYER, passkeys: READER.passkeys }); await hooks.dialog(page).locator("section li button").first().click(); await page.waitForTimeout(400); } },
   { id: "going", page: "", what: "another page is on its way", reach: async (page) => { await open(page, "/aktove"); await fault(page, pageData("/komisii"), "slow"); await hooks.footer(page).locator('a[href="/komisii"]').click(); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700); } },

@@ -121,7 +121,7 @@ A § whose lower loop has come off: a reference that leads nowhere. The body is 
   the switch, below 1024 px the places and the theme move into the menu, a `<details>`.
 - **Footer** (`site-footer.tsx`): not an official site; everything else in three groups; the licence; the maker and the partner's lockup.
 - `lib/nav.ts` is the one list for the bar, the menu, the footer and the palette.
-- Who is signed in comes from `/api/account` after load; no page reads the session. `#profil` opens the profile dialog on any page.
+- Who is signed in comes from `/api/account` after load; no page reads the session. `#profil` opens the profile dialog on any page; signing in is `/vlizane`.
 - The page itself is `<main id="main">` from the layout: do not add another `main`, header or footer.
 
 ## „Без съкращения“

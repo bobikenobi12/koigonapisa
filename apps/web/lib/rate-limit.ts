@@ -26,6 +26,8 @@ export interface Limit {
   perDay?: number;
   /** Only for a request with a credential (lib/credential.ts). */
   keyOnly?: true;
+  /** Not for an account that has only the applications (lib/plans.ts `free`). */
+  fullOnly?: true;
   /** Without a credential only for the site's own page (lib/page-pass.ts). */
   ownPage?: true;
   /** The route looks at the credential itself, if at all: here only the address counts. */
@@ -45,7 +47,7 @@ export const LIMITS = {
   me: { name: "me", perMinute: 120, keyOnly: true },
   search: { name: "search", perMinute: 120 },
   list: { name: "list", perMinute: 120 },
-  mcp: { name: "mcp", perMinute: 60, keyOnly: true },
+  mcp: { name: "mcp", perMinute: 60, keyOnly: true, fullOnly: true },
   finding: { name: "finding", perMinute: 60 },
   // whole files, prebuilt: counted in proxy.ts (lib/file-budget.ts)
   index: { name: "index", perMinute: 10, perDay: 200 },
@@ -203,6 +205,7 @@ export async function spend(limit: Limit, req: Request, by: Limiters = shared, o
     const { checkCredential } = await import("./credential");
     const caller = await checkCredential(token);
     if ("error" in caller) return { headers: {}, refusal: deny(caller.error) };
+    if (caller.free && limit.fullOnly) return { headers: {}, refusal: deny("no_access") };
     budget = { name: "account", ...(caller.limits ?? { perMinute: inForce(KEYED).perMinute }) };
     key = caller.who;
     const { usage } = await import("./usage");

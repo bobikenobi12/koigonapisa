@@ -16,6 +16,8 @@ export interface Caller {
   device?: string;
   account?: Pick<Account, "id" | "name">;
   plan: string;
+  /** Only what a new profile has: the applications, not /mcp (plans.ts). */
+  free?: true;
   /** A key without an account: the usual budget of a key (rate-limit.ts). */
   limits?: Omit<PlanLimits, "follows">;
 }
@@ -38,7 +40,7 @@ export async function checkCredential(token: string): Promise<Caller | Refused> 
       const e = entitlementOf(found.account);
       if (!e.access) return NO_ACCESS;
       const { id, name } = found.account;
-      return { who: id, device: found.device.id, account: { id, name }, plan: e.plan, limits: e.limits };
+      return { who: id, device: found.device.id, account: { id, name }, plan: e.plan, ...(e.full ? {} : { free: true as const }), limits: e.limits };
     }
     const key = await findKey(token);
     if (key === "unknown") return INVALID;
@@ -48,7 +50,7 @@ export async function checkCredential(token: string): Promise<Caller | Refused> 
     const a = (await accountsById.read(key.account)) ?? (await accountsById.read(key.account, 5000));
     if (!a) return NO_ACCESS;
     const e = entitlementOf(a);
-    if (!e.access) return NO_ACCESS;
+    if (!e.full) return NO_ACCESS;
     return { who: a.id, key: key.id, account: { id: a.id, name: a.name }, plan: e.plan, limits: { ...e.limits, ...(key.perMinute ? { perMinute: key.perMinute } : {}) } };
   } catch {
     return { status: 503, error: "unavailable" };

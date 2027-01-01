@@ -26,7 +26,10 @@ export interface AccessRecord {
 }
 
 export interface Entitlement {
+  /** The applications (Word, Outlook, Google Docs, the extension). */
   access: boolean;
+  /** And everything else: followed acts, /mcp, API keys. */
+  full: boolean;
   plan: string;
   limits: PlanLimits;
   grantedAt?: string;
@@ -35,10 +38,10 @@ export interface Entitlement {
 
 export function entitlementOf(a: Pick<Account, "access" | "billing"> | undefined): Entitlement {
   const by = accessBy(a);
-  if (by === "paid") return { access: true, plan: PRO_PLAN, limits: limitsOf(PRO_PLAN), source: a!.billing!.subscription };
+  if (by === "paid") return { access: true, full: true, plan: PRO_PLAN, limits: limitsOf(PRO_PLAN), source: a!.billing!.subscription };
   const r = a?.access;
   const plan = r?.plan ?? DEFAULT_PLAN;
-  return { access: by === "given", plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
+  return { access: by !== undefined, full: by === "given", plan, limits: limitsOf(plan, r?.limits), ...(r ? { grantedAt: r.granted_at, source: r.source } : {}) };
 }
 
 /** An account is read again after this long: what was revoked elsewhere stops within a minute. */

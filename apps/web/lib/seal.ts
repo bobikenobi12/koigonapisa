@@ -33,6 +33,8 @@ export type Purpose =
   | "donate-cancel"
   /** An application asking to be linked to an account (devices.ts), and the pass of the /proveri page (page-pass.ts). */
   | "device-code"
+  /** The code a person was sent by mail, waiting in their browser (email-login.ts). */
+  | "mail-code"
   | "page";
 
 /** A key for `label`, derived from `secret`. */

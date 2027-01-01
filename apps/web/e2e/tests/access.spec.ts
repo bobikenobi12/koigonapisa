@@ -6,7 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { LOCAL, withKey } from "../env.ts";
 import { expect, open, test } from "../fixtures.ts";
 import { hooks } from "../hooks.ts";
-import { passkeys, signIn } from "../people.ts";
+import { codeFor, signIn } from "../people.ts";
 import bg from "../../messages/bg.json" with { type: "json" };
 
 /** Who may use the paid features (docs/ACCESS.md): an invite code, the link of an application, what is refused. */
@@ -27,13 +27,48 @@ const sound = async (page: Page) => {
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 };
 
-test("access/whole-way: a new person confirms Word with an invite code, and ends it from the profile", async ({ page, request }) => {
+const PASSWORD = "вярна парола 42";
+/** From /vlizane to a new profile. */
+async function signUp(page: Page): Promise<string> {
+  const email = `proba-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.invalid`;
+  await page.locator("main").getByRole("link", { name: bg.signin.create }).click();
+  await expect(page).toHaveURL(/vid=nov/);
+  await page.locator('main [name="email"]').fill(email);
+  await page.locator('main [name="password"]').fill(PASSWORD);
+  await button(page, bg.signin.create).click();
+  const code = page.locator('main [name="code"]');
+  await expect(code).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => codeFor(email)).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  await code.fill(codeFor(email));
+  await button(page, bg.signin.confirm).click();
+  return email;
+}
+
+test("access/stranger: a new person makes a profile with an e-mail, confirms Word and checks", async ({ page, request }) => {
   test.slow();
-  await passkeys(page);
+  const s = await begin(request);
+  await open(page, new URL(s.verification_uri_complete).pathname + new URL(s.verification_uri_complete).search);
+  await expect(page).toHaveURL(/\/vlizane\?/);
+  await sound(page);
+  await signUp(page);
+  // back at the application's code, and nobody asks for another one
+  await expect(page).toHaveURL(new RegExp(`/svurzhi\\?code=${s.user_code}$`), { timeout: 20_000 });
+  await expect(page.locator("main")).toContainText(s.user_code);
+  await expect(page.locator('main [name="code"]')).toHaveCount(0);
+  await button(page, bg.access.connect).click();
+  await expect(page.locator("main").getByRole("status")).toContainText(bg.account.note.connected);
+  const t = await token(request, s);
+  expect(await (await request.get("/api/v1/me", { headers: bearer(t) })).json()).toMatchObject({ access: true, plan: "free" });
+  expect((await request.get(check, { headers: bearer(t) })).status()).toBe(200);
+  expect((await request.post("/mcp", { headers: { Accept: "application/json, text/event-stream", ...bearer(t) }, data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} } })).status()).toBe(403);
+});
+
+test("access/whole-way: somebody without access confirms Word with an invite code, and ends it from the profile", async ({ page, request }, info) => {
+  test.slow();
+  await signIn(page.context(), `00000000f${info.retry + (info.project.name === "mobile" ? 5 : 0)}`, { lawyer: false, access: false });
   const s = await begin(request);
   expect((await take(request, s)).status()).toBe(428);
   await open(page, new URL(s.verification_uri_complete).pathname + new URL(s.verification_uri_complete).search);
-  await button(page, bg.account.create).click();
 
   // no access yet: the page asks for the code
   const field = page.locator('main [name="code"]');
@@ -95,18 +130,21 @@ test("access/mixed-codes: the application's code typed for the invite code is to
 });
 
 test("access/signed-out: signing in comes first, and the application's code is still there after it", async ({ page, request }) => {
-  await passkeys(page);
-  const s = await begin(request, "gdocs");
+  const email = `outlook-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.invalid`;
+  expect((await hook(request, "review", { email, password: PASSWORD })).status()).toBe(200);
+  const s = await begin(request, "outlook");
   await open(page, `/dostup?code=${s.user_code}`);
-  await expect(page).toHaveURL(new RegExp(`/svurzhi\\?code=${s.user_code}$`));
-  await expect(button(page, bg.account.login)).toBeVisible();
-  await expect(page.locator('main [name="code"]')).toHaveCount(0);
-  await button(page, bg.account.create).click();
-  await expect(page.locator("main")).toContainText(bg.access.first, { timeout: 20_000 });
-  const { code } = (await (await hook(request, "invite")).json()) as { code: string };
-  await page.locator('main [name="code"]').fill(code);
-  await button(page, bg.access.redeem).click();
+  await expect(page).toHaveURL(/\/vlizane\?/);
+  await page.locator('main [name="email"]').fill(email);
+  await page.locator('main [name="password"]').fill("не е тази парола");
+  await button(page, bg.signin.signIn).click();
+  await expect(page.locator("main")).toContainText(bg.signin.errors["bad-login"]);
+  await page.locator('main [name="password"]').fill(PASSWORD);
+  await button(page, bg.signin.signIn).click();
+  await expect(page).toHaveURL(new RegExp(`/svurzhi\\?code=${s.user_code}$`), { timeout: 20_000 });
+  await expect(page.locator("main")).toContainText("Outlook");
   await expect(page.locator("main")).toContainText(s.user_code);
+  expect(page.url()).not.toContain("example");
 });
 
 test("access/typed-code: the code can be typed, and an old one says so", async ({ page, request }) => {

@@ -91,6 +91,9 @@ export function letters(what: string): { to: string[]; subject: string; text: st
   return readdirSync(dir).filter((f) => f.endsWith("-mail.json")).sort().map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8"))).filter((m) => m.text.includes(what));
 }
 
+/** The code in the last letter to this address. */
+export const codeFor = (to: string): string => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/m.exec(letters("").filter((m) => m.to.includes(to)).at(-1)?.text ?? "")?.[0] ?? "";
+
 export const THREAD = "t-0000000000e2";
 const day = 86_400_000;
 

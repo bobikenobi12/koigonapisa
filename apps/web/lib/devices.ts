@@ -11,7 +11,7 @@ import { lawyerSecret, same, seal, sealKey, unseal } from "./seal";
 import { store, update } from "./store";
 
 /**
- * Applications linked to an account (docs/ACCESS.md „Linking an application“): the Word pane, the browser
+ * Applications linked to an account (docs/ACCESS.md „Linking an application“): the Word and Outlook panes, the browser
  * extension and the Google Docs add-on cannot use a passkey, so they show a code, the person
  * confirms it at /svurzhi, and the application gets a token of its own.
  *
@@ -20,7 +20,8 @@ import { store, update } from "./store";
  * minutes it was made in. Only the confirmation is written (`devices/approved.json`), then the
  * token's hash on the account.
  */
-export const CLIENTS = ["word", "extension", "gdocs"] as const;
+/** A code says which by its place here: new ones at the end, and there is room for these four. */
+export const CLIENTS = ["word", "extension", "gdocs", "outlook"] as const;
 export type Client = (typeof CLIENTS)[number];
 
 export interface Device {

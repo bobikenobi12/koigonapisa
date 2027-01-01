@@ -42,6 +42,11 @@ export function createRateLimiter(opts: { limit: number; windowMs: number; now?:
       cur.count += 1;
       return cur.count <= opts.limit;
     },
+    /** Whether the key has used up its window; records nothing. */
+    full(key: string): boolean {
+      const cur = hits.get(key);
+      return Boolean(cur && now() < cur.reset && cur.count >= opts.limit);
+    },
     /** Seconds until the key may try again (Retry-After); at least one. */
     retryAfter(key: string): number {
       const cur = hits.get(key);

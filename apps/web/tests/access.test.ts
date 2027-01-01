@@ -126,7 +126,7 @@ describe("linking an application", () => {
     expect(readUserCode(s.user_code)).toBeUndefined();
   });
 
-  it("start takes only the three applications, and keeps a label to one short line", async () => {
+  it("start takes only the four applications, and keeps a label to one short line", async () => {
     for (const body of [{}, { client: "excel" }, { client: "word", label: 5 }]) expect((await start(ask("/api/v1/device/start", body))).status).toBe(400);
     const id = person(true);
     const s = startDevice("word", `a\n\u0000b${"я".repeat(100)}`, SECRET);
