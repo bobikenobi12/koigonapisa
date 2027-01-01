@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2027 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+#
+# How good is the draft check? (docs/DRAFT-CHECK.md)
+#
+# Every amendment in data/registry/consolidation.yaml with a parliament.bg id was a bill once:
+# the bill as introduced is carried out on the act's state the day before the law came into
+# force (read back from the export), AI off, and each instruction's fate is compared with the
+# law as adopted. Bills are fetched one request at a time and kept in a cache; a scanned PDF
+# is counted, never read. A refusal by the server fails the run: nothing is worked around.
+#
+#   gh workflow run draft-harness.yml --ref <branch> [-f acts=dopk,zdds] [-f limit=50]
+#
+# Artifact `draft-harness` (kept one day: it quotes the export): summary.md, sample.md,
+# bills.jsonl, instructions.jsonl, enacted.jsonl. Nothing is pushed.
+name: draft-harness
+on:
+  workflow_dispatch:
+    inputs:
+      acts:
+        description: Only these acts (comma-separated slugs); empty = all
+        required: false
+        default: ""
+      limit:
+        description: Only the first N entries; 0 = all
+        required: false
+        default: "0"
+  pull_request:
+    paths:
+      - "pipeline/src/murtvi/draftcheck/**"
+      - ".github/workflows/draft-harness.yml"
+permissions:
+  contents: read
+concurrency:
+  # one run at a time: the runs share parliament.bg's request budget
+  group: draft-harness
+  cancel-in-progress: false
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # sees the draft that holds the export (scripts/export-store.py)
+    timeout-minutes: 150
+    env:
+      # data/raw is not committed; the manifests are. Refetch what the cache lacks.
+      MURTVI_REFETCH_MISSING: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The certified export (the release named by data/export.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/export-store.py fetch
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipeline/uv.lock
+      - name: poppler (pdftotext says whether a bill's PDF has a text layer)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils > /dev/null
+      - name: Restore what earlier runs fetched (bills, and the laws' ДВ materials)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            ${{ runner.temp }}/bills
+          key: draft-harness-${{ github.run_id }}
+          restore-keys: draft-harness-
+      - name: Run
+        working-directory: pipeline
+        env:
+          ACTS: ${{ inputs.acts }}
+          LIMIT: ${{ inputs.limit || '0' }}
+        run: |
+          set -o pipefail
+          uv sync --locked
+          uv run python -m murtvi.draftcheck.harness \
+            --out "$RUNNER_TEMP/draft-harness" --cache "$RUNNER_TEMP/bills" \
+            --acts "$ACTS" --limit "$LIMIT" > "$RUNNER_TEMP/summary.md" || code=$?
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "${code:-0}"
+      - name: Keep what was fetched for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            ${{ runner.temp }}/bills
+          key: draft-harness-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-harness
+          path: ${{ runner.temp }}/draft-harness/
+          retention-days: 1
