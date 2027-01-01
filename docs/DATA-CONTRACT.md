@@ -315,7 +315,8 @@ act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `chec
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
 that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. For a text in force `version {from, to?}` and `source` are of the text with its
 `parts`: the newest change in any of them, a part that was struck included (`wholeSpan`; on MCP `get_provision`
-`lastChange`, beside the provision's own `versionSpan`). `euro? {label, href}`: from 1.01.2026, the text has an
+`lastChange`, beside the provision's own `versionSpan`).
+`version.partial`: a change is missing from the text or from one of its `parts` (on MCP `missingChange`). `euro? {label, href}`: from 1.01.2026, the text has an
 amount in leva written before that day; the provision of the law under which it is read in euro. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
 part?, sources?, dv?}`. `scope: provision` comes from `Version.basis` of the provision and its parts:
 `copy` when any of them is from the copy (`part: true` when not all are), `supported` or `dv` when
@@ -423,6 +424,7 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/aktove` | Acts with the list filters |
 | `/tarsene?q=` | Search |
 | `/proveri?q=&den=`, `/proveri/np` | Check a citation, check a penalty decree |
+| `/dobavki` | The checker in Word, Google Docs and the browser |
 | `/komisii`, `/pokritie`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
 | `*.md`, `/api/v1/*`, `/mcp`, `/llms*.txt`, `/feed*.xml` | Machine surfaces above |
 
@@ -446,6 +448,7 @@ each page's data.
 | `/tarsene` | `searchEverything` | `/api/v1/search` |
 | `/proveri` | `getDataset`, `checkCitation` | `/api/v1/check`; MCP `resolve_citation` |
 | `/proveri/np`, `/proveri/np/doklad`, `/proveri/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
+| `/dobavki` | none | none |
 | `/komisii` | `getActsLight`, `committees` | `/api/v1/digest?committees`; `acts?komisia=` |
 | `/pokritie` | `getActsLight`, `getConsolidation`, `index.heldBack`, `totals` (`lib/coverage`) | `index.json`; `acts?izvor=` (`source`) |
 | `/metodologia` | one real problem as the example (`lib/method`), deliberate references, `data/registry/corrections.json` (`lib/corrections`) | `findings?vid=kurirani`; `acts/<slug>.json` (`deliberate`); the corrections: the file in the repository and the data release |

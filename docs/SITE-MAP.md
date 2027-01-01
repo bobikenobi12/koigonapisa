@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-43 pages, 69 addresses and 134 states. Every address is opened by `smoke`, `a11y`, `design`,
+44 pages, 70 addresses and 134 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -252,6 +252,14 @@ The report of such a check, for paper. Also in: `check`.
 | `decree-report` | `/proveri/np/doklad` | not indexed |
 | `state-report-full` | the report of a check |  |
 | `state-report-print` | the report on paper | paper |
+
+### /dobavki
+
+The checker in Word, Google Docs and the browser, and how to start.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `addins` | `/dobavki` |  |
 
 ### /komisii
 

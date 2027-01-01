@@ -193,7 +193,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                       type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "after-data", "verdict"] },
                       verdict: { enum: ["ok", "act-repealed", "dangling", "repealed", "ks-voided", "pending", "absent", "ambiguous"] },
                       tier: schema("Tier"),
-                      version: { type: "object", description: "When the text reads as returned: for one in force, `text` with its `parts`, so `from` is the newest change in any of them, one that was struck included", properties: { from: schema("Date"), to: schema("Date"), partial: { type: "boolean" } } },
+                      version: { type: "object", description: "When the text reads as returned: for one in force, `text` with its `parts`, so `from` is the newest change in any of them, one that was struck included", properties: { from: schema("Date"), to: schema("Date"), partial: { type: "boolean", description: "A change is missing from the text or from one of its `parts`" } } },
                       source: { type: "object", description: "role 'version': the ДВ issue of that change; 'act': the act as amended up to this issue", properties: { role: { enum: ["version", "act"] }, dv: schema("DvIssue"), url: { type: "string" } } },
                       euro: { type: "object", description: "The text in force has amounts in leva from before 1.01.2026, which are read in euro at the official rate: the provision that says so", properties: { label: { type: "string" }, href: { type: "string" } } },
                       basis: {
