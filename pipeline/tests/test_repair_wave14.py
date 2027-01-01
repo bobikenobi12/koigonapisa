@@ -5,8 +5,12 @@
 
 from __future__ import annotations
 
+from murtvi.amend.engine import path_slug
 from murtvi.export.build import Consolidated, consolidate_sources
 from murtvi.model import DvIssue
+from murtvi.parse.structure import parse_slug
+from murtvi.refs.extract import extract_refs
+from murtvi.refs.registry import load_registry
 from murtvi.timeline import Source
 
 ACT = ["ПРАВИЛНИК", "за проба", "Чл. 1. (1) Към искането се прилагат:",
@@ -39,3 +43,18 @@ def test_a_point_left_without_a_word_is_out() -> None:
     kept = c.history.versions["chl-1/al-1/t-3"][-1]
     assert kept.status == "live" and kept.node.text.startswith("декларация")
     assert c.history.versions["chl-1/al-1"][-1].status == "live"
+
+
+def test_a_form_cites_its_own_points() -> None:
+    """ППЗАДС, приложение № 19а, т. 10: the lead-in of the form names чл. 114, ал. 1."""
+    have = {"pril-19a", "pril-19a/t-6", "pril-19a/t-7", "chl-114/al-1", "chl-114/al-1/t-6",
+            "chl-114/al-1/t-7", "chl-114/al-1/t-9"}  # fmt: skip
+
+    def got(text: str) -> list[str]:
+        return [path_slug(r.path) for r in extract_refs(
+            text, act="ppzads", src=parse_slug("pril-19a/t-10"), registry=load_registry(),
+            exists=lambda p: path_slug(p) in have, bases=(parse_slug("chl-114/al-1"),),
+        )]  # fmt: skip
+
+    assert got("документите по т. 6 и 7 се подават поотделно.") == ["pril-19a/t-6", "pril-19a/t-7"]
+    assert got("документите по т. 9 се подават поотделно.") == ["chl-114/al-1/t-9"]
