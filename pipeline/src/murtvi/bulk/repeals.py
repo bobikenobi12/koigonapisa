@@ -69,7 +69,10 @@ def law_days(
     ops = build.moved_ops(src, [c.op for c in clauses], build.postponements(list(later), names))
     ops = build.move_commencement(src, ops)
     located = [
-        x for loc in located for x in build._again_on(build._override(loc, src, None), loc, src)
+        x
+        for loc in located
+        for y in build._override(loc, src, None)
+        for x in build._again_on(y, loc, src)
     ]
     located, ops = build.split_partial(build.rest_excludes(located), ops, src.promulgated)
     located = build.split_by_clauses(located, ops, src.promulgated)

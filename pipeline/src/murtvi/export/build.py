@@ -3010,13 +3010,13 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> list[Located]
         if "part" in ov:
             # "Буква „й“ се изменя така: …" of a form that stands in one text (ДВ бр. 55/2011, § 5,
             # ЗПИИАКОРНФС, приложение № 1): the words its part opens with and those after it
-            return replace(loc, op=replace(
+            return [replace(loc, op=replace(
                 loc.op, kind="replace-words", note=TEXT_PART,
                 targets=[parse_slug(x) for x in ov["targets"]] if "targets" in ov
                 else loc.op.targets, old=ov["part"][0], anchor=ov["part"][1],
                 new=ov.get("new", None if loc.op.payload else loc.op.new),
                 everywhere=False, heading=False,
-            ))  # fmt: skip
+            ))]  # fmt: skip
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         read = replace(loc, op=replace(
