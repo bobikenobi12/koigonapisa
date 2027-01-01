@@ -38,9 +38,9 @@ export function readable(text: string, unreadPages: number): FileText {
 async function pdfText(data: Uint8Array): Promise<FileText> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const worker = new Worker(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
-  const port = new pdfjs.PDFWorker({ port: worker });
+  pdfjs.GlobalWorkerOptions.workerPort = worker;
   try {
-    const doc = await pdfjs.getDocument({ data, worker: port, disableFontFace: true, useSystemFonts: false, enableXfa: false, verbosity: 0 }).promise;
+    const doc = await pdfjs.getDocument({ data, disableFontFace: true, useSystemFonts: false, enableXfa: false, verbosity: 0 }).promise;
     const pages: string[] = [];
     let unread = 0;
     for (let n = 1; n <= doc.numPages; n++) {
@@ -58,6 +58,7 @@ async function pdfText(data: Uint8Array): Promise<FileText> {
     // a word broken at the end of a line is one word
     return readable(pages.join("\n").replace(/\u00ad/g, "").replace(/(\p{Ll})-\n(?=\p{Ll})/gu, "$1"), unread);
   } finally {
+    pdfjs.GlobalWorkerOptions.workerPort = null;
     worker.terminate();
   }
 }
