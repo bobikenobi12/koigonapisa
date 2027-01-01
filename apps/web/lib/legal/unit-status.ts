@@ -24,12 +24,14 @@ const isStruck = (v: Version | undefined): v is Struck["version"] => v?.status =
 const DAYS = 7;
 
 /**
- * The day a struck text stopped applying, when the data holds it. A provision that is struck from its
+ * The day a struck text stopped applying, when the data holds it: its own `struckFrom`, else what the
+ * versions tell. A provision that is struck from its
  * very first version was struck before our text of the act begins, and that version's day is only
  * where our text begins („отменен от 03.11.2026“ of a repeal from 1992), unless the issue that struck
  * it is from those same days.
  */
 export function struckDay(unit: Pick<Unit, "versions">, v: Version): string | undefined {
+  if (v.struckFrom) return v.struckFrom;
   if (unit.versions.some((x) => x.span.from < v.span.from)) return v.span.from;
   const { type, dv } = v.cause;
   if (type === "seed" || !dv) return undefined;

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Act, Graph, Index } from "@murtvi/schema";
+import { Act, Graph, Index, Version } from "@murtvi/schema";
 import Ajv2020 from "ajv/dist/2020.js";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -37,6 +37,14 @@ describe("zod mirror stays as strict as the JSON Schema", () => {
     expect(Index.safeParse({ ...index, extra: 1 }).success).toBe(false);
     const validate = ajv.getSchema(`${jsonSchema.$id}#/$defs/Index`)!;
     expect(validate({ ...index, extra: 1 })).toBe(false);
+  });
+
+  it("takes a version with and without the day it was struck, in both", () => {
+    const json = ajv.getSchema(`${jsonSchema.$id}#/$defs/Version`)!;
+    const version = { span: { from: "2026-11-03" }, status: "voided", cause: { type: "ks-voided" } };
+    for (const [v, ok] of [[version, true], [{ ...version, struckFrom: "2012-07-03" }, true], [{ ...version, struckFrom: "2012" }, false]] as const) {
+      expect([Version.safeParse(v).success, json(v)]).toEqual([ok, ok]);
+    }
   });
 
   it("rejects bad dates and slugs in both", () => {
