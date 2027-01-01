@@ -80,6 +80,22 @@ def test_a_part_of_another_acts_provision_does_not_hold_ours_back() -> None:
     assert whole == [("repeal", ["chl-64/al-3"])]
 
 
+def test_what_follows_the_rulings_sentence_does_not_hold_ours_back() -> None:
+    # КС, ДВ бр. 32/2016 (ЗА) and бр. 98/2019 (ЗДС): the separate opinions speak of "частта"
+    got = _ruling(f"Отменя чл. 64, ал. 3 от {_PPZMIP} (обн., ДВ, бр. 3 от 2019 г.). Съдията Х "
+                  "е със становище по мотивите в частта, относима към чл. 64, ал. 3.")  # fmt: skip
+    assert got == [("repeal", ["chl-64/al-3"])]
+
+
+def test_a_sentence_quoted_whole_is_voided() -> None:
+    # ВАС, ДВ бр. 107/2023 (ППЗДвП, чл. 96, ал. 3)
+    lead = f"Отменя чл. 64, ал. 3, изречение второ от {_PPZMIP}, приет с Постановление № 36, "
+    got = _ruling(lead + "в частта, с която: „Допуска се спиране до 2,5 т върху тротоарите.“")
+    assert got == [("delete-words", ["chl-64/al-3"])]
+    some = _ruling(lead + "в частта относно думите „до 2,5 т“.")
+    assert some == [("unparsed", ["chl-64/al-3"])]
+
+
 def test_a_line_that_leads_boxes_is_text_of_the_part() -> None:
     # ДВ бр. 21/2020, § 34, ППЗМИП, приложение № 1
     act = parse_structure(["ЗАКОН", "за проба", "Чл. 1. Текст.", "Приложение № 1 към чл. 1",
