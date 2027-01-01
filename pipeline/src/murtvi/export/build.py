@@ -1364,7 +1364,13 @@ def days_missed(
             if len(t) == 1 and t[0].t in ("art", "sec"):
                 # from the first day of a paragraph or point of its own
                 want |= {d[0] for u, d in spec if len(u) > 1 and u[:1] == t}
-            if day not in want:
+            if day not in want and not any(
+                # its text once more, without the words that close the алинея (``_split_points``)
+                x is not loc and x.op.raw == loc.op.raw and loc.op.payload
+                and loc.op.payload[0] in x.op.payload[1:]
+                and (x.in_force or ("",))[0] in want
+                for x in located
+            ):  # fmt: skip
                 out.append((t, at, min(want), day))
         made = [*loc.op.targets]
         if loc.op.kind == "insert":
