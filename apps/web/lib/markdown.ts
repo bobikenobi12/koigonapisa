@@ -180,7 +180,7 @@ export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo
       out.push(`- ${e.day} · ${formatCause(e.cause, lang)}`);
       if (!e.first) for (const p of e.parts) out.push(`  - ${p.label}: ${p.after ? tableMarkdown(p.after).replace(hasTable(p.after) ? /\n(?!\n)/g : /$^/g, "\n    ") : L ? "без текст" : "no text"}`);
     }
-    for (const r of rulings) out.push(`- ${r.from} · ${formatCause(r.cause, lang)}${r.labels.length ? ` (${r.labels.join("; ")})` : ""}`);
+    for (const r of rulings) out.push(`- ${formatCause(r.cause, lang)}${r.labels.length ? ` (${r.labels.join("; ")})` : ""}`);
   }
   const refs = act.references.filter((r) => r.src.slug === unit.slug || r.src.slug.startsWith(`${unit.slug}/`));
   if (refs.length) {

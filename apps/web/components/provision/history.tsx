@@ -79,9 +79,8 @@ export function Rulings({ rulings, self }: { rulings: Ruling[]; self: string }) 
   return (
     <div data-testid="rulings" className="space-y-2 py-4">
       {rulings.map((r) => (
-        <Meta key={`${r.from}-${r.cause.ruling}`}>
+        <Meta key={r.cause.ruling}>
           {r.labels.length ? <b className="font-semibold text-ink">{r.labels.map((l) => under(l, self)).join(", ")}</b> : null}
-          <span>{t("fromDay", { date: formatDate(r.from, "bg") })}</span>
           {r.cause.dv ? <span>{joined(shortIssue(r.cause.dv))}</span> : null}
           <span>{byOf(r.cause, t)}</span>
           <span>{r.cause.ruling}</span>

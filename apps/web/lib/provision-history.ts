@@ -72,8 +72,8 @@ export function historyOf(units: readonly Unit[]): HistoryEvent[] {
   return [...events.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
+/** Without a day: a text that starts with our first copy may have been struck years before it. */
 export interface Ruling {
-  from: string;
   cause: Cause & { ruling: string };
   /** The parts whose text it is behind; empty when it is the provision itself. */
   labels: string[];
@@ -86,9 +86,8 @@ export function rulingsLeft(units: readonly Unit[], events: readonly HistoryEven
     const v = versionAt(u, day);
     const ruling = v?.cause.ruling;
     if (!v || !ruling || events.some((e) => e.cause.ruling === ruling)) continue;
-    const k = `${v.span.from}|${ruling}`;
-    const r = left.get(k);
-    if (!r) left.set(k, { from: v.span.from, cause: { ...v.cause, ruling }, labels: u === units[0] ? [] : [u.label] });
+    const r = left.get(ruling);
+    if (!r) left.set(ruling, { cause: { ...v.cause, ruling }, labels: u === units[0] ? [] : [u.label] });
     else if (r.labels.length) r.labels.push(u.label);
   }
   return [...left.values()];

@@ -48,21 +48,21 @@ const kt: Act = {
   ],
 };
 const under = (slug: string) => unitsUnder(kt, slug);
-const said = (slug: string) => rulingsLeft(under(slug), [], DAY).map((r) => [r.from, r.labels, r.cause.ruling]);
+const said = (slug: string) => rulingsLeft(under(slug), [], DAY).map((r) => [r.labels, r.cause.ruling]);
 const md = (slug: string) => provisionMarkdown(kt, kt.units.find((u) => u.slug === slug)!, "bg", { demo: false, asOf: DAY });
 
 describe("the ruling behind a text with one version", () => {
   it("is said on the page of the provision, in force or struck", () => {
     expect(historyOf(under("chl-355/al-1"))).toHaveLength(1);
-    expect(said("chl-355/al-1")).toEqual([[FROM, [], WORDS]]);
-    expect(said("chl-355/al-2")).toEqual([[FROM, [], WHOLE]]);
+    expect(said("chl-355/al-1")).toEqual([[[], WORDS]]);
+    expect(said("chl-355/al-2")).toEqual([[[], WHOLE]]);
     expect(said("chl-355/al-5")).toEqual([]);
   });
 
   it("is said on the page of the article, with the parts it is about", () => {
     expect(said("chl-355")).toEqual([
-      [FROM, ["чл. 355, ал. 1", "чл. 355, ал. 3"], WORDS],
-      [FROM, ["чл. 355, ал. 2"], WHOLE],
+      [["чл. 355, ал. 1", "чл. 355, ал. 3"], WORDS],
+      [["чл. 355, ал. 2"], WHOLE],
     ]);
     // the entry of the whole does not take the ruling of its first part
     expect(historyOf(under("chl-355")).map((e) => e.cause.ruling)).toEqual([undefined]);
@@ -84,6 +84,10 @@ describe("the ruling behind a text with one version", () => {
     expect(md("chl-355").split(WORDS)).toHaveLength(2);
     expect(md("chl-355")).toContain(`${WORDS} (чл. 355, ал. 1; чл. 355, ал. 3)`);
     expect(md("chl-355/al-5")).not.toContain("Решение");
+  });
+
+  it("says no day: the ruling may be older than our text", () => {
+    expect(md("chl-355/al-2")).toContain(`- решение на КС · ДВ, бр. 99 от 2026 г. · ${WHOLE}`);
   });
 
   it("is in the margin of the act's text", () => {
