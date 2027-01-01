@@ -17,6 +17,7 @@ import { refKernel } from "./legal/ref-kernel";
 import { secondUnder } from "./legal/second-unit";
 import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
+import { struckBy, struckDay } from "./legal/unit-status";
 import { plainFinding } from "./plain";
 import { historyOf, rulingsLeft } from "./provision-history";
 import { hasTable, tableMarkdown, versionText } from "./legal/text-table";
@@ -154,8 +155,10 @@ export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo
   out.push(`${L ? s.title : (s.titleEn ?? s.title)} · ${unitUrl(lang, s.slug, unit.slug)}`, "");
   const current = gap ? undefined : versionAt(unit, day);
   if (current && current.status !== "live") {
-    const since = `${current.span.from} (${formatCause(current.cause, lang)})`;
-    out.push(L ? `**Този текст не се прилага: ${STATUS[current.status].bg}, от ${since}.**` : `**This text does not apply: ${STATUS[current.status].en}, since ${since}.**`, "");
+    const from = current.status === "pending" ? current.span.from : struckDay(unit, current);
+    const by = struckBy(current);
+    const since = from ? `, ${L ? "от" : "since"} ${from} (${formatCause(current.cause, lang)})` : by ? `: ${by}` : "";
+    out.push(L ? `**Този текст не се прилага: ${STATUS[current.status].bg}${since}.**` : `**This text does not apply: ${STATUS[current.status].en}${since}.**`, "");
   }
   out.push(`## ${L ? "Текст към" : "Text as of"} ${day}`, "");
   if (gap) {

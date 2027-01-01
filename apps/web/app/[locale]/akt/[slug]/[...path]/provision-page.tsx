@@ -36,7 +36,7 @@ import { kernelOkOn, refKernel, theoremRef } from "@/lib/legal/ref-kernel";
 import { refMarkAt } from "@/lib/legal/ref-mark";
 import { comesFirst, isSecond, secondUnder, unitHref } from "@/lib/legal/second-unit";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
-import { struckOn } from "@/lib/legal/unit-status";
+import { struckIssue, struckOn, struckWords } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { axisStart, historyOf, neighbours, rulingsLeft } from "@/lib/provision-history";
 import { inWords, versionText, withTabs } from "@/lib/legal/text-table";
@@ -249,9 +249,9 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
           {bad}
           {own ? (
             <div data-struck={own.version.status} className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Stamp>{t(`stamp.${own.version.status}`)}{own.version.cause.dv ? <>, {joined(shortIssue(own.version.cause.dv))}</> : null}</Stamp>
+              <Stamp>{t(`stamp.${own.version.status}`)}{struckIssue(own.version) ? <>, {joined(shortIssue(struckIssue(own.version)!))}</> : null}</Stamp>
               <p className="max-w-[38em] text-deck">
-                {t(`struck.${own.version.status}`, { date: date(own.version.span.from) })}
+                {t(`struck.${own.version.status}`, struckWords(own.unit, own.version))}
                 {own.version.cause.ruling ? ` ${own.version.cause.ruling.replace(/\.$/, "")}.` : ""}
               </p>
             </div>

@@ -15,6 +15,7 @@ import { parsePathSlug, pathSlug, samePath, type Seg } from "./legal/path";
 import { firstSlug, inSecond, isSecond, secondUnder } from "./legal/second-unit";
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
+import { struckBy, struckDay } from "./legal/unit-status";
 import { inHeadline } from "./curation";
 import { SITE_URL } from "./format";
 import { hitHref, search, searchIndex, type SearchIndex } from "./search";
@@ -129,6 +130,8 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     status: v?.status ?? "absent",
     text: v?.text ?? null,
     versionSpan: v?.span ?? null,
+    ...(v?.struckFrom ? { struckFrom: v.struckFrom } : {}),
+    ...(v && (v.status === "repealed" || v.status === "voided") && !struckDay(unit, v) ? { struckBeforeHistory: `not known since when; our text starts on ${v.span.from}${struckBy(v) ? `. Struck by: ${struckBy(v)}` : ""}` } : {}),
     ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
     references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind, ...(inSecond(r) && other ? { parallel: true } : {}) })),
     findings: findings.map((f) => presentFinding(f)),

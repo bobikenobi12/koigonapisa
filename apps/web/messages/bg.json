@@ -290,16 +290,16 @@
       "voided": "противоконституционен"
     },
     "struck": {
-      "repealed": "Този текст не се прилага: отменен е от {date}.",
-      "voided": "Този текст не се прилага: обявен е за противоконституционен от {date}."
+      "repealed": "Този текст не се прилага: отменен е{date, select, none {} other { от {date}}}.",
+      "voided": "Този текст не се прилага: обявен е за противоконституционен{date, select, none {} other { от {date}}}."
     },
     "struckPart": {
-      "repealed": "отменена от {date}",
-      "voided": "обявена за противоконституционна от {date}"
+      "repealed": "отменена{date, select, none {{by, select, none {} other {, {by}}}} other { от {date}}}",
+      "voided": "обявена за противоконституционна{date, select, none {{by, select, none {} other {, {by}}}} other { от {date}}}"
     },
     "rowState": {
-      "repealed": "не се прилага, отменен от {date}",
-      "voided": "не се прилага, обявен за противоконституционен от {date}",
+      "repealed": "не се прилага, отменен{date, select, none {{by, select, none {} other {, {by}}}} other { от {date}}}",
+      "voided": "не се прилага, обявен за противоконституционен{date, select, none {{by, select, none {} other {, {by}}}} other { от {date}}}",
       "pending": "още не е в сила"
     },
     "pending": "Този текст е обнародван, но още не е в сила.",
@@ -400,8 +400,8 @@
         "spent": "Намира се в параграф, чието действие вече се е изчерпало, затова не я проверяваме."
       },
       "status": {
-        "repealed": "отменен от {date}",
-        "voided": "обявен за противоконституционен от {date}",
+        "repealed": "отменен{date, select, none {{by, select, none {} other {, {by}}}} other { от {date}}}",
+        "voided": "обявен за противоконституционен{date, select, none {{by, select, none {} other {, {by}}}} other { от {date}}}",
         "pending": "още не е в сила"
       },
       "openAct": "Отворете акта",
@@ -924,7 +924,7 @@
     "dataAsOf": "Данни към {date}",
     "answer": {
       "ok": "Да, <cite>{label}</cite> е в сила към {date}.",
-      "repealed": "Не, <cite>{label}</cite> не е в сила към {date}. Разпоредбата е отменена от {from}.",
+      "repealed": "Не, <cite>{label}</cite> не е в сила към {date}. Разпоредбата е отменена{from, select, none {} other { от {from}}}.",
       "voided": "Не, <cite>{label}</cite> не се прилага към {date}. Разпоредбата е обявена за противоконституционна.",
       "pending": "Още не. Към {date} <cite>{label}</cite> не е в сила, влиза в сила на {to}.",
       "pendingOpen": "Още не. Към {date} <cite>{label}</cite> не е в сила.",
@@ -1409,6 +1409,7 @@
     "historyAncestor": "Такава разпоредба няма в нито една редакция, с която разполагаме. Показваме историята на {label}.",
     "historyNone": "Нямаме история на тази разпоредба.",
     "historyFrom": "От",
+    "historyFromUnknown": "не знаем",
     "historyTo": "До",
     "historyState": "Състояние",
     "historyCause": "Промяна",

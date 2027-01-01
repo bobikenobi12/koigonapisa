@@ -54,7 +54,7 @@ export async function LawyerDossier({ d }: { d: Dossier }) {
             rows={d.target.rows.map((r, i) => ({
               key: String(i),
               cells: [
-                r.from,
+                r.from ?? t("historyFromUnknown"),
                 r.to ?? t("historyNow"),
                 t(`versionStatus.${r.status}`),
                 <span key="c">
