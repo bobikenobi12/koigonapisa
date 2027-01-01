@@ -2439,6 +2439,22 @@ class ActState:
                         x.status = "repealed"
                         self._touch(x, change, step, "repealed")
 
+        if op.kind == "delete-words":
+            self._struck_whole(change, step)
+
+    def _struck_whole(self, change: Change, step: Step) -> None:
+        """ "Навсякъде в правилника думите „удостоверение за наличие или липса на …“ се
+        заличават" (ДВ бр. 13/2017, § 39, ППЗАДС): чл. 114, ал. 1, т. 7 was those words and
+        nothing else, and only its „;“ was left. A unit with no word of its own and none under
+        it is in force no longer; its number stays."""
+        for slug in step.touched:
+            n = self.live(parse_slug(slug))
+            if n is None or n.heading or n.path[-1].t == "annex" or re.search(r"\w", n.text):
+                continue
+            if all(x is n or x.status != "live" for x in self.subtree(n.path)):
+                n.status, n.text = "repealed", ""
+                self._touch(n, change, step, "repealed")
+
     def _words_or_near(self, op: AmendOp, change: Change, step: Step) -> None:
         try:
             self._words_scoped(op, change, step)
