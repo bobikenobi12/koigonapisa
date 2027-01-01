@@ -3446,9 +3446,14 @@ class ActState:
                     # упражняване на макропруденциалния надзор …“ (ДВ бр. 70/2024 on ЗКИ чл. 79,
                     # ал. 3): the old opening preposition goes on in lower case
                     out = new + " " + seg[:1].lower() + seg[1:]
-                elif new.endswith(",") and seg.split(" ", 1)[0] == new.split(" ", 1)[0]:
+                elif (
+                    new.endswith(",")
+                    and (word := seg.split(" ", 1)[0]) == new.split(" ", 1)[0]
+                    and not re.search(rf"„{re.escape(word)}[^“]*“\s+се\s+замен", op.raw)
+                ):
                     # „Фондовете за … осигуряване“ and a comma before „Фондовете за … осигуряване
                     # по професионални схеми“ (ДВ бр. 25/2026, § 42, КСО чл. 216а): a list of them
+                    # (unless the instruction itself goes on to change that word, бр. 49/2025, § 15)
                     out = f"{new} {seg[:1].lower()}{seg[1:]}"
                 else:
                     out = new + " " + seg
