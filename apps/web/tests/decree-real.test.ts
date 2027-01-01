@@ -123,12 +123,13 @@ describe("real penalty decrees, checked end to end", () => {
     expect(r.counts.unchecked).toBe(0);
   });
 
-  // #138: ЗАНН is rebuilt from its amendments in ДВ from бр. 94/1990 on. The provisions these
-  // decrees cite (чл. 36, ал. 2; чл. 53) are named by those amendments: in force, words partly known.
+  // ЗАНН is whole from бр. 94/1990 on since wave 13 (#288): built from every issue in ДВ, and the words
+  // no issue since then prints are those of one court's copy. So no version these decrees cite
+  // (чл. 36, ал. 2; чл. 53) is partial any more.
   it.each([
     ["09", "zann"],
     ["10", "zann"],
-  ])("%s: %s is checked from 1990 on, in force, its text rebuilt in part", (id, act) => {
+  ])("%s: %s is checked from 1990 on, in force, its text whole", (id, act) => {
     const r = checkDecree(ds, readFileSync(path.join(DIR, `${id}.txt`), "utf8"), undefined, today) as DecreeCheck;
     const mine = r.links.filter((l) => l.citation.act === act);
     expect(mine.length).toBeGreaterThan(0);
@@ -136,7 +137,8 @@ describe("real penalty decrees, checked end to end", () => {
       expect(l.result.type).toBe("verdict");
       if (l.result.type !== "verdict") continue;
       expect(l.result.verdict).toBe("ok");
-      expect(l.result.version?.partial).toBe(true);
+      expect(l.result.version).toBeDefined();
+      expect(l.result.version?.partial).toBeUndefined();
     }
     expect(r.counts.defects).toBe(0);
   });
