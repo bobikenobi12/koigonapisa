@@ -2637,6 +2637,9 @@ PLACE_NOTE = "place read in "
 HEADING_MOVED = "heading moved"
 #: A part of an annex taken from the issue's PDF (``parts``, export.build): its heading and lines
 ANNEX_PART = "annex part"
+#: The note on a change of words given by a reader (``words`` in data/bulk/text-readings.yaml):
+#: the new words are ДВ's with their quotation marks as they stand
+WORDS_READ = "words read"
 #: "Поредни № 151 – 203 стават съответно 153 – 205.": the numbers of rows kept as lines of an
 #: annex's text; ``old`` and ``new`` are the first and the last of them
 ROWS_RENUMBERED = "rows renumbered"
@@ -2967,7 +2970,9 @@ _ANNEX_HEAD_RE = regex.compile(
 def _annex_list(words: str) -> list[Segment] | None:
     """„приложения № 7ж, 7з, 7и и 7к“, „приложения № 36 – 46“, „приложение № 14а към чл.
     80а, ал. 1 и приложение № 14б към …“ → the annexes; None if the words name anything else."""
-    w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*?(?=\s+и\s+приложение|$)", "", words.strip())
+    # "Приложение № 10 към чл. 113, ал. 2, приложение № 11 към чл. 113, ал. 3 и приложение № 12
+    # към чл. 113, ал. 4 се изменят така:" (ДВ бр. 101/2006, § 41, ППЗДДС)
+    w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*?(?=(?:,|\s+и)\s+приложение|$)", "", words.strip())
     w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*$", "", w)
     if not regex.match(r"^[Пп]риложени[ея]\b", w):
         return None

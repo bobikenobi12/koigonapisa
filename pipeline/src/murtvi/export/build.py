@@ -111,6 +111,7 @@ from murtvi.parse.amending import (
     EVERY_NOTE,
     PARTIAL_NOTE,
     PLACE_NOTE,
+    WORDS_READ,
     AmendOp,
     _citations,
     _Ctx,
@@ -2289,7 +2290,7 @@ def consolidate_sources(
                             and o.kind != "revive"] + [
                         replace(o, raw=f"{o.raw} [поправка: „{reading}“]") for o in read
                     ]  # fmt: skip
-            located = [_override(Located(o, ins, ins), src, None) for o in kops]
+            located = [x for o in kops for x in _override(Located(o, ins, ins), src, None)]
             kgroups = build_groups(src, located, [], order0=i * 100_000)
             if is_vas_ruling(am_lines):
                 # АПК чл. 194: annulled from the day the ruling became final, which ДВ does
@@ -2373,8 +2374,14 @@ def consolidate_sources(
                         o, in_force=new_date, in_force_rule="date", raw=f"{o.raw} [{by}]"
                     )
         ops = move_commencement(src, ops)
-        located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
-        located += annex_parts_read(src.id_mat, located)
+        annex_parts = annex_parts_read(src.id_mat, located)
+        located = [
+            x
+            for loc in located
+            for y in _override(loc, src, recipe)
+            for x in _again_on(y, loc, src)
+        ]
+        located += annex_parts
         located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
@@ -2822,8 +2829,9 @@ def annex_parts_read(id_mat: int | None, located: list[Located]) -> list[Located
     """A part of an annex that ДВ's page leaves to the issue's PDF, when the annex itself is not
     consolidated and later laws number on in that part („Основания за отказ …“, т. 1 – 5 of
     приложение № 15 to ППЗДДС, ДВ бр. 101/2006; т. 6 is бр. 10/2011's). ``parts`` in
-    ``data/bulk/text-readings.yaml``: the instruction, the unit, its heading and its lines, as a
-    reader found them in the PDF."""
+    ``data/bulk/text-readings.yaml``: the instruction, the unit, its heading (a column has
+    none) and its lines, as a reader found them in the PDF. What the overrides make of the
+    instruction's own ops does not touch them."""
     out: list[Located] = []
     for r in _text_readings("parts").get(id_mat or 0, []):
         at = next((x for x in located if x.instruction.label == r["instruction"]), None)
@@ -2831,7 +2839,7 @@ def annex_parts_read(id_mat: int | None, located: list[Located]) -> list[Located
             raise ValueError(f"text-readings.yaml: {id_mat}: no instruction {r['instruction']}")
         op = AmendOp(
             kind="insert", unit=at.op.unit, raw=at.op.raw, note=ANNEX_PART,
-            targets=[parse_slug(r["unit"])], payload=[r["heading"], *r["text"]],
+            targets=[parse_slug(r["unit"])], payload=[r.get("heading") or "", *r["text"]],
         )  # fmt: skip
         out.append(replace(at, op=op))
     return out
@@ -2847,7 +2855,7 @@ def _material_reads() -> dict[int, list[dict[str, Any]]]:
     return {k: v for k, v in rows.items() if v}
 
 
-def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
+def _override(loc: Located, src: Source, recipe: Recipe | None) -> list[Located]:
     """An op the recipe reads otherwise than its words, with the reason recorded there:
 
         - {idMat: 248036, …, overrides: [{instruction: "§ 32, т. 1", everywhere: true,
@@ -2856,7 +2864,12 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
     ("В ал. 4 думите „5 дни“ се заменят с „10 дни“", ДВ бр. 110/2026, § 32, ЗДДС чл. 113:
     one deadline written three times). ``redundant: true`` marks an op an earlier law
     already carried out: an expected no-op, applied as nothing (#120); ``second: true`` a new unit
-    under a number that an earlier law's unit keeps: both stand."""
+    under a number that an earlier law's unit keeps: both stand.
+
+    ``words`` reads one instruction as several changes of words, each its ``old`` and ``new``
+    (and ``targets``, ``everywhere`` or ``heading`` of its own): „в колона 2 от ред *01-30 до ред
+    *01-42 думите „чл. 82, ал. 2 – 5 ЗДДС“ се заменят …“ (ДВ бр. 25/2020, § 27, ППЗДДС,
+    приложение № 12), five rows of a table whose words stand in other rows too."""
     readings = list(_text_readings().get(src.id_mat or 0, []))
     for spec in recipe.amendments if recipe is not None else []:
         pdf = spec.get("pdf")
@@ -2892,7 +2905,7 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             note = "; ".join(x for x in (note, at) if x)
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
-        return replace(loc, op=replace(
+        read = replace(loc, op=replace(
             loc.op,
             # words to delete that stand twice, only one of them meant (ДВ бр. 54/2023, § 14,
             # ЗЗНН чл. 17): replaced together with their neighbours, which stay
@@ -2913,7 +2926,22 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         # „§ 46, т. 3 относно думите …, които влизат в сила от 1 юли 2028 г.“ (ДВ бр. 110/2026,
         # ЗДДС): the day of one op of an instruction whose clause names only other words of it
         ), in_force=(ov["in_force"], "date") if "in_force" in ov else loc.in_force)  # fmt: skip
-    return loc
+        return [
+            replace(read, op=replace(
+                read.op,
+                kind="replace-words",
+                targets=[parse_slug(x) for x in w["targets"]] if "targets" in w
+                else read.op.targets,
+                old=w["old"],
+                new=w["new"],
+                note="; ".join(x for x in (note, WORDS_READ) if x),
+                anchor=None,
+                everywhere=bool(w.get("everywhere")),
+                heading=bool(w.get("heading")),
+            ))
+            for w in ov["words"]
+        ] if "words" in ov else [read]  # fmt: skip
+    return [loc]
 
 
 def _again_on(loc: Located, printed: Located, src: Source) -> list[Located]:

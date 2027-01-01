@@ -452,7 +452,7 @@ def test_one_order_of_an_instruction_on_its_own_day() -> None:
              "заличават."]  # fmt: skip
     located, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон")
     src = SimpleNamespace(id_mat=248036, url="", title="")
-    out = {x.op.kind: _override(x, src, None).in_force for x in located}  # type: ignore[arg-type]
+    out = {x.op.kind: _override(x, src, None)[0].in_force for x in located}  # type: ignore[arg-type]
     assert out == {"replace-words": ("2027-01-01", "date"), "delete-words": None}
 
 
@@ -467,7 +467,7 @@ def test_one_of_two_same_words_struck_with_its_neighbours_kept() -> None:
     lines = ["§ 14. В чл. 17, ал. 3, т. 3 думите „с приемателен акт“ се заличават."]
     located, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон")
     src = SimpleNamespace(id_mat=196462, url="", title="")
-    op = _override(located[0], src, None).op  # type: ignore[arg-type]
+    op = _override(located[0], src, None)[0].op  # type: ignore[arg-type]
     assert (op.kind, op.old, op.new) == (
         "replace-words", "Европейския съюз с приемателен акт", "Европейския съюз")  # fmt: skip
 
