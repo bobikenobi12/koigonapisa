@@ -403,8 +403,10 @@ export const Material = z
     date: DateStr,
     title: z.string(),
     url: z.string(),
-    /** How many sections the whole text has. */
+    /** How many sections the whole text has; with `part`, how many of them we hold. */
     sections: z.number().int().min(0),
+    /** We hold only some of this text's sections: what is missing here may still be in the law. */
+    part: z.literal(true).optional(),
     own: z.array(
       z
         .object({

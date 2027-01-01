@@ -23,6 +23,11 @@ describe("an amending text and its own sections", () => {
     for (const id of ["../acts/gpk", "pdf-59-2007", ""]) expect(check({ ...material, id }), id).toEqual([false, false]);
   });
 
+  it("says when only some of its sections are held, and says nothing otherwise", () => {
+    expect(check({ ...material, part: true })).toEqual([true, true]);
+    for (const part of [false, "true", 1]) expect(check({ ...material, part })).toEqual([false, false]);
+  });
+
   it("has no place for an answer to which text applies", () => {
     for (const more of [{ applies: "new" }, { verdict: "ok" }, { status: "live" }]) {
       expect(check({ ...material, ...more })).toEqual([false, false]);

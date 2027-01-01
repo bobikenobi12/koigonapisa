@@ -489,7 +489,10 @@ class Material(_Model):
     date: Date
     title: str
     url: str
+    #: of the whole text; with ``part``, of what we hold
     sections: int = Field(ge=0)
+    #: only some of its sections are held: a missing one may still be in the law
+    part: Literal[True] | None = None
     own: list[OwnSection]
 
 
