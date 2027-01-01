@@ -228,3 +228,30 @@ def test_a_part_without_a_number_ends_the_last_chapter() -> None:
     )[0]  # fmt: skip
     got = {u.slug: u.parent for u in act.units}
     assert got == {"glava-1": None, "chl-1": "glava-1", "chl-2": None, "chl-3": None}
+
+
+def test_the_words_as_they_stood_before_the_renaming_of_the_same_act() -> None:
+    """ДВ бр. 100/1997, ППЗОЗЗ: § 55 renames МЗХП everywhere, § 57 quotes „… към МЗХП“."""
+    st = _state(["ПРАВИЛНИК", "за проба", "Чл. 1. Представител на регионална служба „Земя и "
+                 "собственост“ към МЗХП в града.", "Чл. 2. Органите на МЗХП."])  # fmt: skip
+    ops: list[AmendOp] = []
+    for unit, text in (
+        ("§ 55", "Навсякъде в правилника думите „МЗХП“ се заменят с „МЗГАР“."),
+        ("§ 57", "В чл. 1 думите „„Земя и собственост“ към МЗХП“ се заменят с „„Собственост“ "
+                 "към МЗГАР“."),
+    ):  # fmt: skip
+        ops += classify_text(normalize_inline(text), _Ctx(), unit=unit)[0]
+    _apply(st, ops)
+    assert st.nodes["chl-1"].text == (
+        "Представител на регионална служба „Собственост“ към МЗГАР в града."
+    )
+    assert st.nodes["chl-2"].text == "Органите на МЗГАР."
+
+
+def test_a_number_typed_together_with_what_it_counts() -> None:
+    assert normalize_inline("от 26март 2013 г., до 10броя и 33на сто") == (
+        "от 26 март 2013 г., до 10 броя и 33 на сто"
+    )
+    assert normalize_inline("имоти с площ над 5ха по чл. 76и и чл. 7жа") == (
+        "имоти с площ над 5 ха по чл. 76и и чл. 7жа"
+    )

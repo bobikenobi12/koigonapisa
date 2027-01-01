@@ -788,6 +788,9 @@ class ActState:
     #: Words a § has added to a unit (law|§ → (unit, position, words)): a replacement of the
     #: same § means the words that stood there (:meth:`_words_in_texts`)
     _added: dict[str, list[tuple[str, int, str]]] = field(default_factory=dict)
+    #: The words a law's own „навсякъде“ has replaced in the act (law → (old, new)): its other §§
+    #: quote the act as it stood before the law (:meth:`_before_renaming`)
+    _renamed: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
     #: The in-force day of the ops being applied (set by the timeline).
     today: str = ""
     #: Units kept aside because their number was taken (see :class:`Held`).
@@ -1337,6 +1340,20 @@ class ActState:
                     reason = str(e2)
             if (
                 not done
+                and resolved is not None
+                and handler is not None
+                and reason.startswith("text not found")
+                and (renamed := self._before_renaming(resolved, change)) is not None
+            ):
+                try:
+                    handler(self, renamed, change, step)
+                    step.warnings.append(f"read after the renaming of the same act: {reason}")
+                    asked = resolved = renamed
+                    done = True
+                except StepError:
+                    pass
+            if (
+                not done
                 and self.held
                 and resolved is not None
                 and resolved.everywhere
@@ -1363,6 +1380,23 @@ class ActState:
                 and n.change.type in ("inserted", "renumbered")
             )  # fmt: skip
         return step
+
+    def _before_renaming(self, op: AmendOp, change: Change) -> AmendOp | None:
+        """„§ 55. Навсякъде … „МЗХП“ се заменя с „МЗГАР“. § 57. … 2. Думите „„Земя и поземлена
+        собственост“ към МЗХП“ се заменят с …“ (ДВ бр. 100/1997, ППЗОЗЗ, приложения № 1 – 3): all
+        the §§ of a law come into force together and quote the act as it stood before them. The
+        words quoted, with the law's own renaming in them; None when it changes nothing."""
+        if op.everywhere or op.kind not in ("replace-words", "delete-words", "insert-words"):
+            return None
+
+        def now(x: str | None) -> str | None:
+            for old, new in self._renamed.get(change.source, []):
+                if x and new not in x:
+                    x = new.join(re.split(rf"(?<!\w){re.escape(old)}(?!\w)", x))
+            return x
+
+        read = replace(op, old=now(op.old), anchor=now(op.anchor))
+        return None if (read.old, read.anchor) == (op.old, op.anchor) else read
 
     def _closing_sentences(self, op: AmendOp, change: Change, step: Step) -> None:
         """A new last буква where the one before it carried the sentences that close the whole
@@ -2271,6 +2305,8 @@ class ActState:
                     raise
                 missed = e
             if self._same_words_otherwise(op, change, step) or missed is None:
+                if op.kind == "replace-words" and op.new:
+                    self._renamed.setdefault(change.source, []).append((op.old, op.new))
                 return
             step.warnings.append(f"no occurrence in the act, nothing changed: {missed}")
             alike = {
