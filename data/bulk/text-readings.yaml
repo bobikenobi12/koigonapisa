@@ -30,6 +30,9 @@
       reason: >-
         The operative part says „чл. 17, ал. 1, т. 6“; ал. 1 has no points, and the request and
         the reasons of the same ruling speak of чл. 17, ал. 2, т. 6 throughout.
+131640:  # ЗИД на Закона за задължителното депозиране на печатни и други произведения, ДВ бр. 94/2018, § 10 (ЗЗРН чл. 31, ал. 1, т. 5б)
+  reads:
+    - {was: "7б от 3акона", read: "7б от Закона", reason: "The page has the digit 3 in place of the letter З."}
 130794:  # Решение № 10/2018 на Конституционния съд, ДВ бр. 87/2018 (НПК)
   overrides:
     - quoted: "в случаите на чл. 94, ал. 1"
@@ -5059,9 +5062,6 @@
     - was: "за засяване през есен-та"
       read: "за засяване през есента"
       reason: "A word broken at the end of a line in print, joined with its hyphen left in."
-146063:  # Закон за изменение и допълнение на ЗБИЯЕ, ДВ бр. 17/2020, § 12 (чл. 120, ал. 1)
-  reads:
-    - {was: "6месеца преди", read: "6 месеца преди", reason: "The page has lost the space after the number."}
 1042:  # ЗИД на ЗАвП, ДВ бр. 92/2005 (чл. 6, ал. 1)
   reads:
     - was: "1. В ал. 1 думите „Неразделна част от лиценза и удостоверението за регистрация е списък на превозните средства, с които се извършват превозите“ се заменят с „Изпълнителна агенция"
