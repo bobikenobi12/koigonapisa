@@ -14,5 +14,13 @@ export function plainCode(typed: string, length: number): string | undefined {
   return s.length === length && s.every((c) => ALPHABET.includes(c)) ? s.join("") : undefined;
 }
 
+/** The code an application shows is half as long as an invite code (lib/invites.ts). */
+export const APP_CODE_LENGTH = 8;
+/** What was typed has the shape of the code an application shows: then it, in fours. */
+export function appCode(typed: string): string | undefined {
+  const code = plainCode(typed, APP_CODE_LENGTH);
+  return code && inFours(code);
+}
+
 /** In fours: `ABCD-EFGH`. */
 export const inFours = (code: string) => code.match(/.{1,4}/g)!.join("-");

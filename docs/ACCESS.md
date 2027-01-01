@@ -61,7 +61,8 @@ gets a token of its own.
 | `DELETE /api/v1/device/token` with the token | 204: the application signs itself out |
 
 The person opens `verification_uri_complete` (`/svurzhi?code=…`), signs in, enters an invite code if the
-account has no access, and presses „Свържете“. The profile lists the linked applications, each with
+account has no access, and presses „Свържете“. `/dostup?code=…` leads there too, and an application's code
+typed on `/dostup` for the invite code is kept for that step. The profile lists the linked applications, each with
 „Прекратете“.
 
 A token lasts 90 days from the last day it was used. It works on all of `/api/v1/*` and `/mcp`; of the whole
