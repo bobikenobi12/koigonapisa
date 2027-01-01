@@ -120,7 +120,12 @@ class BillStore:
         name = next((n for n in names if n.lower().endswith(".rtf")), None) or next(
             (n for n in names if n.lower().endswith(".pdf")), None
         )
-        meta = {"names": names, "exts": exts, "name": name, "kind": "none" if not names else "other"}
+        meta = {
+            "names": names,
+            "exts": exts,
+            "name": name,
+            "kind": "none" if not names else "other",
+        }
         if name is not None:
             if not self.fetch:
                 return {**meta, "kind": "not-fetched"}
@@ -140,7 +145,9 @@ class BillStore:
                 letters = _letters(text)
                 is_rtf = name.lower().endswith(".rtf")
                 meta.update(
-                    kind="rtf" if is_rtf else ("pdf-text" if letters >= MIN_LETTERS else "pdf-scan"),
+                    kind="rtf"
+                    if is_rtf
+                    else ("pdf-text" if letters >= MIN_LETTERS else "pdf-scan"),
                     bytes=len(raw),
                     sha256=hashlib.sha256(raw).hexdigest(),
                     letters=letters,
@@ -366,8 +373,12 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
         f"{r['bill'].get('importer')}: {r['bill'].get('kind')}" for r in uniq.values()
     )
     out += _table("By who introduced it", by_imp)
-    out += _table("Entries not measured, and why", Counter(str(r["skip"]) for r in rows if "skip" in r))
-    out += _table("Entries with an error", Counter(str(r["error"])[:90] for r in rows if "error" in r))
+    out += _table(
+        "Entries not measured, and why", Counter(str(r["skip"]) for r in rows if "skip" in r)
+    )
+    out += _table(
+        "Entries with an error", Counter(str(r["error"])[:90] for r in rows if "error" in r)
+    )
 
     out += ["## The state read from the export, tested on the laws as promulgated", ""]
     on_day = [x for x in law if x["rebuilt"] == "engine" and x["onDay"]]
@@ -376,11 +387,15 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
         f"Instructions of the promulgated laws read: {len(law)}. Carried out by the engine's own "
         f"rules in the export's rebuild, on the law's first day: **{len(on_day)}**; of them "
         f"carried out on the state read from the export: **{ok}** "
-        f"({100 * ok / len(on_day):.2f}%)." if on_day else "No instruction to compare.",
+        f"({100 * ok / len(on_day):.2f}%)."
+        if on_day
+        else "No instruction to compare.",
         "",
     ]
-    out += _table("Law's instruction: rebuild → here", Counter(
-        f"{x['rebuilt']}{'' if x['onDay'] else ' (later day)'} → {x['here']}" for x in law))  # fmt: skip
+    fates = Counter(
+        f"{x['rebuilt']}{'' if x['onDay'] else ' (later day)'} → {x['here']}" for x in law
+    )
+    out += _table("Law's instruction: rebuild → here", fates)
     lost = [x for x in on_day if x["here"] not in ("applied", "applied-note")]
     out += _table("Carried out in the rebuild, not here: reason",
                   Counter(str(x["reasonClass"] or x["reason"]) for x in lost))  # fmt: skip
@@ -395,7 +410,9 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
     out += _table("Instructions by state", Counter(x["state"] for x in ins))
     na = [x for x in ins if x["state"] == "not-applied"]
     out += _table("Not applied: reason", Counter(str(x.get("reason_class")) for x in na))
-    out += _table("Not read: kind", Counter(str(x["kind"]) for x in ins if x["state"] == "not-read"))
+    out += _table(
+        "Not read: kind", Counter(str(x["kind"]) for x in ins if x["state"] == "not-read")
+    )
     out += _table("Instruction by state and what became of it in the law", Counter(
         f"{x['state']} | {x['adopted']}" + (f", rebuild: {x['rebuilt']}" if x["rebuilt"] else "")
         for x in ins))  # fmt: skip
@@ -428,9 +445,9 @@ def sample(ins: list[dict[str, Any]], n: int) -> str:
         by.setdefault(str(x.get("reason_class")), []).append(x)
     picked: list[dict[str, Any]] = []
     while len(picked) < n and any(by.values()):
-        for k in sorted(by, key=lambda k: -len(by[k])):
-            if by[k] and len(picked) < n:
-                picked.append(by[k].pop(0))
+        for why in sorted(by, key=lambda w: -len(by[w])):
+            if by[why] and len(picked) < n:
+                picked.append(by[why].pop(0))
     out = [f"# {len(picked)} instructions not applied, to read against ДВ", ""]
     for k, x in enumerate(picked, 1):
         out += [

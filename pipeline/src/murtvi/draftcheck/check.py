@@ -72,17 +72,15 @@ class Result:
 
 
 _QUOTED_RE = re.compile(r"„[^“]*“|'[^']*'|\"[^\"]*\"")
-_SLUG_RE = re.compile(
-    r"\b(?:(?:pzr|dr|zr|pr|dzr|pdr)/)?(?:chl|par|al|t|b|pril|glava|razdel|chast|red|kol|dyal)"
-    r"-?[0-9a-z-]*(?:/[a-z]+-?[0-9a-z-]*)*"
-)
+#: a unit's slug in a reason: "chl-142u/al-2/t-4", "pzr/par-3"
+_SLUG_RE = re.compile(r"\b(?:[a-z]+/)?[a-z]+-\d[0-9a-z-]*(?:/[a-z]+(?:-[0-9a-z-]+)?)*")
 _NUM_RE = re.compile(r"\d+")
 
 
 def reason_class(reason: str) -> str:
     """The engine's reason with the case's own words, units and numbers taken out, so that
     equal kinds of failure count together: „text not found: „…“ in X“."""
-    r = reason.split(" | ")[0]
+    r = reason.split(" | ", maxsplit=1)[0]
     r = _QUOTED_RE.sub("„…“", r)
     r = _SLUG_RE.sub("X", r)
     r = _NUM_RE.sub("N", r)
@@ -137,9 +135,7 @@ def check_ops(state: ActState, located: list[Located], day: str) -> list[Result]
     groups: list[Group] = build_groups(src, doable, [], order0=0)
     for g in groups:
         g.in_force, g.rule = day, "draft: read as in force on one day"
-    base = Source(
-        id="state", title="", short="", dv=src.dv, url="", sha256="", id_mat=0, seed=True
-    )
+    base = Source(id="state", title="", short="", dv=src.dv, url="", sha256="", id_mat=0, seed=True)
     hist = run(work, base, day, groups)
     done: dict[int, list[Any]] = {}
     for _, step in hist.steps:
@@ -160,8 +156,10 @@ def check_ops(state: ActState, located: list[Located], day: str) -> list[Result]
         )
         steps = done.get(id(op), [])
         if op.kind not in APPLICABLE or not steps:
-            res.reason = "the instruction was not understood" if op.kind == "unparsed" else (
-                f"an instruction of kind '{op.kind}' is not carried out"
+            res.reason = (
+                "the instruction was not understood"
+                if op.kind == "unparsed"
+                else (f"an instruction of kind '{op.kind}' is not carried out")
             )
             out.append(res)
             continue

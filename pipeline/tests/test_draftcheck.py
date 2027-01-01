@@ -13,7 +13,7 @@ from murtvi.draftcheck.state import day_before, state_from_export
 DV = {"year": 2020, "number": 1, "date": "2020-01-01"}
 
 
-def _v(text: str | None, frm: str, to: str | None = None, status: str = "live",
+def _v(text: str | None, frm: str, to: str | None = None, *, status: str = "live",
        cause: str = "enacted", lineage: int = 1) -> dict[str, Any]:  # fmt: skip
     v: dict[str, Any] = {
         "span": {"from": frm, **({"to": to} if to else {})},
@@ -128,15 +128,17 @@ def test_reason_class_drops_the_words_of_the_case() -> None:
 def test_an_instruction_is_found_again_whatever_its_section() -> None:
     ops = read_ops(DRAFT, own=True, title="Закон за пробата", genitive="Закона за пробата",
                    aliases=[])  # fmt: skip
-    moved = read_ops([x.replace("§ 2.", "§ 7.") for x in DRAFT], own=True,
-                     title="Закон за пробата", genitive="Закона за пробата", aliases=[])  # fmt: skip
+    later = [x.replace("§ 2.", "§ 7.") for x in DRAFT]
+    moved = read_ops(later, own=True, title="Закон за пробата", genitive="Закона за пробата",
+                     aliases=[])  # fmt: skip
     assert [content_key(x.op) for x in ops] == [content_key(x.op) for x in moved]
     assert [x.op.unit for x in ops] != [x.op.unit for x in moved]
 
 
 def test_summary_counts_a_false_alarm_only_against_what_was_adopted_and_applied() -> None:
     row = {"slug": "x", "parliament": 1, "idMat": 2, "short": "ЗИД на ЗП", "day": "2026-01-01",
-           "bill": {"kind": "rtf", "importer": "council"}, "draft": {"instructions": 3}}  # fmt: skip
+           "bill": {"kind": "rtf", "importer": "council"},
+           "draft": {"instructions": 3}}  # fmt: skip
 
     def ins(state: str, adopted: str, rebuilt: str | None) -> dict[str, Any]:
         return {"slug": "x", "parliament": 1, "idMat": 2, "day": "2026-01-01", "unit": state,
