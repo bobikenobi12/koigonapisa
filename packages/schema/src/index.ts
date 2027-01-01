@@ -87,6 +87,8 @@ export const Version = z
     consolidation: z.enum(["verbatim", "derived", "partial", "ai"]).optional(),
     /** Content identity across renumbering; renumbering moves the lineage to the new path. */
     lineage: z.number().int().min(0).optional(),
+    /** The day it stopped being in force by the act of `cause.dv`; `span.from` may be later, where the text we hold begins. */
+    struckFrom: DateStr.optional(),
   })
   .strict();
 

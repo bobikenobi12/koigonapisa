@@ -37,9 +37,10 @@ export interface Dossier {
 
 function row(unit: Unit, v: Unit["versions"][number]): HistoryRow {
   const c: Cause = v.cause;
+  const from = v.status === "live" || v.status === "pending" ? v.span.from : struckDay(unit, v);
   const url = c.dv ? (dvIssueUrl(c.dv) ?? DV_HOME) : undefined;
   return {
-    ...(v.status === "live" || v.status === "pending" || struckDay(unit, v) ? { from: formatDate(v.span.from, "bg") } : {}),
+    ...(from ? { from: formatDate(from, "bg") } : {}),
     ...(v.span.to ? { to: formatDate(v.span.to, "bg") } : {}),
     status: v.status,
     cause: causeLabel(c.type, "bg") + (c.ruling ? ` (${c.ruling})` : ""),
