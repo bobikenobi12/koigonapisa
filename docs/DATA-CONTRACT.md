@@ -352,11 +352,13 @@ it as `reading.missed`.
 [`EU.md`](EU.md). A cited EU regulation, directive, decision or framework decision is outside the
 corpus, so the check answers `uncovered`; with an EU snapshot on the server the result also carries
 `eu?` (`lib/legal/eu-status.ts` `EuAnswer`): `{label, kind: R|L|D|F, state: in-force|not-in-force|
-not-yet|no-data|unknown, reason?, why?, celex?, title?, starts?, until?, since?, by?: [{celex, title?,
+not-yet|no-data|unknown, reason?, why?, celex?, title?, starts?, until?, since?, ends?, by?: [{celex, title?,
 href}], measures?, href?, asOf, source}`. It is about the act, never its article. `until` is the last
 day in force and `since` the day after it. `starts` holds every entry-into-force day CELLAR gives
 (for some acts also the day of application) and does not say which is which. `no-data` (`reason:
-no-flag|two-flags|two-ends|no-end|no-start|disagree`) is never read as in force. `unknown` (`why:
+no-flag|two-flags|two-ends|no-end|no-start|disagree`) is never read as in force, and is no fault:
+it is said in the tone of „not checked“. With `two-ends`, `ends` holds both days as CELLAR states
+them (`9999-12-31`: no end) and none is chosen. `unknown` (`why:
 not-in-table|two-readings`): the act is not in the snapshot, or its two numbers read both ways and
 both are acts. `measures` (directives): what Bulgaria notified to the Commission, as notified; not an
 assessment of transposition. `asOf` is the day of the snapshot and `source` the credit; both are

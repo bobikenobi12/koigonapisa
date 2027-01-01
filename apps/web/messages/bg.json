@@ -989,6 +989,8 @@
     "euTitle": "Право на ЕС",
     "euMore": "и още {count}",
     "euInForce": "{act}: действа",
+    "euTwoEnds": "{act}: в CELLAR има два края: {ends}",
+    "euNoEnd": "без край",
     "euInForceUntil": "{act}: действа до {until}",
     "euNotInForce": "{act}: не действа от {since}",
     "euNotYet": "{act}: още не е в сила",

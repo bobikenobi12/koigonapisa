@@ -112,7 +112,8 @@ readings fit („Решение № 87/95/ЕИО“), the second is kept as `alt
 | „действа до D“ | the same, and CELLAR names a last day D |
 | „не действа от D+1“ | the flag is not set and the last day D is before the day |
 | „още не е в сила“ | the day is before the first entry-into-force day |
-| „няма данни дали действа“ | no flag; two flags; two ends; no end stated; a past day with no first day; the flag and the end disagree on the day of the snapshot |
+| „в CELLAR има два края: D1 и D2“ | CELLAR states two different last days; both are shown, none chosen |
+| „няма данни дали действа“ | no flag; two flags; no end stated; a past day with no first day; the flag and the end disagree on the day of the snapshot |
 | „не разпознахме акта“ | the snapshot has no act of that type and number, or both readings of the numbers are acts (a title never decides) |
 
 Always with the day of the snapshot, the credit and a link to the act on EUR-Lex. For a

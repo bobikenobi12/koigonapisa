@@ -34,6 +34,8 @@ export interface EuStatus {
   since?: string;
   /** The acts that repealed or replaced it, as CELLAR links them. */
   by?: string[];
+  /** `two-ends`: every last day CELLAR states, in order; 9999-12-31 is „no end“. None is chosen. */
+  ends?: string[];
 }
 
 export type EuResolved = { found: true; act: EuAct } | { found: false; why: "not-in-table" | "two-readings" };
@@ -63,7 +65,7 @@ export function euStatus(act: EuAct, day: string, taken: string): EuStatus {
   const starts = [...(act.entryIntoForce ?? [])].sort();
   const first = starts[0];
   if (act.conflicts?.includes("inForce")) return noData("two-flags", starts);
-  if (act.conflicts?.includes("endOfValidity")) return noData("two-ends", starts);
+  if (act.conflicts?.includes("endOfValidity")) return { ...noData("two-ends", starts), ...(act.endsStated?.length ? { ends: [...act.endsStated].sort() } : {}) };
   if (act.inForce === undefined) return noData("no-flag", starts);
   if (first && day < first) return { state: "not-yet", starts };
   const end = act.endOfValidity;
@@ -103,6 +105,8 @@ export interface EuAnswer {
   starts?: string[];
   until?: string;
   since?: string;
+  /** With `two-ends`: every last day CELLAR states (9999-12-31: no end). None is chosen. */
+  ends?: string[];
   by?: { celex: string; title?: string; href: string }[];
   /** A directive: the measures Bulgaria notified to the Commission, as notified. Not an assessment of transposition. */
   measures?: EuMeasure[];

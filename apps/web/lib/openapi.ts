@@ -20,6 +20,7 @@ const EU_ANSWER = {
     title: { type: "string", description: "The Bulgarian title" },
     starts: { type: "array", items: { type: "string", format: "date" }, description: "Every entry-into-force day CELLAR gives (entry into force and, for some acts, application; it does not say which is which)" },
     until: { type: "string", format: "date", description: "The last day in force" },
+    ends: { type: "array", items: { type: "string", format: "date" }, description: "With reason two-ends: every last day CELLAR states (9999-12-31: no end). None is chosen" },
     since: { type: "string", format: "date", description: "The first day not in force" },
     by: { type: "array", description: "The acts that repealed or replaced it, as CELLAR links them; the repeal may be partial", items: { type: "object", required: ["celex", "href"], properties: { celex: { type: "string" }, title: { type: "string" }, href: { type: "string" } } } },
     measures: { type: "array", description: "A directive: the measures Bulgaria notified to the European Commission, as notified. Not an assessment of transposition", items: { type: "object", required: ["id"], properties: { id: { type: "string" }, title: { type: "string" }, type: { type: "string" }, journal: { type: "string" }, number: { type: "string", description: "The ДВ issue" }, date: { type: "string", format: "date" }, notified: { type: "string", format: "date" }, url: { type: "string" } } } },

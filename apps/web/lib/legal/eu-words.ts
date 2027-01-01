@@ -12,6 +12,8 @@ import { findEuCitations } from "./eu-cite";
 import type { EuAnswer } from "./eu-status";
 import type { Words } from "./version-line";
 
+const OPEN_END = "9999-12-31";
+
 /** „Директива 95/46/ЕО: не действа от 25.05.2018“. */
 export function euHeadline(a: EuAnswer, t: Words, lang: Lang): string {
   const act = a.label;
@@ -23,6 +25,8 @@ export function euHeadline(a: EuAnswer, t: Words, lang: Lang): string {
     case "not-yet":
       return t("euNotYet", { act });
     case "no-data":
+      // both days as CELLAR states them: a reader settles it in a minute, we do not
+      if (a.reason === "two-ends" && a.ends?.length) return t("euTwoEnds", { act, ends: a.ends.map((d) => (d === OPEN_END ? t("euNoEnd") : formatDate(d, lang))).join(" и ") });
       return t("euNoData", { act });
     case "unknown":
       return t("euUnknown", { act });

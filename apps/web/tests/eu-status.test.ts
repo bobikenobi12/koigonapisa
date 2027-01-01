@@ -244,3 +244,17 @@ describe("a document that cites EU acts", () => {
     expect(plain.type === "decree" && reportJson(plain)).not.toHaveProperty("euActs");
   });
 });
+
+describe("two ends of validity", () => {
+  const act = { celex: "31995L0026", kind: "L" as const, year: 1995, number: 26, inForce: false, endsStated: ["9999-12-31", "2000-03-27"], conflicts: ["endOfValidity"] };
+  const src = { takenAt: TAKEN, attributionBg: "Източник", get: (c: string) => (c === act.celex ? act : undefined) };
+  const t = (key: string, values: Record<string, string | number> = {}) => (bg.check as Record<string, unknown>)[key]!.toString().replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
+
+  it("shows both days and chooses none", () => {
+    const a = euAnswer({ celex: act.celex, label: "Директива 95/26/ЕО", kind: "L" }, src, TAKEN);
+    expect(a).toMatchObject({ state: "no-data", reason: "two-ends", ends: ["2000-03-27", "9999-12-31"] });
+    expect(a).not.toHaveProperty("until");
+    expect(a).not.toHaveProperty("since");
+    expect(euHeadline(a, t, "bg")).toBe("Директива 95/26/ЕО: в CELLAR има два края: 27.03.2000 и без край");
+  });
+});
