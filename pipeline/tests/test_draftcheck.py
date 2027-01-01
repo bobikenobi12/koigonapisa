@@ -143,7 +143,8 @@ def test_summary_counts_a_false_alarm_only_against_what_was_adopted_and_applied(
     def ins(state: str, adopted: str, rebuilt: str | None) -> dict[str, Any]:
         return {"slug": "x", "parliament": 1, "idMat": 2, "day": "2026-01-01", "unit": state,
                 "kind": "replace-words", "state": state, "adopted": adopted, "rebuilt": rebuilt,
-                "lawHere": "applied", "reason_class": "text not found: „…“"}  # fmt: skip
+                "lawHere": "applied", "onDay": True,
+                "reason_class": "text not found: „…“"}  # fmt: skip
 
     items = [
         ins("applied", "as-written", "engine"),

@@ -119,7 +119,9 @@ class BillStore:
                 raise NotFetchedError(str(bill))
             raw = self._get(f"{parliament.BASE}/bill/{bill}")
             if _looks_like_html(raw):
-                raise RefusedError(f"bill {bill}: an HTML page in place of the record: {raw[:200]!r}")
+                raise RefusedError(
+                    f"bill {bill}: an HTML page in place of the record: {raw[:200]!r}"
+                )
             json.loads(raw)
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(raw)
@@ -240,7 +242,7 @@ def standing(units: dict[str, dict[str, Any]], slugs: list[str], day: str) -> st
         return up + ("begins later" if later else "gone")
     if v["status"] == "pending":
         return up + "promulgated, not yet in force"
-    return up + v["status"] + (", changes that day" if that_day else "")
+    return up + str(v["status"]) + (", changes that day" if that_day else "")
 
 
 def _norm(s: str | None) -> str:
@@ -324,7 +326,11 @@ def evaluate(
     if not log:
         row["skip"] = "the export has no step of this law on the act"
         return
-    day = min(s["inForce"] for s in log)
+    # a law's §§ may come into force on several days (one of them years back, or a year
+    # ahead): the law is read on the day most of its steps on this act have; the steps of
+    # its other days are carried out too, and counted apart („later day“ below)
+    days = Counter(str(s["inForce"]) for s in log)
+    day = min(days, key=lambda d: (-days[d], d))
     row["day"] = day
     row["days"] = len({s["inForce"] for s in log})
     act = json.loads(act_p.read_text(encoding="utf-8"))
@@ -361,7 +367,7 @@ def evaluate(
     by_key: dict[tuple[str, str, tuple[str, ...]], list[dict[str, Any]]] = {}
     for s in log:
         by_key.setdefault(_log_key(s["op"]), []).append(s)
-    law_by_content: dict[Any, tuple[str, Result, bool]] = {}
+    law_by_content: dict[Any, tuple[str, Result, bool, bool]] = {}
     for loc, res in zip(law, law_res, strict=True):
         hits = by_key.get(_loc_key(loc)) or []
         step = hits.pop(0) if hits else None
@@ -392,7 +398,10 @@ def evaluate(
                 "found": res.found,
             }
         )
-        law_by_content.setdefault(content_key(loc.op), (rebuilt, res, e.enacted[-1]["curated"]))
+        last = e.enacted[-1]
+        law_by_content.setdefault(
+            content_key(loc.op), (rebuilt, res, bool(last["curated"]), bool(last["onDay"]))
+        )
     row["enacted"] = {
         "read": len(law),
         "logSteps": len(log),
@@ -427,6 +436,7 @@ def evaluate(
                 "rebuilt": same[0] if same else None,
                 "lawHere": same[1].state if same else None,
                 "curated": bool(same and same[2]),
+                "onDay": bool(same and same[3]),
                 "heading": loc.op.heading,
                 "standing": standing(units, res.target_slugs, day),
                 "dvSameUnits": near if not same else None,
@@ -507,14 +517,25 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
     out += _table("Instruction by state and what became of it in the law", Counter(
         f"{x['state']} | {x['adopted']}" + (f", rebuild: {x['rebuilt']}" if x["rebuilt"] else "")
         for x in ins))  # fmt: skip
-    truth = [x for x in ins if x["adopted"] == "as-written" and x["rebuilt"] == "engine"]
+    truth = [
+        x for x in ins if x["adopted"] == "as-written" and x["rebuilt"] == "engine" and x["onDay"]
+    ]
+    plain = [x for x in truth if not x.get("curated")]
     fa = [x for x in truth if x["state"] == "not-applied"]
     out += ["### False alarms", ""]
     if truth:
         out += [
-            f"Instructions adopted as written that the rebuild carried out by its own rules "
-            f"(applicable, by what happened): **{len(truth)}**. Of them the check says „not "
+            f"Instructions adopted as written that the rebuild carried out by its own rules, on "
+            f"the law's main day (applicable, by what happened): **{len(truth)}**. Of them the "
+            f"check says „not "
             f"applied“: **{len(fa)}** = **{100 * len(fa) / len(truth):.2f}%**.",
+            "",
+        ]
+        fa_plain = [x for x in plain if x["state"] == "not-applied"]
+        out += [
+            f"Leaving out the instructions the rebuild reads otherwise than ДВ prints them "
+            f"(a curated reading: the check is right to stop at them): {len(fa_plain)} of "
+            f"{len(plain)} = **{100 * len(fa_plain) / max(1, len(plain)):.2f}%**.",
             "",
         ]
         out += _table("False alarms: reason", Counter(str(x.get("reason_class")) for x in fa))
