@@ -82,7 +82,7 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
     } else void act({ op: "redeem", code });
   };
 
-  const next = !asked && mixed && who.at === "known" && who.view.access ? `/svurzhi?code=${mixed}` : undefined;
+  const next = !asked && mixed && who.at === "known" && who.view.signedIn && who.view.access ? `/svurzhi?code=${mixed}` : undefined;
   useEffect(() => {
     if (next) router.replace(next);
   }, [next, router]);
