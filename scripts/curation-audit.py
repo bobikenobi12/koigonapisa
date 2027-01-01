@@ -18,8 +18,9 @@ independent of both, every passage of every stored ДВ material that amends the
 gave it no step, or repeals it (murtvi.bulk.bytitle);
 (b) the amendment steps not applied and not superseded, each with a key, those applied to the
 first of several places where ДВ's words do not say which (``firstPlaces``), the instructions of which
-a part was applied and a part is in no step (``partlyRead``, murtvi.amend.accounted), and the changes
-of a later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
+a part was applied and a part is in no step (``partlyRead``, murtvi.amend.accounted), the changes
+of a later law that an earlier one's wording overwrites (``overwritten``), and what ДВ applied only
+until a day that is over and the act still shows (``ended``, murtvi.bulk.until); (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
 
@@ -55,6 +56,7 @@ from murtvi.bulk import census as census_mod
 from murtvi.bulk import early
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
+from murtvi.bulk import until
 from murtvi.export import aireview, textbasis
 from murtvi.legal.alphabet import index_letter, suffix_slug
 from murtvi.parse.amending import mask_quotes
@@ -415,6 +417,11 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 citers[t].add(s["slug"])
     early_named = early.load(EARLY)
     recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
+    terms = until.read_store(a.data, {
+        int(m[1]) for s in index["acts"]
+        for x in load(a.export / "consolidation" / f"{s['slug']}.json")["steps"]
+        if (m := re.search(r"idMat=(\d+)", x.get("url") or ""))})  # fmt: skip
+    last_days = until.last_days(terms.values())
     with a.out.open("w", encoding="utf-8") as out:
         for s in index["acts"]:
             slug = s["slug"]
@@ -516,6 +523,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "wordsLeft": {step_key(x): w for x in log if (w := words_left(x, act["units"]))},
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
+                "ended": until.standing(act, log, terms, last_days, as_of),
                 # a commencement clause no rule read: the date of what it names is a default
                 "unreadInForce": con.get("unreadInForce") or [],
                 "titleSteps": title_behind(s["title"], log, as_of),

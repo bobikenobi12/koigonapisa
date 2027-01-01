@@ -39,6 +39,11 @@ WHOLE_KIND = "whole"
 GAP_KINDS = {"never-written", "repealed", "replaced", "open"}
 #: why a later law's change that an earlier law's wording overwrites is rightly gone
 OVERWRITTEN_KINDS = {"contained", "old-wording-only", "open"}
+#: why what ДВ applied only until a day that is over (murtvi.bulk.until) still stands in our text:
+#: ``written-anew`` by a law after the day; ``limitation``: ДВ does not say what stands after it,
+#: and the reason tells what we show. A day moved is read by the check itself, and a provision that
+#: ended is ``ends`` in data/bulk/text-readings.yaml instead.
+ENDED_KINDS = {"written-anew", "limitation", "open"}
 #: a step that changed the first of several places of ДВ's words: ``first`` when a reader found the
 #: first to be the one meant. Another place is a reading in data/bulk/text-readings.yaml instead.
 #: ``all`` settles a step that struck out or added words at every one of the places, and only that.
@@ -69,7 +74,7 @@ def place_kind(said: list[str]) -> str:
 def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
     """What is wrong with the file itself."""
     bad: list[str] = []
-    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "places", "gaps", "overwritten", "structure", "start", "sample", "annexes", "notes"}
+    extra = set(d) - {"act", "read", "export", "issues", "issuesRead", "steps", "places", "gaps", "overwritten", "ended", "structure", "start", "sample", "annexes", "notes"}
     if extra:
         bad.append(f"unknown fields {sorted(extra)}")
     if d.get("act") != slug:
@@ -78,7 +83,7 @@ def problems_of(slug: str, d: dict[str, Any]) -> list[str]:
         if not d.get(f):
             bad.append(f"no {f}")
     for name, kinds in (("issues", ISSUE_KINDS), ("steps", STEP_KINDS | {WHOLE_KIND}), ("places", PLACE_KINDS), ("gaps", GAP_KINDS),
-                        ("overwritten", OVERWRITTEN_KINDS), ("structure", STRUCTURE_KINDS)):  # fmt: skip
+                        ("overwritten", OVERWRITTEN_KINDS), ("ended", ENDED_KINDS), ("structure", STRUCTURE_KINDS)):  # fmt: skip
         for k, v in (d.get(name) or {}).items():
             if v.get("kind") not in kinds:
                 bad.append(f"{name} {k}: kind {v.get('kind')!r}")
@@ -185,13 +190,15 @@ def judge(f: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     holes = [g for g in f.get("gaps") or [] if (d.get("gaps") or {}).get(g, {}).get("kind", "open") == "open"]
     kept = {k for k, v in (d.get("overwritten") or {}).items() if v["kind"] != "open"}
     lost = [f"{r['key']} {r['units'][0]}" for r in f.get("overwritten") or [] if r["key"] not in kept]
+    told = {k for k, v in (d.get("ended") or {}).items() if v["kind"] != "open"}
+    over = [f"{r['key']} {r['units'][0]}" for r in f.get("ended") or [] if r["key"] not in told]
     firsts = [k for k, said_of in (f.get("firstPlaces") or {}).items()
               if (d.get("places") or {}).get(k, {}).get("kind", "open") != place_kind(said_of)]
     # applied „everywhere“ with nothing changed, while the act of that day has the words: as a step
     # not applied, until the record says why nothing had to change
     stand = [k for k in f.get("wordsLeft") or {} if k not in said and k not in keys]
     open_steps = {"missingUnits": holes[:20], "overwritten": lost[:20], "placeNotSettled": firsts[:20],
-                  "wordsLeft": stand[:20], "partlyRead": partly[:20]}  # fmt: skip
+                  "wordsLeft": stand[:20], "partlyRead": partly[:20], "ended": over[:20]}  # fmt: skip
     out["steps"] = "pass" if not keys and not any(open_steps.values()) else "fail"
     if out["steps"] == "fail":
         why["steps"] = {"notApplied": len(keys), **{k: v for k, v in open_steps.items() if v}}
