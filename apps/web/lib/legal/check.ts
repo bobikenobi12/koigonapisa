@@ -18,6 +18,8 @@ import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
 import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
+import { findEuCitations } from "./eu-cite";
+import { euAnswer, type EuAnswer, type EuSource } from "./eu-status";
 import { EURO_RULE, readInEuro } from "./leva";
 import { wholeSpan } from "./newest-change";
 import { isSecond, issueIn } from "./second-unit";
@@ -44,6 +46,8 @@ export interface CheckDataset {
   knownFrom?: (act: string) => string | undefined;
   /** The consolidated copies part of an act's words rest on. */
   copies?: (act: string) => CopySource[];
+  /** The EU snapshot (lib/eu.ts), when there is one: what is said about a cited EU act comes only from it. */
+  eu?: EuSource | null;
 }
 
 /** The Lean theorem that decides this verdict, when the unit has a certified timeline. */
@@ -132,7 +136,7 @@ export type CheckResult =
   | { type: "unparsed"; input: string }
   | { type: "bad-date"; input: string; date: string }
   | { type: "no-act"; input: string; label: string; covered: CoveredAct[] }
-  | { type: "uncovered"; input: string; actText: string; label: string; covered: CoveredAct[] }
+  | { type: "uncovered"; input: string; actText: string; label: string; covered: CoveredAct[]; /** The act is an EU act: what the EU snapshot says about it on the day. The act, never its article. */ eu?: EuAnswer }
   | { type: "ambiguous"; input: string; act: CoveredAct; candidates: { label: string; href: string }[] }
   | BeforeSeedResult
   | AfterDataResult
@@ -312,7 +316,11 @@ export function checkCitation(ds: CheckDataset, input: string, date: string | un
   const d = date?.trim() ? date.trim() : defaultDay(today, ds.index.asOf);
   if (!isIsoDate(d)) return { type: "bad-date", input: text, date: d };
   const parsed = parseCitation(text, actNames(ds));
-  if (!parsed) return { type: "unparsed", input: text };
+  if (!parsed) {
+    // an EU act named alone: „Регламент (ЕС) 2016/679“
+    const eu = ds.eu ? findEuCitations(text)[0] : undefined;
+    return eu && ds.eu ? { type: "uncovered", input: text, actText: eu.label, label: "", covered: coveredActs(ds), eu: euAnswer(eu, ds.eu, d) } : { type: "unparsed", input: text };
+  }
   const result = checkParsed(ds, text, parsed, d);
   return result.type === "verdict" && (result.verdict === "ok" || result.verdict === "ambiguous") ? { ...result, ...partsOf(fullAct(ds, result.act.slug)!, result.path, d, result.verdict === "ambiguous") } : result;
 }
@@ -345,7 +353,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const covered = coveredActs(ds);
   if (!parsed.act) {
     if (!parsed.actText) return { type: "no-act", input: text, label: pathLabel(parsed.path), covered };
-    return { type: "uncovered", input: text, actText: parsed.actText, label: pathLabel(parsed.path), covered };
+    return { type: "uncovered", input: text, actText: parsed.actText, label: pathLabel(parsed.path), covered, ...(parsed.eu && ds.eu ? { eu: euAnswer(parsed.eu, ds.eu, d) } : {}) };
   }
   const act = fullAct(ds, parsed.act)!;
   const actInfo = covered.find((a) => a.slug === act.summary.slug)!;

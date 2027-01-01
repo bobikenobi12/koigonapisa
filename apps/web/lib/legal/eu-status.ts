@@ -15,8 +15,8 @@
  * as acts, none is chosen. Pure: the table is passed in. Tested in tests/eu-status.test.ts.
  */
 
-import type { EuAct } from "@murtvi/schema";
-import type { EuCitation } from "./eu-cite";
+import type { EuAct, EuMeasure } from "@murtvi/schema";
+import type { EuCitation, EuKind } from "./eu-cite";
 
 export type EuLookup = (celex: string) => EuAct | undefined;
 
@@ -81,3 +81,56 @@ export function euStatus(act: EuAct, day: string, taken: string): EuStatus {
 
 /** The act on EUR-Lex, in Bulgarian. */
 export const eurLexUrl = (celex: string): string => `https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:${encodeURIComponent(celex)}`;
+
+/** The snapshot an answer is read from (lib/eu.ts): never the EU's endpoint. */
+export interface EuSource {
+  takenAt: string;
+  attributionBg: string;
+  get: EuLookup;
+}
+
+/** What is said about one cited EU act on a day (docs/DATA-CONTRACT.md, „EU acts“). */
+export interface EuAnswer {
+  /** The act as written. */
+  label: string;
+  kind: EuKind;
+  /** `unknown`: the table does not hold it, or both readings of its numbers are acts. */
+  state: EuStatus["state"] | "unknown";
+  why?: "not-in-table" | "two-readings";
+  reason?: EuNoData;
+  celex?: string;
+  title?: string;
+  starts?: string[];
+  until?: string;
+  since?: string;
+  by?: { celex: string; title?: string; href: string }[];
+  /** A directive: the measures Bulgaria notified to the Commission, as notified. Not an assessment of transposition. */
+  measures?: EuMeasure[];
+  /** The act on EUR-Lex. */
+  href?: string;
+  /** The day of the snapshot. */
+  asOf: string;
+  /** The credit shown with the answer. */
+  source: string;
+}
+
+export function euAnswer(c: Pick<EuCitation, "celex" | "alt" | "label" | "kind">, src: EuSource, day: string): EuAnswer {
+  const base = { label: c.label, kind: c.kind, asOf: src.takenAt, source: src.attributionBg };
+  const r = resolveEu(c, src.get);
+  if (!r.found) return { ...base, state: "unknown", why: r.why };
+  const { act } = r;
+  const { by, ...status } = euStatus(act, day, src.takenAt);
+  const titled = (celex: string) => {
+    const title = src.get(celex)?.title;
+    return { celex, ...(title ? { title } : {}), href: eurLexUrl(celex) };
+  };
+  return {
+    ...base,
+    ...status,
+    celex: act.celex,
+    ...(act.title ? { title: act.title } : {}),
+    ...(by ? { by: by.map(titled) } : {}),
+    ...(act.kind === "L" && act.measures?.length ? { measures: act.measures } : {}),
+    href: eurLexUrl(act.celex),
+  };
+}

@@ -5,8 +5,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { EuAct } from "@murtvi/schema";
+import { checkCitation } from "@/lib/legal/check";
 import { findEuCitations } from "@/lib/legal/eu-cite";
-import { eurLexUrl, euStatus, nextDay, resolveEu } from "@/lib/legal/eu-status";
+import { euAnswer, eurLexUrl, euStatus, nextDay, resolveEu } from "@/lib/legal/eu-status";
+import { demoDataset } from "./helpers";
 
 const TAKEN = "2027-01-01";
 // as CELLAR returned them on 1.01.2027 (measures and titles cut)
@@ -87,5 +89,58 @@ describe("the schema of a snapshot line", () => {
     expect(Object.keys(json.$defs.EuAct!.properties).sort()).toEqual(Object.keys(EuAct.shape).sort());
     expect(json.$defs.EuAct!.required).toEqual(["celex", "kind", "year", "number"]);
     expect(() => EuAct.parse({ celex: "32016R0679R(01)", kind: "R", year: 2016, number: 679 })).toThrow();
+  });
+});
+
+describe("euAnswer", () => {
+  const src = { takenAt: TAKEN, attributionBg: "Източник: Служба за публикации на Европейския съюз", get: lookup };
+  it("carries the day of the snapshot, the credit and the link, always", () => {
+    for (const text of ["Регламент (ЕС) 2016/679", "Директива 95/46/ЕО", "Регламент (ЕО) № 1/95", "Регламент (ЕС) 2099/1"]) {
+      expect(euAnswer(findEuCitations(text)[0]!, src, TAKEN)).toMatchObject({ asOf: TAKEN, source: src.attributionBg, label: text });
+    }
+    expect(euAnswer(findEuCitations("Регламент (ЕС) 2016/679")[0]!, src, TAKEN)).toEqual({
+      label: "Регламент (ЕС) 2016/679",
+      kind: "R",
+      state: "in-force",
+      starts: ["2016-05-24", "2018-05-25"],
+      celex: "32016R0679",
+      href: "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679",
+      asOf: TAKEN,
+      source: src.attributionBg,
+    });
+  });
+  it("names who repealed a directive, and an unflagged act has no data", () => {
+    expect(euAnswer(findEuCitations("Директива 95/46/ЕО")[0]!, src, TAKEN)).toMatchObject({ state: "not-in-force", since: "2018-05-25", until: "2018-05-24", by: [{ celex: "32016R0679", href: eurLexUrl("32016R0679") }] });
+    expect(euAnswer(findEuCitations("Регламент (ЕО) № 1/95")[0]!, src, TAKEN)).toMatchObject({ state: "no-data", reason: "no-flag", celex: "31995R0001" });
+  });
+  it("does not know an act outside the table", () => {
+    const a = euAnswer(findEuCitations("Рамково решение 2008/977/ПВР")[0]!, src, TAKEN);
+    expect(a).toEqual({ label: "Рамково решение 2008/977/ПВР", kind: "F", state: "unknown", why: "not-in-table", asOf: TAKEN, source: src.attributionBg });
+  });
+  it("lists a directive's notified measures as notified", () => {
+    const m = { id: "270696", title: "Закон за изменение и допълнение на Закона за защита на личните данни", journal: "Държавен вестник", number: "17", date: "2019-02-26" };
+    const dir = EuAct.parse({ celex: "32016L0680", kind: "L", year: 2016, number: 680, inForce: true, entryIntoForce: ["2016-05-05"], openEnded: true, measures: [m] });
+    expect(euAnswer(findEuCitations("Директива (ЕС) 2016/680")[0]!, { ...src, get: () => dir }, TAKEN).measures).toEqual([m]);
+  });
+});
+
+describe("checkCitation with the EU snapshot", () => {
+  const ds = demoDataset();
+  const eu = { takenAt: TAKEN, attributionBg: "Източник: Служба за публикации на Европейския съюз", get: lookup };
+  const day = ds.index.asOf;
+  it("says what the snapshot says about the act, never about the article", () => {
+    const r = checkCitation({ ...ds, eu }, "чл. 6, параграф 1 от Регламент (ЕС) 2016/679", undefined, day);
+    expect(r).toMatchObject({ type: "uncovered", eu: { state: "in-force", celex: "32016R0679", asOf: TAKEN } });
+  });
+  it("reads an EU act named alone", () => {
+    const r = checkCitation({ ...ds, eu }, "Директива 95/46/ЕО", "2020-01-01", day);
+    expect(r).toMatchObject({ type: "uncovered", actText: "Директива 95/46/ЕО", eu: { state: "not-in-force", since: "2018-05-25" } });
+    expect(checkCitation({ ...ds, eu }, "Директива 95/46/ЕО", "2018-05-24", day)).toMatchObject({ eu: { state: "in-force", until: "2018-05-24" } });
+  });
+  it("says nothing about EU acts without a snapshot, and nothing changes for other acts", () => {
+    expect(checkCitation(ds, "чл. 6 от Регламент (ЕС) 2016/679", undefined, day)).not.toHaveProperty("eu");
+    expect(checkCitation(ds, "Директива 95/46/ЕО", undefined, day)).toEqual({ type: "unparsed", input: "Директива 95/46/ЕО" });
+    expect(checkCitation({ ...ds, eu }, "чл. 7 от Закона за нещо друго", undefined, day)).not.toHaveProperty("eu");
+    expect(checkCitation({ ...ds, eu }, "чл. 7 от ЗПП", undefined, day)).toEqual(checkCitation(ds, "чл. 7 от ЗПП", undefined, day));
   });
 });
