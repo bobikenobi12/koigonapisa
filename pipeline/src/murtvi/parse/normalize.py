@@ -96,6 +96,17 @@ def pronoun(text: str) -> str:
     return _PRONOUN_RE.sub("ѝ", text)
 
 
+#: A number typed together with the word it counts: „от 26март 2013 г.“ (ЗОИК), „до 10броя“
+#: (ППЗЛОД), „33на сто“ (ЗАДС), „с площ над 5ха“ (ЗУЗСО). No article, point or annex has a letter
+#: index that reads so
+_GLUED_NUMBER_RE = re.compile(
+    r"(?<=\d)(?=(?:януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември"
+    r"|декември|дни|дена|седмици|месеца|години|броя|литра|екземпляра|етажа|лева|евро|на\s+сто)"
+    r"(?!\w))"
+    r"|(?<=(?:над|под) \d)(?=ха(?!\w))"
+)
+
+
 def normalize_text(text: str) -> str:
     """Normalize one line (or paragraph) of official text. Idempotent."""
     t = unicodedata.normalize("NFC", text).translate(_DROP)
@@ -109,6 +120,7 @@ def normalize_text(text: str) -> str:
     t = _LATIN_SUFFIX_RE.sub(
         lambda m: (m.group(1) or m.group(3)) + (m.group(2) or m.group(4)).translate(_HOMOGLYPHS), t
     )
+    t = _GLUED_NUMBER_RE.sub(" ", t)
     t = _SPACE_RE.sub(" ", t)
     t = re.sub(r" *\n *", "\n", t)
     return t.strip()
