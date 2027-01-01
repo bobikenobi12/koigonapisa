@@ -12,3 +12,5 @@
 {"id": "zdds-pzr-par-15b--r5", "fingerprint": "5527a39de2ac6f98", "read": 2, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zdds-pzr-par-15b--r5", "fingerprint": "5527a39de2ac6f98", "read": 3, "verdict": "holds", "date": "2026-12-29", "lapsed": true}
 {"id": "zdds-pzr-par-15e--r1", "fingerprint": "b555bfc8e4af66cb", "read": 2, "verdict": "false", "date": "2026-12-29"}
+{"id": "zdds-chl-66b--r2", "fingerprint": "a4a48e3edff3c08d", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "zdds-chl-66b--r2", "fingerprint": "a4a48e3edff3c08d", "read": 2, "verdict": "holds", "date": "2027-01-01"}

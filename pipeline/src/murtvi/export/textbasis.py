@@ -90,7 +90,10 @@ def basis_dir() -> Path:
 
 def load(slug: str, root: Path | None = None) -> dict[str, Any] | None:
     """The act's table with the second texts its curation file states."""
-    p = (root or basis_dir()) / f"{slug}.yaml"
+    where = root or basis_dir()
+    if not where.is_dir():  # a checkout without the tables would say that no act starts from a copy
+        raise FileNotFoundError(f"{where}: the tables of the text's basis are not in this checkout")
+    p = where / f"{slug}.yaml"
     if not p.exists():
         return None
     d: dict[str, Any] = yaml.safe_load(p.read_text("utf-8"))

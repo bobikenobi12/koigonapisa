@@ -137,7 +137,11 @@ class SeedNote:
     repealed: bool = False
     #: (year, number) of the ДВ issue of the last action.
     issue: tuple[int, int] | None = None
-    #: In-force date of the last action, if stated.
+    #: In-force date of the repeal the note ends with, if stated. Of a day a later law moved the
+    #: consolidator prints the one that held: „отм. – ДВ, бр. 38 от 2007 г., в сила от 01.12.2007
+    #: г., изм. относно влизането в сила – ДВ, бр. 89 от 2007 г.“ (НК чл. 362; the law said
+    #: 1.01.2008), „отм. – ДВ, бр. 92 от 2002 г., в сила от 01.01.2005 г., изм. относно влизането
+    #: в сила – ДВ, бр. 26 от 2004 г., в сила от 01.01.2004 г.“ (чл. 48; the law said 1.01.2004).
     in_force: str | None = None
     #: The last action is a Constitutional Court ruling that voids the whole unit
     #: ("обявена за противоконституционна с РКС № 7 от 2025 г. – ДВ, бр. 50 от 2025 г."),
@@ -159,7 +163,10 @@ def read_note(raw: str) -> SeedNote:
         tail = body[last_repeal.start() :]
         repealed = not _RESTORE_RE.search(tail)
     issues = _ISSUE_RE.findall(tail)
-    dates = _IN_FORCE_RE.findall(tail)
+    # the day stands right after the repeal's issue: after the next issue it is another change's
+    # („отм. – ДВ, бр. 50 от 1995 г., предишна ал. 6 – ДВ, бр. 16 от 2019 г., в сила от …“)
+    second = [m.start() for m in _ISSUE_RE.finditer(tail)][1:2]
+    dates = _IN_FORCE_RE.findall(tail, 0, *second)
     issue = (int(issues[0][1]), int(issues[0][0])) if repealed and issues else None
     if not repealed and (all_issues := _ISSUE_RE.findall(body)):
         issue = (int(all_issues[-1][1]), int(all_issues[-1][0]))

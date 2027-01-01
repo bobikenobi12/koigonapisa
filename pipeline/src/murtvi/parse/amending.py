@@ -130,6 +130,10 @@ class AmendOp:
     #: An op "everywhere" carried out again on the wordings of these laws (source ids), promulgated
     #: before it and in force after it (``timeline._everywhere_again``): only on their texts
     texts_of: tuple[str, ...] = ()
+    #: The articles of a new text printed with its headings, each with the heading it stands
+    #: under, kept with every part of it when a clause puts its parts in force on different
+    #: days („раздел VІа с чл. 51а – 51ж“ with чл. 51г later, ДВ бр. 81/2025, § 40, ЗОИК)
+    under: tuple[tuple[Path, Path], ...] = ()
 
     def to_json(self) -> dict[str, Any]:
         def p(path: Path) -> dict[str, str]:
@@ -2637,9 +2641,15 @@ PLACE_NOTE = "place read in "
 HEADING_MOVED = "heading moved"
 #: A part of an annex taken from the issue's PDF (``parts``, export.build): its heading and lines
 ANNEX_PART = "annex part"
+#: The note on a change of words given by a reader (``words`` in data/bulk/text-readings.yaml):
+#: the new words are ДВ's with their quotation marks as they stand
+WORDS_READ = "words read"
 #: "Поредни № 151 – 203 стават съответно 153 – 205.": the numbers of rows kept as lines of an
 #: annex's text; ``old`` and ``new`` are the first and the last of them
 ROWS_RENUMBERED = "rows renumbered"
+#: A reading: a part of an annex that stands in one text (``part`` of an override, export.build);
+#: ``old`` opens it, ``anchor`` opens what stands after it
+TEXT_PART = "part of the text"
 _ROWS_RENUMBERED_RE = _rx(
     r"^(?:Досегашните\s+п|П)оредни\s+№\s*(?P<a>\d+)\s*(?P<d>–|-|и)\s*(?P<b>\d+)\s+стават"
     r"(?:\s+съответно)?\s+(?:№\s*)?(?P<c>\d+)\s*(?:–|-|и)\s*(?P<e>\d+)\.?$"
@@ -2914,6 +2924,23 @@ _ANNEX_RENUMBER_RE = regex.compile(
     r"(?P<rest>\s+и\s+(?:се\s|в\s|във\s|думите\s|думата\s|наименованието\s|заглавието\s).*)?"
     r"\s*\.?\s*$"
 )
+#: „Приложение към чл. 99а става приложение № 1 към чл. 99а и се създава приложение № 2 …“ (ДВ бр.
+#: 63/2025, § 11, ЗДвП): the act's one annex gets a number, its second with it
+_ANNEX_NUMBERED_RE = regex.compile(
+    r"^[Пп]риложение(?:то)?\s+към\s+[^„“№]*?\s+става\s+„?[Пп]риложение\s+№\s*(?P<b>\d+)\s*(?P<bs>[а-я])?"
+    r"(?:\s+към\s+[^„“]*?)?“?(?:\s+и\s+(?P<rest>се\s+създава\s.*))?\s*\.?\s*$"
+    r"|^[Вв]\s+приложението(?:\s+към\s+[^„“]*?)?\s+след\s+думата\s+„Приложение“\s+се\s+добавя\s+"
+    r"„№\s*(?P<b2>\d+)“\s*\.?\s*$"
+)
+#: „Приложение № 6б към чл. 63к, ал. 1, т. 1 става приложение № 6б към чл. 63к, ал. 1.“ (ДВ бр.
+#: 93/2019, § 27, ППЗЧРБ): the same annex, of another provision
+_ANNEX_READDRESSED_RE = regex.compile(
+    r"^[Пп]риложение\s+№\s*(?P<n>\d+)\s*(?P<s>[а-я])?\s+(?P<x>към\s+[^„“]+?)\s+става\s+"
+    r"„?[Пп]риложение\s+№\s*(?P=n)\s*(?P=s)?\s+(?P<y>към\s+(?:(?!\s+и\s+в\s+не(?:го|я)\s)[^„“])+?)“?"
+    # „… и в него се правят следните изменения:“ (ДВ бр. 59/2024, § 36, ППЗАДС, № 9в) opens the
+    # points after it and is no part of the title
+    r"(?:\s+и\s+в\s+не(?:го|я)\s+се\s+прав(?:и|ят)\s[^„“]*)?\s*[.:]?\s*$"
+)
 _ZONE_NAMED_RE = regex.compile(r"^\s*[Вв]\s+раздел(?:а)?\s+„(?P<z>[^„“]*разпоредб[аи])“\s+(?=\S)")
 _ZONE_RETITLED_RE = regex.compile(
     r"^(?:\d+\.\s*)?(?:[Дд]осегашн(?:ите|ата|ият)\s+„(?P<a>[^„“]*разпоредб[аи])“\s+(?:разпоредби\s+)?"
@@ -2967,7 +2994,9 @@ _ANNEX_HEAD_RE = regex.compile(
 def _annex_list(words: str) -> list[Segment] | None:
     """„приложения № 7ж, 7з, 7и и 7к“, „приложения № 36 – 46“, „приложение № 14а към чл.
     80а, ал. 1 и приложение № 14б към …“ → the annexes; None if the words name anything else."""
-    w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*?(?=\s+и\s+приложение|$)", "", words.strip())
+    # "Приложение № 10 към чл. 113, ал. 2, приложение № 11 към чл. 113, ал. 3 и приложение № 12
+    # към чл. 113, ал. 4 се изменят така:" (ДВ бр. 101/2006, § 41, ППЗДДС)
+    w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*?(?=(?:,|\s+и)\s+приложение|$)", "", words.strip())
     w = regex.sub(r"\s+към\s+(?:чл\.|§|глава).*$", "", w)
     if not regex.match(r"^[Пп]риложени[ея]\b", w):
         return None
@@ -3879,6 +3908,20 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
             return ops_an + more, ctx
         if ops_an:
             return ops_an, ctx
+    if (an := _ANNEX_NUMBERED_RE.match(text.strip())) is not None:
+        number = Segment(t="annex", n=int(an["b"] or an["b2"]),
+                         s=letter_index(an["bs"]) if an["bs"] else 0)  # fmt: skip
+        ops_nu = [AmendOp(kind="renumber", unit=unit, raw=text, act=ctx.act,
+                          targets=[(Segment(t="annex", n=0),)], to=[(number,)])]  # fmt: skip
+        if an["rest"]:
+            more, _ = classify_text(an["rest"][:1].upper() + an["rest"][1:], ctx, unit=unit,
+                                    payload=payload)  # fmt: skip
+            ops_nu += [replace(o, raw=text) for o in more]
+        return ops_nu, ctx
+    if (an := _ANNEX_READDRESSED_RE.match(text.strip())) is not None and not payload:
+        same = Segment(t="annex", n=int(an["n"]), s=letter_index(an["s"]) if an["s"] else 0)
+        return [AmendOp(kind="replace-words", unit=unit, raw=text, act=ctx.act, targets=[(same,)],
+                        old=an["x"], new=an["y"])], ctx  # fmt: skip
     if (mr := _ANNEX_RETITLED_RE.match(text.strip())) is not None:
         # "Заглавието „Приложение към чл. 3, ал. 1“ се заменя с „Приложение № 1 към чл. 3, ал.
         # 1“ и в „I Министерство …“ се създава т. 39:" (ДВ бр. 20/2003, § 4, ЗПСК): the annex
@@ -4229,7 +4272,7 @@ _UNITS_STRUCK_RE = regex.compile(
 
 _COMMAS_QUOTE_RE = regex.compile(r"(?<=^|[\s:]),,(?=[(\w§])")
 _NAMED_HEADING_RE = regex.compile(
-    r"^(?P<pre>.*?)се\s+създава\s+(?:нов\s+|нова\s+)?(?P<k>раздел|глава)\s+"
+    r"^(?P<pre>.*?)се\s+създава\s+(?:нов\s+|нова\s+)?(?P<k>раздел|глава|дял)\s+"
     r"(?P<n>[IVXLІ]+[а-я]?|[а-я]+(?:\s+„[а-я]“)?)\s+(?:с\s+наименование\s+)?„(?P<name>.+)“\s*\.?\s*$"
 )
 
@@ -4395,6 +4438,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # "След чл. 107з се създава раздел II с наименование „Административни наказания“."
         # (ДВ бр. 95/2009 on ЗАДС), "След чл. 112 се създава нов раздел IV „Изграждане на нови
         # пристанища …“." (ДВ бр. 24/2004 on ЗМПВВППРБ): the heading's new text is its name
+        # (дял втори of ДВ бр. 67/2003, § 43, КЗОО too)
         kind_ = mh["k"].lower()
         text = f"{mh['pre']}се създава {kind_} {mh['n']}:"
         payload = [f"„{kind_.capitalize()} {mh['n']}", f"{mh['name']}“"]
@@ -5615,6 +5659,20 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 # "В ал. 1 в текста преди т. 1 думата „Правоотношението“ се заменя с „Право-
                 # мощията“, а в т. 8 накрая се добавя „от Закона за …“" (ДВ бр. 84/2023, § 3 on
                 # ЗОНПИ чл. 11): the second clause is of т. 8, not of the lead-in
+                continue
+            if (
+                lead_pt
+                and (o.old or o.anchor)
+                and regex.search(
+                    rf",\s+а\s+в\s+(?:т\.|точка)\s*{lead_pt.group(1)}\s+"
+                    r"(?:(?:след\s+)?(?:думите|думата|числото)\s+)„"
+                    + regex.escape(str(o.old or o.anchor)),
+                    text,
+                )
+            ):
+                # "В текста преди т. 1 думите … се заменят с „Комисията“, а в т. 1 думата
+                # „кодекса“ се заменя с …" (ДВ бр. 92/2017, § 105, КСО чл. 246, ал. 9): the
+                # second clause is of т. 1 itself
                 continue
             # "в текста преди т. 1 изречение второ се изменя така" (ДВ бр. 29/2019, § 17):
             # a sentence of the lead-in
