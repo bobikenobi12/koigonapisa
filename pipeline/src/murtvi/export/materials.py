@@ -48,7 +48,9 @@ def _hash(lines: Sequence[str]) -> str:
     return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12]
 
 
-def read(source: str, dv: DvIssue, title: str, url: str, id_mat: int, lines: Sequence[str]) -> Read:
+def read(
+    source: str, dv: DvIssue, lines: Sequence[str], *, title: str, url: str, id_mat: int = 0
+) -> Read:
     found = provisions(list(lines))
     cut = not id_mat
     missing = gaps(found)

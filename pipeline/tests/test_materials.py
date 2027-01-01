@@ -20,7 +20,9 @@ LINES = [
 
 
 def _read(source: str, id_mat: int, lines: list[str] = LINES) -> materials.Read:
-    return materials.read(source, DV, "ЗИД на ЗООС", "https://dv.parliament.bg/x", id_mat, lines)
+    return materials.read(
+        source, DV, lines, title="ЗИД на ЗООС", url="https://dv.parliament.bg/x", id_mat=id_mat
+    )
 
 
 def test_one_file_for_a_text_that_amends_two_acts() -> None:

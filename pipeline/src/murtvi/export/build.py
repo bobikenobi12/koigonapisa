@@ -762,7 +762,10 @@ def _consolidate(
         if spec.get("ks"):
             src = replace(src, ks=True)
         else:
-            reads.append(materials.read(src.id, src.dv, src.title, src.url, src.id_mat, lines))
+            text = materials.read(
+                src.id, src.dv, lines, title=src.title, url=src.url, id_mat=src.id_mat
+            )
+            reads.append(text)
         amendments.append((src, lines))
     if recipe.seed is not None:
         seed_src, doc = load_seed({**recipe.seed, "slug": slug}, ract.kind)
