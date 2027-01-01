@@ -216,3 +216,66 @@ def test_the_recorded_places_name_a_kind_the_check_knows() -> None:
     said = {a: r for a in acts if (r := recorded(a))}
     assert said["zads"]["chl-58"]["kind"] == "split"
     assert {x["kind"] for r in said.values() for x in r.values()} <= set(KINDS)
+
+
+def test_a_new_part_s_title_in_capitals_over_two_lines() -> None:
+    # КСО, част трета (ДВ бр. 67/2003, § 104)
+    st = _state("ЧАСТ ПЪРВА", "ОБЩА", "Глава първа", "ПРАВИЛА", *_arts("1", "2"))
+    _do(st, "Създава се част втора с чл. 3 и 4:", [
+        "„ЧАСТ ВТОРА", "ПРИНУДИТЕЛНИ АДМИНИСТРАТИВНИ", "МЕРКИ И ОТГОВОРНОСТ",
+        "Глава втора", "СЕРТИФИЦИРАНЕ НА ОПЕРАТОРИ.", "ПРАВИЛА ЗА ИНВЕСТИЦИИ.", "НЕЗАВИСИМОСТ",
+        "Чл. 3. Три.", "Глава трета", "НАКАЗАНИЯ", "Размер на глобата", "Чл. 4. Четири.“",
+    ])  # fmt: skip
+    heads = {n.slug: (n.heading, n.text) for n in st.ordered() if n.slug in (
+        "chast-2", "glava-2", "glava-3", "chl-4")}  # fmt: skip
+    assert heads == {
+        "chast-2": ("ПРИНУДИТЕЛНИ АДМИНИСТРАТИВНИ МЕРКИ И ОТГОВОРНОСТ", ""),
+        "glava-2": ("СЕРТИФИЦИРАНЕ НА ОПЕРАТОРИ. ПРАВИЛА ЗА ИНВЕСТИЦИИ. НЕЗАВИСИМОСТ", ""),
+        "glava-3": ("НАКАЗАНИЯ", ""),
+        "chl-4": ("Размер на глобата", "Четири."),
+    }
+
+
+def test_a_chapter_that_becomes_a_section_takes_its_articles_along() -> None:
+    # КСО, глава четвърта „а“ (ДВ бр. 106/2013, § 4, т. 10 and 14)
+    st = _state("Глава четвърта", "ОБЕЗЩЕТЕНИЯ", "Раздел I", "Болест", *_arts("40"),
+                "Раздел II", "Майчинство", *_arts("48"), "Глава пета", "ПОМОЩИ",
+                *_arts("55"))  # fmt: skip
+    _do(
+        st,
+        "Създава се глава четвърта „а“ с чл. 54а и 54б:",
+        ["„Глава четвърта „а“", "БЕЗРАБОТИЦА", "Чл. 54а. Едно.", "Чл. 54б. Две.“"],
+    )
+    op = replace(
+        _ops("Досегашната глава четвърта „а“ става раздел III.")[0],
+        kind="renumber",
+        targets=[parse_slug("glava-4a")],
+        to=[parse_slug("glava-4/razdel-3")],
+    )
+    _apply(st, [op], "b")
+    _do(
+        st,
+        "В глава четвърта се създава раздел IV с чл. 54к:",
+        ["„Раздел IV", "Отпускане", "Чл. 54к. Три.“"],
+        "b",
+    )
+    assert _outline(st) == {
+        "glava-4/razdel-1": ["40"],
+        "glava-4/razdel-2": ["48"],
+        "glava-4/razdel-3": ["54a", "54b"],
+        "glava-4/razdel-4": ["54k"],
+        "glava-5": ["55"],
+    }
+    assert st.nodes["glava-4/razdel-3"].parent == "glava-4"
+
+
+def test_a_sentence_of_a_heading_is_changed_in_the_heading() -> None:
+    # ЗИНЗС, глава шеста (ДВ бр. 13/2017, § 3); ЗСВ, глава десета (ДВ бр. 62/2016, § 132)
+    st = _state("Глава първа", "ЛАБОРАТОРИЯ", *_arts("1"), "Глава втора",
+                "Младши съдии. Съдебни помощници", *_arts("2"))  # fmt: skip
+    _do(st, "В наименованието на глава първа се създава изречение второ: „Изследване за годност“.")
+    _do(st, "В наименованието на глава втора изречение първо се изменя така: "
+            "„Младши съдии и младши следователи.“")  # fmt: skip
+    one, two = st.nodes["glava-1"], st.nodes["glava-2"]
+    assert ((one.heading or "").rstrip("."), one.text) == ("ЛАБОРАТОРИЯ. Изследване за годност", "")
+    assert (two.heading, two.text) == ("Младши съдии и младши следователи. Съдебни помощници", "")

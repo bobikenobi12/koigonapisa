@@ -21,7 +21,7 @@ import contextlib
 import datetime as _dt
 import itertools
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal, Protocol
 
@@ -580,6 +580,21 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
             # "„Раздел Xa / Определяне и участие на наблюдатели … / Чл. 67а. …" (ДВ бр.
             # 62/2024, § 25): the line after a bare heading designator is its title
             nodes[-1].heading = line
+        elif (
+            nodes
+            and nodes[-1].path
+            and RANK[nodes[-1].path[-1].t] < 0
+            and not nodes[-1].text
+            and len(nodes[-1].heading or "") > 3
+            and (nodes[-1].heading or "").isupper()
+            and line.isupper()
+            and 3 < len(line) < 160
+            and not re.match(r"^(?:[А-Я]\)|\()", line)  # „(ВТОРА ЧАСТ)“ of a form (ППЗФИ)
+        ):
+            # "„ЧАСТ ТРЕТА / ПРИНУДИТЕЛНИ АДМИНИСТРАТИВНИ / МЕРКИ И АДМИНИСТРАТИВНОНАКАЗАТЕЛНА
+            # ОТГОВОРНОСТ / Глава тридесет и девета" (ДВ бр. 67/2003, § 104, КСО): a title in
+            # capitals over two lines, as in a base text (parse.structure)
+            nodes[-1].heading = f"{nodes[-1].heading} {line}"
         elif _ART_RE.match(nxt) and not line.endswith((".", ";", ":", ",")):
             pending = line  # article heading ("Временни мерки")
         elif nodes:
@@ -4093,6 +4108,10 @@ class ActState:
         ):
             self._replace_whole_heading(op, change, step, payload)
             return
+        if op.heading and op.sentence and len(op.targets) == 1 and self._has_sentence(op):
+            with self._heading_as_text(op):
+                self._replace_sentence(op, change, step, payload)
+            return
         if op.heading:
             self._replace_heading(op, change, step, payload)
             return
@@ -4637,6 +4656,32 @@ class ActState:
             self.nodes[node.slug] = node
             step.touched.append(node.slug)
 
+    def _has_sentence(self, op: AmendOp) -> bool:
+        """The heading has the sentence named, and another beside it."""
+        n = self.live(op.targets[0])
+        h = (n.heading if n is not None else None) or ""
+        return _sentence_span(h, "второ") is not None and (
+            _sentence_span(h, op.sentence or "") is not None
+        )
+
+    @contextlib.contextmanager
+    def _heading_as_text(self, op: AmendOp) -> Iterator[None]:
+        """„В наименованието на глава шеста се създава изречение второ: „…““ (ДВ бр. 13/2017,
+        § 3, ЗИНЗС): a sentence of the heading, not of the text under it."""
+        n = self.live(op.targets[0]) if len(op.targets) == 1 else None
+        if n is None or not n.heading:
+            raise StepError("no heading to change a sentence of")
+        heading, text = n.heading, n.text
+        # a sentence put after it needs the stop that the heading goes without
+        stop = "." if op.kind == "insert" and not heading.endswith((".", "!", "?")) else ""
+        n.text = heading + stop
+        try:
+            yield
+        except StepError:
+            n.heading, n.text = heading, text
+            raise
+        n.heading, n.text = n.text, text
+
     def _insert_sentence(self, op: AmendOp, change: Change, step: Step) -> None:
         """ "В ал. 3 се създава (ново) изречение трето: „…“" (the sentences after it move
         down, which the act then states as "досегашното изречение трето става …")."""
@@ -4780,6 +4825,10 @@ class ActState:
             self._whole_annex(op, change, step, payload)
             return
         if op.sentence and op.targets:
+            if op.heading:
+                with self._heading_as_text(op):
+                    self._insert_sentence(op, change, step)
+                return
             self._insert_sentence(op, change, step)
             return
         op = self._letters_into_the_point_that_has_them(op)
