@@ -137,3 +137,18 @@ def left_standing(text: str, old: str, new: str, raw: str = "") -> str | None:
         if not there and m.group(0) not in named and m.group(0) != new:
             return m.group(0)
     return None
+
+
+def capitals_standing(text: str, old: str, new: str, raw: str = "") -> str | None:
+    """The words of ``old``, quoted in small letters, that ``text`` still has all in capitals, as
+    the forms and their titles print them. Not an abbreviation or a word of under four letters,
+    nor words the instruction names so itself."""
+    if old.isupper() or sum(c.isalpha() for c in old) < 4:
+        return None
+    named = {*quoted(raw), new}
+    more = new[len(old) :].lower() if new.lower().startswith(old.lower()) else ""
+    for m in alike(text, old):
+        there = more and text[m.end() :].lower().startswith(more)
+        if m.group(0).isupper() and not there and m.group(0) not in named:
+            return m.group(0)
+    return None
