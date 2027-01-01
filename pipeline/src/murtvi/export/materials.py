@@ -44,6 +44,10 @@ class Read:
     gaps: tuple[str, ...]
 
 
+def _hash(lines: Sequence[str]) -> str:
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12]
+
+
 def read(source: str, dv: DvIssue, title: str, url: str, id_mat: int, lines: Sequence[str]) -> Read:
     found = provisions(list(lines))
     cut = not id_mat
@@ -52,9 +56,7 @@ def read(source: str, dv: DvIssue, title: str, url: str, id_mat: int, lines: Seq
         # of an issue's PDF only the §§ on our act may be cut („§ 10“ of a law on something else)
         missing = missing[1:]
     return Read(
-        key=str(id_mat)
-        if id_mat
-        else PDF + hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12],
+        key=str(id_mat) if id_mat else PDF + _hash(lines),
         source=source,
         dv=dv,
         title=title,
