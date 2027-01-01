@@ -9,6 +9,7 @@ import { TextLink } from "@/components/ui/link";
 import { billingSince } from "@/lib/billing";
 import { mailLogin } from "@/lib/email-login";
 import { formatDate } from "@/lib/format";
+import { googleOn } from "@/lib/google-signin";
 import { staticPageMeta } from "@/lib/meta";
 import { signupSince } from "@/lib/signup";
 import { PRIVACY_FROM, termsFrom } from "@/lib/terms";
@@ -55,6 +56,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
           <Section key={id} id={id} title={t(title)}>
             <Rows tight>
               {lines.map((k) => <li key={k}>{t.rich(line(k), links)}</li>)}
+              {id === "profil" && googleOn() ? <li>{t("profileGoogle")}</li> : null}
               {id === "profil" && billing ? <li>{tb("privacyCard")}</li> : null}
               {id === "dokoga" && billing ? <li>{tb("privacyLeft")}</li> : null}
             </Rows>

@@ -10,7 +10,7 @@
 import { createHmac, hkdfSync, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
 /** One key for each use, derived from LAWYER_SECRET (HKDF-SHA256): none leads to another or back to the secret. */
-type KeyUse = "email-address" | "password-pepper" | "mail-code";
+type KeyUse = "email-address" | "password-pepper" | "mail-code" | "google-person";
 const keys = new Map<string, Buffer>();
 function keyFor(use: KeyUse, secret: string): Buffer {
   const id = `${use}\u0000${secret}`;
@@ -101,11 +101,14 @@ export async function checkPassword(password: string, kept: PasswordHash | undef
 
 // --------------------------------------------------------------------------- what is written
 
-/** `logins/<emailKey>.json`: which account an address opens, and with what password. */
+/** `logins/<emailKey>.json`: which account an address opens, and how. */
 export interface Login {
   v: 1;
   account: string;
-  password: PasswordHash;
+  /** None: it was made with Google, and a password was never chosen. */
+  password?: PasswordHash;
+  /** The keyed hash of Google's number of the person (google-signin.ts). */
+  google?: string;
   changed: string;
 }
 export const loginKey = (email: string): string => `logins/${email}.json`;

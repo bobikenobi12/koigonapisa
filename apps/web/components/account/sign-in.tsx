@@ -16,18 +16,19 @@ import { Whole } from "@/components/ui/whole";
 import { ACCOUNT_CHANGED, loadWho, type Who } from "@/lib/account-client";
 import { signInHref, type SignInView } from "@/lib/back-to";
 import { emailStep, fieldOf, type EmailResult, type EmailStep } from "@/lib/email-client";
+import { GoogleButton } from "./google-button";
 import { PasskeyButton } from "./passkey-button";
 import { WaitError } from "./wait-error";
 
 /** The place of the form, kept while we ask who is signed in: nothing under it moves. */
-const HEIGHT: Record<SignInView, string> = { in: "min-h-[29.5rem]", new: "min-h-[26.5rem]", reset: "min-h-[14rem]" };
+const HEIGHT: Record<SignInView, [plain: string, google: string]> = { in: ["min-h-[29.5rem]", "min-h-[33rem]"], new: ["min-h-[26.5rem]", "min-h-[32.5rem]"], reset: ["min-h-[14rem]", "min-h-[14rem]"] };
 
 /**
  * /vlizane: an e-mail and a password, or a passkey; a new profile; a new password. The last two go on with
  * the code from the letter, on the same page. What the server answers is the same whether or not an address
  * has a profile, and so is what is said here. Whoever is signed in goes on to where they came from.
  */
-export function SignIn({ view, back, offer }: { view: SignInView; back?: string; offer: { signUp: boolean; mail: boolean } }) {
+export function SignIn({ view, back, offer, google }: { view: SignInView; back?: string; offer: { signUp: boolean; mail: boolean; google: boolean }; /** What came of „Вход с Google“, when it did not work. */ google?: "cancelled" | "closed" | "password" | "failed" }) {
   const t = useTranslations("signin");
   const ta = useTranslations("account");
   const router = useRouter();
@@ -86,7 +87,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
     if (await run(body)) setAsked(body);
   };
 
-  if (who.at === "loading" || (inside && back && view !== "reset")) return <div className={HEIGHT[view]}><SkeletonBlock count={3} label={ta("checking")} /></div>;
+  if (who.at === "loading" || (inside && back && view !== "reset")) return <div className={HEIGHT[view][offer.google ? 1 : 0]}><SkeletonBlock count={3} label={ta("checking")} /></div>;
   if (inside && view !== "reset")
     return (
       <div className="grid grid-cols-1 gap-5">
@@ -148,6 +149,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
 
   if (view === "new" || view === "reset")
     return (
+      <div className="grid grid-cols-1 gap-7">
       <form key="ask" method="post" className="grid grid-cols-1 gap-5" onSubmit={(e) => submit(e, async (f) => ask(view === "new" ? { step: "sign-up", email: f("email"), password: f("password") } : { step: "reset", email: f("email") }))}>
         {said}
         {email}
@@ -156,11 +158,14 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
         {send(t(view === "new" ? "create" : "sendCode"))}
         <p><TextLink look="action" href={signInHref("in", back)}>{t("toSignIn")}</TextLink></p>
       </form>
+      {view === "new" && offer.google ? <div className="border-t border-rule pt-6"><GoogleButton back={back} /></div> : null}
+      </div>
     );
 
   const passkeyDone = () => void entered();
   return (
     <div className="grid grid-cols-1 gap-7">
+      {google && !wrong ? google === "cancelled" ? <p role="status" className="text-ink-2">{t("googleErrors.cancelled")}</p> : <ErrorState inline title={t(`googleErrors.${google}`)} /> : null}
       <form key="in" method="post" className="grid grid-cols-1 gap-5" onSubmit={(e) => submit(e, async (f) => { if (await run({ step: "sign-in", email: f("email"), password: f("password") })) await entered(); })}>
         {said}
         {email}
@@ -169,6 +174,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
         {offer.mail ? <p><TextLink look="action" href={signInHref("reset", back)}>{t("forgot")}</TextLink></p> : null}
       </form>
       <div className="grid grid-cols-1 gap-3 border-t border-rule pt-6">
+        {offer.google ? <GoogleButton back={back} /> : null}
         <PasskeyButton kind="login" label={ta("login")} onDone={passkeyDone} onUnsure={passkeyDone} />
         {offer.signUp ? null : <PasskeyButton kind="create" label={ta("create")} onDone={passkeyDone} onUnsure={passkeyDone} />}
       </div>

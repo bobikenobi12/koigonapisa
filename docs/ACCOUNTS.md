@@ -95,11 +95,28 @@ lawyers' answers have no part in it.
   addresses looked up in 15 minutes, known or not. The last one is for GitHub: an unknown address is one of the 5000 requests an hour the whole store
   has, and when it is used up nobody gets in for the rest of the 15 minutes except with a passkey. Somebody who knows
   an address can keep its holder from the password for a while; a passkey still opens the account.
-- **A mailbox is no proof of a lawyer.** A session opened with a password or a code never carries the lawyer
+- **A mailbox is no proof of a lawyer.** A session opened with a password, a code or Google never carries the lawyer
   link, also when the account has one: it cannot answer a problem, and its forum posts have no lawyer's mark. The КЕП gives the link, and a passkey added in a session
   that has it. A passkey added in a session opened by e-mail is marked `mail` and opens one like it, whenever the КЕП came; after the КЕП the same device can be added again.
 - **A new password ends every session**, and a session that was ended (also by a removed passkey) is signed out everywhere: before, it could still add a passkey. Linked applications and passkeys stay: each is ended by itself in the profile.
 - **Not there:** changing the address of an account, adding an e-mail to an account made with a passkey, a letter that a password was changed.
+
+### Sign-in with Google
+
+`POST /api/account/google` gives the address at Google, `/api/account/google/callback` is where the browser comes back; `apps/web/lib/google-signin.ts`.
+OpenID Connect, authorization code with PKCE, scopes `openid email`, no library.
+
+- **Settings:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Without either there is no button, and the route answers 404.
+  Redirect address of the client: `<WEBAUTHN_ORIGIN>/api/account/google/callback`, one for the site and one for staging.
+- **Checked:** state, nonce and the PKCE verifier (sealed in a cookie for ten minutes, used once); of the id_token the signature against Google's keys
+  (RS256 only), issuer, audience, time, nonce, `email_verified`.
+- **Kept:** the keyed hash of the address, as for a password, and a keyed hash of Google's number of the person. No token, no address.
+- **One person, one account:** the address leads to the same `logins/<hash>.json`. Google opens an account made with a password only
+  when Google itself gives the address out (`@gmail.com`, or `hd` in the token). Of any other address Google knows only that somebody
+  once held it, so the password is asked for. An account whose address now belongs to another person at Google stays shut, and a new password
+  by letter undoes the tie with Google; the next sign-in makes it again where the address is Google's own.
+- **A new account** is made only when sign-up is open or the address is let in, as with a letter.
+- **Not there:** tying Google to an account made with a passkey, untying it in the profile. The stores' review account does not open with Google.
 
 ### Opening sign-up
 

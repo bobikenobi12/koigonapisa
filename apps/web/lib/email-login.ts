@@ -15,6 +15,7 @@ import { checkPassword, emailKey, hashPassword, keyedHash, loginKey, plainEmail,
 import { FREE_PLAN } from "./plans";
 import { createRateLimiter } from "./review";
 import { lawyerSecret, same, seal, unseal } from "./seal";
+import { googleOn } from "./google-signin";
 import { maySignUp, signupSince } from "./signup";
 import { store, StoreConflict, update, type Store } from "./store";
 
@@ -82,7 +83,8 @@ const limits = () => (shared.knLogin ??= makeLimits());
 
 const limited = (l: ReturnType<typeof createRateLimiter>, key: string): Result | undefined => (l.check(key) ? undefined : { ok: false, reason: "rate-limited", retryAfter: l.retryAfter(key) });
 const today = () => new Date().toISOString().slice(0, 10);
-const version = (p: PasswordHash) => createHash("sha256").update(p.salt + p.hash).digest("hex").slice(0, 32);
+/** Which password a login has now; also of one that has none yet. */
+const version = (l: Login) => createHash("sha256").update(l.password ? l.password.salt + l.password.hash : `none ${l.account}`).digest("hex").slice(0, 32);
 const codeHash = (n: string, code: string, secret: string) => keyedHash("mail-code", `${n}.${code}`, secret).toString("base64url");
 
 /** Whether letters can be sent: without them nobody new gets in and no password is replaced. */
@@ -186,7 +188,7 @@ export async function askReset(typed: string, from: string): Promise<Result> {
   if ("ok" in found) return found;
   const { login } = found;
   const { code, pending } = newCode("reset", key, Boolean(login), secret);
-  await wait({ ...pending, w: login ? version(login.password) : randomBytes(16).toString("hex") }, secret);
+  await wait({ ...pending, w: login ? version(login) : randomBytes(16).toString("hex") }, secret);
   return { ok: true, ...(login ? { mail: () => send("reset", email, codeLetter("reset", inFours(code))) } : {}) };
 }
 
@@ -266,7 +268,7 @@ export async function finishReset(code: string, password: string): Promise<Resul
   if (address && emailKey(address, secret) === key) return { ok: false, reason: "simple" };
   const next = await hashPassword(password, secret);
   const old = (await s.get<Login>(loginKey(key)))?.data;
-  if (!old || version(old.password) !== w) return { ok: false, reason: "expired" };
+  if (!old || version(old) !== w) return { ok: false, reason: "expired" };
   // the sessions first: if the second write fails, the code still works and nobody else is left inside
   const account = await update<Account>(s, accountKey(old.account), (cur) => (cur?.login === key ? { ...cur, gen: (cur.gen ?? 0) + 1 } : undefined), "account: sessions ended");
   if (account?.login !== key) return { ok: false, reason: "expired" };
@@ -275,8 +277,9 @@ export async function finishReset(code: string, password: string): Promise<Resul
     s,
     loginKey(key),
     (cur) => {
-      changed = Boolean(cur && version(cur.password) === w);
-      return changed ? { ...cur!, password: next, changed: today() } : undefined;
+      changed = Boolean(cur && version(cur) === w);
+      // the letter proved who holds the address now: whoever Google vouched for before must be asked again
+      return changed ? { v: 1, account: cur!.account, password: next, changed: today() } : undefined;
     },
     "login: new password",
   );
@@ -288,4 +291,4 @@ export async function finishReset(code: string, password: string): Promise<Resul
 }
 
 /** What the page offers. */
-export const loginOffer = () => ({ signUp: mailLogin() && signupSince() !== undefined, mail: mailLogin() });
+export const loginOffer = () => ({ signUp: mailLogin() && signupSince() !== undefined, mail: mailLogin(), google: googleOn() });

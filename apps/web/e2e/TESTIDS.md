@@ -18,6 +18,7 @@ knows the markup from before the redesign, so nothing breaks until a page is red
 | `account-open` | the control that opens the profile dialog | `header button[aria-haspopup="dialog"]` |
 | `menu-open` | the phone menu's button | `header details > summary` |
 | `filters-open` | „Филтри“ of a `FilterBar`, on a phone: a list page's filters are folded under it | |
+| `google` | „Вход с Google“ on `/vlizane` | `signin.google` |
 | `passkey-create`, `passkey-login`, `sign-out` | the three buttons of the profile dialog | their labels in `messages/bg.json` (`account.*`) |
 
 ## States (any page or dialog)
