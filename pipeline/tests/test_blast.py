@@ -96,3 +96,17 @@ def test_a_bill_with_nothing_read_is_not_an_all_clear() -> None:
                        as_of="2026-01-01")  # fmt: skip
     md = report_markdown(rep, bill="52-0", title="проба")
     assert "nothing was checked" in md and "would break" not in md
+
+
+def test_rtf_reads_named_characters_and_each_font_in_its_code_page() -> None:
+    # „чл. 143я¹¹“: the superscripts are B9 B9 in a Western font (in Windows-1251: „№№“);
+    # the dash is \\endash, a character
+    cyr = "".join(f"\\'{b:02x}" for b in "чл. 143я".encode("cp1251"))
+    words = "".join(f"\\'{b:02x}" for b in "такива".encode("cp1251"))
+    no = "".join(f"\\'{b:02x}" for b in "№ 5".encode("cp1251"))
+    raw = (
+        "{\\rtf1\\ansi\\ansicpg1251\\deff0{\\fonttbl{\\f0\\froman\\fcharset204 Times;}"
+        "{\\f1\\fbidi \\fswiss\\fcharset0\\fprq2 Arial;}}"
+        f"\\par {cyr}{{\\super\\f1 \\'b9\\'b9}}, {words} \\endash  {no}\\par }}"
+    ).encode("ascii")
+    assert rtf_text(raw).strip() == "чл. 143я¹¹, такива – № 5"

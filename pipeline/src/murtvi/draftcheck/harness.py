@@ -26,6 +26,7 @@ not read (no OCR). A refusal by the server stops the fetching: nothing is worked
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import subprocess
@@ -93,8 +94,9 @@ def bill_files(rec: dict[str, Any]) -> list[str]:
 @dataclass
 class BillStore:
     """Bills as fetched, kept between runs: ``bill/<id>.json`` (the API record),
-    ``text/<id>.txt`` (the text of the chosen file) and ``file/<id>.json`` (what the file was).
-    A PDF's bytes are not kept: only whether it has a text layer, and the text."""
+    ``rtf/<id>.rtf.gz`` (an RTF bill as served), ``text/<id>.txt`` (the text layer of a PDF
+    bill) and ``file/<id>.json`` (what the file was). A PDF's bytes are not kept: only whether
+    it has a text layer, and the text."""
 
     root: Path
     client: PoliteClient | None = None
@@ -137,8 +139,12 @@ class BillStore:
         names = bill_files(rec)
         if meta_p.is_file():
             meta: dict[str, Any] = json.loads(meta_p.read_text(encoding="utf-8"))
-            # a record read before ``static_file`` was known as a place of files: look again
-            if not (meta["kind"] == "none" and names):
+            # a record read before ``static_file`` was known as a place of files, or an RTF
+            # kept only as the text an earlier reader made of it: look again
+            stale = (meta["kind"] == "none" and names) or (
+                meta["kind"] == "rtf" and not self._rtf(bill).is_file()
+            )
+            if not stale:
                 return meta
         exts = sorted({n.rsplit(".", 1)[-1].lower() for n in names if "." in n})
         name = next((n for n in names if n.lower().endswith(".rtf")), None) or next(
@@ -181,7 +187,11 @@ class BillStore:
                     sha256=hashlib.sha256(raw).hexdigest(),
                     letters=letters,
                 )
-                if is_rtf or letters >= MIN_LETTERS:
+                if is_rtf:
+                    # the file itself: a better reader then reads it again without a fetch
+                    self._rtf(bill).parent.mkdir(parents=True, exist_ok=True)
+                    self._rtf(bill).write_bytes(gzip.compress(raw))
+                elif letters >= MIN_LETTERS:
                     tp = self.root / "text" / f"{bill}.txt"
                     tp.parent.mkdir(parents=True, exist_ok=True)
                     tp.write_text(text, encoding="utf-8")
@@ -189,7 +199,12 @@ class BillStore:
         meta_p.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         return meta
 
+    def _rtf(self, bill: int) -> Path:
+        return self.root / "rtf" / f"{bill}.rtf.gz"
+
     def text(self, bill: int) -> str | None:
+        if self._rtf(bill).is_file():
+            return bill_text(gzip.decompress(self._rtf(bill).read_bytes()), "bill.rtf")
         p = self.root / "text" / f"{bill}.txt"
         return p.read_text(encoding="utf-8") if p.is_file() else None
 
