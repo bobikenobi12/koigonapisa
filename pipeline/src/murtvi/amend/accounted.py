@@ -608,10 +608,14 @@ class Partly:
     lost: list[str]
 
 
-def partly_read(log: Sequence[Mapping[str, Any]], units: Mapping[str, Any]) -> list[Partly]:
+def partly_read(
+    log: Sequence[Mapping[str, Any]], units: Mapping[str, Any], day: str | None = None
+) -> list[Partly]:
     """The instructions of an act's log of which some part was applied and some part is in no
     step. ``units`` are the act's units by slug, as exported. An instruction none of whose steps
-    was applied is open already, and whole."""
+    was applied is open already, and whole. An export has the one heading of its ``day``, so an
+    instruction on a heading alone that takes effect later is looked at when that day comes
+    (ДВ бр. 27/2026, § 154, т. 1, КСО чл. 272, from 1.01.2027)."""
     groups: dict[tuple[str, str, str], list[Mapping[str, Any]]] = defaultdict(list)
     by_unit: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for s in log:
@@ -624,6 +628,8 @@ def partly_read(log: Sequence[Mapping[str, Any]], units: Mapping[str, Any]) -> l
     out = []
     for (_, unit, raw), steps in groups.items():
         if not any(s["ok"] for s in steps):
+            continue
+        if day and all(s["op"].get("heading") and s["inForce"] > day for s in steps):
             continue
         ops = [s["op"] for s in steps]
         texts = _texts(steps, units, under, by_unit)

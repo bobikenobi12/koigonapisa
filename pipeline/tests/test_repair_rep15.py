@@ -132,3 +132,11 @@ def test_new_text_cut_at_an_inner_quote_is_reported() -> None:
     assert "new text" in hit.lost[0]
     # not applied at all: open already, and whole
     assert partly_read([{**log[0], "ok": False}], _unit("Агенция „Митници“")) == []
+    # a heading to come is not in the export yet; the same words in the text are
+    later = {**log[0], "inForce": "2027-01-01"}
+    title = {**later, "op": {**log[0]["op"], "heading": True}}
+    at = _unit("Агенция „Митници“")
+    assert len(partly_read([title], at)) == 1
+    assert partly_read([title], at, "2026-12-28") == []
+    assert len(partly_read([title], at, "2027-01-01")) == 1
+    assert len(partly_read([later], at, "2026-12-28")) == 1

@@ -586,7 +586,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "firstPlaces": first_places(log),
                 "partlyRead": {p.key: {"dv": p.steps[0]["dv"], "unit": p.steps[0]["op"].get("unit"),
                                        "lost": [ps.cut(x, 120) for x in p.lost]}
-                               for p in partly_read(log, act["_by_slug"])},
+                               for p in partly_read(log, act["_by_slug"], as_of)},
                 "wordsLeft": {step_key(x): w for x in log if (w := words_left(x, act["units"]))},
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
