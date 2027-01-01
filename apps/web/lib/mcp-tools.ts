@@ -119,8 +119,10 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
   // another unit under the same number, while the Gazette has two
   const [second] = secondUnder(act, unit.slug);
   const other = second && versionAt(second, d);
-  const whole = v?.status === "live" ? wholeSpan(v, act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`)), d) : undefined;
-  const basis = basisOf(act.summary, [unit, ...act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`))], d, ds.copies?.(act.summary.slug) ?? []);
+  const parts = act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`));
+  const whole = v?.status === "live" ? wholeSpan(v, parts, d) : undefined;
+  const missing = [unit, ...parts].some((u) => versionAt(u, d)?.consolidation === "partial");
+  const basis = basisOf(act.summary, [unit, ...parts], d, ds.copies?.(act.summary.slug) ?? []);
   const refs = act.references.filter((r) => r.src.slug === unit.slug && referenceLiveAt(r, d));
   const findings = act.findings.filter((f) => f.src.slug === unit.slug && isActive(ds, f, d));
   const citedBy = ds.acts.flatMap((a) => a.findings).filter((f) => f.tgt.act === act.summary.slug && f.tgt.slug === unit.slug && isActive(ds, f, d));
@@ -138,6 +140,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     ...(v && (v.status === "repealed" || v.status === "voided") && !struckDay(unit, v) ? { struckBeforeHistory: `not known since when; our text starts on ${v.span.from}${struckBy(v) ? `. Struck by: ${struckBy(v)}` : ""}` } : {}),
     ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
     ...(whole ? { lastChange: whole } : {}),
+    ...(missing ? { missingChange: "At least one change is missing from this text or from its parts. Check it against the State Gazette." } : {}),
     ...(basis ? { basis } : {}),
     references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind, ...(inSecond(r) && other ? { parallel: true } : {}) })),
     findings: findings.map((f) => presentFinding(f)),

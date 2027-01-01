@@ -215,13 +215,13 @@ describe("cross-act findings", { timeout: 30_000 }, () => {
     expect(text).not.toContain("лв.");
   });
 
-  it("ЗМИП чл. 46, ал. 1, т. 5 still cites ал. 5, which ДВ бр. 84/2023 put before the old one", () => {
+  it("ЗМИП чл. 46, ал. 1, т. 5 → ал. 5 is no problem: the new ал. 5 (ДВ бр. 84/2023) names states too", () => {
     const zmip = getAct("zmip")!;
-    const f = zmip.findings.find(
-      (x) => x.kind === "misdirected" && x.src.slug === "chl-46/al-1/t-5" && x.tgt.slug === "chl-46/al-5",
-    );
-    expect(f, "ЗМИП чл. 46, ал. 1, т. 5 → ал. 5").toBeDefined();
-    expect(f!.tier).toBe("signal"); // which алинея is meant is not settled
+    const same = (x: (typeof zmip.findings)[number]) =>
+      x.kind === "misdirected" && x.src.slug === "chl-46/al-1/t-5" && x.tgt.slug === "chl-46/al-5";
+    // two readings found that it does not hold (data/review/ai, ai2: zmip-chl-46-al-1-t-5--r3)
+    expect(zmip.findings.find(same), "not a problem").toBeUndefined();
+    expect(zmip.rejected?.find(same), "kept among the rejected").toBeDefined();
   });
 
   it("ЗКПО's and ЗПФИ's citations of the accounting act resolve to ЗСч's own provisions", () => {

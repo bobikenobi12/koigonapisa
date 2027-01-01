@@ -9,6 +9,7 @@ on:
       - "packages/schema/**"
       - "data/registry/**"
       - "data/export.json"
+      - "data/citation-cases/**"
       - ".github/workflows/pipeline.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "packages/schema/**"
       - "data/registry/**"
       - "data/export.json"
+      - "data/citation-cases/**"
       - ".github/workflows/pipeline.yml"
   # a branch's head before it has a pull request (gh workflow run pipeline.yml --ref <branch>)
   workflow_dispatch:
