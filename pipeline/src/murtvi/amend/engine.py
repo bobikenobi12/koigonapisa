@@ -41,11 +41,14 @@ from murtvi.legal.paths import (
 )
 from murtvi.model import DvIssue, Path, Segment, Zone
 from murtvi.parse.amending import (
+    ANNEX_PART,
     EVERY_NOTE,
     EXCEPTED_NOTE,
+    HEADING_MOVED,
     LAST_NOTE,
     NAMED_ROW,
     PLACE_NOTE,
+    ROWS_RENUMBERED,
     AmendOp,
     mask_quotes,
 )
@@ -54,10 +57,14 @@ from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
     _SUBSECTION_RE,
     SUBLETTER_RE,
+    Annex,
     ParsedAct,
     add_line,
+    annex_units,
+    area_rows,
     bare_title,
     cyrillic_letter,
+    is_area,
     join_lines,
 )
 
@@ -1216,6 +1223,89 @@ class ActState:
         n.enactment = self._enact()
         self._touch(n, change, step)
 
+    def _heading_after(self, op: AmendOp, step: Step) -> None:
+        """„Наименованието на глава единадесета, раздел II „…“ се поставя след чл. 58.“ (ДВ бр.
+        95/2005, § 22 on ППЗНЗ): чл. 58, the first article of раздел II till then, is the last of
+        раздел I. No word of the act changes."""
+        (h,), (last,) = op.targets, op.to
+        head, at = self.live(h), self.get(last)
+        before = self.live((*h[:-1], h[-1].model_copy(update={"n": h[-1].n - 1}))) if h else None
+        under = [n for n in self.ordered() if head is not None and n.parent == head.slug
+                 and len(n.path) == 1]  # fmt: skip
+        if head is None or before is None or at is None or at not in under:
+            step.ok, step.reason = False, f"{path_slug(last)} does not stand under {path_slug(h)}"
+            return
+        for n in under[: under.index(at) + 1]:
+            n.parent = before.slug
+            step.touched.append(n.slug)
+
+    def _rows_renumbered(self, op: AmendOp, change: Change, step: Step) -> None:
+        """„Поредни № 151 – 203 стават съответно 153 – 205.“ of an annex whose table stands in
+        its text row by row („151. | 2208 | 2208 20 16 | S200“). Of two rows with one number the
+        later is the old one: the new rows were put in front of it."""
+        n = self.live(op.targets[0])
+        (a, b), (c, _) = (map(int, (x or "").split("-")) for x in (op.old, op.new))
+        lines = (n.text if n is not None else "").split("\n")
+        at = {int(m[1]): i for i, x in enumerate(lines) if (m := re.match(r"(\d+)\. \|", x))}
+        if n is None or any(k not in at for k in range(a, b + 1)):
+            step.ok, step.reason = False, f"rows {op.old} are not all in {path_slug(op.targets[0])}"
+            return
+        for k in range(a, b + 1):
+            lines[at[k]] = re.sub(r"^\d+", str(k + c - a), lines[at[k]])
+        n.text = "\n".join(lines)
+        self._touch(n, change, step)
+
+    def _part_from_pdf(self, op: AmendOp, change: Change, step: Step) -> None:
+        """A part of an annex with a heading of its own and a list of points under it."""
+        (t,) = op.targets
+        if self.get(t) is not None or self.live(t[:-1]) is None:
+            raise StepError(f"{path_slug(t)} has no place or is there already")
+        root, *rest = annex_units(Annex(title="Приложение", lines=op.payload[1:]))
+        enact = self._enact()
+        for u in (root, *rest):
+            path = (*t, *u.path[len(root.path) :])
+            slug = path_slug(path)
+            self.nodes[slug] = Node(
+                path=path, text=join_lines(u.text_lines), heading=u.heading,
+                lineage=self._fresh(), consolidation="derived",
+                change=replace(change, type="inserted"), parent=path_slug(path[:-1]),
+                enactment=enact, since=self.today,
+            )  # fmt: skip
+            step.touched.append(slug)
+        self.nodes[path_slug(t)].heading = op.payload[0]
+
+    def _is_area(self, op: AmendOp) -> bool:
+        if op.kind != "replace" or len(op.targets) != 1 or not op.payload or op.heading:
+            return False
+        (t,) = op.targets
+        n = self.live(t)
+        return len(t) > 1 and t[0].t == "annex" and t[-1].t == "row" and (
+            n is not None and is_area(n.heading))  # fmt: skip
+
+    def _area_anew(self, op: AmendOp, change: Change, step: Step) -> None:
+        """„Област 4. Природни науки, математика и информатика се изменя така: „Област 4. …““
+        (ДВ бр. 15/2019, § 3 on ППЗРАСРБ): the part of the annex with its tables gives way to
+        the new one (:func:`murtvi.parse.structure.area_rows`)."""
+        (t,) = op.targets
+        lines = [x.strip() for x in strip_outer_quotes(self._payload(op)) if x.strip()]
+        old = self.live(t)
+        if old is None or not lines or not is_area(lines[0]):
+            raise StepError(f"the new text is not that of {path_slug(t)}")
+        before = {n.slug: n for n in self.subtree(t)}
+        for slug in before:
+            del self.nodes[slug]
+        enact = self._enact()
+        for u in area_rows(t, old.parent, lines):
+            prev = before.pop(u.slug, None)
+            self.nodes[u.slug] = Node(
+                path=u.path, text=join_lines(u.text_lines), heading=u.heading,
+                lineage=prev.lineage if prev else self._fresh(), consolidation="derived",
+                change=replace(change, type="amended" if prev else "inserted"),
+                parent=u.parent, enactment=enact, since=prev.since if prev else self.today,
+            )  # fmt: skip
+            step.touched.append(u.slug)
+        step.touched += list(before)
+
     def nearest(self, path: Path) -> Node | None:
         for k in range(len(path), 0, -1):
             if (n := self.get(path[:k])) is not None:
@@ -1250,6 +1340,12 @@ class ActState:
             # under the title it has now (bulk.census), and the step names the change
             step.warnings.append("the act's title changed: not a unit, nothing to apply")
             return step
+        if op.kind == "provision" and op.note == HEADING_MOVED:
+            self._heading_after(op, step)
+            return step
+        if op.kind == "provision" and op.note == ROWS_RENUMBERED:
+            self._rows_renumbered(op, change, step)
+            return step
         if op.kind == "provision" and op.note == "graphic image":
             # ДВ бр. 33/1999, § 2 (ЗДПНЗРБ): an annex's image to be redrawn, no words changed
             step.warnings.append("an image of an annex to be redrawn: no words change")
@@ -1268,6 +1364,10 @@ class ActState:
                 handler = ActState._cell_text
             elif zoned.kind == "insert" and zoned.note == "table row":
                 handler = ActState._table_row
+            elif zoned.kind == "insert" and zoned.note == ANNEX_PART:
+                handler = ActState._part_from_pdf
+            elif self._is_area(zoned):
+                handler = ActState._area_anew
             zoned = self._zoned(zoned, change)
             zoned = self._parted(zoned)
             zoned = self._sectioned(zoned)
