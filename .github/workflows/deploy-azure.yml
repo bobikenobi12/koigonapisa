@@ -12,7 +12,7 @@ name: deploy-azure
 on:
   push:
     branches: [main]
-    paths: [apps/web/**, packages/**, data/export.json, data/eu.json, scripts/eu-store.py, data/review/withheld.jsonl, Dockerfile, pnpm-lock.yaml, scripts/smoke-site.sh, scripts/smoke-pages.mjs, scripts/smoke-api.mjs, scripts/roll-app.sh, .github/workflows/deploy-azure.yml]
+    paths: [apps/web/**, packages/**, data/export.json, data/review/withheld.jsonl, Dockerfile, pnpm-lock.yaml, scripts/smoke-site.sh, scripts/smoke-pages.mjs, scripts/smoke-api.mjs, scripts/roll-app.sh, .github/workflows/deploy-azure.yml]
   workflow_dispatch:
     inputs:
       ref:
