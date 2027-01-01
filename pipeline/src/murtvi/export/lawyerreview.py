@@ -54,6 +54,8 @@ def reviews_dir() -> Path:
 
 def load(root: Path | None = None) -> Store:
     root = root or reviews_dir()
+    if not root.is_dir():  # a checkout without it would drop every lawyer's verdict unsaid
+        raise FileNotFoundError(f"{root}: the lawyers' verdicts are not in this checkout")
     return Store(
         registry=lawyers.load_registry(root / "lawyers.json"),
         verdicts=lawyers.by_finding(lawyers.load_verdicts(root / "lawyer-verdicts.json")),

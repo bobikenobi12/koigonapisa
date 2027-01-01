@@ -932,6 +932,8 @@ jobs:
             data/curation
             data/registry
             data/review
+            data/reviews
+            data/textbasis
       - uses: astral-sh/setup-uv@v5
       - uses: actions/download-artifact@v4
         with:
@@ -973,6 +975,7 @@ jobs:
             packages/schema
             data/registry
             data/review
+            data/reviews
             scripts/textless.py
       - uses: astral-sh/setup-uv@v5
       - uses: actions/download-artifact@v4

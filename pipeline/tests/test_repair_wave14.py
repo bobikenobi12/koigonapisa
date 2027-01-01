@@ -5,7 +5,14 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
+import pytest
+
 from murtvi.amend.engine import path_slug
+from murtvi.config import repo_root
+from murtvi.export import lawyerreview, textbasis
 from murtvi.export.build import Consolidated, consolidate_sources
 from murtvi.legal.paths import parse_slug
 from murtvi.model import DvIssue
@@ -58,3 +65,27 @@ def test_a_form_cites_its_own_points() -> None:
 
     assert got("документите по т. 6 и 7 се подават поотделно.") == ["pril-19a/t-6", "pril-19a/t-7"]
     assert got("документите по т. 9 се подават поотделно.") == ["chl-114/al-1/t-9"]
+
+
+def _checked_out(workflow: str, job: str) -> set[str]:
+    text = (repo_root() / ".github" / "workflows" / workflow).read_text("utf-8")
+    body = re.split(r"\n  (?=\S)", text.split(f"\n  {job}:\n")[1])[0]
+    paths = re.search(r"sparse-checkout: \|\n((?: {12}\S+\n)+)", body)
+    assert paths is not None
+    return set(paths[1].split())
+
+
+def test_the_jobs_check_out_what_they_read() -> None:
+    """The trial of wave 14 judged without the records, and every batch and the checklist's facts
+    without the text's basis."""
+    judge = _checked_out("scale.yml", "export-judge-shard")
+    assert {"data/curation", "data/review", "data/reviews", "data/textbasis"} <= judge
+    assert {"data/review", "data/reviews"} <= _checked_out("scale.yml", "export-judge")
+    assert {"data/curation", "data/textbasis"} <= _checked_out("curation.yml", "audit")
+
+
+def test_a_missing_folder_is_an_error_not_an_empty_answer(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        textbasis.load("zann", tmp_path / "textbasis")
+    with pytest.raises(FileNotFoundError):
+        lawyerreview.load(tmp_path / "reviews")
