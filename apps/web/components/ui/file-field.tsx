@@ -11,7 +11,7 @@ import { Icon } from "./icon";
  * A file to send, in the site's own words: the browser writes „Choose File“ in its own language. The
  * browser's field lies over the drawn one, unseen: a click, a dropped file, Tab and Enter work as ever.
  */
-export function FileField({ button, empty, className, "aria-describedby": described, ...rest }: { /** „Изберете файл“ */ button: string; /** What stands there before a file is chosen. */ empty: string } & Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "title">) {
+export function FileField({ button, empty, className, onFile, "aria-describedby": described, ...rest }: { /** „Изберете файл“ */ button: string; /** What stands there before a file is chosen. */ empty: string; /** For a file that is read here. Without it the form sends the file. */ onFile?: (file: File | undefined) => void } & Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "title">) {
   const id = useId();
   const [name, setName] = useState("");
   return (
@@ -24,7 +24,11 @@ export function FileField({ button, empty, className, "aria-describedby": descri
         // the tip of the mouse would be in the browser's language too
         title={name || empty}
         aria-describedby={cx(described, id)}
-        onChange={(e) => setName(e.target.files?.[0]?.name ?? "")}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          setName(file?.name ?? "");
+          onFile?.(file);
+        }}
         className="absolute inset-0 size-full cursor-pointer !p-0 opacity-0"
       />
     </div>
