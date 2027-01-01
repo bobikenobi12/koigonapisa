@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zzp
-read: "2026-12-29"
-export: export-2026-12-28-52294774896
+read: "2027-01-01"
+export: run-53113848312
 places:
   "662e3d1f84": {kind: first, why: "ДВ бр. 87/2026, § 58 (chl-225/al-2): ДВ дава двете места едно след друго с две еднакви замени; сменени са и двете."}
   "08b8555823": {kind: first, why: "ДВ бр. 87/2026, § 65 (chl-228): ДВ дава двете места едно след друго с две еднакви замени; сменени са и двете."}
@@ -24,3 +24,6 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zzp.ya
     export: run-53089210215
     read: [chl-103a, chl-103b, chl-103v]
     wrong: [chl-103a, chl-103b, chl-103v]
+  - round: 4
+    export: run-53113848312
+    read: [chl-103a, chl-103b, chl-103v, chl-4, chl-45a, chl-65, chl-131, chl-147, chl-164, chl-165, chl-186v, chl-203, chl-207a, chl-210g]
