@@ -123,9 +123,9 @@ def test_a_sentence_broken_over_two_lines_inside_a_quote_is_one_line() -> None:
     new = next(x for x in lines if x.startswith("„Застрахователните посредници"))
     assert "споразумение по чл. 110, подписват декларация" in new and new.endswith("“")
     # headings above one another and an article numbered „143з1“ stay apart
-    new = ["„Раздел IIIб", "Автоматичен обмен", "Предмет и обхват", "Чл. 143з1. Едно"]
-    new += ["ддд) три", "чл. 52в. Две.“"]
-    assert draft_lines("\n".join(["ЗАКОН", "§ 1. Създава се раздел IIIб:", *new]))[2:] == new
+    apart = ["„Раздел IIIб", "Автоматичен обмен", "Предмет и обхват", "Чл. 143з1. Едно"]
+    apart += ["ддд) три", "чл. 52в. Две.“"]
+    assert draft_lines("\n".join(["ЗАКОН", "§ 1. Създава се раздел IIIб:", *apart]))[2:] == apart
     # a unit's own lines stay apart
     assert draft_lines("ЗАКОН\n§ 1. Създава се чл. 2:\n„Заглавие\nЧл. 2. (1) Едно.\n(2) Две.“") == [
         "ЗАКОН", "§ 1. Създава се чл. 2:", "„Заглавие", "Чл. 2. (1) Едно.", "(2) Две.“",
