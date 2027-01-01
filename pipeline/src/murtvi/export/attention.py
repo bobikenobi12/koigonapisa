@@ -62,8 +62,8 @@ def coming(findings: list[dict[str, Any]], units: Units) -> list[tuple[str, str,
         at = slug
         while at and at not in us:
             at = at.rpartition("/")[0]
-        days = [v["span"]["from"] for v in us[at]["versions"]
-                if v["status"] in ALIVE and v["span"]["from"] > f["asOf"]] if at else []  # fmt: skip
+        later = [v for v in us[at]["versions"] if v["span"]["from"] > f["asOf"]] if at else []
+        days = [v["span"]["from"] for v in later if v["status"] in ALIVE]
         if days:
             out.append((f["id"], at, min(days)))
     return out
