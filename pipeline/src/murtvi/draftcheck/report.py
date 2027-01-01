@@ -32,7 +32,17 @@ STATES = {
     "applied": "прилага се",
     "applied-note": "прилага се с бележка",
     "not-applied": "не се прилага",
+    "not-checked": "не е проверено",
     "not-read": "не е прочетена",
+}
+
+#: why a failed instruction was not checked (the keys of ``check.UNCHECKED``)
+UNCHECKED_BG = {
+    "heading": "Разпоредбата изменя заглавие, а заглавията към минал ден не са налични при нас.",
+    "euro": "Разпоредбата цитира сума в левове, а при нас сумите са показани в евро.",
+    "pending-unit": "Посочената разпоредба е обнародвана, но още не е в сила към този ден.",
+    "follows-unapplied": "Разпоредбата стъпва на предходна от същия параграф, която не е "
+    "изпълнена, и не може да се провери отделно.",
 }
 
 #: the engine's reason → (code, Bulgarian); the first that matches
@@ -116,13 +126,19 @@ def instruction(res: Result) -> dict[str, Any]:
     }
     if state == "not-applied":
         out["reason"] = _match(REASONS, res.reason or "")
+    elif state == "not-checked":
+        out["reason"] = {
+            "code": f"not-checked-{res.unchecked}",
+            "text": UNCHECKED_BG[str(res.unchecked)],
+            **({"engine": res.reason} if res.reason else {}),
+        }
     elif state == "not-read":
         out["reason"] = {
             "code": "not-read",
             "text": "Разпоредбата не е прочетена от машината. Не е проверена.",
             **({"engine": res.reason} if res.reason else {}),
         }
-    if res.notes and state != "not-read":
+    if res.notes and state in ("applied", "applied-note"):
         out["notes"] = [_match(NOTES, w) for w in res.notes]
     if res.old:
         out["lookedFor"] = res.old

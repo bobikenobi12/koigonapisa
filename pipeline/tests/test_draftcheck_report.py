@@ -12,11 +12,13 @@ from typing import Any
 
 import pytest
 
-from murtvi.blast import bill_text
+from murtvi import config
+from murtvi.blast import bill_text, is_scan
 from murtvi.draftcheck import check_draft
 from murtvi.draftcheck.check import NOT_UNDERSTOOD
 from murtvi.draftcheck.report import SCHEMA
-from murtvi.refs.registry import Registry, RegistryAct
+from murtvi.refs.registry import Registry, RegistryAct, load_registry
+from tests.conftest import FIXTURES
 from tests.test_draftcheck import ACT, DRAFT
 
 REG = Registry([RegistryAct(slug="x", kind="zakon", title="Закон за пробата", short="ЗП")])
@@ -44,7 +46,8 @@ def test_report_has_a_state_a_reason_and_the_words_for_each_instruction(export: 
     assert rep["asOf"] == rep["dataDay"] == "2026-12-28" and "28.12.2026 г." in rep["scope"]
     assert rep["sections"] == 3
     assert rep["counts"] == {
-        "instructions": 5, "applied": 2, "applied-note": 0, "not-applied": 3, "not-read": 0,
+        "instructions": 5, "applied": 2, "applied-note": 0, "not-applied": 3, "not-checked": 0,
+        "not-read": 0,
     }  # fmt: skip
     got = _by_unit(rep)
     ok = got["§ 1, т. 1"]
@@ -118,3 +121,43 @@ def test_a_citation_of_a_unit_the_draft_itself_repeals_is_listed(export: Path) -
     assert [(c["in"]["slug"], c["target"]["slug"], c["state"]) for c in rep["citations"]] == [
         ("chl-6/al-2", "chl-5/al-1", "repealed")
     ]
+
+
+def test_a_failure_that_is_ours_is_said_as_not_checked(export: Path) -> None:
+    text = "\n".join(
+        ["ЗАКОН", "за изменение на Закона за пробата",
+         "§ 1. В чл. 6 в заглавието думата „Регистри“ се заменя с „Регистър“."]
+    )  # fmt: skip
+    # a heading on a past day: the export keeps only the last heading
+    rep = check_draft(text, slug="x", export=export, registry=REG, day="2026-01-01")
+    (one,) = rep["instructions"]
+    assert one["state"] == "not-checked" and one["stateText"] == "не е проверено"
+    assert one["reason"]["code"] == "not-checked-heading" and "found" not in one
+    assert rep["counts"]["not-checked"] == 1 and rep["counts"]["not-applied"] == 0
+
+
+def test_a_scanned_pdf_is_told_from_text() -> None:
+    assert is_scan("") and is_scan("12 34 \f \n page 1")
+    assert not is_scan("Чл. 1. Този закон урежда пробата. " * 20)
+
+
+DOPK = config.data_dir() / "export"
+
+
+@pytest.mark.skipif(
+    not (DOPK / "acts" / "dopk.json").is_file(), reason="needs the export (fetched on Actions)"
+)
+def test_the_dopk_bill_52_602_01_10_on_the_day_it_was_introduced() -> None:
+    """The case of docs/BLAST-RADIUS.md, carried out: the Council's bill of 7.5.2026 on the
+    ДОПК as it stood that day."""
+    text = (FIXTURES / "draftcheck" / "bill-52-602-01-10.txt").read_text(encoding="utf-8")
+    rep = check_draft(
+        text, slug="dopk", export=DOPK, registry=load_registry(), day="2026-05-07"
+    )
+    print(json.dumps({k: v for k, v in rep.items() if k != "instructions"}, ensure_ascii=False))
+    for x in rep["instructions"]:
+        if x["state"] != "applied":
+            print(x["unit"], x["state"], json.dumps(x.get("reason"), ensure_ascii=False),
+                  x["instruction"][:160], "| found:", (x.get("found") or "")[:200])  # fmt: skip
+    assert rep["schema"] == SCHEMA and rep["asOf"] == "2026-05-07"
+    assert rep["counts"]["instructions"] == 0  # PROBE

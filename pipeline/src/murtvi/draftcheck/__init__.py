@@ -141,7 +141,10 @@ def check_draft(
         whole_annexes=cons.get("annexes") != "not-modelled",
     )
     sections = sum(1 for t in split_instructions(lines) if t.label.startswith("§"))
-    results, after, touched = carry_out(state, located, day)
+    # on the export's own day a unit's heading is the day's; on an earlier day it is not known
+    results, after, touched = carry_out(
+        state, located, day, pending=notes.pending, headings_exact=day == data_day
+    )
     return report(
         results,
         act=slug,

@@ -496,13 +496,20 @@ def draft_cmd(
     прочетена“. Reads the export; asks no network and no model."""
     from murtvi.draftcheck import check_draft  # noqa: PLC0415 — only this command needs it
 
-    rep = check_draft(
-        blast.bill_text(file.read_bytes(), file.name),
-        slug=slug,
-        export=config.data_dir() / "export",
-        registry=load_registry(),
-        day=as_of,
-    )
+    from murtvi.draftcheck.report import refusal  # noqa: PLC0415
+
+    text = blast.bill_text(file.read_bytes(), file.name)
+    if file.suffix.lower() == ".pdf" and blast.is_scan(text):
+        # no OCR: a wrong letter in a quoted word would read as a fault of the draft
+        rep = refusal("scanned", "Файлът е сканиран, няма текст. Нищо не е проверено.", act=slug)
+    else:
+        rep = check_draft(
+            text,
+            slug=slug,
+            export=config.data_dir() / "export",
+            registry=load_registry(),
+            day=as_of,
+        )
     if out:
         out.write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     _emit(rep)

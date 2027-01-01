@@ -80,6 +80,15 @@ def bill_text(raw: bytes, filename: str) -> str:
     return out.stdout.decode("utf-8", errors="replace")
 
 
+#: fewer Cyrillic letters than this in a PDF's text layer: pictures of pages, not text
+_SCAN_LETTERS = 400
+
+
+def is_scan(text: str) -> bool:
+    """A PDF whose pages are pictures (most bills of MPs) gives no text to read."""
+    return sum(1 for c in text if "а" <= c.lower() <= "я") < _SCAN_LETTERS
+
+
 def draft_lines(text: str) -> list[str]:
     """The lines of the draft law inside a bill: from "З А К О Н" to the motives."""
     lines = [normalize_inline(x) for x in text.splitlines()]
