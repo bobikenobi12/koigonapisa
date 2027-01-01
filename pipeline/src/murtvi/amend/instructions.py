@@ -35,7 +35,8 @@ from murtvi.parse.structure import (
     _split_run_ins,
 )
 
-_SEC_RE = re.compile(r"^§\s*(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
+#: („§. 15. В чл. 82 се създава ал. 4:“, ДВ бр. 28/2009 on ППЗАДС: a stop after the sign)
+_SEC_RE = re.compile(r"^§\s*(?:\.\s*)?(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
 #: "Параграф единствен. В чл. 13, ал. 1 …" (a one-§ law, ДВ бр. 34/2016): § 1.
 _FROM_SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 _SOLE_SEC_RE = re.compile(r"^Параграф\s+единствен[.:]\s*(.*)$")

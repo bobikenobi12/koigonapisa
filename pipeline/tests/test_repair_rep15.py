@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from murtvi.amend.accounted import Texts, partly_read, unheld
+from murtvi.amend.instructions import split_instructions
 
 
 def _op(kind: str, **k: Any) -> dict[str, Any]:
@@ -140,3 +141,17 @@ def test_new_text_cut_at_an_inner_quote_is_reported() -> None:
     assert partly_read([title], at, "2026-12-28") == []
     assert len(partly_read([title], at, "2027-01-01")) == 1
     assert len(partly_read([later], at, "2026-12-28")) == 1
+
+
+def test_a_stop_after_the_paragraph_sign() -> None:
+    """„§. 15. В чл. 82 се създава ал. 4:“ (ДВ бр. 28/2009 on ППЗАДС, idMat 18989): the § was no
+    instruction, and чл. 82 went from ал. 3 to ал. 5."""
+    lines = [
+        "§ 14. В чл. 80, ал. 4 се създава изречение второ: „В случаите на внасяне не се издава.“",
+        "§. 15. В чл. 82 се създава ал. 4:",
+        "„(4) В акцизната декларация се посочват и стоките по чл. 21.“",
+        "§ 16. В чл. 85 думата „крайни“ се заличава.",
+    ]
+    tops = split_instructions(lines)
+    assert [t.path[0].n for t in tops] == [14, 15, 16]
+    assert tops[1].payload == [lines[2]]

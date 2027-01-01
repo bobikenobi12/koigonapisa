@@ -252,7 +252,7 @@ _ART_RE = re.compile(
     r"^(?:Чл\.|Член)\s*(\d+)(?:\s?([а-я]))?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?"
     r"(?:\.\s*|\s+(?=\(1\)))(.*)$"
 )
-_SEC_RE = re.compile(r"^§\s*(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
+_SEC_RE = re.compile(r"^§\s*(?:\.\s*)?(\d+)([а-я])?((?<=[а-я])\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\.\s*(.*)$")
 #: "общински/те", "ръководителя/ят": a word with an alternative ending after a slash
 #: (an ending, not a word: "и/или" is no such form)
 _SLASH_FORM_RE = re.compile(
