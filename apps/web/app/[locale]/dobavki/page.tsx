@@ -66,7 +66,7 @@ export default async function AddInsPage({ params }: { params: Promise<{ locale:
               {(["menu", "more", "mine", "upload"] as const).map((k) => <li key={k}>{t.rich(`word.${k}`, { b: (c) => <b>{c}</b> })}</li>)}
             </ol>
           )}
-          <Shot name="word" alt={t("word.shot")} size={[1421, 742]} phone={[293, 742]} />
+          <Shot name="word" alt={t("word.shot")} size={[1420, 742]} phone={[293, 742]} />
         </section>
         <div className="grid grid-cols-1 content-start gap-7">
           <dl className="grid grid-cols-1 gap-4">
