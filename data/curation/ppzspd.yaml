@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzspd
 read: "2027-01-01"
-export: run-53038601487
+export: run-53055985659
 issues:
   97/2004: {kind: corrigendum, why: "ДВ бр. 97/2004 поправя една дума в § 8, т. 4 от изменението в ДВ бр. 93/2004 („малолетни“ на „непълнолетни“); текстът при нас е по поправката."}
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
@@ -23,3 +23,6 @@ sample:
     read: [chl-26, chl-21, chl-32, chl-10v, chl-17, chl-14, chl-6, chl-11, pzr/par-3, pzr/par-4, pzr/par-2]
     wrong: [chl-17, chl-14, chl-11]
     older: [chl-26]
+  - round: 3
+    export: run-53055985659
+    read: [chl-26, chl-17, chl-14, chl-11, chl-34, chl-3, chl-13, chl-30v, pzr/par-6, chl-24, chl-15, pzr/par-8, pzr/par-10, chl-23]

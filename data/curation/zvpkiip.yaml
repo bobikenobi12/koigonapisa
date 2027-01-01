@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zvpkiip
 read: "2027-01-01"
-export: run-53038601487
+export: run-53055985659
 issues:
   62/2015: {kind: commencement, why: "§ 18, т. 1 отлага чл. 139, ал. 1 – 4, 6 и 9 – 11 за 1.01.2017 г. само по отношение на инвестиционните посредници. За кредитните институции те са в сила от обнародването на закона, 14.08.2015 г., и от този ден са показани при нас; днешният текст е верен."}
 sample:
@@ -27,3 +27,6 @@ sample:
     export: run-53038601487
     read: [chl-68, chl-3, chl-67, chl-123, chl-134, chl-135, dr/par-4a, chl-2a, chl-26, chl-138, chl-29, chl-30, chl-19, chl-55a, chl-33, chl-2, chl-71, dr/par-4b, chl-143, pzr/par-8, chl-78, chl-119]
     wrong: [chl-29, chl-2]
+  - round: 6
+    export: run-53055985659
+    read: [chl-68, chl-3, chl-67, chl-123, chl-134, chl-135, dr/par-4a, chl-2a, chl-26, chl-138, chl-30, chl-137, chl-72a, chl-73, chl-103a, chl-58, chl-118, chl-85, chl-37, pzr/par-11, chl-81]

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdoi
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   50/2006: {kind: note-error, why: "Бележката в ДВ бр. 104/2008 пише „бр. 24, 30 и 50 от 2006 г.“; всички прегледани бележки преди и след нея пишат бр. 59, а в бр. 50/2006 няма закон. Става дума за бр. 59/2006, който е приложен."}
 sample:  # what was wrong and how: koigonapisa-products, curation/records/zdoi.yaml
@@ -21,3 +21,6 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zdoi.y
     export: run-53024480370
     read: [chl-41a]
     wrong: [chl-41a]
+  - round: 5
+    export: run-53055985659
+    read: [chl-20, chl-24, chl-41a, chl-6, chl-41z, chl-41a1, chl-7, chl-5, chl-13, chl-2a, chl-32, chl-14, chl-18]
