@@ -153,6 +153,13 @@ is given for rulings only, not for repeals. A void provision that a later law mo
 for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. `basis?` is below. A `ks-voided` cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
 
+`cause.material?` is the id of the amending text that did it. `Act.materials?` (`[{id, dv, own, pending}]`, in date
+order) lists the amending texts with sections of their own: how many, and how many of those speak of pending cases.
+The sections are in `materials/<id>.json` (`Material`), one file per amending text, whichever acts it amends: `{id, dv, date,
+title, url, sections, own: [{label, zone?, text, kind: own | in-force, tags?, names?: [{act, slug}]}]}`. `id` is the
+text's idMat in ДВ, or `pdf-N-YYYY-k`. `tags` (`pending-cases`, `applies-from`, `deadline`) are for finding a section;
+no field says which text applies to a case, and nothing we publish may be read so.
+
 `basis?` (`{kind, dv?, text?}`) says what the words rest on, only on the version in force on the
 export's date and only in acts with a table (`data/textbasis`). `kind`: `dv` (written or last changed
 by a ДВ issue we hold, and equal to it), `supported` (word for word equal to a second official text
@@ -331,6 +338,15 @@ to every citation in a penalty decree: `result {type: decree, date, dateSource, 
 characters, as in the form and MCP `check_decree`; a longer one is a 413 (until December 2026 text
 of up to 40,000 was cut to the first 20,000). The text is never logged or stored.
 
+`report`, beside `result` in both answers (on `check` with a verdict, on `check-decree` with citations), is the
+report a person prints, with its words (`lib/legal/report-json.ts`). Fields are added, never renamed:
+`{version: 1, url, title, date, asOf, summary, provisions, notChecked, unread, truncated, disclaimer}`.
+`url` opens the page `/proveri/doklad` with the citations and the day after the `#`. `provisions[]`: `{label, act
+{slug, short, title}, times, inForce, verdict, state, text? {from, to?, missingChange?}, dv? {year, number, date,
+url?}, url, changedSince? {date, verdict, dv?}, problems? [{id, url}]}`. `notChecked[]`: `{label, times, why}`.
+`unread` is how many places begin as a citation and could not be read: a client that reads the text itself sends
+it as `reading.missed`.
+
 ### EU acts
 
 [`EU.md`](EU.md). A cited EU regulation, directive, decision or framework decision is outside the
@@ -433,6 +449,7 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/aktove` | Acts with the list filters |
 | `/tarsene?q=` | Search |
 | `/proveri?q=&den=`, `/proveri/np` | Check a citation, check a penalty decree |
+| `/dobavki` | The checker in Word, Google Docs and the browser |
 | `/komisii`, `/pokritie`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
 | `*.md`, `/api/v1/*`, `/mcp`, `/llms*.txt`, `/feed*.xml` | Machine surfaces above |
 
@@ -455,7 +472,8 @@ each page's data.
 | `/problemi` | `getActsLight` findings (`lib/problem-list`, shared with the API), a range once, the acts the figures count by default | `/api/v1/findings` with the same parameters |
 | `/tarsene` | `searchEverything` | `/api/v1/search` |
 | `/proveri` | `getDataset`, `checkCitation` | `/api/v1/check`; MCP `resolve_citation` |
-| `/proveri/np`, `/proveri/np/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
+| `/proveri/np`, `/proveri/np/doklad`, `/proveri/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
+| `/dobavki` | none | none |
 | `/komisii` | `getActsLight`, `committees` | `/api/v1/digest?committees`; `acts?komisia=` |
 | `/pokritie` | `getActsLight`, `getConsolidation`, `index.heldBack`, `totals` (`lib/coverage`) | `index.json`; `acts?izvor=` (`source`) |
 | `/metodologia` | one real problem as the example (`lib/method`), deliberate references, `data/registry/corrections.json` (`lib/corrections`) | `findings?vid=kurirani`; `acts/<slug>.json` (`deliberate`); the corrections: the file in the repository and the data release |

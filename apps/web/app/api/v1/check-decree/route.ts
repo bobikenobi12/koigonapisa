@@ -4,6 +4,7 @@
 import { getDataset, getIndex } from "@/lib/data";
 import { todayInSofia } from "@/lib/legal/check";
 import { checkDecree, checkReading, MAX_DECREE_CHARS, parseReading } from "@/lib/legal/decree";
+import { reportJson } from "@/lib/legal/report-json";
 import { deny, keyToken, LIMITS, limited } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export const POST = limited(LIMITS.checkDecree, async (req: Request) => {
     result = checkDecree(ds, text, date ?? undefined, todayInSofia());
   }
   return Response.json(
-    { demo: index.demo, ...(index.demo ? { notice: "DEMO DATA: every act in this dataset is fictional." } : {}), result },
+    { demo: index.demo, ...(index.demo ? { notice: "DEMO DATA: every act in this dataset is fictional." } : {}), result, ...(result.type === "decree" ? { report: reportJson(result) } : {}) },
     { headers: NO_STORE },
   );
 });

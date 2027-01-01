@@ -29,6 +29,26 @@ const EU_ANSWER = {
   },
 } as const;
 
+/** `report` of the two checks (lib/legal/report-json.ts). */
+const REPORT = {
+  type: "object",
+  required: ["version", "url", "title", "date", "asOf", "summary", "provisions", "notChecked", "unread", "truncated", "disclaimer"],
+  description: "What the printed report says, in words. `url` opens it, to print or to save as PDF. Fields are added, never renamed",
+  properties: {
+    version: { const: 1 },
+    url: { type: "string" },
+    title: { type: "string" },
+    date: { type: "string", format: "date" },
+    asOf: { type: "string", format: "date" },
+    summary: { type: "string" },
+    provisions: { type: "array", items: { type: "object", properties: { label: { type: "string" }, act: { type: "object" }, times: { type: "integer" }, inForce: { type: "boolean" }, verdict: { type: "string" }, state: { type: "string" }, text: { type: "object" }, dv: { type: "object" }, url: { type: "string" }, changedSince: { type: "object" }, problems: { type: "array", items: { type: "object" } } } } },
+    notChecked: { type: "array", items: { type: "object", properties: { label: { type: "string" }, times: { type: "integer" }, why: { type: "string" } } } },
+    unread: { type: "integer", description: "Places that begin as a citation and could not be read" },
+    truncated: { type: "boolean" },
+    disclaimer: { type: "string" },
+  },
+};
+
 /** OpenAPI 3.1 description of the static JSON API. Schemas are $refs into the export contract. */
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
@@ -218,6 +238,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                   },
                   note: { type: "object", description: "With 'before-seed': why nothing was checked", properties: { bg: { type: "string" }, en: { type: "string" } } },
                   trustBoundary: { type: "object", properties: { bg: { type: "string" }, en: { type: "string" } } },
+                  report: { ...REPORT, description: `With a verdict. ${REPORT.description}` },
                 },
               },
               "Check result",
@@ -262,6 +283,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                       links: { type: "array", items: { type: "object", properties: { citation: { type: "object" }, count: { type: "integer" }, result: { type: "object" }, later: { type: "array" } } } },
                     },
                   },
+                  report: { ...REPORT, description: `With citations. ${REPORT.description}` },
                 },
               },
               "Decree check",

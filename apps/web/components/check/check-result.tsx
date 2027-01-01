@@ -21,6 +21,7 @@ import { answerOf, dayHref, isText, problemsToTell, provisionText, stateOfVerdic
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
 import { euDetails, euHeadline, euMeasureLine } from "@/lib/legal/eu-words";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
+import { documentFragment } from "@/lib/legal/permalink";
 import { ZONE_LABEL } from "@/lib/legal/path";
 import { cutText, hasTable } from "@/lib/legal/text-table";
 import { versionLine } from "@/lib/legal/version-line";
@@ -196,6 +197,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             {r.finding ? <ButtonLink href={r.href} icon="arrow">{t("openFinding")}</ButtonLink> : null}
             {r.finding ? <TextLink look="action" href={place}>{placeWord}</TextLink> : <ButtonLink href={place} icon="book">{placeWord}</ButtonLink>}
+            <TextLink look="action" href={`/proveri/doklad#${documentFragment({ date: r.date, unread: [], truncated: false, links: [{ citation: { start: 0, end: 0, raw: "", path: r.path, act: r.act.slug }, count: 1 }] })}`}>{t("report")}</TextLink>
           </div>
         </div>
         <div className="grid grid-cols-1 content-start gap-4">
