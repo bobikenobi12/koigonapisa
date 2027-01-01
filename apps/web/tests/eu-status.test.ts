@@ -8,6 +8,8 @@ import { EuAct } from "@murtvi/schema";
 import { checkCitation } from "@/lib/legal/check";
 import { findEuCitations } from "@/lib/legal/eu-cite";
 import { euAnswer, eurLexUrl, euStatus, nextDay, resolveEu } from "@/lib/legal/eu-status";
+import { euActName, euDetails, euHeadline, euMeasureLine } from "@/lib/legal/eu-words";
+import bg from "@/messages/bg.json";
 import { demoDataset } from "./helpers";
 
 const TAKEN = "2027-01-01";
@@ -142,5 +144,35 @@ describe("checkCitation with the EU snapshot", () => {
     expect(checkCitation(ds, "Директива 95/46/ЕО", undefined, day)).toEqual({ type: "unparsed", input: "Директива 95/46/ЕО" });
     expect(checkCitation({ ...ds, eu }, "чл. 7 от Закона за нещо друго", undefined, day)).not.toHaveProperty("eu");
     expect(checkCitation({ ...ds, eu }, "чл. 7 от ЗПП", undefined, day)).toEqual(checkCitation(ds, "чл. 7 от ЗПП", undefined, day));
+  });
+});
+
+describe("the answer in words", () => {
+  const words = bg.check as unknown as Record<string, string>;
+  const t = (key: string, values: Record<string, string | number> = {}) => words[key]!.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k]));
+  const src = { takenAt: TAKEN, attributionBg: "Източник: Служба за публикации на Европейския съюз, CELLAR, © Европейски съюз.", get: lookup };
+  const line = (text: string, day = TAKEN) => euHeadline(euAnswer(findEuCitations(text)[0]!, src, day), t, "bg");
+  it("is one line", () => {
+    expect(line("Регламент (ЕС) 2016/679")).toBe("Регламент (ЕС) 2016/679: действа");
+    expect(line("Директива 95/46/ЕО")).toBe("Директива 95/46/ЕО: не действа от 25.05.2018");
+    expect(line("Директива 95/46/ЕО", "2018-05-24")).toBe("Директива 95/46/ЕО: действа до 24.05.2018");
+    expect(line("Директива 95/46/ЕО", "1995-01-01")).toBe("Директива 95/46/ЕО: още не е в сила");
+    expect(line("Регламент (ЕО) № 1/95")).toBe("Регламент (ЕО) № 1/95: няма данни дали действа");
+    expect(line("Регламент (ЕС) 2099/1")).toBe("Регламент (ЕС) 2099/1: не разпознахме акта");
+  });
+  it("gives both days without naming them, who repealed it, and always the day and the source", () => {
+    expect(euDetails(euAnswer(findEuCitations("Регламент (ЕС) 2016/679")[0]!, src, TAKEN), t, "bg")).toEqual(["Дати на влизане в сила: 24.05.2016, 25.05.2018.", `Данни към 01.01.2027. ${src.attributionBg}`]);
+    expect(euDetails(euAnswer(findEuCitations("Директива 95/46/ЕО")[0]!, src, TAKEN), t, "bg")).toEqual(["В сила от 13.12.1995.", "Отмяна или замяна: CELEX 32016R0679.", `Данни към 01.01.2027. ${src.attributionBg}`]);
+    expect(euDetails(euAnswer(findEuCitations("Регламент (ЕС) 2099/1")[0]!, src, TAKEN), t, "bg")).toEqual([`Данни към 01.01.2027. ${src.attributionBg}`]);
+  });
+  it("names a repealing act by its title's own words, else by CELEX", () => {
+    expect(euActName({ celex: "32016R0679", title: "Регламент (ЕС) 2016/679 на Европейския парламент и на Съвета от 27 април 2016 година" })).toBe("Регламент (ЕС) 2016/679");
+    expect(euActName({ celex: "32019R0001", title: "Регламент (ЕС) 2019/1 за изменение на Регламент (ЕС) 2016/679" })).toBe("Регламент (ЕС) 2019/1");
+    expect(euActName({ celex: "32019R0002", title: "Регламент (ЕС) 2019/1 на Комисията" })).toBe("CELEX 32019R0002");
+    expect(euActName({ celex: "31989L0665", title: "Директива на Съвета от 21 декември 1989 година" })).toBe("CELEX 31989L0665");
+  });
+  it("writes a measure with its ДВ issue", () => {
+    expect(euMeasureLine({ id: "1", title: "Закон за Министерство на вътрешните работи", number: "66", date: "2026-07-21" }, t, "bg")).toBe("Закон за Министерство на вътрешните работи, ДВ, бр. 66 от 21.07.2026");
+    expect(euMeasureLine({ id: "1", type: "Закон" }, t, "bg")).toBe("Закон");
   });
 });

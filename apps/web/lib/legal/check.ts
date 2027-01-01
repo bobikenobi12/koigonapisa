@@ -353,7 +353,9 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const covered = coveredActs(ds);
   if (!parsed.act) {
     if (!parsed.actText) return { type: "no-act", input: text, label: pathLabel(parsed.path), covered };
-    return { type: "uncovered", input: text, actText: parsed.actText, label: pathLabel(parsed.path), covered, ...(parsed.eu && ds.eu ? { eu: euAnswer(parsed.eu, ds.eu, d) } : {}) };
+    // a reading that did not come through parseCitation (a document's) names the EU act in its words
+    const eu = ds.eu ? (parsed.eu ?? findEuCitations(parsed.actText)[0]) : undefined;
+    return { type: "uncovered", input: text, actText: parsed.actText, label: pathLabel(parsed.path), covered, ...(eu && ds.eu ? { eu: euAnswer(eu, ds.eu, d) } : {}) };
   }
   const act = fullAct(ds, parsed.act)!;
   const actInfo = covered.find((a) => a.slug === act.summary.slug)!;

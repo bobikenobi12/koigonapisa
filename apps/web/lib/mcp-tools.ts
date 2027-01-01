@@ -16,6 +16,7 @@ import { firstSlug, inSecond, isSecond, secondUnder } from "./legal/second-unit"
 import { cutText, hasTable, plainBars, versionText } from "./legal/text-table";
 import { findingActiveAt, isIsoDate, referenceLiveAt, versionAt } from "./legal/timeline";
 import { wholeSpan } from "./legal/newest-change";
+import { euAnswer } from "./legal/eu-status";
 import { basisOf } from "./legal/text-basis";
 import { struckBy, struckDay } from "./legal/unit-status";
 import { inHeadline } from "./curation";
@@ -232,7 +233,11 @@ export function toolResolveCitation(ds: Dataset, text: string, date?: string) {
   if (!parsed) return envelope(ds, { input: text, error: "Not a structural citation (expected чл./ал./т./б./§ …)." });
   const d = day(ds, date);
   const base = { input: text, date: d, parsed: { act: parsed.act ?? null, actText: parsed.actText ?? null, path: parsed.path, slug: pathSlug(parsed.path) } };
-  if (!parsed.act) return envelope(ds, { ...base, resolved: false, reason: parsed.actText ? `Unknown act '${parsed.actText}'.` : "No act named; add 'от <акт>'." });
+  if (!parsed.act) {
+    // an EU act: what the EU snapshot says about the act on the day (never about its article)
+    const eu = parsed.eu && ds.eu ? euAnswer(parsed.eu, ds.eu, d) : undefined;
+    return envelope(ds, { ...base, resolved: false, reason: parsed.actText ? `Unknown act '${parsed.actText}'.` : "No act named; add 'от <акт>'.", ...(eu ? { eu } : {}) });
+  }
   const act = actOf(ds, parsed.act)!;
   const hit = deepestUnit(act, parsed.path);
   if (!hit) {
@@ -321,7 +326,7 @@ export function toolValidateCitations(ds: Dataset, text: string, date?: string) 
     if (res.type === "before-seed") return { citation: res.label, flag: "unchecked" as const, knownFrom: res.knownFrom, ...(res.reason ? { reason: res.reason } : {}) };
     if (res.type === "after-data") return { citation: res.label, flag: "unchecked" as const, reason: "after-data" as const, asOf: res.asOf };
     const flag: CitationFlag = res.type === "uncovered" ? "uncovered" : res.type === "ambiguous" ? "ambiguous" : "no-act";
-    return { citation: l.citation.raw, flag, ...(l.citation.actText ? { act: l.citation.actText } : {}) };
+    return { citation: l.citation.raw, flag, ...(l.citation.actText ? { act: l.citation.actText } : {}), ...(res.type === "uncovered" && res.eu ? { eu: res.eu } : {}) };
   });
   return envelope(ds, {
     date: d,

@@ -4,6 +4,31 @@
 import { MAX_DECREE_CHARS } from "./legal/decree";
 import { LIMITS, inForce } from "./rate-limit";
 
+/** What is said about a cited EU act (lib/legal/eu-status.ts EuAnswer, docs/EU.md). */
+const EU_ANSWER = {
+  type: "object",
+  required: ["label", "kind", "state", "asOf", "source"],
+  description:
+    "With 'uncovered', when the act is an EU regulation, directive, decision or framework decision: what the snapshot of CELLAR (Publications Office of the European Union) states about the act on the day. The act, never its article. Absent when there is no snapshot.",
+  properties: {
+    label: { type: "string", description: "The act as written" },
+    kind: { enum: ["R", "L", "D", "F"], description: "Regulation, directive, decision, framework decision" },
+    state: { enum: ["in-force", "not-in-force", "not-yet", "no-data", "unknown"], description: "no-data: CELLAR does not state it (see reason), never read as in force. unknown: the act is not in the snapshot, or its numbers read two ways (see why)" },
+    reason: { enum: ["no-flag", "two-flags", "two-ends", "no-end", "no-start", "disagree"] },
+    why: { enum: ["not-in-table", "two-readings"] },
+    celex: { type: "string" },
+    title: { type: "string", description: "The Bulgarian title" },
+    starts: { type: "array", items: { type: "string", format: "date" }, description: "Every entry-into-force day CELLAR gives (entry into force and, for some acts, application; it does not say which is which)" },
+    until: { type: "string", format: "date", description: "The last day in force" },
+    since: { type: "string", format: "date", description: "The first day not in force" },
+    by: { type: "array", description: "The acts that repealed or replaced it, as CELLAR links them; the repeal may be partial", items: { type: "object", required: ["celex", "href"], properties: { celex: { type: "string" }, title: { type: "string" }, href: { type: "string" } } } },
+    measures: { type: "array", description: "A directive: the measures Bulgaria notified to the European Commission, as notified. Not an assessment of transposition", items: { type: "object", required: ["id"], properties: { id: { type: "string" }, title: { type: "string" }, type: { type: "string" }, journal: { type: "string" }, number: { type: "string", description: "The ДВ issue" }, date: { type: "string", format: "date" }, notified: { type: "string", format: "date" }, url: { type: "string" } } } },
+    href: { type: "string", description: "The act on EUR-Lex" },
+    asOf: { type: "string", format: "date", description: "The day of the snapshot" },
+    source: { type: "string", description: "The credit to show with the answer" },
+  },
+} as const;
+
 /** OpenAPI 3.1 description of the static JSON API. Schemas are $refs into the export contract. */
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
@@ -175,6 +200,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                       tier: schema("Tier"),
                       version: { type: "object", description: "When the text reads as returned: for one in force, `text` with its `parts`, so `from` is the newest change in any of them, one that was struck included", properties: { from: schema("Date"), to: schema("Date"), partial: { type: "boolean", description: "A change is missing from the text or from one of its `parts`" } } },
                       source: { type: "object", description: "role 'version': the ДВ issue of that change; 'act': the act as amended up to this issue", properties: { role: { enum: ["version", "act"] }, dv: schema("DvIssue"), url: { type: "string" } } },
+                      eu: EU_ANSWER,
                       euro: { type: "object", description: "The text in force has amounts in leva from before 1.01.2026, which are read in euro at the official rate: the provision that says so", properties: { label: { type: "string" }, href: { type: "string" } } },
                       basis: {
                         type: "object",

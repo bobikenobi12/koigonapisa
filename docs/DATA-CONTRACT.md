@@ -331,6 +331,24 @@ to every citation in a penalty decree: `result {type: decree, date, dateSource, 
 characters, as in the form and MCP `check_decree`; a longer one is a 413 (until December 2026 text
 of up to 40,000 was cut to the first 20,000). The text is never logged or stored.
 
+### EU acts
+
+[`EU.md`](EU.md). A cited EU regulation, directive, decision or framework decision is outside the
+corpus, so the check answers `uncovered`; with an EU snapshot on the server the result also carries
+`eu?` (`lib/legal/eu-status.ts` `EuAnswer`): `{label, kind: R|L|D|F, state: in-force|not-in-force|
+not-yet|no-data|unknown, reason?, why?, celex?, title?, starts?, until?, since?, by?: [{celex, title?,
+href}], measures?, href?, asOf, source}`. It is about the act, never its article. `until` is the last
+day in force and `since` the day after it. `starts` holds every entry-into-force day CELLAR gives
+(for some acts also the day of application) and does not say which is which. `no-data` (`reason:
+no-flag|two-flags|two-ends|no-end|no-start|disagree`) is never read as in force. `unknown` (`why:
+not-in-table|two-readings`): the act is not in the snapshot, or its two numbers read both ways and
+both are acts. `measures` (directives): what Bulgaria notified to the Commission, as notified; not an
+assessment of transposition. `asOf` is the day of the snapshot and `source` the credit; both are
+shown with every answer. A user's citation is never sent to the EU's endpoint. An EU act named alone
+(„Директива 95/46/ЕО“) is answered the same way, with an empty `label` of the provision. MCP:
+`resolve_citation` and `validate_citations` carry the same `eu`. A line of the snapshot is `EuAct`
+in the schema (not part of the export).
+
 ### Search results
 
 `/api/v1/search?q=&limit=&offset=|page=&mode=instant` (docs/SEARCH.md): `jump` (a citation →

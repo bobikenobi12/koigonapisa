@@ -1,8 +1,7 @@
 # EU acts
 
 What the site knows about the regulations, directives, decisions and framework decisions of the EU that Bulgarian
-texts cite, and where it comes from. First part: the data. Reading citations and the answers
-come in later steps and are added here.
+texts cite, and where it comes from: the data, how a citation is read, and what is answered.
 
 ## Source and terms
 
@@ -76,3 +75,34 @@ Not in git. As with the export (`data/export.json`, docs/SCALE.md): the file
 every night and kept as an artifact of the run for 14 days; it is published once a week (the
 Monday run), and only when publishing is switched on (the variable `EU_SNAPSHOT_PUBLISH`, or
 the workflow's `publish` input by hand).
+
+## Reading a citation
+
+`apps/web/lib/legal/eu-cite.ts` (documents, on the device) and
+`pipeline/src/murtvi/legal/eucite.py` (acts, in the pipeline) are two readers and stay two. Both
+pass `data/citation-cases/eu.json`: excerpts of provisions of acts of the corpus with the acts a
+reader must find in each. A citation gives type, year and number, and so a CELEX number
+(`3` + year + type + number in four digits). Directives and decisions written „2005/909/ЕО“
+are year/number; regulations until 2014 are „№ number/year“; from 2015 every act is
+year/number; years before 1999 have two digits. When both numbers can be a year and both
+readings fit („Решение № 87/95/ЕИО“), the second is kept as `alt`.
+
+## The answer
+
+`apps/web/lib/legal/eu-status.ts`, read from `data/eu/shards/` by `apps/web/lib/eu.ts`:
+
+| Said | When |
+| --- | --- |
+| „действа“ | the flag is set, and the end is open or not before the day |
+| „действа до D“ | the same, and CELLAR names a last day D |
+| „не действа от D+1“ | the flag is not set and the last day D is before the day |
+| „още не е в сила“ | the day is before the first entry-into-force day |
+| „няма данни дали действа“ | no flag; two flags; two ends; no end stated; a past day with no first day; the flag and the end disagree on the day of the snapshot |
+| „не разпознахме акта“ | the snapshot has no act of that type and number, or both readings of the numbers are acts (a title never decides) |
+
+Always with the day of the snapshot, the credit and a link to the act on EUR-Lex. For a
+directive, the measures Bulgaria notified, labelled as notified.
+
+Not answered: whether an article of the act is in force or what it said; whether a directive
+is fully or correctly transposed; whether a regulation applies to a case; partial repeals (the
+repealing acts are listed as CELLAR links them).

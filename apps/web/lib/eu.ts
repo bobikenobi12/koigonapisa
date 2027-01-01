@@ -17,7 +17,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { EuAct } from "@murtvi/schema";
-import { findRepoRoot } from "./data";
 
 export interface EuTable {
   /** The day the snapshot was taken: every answer carries it. */
@@ -31,11 +30,11 @@ export interface EuTable {
 const CELEX = /^3(\d{4})([RLDF])\d{4}(?:\(\d{2}\))?$/;
 const KEPT = 12;
 
-export function resolveEuDir(env: NodeJS.ProcessEnv = process.env, root = findRepoRoot()): string {
+export function resolveEuDir(root: string, env: NodeJS.ProcessEnv = process.env): string {
   return env.MURTVI_EU_DIR ? path.resolve(/* turbopackIgnore: true */ root, env.MURTVI_EU_DIR) : path.join(/* turbopackIgnore: true */ root, "data", "eu");
 }
 
-export function openEuTable(dir = resolveEuDir()): EuTable | null {
+export function openEuTable(dir: string): EuTable | null {
   const metaFile = path.join(/* turbopackIgnore: true */ dir, "meta.json");
   if (!existsSync(metaFile)) return null;
   const meta = JSON.parse(readFileSync(metaFile, "utf8")) as { takenAt?: unknown; attribution?: unknown; attributionBg?: unknown; partial?: unknown };
@@ -74,8 +73,8 @@ export function openEuTable(dir = resolveEuDir()): EuTable | null {
 }
 
 let opened: EuTable | null | undefined;
-/** The snapshot of this process, opened once. */
-export function euTable(): EuTable | null {
-  if (opened === undefined) opened = openEuTable();
+/** The snapshot of this process, opened once. `root`: the repository root (lib/data.ts findRepoRoot). */
+export function euTable(root: string): EuTable | null {
+  if (opened === undefined) opened = openEuTable(resolveEuDir(root));
   return opened;
 }
