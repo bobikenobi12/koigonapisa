@@ -17,7 +17,7 @@ export LAWYER_SECRET=e2e-only-not-a-secret-0000000000000000
 export LAWYER_DRY_RUN=$out/dry
 export ACCOUNTS_DIR=$out/accounts
 # a profile with an e-mail (lib/signup.ts): the letters are files too
-export SIGNUP_OPEN=2027-01-01
+export SIGNUP_OPEN=2026-12-01
 # may hide and delete in the forum (e2e/people.ts MAINTAINER)
 export FORUM_MAINTAINERS=U-00000000ff
 export WEBAUTHN_ORIGIN=http://localhost:$PORT

@@ -19,6 +19,9 @@ import { emailStep, fieldOf, type EmailResult, type EmailStep } from "@/lib/emai
 import { PasskeyButton } from "./passkey-button";
 import { WaitError } from "./wait-error";
 
+/** The place of the form, kept while we ask who is signed in: nothing under it moves. */
+const HEIGHT: Record<SignInView, string> = { in: "min-h-[29.5rem]", new: "min-h-[26.5rem]", reset: "min-h-[14rem]" };
+
 /**
  * /vlizane: an e-mail and a password, or a passkey; a new profile; a new password. The last two go on with
  * the code from the letter, on the same page. What the server answers is the same whether or not an address
@@ -83,7 +86,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
     if (await run(body)) setAsked(body);
   };
 
-  if (who.at === "loading" || (inside && back && view !== "reset")) return <SkeletonBlock count={3} label={ta("checking")} />;
+  if (who.at === "loading" || (inside && back && view !== "reset")) return <div className={HEIGHT[view]}><SkeletonBlock count={3} label={ta("checking")} /></div>;
   if (inside && view !== "reset")
     return (
       <div className="grid grid-cols-1 gap-5">
