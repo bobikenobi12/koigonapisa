@@ -239,8 +239,6 @@
     text-wrap: balance;
     overflow-wrap: break-word;
   }
-  /* „ветеринарномедицинската“ on the narrowest phones */
-  @media (max-width: 22rem) { :root { --text-display: 1.3125rem; } }
   /* „…“ around <q> */
   q { quotes: "„" "“"; }
   ::placeholder { color: var(--ink-3); opacity: 1; }
