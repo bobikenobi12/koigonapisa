@@ -68,3 +68,5 @@
 {"id": "ppzspzz-chl-13-al-2-t-2--r2", "fingerprint": "172dd10e6c75fe94", "read": 2, "verdict": "holds", "date": "2026-12-31"}
 {"id": "ppzspzz-pzr-par-6g--r7", "fingerprint": "691e4f45dd074ec1", "read": 1, "verdict": "holds", "date": "2026-12-31"}
 {"id": "ppzspzz-pzr-par-6g--r7", "fingerprint": "691e4f45dd074ec1", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzspzz-chl-28-al-10-t-5--r1", "fingerprint": "bfa644873bf2d26c", "read": 3, "verdict": "false", "date": "2027-01-01"}
+{"id": "ppzspzz-chl-28-al-10-t-5--r2", "fingerprint": "416fdaef22f62795", "read": 3, "verdict": "false", "date": "2027-01-01"}
