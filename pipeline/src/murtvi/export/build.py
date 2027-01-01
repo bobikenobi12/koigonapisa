@@ -1211,6 +1211,18 @@ def _targets_on_days(
     each = list(dict.fromkeys(d for _, d in days))
     if len(each) < 2:
         return [replace(loc, in_force=each[0] if each else rest)]
+    if loc.op.kind == "replace" and loc.op.payload and not loc.op.ranges:
+        # „В чл. 87б ал. 4, 5 и 6 се изменят така“ with „§ 50 относно чл. 87б, ал. 4 и 5“ from
+        # 1.10.2015 (ДВ бр. 27/2014, § 85, ЗКИ); „Алинеи 1, 2 и 3 се изменят така“ with „§ 8, т. 1
+        # относно чл. 24, ал. 3“ from 10.07.2020 (бр. 94/2019, § 59, ЗМИП): all three waited
+        main = rest if rest in each else each[0]
+        late = [(t, d) for t, d in days if d != main]
+        if all(t[-1].t in ("art", "para") for t in loc.op.targets):
+            parts = _split_insert(loc, late)
+        else:
+            parts = _split_points(loc, late) or [loc]
+        if len(parts) > 1:
+            return [x if x.in_force else replace(x, in_force=main) for x in parts]
     if loc.op.ranges or loc.op.to or loc.op.payload:
         hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
         return [replace(loc, in_force=hit[-1])]

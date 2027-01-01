@@ -103,6 +103,27 @@ def test_words_changed_in_two_units_on_two_days() -> None:
     assert got == {("chl-4",): "2016-01-01", ("chl-5",): "2016-07-01"}
 
 
+def test_paragraphs_written_anew_on_two_days() -> None:
+    """ДВ бр. 27/2014, §§ 50 and 85 on ЗКИ чл. 87б: ал. 6 waited with ал. 4 and 5."""
+    law = [
+        "§ 50. В чл. 4 ал. 1, 2 и 3 се изменят така:", "„(1) Първа:", "1. точка;", "2. точка.",
+        "(2) Втора.", "(3) Трета.“",
+        "§ 85. Параграф 50 относно чл. 4, ал. 1 и 2 влиза в сила от 1 октомври 2015 г.",
+    ]  # fmt: skip
+    assert _days(law, "2014-03-25") == {
+        ("chl-4/al-3",): "2014-03-29",
+        ("chl-4/al-1",): "2015-10-01",
+        ("chl-4/al-2",): "2015-10-01",
+    }
+    c = _built(["Чл. 4. (1) Едно.", "(2) Две.", "(3) Три."], (27, "2014-03-25", law))
+    units = {
+        u.slug: [(v.span.from_, v.text) for v in u.versions if v.status == "live"]
+        for u in build_units(c)
+    }
+    assert units["chl-4/al-1"] == [("2000-01-05", "Едно."), ("2015-10-01", "Първа:")]
+    assert units["chl-4/al-3"] == [("2000-01-05", "Три."), ("2014-03-29", "Трета.")]
+
+
 def test_new_paragraphs_of_an_article_a_clause_names() -> None:
     """ДВ бр. 79/2015, §§ 17 and 31 on КСО чл. 69, ал. 5 and 5а: they took the day of the law."""
     got = _days([
