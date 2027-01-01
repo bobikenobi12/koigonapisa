@@ -8,6 +8,7 @@
  * Pure; the act registry is passed in. Tested in tests/citation.test.ts.
  */
 
+import { findEuCitations, type EuCitation } from "./eu-cite";
 import { indexOfLetter, type Seg, type Zone } from "./path";
 
 export interface ActName {
@@ -21,6 +22,8 @@ export interface ParsedCitation {
   act?: string;
   /** The act words as written, when present. */
   actText?: string;
+  /** The EU act the act words name („чл. 5 от Регламент (ЕС) 2016/679“): the act, never its article. */
+  eu?: EuCitation;
   path: Seg[];
 }
 
@@ -90,7 +93,7 @@ export function resolveActName(text: string, acts: ActName[]): string | undefine
 /**
  * Parse a citation. Returns null when the text does not start with a structural citation
  * (чл./ал./т./б./§). A citation that names an unknown act still parses, with `act` unset and
- * `actText` holding the words.
+ * `actText` holding the words; when they name an EU act, `eu` says which (lib/legal/eu-cite.ts).
  */
 export function parseCitation(input: string, acts: ActName[] = []): ParsedCitation | null {
   const lead = parsePathPrefix(input.replace(/\s+/g, " ").trim());
@@ -108,7 +111,9 @@ export function parseCitation(input: string, acts: ActName[] = []): ParsedCitati
   const actText = clean(rest.replace(/^\s*(?:от|на)\s+/iu, ""));
   if (!actText) return { path };
   const act = resolveActName(actText, acts);
-  return act ? { act, actText, path } : { actText, path };
+  if (act) return { act, actText, path };
+  const eu = findEuCitations(actText)[0];
+  return eu ? { actText, eu, path } : { actText, path };
 }
 
 /** „от ДР на …“ and the like at the start of `rest`: the zone and what follows it. */
