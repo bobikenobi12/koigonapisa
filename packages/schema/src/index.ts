@@ -50,6 +50,9 @@ export const DvIssue = z
 
 export const Interval = z.object({ from: DateStr, to: DateStr.optional() }).strict();
 
+/** An amending text: its idMat in ДВ, or „pdf-59-2007-1“ when cut from the PDF of an issue. Also the name of its file. */
+export const MaterialId = z.string().regex(/^([0-9]+|pdf-[0-9]{1,3}-[0-9]{4}-[0-9]+)$/);
+
 export const Cause = z
   .object({
     type: z.enum(["enacted", "amended", "inserted", "renumbered", "repealed", "ks-voided", "lapsed", "seed"]),
@@ -57,6 +60,8 @@ export const Cause = z
     by: UnitRef.optional(),
     ruling: z.string().optional(),
     from: z.array(Segment).optional(),
+    /** The amending text that did it: `materials/<id>.json`, when there is one. */
+    material: MaterialId.optional(),
   })
   .strict();
 
@@ -216,7 +221,7 @@ export const Review = z
     /** With "holds": the citing paragraph sets a duty whose term has passed; whether it was done is not known. Never above "signal". */
     lapsed: z.literal(true).optional(),
     /** How many independent AI reads there are, when more than one; "agree": all gave this verdict. */
-    reads: z.number().int().min(2).max(3).optional(),
+    reads: z.number().int().min(2).max(6).optional(),
     agree: z.boolean().optional(),
   })
   .strict();
@@ -386,6 +391,39 @@ export const TimelineEntry = z
   .object({ dv: DvIssue, change: z.string(), by: UnitRef.optional(), units: z.array(z.string()).optional() })
   .strict();
 
+/**
+ * One amending text and the sections that stay in it instead of going into the act it amends
+ * (`materials/<id>.json`). The words as printed. `tags` say what they speak of, to find a section
+ * by; which text applies to a case is stated nowhere.
+ */
+export const Material = z
+  .object({
+    id: MaterialId,
+    dv: IssueNo,
+    date: DateStr,
+    title: z.string(),
+    url: z.string(),
+    /** How many sections the whole text has. */
+    sections: z.number().int().min(0),
+    own: z.array(
+      z
+        .object({
+          /** As printed: „§ 19“. */
+          label: z.string(),
+          zone: Zone.optional(),
+          /** The whole section. */
+          text: z.string(),
+          /** "in-force": says when the text comes into force. */
+          kind: z.enum(["own", "in-force"]),
+          tags: z.array(z.enum(["pending-cases", "applies-from", "deadline"])).optional(),
+          /** Provisions the section names. */
+          names: z.array(z.object({ act: ActSlug, slug: z.string() }).strict()).optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 export const Act = z
   .object({
     summary: ActSummary,
@@ -393,6 +431,8 @@ export const Act = z
     units: z.array(Unit),
     references: z.array(Reference),
     findings: z.array(Finding),
+    /** The amending texts with sections of their own, in date order; `pending`: how many are tagged pending-cases. */
+    materials: z.array(z.object({ id: MaterialId, dv: IssueNo, own: z.number().int().min(0), pending: z.number().int().min(0) }).strict()).optional(),
     deliberate: z.array(Deliberate).optional(),
     /** Findings a review found false against ДВ, or "spent" (review.verdict): never counted; kept for the engine's fixes. */
     rejected: z.array(Finding).optional(),
@@ -583,6 +623,7 @@ export type Health = z.infer<typeof Health>;
 export type ActKernel = z.infer<typeof ActKernel>;
 export type ActSummary = z.infer<typeof ActSummary>;
 export type TimelineEntry = z.infer<typeof TimelineEntry>;
+export type Material = z.infer<typeof Material>;
 export type Act = z.infer<typeof Act>;
 export type EdgeStatus = z.infer<typeof EdgeStatus>;
 export type Graph = z.infer<typeof Graph>;

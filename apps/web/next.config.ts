@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     // Plus the faces of the share cards (lib/og-card.tsx) and of Stripe's form (api/donate/font). Route keys are globs, so
     // a key like "/[locale]/…" is a character class and matches nothing: use the catch-all.
-    "/**/*": ["../../data/export/**/*.json", "../../data/demo/export/**/*.json", "./assets/fonts/card/*.ttf", "./assets/fonts/sofia-sans.woff2"],
+    "/**/*": ["../../data/export/**/*.json", "../../data/demo/export/**/*.json", "../../data/review/withheld.jsonl", "./assets/fonts/card/*.ttf", "./assets/fonts/sofia-sans.woff2"],
   },
   transpilePackages: ["@murtvi/schema"],
   // An act renamed since it was published keeps its old URLs: 308 to the slug it has now

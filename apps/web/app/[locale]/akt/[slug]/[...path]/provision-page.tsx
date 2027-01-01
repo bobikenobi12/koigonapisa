@@ -36,6 +36,8 @@ import { kernelOkOn, refKernel, theoremRef } from "@/lib/legal/ref-kernel";
 import { refMarkAt } from "@/lib/legal/ref-mark";
 import { comesFirst, isSecond, secondUnder, unitHref } from "@/lib/legal/second-unit";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
+import { EURO_RULE, readInEuro } from "@/lib/legal/leva";
+import { wholeSpan } from "@/lib/legal/newest-change";
 import { basisOf, copyWords } from "@/lib/legal/text-basis";
 import { struckIssue, struckOn, struckWords } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
@@ -211,7 +213,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const theirs = problems.filter((f) => !mine.includes(f));
 
   // the citation as a lawyer writes it, on one line, for the day shown
-  const edition = own?.version.cause.dv ?? events.findLast((e) => e.day <= on)?.cause.dv ?? version?.cause.dv;
+  const edition = own ? own.version.cause.dv : version ? wholeSpan(version, units.slice(1), on).dv : undefined;
   const name = provisionName(unit, names);
   const citation = [name.long, edition ? t(own ? `citeState.${own.version.status}` : "citeEdition", { issue: formatDv(edition, lang) }) : "", t("citeDay", { date: date(on) }), url]
     .filter(Boolean)
@@ -227,6 +229,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const copies = getCopies(slug);
   const basis = basisOf(summary, units, on, copies);
   const copy = copyWords(basis);
+  const euro = version?.status === "live" && readInEuro(units, on) && Boolean(getActLight(EURO_RULE.act));
   const checked = refs.map(({ ref }) => refKernel(ref, asOf)).filter((k) => k.kind === "checked");
   const firstLive = unit.versions.find((v) => v.span.from > on);
 
@@ -308,6 +311,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                   <p data-testid="provision-text" className="py-4 text-ink-2">{own ? t("noLastText") : t("noText")}</p>
                 )}
                 {summary.partial ? <Notice tone="warning" className="mt-6">{t(copies.length ? "referencesUnread" : "partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
+                {euro ? <p className="mt-4 text-small text-ink-2">{tc.rich("euro", { law: EURO_RULE.label, a: (c) => <TextLink href={EURO_RULE.href}>{c}</TextLink> })}</p> : null}
                 {copy && basis?.scope === "provision" ? <p className="mt-4 text-small text-ink-2">{tc("basis", { ...copy, act: summary.short })}</p> : null}
                 {ai ? <Notice className="mt-6">{t("aiText")}</Notice> : null}
                 {plain ? <div className="mt-5"><CopyButton text={`${title.short}\n${withTabs(plain)}`} size="sm">{t("copyText")}</CopyButton></div> : null}

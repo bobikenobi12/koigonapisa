@@ -161,6 +161,13 @@ for its cause and no `struckFrom`; the export refuses the field on any other cau
 cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
 
+`cause.material?` is the id of the amending text that did it. `Act.materials?` (`[{id, dv, own, pending}]`, in date
+order) lists the amending texts with sections of their own: how many, and how many of those speak of pending cases.
+The sections are in `materials/<id>.json` (`Material`), one file per amending text, whichever acts it amends: `{id, dv, date,
+title, url, sections, own: [{label, zone?, text, kind: own | in-force, tags?, names?: [{act, slug}]}]}`. `id` is the
+text's idMat in ДВ, or `pdf-N-YYYY-k`. `tags` (`pending-cases`, `applies-from`, `deadline`) are for finding a section;
+no field says which text applies to a case, and nothing we publish may be read so.
+
 `basis?` (`{kind, dv?, text?}`) says what the words rest on, only on the version in force on the
 export's date and only in acts with a table (`data/textbasis`). `kind`: `dv` (written or last changed
 by a ДВ issue we hold, and equal to it), `supported` (word for word equal to a second official text
@@ -321,7 +328,11 @@ page also reads each act's consolidation summary (`getConsolidation`: `seed`, `b
 bad-date no-act uncovered ambiguous before-seed after-data verdict`. A `verdict` carries `verdict` (`ok
 act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `check.verdict.*`),
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
-that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
+that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. For a text in force `version {from, to?}` and `source` are of the text with its
+`parts`: the newest change in any of them, a part that was struck included (`wholeSpan`; on MCP `get_provision`
+`lastChange`, beside the provision's own `versionSpan`).
+`version.partial`: a change is missing from the text or from one of its `parts` (on MCP `missingChange`). `euro? {label, href}`: from 1.01.2026, the text has an
+amount in leva written before that day; the provision of the law under which it is read in euro. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
 part?, sources?, dv?}`. `scope: provision` comes from `Version.basis` of the provision and its parts:
 `copy` when any of them is from the copy (`part: true` when not all are), `supported` or `dv` when
 all are at least that. `scope: act`, always with `kind: copy`, means that only the act is known to

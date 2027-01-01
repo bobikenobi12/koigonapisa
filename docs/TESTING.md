@@ -90,7 +90,7 @@ GitHub holds the pull request's own checks on that commit until someone with wri
 `git pull && git commit --allow-empty -m "checks" && git push`.
 
 **What does not move them.** The parts `pictures-*` build the site on data of their own: `e2e/baseline/data`
-names one certified export and keeps the lawyers' answers, corrections and committees of the same day, and which acts passed the checklist
+names one certified export and keeps the lawyers' answers, corrections and committees of the same day, which acts passed the checklist, and its own (empty) list of withheld problems
 (`e2e/scripts/pictures-data.sh`). A new export changes nothing there. The clock always starts on 28.12.2026 at 10:00
 (`e2e/scripts/clock.ts`). Messages that come or go after some seconds stand still (`look` in
 `visual.spec.ts`). The other parts of the suite read the current export and today's date.

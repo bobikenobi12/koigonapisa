@@ -18,6 +18,7 @@
 
 import type { DvIssue } from "@murtvi/schema";
 import { parseBare, parseSegment, parseZone, type ActName } from "./citation";
+import { wholeSpan } from "./newest-change";
 import { actNames, checkParsed, checkUnit, fullAct, type CheckDataset, type CheckResult, type CheckVerdict } from "./check";
 import { defaultDay } from "./day-scope";
 import type { Seg, SegmentType } from "./path";
@@ -639,8 +640,11 @@ export function checkReading(ds: CheckDataset, reading: DecreeReading, date: str
         const prev = later[later.length - 1];
         const prevVersion = prev ? checkUnit(covered, result.path, prev.date).version : checkUnit(covered, result.path, d).version;
         if (then.verdict !== (prev?.verdict ?? result.verdict)) later.push({ when, date: day, verdict: then.verdict });
-        else if (then.verdict === "ok" && then.version && prevVersion && then.version !== prevVersion && then.version.text !== prevVersion.text) {
-          later.push({ when, date: day, verdict: then.verdict, ...(then.version.cause.dv ? { amended: then.version.cause.dv } : {}) });
+        else if (then.verdict === "ok" && then.version && then.unit && prevVersion) {
+          // a part changed since is a change of the text too
+          const now = wholeSpan(then.version, covered.units.filter((u) => u.slug.startsWith(`${then.unit!.slug}/`)), day);
+          const own = then.version !== prevVersion;
+          if (own ? then.version.text !== prevVersion.text || now.from > then.version.span.from : now.from > (prev?.date ?? d)) later.push({ when, date: day, verdict: then.verdict, ...(now.dv ? { amended: now.dv } : {}) });
         }
       }
     }

@@ -4,6 +4,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
@@ -13,6 +14,7 @@ import { SkeletonBlock } from "@/components/ui/states";
 import { Whole } from "@/components/ui/whole";
 import { ACCOUNT_CHANGED, RATE_WINDOW, believe, loadWho, runOp, type Note, type Who } from "@/lib/account-client";
 import type { AccountOp } from "@/lib/account-ops";
+import { appCode } from "@/lib/codes";
 import type { Client } from "@/lib/devices";
 import { PasskeyButton } from "./passkey-button";
 import { Subscription } from "./subscription";
@@ -20,7 +22,8 @@ import { WaitError } from "./wait-error";
 
 /**
  * /dostup and /svurzhi (docs/ACCESS.md): sign in, give the invite code when the account has no access, and,
- * with `asked`, confirm the application that shows the code. Who is signed in is asked after load, as in
+ * with `asked`, confirm the application that shows the code. An application's code typed for an invite code
+ * is kept: with access given, its confirmation is next. Who is signed in is asked after load, as in
  * the profile dialog.
  */
 export function AccessPanel({ asked }: { asked?: { code: string; client: Client } }) {
@@ -29,6 +32,10 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
   const [who, setWho] = useState<Who>({ at: "loading" });
   const [note, setNote] = useState<Note>();
   const [busy, setBusy] = useState(false);
+  /** An application's code, typed where the invite code goes. */
+  const [mixed, setMixed] = useState<string>();
+  const [misplaced, setMisplaced] = useState(false);
+  const router = useRouter();
   const working = useRef(false);
 
   const load = useCallback(async (changed: boolean) => {
@@ -66,10 +73,21 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
 
   const redeem = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void act({ op: "redeem", code: String(new FormData(e.currentTarget).get("code") ?? "") });
+    const code = String(new FormData(e.currentTarget).get("code") ?? "");
+    const app = appCode(code);
+    setMisplaced(Boolean(app));
+    if (app) {
+      setNote(undefined);
+      setMixed(app);
+    } else void act({ op: "redeem", code });
   };
 
-  if (who.at === "loading") return <SkeletonBlock count={3} label={ta("checking")} />;
+  const next = !asked && mixed && who.at === "known" && who.view.signedIn && who.view.access ? `/svurzhi?code=${mixed}` : undefined;
+  useEffect(() => {
+    if (next) router.replace(next);
+  }, [next, router]);
+
+  if (who.at === "loading" || next) return <SkeletonBlock count={3} label={ta("checking")} />;
   if (who.at === "unknown") {
     const again = () => void load(false);
     return who.retryAfter ? <WaitError seconds={who.retryAfter} onRetry={again} /> : <ErrorState inline title={ta("unknown")} onRetry={again} />;
@@ -100,7 +118,8 @@ export function AccessPanel({ asked }: { asked?: { code: string; client: Client 
       {said}
       {!view.access ? (
         <form onSubmit={redeem} className="grid grid-cols-1 gap-4">
-          <Field label={t("code")} error={bad ? ta("note.badCode") : undefined}>
+          {asked ? <p className="text-item">{t("first")}</p> : null}
+          <Field label={t("code")} error={misplaced ? t("notInvite") : bad ? ta("note.badCode") : undefined}>
             {(ids) => <Input {...ids} name="code" required maxLength={60} autoComplete="off" autoCapitalize="characters" spellCheck={false} />}
           </Field>
           <div><Button type="submit" variant="primary" state={busy ? "pending" : "idle"} stateLabel={ta("waiting")}>{t("redeem")}</Button></div>
