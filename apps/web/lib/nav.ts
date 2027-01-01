@@ -30,7 +30,7 @@ export interface Place {
 export const PLACES: Place[] = [
   { key: "acts", href: "/aktove", also: ["/akt"], primary: true },
   { key: "problems", href: "/problemi", also: ["/nahodka"], primary: true },
-  { key: "check", href: "/proveri", primary: true },
+  { key: "check", href: "/proveri", also: ["/dobavki"], primary: true },
   // The lawyer-verification flow (lib/lawyer.ts): after „Проверка“ in the bar, the menu and the palette.
   { key: "lawyers", href: "/za-yuristi", primary: true },
   // takes in the corrections (#popravki) and the deliberate references (#umishleni)

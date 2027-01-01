@@ -4,6 +4,26 @@
 import { MAX_DECREE_CHARS } from "./legal/decree";
 import { LIMITS, inForce } from "./rate-limit";
 
+/** `report` of the two checks (lib/legal/report-json.ts). */
+const REPORT = {
+  type: "object",
+  required: ["version", "url", "title", "date", "asOf", "summary", "provisions", "notChecked", "unread", "truncated", "disclaimer"],
+  description: "What the printed report says, in words. `url` opens it, to print or to save as PDF. Fields are added, never renamed",
+  properties: {
+    version: { const: 1 },
+    url: { type: "string" },
+    title: { type: "string" },
+    date: { type: "string", format: "date" },
+    asOf: { type: "string", format: "date" },
+    summary: { type: "string" },
+    provisions: { type: "array", items: { type: "object", properties: { label: { type: "string" }, act: { type: "object" }, times: { type: "integer" }, inForce: { type: "boolean" }, verdict: { type: "string" }, state: { type: "string" }, text: { type: "object" }, dv: { type: "object" }, url: { type: "string" }, changedSince: { type: "object" }, problems: { type: "array", items: { type: "object" } } } } },
+    notChecked: { type: "array", items: { type: "object", properties: { label: { type: "string" }, times: { type: "integer" }, why: { type: "string" } } } },
+    unread: { type: "integer", description: "Places that begin as a citation and could not be read" },
+    truncated: { type: "boolean" },
+    disclaimer: { type: "string" },
+  },
+};
+
 /** OpenAPI 3.1 description of the static JSON API. Schemas are $refs into the export contract. */
 export function openApi(siteUrl: string, demo: boolean) {
   const schema = (def: string) => ({ $ref: `${siteUrl}/api/v1/schema.json#/$defs/${def}` });
@@ -173,7 +193,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                       type: { enum: ["empty", "unparsed", "bad-date", "no-act", "uncovered", "ambiguous", "before-seed", "after-data", "verdict"] },
                       verdict: { enum: ["ok", "act-repealed", "dangling", "repealed", "ks-voided", "pending", "absent", "ambiguous"] },
                       tier: schema("Tier"),
-                      version: { type: "object", description: "When the text reads as returned: for one in force, `text` with its `parts`, so `from` is the newest change in any of them, one that was struck included", properties: { from: schema("Date"), to: schema("Date"), partial: { type: "boolean" } } },
+                      version: { type: "object", description: "When the text reads as returned: for one in force, `text` with its `parts`, so `from` is the newest change in any of them, one that was struck included", properties: { from: schema("Date"), to: schema("Date"), partial: { type: "boolean", description: "A change is missing from the text or from one of its `parts`" } } },
                       source: { type: "object", description: "role 'version': the ДВ issue of that change; 'act': the act as amended up to this issue", properties: { role: { enum: ["version", "act"] }, dv: schema("DvIssue"), url: { type: "string" } } },
                       euro: { type: "object", description: "The text in force has amounts in leva from before 1.01.2026, which are read in euro at the official rate: the provision that says so", properties: { label: { type: "string" }, href: { type: "string" } } },
                       basis: {
@@ -192,6 +212,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                   },
                   note: { type: "object", description: "With 'before-seed': why nothing was checked", properties: { bg: { type: "string" }, en: { type: "string" } } },
                   trustBoundary: { type: "object", properties: { bg: { type: "string" }, en: { type: "string" } } },
+                  report: { ...REPORT, description: `With a verdict. ${REPORT.description}` },
                 },
               },
               "Check result",
@@ -236,6 +257,7 @@ export function openApi(siteUrl: string, demo: boolean) {
                       links: { type: "array", items: { type: "object", properties: { citation: { type: "object" }, count: { type: "integer" }, result: { type: "object" }, later: { type: "array" } } } },
                     },
                   },
+                  report: { ...REPORT, description: `With citations. ${REPORT.description}` },
                 },
               },
               "Decree check",

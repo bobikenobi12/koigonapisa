@@ -35,6 +35,13 @@ describe("parseCitation", () => {
     expect(parseCitation("чл. 22 от Кодекса за демонстрационните процедури", ACTS)?.act).toBe("kdp");
   });
 
+  it("says which EU act the act words name", () => {
+    expect(parseCitation("чл. 6 от Регламент (ЕС) 2016/679", ACTS)).toMatchObject({ actText: "Регламент (ЕС) 2016/679", eu: { kind: "R", celex: "32016R0679" }, path: [{ t: "art", n: 6 }] });
+    expect(parseCitation("член 4, параграф 2, буква „б“ от Директива 2006/112/ЕО на Съвета", ACTS)?.eu?.celex).toBe("32006L0112");
+    expect(parseCitation("чл. 7 от ЗПП", ACTS)).not.toHaveProperty("eu");
+    expect(parseCitation("чл. 7 от Закона за нещо друго", ACTS)).not.toHaveProperty("eu");
+  });
+
   it("parses § with a zone", () => {
     expect(parseCitation("§ 1 от ДР на ЗПП", ACTS)).toEqual({ act: "zpp", actText: "ЗПП", path: [{ t: "sec", n: 1, zone: "dr" }] });
     expect(parseCitation("§ 3 от преходните и заключителните разпоредби на КДП", ACTS)?.path).toEqual([{ t: "sec", n: 3, zone: "pzr" }]);

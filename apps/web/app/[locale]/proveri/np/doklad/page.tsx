@@ -20,16 +20,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: t("reportTitle"), robots: { index: false } };
 }
 
-/** The report's own on paper; the sheet, its colours and its tables are the design system's (docs/DESIGN.md „Print“). */
-const PRINT_CSS = `
-@media print {
-  .np-report { padding-right: 1px; }
-  .np-report footer .font-mono { font-size: 8.5px; }
-  .np-report tbody :is(td, th):nth-child(-n + 2) { width: 25%; }
-  .np-keep { break-inside: avoid; }
-}
-`;
-
 /** The check of a decree as a sheet of paper, for a lawyer or a court file. */
 export default async function DecreeReportPage({ params }: { params: Params }) {
   const { locale } = await params;
@@ -38,7 +28,6 @@ export default async function DecreeReportPage({ params }: { params: Params }) {
   const tc = await getTranslations("check");
   return (
     <Wrap className="pb-16 print:pb-0">
-      <style>{PRINT_CSS}</style>
       <PageHead title={t("reportTitle")} trail={<div className="print:hidden"><Breadcrumb items={[{ href: "/proveri/np", label: tc("tabDecree") }]} /></div>} />
       <div className="mt-6 print:mt-3">
         <NoJs>
