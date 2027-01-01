@@ -57,7 +57,7 @@ from murtvi.bulk import early
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
 from murtvi.bulk import until
-from murtvi.export import aireview, textbasis
+from murtvi.export import aireview, attention, textbasis
 from murtvi.legal.alphabet import index_letter, suffix_slug
 from murtvi.parse.amending import mask_quotes
 from murtvi.sources.fetcher import Fetcher
@@ -923,9 +923,11 @@ def cmd_look(a: argparse.Namespace) -> None:
 
 
 def cmd_reads(a: argparse.Namespace) -> None:
-    """Every visible problem that does not have two current reads saying „holds“, with the reads
-    the stores hold for it, stale ones marked. The verdicts are this checkout's, the problems the
-    export's: what must be read again before it is published."""
+    """Every visible problem whose current reads do not carry it (``aireview.firm``: two that hold,
+    no „false“ unanswered), with the reads the stores hold for it, stale ones marked. The verdicts
+    are this checkout's, the problems the export's: what must be read again before it is published.
+    Then the withheld ids (a line „error:“ stops curation.yml) and the visible problems whose cited
+    provision has a version to come, or whose citation leaves out a level (``attention``)."""
     first, second = aireview.load(), aireview.load(aireview.second_dir())
     units: dict[str, dict] = {}
 
@@ -937,21 +939,38 @@ def cmd_reads(a: argparse.Namespace) -> None:
 
     out: list[str] = []
     n: Counter[str] = Counter()
+    file = aireview.second_dir().parent / "withheld.jsonl"
+    hidden = [json.loads(x) for x in file.read_text("utf-8").splitlines() if x.strip()] if file.exists() else []
+    ids = {v["id"] for v in hidden}
+    there: dict[str, tuple[str, str]] = {}
+    visible: list[dict] = []
     for p in sorted((a.export / "acts").glob("*.json")):
         for f in load(p).get("findings") or []:
+            if f["id"] in ids:
+                there[f["id"]] = (aireview.finding_fingerprint(f, units_of), f["tier"])
             if f["tier"] != "probable" and not f.get("range"):
                 continue
             n["visible"] += 1
+            visible.append(f)
             fp = aireview.finding_fingerprint(f, units_of)
             lines = [*(first.get(p.stem, {}).get(f["id"], [])), *(second.get(p.stem, {}).get(f["id"], []))]
             now = [v for v in lines if v["fingerprint"] == fp]
-            if len({v.get("read", 1) for v in now if v["verdict"] == "holds"}) >= 2:
+            by_read = {v.get("read", 1): v for v in now}
+            if aireview.firm(*(by_read[k] for k in sorted(by_read))):
                 continue
             n["short"] += 1
             said = ", ".join(f"{v.get('read', 1)}:{v['verdict']}{'' if v in now else ' (stale)'}" for v in lines)
             out.append(f"{f['id']} {fp} {f['tier']}{' range' if f.get('range') else ''} [{said}]"
                        f" export: {(f.get('review') or {}).get('reads', 1 if f.get('review') else 0)}")
-    a.out.write_text("\n".join([f"{n['visible']} visible, {n['short']} without two current reads that hold", *out]) + "\n",
+    errors, gone = attention.withheld(hidden, there)
+    for f in visible:
+        units_of(f["tgt"]["act"])
+    out += ["", f"withheld: {len(hidden)}, gone from this export (take the line out once it is live): {len(gone)}",
+            *gone, *(f"error: {e}" for e in errors)]
+    for title, rows in (("a version of the cited provision is to come", attention.coming(visible, units)),
+                        ("the citation leaves out a level", attention.skipped(visible, units))):
+        out += ["", f"{title}: {len(rows)}", *(" ".join(r) for r in rows)]
+    a.out.write_text("\n".join([f"{n['visible']} visible, {n['short']} whose current reads do not carry them", *out]) + "\n",
                      encoding="utf-8")
 
 

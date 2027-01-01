@@ -134,3 +134,7 @@ jobs:
           name: curation
           path: scalework/out
           retention-days: 1
+      # a withheld problem (data/review/withheld.jsonl) that changed, or that its readings carry again
+      - if: contains(steps.p.outputs.jobs, 'reads')
+        working-directory: scalework/out
+        run: if grep '^error:' reads.md; then exit 1; fi
