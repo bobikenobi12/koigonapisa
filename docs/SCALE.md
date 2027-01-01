@@ -3225,6 +3225,26 @@ shown: ЗОВСРБ чл. 28, ал. 5, ППЗАДС чл. 35, ал. 3, ЗЕВИ 
 ЗЗДет ПЗР § 2 (r2 and r3), and ЗМДВИП чл. 26а, ал. 2, which has run out. Wave 15 changes the rule that let them
 through.
 
+### Wave 15 (2.01.2027, `curate-wave-15`; draft, figures to be confirmed on the certified export)
+
+**Result: 372 of 395 acts pass the checklist (371 on main).** Back: ППЗАДС. None left the list. Of the hundred most
+cited, 91 pass.
+
+**General faults repaired, and what finds them from now on:**
+
+| fault | rule | check |
+|---|---|---|
+| „§. 15.“, a § with a stop after its sign, was not read (ППЗАДС чл. 82, ал. 4, ДВ бр. 28/2009) | the stop is allowed | the count of §§ of every amending text; a test |
+| A problem stayed at „Вероятно“ with a „false“ among its readings | it needs two readings that hold, and a „false“ one is answered by a further reading (docs/REVIEW-AI.md) | `murtvi.export.aireview`; the list of problems without such readings stops the curation run |
+| A problem withheld on the site by id could stay on that list for ever | the id is gone from the export, or is still the same problem | the curation run stops |
+| A cited provision is repealed, but a new one of the same number is to come (ЗЕВИ чл. 67а) | such citations are listed for a reader | `murtvi.export.attention` |
+| Parts of one commencement clause took one day (22 headings, КСО чл. 123и³) | each part has the day its clause gives it | the export stops on a heading shown before its day |
+| Citations in annexes read as the правилник's own, or not read at all (170 places) | the basis in the heading and the other words on the line say which act | tests |
+| A failed step on the words before т. 1 counted though the unit was written anew | it counts for the unit above | a test |
+
+**What the words rest on:** for the fifteen acts with a table in `data/textbasis`, each provision in force now carries
+it (`basis`): read in ДВ, supported by a second official text, or one copy.
+
 ### Issues no state site has: a list for a library
 
 **Left on 1.01.2027: 37 issues** (34 in the table, 3 for ЗАНН under it). Of the 36 of 31.12.2026 one is read (ДВ,
