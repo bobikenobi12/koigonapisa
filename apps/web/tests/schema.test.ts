@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Act, Graph, Index, Review, Version } from "@murtvi/schema";
+import { Act, Graph, Index, Material, Review, Version } from "@murtvi/schema";
 import Ajv2020 from "ajv/dist/2020.js";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,6 +11,26 @@ const jsonSchema = readJson(path.join(REPO, "packages/schema/murtvi.schema.json"
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addSchema(jsonSchema);
 const zod = { Index, Act, Graph };
+
+describe("an amending text and its own sections", () => {
+  const check = (v: unknown) => [ajv.validate({ $ref: `${jsonSchema.$id}#/$defs/Material` }, v), Material.safeParse(v).success];
+  const section = { label: "§ 19", zone: "pzr", text: "Образуваните производства се довършват …", kind: "own", tags: ["pending-cases"], names: [{ act: "gpk", slug: "chl-388ts" }] };
+  const material = { id: "246208", dv: "92/2026", date: "2026-10-06", title: "ЗИД на ГПК", url: "https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=246208", sections: 20, own: [section, { label: "§ 20", text: "Законът влиза в сила от …", kind: "in-force" }] };
+
+  it("is accepted by both contracts, by its idMat or the place in the PDF of its issue", () => {
+    expect(check(material)).toEqual([true, true]);
+    expect(check({ ...material, id: "pdf-59-2007-1" })).toEqual([true, true]);
+    for (const id of ["../acts/gpk", "pdf-59-2007", ""]) expect(check({ ...material, id }), id).toEqual([false, false]);
+  });
+
+  it("has no place for an answer to which text applies", () => {
+    for (const more of [{ applies: "new" }, { verdict: "ok" }, { status: "live" }]) {
+      expect(check({ ...material, ...more })).toEqual([false, false]);
+      expect(check({ ...material, own: [{ ...section, ...more }] })).toEqual([false, false]);
+    }
+    expect(check({ ...material, own: [{ ...section, tags: ["new-text-applies"] }] })).toEqual([false, false]);
+  });
+});
 
 describe("demo export validates against the data contract", () => {
   for (const { file, def } of demoFiles()) {
