@@ -81,6 +81,7 @@ export const ROUTES: Route[] = [
   { id: "check-answer", page: "proveri", path: (d) => `/proveri?q=${q(citation(d))}&den=${d.provision.then.day}`, canonical: "noindex" },
   { id: "check-unparsed", page: "proveri", path: () => `/proveri?q=${q("няма препратка тук")}`, canonical: "noindex" },
   { id: "decree", page: "proveri/np", ...same("/proveri/np") },
+  { id: "document-report", page: "proveri/doklad", path: () => "/proveri/doklad", canonical: "noindex" },
   { id: "decree-report", page: "proveri/np/doklad", path: () => "/proveri/np/doklad", canonical: "noindex" },
   { id: "committees", page: "komisii", ...same("/komisii") },
   { id: "committees-one", page: "komisii", path: () => `/komisii?komisia=${COMMITTEE}`, canonical: () => "/komisii" },

@@ -225,6 +225,16 @@ test("check/report-print: the printed table keeps its columns and the page its h
   expect(await page.evaluate(() => window.document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(680);
 });
 
+test("check/document-report: an answer leads to its report, with the day, the provision and nothing of a decree", async ({ page, site }) => {
+  await open(page, `/proveri?${new URLSearchParams({ q: citation(site), den: site.asOf })}`);
+  await page.locator('main a[href*="/proveri/doklad#"]').first().click();
+  await expect(page.locator("main table tbody tr")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Доклад за документа");
+  await expect(page.locator("main")).not.toContainText(/постановлени|нарушени/);
+  await open(page, "/proveri/doklad");
+  await expect(hooks.empty(page).locator('a[href="/proveri"]')).toBeVisible();
+});
+
 test("check/report-missing: without a check the report leads to one", async ({ page }) => {
   await open(page, "/proveri/np/doklad");
   await expect(hooks.empty(page).locator('a[href="/proveri/np"]')).toBeVisible();

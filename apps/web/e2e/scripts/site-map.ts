@@ -30,6 +30,7 @@ const PAGES: Record<string, [purpose: string, specs: string[]]> = {
   problemi: ["Every problem, with filters", ["states", "nojs"]],
   "nahodka/[id]": ["One problem: both texts, how sure we are and what is not proved, how to cite it", ["data", "states"]],
   proveri: ["Is a cited provision in force on a day", ["check", "states", "data", "ui"]],
+  "proveri/doklad": ["The report of a check that is not of a decree, for paper; the add-ins open it", ["check"]],
   "proveri/np": ["Checks every citation of a penal decree; the words of the decree never leave the browser", ["check"]],
   "proveri/np/doklad": ["The report of such a check, for paper", ["check"]],
   komisii: ["Problems by the parliamentary committee they fall to", ["nojs"]],
