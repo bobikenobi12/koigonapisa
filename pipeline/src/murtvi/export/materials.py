@@ -85,8 +85,9 @@ def read(
 
 def known_gaps() -> dict[str, dict[str, str]]:
     path = config.data_dir() / GAPS_FILE
-    doc = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
-    return {str(k): v for k, v in (doc or {}).items()}
+    if not path.exists():
+        raise FileNotFoundError(f"{path}: the work copy of data/ lacks it (scale.yml copies it)")
+    return {str(k): v for k, v in yaml.safe_load(path.read_text(encoding="utf-8")).items()}
 
 
 def check(reads: Iterable[Read], known: Mapping[str, Mapping[str, str]] | None = None) -> None:
