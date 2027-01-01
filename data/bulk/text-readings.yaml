@@ -3376,9 +3376,6 @@
       targets: ["pril-1/t-3/b-l/b-vv"]
       reason: "The подбуква is of буква „л“ of т. 3, named before it."
   reads:
-    - was: "7дни"
-      read: "7 дни"
-      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "се заменят с „договори за кредит с неопределен срок“ и се създава подбуква „вв“:"
       read: "се заменят с „договори за кредит с неопределен срок“.\n6а. В приложение № 1 към чл. 29, ал. 2, т. 3, буква „л“ се създава подбуква „вв“:"
       reason: "Two changes of буква „л“ in one sentence."
