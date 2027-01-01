@@ -573,6 +573,7 @@ Each leads to the page that took over (`redirect/<id>`).
 | `support-thanks-claimed` | `/podkrepa/blagodarim?redirect_status=succeeded` | `/podkrepa` |
 | `support-thanks-bare` | `/podkrepa/blagodarim` | `/podkrepa` |
 | `profil` | `/profil` | `/#profil` |
+| `access-app-code` | `/dostup?code=AAAA-AAAA` | `/svurzhi?code=AAAA-AAAA` |
 | `followed-signed-out` | `/sledeni` | `/dostup` |
 | `vhod` | `/vhod` | `/#profil` |
 | `pregled` | `/pregled` | `/za-yuristi` |

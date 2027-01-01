@@ -21,6 +21,7 @@ import { POST as start } from "@/app/api/v1/device/start/route";
 import { DELETE as end, POST as take } from "@/app/api/v1/device/token/route";
 import { POST as hook } from "@/app/api/test/[op]/route";
 import type { Account } from "@/lib/accounts";
+import { appCode } from "@/lib/codes";
 import { checkCredential } from "@/lib/credential";
 import { approveDevice, CODE_TTL, deviceList, newUserCode, readUserCode, revokeDevice, startDevice, takeToken, TOKEN_TTL } from "@/lib/devices";
 import { accountsById, entitlement } from "@/lib/entitlement";
@@ -63,6 +64,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+describe("the two codes", () => {
+  it("what an application shows is told from an invite code by its length, however it is typed", async () => {
+    const s = await begin("gdocs");
+    expect(appCode(` ${s.user_code.toLowerCase().replace("-", " ")} `)).toBe(s.user_code);
+    for (const x of ["", "AAAA", "AAAA-AAAA-AAAA-AAAA", "AAAA-AAA0", "чл. 45"]) expect(appCode(x), x).toBeUndefined();
+  });
+});
 
 describe("linking an application", () => {
   it("start, wait, confirm, take, use, end: the answers of the contract", async () => {

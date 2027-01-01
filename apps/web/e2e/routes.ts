@@ -157,6 +157,7 @@ export const REDIRECTS: { id: string; from: (d: SiteData) => string; to: (d: Sit
   { id: "support-thanks-bare", from: () => "/podkrepa/blagodarim", to: () => "/podkrepa", status: 307, when: (d) => d.features.support },
   { id: "profil", from: () => "/profil", to: () => "/#profil" },
   // whoever may not follow is led to the page about access
+  { id: "access-app-code", from: () => "/dostup?code=AAAA-AAAA", to: () => "/svurzhi?code=AAAA-AAAA", status: 307 },
   { id: "followed-signed-out", from: () => "/sledeni", to: () => "/dostup", status: 307 },
   { id: "vhod", from: () => "/vhod", to: () => "/#profil" },
   { id: "pregled", from: () => "/pregled", to: () => "/za-yuristi" },
