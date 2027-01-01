@@ -23,6 +23,10 @@
  * build or one container share them and only the first one reads every act. Every act file is
  * parsed with the zod mirror of the JSON Schema, in that pass and when loaded, so a contract
  * break fails the build instead of rendering garbage.
+ *
+ * Problems withheld by id (`data/review/withheld.jsonl`, lib/withheld.ts) are taken out here, when the store
+ * is opened and when an act or the graph is read, so nothing that reads the dataset sees them. The cache
+ * on disk holds the export as it is: a change of that file needs no new cache.
  */
 
 import { createHash } from "node:crypto";
@@ -37,6 +41,7 @@ import { inHeadline, isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
 import { mayHavePrintFooter, withoutPrintFooters } from "./legal/print-footer";
 import { withSecondUnits } from "./legal/second-unit";
+import { graphWithout, indexWithout, readWithheld, withoutWithheld } from "./withheld";
 import { changeLines, endedRefs, mendsOf, watchedFrom, type ChangeLog, type EndedRef, type MendLine } from "./legal/watch";
 import { Lru } from "./lru";
 import type { SearchIndex } from "./search";
@@ -99,11 +104,15 @@ export interface StoreOptions {
   cacheDir?: string;
   /** Budget of the full-act cache, in bytes of act JSON. */
   actBudget?: number;
+  /** Ids of problems to leave out (lib/withheld.ts). One that is not in the export does nothing. */
+  withheld?: ReadonlySet<string>;
 }
 
 export interface Store {
   dir: string;
   index: Index;
+  /** The ids of problems left out of this store (lib/withheld.ts). */
+  withheld: ReadonlySet<string>;
   /** Light entries of the acts we have, in index order. */
   light: ActLight[];
   bySlug: Map<string, ActLight>;
@@ -290,10 +299,15 @@ export function defaultCacheDir(env: NodeJS.ProcessEnv = process.env): string {
 export function createStore(opts: StoreOptions): Store {
   const { dir } = opts;
   const indexRaw = readFileSync(path.join(/* turbopackIgnore: true */ dir, "index.json"), "utf8");
-  const index = IndexSchema.parse(JSON.parse(indexRaw));
-  const cache = ensureCache(dir, index, indexRaw, opts.cacheDir ?? defaultCacheDir());
+  const exported = IndexSchema.parse(JSON.parse(indexRaw));
+  const cache = ensureCache(dir, exported, indexRaw, opts.cacheDir ?? defaultCacheDir());
   const catalog = readJson(path.join(/* turbopackIgnore: true */ cache, "catalog.json")) as CatalogFile;
-  const light = catalog.acts;
+  const withheld: ReadonlySet<string> = opts.withheld ?? new Set();
+  const light = catalog.acts.map((a) => withoutWithheld(a, withheld));
+  const index = indexWithout(
+    exported,
+    light.flatMap((a, i) => (a === catalog.acts[i] ? [] : [{ summary: a.summary, all: catalog.acts[i]!.findings, kept: a.findings }])),
+  );
   const bySlug = new Map(light.map((a) => [a.summary.slug, a]));
   const have = bySlug;
   const findings = new Map<string, Finding>();
@@ -312,6 +326,7 @@ export function createStore(opts: StoreOptions): Store {
   const store: Store = {
     dir,
     index,
+    withheld,
     light,
     bySlug,
     targets: catalog.targets,
@@ -324,7 +339,7 @@ export function createStore(opts: StoreOptions): Store {
       const file = actFile(dir, slug);
       // Validated against the schema when the cache was built from this very export (the
       // fingerprint), and the schema neither strips nor transforms: plain JSON.parse suffices.
-      const act = readAct(file);
+      const act = withoutWithheld(readAct(file), withheld);
       actLoads++;
       acts.set(slug, act, statSync(file).size);
       return act;
@@ -372,10 +387,15 @@ export function createStore(opts: StoreOptions): Store {
 
 let store: Store | undefined;
 
+/** `data/review/withheld.jsonl` of the repository; in the container image, of /app (Dockerfile). */
+export function withheldFile(root = findRepoRoot()): string {
+  return path.join(/* turbopackIgnore: true */ root, "data", "review", "withheld.jsonl");
+}
+
 function load(): Store {
   if (store) return store;
   const mb = Number(process.env.MURTVI_ACT_CACHE_MB);
-  store = createStore({ dir: resolveDataDir(), ...(mb > 0 ? { actBudget: mb * 2 ** 20 } : {}) });
+  store = createStore({ dir: resolveDataDir(), ...(mb > 0 ? { actBudget: mb * 2 ** 20 } : {}), withheld: readWithheld(withheldFile()) });
   return store;
 }
 
@@ -432,7 +452,7 @@ export function getActLight(slug: string): ActLight | undefined {
 /** Every act, read one at a time and not cached: for whole-corpus checks in tests and scripts. */
 export function* eachAct(): Generator<Act> {
   const s = load();
-  for (const slug of actSlugs()) yield readAct(actFile(s.dir, slug));
+  for (const slug of actSlugs()) yield withoutWithheld(readAct(actFile(s.dir, slug)), s.withheld);
 }
 
 /** An act's units without text: slug, spans and statuses (kept on disk, a few in memory). */
@@ -459,8 +479,9 @@ let graph: WeakRef<Graph> | undefined;
 export function getGraph(): Graph {
   const kept = graph?.deref();
   if (kept) return kept;
-  const graphFile = path.join(load().dir, "graph.json");
-  const g = existsSync(graphFile) ? GraphSchema.parse(readJson(graphFile)) : { nodes: [], edges: [] };
+  const s = load();
+  const graphFile = path.join(s.dir, "graph.json");
+  const g = existsSync(graphFile) ? graphWithout(GraphSchema.parse(readJson(graphFile)), s.withheld) : { nodes: [], edges: [] };
   graph = new WeakRef(g);
   return g;
 }

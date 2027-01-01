@@ -43,6 +43,8 @@ COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
 COPY --from=build --chown=node:node /repo/data/export ./data/export
+# Problems withheld by id until the next export (lib/withheld.ts): read when the server opens the data.
+COPY --from=build --chown=node:node /repo/data/review/withheld.jsonl ./data/review/withheld.jsonl
 COPY --from=build --chown=node:node /repo/.store-cache ./.store-cache
 COPY --from=build --chown=node:node /repo/pdfjs ./node_modules/pdfjs-dist
 # The commit the image is built from, for /api/version (docs/runbook-launch.md). Last: it changes every time.
