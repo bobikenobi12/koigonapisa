@@ -7,8 +7,8 @@ from __future__ import annotations
 from typing import Any
 
 from murtvi.blast import blast_radius, draft_lines, report_markdown
-from tests.conftest import FIXTURES
 from murtvi.parse.rtf import rtf_text
+from tests.conftest import FIXTURES
 
 
 def _unit(slug: str, path: list[dict[str, Any]], text: str = "т") -> dict[str, Any]:

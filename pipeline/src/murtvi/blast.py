@@ -113,7 +113,8 @@ def points_under_points(lines: list[str]) -> list[str]:
     outer = 0  # the number of the point the lines are under
     inner = 0  # the last digit read as a letter under it; 0: not under such a point
     announces = False
-    for line in lines:
+    for raw in lines:
+        line = raw
         if line.startswith("§"):
             depth = 0
         m = _POINT_RE.match(line) if depth == 0 else None
