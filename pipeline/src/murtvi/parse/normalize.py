@@ -172,13 +172,33 @@ def join_known_breaks(line: str) -> str:
     )
 
 
+#: a word broken at the lines of a narrow column, once or more: „по-“ / „ръч-“ / „ката“
+_COLUMN_BREAK_RE = re.compile(r"(?<![\w-])[а-я]+(?:-[ \n](?!(?:и|или)\b)[а-я]+)+(?![\w-])", re.I)
+
+
+def _join_column_breaks(text: str) -> str:
+    """„Коли-“ / „чество (в куб. м)“ in the head of a table (ДВ бр. 45/2012, ЗВСН, приложение
+    № 8; бр. 26/2020, ЗАРПОДМ, приложение № 2): one word, on the line it begins on, where the
+    same text has it whole. „дву-“ / „и тристранни“ is no such break."""
+    if "- " not in text and "-\n" not in text:
+        return text
+    whole = {w.lower() for w in _WHOLE_RE.findall(text)}
+
+    def joined(m: re.Match[str]) -> str:
+        word = re.sub(r"-[ \n]", "", m[0])
+        return word if word.lower() in whole else m[0]
+
+    return _COLUMN_BREAK_RE.sub(joined, text)
+
+
 def join_broken_words(lines: list[str]) -> list[str]:
     """The hyphen of a line's end left inside a word ("топлопре-носно предприятие", ЗЕ чл. 129,
     ДВ бр. 107/2003; "зло-употреби", ЗДКИСДПКИ чл. 100, бр. 77/2011): joined where the same text
     has the word whole, and has it so more often than with the hyphen; and the known ones
     (:data:`_KNOWN_BREAKS`)."""
     lines = [join_known_breaks(x) if "-" in x else x for x in lines]
-    text = "\n".join(lines)
+    text = _join_column_breaks("\n".join(lines))
+    lines = text.split("\n")
     broken = Counter(m[1].lower() for m in _BROKEN_RE.finditer(text))
     whole = Counter(w.lower() for w in _WHOLE_RE.findall(text)) if broken else Counter()
     fix = {w for w, n in broken.items()
