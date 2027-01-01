@@ -51,6 +51,15 @@ def test_a_point_left_without_a_word_is_out() -> None:
     assert c.history.versions["chl-1/al-1"][-1].status == "live"
 
 
+def test_a_clause_of_the_point_after_one_of_the_text_before_it() -> None:
+    """КСО чл. 246, ал. 9 (ДВ бр. 92/2017, § 105, т. 7)."""
+    c = _built("В чл. 1, ал. 1 в текста преди т. 1 думата „искането“ се заменя с „молбата“, "
+               "а в т. 1 думата „решението“ се заменя с „акта“.")  # fmt: skip
+    now = {k: c.history.versions[k][-1].node.text for k in ("chl-1/al-1", "chl-1/al-1/t-1")}
+    assert now == {"chl-1/al-1": "Към молбата се прилагат:", "chl-1/al-1/t-1": "препис от акта;"}
+    assert not c.failed
+
+
 def test_a_form_cites_its_own_points() -> None:
     """ППЗАДС, приложение № 19а, т. 10: the lead-in of the form names чл. 114, ал. 1."""
     have = {"pril-19a", "pril-19a/t-6", "pril-19a/t-7", "chl-114/al-1", "chl-114/al-1/t-6",

@@ -5660,6 +5660,20 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
                 # мощията“, а в т. 8 накрая се добавя „от Закона за …“" (ДВ бр. 84/2023, § 3 on
                 # ЗОНПИ чл. 11): the second clause is of т. 8, not of the lead-in
                 continue
+            if (
+                lead_pt
+                and (o.old or o.anchor)
+                and regex.search(
+                    rf",\s+а\s+в\s+(?:т\.|точка)\s*{lead_pt.group(1)}\s+"
+                    r"(?:(?:след\s+)?(?:думите|думата|числото)\s+)„"
+                    + regex.escape(str(o.old or o.anchor)),
+                    text,
+                )
+            ):
+                # "В текста преди т. 1 думите … се заменят с „Комисията“, а в т. 1 думата
+                # „кодекса“ се заменя с …" (ДВ бр. 92/2017, § 105, КСО чл. 246, ал. 9): the
+                # second clause is of т. 1 itself
+                continue
             # "в текста преди т. 1 изречение второ се изменя така" (ДВ бр. 29/2019, § 17):
             # a sentence of the lead-in
             # "в текста преди буква „а“ в началото се добавя „придобива“" (ДВ бр. 62/2017, § 30,

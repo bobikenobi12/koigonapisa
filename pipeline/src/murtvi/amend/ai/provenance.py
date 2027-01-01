@@ -62,10 +62,18 @@ def _whole(step: Step) -> list[str]:
     return []
 
 
-def superseded(steps: Sequence[tuple[Group, Step]]) -> dict[int, dict[str, Any]]:
+def superseded(
+    steps: Sequence[tuple[Group, Step]], as_of: str | None = None
+) -> dict[int, dict[str, Any]]:
     """Failed steps (by their index in ``steps``) a later applied step supersedes, each with
-    that step: ``{"by": instruction, "source", "dv", "inForce", "unit"}``."""
-    whole = [(k, s) for k, (_, s) in enumerate(steps) if _whole(s)]
+    that step: ``{"by": instruction, "source", "dv", "inForce", "unit"}``. With ``as_of``, only
+    by a step in force that day: КСО чл. 246, ал. 7 and 9, repealed from 1.01.2027 (ДВ бр.
+    27/2026), still lacked a change of ДВ бр. 92/2017 on 28.12.2026."""
+    whole = [
+        (k, s)
+        for k, (g, s) in enumerate(steps)
+        if (as_of is None or g.in_force <= as_of) and _whole(s)
+    ]
     moves = [
         (k, _slugs([*s.op.targets, *s.op.to]))
         for k, (_, s) in enumerate(steps)
@@ -77,6 +85,7 @@ def superseded(steps: Sequence[tuple[Group, Step]]) -> dict[int, dict[str, Any]]
     revived = [
         (j, g) for j, (g, s) in enumerate(steps)
         if s.ok and s.op.kind == "revive" and re.fullmatch(r"\d+/\d+", s.op.anchor or "")
+        and (as_of is None or g.in_force <= as_of)
     ]  # fmt: skip
     for k, (gk, s) in enumerate(steps if revived else []):
         if s.ok or gk.source.ks:

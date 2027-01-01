@@ -466,6 +466,8 @@ class Consolidated:
     #: "… влиза в сила …" clauses that bear on this act and whose day no rule and no reading
     #: gives (``unread_clauses``): the audit lists them (scripts/curation-audit.py)
     unread_in_force: list[dict[str, str]] = field(default_factory=list)
+    #: The day of the export: a later law's change not in force by then supersedes no failure
+    as_of: str | None = None
 
     @property
     def failed(self) -> list[dict[str, Any]]:
@@ -473,7 +475,7 @@ class Consolidated:
 
     def step_log(self) -> list[dict[str, Any]]:
         out = []
-        superseded = provenance.superseded(self.history.steps)
+        superseded = provenance.superseded(self.history.steps, self.as_of)
         not_modelled = self.recipe is not None and self.recipe.annexes == "not-modelled"
         for k, (g, s) in enumerate(self.history.steps):
             loc = next((x for x in g.ops if x.op is s.op), None)
@@ -5703,6 +5705,7 @@ def _from_deferral(
 def prepare_act(
     c: Consolidated, registry: Registry, as_of: str, law: list[Unit] | None = None
 ) -> Prepared:
+    c.as_of = as_of
     units = build_units(c)
     since: dict[str, str] = {}
     refs, origin = build_references(c, units, registry, law, since)
@@ -6637,6 +6640,8 @@ def judge_all(
     ``lawyer_store``: the lawyers' (default: ``data/reviews``, docs/REVIEW-LAWYERS.md)."""
     acts: list[Act] = []
     cons: list[Consolidated] = []
+    for p in prepared:
+        p.c.as_of = as_of
     ai_log = Counter(
         s["ai"]["outcome"] if s.get("ai") else "superseded"
         for p in prepared for s in p.c.step_log() if s.get("ai") or s.get("superseded")
