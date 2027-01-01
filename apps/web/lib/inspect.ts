@@ -14,6 +14,7 @@ import { citeState } from "./legal/cite-state";
 import { refKernel } from "./legal/ref-kernel";
 import { refMarkAt } from "./legal/ref-mark";
 import { citingUnit, inSecond, issueIn, secondUnder, unitHref } from "./legal/second-unit";
+import { wholeSpan } from "./legal/newest-change";
 import { referenceLiveAt, versionAt } from "./legal/timeline";
 import { struckWords } from "./legal/unit-status";
 import { cutText, hasTable, versionText } from "./legal/text-table";
@@ -69,8 +70,9 @@ export function inspectCitation(act: string, id: string, day: string, t: Inspect
     // nothing is claimed about the reference, but the cited text itself does not apply that day
     facts.push({ label: t("textState"), value: t(`status.${version.status}`, version.status === "pending" ? { date: formatDate(version.span.from, "bg") } : struckWords(unit, version)) });
   }
-  if (version?.status === "live" && version.cause.dv) {
-    facts.push({ label: t("version"), value: t("versionFrom", { issue: formatDv(version.cause.dv, "bg"), date: formatDate(version.span.from, "bg") }) });
+  const whole = version?.status === "live" ? wholeSpan(version, units.slice(1), day) : undefined;
+  if (whole?.dv) {
+    facts.push({ label: t("version"), value: t("versionFrom", { issue: formatDv(whole.dv, "bg"), date: formatDate(whole.from, "bg") }) });
   }
   // the same words often name several provisions; the panel shows one of them and says which else
   const others = src.references.filter((r) => r !== ref && r.src.slug === ref.src.slug && r.quote === ref.quote && r.start === ref.start && inSecond(r) === inSecond(ref) && referenceLiveAt(r, day));
