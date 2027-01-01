@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzp
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 steps:
   "d5fd05bfba": {kind: whole, why: "ДВ бр. 79/2008 (§ 4, т. 7, б. „б“): новите думи са в ал. 2 на мястото на старите."}
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
@@ -11,3 +11,6 @@ sample:
     export: run-53024480370
     read: [chl-18, chl-10, chl-17, chl-78a, chl-6, chl-28, chl-61, zr/par-2, chl-37, chl-1, chl-51]
     wrong: [chl-51]
+  - round: 2
+    export: run-53055985659
+    read: [chl-51, chl-57, chl-30, chl-74, chl-58, chl-62, chl-3, chl-36a, chl-9, chl-49, chl-50]

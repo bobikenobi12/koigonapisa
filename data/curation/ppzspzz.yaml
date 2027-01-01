@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzspzz
-read: '2026-12-31'
-export: '2026-12-28'
+read: "2027-01-01"
+export: run-53038601487
 issuesRead: '2026-12-31'
 steps:
   "4da4926db9": {kind: no-op, why: "ДВ бр. 34/1992, § 55 сменя само заглавието „Допълнителна разпоредба“ с „Допълнителни разпоредби“. В разпоредбите няма какво да се промени."}
@@ -25,3 +25,9 @@ notes: >-
   дирекции „Земеделие““. В чл. 27б и § 1и и 1к от допълнителните разпоредби след „наредбата по
   чл. 36, ал. 2 ЗСПЗЗ“ остава постановлението, с което е приета, защото бр. 75/2006 не го
   заличава. В чл. 45д, ал. 2, чл. 52, ал. 7 и чл. 72, ал. 3 е запазен изказът на самия вестник.
+sample:
+  - round: 1
+    export: run-53038601487
+    read: [chl-22, chl-56sh, chl-62, chl-30, chl-18a, chl-104l, dr/par-1zh, chl-108, chl-73, pzr/par-6d, chl-104f, chl-104v, chl-45z, chl-4a, chl-104o, chl-116, chl-60a, chl-26b, chl-45e, chl-56r, chl-70, chl-56a, chl-97, chl-104t, chl-49, chl-104g, chl-57, chl-104k, chl-45b, chl-56p, chl-104a]
+    wrong: [chl-104a]
+    older: [chl-4a, chl-26b, chl-49, chl-57, chl-70, chl-73]

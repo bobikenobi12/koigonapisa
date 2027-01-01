@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zchrb
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   108/2000: {kind: no-change, why: "Законът за тълкуване в ДВ бр. 108/2000 обяснява смисъла на чл. 47 и не мени думите му. Чл. 47 е отменен с § 35 от ДВ бр. 42/2001."}
   51/2001: {kind: no-change, why: "Решение № 13 на Конституционния съд (ДВ бр. 51/2001) обявява за противоконституционно изречение шесто от Закона за тълкуване на чл. 47 (ДВ бр. 108/2000), а не текст на самия закон."}
@@ -29,4 +29,8 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zchrb.
     export: run-53024480370
     read: [chl-40]
     wrong: [chl-40]
+  - round: 4
+    export: run-53055985659
+    read: [chl-28, chl-33p, chl-24, chl-48a, chl-50, chl-44v, chl-26, chl-9m, chl-40, chl-9n, chl-28a, chl-47z, chl-52, dr/par-2v, chl-47k, chl-10, pzr/par-3, dr/par-2, chl-38]
+    older: [chl-10, chl-9m, chl-9n, chl-26, chl-44v, chl-40]
 annexes: {}

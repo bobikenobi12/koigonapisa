@@ -1,11 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppzdfi
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 sample:
   - round: 1
     export: run-53024480370
     read: [chl-52e, chl-35, chl-52d, chl-46, chl-52zh, chl-43, chl-7, chl-52, chl-47, chl-50, chl-45, chl-14, chl-36, chl-22a, chl-52g, chl-24, chl-24a, chl-25, chl-9, chl-21, chl-24b, chl-27, chl-26, chl-8v, chl-20, chl-4, chl-52v, chl-5]
     wrong: [chl-24a, chl-24b, chl-52v, chl-52g]
+  - round: 2
+    export: run-53055985659
+    read: [chl-24a, chl-24b, chl-52v, chl-52g, chl-8b, chl-52a, chl-8a, chl-51, chl-2, chl-52z, chl-12, chl-42, chl-22, chl-53]

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: kz
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   7/2019: {kind: note-error, why: "Само бележката в § 58 от ЗИД на ЗЗЛД (ДВ бр. 17/2019) пише „и бр. 7 от 2019 г.“; там бр. 7 от 2018 г. вече е посочен, а следващите бележки (напр. в ДВ бр. 70/2024) нямат бр. 7 от 2019 г. Единственият закон в ДВ бр. 7/2019 е ЗИД на НК и той не изменя КЗ. Кой брой е имала предвид бележката, не личи."}
   28/2020: {kind: no-change, why: "ЗМДВИП, § 44 удължава само за 2020 г. срока по чл. 126, ал. 1, т. 4; текстът на кодекса не се променя."}
@@ -21,3 +21,6 @@ sample:
     export: run-53024480370
     read: [chl-80]
     wrong: [chl-80]
+  - round: 4
+    export: run-53055985659
+    read: [chl-68, chl-80, chl-325, chl-558a, chl-77, chl-53b, chl-49, chl-102, chl-143, chl-159, chl-596, chl-280, chl-311]

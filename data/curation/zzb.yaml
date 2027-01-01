@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zzb
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 steps:
   "bc57e565f5": {kind: no-op, why: "Чл. 16 е изменен изцяло с ДВ бр. 51/2016, § 10, преди ДВ бр. 79/2015, § 52 да влезе в сила на 1.08.2016 г.; новата ал. 1 вече казва „системата на предучилищното и училищното образование“."}
   "731b13e9a3": {kind: replaced, why: "ДВ бр. 51/2016, § 10 пише чл. 16 наново от 5.07.2016 г., преди промяната по ДВ бр. 79/2015 да влезе в сила; думите „обучение, учебни материали и помагала“ вече ги няма."}
@@ -22,3 +22,6 @@ sample:
     export: run-53024480370
     read: [chl-56]
     wrong: [chl-56]
+  - round: 3
+    export: run-53055985659
+    read: [chl-16, chl-56, chl-64, chl-64b, chl-40, chl-65, pzr/par-22, chl-49, chl-22, pzr/par-15, pzr/par-2, chl-58]

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zkvnvp
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issues:
   56/2005: {kind: note-error, why: "Броят е изписан само в бележката от ДВ, бр. 92/2017. Верният е ДВ, бр. 56/2003."}
   101/2019: {kind: commencement, why: "ДВ, бр. 101/2019 само премества на 1 юли 2020 г. деня, в който влизат в сила промените от ДВ, бр. 24/2019. У нас те са с тази дата."}
@@ -16,5 +16,8 @@ sample:
     export: run-53024480370
     read: [chl-10]
     wrong: [chl-10]
+  - round: 3
+    export: run-53055985659
+    read: [chl-18, chl-18a, chl-18b, chl-98, chl-98a, chl-65b, chl-10, chl-103a, chl-65g, chl-102, chl-68, chl-15, chl-33g, chl-29b, chl-24, chl-62, chl-99]
 annexes:
   "*": "Приложения № 1, 2 и 3 са отменени с ДВ, бр. 61/2011, а № 4, 5 и 6 – с ДВ, бр. 55/2007."

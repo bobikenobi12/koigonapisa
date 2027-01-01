@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: ppznso
-read: "2026-12-31"
-export: run-53024480370
+read: "2027-01-01"
+export: run-53055985659
 issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
 steps:
   "e2ec9c4ba1": {kind: annex, why: "ДВ бр. 101/2020, § 34 изменя приложение, което е поверително или секретно; ДВ не публикува съдържанието му."}
@@ -15,5 +15,9 @@ sample:
     export: run-53024480370
     read: [chl-81]
     wrong: [chl-81]
+  - round: 3
+    export: run-53055985659
+    read: [chl-5, chl-4, chl-14, chl-9, chl-24, chl-88, chl-31, chl-81, chl-70, chl-10, dr/par-1, chl-79, chl-21, chl-69b, chl-15, chl-40, chl-47, chl-66, chl-1]
+    older: [chl-4, chl-14, chl-9, chl-24, chl-31, chl-70, chl-10, dr/par-1, chl-79, chl-21, chl-15, chl-47, chl-66]
 annexes:
   "*": "Приложението към чл. 8 е поверително и ДВ не го публикува; ДВ бр. 101/2020, § 34 го отменя."
