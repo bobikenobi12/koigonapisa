@@ -242,6 +242,12 @@
       reason: "The page prints the line in two columns, broken in the middle; read the name first, then the term."
 101575:  # Закон за мерките срещу финансирането на тероризма, ДВ бр. 16/2003
   reads:
+    - was: "по ал. 1 и2,"
+      read: "по ал. 1 и 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "държа-вата"
       read: "държавата"
       for_amended: true
@@ -620,6 +626,9 @@
       reason: "ЗППЦК чл. 212, ал. 1. The list of what is infringed; the second place is about hindering control „от комисията или от заместник-председателя“."
 1655:  # Административнопроцесуален кодекс, ДВ бр. 30/2006, § 50 (ЗЗДет)
   reads:
+    - was: "г.)се"
+      read: "г.) се"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "1. В чл. 27, ал. 4 думите „Закона за административното производство“"
       read: "1. В чл. 27, ал. 5 думите „Закона за административното производство“"
       for_amended: true
@@ -834,6 +843,9 @@
       reason: "чл. 221, ал. 1, т. 2: the text has a comma there."
 245131:  # Закон за изменение и допълнение на Закона за дейността на колективните инвестиционни схеми, ДВ бр. 71/2026, § 68 (ЗППЦК чл. 221)
   reads:
+    - was: "1,ал."
+      read: "1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "б) в ал. 2 думите „чл. 30, параграф 2, букви „г“, „д“ и „е“"
       read: "б) в ал. 2 думите „30, параграф 2, букви „г“, „д“ и „е“"
       for_amended: true
@@ -1215,6 +1227,9 @@
       reason: "чл. 84: the ал. 6 that was there (who enters or refuses the entry, and the appeal) has no new number and is not repealed in words; the new ал. 7 and 8 of the same § say the same anew in its place."
 201970:  # Закон за изменение и допълнение на Закона за подпомагане на земеделските производители, ДВ бр. 106/2023, § 18 (ЗДДФЛ)
   reads:
+    - was: "260я17,ал."
+      read: "260я17, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "наматериалните"
       read: "на материалните"
       reason: "Two words joined on ДВ's page."
@@ -1550,6 +1565,9 @@
       reason: "The point reads „т. 1, 2, 4, 5, 6 и 7“ since ДВ бр. 102/2009, § 2; the § quotes it with a „3“."
 139551:  # Закон за изменение и допълнение на Закона за устройството на Черноморското крайбрежие, ДВ бр. 56/2019, § 14 (ЗУО приложение № 3)
   reads:
+    - was: "код(ове)на"
+      read: "код(ове) на"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "накрая се поста вя запетая"
       read: "накрая се поставя запетая"
       reason: "The word is printed apart."
@@ -1762,6 +1780,27 @@
       reason: "OUR READING: the closing text of чл. 97, ал. 1 stands in our text with т. 8, the last point of 1993."
 124491:  # Закон за изменение и допълнение на Закона за авторското право и сродните му права, ДВ бр. 28/2018 (ЗАПСП)
   reads:
+    - was: "споразумение.Необоснован"
+      read: "споразумение. Необоснован"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "Заявлението по чл. 94б1,ал."
+      read: "Заявлението по чл. 94б1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "изискванията по чл. 94б1,ал."
+      read: "изискванията по чл. 94б1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "или по чл. 94б1,ал."
+      read: "или по чл. 94б1, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "заявителя;регистрираната"
+      read: "заявителя; регистрираната"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "права,произведения"
+      read: "права, произведения"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "акт,че"
+      read: "акт, че"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "единнияидентификационен"
       read: "единния идентификационен"
       reason: "Two words joined on ДВ's page."
@@ -1903,6 +1942,9 @@
       reason: "OUR READING: the order names no paragraph; the one before it is on ал. 1, whose points end at 11, and ал. 2 and 3 have a т. 12 already."
 123923:  # ДВ бр. 24/2018, § 48, т. 2 (ЗБЛД чл. 14, ал. 3)
   reads:
+    - was: "24б,ал."
+      read: "24б, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "(4) Когато нарушенията по ал. 1 и 2 са извършени повторно, се налага глобаот"
       read: "(4) Когато нарушенията по ал. 1 и 2 са извършени повторно, се налага глоба от"
       reason: "Two words joined on ДВ's page."
@@ -2000,6 +2042,39 @@
       reason: "The quotation mark that opens the new ал. 1 and 2 is missing; the one that closes them is there."
 123329:  # Закон за енергетиката, ДВ бр. 107/2003: words join_broken_words does not join
   reads:
+    - was: "чл.60."
+      read: "чл. 60."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "на лицензия по чл.39,"
+      read: "на лицензия по чл. 39,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "определени с наредбата по чл.125,"
+      read: "определени с наредбата по чл. 125,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "на наредбата по чл.125,"
+      read: "на наредбата по чл. 125,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "определят с наредбата по чл.125,"
+      read: "определят с наредбата по чл. 125,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "получили лицензия по чл.39,"
+      read: "получили лицензия по чл. 39,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.215"
+      read: "чл. 215"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3"
+      read: "ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.73,"
+      read: "чл. 73,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.64, ал.9."
+      read: "чл. 64, ал. 9."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.32"
+      read: "чл. 32"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "измерванесобственост"
       read: "измерване собственост"
       reason: "Two words joined on ДВ's page."
@@ -2130,6 +2205,114 @@
       reason: "The anchor stands more than once and ДВ writes no „навсякъде“; only at this place do the added words make sense."
 4329:  # ЗИД на ЗТИП, ДВ бр. 86/2007, § 26 (чл. 22)
   reads:
+    - was: "продукта по ал.1"
+      read: "продукта по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "така:\n„(2) Лицата по ал.1"
+      read: "така:\n„(2) Лицата по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "спецификации по ал.3"
+      read: "спецификации по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.6"
+      read: "по ал. 6"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.8.“"
+      read: "ал. 8.“"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "10, ал.1,"
+      read: "10, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "документите по ал.1"
+      read: "документите по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(2) Когато мерките по ал.1"
+      read: "(2) Когато мерките по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(3) Когато мерките по ал.1"
+      read: "(3) Когато мерките по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(4) Информацията по ал.3"
+      read: "(4) Информацията по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "(5) Информацията по ал.3"
+      read: "(5) Информацията по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "случаите по ал.3"
+      read: "случаите по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.4."
+      read: "ал. 4."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "документите по ал.3"
+      read: "документите по ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26л, ал.2."
+      read: "26л, ал. 2."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26л, ал.2,"
+      read: "26л, ал. 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "представител, задълженията по ал.1"
+      read: "представител, задълженията по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "30а, ал.1,"
+      read: "30а, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.3,"
+      read: "по ал. 3,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "изискванията по ал.2,"
+      read: "изискванията по ал. 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "случаите по ал.1,"
+      read: "случаите по ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "промените по ал.1"
+      read: "промените по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "с изискванията на чл. 34а, ал.2,"
+      read: "с изискванията на чл. 34а, ал. 2,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "предписанията по чл. 49, ал.1,"
+      read: "предписанията по чл. 49, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "мерки по чл. 49, ал.1,"
+      read: "мерки по чл. 49, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "експертизите по ал.2"
+      read: "експертизите по ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.2:\n„(2) Лицата по ал.1"
+      read: "ал.2:\n„(2) Лицата по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26, ал.1"
+      read: "26, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "30в, ал.1"
+      read: "30в, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "30ж, ал.1,"
+      read: "30ж, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "на задълженията по ал.1"
+      read: "на задълженията по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "26а, ал.2."
+      read: "26а, ал. 2."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "5, ал.1"
+      read: "5, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "спецификации по чл. 5, ал.3"
+      read: "спецификации по чл. 5, ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "5, ал.3,"
+      read: "5, ал. 3,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "„ал.3, т. 2“ съюзът"
+      read: "„ал. 3, т. 2“ съюзът"
+      reason: "Printed without the space."
     - was: "В чл. 22 след думите „за съответствие“ се поставя запетая"
       read: "В чл. 22 след думите „маркировка за съответствие“ се поставя запетая"
       for_amended: true
@@ -2292,6 +2475,12 @@
       reason: >-
         One post becomes three, each in its own quotation marks.
   reads:
+    - was: "ал.1:"
+      read: "ал. 1:"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "г.;изм.,"
+      read: "г.; изм.,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "осигурителен институт“се"
       read: "осигурителен институт“ се"
       reason: "Printed without the space on ДВ's page."
@@ -2314,6 +2503,12 @@
       reason: "ДВ бр. 58/2016 prints чл. 16з, ал. 12 with a misprint. History only: ал. 12 is another since 2018."
 123132:
   reads:
+    - was: "чл.84"
+      read: "чл. 84"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "6-крат-ния"
       read: "6-кратния"
       reason: "A word broken in two on ДВ's page."
@@ -2408,6 +2603,9 @@
       reason: "The act has one глава четвърта, numbered through its дялове; it is kept under the part, not under the дял ДВ names."
 124342:  # Закон за изменение и допълнение на Закона за защита от вредното въздействие на химичните вещества, препарати и продукти, ДВ бр. 114/2003
   reads:
+    - was: "анализи,товарене"
+      read: "анализи, товарене"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "\n33.\n34. „Междинен продукт“"
       read: "\n34. „Междинен продукт“"
       for_amended: true
@@ -2444,6 +2642,12 @@
       reason: "The heading of глава шеста (ДВ бр. 63/2010, § 26) reads „Регламент (ЕО) № 689/2008“; ДВ misplaces the sign „№“ in the quotation."
 103943:  # Закон за изменение и допълнение на Закона за приватизация и следприватизационен контрол, ДВ бр. 31/2003
   reads:
+    - was: "чл.185,"
+      read: "чл. 185,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.2"
+      read: "ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "„Агроводинвест“ - ЕАД, София 12. „Институт"
       read: "„Агроводинвест“ - ЕАД, София\n12. „Институт"
       for_amended: true
@@ -2681,6 +2885,9 @@
         say; written with the provision of the act, the form the parser reads.
 26300:  # Закон за изменение и допълнение на Закона за пощенските услуги, ДВ бр. 87/2009, § 62
   reads:
+    - was: "технически,технологични"
+      read: "технически, технологични"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "държавниоргани"
       read: "държавни органи"
       reason: "Two words joined on ДВ's page."
@@ -3044,6 +3251,12 @@
       reason: "The points of чл. 7 stand in its ал. 1; § 2 (ДВ бр. 69/2008) names the article only."
 143373:  # Закон за марките и географските означения, ДВ бр. 98/2019, § 7 (ЗПД)
   reads:
+    - was: "причини.Съставът"
+      read: "причини. Съставът"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ведомство,или"
+      read: "ведомство, или"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "в размер, определенот Министерския съвет"
       read: "в размер, определен от Министерския съвет"
       reason: "Two words joined on ДВ's page."
@@ -3157,6 +3370,9 @@
       targets: ["pril-1/t-3/b-l/b-vv"]
       reason: "The подбуква is of буква „л“ of т. 3, named before it."
   reads:
+    - was: "7дни"
+      read: "7 дни"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "се заменят с „договори за кредит с неопределен срок“ и се създава подбуква „вв“:"
       read: "се заменят с „договори за кредит с неопределен срок“.\n6а. В приложение № 1 към чл. 29, ал. 2, т. 3, буква „л“ се създава подбуква „вв“:"
       reason: "Two changes of буква „л“ in one sentence."
@@ -3651,6 +3867,18 @@
         текст на алинеята; решението не връща предишния.
 103948:  # ПМС № 86/2003, ДВ бр. 31/2003, § 56 — ППЗОЗЗ
   reads:
+    - was: "ал.4,"
+      read: "ал. 4,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.4"
+      read: "по ал. 4"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.28а,"
+      read: "чл. 28а,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.47в,"
+      read: "чл. 47в,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "5. Навсякъде думите „дирекция „Земя и поземлена собственост“ към Министерството на земеделието и горите (МЗГ)“ и „дирекция „Земя и поземлена собственост“ на МЗГ“ се заменят със"
       read: "5. Навсякъде думите „дирекция „Земя и поземлена собственост“ към Министерството на земеделието и горите (МЗГ)“, „дирекция „Земя и поземлена собственост“ на МЗГ“ и „дирекция „Земя и поземлена собственост““ се заменят със"
       reason: >-
@@ -4210,6 +4438,9 @@
       was: "§ 121. В досегашния § 2 на преходните и заключителните разпоредби"
 111724:  # ДВ бр. 14/2017 — ППЗИНЗС
   reads:
+    - was: "прокурор.Уведомлението"
+      read: "прокурор. Уведомлението"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - read: "В ал. 2 цифрата „10%“ се заменя"
       reason: >-
         В чл. 164, ал. 2 знакът е слят с числото (ДВ бр. 20/2014).
@@ -4429,6 +4660,54 @@
         43/2015); „военослужещите“ е печатна грешка.
 226680:  # ДВ бр. 74/2024 — ППЗЗДН
   reads:
+    - was: "консултиране,предполага"
+      read: "консултиране, предполага"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "Високо ниво на риск –налице"
+      read: "Високо ниво на риск – налице"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "Средно ниво на риск –налице"
+      read: "Средно ниво на риск – налице"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–увеличаването"
+      read: "– увеличаването"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "принуда/изнудване –практиката"
+      read: "принуда/изнудване – практиката"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–душенето"
+      read: "– душенето"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–използването"
+      read: "– използването"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–нарушенията"
+      read: "– нарушенията"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–докладваните"
+      read: "– докладваните"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–съществува"
+      read: "– съществува"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–контролиращото"
+      read: "– контролиращото"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–следенето"
+      read: "– следенето"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–прекомерната"
+      read: "– прекомерната"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–някои"
+      read: "– някои"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–често"
+      read: "– често"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "–практиката показва,чедоведено"
+      read: "– практиката показва, чедоведено"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "или в риск“се"
       read: "или в риск“ се"
       reason: "Printed without the space on ДВ's page."
@@ -4492,6 +4771,10 @@
         КСО чл. 90, ал. 2. The paragraph sets one pension for two groups of the same persons
         („над 90 на сто“ and „от 71 до 90 на сто“). OUR READING: both groups are named anew.
 61595:  # ДВ бр. 15/2012 (ППЗДДС чл. 85, ал. 1 и 2)
+  reads:
+    - was: "чл.101"
+      read: "чл. 101"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
   overrides:
     - instruction: "§ 8"
       was: [chl-85/al-1, chl-85/al-2]
@@ -4846,6 +5129,9 @@
       reason: "чл. 46, ал. 1, has a comma before „след“."
 118290:  # ПМС № 209/2017, ДВ бр. 79/2017 (ППЗСПЗЗ)
   reads:
+    - was: "–председател,"
+      read: "– председател,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "ПРЕХОДНИТЕ И ЗАКЛЮЧИТЕЛНИТЕ\nРАЗПОРЕДБИ НА ЗАКОНА ЗА ИЗМЕНЕНИЕ И ДОПЪЛНЕНИЕ НА ЗСПЗЗ\n(ДВ, бр. 61 от 2016 г.)"
       read: "ПРЕХОДНИТЕ И ЗАКЛЮЧИТЕЛНИТЕ РАЗПОРЕДБИ НА ЗАКОНА ЗА ИЗМЕНЕНИЕ И ДОПЪЛНЕНИЕ НА ЗСПЗЗ (ДВ, бр. 61 от 2016 г.)"
       reason: "The heading of глава тринадесета, printed on three lines."
@@ -5307,6 +5593,9 @@
       reason: "приложение № 2, т. 7: „и скобите“, the brackets around the struck words, go with them (ДВ бр. 77/2005, § 99)."
 30306:  # Закон за потребителския кредит, ДВ бр. 18/2010
   reads:
+    - was: "365дни"
+      read: "365 дни"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "като годишен процент от общия раз-\n(%\nТук се посочва представителен пример, в който се посочват всички допускания, използвани за изчисляването на лихвения процент)\nмер на предоставения кредит)"
       read: "като годишен процент от общия размер на предоставения кредит)\n(%\nТук се посочва представителен пример, в който се посочват всички допускания, използвани за изчисляването на лихвения процент)"
       reason: "приложение № 3, част III, т. 2: the second column of the form is printed inside the word „раз-мер“ of the first."
@@ -5323,6 +5612,39 @@
         the texts cited are the same either way.
 101680:  # Закон за посевния и посадъчния материал, ДВ бр. 20/2003 (ЗППМ чл. 29, ал. 2, т. 2)
   reads:
+    - was: "по ал.1"
+      read: "по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3"
+      read: "ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.8 се определят с наредбата по ал.5."
+      read: "ал. 8 се определят с наредбата по ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "реда, посочени в наредбите по чл.29,"
+      read: "реда, посочени в наредбите по чл. 29,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "определят в наредбите по чл.29, ал.6."
+      read: "определят в наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "с наредбите по чл.29, ал.6."
+      read: "с наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "срокове, посочени в наредбите по чл.29,"
+      read: "срокове, посочени в наредбите по чл. 29,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "посочено в наредбите по чл.29, ал.6."
+      read: "посочено в наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "посочени в наредбите по чл.29, ал.6."
+      read: "посочени в наредбите по чл. 29, ал. 6."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "28, ал.5."
+      read: "28, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.62."
+      read: "чл. 62."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "„Сортоизпитване“е"
       read: "„Сортоизпитване“ е"
       reason: "Printed without the space on ДВ's page."
@@ -5498,6 +5820,9 @@
       reason: "The note (*) is part of the one text of приложение № 2 here (ДВ бр. 53/2012): its first line stays, the rest of it is written anew."
 241886:  # ДВ бр. 27/2026 (kso)
   reads:
+    - was: "отнася.Размерите"
+      read: "отнася. Размерите"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "активии"
       read: "активи и"
       reason: "Two words joined on ДВ's page."
@@ -5532,6 +5857,9 @@
       reason: "Two words joined on ДВ's page."
 22241:  # ДВ бр. 6/2004 (zp)
   reads:
+    - was: "знаци;пътната"
+      read: "знаци; пътната"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "запревоз"
       read: "за превоз"
       reason: "Two words joined on ДВ's page."
@@ -5549,6 +5877,9 @@
       reason: "A word broken in two on ДВ's page."
 123921:  # ДВ бр. 22/2018 (zsa)
   reads:
+    - was: "2се"
+      read: "2 се"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "инаучно-приложната"
       read: "и научно-приложната"
       reason: "Two words joined on ДВ's page."
@@ -5798,6 +6129,12 @@
       reason: "Two words joined on ДВ's page."
 118711:  # ДВ бр. 86/2003 (zzd2003)
   reads:
+    - was: "7, ал.1,"
+      read: "7, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "4, ал.1,"
+      read: "4, ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "саизвършени"
       read: "са извършени"
       reason: "Two words joined on ДВ's page."
@@ -5813,6 +6150,12 @@
       reason: "Two words joined on ДВ's page."
 114128:  # ДВ бр. 67/2003 (kso)
   reads:
+    - was: "ал.4."
+      read: "ал. 4."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "документите по ал.1"
+      read: "документите по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "държавните слу-жители-офицери, сержанти"
       read: "държавните служители-офицери, сержанти"
       reason: "A word broken in two on ДВ's page."
@@ -5824,6 +6167,9 @@
       reason: "КСО чл. 262, ал. 1, т. 4: the hyphen that joins them to „служители“ (ДВ бр. 67/2003) goes with the words."
 202220:  # ДВ бр. 2/2024 (ppzfi)
   reads:
+    - was: "IIот"
+      read: "II от"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "отобщия"
       read: "от общия"
       reason: "Two words joined on ДВ's page."
@@ -5853,6 +6199,45 @@
       reason: "A word broken in two on ДВ's page."
 108266:  # ДВ бр. 58/2003 (tz)
   reads:
+    - was: "чл.262п."
+      read: "чл. 262п."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "7.съгласията по чл.262р;"
+      read: "7.съгласията по чл. 262р;"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "доказателства, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал.5."
+      read: "доказателства, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "6.съгласията по чл.262р;"
+      read: "6.съгласията по чл. 262р;"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "им предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал.5."
+      read: "им предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.263,"
+      read: "чл. 263,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1;"
+      read: "ал. 1;"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "му предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал.5."
+      read: "му предадени временните удостоверения или акциите, съответно доказателствата, че пред Централния депозитар са заявени обстоятелствата по чл. 262ч, ал. 5."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.263п."
+      read: "чл. 263п."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.264д."
+      read: "чл. 264д."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "„а по ал.2"
+      read: "„а по ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.72,"
+      read: "чл. 72,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.700а"
+      read: "чл. 700а"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "7 и ал. „."
       read: "7 и ал.“."
       reason: "The closing quotation mark is an opening one on ДВ's page; the issue's PDF prints „и ал. “ closed."
@@ -5925,11 +6310,6 @@
     - was: "“разходване на"
       read: "„разходване на"
       reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
-138916:  # ДВ бр. 53/2019 (zpu)
-  reads:
-    - was: "се изменя така: „Куриерска услуга“ е"
-      read: "се изменя така: „„Куриерска услуга“ е"
-      reason: "The new text begins with a term in quotation marks; ДВ prints one opening mark for two."
 181:  # ДВ бр. 39/2005 (zrb)
   reads:
     - was: "и данъчен номер“се"
@@ -5937,6 +6317,157 @@
       reason: "Printed without the space on ДВ's page."
 114095:  # ДВ бр. 65/2003 (zut)
   reads:
+    - was: "чл.134,"
+      read: "чл. 134,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.145."
+      read: "чл. 145."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3."
+      read: "ал. 3."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
     - was: "изместване от възложителя „."
       read: "изместване от възложителя“."
       reason: "The closing quotation mark is an opening one on ДВ's page."
+149763:  # ДВ бр. 65/2020 (zzr)
+  reads:
+    - was: "г)\nМикро-\nорганизми"
+      read: "г)\nМикроорганизми"
+      reason: "A word broken in two on ДВ's page."
+    - was: "вещества\nМикро-\nорганизми"
+      read: "вещества\nМикроорганизми"
+      reason: "A word broken in two on ДВ's page."
+28006:  # ДВ бр. 101/2009 (ppzdans)
+  reads:
+    - was: "3,ал."
+      read: "3, ал."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+81407:  # ДВ бр. 110/2013 (ppzdds)
+  reads:
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+219200:  # ДВ бр. 54/2024 (ppzdds)
+  reads:
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+108289:  # ДВ бр. 58/2003 (ppznz)
+  reads:
+    - was: "17, ал.1"
+      read: "17, ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "по ал.1"
+      read: "по ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+150658:  # ДВ бр. 70/2020 (ppzrr)
+  reads:
+    - was: "регионите за планиране от ниво2"
+      read: "регионите за планиране от ниво 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "регион за планиране от ниво2"
+      read: "регион за планиране от ниво 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+98800:  # ДВ бр. 92/2015 (zads)
+  reads:
+    - was: "33на"
+      read: "33 на"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+154573:  # ДВ бр. 109/2020 (zann)
+  reads:
+    - was: "производство,когато"
+      read: "производство, когато"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+103930:  # ДВ бр. 29/2003 (zbld)
+  reads:
+    - was: "чл.78"
+      read: "чл. 78"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+298:  # ДВ бр. 43/2005 (zchsi)
+  reads:
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+100327:  # ДВ бр. 9/2003 (zdrvz)
+  reads:
+    - was: "в наредбата по чл.10,"
+      read: "в наредбата по чл. 10,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.10, ал.1."
+      read: "чл. 10, ал. 1."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "тържищата по реда на наредбата по чл.10,"
+      read: "тържищата по реда на наредбата по чл. 10,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "запаси с нарушаване на наличностите се извършва по решение на Министерския съвет или на упълномощен от него орган от агенцията или от търговците и организациите съхранители по реда на наредбата по чл.10,"
+      read: "запаси с нарушаване на наличностите се извършва по решение на Министерския съвет или на упълномощен от него орган от агенцията или от търговците и организациите съхранители по реда на наредбата по чл. 10,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+101679:  # ДВ бр. 20/2003 (ziss)
+  reads:
+    - was: "чл.9,"
+      read: "чл. 9,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+101678:  # ДВ бр. 20/2003 (zkaiip)
+  reads:
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+123244:  # ДВ бр. 102/2003 (zkkk)
+  reads:
+    - was: "ал.2"
+      read: "ал. 2"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1,"
+      read: "ал. 1,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.3"
+      read: "ал. 3"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+107036:  # ДВ бр. 55/2003 (zoaraksd)
+  reads:
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.7,"
+      read: "чл. 7,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+108251:  # ДВ бр. 57/2003 (zp2003)
+  reads:
+    - was: "управлението,селекцията"
+      read: "управлението, селекцията"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "обекти,свързани"
+      read: "обекти, свързани"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "чл.18,"
+      read: "чл. 18,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+    - was: "ал.1"
+      read: "ал. 1"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+119002:  # ДВ бр. 84/2017 (zsrs)
+  reads:
+    - was: "5години“."
+      read: "5 години“."
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+117517:  # ДВ бр. 83/2003 (ztotk)
+  reads:
+    - was: "ал.6,"
+      read: "ал. 6,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+126752:  # ДВ бр. 44/2018 (zzlznp)
+  reads:
+    - was: "чл.17а,"
+      read: "чл. 17а,"
+      reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+110656:  # ДВ бр. 105/2016 (tz)
+  reads:
+    - was: "проверителят–регистриран"
+      read: "проверителят – регистриран"
+      reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
+    - was: "лице, проверител–регистриран"
+      read: "лице, проверител – регистриран"
+      reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
+    - was: "назначи проверител–регистриран"
+      read: "назначи проверител – регистриран"
+      reason: "Printed without the spaces on ДВ's page; the issue's PDF has them."
