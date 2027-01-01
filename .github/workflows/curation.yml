@@ -56,6 +56,7 @@ jobs:
             data/review
             data/bulk
             data/curation
+            data/textbasis
             data/export.json
             .github/curation-request.json
           sparse-checkout-cone-mode: false

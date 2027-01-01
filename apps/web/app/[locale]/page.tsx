@@ -67,6 +67,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <EntryTile href="/proveri" icon="quote" title={t("cite")}>{t("citeDo")}</EntryTile>
         <EntryTile href="/aktove" icon="clock" title={t("then")}>{t("thenDo")}</EntryTile>
       </nav>
+      <p className="mt-3"><TextLink look="action" href="/dobavki">{t("addins")}</TextLink></p>
 
       <Figures className="mt-7">
         {head.confirmed ? <Figure value={head.confirmed} tone="dead" href={`${all}?problemi=yurist`}>{t("confirmed", { count: head.confirmed })}</Figure> : null}

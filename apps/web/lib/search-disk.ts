@@ -13,8 +13,9 @@
  *   sorted by term, positions in postings.bin; `forms`: its commonest written forms, space-separated, when not just the term;
  * - `postings.bin`: little-endian uint32 pairs (doc id, weight in units of 1/UNIT), each term's run by doc id;
  * - `lengths.bin`: uint32 per document, its length in terms (BM25), in the same units;
- * - `docs.bin`: the documents ({@link SearchDoc}) as UTF-8 JSON, back to back;
- * - `offsets.bin`: float64 byte offsets into docs.bin, one per document plus the end;
+ * - `docs.bin`: the documents ({@link SearchDoc}) as UTF-8 JSON, back to back, each in two parts: what a
+ *   hit shows with today's text, then every text it ever had, which few queries need;
+ * - `offsets.bin`: float64 byte offsets into docs.bin, two per document (its parts) plus the end;
  * - `meta.bin`: per document its parent and article (int32), references to it (uint16) and flags
  *   (uint8), one column after the other; `meta.json`: articles by slug, references and the first day of a text per act (lib/search-meta.ts);
  * - `units/<act>.json`: the act's searchable units in document order, `[slug, label, heading?]`.
@@ -83,10 +84,13 @@ export class SearchIndexWriter {
       const id = this.size++;
       const { doc, weights, surfaces } = searchDoc(act, u, this.asOf);
       units.push(u.heading ? [u.slug, u.label, u.heading] : [u.slug, u.label]);
-      const buf = Buffer.from(JSON.stringify(doc), "utf8");
-      writeSync(this.docs, buf);
-      this.bytes += buf.length;
-      this.offsets.push(this.bytes);
+      const { texts, textWords, ...head } = doc;
+      for (const part of [head, { texts, textWords }]) {
+        const buf = Buffer.from(JSON.stringify(part), "utf8");
+        writeSync(this.docs, buf);
+        this.bytes += buf.length;
+        this.offsets.push(this.bytes);
+      }
       const len = docLength(weights);
       this.lengths.push(len);
       this.total += len;
@@ -217,8 +221,13 @@ export function openSearchIndex(dir: string, acts: ActEntry[]): SearchIndex {
       return p;
     },
     doc(id) {
-      const from = offsets[id]!;
-      return JSON.parse(readAt(docsFd, from, offsets[id + 1]! - from).toString("utf8")) as SearchDoc;
+      const part = (i: number) => JSON.parse(readAt(docsFd, offsets[i]!, offsets[i + 1]! - offsets[i]!).toString("utf8")) as unknown;
+      let past: Pick<SearchDoc, "texts" | "textWords"> | undefined;
+      const all = () => (past ??= part(2 * id + 1) as Pick<SearchDoc, "texts" | "textWords">);
+      return Object.defineProperties(part(2 * id) as SearchDoc, {
+        texts: { enumerable: true, get: () => all().texts },
+        textWords: { enumerable: true, get: () => all().textWords },
+      });
     },
     units(act) {
       if (unitCache.has(act)) return unitCache.get(act);

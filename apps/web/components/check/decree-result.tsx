@@ -16,9 +16,10 @@ import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { formatDate, formatDv } from "@/lib/format";
 import { stateOfVerdict } from "@/lib/legal/answer";
 import { MAX_DECREE_CHARS, type DecreeCheck } from "@/lib/legal/decree";
-import { compareHref, dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, versionLine, type ReportRow } from "@/lib/legal/report";
+import { compareHref, dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, reportWords, versionLine, type ReportKind, type ReportRow, type Words } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
 import { checkHref } from "./check-result";
+import { EuSection } from "./eu-section";
 import { ProblemLine } from "./problem-line";
 import { joined } from "@/lib/ui/cite-words";
 
@@ -58,14 +59,14 @@ export function RowSource({ row: r, lang }: { row: ReportRow; lang: Lang }) {
   );
 }
 
-export function UnreadList({ unread }: { unread: string[] }) {
-  const t = useTranslations("decree");
-  if (!unread.length) return null;
+export function UnreadList({ unread, missed = unread.length, kind = "decree" }: { unread: string[]; missed?: number; kind?: ReportKind }) {
+  const t = reportWords(kind, useTranslations("decree") as unknown as Words);
+  if (!missed) return null;
   return (
     <div className="mt-5 text-small">
-      <h3 className="font-sans text-small">{t("unread", { count: unread.length })}</h3>
+      <h3 className="font-sans text-small">{t("unread", { count: missed })}</h3>
       <p className="mt-0.5 text-ink-2">{t("unreadDetail")}</p>
-      <ul className="mt-1.5 grid grid-cols-1 gap-1 text-ink-2">
+      <ul className="mt-1.5 grid grid-cols-1 gap-1 text-ink-2 empty:hidden">
         {unread.map((u, i) => <li key={`${i}-${u}`} className="break-words">„{u.replace(/[\s.,…]+$/u, "")}…“</li>)}
       </ul>
     </div>
@@ -147,7 +148,8 @@ export function DecreeResultView({ result: r, lang, demo, covered, notes, linked
           </Rows>
           {rep.rows.some((x) => x.later.length) ? <p className="mt-4 text-small text-ink-2">{notes.later}</p> : null}
           {rep.rows.some((x) => x.qualifiers.length) ? <p className="mt-3 text-small text-ink-2">{t("qualifierNote")}</p> : null}
-          <UnreadList unread={rep.unread} />
+          <EuSection eu={rep.eu} lang={lang} />
+          <UnreadList unread={rep.unread} missed={rep.missed} />
           {rep.truncated ? <Notice tone="warning" className="mt-5">{t("truncated", { max: MAX_DECREE_CHARS })}</Notice> : null}
           {demo ? <p className="mt-3 text-small text-ink-2">{tc("demo")}</p> : null}
         </div>

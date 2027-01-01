@@ -18,22 +18,33 @@ import { formatDate, formatDv } from "@/lib/format";
 import { problemLine } from "@/lib/legal/answer";
 import { MAX_DECREE_CHARS, type DecreeCheck, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
 import { readDecreeFragment } from "@/lib/legal/permalink";
-import { dateLine, decreeReport, headline, laterLine, reportSources, reportText, versionLine, type DecreeReport, type ReportRow, type ReportSource } from "@/lib/legal/report";
+import { dateLine, decreeReport, headline, laterLine, reportSources, reportText, reportWords, versionLine, type DecreeReport, type ReportKind, type ReportRow, type ReportSource, type Words } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
 import { decreeQuestion } from "./decree-question";
 import { RowName, RowState, UnreadList } from "./decree-result";
+import { EuSection } from "./eu-section";
 import { useAsk } from "./use-ask";
 
 /** A URL without its scheme, for paper: the reader types it, the PDF keeps the link. */
 const bare = (url: string) => url.replace(/^https?:\/\//, "");
+
+/** The report's own on paper; the sheet, its colours and its tables are the design system's (docs/DESIGN.md „Print“). */
+const PRINT_CSS = `
+@media print {
+  .np-report { padding-right: 1px; }
+  .np-report footer .font-mono { font-size: 8.5px; }
+  .np-report tbody :is(td, th):nth-child(-n + 2) { width: 25%; }
+  .np-keep { break-inside: avoid; }
+}
+`;
 
 /**
  * The check behind a `#np=…` link as a sheet of A4, to print or to save as PDF from the browser's own
  * window. Nothing is drawn on the server; the decree's number is typed here and stays here. The h1
  * is the page's.
  */
-export function DecreeReportView({ lang, covered }: { lang: Lang; covered: number }) {
-  const t = useTranslations("decree");
+export function DecreeReportView({ lang, covered, kind = "decree" }: { lang: Lang; covered: number; kind?: ReportKind }) {
+  const t = reportWords(kind, useTranslations("decree") as unknown as Words);
   const tc = useTranslations("check");
   const [state, setState] = useState<"start" | "missing" | "broken" | DecreeCheck>("start");
   const [decreeNo, setDecreeNo] = useState("");
@@ -62,7 +73,7 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
 
   if (state === "missing" || state === "broken") {
     return (
-      <EmptyState icon="doc" title={t(state === "missing" ? "reportMissing" : "reportBroken")} actions={<ButtonLink href="/proveri/np" variant="primary">{t("openCheck")}</ButtonLink>}>
+      <EmptyState icon="doc" title={t(state === "missing" ? "reportMissing" : "reportBroken")} actions={<ButtonLink href={kind === "decree" ? "/proveri/np" : "/proveri"} variant="primary">{t("openCheck")}</ButtonLink>}>
         {t("reportMissingDetail")}
       </EmptyState>
     );
@@ -70,7 +81,7 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
   if (failure) return <ErrorState reason={failure.reason} retryAfter={failure.retryAfter} onRetry={retry} busy={pending} />;
 
   const ready = state !== "start";
-  const rep = ready ? decreeReport(state, { lang, covered }) : undefined;
+  const rep = ready ? decreeReport(state, { lang, covered, kind }) : undefined;
   const no = decreeNo.trim();
 
   function download() {
@@ -78,13 +89,14 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
     const blob = new Blob([`\ufeff${reportText(rep, t, tc, lang, no)}\n`], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `spravka-np-${rep.date}.txt`;
+    a.download = `${kind === "decree" ? "spravka-np" : "doklad"}-${rep.date}.txt`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   return (
     <div>
+      <style>{PRINT_CSS}</style>
       <div className="mb-8 grid max-w-[48rem] grid-cols-1 gap-5 print:hidden">
         <Field label={t("decreeNoLabel")} optional={t("decreeNoOptional")} hint={t("decreeNoHint")} className="max-w-[24rem]">
           {(ids) => <Input {...ids} type="text" value={decreeNo} maxLength={80} onChange={(e) => setDecreeNo(e.target.value)} autoComplete="off" spellCheck={false} />}
@@ -92,7 +104,7 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
           <PrintButton variant="primary" disabled={!ready}>{t("printNow")}</PrintButton>
           <Button icon="download" disabled={!ready} onClick={download}>{t("downloadText")}</Button>
-          {rep ? <TextLink look="action" href={`/proveri/np#${rep.fragment}`}>{t("backToCheck")}</TextLink> : null}
+          {rep && kind === "decree" ? <TextLink look="action" href={`/proveri/np#${rep.fragment}`}>{t("backToCheck")}</TextLink> : null}
           <span className="basis-full text-small text-ink-2">{t("printHint")}</span>
         </div>
       </div>
@@ -113,7 +125,8 @@ export function DecreeReportView({ lang, covered }: { lang: Lang; covered: numbe
 }
 
 function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; decreeNo: string }) {
-  const t = useTranslations("decree");
+  const t = reportWords(rep.kind, useTranslations("decree") as unknown as Words);
+  const decree = rep.kind === "decree";
   const tc = useTranslations("check");
   const sources = reportSources(rep, lang);
   const today = new Date();
@@ -127,10 +140,12 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
         </p>
       </header>
       <h2 className="mt-5 max-w-[30em] text-title">{headline(rep, t, lang)}</h2>
-      <p className="mt-2 text-ink-2">
-        {dateLine(rep, t)}
-        {rep.decreeDate ? ` ${t("decreeDate", { date: formatDate(rep.decreeDate, lang) })}` : ""}
-      </p>
+      {decree ? (
+        <p className="mt-2 text-ink-2">
+          {dateLine(rep, t)}
+          {rep.decreeDate ? ` ${t("decreeDate", { date: formatDate(rep.decreeDate, lang) })}` : ""}
+        </p>
+      ) : null}
       <div className="mt-5">
         <Table
           caption={t("reportTitle")}
@@ -142,9 +157,10 @@ function ReportSheet({ rep, lang, decreeNo }: { rep: DecreeReport; lang: Lang; d
           rows={rep.rows.map((r, i) => ({ key: `${i}-${r.label}`, cells: [<Unit key="u" row={r} />, <Result key="r" row={r} lang={lang} />, <Text key="t" row={r} numbers={sources.numbers[i]!} lang={lang} />] }))}
         />
       </div>
-      {rep.rows.some((r) => r.later.length) ? <p className="mt-4 text-small text-ink-2">{t("laterNote")}</p> : null}
+      {decree && rep.rows.some((r) => r.later.length) ? <p className="mt-4 text-small text-ink-2">{t("laterNote")}</p> : null}
       {rep.rows.some((r) => r.qualifiers.length) ? <p className="mt-2 text-small text-ink-2">{t("qualifierNote")}</p> : null}
-      <UnreadList unread={rep.unread} />
+      <EuSection eu={rep.eu} lang={lang} />
+      <UnreadList unread={rep.unread} missed={rep.missed} kind={rep.kind} />
       {rep.truncated ? <p className="mt-3 text-small">{t("truncated", { max: MAX_DECREE_CHARS })}</p> : null}
 
       <div className="np-keep mt-7 grid grid-cols-1 gap-4">
@@ -211,13 +227,15 @@ function Text({ row: r, numbers, lang }: { row: ReportRow; numbers: number[]; la
       {r.version ? `${versionLine({ from: r.version.from, to: r.version.to }, tc, lang)}${r.source?.role === "version" ? ", " : ". "}` : null}
       {r.source ? `${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang).replace(/ (?=г\.)/u, "\u00a0")}` : null}
       {/* not links: the address after # is the check itself */}
-      {numbers.map((n, i) => (
-        <sup key={n} className="text-tiny">
-          {i ? ", " : null}
-          <span className="sr-only">{t("sourceNo", { n })}</span>
-          <span aria-hidden="true">{n}</span>
-        </sup>
-      ))}
+      <span className="whitespace-nowrap">
+        {numbers.map((n, i) => (
+          <sup key={n} className="text-tiny">
+            {i ? ", " : null}
+            <span className="sr-only">{t("sourceNo", { n })}</span>
+            <span aria-hidden="true">{n}</span>
+          </sup>
+        ))}
+      </span>
       {r.version?.partial ? <span className="mt-1 block text-amber">{tc("versionPartial")}</span> : null}
       {r.copy ? <span className="mt-1 block">{tc("basis", { ...r.copy, act: r.act?.short ?? "" })}</span> : null}
     </span>

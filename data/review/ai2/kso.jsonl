@@ -29,3 +29,5 @@
 {"id": "kso-pzr-par-23-t-2--r2", "fingerprint": "5e5adec1cef28918", "read": 2, "verdict": "spent", "date": "2026-12-31", "until": "2004-01-01"}
 {"id": "kso-pzr-par-9a--r1", "fingerprint": "f34cac62ff118994", "read": 1, "verdict": "spent", "date": "2026-12-31", "until": "2006-12-31"}
 {"id": "kso-pzr-par-9a--r1", "fingerprint": "f34cac62ff118994", "read": 2, "verdict": "spent", "date": "2026-12-31", "until": "2006-12-31"}
+{"id": "kso-chl-193-al-11--r39", "fingerprint": "54b2668872f32778", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "kso-chl-193-al-11--r39", "fingerprint": "54b2668872f32778", "read": 2, "verdict": "holds", "date": "2027-01-01"}

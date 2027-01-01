@@ -190,6 +190,29 @@ test("check/decree-error: the text stays after a failure and the old answer goes
   await expect(field(page)).toHaveValue(`${decreeText(site)} Край.`);
 });
 
+test("check/decree-file: a PDF is read in the browser into the field, and never sent; a scan is said to be one", async ({ page, site, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium makes the PDF");
+  const maker = await page.context().newPage();
+  const pdf = async (html: string) => {
+    await maker.setContent(html);
+    return { name: "np.pdf", mimeType: "application/pdf", buffer: await maker.pdf({ format: "A4" }) };
+  };
+  const words = await pdf(`<p style="font:12pt serif;white-space:pre-wrap">${document(site)}</p>`);
+  const scan = await pdf(`<img src="data:image/png;base64,${(await maker.screenshot()).toString("base64")}">`);
+  await maker.close();
+  const all = sent(page);
+  await open(page, "/proveri/np");
+  const file = page.locator('main input[type="file"]');
+  await file.setInputFiles(words);
+  await expect(field(page)).toHaveValue(new RegExp(NAME));
+  await press(page);
+  await expect(rows(page).first()).toBeVisible();
+  for (const secret of [NAME, EGN, "np.pdf", "%PDF"]) expect(all()).not.toContain(secret);
+  await file.setInputFiles(scan);
+  await expect(page.locator("main [data-tone=warning]").first()).toContainText("сканиран");
+  await expect(field(page)).toHaveValue(new RegExp(NAME));
+});
+
 test("check/decree-long: over the limit it says that only the first part is read", async ({ page, site }) => {
   await open(page, "/proveri/np");
   await field(page).fill(decreeText(site).padEnd(25_000, " а"));
@@ -223,6 +246,16 @@ test("check/report-print: the printed table keeps its columns and the page its h
   await expect(page.locator("main form, main button")).toHaveCount(await page.locator("main button").count());
   await expect(page.locator("main button:visible")).toHaveCount(0);
   expect(await page.evaluate(() => window.document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(680);
+});
+
+test("check/document-report: an answer leads to its report, with the day, the provision and nothing of a decree", async ({ page, site }) => {
+  await open(page, `/proveri?${new URLSearchParams({ q: citation(site), den: site.asOf })}`);
+  await page.locator('main a[href*="/proveri/doklad#"]').first().click();
+  await expect(page.locator("main table tbody tr")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Доклад за документа");
+  await expect(page.locator("main")).not.toContainText(/постановлени|нарушени/);
+  await open(page, "/proveri/doklad");
+  await expect(hooks.empty(page).locator('a[href="/proveri"]')).toBeVisible();
 });
 
 test("check/report-missing: without a check the report leads to one", async ({ page }) => {

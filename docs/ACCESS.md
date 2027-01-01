@@ -86,7 +86,7 @@ only them; the text around them stays there. (`text` is the other way: the serve
   `col`), a number `n`, and may have `s` (a letter's number), `sup`, `zone`. A citation may have `act` (the
   act's id here), `actText` (as written), `role` (`violation`, `basis`), `start` and `end`.
 - `dates`, at most 200: `iso` and `kind` (`violation`, `decree`, `other`); may be empty. `strong` is optional.
-- `unread` and `truncated` are optional. `date` is the day to check on; without it the violation's, else today.
+- `unread`, `missed` (how many places could not be read, without their words) and `truncated` are optional. `date` is the day to check on; without it the violation's, else today.
 
 What makes a `reading` is `readDecree` and `strippedReading` in `apps/web/lib/legal/decree.ts`; what is
 accepted, `parseReading` there.

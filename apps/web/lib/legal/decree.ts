@@ -16,6 +16,8 @@
  * tests/decree.test.ts.
  */
 
+import { findEuCitations, type EuKind } from "./eu-cite";
+import { euAnswer, type EuAnswer } from "./eu-status";
 import type { DvIssue } from "@murtvi/schema";
 import { parseBare, parseSegment, parseZone, type ActName } from "./citation";
 import { wholeSpan } from "./newest-change";
@@ -71,6 +73,21 @@ export interface DecreeLink {
   later: LaterVerdict[];
 }
 
+/** An EU act a document cites, as read on the device (lib/legal/eu-cite.ts), and how often. */
+export interface EuCited {
+  kind: EuKind;
+  celex: string;
+  alt?: string;
+  label: string;
+  count: number;
+}
+
+/** A cited EU act and what the EU snapshot says about it on the day checked (docs/EU.md). */
+export interface EuLink {
+  cited: EuCited;
+  answer: EuAnswer;
+}
+
 export interface DecreeCheck {
   type: "decree";
   /** The day every link is checked on. */
@@ -86,6 +103,10 @@ export interface DecreeCheck {
   counts: { links: number; ok: number; defects: number; uncovered: number; unchecked: number; unresolved: number };
   asOf: string;
   truncated: boolean;
+  /** See DecreeReading. */
+  missed?: number;
+  /** The EU acts cited, when the server has an EU snapshot: the act, never its article. */
+  eu?: EuLink[];
 }
 
 export type DecreeResult = { type: "empty" } | { type: "bad-date"; date: string } | { type: "no-citations"; dates: FoundDate[]; unread: Unread[] } | DecreeCheck;
@@ -523,6 +544,21 @@ export interface DecreeReading {
   unread: Unread[];
   dates: FoundDate[];
   truncated: boolean;
+  /** How many places could not be read, when their words are not here (a request, a link). */
+  missed?: number;
+  /** The EU acts cited, each once. */
+  eu?: EuCited[];
+}
+
+/** The EU acts a text cites, each once, in the order they first appear. */
+export function citedEu(t: string): EuCited[] {
+  const by = new Map<string, EuCited>();
+  for (const c of findEuCitations(t)) {
+    const seen = by.get(c.celex);
+    if (seen) seen.count++;
+    else by.set(c.celex, { kind: c.kind, celex: c.celex, ...(c.alt ? { alt: c.alt } : {}), label: c.label, count: 1 });
+  }
+  return [...by.values()];
 }
 
 /** Read a decree's citations and dates; null for empty text. Pure and cheap: runs client-side. */
@@ -532,20 +568,26 @@ export function readDecree(input: string, acts: ActName[]): DecreeReading | null
   if (!t) return null;
   const unread: Unread[] = [];
   const citations = extractCitations(t, acts, unread);
-  return { citations, unread, dates: findDates(t), truncated };
+  const eu = citedEu(t);
+  return { citations, unread, dates: findDates(t), truncated, ...(eu.length ? { eu } : {}) };
 }
+
+/** The places that could not be read, whether their words are at hand or only their number. */
+export const missedIn = (r: Pick<DecreeReading, "unread" | "missed">): number => Math.max(r.unread.length, r.missed ?? 0);
 
 /**
  * What the browser sends to the server: citations and dates only. Neither the text around the dates
- * nor the places we could not read go with it: both are the decree's own words.
+ * nor the places we could not read go with it, only how many they are: both are the decree's own words.
  */
 export function strippedReading(r: DecreeReading): DecreeReading {
-  return { ...r, unread: [], dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
+  const missed = missedIn(r);
+  return { ...r, unread: [], ...(missed ? { missed } : {}), dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
 }
 
 const SEG_TYPES = new Set(["part", "division", "chapter", "section", "art", "para", "item", "letter", "sec", "annex", "row", "col"]);
 const ZONES = new Set(["dr", "pr", "zr", "pzr", "pdr", "dzr"]);
 const str = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
+const CELEX = /^3\d{4}[RLDF]\d{4}$/;
 const int = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max;
 
 function validSeg(v: unknown): v is Seg {
@@ -589,7 +631,16 @@ export function parseReading(v: unknown): DecreeReading | string {
   const unread = Array.isArray(r.unread)
     ? (r.unread as Record<string, unknown>[]).filter((u) => u && str(u.raw, 80)).slice(0, 200).map((u) => ({ at: int(u.at, 1e6) ? (u.at as number) : 0, raw: u.raw as string }))
     : [];
-  return { citations, unread, dates, truncated: r.truncated === true };
+  const eu: EuCited[] = [];
+  if (r.eu !== undefined) {
+    if (!Array.isArray(r.eu) || r.eu.length > 300) return "`reading.eu` must be an array of at most 300.";
+    for (const e of r.eu as Record<string, unknown>[]) {
+      if (!e || !["R", "L", "D", "F"].includes(e.kind as string) || !str(e.celex, 16) || !CELEX.test(e.celex as string) || !str(e.label, 120)) return "Malformed EU act.";
+      if (e.alt !== undefined && (!str(e.alt, 16) || !CELEX.test(e.alt as string))) return "Malformed EU act.";
+      eu.push({ kind: e.kind as EuKind, celex: e.celex as string, ...(e.alt ? { alt: e.alt as string } : {}), label: e.label as string, count: int(e.count, 1000) && e.count ? (e.count as number) : 1 });
+    }
+  }
+  return { citations, unread, dates, truncated: r.truncated === true, ...(int(r.missed, 1000) && r.missed ? { missed: r.missed as number } : {}), ...(eu.length ? { eu } : {}) };
 }
 
 /**
@@ -661,5 +712,8 @@ export function checkReading(ds: CheckDataset, reading: DecreeReading, date: str
     else if (l.result.type === "before-seed" || l.result.type === "after-data") counts.unchecked++;
     else counts.unresolved++;
   }
-  return { type: "decree", date: d, dateSource, ...(decreeDate ? { decreeDate } : {}), dates, links, unread, counts, asOf: ds.index.asOf, truncated };
+  // from the snapshot alone: nothing of the document goes to the EU's endpoint
+  const src = ds.eu;
+  const eu = src && reading.eu?.length ? reading.eu.map((cited) => ({ cited, answer: euAnswer(cited, src, d) })) : undefined;
+  return { type: "decree", date: d, dateSource, ...(decreeDate ? { decreeDate } : {}), dates, links, unread, ...(missedIn(reading) ? { missed: missedIn(reading) } : {}), counts, asOf: ds.index.asOf, truncated, ...(eu ? { eu } : {}) };
 }

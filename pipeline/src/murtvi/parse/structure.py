@@ -780,7 +780,13 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
         h = parse_heading(line)
         if h is not None:
             seg, title = h
-            if not title and i + 1 < n and not _is_unit_start(lines[i + 1]):
+            # „Глава тридесет и шеста / ОБЩА ЧАСТ“ (ДВ бр. 102/2015, КЗ), „Дял първи / ОБЩА ЧАСТ“
+            # (ДВ бр. 102/2008, ЗЗК): the title of that глава or дял, no part of the act
+            if (
+                not title
+                and i + 1 < n
+                and (not _is_unit_start(lines[i + 1]) or _NAMED_PART_RE.match(lines[i + 1]))
+            ):
                 title = lines[i + 1]
                 i += 1
             if (

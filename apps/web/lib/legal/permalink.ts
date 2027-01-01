@@ -8,7 +8,7 @@
  * in the URL fragment, which browsers do not send to the server.
  */
 
-import { parseReading, type DecreeCheck, type DecreeReading } from "./decree";
+import { missedIn, parseReading, type DecreeCheck, type DecreeReading } from "./decree";
 import { pathLabel, type Seg } from "./path";
 
 interface Packed {
@@ -18,6 +18,11 @@ interface Packed {
   /** Dates read from the decree: [iso, kind, strong?]. */
   t: [string, string, 1?][];
   c: { p: Seg[]; a?: string; x?: string; r?: string; n?: number }[];
+  /** How many places were not read, and that the text was longer than what we read. */
+  u?: number;
+  z?: 1;
+  /** The EU acts cited: [kind, CELEX, as written, times, the other reading]. */
+  e?: [string, string, string, number, string?][];
 }
 
 const b64url = (s: string) =>
@@ -25,8 +30,16 @@ const b64url = (s: string) =>
 const unb64url = (s: string) =>
   new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0)));
 
+/** What a link needs of a check. */
+type Linked = Pick<DecreeCheck, "date" | "unread" | "missed" | "truncated" | "eu"> & { links: Pick<DecreeCheck["links"][number], "citation" | "count">[] };
+
+/** The fragment of a document's report: the day it was checked on, and no dates of a decree. */
+export const documentFragment = (r: Linked): string =>
+  decreeFragment({ ...r, dateSource: "given", dates: [], links: r.links.map((l) => ({ ...l, citation: { ...l.citation, role: undefined } })) });
+
 /** The fragment (without "#") for a finished check. */
-export function decreeFragment(r: DecreeCheck): string {
+export function decreeFragment(r: Linked & Pick<DecreeCheck, "dateSource" | "dates">): string {
+  const missed = missedIn(r);
   const p: Packed = {
     v: 1,
     ...(r.dateSource !== "found" && r.dateSource !== "guessed" ? { d: r.date } : {}),
@@ -38,6 +51,9 @@ export function decreeFragment(r: DecreeCheck): string {
       ...(c.role ? { r: c.role } : {}),
       ...(count > 1 ? { n: count } : {}),
     })),
+    ...(missed ? { u: missed } : {}),
+    ...(r.truncated ? { z: 1 } : {}),
+    ...(r.eu?.length ? { e: r.eu.map(({ cited: c }) => (c.alt ? [c.kind, c.celex, c.label, c.count, c.alt] : [c.kind, c.celex, c.label, c.count])) } : {}),
   };
   return `np=${b64url(JSON.stringify(p))}`;
 }
@@ -67,7 +83,9 @@ export function readDecreeFragment(hash: string): { reading: DecreeReading; date
     citations,
     dates: p.t.map(([iso, kind, strong]) => ({ iso, kind, ...(strong ? { strong: true } : {}) })),
     unread: [],
-    truncated: false,
+    missed: p.u,
+    truncated: p.z === 1,
+    ...(Array.isArray(p.e) ? { eu: p.e.map(([kind, celex, label, count, alt]) => ({ kind, celex, label, count, ...(alt ? { alt } : {}) })) } : {}),
   });
   if (typeof reading === "string" || reading.citations.length === 0) return undefined;
   if (p.d !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(p.d)) return undefined;

@@ -18,8 +18,9 @@ independent of both, every passage of every stored ДВ material that amends the
 gave it no step, or repeals it (murtvi.bulk.bytitle);
 (b) the amendment steps not applied and not superseded, each with a key, those applied to the
 first of several places where ДВ's words do not say which (``firstPlaces``), the instructions of which
-a part was applied and a part is in no step (``partlyRead``, murtvi.amend.accounted), and the changes
-of a later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
+a part was applied and a part is in no step (``partlyRead``, murtvi.amend.accounted), the changes
+of a later law that an earlier one's wording overwrites (``overwritten``), and what ДВ applied only
+until a day that is over and the act still shows (``ended``, murtvi.bulk.until); (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
 
@@ -49,12 +50,13 @@ from typing import Any
 
 import yaml
 from murtvi.amend.accounted import partly_read
-from murtvi.amend.forms import left_standing
+from murtvi.amend.forms import capitals_standing, left_standing
 from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
 from murtvi.bulk import early
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
+from murtvi.bulk import until
 from murtvi.export import aireview, textbasis
 from murtvi.legal.alphabet import index_letter, suffix_slug
 from murtvi.parse.amending import mask_quotes
@@ -334,12 +336,17 @@ def titles_read(data: Path, exported: list[dict[str, Any]], acts: list[Any], reg
 def words_left(step: dict[str, Any], units: list[dict[str, Any]]) -> dict[str, str]:
     """„Навсякъде в закона думите „X“ се заменят …“ that changed nothing, while the act of that day
     has X: in what units, in what form. Such a step is applied („no occurrence“) and nothing else
-    tells it from one that had nothing to do. Not what the same issue wrote with those words."""
+    tells it from one that had nothing to do. Not what the same issue wrote with those words.
+
+    A step that did change something is asked only for the words in capitals: „МИТНИЦА“ of a form,
+    which „митница“ → „териториална дирекция“ passed by while it changed the articles (ДВ
+    бр. 25/2019, § 59, ППЗАДС)."""
     op, issue, day = step["op"], issue_of(step["dv"]), step["inForce"]
     old = op.get("old")
-    if (not step["ok"] or step["touched"] or not op.get("everywhere") or op.get("targets") or not old
+    if (not step["ok"] or not op.get("everywhere") or op.get("targets") or not old
             or op.get("kind") not in ("replace-words", "delete-words")):  # fmt: skip
         return {}
+    stands = capitals_standing if step["touched"] else left_standing
     out_of = [x["slug"] for x in op.get("exclude") or []]
     got: dict[str, str] = {}
     for u in units:
@@ -356,8 +363,8 @@ def words_left(step: dict[str, Any], units: list[dict[str, Any]]) -> dict[str, s
             if len(texts) < 2:
                 continue
         found = [
-            left_standing(f"{v.get('heading') or ''}\n{v.get('text') or ''}", old, op.get("new") or "",
-                          op.get("raw") or "")
+            stands(f"{v.get('heading') or ''}\n{v.get('text') or ''}", old, op.get("new") or "",
+                   op.get("raw") or "")
             for v in texts
         ]  # fmt: skip
         if all(found) and found[-1]:
@@ -410,6 +417,11 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 citers[t].add(s["slug"])
     early_named = early.load(EARLY)
     recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
+    terms = until.read_store(a.data, {
+        int(m[1]) for s in index["acts"]
+        for x in load(a.export / "consolidation" / f"{s['slug']}.json")["steps"]
+        if (m := re.search(r"idMat=(\d+)", x.get("url") or ""))})  # fmt: skip
+    last_days = until.last_days(terms.values())
     with a.out.open("w", encoding="utf-8") as out:
         for s in index["acts"]:
             slug = s["slug"]
@@ -511,6 +523,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "wordsLeft": {step_key(x): w for x in log if (w := words_left(x, act["units"]))},
                 "gaps": gaps(act),
                 "overwritten": overwritten(log, act["_by_slug"]),
+                "ended": until.standing(act, log, terms, last_days, as_of),
                 # a commencement clause no rule read: the date of what it names is a default
                 "unreadInForce": con.get("unreadInForce") or [],
                 "titleSteps": title_behind(s["title"], log, as_of),

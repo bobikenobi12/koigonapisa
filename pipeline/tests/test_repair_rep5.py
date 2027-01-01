@@ -191,9 +191,9 @@ def test_an_adopted_bill_is_a_pass_with_a_limitation() -> None:
 
 def test_summary_counts_a_stale_line_as_the_copy(tmp_path: Path) -> None:
     root = tmp_path / "textbasis"
+    root.mkdir()
     assert tb.summary("a", UNITS, DAY, root) is None
     (tmp_path / "curation").mkdir()
-    root.mkdir()
     d = table()
     rec = {"start": {"sources": d.pop("sources")}}
     (root / "a.yaml").write_text(yaml.safe_dump(d, allow_unicode=True), "utf-8")

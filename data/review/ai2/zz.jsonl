@@ -8,3 +8,5 @@
 {"id": "zz-chl-229-al-1--r76", "fingerprint": "7837898b9a627bec", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zz-chl-229-al-1--r89", "fingerprint": "351be5eb5ac08510", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zz-pzr-par-2-al-1--r1", "fingerprint": "6bf278a6a9f65db0", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zz-chl-183-al-5--r1", "fingerprint": "cafec7feb49cf1d7", "read": 1, "verdict": "false", "date": "2027-01-01"}
+{"id": "zz-chl-183-al-5--r1", "fingerprint": "cafec7feb49cf1d7", "read": 2, "verdict": "false", "date": "2027-01-01"}

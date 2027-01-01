@@ -1761,6 +1761,10 @@ def extract_refs(
                     # 147, ал. 2, under „Разрешението за строеж по ал. 1“): an anchor in the
                     # same article owns only the points a list item opens with
                     and (bases[0][:1] != src[:1] or re.match(r"„?по\s+(?:т\.|точк|букв)", text))
+                    # "… документите по т. 6, 7, 8 и 10 се подават за всеки един от тях" in the
+                    # note of a form (ППЗАДС, приложение № 19а, т. 10), whose lead-in names the
+                    # basis, чл. 114, ал. 1: the form's own points, when it has them
+                    and not (in_annex(src) and exists(path))
                     and exists(b0 := _complete(bases[0], p))
                 ):
                     # "Лицата … могат да ползват правата по чл. 17, ал. 1, както следва: … 2.
