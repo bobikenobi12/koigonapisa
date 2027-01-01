@@ -20,6 +20,9 @@ import { GoogleButton } from "./google-button";
 import { PasskeyButton } from "./passkey-button";
 import { WaitError } from "./wait-error";
 
+/** The place of the form, kept while we ask who is signed in: nothing under it moves. */
+const HEIGHT: Record<SignInView, [plain: string, google: string]> = { in: ["min-h-[29.5rem]", "min-h-[33rem]"], new: ["min-h-[26.5rem]", "min-h-[32.5rem]"], reset: ["min-h-[14rem]", "min-h-[14rem]"] };
+
 /**
  * /vlizane: an e-mail and a password, or a passkey; a new profile; a new password. The last two go on with
  * the code from the letter, on the same page. What the server answers is the same whether or not an address
@@ -84,7 +87,7 @@ export function SignIn({ view, back, offer, google }: { view: SignInView; back?:
     if (await run(body)) setAsked(body);
   };
 
-  if (who.at === "loading" || (inside && back && view !== "reset")) return <SkeletonBlock count={3} label={ta("checking")} />;
+  if (who.at === "loading" || (inside && back && view !== "reset")) return <div className={HEIGHT[view][offer.google ? 1 : 0]}><SkeletonBlock count={3} label={ta("checking")} /></div>;
   if (inside && view !== "reset")
     return (
       <div className="grid grid-cols-1 gap-5">

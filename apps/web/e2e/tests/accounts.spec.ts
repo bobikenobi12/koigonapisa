@@ -129,3 +129,18 @@ test("accounts/password: a forgotten password is replaced with a code, and the o
     await expect(main).toContainText(says, { timeout: 20_000 });
   }
 });
+
+test("accounts/google: to Google with what we ask, and back to where the person was", async ({ page }) => {
+  let asked = new URLSearchParams();
+  await page.route("https://accounts.google.com/**", (r) => {
+    asked = new URL(r.request().url()).searchParams;
+    return r.fulfill({ contentType: "text/html", body: `<a href="${asked.get("redirect_uri")}?error=access_denied&amp;state=${asked.get("state")}">No</a>` });
+  });
+  await open(page, "/vlizane?kam=/dostup");
+  await button(page, "google", bg.signin.google).click();
+  await page.getByRole("link", { name: "No" }).click({ timeout: 20_000 });
+  expect(asked.get("scope")).toBe("openid email");
+  expect(asked.get("redirect_uri")).toBe(new URL("/api/account/google/callback", page.url()).href);
+  await expect(page).toHaveURL(/\/vlizane\?kam=%2Fdostup&google=cancelled$/);
+  await expect(page.locator("main")).toContainText(bg.signin.googleErrors.cancelled);
+});

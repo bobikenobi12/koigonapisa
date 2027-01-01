@@ -245,7 +245,8 @@ export async function finishReset(code: string, password: string): Promise<Resul
     loginKey(key),
     (cur) => {
       changed = Boolean(cur && version(cur) === w);
-      return changed ? { ...cur!, password: next, changed: today() } : undefined;
+      // the letter proved who holds the address now: whoever Google vouched for before must be asked again
+      return changed ? { v: 1, account: cur!.account, password: next, changed: today() } : undefined;
     },
     "login: new password",
   );

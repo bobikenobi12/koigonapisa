@@ -5,6 +5,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { RATE_WINDOW } from "@/lib/account-client";
 import { call } from "@/lib/api-client";
@@ -34,10 +35,9 @@ export function GoogleButton({ back }: { back?: string }) {
   return (
     <div className="grid grid-cols-1 gap-3">
       <div>
-        <button type="button" className="k-btn k-btn--lg" data-testid={busy ? "pending" : "google"} aria-busy={busy || undefined} disabled={busy} onClick={() => void go()}>
-          {busy ? <span className="k-spin" aria-hidden="true" /> : <Mark />}
-          <span>{busy ? ta("waiting") : t("google")}</span>
-        </button>
+        <Button state={busy ? "pending" : "idle"} stateLabel={ta("waiting")} onClick={() => void go()} data-testid={busy ? "pending" : "google"}>
+          <span className="inline-flex items-center gap-2.5"><Mark />{t("google")}</span>
+        </Button>
       </div>
       {!wrong ? null : "wait" in wrong ? <WaitError seconds={wrong.wait} /> : <ErrorState inline reason={wrong.key} title={t(`errors.${wrong.key}`)} />}
     </div>

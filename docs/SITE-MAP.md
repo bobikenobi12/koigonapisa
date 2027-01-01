@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-45 pages, 72 addresses and 142 states. Every address is opened by `smoke`, `a11y`, `design`,
+45 pages, 72 addresses and 143 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -55,6 +55,7 @@ Sign-in with an e-mail and a password or a passkey; a new profile; a new passwor
 | `sign-up` | `/vlizane?vid=nov` | not indexed |
 | `new-password` | `/vlizane?vid=parola` | not indexed |
 | `state-sign-in-wrong` | a wrong password |  |
+| `state-sign-in-google-refused` | an address whose account Google does not open |  |
 | `state-sign-in-limited` | too many tries |  |
 | `state-sign-in-inside` | signed in already |  |
 | `state-sign-up-weak` | a password that is easy to guess |  |
@@ -583,6 +584,8 @@ Drawn under another address; asked for directly they redirect.
 | `/api/account` | Who is signed in; sign out, name, delete | accounts, states |
 | `/api/sledeni` | What the signed-in account follows; follow, stop | watch, states |
 | `/api/account/email` | Signs in with an e-mail and a password, makes a profile, replaces a password | accounts, access |
+| `/api/account/google` | Where „Вход с Google“ sends the browser | accounts |
+| `/api/account/google/callback` | Google sends the browser back here | accounts |
 | `/api/account/passkey` | Passkey ceremonies | accounts |
 | `/api/lawyer/answer` | A signed-in lawyer's answer | lawyers |
 | `/api/lawyer/kep` | A statement signed with a КЕП | states |

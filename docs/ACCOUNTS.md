@@ -96,6 +96,23 @@ lawyers' answers have no part in it.
 - **A new password ends every session**, and a session that was ended (also by a removed passkey) is signed out everywhere: before, it could still add a passkey. Linked applications stay linked; they are ended one by one in the profile.
 - **Not there:** changing the address of an account, adding an e-mail to an account made with a passkey, a letter that a password was changed.
 
+### Sign-in with Google
+
+`POST /api/account/google` gives the address at Google, `/api/account/google/callback` is where the browser comes back; `apps/web/lib/google-signin.ts`.
+OpenID Connect, authorization code with PKCE, scopes `openid email`, no library.
+
+- **Settings:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Without either there is no button, and the route answers 404.
+  Redirect address of the client: `<WEBAUTHN_ORIGIN>/api/account/google/callback`, one for the site and one for staging.
+- **Checked:** state, nonce and the PKCE verifier (sealed in a cookie for ten minutes, used once); of the id_token the signature against Google's keys
+  (RS256 only), issuer, audience, time, nonce, `email_verified`.
+- **Kept:** the keyed hash of the address, as for a password, and a keyed hash of Google's number of the person. No token, no address.
+- **One person, one account:** the address leads to the same `logins/<hash>.json`. Google opens an account made with a password only
+  when Google itself gives the address out (`@gmail.com`, or `hd` in the token). Of any other address Google knows only that somebody
+  once held it, so the password is asked for. An account whose address now belongs to another person at Google stays shut, and a new password
+  by letter undoes the tie with Google; the next sign-in makes it again where the address is Google's own.
+- **A new account** is made only when sign-up is open or the address is let in, as with a letter.
+- **Not there:** tying Google to an account made with a passkey, untying it in the profile. The stores' review account does not open with Google.
+
 ### Opening sign-up
 
 `SIGNUP_OPEN=<day>` on the container app opens it from that day for everyone; `/usloviya` and `/poveritelnost` then say what
