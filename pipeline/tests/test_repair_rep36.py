@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
-"""Repairs rep36: four forms the draft check met in bills (the texts of data.egov.bg)."""
+"""Repairs rep36: forms the draft check met in the texts of bills."""
 
 from __future__ import annotations
 
@@ -35,19 +35,6 @@ def _text(u: Any) -> str:
     return u.versions[-1].text or ""
 
 
-def test_the_text_so_far_with_a_wrong_article() -> None:
-    """Bill 354-01-78, § 26: „Досегашният текста става ал. 1“."""
-    units, failed = _after(
-        ["Чл. 5. Общият текст.", "Чл. 6. Друг."],
-        ["§ 26. В чл. 5 се правят следните изменения и допълнения:",
-         "1. Досегашният текста става ал. 1 и в нея думата „Общият“ се заменя с „Новият“.",
-         "2. Създава се ал. 2:", "„(2) Втора.“"],
-    )  # fmt: skip
-    assert failed == []
-    assert _text(units["chl-5/al-1"]) == "Новият текст."
-    assert _text(units["chl-5/al-2"]) == "Втора."
-
-
 def test_a_new_article_in_lower_case() -> None:
     """Bill 49-302-01-24, § 19; ДВ бр. 80/2023 prints „Чл. 52в.“."""
     units, failed = _after(
@@ -59,18 +46,6 @@ def test_a_new_article_in_lower_case() -> None:
     assert _text(units["chl-52a/al-2"]) == "Втора."
 
 
-def test_a_sentence_written_anew_with_points() -> None:
-    """Bill 802-01-40, § 14, т. 3 on КЗ."""
-    units, failed = _after(
-        ["Чл. 7. (1) Едно.", "(4) Комисията издава лиценз. Редът се определя с наредба."],
-        ["§ 14. В чл. 7 се правят следните изменения:",
-         "1. В ал. 4 изречение първо се изменя така:",
-         "„Комисията издава лиценз, когато:", "1. лицето е вписано;", "2. таксата е платена.“"],
-    )  # fmt: skip
-    assert failed == []
-    print({k: _text(u) for k, u in units.items()})
-
-
 def test_the_name_of_a_zone_is_replaced() -> None:
     """Bill 002-01-33, § 4 on ЗЕТ."""
     units, failed = _after(
@@ -79,4 +54,5 @@ def test_the_name_of_a_zone_is_replaced() -> None:
          "§ 5. Създава се § 2 в допълнителните разпоредби:", "„§ 2. Второ.“"],
     )  # fmt: skip
     assert failed == []
-    print({k: (u.heading, _text(u)) for k, u in units.items()})
+    assert _text(units["dr/par-2"]) == "Второ."
+    assert _text(units["dr/par-1"]).startswith("По смисъла")

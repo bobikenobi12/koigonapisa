@@ -478,6 +478,9 @@ def parse_payload(lines: list[str], anchor: Path, zone: Zone | None = None) -> l
     # one paragraph in the material; the heading goes on a line of its own
     if body and (mh := _HEAD_RUN_IN_RE.match(body[0])) is not None:
         body = [mh.group("head"), mh.group("art"), *body[1:]]
+    if body and not anchor and re.match(r"чл\.\s*\d+[а-я]*\.\s*(?=[А-Я(„])", body[0]):
+        # „чл. 52в. (1) …“ in a bill (49-302-01-24, § 19): ДВ бр. 80/2023 prints „Чл. 52в.“
+        body = ["Ч" + body[0][1:], *body[1:]]
     nodes: list[PNode] = []
     art: Path | None = None
     para: Path | None = None
