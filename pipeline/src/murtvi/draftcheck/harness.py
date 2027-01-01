@@ -40,7 +40,7 @@ from murtvi import config
 from murtvi.amend.instructions import Located, act_genitive
 from murtvi.blast import bill_text, draft_lines
 from murtvi.draftcheck.check import Result, check_ops, content_key, read_ops, reason_class
-from murtvi.draftcheck.state import day_before, state_from_export
+from murtvi.draftcheck.state import day_before, state_from_export, version_on
 from murtvi.export.build import _rows_whole, act_forms, amends_by_title, load_recipes
 from murtvi.legal.paths import path_slug
 from murtvi.refs.registry import Registry, load_registry
@@ -52,6 +52,10 @@ from murtvi.store import RawStore
 
 #: fewer Cyrillic letters than this in a PDF's text layer: a scan
 MIN_LETTERS = 400
+
+
+class NotFetchedError(RuntimeError):
+    """Not in the cache, and fetching is off (``--no-fetch``, or after a refusal)."""
 
 
 class RefusedError(RuntimeError):
@@ -68,6 +72,22 @@ def _letters(text: str) -> int:
 def _looks_like_html(data: bytes) -> bool:
     head = data[:600].lstrip().lower()
     return head.startswith((b"<!doctype html", b"<html")) or b"captcha" in head
+
+
+def _site_shell(data: bytes) -> bool:
+    """parliament.bg answers a path it has no file for with its own front page, status 200
+    (seen 1.01.2027 on /bills/43/502-01-96_ZID_ZEU.PDF): the file is missing, nobody was
+    refused. Any other HTML in place of a file is taken for a refusal."""
+    head = data[:3000]
+    return b'name="author" content="parliament.bg"' in head and b"/assets/css/uikit" in head
+
+
+def bill_files(rec: dict[str, Any]) -> list[str]:
+    """The files of a bill: ``file_list`` (from the 42nd Assembly on), else ``static_file_rtf``
+    and ``static_file`` (older bills, and the merged bills a committee writes)."""
+    names = [str(f.get("FILENAME") or "") for f in rec.get("file_list") or []]
+    names += [str(rec.get(k) or "") for k in ("static_file_rtf", "static_file")]
+    return list(dict.fromkeys(n for n in names if n))
 
 
 @dataclass
@@ -96,10 +116,10 @@ class BillStore:
         p = self.root / "bill" / f"{bill}.json"
         if not p.is_file():
             if not self.fetch:
-                return None
+                raise NotFetchedError(str(bill))
             raw = self._get(f"{parliament.BASE}/bill/{bill}")
             if _looks_like_html(raw):
-                raise RefusedError(f"bill {bill}: an HTML page in place of the record")
+                raise RefusedError(f"bill {bill}: an HTML page in place of the record: {raw[:200]!r}")
             json.loads(raw)
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(raw)
@@ -112,10 +132,12 @@ class BillStore:
         """What the bill's file is (``kind``: rtf, pdf-text, pdf-scan, other, none, missing) and,
         for a file with text, where the text is."""
         meta_p = self.root / "file" / f"{bill}.json"
+        names = bill_files(rec)
         if meta_p.is_file():
             meta: dict[str, Any] = json.loads(meta_p.read_text(encoding="utf-8"))
-            return meta
-        names = [str(f.get("FILENAME") or "") for f in rec.get("file_list") or []]
+            # a record read before ``static_file`` was known as a place of files: look again
+            if not (meta["kind"] == "none" and names):
+                return meta
         exts = sorted({n.rsplit(".", 1)[-1].lower() for n in names if "." in n})
         name = next((n for n in names if n.lower().endswith(".rtf")), None) or next(
             (n for n in names if n.lower().endswith(".pdf")), None
@@ -135,9 +157,14 @@ class BillStore:
             except FileNotFoundError:
                 raw = b""
                 meta["kind"] = "missing"
+            if raw and _site_shell(raw):
+                raw = b""
+                meta["kind"] = "missing"
             if raw:
                 if _looks_like_html(raw):
-                    raise RefusedError(f"bill {bill}: an HTML page in place of {name}")
+                    raise RefusedError(
+                        f"bill {bill}: an HTML page in place of {name}: {raw[:200]!r}"
+                    )
                 try:
                     text = bill_text(raw, name)
                 except subprocess.CalledProcessError:
@@ -191,6 +218,56 @@ def _log_state(step: dict[str, Any] | None) -> str:
     return "ai" if step.get("by") == "ai" else "engine"
 
 
+def standing(units: dict[str, dict[str, Any]], slugs: list[str], day: str) -> str | None:
+    """How the first unit an instruction names stands in the export around ``day`` (the day
+    the law comes into force); the nearest unit above it, when the export never had it."""
+    if not slugs:
+        return None
+    slug = slugs[0]
+    u = units.get(slug)
+    up = ""
+    while u is None and "/" in slug:
+        slug = slug.rsplit("/", 1)[0]
+        u, up = units.get(slug), "above: "
+    if u is None:
+        return "never in the export"
+    v = version_on(u["versions"], day_before(day))
+    that_day = any(x["span"]["from"] == day for x in u["versions"])
+    if v is None:
+        if that_day:
+            return up + "begins that day"
+        later = any(x["span"]["from"] > day for x in u["versions"])
+        return up + ("begins later" if later else "gone")
+    if v["status"] == "pending":
+        return up + "promulgated, not yet in force"
+    return up + v["status"] + (", changes that day" if that_day else "")
+
+
+def _norm(s: str | None) -> str:
+    return " ".join((s or "").replace("“", "").replace("„", "").split()).lower()
+
+
+def cause(x: dict[str, Any]) -> str:
+    """Why an instruction that was applicable did not apply on the state read from the export,
+    as far as the export itself can say."""
+    where = str(x.get("standing") or "")
+    if x.get("curated"):
+        return "the rebuild reads ДВ otherwise than written (a curated reading)"
+    if "not yet in force" in where:
+        return "the unit is promulgated, not yet in force the day before"
+    if "begins that day" in where:
+        return "the unit is made the same day (this law or another)"
+    if "begins later" in where:
+        return "the unit is made on a later day of the same law"
+    if x.get("heading"):
+        return "a heading: the export keeps only the last one"
+    if x.get("new") and _norm(x["new"]) in _norm(x.get("found")):
+        return "the state already has the new words"
+    if "changes that day" in where:
+        return "another change to the unit is in force the same day"
+    return "other: " + str(x.get("reasonClass") or x.get("reason_class") or x.get("reason"))
+
+
 @dataclass
 class Entry:
     slug: str
@@ -215,7 +292,10 @@ def evaluate(
     """Fill ``e.row`` (one line of ``bills.jsonl``), ``e.instructions`` and ``e.enacted``."""
     row = e.row
     row.update(slug=e.slug, parliament=e.parliament, idMat=e.id_mat, short=e.short)
-    rec = bills.record(e.parliament)
+    try:
+        rec = bills.record(e.parliament)
+    except NotFetchedError:
+        rec, row["bill"] = None, {"kind": "not-fetched"}
     meta: dict[str, Any] = {"kind": "no-record"}
     if rec is not None:
         meta = bills.file(e.parliament, rec)
@@ -231,7 +311,7 @@ def evaluate(
             "bytes": meta.get("bytes"),
         }
     else:
-        row["bill"] = {"kind": "no-record"}
+        row.setdefault("bill", {"kind": "no-record"})
     act_p, cons_p = export / "acts" / f"{e.slug}.json", export / "consolidation" / f"{e.slug}.json"
     if not act_p.is_file() or not cons_p.is_file():
         row["skip"] = "the act is not in the export"
@@ -260,6 +340,7 @@ def evaluate(
         "parallel": len(notes.parallel),
         "wordless": notes.wordless,
     }
+    units = {u["slug"]: u for u in act["units"]}
     ract = registry.get(e.slug)
     gen = ract.genitive or act_genitive(ract.title)
     names = sorted({gen, act_genitive(ract.title), *act_forms(ract)}, key=len, reverse=True)
@@ -280,7 +361,7 @@ def evaluate(
     by_key: dict[tuple[str, str, tuple[str, ...]], list[dict[str, Any]]] = {}
     for s in log:
         by_key.setdefault(_log_key(s["op"]), []).append(s)
-    law_by_content: dict[Any, tuple[str, Result]] = {}
+    law_by_content: dict[Any, tuple[str, Result, bool]] = {}
     for loc, res in zip(law, law_res, strict=True):
         hits = by_key.get(_loc_key(loc)) or []
         step = hits.pop(0) if hits else None
@@ -299,13 +380,19 @@ def evaluate(
                 "notes": res.notes,
                 "rebuilt": rebuilt,
                 "rebuiltReason": step.get("reason") if step else None,
+                "curated": step is not None
+                and (_norm(step["op"].get("old")), _norm(step["op"].get("new")))
+                != (_norm(loc.op.old), _norm(loc.op.new)),
+                "heading": loc.op.heading,
+                "new": loc.op.new,
+                "standing": standing(units, res.target_slugs, day),
                 "onDay": step is not None and step["inForce"] == day,
                 "scope": step.get("scope") if step else None,
                 "raw": res.raw,
                 "found": res.found,
             }
         )
-        law_by_content.setdefault(content_key(loc.op), (rebuilt, res))
+        law_by_content.setdefault(content_key(loc.op), (rebuilt, res, e.enacted[-1]["curated"]))
     row["enacted"] = {
         "read": len(law),
         "logSteps": len(log),
@@ -339,6 +426,9 @@ def evaluate(
                 "adopted": "as-written" if same else "changed-or-dropped",
                 "rebuilt": same[0] if same else None,
                 "lawHere": same[1].state if same else None,
+                "curated": bool(same and same[2]),
+                "heading": loc.op.heading,
+                "standing": standing(units, res.target_slugs, day),
                 "dvSameUnits": near if not same else None,
             }
         )
@@ -399,6 +489,7 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
     lost = [x for x in on_day if x["here"] not in ("applied", "applied-note")]
     out += _table("Carried out in the rebuild, not here: reason",
                   Counter(str(x["reasonClass"] or x["reason"]) for x in lost))  # fmt: skip
+    out += _table("Carried out in the rebuild, not here: cause", Counter(cause(x) for x in lost))
 
     out += ["## The bills as introduced", ""]
     read_rows = [r for r in rows if "draft" in r]
@@ -427,6 +518,7 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
             "",
         ]
         out += _table("False alarms: reason", Counter(str(x.get("reason_class")) for x in fa))
+        out += _table("False alarms: cause", Counter(cause(x) for x in fa))
         out += _table("False alarms: the same instruction of the law on this state",
                       Counter(str(x["lawHere"]) for x in fa))  # fmt: skip
     return "\n".join(out) + "\n"
@@ -463,6 +555,7 @@ def sample(ins: list[dict[str, Any]], n: int) -> str:
             f"- stands there: {x.get('found')!r}",
             f"- in the law: {x['adopted']}; rebuild: {x.get('rebuilt')}; "
             f"the law's instruction here: {x.get('lawHere')}",
+            f"- the unit in the export: {x.get('standing')}; cause: {cause(x)}",
             *[f"- ДВ on the same unit: {r}" for r in x.get("dvSameUnits") or []],
             "",
         ]
