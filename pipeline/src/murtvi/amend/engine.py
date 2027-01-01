@@ -41,6 +41,7 @@ from murtvi.legal.paths import (
 )
 from murtvi.model import DvIssue, Path, Segment, Zone
 from murtvi.parse.amending import (
+    ANNEX_PART,
     EVERY_NOTE,
     EXCEPTED_NOTE,
     HEADING_MOVED,
@@ -56,8 +57,10 @@ from murtvi.parse.normalize import is_table_row
 from murtvi.parse.structure import (
     _SUBSECTION_RE,
     SUBLETTER_RE,
+    Annex,
     ParsedAct,
     add_line,
+    annex_units,
     area_rows,
     bare_title,
     cyrillic_letter,
@@ -1179,6 +1182,25 @@ class ActState:
         n.text = "\n".join(lines)
         self._touch(n, change, step)
 
+    def _part_from_pdf(self, op: AmendOp, change: Change, step: Step) -> None:
+        """A part of an annex with a heading of its own and a list of points under it."""
+        (t,) = op.targets
+        if self.get(t) is not None or self.live(t[:-1]) is None:
+            raise StepError(f"{path_slug(t)} has no place or is there already")
+        root, *rest = annex_units(Annex(title="Приложение", lines=op.payload[1:]))
+        enact = self._enact()
+        for u in (root, *rest):
+            path = (*t, *u.path[len(root.path) :])
+            slug = path_slug(path)
+            self.nodes[slug] = Node(
+                path=path, text=join_lines(u.text_lines), heading=u.heading,
+                lineage=self._fresh(), consolidation="derived",
+                change=replace(change, type="inserted"), parent=path_slug(path[:-1]),
+                enactment=enact, since=self.today,
+            )  # fmt: skip
+            step.touched.append(slug)
+        self.nodes[path_slug(t)].heading = op.payload[0]
+
     def _is_area(self, op: AmendOp) -> bool:
         if op.kind != "replace" or len(op.targets) != 1 or not op.payload or op.heading:
             return False
@@ -1269,6 +1291,8 @@ class ActState:
                 handler = ActState._cell_text
             elif zoned.kind == "insert" and zoned.note == "table row":
                 handler = ActState._table_row
+            elif zoned.kind == "insert" and zoned.note == ANNEX_PART:
+                handler = ActState._part_from_pdf
             elif self._is_area(zoned):
                 handler = ActState._area_anew
             zoned = self._zoned(zoned, change)

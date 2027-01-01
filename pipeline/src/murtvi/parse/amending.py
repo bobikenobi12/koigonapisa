@@ -2635,6 +2635,8 @@ EVERY_NOTE = "every place in "
 PLACE_NOTE = "place read in "
 #: A heading put after an article further on ("… се поставя след чл. 58"); ``to`` is the article
 HEADING_MOVED = "heading moved"
+#: A part of an annex taken from the issue's PDF (``parts``, export.build): its heading and lines
+ANNEX_PART = "annex part"
 #: "Поредни № 151 – 203 стават съответно 153 – 205.": the numbers of rows kept as lines of an
 #: annex's text; ``old`` and ``new`` are the first and the last of them
 ROWS_RENUMBERED = "rows renumbered"

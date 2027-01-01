@@ -107,6 +107,7 @@ from murtvi.model import (
 from murtvi.parse.amending import (
     _CTX_ACT_RE,
     _MONTHS,
+    ANNEX_PART,
     EVERY_NOTE,
     PARTIAL_NOTE,
     PLACE_NOTE,
@@ -2373,6 +2374,7 @@ def consolidate_sources(
                     )
         ops = move_commencement(src, ops)
         located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
+        located += annex_parts_read(src.id_mat, located)
         located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
@@ -2801,6 +2803,25 @@ def ruling_ops_read(id_mat: int | None) -> list[AmendOp]:
     ]  # fmt: skip
 
 
+def annex_parts_read(id_mat: int | None, located: list[Located]) -> list[Located]:
+    """A part of an annex that ДВ's page leaves to the issue's PDF, when the annex itself is not
+    consolidated and later laws number on in that part („Основания за отказ …“, т. 1 – 5 of
+    приложение № 15 to ППЗДДС, ДВ бр. 101/2006; т. 6 is бр. 10/2011's). ``parts`` in
+    ``data/bulk/text-readings.yaml``: the instruction, the unit, its heading and its lines, as a
+    reader found them in the PDF."""
+    out: list[Located] = []
+    for r in _text_readings("parts").get(id_mat or 0, []):
+        at = next((x for x in located if x.instruction.label == r["instruction"]), None)
+        if at is None:
+            raise ValueError(f"text-readings.yaml: {id_mat}: no instruction {r['instruction']}")
+        op = AmendOp(
+            kind="insert", unit=at.op.unit, raw=at.op.raw, note=ANNEX_PART,
+            targets=[parse_slug(r["unit"])], payload=[r["heading"], *r["text"]],
+        )  # fmt: skip
+        out.append(replace(at, op=op))
+    return out
+
+
 @cache
 def _material_reads() -> dict[int, list[dict[str, Any]]]:
     """The ``reads`` of ``data/bulk/text-readings.yaml`` that give words (``was``, ``read``), not
@@ -2871,6 +2892,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
             old=ov.get("old", loc.op.old),
             new=ov.get("new", loc.op.new),
             sentence=ov.get("sentence", loc.op.sentence),
+            # the words changed are the heading of the part (ППЗДДС, приложение № 15)
+            heading=bool(ov.get("heading", loc.op.heading)),
             note=note,
         # „§ 46, т. 3 относно думите …, които влизат в сила от 1 юли 2028 г.“ (ДВ бр. 110/2026,
         # ЗДДС): the day of one op of an instruction whose clause names only other words of it

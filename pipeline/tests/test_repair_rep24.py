@@ -10,7 +10,14 @@ from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.export.build import ruling_ops_read
 from murtvi.legal.paths import parse_slug, path_slug
 from murtvi.model import Segment
-from murtvi.parse.amending import HEADING_MOVED, ROWS_RENUMBERED, AmendOp, _Ctx, classify_text
+from murtvi.parse.amending import (
+    ANNEX_PART,
+    HEADING_MOVED,
+    ROWS_RENUMBERED,
+    AmendOp,
+    _Ctx,
+    classify_text,
+)
 from murtvi.parse.normalize import normalize_inline
 from murtvi.parse.structure import parse_structure
 from murtvi.sources.dv import parse_material
@@ -152,3 +159,19 @@ def test_rows_of_an_annex_renumbered() -> None:
     _apply(st, ops)
     assert [x[:9] for x in st.nodes["pril-1"].text.split("\n")] == [
         "1. | 2203", "2. | 9999", "3. | 2204", "4. | 2205", "5. | 2206"]  # fmt: skip
+
+
+def test_a_list_of_an_annex_from_the_issue_pdf() -> None:
+    # ДВ бр. 101/2006, § 43, ППЗДДС, приложение № 15: т. 6 on are of later laws
+    st = _state(["ПРАВИЛНИК", "за проба", "Чл. 1. Файлът е по приложение № 15.",
+                 "Приложение № 15 към чл. 1", "Информацията съдържа файл."])  # fmt: skip
+    _apply(st, [AmendOp(kind="insert", unit="§ 43", raw="", note=ANNEX_PART,
+                        targets=[parse_slug("pril-15/red-1")],
+                        payload=["Основания за отказ", "Файлът не се приема, когато:",
+                                 "1. Не може да се прочете.", "2. Е непълен."])])  # fmt: skip
+    assert st.nodes["pril-15/red-1"].heading == "Основания за отказ"
+    assert st.nodes["pril-15/red-1"].text == "Файлът не се приема, когато:"
+    assert st.nodes["pril-15/red-1/t-2"].text == "Е непълен."
+    _apply(st, [AmendOp(kind="insert", unit="§ 39", raw="", targets=[
+        parse_slug("pril-15/red-1/t-3")], payload=["„3. Друго.“"])], "b")  # fmt: skip
+    assert st.nodes["pril-15/red-1/t-3"].text == "Друго."
