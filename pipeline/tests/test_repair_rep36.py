@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Borislav Borisov
 # SPDX-License-Identifier: Apache-2.0
-"""Repairs rep36: forms the draft check met in the texts of bills."""
+"""Repairs rep36: forms the draft check met in the texts of bills, and those of ДВ бр. 117/2026."""
 
 from __future__ import annotations
 
@@ -56,3 +56,36 @@ def test_the_name_of_a_zone_is_replaced() -> None:
     assert failed == []
     assert _text(units["dr/par-2"]) == "Второ."
     assert _text(units["dr/par-1"]).startswith("По смисъла")
+
+
+def test_an_abbreviation_gives_way_to_another_at_every_place() -> None:
+    """ДВ бр. 117/2026, § 3, т. 2 on ЗППМ чл. 6, ал. 5."""
+    units, failed = _after(
+        ["Чл. 6. (1) Едно.", "(5) Пробите се дават на ИАСАС, а ИАСАС ги пази."],
+        ["§ 3. В чл. 6, ал. 5 абревиатурата „ИАСАС“ се заменя с „ИАСРЗ“."],
+    )
+    assert failed == []
+    assert _text(units["chl-6/al-5"]) == "Пробите се дават на ИАСРЗ, а ИАСРЗ ги пази."
+
+
+def test_respectively_without_its_preposition() -> None:
+    """ДВ бр. 117/2026, § 15 of the ЗИД на ЗГ, on ЗЗТ."""
+    units, failed = _after(
+        ["Чл. 1. Това е Агенция по горите.", "Чл. 2. До Агенцията по горите."],
+        ["§ 15. Навсякъде в закона думите „Агенция по горите“ и „Агенцията по горите“ се заменят "
+         "съответно „Агенция по горите и рибарството“ и „Агенцията по горите и рибарството“."],
+    )  # fmt: skip
+    assert failed == []
+    assert _text(units["chl-1"]) == "Това е Агенция по горите и рибарството."
+    assert _text(units["chl-2"]) == "До Агенцията по горите и рибарството."
+
+
+def test_transitional_and_final_provisions_of_an_act_with_final_ones_alone() -> None:
+    """ДВ бр. 117/2026, § 53 on ЗМР."""
+    units, failed = _after(
+        ["Чл. 1. Едно.", "Заключителни разпоредби", "§ 4. (1) Едно.", "(2) Комисията на агенцията."],
+        ["§ 53. В преходните и заключителните разпоредби в § 4, ал. 2 думата „агенцията“ се "
+         "заменя с „дирекцията“."],
+    )  # fmt: skip
+    assert failed == []
+    assert _text(units["zr/par-4/al-2"]) == "Комисията на дирекцията."

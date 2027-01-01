@@ -3715,6 +3715,9 @@ def classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] | 
     # "думите „A“, „B“, и „C“ се заменят съответно с …" (ДВ бр. 76/2005, § 49, ЗКНВП)
     if regex.search(r"\bсе\s+(?:заменят|заличават)\b", text):
         text = regex.sub(r"“,\s+и\s+(?=„)", "“ и ", text)
+        # "думите „A“ и „B“ се заменят съответно „C“ и „D“" (ДВ бр. 117/2026, § 15 of the ЗИД
+        # на ЗГ, on ЗЗТ): „с“ left out; § 16 has the same words with it
+        text = regex.sub(r"“\s+се\s+заменят\s+съответно\s+(?=„)", "“ се заменят съответно с ", text)
     # "след думата „а“ и след думата „б“ се добавя „в“": the same words after each of them
     text = regex.sub(
         r"(?P<a>\b(?:след|пред|преди)\s+(?:думите|думата)\s+„[^„“]+“)"

@@ -1927,6 +1927,18 @@ class ActState:
                 return p
 
             op = replace(op, targets=[alias(t) for t in op.targets], to=[alias(t) for t in op.to])
+        held = {n.path[0].zone for n in self.nodes.values() if n.path and n.path[0].t == "sec"}
+        if "pzr" not in held and op.kind != "insert":
+            # "В преходните и заключителните разпоредби в § 4, ал. 2 думите …" (ДВ бр. 117/2026,
+            # § 53, ЗМР): the act has „Заключителни разпоредби“ alone, and its § 4 is there
+            def one(p: Path) -> Path:
+                if not p or p[0].t != "sec" or p[0].zone != "pzr":
+                    return p
+                zs = [q for z in ("pr", "zr")
+                      if self.get((q := (p[0].model_copy(update={"zone": z}), *p[1:]))) is not None]  # fmt: skip
+                return zs[0] if len(zs) == 1 else p
+
+            op = replace(op, targets=[one(t) for t in op.targets])
         made: str | None = None
         if op.kind == "insert" and (
             zr := re.search(
@@ -3363,6 +3375,23 @@ class ActState:
                     # КСО чл. 20, ал. 2, т. 1): the one that joins the names, not one inside a name
                     step.warnings.append(f"„{needle}“ inside a quoted name left unchanged")
                     mine = joins
+                if (
+                    len(mine) > 1
+                    and op.kind == "replace-words"
+                    and op.near is None
+                    and not last
+                    and all(re.fullmatch(r"[А-Я]{3,}", x) for x in (needle, op.new or ""))
+                    and re.search(rf"\bабревиатурата\s+„{re.escape(needle)}“", op.raw)
+                ):
+                    # "В ал. 5 и 6 абревиатурата „ИАСАС“ се заменя с „ИАСРЗ“." (ДВ бр. 117/2026,
+                    # §§ 3 – 48, ЗППМ; § 14, ЗВСН): § 1 gives the body a new name, and the old
+                    # abbreviation stands for nothing any more
+                    step.warnings.append(
+                        f"{len(mine)} occurrences of „{needle}“ in {path_slug(t)}; all changed: "
+                        "one body for another"
+                    )
+                    chosen += [h for h in mine if h not in chosen]
+                    continue
                 if (
                     len(mine) > 1
                     and op.kind == "replace-words"
