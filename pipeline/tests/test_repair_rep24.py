@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from murtvi.amend.engine import ActState, Change, apply_group
 from murtvi.export.build import ruling_ops_read
-from murtvi.legal.paths import path_slug
+from murtvi.legal.paths import parse_slug, path_slug
 from murtvi.model import Segment
-from murtvi.parse.amending import HEADING_MOVED, AmendOp, _Ctx, classify_text
+from murtvi.parse.amending import HEADING_MOVED, ROWS_RENUMBERED, AmendOp, _Ctx, classify_text
 from murtvi.parse.normalize import normalize_inline
 from murtvi.parse.structure import parse_structure
 from murtvi.sources.dv import parse_material
@@ -115,3 +115,40 @@ def test_a_table_read_row_by_row() -> None:
     whole = [x.strip() for x in parse_material(page, rows_whole=True).lines]
     assert "А | 1. Труд за присъждане на степен | 50" in whole
     assert not any("|" in x for x in parse_material(page).lines)
+    under = frozenset({"Приложение № 1"})
+    assert not any("|" in x for x in parse_material(page, rows_whole=under).lines)
+    named = page.replace("Приложение към чл. 1", "Приложение № 1 към чл. 1")
+    assert any("|" in x for x in parse_material(named, rows_whole=under).lines)
+    assert not any("|" in x for x in parse_material(
+        named.replace("№ 1 ", "№ 1а "), rows_whole=under).lines)  # fmt: skip
+
+
+def test_an_annex_with_two_letters_in_its_number() -> None:
+    # ДВ бр. 13/2017, § 37, and бр. 65/2022, § 37, ППЗАДС
+    for no, slug in (("17аб", "pril-17ab"), ("5ба", "pril-5ba")):
+        for text, kind in ((f"Създава се приложение № {no} към чл. 85в, ал. 2:", "insert"),
+                           (f"Приложение № {no} се изменя така:", "replace")):  # fmt: skip
+            ops, _ = classify_text(
+                text, _Ctx(), payload=[f"„Приложение № {no} към чл. 85в, ал. 2", "Таблица“"]
+            )
+            assert [(o.kind, path_slug(o.targets[0])) for o in ops] == [(kind, slug)]
+
+
+def test_rows_of_an_annex_renumbered() -> None:
+    # ДВ бр. 59/2024, § 48, т. 3 and 4, ППЗАДС, приложение № 17аа
+    st = _state(["ПРАВИЛНИК", "за проба", "Чл. 1. Кодовете са в приложение № 1.",
+                 "Приложение № 1 към чл. 1", "1. | 2203 | В000", "2. | 9999 | S500",
+                 "2. | 2204 | W300", "3. | 2205 | W200", "4. | 2206 | W200"])  # fmt: skip
+    st.nodes[
+        "pril-1"
+    ].text = (
+        "1. | 2203 | В000\n2. | 9999 | S500\n2. | 2204 | W300\n3. | 2205 | W200\n4. | 2206 | W200"
+    )
+    ctx = _Ctx(path=parse_slug("pril-1"))
+    ops, _ = classify_text("Поредни № 2 – 4 стават съответно 3 – 5.", ctx, unit="§ 1")
+    assert [(o.kind, o.note, o.old, o.new) for o in ops] == [
+        ("provision", ROWS_RENUMBERED, "2-4", "3-5")
+    ]
+    _apply(st, ops)
+    assert [x[:9] for x in st.nodes["pril-1"].text.split("\n")] == [
+        "1. | 2203", "2. | 9999", "3. | 2204", "4. | 2205", "5. | 2206"]  # fmt: skip

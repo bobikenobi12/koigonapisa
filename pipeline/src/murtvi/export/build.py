@@ -407,7 +407,7 @@ def _load(
     fetcher: Fetcher, spec: dict[str, Any], short: str, slug: str | None
 ) -> tuple[Source, Material]:
     f, mat = fetch_material(
-        fetcher, int(spec["idMat"]), rows_whole=int(spec["idMat"]) in _rows_whole()
+        fetcher, int(spec["idMat"]), rows_whole=_rows_whole().get(int(spec["idMat"]), False)
     )
     if mat.issue_number is None or mat.issue_date is None:
         raise ValueError(f"idMat={spec['idMat']}: issue number/date not found")
@@ -2775,11 +2775,15 @@ def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
 
 
 @cache
-def _rows_whole() -> frozenset[int]:
-    """The materials whose tables are read row by row, long cells or not (``tables: rows`` in
-    ``data/bulk/text-readings.yaml``, with the reason beside it)."""
+def _rows_whole() -> dict[int, bool | frozenset[str]]:
+    """The materials whose tables are read row by row, long cells or not (``tables`` in
+    ``data/bulk/text-readings.yaml``, with the reason beside it): ``rows``, every table, or the
+    headings of the annexes whose tables are („Приложение № 17аб“, ППЗАДС)."""
     raw = _facts("text-readings.yaml") or {}
-    return frozenset(int(k) for k, v in raw.items() if v.get("tables") == "rows")
+    return {
+        int(k): True if v["tables"] == "rows" else frozenset(v["tables"])
+        for k, v in raw.items() if v.get("tables")
+    }  # fmt: skip
 
 
 def ruling_ops_read(id_mat: int | None) -> list[AmendOp]:

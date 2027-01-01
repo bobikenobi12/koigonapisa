@@ -47,6 +47,7 @@ from murtvi.parse.amending import (
     LAST_NOTE,
     NAMED_ROW,
     PLACE_NOTE,
+    ROWS_RENUMBERED,
     AmendOp,
     mask_quotes,
 )
@@ -1162,6 +1163,22 @@ class ActState:
             n.parent = before.slug
             step.touched.append(n.slug)
 
+    def _rows_renumbered(self, op: AmendOp, change: Change, step: Step) -> None:
+        """„Поредни № 151 – 203 стават съответно 153 – 205.“ of an annex whose table stands in
+        its text row by row („151. | 2208 | 2208 20 16 | S200“). Of two rows with one number the
+        later is the old one: the new rows were put in front of it."""
+        n = self.live(op.targets[0])
+        (a, b), (c, _) = (map(int, (x or "").split("-")) for x in (op.old, op.new))
+        lines = (n.text if n is not None else "").split("\n")
+        at = {int(m[1]): i for i, x in enumerate(lines) if (m := re.match(r"(\d+)\. \|", x))}
+        if n is None or any(k not in at for k in range(a, b + 1)):
+            step.ok, step.reason = False, f"rows {op.old} are not all in {path_slug(op.targets[0])}"
+            return
+        for k in range(a, b + 1):
+            lines[at[k]] = re.sub(r"^\d+", str(k + c - a), lines[at[k]])
+        n.text = "\n".join(lines)
+        self._touch(n, change, step)
+
     def _is_area(self, op: AmendOp) -> bool:
         if op.kind != "replace" or len(op.targets) != 1 or not op.payload or op.heading:
             return False
@@ -1230,6 +1247,9 @@ class ActState:
             return step
         if op.kind == "provision" and op.note == HEADING_MOVED:
             self._heading_after(op, step)
+            return step
+        if op.kind == "provision" and op.note == ROWS_RENUMBERED:
+            self._rows_renumbered(op, change, step)
             return step
         if op.kind == "provision" and op.note == "graphic image":
             # ДВ бр. 33/1999, § 2 (ЗДПНЗРБ): an annex's image to be redrawn, no words changed

@@ -163,10 +163,16 @@ def test_alphabet_and_translit():
     with pytest.raises(ValueError):
         index_letter(61)
     with pytest.raises(ValueError):
-        letter_index("аб")
+        letter_index("абв")
     # the doubled suffix of a точка: т. 27аа (ДВ бр. 96/2023, § 49, ЗЕ)
     assert letter_index("аа") == 31 and index_letter(31) == "аа"
     assert parse_slug("t-34dd")[0] == Segment(t="item", n=34, s=35)
+    # two unlike letters: приложение № 17аб (ДВ бр. 13/2017, § 37, ППЗАДС)
+    assert letter_index("аб") == 62 and index_letter(62) == "аб"
+    assert suffix_slug(62) == "ab" and suffix_slug(letter_index("тс")) == "txxs"
+    for a in BG_ALPHABET:
+        for b in BG_ALPHABET:
+            assert parse_suffix_slug(suffix_slug(letter_index(a + b))) == letter_index(a + b)
 
 
 def test_ordinals_and_roman():

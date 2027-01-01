@@ -776,7 +776,9 @@ def parse_heading(text: str) -> tuple[Segment, str] | None:
 
 #: "Приложение № 1", "приложение № 5а", "Приложението" (the sole annex): the designation of
 #: an annex, without what it is attached to ("към чл. 3, ал. 1").
-ANNEX_RE = re.compile(r"[Пп]риложение(?:то)?(?:\s*№\s*(?P<n>\d+)(?P<s>[а-я])?)?(?![а-яА-Я\d])")
+ANNEX_RE = re.compile(
+    r"[Пп]риложение(?:то)?(?:\s*№\s*(?P<n>\d+)(?P<s>[а-ж][а-г]|[а-я])?)?(?![а-яА-Я\d])"
+)
 
 
 def annex_segment(m: re.Match[str]) -> Segment:

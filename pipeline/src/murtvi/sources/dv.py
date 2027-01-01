@@ -308,7 +308,18 @@ def _whole_rows(table: lhtml.HtmlElement) -> list[str] | None:
     return [table_row(r) for r in rows]
 
 
-def material_lines(body: lhtml.HtmlElement, *, rows_whole: bool = False) -> list[str]:
+#: ``rows_whole``: every table of the material, or those under an annex's heading that begins so
+RowsWhole = bool | frozenset[str]
+
+
+def _in_rows(lines: list[str], rows_whole: RowsWhole) -> bool:
+    if isinstance(rows_whole, bool):
+        return rows_whole
+    under = next((x for x in reversed(lines) if re.match(r"^„?Приложение\b", x)), "")
+    return any(re.match(rf"„?{re.escape(h)}(?!\w)", under) for h in rows_whole)
+
+
+def material_lines(body: lhtml.HtmlElement, *, rows_whole: RowsWhole = False) -> list[str]:
     lines: list[str] = []
     done: set[lhtml.HtmlElement] = set()
     heading = 0  # how many lines the heading just read has, when it is broken over lines
@@ -324,7 +335,7 @@ def material_lines(body: lhtml.HtmlElement, *, rows_whole: bool = False) -> list
         if el.tag.lower() == "table":
             # an annex's tables are read in their own markup, or as lines (docs/dvpdf)
             at = next((x for x in reversed(lines) if _ANCHOR_RE.match(x)), "")
-            if rows_whole:
+            if _in_rows(lines, rows_whole):
                 if (rows := _whole_rows(el)) is None:
                     continue
             elif "риложени" in at or "РИЛОЖЕНИ" in at or (rows := _grid_rows(el)) is None:
@@ -385,7 +396,7 @@ def without_own_number(lines: list[str]) -> list[str]:
     return lines
 
 
-def parse_material(text: str, *, rows_whole: bool = False) -> Material:
+def parse_material(text: str, *, rows_whole: RowsWhole = False) -> Material:
     """Parse a ``showMaterialDV.jsp`` page (already decoded). ``rows_whole``: every table of it
     that is a grid is read row by row (:func:`_whole_rows`)."""
     doc = lhtml.fromstring(text)
@@ -542,7 +553,7 @@ def fetch_issue_all(fetcher: Fetcher, id_obj: int) -> tuple[list[Fetched], Issue
 
 
 def fetch_material(
-    fetcher: Fetcher, id_mat: int, *, rows_whole: bool = False
+    fetcher: Fetcher, id_mat: int, *, rows_whole: RowsWhole = False
 ) -> tuple[Fetched, Material]:
     f = fetcher.get(material_url(id_mat))
     return f, parse_material(decode_html(f.content, f.content_type), rows_whole=rows_whole)
