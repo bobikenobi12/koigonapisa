@@ -26,6 +26,7 @@ not read (no OCR). A refusal by the server stops the fetching: nothing is worked
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import gzip
 import hashlib
 import json
@@ -260,6 +261,32 @@ def standing(units: dict[str, dict[str, Any]], slugs: list[str], day: str) -> st
     return up + str(v["status"]) + (", changes that day" if that_day else "")
 
 
+def year_before(day: str) -> str:
+    d = dt.date.fromisoformat(day)
+    return (d - dt.timedelta(days=365)).isoformat()
+
+
+def changed_by(
+    units: dict[str, dict[str, Any]], slugs: list[str], after: str, upto: str, but: str
+) -> list[str]:
+    """The ДВ issues („бр. 65/2023“) whose laws changed the units ``slugs``, the units under
+    them or those above them, promulgated after ``after`` and up to ``upto``; ``but``: the
+    issue of the law itself, left out."""
+    out: list[str] = []
+    for slug, u in units.items():
+        if not any(slug == t or slug.startswith(t + "/") or t.startswith(slug + "/") for t in slugs):
+            continue
+        for v in u["versions"]:
+            dv = v["cause"].get("dv")
+            when = str(v.get("published") or v["span"]["from"])
+            if dv is None or not after < when <= upto:
+                continue
+            name = f"бр. {dv['number']}/{dv['year']}"
+            if name != but and name not in out:
+                out.append(name)
+    return out
+
+
 def _norm(s: str | None) -> str:
     return " ".join((s or "").replace("“", "").replace("„", "").split()).lower()
 
@@ -378,7 +405,7 @@ def evaluate(
     # -- the law as promulgated, on the state read from the export
     _, mat = fetch_material(fetcher, e.id_mat, rows_whole=rows_whole.get(e.id_mat, False))
     law = read(mat.lines, e.title or mat.title)
-    law_res = check_ops(state, law, day)
+    law_res = check_ops(state, law, day, pending=notes.pending)
     by_key: dict[tuple[str, str, tuple[str, ...]], list[dict[str, Any]]] = {}
     for s in log:
         by_key.setdefault(_log_key(s["op"]), []).append(s)
@@ -423,19 +450,39 @@ def evaluate(
         "logUnmatched": sum(len(v) for v in by_key.values()),
     }
 
-    # -- the bill as introduced
+    # -- the bill as introduced, on the act as it was known the day it was introduced
     text = bills.text(e.parliament)
     if text is None:
         return
+    intro = str((rec or {}).get("L_Act_date") or "")[:10]
+    if len(intro) != 10 or intro.startswith("0000"):
+        row["draftSkip"] = "the record has no day of introduction"
+        return
+    if intro < str(cons.get("baseInForce") or ""):
+        row["draftSkip"] = "introduced before the text we hold of the act begins"
+        return
+    then, then_notes = state_from_export(
+        act,
+        intro,
+        seeded=bool(cons.get("seed")),
+        whole_annexes=cons.get("annexes") != "not-modelled",
+        as_known=True,
+    )
+    law_dv = str(log[0]["dv"])
     bill = read(draft_lines(text), str((rec or {}).get("L_ActL_title") or ""))
-    res_bill = check_ops(state, bill, day)
+    res_bill = check_ops(then, bill, intro, pending=then_notes.pending)
     counts = Counter(r.state for r in res_bill)
-    row["draft"] = {"instructions": len(bill), **counts}
+    row["draft"] = {
+        "instructions": len(bill),
+        "introduced": intro,
+        "setBack": len(then_notes.set_back),
+        **counts,
+    }
     for loc, res in zip(bill, res_bill, strict=True):
         same = law_by_content.get(content_key(loc.op))
         # the law's instructions on the same units, for reading a case against ДВ
         near = [
-            x.op.raw[:300]
+            x.op.raw[:300] + (" ‖ " + " ".join(x.op.payload)[:300] if x.op.payload else "")
             for x in law
             if set(path_slug(t) for t in x.op.targets) & set(res.target_slugs)
         ][:3]
@@ -446,14 +493,21 @@ def evaluate(
                 "sign": (rec or {}).get("L_Act_sign"),
                 "idMat": e.id_mat,
                 "day": day,
+                "introduced": intro,
                 **res.to_json(),
+                "payload": " ".join(loc.op.payload)[:500] or None,
                 "adopted": "as-written" if same else "changed-or-dropped",
                 "rebuilt": same[0] if same else None,
-                "lawHere": same[1].state if same else None,
                 "curated": bool(same and same[2]),
-                "onDay": bool(same and same[3]),
                 "heading": loc.op.heading,
-                "standing": standing(units, res.target_slugs, day),
+                # other laws that changed the units between the two days, and in the year before
+                "movedAfter": changed_by(units, res.target_slugs, intro, day, law_dv),
+                "movedBefore": changed_by(units, res.target_slugs, year_before(intro), intro, ""),
+                "setBack": any(
+                    t == u or t.startswith(u + "/") or u.startswith(t + "/")
+                    for t in res.target_slugs
+                    for u in then_notes.set_back
+                ),
                 "dvSameUnits": near if not same else None,
             }
         )
@@ -516,82 +570,95 @@ def summary(rows: list[dict[str, Any]], ins: list[dict[str, Any]], law: list[dic
                   Counter(str(x["reasonClass"] or x["reason"]) for x in lost))  # fmt: skip
     out += _table("Carried out in the rebuild, not here: cause", Counter(cause(x) for x in lost))
 
-    out += ["## The bills as introduced", ""]
+    out += ["## The bills as introduced, on the act as known the day of introduction", ""]
     read_rows = [r for r in rows if "draft" in r]
+    out += _table("Bills with text not carried out, and why",
+                  Counter(str(r["draftSkip"]) for r in rows if "draftSkip" in r))  # fmt: skip
+    back = [r for r in read_rows if r["draft"]["setBack"]]
     out += [
         f"Entries whose bill has text and was carried out: **{len(read_rows)}** "
         f"({len({r['parliament'] for r in read_rows})} bills). Instructions: **{len(ins)}**.",
+        "",
+        f"The export has each text from the day it is in force. In {len(back)} of these entries "
+        f"a law promulgated after the bill changed the act with effect from before the bill's "
+        f"day ({sum(r['draft']['setBack'] for r in back)} units): there the state is the text "
+        f"as it was known on the day, taken from the version before. "
+        f"{sum(1 for x in ins if x['setBack'])} instructions name such a unit.",
         "",
     ]
     out += _table("Instructions by state", Counter(x["state"] for x in ins))
     na = [x for x in ins if x["state"] == "not-applied"]
     out += _table("Not applied: reason", Counter(str(x.get("reason_class")) for x in na))
-    out += _table(
-        "Not read: kind", Counter(str(x["kind"]) for x in ins if x["state"] == "not-read")
-    )
-    out += _table("Instruction by state and what became of it in the law", Counter(
-        f"{x['state']} | {x['adopted']}" + (f", rebuild: {x['rebuilt']}" if x["rebuilt"] else "")
-        for x in ins))  # fmt: skip
-    truth = [
-        x for x in ins if x["adopted"] == "as-written" and x["rebuilt"] == "engine" and x["onDay"]
-    ]
-    plain = [x for x in truth if not x.get("curated")]
-    fa = [x for x in truth if x["state"] == "not-applied"]
+    out += _table("Not checked: why",
+                  Counter(str(x.get("unchecked")) for x in ins if x["state"] == "not-checked"))  # fmt: skip
+    out += _table("Not read: why", Counter(
+        str(x.get("reason_class") or x["kind"]) for x in ins if x["state"] == "not-read"))  # fmt: skip
+    out += _table("Not applied: what is known about the unit", Counter(hint(x) for x in na))
     out += ["### False alarms", ""]
+    # applicable on the day of introduction, by what happened: adopted as written, carried
+    # out by the rebuild's own rules, and no other law touched the units in between
+    truth = [
+        x for x in ins
+        if x["adopted"] == "as-written" and x["rebuilt"] == "engine" and not x["movedAfter"]
+        and not x["curated"]
+    ]  # fmt: skip
+    fa = [x for x in truth if x["state"] == "not-applied"]
+    quiet = [x for x in truth if x["state"] in ("not-checked", "not-read")]
     if truth:
         out += [
-            f"Instructions adopted as written that the rebuild carried out by its own rules, on "
-            f"the law's main day (applicable, by what happened): **{len(truth)}**. Of them the "
-            f"check says „not "
-            f"applied“: **{len(fa)}** = **{100 * len(fa) / len(truth):.2f}%**.",
-            "",
-        ]
-        fa_plain = [x for x in plain if x["state"] == "not-applied"]
-        out += [
-            f"Leaving out the instructions the rebuild reads otherwise than ДВ prints them "
-            f"(a curated reading: the check is right to stop at them): {len(fa_plain)} of "
-            f"{len(plain)} = **{100 * len(fa_plain) / max(1, len(plain)):.2f}%**.",
+            f"Instructions adopted as written, carried out by the rebuild by its own rules as "
+            f"ДВ prints them, whose units no other law changed between introduction and "
+            f"adoption (applicable on the day of introduction, by what happened): "
+            f"**{len(truth)}**. Of them the check says „not applied“: **{len(fa)}** = "
+            f"**{100 * len(fa) / len(truth):.2f}%**; it says nothing (not checked, not read) "
+            f"for {len(quiet)} = {100 * len(quiet) / len(truth):.2f}%.",
             "",
         ]
         out += _table("False alarms: reason", Counter(str(x.get("reason_class")) for x in fa))
-        out += _table("False alarms: cause", Counter(cause(x) for x in fa))
-        out += _table("False alarms: the same instruction of the law on this state",
-                      Counter(str(x["lawHere"]) for x in fa))  # fmt: skip
     return "\n".join(out) + "\n"
 
 
+def hint(x: dict[str, Any]) -> str:
+    """What the export alone says about an instruction that did not apply. A hint for the
+    reader of a case, not a verdict."""
+    if x["adopted"] == "as-written" and x["rebuilt"] == "engine" and not x["movedAfter"]:
+        return "adopted as written and applied then, units untouched in between: ours"
+    if x["movedBefore"]:
+        return "another law changed the units in the year before introduction"
+    if x["movedAfter"]:
+        return "another law changed the units between introduction and adoption"
+    if x["adopted"] == "changed-or-dropped":
+        return "changed or dropped before adoption, units untouched"
+    return "adopted as written; the rebuild did not apply it by its own rules either"
+
+
 def sample(ins: list[dict[str, Any]], n: int) -> str:
-    """``n`` instructions the check did not apply, for reading against ДВ: spread over the
-    reasons, picked by a hash so that a rerun picks the same ones."""
+    """``n`` instructions the check did not apply, for reading against the bill and ДВ: drawn
+    at random over all of them (by a hash, so that a rerun draws the same ones)."""
     na = [x for x in ins if x["state"] == "not-applied"]
 
     def h(x: dict[str, Any]) -> str:
         return hashlib.sha256(f"{x['slug']}|{x['parliament']}|{x['unit']}".encode()).hexdigest()
 
-    by: dict[str, list[dict[str, Any]]] = {}
-    for x in sorted(na, key=h):
-        by.setdefault(str(x.get("reason_class")), []).append(x)
-    picked: list[dict[str, Any]] = []
-    while len(picked) < n and any(by.values()):
-        for why in sorted(by, key=lambda w: -len(by[w])):
-            if by[why] and len(picked) < n:
-                picked.append(by[why].pop(0))
-    out = [f"# {len(picked)} instructions not applied, to read against ДВ", ""]
+    picked = sorted(na, key=h)[:n]
+    out = [f"# {len(picked)} of {len(na)} instructions not applied, drawn at random", ""]
     for k, x in enumerate(picked, 1):
         out += [
             f"## {k}. {x['slug']} · bill {x.get('sign')} ({x['parliament']}) · {x['unit']}",
             "",
             f"- ДВ: https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat={x['idMat']}",
             f"- bill: https://www.parliament.bg/bg/bills/ID/{x['parliament']}",
-            f"- state of {x['slug']} the day before {x['day']}",
+            f"- introduced {x['introduced']}; the law's main day {x['day']}",
             f"- instruction: {x.get('raw')}",
+            f"- its new text: {x.get('payload')}",
             f"- kind: {x['kind']}; targets: {', '.join(x.get('targets') or [])}",
             f"- looked for: {x.get('old')!r}; puts: {x.get('new')!r}",
             f"- reason: {x.get('reason')}",
-            f"- stands there: {x.get('found')!r}",
-            f"- in the law: {x['adopted']}; rebuild: {x.get('rebuilt')}; "
-            f"the law's instruction here: {x.get('lawHere')}",
-            f"- the unit in the export: {x.get('standing')}; cause: {cause(x)}",
+            f"- stands there on the day of introduction: {x.get('found')!r}",
+            f"- in the law: {x['adopted']}; rebuild: {x.get('rebuilt')}",
+            f"- changed by other laws in the year before: {x['movedBefore']}; between "
+            f"introduction and adoption: {x['movedAfter']}; set back: {x['setBack']}",
+            f"- hint: {hint(x)}",
             *[f"- ДВ on the same unit: {r}" for r in x.get("dvSameUnits") or []],
             "",
         ]

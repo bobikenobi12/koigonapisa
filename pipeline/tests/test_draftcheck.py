@@ -138,19 +138,54 @@ def test_an_instruction_is_found_again_whatever_its_section() -> None:
 def test_summary_counts_a_false_alarm_only_against_what_was_adopted_and_applied() -> None:
     row = {"slug": "x", "parliament": 1, "idMat": 2, "short": "ЗИД на ЗП", "day": "2026-01-01",
            "bill": {"kind": "rtf", "importer": "council"},
-           "draft": {"instructions": 3}}  # fmt: skip
+           "draft": {"instructions": 4, "setBack": 0}}  # fmt: skip
 
-    def ins(state: str, adopted: str, rebuilt: str | None) -> dict[str, Any]:
+    def ins(state: str, adopted: str, rebuilt: str | None, moved: bool = False) -> dict[str, Any]:
         return {"slug": "x", "parliament": 1, "idMat": 2, "day": "2026-01-01", "unit": state,
-                "kind": "replace-words", "state": state, "adopted": adopted, "rebuilt": rebuilt,
-                "lawHere": "applied", "onDay": True,
+                "introduced": "2025-06-01", "kind": "replace-words", "state": state,
+                "adopted": adopted, "rebuilt": rebuilt, "curated": False, "setBack": False,
+                "movedAfter": ["бр. 5/2025"] if moved else [], "movedBefore": [],
                 "reason_class": "text not found: „…“"}  # fmt: skip
 
     items = [
         ins("applied", "as-written", "engine"),
         ins("not-applied", "as-written", "engine"),  # the one false alarm
-        ins("not-applied", "changed-or-dropped", None),  # the Assembly changed it: not counted
+        ins("not-applied", "as-written", "engine", moved=True),  # the text moved: no truth
+        ins("not-applied", "changed-or-dropped", None),  # the Assembly changed it: no truth
     ]
     text = summary([row], items, [], None)
     assert "**2**. Of them the check says „not applied“: **1** = **50.00%**" in text
-    assert "## 2." in sample(items, 5) and "## 3." not in sample(items, 5)
+    assert "## 3." in sample(items, 5) and "## 4." not in sample(items, 5)
+
+
+def test_a_failure_that_is_ours_is_not_checked_and_never_not_applied() -> None:
+    # a heading on a day that is not the export's own: the export has only the last heading
+    draft = [*DRAFT[:2], "§ 1. В чл. 6 в заглавието думата „Регистри“ се заменя с „Регистър“."]
+    state, notes = state_from_export(ACT, "2025-12-31")
+    ops = read_ops(draft, own=True, title="Закон за пробата", genitive="Закона за пробата",
+                   aliases=[])  # fmt: skip
+    (res,) = check_ops(state, ops, "2026-01-01", pending=notes.pending)
+    assert res.state == "not-checked" and res.unchecked == "heading"
+    # on the export's own day the heading is the day's, and the failure stands
+    (res,) = check_ops(state, ops, "2026-01-01", headings_exact=True)
+    assert res.state == "not-applied"
+    # a unit promulgated and not yet in force
+    draft = [*DRAFT[:2], "§ 1. В чл. 5, ал. 4 думата „сила“ се заменя с „действие“."]
+    ops = read_ops(draft, own=True, title="Закон за пробата", genitive="Закона за пробата",
+                   aliases=[])  # fmt: skip
+    (res,) = check_ops(state, ops, "2026-01-01", pending=notes.pending)
+    assert res.state == "not-checked" and res.unchecked == "pending-unit"
+
+
+def test_a_retroactive_law_is_set_aside_for_the_state_as_known_on_a_day() -> None:
+    act = {"units": [_unit("chl-1", [{"t": "art", "n": 1}], [
+        {**_v("Старо.", "2020-01-04", "2021-01-01"), "published": "2020-01-01"},
+        # promulgated in March 2021 with effect from 1 January 2021
+        {**_v("Ново.", "2021-01-01", cause="amended"), "published": "2021-03-10"},
+    ])]}  # fmt: skip
+    plain, _ = state_from_export(act, "2021-02-01")
+    known, notes = state_from_export(act, "2021-02-01", as_known=True)
+    assert plain.nodes["chl-1"].text == "Ново." and known.nodes["chl-1"].text == "Старо."
+    assert notes.set_back == ["chl-1"]
+    later, notes = state_from_export(act, "2021-04-01", as_known=True)
+    assert later.nodes["chl-1"].text == "Ново." and not notes.set_back

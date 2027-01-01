@@ -41,6 +41,9 @@ class StateNotes:
     parallel: list[str] = field(default_factory=list)
     #: live units whose words the export does not have
     wordless: int = 0
+    #: units whose text of the day a law promulgated later has since replaced with effect
+    #: from before the day (``as_known``): the state has the text as it was known on the day
+    set_back: list[str] = field(default_factory=list)
 
 
 def day_before(day: str) -> str:
@@ -54,6 +57,27 @@ def version_on(versions: list[dict[str, Any]], day: str) -> dict[str, Any] | Non
         if span["from"] <= day and (not span.get("to") or day < span["to"]):
             return v
     return None
+
+
+def version_known_on(versions: list[dict[str, Any]], day: str) -> dict[str, Any] | None:
+    """The version in force on ``day`` as it was known that day: the latest one that had
+    begun and whose law was already promulgated. A law promulgated later with effect from an
+    earlier day (a retroactive §) is in the export from its day of effect; nobody reading the
+    act on ``day`` had it."""
+    known = [
+        v
+        for v in versions
+        if v["span"]["from"] <= day and str(v.get("published") or v["span"]["from"]) <= day
+    ]
+    if not known:
+        return None
+    v = max(known, key=lambda x: x["span"]["from"])
+    plain = version_on(versions, day)
+    if plain is v or plain is None or plain in known:
+        # nothing promulgated later reaches back to the day: the plain reading stands (and a
+        # unit with no version on the day is not in force)
+        return plain
+    return v
 
 
 def _source_of(cause: dict[str, Any]) -> str:
@@ -76,14 +100,24 @@ def _since(versions: list[dict[str, Any]], cur: dict[str, Any], day: str) -> str
 
 
 def state_from_export(
-    act: dict[str, Any], day: str, *, seeded: bool = False, whole_annexes: bool = True
+    act: dict[str, Any],
+    day: str,
+    *,
+    seeded: bool = False,
+    whole_annexes: bool = True,
+    as_known: bool = False,
 ) -> tuple[ActState, StateNotes]:
-    """The act as it stood on ``day``, from its export document (``acts/<slug>.json``)."""
+    """The act as it stood on ``day``, from its export document (``acts/<slug>.json``).
+    ``as_known``: as a reader had it that day, without what later laws changed backwards
+    (:func:`version_known_on`)."""
     st = ActState(seeded=seeded, whole_annexes=whole_annexes)
     notes = StateNotes(day=day)
     top = 0
     for u in act["units"]:
         v = version_on(u["versions"], day)
+        if as_known and (k := version_known_on(u["versions"], day)) is not v:
+            notes.set_back.append(u["slug"])
+            v = k
         if v is None:
             continue
         if v["status"] == "pending":
