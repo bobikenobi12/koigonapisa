@@ -4,7 +4,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CheckTabs } from "@/components/check/check-tabs";
-import { checkHref } from "@/components/check/check-result";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Columns, PageHead, Section, Wrap } from "@/components/ui/layout";
@@ -64,7 +63,7 @@ export default async function AddInsPage({ params }: { params: Promise<{ locale:
         <Card className="self-start">
           <h2 className="text-item">{t("example.title")}</h2>
           <p className="mt-2">{t("example.text")}</p>
-          <p className="mt-4"><ButtonLink href={checkHref("чл. 79б от ЗАНН", "2021-03-12")} icon="quote">{t("example.see")}</ButtonLink></p>
+          <p className="mt-4"><ButtonLink href={`/proveri?${new URLSearchParams({ q: "чл. 79б от ЗАНН", den: "2021-03-12" })}`} icon="quote">{t("example.see")}</ButtonLink></p>
         </Card>
       </Columns>
 
