@@ -154,6 +154,7 @@ class Version(_Model):
     tables: list[TextTable] | None = None
     consolidation: Literal["verbatim", "derived", "partial", "ai"] | None = None
     lineage: int | None = Field(default=None, ge=0)
+    struckFrom: Date | None = None  # noqa: N815
 
 
 class Unit(_Model):

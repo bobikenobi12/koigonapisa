@@ -260,6 +260,10 @@
           ],
           "description": "verbatim = read from an official text; derived = produced by applying amendments; partial = an amendment step could not be parsed; ai = produced by an amendment step the engine could not apply, applied from a language model's proposal that the deterministic gate accepted (docs/AI-STEPS.md). A later step that replaces the unit whole ends it; findings on such a unit are at most signal."
         },
+        "struckFrom": {
+          "$ref": "#/$defs/Date",
+          "description": "The day the provision stopped being in force by the act named in cause.dv. span.from of the same version may be later: where the text we hold begins."
+        },
         "lineage": {
           "type": "integer",
           "minimum": 0,

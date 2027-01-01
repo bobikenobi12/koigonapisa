@@ -130,6 +130,7 @@ function presentUnit(ds: Dataset, act: Act, unit: Unit, d: string) {
     status: v?.status ?? "absent",
     text: v?.text ?? null,
     versionSpan: v?.span ?? null,
+    ...(v?.struckFrom ? { struckFrom: v.struckFrom } : {}),
     ...(v && (v.status === "repealed" || v.status === "voided") && !struckDay(unit, v) ? { struckBeforeHistory: `not known since when; our text starts on ${v.span.from}${struckBy(v) ? `. Struck by: ${struckBy(v)}` : ""}` } : {}),
     ...(second && other ? { parallel: { provision: second.label, status: other.status, text: other.text ?? null, versionSpan: other.span } } : {}),
     references: refs.map((r) => ({ quote: r.quote, target: r.tgt.label, kind: r.kind, ...(inSecond(r) && other ? { parallel: true } : {}) })),
