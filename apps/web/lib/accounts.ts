@@ -46,6 +46,8 @@ export interface Passkey {
   alg: Alg;
   signCount: number;
   created: string;
+  /** Added in a session that only an e-mail had opened: it opens one like it, without the lawyer link. */
+  mail?: true;
 }
 
 export interface LawyerLink {
@@ -86,6 +88,8 @@ export interface AccountSession {
   r?: Route;
   /** The account's session generation when this session began. */
   g?: number;
+  /** Opened with an e-mail only (email-login.ts): a mailbox is no proof of a lawyer, so it never names one. */
+  m?: true;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -123,11 +127,15 @@ export async function endSession(): Promise<void> {
   await dropGrant();
 }
 
-/** The session for an account; a lawyer link whose registry entry is revoked carries no powers. */
-const sessionOf = (a: Account): AccountSession => ({ a: a.id, g: a.gen ?? 0, ...(a.lawyer && !revoked(a.lawyer.id) ? { l: a.lawyer.id, r: a.lawyer.route } : {}) });
+/**
+ * The session for an account; a lawyer link whose registry entry is revoked carries no powers. `mail`: only an
+ * e-mail was proved, and whoever reads a lawyer's mailbox must not answer as the lawyer: that takes the КЕП, or a
+ * passkey added after one.
+ */
+const sessionOf = (a: Account, mail?: boolean): AccountSession => ({ a: a.id, g: a.gen ?? 0, ...(mail ? { m: true } : a.lawyer && !revoked(a.lawyer.id) ? { l: a.lawyer.id, r: a.lawyer.route } : {}) });
 
-/** Signs this browser in to the account. */
-export const openSession = (a: Account, secret: string): Promise<void> => startAccountSession(sessionOf(a), secret);
+/** Signs this browser in to the account, by an e-mail: without the lawyer link. */
+export const openMailSession = (a: Account, secret: string): Promise<void> => startAccountSession(sessionOf(a, true), secret);
 
 /** Whether a session is still of the account's current generation. */
 export const current = (session: AccountSession, a: Pick<Account, "gen">) => (session.g ?? 0) === (a.gen ?? 0);
@@ -168,7 +176,13 @@ export async function passkeyOptions(kind: PasskeyKind): Promise<{ ok: true; opt
   const { rpId } = relyingParty();
   if (kind === "login") return { ok: true, options: { challenge: c, rpId, userVerification: "required", timeout: WEBAUTHN_TTL } };
   let exclude: string[] = [];
-  if (kind === "add") exclude = ((await store()!.get<Account>(accountKey(userId!)))?.data.passkeys ?? []).map((p) => p.id);
+  if (kind === "add") {
+    const account = (await store()!.get<Account>(accountKey(userId!)))?.data;
+    // the stores' reviewers share it: none of them leaves a way in
+    if (account?.review) return { ok: false, reason: "not-configured" };
+    // after a КЕП, one added by e-mail may be made again on the same device, and then carries the lawyer link
+    exclude = (account?.passkeys ?? []).filter((p) => session!.m || !p.mail).map((p) => p.id);
+  }
   return {
     ok: true,
     options: {
@@ -207,15 +221,17 @@ export async function registerPasskey(kind: "create" | "add", input: Registratio
   if (!secret || !s) return { ok: false, reason: "not-configured" };
   const ch = await takeChallenge(secret, kind);
   if (!ch || !isAccountId(ch.a)) return { ok: false, reason: "expired" };
+  let mail = false;
   if (kind === "add") {
     const session = await accountSession();
+    mail = Boolean(session?.m);
     if (session?.a !== ch.a) return { ok: false, reason: "expired" };
     // a session that was ended elsewhere must not leave itself a way back
     if (!(await presentAccount())) return { ok: false, reason: "unknown" };
   }
   const v = verifyRegistration(input, expected(ch.c));
   if (!v.ok) return v;
-  const passkey: Passkey = { id: v.id, publicKey: v.publicKey, alg: v.alg, signCount: v.signCount, created: today() };
+  const passkey: Passkey = { id: v.id, publicKey: v.publicKey, alg: v.alg, signCount: v.signCount, created: today(), ...(mail ? { mail: true } : {}) };
   let refused: PasskeyFailure | undefined;
   const account = await update<Account>(
     s,
@@ -223,6 +239,7 @@ export async function registerPasskey(kind: "create" | "add", input: Registratio
     (cur) => {
       if (kind === "create" && cur) return (refused = "taken"), undefined;
       if (kind === "add" && !cur) return (refused = "unknown"), undefined;
+      if (cur?.review) return (refused = "not-configured"), undefined;
       const base: Account = cur ?? { v: 1, id: ch.a!, created: today(), passkeys: [] };
       if (base.passkeys.some((p) => p.id === passkey.id)) return (refused = "taken"), undefined;
       if (base.passkeys.length >= MAX_PASSKEYS) return (refused = "limit"), undefined;
@@ -237,7 +254,7 @@ export async function registerPasskey(kind: "create" | "add", input: Registratio
   if (kind === "create" && before?.l && !before.a) {
     merged = (await linkAccount(s, account.id, { id: before.l, route: before.r!, since: today() })) ?? account;
   }
-  await startAccountSession(sessionOf(merged), secret);
+  await startAccountSession(sessionOf(merged, mail), secret);
   return { ok: true, account: account.id };
 }
 
@@ -264,7 +281,7 @@ export async function loginPasskey(input: AssertionInput): Promise<{ ok: true; a
       "account: counter",
     );
   }
-  await startAccountSession(sessionOf(got.data), secret);
+  await startAccountSession(sessionOf(got.data, pk.mail), secret);
   return { ok: true, account: handle };
 }
 
@@ -325,7 +342,7 @@ export async function signInLawyer(link: { id: string; route: Route; holder?: st
   // joins) and is not another lawyer's; else the КЕП's own account, or a new one
   const mine = session?.a && startedBy === session.a ? await s.get<Account>(accountKey(session.a)) : undefined;
   const same = mine?.data.lawyer && link.holder !== undefined && mine.data.lawyer.holder === link.holder && mine.data.lawyer.id === link.id;
-  const joinable = mine && (!mine.data.lawyer || same) ? mine.data.id : undefined;
+  const joinable = mine && !mine.data.review && (!mine.data.lawyer || same) ? mine.data.id : undefined;
   let target = owner?.id ?? joinable;
   if (!target) {
     target = newAccountId();
@@ -440,7 +457,7 @@ export async function removePasskey(id: string, confirmed = false): Promise<Remo
   );
   if (refused || !a) return { ok: false, reason: refused ?? "signed-out" };
   // every other session of the account is now of an older generation; this one goes on
-  await startAccountSession(sessionOf(a), lawyerSecret()!);
+  await startAccountSession(sessionOf(a, session!.m), lawyerSecret()!);
   return { ok: true };
 }
 

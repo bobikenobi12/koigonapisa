@@ -6,11 +6,13 @@
  * server's start (instrumentation.ts) can check it as well as the transport (lawyer-transport.ts).
  */
 
+import { isProduction } from "./test-hook";
+
 type Env = Record<string, string | undefined>;
 
-/** LAWYER_DRY_RUN: mails and issues are written to this folder instead of being sent. */
+/** LAWYER_DRY_RUN: mails and issues are written to this folder instead of being sent. Never on production, whatever is set. */
 export function dryRunDir(env: Env = process.env): string | undefined {
-  return env.LAWYER_DRY_RUN || undefined;
+  return (env.LAWYER_DRY_RUN && !isProduction(env as NodeJS.ProcessEnv) && env.LAWYER_DRY_RUN) || undefined;
 }
 
 /** Whether issues can be filed: a token, or a dry run. */

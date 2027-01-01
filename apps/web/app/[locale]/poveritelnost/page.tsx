@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { billingSince } from "@/lib/billing";
+import { mailLogin } from "@/lib/email-login";
 import { formatDate } from "@/lib/format";
 import { staticPageMeta } from "@/lib/meta";
 import { signupSince } from "@/lib/signup";
@@ -38,8 +39,9 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
   const tb = await getTranslations("billing");
   const billing = billingSince();
   const signup = signupSince();
-  /** These say more once anybody may make a profile with an e-mail. */
-  const line = (k: (typeof SECTIONS)[number][2][number]) => (signup && (k === "profileWhat" || k === "profileAccess" || k === "whereMail") ? (`${k}Email` as const) : k);
+  /** These say more where anybody may have a profile with an e-mail: also the addresses let in one by one, and the stores' reviewers. */
+  const mail = mailLogin();
+  const line = (k: (typeof SECTIONS)[number][2][number]) => (mail && (k === "profileWhat" || k === "profileAccess" || k === "whereMail" || k === "untilLeft") ? (`${k}Email` as const) : k);
   const to = (href: string) => function To(words: ReactNode) {
     return <TextLink href={href}>{words}</TextLink>;
   };

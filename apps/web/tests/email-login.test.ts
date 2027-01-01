@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeAuthenticator } from "./fake-authenticator";
 import { REPO } from "./helpers";
 
 const jar = new Map<string, string>();
@@ -50,8 +51,8 @@ const letters = (to: string) =>
     .sort()
     .map((f) => JSON.parse(readFileSync(path.join(LETTERS, f), "utf8")) as { to: string[]; subject: string; text: string })
     .filter((m) => m.to.includes(to));
-const codeTo = (to: string) => /^\d{6}$/m.exec(letters(to).at(-1)!.text)![0];
-const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+const codeTo = (to: string) => /^[A-Z2-9]{4}-[A-Z2-9]{4}$/m.exec(letters(to).at(-1)!.text)![0];
+const wrong = (code: string) => (code.startsWith("A") ? "B" : "A") + code.slice(1);
 const ok = { status: 200, body: '{"ok":true}' };
 const no = (reason: string, status = 400) => ({ status, body: JSON.stringify({ ok: false, reason }) });
 /** Another server of ours: the same store and secret, nothing remembered. */
@@ -133,7 +134,15 @@ describe("a new profile", () => {
     const { emailKey } = await P();
     process.env.SIGNUP_ALLOW = `${"0".repeat(32)}, ${emailKey(listed, SECRET)}`;
     await member(listed);
-    expect(await post({ step: "sign-up", email: someone(), password: PASSWORD })).toMatchObject(no("closed"));
+    // who is on the list is not told: the same answer, and no letter
+    const other = someone();
+    jar.clear();
+    const theirs = await post({ step: "sign-up", email: other, password: PASSWORD });
+    const next = someone();
+    process.env.SIGNUP_ALLOW = emailKey(next, SECRET);
+    jar.clear();
+    expect(await post({ step: "sign-up", email: next, password: PASSWORD })).toEqual(theirs);
+    expect([letters(other).length, letters(next).length]).toEqual([0, 1]);
     const late = someone();
     process.env.SIGNUP_ALLOW = emailKey(late, SECRET);
     await post({ step: "sign-up", email: late, password: PASSWORD });
@@ -215,7 +224,7 @@ describe("whether an address has a profile is not told", () => {
       expect(a, step.step).toEqual(b);
     }
     // the difference is in the mailbox
-    expect(letters(email).at(-2)!.text).not.toMatch(/^\d{6}$/m);
+    expect(letters(email).at(-2)!.text).not.toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/m);
     expect(letters(stranger)).toHaveLength(1);
   });
 
@@ -263,6 +272,13 @@ describe("a new password", () => {
     expect(await post({ step: "sign-in", email, password: OTHER })).toMatchObject(ok);
   });
 
+  it("is not the address", async () => {
+    const { email } = await member();
+    await post({ step: "reset", email });
+    expect(await post({ step: "new-password", code: codeTo(email), password: ` ${email.toUpperCase()}` })).toMatchObject(no("simple"));
+    expect(await post({ step: "new-password", code: codeTo(email).toLowerCase().replace("-", " "), password: OTHER })).toMatchObject(ok);
+  });
+
   it("an older code is no good once the password was changed with another", async () => {
     const { email } = await member();
     await post({ step: "reset", email });
@@ -271,6 +287,83 @@ describe("a new password", () => {
     expect(await post({ step: "new-password", code: codeTo(email), password: OTHER })).toMatchObject(ok);
     jar.set("kn_code", cookie);
     expect(await post({ step: "new-password", code, password: PASSWORD })).toMatchObject(no("expired"));
+  });
+});
+
+describe("a mailbox is no proof of a lawyer", () => {
+  const rp = { origin: ORIGIN, rpId: "localhost" };
+  const challenge = async (kind: "add" | "login") => {
+    const r = await (await A()).passkeyOptions(kind);
+    if (!r.ok) throw new Error(r.reason);
+    return { challenge: r.options.challenge as string, exclude: (r.options.excludeCredentials as { id: string }[] | undefined)?.map((x) => x.id) };
+  };
+  const add = async (key: FakeAuthenticator) => {
+    const c = await challenge("add");
+    expect(await (await A()).registerPasskey("add", key.create({ ...rp, challenge: c.challenge }))).toMatchObject({ ok: true });
+    return c.exclude;
+  };
+  const enter = async (key: FakeAuthenticator, id: string) => {
+    jar.clear();
+    const { challenge: c } = await challenge("login");
+    expect(await (await A()).loginPasskey({ ...key.get({ ...rp, challenge: c }), userHandle: Buffer.from(id).toString("base64url") })).toMatchObject({ ok: true });
+  };
+  /** What the form that files an answer does with this session. */
+  const answers = async () => {
+    const { POST } = await import("@/app/api/lawyer/answer/route");
+    const res = await POST(new Request(`${ORIGIN}/api/lawyer/answer`, { method: "POST", headers: { origin: ORIGIN, host: "localhost:3020", "Content-Type": "application/json" }, body: JSON.stringify({ finding: "x", verdict: "confirm" }) }));
+    return ((await res.json()) as { status: string }).status;
+  };
+  const lawyer = async () => (await import("@/lib/lawyer-session")).currentSession({ fresh: true });
+
+  it("after a КЕП the account answers; signed in with the password, or after a new one, it does not", async () => {
+    const { email, id } = await member();
+    const { accountSession, signInLawyer } = await A();
+    await signInLawyer({ id: "L-00000000e1", route: "advocate", holder: "H-00000000000000e1" }, SECRET, id);
+    expect(await lawyer()).toEqual({ id: "L-00000000e1", route: "advocate" });
+    expect(await answers()).not.toBe("session-expired");
+
+    jar.clear();
+    expect(await post({ step: "sign-in", email, password: PASSWORD })).toMatchObject(ok);
+    expect((await accountSession())?.a).toBe(id);
+    expect(await lawyer()).toBeUndefined();
+    expect(await answers()).toBe("session-expired");
+
+    jar.clear();
+    await post({ step: "reset", email });
+    expect(await post({ step: "new-password", code: codeTo(email), password: OTHER })).toMatchObject(ok);
+    expect(await lawyer()).toBeUndefined();
+    expect(await answers()).toBe("session-expired");
+    // the КЕП itself, in this same session, gives it back
+    await signInLawyer({ id: "L-00000000e1", route: "advocate", holder: "H-00000000000000e1" }, SECRET, id);
+    expect(await lawyer()).toEqual({ id: "L-00000000e1", route: "advocate" });
+  });
+
+  it("nor by way of a passkey added in such a session, before the КЕП or after it", async () => {
+    const { email, id } = await member();
+    const { removePasskey, signInLawyer } = await A();
+    const [early, late, own] = [new FakeAuthenticator(), new FakeAuthenticator(), new FakeAuthenticator()];
+    await add(early);
+    const link = { id: "L-00000000e2", route: "advocate", holder: "H-00000000000000e2" } as const;
+    await signInLawyer(link, SECRET, id);
+    await enter(early, id);
+    expect(await lawyer()).toBeUndefined();
+
+    jar.clear();
+    await post({ step: "sign-in", email, password: PASSWORD });
+    await add(late);
+    expect(await lawyer()).toBeUndefined();
+    await enter(late, id);
+    expect(await lawyer()).toBeUndefined();
+    const { currentAccount } = await A();
+    // removing one opens the session anew: not as more than it was
+    expect(await removePasskey((await currentAccount())!.passkeys[1]!.id)).toEqual({ ok: true });
+    expect(await lawyer()).toBeUndefined();
+
+    // added after the КЕП it carries the link, and the same device may be used again for that
+    await signInLawyer(link, SECRET, id);
+    expect(await add(own)).toEqual([]);
+    await enter(own, id);
+    expect(await lawyer()).toEqual({ id: link.id, route: link.route });
   });
 });
 
@@ -297,6 +390,41 @@ describe("how often", () => {
     address = `10.12.${n}.1`;
     for (let i = 0; i < 20; i++) expect(await post({ step: "reset", email: someone() })).toMatchObject(ok);
     expect(await post({ step: "reset", email: someone() })).toMatchObject(no("rate-limited", 429));
+  });
+
+  it("codes for one address in a day", async () => {
+    const email = someone();
+    for (let i = 0; i < 10; i++) {
+      pass(61 * 60_000);
+      address = `10.13.${n}.${i}`;
+      expect(await post({ step: "reset", email }), String(i)).toMatchObject(ok);
+    }
+    pass(61 * 60_000);
+    expect(await post({ step: "reset", email })).toMatchObject(no("rate-limited", 429));
+  });
+
+  it("asking for addresses without a profile does not use up the letters of everybody", async () => {
+    const { email } = await member();
+    for (let i = 0; i < 210; i++) {
+      if (i % 20 === 0) address = `10.14.${n}.${i / 20}`;
+      if (i % 100 === 0) pass(16 * 60_000);
+      expect(await post({ step: "reset", email: someone() }), String(i)).toMatchObject(ok);
+    }
+    address = `10.15.${n}.1`;
+    expect(await post({ step: "reset", email })).toMatchObject(ok);
+    expect(codeTo(email)).toBeTruthy();
+  });
+
+  it("looking addresses up, known or not: then the store is not asked", async () => {
+    const { email } = await member();
+    for (let i = 0; i < 199; i++) {
+      if (i % 20 === 0) address = `10.16.${n}.${i / 20}`;
+      await post({ step: "reset", email: someone() });
+    }
+    address = `10.17.${n}.1`;
+    for (const e of [email, someone()]) expect(await post({ step: "sign-in", email: e, password: PASSWORD })).toMatchObject(no("rate-limited", 429));
+    pass(16 * 60_000);
+    expect(await post({ step: "sign-in", email, password: PASSWORD })).toMatchObject(ok);
   });
 
   it("only from our own pages, only JSON, only what is known", async () => {
@@ -377,7 +505,19 @@ describe("scripts/email-account.mjs", () => {
     expect(out).toContain(a.id);
     expect(a).toMatchObject({ review: true, access: { on: true, plan: "invite" } });
     expect(await deleteAccount()).toBe(false);
+    // nobody who was let in once stays: no passkey, and the linked applications end with the password
+    const { passkeyOptions } = await A();
+    expect(await passkeyOptions("add")).toEqual({ ok: false, reason: "not-configured" });
+    const { approveDevice, findDevice, readUserCode, startDevice, takeToken } = await import("@/lib/devices");
+    const asked = startDevice("word", undefined, SECRET);
+    await approveDevice(readUserCode(asked.user_code)!.code, a.id);
+    const taken = await takeToken(asked.device_code, SECRET);
+    const token = taken.status === "ok" ? taken.token : "";
+    expect(await findDevice(token)).toBeTruthy();
     run(["review"], { EMAIL: email, REVIEW_PASSWORD: OTHER });
+    (await import("@/lib/entitlement")).accountsById.forget(a.id);
+    expect(await findDevice(token)).toBeUndefined();
+    expect((await takeToken(asked.device_code, SECRET)).status).toBe("expired");
     expect(await currentAccount()).toBeUndefined();
     expect(await post({ step: "sign-in", email, password: OTHER })).toMatchObject(ok);
     expect((await currentAccount())?.id).toBe(a.id);

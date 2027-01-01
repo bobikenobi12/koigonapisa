@@ -72,6 +72,7 @@ beforeAll(() => {
   process.env.KEP_GATEWAY_SECRET = GSECRET;
   process.env.KEP_GATEWAY_URL = "https://kep.example.invalid";
   process.env.LAWYER_DRY_RUN = dir;
+  process.env.WEBAUTHN_ORIGIN = "http://localhost:3020";
   process.env.REVIEW_NOTIFY_TO = "team@example.invalid";
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

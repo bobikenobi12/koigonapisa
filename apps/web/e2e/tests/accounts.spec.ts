@@ -112,7 +112,7 @@ test("accounts/password: a forgotten password is replaced with a code, and the o
   await main.locator('[name="email"]').fill(email);
   await main.getByRole("button", { name: bg.signin.sendCode }).click();
   await expect(main.locator('[name="code"]')).toBeVisible({ timeout: 20_000 });
-  await expect.poll(() => codeFor(email)).toMatch(/^\d{6}$/);
+  await expect.poll(() => codeFor(email)).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   await main.locator('[name="code"]').fill(codeFor(email));
   await main.locator('[name="password"]').fill("новата парола 2");
   await main.getByRole("button", { name: bg.signin.save }).click();
