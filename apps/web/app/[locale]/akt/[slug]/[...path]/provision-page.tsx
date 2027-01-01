@@ -27,7 +27,7 @@ import { Breadcrumb, Code, Disclosure } from "@/components/ui/navigation";
 import { Notice } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
 import { TimelineScrubber } from "@/components/ui/timeline-scrubber";
-import { findingOfReference, findingsForUnit, getAct, getActLight, getIndex, incomingRefs, knownFrom } from "@/lib/data";
+import { findingOfReference, findingsForUnit, getAct, getActLight, getCopies, getIndex, incomingRefs, knownFrom } from "@/lib/data";
 import { SITE_URL, formatDate, formatDv, localePath } from "@/lib/format";
 import { ACTS_CRUMB, breadcrumbLd, legislationObjectLd } from "@/lib/jsonld";
 import { dvIssueUrl } from "@/lib/legal/check";
@@ -36,6 +36,7 @@ import { kernelOkOn, refKernel, theoremRef } from "@/lib/legal/ref-kernel";
 import { refMarkAt } from "@/lib/legal/ref-mark";
 import { comesFirst, isSecond, secondUnder, unitHref } from "@/lib/legal/second-unit";
 import { findingActiveAt, referenceLiveAt, versionAt } from "@/lib/legal/timeline";
+import { basisOf, copyWords } from "@/lib/legal/text-basis";
 import { struckIssue, struckOn, struckWords } from "@/lib/legal/unit-status";
 import { SITE_NAME, cardImage, pageMeta } from "@/lib/meta";
 import { axisStart, historyOf, neighbours, rulingsLeft } from "@/lib/provision-history";
@@ -109,6 +110,7 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   if (isSecond(unitSlug)) permanentRedirect(localePath(locale as Lang, unitHref(slug, unitSlug, day ? `?den=${day}` : "")));
   const lang = locale as Lang;
   const t = await getTranslations("provision");
+  const tc = await getTranslations("check");
   const ta = await getTranslations("act");
   const { summary } = act;
   const names = { short: summary.short, title: summary.title };
@@ -222,6 +224,9 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
   const named = children.filter((c) => !["row", "col"].includes(c.path.at(-1)!.t));
   const ai = units.some((u) => versionAt(u, on)?.consolidation === "ai");
   const partial = units.some((u) => versionAt(u, on)?.consolidation === "partial");
+  const copies = getCopies(slug);
+  const basis = basisOf(summary, units, on, copies);
+  const copy = copyWords(basis);
   const checked = refs.map(({ ref }) => refKernel(ref, asOf)).filter((k) => k.kind === "checked");
   const firstLive = unit.versions.find((v) => v.span.from > on);
 
@@ -302,7 +307,8 @@ export async function ProvisionPage({ locale, slug, path, day, badDay }: { local
                 ) : (
                   <p data-testid="provision-text" className="py-4 text-ink-2">{own ? t("noLastText") : t("noText")}</p>
                 )}
-                {summary.partial ? <Notice tone="warning" className="mt-6">{t("partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
+                {summary.partial ? <Notice tone="warning" className="mt-6">{t(copies.length ? "referencesUnread" : "partialAct")}</Notice> : partial ? <Notice tone="warning" className="mt-6">{t("partialText")}</Notice> : null}
+                {copy && basis?.scope === "provision" ? <p className="mt-4 text-small text-ink-2">{tc("basis", { ...copy, act: summary.short })}</p> : null}
                 {ai ? <Notice className="mt-6">{t("aiText")}</Notice> : null}
                 {plain ? <div className="mt-5"><CopyButton text={`${title.short}\n${withTabs(plain)}`} size="sm">{t("copyText")}</CopyButton></div> : null}
                 <Meta className="mt-5">

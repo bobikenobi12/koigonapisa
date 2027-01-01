@@ -27,7 +27,8 @@ import { TimelineScrubber, type TimeStop } from "@/components/ui/timeline-scrubb
 import { contentsHtml, contentsOf } from "@/lib/act-contents";
 import { DELIBERATE_RULE, actHeadline } from "@/lib/buckets";
 import { isAutomatic } from "@/lib/curation";
-import { getAct, getConsolidation, getIndex, knownFrom } from "@/lib/data";
+import { copyWords, isWhole } from "@/lib/legal/text-basis";
+import { getAct, getConsolidation, getCopies, getIndex, knownFrom } from "@/lib/data";
 import { formatDate, formatDv } from "@/lib/format";
 import { ACTS_CRUMB, breadcrumbLd, legislationLd } from "@/lib/jsonld";
 import { issueKey, issueStats, type IssueStat } from "@/lib/legal/changes";
@@ -87,6 +88,7 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
   if (!act) return <MissingPage />;
   const lang = locale as Lang;
   const t = await getTranslations("act");
+  const tc = await getTranslations("check");
   const tkind = await getTranslations("actKind");
   const { asOf, demo } = getIndex();
   const day = chosen ?? asOf;
@@ -124,10 +126,14 @@ export async function ActPage({ locale, slug, day: chosen, badDay, part: asked }
     last ? t("citation.last", { issue: formatDv(last, lang) }) : null,
     day !== asOf && !gap ? t("citation.onDay", { date: formatDate(day, lang) }) : null,
   ].filter(Boolean).join("; ")})`;
+  const copies = getCopies(slug);
+  const copy = copies.length ? copyWords({ scope: "act", kind: "copy", sources: copies }) : undefined;
   const notes = [
     // said before a day is chosen; on an earlier day the notice of the day says it
     known && !gap ? t("textFrom", { date: formatDate(known, lang) }) : null,
-    s.partial ? t("partialAct") : s.consolidation === "partial" ? t("partialNote") : null,
+    copy ? tc("basis", { ...copy, act: s.short }) : null,
+    // what an older day lacks may have been written anew since
+    s.partial ? t(copy ? "referencesUnread" : "partialAct") : s.consolidation === "partial" && !(day === asOf && isWhole(s)) ? t("partialNote") : null,
     getConsolidation(slug)?.annexes === "not-modelled" ? t("annexesNotModelled") : null,
     isAutomatic(s) ? t("automaticNote") : null,
   ].filter((x): x is string => x !== null);

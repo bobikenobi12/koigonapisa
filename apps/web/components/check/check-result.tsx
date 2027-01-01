@@ -16,6 +16,7 @@ import { Notice, TrustBoundary } from "@/components/ui/notice";
 import { EmptyState } from "@/components/ui/states";
 import { ActName, CiteText } from "@/components/ui/cite";
 import { formatDate, formatDv } from "@/lib/format";
+import { copyWords } from "@/lib/legal/text-basis";
 import { answerOf, dayHref, isText, problemsToTell, provisionText, stateOfVerdict } from "@/lib/legal/answer";
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
@@ -129,6 +130,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
   const place = dayHref(r);
   const placeWord = place.split("?")[0]!.split("/").length > 3 ? t("openProvision") : t("openAct");
   const version = isText(r.verdict) ? r.version : undefined;
+  const copy = copyWords(r.basis);
   const full = provisionText(r);
   const text = full ? cut(latinLookalikes(full)) : undefined;
   const detail = r.verdict === "dangling" || r.verdict === "absent" || r.verdict === "ambiguous" ? t(`detail.${r.verdict}`, { date: a.values.date }) : null;
@@ -168,6 +170,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
           </p>
           {r.zoneAssumed ? <p className="mt-2 text-small text-ink-2">{t("zoneAssumed", { zone: ZONE_LABEL[r.zoneAssumed] })}</p> : null}
           {version?.partial ? <Notice tone="warning" className="mt-4">{t("versionPartial")}</Notice> : null}
+          {copy ? <p className="mt-2 text-small text-ink-2">{t("basis", { ...copy, act: r.act.short })}</p> : null}
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             {r.finding ? <ButtonLink href={r.href} icon="arrow">{t("openFinding")}</ButtonLink> : null}
             {r.finding ? <TextLink look="action" href={place}>{placeWord}</TextLink> : <ButtonLink href={place} icon="book">{placeWord}</ButtonLink>}

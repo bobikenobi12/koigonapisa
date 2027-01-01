@@ -18,7 +18,11 @@ export interface ConsolidationFile {
   seed?: { publisher?: string; original?: string; url?: string; through?: { year: number; number: number } };
   baseInForce?: string;
   /** The act's earliest text is not available: rebuilt from this ДВ issue on (ЗАНН, #138). */
-  unknownBase?: { from?: { year: number; number: number } };
+  unknownBase?: {
+    from?: { year: number; number: number };
+    /** The consolidated text that gives the words no ДВ issue prints whole. */
+    words?: ConsolidationFile["seed"];
+  };
   /** "not-modelled": the act's annexes are not consolidated (ППЗДДС, #28). */
   annexes?: string;
   /** The step log; `by: "ai"` and `superseded` mark provenance (docs/AI-STEPS.md). */

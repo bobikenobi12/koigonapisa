@@ -58,7 +58,7 @@ const handler = createMcpHandler(
       "get_provision",
       {
         title: "Get a provision on a date",
-        description: "The version of a provision in force on the date (point-in-time), its references and the findings that apply.",
+        description: "The version of a provision in force on the date (point-in-time), its references and the findings that apply. `basis`, when given, says what the words rest on; kind 'copy' is one consolidated text, not confirmed in the State Gazette.",
         inputSchema: z.object({
           act: z.string().min(1).max(80).describe("Act slug or acronym, e.g. 'zpp' or 'ЗПП'"),
           path: z.string().min(1).max(120).describe("Slug like 'chl-5/al-1' or citation like 'чл. 5, ал. 1'"),

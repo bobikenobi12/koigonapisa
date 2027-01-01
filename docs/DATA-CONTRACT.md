@@ -150,8 +150,17 @@ three days after the ruling's promulgation, Конституция чл. 151, а
 where our text of the act starts later (КТ чл. 35, ал. 1, т. 5: a ruling in ДВ бр. 49/2012, a text
 from 3.11.2026); print `struckFrom`, when present, as the day the provision was struck. For now it
 is given for rulings only, not for repeals. A void provision that a later law moved has that law
-for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. A `ks-voided` cause always names the ruling and its ДВ issue;
+for its cause and no `struckFrom`; the export refuses the field on any cause but `ks-voided`. `basis?` is below. A `ks-voided` cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
+
+`basis?` (`{kind, dv?, text?}`) says what the words rest on, only on the version in force on the
+export's date and only in acts with a table (`data/textbasis`). `kind`: `dv` (written or last changed
+by a ДВ issue we hold, and equal to it), `supported` (word for word equal to a second official text
+made independently) or `copy` (resting on the one consolidated copy). `dv`: issues („12/1993“),
+oldest first: with `dv` the issue that last wrote or changed the words, with `supported` those that
+changed them since the second text. `text`: an `id` in the act's `summary.textBasis`, of
+`secondTexts` with `supported`, of `copies` (`{id, publisher, url, through}`) with `copy`. **A missing
+`basis` never means that the text is confirmed.**
 
 **A provision on a day** is the version whose span contains the day. When no version does, the
 status is `absent` („Няма редакция“). The pages, `/api/v1/check` and the MCP tools
@@ -304,7 +313,13 @@ page also reads each act's consolidation summary (`getConsolidation`: `seed`, `b
 bad-date no-act uncovered ambiguous before-seed after-data verdict`. A `verdict` carries `verdict` (`ok
 act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `check.verdict.*`),
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
-that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `uncovered` means the act
+that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
+part?, sources?, dv?}`. `scope: provision` comes from `Version.basis` of the provision and its parts:
+`copy` when any of them is from the copy (`part: true` when not all are), `supported` or `dv` when
+all are at least that. `scope: act`, always with `kind: copy`, means that only the act is known to
+have provisions whose words are from a consolidated copy and are not confirmed in ДВ; it is
+given until the export marks the provision. `sources` are the copies (`{publisher, url, through?}`) or
+the second texts. `uncovered` means the act
 is outside the corpus: nothing is claimed. `after-data` (`{date, asOf, act, label, href}`) means
 the day is after the data's: nothing is claimed either. `POST /api/v1/check-decree {text, date?}` applies this
 to every citation in a penalty decree: `result {type: decree, date, dateSource, dates, links:

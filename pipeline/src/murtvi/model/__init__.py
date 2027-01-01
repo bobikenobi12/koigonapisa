@@ -18,6 +18,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Date = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+#: An issue of ДВ, „59/2007“
+IssueNo = Annotated[str, StringConstraints(pattern=r"^[0-9]{1,3}/[0-9]{4}$")]
 ActSlug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]*$")]
 
 ActKind = Literal[
@@ -144,6 +146,15 @@ class TextTable(_Model):
     header: int = Field(ge=0, le=2)
 
 
+class VersionBasis(_Model):
+    """What the words in force rest on; a version without it is not thereby confirmed."""
+
+    kind: Literal["dv", "supported", "copy"]
+    dv: list[IssueNo] | None = None
+    #: The id of the text in the act's ``textBasis``: a second text or a copy
+    text: str | None = None
+
+
 class Version(_Model):
     span: Interval
     published: Date | None = None
@@ -155,6 +166,7 @@ class Version(_Model):
     consolidation: Literal["verbatim", "derived", "partial", "ai"] | None = None
     lineage: int | None = Field(default=None, ge=0)
     struckFrom: Date | None = None  # noqa: N815
+    basis: VersionBasis | None = None
 
 
 class Unit(_Model):
@@ -392,9 +404,19 @@ class SecondText(_Model):
     """A second official text the provisions of an act were compared with. ``adopted``: the bill
     as adopted in plenary, which is not the promulgated text: the page says so."""
 
+    id: str | None = None
     kind: Literal["promulgated", "adopted", "published"]
     date: str
     url: str
+
+
+class TextCopy(_Model):
+    """A consolidated copy an act starts from; ``through``: the last ДВ issue it includes."""
+
+    id: str
+    publisher: str
+    url: str
+    through: IssueNo
 
 
 class TextBasis(_Model):
@@ -407,6 +429,7 @@ class TextBasis(_Model):
     copyOnly: int = Field(ge=0)  # noqa: N815
     noText: int | None = Field(default=None, ge=0)  # noqa: N815
     secondTexts: list[SecondText] | None = None  # noqa: N815
+    copies: list[TextCopy] | None = None
 
 
 class ActSummary(_Model):

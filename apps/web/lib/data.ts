@@ -31,6 +31,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { lightOf, skeletonOf, skeletonUnit, type ActCore, type ActLight, type Skeleton } from "./catalog";
 import { incomingLines, incomingRef, incomingTo, type IncomingLine, type IncomingRef } from "./incoming";
+import { copiesOf, type CopySource } from "./legal/text-basis";
 import { summarizeConsolidation, type ConsolidationFile, type ConsolidationSummary } from "./coverage";
 import { inHeadline, isAutomatic } from "./curation";
 import { indexTimeline, type KernelIndex, type KernelTimelineFile } from "./legal/kernel-timeline";
@@ -398,6 +399,12 @@ export function knownFrom(act: string): string | undefined {
   return c?.seed || c?.unknownBase ? c.baseInForce : undefined;
 }
 
+/** The consolidated copies part of an act's words rest on (lib/legal/text-basis.ts). */
+export function getCopies(act: string): CopySource[] {
+  const light = getActLight(act);
+  return light ? copiesOf(light.summary, getConsolidation(act)) : [];
+}
+
 export function getIndex(): Index {
   return load().index;
 }
@@ -579,6 +586,7 @@ export function getDataset(): {
   search: () => SearchIndex;
   timelines: (act: string) => KernelIndex | undefined;
   knownFrom: (act: string) => string | undefined;
+  copies: (act: string) => CopySource[];
 } {
   const s = load();
   return {
@@ -590,5 +598,6 @@ export function getDataset(): {
     search: getSearchIndex,
     timelines: getTimelines,
     knownFrom,
+    copies: getCopies,
   };
 }

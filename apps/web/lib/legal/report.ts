@@ -17,6 +17,7 @@ import { dayHref, isText, problemLine, problemsToTell } from "./answer";
 import { MAX_DECREE_CHARS, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
 import { decreeFragment } from "./permalink";
+import { copyWords } from "./text-basis";
 import { versionLine, type Words } from "./version-line";
 
 export { versionLine, type Words };
@@ -49,6 +50,8 @@ export interface ReportRow {
   qualifiers: string[];
   version?: { from: string; to?: string; partial?: boolean };
   source?: { role: "version" | "act"; dv: DvIssue; url?: string };
+  /** For `check.basis`: the words are from one consolidated copy. What is known only of the act is said once, on its first row. */
+  copy?: ReturnType<typeof copyWords>;
   /** The Lean theorem that decides the verdict, only when the kernel agrees with the site. */
   theorem?: { id: string; lemma: string; lean: string };
   /** False: neither a theorem nor a certified finding backs this verdict. */
@@ -130,6 +133,7 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
             : { type: "no-act" };
     return { ...base, status: "unchecked", outcome, certified: false, later: [], ...(r.type === "ambiguous" ? { candidates: r.candidates } : {}) };
   }
+  const copy = copyWords(r.basis);
   const theorem = r.kernel?.agrees ? { id: r.kernel.theorem, lemma: r.kernel.lemma, lean: r.kernel.lean } : undefined;
   return {
     ...base,
@@ -138,6 +142,7 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
     status: r.verdict === "ok" ? "ok" : r.verdict === "ambiguous" ? "unchecked" : r.finding && r.tier !== "signal" ? "defect" : "signal",
     outcome: { type: "verdict", verdict: r.verdict },
     ...(r.version && isText(r.verdict) ? { version: r.version } : {}),
+    ...(copy ? { copy } : {}),
     ...(r.source ? { source: { role: r.source.role, dv: r.source.dv, ...(r.source.url ? { url: r.source.url } : {}) } } : {}),
     ...(theorem ? { theorem } : {}),
     certified: Boolean(theorem || r.finding),
@@ -155,6 +160,12 @@ export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang
   const frag = decreeFragment(r);
   const lean = r.links.map((l) => (l.result.type === "verdict" && l.result.kernel?.agrees ? l.result.kernel.lean : undefined)).find(Boolean);
   const rows = r.links.map((l) => row(l, lang)).sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const told = new Set<string>();
+  for (const x of rows) {
+    if (x.copy?.what !== "act" || !x.act) continue;
+    if (told.has(x.act.slug)) delete x.copy;
+    told.add(x.act.slug);
+  }
   const count = (...of: ReportStatus[]) => rows.filter((x) => of.includes(x.status)).length;
   return {
     date: r.date,
@@ -260,6 +271,7 @@ export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, d
     if (r.outcome.type === "verdict") {
       if (r.version) line += `. ${versionLine(r.version, tc, lang)}`;
       if (r.source) line += ` (${r.source.role === "version" ? t(r.version ? "versionSource" : "changeSource") : t("actSource")} ${formatDv(r.source.dv, lang)}${r.source.url ? `, ${r.source.url}` : ""})`;
+      if (r.copy) line += `. ${tc("basis", { ...r.copy, act: r.act?.short ?? "" }).replace(/\.$/u, "")}`;
       if (r.theorem) line += ` [Lean: ${r.theorem.id}]`;
       if (r.findingUrl) line += ` ${r.findingUrl}`;
       if (r.problems.length) line += `; ${problemLine(r.problems, tc)} ${r.problems.map((p) => problemUrl(p.id, lang)).join(" ")}`;
