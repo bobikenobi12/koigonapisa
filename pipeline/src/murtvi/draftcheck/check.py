@@ -176,7 +176,7 @@ def check_ops(state: ActState, located: list[Located], day: str) -> list[Result]
     return out
 
 
-def content_key(op: AmendOp) -> tuple[str, tuple[str, ...], str, str, str]:
+def content_key(op: AmendOp) -> tuple[str, tuple[str, ...], tuple[str, ...], str, str, str]:
     """What an instruction does, whatever § of the law it stands in: for finding a draft's
     instruction in the law as adopted."""
 
@@ -186,6 +186,8 @@ def content_key(op: AmendOp) -> tuple[str, tuple[str, ...], str, str, str]:
     return (
         op.kind,
         tuple(path_slug(t) for t in op.targets),
+        # „стават съответно 3, 4 и 5“ (no „ал.“) is not „стават съответно ал. 3, 4 и 5“
+        tuple(path_slug(t) for t in op.to),
         norm(op.old),
         norm(op.new),
         norm(" ".join(op.payload)),
