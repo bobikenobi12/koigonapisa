@@ -280,8 +280,13 @@ def bases(slug: str, units: Iterable[dict[str, Any]], day: str, copy: TextCopy,
     return out
 
 
-def summary(slug: str, units: Iterable[dict[str, Any]], day: str,
-            root: Path | None = None, copy: TextCopy | None = None) -> TextBasis | None:  # fmt: skip
+def summary(
+    slug: str,
+    units: Iterable[dict[str, Any]],
+    day: str,
+    root: Path | None = None,
+    copy: TextCopy | None = None,
+) -> TextBasis | None:
     """The counts the export gives; a provision whose line is stale or missing counts as
     ``copy``: nothing vouches for its present text."""
     if (d := load(slug, root)) is None:

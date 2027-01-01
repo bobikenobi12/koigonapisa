@@ -25,8 +25,9 @@ verdict. Here it is only its outcome, ``data/review/ai2/<act>.jsonl``: id, finge
 verdict and date; the reasons and quotes are kept elsewhere. ``read`` is 2, or 3 for the read that
 settles a disagreement, 4 and on for further ones, or 1 for a first read that has no line in the
 first store. :func:`settle` says which verdict stands, :func:`firm` whether the readings carry
-„Вероятно“; without that the finding is a signal. ``spent`` (the second store only): the citing paragraph limits itself, in
-its own words, to a period that is over (``until``: its last day) or to an act that is done. The
+„Вероятно“; without that the finding is a signal. ``spent`` (the second store only): the citing
+paragraph limits itself, in its own words, to a period that is over (``until``: its last day) or to
+an act that is done. The
 finding goes to ``rejected`` too, with that verdict, so it can be listed apart. ``review.reads`` and
 ``review.agree`` tell a finding two independent reads agree on from one read once.
 """
@@ -58,6 +59,8 @@ FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "dat
 FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 #: the blind reads (1, 2), the one that settles a disagreement (3), and the further ones
 READS = (1, 2, 3, 4, 5, 6)
+#: the schema's largest ``review.reads``: more are given as this many
+MAX_READS = 3
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
 AI_HOLDS_BG = wording.AI_HOLDS
@@ -335,7 +338,7 @@ def apply(
         f.review = Review(by="ai", date=v["date"], verdict=v["verdict"],
                           reason=v.get("reason") or None, until=v.get("until"),
                           lapsed=v.get("lapsed") or None,
-                          reads=reads if reads > 1 else None, agree=agree)  # fmt: skip
+                          reads=min(reads, MAX_READS) if reads > 1 else None, agree=agree)  # fmt: skip
         changed += 1
         if v["verdict"] in ("false", "spent"):
             rejected.append(f)
