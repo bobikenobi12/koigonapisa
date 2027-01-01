@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from murtvi.amend.engine import path_slug
 from murtvi.export.build import Consolidated, consolidate_sources
+from murtvi.legal.paths import parse_slug
 from murtvi.model import DvIssue
-from murtvi.parse.structure import parse_slug
 from murtvi.refs.extract import extract_refs
 from murtvi.refs.registry import load_registry
 from murtvi.timeline import Source
