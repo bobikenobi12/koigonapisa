@@ -1308,7 +1308,7 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
             out.append(replace(g, ops=keep))
         for k, (date, ops) in enumerate(sorted(later.items())):
             out.append(replace(g, ops=ops, in_force=date, rule=f"{g.rule}; with the unit it amends",
-                               order=g.order + k + 1))  # fmt: skip
+                               order=g.order + k + 1, own_day=g.in_force))  # fmt: skip
     return out
 
 

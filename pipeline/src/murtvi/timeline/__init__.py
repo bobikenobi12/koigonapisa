@@ -145,6 +145,9 @@ class Group:
     in_force: str
     rule: str
     order: int
+    #: the day of its own act, when the change waits for the unit it is made in
+    #: (``export.build.defer_to_pending``)
+    own_day: str | None = None
 
 
 @dataclass
@@ -449,6 +452,14 @@ def run(
                 # a ruling that voids units created the same day (a point of an amending
                 # act voided before it entered into force): record them as created first,
                 # so their pending period dates from that act's promulgation
+                snaps.append((date, _snapshot(base)))
+            elif (
+                ordered[i].own_day is not None
+                and i > 0
+                and ordered[i - 1].in_force == date
+                and ordered[i - 1].own_day is None
+            ):
+                # so are the units a later act changes or repeals before their day
                 snaps.append((date, _snapshot(base)))
             elif _again(ordered[i]) and i > 0 and not _again(ordered[i - 1]):
                 # so are the units of an earlier law that a later one, already in force, changes
@@ -822,6 +833,15 @@ def _versions(
     for g in filter(_again, hist.groups):
         again.setdefault(g.in_force, set()).update((g.source.id, x.op.raw) for x in g.ops)
 
+    #: (law, words) of a repeal of what still waited for its day → the day of that law
+    unmade = {
+        (g.source.id, x.op.raw): g.own_day
+        for g in hist.groups
+        if g.own_day is not None
+        for x in g.ops
+        if x.op.kind == "repeal"
+    }
+
     def waiting(day: list[VersionRec]) -> VersionRec | None:
         """The wording of the day as the law that wrote it published it."""
         done = again[day[-1].start]
@@ -878,6 +898,13 @@ def _versions(
                 orig = waiting(by_day[orig.start])
             recs[0] = VersionRec(recs[0].start, recs[0].stop, recs[0].status, recs[0].node,
                                  recs[0].published, recs[0].source, pending_from=orig)  # fmt: skip
+            gone = recs[0].node.change
+            if recs[0].status == "repealed" and gone is not None and orig is not None:
+                # чл. 10, ал. 3 of ЗЧРБ (ДВ бр. 9/2011, § 8, for 10.07.2018), repealed by бр.
+                # 97/2016, § 15: it waits no longer from the day of that law, not from its own
+                day_ = unmade.get((gone.source, gone.raw))
+                if day_ is not None and orig.published < day_ < recs[0].start:
+                    recs[0].start = day_
         if recs and unborn and slug in unborn and recs[0].status == "repealed":
             # "чл. 39, който влиза в сила от 18 октомври 2018 г." (ЗОП, ПЗР § 29, as ДВ бр.
             # 63/2017, § 68 put it), repealed that day by ДВ бр. 86/2018: never in force,
