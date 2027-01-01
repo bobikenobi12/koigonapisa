@@ -130,6 +130,10 @@ class AmendOp:
     #: An op "everywhere" carried out again on the wordings of these laws (source ids), promulgated
     #: before it and in force after it (``timeline._everywhere_again``): only on their texts
     texts_of: tuple[str, ...] = ()
+    #: The articles of a new text printed with its headings, each with the heading it stands
+    #: under, kept with every part of it when a clause puts its parts in force on different
+    #: days („раздел VІа с чл. 51а – 51ж“ with чл. 51г later, ДВ бр. 81/2025, § 40, ЗОИК)
+    under: tuple[tuple[Path, Path], ...] = ()
 
     def to_json(self) -> dict[str, Any]:
         def p(path: Path) -> dict[str, str]:
@@ -4234,7 +4238,7 @@ _UNITS_STRUCK_RE = regex.compile(
 
 _COMMAS_QUOTE_RE = regex.compile(r"(?<=^|[\s:]),,(?=[(\w§])")
 _NAMED_HEADING_RE = regex.compile(
-    r"^(?P<pre>.*?)се\s+създава\s+(?:нов\s+|нова\s+)?(?P<k>раздел|глава)\s+"
+    r"^(?P<pre>.*?)се\s+създава\s+(?:нов\s+|нова\s+)?(?P<k>раздел|глава|дял)\s+"
     r"(?P<n>[IVXLІ]+[а-я]?|[а-я]+(?:\s+„[а-я]“)?)\s+(?:с\s+наименование\s+)?„(?P<name>.+)“\s*\.?\s*$"
 )
 
@@ -4400,6 +4404,7 @@ def _classify_text(text: str, ctx: _Ctx, *, unit: str = "", payload: list[str] |
         # "След чл. 107з се създава раздел II с наименование „Административни наказания“."
         # (ДВ бр. 95/2009 on ЗАДС), "След чл. 112 се създава нов раздел IV „Изграждане на нови
         # пристанища …“." (ДВ бр. 24/2004 on ЗМПВВППРБ): the heading's new text is its name
+        # (дял втори of ДВ бр. 67/2003, § 43, КЗОО too)
         kind_ = mh["k"].lower()
         text = f"{mh['pre']}се създава {kind_} {mh['n']}:"
         payload = [f"„{kind_.capitalize()} {mh['n']}", f"{mh['name']}“"]

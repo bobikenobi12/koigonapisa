@@ -58,11 +58,20 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, textbasis, wording
+from murtvi.export import (
+    aireview,
+    furniture,
+    lawyerreview,
+    repealed_acts,
+    structure,
+    textbasis,
+    wording,
+)
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
 from murtvi.legal.paths import (
+    RANK,
     ZONES,
     format_path,
     is_subletter,
@@ -1437,6 +1446,7 @@ def _split_points(
     dates = {path_slug(u): (u, d) for u, d in late if u[-1].t in ("item", "letter")}
     if not dates or (strict and len(dates) != len(late)):
         return None
+    loc = _with_headings(loc)
     whole = loc.op.targets[0] if len(loc.op.targets) == 1 else ()
     if whole and whole[-1].t in ("item", "letter") and loc.op.kind == "insert":
         whole = whole[:-1]
@@ -1514,7 +1524,33 @@ def _split_points(
     return out
 
 
+def _with_headings(loc: Located) -> Located:
+    """The op with the headings its new text prints its articles under (:attr:`AmendOp.under`),
+    before the text is cut into parts with days of their own."""
+    op = loc.op
+    if op.under or op.kind != "insert" or not op.payload or not op.targets:
+        return loc
+    nest = op.targets[0] if all(RANK[x.t] < 0 for x in op.targets[0]) else ()
+    if nest and nest[0].t == "annex":
+        return loc
+    head: Path = nest
+    pairs: list[tuple[Path, Path]] = []
+    for p in parse_payload(op.payload, (), None):
+        if not p.path or (len(p.path) > 1 and RANK[p.path[-1].t] >= 0):
+            continue
+        if RANK[p.path[-1].t] < 0:
+            head = p.path
+            if len(nest) > 1 and head[:1] == nest[-1:]:
+                head = (*nest, *head[1:])
+            elif nest and nest[-1].t == "chapter" and head[0].t == "section":
+                head = (*nest, *head)
+        elif p.path[0].t == "art" and head:
+            pairs.append((p.path, head))
+    return replace(loc, op=replace(op, under=tuple(pairs))) if pairs else loc
+
+
 def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> list[Located]:
+    loc = _with_headings(loc)
     dates = {path_slug(p): d for p, d in spec}
     rest: list[str] = []
     later: dict[str, tuple[Path, tuple[str, str], list[str]]] = {}
@@ -6496,6 +6532,7 @@ def judge_all(
                 )
         check_rulings(a)
         check_voided(a)
+        structure.check(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)

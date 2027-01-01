@@ -1002,7 +1002,8 @@ class ActState:
         return [m for n in tops for m in self.subtree(n.path)]
 
     def ordered(self) -> list[Node]:
-        """Units in document order; headings sit just before their first article."""
+        """Units in document order; headings sit just before their first article, one with no
+        article where its number puts it among the headings beside it."""
         arts = sorted(
             (n for n in self.nodes.values() if not _is_heading(n)), key=lambda n: order_key(n.path)
         )
@@ -1017,8 +1018,30 @@ class ActState:
                         out.append(h)
                         placed.add(h.slug)
             out.append(a)
-        out += [h for h in heads if h.slug not in placed]
+        for h in sorted((h for h in heads if h.slug not in placed), key=_heading_order):
+            out.insert(self._heading_at(h, out), h)
         return _table_order(out)
+
+    def _heading_at(self, h: Node, out: list[Node]) -> int:
+        """Where a heading with no article goes in ``out``: „Раздел I“, whose articles went to
+        the глава when its name was struck (ДВ бр. 63/2017, § 37, НПК), before раздел II of
+        that глава; the last of them after all the one before it has."""
+        key = _heading_order(h)
+        beside = [(k, x) for k, x in enumerate(out)
+                  if _is_heading(x) and x.parent == h.parent and x.path[:-1] == h.path[:-1]
+                  and x.path[-1].t == h.path[-1].t]  # fmt: skip
+        after = [k for k, x in beside if _heading_order(x) > key]
+        if after:
+            return min(after)
+        if not beside:
+            return next((k + 1 for k, x in enumerate(out) if x.slug == h.parent), len(out))
+        under = {max((x for _, x in beside), key=_heading_order).slug}
+        last = -1
+        for k, x in enumerate(out):
+            if x.slug in under or x.parent in under:
+                under.add(x.slug)
+                last = k
+        return last + 1 if last >= 0 else len(out)
 
     # -- annex tables -------------------------------------------------------------------
 
@@ -4711,6 +4734,25 @@ class ActState:
                 else q
                 for q in pnodes
             ]
+        if (
+            nest
+            and all(RANK[x.t] < 0 for x in nest)
+            and nest[0].t != "annex"
+            and self.live(nest) is None
+            and pnodes
+            and [x.t for x in pnodes[0].path[:1]] == ["art"]
+            and (
+                mn := re.search(
+                    r"\b(?:глава|раздел)\s+[^\s„]+(?:\s+„[а-я]“)?\s+„([^„“]+(?:„[^“]*“[^„“]*)*)“"
+                    r"\s+с\s+(?:нов[аи]?\s+)?чл\.",
+                    op.raw,
+                )
+            )
+        ):
+            # „В глава десета се създава нов раздел VII „Информиране на обществеността и
+            # консултации“ с чл. 168а – 168г:“ (ДВ бр. 65/2006, § 82, ЗВ), whose new text begins
+            # with чл. 168а: the heading is the instruction's
+            pnodes = [PNode(nest, "", mn[1]), *pnodes]
         if any(p.path == () for p in pnodes):
             raise StepError("new text has no designator")
         roots = [
@@ -4775,11 +4817,21 @@ class ActState:
         if (
             len(pnodes[0].path) == 1
             and pnodes[0].path[0].t == "art"
-            and (mh := re.match(r"^[Вв]\s+(глава\s+\S+(?:\s+„[а-я]“)?)\s+се\s+създава", op.raw))
+            and (
+                mh := re.match(
+                    r"^[Вв]\s+(глава\s+\S+(?:\s+„[а-я]“)?)"
+                    r"(?:,\s*(раздел\s+[IVXІХ]+[а-я]?(?:\s+„[а-я]“)?))?\s+се\s+създава",
+                    op.raw,
+                )
+            )
             and (hh := parse_heading(mh[1])) is not None
             and not hh[1]
-            and (named_ch := self.live((hh[0],))) is not None
-            and prev_parent != named_ch.slug
+            # „В глава четиринадесета, раздел IV се създава чл. 230г“ (ДВ бр. 20/2021, § 251, ЗЕС)
+            and ((hs := parse_heading(mh[2]) if mh[2] else None) is None or not hs[1])
+            and (named_ch := self.live((hh[0], *((hs[0],) if hs else ())))) is not None
+            # „В глава шестнадесета се създават чл. 95а и 95б“ (ДВ бр. 27/2021, § 22, ППЗДДС):
+            # чл. 95 is in раздел III of that глава, and they follow it there
+            and named_ch.slug not in {h.slug for h in _heading_chain(self, prev_parent or "")}
         ):
             # "В глава седма се създават чл. 33а – 33г:" (ДВ бр. 6/2009, § 15, ЗЧАВ), where чл. 33
             # ends глава шеста: the new articles open глава седма, as the law says
@@ -4799,6 +4851,7 @@ class ActState:
                        for q in pnodes if len(q.path) == 2):  # fmt: skip
                     raise StepError(f"{path_slug(pnodes[0].path)} already exists")
         aside: dict[Path, list[Node]] = {r: [] for r in clash}
+        left_over: list[str] = []  # headings that take the number of one repealed before
         for r in roots:
             if r.path[-1:] and r.path[-1].t == "art" and (o := self.get(r.path)) is not None:
                 # "Създава се нов чл. 140а" (ДВ бр. 55/2025, § 7, ГПК) after КС Решение № 11/2024
@@ -4836,7 +4889,13 @@ class ActState:
             )
             if (hr := next((c for c in clash if is_prefix(c, p.path)), None)) is not None:
                 aside[hr].append(node)
+                if _is_heading(node):
+                    # глава пета of ДВ бр. 102/2022, § 28 (ЗПЗП) waits for § 29 to move the old
+                    # one away; its чл. 48 and 49 are new and go in at once, under it
+                    prev_parent = node.slug
                 continue
+            if _is_heading(node) and (was := self.nodes.get(node.slug)) is not None:
+                left_over.append(was.slug)
             self.nodes[node.slug] = node
             if _is_heading(node):
                 # "В глава втора се създава раздел Iа с чл. 29а – 29р" (ДВ бр. 28/2016, § 12):
@@ -4846,34 +4905,110 @@ class ActState:
         for hr, ns in aside.items():
             self._hold(hr, ns, step, clash[hr])
             # the unit there keeps its own words and cause; the second one is ``parallel``
-        if all(RANK[p.path[-1].t] < 0 for p in pnodes):
+        if all(RANK[p.path[-1].t] < 0 for p in pnodes) and not op.under:
             self._adopt_following(pnodes[-1].path, op.raw, step)
+        self._under_their_headings(op, change)
+        self._former_members(left_over)
+
+    def _under_their_headings(self, op: AmendOp, change: Change) -> None:
+        """The articles of a new text put in force in parts stand under the headings it prints
+        them with, whichever part comes first (:attr:`AmendOp.under`): чл. 51г of раздел VІа
+        half a year after the rest (ДВ бр. 81/2025, § 40, ЗОИК), чл. 72к before its глава шеста
+        „б“ (ДВ бр. 64/2006, § 55, ЗПРПМ)."""
+        for art, heading in op.under:
+            n, h = self.get(art), self.get(heading)
+            if h is None and len(heading) == 1 and heading[0].t == "section" and n is not None:
+                up = self._chapter_of(n.parent)
+                h = self.get((*up, *heading)) if up else None
+            if (
+                n is not None
+                and h is not None
+                and h.status == "live"
+                and n.change is not None
+                and n.change.source == change.source
+                and n.change.type == "inserted"
+            ):
+                n.parent = h.slug
+
+    def _former_members(self, headings: list[str]) -> None:
+        """Articles repealed with a глава are none of a new one under its number: чл. 279а of
+        ЗВД went with the old глава единадесета (ДВ бр. 23/2024, § 21), and the new one (§ 20)
+        has no such article. They stand where their numbers put them, after the article before."""
+        if not headings:
+            return
+        arts = self._arts()
+        for k, n in enumerate(arts):
+            if n.parent not in headings or n.status == "live" or k == 0:
+                continue
+            n.parent = arts[k - 1].parent
+
+    def _arts(self) -> list[Node]:
+        return sorted(
+            (n for n in self.nodes.values() if len(n.path) == 1 and n.path[0].t == "art"),
+            key=lambda n: order_key(n.path),
+        )
 
     def _adopt_following(self, heading: Path, raw: str, step: Step) -> None:
         """A heading put between articles ("След чл. 187 се създава наименование раздел
         ІІа", ДВ бр. 1/2011, § 59; "преди чл. 307 се създава наименование: „Раздел І …“",
-        ДВ бр. 62/2016, § 166) takes the articles from there to the next heading."""
-        m = re.search(r"\b(след|преди)\s+чл\.\s*(\d+)([а-я]?)\b", raw, re.I)
-        if m is None:
-            return
-        at = (Segment(t="art", n=int(m.group(2)), s=_sfx(m.group(3) or None)),)
-        anchor = self.live(at)
-        if anchor is None:
-            return
-        arts = sorted(
-            (n for n in self.nodes.values()
-             if len(n.path) == 1 and n.path[0].t == "art" and n.status == "live"
-             and n.parent == anchor.parent),
-            key=lambda n: order_key(n.path),
-        )  # fmt: skip
-        after = m.group(1).lower() == "след"
-        moved = [n for n in arts
-                 if order_key(n.path) > order_key(at) or (not after and n.path == at)]  # fmt: skip
+        ДВ бр. 62/2016, § 166) takes the articles from there to the next heading, those
+        repealed with them. „Раздел I“ with no article named („В глава осма се създава
+        наименование: „Раздел I Общи положения““, ДВ бр. 102/2012, § 48, ЗЛПХМ) opens its
+        глава: it takes the articles from the глава's first."""
         slug = path_slug(heading)
-        for n in moved:
-            n.parent = slug
-        if moved:
-            step.warnings.append(f"{len(moved)} articles from {moved[0].slug} now under {slug}")
+        h = self.nodes[slug]
+        rank = RANK[heading[-1].t]
+        arts = self._arts()
+        m = re.search(r"\b(след|преди)\s+чл\.\s*(\d+)([а-я]?)\b", raw, re.I)
+        before = m is not None and m.group(1).lower() == "преди"
+        if m is not None:
+            # „след чл. 228а“, which a later § of the same law creates (ДВ бр. 20/2021, § 242
+            # and 243, ЗЕС): the place is that of its number
+            at = (Segment(t="art", n=int(m.group(2)), s=_sfx(m.group(3) or None)),)
+            k = next((k for k, n in enumerate(arts) if order_key(n.path) > order_key(at)
+                      or (before and n.path == at)), len(arts))  # fmt: skip
+        elif (heading[-1].n, heading[-1].s) == (1, 0) and h.parent is not None:
+            k = next((k for k, n in enumerate(arts) if n.parent == h.parent), len(arts))
+        else:
+            return
+        if k == len(arts):
+            return
+        #: the headings that have live articles before the place: the new one cuts them in two
+        cut = {x.slug for n in arts[:k] if n.status == "live"
+               for x in _heading_chain(self, n.parent or "")}  # fmt: skip
+
+        def unit(n: Node) -> Node:
+            """What goes under the new heading with the article: the highest heading over it that
+            is lower than the new one and begins after the place, or the article itself."""
+            over = _heading_chain(self, n.parent or "")
+            return next((x for x in over if RANK[x.path[-1].t] > rank and x.slug not in cut), n)
+
+        under = unit(arts[k]).parent
+        held = self.nodes.get(under or "")
+        if held is not None and len(heading) == 1 and RANK[held.path[-1].t] < rank:
+            # „§ 43. След чл. 123н … 1. Създава се дял втори … 2. Създава се глава девета „а““
+            # (ДВ бр. 67/2003, КЗОО): the глава is in the new дял, which has чл. 124 by then
+            h.parent = under
+        elif not before and under != h.parent and under not in cut:
+            return  # the next heading begins there
+        open_ = {under, *(x.slug for x in _heading_chain(self, under or "") if x.slug in cut)}
+        moved: list[Node] = []
+        count = 0
+        for n in arts[k:]:
+            u = unit(n)
+            if u in moved:
+                continue
+            if u.parent in open_ and u is not h:
+                moved.append(u)
+                count += u is n
+            elif n.status == "live":
+                break
+        for u in moved:
+            u.parent = slug
+        if whole := [u.slug for u in moved if _is_heading(u)]:
+            step.warnings.append(f"{', '.join(whole)} now under {slug}")
+        if count:
+            step.warnings.append(f"{count} articles from {arts[k].slug} now under {slug}")
 
     def _in_chapter_of(self, article: str, section: Path) -> Path:
         """A new раздел placed by an article ("След чл. 187 се създава наименование раздел
@@ -4938,14 +5073,24 @@ class ActState:
         p = self.nodes.get(parent or "")
         if p is not None and _is_heading(p) and p.path:
             last = p.path[-1]
-            empty = [
+            beside = [
                 h for h in self.nodes.values()
-                if _is_heading(h) and h.status == "live" and h.parent == p.parent and h.path
+                if _is_heading(h) and h.parent == p.parent and h.path
                 and h.path[-1].t == last.t and order_key(h.path) > order_key(p.path)
-                and not any(n.parent == h.slug for n in self.nodes.values())
             ]  # fmt: skip
-            if empty:
-                return min(empty, key=lambda h: order_key(h.path)).slug
+            # the very next one, in force or not: глава единадесета of ЗМСМА holds its
+            # преходни разпоредби, and чл. 58а of глава седма is not for it
+            nxt = min(beside, key=lambda h: order_key(h.path)) if beside else None
+            if (
+                nxt is not None
+                and nxt.status == "live"
+                and not any(n.parent == nxt.slug for n in self.nodes.values())
+                # чл. 4а of ЗПРПМ (ДВ бр. 92/2020, § 3) stands before чл. 5 of the same глава
+                and not any(n.parent == p.slug and len(n.path) == 1
+                            and order_key(n.path) > order_key(path)
+                            for n in self.nodes.values())
+            ):  # fmt: skip
+                return nxt.slug
         return parent
 
     def _heading_parent(self, path: Path, near: str | None) -> str | None:
@@ -5158,10 +5303,26 @@ class ActState:
                     consolidation=n.consolidation
                     if n.consolidation in ("partial", "ai")
                     else "derived",
-                    parent=n.parent if n.path == src else path_slug(new_path[:-1]),
+                    # „ал. 2 става чл. 19а, ал. 1“ (ДВ бр. 33/2000, § 17, ЗТТИ): under чл. 19а
+                    parent=n.parent
+                    if n.path == src and dst[:-1] == src[:-1]
+                    else path_slug(new_path[:-1])
+                    if len(new_path) > 1
+                    else n.parent,
                 )
                 self.nodes[moved.slug] = moved
                 step.touched.append(moved.slug)
+            top = dst[:1]
+            if len(dst) > 1 and top[0].t == "art" and self.get(top) is None:
+                # „Досегашната ал. 2 става чл. 19а, ал. 1“ (ДВ бр. 33/2000, § 17, ЗТТИ): the
+                # article that has no text but its алинеи comes with the first of them
+                art = Node(
+                    path=top, text="", lineage=self._fresh(), consolidation="derived",
+                    change=replace(change, type="inserted"), parent=self._parent_for(top),
+                    enactment=self._enact(), since=self.today,
+                )  # fmt: skip
+                self.nodes[art.slug] = art
+                step.touched.append(art.slug)
         if any(RANK[src[-1].t] < 0 for src, _, _ in moving):
             # "Досегашната глава деветнадесета става глава двадесет и трета" (ДВ бр.
             # 109/2013, § 60, ЗДКИСДПКИ): the articles under a heading name it as their parent
@@ -6082,6 +6243,11 @@ def _is_heading(n: Node) -> bool:
     """A heading of the act's body (част … раздел), placed before its first article. An
     annex and the части and раздели inside it nest by path and sort as units."""
     return bool(n.path) and RANK[n.path[-1].t] < 0 and n.path[0].t != "annex"
+
+
+def _heading_order(h: Node) -> tuple[tuple[int, int, int, int, int], ...]:
+    """The order of headings by their numbers, a part before what is in it."""
+    return order_key(h.path)
 
 
 def _heading_chain(st: ActState, slug: str) -> list[Node]:
