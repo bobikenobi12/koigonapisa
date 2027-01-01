@@ -7003,6 +7003,9 @@
       reason: "Two words joined on ДВ's page."
 123297:  # ДВ бр. 105/2003 (zfi)
   reads:
+    - was: "и в сроковете по чл. 43, ал. 14 или препятства"
+      read: "и в сроковете по чл. 43, ал. 1 – 4 или препятства"
+      reason: "The printed issue (PDF, 2 December 2003) has „чл. 43, ал. 1—4“; the page lost the dash."
     - was: "канал-най-малко"
       read: "канал - най-малко"
       reason: "Printed without its spaces on ДВ's page."
