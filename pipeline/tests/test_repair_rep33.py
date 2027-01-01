@@ -273,6 +273,11 @@ def test_words_that_narrow_a_step_and_are_not_read_are_told() -> None:
         "„относно изречение първо, който влиза в сила от 1 януари 2019 г.“"]  # fmt: skip
 
 
+def _both(lines: list[str], promulgated: str) -> list[Located]:
+    located, clauses = _located(lines)
+    return split_by_clauses(located, clauses, promulgated)
+
+
 def _each(lines: list[str], promulgated: str) -> dict[str, str]:
     return {t: d for ts, d in _days(lines, promulgated).items() for t in ts}
 
@@ -354,3 +359,18 @@ def test_a_paragraph_of_the_clause_for_each_day() -> None:
     got = split_by_clauses(located, clauses, "2017-12-05")
     days = {x.op.sentence: x.in_force and x.in_force[0] for x in got if x.op.sentence}
     assert days == {"първо": "2018-06-01", "второ": "2018-01-01"}
+
+
+def test_the_words_that_close_an_alinea_go_to_its_last_point() -> None:
+    """ДВ бр. 9/2017, § 21, т. 3 on ЗДвП чл. 178г, ал. 7, т. 5 from a later day: „на физическо
+    лице се налага глоба …“ under т. 5 stayed with т. 4."""
+    got = _both([
+        "§ 3. В чл. 4 ал. 2 се изменя така:", "„(2) За нарушенията по:", "1. чл. 1;", "2. чл. 2;",
+        "3. чл. 3,", "на физическо лице се налага глоба.“",
+        "§ 9. Законът влиза в сила от 1 януари 2017 г. с изключение на § 3 относно чл. 4, ал. 2, "
+        "т. 3, която влиза в сила от 31 март 2018 г.",
+    ], "2016-12-30")  # fmt: skip
+    last = {path_slug(x.op.targets[0]): (x.in_force, x.op.payload) for x in got}
+    assert last["chl-4/al-2/t-3"][1] == ["3. чл. 3,", "на физическо лице се налага глоба."]
+    assert last["chl-4/al-2/t-2"] == (("2018-03-31", "от 2018-03-31"), ["2. чл. 2;"])
+    assert last["chl-4/al-2"][1][-1] == "на физическо лице се налага глоба.“"

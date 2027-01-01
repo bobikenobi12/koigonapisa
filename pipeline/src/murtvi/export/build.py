@@ -1682,6 +1682,8 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
         if loc.op.kind in ("replace-words", "insert-words", "append-words")
     ]
 
+    late = [(h, loc) for h in groups for loc in h.ops if loc.op.late and loc.op.kind == "replace"]
+
     def before(h: Group, g: Group) -> bool:
         # published earlier: a recipe may list the КС rulings last (ГПК), and бр. 55/2025
         # re-enacting чл. 78а after КС Решение № 11/2024 voided it is no earlier act
@@ -1722,6 +1724,17 @@ def defer_to_pending(groups: list[Group]) -> list[Group]:
                     and h.in_force > g.in_force
                     and loc.op.old in (x.op.new or "")
                     and any(t in x.op.targets for t in loc.op.targets)
+                ]
+                # „чл. 141, ал. 1, т. 3“ of ЗВ, written by бр. 58/2015, § 32 from 1.01.2016 and
+                # changed by бр. 101/2015, § 33 from 22.12.2015
+                dates += [
+                    h.in_force
+                    for h, x in late
+                    if before(h, g)
+                    and h.source.id != g.source.id
+                    and h.in_force > g.in_force
+                    and any(loc.op.old in y for y in x.op.payload)
+                    and any(is_prefix(p, t) for p in x.op.targets for t in loc.op.targets)
                 ]
             if dates:
                 later.setdefault(max(dates), []).append(loc)
@@ -1868,6 +1881,10 @@ def _ends_quoted(piece: list[str]) -> bool:
     return text.count("„") == text.count("“")
 
 
+#: The words after the points of an алинея: „на физическо лице се налага глоба …“, no heading
+_CLOSES_RE = re.compile(r"[–-]?\s*[а-я]{2,}\s")
+
+
 def _split_points(
     loc: Located, late: list[tuple[Path, tuple[str, str]]], *, strict: bool = True
 ) -> list[Located] | None:
@@ -1898,6 +1915,10 @@ def _split_points(
     taken: dict[str, list[str]] = {}
     stay: list[Path] = []  # the points of the text left
     now: str | None = None
+    #: the words that close an алинея after its points, when its last one is late: with the day of
+    #: that one, its last point left and its words
+    ends: list[tuple[str, Path, list[str]]] = []
+    texts: dict[Path, list[str]] = {}
     for k_line, line in enumerate(loc.op.payload):
         if (h := _ART_LINE_RE.match(line)) is not None:
             cur, now = (_art_seg(h),), None
@@ -1938,10 +1959,19 @@ def _split_points(
                             None)) is not None
             and (_POINT_LINE_RE.match(nx) or _LETTER_LINE_RE.match(nx))
         ):  # fmt: skip
+            before = next((p for p in reversed(texts) if p[:-1] == cur[:-1]), None)
+            if now is not None and cur[-1].t == "item" and before and _CLOSES_RE.match(line):
+                ends.append((now, before, []))
             now = None
+            if ends and cur[:-1] == ends[-1][1][:-1]:
+                ends[-1][2].append(line)
+        if now is None and any(x.t == "item" for x in cur):
+            texts.setdefault(cur[:-1] if cur[-1].t == "letter" else cur, []).append(line)
         (rest if now is None else taken.setdefault(now, [])).append(line)
     if not taken or not rest or (strict and taken.keys() != dates.keys()):
         return None
+    for key, _, words in ends:
+        taken[key] += words
     for piece in (rest, *taken.values()):
         # the “ that closes the whole text goes with its last point
         text = "\n".join(piece)
@@ -1963,6 +1993,12 @@ def _split_points(
         unit, day = dates[slug]
         op = replace(loc.op, payload=lines, targets=[unit], ranges=[], keep=[], late=replaced)
         out.append(replace(loc, op=op, in_force=day))
+    for key, point, _ in ends:
+        # „5. член 11 …,“ and under it „на физическо лице се налага глоба …“ (ДВ бр. 9/2017, § 21,
+        # ЗДвП чл. 178г, ал. 7): the words close the алинея after т. 4 until т. 5 comes
+        op = replace(loc.op, kind="replace", payload=texts[point], targets=[point], ranges=[],
+                     keep=[], late=False)  # fmt: skip
+        out.append(replace(loc, op=op, in_force=dates[key][1]))
     return out
 
 
