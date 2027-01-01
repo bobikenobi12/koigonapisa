@@ -59,8 +59,8 @@ FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "dat
 FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
 #: the blind reads (1, 2), the one that settles a disagreement (3), and the further ones
 READS = (1, 2, 3, 4, 5, 6)
-#: the schema's largest ``review.reads``: more are given as this many
-MAX_READS = 3
+#: the schema's largest ``review.reads``
+MAX_READS = 6
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
 AI_HOLDS_BG = wording.AI_HOLDS
