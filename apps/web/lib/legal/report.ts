@@ -14,8 +14,9 @@ import { formatDate, formatDv, localePath, SITE_URL } from "../format";
 import type { Lang } from "../trust";
 import type { CheckResult, CheckVerdict, ProvisionProblem } from "./check";
 import { dayHref, isText, problemLine, problemsToTell } from "./answer";
-import { MAX_DECREE_CHARS, missedIn, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
+import { MAX_DECREE_CHARS, missedIn, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type EuLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
+import { euDetails, euHeadline, euMeasureLine } from "./eu-words";
 import { decreeFragment, documentFragment } from "./permalink";
 import { copyWords } from "./text-basis";
 import { versionLine, type Words } from "./version-line";
@@ -107,6 +108,30 @@ export interface DecreeReport {
   /** How many acts are checked at all. */
   covered: number;
   coverageUrl: string;
+  /** The EU acts cited and what the EU snapshot says about each (docs/EU.md). Beside the rows, never counted in them. */
+  eu: EuLink[];
+}
+
+/** How many notified measures of a directive a report lists before „и още N“. */
+export const EU_MEASURES_SHOWN = 8;
+
+/** The lines about the EU acts a document cites: a title, one line an act, then the day of the data and whose it is. `tc`: the `check` messages. */
+export function euLines(eu: EuLink[], tc: Words, lang: Lang): string[] {
+  if (!eu.length) return [];
+  const lines = [tc("euTitle")];
+  for (const { answer: a } of eu) {
+    const details = euDetails(a, tc, lang).slice(0, -1);
+    lines.push(`• ${euHeadline(a, tc, lang)}${details.length ? `. ${details.join(" ")}` : ""}${a.href ? ` ${a.href}` : ""}`);
+    if (a.measures?.length) {
+      lines.push(`  ${tc("euMeasures")}:`);
+      for (const m of a.measures.slice(0, EU_MEASURES_SHOWN)) lines.push(`  – ${euMeasureLine(m, tc, lang)}`);
+      if (a.measures.length > EU_MEASURES_SHOWN) lines.push(`  ${tc("euMore", { count: a.measures.length - EU_MEASURES_SHOWN })}`);
+      lines.push(`  ${tc("euMeasuresNote")}`);
+    }
+  }
+  const first = eu[0]!.answer;
+  lines.push(`${tc("euArticle")} ${tc("euAsOf", { date: formatDate(first.asOf, lang), source: first.source })}`);
+  return lines;
 }
 
 /** „чл. 6, ал. 1 от ЗДвП“, or the citation as read when it reached no act. */
@@ -200,6 +225,7 @@ export function decreeReport(r: DecreeCheck, { lang, covered = 0, kind = "decree
     reportUrl,
     covered,
     coverageUrl: `${SITE_URL}${localePath(lang, "/pokritie")}`,
+    eu: r.eu ?? [],
   };
 }
 
@@ -295,6 +321,7 @@ export function reportText(rep: DecreeReport, words: Words, tc: Words, lang: Lan
     }
     lines.push(line);
   }
+  if (rep.eu.length) lines.push("", ...euLines(rep.eu, tc, lang));
   if (rep.missed) lines.push("", `${t("unread", { count: rep.missed })}${rep.unread.length ? `: ${rep.unread.join("; ")}` : ""}`);
   if (rep.truncated) lines.push("", t("truncated", { max: MAX_DECREE_CHARS }));
   if (rep.kind === "decree" && rep.rows.some((r) => r.later.length)) lines.push("", t("laterNote"));
