@@ -126,3 +126,16 @@ def test_the_members_of_a_commission_are_no_articles() -> None:
     assert _got(text, "ppzfi", "pril-9a/chast-1", *own) == []
     got = _got("съгласно член 1 и член 2 се оценява", "ppzfi", "pril-9a/chast-1", *own)
     assert [s for _, s in got] == ["chl-1", "chl-2"]
+
+
+def test_a_forms_first_word_is_no_act() -> None:
+    """ППЗДДС, приложение № 36; ППЗЗКИ, приложение № 13."""
+    form = "към чл. 111б, ал. 1, чл. 111г, ал. 1 и чл. 111и ТД на НАП/офис"
+    assert {a for a, _ in _got(form, "ppzdds", "pril-36", "chl-111b", "chl-111g", "chl-111i")} == {
+        "ppzdds"
+    }
+    own = ("chl-145", "chl-145/al-2")
+    form = "към чл. 145, ал. 2 ОТКАЗ за издаване на разрешение"
+    assert _got(form, "ppzzki", "pril-13", *own) == [("ppzzki", "chl-145/al-2")]
+    # a law outside the registry keeps its citation
+    assert _got("към чл. 145, ал. 2 ЗТТИ", "ppzzki", "pril-13", *own)[0][0] == "unresolved"

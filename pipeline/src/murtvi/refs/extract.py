@@ -861,6 +861,8 @@ def _lower_caps(run: str, registry: Registry) -> str:
 #: "член 1 член 2 член 3 …" heading a table: the members of a commission (ППЗФИ, приложение №
 #: 9а), no articles, which are never listed without a comma or "и"
 _MEMBERS_RE = re.compile(r"член\s+\d+\s+(?=член\s+\d+(?![\dа-я]))")
+#: A word in capitals that is no short name of a law or a правилник ("ЗТТИ", "ППЗДС")
+_NOT_ACT_CAPS_RE = re.compile(r"\s+(?!З|ПП|ДФЕС)[А-Я]{2,}(?![\w-])")
 _LEADS_IN_RE = re.compile(r"(?<![А-Яа-я])(?:на|по|съгласно|от|в|с|при)\s+$", re.IGNORECASE)
 
 
@@ -1144,6 +1146,16 @@ def extract_refs(
             # данъчните складове" (ЗВНАУА чл. 3, т. 2): a note on the unit before its act
             end = mnote.end()
         tail = _act_tail(text, end, registry, act)
+        if (
+            tail is not None
+            and tail[0] == UNRESOLVED
+            and in_annex(src)
+            and re.search(r"(?<![а-я])към\s+$", text[: k.start()])
+            and _NOT_ACT_CAPS_RE.match(text, end)
+        ):
+            # "към чл. 111б, ал. 1, чл. 111г, ал. 1 и чл. 111и ТД на НАП/офис …" (ППЗДДС,
+            # приложение № 36): the annex's own basis, then the form's first word
+            tail = None
         if tail is not None and tail[0] != UNRESOLVED:
             tail = _by_promulgation(text, tail, registry)
         if (
