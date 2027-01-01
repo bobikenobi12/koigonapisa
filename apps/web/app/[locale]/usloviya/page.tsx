@@ -8,6 +8,7 @@ import { PageHead, Rows, Section, Wrap } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/link";
 import { billingSince } from "@/lib/billing";
 import { REPO_URL, formatDate } from "@/lib/format";
+import { googleOn } from "@/lib/google-signin";
 import { staticPageMeta } from "@/lib/meta";
 import { signupSince } from "@/lib/signup";
 import { CC0_UNTIL, termsFrom } from "@/lib/terms";
@@ -52,7 +53,7 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
         </Section>
         <Section id="profil" title={t("profile")}>
           <Rows tight>
-            <li>{t(signup ? "profileKeyEmail" : "profileKey")}</li>
+            <li>{t(!signup ? "profileKey" : googleOn() ? "profileKeyGoogle" : "profileKeyEmail")}</li>
             <li>{t("profileLawyer")}</li>
             <li>{t("profileDelete")}</li>
           </Rows>
