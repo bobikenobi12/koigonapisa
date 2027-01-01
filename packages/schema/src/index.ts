@@ -50,6 +50,9 @@ export const DvIssue = z
 
 export const Interval = z.object({ from: DateStr, to: DateStr.optional() }).strict();
 
+/** An amending text: its idMat in ДВ, or „pdf-59-2007-1“ when cut from the PDF of an issue. Also the name of its file. */
+export const MaterialId = z.string().regex(/^([0-9]+|pdf-[0-9]{1,3}-[0-9]{4}-[0-9]+)$/);
+
 export const Cause = z
   .object({
     type: z.enum(["enacted", "amended", "inserted", "renumbered", "repealed", "ks-voided", "lapsed", "seed"]),
@@ -57,6 +60,8 @@ export const Cause = z
     by: UnitRef.optional(),
     ruling: z.string().optional(),
     from: z.array(Segment).optional(),
+    /** The amending text that did it: `materials/<id>.json`, when there is one. */
+    material: MaterialId.optional(),
   })
   .strict();
 
@@ -386,6 +391,39 @@ export const TimelineEntry = z
   .object({ dv: DvIssue, change: z.string(), by: UnitRef.optional(), units: z.array(z.string()).optional() })
   .strict();
 
+/**
+ * One amending text and the sections that stay in it instead of going into the act it amends
+ * (`materials/<id>.json`). The words as printed. `tags` say what they speak of, to find a section
+ * by; which text applies to a case is stated nowhere.
+ */
+export const Material = z
+  .object({
+    id: MaterialId,
+    dv: IssueNo,
+    date: DateStr,
+    title: z.string(),
+    url: z.string(),
+    /** How many sections the whole text has. */
+    sections: z.number().int().min(0),
+    own: z.array(
+      z
+        .object({
+          /** As printed: „§ 19“. */
+          label: z.string(),
+          zone: Zone.optional(),
+          /** The whole section. */
+          text: z.string(),
+          /** "in-force": says when the text comes into force. */
+          kind: z.enum(["own", "in-force"]),
+          tags: z.array(z.enum(["pending-cases", "applies-from", "deadline"])).optional(),
+          /** Provisions the section names. */
+          names: z.array(z.object({ act: ActSlug, slug: z.string() }).strict()).optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 export const Act = z
   .object({
     summary: ActSummary,
@@ -393,6 +431,8 @@ export const Act = z
     units: z.array(Unit),
     references: z.array(Reference),
     findings: z.array(Finding),
+    /** The amending texts with sections of their own, in date order; `pending`: how many are tagged pending-cases. */
+    materials: z.array(z.object({ id: MaterialId, dv: IssueNo, own: z.number().int().min(0), pending: z.number().int().min(0) }).strict()).optional(),
     deliberate: z.array(Deliberate).optional(),
     /** Findings a review found false against ДВ, or "spent" (review.verdict): never counted; kept for the engine's fixes. */
     rejected: z.array(Finding).optional(),
@@ -546,6 +586,50 @@ export const StepLogEntry = z
   })
   .strict();
 
+/** A measure Bulgaria notified to the Commission for a directive, as notified (docs/EU.md). */
+export const EuMeasure = z
+  .object({
+    id: z.string(),
+    title: z.string().optional(),
+    type: z.string().optional(),
+    journal: z.string().optional(),
+    number: z.string().optional(),
+    date: DateStr.optional(),
+    notified: DateStr.optional(),
+    url: z.string().optional(),
+  })
+  .strict();
+
+const Celex = z.string().regex(/^3[0-9]{4}[RLDF][0-9]{4}(\([0-9]{2}\))?$/);
+
+/**
+ * An EU act as CELLAR states it on the day of the snapshot (docs/EU.md). Not part of the export.
+ * An absent field means CELLAR states nothing: an absent `inForce` is never "in force".
+ */
+export const EuAct = z
+  .object({
+    celex: Celex,
+    kind: z.enum(["R", "L", "D", "F"]),
+    year: z.number().int(),
+    number: z.number().int(),
+    types: z.array(z.string()).optional(),
+    title: z.string().optional(),
+    eli: z.string().optional(),
+    inForce: z.boolean().optional(),
+    /** Entry into force and, for some acts, application; CELLAR does not say which is which. */
+    entryIntoForce: z.array(DateStr).optional(),
+    /** The last day in force. */
+    endOfValidity: DateStr.optional(),
+    openEnded: z.literal(true).optional(),
+    endsStated: z.array(z.string()).optional(),
+    repealedBy: z.array(Celex).optional(),
+    implicitlyRepealedBy: z.array(Celex).optional(),
+    replacedBy: z.array(Celex).optional(),
+    measures: z.array(EuMeasure).optional(),
+    conflicts: z.array(z.enum(["inForce", "endOfValidity", "eli"])).optional(),
+  })
+  .strict();
+
 export type AiStep = z.infer<typeof AiStep>;
 export type SupersededBy = z.infer<typeof SupersededBy>;
 export type StepLogEntry = z.infer<typeof StepLogEntry>;
@@ -583,9 +667,12 @@ export type Health = z.infer<typeof Health>;
 export type ActKernel = z.infer<typeof ActKernel>;
 export type ActSummary = z.infer<typeof ActSummary>;
 export type TimelineEntry = z.infer<typeof TimelineEntry>;
+export type Material = z.infer<typeof Material>;
 export type Act = z.infer<typeof Act>;
 export type EdgeStatus = z.infer<typeof EdgeStatus>;
 export type Graph = z.infer<typeof Graph>;
 export type Index = z.infer<typeof Index>;
 export type Totals = z.infer<typeof Totals>;
 export type HeldBack = z.infer<typeof HeldBack>;
+export type EuMeasure = z.infer<typeof EuMeasure>;
+export type EuAct = z.infer<typeof EuAct>;

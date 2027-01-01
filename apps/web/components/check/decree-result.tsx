@@ -19,6 +19,7 @@ import { MAX_DECREE_CHARS, type DecreeCheck } from "@/lib/legal/decree";
 import { compareHref, dateLine, decreeReport, headline, laterLine, outcomeLine, reportText, reportWords, versionLine, type ReportKind, type ReportRow, type Words } from "@/lib/legal/report";
 import type { Lang } from "@/lib/trust";
 import { checkHref } from "./check-result";
+import { EuSection } from "./eu-section";
 import { ProblemLine } from "./problem-line";
 import { joined } from "@/lib/ui/cite-words";
 
@@ -147,6 +148,7 @@ export function DecreeResultView({ result: r, lang, demo, covered, notes, linked
           </Rows>
           {rep.rows.some((x) => x.later.length) ? <p className="mt-4 text-small text-ink-2">{notes.later}</p> : null}
           {rep.rows.some((x) => x.qualifiers.length) ? <p className="mt-3 text-small text-ink-2">{t("qualifierNote")}</p> : null}
+          <EuSection eu={rep.eu} lang={lang} />
           <UnreadList unread={rep.unread} missed={rep.missed} />
           {rep.truncated ? <Notice tone="warning" className="mt-5">{t("truncated", { max: MAX_DECREE_CHARS })}</Notice> : null}
           {demo ? <p className="mt-3 text-small text-ink-2">{tc("demo")}</p> : null}
