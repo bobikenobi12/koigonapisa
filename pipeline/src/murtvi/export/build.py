@@ -947,6 +947,24 @@ _NARROWS_RE = re.compile(
 )
 
 
+_PART_START_RE = re.compile(r"(?:(?<=^)|(?<=[.;]\s))(?=\(\d+\)\s)")
+
+
+def _each_its_part(clauses: list[AmendOp]) -> list[AmendOp]:
+    """A § with a paragraph for each day („(1) … § 51, т. 2 относно изречение второ … от 1 януари
+    2018 г. … (4) … § 51, т. 2 относно изречение първо … 6 месеца след обнародването“, ДВ бр.
+    97/2017, § 56, ЗДвП) gives a clause for each, all with the words of the whole §. Each is left
+    with the words of its own paragraph, when there is one clause for each of them."""
+    out = list(clauses)
+    for raw in {c.raw for c in clauses}:
+        parts = [x for x in _PART_START_RE.split(raw) if x.strip()]
+        same = [i for i, c in enumerate(clauses) if c.raw == raw]
+        if len(parts) > 1 and len(parts) == len(same):
+            for i, part in zip(same, parts, strict=True):
+                out[i] = replace(out[i], raw=part.strip())
+    return out
+
+
 def _clauses_about(
     clauses: list[AmendOp],
     promulgated: str,
@@ -958,7 +976,7 @@ def _clauses_about(
     those words: their whole step has the day of the clause."""
     about: list[_About] = []
     others: list[AmendOp] = []
-    for c in clauses:
+    for c in _each_its_part(clauses):
         # each "относно" qualifies the unit named right before it: "параграф 194 относно чл.
         # 360о – 360т"; "1. параграф 10 и § 43, т. 3 относно чл. 173, ал. 8, 9 и 10, които
         # влизат в сила от 1 януари 2021 г.; 2. … § 43, т. 3 относно чл. 173, ал. 12, 13 и ал.
@@ -1034,7 +1052,7 @@ def _sentences_on_days(
 ) -> list[Located]:
     """The steps in one sentence of a provision that a clause names, each on the day of its own."""
     out = list(located)
-    for c in clauses:
+    for c in _each_its_part(clauses):
         for m in _SENTENCE_RE.finditer(c.raw):
             before = _citations(_SENTENCE_RE.sub(lambda x: " " * len(x[0]), c.raw[: m.start()]))
             of = before[-1].start if before else ()
@@ -1126,7 +1144,9 @@ def split_by_clauses(
                     later = [(u, d) for u, d in spec if x.in_force and d[0] > x.in_force[0]]
                     out += _split_points(x, later, strict=False) or [x]
                 continue
-            if (first := _article_from_first_day(loc, spec, rest)) is not None:
+            freed = {path_slug(t) for x in located if x is not loc for t in x.op.targets
+                    if x.op.kind in ("repeal", "renumber")}  # fmt: skip
+            if (first := _article_from_first_day(loc, spec, rest, freed)) is not None:
                 out += first
                 continue
             created = {path_slug(t) for t in loc.op.targets if t[-1].t == "art"}
@@ -1232,13 +1252,18 @@ def _named_through(
 
 
 def _article_from_first_day(
-    loc: Located, spec: list[tuple[Path, tuple[str, str]]], rest: tuple[str, str]
+    loc: Located,
+    spec: list[tuple[Path, tuple[str, str]]],
+    rest: tuple[str, str],
+    taken: set[str],
 ) -> list[Located] | None:
     """A new article some of whose paragraphs a clause puts in force before the rest of it:
     „§ 30 в частта относно чл. 123и3, ал. 1 и 2 …, които влизат в сила три дни след
     обнародването“, the law from 1.01.2027 (ДВ бр. 27/2026, § 197, КСО); „§ 43 относно чл. 157а,
     ал. 4“ from 1.04.2021, the rest from 1.07.2021 (бр. 104/2020, § 125, ЗДДС). The article stands
-    from that first day with those paragraphs, and the others come on theirs."""
+    from that first day with those paragraphs, and the others come on theirs. Not when its number
+    is of an article the same law takes away (``taken``): the new чл. 154 of ЗДДС, ал. 2 in force
+    from 19.12.2014, could not stand beside the old one, repealed from 1.01.2015 (бр. 105/2014)."""
     held: dict[str, tuple[Path, list[Path]]] = {}  # the articles printed, with their paragraphs
     art: Path | None = None
     for line in loc.op.payload:
@@ -1259,7 +1284,7 @@ def _article_from_first_day(
         and (first := [(u, d) for u, d in spec
                        if len(u) == 2 and u in paras and d[0] < _named_date(a, spec, rest)])
     }  # fmt: skip
-    if len(set(early.values())) != 1:
+    if len(set(early.values())) != 1 or early.keys() & taken:
         return None
     day = next(iter(early.values()))
     late: list[tuple[Path, tuple[str, str]]] = []
@@ -1341,11 +1366,14 @@ def days_missed(
                 want |= {d[0] for u, d in spec if len(u) > 1 and u[:1] == t}
             if day not in want:
                 out.append((t, at, min(want), day))
+        made = [*loc.op.targets]
+        if loc.op.kind == "insert":
+            made += [(_art_seg(h),) for x in loc.op.payload if (h := _ART_LINE_RE.match(x))]
         for u, d in spec:
             # named inside a text that has one day: no step of its own, and not kept back
             if (
                 d[0] != day
-                and any(len(t) < len(u) and u[: len(t)] == t for t in loc.op.targets)
+                and any(len(t) < len(u) and u[: len(t)] == t for t in made)
                 and u not in loc.op.keep
                 and not any(u in x.op.targets and (x.in_force or ("",))[0] == d[0] for x in located)
                 and _clause_day(u, spec, rest) == d

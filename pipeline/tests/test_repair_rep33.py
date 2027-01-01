@@ -338,3 +338,19 @@ def test_points_after_quoted_words() -> None:
     ])  # fmt: skip
     late = [c for c in clauses if c.in_force == "2028-07-01"]
     assert [path_slug(t) for c in late for t in c.targets] == ["par-46/t-2", "par-46/t-3"]
+
+
+def test_a_paragraph_of_the_clause_for_each_day() -> None:
+    """ДВ бр. 97/2017, § 56, ал. 1 and 4 on ЗДвП, чл. 140, ал. 2: both sentences had the day of
+    the last paragraph."""
+    located, clauses = _located([
+        "§ 5. В Закона за примерните препратки се правят следните изменения:",
+        "1. В чл. 4, ал. 2 в изречение първо думите „едно“ се заменят с „две“, а в изречение второ "
+        "думите „три“ се заменят с „четири“.",
+        "2. Член 7 се отменя.",
+        "§ 6. (1) Параграф 5, т. 1 относно изречение второ влиза в сила от 1 януари 2018 г.",
+        "(2) Параграф 5, т. 1 относно изречение първо влиза в сила от 1 юни 2018 г.",
+    ])  # fmt: skip
+    got = split_by_clauses(located, clauses, "2017-12-05")
+    days = {x.op.sentence: x.in_force and x.in_force[0] for x in got if x.op.sentence}
+    assert days == {"първо": "2018-06-01", "второ": "2018-01-01"}

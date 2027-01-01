@@ -865,6 +865,14 @@ pdf-190343:  # Закон за митниците, ДВ бр. 15/1998
         and т. 12 of § 97 off from their §§, and they had the day of the law. Where ДВ makes only
         some words of a text wait (§ 67, т. 7 and 8, § 97, т. 1, § 98, т. 10), the whole step is
         shown from 6.05.2026; all of it is in force since then.
+1190:  # Закон за изменение и допълнение на Закона за морските пространства, ДВ бр. 104/2005
+  clauses:
+    - unit: "§ 29"
+      reads:
+        - "Законът влиза в сила от деня на обнародването му в „Държавен вестник“, с изключение на § 4, 5, 6, § 7 относно чл. 103в, ал. 1, т. 5 и ал. 3 и чл. 103г, § 9, 10, § 16 относно чл. 115м, ал. 1, т. 11, § 20 и 24, които влизат в сила от 1 януари 2007 г."
+      reason: >-
+        The clause names „чл. 115м, т. 11“; the only т. 11 of чл. 115м is in its ал. 1. § 6 and § 10
+        are named for the words of one facility only and are shown whole from 1.01.2007, as before.
 149452:  # Закон за изменение и допълнение на Закона за автомобилните превози, ДВ бр. 60/2020
   clauses:
     - unit: "§ 66"
