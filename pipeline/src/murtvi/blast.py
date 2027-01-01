@@ -69,9 +69,12 @@ def draft_lines(text: str) -> list[str]:
 
 #: a line that begins a unit or an instruction: never the rest of a sentence broken in two
 _BEGINS_RE = re.compile(
-    r"^(?:[„“\"]|\(\d+[а-я]?\)|\d+[а-я]?\.(?:\s|$)|[а-я]{1,2}\)|[Чч]л\.\s*\d+[а-я]?\.|Член\s|§"
-    r"|Раздел\s|Глава\s|Приложение\s|[IVXХ]+\.\s)"
+    r"^(?:[„“\"]|\(\d+[а-я]?\)|\d+[а-я]?\.(?:\s|$)|[а-я]{1,3}\)|§"
+    r"|[Чч]л\.\s*\d+[0-9а-я¹²³⁴-⁹⁰]*\.(?:\s|$))"
 )
+#: … and the rest of a sentence begins with a small letter („чл. 110, подписват …“); a heading
+#: under a heading („Раздел IIIб“ / „Автоматичен обмен …“ / „Предмет и обхват“) does not
+_CONTINUES_RE = re.compile(r"^[a-zа-я]")
 _ENDS_RE = re.compile(r"[.;:!?“”\"]$")
 
 
@@ -83,13 +86,19 @@ def join_broken_quotes(lines: list[str]) -> list[str]:
     """A quoted sentence a bill's file breaks in two („… има споразумение по“ / „чл. 110,
     подписват …“, bill 802-01-40, § 14, т. 3: a paragraph break inside the sentence) is one
     line, as ДВ prints it. Joined only inside an open quote, when the line before does not end
-    a sentence and the line does not begin a unit."""
+    a sentence, and the line begins with a small letter and is not a unit's own line."""
     out: list[str] = []
     depth = 0
     for line in lines:
         if line.startswith("§"):
             depth = 0  # a quote the bill never closed ends with its §
-        if out and depth > 0 and not _ENDS_RE.search(out[-1]) and not _BEGINS_RE.match(line):
+        if (
+            out
+            and depth > 0
+            and not _ENDS_RE.search(out[-1])
+            and _CONTINUES_RE.match(line)
+            and not _BEGINS_RE.match(line)
+        ):
             out[-1] = f"{out[-1]} {line}"
         else:
             out.append(line)
