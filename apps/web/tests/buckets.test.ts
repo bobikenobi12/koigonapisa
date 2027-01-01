@@ -72,6 +72,8 @@ describe("how the counts relate (/danni#broene)", () => {
     const twice = { ...review, reads: 2 };
     const range = [{ ...f("a", "signal", "r"), review: twice }, { ...f("b", "signal", "r"), review: twice }, { ...f("c", "signal", "s"), review: twice }, f("d", "signal", "s")];
     expect(aiChecked(range, new Set())).toEqual({ all: 1, total: 2, counted: 1, twice: true });
+    const six = range.map((x) => (x.review ? { ...x, review: { ...x.review, reads: 6 } } : x));
+    expect(aiChecked(six, new Set())).toEqual({ all: 1, total: 2, counted: 1, twice: true });
   });
 });
 

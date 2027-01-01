@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Act, Graph, Index, Version } from "@murtvi/schema";
+import { Act, Graph, Index, Review, Version } from "@murtvi/schema";
 import Ajv2020 from "ajv/dist/2020.js";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -32,6 +32,13 @@ describe("demo export validates against the data contract", () => {
 });
 
 describe("zod mirror stays as strict as the JSON Schema", () => {
+  it("a review has two to six reads in both", () => {
+    const json = (readJson(path.join(REPO, "packages/schema/murtvi.schema.json")) as { $defs: { Review: { properties: { reads: object } } } }).$defs.Review.properties.reads;
+    expect(json).toMatchObject({ minimum: 2, maximum: 6 });
+    const review = (reads: number) => Review.safeParse({ by: "ai", date: "2027-01-01", verdict: "holds", reads, agree: true }).success;
+    expect([1, 2, 6, 7].map(review)).toEqual([false, true, true, false]);
+  });
+
   it("rejects unknown properties, like additionalProperties: false", () => {
     const { index } = demoDataset();
     expect(Index.safeParse({ ...index, extra: 1 }).success).toBe(false);
