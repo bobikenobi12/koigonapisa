@@ -77,3 +77,15 @@
 {"id": "ppzlod-chl-18a-al-1--r1", "fingerprint": "0422babf006316d2", "read": 2, "verdict": "false", "date": "2026-12-31"}
 {"id": "ppzlod-chl-30-al-2--r2", "fingerprint": "6e623aad8e9162d0", "read": 1, "verdict": "holds", "date": "2026-12-31"}
 {"id": "ppzlod-chl-30-al-2--r2", "fingerprint": "6e623aad8e9162d0", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzlod-pril-4--r2", "fingerprint": "9b44d10369b51826", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pril-4--r2", "fingerprint": "9b44d10369b51826", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r1", "fingerprint": "c406fa60de2a5447", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r1", "fingerprint": "c406fa60de2a5447", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r2", "fingerprint": "e5c04ea4a0e8209a", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r2", "fingerprint": "e5c04ea4a0e8209a", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r3", "fingerprint": "433b02a59e8ad7d6", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r3", "fingerprint": "433b02a59e8ad7d6", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r4", "fingerprint": "a5f669d569f0ba80", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r4", "fingerprint": "a5f669d569f0ba80", "read": 2, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r5", "fingerprint": "f4e68d134ad32250", "read": 1, "verdict": "holds", "date": "2027-01-01"}
+{"id": "ppzlod-pzr-par-10--r5", "fingerprint": "f4e68d134ad32250", "read": 2, "verdict": "holds", "date": "2027-01-01"}

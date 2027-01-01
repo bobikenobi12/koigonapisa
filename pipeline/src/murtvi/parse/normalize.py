@@ -126,6 +126,79 @@ def normalize_text(text: str) -> str:
     return t.strip()
 
 
+#: Tokens with no spaces of their own: an e-mail or a web address („e-justice.europa.eu“)
+_ADDRESS_RE = re.compile(
+    r"\S*(?:@|://|www\.)\S*|(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.(?:bg|eu|com|org|net|int|info)(?!\w)\S*",
+    re.I,
+)
+
+#: Where ДВ's page, or a consolidated copy, lost the space between two words. Each alternative is
+#: the place itself, so the rule can only add a space: never a letter, a digit or a sign. Left
+#: alone: decimal numbers and their signs („2,5“, „-5“), numbering („1.2.3“), number ranges with
+#: a hyphen, an index („чл. 796га“, „приложение № 5ба“), a word put together („най–малко“,
+#: „справка–декларация“, „14 -дневен“), endings in brackets („учредителя(ите)“), a footnote's
+#: mark („предприятието1“), the letters of a list („а,б,в“)
+_LOST_SPACE_RE = re.compile(
+    "|".join(
+        [
+            # „чл.137“, „ал.1“, „бр.105 от 2006 г.“, „(т.2.2 на бюджета)“
+            r"(?<![\w.])(?:[Чч]л|[Аа]л|[Тт]|[Бб]р|изр|стр|гл|разд|подт)\.(?=\d)",
+            # „на§ 1“, „§11“, „Регламент (ЕС) №651/2014“
+            r"(?<=[а-яА-Я\d.,;])(?=§)",
+            r"[§№](?=\d)",
+            # „пътниците,екипажа“, „чл. 7б,ал. 1“, „ал. 1,включително“, „(обн.,ДВ“, „1995 г.,бр.“
+            r"(?<=[а-яА-Я]{2}),(?=[а-яА-Я„])",
+            r"(?<=\d),(?=[а-я]{2}|т\.)|(?<=\d[а-я]),(?=(?:ал|т|чл)\.)",
+            r"(?<=[а-я]\.),(?=[а-яА-Я„])",
+            r"(?<=[а-я]{2});(?=[а-я]{2})|(?<=г\.);(?=[а-я]{2})",
+            # „изм.и доп.“, „12 януари 2005 г.относно“, „инциденти.На“, „1.Спешна подкрепа“
+            r"(?<=\bизм\.)(?=и\s)|(?<=\sг\.)(?=[а-я]{3})",
+            r"(?<=[а-я]{4}\.)(?=[А-Я][а-я]*\s)|(?<=\s\d\.)(?=[А-Я][а-я]{2})",
+            r"(?<=\s\d\d\.)(?=[А-Я][а-я]{2})",
+            # „„Наето лице“е всяко лице“; not where the mark opens („бакалавър“/“магистър“)
+            r"(?<=[\w.…)]“)(?=[а-я])",
+            # „сержантите(старшините)“, „Регламент(ЕО)“, „(ЕС)2018/1808“
+            r"(?<=[а-я]{5})(?=\([а-я]{6})|(?<=Регламент)(?=\()|(?<=\(Е[ОС]\))(?=\d)",
+            # „от14 дни“, „ал. 1 и2“, „в размер1000 евро“, „минимум 2процента“, „31 декември 2015г.“
+            r"(?<!\w)(?:от|до|над|под|с|и|(?:размер|приложение)(?=\d\d))(?=\d)",
+            r"(?<=\d)(?=(?:процента|основни|има|от)(?!\w))",
+            r"(?<=\s(?:19|20)\d\d)(?=г\.)",
+            # „лица—за своя сметка“, „посредници— юридически лица“, „риск –не“, „т. 1– 3“; between
+            # two letters „–“ is a dash only before a preposition
+            r"(?<=[а-яА-Я\d“)])(?=—[\sа-яА-Я])|(?<=[а-яА-Я\d“)\s]—)(?=[а-яА-Я])",
+            r"(?<=[а-я])(?=–(?:за|с|и|в|от|до|при|на)\s)|(?<=[а-я]–)(?=(?:за|с|и|в|от|до|при|на)\s)",
+            r"(?<=[а-я])(?=– (?!(?:и|или)\s))|(?<=\s–)(?=[а-яА-Я])|^–(?=[а-яА-Я])",
+            r"(?<=\d)(?=– \d)",
+            # a hyphen for a dash, only after a designator: „по ал. 3 -лишаване“, „чл. 163 -167а“
+            r"(?<=\b(?:чл|ал)\.\s\d\s-)(?=[а-я\d])|(?<=\b(?:чл|ал)\.\s\d\d\d\s-)(?=\d)",
+        ]
+    ),
+    re.M,
+)
+#: „чл. 5,6, чл. 7“, „ал. 1,2“: articles and paragraphs have no decimals. A point only in „т. 3,4
+#: и 5“: „т“ is also the ton
+_DESIGNATOR_LIST_RE = re.compile(
+    r"(?<![\w.])(?:(?:чл|ал)\. \d+[а-я]?(?:,\d+[а-я]?)+(?!\d|\s?%|\s+на\s+сто)"
+    r"|т\. \d+(?:,\d+)+(?= и \d))"
+)
+
+
+def lost_spaces(text: str) -> str:
+    """``text`` of a provision with the spaces ДВ's page lost between words. For the text that is
+    shown, after the amendments are applied: their own words are compared as ДВ prints them, and
+    the readings of data/bulk/text-readings.yaml name them so. Idempotent."""
+    spans: list[tuple[int, int]] | None = None
+
+    def put(m: re.Match[str]) -> str:
+        nonlocal spans
+        if spans is None:
+            spans = [x.span() for x in _ADDRESS_RE.finditer(text)]
+        return m[0] if any(a <= m.start() < b for a, b in spans) else m[0] + " "
+
+    t = _LOST_SPACE_RE.sub(put, text)
+    return _DESIGNATOR_LIST_RE.sub(lambda m: m[0].replace(",", ", "), t)
+
+
 _BROKEN_RE = re.compile(r"(?<![\w-])([а-я]+-[а-я]+)(?![\w-])", re.I)
 _WHOLE_RE = re.compile(r"(?<![\w-])[а-я]{5,}(?![\w-])", re.I)
 
@@ -291,6 +364,7 @@ def text_tables(text: str) -> list[dict[str, int]]:
 __all__ = [
     "CELL_BAR",
     "is_table_row",
+    "lost_spaces",
     "normalize_inline",
     "normalize_text",
     "pronoun",

@@ -1040,5 +1040,50 @@ def curated_order(repo_data: Path, slugs: list[str]) -> list[str]:
     return out
 
 
+@app.command("repeal-days")
+def repeal_days(
+    *,
+    index: Annotated[Path, typer.Option()],
+    data: Data = Path("data"),
+    out: Annotated[Path, typer.Option()] = Path("../data/registry/repeal-days.yaml"),
+) -> None:
+    """The day of repeals older than an act's starting text, from the repealing laws in the index
+    (murtvi.bulk.repeals). Reads the recipes of ``--data`` and the materials stored there."""
+    from murtvi.bulk import repeals  # noqa: PLC0415
+    from murtvi.export import build as build_mod  # noqa: PLC0415
+    from murtvi.refs.registry import load_registry  # noqa: PLC0415
+
+    registry = load_registry()
+    recs = repeals.law_index(_index(index)[0])
+    fetcher = _fetcher(data, 2.5)
+    read: dict[int, Any] = {}
+
+    def load(r: dict[str, Any]) -> Any:
+        i = int(r["id_mat"])
+        if i not in read:
+            read[i] = build_mod._load_lines(fetcher, {"idMat": i}, "ЗИД", None)
+        return read[i]
+
+    new: dict[str, Any] = {}
+    for slug, recipe in sorted(build_mod.load_recipes().items()):
+        if recipe.seed is None:
+            continue
+        ract = registry.get(slug)
+        found = repeals.act_days(
+            ract, repeals.seed_repeals(slug, ract.kind, recipe.seed), recs, load
+        )
+        if found:
+            new[slug] = found
+    old = (yaml.safe_load(out.read_text(encoding="utf-8")) or {}) if out.exists() else {}
+    missing = repeals.keep_reasons(new, old)
+    text = yaml.safe_dump(new, allow_unicode=True, sort_keys=False, width=100)
+    out.write_text(repeals.HEADER + text, encoding="utf-8")
+    days = [d for a in new.values() for law in a.values() for d in law["days"]]
+    typer.echo(f"{sum(len(d['units']) for d in days)} provisions of {len(new)} acts")
+    if missing:
+        typer.echo(f"the note states another day, and no `why`: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+
 if __name__ == "__main__":
     app()
