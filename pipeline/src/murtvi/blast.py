@@ -18,9 +18,12 @@ the parser cannot read is listed, so a reader knows what was not checked.
 
 from __future__ import annotations
 
+import html
+import io
 import re
 import subprocess
 import tempfile
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -32,10 +35,39 @@ from murtvi.parse.normalize import normalize_inline
 from murtvi.parse.rtf import rtf_text
 
 
+#: the most a document.xml may unpack to (a law of 500 pages is some 5 MB)
+_DOCX_MAX = 60_000_000
+_DOCX_PARA_RE = re.compile(r"<w:p[ >].*?</w:p>", re.DOTALL)
+_DOCX_RUN_RE = re.compile(r"<w:t(?: [^>]*)?>([^<]*)</w:t>|<w:(tab|br|cr)(?: [^>]*)?/>")
+
+
+def docx_text(raw: bytes) -> str:
+    """Plain text of a Word document: a line per paragraph of ``word/document.xml``. The
+    file is a ZIP of XML, read with the standard library: nothing of it is run."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if z.getinfo("word/document.xml").file_size > _DOCX_MAX:
+            raise ValueError("the document is too large to read")
+        xml = z.read("word/document.xml").decode("utf-8")
+    lines = []
+    for para in _DOCX_PARA_RE.findall(xml):
+        parts = [
+            html.unescape(t) if kind == "" else ("\t" if kind == "tab" else "\n")
+            for t, kind in _DOCX_RUN_RE.findall(para)
+        ]
+        lines.append("".join(parts))
+    return "\n".join(lines)
+
+
 def bill_text(raw: bytes, filename: str) -> str:
-    """Plain text of a bill file: RTF (Council of Ministers) or PDF (MPs)."""
-    if filename.lower().endswith(".rtf"):
+    """Plain text of a bill file: RTF (Council of Ministers), PDF (MPs), a Word document or
+    plain text (a drafter's own file)."""
+    name = filename.lower()
+    if name.endswith(".rtf"):
         return rtf_text(raw)
+    if name.endswith(".docx"):
+        return docx_text(raw)
+    if name.endswith(".txt"):
+        return raw.decode("utf-8-sig", errors="replace")
     with tempfile.TemporaryDirectory() as d:
         pdf = Path(d) / "bill.pdf"
         pdf.write_bytes(raw)

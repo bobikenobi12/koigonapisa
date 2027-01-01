@@ -480,6 +480,34 @@ def blast_cmd(
     typer.echo(text)
 
 
+@app.command("draft")
+def draft_cmd(
+    file: Annotated[Path, typer.Argument(help="The draft: .rtf, .docx, .pdf or .txt.")],
+    slug: Annotated[str, typer.Option(help="Act the draft amends (acts.yaml slug).")],
+    as_of: Annotated[
+        str | None, typer.Option(help="Day of the act's text; default: the export's day.")
+    ] = None,
+    out: Annotated[Path | None, typer.Option(help="Write the report JSON here.")] = None,
+) -> None:
+    """Can each instruction of a draft amending law be carried out on the act's text of a day?
+
+    Prints one JSON document (docs/DRAFT-CHECK.md): per instruction „прилага се“, „прилага се с
+    бележка“, „не се прилага“ with the reason and the words that stand at the place, or „не е
+    прочетена“. Reads the export; asks no network and no model."""
+    from murtvi.draftcheck import check_draft  # noqa: PLC0415 — only this command needs it
+
+    rep = check_draft(
+        blast.bill_text(file.read_bytes(), file.name),
+        slug=slug,
+        export=config.data_dir() / "export",
+        registry=load_registry(),
+        day=as_of,
+    )
+    if out:
+        out.write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    _emit(rep)
+
+
 _ASSEMBLIES = "1,2,7,50,51,52,55,56,57,58,59,60,61,62"
 
 

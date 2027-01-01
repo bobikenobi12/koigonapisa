@@ -1,0 +1,195 @@
+# SPDX-FileCopyrightText: 2027 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""The draft check's answer as one JSON document with a fixed shape (``draft-check/1``).
+
+The engine speaks in its own terms („text not found: „…“ in chl-5/al-2“). A drafter gets a
+code, which a client may rely on, and a plain Bulgarian sentence; the engine's own words stay
+beside them (``engine``) for whoever wants to see what the machine said. A reason or a note
+with no entry here is not hidden: it gets the code ``other`` and the engine's words.
+
+The document never says the draft is right. :data:`SCOPE` is the one sentence about what was
+checked, and it goes out with every answer.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from murtvi.draftcheck.check import Result
+from murtvi.draftcheck.state import StateNotes
+
+SCHEMA = "draft-check/1"
+
+#: what the check is, said once, with every answer
+SCOPE = (
+    "Проверено е само дали всяка разпоредба на проекта може да се изпълни върху текста "
+    "към {day} и какво стои на посоченото място. Не е проверено дали проектът е правилен, "
+    "целесъобразен или съобразен с Конституцията и с правото на Европейския съюз."
+)
+
+STATES = {
+    "applied": "прилага се",
+    "applied-note": "прилага се с бележка",
+    "not-applied": "не се прилага",
+    "not-read": "не е прочетена",
+}
+
+#: the engine's reason → (code, Bulgarian); the first that matches
+REASONS: list[tuple[re.Pattern[str], str, str]] = [
+    (re.compile(p), code, bg)
+    for p, code, bg in [
+        (r"^text not found", "words-not-found",
+         "Цитираните думи не са намерени на посоченото място."),
+        (r"^sentence .* not found|has \d+ sentences", "sentence-not-found",
+         "Посоченото изречение не е намерено в разпоредбата."),
+        (r"^parent \S+ does not exist|^no parent unit", "parent-missing",
+         "Разпоредбата, в която се създава новият текст, не съществува към този ден."),
+        (r"does not exist", "unit-missing",
+         "Посочената разпоредба не съществува към този ден."),
+        (r"is (?:already )?repealed", "unit-repealed", "Посочената разпоредба вече е отменена."),
+        (r"already exists|is occupied|numbering clash", "number-taken",
+         "Разпоредба с този номер вече съществува."),
+        (r"is not the unit quoted|new text is for", "wrong-unit",
+         "Новият текст е за друга разпоредба, а не за посочената."),
+        (r"^new text has no designator|^no new text", "new-text-unclear",
+         "Новият текст липсва или не започва с номера на разпоредбата."),
+        (r"^cannot pair", "numbers-unpaired",
+         "Броят на старите номера не съвпада с броя на новите."),
+        (r"found \d+×|\d+ occurrences", "words-ambiguous",
+         "Цитираните думи се срещат повече от веднъж и не е ясно кои са."),
+    ]
+]  # fmt: skip
+
+#: reasons that say the machine did not understand, not that the draft is at fault: the
+#: instruction counts as not read
+NOT_UNDERSTOOD = re.compile(
+    r"^insertion point not understood|^no target unit|^op kind|cannot be applied$"
+    r"|^an instruction of kind|^the instruction was not understood"
+)
+
+#: the engine's note on an instruction it carried out → (code, Bulgarian)
+NOTES: list[tuple[re.Pattern[str], str, str]] = [
+    (re.compile(p), code, bg)
+    for p, code, bg in [
+        (r"read as .* \((?:another word ending|case otherwise|opens a sentence)\)",
+         "other-form", "Думите са намерени само в друга форма (окончание или главна буква)."),
+        (r"read as .* \((?:spaced otherwise|the text's own spacing|a dash|a comma the text lacks"
+         r"|the comma before them|the thousands set apart)\)", "other-punctuation",
+         "Думите са намерени само с друга пунктуация или разредка."),
+        (r"read as .* \(elided|read as .* \(no алинеи\)", "unit-elided",
+         "Посочена е разпоредба без алинея или точка; приета е единствената възможна."),
+        (r"read without the mark", "without-mark",
+         "Думите са намерени само без препинателния знак в цитата."),
+        (r"\d+ occurrences of .*; all changed", "all-occurrences",
+         "Думите се срещат повече от веднъж; заменени са всички."),
+        (r"\d+ occurrences of .*; the (?:first|one after)", "one-occurrence",
+         "Думите се срещат повече от веднъж; заменено е само едно място."),
+        (r"not in sentence \S+; found once", "other-sentence",
+         "Думите не са в посоченото изречение, а в друго на същата разпоредба."),
+        (r"left unchanged|kept$", "partly-unchanged",
+         "На едно от местата думите са оставени без промяна (част са от друго име или цитат)."),
+        (r"created, but .* does not exist|of a unit that does not exist yet", "parent-created",
+         "Създадена е разпоредба в състава на друга, която не съществува към този ден."),
+        (r"numbering clash", "number-shared",
+         "Номерът вече е даден на друга разпоредба от скорошен закон."),
+        (r"no occurrence in the act, nothing changed", "nothing-changed",
+         "Думите не се срещат никъде в акта; нищо не е променено."),
+        (r"the act's title changed", "title", "Променя се наименованието на акта."),
+    ]
+]  # fmt: skip
+
+
+def _match(table: list[tuple[re.Pattern[str], str, str]], words: str) -> dict[str, str]:
+    for rx, code, bg in table:
+        if rx.search(words):
+            return {"code": code, "text": bg, "engine": words}
+    return {"code": "other", "text": "Виж бележката на машината.", "engine": words}
+
+
+def understood(reason: str | None) -> bool:
+    return not (reason and NOT_UNDERSTOOD.search(reason))
+
+
+def instruction(res: Result) -> dict[str, Any]:
+    """One instruction's line of the report."""
+    state = res.state
+    if state == "not-applied" and not understood(res.reason):
+        state = "not-read"
+    out: dict[str, Any] = {
+        "section": res.section,
+        "unit": res.unit,
+        "kind": res.kind,
+        "targets": [
+            {"slug": s, "label": t} for s, t in zip(res.target_slugs, res.targets, strict=True)
+        ],
+        "state": state,
+        "stateText": STATES[state],
+        "instruction": res.raw,
+    }
+    if state == "not-applied":
+        out["reason"] = _match(REASONS, res.reason or "")
+    elif state == "not-read":
+        out["reason"] = {
+            "code": "not-read",
+            "text": "Разпоредбата не е прочетена от машината. Не е проверена.",
+            **({"engine": res.reason} if res.reason else {}),
+        }
+    if res.notes and state != "not-read":
+        out["notes"] = [_match(NOTES, w) for w in res.notes]
+    if res.old:
+        out["lookedFor"] = res.old
+    if res.new:
+        out["puts"] = res.new
+    if res.found is not None and state == "not-applied":
+        out["found"] = res.found
+    return out
+
+
+def refusal(code: str, text: str, **more: Any) -> dict[str, Any]:
+    """An answer that checks nothing, and says so."""
+    return {"schema": SCHEMA, "refused": {"code": code, "text": text}, **more}
+
+
+def report(
+    results: list[Result],
+    *,
+    act: str,
+    title: str,
+    day: str,
+    data_day: str,
+    notes: StateNotes,
+    sections: int,
+) -> dict[str, Any]:
+    """The whole answer. ``sections``: the §§ found in the draft, read or not, so that a reader
+    sees how much of the draft the answer covers."""
+    lines = [instruction(r) for r in results]
+    if not lines:
+        return refusal(
+            "nothing-read",
+            "От проекта не е прочетена нито една разпоредба, която изменя този акт. "
+            "Нищо не е проверено.",
+            act=act,
+            asOf=day,
+        )
+    counts = {s: sum(1 for x in lines if x["state"] == s) for s in STATES}
+    touched = {t["slug"] for x in lines for t in x["targets"]}
+    pending = [
+        {"slug": s, "inForceFrom": d}
+        for s, d in sorted(notes.pending.items())
+        if any(s == t or s.startswith(t + "/") or t.startswith(s + "/") for t in touched)
+    ]
+    return {
+        "schema": SCHEMA,
+        "act": act,
+        "title": title,
+        "asOf": day,
+        "dataDay": data_day,
+        "scope": SCOPE.format(day=f"{day[8:10]}.{day[5:7]}.{day[:4]} г."),
+        "sections": sections,
+        "counts": {"instructions": len(lines), **counts},
+        "instructions": lines,
+        # promulgated changes to the same units that are not yet in force on the day: the
+        # draft was read against a text that is about to change there
+        "pending": pending,
+    }
