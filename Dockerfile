@@ -12,6 +12,9 @@ WORKDIR /repo
 RUN corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile --filter web...
+# The EU snapshot (docs/EU.md) is there when the workflow fetched one (scripts/eu-store.py fetch);
+# without it the site says nothing about EU acts.
+RUN mkdir -p /repo/data/eu
 # The store's cache (catalog, unit lists, search index: lib/data.ts) is written here by the build's
 # prerendering and shipped in the image, so a new container does not read every act before its
 # first answer (about a minute at 340 acts).
@@ -43,6 +46,7 @@ COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
 COPY --from=build --chown=node:node /repo/data/export ./data/export
+COPY --from=build --chown=node:node /repo/data/eu ./data/eu
 # Problems withheld by id until the next export (lib/withheld.ts): read when the server opens the data.
 COPY --from=build --chown=node:node /repo/data/review/withheld.jsonl ./data/review/withheld.jsonl
 COPY --from=build --chown=node:node /repo/.store-cache ./.store-cache

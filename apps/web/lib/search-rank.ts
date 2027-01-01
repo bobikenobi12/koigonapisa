@@ -17,7 +17,7 @@
 
 import { Lru } from "./lru";
 import { NICKNAMES, type ActEntry } from "./search-acts";
-import { textOn, UNIT, type SearchDoc, type SearchIndex } from "./search";
+import { LONG, pieceEnd, termsIn, textOn, UNIT, type SearchDoc, type SearchIndex } from "./search";
 import { CORE_ACTS, inLexicon, lexiconMatches, lexiconWords, lexKey, type LexiconEntry } from "./search-lexicon";
 import { ANNEX, LIVE, STRUCTURE, TRANSITIONAL } from "./search-meta";
 import { readSyntax, type Syntax } from "./search-query";
@@ -273,6 +273,16 @@ const contentWords = (q: string) => (fold(q).match(WORD) ?? []).filter((w) => w.
 
 /** Whether a text or its heading has a phrase of each set. */
 const saysPhrases = (sets: string[][][], text: string, heading?: string) => sets.every((any) => any.some((p) => phraseAt(text, p) || (heading && phraseAt(heading, p))));
+
+/** The same of one of a document's texts. A long one is read only when it has every word of a phrase. */
+function textSays(sets: string[][][], d: SearchDoc, text: string): boolean {
+  if (text.length > LONG) {
+    const have = termsIn(d, text);
+    const may = (p: string[]) => p.every((w) => (w.length < 2 && !/\d/.test(w)) || have.has(stem(w)));
+    if (!sets.every((any) => any.some((p) => may(p) || (d.heading && phraseAt(d.heading, p))))) return false;
+  }
+  return saysPhrases(sets, text, d.heading);
+}
 
 /** The documents that have all the words of a phrase of each set. */
 function withPhrases(index: SearchIndex, sets: string[][][]): Set<number> {
@@ -593,29 +603,32 @@ function compute(index: SearchIndex, q: string, opts: RankOptions): Ranked {
       texts.set(id, t);
       return t;
     }
-    const now = d.current !== undefined ? new Set(terms(`${d.current} ${d.heading ?? ""}`)) : undefined;
-    const old = d.texts.filter((x) => x !== d.current);
-    const inNow = !!now && (phrase ? saysPhrases(phrase, d.current!, d.heading) : saysAll(now, "any"));
-    // A word only an old version has does not make today's text a match for it, but today's text
-    // is shown whenever it answers as much of the query as any old one.
-    const best = inNow ? ways.filter((c) => c.some((a) => a.every((g) => [...g].some((x) => now.has(x))))).length : -1;
+    const headed = terms(d.heading ?? "");
+    const wordsOf = (text: string) => {
+      const have = termsIn(d, text);
+      for (const w of headed) have.add(w);
+      return have;
+    };
+    const inNow = d.current !== undefined && (phrase ? textSays(phrase, d, d.current) : saysAll(wordsOf(d.current), "any"));
+    // In force and answering at least one part: today's. Only when it answers nothing are the old
+    // texts read, the newest first, as far as the first that answers all.
     let from: string | undefined;
-    if (!phrase || !inNow)
-      for (let i = old.length - 1, top = best; i >= 0; i--) {
+    if (!inNow) {
+      const old = d.texts.filter((x) => x !== d.current);
+      for (let i = old.length - 1, top = -1; i >= 0 && (phrase ? from === undefined : top < ways.length); i--) {
         if (phrase) {
-          if (saysPhrases(phrase, old[i]!, d.heading)) from ??= old[i];
+          if (textSays(phrase, d, old[i]!)) from = old[i];
           continue;
         }
-        const have = new Set(terms(`${old[i]} ${d.heading ?? ""}`));
+        const have = wordsOf(old[i]!);
         const n = ways.filter((c) => c.some((a) => a.every((g) => [...g].some((x) => have.has(x))))).length;
         if (n > top) {
           top = n;
           from = old[i];
         }
       }
-    // In force and answering at least one part: today's, unless it is only an old text that has everything.
-    if (from !== undefined && inNow && !phrase) from = undefined;
-    if (from !== undefined && !inNow) t = { text: from, day: d.days[d.texts.indexOf(from)] ?? undefined, historic: true };
+    }
+    if (from !== undefined) t = { text: from, day: d.days[d.texts.indexOf(from)] ?? undefined, historic: true };
     else if (d.current !== undefined) t = { text: d.current, historic: !inNow && !d.heading };
     else t = { text: d.texts.at(-1) ?? "", day: d.days.at(-1) ?? undefined, historic: d.texts.length > 0 };
     texts.set(id, t);
@@ -833,7 +846,7 @@ function compute(index: SearchIndex, q: string, opts: RankOptions): Ranked {
     list = list.slice(0, READ).filter(([id]) => {
       const d = index.doc(id);
       const then = textOn(d, opts.day!);
-      return then !== undefined && saysAll(new Set(terms(`${then} ${d.heading ?? ""}`)), "any");
+      return then !== undefined && saysAll(new Set([...termsIn(d, then), ...terms(d.heading ?? "")]), "any");
     });
   if (phrase) {
     // Only provisions with the words side by side, if there are any.
@@ -843,7 +856,7 @@ function compute(index: SearchIndex, q: string, opts: RankOptions): Ranked {
       .filter(([id]) => {
         const d = index.doc(id);
         const all = opts.day ? [textOn(d, opts.day) ?? ""] : d.texts.length ? d.texts : [""];
-        return all.some((t) => saysPhrases(phrase, t, d.heading));
+        return all.some((t) => textSays(phrase, d, t));
       });
     if (exact.length) {
       list = exact;
@@ -898,13 +911,15 @@ function foundVia(index: SearchIndex, id: number, concepts: Concept[], ways: Set
   const d = index.doc(id);
   const r = index.meta.root[id]!;
   const art = r === id ? undefined : index.doc(r);
-  const parts = [out.textOf(id, d).text, d.heading, art?.current, art?.heading].filter((x): x is string => !!x);
+  const text = out.textOf(id, d).text;
+  const parts = [text, d.heading, art?.current, art?.heading].filter((x): x is string => !!x);
   let have: Set<string> | undefined;
   for (const [k, c] of concepts.entries()) {
     if (!c.typed || !c.alts.some((a) => a.via)) continue;
-    have ??= new Set(parts.flatMap(terms));
+    have ??= new Set([...termsIn(d, text), ...terms(d.heading ?? ""), ...(art?.current ? termsIn(art, art.current) : []), ...terms(art?.heading ?? "")]);
+    const words = have;
     const plain = c.alts.find((a) => !a.via);
-    const says = plain && (c.typed.length > 1 ? parts.some((p) => phraseAt(p, c.typed!)) : plain.groups[0]!.terms.some(([t, w]) => w * 100 >= SAID && have!.has(t)));
+    const says = plain && (c.typed.length > 1 ? c.typed.every((w) => (w.length < 2 && !/\d/.test(w)) || words.has(stem(w))) && parts.some((p) => phraseAt(p, c.typed!)) : plain.groups[0]!.terms.some(([t, w]) => w * 100 >= SAID && have!.has(t)));
     if (says) continue;
     const at = c.alts.findIndex((a, i) => a.via && ways[k]![i]!.every((g) => [...g].some((t) => have!.has(t))));
     const via = c.alts[at]?.via ?? c.alts.find((a) => a.via)!.via!;
@@ -919,11 +934,18 @@ const DEFINES = /^(?:е|са|представлява|представляват
 /** Re-rank the best on their text: in force today, the words together and early, a heading that is the query. */
 function reread(index: SearchIndex, head: Ranked["list"], concepts: Concept[], ways: Set<string>[][][], out: Ranked): Ranked["list"] {
   const any = ways.map((c) => new Set(c.flatMap((a) => a.flatMap((g) => [...g]))));
+  /** The headings of the articles of the paragraphs read. */
+  const above = new Map<number, string | undefined>();
+  const headingOf = (r: number) => {
+    if (!above.has(r)) above.set(r, index.doc(r).heading);
+    return above.get(r);
+  };
   const rows = head.map(([id, s, more]) => {
     const d = index.doc(id);
     const t = out.textOf(id, d);
     let f = t.historic ? 0.7 : 1;
-    const seq = terms(t.text);
+    // Of a long text its first piece: what comes later says nothing of where it starts.
+    const seq = terms(t.text.slice(0, pieceEnd(t.text)));
     // The shortest stretch with a word of every concept the text has.
     const at: [number, number][] = [];
     const found = new Set<number>();
@@ -969,7 +991,7 @@ function reread(index: SearchIndex, head: Ranked["list"], concepts: Concept[], w
     if (met.size === concepts.length && start.slice(last + 1, last + 5).some((w) => DEFINES.test(w))) f *= T.defines;
     // The heading of the article (its own, for a paragraph) names what was asked.
     const r = index.meta.root[id]!;
-    const heading = d.heading ?? (r !== id ? index.doc(r).heading : undefined);
+    const heading = d.heading ?? (r !== id ? headingOf(r) : undefined);
     if (heading) {
       const h = terms(heading).filter((w) => !STOP.has(w));
       const said = any.filter((c) => h.some((w) => c.has(w))).length / any.length;

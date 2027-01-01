@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
+import { FileField } from "@/components/ui/file-field";
 import { Notice } from "@/components/ui/notice";
 import { Busy, EmptyState, SkeletonBlock } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/textarea";
+import { FILE_TYPES, fileText, MAX_FILE_BYTES, type FileText } from "@/lib/file-text";
 import { formatDate } from "@/lib/format";
 import type { ActName } from "@/lib/legal/citation";
 import { findDates, MAX_DECREE_CHARS, normaliseDecree, readDecree, violationDate, type DecreeReading, type DecreeResult } from "@/lib/legal/decree";
@@ -51,6 +53,9 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
   const [empty, setEmpty] = useState(false);
   const [link, setLink] = useState<DecreeReading | "broken" | undefined>();
   const [answer, setAnswer] = useState<{ result: DecreeResult; asked: Asked } | undefined>();
+  const [file, setFile] = useState<FileText | "reading" | undefined>();
+  /** The last file chosen: a slow one must not write over the next. */
+  const chosen = useRef<File | undefined>(undefined);
   const asked = useRef<Asked | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const day = useRef<HTMLInputElement>(null);
@@ -135,6 +140,21 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
     }
   }
 
+  /** The file is read here and its text put in the field, where it can be seen and corrected before the check. */
+  async function openFile(f: File | undefined) {
+    chosen.current = f;
+    setFile(f ? "reading" : undefined);
+    if (!f) return;
+    const got = await fileText(f);
+    if (chosen.current !== f) return;
+    setFile(got);
+    if ("problem" in got || !area.current) return;
+    area.current.value = got.text;
+    decreeDraft.put(got.text);
+    setText(got.text);
+    setEmpty(false);
+  }
+
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     submit(date);
@@ -181,6 +201,14 @@ export function DecreeBox({ lang, demo, acts, covered, notes }: { lang: Lang; de
           )}
         </Field>
         <p className="mt-1 text-tiny text-ink-3">{t("limit", { count: text.length, max: MAX_DECREE_CHARS })}</p>
+        {/* no name: the field is not part of anything that is sent */}
+        <FileField button={t("file")} empty={t("fileTypes")} accept={FILE_TYPES} aria-label={t("file")} disabled={!awake} onFile={(f) => void openFile(f)} className="mt-3 max-w-[30rem]" />
+        <p className="mt-1 text-small text-ink-2">{t("fileStays")}</p>
+        <div role="status">
+          {file === "reading" ? <p className="mt-2 text-small">{t("fileReading")}</p> : null}
+          {file && file !== "reading" && "problem" in file ? <Notice tone="warning" className="mt-3">{t(`fileProblem.${file.problem}`, { max: MAX_FILE_BYTES / 1_000_000 })}</Notice> : null}
+          {file && file !== "reading" && "text" in file && file.unreadPages ? <Notice tone="warning" className="mt-3">{t("filePages", { count: file.unreadPages })}</Notice> : null}
+        </div>
         <div role="status">{over ? <Notice tone="warning" className="mt-3">{t("tooLong", { count: text.length, max: MAX_DECREE_CHARS })}</Notice> : null}</div>
         <div className="mt-5 grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,24rem)_max-content] sm:gap-x-4">
           <DateField
