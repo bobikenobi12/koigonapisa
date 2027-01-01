@@ -788,7 +788,7 @@ def _mend(was: str, now: str, op: AmendOp) -> str:
     if not re.search(r"лв\.?\sлв\.", was):
         # „200 до 800“ → „400 до 1000 лв“ in „от 200 до 800 лв.“ (ДВ бр. 94/2005, ЗРА чл. 62)
         t = re.sub(r"(?<=\d\s)лв\.?\s(?=лв\.)", "", t)
-    if new.endswith(".") and not _ABBREVIATED_RE.search(new):
+    if re.search(r"[\w“)]\.$", new) and not _ABBREVIATED_RE.search(new):
         # new words quoted with the full stop of ДВ's own sentence, put before the end of ours:
         # „думите „ал. 1 – 7“ се заменят с „ал. 1 – 6.““ in „по реда на ал. 1 – 7, той …“ (ДВ
         # бр. 33/2019, § 13, ЗБН чл. 85, ал. 9)
