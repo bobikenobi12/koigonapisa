@@ -170,6 +170,7 @@ function Verdict({ r, lang, demo }: { r: CheckVerdictResult; lang: Lang; demo?: 
           </p>
           {r.zoneAssumed ? <p className="mt-2 text-small text-ink-2">{t("zoneAssumed", { zone: ZONE_LABEL[r.zoneAssumed] })}</p> : null}
           {version?.partial ? <Notice tone="warning" className="mt-4">{t("versionPartial")}</Notice> : null}
+          {r.euro ? <p className="mt-2 text-small text-ink-2">{t.rich("euro", { law: r.euro.label, a: (c) => <TextLink href={r.euro!.href}>{c}</TextLink> })}</p> : null}
           {copy ? <p className="mt-2 text-small text-ink-2">{t("basis", { ...copy, act: r.act.short })}</p> : null}
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             {r.finding ? <ButtonLink href={r.href} icon="arrow">{t("openFinding")}</ButtonLink> : null}

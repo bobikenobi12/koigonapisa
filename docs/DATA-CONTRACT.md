@@ -313,7 +313,10 @@ page also reads each act's consolidation summary (`getConsolidation`: `seed`, `b
 bad-date no-act uncovered ambiguous before-seed after-data verdict`. A `verdict` carries `verdict` (`ok
 act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `check.verdict.*`),
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
-that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
+that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. For a text in force `version {from, to?}` and `source` are of the text with its
+`parts`: the newest change in any of them, a part that was struck included (`wholeSpan`; on MCP `get_provision`
+`lastChange`, beside the provision's own `versionSpan`). `euro? {label, href}`: from 1.01.2026, the text has an
+amount in leva written before that day; the provision of the law under which it is read in euro. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
 part?, sources?, dv?}`. `scope: provision` comes from `Version.basis` of the provision and its parts:
 `copy` when any of them is from the copy (`part: true` when not all are), `supported` or `dv` when
 all are at least that. `scope: act`, always with `kind: copy`, means that only the act is known to
