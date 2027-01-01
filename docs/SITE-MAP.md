@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 Generated from `apps/web/e2e/routes.ts`, `surfaces.ts` and `scripts/site-map.ts` by `pnpm --filter web e2e:map`;
 do not edit by hand. `tests/site-map.test.ts` fails when a page or a handler of `app/` is missing here.
 
-42 pages, 68 addresses and 133 states. Every address is opened by `smoke`, `a11y`, `design`,
+44 pages, 70 addresses and 134 states. Every address is opened by `smoke`, `a11y`, `design`,
 `responsive` and `visual`, every state by `a11y`, `design` and the pictures of `preview.yml`: the test ids are
 `<spec>/<id>` and `<spec>/state-<id>`. „Also in“ names the specs that test what the page does. The addresses are
 examples; the tests take theirs from the data.
@@ -219,6 +219,15 @@ Is a cited provision in force on a day. Also in: `check`, `states`, `data`, `ui`
 | `state-check-bad-day` | a day that is not one |  |
 | `state-check-nojs` | an answer without JavaScript | no JavaScript |
 
+### /proveri/doklad
+
+The report of a check that is not of a decree, for paper; the add-ins open it. Also in: `check`.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `document-report` | `/proveri/doklad` | not indexed |
+| `state-document-report-print` | the report of one citation, on paper | paper |
+
 ### /proveri/np
 
 Checks every citation of a penal decree; the words of the decree never leave the browser. Also in: `check`.
@@ -243,6 +252,14 @@ The report of such a check, for paper. Also in: `check`.
 | `decree-report` | `/proveri/np/doklad` | not indexed |
 | `state-report-full` | the report of a check |  |
 | `state-report-print` | the report on paper | paper |
+
+### /dobavki
+
+The checker in Word, Google Docs and the browser, and how to start.
+
+| Id | Address or state | |
+| --- | --- | --- |
+| `addins` | `/dobavki` |  |
 
 ### /komisii
 

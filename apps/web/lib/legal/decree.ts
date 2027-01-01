@@ -86,6 +86,8 @@ export interface DecreeCheck {
   counts: { links: number; ok: number; defects: number; uncovered: number; unchecked: number; unresolved: number };
   asOf: string;
   truncated: boolean;
+  /** See DecreeReading. */
+  missed?: number;
 }
 
 export type DecreeResult = { type: "empty" } | { type: "bad-date"; date: string } | { type: "no-citations"; dates: FoundDate[]; unread: Unread[] } | DecreeCheck;
@@ -523,6 +525,8 @@ export interface DecreeReading {
   unread: Unread[];
   dates: FoundDate[];
   truncated: boolean;
+  /** How many places could not be read, when their words are not here (a request, a link). */
+  missed?: number;
 }
 
 /** Read a decree's citations and dates; null for empty text. Pure and cheap: runs client-side. */
@@ -535,12 +539,16 @@ export function readDecree(input: string, acts: ActName[]): DecreeReading | null
   return { citations, unread, dates: findDates(t), truncated };
 }
 
+/** The places that could not be read, whether their words are at hand or only their number. */
+export const missedIn = (r: Pick<DecreeReading, "unread" | "missed">): number => Math.max(r.unread.length, r.missed ?? 0);
+
 /**
  * What the browser sends to the server: citations and dates only. Neither the text around the dates
- * nor the places we could not read go with it: both are the decree's own words.
+ * nor the places we could not read go with it, only how many they are: both are the decree's own words.
  */
 export function strippedReading(r: DecreeReading): DecreeReading {
-  return { ...r, unread: [], dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
+  const missed = missedIn(r);
+  return { ...r, unread: [], ...(missed ? { missed } : {}), dates: r.dates.map(({ iso, kind, strong }) => ({ iso, kind, context: "", ...(strong ? { strong } : {}) })) };
 }
 
 const SEG_TYPES = new Set(["part", "division", "chapter", "section", "art", "para", "item", "letter", "sec", "annex", "row", "col"]);
@@ -589,7 +597,7 @@ export function parseReading(v: unknown): DecreeReading | string {
   const unread = Array.isArray(r.unread)
     ? (r.unread as Record<string, unknown>[]).filter((u) => u && str(u.raw, 80)).slice(0, 200).map((u) => ({ at: int(u.at, 1e6) ? (u.at as number) : 0, raw: u.raw as string }))
     : [];
-  return { citations, unread, dates, truncated: r.truncated === true };
+  return { citations, unread, dates, truncated: r.truncated === true, ...(int(r.missed, 1000) && r.missed ? { missed: r.missed as number } : {}) };
 }
 
 /**
@@ -661,5 +669,5 @@ export function checkReading(ds: CheckDataset, reading: DecreeReading, date: str
     else if (l.result.type === "before-seed" || l.result.type === "after-data") counts.unchecked++;
     else counts.unresolved++;
   }
-  return { type: "decree", date: d, dateSource, ...(decreeDate ? { decreeDate } : {}), dates, links, unread, counts, asOf: ds.index.asOf, truncated };
+  return { type: "decree", date: d, dateSource, ...(decreeDate ? { decreeDate } : {}), dates, links, unread, ...(missedIn(reading) ? { missed: missedIn(reading) } : {}), counts, asOf: ds.index.asOf, truncated };
 }
