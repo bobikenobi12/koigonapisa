@@ -18,6 +18,8 @@ import { defaultDay } from "./day-scope";
 import { parseCitation, type ActName, type ParsedCitation } from "./citation";
 import { isPrefix, partMarker, pathLabel, pathSlug, samePath, type Seg, type Zone } from "./path";
 import { kernelVerdictAt, type KernelIndex } from "./kernel-timeline";
+import { findEuCitations } from "./eu-cite";
+import { euAnswer, type EuAnswer, type EuSource } from "./eu-status";
 import { EURO_RULE, readInEuro } from "./leva";
 import { wholeSpan } from "./newest-change";
 import { isSecond, issueIn } from "./second-unit";
@@ -44,6 +46,8 @@ export interface CheckDataset {
   knownFrom?: (act: string) => string | undefined;
   /** The consolidated copies part of an act's words rest on. */
   copies?: (act: string) => CopySource[];
+  /** The EU snapshot (lib/eu.ts), when there is one: what is said about a cited EU act comes only from it. */
+  eu?: EuSource | null;
 }
 
 /** The Lean theorem that decides this verdict, when the unit has a certified timeline. */
@@ -132,7 +136,7 @@ export type CheckResult =
   | { type: "unparsed"; input: string }
   | { type: "bad-date"; input: string; date: string }
   | { type: "no-act"; input: string; label: string; covered: CoveredAct[] }
-  | { type: "uncovered"; input: string; actText: string; label: string; covered: CoveredAct[] }
+  | { type: "uncovered"; input: string; actText: string; label: string; covered: CoveredAct[]; /** The act is an EU act: what the EU snapshot says about it on the day. The act, never its article. */ eu?: EuAnswer }
   | { type: "ambiguous"; input: string; act: CoveredAct; candidates: { label: string; href: string }[] }
   | BeforeSeedResult
   | AfterDataResult
@@ -312,7 +316,11 @@ export function checkCitation(ds: CheckDataset, input: string, date: string | un
   const d = date?.trim() ? date.trim() : defaultDay(today, ds.index.asOf);
   if (!isIsoDate(d)) return { type: "bad-date", input: text, date: d };
   const parsed = parseCitation(text, actNames(ds));
-  if (!parsed) return { type: "unparsed", input: text };
+  if (!parsed) {
+    // an EU act named alone: „Регламент (ЕС) 2016/679“
+    const eu = ds.eu ? findEuCitations(text)[0] : undefined;
+    return eu && ds.eu ? { type: "uncovered", input: text, actText: eu.label, label: "", covered: coveredActs(ds), eu: euAnswer(eu, ds.eu, d) } : { type: "unparsed", input: text };
+  }
   const result = checkParsed(ds, text, parsed, d);
   return result.type === "verdict" && (result.verdict === "ok" || result.verdict === "ambiguous") ? { ...result, ...partsOf(fullAct(ds, result.act.slug)!, result.path, d, result.verdict === "ambiguous") } : result;
 }
@@ -345,7 +353,9 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const covered = coveredActs(ds);
   if (!parsed.act) {
     if (!parsed.actText) return { type: "no-act", input: text, label: pathLabel(parsed.path), covered };
-    return { type: "uncovered", input: text, actText: parsed.actText, label: pathLabel(parsed.path), covered };
+    // a reading that did not come through parseCitation (a document's) names the EU act in its words
+    const eu = ds.eu ? (parsed.eu ?? findEuCitations(parsed.actText)[0]) : undefined;
+    return { type: "uncovered", input: text, actText: parsed.actText, label: pathLabel(parsed.path), covered, ...(eu && ds.eu ? { eu: euAnswer(eu, ds.eu, d) } : {}) };
   }
   const act = fullAct(ds, parsed.act)!;
   const actInfo = covered.find((a) => a.slug === act.summary.slug)!;
@@ -401,6 +411,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
   const zoneAssumed = path === parsed.path ? undefined : path.find((s) => s.t === "sec")?.zone;
 
   const { verdict, unit, version } = checkUnit(act, path, d);
+  const isPartial = (v?: Version) => v?.consolidation === "partial";
   const inForce = verdict === "ok" || verdict === "ambiguous";
   const parts = unit && inForce ? act.units.filter((u) => u.slug.startsWith(`${unit.slug}/`) || (verdict === "ambiguous" && isSecond(u.slug) && isPrefix(path, u.path))) : [];
   const whole = version && inForce ? wholeSpan(version, parts, d) : undefined;
@@ -430,7 +441,7 @@ export function checkParsed(ds: CheckDataset, text: string, parsed: ParsedCitati
     ...(finding ? { finding: { id: finding.id, tier: finding.tier, kind: finding.kind } } : {}),
     ...(problems.length ? { problems } : {}),
     ...(shown?.text ? { text: shown.text, ...(shown.tables ? { tables: shown.tables } : {}) } : {}),
-    ...(shown ? { version: { from: (whole ?? shown.span).from, ...((whole ?? shown.span).to ? { to: (whole ?? shown.span).to } : {}), ...(shown.consolidation === "partial" ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
+    ...(shown ? { version: { from: (whole ?? shown.span).from, ...((whole ?? shown.span).to ? { to: (whole ?? shown.span).to } : {}), ...(isPartial(shown) || parts.some((u) => isPartial(versionAt(u, d))) ? { partial: true } : {}), ...(unit && (shown.status === "repealed" || shown.status === "voided") && !struckDay(unit, shown) ? { startUnknown: true } : {}), ...(shown.struckFrom ? { struckFrom: shown.struckFrom } : {}) } } : {}),
     source: sourceFor(act, verdict, whole ? whole.dv : version?.cause.dv),
     ...(unit && inForce && ds.acts.some((a) => a.summary.slug === EURO_RULE.act) && readInEuro([unit, ...parts], d) ? { euro: { label: EURO_RULE.label, href: EURO_RULE.href } } : {}),
     ...(basis ? { basis } : {}),

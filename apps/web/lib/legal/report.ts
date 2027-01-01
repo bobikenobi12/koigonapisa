@@ -14,9 +14,10 @@ import { formatDate, formatDv, localePath, SITE_URL } from "../format";
 import type { Lang } from "../trust";
 import type { CheckResult, CheckVerdict, ProvisionProblem } from "./check";
 import { dayHref, isText, problemLine, problemsToTell } from "./answer";
-import { MAX_DECREE_CHARS, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type LaterVerdict } from "./decree";
+import { MAX_DECREE_CHARS, missedIn, qualifiersOf, type CitationRole, type DecreeCheck, type DecreeLink, type EuLink, type LaterVerdict } from "./decree";
 import { pathLabel } from "./path";
-import { decreeFragment } from "./permalink";
+import { euDetails, euHeadline, euMeasureLine } from "./eu-words";
+import { decreeFragment, documentFragment } from "./permalink";
 import { copyWords } from "./text-basis";
 import { versionLine, type Words } from "./version-line";
 
@@ -69,7 +70,17 @@ export interface ReportRow {
   later: LaterVerdict[];
 }
 
+/** A penalty decree, or any other text with citations: the same rows, other words around them. */
+export type ReportKind = "decree" | "document";
+
+/** The words that a document's report has of its own (messages `decree.document`). */
+const DOCUMENT_WORDS = new Set(["reportTitle", "disclaimer", "unreadDetail", "reportLoading", "reportMissingDetail", "openCheck", "decreeNo", "decreeNoLabel"]);
+
+/** The `decree` messages as the report of this kind says them. */
+export const reportWords = (kind: ReportKind, t: Words): Words => (kind === "decree" ? t : (k, v) => t(DOCUMENT_WORDS.has(k) ? `document.${k}` : k, v));
+
 export interface DecreeReport {
+  kind: ReportKind;
   date: string;
   dateSource: DecreeCheck["dateSource"];
   decreeDate?: string;
@@ -85,6 +96,8 @@ export interface DecreeReport {
   /** Those that were not in force first, then those without an answer. */
   rows: ReportRow[];
   unread: string[];
+  /** How many places were not read; `unread` has their words only where the text was read. */
+  missed: number;
   truncated: boolean;
   /** The URL fragment (without "#") that reproduces this check: citations and dates only. */
   fragment: string;
@@ -95,6 +108,30 @@ export interface DecreeReport {
   /** How many acts are checked at all. */
   covered: number;
   coverageUrl: string;
+  /** The EU acts cited and what the EU snapshot says about each (docs/EU.md). Beside the rows, never counted in them. */
+  eu: EuLink[];
+}
+
+/** How many notified measures of a directive a report lists before „и още N“. */
+export const EU_MEASURES_SHOWN = 8;
+
+/** The lines about the EU acts a document cites: a title, one line an act, then the day of the data and whose it is. `tc`: the `check` messages. */
+export function euLines(eu: EuLink[], tc: Words, lang: Lang): string[] {
+  if (!eu.length) return [];
+  const lines = [tc("euTitle")];
+  for (const { answer: a } of eu) {
+    const details = euDetails(a, tc, lang).slice(0, -1);
+    lines.push(`• ${euHeadline(a, tc, lang)}${details.length ? `. ${details.join(" ")}` : ""}${a.href ? ` ${a.href}` : ""}`);
+    if (a.measures?.length) {
+      lines.push(`  ${tc("euMeasures")}:`);
+      for (const m of a.measures.slice(0, EU_MEASURES_SHOWN)) lines.push(`  – ${euMeasureLine(m, tc, lang)}`);
+      if (a.measures.length > EU_MEASURES_SHOWN) lines.push(`  ${tc("euMore", { count: a.measures.length - EU_MEASURES_SHOWN })}`);
+      lines.push(`  ${tc("euMeasuresNote")}`);
+    }
+  }
+  const first = eu[0]!.answer;
+  lines.push(`${tc("euArticle")} ${tc("euAsOf", { date: formatDate(first.asOf, lang), source: first.source })}`);
+  return lines;
 }
 
 /** „чл. 6, ал. 1 от ЗДвП“, or the citation as read when it reached no act. */
@@ -156,8 +193,9 @@ function row(l: DecreeLink, lang: Lang): ReportRow {
 const ORDER: Record<ReportStatus, number> = { defect: 0, signal: 0, unchecked: 1, ok: 2 };
 
 /** The report for a finished check. `covered`: how many acts we check. */
-export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang; covered?: number }): DecreeReport {
-  const frag = decreeFragment(r);
+export function decreeReport(r: DecreeCheck, { lang, covered = 0, kind = "decree" }: { lang: Lang; covered?: number; kind?: ReportKind }): DecreeReport {
+  const frag = kind === "decree" ? decreeFragment(r) : documentFragment(r);
+  const reportUrl = `${SITE_URL}${localePath(lang, kind === "decree" ? "/proveri/np/doklad" : "/proveri/doklad")}#${frag}`;
   const lean = r.links.map((l) => (l.result.type === "verdict" && l.result.kernel?.agrees ? l.result.kernel.lean : undefined)).find(Boolean);
   const rows = r.links.map((l) => row(l, lang)).sort((a, b) => ORDER[a.status] - ORDER[b.status]);
   const told = new Set<string>();
@@ -168,6 +206,7 @@ export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang
   }
   const count = (...of: ReportStatus[]) => rows.filter((x) => of.includes(x.status)).length;
   return {
+    kind,
     date: r.date,
     dateSource: r.dateSource,
     ...(r.decreeDate ? { decreeDate: r.decreeDate } : {}),
@@ -179,12 +218,14 @@ export function decreeReport(r: DecreeCheck, { lang, covered = 0 }: { lang: Lang
     proved: rows.filter((x) => x.theorem || (x.finding && x.finding.tier !== "signal")).length,
     rows,
     unread: r.unread.map((u) => `${u.raw}…`),
+    missed: missedIn(r),
     truncated: r.truncated,
     fragment: frag,
-    permalink: `${SITE_URL}${localePath(lang, "/proveri/np")}#${frag}`,
-    reportUrl: `${SITE_URL}${localePath(lang, "/proveri/np/doklad")}#${frag}`,
+    permalink: kind === "decree" ? `${SITE_URL}${localePath(lang, "/proveri/np")}#${frag}` : reportUrl,
+    reportUrl,
     covered,
     coverageUrl: `${SITE_URL}${localePath(lang, "/pokritie")}`,
+    eu: r.eu ?? [],
   };
 }
 
@@ -264,8 +305,9 @@ export function headline(rep: Pick<DecreeReport, "tally" | "date">, t: Words, la
 export const dateLine = (rep: Pick<DecreeReport, "dateSource">, t: Words): string => t({ given: "dateGiven", found: "dateFound", guessed: "dateGuessed", today: "dateToday" }[rep.dateSource]);
 
 /** The plain-text report, for pasting into an objection or a letter to a lawyer, or saving as a file. */
-export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, decreeNo = ""): string {
-  const lines = [t("reportTitle"), ...(decreeNo ? [t("decreeNo", { no: decreeNo })] : []), headline(rep, t, lang), dateLine(rep, t), ""];
+export function reportText(rep: DecreeReport, words: Words, tc: Words, lang: Lang, decreeNo = ""): string {
+  const t = reportWords(rep.kind, words);
+  const lines = [t("reportTitle"), ...(decreeNo ? [t("decreeNo", { no: decreeNo })] : []), headline(rep, t, lang), ...(rep.kind === "decree" ? [dateLine(rep, t)] : []), ""];
   for (const r of rep.rows) {
     let line = `• ${r.label}: ${outcomeLine(r.outcome, t, tc, lang)}`;
     if (r.outcome.type === "verdict") {
@@ -279,9 +321,10 @@ export function reportText(rep: DecreeReport, t: Words, tc: Words, lang: Lang, d
     }
     lines.push(line);
   }
-  if (rep.unread.length) lines.push("", `${t("unread", { count: rep.unread.length })}: ${rep.unread.join("; ")}`);
+  if (rep.eu.length) lines.push("", ...euLines(rep.eu, tc, lang));
+  if (rep.missed) lines.push("", `${t("unread", { count: rep.missed })}${rep.unread.length ? `: ${rep.unread.join("; ")}` : ""}`);
   if (rep.truncated) lines.push("", t("truncated", { max: MAX_DECREE_CHARS }));
-  if (rep.rows.some((r) => r.later.length)) lines.push("", t("laterNote"));
+  if (rep.kind === "decree" && rep.rows.some((r) => r.later.length)) lines.push("", t("laterNote"));
   lines.push("", `${t("proves", { proved: rep.proved, total: rep.tally.total })} ${t("provesNot")}`);
   if (rep.covered) lines.push(t("coverage", { count: rep.covered }));
   lines.push(t("dataAsOf", { date: formatDate(rep.asOf, lang) }));

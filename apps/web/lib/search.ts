@@ -48,6 +48,48 @@ export interface SearchDoc {
   spans: [number, string, string?][];
   /** Its status on the dataset's date, when it is not in force: `repealed`, `pending`, … or `absent`. */
   status?: string;
+  /** The terms of `current` when it is longer than {@link LONG}: a query need not stem it again. */
+  words?: LongWords;
+  /** The same for each of `texts`; null for a short one. Only when one of them is long. */
+  textWords?: (LongWords | null)[];
+}
+
+/** The terms of a long text, each once, and where each first stands in it. */
+export interface LongWords {
+  terms: string[];
+  at: number[];
+}
+
+/**
+ * A text of more characters than this is long (an annex; an article almost never is). The time a
+ * query takes must not grow with it: which words it has is written in the index ({@link termsIn}),
+ * and what is read of the text itself is a piece of this length.
+ */
+export const LONG = 8000;
+
+type Texts = Pick<SearchDoc, "current" | "words" | "texts" | "textWords">;
+const longWords = (d: Texts, text: string): LongWords | undefined =>
+  text.length > LONG ? ((text === d.current ? d.words : d.textWords?.[d.texts.indexOf(text)]) ?? undefined) : undefined;
+
+/** The terms of one of a document's texts: from the index for a long one. */
+export const termsIn = (d: Texts, text: string): Set<string> => new Set(longWords(d, text)?.terms ?? terms(text));
+
+/** Where the first of the words stands in a long text, as the index knows; undefined when it has none of them. 0 for a short text. */
+function firstAt(d: Texts, text: string, want: ReadonlySet<string>): number | undefined {
+  const known = longWords(d, text);
+  if (!known) return 0;
+  let first: number | undefined;
+  known.terms.forEach((t, i) => {
+    if (want.has(t) && (first === undefined || known.at[i]! < first)) first = known.at[i]!;
+  });
+  return first;
+}
+
+/** The end of the piece of a long text that starts at `from`: between two words. */
+export function pieceEnd(text: string, from = 0): number {
+  if (text.length - from <= LONG) return text.length;
+  const at = Math.max(text.lastIndexOf(" ", from + LONG), text.lastIndexOf("\n", from + LONG));
+  return at > from ? at : from + LONG;
 }
 
 /** A term's postings: document ids ascending, and the term's weight in each, in units of 1/{@link UNIT}. */
@@ -129,11 +171,13 @@ export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc
   const weights = new Map<string, number>();
   // The written forms of each term (one count per document for „did you mean“).
   const surfaces = new Map<string, Set<string>>();
-  const count = (text: string, w: number) => {
+  const count = (text: string, w: number, at?: Map<string, number>) => {
     const counts = new Map<string, number>();
-    for (const word of fold(text).match(WORD) ?? []) {
+    for (const m of fold(text).matchAll(WORD)) {
+      const word = m[0];
       if (word.length < 2 && !/\d/.test(word)) continue;
       const t = stem(word);
+      if (at && !at.has(t)) at.set(t, m.index);
       counts.set(t, (counts.get(t) ?? 0) + w);
       const s = surfaces.get(t);
       if (s) s.add(word);
@@ -143,7 +187,14 @@ export function searchDoc(a: Pick<Act, "summary">, u: Unit, asOf: string): { doc
   };
   // Of the versions, the one that says a word most: a provision amended ten times is not ten times
   // more about it.
-  for (const t of texts) for (const [k, n] of count(t, 1)) weights.set(k, Math.max(weights.get(k) ?? 0, n));
+  const textWords = texts.map((t) => {
+    const at = t.length > LONG ? new Map<string, number>() : undefined;
+    for (const [k, n] of count(t, 1, at)) weights.set(k, Math.max(weights.get(k) ?? 0, n));
+    return at ? { terms: [...at.keys()], at: [...at.values()] } : null;
+  });
+  if (textWords.some((w) => w)) doc.textWords = textWords;
+  const words = current === undefined ? undefined : textWords[texts.indexOf(current)];
+  if (words) doc.words = words;
   // What today's text says counts again: in full, against half for the rest. A provision with no
   // text today is read by its last one.
   for (const [k, n] of count(current ?? texts.at(-1) ?? "", UNIT - 1)) weights.set(k, weights.get(k)! + n);
@@ -342,13 +393,29 @@ export function citationJump(index: SearchIndex, query: string): SearchJump | un
 }
 
 /** Matched words of `text`: offsets of every word whose stem is one of `want`. */
-function marksIn(text: string, want: Set<string>): [number, number][] {
+function marksIn(text: string, want: ReadonlySet<string>): [number, number][] {
   const out: [number, number][] = [];
+  if (!want.size) return out;
   for (const m of text.matchAll(WORD)) {
     const w = fold(m[0]);
     if (want.has(stem(w))) out.push([m.index!, m.index! + m[0].length]);
   }
   return out;
+}
+
+/** Folding may move a letter by the accents before it; so much earlier is looked. */
+const BEFORE = 100;
+
+/** The same in a long text, as far as the first piece that has any: an excerpt shows one place. `at`: where the first is. */
+function firstMarks(text: string, want: ReadonlySet<string>, beyond: number, at: number): [number, number][] {
+  for (let from = at > BEFORE ? text.indexOf(" ", at - BEFORE) + 1 : 0; from < text.length; ) {
+    const to = pieceEnd(text, from);
+    // and a little further, for an excerpt that starts at the end of the piece
+    const found = marksIn(text.slice(from, to + beyond), want);
+    if (found.length) return found.map(([a, b]) => [a + from, b + from]);
+    from = to;
+  }
+  return [];
 }
 
 /** In a text with a table: the found row under its column names, or the words beside the table; undefined without one. */
@@ -376,9 +443,12 @@ function snippetAt(text: string, [a, b]: [number, number], width = 240): { snipp
   return { snippet: `${lead}${text.slice(start, end)}${end < text.length ? "…" : ""}`, marks: [[a - start + lead.length, b - start + lead.length]] };
 }
 
-/** A window of `text` with the most matched words in it, and their offsets inside the window. */
-export function snippetOf(text: string, want: Set<string>, width = 240): { snippet: string; marks: [number, number][] } {
-  const all = marksIn(text, want);
+/**
+ * A window of `text` with the most matched words in it, and their offsets inside the window; of a long
+ * text, of the piece where the first of them is (`at`, when the index knows it).
+ */
+export function snippetOf(text: string, want: ReadonlySet<string>, width = 240, at = 0): { snippet: string; marks: [number, number][] } {
+  const all = text.length > LONG ? firstMarks(text, want, width, at) : marksIn(text, want);
   const beside = besideTable(text, all, width);
   if (beside) return beside;
   if (!all.length) {
@@ -410,6 +480,7 @@ export function snippetOf(text: string, want: Set<string>, width = 240): { snipp
 }
 
 const NONE: SearchResult["hits"] = [];
+const NO_WORDS: ReadonlySet<string> = new Set();
 
 /** So many parts of an article are read for its text. */
 const PARTS = 24;
@@ -419,10 +490,10 @@ const PARTS = 24;
  * most of `want`, else the first one. Read from the parts at the time of the question, so the
  * index keeps no text twice.
  */
-export function textBelow(index: SearchIndex, id: number, d: SearchDoc, want: ReadonlySet<string>, day?: string): { text: string; part: string } | undefined {
+export function textBelow(index: SearchIndex, id: number, d: SearchDoc, want: ReadonlySet<string>, day?: string): { text: string; part: string; of: SearchDoc } | undefined {
   const units = index.units(d.act);
   if (!units) return undefined;
-  let best: { text: string; part: string } | undefined;
+  let best: { text: string; part: string; of: SearchDoc } | undefined;
   let top = -1;
   for (let i = id - units.first + 1, n = 0; i < units.list.length && n < PARTS; i++) {
     const [slug, label] = units.list[i]!;
@@ -431,10 +502,10 @@ export function textBelow(index: SearchIndex, id: number, d: SearchDoc, want: Re
     const text = day ? textOn(below, day) : below.current;
     if (!text) continue;
     n++;
-    const said = want.size ? new Set(terms(text).filter((t) => want.has(t))).size : 0;
+    const said = want.size ? [...termsIn(below, text)].filter((t) => want.has(t)).length : 0;
     if (said > top) {
       top = said;
-      best = { text, part: label.startsWith(`${d.label}, `) ? label.slice(d.label.length + 2) : label };
+      best = { text, of: below, part: label.startsWith(`${d.label}, `) ? label.slice(d.label.length + 2) : label };
     }
     if (!want.size) break;
   }
@@ -475,14 +546,18 @@ export function search(index: SearchIndex, query: string, limit = 20, offset = 0
     const { text, day, historic } = r.textOf(id, d);
     const at = r.phrases?.map((p) => phraseAt(text, p)).find((x) => x);
     const via = r.via.get(id);
-    let { snippet, marks } = at ? snippetAt(text, at) : snippetOf(text, r.want);
+    const excerpt = (of: SearchDoc, t: string) => {
+      const first = firstAt(of, t, r.want);
+      return first === undefined ? snippetOf(t, NO_WORDS) : snippetOf(t, r.want, undefined, first);
+    };
+    let { snippet, marks } = at ? snippetAt(text, at) : excerpt(d, text);
     // Found by its heading, or by its parts: the text is in them. An old text of its own that does not
     // say the words is no answer either.
     const inParts = opts.day ? !text : !d.status && d.current === undefined && !marks.length;
     const below = inParts ? textBelow(index, id, d, r.want, opts.day) : undefined;
     if (below) {
       const inside = r.phrases?.map((p) => phraseAt(below.text, p)).find((x) => x);
-      ({ snippet, marks } = inside ? snippetAt(below.text, inside) : snippetOf(below.text, r.want));
+      ({ snippet, marks } = inside ? snippetAt(below.text, inside) : excerpt(below.of, below.text));
     }
     return {
       act: d.act,

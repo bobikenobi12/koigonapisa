@@ -3,6 +3,7 @@
 
 import { getDataset, getIndex } from "@/lib/data";
 import { checkCitation, todayInSofia } from "@/lib/legal/check";
+import { citationReport } from "@/lib/legal/report-json";
 import { beforeHistory, checkTrustBoundary } from "@/lib/trust";
 import { LIMITS, limited } from "@/lib/rate-limit";
 
@@ -19,7 +20,9 @@ export const GET = limited(LIMITS.check, async (req: Request) => {
   const q = (url.searchParams.get("q") ?? "").slice(0, MAX_INPUT);
   const date = url.searchParams.get("date") ?? url.searchParams.get("den") ?? undefined;
   const index = getIndex();
-  const result = checkCitation(getDataset(), q, date, todayInSofia());
+  const ds = getDataset();
+  const today = todayInSofia();
+  const result = checkCitation(ds, q, date, today);
   const trustBoundary =
     result.type === "verdict"
       ? Object.fromEntries((["bg", "en"] as const).map((l) => {
@@ -30,7 +33,7 @@ export const GET = limited(LIMITS.check, async (req: Request) => {
   // a day before our text of the act begins: in words, so that it is not read as „no such provision“
   const note = result.type === "before-seed" ? { bg: beforeHistory(result, "bg"), en: beforeHistory(result, "en") } : undefined;
   return Response.json(
-    { demo: index.demo, ...(index.demo ? { notice: "DEMO DATA: every act in this dataset is fictional." } : {}), result, ...(note ? { note } : {}), ...(trustBoundary ? { trustBoundary } : {}) },
+    { demo: index.demo, ...(index.demo ? { notice: "DEMO DATA: every act in this dataset is fictional." } : {}), result, ...(note ? { note } : {}), ...(trustBoundary ? { trustBoundary } : {}), ...(result.type === "verdict" ? { report: citationReport(ds, result, today) } : {}) },
     { headers: { "Cache-Control": "public, max-age=60" } },
   );
 });

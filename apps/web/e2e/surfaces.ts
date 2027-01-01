@@ -219,6 +219,7 @@ export const SURFACES: Surface[] = [
   { id: "decree-waiting", page: "proveri/np", what: "a decree being checked", reach: async (page, d) => { await fault(page, api("/api/v1/check-decree"), "slow"); await decree(page, d); await page.waitForTimeout(300); } },
   { id: "decree-broken-link", page: "proveri/np", what: "a damaged link to a check", reach: (page) => open(page, "/proveri/np#np=nyama") },
   { id: "decree-nojs", page: "proveri/np", what: "the decree check without JavaScript", nojs: true, reach: go("/proveri/np") },
+  { id: "document-report-print", page: "proveri/doklad", what: "the report of one citation, on paper", print: true, reach: async (page, d) => { await open(page, `/proveri?${new URLSearchParams({ q: citation(d), den: d.asOf })}`); await page.goto((await page.locator('main a[href*="/proveri/doklad#"]').first().getAttribute("href"))!); await expect(page.locator("main table tbody tr").first()).toBeVisible(); } },
   { id: "report-full", page: "proveri/np/doklad", what: "the report of a check", reach: report },
   { id: "report-print", page: "proveri/np/doklad", what: "the report on paper", print: true, reach: report },
   // --- lawyers ---

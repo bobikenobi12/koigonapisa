@@ -8,7 +8,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Index } from "@murtvi/schema";
 import { checkDecree, type DecreeCheck } from "@/lib/legal/decree";
-import { readDecreeFragment } from "@/lib/legal/permalink";
+import { documentFragment, readDecreeFragment } from "@/lib/legal/permalink";
+import { reportJson } from "@/lib/legal/report-json";
 import { compareHref, decreeReport, headline, reportSources, reportText, type Words } from "@/lib/legal/report";
 import { createTranslator } from "next-intl";
 import bg from "@/messages/bg.json";
@@ -21,6 +22,36 @@ const asOf = ds.index.asOf;
 const decree = (s: string, date?: string) => checkDecree(ds, s, date, asOf) as DecreeCheck;
 /** A message stub: the key, and its values when there are any. */
 const w: Words = (k, v) => (v ? `${k}${JSON.stringify(v)}` : k);
+
+describe("the report of a document", () => {
+  const text = "по чл. 7 от ЗПП и чл. 6 от ЗДвП; отново чл. 7 от ЗПП";
+  const r = { ...decree(text, "2021-01-01"), unread: [{ at: 0, raw: "чл. от Иван" }, { at: 9, raw: "чл. на" }], missed: 2, truncated: true };
+
+  it("has its own address and words, and says nothing of a violation", () => {
+    const rep = decreeReport(r, { lang: "bg", covered: 3, kind: "document" });
+    expect(rep.permalink).toBe(rep.reportUrl);
+    expect(rep.reportUrl).toMatch(/\/proveri\/doklad#np=/);
+    const said = reportText(rep, createTranslator({ locale: "bg", messages: bg, namespace: "decree" }) as unknown as Words, bgCheck, "bg");
+    expect(said).toContain("Доклад за документа");
+    expect(said).not.toMatch(/нарушен|постановлен|глоб/u);
+  });
+
+  it("its link keeps the day, the citations, and how many were not read, never the words of those", () => {
+    const link = readDecreeFragment(`#${documentFragment(r)}`)!;
+    expect(link.date).toBe("2021-01-01");
+    expect(link.reading).toMatchObject({ missed: 2, truncated: true, unread: [], dates: [] });
+    expect(link.reading.citations).toHaveLength(3);
+    expect(Buffer.from(documentFragment(r).slice(3), "base64url").toString()).not.toContain("Иван");
+  });
+
+  it("is given by the API in a shape of its own", () => {
+    const j = reportJson(r);
+    expect(j).toMatchObject({ version: 1, date: "2021-01-01", asOf, title: "Доклад за документа", unread: 2, truncated: true });
+    expect(j.provisions).toHaveLength(1);
+    expect(j.provisions[0]).toMatchObject({ times: 2, inForce: true, verdict: "ok", state: "в сила" });
+    expect(j.notChecked).toEqual([{ label: j.notChecked[0]!.label, times: 1, why: "не проверяваме този акт" }]);
+  });
+});
 
 describe("decreeReport", () => {
   it("has a row per cited provision, with its verdict on the day: those without an answer before those in force", () => {

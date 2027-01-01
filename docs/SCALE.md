@@ -3183,10 +3183,13 @@ as such in the records: ЗЗКИ приложение № 2 (бр. 71/2016, § 1
 
 ### Wave 14 (1.01.2027, `curate-wave-14`)
 
-**Result: 372 of 395 acts pass the checklist (370 on main).** New: КСО and ЗЗП. None left the list. Of the hundred
-most cited, 91 pass (89 on main).
+**Result: 371 of 395 acts pass the checklist (370 on main).** New: КСО and ЗЗП. Off the list: ППЗАДС, because чл. 82,
+ал. 4 is missing. ДВ бр. 28/2009 creates it with „§. 15.“, and a § with a stop after its sign was not read. The act's
+record said „never written“, from the numbers around it and not from a search of ДВ. The other 19 records that say so
+were then searched for in every issue the acts are built from, and they stand. Wave 15 has the repair. Of the
+hundred most cited, 91 pass (89 on main).
 
-**The 23 acts that do not pass:**
+**The 24 acts that do not pass:**
 
 | act | why |
 |---|---|
@@ -3196,6 +3199,7 @@ most cited, 91 pass (89 on main).
 | ЗТТСТИ | the same day, and the day of the ban in чл. 31б (бр. 101/2016, § 10) |
 | ЗВД чл. 139, ЗПУ чл. 19, ЗЗВВХВС чл. 28, ППЗУПГМЖСВ чл. 16 | the place of one change is not settled by „Държавен вестник“, nor by the bills and the committee reports |
 | ППЗЧРБ | чл. 39: in force by 8.11.2019 at the latest, the first day is not known |
+| ППЗАДС | чл. 82, ал. 4 is missing (бр. 28/2009, § 15); repaired in wave 15 |
 
 **General faults repaired, and what finds them from now on:**
 
@@ -3210,15 +3214,36 @@ most cited, 91 pass (89 on main).
 | A later change not yet in force excused an earlier one not applied (КСО чл. 246, repealed from 1.01.2027) | only a step in force on the day of the export does | a test |
 | The jobs on Actions did not check out `data/textbasis` and `data/reviews`: `summary.textBasis` was missing from the exports of waves 12 and 13. No act's result and no problem changed | the jobs check them out | a missing folder is an error; a test reads the workflows |
 
-**Problems:** 12 are new at „Вероятно“, each read blind twice and held both times; one is gone (ЗЛС чл. 159, ал. 1,
+**Problems:** 12 are new at „Вероятно“, each read blind twice and held both times (ЗМДВИП
+чл. 26а, ал. 2 was later found to have run out, see below); one is gone (ЗЛС чл. 159, ал. 1,
 r3). What the readings of the trial found not to hold is not shown.
 
 **Known to be wrong or missing:** 16 changes of columns in the annexes of ППЗАДС, ППЗЧРБ № 3 and 4 and ППЗВВ № 3 are not
-modelled; 107 records of changes to annexes are left. Six problems have a „false“ among their readings and stay at
-„Вероятно“ here by the rule in force until now (docs/REVIEW-AI.md): ППЗОВСРБ чл. 71ж, ал. 1, which
-holds after a further reading that answers the „false“ one, and five that do not hold, withheld on the site by id:
-ЗОВСРБ чл. 28, ал. 5, ППЗАДС чл. 35, ал. 3, ЗЕВИ чл. 68, ал. 1, ЗЛС чл. 159, ал. 1 (r4), ЗЧРБ чл. 33к, ал. 23.
-Wave 15 changes the rule.
+modelled; 107 records of changes to annexes are left. Eight problems are at „Вероятно“ in this export and
+do not hold by their later readings. The site withholds all eight by id (`data/review/withheld.jsonl`), so none is
+shown: ЗОВСРБ чл. 28, ал. 5, ППЗАДС чл. 35, ал. 3, ЗЕВИ чл. 68, ал. 1, ЗЛС чл. 159, ал. 1 (r4), ЗЧРБ чл. 33к, ал. 23,
+ЗЗДет ПЗР § 2 (r2 and r3), and ЗМДВИП чл. 26а, ал. 2, which has run out. Wave 15 changes the rule that let them
+through.
+
+### Wave 15 (2.01.2027, `curate-wave-15`; draft, figures to be confirmed on the certified export)
+
+**Result: 372 of 395 acts pass the checklist (371 on main).** Back: ППЗАДС. None left the list. Of the hundred most
+cited, 91 pass.
+
+**General faults repaired, and what finds them from now on:**
+
+| fault | rule | check |
+|---|---|---|
+| „§. 15.“, a § with a stop after its sign, was not read (ППЗАДС чл. 82, ал. 4, ДВ бр. 28/2009) | the stop is allowed | the count of §§ of every amending text; a test |
+| A problem stayed at „Вероятно“ with a „false“ among its readings | it needs two readings that hold, and a „false“ one is answered by a further reading (docs/REVIEW-AI.md) | `murtvi.export.aireview`; the list of problems without such readings stops the curation run |
+| A problem withheld on the site by id could stay on that list for ever | the id is gone from the export, or is still the same problem | the curation run stops |
+| A cited provision is repealed, but a new one of the same number is to come (ЗЕВИ чл. 67а) | such citations are listed for a reader | `murtvi.export.attention` |
+| Parts of one commencement clause took one day (22 headings, КСО чл. 123и³) | each part has the day its clause gives it | the export stops on a heading shown before its day |
+| Citations in annexes read as the правилник's own, or not read at all (170 places) | the basis in the heading and the other words on the line say which act | tests |
+| A failed step on the words before т. 1 counted though the unit was written anew | it counts for the unit above | a test |
+
+**What the words rest on:** for the fifteen acts with a table in `data/textbasis`, each provision in force now carries
+it (`basis`): read in ДВ, supported by a second official text, or one copy.
 
 ### Issues no state site has: a list for a library
 

@@ -161,6 +161,14 @@ for its cause and no `struckFrom`; the export refuses the field on any other cau
 cause always names the ruling and its ДВ issue;
 the export stops otherwise (`check_voided`).
 
+`cause.material?` is the id of the amending text that did it. `Act.materials?` (`[{id, dv, own, pending}]`, in date
+order) lists the amending texts with sections of their own: how many, and how many of those speak of pending cases.
+The sections are in `materials/<id>.json` (`Material`), one file per amending text, whichever acts it amends: `{id, dv, date,
+title, url, sections, part?, own: [{label, zone?, text, kind: own | in-force, tags?, names?: [{act, slug}]}]}`. `id` is the
+text's idMat in ДВ, or `pdf-N-YYYY-k`. `part: true`: we hold only some of its sections, `sections` counts those, and a
+section that is not here may still be in the law: say so, never „няма“. `tags` (`pending-cases`, `applies-from`, `deadline`) are for finding a section;
+no field says which text applies to a case, and nothing we publish may be read so.
+
 `basis?` (`{kind, dv?, text?}`) says what the words rest on, only on the version in force on the
 export's date and only in acts with a table (`data/textbasis`). `kind`: `dv` (written or last changed
 by a ДВ issue we hold, and equal to it), `supported` (word for word equal to a second official text
@@ -323,7 +331,8 @@ act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `chec
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
 that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. For a text in force `version {from, to?}` and `source` are of the text with its
 `parts`: the newest change in any of them, a part that was struck included (`wholeSpan`; on MCP `get_provision`
-`lastChange`, beside the provision's own `versionSpan`). `euro? {label, href}`: from 1.01.2026, the text has an
+`lastChange`, beside the provision's own `versionSpan`).
+`version.partial`: a change is missing from the text or from one of its `parts` (on MCP `missingChange`). `euro? {label, href}`: from 1.01.2026, the text has an
 amount in leva written before that day; the provision of the law under which it is read in euro. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
 part?, sources?, dv?}`. `scope: provision` comes from `Version.basis` of the provision and its parts:
 `copy` when any of them is from the copy (`part: true` when not all are), `supported` or `dv` when
@@ -337,6 +346,40 @@ to every citation in a penalty decree: `result {type: decree, date, dateSource, 
 [{citation, count, result, later}]}`. The text is at most 20,000
 characters, as in the form and MCP `check_decree`; a longer one is a 413 (until December 2026 text
 of up to 40,000 was cut to the first 20,000). The text is never logged or stored.
+
+`report`, beside `result` in both answers (on `check` with a verdict, on `check-decree` with citations), is the
+report a person prints, with its words (`lib/legal/report-json.ts`). Fields are added, never renamed:
+`{version: 1, url, title, date, asOf, summary, provisions, notChecked, unread, truncated, disclaimer}`.
+`url` opens the page `/proveri/doklad` with the citations and the day after the `#`. `provisions[]`: `{label, act
+{slug, short, title}, times, inForce, verdict, state, text? {from, to?, missingChange?}, dv? {year, number, date,
+url?}, url, changedSince? {date, verdict, dv?}, problems? [{id, url}]}`. `notChecked[]`: `{label, times, why}`.
+`unread` is how many places begin as a citation and could not be read: a client that reads the text itself sends
+it as `reading.missed`.
+
+### EU acts
+
+[`EU.md`](EU.md). A cited EU regulation, directive, decision or framework decision is outside the
+corpus, so the check answers `uncovered`; with an EU snapshot on the server the result also carries
+`eu?` (`lib/legal/eu-status.ts` `EuAnswer`): `{label, kind: R|L|D|F, state: in-force|not-in-force|
+not-yet|no-data|unknown, reason?, why?, celex?, title?, starts?, until?, since?, ends?, by?: [{celex, title?,
+href}], measures?, href?, asOf, source}`. It is about the act, never its article. `until` is the last
+day in force and `since` the day after it. `starts` holds every entry-into-force day CELLAR gives
+(for some acts also the day of application) and does not say which is which. `no-data` (`reason:
+no-flag|two-flags|two-ends|no-end|no-start|disagree`) is never read as in force, and is no fault:
+it is said in the tone of „not checked“. With `two-ends`, `ends` holds both days as CELLAR states
+them (`9999-12-31`: no end) and none is chosen. `unknown` (`why:
+not-in-table|two-readings`): the act is not in the snapshot, or its two numbers read both ways and
+both are acts. `measures` (directives): what Bulgaria notified to the Commission, as notified; not an
+assessment of transposition. `asOf` is the day of the snapshot and `source` the credit; both are
+shown with every answer. A user's citation is never sent to the EU's endpoint. An EU act named alone
+(„Директива 95/46/ЕО“) is answered the same way, with an empty `label` of the provision. MCP:
+`resolve_citation` carries the same `eu`. A document (`check-decree`, MCP `check_decree`): the
+reading may carry `eu: [{kind, celex, alt?, label, count}]`, the EU acts cited as read on the device,
+and the result then has `eu: [{cited, answer}]`, one per act; `report.euActs[]` says the same in
+words (`{label, celex?, times, state, line, details, measures?, url?, asOf, source}`); MCP
+`validate_citations` has `euActs`. They stand beside the provisions and are not counted in them. A
+document with no citation of a provision is still `no-citations`. A line of the snapshot is `EuAct`
+in the schema (not part of the export).
 
 ### Search results
 
@@ -422,6 +465,7 @@ move, it gets a 308 redirect (`lib/redirects.ts`).
 | `/aktove` | Acts with the list filters |
 | `/tarsene?q=` | Search |
 | `/proveri?q=&den=`, `/proveri/np` | Check a citation, check a penalty decree |
+| `/dobavki` | The checker in Word, Google Docs and the browser |
 | `/komisii`, `/pokritie`, `/metodologia`, `/rechnik`, `/danni`, `/za-proekta`, `/za-yuristi`, `/forum`, `/podkrepa` | See the page inventory |
 | `*.md`, `/api/v1/*`, `/mcp`, `/llms*.txt`, `/feed*.xml` | Machine surfaces above |
 
@@ -444,7 +488,8 @@ each page's data.
 | `/problemi` | `getActsLight` findings (`lib/problem-list`, shared with the API), a range once, the acts the figures count by default | `/api/v1/findings` with the same parameters |
 | `/tarsene` | `searchEverything` | `/api/v1/search` |
 | `/proveri` | `getDataset`, `checkCitation` | `/api/v1/check`; MCP `resolve_citation` |
-| `/proveri/np`, `/proveri/np/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
+| `/proveri/np`, `/proveri/np/doklad`, `/proveri/doklad` | `getActsLight`, `knownFrom`, decree reader (runs in the browser; only citations and dates are sent) | `POST /api/v1/check-decree`; MCP `check_decree` |
+| `/dobavki` | none | none |
 | `/komisii` | `getActsLight`, `committees` | `/api/v1/digest?committees`; `acts?komisia=` |
 | `/pokritie` | `getActsLight`, `getConsolidation`, `index.heldBack`, `totals` (`lib/coverage`) | `index.json`; `acts?izvor=` (`source`) |
 | `/metodologia` | one real problem as the example (`lib/method`), deliberate references, `data/registry/corrections.json` (`lib/corrections`) | `findings?vid=kurirani`; `acts/<slug>.json` (`deliberate`); the corrections: the file in the repository and the data release |

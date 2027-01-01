@@ -90,6 +90,16 @@ describe("the answers", () => {
     expect(ask("2026-12-28", { index, acts: [act] })).not.toHaveProperty("euro");
   });
 
+  it("a change missing from one amount is a change missing from the provision, on its days only", () => {
+    const [first, ...rest] = points[1]!.versions;
+    const short = { index, acts: [{ ...act, units: [lead, points[0]!, { ...points[1]!, versions: [first!, ...rest.map((v) => ({ ...v, consolidation: "partial" as const }))] }] }, withRule] };
+    expect(ask("2026-12-28", short)).toMatchObject({ version: { from: "2024-01-01", partial: true } });
+    expect(JSON.stringify(ask("2020-01-01", short))).not.toContain("partial");
+    expect(JSON.stringify(ask("2026-12-28"))).not.toContain("partial");
+    expect(JSON.stringify(toolGetProvision(short, "zop", "chl-20/al-4", "2026-12-28"))).toContain("missingChange");
+    expect(JSON.stringify(toolGetProvision(ds, "zop", "chl-20/al-4", "2026-12-28"))).not.toContain("missingChange");
+  });
+
   it("the decree report gives the same, and says that an amount changed since", () => {
     const r = checkDecree(ds, "чл. 20, ал. 4 от ЗОП", "2020-01-01", "2026-12-28");
     if (r.type !== "decree") throw new Error(r.type);
