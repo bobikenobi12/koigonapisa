@@ -11,9 +11,15 @@ Usage (from pipeline/, on a runner; .github/workflows/curation.yml):
   uv run python ../scripts/curation-audit.py issues --export E --data W --index laws.jsonl \
       --facts F [--acts "a b"] --out FILE.md
 
-``facts``: one JSON line an act. (a) the ДВ issues its history notes and the law index name
-that no material of its recipe comes from, and the materials of the recipe that gave no step;
-(b) the amendment steps not applied and not superseded, each with a key; (c) where its history
+``facts``: one JSON line an act. (a) the ДВ issues its history notes, the law index and, for
+1989 - 2002, the issues' own texts (data/bulk/pre2003-named.json, bulk.early) name that no
+material of its recipe comes from, and the materials of the recipe that gave no step; and,
+independent of both, every passage of every stored ДВ material that amends the act by its title and
+gave it no step, or repeals it (murtvi.bulk.bytitle);
+(b) the amendment steps not applied and not superseded, each with a key, those applied to the
+first of several places where ДВ's words do not say which (``firstPlaces``), the instructions of which
+a part was applied and a part is in no step (``partlyRead``, murtvi.amend.accounted), and the changes
+of a later law that an earlier one's wording overwrites (``overwritten``); (c) where its history
 starts; (e) its findings and which have a current AI verdict; (f) its annexes; and the figures
 the ranking uses (references of other acts to it, amended provisions).
 
@@ -42,10 +48,14 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from murtvi.amend.accounted import partly_read
+from murtvi.amend.forms import left_standing
+from murtvi.bulk import bytitle
 from murtvi.bulk import census as census_mod
+from murtvi.bulk import early
 from murtvi.bulk import recipes as recipes_mod
 from murtvi.bulk import scan as scan_mod
-from murtvi.export import aireview
+from murtvi.export import aireview, textbasis
 from murtvi.legal.alphabet import index_letter, suffix_slug
 from murtvi.parse.amending import mask_quotes
 from murtvi.sources.fetcher import Fetcher
@@ -58,6 +68,7 @@ ds = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ds)
 ps = ds.ps
 
+EARLY = Path(__file__).resolve().parents[1] / "data" / "bulk" / "pre2003-named.json"
 WHOLE = {"replace", "insert"}
 RECENT_YEARS = 3
 N_AMENDED, N_OTHER, N_RECENT = 7, 3, 20
@@ -72,6 +83,26 @@ def step_key(s: dict[str, Any]) -> str:
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:10]
 
 
+#: the engine's words for a choice ДВ did not make: the unit has the words more than once
+_FIRST_PLACE = re.compile(r"\d+ occurrences of .*; (?:the first changed|comma after the first)$", re.S)
+#: … or it struck out, or added to, every one of them, and ДВ did not say „навсякъде“
+_ALL_PLACES = re.compile(r"\d+ occurrences of .*; all changed$", re.S)
+
+
+def first_places(steps: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """The applied steps that changed the first of several places of the words ДВ names, by key,
+    with the engine's words. A reading that names the place (data/bulk/text-readings.yaml) takes
+    a step out of here; so does a reader's record under ``places`` that the first is meant. The
+    steps that struck out or added words at all of several places are here too: ``all`` settles
+    those."""
+    out: dict[str, list[str]] = {}
+    for s in steps:
+        said = [w for w in s.get("warnings") or [] if _FIRST_PLACE.search(w) or _ALL_PLACES.search(w)]
+        if s["ok"] and said:
+            out.setdefault(step_key(s), []).extend(w for w in said if w not in out.get(step_key(s), []))
+    return out
+
+
 def load(p: Path) -> Any:
     return json.loads(p.read_text("utf-8"))
 
@@ -79,6 +110,25 @@ def load(p: Path) -> Any:
 def issue_of(dv: str) -> tuple[int, int] | None:
     m = re.match(r"бр\. (\d+)/(\d{4})", dv)
     return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def held_seconds(step: dict[str, Any], units: dict[str, dict[str, Any]]) -> list[str]:
+    """The second units of a step that ДВ gave numbers already taken, when the export holds
+    everything the step creates: each unit from that issue, at least one of them ``parallel``.
+    Else nothing: the step is not applied."""
+    op, issue = step["op"], issue_of(step["dv"])
+    made = [x["slug"] for x in op.get("targets") or []]
+    if step["ok"] or op.get("kind") != "insert" or not made:
+        return []
+
+    def of_it(versions: list[dict[str, Any]] | None) -> bool:
+        return any((v["cause"].get("dv") or {}).get("number") == issue[0]
+                   and (v["cause"].get("dv") or {}).get("year") == issue[1]
+                   for v in versions or []) if issue else False
+
+    second = [s for s in made if of_it((units.get(s) or {}).get("parallel"))]
+    rest = [s for s in made if s not in second]
+    return second if second and all(of_it((units.get(s) or {}).get("versions")) for s in rest) else []
 
 
 def tops(act: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -133,6 +183,107 @@ def gaps(act: dict[str, Any]) -> list[str]:
     return sorted(out)
 
 
+_TITLE_RE = re.compile(
+    r"(?:наименованието|заглавието)\s+на\s+(?:закона|кодекса|правилника|наредбата)\b", re.I
+)
+
+
+def title_behind(title: str, steps: list[dict[str, Any]], as_of: str) -> list[str]:
+    """The steps on „наименованието на закона“ in force by the day whose words the act's title does
+    not show: the act was renamed and data/bulk/census-facts.yaml has no entry for it."""
+    out: list[str] = []
+    ours = norm(title)
+    done = [s for s in steps if not s["op"].get("targets") and s["inForce"] <= as_of
+            and _TITLE_RE.search(mask_quotes(s["op"].get("raw") or ""))]  # fmt: skip
+    for k, s in enumerate(done):
+        op = s["op"]
+        new, old = (
+            norm((op.get("new") or "").strip(" ,„“.")),
+            norm((op.get("old") or "").strip(" ,")),
+        )
+        # a later step of the same kind may have changed the words again
+        later = " ".join(norm(json.dumps(x["op"], ensure_ascii=False)) for x in done[k + 1 :])
+        # "Наименованието на закона се изменя така: „Закон за …“": the whole title
+        if (
+            w := re.search(r"се\s+изменя\s+така\s*:\s*„(.+)“", op.get("raw") or "", re.S)
+        ) and k == len(done) - 1:
+            new = norm(w[1].strip(" .;"))
+        if (new and new not in ours and new not in later and k == len(done) - 1) or (
+            old and not new and old in ours
+        ):
+            out.append(f"{s['dv']} {s['instruction']}: {op.get('raw')}"[:400])
+    return out
+
+
+def overwritten(steps: list[dict[str, Any]], units: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Changes of a law adopted later that the wording of an earlier law overwrites: ДВ бр.
+    34/2006, § 31, wrote ЗСБТ чл. 18 anew from 1.01.2008; ДВ бр. 85/2006, § 16, changed its words
+    from 20.10.2006, and on 1.01.2008 they were gone, though the later law had the new wording
+    before it. Not when the change is carried out again on that day (``timeline._everywhere_again``,
+    ``again`` in text-readings.yaml), when the new wording says it already, or when words of a
+    provision change that the earlier law repeals. Each with a key for ``overwritten`` in
+    data/curation/<act>.yaml, where a reader settles it. A change not applied counts too: words
+    it does not find may be those of the wording to come."""
+    whole = [(j, x, [t["slug"] for t in x["op"].get("targets") or []]) for j, x in enumerate(steps)
+             if x["ok"] and x["op"]["kind"] in ("replace", "repeal")
+             and "redundant" not in (x["op"].get("note") or "")
+             and not x["op"].get("heading") and issue_of(x["dv"])]  # fmt: skip
+    def order(s: dict[str, Any]) -> str:
+        # the words replaced may be read as the wording to come has them
+        return step_key({**s, "op": {**s["op"], "old": s["op"].get("new"), "anchor": None}})
+
+    done: dict[str, list[str]] = defaultdict(list)
+    for s in steps:
+        done[order(s)].append(s["inForce"])
+
+    def text(slug: str, day: str) -> str:
+        v = ps.at(units.get(slug) or {"versions": []}, day)
+        return f"{v.get('heading') or ''} {v.get('text') or ''}" if v and v["status"] == "live" else ""
+
+    out: dict[str, dict[str, Any]] = {}
+    for j, x, heads in whole:
+        n, y = issue_of(x["dv"]) or (0, 0)
+        for s in steps[:j]:
+            got = issue_of(s["dv"])
+            if got is None or (got[1], got[0]) <= (y, n) or s["inForce"] >= x["inForce"]:
+                continue
+            op = s["op"]
+            named = [t["slug"] for t in op.get("targets") or []]
+            # an insertion also moves the units after it: only what it names
+            hit = sorted({u for u in (named if op["kind"] == "insert" or not s["ok"] else s["touched"])
+                          # a sentence written anew leaves the points under it
+                          if any(u == h or (u.startswith(h + "/") and not x["op"].get("sentence"))
+                                 for h in heads)})  # fmt: skip
+            if not hit or op["kind"] in ("set-in-force", "renumber", "ks-void", "revive"):
+                continue
+            words = op["kind"].endswith("-words")
+            if words and x["op"]["kind"] == "repeal":
+                continue
+            key = step_key(s)
+            if any(d >= x["inForce"] for d in done[order(s)]):
+                continue
+            now = " ".join(text(u, x["inForce"]) for u in sorted(units)
+                           if any(u == h or u.startswith(h + "/") for h in heads))  # fmt: skip
+            old, new, anchor = op.get("old"), op.get("new"), op.get("anchor")
+            if op["kind"] == "replace-words" and old and old not in now and (
+                op.get("everywhere") or (new and new in now)
+            ):
+                continue
+            if op["kind"] == "delete-words" and old and old not in now:
+                continue
+            if op["kind"] == "insert-words" and anchor and new and re.search(
+                re.escape(anchor) + r"[\s,]*" + re.escape(new), now
+            ):
+                continue
+            both = hashlib.sha256(f"{key}|{step_key(x)}".encode()).hexdigest()[:10]
+            row = out.setdefault(both, {
+                "key": both, "units": [], "by": f"{n}/{y} {x['instruction']}", "from": x["inForce"],
+                "lost": f"{got[0]}/{got[1]} {s['instruction']}", "since": s["inForce"],
+                "kind": op["kind"], "applied": s["ok"], "raw": ps.cut(op.get("raw") or "", 300)})  # fmt: skip
+            row["units"] = sorted({*row["units"], *hit})
+    return sorted(out.values(), key=lambda r: (r["from"], r["units"]))
+
+
 def changed_in(us: list[dict[str, Any]]) -> set[tuple[int, int]]:
     out = set()
     for u in us:
@@ -151,11 +302,78 @@ def norm(title: str) -> str:
     return " ".join(title.lower().split())
 
 
+def issue_no(p: dict[str, Any] | None) -> tuple[int, int] | None:
+    return (int(p["number"]), int(p["year"])) if p and p.get("number") and p.get("year") else None
+
+
+def act_titles(s: dict[str, Any], c: Any, g: dict[str, Any]) -> tuple[str, ...]:
+    """The titles of an act: the export's, the registry's, the census's, today's and the former."""
+    out = {s["title"], *(g.get("forms") or [])}
+    out |= {f if isinstance(f, str) else f["title"] for f in g.get("former") or []}
+    if c is not None:
+        out |= {*c.names, *c.former, *(x for x in (c.title, c.current) if x)}
+    return tuple(sorted(out))
+
+
+def titles_read(data: Path, exported: list[dict[str, Any]], acts: list[Any], reg: dict[str, Any],
+                by: dict[int, dict[str, Any]]) -> tuple[list[Any], list[Any]]:
+    """What every stored ДВ material orders of an act of a known title (murtvi.bulk.bytitle),
+    and the promulgations of each title. The check needs every material of the law index: with
+    one missing nothing is said, and the audit stops."""
+    known = {t for s in exported for t in act_titles(s, None, reg.get(s["slug"]) or {})}
+    known |= {t for x in acts for t in act_titles({"title": x.title or x.key}, x, {})}
+    found, missing = bytitle.read_store(data, bytitle.Titles(known), by)
+    if missing:
+        sys.exit(f"{len(missing)} materials of the law index are not in {data}/raw: {missing[:10]}")
+    others = [(bytitle.words(t), x.base) for x in acts if x.base and not x.misprint_of
+              for t in act_titles({"title": x.title or x.key}, x, {})]
+    return found, others
+
+
+def words_left(step: dict[str, Any], units: list[dict[str, Any]]) -> dict[str, str]:
+    """„Навсякъде в закона думите „X“ се заменят …“ that changed nothing, while the act of that day
+    has X: in what units, in what form. Such a step is applied („no occurrence“) and nothing else
+    tells it from one that had nothing to do. Not what the same issue wrote with those words."""
+    op, issue, day = step["op"], issue_of(step["dv"]), step["inForce"]
+    old = op.get("old")
+    if (not step["ok"] or step["touched"] or not op.get("everywhere") or op.get("targets") or not old
+            or op.get("kind") not in ("replace-words", "delete-words")):  # fmt: skip
+        return {}
+    out_of = [x["slug"] for x in op.get("exclude") or []]
+    got: dict[str, str] = {}
+    for u in units:
+        if any(u["slug"] == x or u["slug"].startswith(x + "/") for x in out_of):
+            continue
+        vs = [v for v in u["versions"] if v["status"] == "live" and v["span"]["from"] <= day]
+        if not vs or not live([u], day):
+            continue
+        last = vs[-1]
+        dv = last["cause"].get("dv") or {}
+        texts = [last]
+        if issue and (dv.get("number"), dv.get("year")) == issue:
+            texts = vs[-2:]  # the issue changed the unit too: words it had before and has still
+            if len(texts) < 2:
+                continue
+        found = [
+            left_standing(f"{v.get('heading') or ''}\n{v.get('text') or ''}", old, op.get("new") or "",
+                          op.get("raw") or "")
+            for v in texts
+        ]  # fmt: skip
+        if all(found) and found[-1]:
+            got[u["slug"]] = found[-1]
+    return got
+
+
 def cmd_facts(a: argparse.Namespace) -> None:
     index = load(a.export / "index.json")
     as_of = index["asOf"]
     recs = [r for r in scan_mod.load(a.index) if (r.get("date") or "") <= as_of]
     by = {r["id_mat"]: r for r in recs}
+    # a decree of the Council or a ruling of ВАС is not in the laws' index: its issue by idObj
+    listed = a.index.parent / "issues.jsonl"
+    of_issue = {i["id_obj"]: (i["number"], i["year"])
+                for i in map(json.loads, listed.read_text("utf-8").splitlines())
+                } if listed.exists() else {}  # fmt: skip
     ks = [r for r in recs if r["kind"] == "ks"]
     first = min((r for r in recs if r.get("date")), key=lambda r: r["date"])
     html_from = (first["year"], first["number"])
@@ -167,6 +385,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
     ids = {x["slug"]: x.get("id") for x in batch.get("added") or []}
     by_id = {x.id: x for x in acts}
     verdicts = aireview.load(a.review)
+    seconds = aireview.load(a.review.parent / "ai2")
+    by_title = titles_read(a.data, index["acts"], acts, reg, by)
     cache: dict[str, Any] = {}
 
     def act_of(slug: str) -> dict[str, Any]:
@@ -187,6 +407,7 @@ def cmd_facts(a: argparse.Namespace) -> None:
             if t and t != s["slug"]:
                 cited[t] += 1
                 citers[t].add(s["slug"])
+    early_named = early.load(EARLY)
     recent_from = f"{int(as_of[:4]) - RECENT_YEARS}{as_of[4:]}"
     with a.out.open("w", encoding="utf-8") as out:
         for s in index["acts"]:
@@ -199,6 +420,8 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 acts, s["title"], s.get("promulgated") or g.get("promulgated") or {})
             have_mat = {int(x["idMat"]) for x in rec.get("amendments") or [] if x.get("idMat")}
             have = {(by[i]["number"], by[i]["year"]) for i in have_mat if i in by}
+            have |= {of_issue[x["idObj"]] for x in rec.get("amendments") or []
+                     if x.get("idMat") and int(x["idMat"]) not in by and x.get("idObj") in of_issue}
             have |= {(x["pdf"]["number"], x["pdf"]["year"]) for x in rec.get("amendments") or [] if x.get("pdf")}
             from_pdf = {(x["pdf"]["number"], x["pdf"]["year"], norm(x.get("act") or ""))
                         for x in rec.get("amendments") or [] if x.get("pdf")}
@@ -222,6 +445,15 @@ def cmd_facts(a: argparse.Namespace) -> None:
                          if e["idMat"] not in have_mat and (e["year"], e["number"]) > lo
                          # read from its issue's PDF: the page of the material is empty
                          and (e["number"], e["year"], norm(e["act"])) not in from_pdf]
+            # independent of the mentions: what a material orders of the act by its title
+            own = bytitle.Own(slug, act_titles(s, c, g), issue_no(s.get("promulgated") or g.get("promulgated")),
+                              (lo[1], lo[0]))
+            unread = bytitle.unanswered(own, by_title[0], log, by_title[1])
+            # what the issues of 1989 - 2002 themselves say amends it: an act nothing amended since
+            # 2002 has no note that would count them (ЗАВОИ, ДВ бр. 9 and 34/2000)
+            for r in early.silent(early_named.get(slug) or [], have, (lo[0], lo[1])):
+                if (i := f"{r['number']}/{r['year']}") not in missing:
+                    missing.append(i)
             silent = sorted({f"{n}/{y}" for (n, y) in have - stepped if (y, n) > lo})
             # (b)
             bad = [x for x in log if not x["ok"]]
@@ -234,11 +466,15 @@ def cmd_facts(a: argparse.Namespace) -> None:
             for f in act["findings"]:
                 fp = aireview.finding_fingerprint(f, units_of)
                 got = verdicts.get(slug, {}).get(f["id"])
-                cur = aireview.current(got, fp) if got else None
+                again = seconds.get(slug, {}).get(f["id"])
+                cur = aireview.standing(got, again, fp)
                 stands = (f.get("review") or {}).get("verdict")  # of both stores, at the build
                 fs.append({"id": f["id"], "tier": f["tier"], "kind": f["kind"],
                            "range": bool(f.get("range")),
-                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got) and not cur and not stands})
+                           "verdict": stands or (cur["verdict"] if cur else None), "stale": bool(got or again) and not cur and not stands,
+                           # read since the export was built, and not there: shown until the next one
+                           "refuted": not stands and bool(cur) and cur["verdict"] in ("false", "spent")
+                           and (f["tier"] == "probable" or bool(f.get("range")))})
             groups = tops(act)
             prov = [t for t in groups if is_provision(t)]
             recent = [t for t in prov
@@ -256,14 +492,27 @@ def cmd_facts(a: argparse.Namespace) -> None:
                         else "pdf" if (rec.get("base") or {}).get("pdf") else "html",
                 "seedThrough": (seed or {}).get("through"), "seedPublisher": (seed or {}).get("publisher"),
                 "start": min(starts, default=None), "inCensus": c is not None,
+                # promulgated before 2003 and not looked for in the issues of those years
+                "earlyUnread": (s.get("promulgated") or {}).get("year", 9999) <= early.LAST_YEAR
+                and slug not in early_named,
                 "issues": len({i for i in have if (i[1], i[0]) > lo}),
                 "missingIssues": missing, "beforeStart": before, "silentIssues": silent,
-                "missingMaterials": extra,
+                "missingMaterials": extra, "byTitle": unread,
                 "steps": len(log), "failed": len(bad), "open": len(opened),
                 "openBody": sum(1 for x in opened if x["scope"] == "body"),
                 "openAnnex": sum(1 for x in opened if x["scope"] == "annex"),
                 "openKeys": sorted({step_key(x) for x in opened}),
+                "secondUnits": {step_key(x): u for x in opened if (u := held_seconds(x, act["_by_slug"]))},
+                "firstPlaces": first_places(log),
+                "partlyRead": {p.key: {"dv": p.steps[0]["dv"], "unit": p.steps[0]["op"].get("unit"),
+                                       "lost": [ps.cut(x, 120) for x in p.lost]}
+                               for p in partly_read(log, act["_by_slug"])},
+                "wordsLeft": {step_key(x): w for x in log if (w := words_left(x, act["units"]))},
                 "gaps": gaps(act),
+                "overwritten": overwritten(log, act["_by_slug"]),
+                # a commencement clause no rule read: the date of what it names is a default
+                "unreadInForce": con.get("unreadInForce") or [],
+                "titleSteps": title_behind(s["title"], log, as_of),
                 "aiSteps": sum(1 for x in log if x.get("by") == "ai"),
                 "annexesModelled": con.get("annexes"),
                 "annexes": sorted({t for t in groups if t.startswith("pril")}),
@@ -274,12 +523,15 @@ def cmd_facts(a: argparse.Namespace) -> None:
                 "findings": fs, "rejected": len(act.get("rejected") or []),
                 "units": len(act["units"]),
             }  # fmt: skip
+            if (table := textbasis.load(slug)) is not None:
+                row["textBasis"] = textbasis.judge(table, act["units"], as_of)
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"{len(index['acts'])} acts, html from {html_from}", file=sys.stderr)
 
 
 def cmd_steps(a: argparse.Namespace) -> None:
-    """Every step not applied and not superseded of the acts, with its key and ДВ words."""
+    """Every step not applied and not superseded of the acts, with its key and ДВ words; then those
+    that changed the first, or all, of several places."""
     md = []
     for slug in a.acts.split():
         con = load(a.export / "consolidation" / f"{slug}.json")
@@ -302,79 +554,52 @@ def cmd_steps(a: argparse.Namespace) -> None:
                     md.append(f"{q}: „{ps.cut(op[q], 200)}“")
             md.append(f"> {ps.cut(op.get('raw') or '', 500)}")
             md.append(f"<{s['url']}>")
+        firsts = first_places(con["steps"])
+        md.append(f"\n# {slug}: {len(firsts)} applied to the first, or all, of several places")
+        for s in con["steps"]:
+            if (said := firsts.pop(step_key(s), None)) is None:
+                continue
+            md.append(f"\n## {step_key(s)} {s['dv']} {s['instruction']} {s['op'].get('kind')} in force {s['inForce']}")
+            md += [ps.cut(w, 300) for w in said]
+            md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
+        units = load(a.export / "acts" / f"{slug}.json")["units"]
+        partly = partly_read(con["steps"], {u["slug"]: u for u in units})
+        md.append(f"\n# {slug}: {len(partly)} read in part")
+        for p in partly:
+            s = p.steps[0]
+            at = ", ".join(dict.fromkeys(t for x in p.steps for t in x["touched"][:3]))
+            md.append(f"\n## {p.key} {s['dv']} {s['op'].get('unit')} READ IN PART [{at}] in force {s['inForce']}")
+            md.append(f"in no step: {'; '.join(p.lost)}")
+            md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
+        # applied, but nothing changed while the act of that day has the words (``words_left``)
+        for s in con["steps"]:
+            if (k := step_key(s)) in seen or not (left := words_left(s, units)):
+                continue
+            seen.add(k)
+            md.append(f"\n## {k} {s['dv']} {s['instruction']} WORDS LEFT, in force {s['inForce']}")
+            md.append(f"old: „{ps.cut(s['op']['old'], 200)}“ new: „{ps.cut(s['op'].get('new') or '', 200)}“")
+            md.append("; ".join(f"{u} „{w}“" for u, w in list(left.items())[:20]))
+            md.append(f"> {ps.cut(s['op'].get('raw') or '', 500)}")
+            md.append(f"<{s['url']}>")
     a.out.write_text("\n".join(md) + "\n", "utf-8")
 
 
-#: outside the quotes: a repeal, and an end of the text struck out
-_REPEAL = re.compile(r"\bсе\s+отменят?\b")
-_TO_END = re.compile(r"\bтекст\w*\s+до\s*кра\w*\s+се\s+заличава")
-#: before a quote that names something instead of giving words: a letter, a title, a new text
-_NAMES = re.compile(r"(?:\bбукв[аи]|\bб\.|\bподбукв[аи]|\bфонд|\b(?:глав|част|дял)\w*\s+\w+|\bраздел\s+\w+|:|\bЗакона?\s\S*|\d[а-я]?)\s*$")
-
-
-_AFTER = re.compile(r"\bслед\s+(?:дум\w+|числото|цифрата|абревиатурата|съкращението)\s*$")
-_WHICH = re.compile(r"\s*(?:думите|думата|числото|цифрата|съюзът|предлогът|тирето)\s+„")
-
-
-def _quotes(raw: str) -> list[tuple[str, str]]:
-    """The outermost quotes with the words before each."""
-    out, depth, at = [], 0, 0
-    for i, ch in enumerate(raw):
-        if ch == "„":
-            if depth == 0:
-                at = i
-            depth += 1
-        elif ch == "“" and depth:
-            depth -= 1
-            if depth == 0:
-                # "след думите „А“ съюзът „и“ се заменя": „А“ only says which „и“ is meant, and
-                # the log does not keep it
-                if not (_AFTER.search(raw[max(0, at - 30) : at]) and _WHICH.match(raw, i + 1)):
-                    out.append((raw[max(0, at - 30) : at], raw[at + 1 : i]))
-    return out
-
-
-def not_read(raw: str, ops: list[dict[str, Any]]) -> list[str]:
-    """What an instruction orders and no operation read from it holds: quoted words that are in
-    none, a repeal more than the operations repeal, an end of the text not struck out."""
-    bare = lambda x: re.sub(r"\W+", "", x).lower()
-    held = "|".join(bare(json.dumps(o.get(k), ensure_ascii=False)) for o in ops
-                    for k in ("old", "new", "anchor", "payload", "note") if o.get(k))  # fmt: skip
-    if any(o["kind"] in ("insert", "replace", "unparsed", "set-heading") for o in ops):
-        held = ""  # the new text itself is not in the log
-        lost = []
-    else:
-        lost = [q for before, q in _quotes(raw)
-                if not _NAMES.search(before) and len(bare(q)) > 1 and bare(q) not in held]  # fmt: skip
-    out = [f"words „{ps.cut(q, 90)}“" for q in lost]
-    masked = mask_quotes(raw)
-    gone = sum(1 for o in ops if o["kind"] in ("repeal", "delete-words") and not o.get("old"))
-    if len(_REPEAL.findall(masked)) > gone:
-        out.append("a repeal")
-    if _TO_END.search(masked) and not any("докрая" in (o.get("note") or "") or o["kind"] in
-                                          ("delete-words", "replace-words") for o in ops):  # fmt: skip
-        out.append("the text to the end")
-    return out
-
-
 def cmd_silent(a: argparse.Namespace) -> None:
-    """Instructions with a part dropped without a failed step (ДВ бр. 18/2003, § 32, т. 1 on ЗННД
-    чл. 69: „… става ал. 1 и в нея изречение второ се отменя“). A list to read."""
+    """Instructions with a part dropped without a failed step (``partlyRead`` of the facts), and
+    marks of the same kind of loss in the texts. A list to read."""
     acts = a.acts.split() or [x["slug"] for x in load(a.export / "index.json")["acts"]]
     rows = []
     for slug in acts:
-        by: dict[tuple[str, str, str], list[Any]] = defaultdict(list)
-        for s in load(a.export / "consolidation" / f"{slug}.json")["steps"]:
-            by[s["source"], s["instruction"], s["op"].get("raw") or ""].append(s)
-        for (_, ins, raw), steps in by.items():
-            if not all(x["ok"] for x in steps):
-                continue  # a failed step is listed as one already
-            if what := not_read(raw, [x["op"] for x in steps]):
-                kinds = ", ".join(sorted(x["op"]["kind"] for x in steps))
-                at = ",".join(dict.fromkeys(t for x in steps for t in x["touched"][:2]))
-                tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", raw)
-                rows.append(f"- {slug} {steps[0]['dv']} {ins} [{at}] read: {kinds}; not read: "
-                            f"{'; '.join(what)}\n  > {tail[-420:]}")  # fmt: skip
+        units = {u["slug"]: u for u in load(a.export / "acts" / f"{slug}.json")["units"]}
+        for p in partly_read(load(a.export / "consolidation" / f"{slug}.json")["steps"], units):
+            op = p.steps[0]["op"]
+            at = ",".join(dict.fromkeys(t for x in p.steps for t in x["touched"][:2]))
+            tail = re.sub(r"\((?:обн|ДВ)[^()]*\)", "", op.get("raw") or "")
+            rows.append(f"- {p.key} {slug} {p.steps[0]['dv']} {op.get('unit')} [{at}] read: "
+                        f"{', '.join(sorted(x['op']['kind'] for x in p.steps))}; in no step: "
+                        f"{'; '.join(p.lost)}\n  > {tail[-420:]}")  # fmt: skip
     # words added after every place of an anchor that stands more than once, still in the text of
     # the day (ДВ бр. 79/2024, § 78 on ЗНФОИСУ чл. 89: „след думата „срок“ се добавя …“, there twice)
     many = []
@@ -405,12 +630,19 @@ def cmd_silent(a: argparse.Namespace) -> None:
             words.update(re.findall(r"[а-я]+(?:-[а-я]+)*", text))
             for w in set(re.findall(r"(?<![а-я-])[а-я]{2,}-[а-я]{2,}(?![а-я-])", text)):
                 broken[w].append(f"{x['slug']}/{u['slug']}")
+    # the material's own number, the last line of ДВ's page, kept as text („… на сключения с тях
+    # договор. 6525“, ДВ бр. 20/2012, ППЗРВСРБ § 7 of ПЗР)
+    numbered = [f"- {slug}/{u['slug']}: …{ps.cut(text[-60:], 80)}"
+                for slug in acts for u in load(a.export / "acts" / f"{slug}.json")["units"]
+                for text in dict.fromkeys(v.get("text") or "" for v in u.get("versions") or [])
+                if re.search(r"[.:“”)]\s+\d{4,6}$", text)]  # fmt: skip
     split = [f"- {w} ({words[w]}, joined {words[w.replace('-', '')]}): {' '.join(at[:6])}"
              for w, at in sorted(broken.items()) if words[w] <= 3 and words[w.replace("-", "")] >= 3]
     many.append(f"\n## {len(split)} words broken by a hyphen\n" + "\n".join(split))
-    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many) - 1} additions that "
+    many.append(f"\n## {len(numbered)} texts that end with a number\n" + "\n".join(numbered))
+    a.out.write_text(f"{len(rows)} instructions\n" + "\n".join(rows) + f"\n\n## {len(many) - 2} additions that "
                      "stand more than once\n" + "\n".join(many) + "\n", "utf-8")  # fmt: skip
-    print(f"{len(rows)} instructions with a part not read, {len(many) - 1} repeated", file=sys.stderr)
+    print(f"{len(rows)} instructions with a part not read, {len(many) - 2} repeated", file=sys.stderr)
 
 
 def cmd_issues(a: argparse.Namespace) -> None:
@@ -427,6 +659,7 @@ def cmd_issues(a: argparse.Namespace) -> None:
     fx = Fetcher(RawStore(a.data / "raw"), a.data / "manifests", PoliteClient(min_interval=2.5),
                  refetch_missing=True)  # fmt: skip
     mats = ds.Materials(fx, a.data, 40)
+    early_named = early.load(EARLY)
     want = set(a.acts.split())
     md: list[str] = []
     for ln in a.facts.read_text("utf-8").splitlines():
@@ -444,6 +677,9 @@ def cmd_issues(a: argparse.Namespace) -> None:
         for what, i in flagged:
             n, y = (int(x) for x in i.split("/"))
             md.append(f"\n## {slug} {what} бр. {i}")
+            for r in early_named.get(slug) or []:
+                if (r["number"], r["year"]) == (n, y):
+                    md.append(f"- the issue's PDF: {r['where']} of {r['material']}")
             roles = {m: r for _, m, r in (c.seen if c else [])}
             mine = [r for r in of_issue.get((n, y), []) if r["id_mat"] in roles]
             if not mine:
@@ -535,11 +771,13 @@ def cmd_sample(a: argparse.Namespace) -> None:
             label = next((u["label"] for u in us if u["slug"] == top), top)
             since = since_whole(steps, top)
             md += [f"## `{slug}/{top}` ({why}) {label}", "", f"### Rebuilt text on {as_of}", ""]
-            for u in us:
-                v = ps.at(u, as_of)
+            # the second unit ДВ gave a number already taken, right after the first
+            both = [(u, no) for u in us for no in ("", " [втора под този номер]") if not no or u.get("parallel")]
+            for u, no in both:
+                v = ps.at({**u, "versions": u["parallel"]} if no else u, as_of)
                 if not v or (v["status"] == "live" and not v.get("text")):
                     continue
-                mark = "" if v["status"] == "live" else f" [{v['status']}]"
+                mark = no if v["status"] == "live" else f"{no} [{v['status']}]"
                 if v.get("consolidation") in ("partial", "ai"):
                     mark += f" [{v['consolidation']}]"
                 dv = v["cause"].get("dv") or {}

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zod
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  15/2015: {kind: note-error, why: "Само бележката в ДВ бр. 96/2017, § 27 (idMat 120044) пише „бр. 15 и 61 от 2015 г.“. Става дума за ДВ бр. 15/2013, § 21 (Закон за публичните финанси), който е приложен; бележките в бр. 98/2016 и бр. 99/2017 го дават под 2013 г."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-56, chl-17a, dr/par-1, chl-55, chl-14, chl-5, chl-17, chl-1, chl-49, pzr/par-6, chl-19a, chl-8]

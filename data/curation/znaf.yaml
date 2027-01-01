@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: znaf
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  101/2010: {kind: commencement, why: "Решение № 14 на Конституционния съд (ДВ бр. 101/2010) не променя думи в закона. То обявява за противоконституционен § 16 от ЗИЗНАФ (ДВ бр. 59/2010), по който измененията важат от 12.06.2010 г. Днешният текст не се засяга; за датите виж бележката."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-4, chl-55, chl-9, chl-87, chl-33, chl-21, chl-18, chl-82, chl-12, chl-70]

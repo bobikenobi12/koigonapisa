@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: nk
+read: "2026-12-31"
+export: run-53024480370
+start:
+  from: '2026-06-20'
+  why: "Кодексът е обнародван в ДВ бр. 26/1968, а dv.parliament.bg започва от 1989 г. Текстът ни тръгва от консолидирания текст на Министерството на правосъдието до ДВ бр. 55/2026. От действащите 2263 разпоредби 1189 са дума по дума по ДВ след 1989 г., а 1074 засега почиват само на консолидирания текст."
+  needs: "ДВ бр. 26/1968 и измененията 29/1968, 92/1969, 26 и 27/1973, 89/1974, 95/1975, 3/1977, 54/1978, 89/1979, 28 и 31/1982, 44/1984, 41, 79 и 80/1985, 89 и 90/1986. Дневникът от 15.3.1968 г. отпраща за окончателния текст към приложение № 2, което не е публикувано на parliament.bg."
+sample:
+  - round: 1
+    export: run-53024480370
+    read: [chl-220, chl-148, chl-66, chl-93, chl-149, chl-176, chl-70, chl-253a, chl-174, chl-137, chl-50, chl-37, chl-424, chl-320, chl-170, chl-142, chl-162, chl-340, chl-250, chl-155, chl-40, chl-364, chl-29, chl-191, chl-343v, chl-78a, chl-254a, chl-79, chl-142a, chl-406]
+    wrong: [chl-93]
+    older: [chl-250]
+    unsettled: [chl-220, chl-148, chl-66, chl-149, chl-176, chl-70, chl-174, chl-137, chl-50, chl-37, chl-424, chl-320, chl-170, chl-162, chl-340, chl-155, chl-40, chl-364, chl-29, chl-191, chl-78a, chl-79, chl-142a, chl-406]

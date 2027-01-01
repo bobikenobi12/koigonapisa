@@ -8,6 +8,15 @@ const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** What axe finds, one line each: WCAG 2.2 AA of any weight, and its good practice (headings, landmarks). */
 export async function violations(page: Page, only?: string[]): Promise<string[]> {
+  // what is not drawn yet (content-visibility) has the place of an estimate, and lies over what follows it: read the page drawn
+  await page.evaluate(() => {
+    if (document.getElementById("all-drawn")) return;
+    const all = document.createElement("style");
+    all.id = "all-drawn";
+    all.textContent = "* { content-visibility: visible !important; }";
+    document.head.append(all);
+    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
   const axe = new AxeBuilder({ page });
   const { violations: found } = await (only ? axe.withRules(only) : axe.withTags([...WCAG, "best-practice"])).analyze();
   return found.map((v) => `${v.id} (${v.impact}, ${v.nodes.length}): ${v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} – ${n.failureSummary?.split("\n")[1]?.trim() ?? ""}`).join(" | ")}`);

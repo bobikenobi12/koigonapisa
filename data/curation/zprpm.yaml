@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zprpm
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  17/2006: {kind: note-error, why: "Броят е изписан само в бележката от ДВ, бр. 31/2007. Верният е ДВ, бр. 17/2003."}
+  68/2002: {kind: corrigendum, why: "Поправката е на препратка в § 46 от закона за изменение от ДВ, бр. 66/2002. Текстът на самия закон не се променя."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-19, chl-93, chl-74g, chl-24, chl-31v, chl-73v, chl-72, chl-38, chl-16, chl-40, chl-49, chl-4a, chl-59, chl-72v, chl-53, chl-1]

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zznn
+read: "2026-12-31"
+export: run-53024480370
+steps:
+  "17ffe017e2": {kind: whole, why: "ДВ бр. 54/2023 (§ 14, т. 13, б. „а“): думите са махнати и е останала запетаята пред „които“."}
+  "5783f590c5": {kind: whole, why: "ДВ бр. 54/2023 (§ 14, т. 23): думите са махнати и е останала една запетая в изброяването."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-68, chl-55, chl-64, chl-2, chl-6, chl-39, chl-3, pzr/par-17, chl-67, pzr/par-11, chl-7, chl-18, chl-17, chl-19, chl-24, chl-35, chl-8, dr/par-1, chl-61, chl-7a, chl-74, chl-36]
+    wrong: [chl-17]
+  - round: 2
+    export: run-53024480370
+    read: [chl-17, chl-4, chl-44, chl-13, chl-50, chl-59, chl-45, chl-16, chl-41, pzr/par-21, pzr/par-7]

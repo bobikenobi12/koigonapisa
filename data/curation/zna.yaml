@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zna
+read: "2026-12-31"
+export: run-53024480370
+start:
+  from: '2026-03-31'
+  why: "Законът е обнародван в ДВ бр. 27/1973, а dv.parliament.bg започва от 1989 г. Текстът ни тръгва от консолидирания текст на Министерството на правосъдието до ДВ бр. 30/2026. От действащите 125 разпоредби 64 са дума по дума по ДВ, а 61 почиват само на консолидирания текст."
+  needs: "За 61-те разпоредби: ДВ бр. 27/1973. Дневникът от 28.3.1973 г. отпраща за текста на законопроекта към приложение № 2, което не е публикувано на parliament.bg."
+sample:
+  - round: 1
+    export: run-53024480370
+    read: [chl-43, chl-20, chl-19, chl-46, chl-18a, chl-7, chl-36, chl-41, chl-28, pzr/par-2]
+    unsettled: [chl-36, chl-41, chl-43, chl-46, pzr/par-2]

@@ -126,7 +126,7 @@
      "date": "2002-12-10",
      "idObj": 3986,
      "text": "dvpdf/regs/2002-115-pms276.txt",
-     "textSha256": "0aeae8985e2c22f9c78597006222b965bef61f45150e1f7a82dc6f5b73e9c449",
+     "textSha256": "784e9aaa6d06ca25f4e05d2729dbf419e61d189c08c422ae2d5196387f8df6da",
      "order": "columns"
     }
    },
@@ -391,11 +391,397 @@
   "1991-34:правилник за прилагане на закона за собствеността и ползването на земеделските земи": {
    "id": "1991-34:правилник за прилагане на закона за собствеността и ползването на земеделските земи",
    "short": "ППЗСПЗЗ",
-   "status": "held",
-   "reason": "base issue бр. 34/1991: a scan without a text layer",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 259349,
+     "sha256": "5829d5b5574124f2960ff5649940dc5c04ada332b156b364a61b70ec741b963d",
+     "year": 1991,
+     "number": 34,
+     "date": "1991-04-30",
+     "idObj": 6898,
+     "text": "dvpdf/regs/1991-034-pms74.txt",
+     "textSha256": "7b788d5cb7f20668a29c6e1f26a353e43abc6be3c0a2c40830af2c60c62df720",
+     "denominate": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "ПМС 140/1991",
+     "act": "Постановление № 140 от 18 юли 1991 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 270132,
+      "sha256": "c1a5d85b3901c07555c2bace1982b1fd35de9850e70780d1c11b53a3347fd4e9",
+      "year": 1991,
+      "number": 60,
+      "date": "1991-07-26",
+      "idObj": 7238,
+      "text": "dvpdf/regs/1991-060-pms140.txt",
+      "textSha256": "2963b192db8c77272b79ec78d3cfb86cebac46b512fb5ac013a36eb4cb578d1c",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 184/1991",
+     "act": "Постановление № 184 от 20 септември 1991 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 282903,
+      "sha256": "601624a7540a3972547cfea7b40d4817bb9cf538c47f280bfdbab82948390561",
+      "year": 1991,
+      "number": 80,
+      "date": "1991-09-27",
+      "idObj": 7618,
+      "text": "dvpdf/regs/1991-080-pms184.txt",
+      "textSha256": "b3c4eef261f41b5bae98098de83fec41a807ca03140513109eeb1e98c2cc933c",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 65/1992",
+     "act": "Постановление № 65 от 21 април 1992 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 256902,
+      "sha256": "2c66d4bd86806fbdf6ef5a0f1a65291db8e81d8b1053f22935a0a94e8ffd732a",
+      "year": 1992,
+      "number": 34,
+      "date": "1992-04-24",
+      "idObj": 6798,
+      "text": "dvpdf/regs/1992-034-pms65.txt",
+      "textSha256": "4d1d2bb6f4ce170f21b282165a25deac9d2fd7477fb7f7e18d2a8e14ed41aa9c",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 6/1993",
+     "act": "Постановление № 6 от 22 януари 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 222062,
+      "sha256": "a0af727462d0175b8884d2c25d265a9023382c9f4fab6f7844a9cf7c39705027",
+      "year": 1993,
+      "number": 8,
+      "date": "1993-01-29",
+      "idObj": 5792,
+      "text": "dvpdf/regs/1993-008-pms6.txt",
+      "textSha256": "8a05c7c909b5756df6561477129d35940b9693955f2c11fa5cbb3d9184635dd1",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 161/1993",
+     "act": "Постановление № 161 от 12 август 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 237628,
+      "sha256": "2cb031a14e66d9ca9b35096312f690ef2c4d16db4185cf4db4b36a14dffda45c",
+      "year": 1993,
+      "number": 72,
+      "date": "1993-08-24",
+      "idObj": 6145,
+      "text": "dvpdf/regs/1993-072-pms161.txt",
+      "textSha256": "f8932af2d667f9fd21194a8588a644c2dc0ddc538ff6e2c5daa0a7c83147f7cf",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 250/1993",
+     "act": "Постановление № 250 от 27 декември 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи (обн., ДВ, бр.34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8, 72 и 87 от 1993 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 207722,
+      "sha256": "8b2dff0c9ed3a0886169dca55bc4ea7630733273290d34fd46fe8a0365a7736a",
+      "year": 1994,
+      "number": 2,
+      "date": "1994-01-07",
+      "idObj": 5638,
+      "text": "dvpdf/regs/1994-002-pms250.txt",
+      "textSha256": "c1515405fc3ed529c0b271a0bba5a09421bca80329d4253f8a2780e595b4548e",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 288/1994",
+     "act": "Постановление № 288 от 30 ноември 1994 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 248076,
+      "sha256": "5c9757652930a6f2e283056c947c52cbd69ceb57f31c903d1651a8edabea1bda",
+      "year": 1994,
+      "number": 100,
+      "date": "1994-12-06",
+      "idObj": 6437,
+      "text": "dvpdf/regs/1994-100-pms288.txt",
+      "textSha256": "f53bfd1b43ca785b2bb757f0f3bed774ec9599423dfd9c24c5cefb2a2fbb61ca",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 332/1994",
+     "act": "Постановление № 332 от 30 декември 1994 г. за допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи (обн., ДВ, бр. 34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8 и 72 от 1993 г. и бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 198528,
+      "sha256": "656f80a8fe5988922b5c548eedff4e89bbf26ee33f3497763d8e076198b62b15",
+      "year": 1995,
+      "number": 5,
+      "date": "1995-01-13",
+      "idObj": 5229,
+      "text": "dvpdf/regs/1995-005-pms332.txt",
+      "textSha256": "0e7e0d059df742fb2bf5998d9fb755bd36084333a488fae2c18603db26449ddc",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 103/1995",
+     "act": "Постановление № 103 от 23 май 1995 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи (обн., ДВ, бр. 34 от 1991 г.; изм., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8 и 72 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 ОТ 1994 Г .; изм., бр. 5 ОТ 1995 Г .)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 199365,
+      "sha256": "0a69e727b4295f58ff55df331d4814b620df9076a41c52808caa81c4ba8622a3",
+      "year": 1995,
+      "number": 48,
+      "date": "1995-05-26",
+      "idObj": 5272,
+      "text": "dvpdf/regs/1995-048-pms103.txt",
+      "textSha256": "601eaa5f03dc471ba33f5468375e37ea980ab844db4be7991a1e97e1f47f6796",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 198/1995",
+     "act": "Постановление № 198 от 18 октомври 1995 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи (обн., ДВ, бр. 34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г.; бр. 8 и 72 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.; изм. и доп., бр. 5 и 48 от 1995 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 203562,
+      "sha256": "66c34a66774d1a10f4f426dc8dc664809456f4ed2ef356851a66174e9b0c026b",
+      "year": 1995,
+      "number": 95,
+      "date": "1995-10-27",
+      "idObj": 5440,
+      "text": "dvpdf/regs/1995-095-pms198.txt",
+      "textSha256": "239acb95f76e4878238ca4dfebccc6b1721e1e28fe3c6bdeb89f77b3204f0478",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 121/1997",
+     "act": "Постановление № 121 от 25 март 1997 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи, приет с Постановление № 74 на Министерския съвет от 1991 г. (обн., ДВ, бр. 34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8 и 72 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.; изм. и доп., бр. 5, 48 и 95 от 1995 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 184298,
+      "sha256": "dae6d9fbb80f32ba29e2a96ba105cc4f25526069c7ab141c8e6e68bccaa4e276",
+      "year": 1997,
+      "number": 28,
+      "date": "1997-04-04",
+      "idObj": 4855,
+      "text": "dvpdf/regs/1997-028-pms121.txt",
+      "textSha256": "2672989609ed7489b6b5b3d23fb54de1dfe716d443d64ac8b15231905072ac7a",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 286/1997",
+     "act": "Постановление № 286 от 10 юли 1997 г. за одобряване на Тарифа за таксите, събирани от органите по поземлена собственост",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 190041,
+      "sha256": "0a4d91239cfcec06db5a8b0b62031395622de7b8a91574ff6ff5715a17804315",
+      "year": 1997,
+      "number": 57,
+      "date": "1997-07-18",
+      "idObj": 4942,
+      "text": "dvpdf/regs/1997-057-pms286.txt",
+      "textSha256": "13db0770223a2c9a36e1642000ddef58665a39a27f13a6a5062382905e6dbb37",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 300/1997",
+     "act": "Постановление № 300 от 25 юли 1997 г. за изпълнението на държавния бюджет на Република България за 1997 г. и за откриване на бюджетната процедура за 1998 г.",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 190654,
+      "sha256": "7ae97b21aa69354fcd1550a8ca062af544e33a76ebec38e73b9cc802198a0ed8",
+      "year": 1997,
+      "number": 61,
+      "date": "1997-08-01",
+      "idObj": 4974,
+      "text": "dvpdf/regs/1997-061-pms300.txt",
+      "textSha256": "049eadf4978036537cbb72fdacda230b09bd7fe1ea46c50e899c3796cbec0d09",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 431/1997",
+     "act": "Постановление № 431 от 19 ноември 1997 г. за определяне на основните функции, структурата и числеността на областната администрация",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 204349,
+      "sha256": "70bb45656de8b5d89551fd613c652c6997094e5b9bb0ed277b3d9ab182a2ec8e",
+      "year": 1997,
+      "number": 112,
+      "date": "1997-11-28",
+      "idObj": 5514,
+      "text": "dvpdf/regs/1997-112-pms431.txt",
+      "textSha256": "7d60d637c2f513c45920f34100f544c2ca0f9d72c0944280a5bfe47d075369ba",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 456/1997",
+     "act": "Постановление № 456 от 11 декември 1997 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи (обн., ДВ, бр. 34 от 1991 г.; изм., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8 и 72 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.; изм., бр. 5, 48 и 95 от 1995 г. и бр. 28, 57, 61 и 112 от 1997 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 204444,
+      "sha256": "71bfbccde28dbdd76b39f74f3bae843d01e70319ef8ddf14535761169e799808",
+      "year": 1997,
+      "number": 122,
+      "date": "1997-12-19",
+      "idObj": 5524,
+      "text": "dvpdf/regs/1997-122-pms456.txt",
+      "textSha256": "57af7bf674763c6ca9611a6e81bcaf35eeb8760af11c5497b6b743ae7f16ce9d",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 35/1998",
+     "act": "Постановление № 35 от 11 февруари 1998 г. за изпълнението на държавния бюджет на Република България за 1998 г.",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 173651,
+      "sha256": "54f7288a1e4a4e2f3ec5d717ab2cf641c28faa69bd4205494bf52517ed8f8f52",
+      "year": 1998,
+      "number": 18,
+      "date": "1998-02-13",
+      "idObj": 4668,
+      "text": "dvpdf/regs/1998-018-pms35.txt",
+      "textSha256": "2cf862ffeb0986dc1b091857fdbb4bef05255b5fd5c9e47d3eedda49f88d0399",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 32/1999",
+     "act": "Постановление № 32 от 19 февруари 1999 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи, приет с Постановление № 74 на Министерския съвет от 1991 г. (обн., ДВ, бр. 34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8 и 72 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.; изм., бр. 5, 48 и 95 от 1995 г., бр. 28 от 1997 г.; попр., бр. 43 от 1997 г.; изм. и доп., бр. 57, 61, 112 и 122 от 1997 г. и бр. 18 от 1998 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 173572,
+      "sha256": "f037e402f63e556abee3df6f3cb472d727f540446390bcaa65b8d9fef2a14ac5",
+      "year": 1999,
+      "number": 18,
+      "date": "1999-02-26",
+      "idObj": 4648,
+      "text": "dvpdf/regs/1999-018-pms32.txt",
+      "textSha256": "152bf00bac11dfe95dd9fcc4709e7b757a102a37a6af81c309f4d321734b8763",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 234/1999",
+     "act": "Постановление № 234 от 16 декември 1999 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи, приет с Постановление № 74 на Министерския съвет от 1991 г. (обн., ДВ, бр. 34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8 и 72 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.; изм. и доп., бр. 5, 48 и 95 от 1995 г., бр. 28 от 1997 г.; попр., бр. 43 от 1997 г.; изм. и доп., бр. 57, 61, 112 и 122 от 1997 г., бр. 18 от 1998 г. и бр. 18 от 1999 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 204325,
+      "sha256": "c8c6138c4c80852b4d4400ad540f67e4aced1b4c8cacefc22f46c9a3e14292c8",
+      "year": 1999,
+      "number": 113,
+      "date": "1999-12-28",
+      "idObj": 5492,
+      "text": "dvpdf/regs/1999-113-pms234.txt",
+      "textSha256": "10278a41c542c2f081c70140448d8c03f1385be1627aa119579c5ddf7e760543"
+     }
+    },
+    {
+     "short": "ПМС 100/2001",
+     "act": "Постановление № 100 от 13 април 2001 г. за приемане на Устройствен правилник на Изпълнителната агенция по почвените ресурси към министъра на земеделието и горите",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 136117,
+      "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
+      "year": 2001,
+      "number": 41,
+      "date": "2001-04-24",
+      "idObj": 3770,
+      "text": "dvpdf/regs/2001-041-pms100.txt",
+      "textSha256": "590a7abbf90e916921c4b6e1ec973b96cc0c52d2a2adc44e0aa60d0d9dc1ab1d",
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 109/2001",
+     "act": "Постановление № 109 от 27 април 2001 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи, приет с Постановление № 74 на Министерския съвет от 1991 г. (обн., ДВ, бр. 34 от 1991 г.; изм. и доп., бр. 60 и 80 от 1991 г., бр. 34 от 1992 г., бр. 8, 72 и 87 от 1993 г., бр. 2 и 100 от 1994 г.; попр., бр. 103 от 1994 г.; изм. и доп., бр. 5, 48 и 95 от 1995 г., бр. 28 от 1997 г.; попр., бр. 43 от 1997 г.; изм. и доп., бр. 57, 61, 112 и 122 от 1997 г., бр. 18 от 1998 г. и бр. 18 и 113 от 1999 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за собствеността и ползването на земеделските земи"
+     ],
+     "pdf": {
+      "idFileAtt": 136124,
+      "sha256": "b98126f831424adab6dd301276797f2007168b6078c4228e29a99feaf6e854ea",
+      "year": 2001,
+      "number": 44,
+      "date": "2001-05-08",
+      "idObj": 3773,
+      "text": "dvpdf/regs/2001-044-pms109.txt",
+      "textSha256": "30229221b3bd0a40fabc8c9f4b97ea39d16e47eb2ed45f23348dd3b33ef4c45e"
+     }
+    }
+   ],
    "unresolved": [],
    "problems": {},
-   "explained": []
+   "explained": [
+    {
+     "issue": "87/1993",
+     "material": "Постановление № 188 на Министерския съвет от 7 октомври 1993 г.",
+     "why": "„Член единствен. Отменя § 21 от допълнителната разпоредба на Постановление № 161 на Министерския съвет от 1993 г.“ (ДВ бр. 87/1993, p. 1): the decree's own supplementary provision on the turnover tax of auctions, no text of the правилник."
+    },
+    {
+     "issue": "103/1994",
+     "material": "Поправка на Министерския съвет в Постановления № 288 от 1994 г. и № 161 от 1993 г.",
+     "why": "the correction („в § 4 „§ 6г“ да се чете „§ 6в“ и в ПМС № 161 от 1993 г. … в § 20 „§ 6в“ да се чете „§ 6б““, ДВ бр. 103/1994, p. 32) gives two new paragraphs their right numbers; both are read so in the two decrees (data/dvpdf/readings.yaml)."
+    },
+    {
+     "issue": "43/1997",
+     "material": "Поправка на Министерския съвет в Постановление № 121 от 1997 г.",
+     "why": "the correction (ДВ бр. 43/1997, p. 32) reads numbers cited in § 32, ал. 1 and 2 and § 37 of the decree's own transitional and final provisions (ДВ бр. 28/1997, §§ 29 – 38), which are no text of the правилник."
+    }
+   ]
   },
   "1998-133:правилник за прилагане на закона за социално подпомагане": {
    "id": "1998-133:правилник за прилагане на закона за социално подпомагане",
@@ -826,6 +1212,178 @@
     ]
    },
    "explained": []
+  },
+  "1996-25:правилник за прилагане на закона за движението по пътищата": {
+   "id": "1996-25:правилник за прилагане на закона за движението по пътищата",
+   "short": "ППЗДП",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 191036,
+     "sha256": "aebec07d838c0b85c0d8b0fd6b3ede87cdb2969f3ef1eacd5677f17df08f7866",
+     "year": 1996,
+     "number": 25,
+     "date": "1996-03-22",
+     "idObj": 5026,
+     "text": "dvpdf/regs/1996-025-pms36.txt",
+     "textSha256": "6f88a17ad22a0a36db2b46902eac8a21d65f4ab3cb3eff1e5faccd8577d581ee",
+     "denominate": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "Поправка ППЗДП",
+     "act": "Поправка в Правилника за прилагане на Закона за движението по пътищата (ДВ, бр. 25 от 1996 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за движението по пътищата"
+     ],
+     "pdf": {
+      "idFileAtt": 195778,
+      "sha256": "897557c434e55a854a17a5dae8eb4398833e792fce55caae6583590f9cb185bc",
+      "year": 1996,
+      "number": 72,
+      "date": "1996-08-23",
+      "idObj": 5161,
+      "text": "dvpdf/regs/1996-072-popr.txt",
+      "textSha256": "83607d119b69e80060ebc98979476c33e24936f9dc4d4aba6e3f3c4bace757b7",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {},
+   "explained": []
+  },
+  "1992-87:правилник за прилагане на закона за уреждане правата на граждани с многогодишни жилищноспестовни влогове": {
+   "id": "1992-87:правилник за прилагане на закона за уреждане правата на граждани с многогодишни жилищноспестовни влогове",
+   "short": "ППЗУПГМЖСВ",
+   "status": "ok",
+   "reason": null,
+   "base": {
+    "pdf": {
+     "idFileAtt": 278208,
+     "sha256": "f8a79f0b89e9adaa4aeeebd44dc64f4f1b51b6438a52ae2dd67f5a2a86e81212",
+     "year": 1992,
+     "number": 87,
+     "date": "1992-10-27",
+     "idObj": 7478,
+     "text": "dvpdf/regs/1992-087-pms203.txt",
+     "textSha256": "1d026a8f13d1467d713fc7ba2af867e7c54d37a2da9f55774ccd004511f7d2c0",
+     "denominate": true,
+     "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+    }
+   },
+   "amendments": [
+    {
+     "short": "ПМС 248/1992",
+     "act": "Постановление № 248 от 7 декември 1992 г. за изменение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 285675,
+      "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+      "year": 1992,
+      "number": 102,
+      "date": "1992-12-18",
+      "idObj": 7684,
+      "text": "dvpdf/regs/1992-102-pms248.txt",
+      "textSha256": "47ab527d22927a5e233a603792c1b703433942dc2e1add214cebde1c37033b62",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 272/1992",
+     "act": "Постановление № 272 от 30 декември 1992 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 222056,
+      "sha256": "7346e79e7a0e7441edf1905ef4c42a432c276d30067ba05cc91f0cb8ac1a5055",
+      "year": 1993,
+      "number": 5,
+      "date": "1993-01-19",
+      "idObj": 5789,
+      "text": "dvpdf/regs/1993-005-pms272.txt",
+      "textSha256": "6bed2fee6bfa4271a0427a8d4b12efabdc3e1a558dced7b4fa7468b439d518bb",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 17/1993",
+     "act": "Постановление № 17 от 27 януари 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 222067,
+      "sha256": "7ee383ee0e7e490a3426b10eb1eb0571c0322cec53f46a866c267731571f9e5f",
+      "year": 1993,
+      "number": 10,
+      "date": "1993-02-05",
+      "idObj": 5794,
+      "text": "dvpdf/regs/1993-010-pms17.txt",
+      "textSha256": "ca08fd65b1fe604f19c50c996543364489e44124c649b6abbd6b6b0ac3ef8d75",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 135/1994",
+     "act": "Постановление № 135 от 19 юли 1994 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове (обн., ДВ, бр. 87 от 1992 г.; изм. и доп., бр. 102 от 1992 г., бр. 5 и 10 от 1993 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове"
+     ],
+     "pdf": {
+      "idFileAtt": 234434,
+      "sha256": "192b156e1859fadd509df948e10b18e33fe76000aaac246b82879bdab83964c1",
+      "year": 1994,
+      "number": 61,
+      "date": "1994-07-28",
+      "idObj": 6082,
+      "text": "dvpdf/regs/1994-061-pms135.txt",
+      "textSha256": "2f2b301ae06d2632424b2e0224171edd9c859448a00ec1493efc220a8cd03692",
+      "denominate": true
+     }
+    },
+    {
+     "short": "ПМС 50/1995",
+     "act": "Постановление № 50 от 28 февруари 1995 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+     "names": [],
+     "pdf": {
+      "idFileAtt": 198717,
+      "sha256": "b01cd09e47e53b894ddc0ed16b45f21901d107ac6659d35432f31b0096b66981",
+      "year": 1995,
+      "number": 23,
+      "date": "1995-03-10",
+      "idObj": 5247,
+      "text": "dvpdf/regs/1995-023-pms50.txt",
+      "textSha256": "64e32c8e9432f2c0dc0188adf59c258674ef0db657ff195f68e55dec1e39a16c",
+      "denominate": true,
+      "checked": "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
+     }
+    },
+    {
+     "short": "ПМС 111/2000",
+     "act": "Постановление № 111 от 21 юни 2000 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове (обн., ДВ, бр. 87 от 1992 г.; изм. и доп., бр. 102 от 1992 г., бр. 5 и 10 от 1993 г., бр. 61 от 1994 г. и бр. 23 от 1995 г.)",
+     "names": [
+      "Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове"
+     ],
+     "pdf": {
+      "idFileAtt": 158219,
+      "sha256": "60533e3fd8ec65326d98bb53500dbfe2899420efbd30772c93bac904f5a96a31",
+      "year": 2000,
+      "number": 52,
+      "date": "2000-06-27",
+      "idObj": 4285,
+      "text": "dvpdf/regs/2000-052-pms111.txt",
+      "textSha256": "8f5fe276f3d9c3452ed071ec7bc66ca36fa135f1e874e6c90d55594e13e5f488"
+     }
+    }
+   ],
+   "unresolved": [],
+   "problems": {},
+   "explained": []
   }
  },
  "issues": {
@@ -1032,10 +1590,10 @@
    "id_obj": 3770,
    "id_file_att": 136117,
    "sha256": "86e5244f5032b3e049c901fa1bb74d1ec539c8253b606a0c5bd76d9b4832fac1",
-   "letters": 2459,
-   "cyrillic": 0.1,
-   "text_layer": false,
-   "ocr": true,
+   "letters": 623919,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
    "hand": true,
    "error": null
   },
@@ -1119,9 +1677,9 @@
    "letters": 0,
    "cyrillic": 0.0,
    "text_layer": false,
-   "ocr": false,
-   "hand": false,
-   "error": "a scan without a text layer"
+   "ocr": true,
+   "hand": true,
+   "error": null
   },
   "1998-133": {
    "number": 133,
@@ -1373,6 +1931,398 @@
    "text_layer": false,
    "ocr": true,
    "hand": true,
+   "error": null
+  },
+  "1996-25": {
+   "number": 25,
+   "year": 1996,
+   "date": "1996-03-22",
+   "id_obj": 5026,
+   "id_file_att": 191036,
+   "sha256": "aebec07d838c0b85c0d8b0fd6b3ede87cdb2969f3ef1eacd5677f17df08f7866",
+   "letters": 150006,
+   "cyrillic": 0.984,
+   "text_layer": true,
+   "ocr": false,
+   "hand": true,
+   "error": null
+  },
+  "1996-72": {
+   "number": 72,
+   "year": 1996,
+   "date": "1996-08-23",
+   "id_obj": 5161,
+   "id_file_att": 195778,
+   "sha256": "897557c434e55a854a17a5dae8eb4398833e792fce55caae6583590f9cb185bc",
+   "letters": 107725,
+   "cyrillic": 0.993,
+   "text_layer": true,
+   "ocr": false,
+   "hand": true,
+   "error": null
+  },
+  "1992-87": {
+   "number": 87,
+   "year": 1992,
+   "date": "1992-10-27",
+   "id_obj": 7478,
+   "id_file_att": 278208,
+   "sha256": "f8a79f0b89e9adaa4aeeebd44dc64f4f1b51b6438a52ae2dd67f5a2a86e81212",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1992-102": {
+   "number": 102,
+   "year": 1992,
+   "date": "1992-12-18",
+   "id_obj": 7684,
+   "id_file_att": 285675,
+   "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1993-5": {
+   "number": 5,
+   "year": 1993,
+   "date": "1993-01-19",
+   "id_obj": 5789,
+   "id_file_att": 222056,
+   "sha256": "7346e79e7a0e7441edf1905ef4c42a432c276d30067ba05cc91f0cb8ac1a5055",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1993-10": {
+   "number": 10,
+   "year": 1993,
+   "date": "1993-02-05",
+   "id_obj": 5794,
+   "id_file_att": 222067,
+   "sha256": "7ee383ee0e7e490a3426b10eb1eb0571c0322cec53f46a866c267731571f9e5f",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1994-61": {
+   "number": 61,
+   "year": 1994,
+   "date": "1994-07-28",
+   "id_obj": 6082,
+   "id_file_att": 234434,
+   "sha256": "192b156e1859fadd509df948e10b18e33fe76000aaac246b82879bdab83964c1",
+   "letters": 128444,
+   "cyrillic": 1.0,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1995-23": {
+   "number": 23,
+   "year": 1995,
+   "date": "1995-03-10",
+   "id_obj": 5247,
+   "id_file_att": 198717,
+   "sha256": "b01cd09e47e53b894ddc0ed16b45f21901d107ac6659d35432f31b0096b66981",
+   "letters": 78331,
+   "cyrillic": 0.754,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "2000-52": {
+   "number": 52,
+   "year": 2000,
+   "date": "2000-06-27",
+   "id_obj": 4285,
+   "id_file_att": 158219,
+   "sha256": "60533e3fd8ec65326d98bb53500dbfe2899420efbd30772c93bac904f5a96a31",
+   "letters": 602913,
+   "cyrillic": 0.997,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1991-60": {
+   "number": 60,
+   "year": 1991,
+   "date": "1991-07-26",
+   "id_obj": 7238,
+   "id_file_att": 270132,
+   "sha256": "c1a5d85b3901c07555c2bace1982b1fd35de9850e70780d1c11b53a3347fd4e9",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1991-80": {
+   "number": 80,
+   "year": 1991,
+   "date": "1991-09-27",
+   "id_obj": 7618,
+   "id_file_att": 282903,
+   "sha256": "601624a7540a3972547cfea7b40d4817bb9cf538c47f280bfdbab82948390561",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1992-34": {
+   "number": 34,
+   "year": 1992,
+   "date": "1992-04-24",
+   "id_obj": 6798,
+   "id_file_att": 256902,
+   "sha256": "2c66d4bd86806fbdf6ef5a0f1a65291db8e81d8b1053f22935a0a94e8ffd732a",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1993-8": {
+   "number": 8,
+   "year": 1993,
+   "date": "1993-01-29",
+   "id_obj": 5792,
+   "id_file_att": 222062,
+   "sha256": "a0af727462d0175b8884d2c25d265a9023382c9f4fab6f7844a9cf7c39705027",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1993-72": {
+   "number": 72,
+   "year": 1993,
+   "date": "1993-08-24",
+   "id_obj": 6145,
+   "id_file_att": 237628,
+   "sha256": "2cb031a14e66d9ca9b35096312f690ef2c4d16db4185cf4db4b36a14dffda45c",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1994-2": {
+   "number": 2,
+   "year": 1994,
+   "date": "1994-01-07",
+   "id_obj": 5638,
+   "id_file_att": 207722,
+   "sha256": "8b2dff0c9ed3a0886169dca55bc4ea7630733273290d34fd46fe8a0365a7736a",
+   "letters": 124897,
+   "cyrillic": 0.999,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1994-100": {
+   "number": 100,
+   "year": 1994,
+   "date": "1994-12-06",
+   "id_obj": 6437,
+   "id_file_att": 248076,
+   "sha256": "5c9757652930a6f2e283056c947c52cbd69ceb57f31c903d1651a8edabea1bda",
+   "letters": 0,
+   "cyrillic": 0.0,
+   "text_layer": false,
+   "ocr": true,
+   "hand": true,
+   "error": null
+  },
+  "1995-5": {
+   "number": 5,
+   "year": 1995,
+   "date": "1995-01-13",
+   "id_obj": 5229,
+   "id_file_att": 198528,
+   "sha256": "656f80a8fe5988922b5c548eedff4e89bbf26ee33f3497763d8e076198b62b15",
+   "letters": 103828,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1995-48": {
+   "number": 48,
+   "year": 1995,
+   "date": "1995-05-26",
+   "id_obj": 5272,
+   "id_file_att": 199365,
+   "sha256": "0a69e727b4295f58ff55df331d4814b620df9076a41c52808caa81c4ba8622a3",
+   "letters": 113512,
+   "cyrillic": 0.999,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1995-95": {
+   "number": 95,
+   "year": 1995,
+   "date": "1995-10-27",
+   "id_obj": 5440,
+   "id_file_att": 203562,
+   "sha256": "66c34a66774d1a10f4f426dc8dc664809456f4ed2ef356851a66174e9b0c026b",
+   "letters": 190842,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1997-28": {
+   "number": 28,
+   "year": 1997,
+   "date": "1997-04-04",
+   "id_obj": 4855,
+   "id_file_att": 184298,
+   "sha256": "dae6d9fbb80f32ba29e2a96ba105cc4f25526069c7ab141c8e6e68bccaa4e276",
+   "letters": 273742,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1997-57": {
+   "number": 57,
+   "year": 1997,
+   "date": "1997-07-18",
+   "id_obj": 4942,
+   "id_file_att": 190041,
+   "sha256": "0a4d91239cfcec06db5a8b0b62031395622de7b8a91574ff6ff5715a17804315",
+   "letters": 250270,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1997-61": {
+   "number": 61,
+   "year": 1997,
+   "date": "1997-08-01",
+   "id_obj": 4974,
+   "id_file_att": 190654,
+   "sha256": "7ae97b21aa69354fcd1550a8ca062af544e33a76ebec38e73b9cc802198a0ed8",
+   "letters": 484563,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1997-112": {
+   "number": 112,
+   "year": 1997,
+   "date": "1997-11-28",
+   "id_obj": 5514,
+   "id_file_att": 204349,
+   "sha256": "70bb45656de8b5d89551fd613c652c6997094e5b9bb0ed277b3d9ab182a2ec8e",
+   "letters": 474650,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1997-122": {
+   "number": 122,
+   "year": 1997,
+   "date": "1997-12-19",
+   "id_obj": 5524,
+   "id_file_att": 204444,
+   "sha256": "71bfbccde28dbdd76b39f74f3bae843d01e70319ef8ddf14535761169e799808",
+   "letters": 518668,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1998-18": {
+   "number": 18,
+   "year": 1998,
+   "date": "1998-02-13",
+   "id_obj": 4668,
+   "id_file_att": 173651,
+   "sha256": "54f7288a1e4a4e2f3ec5d717ab2cf641c28faa69bd4205494bf52517ed8f8f52",
+   "letters": 425441,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1999-18": {
+   "number": 18,
+   "year": 1999,
+   "date": "1999-02-26",
+   "id_obj": 4648,
+   "id_file_att": 173572,
+   "sha256": "f037e402f63e556abee3df6f3cb472d727f540446390bcaa65b8d9fef2a14ac5",
+   "letters": 432900,
+   "cyrillic": 0.998,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "1999-113": {
+   "number": 113,
+   "year": 1999,
+   "date": "1999-12-28",
+   "id_obj": 5492,
+   "id_file_att": 204325,
+   "sha256": "c8c6138c4c80852b4d4400ad540f67e4aced1b4c8cacefc22f46c9a3e14292c8",
+   "letters": 354294,
+   "cyrillic": 0.999,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
+   "error": null
+  },
+  "2001-44": {
+   "number": 44,
+   "year": 2001,
+   "date": "2001-05-08",
+   "id_obj": 3773,
+   "id_file_att": 136124,
+   "sha256": "b98126f831424adab6dd301276797f2007168b6078c4228e29a99feaf6e854ea",
+   "letters": 625702,
+   "cyrillic": 0.996,
+   "text_layer": true,
+   "ocr": false,
+   "hand": false,
    "error": null
   }
  }

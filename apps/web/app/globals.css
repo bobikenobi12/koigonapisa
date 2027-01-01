@@ -237,6 +237,7 @@
     font-weight: 640;
     letter-spacing: -0.012em;
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
   /* „…“ around <q> */
   q { quotes: "„" "“"; }

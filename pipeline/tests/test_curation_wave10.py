@@ -5,7 +5,10 @@ takes ДВ's own words through the repair kept in ``data/bulk/text-readings.yaml
 
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import replace
+from pathlib import Path
+from typing import Any
 
 from murtvi.export import build
 from murtvi.export.build import consolidate_sources
@@ -155,6 +158,9 @@ def test_a_ruling_that_voids_by_the_abbreviation_of_the_act() -> None:
     assert recipes.voids([void + "ЗМПВВПП.", named.replace("пристанищата", "пристанища")], a)
     assert not recipes.voids([void + "ЗМПВВПП."], a)  # the act is named nowhere in full
     assert not recipes.voids([void + "ЗИДЗМПВВПП.", named], a)
+    a.title = None  # promulgated before the index: only its names are known
+    assert recipes.voids([void + "ЗМПВВПП.", named], a)
+    assert not recipes.voids([void + "ЗМПВВПП."], a)
 
 
 def test_a_verdict_on_words_of_the_second_unit_expires_with_its_text() -> None:
@@ -254,3 +260,127 @@ def test_a_point_whose_paragraph_dv_does_not_name() -> None:
     )
     assert all(s.ok for s in steps), [s.reason for s in steps]
     assert "chl-1/al-1/t-5b" in st.nodes
+
+
+def test_the_void_unit_moves_on_when_the_one_in_its_place_also_changed_words() -> None:
+    """ДВ бр. 62/2022, § 2 on ЗСВ чл. 136: „Досегашната ал. 10 става ал. 11 и в нея думите …“."""
+    st, steps = _run(
+        ["Чл. 1. (1) Първа.", "(2) Втора на Съвета.", "(3) Трета."],
+        ["§ 1. В чл. 1, ал. 3 се отменя."],
+        [
+            "§ 1. В чл. 1 се правят следните изменения:",
+            "1. Създава се нова ал. 2:",
+            "„(2) Нова.“",
+            "2. Досегашната ал. 2 става ал. 3 и в нея думите „на Съвета“ се заличават.",
+            "3. Досегашната ал. 3 става ал. 4.",
+        ],
+    )
+    live = {n.slug: n.text for n in st.nodes.values() if n.status == "live"}
+    assert all(s.ok for s in steps), [s.reason for s in steps]
+    assert live["chl-1/al-2"] == "Нова."
+    assert live["chl-1/al-3"] == "Втора."
+    assert "chl-1/al-4" not in live
+
+
+def test_a_second_unit_under_one_number_counts_as_applied_only_when_held_and_read() -> None:
+    """ЗЕС чл. 21, ал. 6: ДВ бр. 17/2026, § 52 creates it where бр. 99/2025 already had."""
+    audit, curation = _script("curation-audit"), _script("curation")
+
+    def version(number: int, year: int) -> dict[str, Any]:
+        return {"cause": {"type": "inserted", "dv": {"number": number, "year": year}}}
+
+    step: dict[str, Any] = {
+        "ok": False,
+        "dv": "бр. 17/2026",
+        "instruction": "§ 52",
+        "op": {"kind": "insert", "targets": [{"slug": "chl-21/al-6"}, {"slug": "chl-21/al-7"}]},
+    }
+    first = {"versions": [version(99, 2025)]}
+    held = {
+        "chl-21/al-6": {**first, "parallel": [version(17, 2026)]},
+        "chl-21/al-7": {"versions": [version(17, 2026)]},
+    }
+    assert audit.held_seconds(step, held) == ["chl-21/al-6"]
+    # not in the export, of another issue, or a part of the step missing: not applied
+    assert not audit.held_seconds(step, {**held, "chl-21/al-6": first})
+    other = {**first, "parallel": [version(18, 2026)]}
+    assert not audit.held_seconds(step, {**held, "chl-21/al-6": other})
+    assert not audit.held_seconds(step, {"chl-21/al-6": held["chl-21/al-6"]})
+    # an instruction that creates nothing is not one
+    changed = {**step, "op": {**step["op"], "kind": "replace"}}
+    assert not audit.held_seconds(changed, held)
+
+    f = {"secondUnits": {"k": ["chl-21/al-6"]}}
+    read = {"sample": [{"read": ["chl-21"]}]}
+    assert curation.second_read("k", f, read)
+    assert not curation.second_read("k", {}, read)  # the reader's word is not enough
+    assert not curation.second_read("k", f, {"sample": [{"read": ["chl-3"]}]})
+    assert not curation.second_read("k", f, {"sample": [{"read": ["chl-21"], "wrong": ["chl-21"]}]})
+    later = [*read["sample"], {"read": ["chl-21"], "unsettled": ["chl-21"]}]
+    assert not curation.second_read("k", f, {"sample": later})
+
+
+def _script(name: str) -> Any:
+    path = Path(__file__).resolve().parents[2] / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_a_ruling_on_the_amending_section_that_the_history_note_names() -> None:
+    """КС Решение № 1/2011 (idMat 48075) on § 83 of the budget law, which rewrote чл. 17 ЗФИ."""
+    from murtvi.bulk import census, recipes
+    from murtvi.export.build import _KS_WORDING_RE, _material_reads
+    from murtvi.parse.ks import ks_ops
+
+    line = (
+        "Установява противоконституционността на § 83 от Закона за държавния бюджет на Република "
+        "България за 2011 г. (ДВ, бр. 99 от 17 декември 2010 г.)."
+    )
+    a = census.Act(key="закон за филмовата индустрия", base=(105, 2003), kind="zakon")
+    a.names.add("Закона за филмовата индустрия")
+    a.seen.append(("2011-04-15", 48075, "ref"))
+    r = {
+        "id_mat": 48075,
+        "id_obj": 1,
+        "date": "2011-04-15",
+        "number": 31,
+        "year": 2011,
+        "kind": "ks",
+        "title": "Решение № 1 от 31 март 2011 г. по конституционно дело № 22 от 2010 г.",
+        "dispositive": [line],
+    }
+
+    def got() -> list[int]:
+        return [
+            e["idMat"]
+            for e in recipes.generate(a, {48075: r}, [r], through="2026-12-28").amendments
+        ]
+
+    assert got() == []  # the note does not count it among the act's changes
+    a.note_issues.add((31, 2011))
+    assert got() == [48075]
+    r["dispositive"] = ["Отхвърля искането за противоконституционност на § 83."]
+    assert got() == []
+
+    (reading,) = _material_reads()[48075]
+    assert reading["was"] == line
+    (op,) = ks_ops(["Р Е Ш И :", reading["read"]], ["Закона за филмовата индустрия"])
+    assert op.note == "voids a wording" and [p[0].n for p in op.targets] == [17]
+    m = _KS_WORDING_RE.search(reading["read"])
+    assert m and (m["n"], m["y"]) == ("99", "2010")
+
+
+def test_the_second_store_alone_settles_a_problem_read_again() -> None:
+    from murtvi.export import aireview
+
+    old = [{"id": "x", "fingerprint": "a", "verdict": "holds"}]
+    two = [{"id": "x", "fingerprint": "b", "read": n, "verdict": "false"} for n in (1, 2)]
+    got = aireview.standing(old, two, "b")
+    assert got and got["verdict"] == "false"
+    assert aireview.standing(old, None, "b") is None  # stale
+    third = [*two[:1], {**two[1], "verdict": "holds"}, {**two[1], "read": 3, "verdict": "holds"}]
+    got = aireview.standing(None, third, "b")
+    assert got and got["verdict"] == "holds"

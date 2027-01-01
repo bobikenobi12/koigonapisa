@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zvv
+read: "2026-12-31"
+export: run-53024480370
+issues:
+  101/2019: {kind: commencement, why: "ЗИ на Закона за социалните услуги (ДВ бр. 101/2019, idMat 144195) премества началото на ДВ бр. 24/2019 от 1.01.2020 на 1.07.2020; § 21 от бр. 24/2019 изменя чл. 19 от ЗВВ и при нас той е в сила от 1.07.2020."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-19, chl-21, chl-22, chl-4, dr/par-1, chl-16, chl-6, chl-5, chl-1, chl-24, chl-3, chl-18]
+    wrong: [chl-16]
+  - round: 2
+    export: run-53024480370
+    read: [chl-16, chl-9, chl-15, chl-17, chl-20, chl-14, chl-26, chl-7, chl-2, chl-12, pzr/par-3]

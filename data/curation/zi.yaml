@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zi
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  63/2002: {kind: other-act, why: "§ 16 от Закона за безопасно използване на ядрената енергия (ДВ бр. 63/2002) изменя чл. 14, ал. 2 от предишния Закон за измерванията (ДВ бр. 45/1998), отменен от 9.11.2002 г., а не този закон."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-10g, chl-51, chl-31, chl-2, chl-57, chl-10d, chl-8, chl-42, pzr/par-5, chl-72, pzr/par-12, chl-10v, chl-10, chl-10a, chl-10z, chl-10e]

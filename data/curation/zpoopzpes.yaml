@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zpoopzpes
+read: "2026-12-31"
+export: run-52948460569
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-25b, chl-3, chl-43, chl-72a, chl-60, chl-10g, chl-58r, chl-67, pzr/par-9, pzr/par-10, chl-8]

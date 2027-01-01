@@ -23,6 +23,7 @@ import datetime as dt
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 
 from murtvi.amend.engine import ActState, Change, Node, Step, apply_group
 from murtvi.amend.instructions import Located
@@ -75,6 +76,9 @@ def in_force_date(promulgated: str, rule: str | None, iso: str | None) -> tuple[
         return iso, f"от {iso}"
     if rule == "promulgation":
         return p.isoformat(), "от деня на обнародването"
+    if rule == "month after promulgation":
+        # "от 1-во число на месеца, следващ месеца на обнародването му" (ДВ бр. 9/2024, § 68)
+        return add_months(p.replace(day=1), 1).isoformat(), "от първо число на следващия месец"
     if rule and rule.startswith("promulgation+"):
         k, *more = rule.removeprefix("promulgation+").split("+")
         if more:
@@ -177,6 +181,8 @@ class History:
     base_in_force: str = ""
     #: units the base puts in force later than itself, and the day (``run``'s base_later)
     base_later: dict[str, str] = field(default_factory=dict)
+    #: units the base puts in force before the rest of it, and the day (``run``'s base_earlier)
+    base_earlier: dict[str, str] = field(default_factory=dict)
 
 
 def build_groups(
@@ -311,9 +317,20 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
     """ "§ 52. Навсякъде в закона думите „Държавната агенция по стандартизация и метрология“ се
     заменят с …", in force on 9.11.2002, in a law whose new чл. 30ж, in force on 2.12.2002, is
     printed with the old name (ДВ бр. 93/2002, ЗТИП): the replacement holds for the texts the
-    same law puts in force later, so it runs again on their day."""
+    same law puts in force later, so it runs again on their day.
+
+    It holds as well for the wordings an earlier law has already published and which enter into
+    force later: "10. В останалите текстове на кодекса думата „комисията“ се заменя с
+    „Комисията“" (ДВ бр. 104/2026, § 24, КСО, from 21.11.2026), where ДВ бр. 27/2026 writes
+    sixty provisions anew with the old word from 1.01.2027. There it runs again only on the
+    texts of those earlier laws: what a later law wrote is not older than the replacement. And
+    not at all where a law after both still quotes the old words in such a wording: "В чл. 23,
+    ал. 4 думите „и удостоверение за квалифициран електронен подпис“ се заличават" (ДВ бр.
+    58/2019, § 7, ЗБЛД), two years after ДВ бр. 85/2017 replaced them everywhere in the law."""
     out: list[Group] = []
-    for g in groups:
+    #: by day: words a replacement carried out again puts in, which a still later one may quote
+    put: dict[str, list[tuple[str, str, str]]] = {}
+    for g in sorted(groups, key=lambda g: (g.source.promulgated, g.order)):
         ops = [
             loc for loc in g.ops
             if loc.op.everywhere and not loc.op.targets and loc.op.kind == "replace-words"
@@ -322,21 +339,66 @@ def _everywhere_again(groups: list[Group]) -> list[Group]:
         ]  # fmt: skip
         if not ops:
             continue
-        late: dict[str, list[Group]] = {}
+        late: dict[tuple[str, bool], list[Group]] = {}
         for h in groups:
-            if h.source.id == g.source.id and h.in_force > g.in_force:
-                late.setdefault(h.in_force, []).append(h)
-        for day, hs in sorted(late.items()):
+            own = h.source.id == g.source.id
+            if h.in_force > g.in_force and (
+                own or (not h.source.ks and h.source.promulgated < g.source.promulgated)
+            ):
+                late.setdefault((h.in_force, own), []).append(h)
+        waits = [h for (_, own), hs in late.items() if not own for h in hs]
+        for (day, own), hs in sorted(late.items(), key=lambda x: x[0]):
             text = " ".join(x for h in hs for loc in h.ops for x in loc.op.payload or [])
+            if not own:
+                words = [loc.op.new for h in hs for loc in h.ops if loc.op.new]
+                words += [w for d, _, w in put.get(day, []) if d < g.source.promulgated]
+                text = " ".join([text, *words])
+            # a text of theirs that an op carried out before this one has just changed is still
+            # theirs
+            texts = {h.source.id for h in hs} | {g.source.id} | {s for _, s, _ in put.get(day, [])}
             again = [
-                replace(loc, op=replace(loc.op)) for loc in ops
-                if loc.op.old and re.search(re.escape(loc.op.old), text, re.IGNORECASE)
+                replace(
+                    loc,
+                    op=replace(loc.op) if own
+                    else replace(loc.op, again=True, texts_of=tuple(sorted(texts))),
+                )
+                for loc in ops
+                if loc.op.old and re.search(re.escape(loc.op.old), text, _case_of(loc.op, own))
+                and (own or not _still_quoted(loc.op, g, waits, groups))
             ]  # fmt: skip
             if again:
+                put.setdefault(day, []).extend(
+                    (g.source.promulgated, g.source.id, x.op.new) for x in again if x.op.new
+                )
                 out.append(
                     replace(g, ops=again, in_force=day, order=max(g.order, *(h.order for h in hs)))
                 )
     return groups + out
+
+
+def _still_quoted(op: AmendOp, g: Group, hs: list[Group], groups: list[Group]) -> bool:
+    """A law after ``g`` quotes the words ``op`` replaced in a provision ``hs`` write anew."""
+    units = [path_slug(t) for h in hs for loc in h.ops for t in loc.op.targets]
+    return any(
+        re.search(re.escape(op.old or ""), quoted, _case_of(op, False))
+        and any(u == t or u.startswith(t + "/") or t.startswith(u + "/") for u in units)
+        for z in groups
+        if z.source.promulgated > g.source.promulgated and z.in_force >= min(h.in_force for h in hs)
+        for loc in z.ops
+        for quoted in (loc.op.old, loc.op.anchor)
+        if quoted
+        for t in map(path_slug, loc.op.targets)
+    )
+
+
+def _again(g: Group) -> bool:
+    return any(loc.op.again for loc in g.ops)
+
+
+def _case_of(op: AmendOp, own: bool) -> re.RegexFlag:
+    """„комисията“ → „Комисията“ changes the case alone: a text with the capital has it done."""
+    same = (op.old or "").lower() == (op.new or "").lower()
+    return re.NOFLAG if same and not own else re.IGNORECASE
 
 
 def run(
@@ -347,6 +409,7 @@ def run(
     base_later: dict[str, str] | None = None,
     *,
     base_words: dict[str, tuple[str, str]] | None = None,
+    base_earlier: dict[str, str] | None = None,
 ) -> History:
     """Apply all groups in in-force order and record per-unit versions.
 
@@ -355,8 +418,20 @@ def run(
     ``base_later`` maps units of the base (by slug) to a later day the base itself puts them
     in force on: "Законът влиза в сила от 1 януари 2016 г., с изключение на чл. 48 – 52,
     които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ бр. 95/2015, § 29). Until that day
-    they are pending."""
+    they are pending. ``base_earlier``: the other way round, units in force before the rest: „…
+    с изключение на § 7, който влиза в сила от деня на обнародването“ (ЗПУ, ДВ бр. 31/2025)."""
     groups = _everywhere_again(groups)
+    if not base_source.seed:
+        # „§ 29. … в чл. 13 …“ of ДВ бр. 107/2003, in force on 13.12.2003, on the ЗОАРАКСД (бр.
+        # 55/2003), in force itself only from 18.12.2003: no text of an act is in force before
+        # the act is
+        for g in groups:
+            ahead = any(
+                path_slug(t[:1]) in (base_earlier or {}) for x in g.ops for t in x.op.targets
+            )
+            if g.in_force < base_in_force and not ahead:
+                g.in_force = base_in_force
+                g.rule = f"{g.rule}; измененият акт влиза в сила на тази дата"
     hist = History(sources={base_source.id: base_source}, groups=groups)
     hist.base_in_force = base_in_force
     for g in groups:
@@ -374,6 +449,9 @@ def run(
                 # a ruling that voids units created the same day (a point of an amending
                 # act voided before it entered into force): record them as created first,
                 # so their pending period dates from that act's promulgation
+                snaps.append((date, _snapshot(base)))
+            elif _again(ordered[i]) and i > 0 and not _again(ordered[i - 1]):
+                # so are the units of an earlier law that a later one, already in force, changes
                 snaps.append((date, _snapshot(base)))
             # "§ 33. Създава се нов чл. 148а … § 34. Досегашният чл. 148а става чл. 148б …
             # § 35. Досегашният чл. 148б става чл. 148в" (ДВ бр. 51/2007): a cascade of
@@ -441,18 +519,32 @@ def run(
                 ordered = [g for g in ordered if not any(g is x for x in later)]
             owner: dict[int, Group] = {}
             pairs = []
-            revived: list[Step] = []
+            revives: list[tuple[AmendOp, Group]] = []
             for g in run_:
                 for loc in g.ops:
                     owner[id(loc.op)] = g
                     if loc.op.kind == "revive":
-                        revived.append(
-                            _revive(base, loc.op, g=g, ordered=ordered, snaps=snaps, hist=hist)
-                        )
+                        revives.append((loc.op, g))
                         continue
                     pairs.append(
-                        (loc.op, Change("amended", g.source.id, g.top, g.top_label, loc.op.raw))
+                        (
+                            loc.op,
+                            Change(
+                                "amended",
+                                g.source.id,
+                                g.top,
+                                g.top_label,
+                                loc.op.raw,
+                                day=g.in_force,
+                            ),
+                        )
                     )
+            # one ruling voids two amending laws (бр. 20 and 40/1995, ДВ бр. 66/1995, ЗВСОНИ,
+            # чл. 6): the later law is undone first, and the text before the earlier one stands
+            revived = [
+                _revive(base, op, g=g, ordered=ordered, snaps=snaps, hist=hist)
+                for op, g in sorted(revives, key=lambda x: _voided_issue(x[0]), reverse=True)
+            ]
             done = revived + apply_group(base, pairs)
             for st in done:
                 if (was := deferred.get(id(st.op))) is not None:
@@ -481,6 +573,7 @@ def run(
                 node = _copy.copy(snap[slug].node)
                 node.text = (node.text or "").replace(words, "")
                 snap[slug] = Snap(node)
+    hist.base_earlier = dict(base_earlier or {})
     hist.versions = _versions(snaps, hist, base_source, unborn)
     hist.parallel = _versions(held, hist, base_source)
     return hist
@@ -493,6 +586,12 @@ def _text_before(snaps: list[tuple[str, dict[str, Snap]]], first: str) -> dict[s
     if before is None and snaps and snaps[0][0] == first:
         return snaps[0][1]
     return before
+
+
+def _voided_issue(op: AmendOp) -> tuple[int, int]:
+    """The ДВ issue of the law a ruling voids („40/1995 …“), by year and number."""
+    m = re.match(r"^(\d+)/(\d+)", op.anchor or "")
+    return (int(m[2]), int(m[1])) if m is not None else (0, 0)
 
 
 def _revive(
@@ -697,6 +796,18 @@ def _versions(
 ) -> dict[str, list[VersionRec]]:
     out: dict[str, list[VersionRec]] = {}
     slugs: list[str] = []
+    #: day → (law, words) of the changes carried out again on it (``again``)
+    again: dict[str, set[tuple[str, str | None]]] = {}
+    for g in filter(_again, hist.groups):
+        again.setdefault(g.in_force, set()).update((g.source.id, x.op.raw) for x in g.ops)
+
+    def waiting(day: list[VersionRec]) -> VersionRec | None:
+        """The wording of the day as the law that wrote it published it."""
+        done = again[day[-1].start]
+        own = [r for r in day
+               if (c := r.node.change) is None or (c.source, c.raw) not in done]  # fmt: skip
+        return own[-1] if own else None
+
     for _, s in snaps:
         slugs += [k for k in s if k not in out]
         for k in s:
@@ -715,9 +826,24 @@ def _versions(
                 recs.append(VersionRec(date, None, cur.node.status, cur.node, src.promulgated, src))
             prev = cur
         orig = recs[0] if recs else None
+        made = orig  # as the act itself gave it
+        by_day: dict[str, list[VersionRec]] = {}
+        for r in recs:
+            by_day.setdefault(r.start, []).append(r)
         recs = [r for r in recs if r.stop is None or r.stop > r.start]
+        for a, b in list(pairwise(recs)):
+            if a.stop == b.start and Snap(a.node).key() == Snap(b.node).key():
+                # a law's own words, overwritten and carried out again on one day (``again``)
+                b.start, b.published = a.start, a.published
+                recs.remove(a)
+            elif a.stop is not None and a.stop < b.start and b.start in again:
+                # created again after a while without it, and changed the same day (КСО чл. 180а,
+                # ал. 1, т. 1: ДВ бр. 27/2026, then бр. 104/2026)
+                b.pending_from = waiting(by_day[b.start])
         if recs and orig is not None and orig is not recs[0] and orig.start == recs[0].start:
             # created and changed on one day: the pending period is the creating act's
+            if orig.start in again:
+                orig = waiting(by_day[orig.start])
             recs[0] = VersionRec(recs[0].start, recs[0].stop, recs[0].status, recs[0].node,
                                  recs[0].published, recs[0].source, pending_from=orig)  # fmt: skip
         if recs and unborn and slug in unborn and recs[0].status == "repealed":
@@ -735,6 +861,23 @@ def _versions(
             # too. Not a unit of the act's history.
             del out[slug]
             continue
+        early = next((day for x, day in hist.base_earlier.items()
+                      if slug == x or slug.startswith(x + "/")), None)  # fmt: skip
+        if early is not None and recs[0].source is base_source and recs[0].pending_from is None \
+                and early < recs[0].start == hist.base_in_force:  # fmt: skip
+            recs[0].start = early
+        elif (
+            early is not None
+            and made is not None
+            and made.source is base_source
+            and recs[0].source is not base_source
+            and early < recs[0].start == hist.base_in_force
+        ):
+            # § 8 of ЗАРИДСНПНП, in force from the promulgation (ДВ бр. 62/2018, § 9, т. 1), written
+            # anew on the day the rest of the law takes effect (бр. 13/2019, § 9)
+            recs[0].pending_from = None
+            recs.insert(0, VersionRec(early, recs[0].start, made.node.status, made.node,
+                                      made.published, made.source))  # fmt: skip
         _pending(recs)
         out[slug] = recs
     return out
@@ -756,9 +899,10 @@ def _pending(recs: list[VersionRec]) -> None:
         )
     for k in range(len(recs) - 1, 0, -1):
         a, b = recs[k - 1], recs[k]
-        if a.stop is not None and a.stop < b.start and b.published < b.start:
-            gap_from = max(a.stop, b.published)
-            recs.insert(k, VersionRec(gap_from, b.start, "pending", b.node, b.published, b.source))
+        m = b.pending_from or b
+        if a.stop is not None and a.stop < b.start and m.published < b.start:
+            gap_from = max(a.stop, m.published)
+            recs.insert(k, VersionRec(gap_from, b.start, "pending", m.node, m.published, m.source))
 
 
 __all__ = [

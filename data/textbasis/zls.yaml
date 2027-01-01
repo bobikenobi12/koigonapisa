@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗЛС: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст. Вторите текстове (ns-1949, ns-1953) са описани в data/curation/zls.yaml, start.sources.
+act: zls
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2003-01-02', why: "Показваме закона от 2.1.2003 г.: консолидираният текст на Министерството на правосъдието включва промените до ДВ бр. 120/2002."}
+latest: {matches: true, with: "консолидирания текст на mjs.bg, от който тръгваме (до ДВ бр. 120/2002, последната промяна на закона)"}
+notes:
+- "Всяка действаща разпоредба е прочетена на изображенията на страниците и е сравнена дума по дума с консолидирания текст."
+- "Чл. 5, чл. 11, ал. 1, чл. 159 и чл. 161 са по изменението, прието на 2.11.1953 г.; в чл. 161 то заменя само думите „този закон“, останалите са по дневника от 23.7.1949 г."
+- "Поправката в ДВ бр. 193/1949 не е на държавен сайт. Римските номера на алинеи („ал. II“) са броени като разлика само в изписването, а изписаните с думи („алинея втора“) – като различие в думи."
+differences:
+  chl-8/al-1: {with: ns-1949, ours: "районният съд", theirs: "околийският съд", about: sense}
+  chl-11/al-2: {with: ns-1949, ours: "районния съд", theirs: "околийския съд", about: sense}
+  chl-12/al-1: {with: ns-1949, ours: "зависящи", theirs: "зависещи", about: wording}
+  chl-14/al-1: {with: ns-1949, ours: "заинтересован", theirs: "заинтересуван", about: wording}
+  chl-18/al-1/b-v: {with: ns-1949, ours: "чл. 12 ал. 2", theirs: "чл. 12, алинея втора", about: wording}
+  chl-155: {with: ns-1949, ours: "от навършването на пълнолетието", theirs: "от навършване на пълнолетието", about: wording}
+  chl-156: {with: ns-1949, ours: "преди влизането … от поставените", theirs: "преди влизане … от поставени", about: wording}
+  chl-158/al-1: {with: ns-1949, ours: "1945 година", theirs: "1945 г.", about: wording}
+  chl-158/al-3: {with: ns-1949, ours: "1945 година", theirs: "1945 г.", about: wording}
+  chl-162: {with: ns-1949, ours: "ал. 3 на чл. 83", theirs: "алинея трета на чл. 83", about: wording}
+  chl-163/al-1: {with: ns-1949, ours: "от органа по настойничеството", theirs: "от настойническия съд", about: sense}
+  chl-163/al-2: {with: ns-1949, ours: "районният съд … като орган по настойничеството", theirs: "околийският съд … като настойнически съд", about: sense}
+  chl-165: {with: ns-1949, ours: "бр. 101 от 1944 година", theirs: "брой 101, от 17 май 1944 г.", about: sense}
+units:
+  chl-1: supported ns-1949 cb6ead31cc
+  chl-2: supported ns-1949 02fdc2fb5b
+  chl-3/al-1: supported ns-1949 810ce79565
+  chl-3/al-2: supported ns-1949 6c9ceccb24
+  chl-4/al-1: supported ns-1949 657168044f
+  chl-4/al-2: supported ns-1949 0fc665cb6a
+  chl-5/al-1: supported ns-1953 fd122615ee
+  chl-5/al-2: supported ns-1953 1c16e82f5a
+  chl-5/al-3: supported ns-1953 3534a52ddf
+  chl-8/al-1: copy 66323be6dc
+  chl-8/al-2: supported ns-1949 b688439c20
+  chl-8/al-3: supported ns-1949 7d8e59d7f8
+  chl-8/al-4: supported ns-1949 244459c79e
+  chl-9: supported ns-1949 d5a960647d
+  chl-10/al-1: supported ns-1949 23fe0fec92
+  chl-10/al-2: supported ns-1949 153cbaf4ac
+  chl-11/al-1: supported ns-1953 8bb06c0540
+  chl-11/al-2: copy 7126a2c7fe
+  chl-12/al-1: copy 0245cde5b2
+  chl-12/al-2: supported ns-1949 b185d3fa58
+  chl-13/al-1: supported ns-1949 1bff35b37b
+  chl-13/al-2: supported ns-1949 2d55e951bf
+  chl-14/al-1: copy 894a8adeca
+  chl-14/al-2: supported ns-1949 d7a2b3a36e
+  chl-15: supported ns-1949 aca178dcac
+  chl-16/al-1: supported ns-1949 e836d4668e
+  chl-16/al-2: supported ns-1949 2caa0e6a9c
+  chl-17/al-1: supported ns-1949 24651b875d
+  chl-18/al-1: supported ns-1949 fbe890d253
+  chl-18/al-1/b-a: supported ns-1949 02f2ad48c8
+  chl-18/al-1/b-b: supported ns-1949 af93b6401e
+  chl-18/al-1/b-v: copy 143c19e06c
+  chl-18/al-2: supported ns-1949 4c222a7dc5
+  chl-19: supported ns-1949 d7378ff34e
+  chl-131/al-1: supported ns-1949 32723113e5
+  chl-131/al-2: supported ns-1949 3232497417
+  chl-132: supported ns-1949 159396cfdd
+  chl-133: supported ns-1949 23c9dd2e43
+  chl-155: copy 007b2b2874
+  chl-156: copy fb58bef297
+  chl-157: supported ns-1949 048f155ea6
+  chl-158/al-1: copy baf4bc6836
+  chl-158/al-2: supported ns-1949 aa469f85de
+  chl-158/al-3: copy 5800d97ef0
+  chl-159/al-1: supported ns-1953 7cea1d31b8
+  chl-159/al-3: supported ns-1953 b06b5e5751
+  chl-161: supported ns-1953 8ac220a2af
+  chl-162: copy ee46024658
+  chl-163/al-1: copy 53f94876d0
+  chl-163/al-2: copy cc1e16c107
+  chl-164: supported ns-1949 0ff43bf715
+  chl-165: copy 99e93512d1
+  pr/par-1/al-1: dv 15/1994 db04a5bf52
+  pr/par-1/al-2: dv 15/1994 5751f6e81e

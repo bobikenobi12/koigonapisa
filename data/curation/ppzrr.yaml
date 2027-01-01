@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: ppzrr
+read: "2026-12-31"
+export: run-52948460569
+issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-20, dr/par-1, chl-43, chl-13, chl-54, chl-29, chl-33, chl-66, pzr/par-12, pzr/par-6]

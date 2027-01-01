@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: ztotk
+read: "2026-12-31"
+export: run-52948460569
+gaps:
+  zr/par-4/al-1: {kind: never-written, why: "Алинеите са на чл. 51а от Закона за лечебните заведения, изписан в § 4, т. 8 (ДВ, бр. 83/2003). Самият § 4 няма такава част."}
+  zr/par-4/al-8/t-1: {kind: never-written, why: "Алинеите са на чл. 51а от Закона за лечебните заведения, изписан в § 4, т. 8 (ДВ, бр. 83/2003). Самият § 4 няма такава част."}
+  zr/par-4/al-8/t-2: {kind: never-written, why: "Алинеите са на чл. 51а от Закона за лечебните заведения, изписан в § 4, т. 8 (ДВ, бр. 83/2003). Самият § 4 няма такава част."}
+  zr/par-4/al-8/t-3: {kind: never-written, why: "Алинеите са на чл. 51а от Закона за лечебните заведения, изписан в § 4, т. 8 (ДВ, бр. 83/2003). Самият § 4 няма такава част."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-38b, chl-32, chl-29, chl-26a, chl-20, chl-15a, chl-36b, chl-7, chl-30, zr/par-5]

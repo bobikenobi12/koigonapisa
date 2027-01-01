@@ -39,8 +39,22 @@ def _index(
     path: Path, as_of: str | None = None
 ) -> tuple[list[dict[str, Any]], dict[int, dict[str, Any]], list[dict[str, Any]]]:
     """The law index; with ``as_of``, as it stood that day: a material of a later issue
-    (a law promulgated, amended or repealed after it) is left out."""
-    recs = [r for r in scan_mod.load(path) if not as_of or (r.get("date") or "") <= as_of]
+    (a law promulgated, amended or repealed after it) is left out. With the materials read by
+    hand that the crawl leaves out by their title (data/bulk/index-additions.jsonl): a law that
+    ratifies a convention and amends a law in its closing provision."""
+    from murtvi.config import repo_root  # noqa: PLC0415
+
+    recs = list(scan_mod.load(path))
+    more = repo_root() / "data" / "bulk" / "index-additions.jsonl"
+    have = {r["id_mat"] for r in recs}
+    # only to an index that has read the issue: one of other issues says nothing about it
+    read = {json.loads(ln).get("id_obj") for ln in path.read_text("utf-8").splitlines() if ln}
+    recs += [
+        r
+        for r in (scan_mod.load(more) if more.exists() else ())
+        if r["id_mat"] not in have and r["id_obj"] in read
+    ]
+    recs = [r for r in recs if not as_of or (r.get("date") or "") <= as_of]
     by = {r["id_mat"]: r for r in recs}
     ks = [r for r in recs if r["kind"] == "ks"]
     return recs, by, ks
@@ -657,6 +671,43 @@ def regs_coverage(
     n = Counter((r["kind"], r["slug"] is not None) for r in got)
     for (kind, have), k in sorted(n.items()):
         typer.echo(f"{k:5} {kind} {'published' if have else 'missing'}")
+
+
+@app.command("early")
+def early_list(
+    *,
+    texts: Annotated[list[Path], typer.Option()],
+    census: Annotated[Path, typer.Option()],
+    registry: Annotated[Path, typer.Option()],
+    out: Annotated[Path, typer.Option()] = Path("../data/bulk/pre2003-named.json"),
+    jobs: Annotated[int, typer.Option()] = 4,
+) -> None:
+    """What the issues of 1989 - 2002 change in the published acts (bulk.early), from the texts
+    pdf-sweep keeps. Of two texts of an issue the longer one is read. ``registry`` is the one
+    ``batch`` wrote (all published acts, not only the curated)."""
+    import json  # noqa: PLC0415
+    from concurrent.futures import ProcessPoolExecutor  # noqa: PLC0415
+
+    import yaml  # noqa: PLC0415
+
+    from murtvi.bulk import early  # noqa: PLC0415
+
+    published = yaml.safe_load(registry.read_text("utf-8"))["acts"]
+    rows = [json.loads(ln) for ln in census.read_text("utf-8").splitlines() if ln.strip()]
+    acts = early.names_of(published, rows)
+    files: dict[str, Path] = {}
+    for p in sorted(x for d in texts for x in d.glob("*.txt*")):
+        key = p.name.split(".")[0]
+        if key not in files or early.length(p) > early.length(files[key]):
+            files[key] = p
+    with ProcessPoolExecutor(jobs) as pool:
+        got = [
+            r
+            for rs in pool.map(early.read_text, ((p, acts) for p in files.values()), chunksize=8)
+            for r in rs
+        ]
+    early.write(got, acts, out)
+    typer.echo(f"{len(files)} issues, {len(acts)} acts, {len(got)} places")
 
 
 @app.command("pdf-sweep")

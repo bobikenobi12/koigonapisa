@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zpp
+read: "2026-12-31"
+export: run-53024480370
+issues:
+  28/2020: {kind: other-act, why: "§ 36 изменя сроковете в § 5 от преходните и заключителните разпоредби на друг закон – ЗИ на Закона за политическите партии (ДВ бр. 50/2019), а § 35 само отлага за 2020 г. плащането на първата част от субсидията по чл. 25. Текстът на самия Закон за политическите партии не се променя."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-23, chl-35a, chl-15, pzr/par-4, chl-14, chl-24, chl-11, pzr/par-8, chl-19, chl-20, dr/par-1]
+    wrong: [chl-11]
+  - round: 2
+    export: run-53024480370
+    read: [chl-11, chl-18, chl-41, chl-28a, chl-37, chl-25, chl-12, chl-34, chl-3, chl-42, chl-5]

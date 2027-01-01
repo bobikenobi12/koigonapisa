@@ -1,0 +1,205 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗС: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст. Вторият текст (ns-1951) е описан в data/curation/zs1951.yaml, start.sources.
+act: zs1951
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2022-03-08', why: "Показваме закона от 8.03.2022 г.: консолидираният текст на Министерството на регионалното развитие и благоустройството включва промените до ДВ бр. 18/2022."}
+latest: {matches: true, with: "консолидирания текст на mrrb.bg, от който тръгваме (до ДВ бр. 18/2022)"}
+notes:
+- "Сравнено дума по дума с разчитане на сканирания дневник; думите, които то не потвърждава, са прочетени на изображението на страницата."
+- "„чл. чл.“ и номер на алинея с римска цифра в дневника са само начин на печатане и не са разлика."
+- "Чл. 35, ал. 1: „100 000 лева“ в дневника, „400“ преди ДВ бр. 33/1996, „50 000“ по § 10 от него и „50 лв.“ след деноминацията (ДВ бр. 20/1999)."
+- "Чл. 88, ал. 1: думите за народния съвет, които ДВ бр. 33/1996 сменя, са от изменението от 1979 г. и не са тези в дневника; всяка дума от днешния текст обаче стои в дневника или в ДВ бр. 33/1996."
+- "ПР § 6 и § 7 са добавени през 1974 г. и почиват само на консолидирания текст."
+settled:
+  chl-73/al-1: {ours: "Недобросъвестният владелец", theirs: "Недебросъвестният владетелец", why: misprint}
+  chl-35/al-1: {ours: "50 000 (ДВ бр. 33/1996, § 10)", theirs: "20 000", why: ocr}
+differences:
+  chl-32/al-2: {with: ns-1951, ours: "районният съд", theirs: "околийският съд", about: sense}
+  chl-35/al-2: {with: ns-1951, ours: "районния съд", theirs: "околийския съд", about: sense}
+  chl-36: {with: ns-1951, ours: "Съсобствеността на държавата или на общината може да бъде прекратена освен чрез делба и чрез продажба …", theirs: "Съсобствеността на държавата върху недвижими имоти освен чрез делба може да бъде ликвидирана с разрешение на Министерския съвет и чрез продажба …", about: sense}
+  chl-37: {with: ns-1951, ours: "държавата, общините и други", theirs: "държавата, общини и други (ДВ бр. 31/1990, § 33)", about: wording}
+  chl-39/al-1: {with: ns-1951, ours: "Съсобствениците могат", theirs: "Собствениците могат", about: sense}
+  chl-39/al-2: {with: ns-1951, ours: "общата сграда", theirs: "обща сграда", about: wording}
+  chl-40/al-2: {with: ns-1951, ours: "по време на завършването", theirs: "по време завършването", about: wording}
+  chl-46/al-1: {with: ns-1951, ours: "районния съд", theirs: "околийския съд", about: sense}
+  chl-52: {with: ns-1951, ours: "Не се позволява …", theirs: "В населените места не се позволява …", about: sense}
+  chl-65: {with: ns-1951, ours: "върху постройката е установено", theirs: "върху постройка е установено", about: wording}
+  chl-72/al-1: {with: ns-1951, ours: "стойността на вещта", theirs: "стойността на веща", about: wording}
+  chl-111/al-3: {with: ns-1951, ours: "видове собственост", theirs: "видове собствености", about: wording}
+  pr/par-2: {with: ns-1951, ours: "се изменя така: (без новия текст)", theirs: "се изменя така: (следва новият текст на чл. 84 от Закона за задължителната военна служба)", about: sense}
+units:
+  chl-1: dv 31/1990 48d4edfd24
+  chl-2/al-1: dv 31/1990 5fa6c62e70
+  chl-2/al-2: dv 33/1996 243a1afc52
+  chl-6: dv 33/1996 c85f1be9a9
+  chl-7: dv 33/1996 56bd0c3857
+  chl-18: dv 32/2005 d2e86b10f0
+  chl-19: supported ns-1951+31/1990 4c0b53b01e
+  chl-28/al-1: dv 33/1996 f96e90a818
+  chl-28/al-2: dv 33/1996 35887c868d
+  chl-29/al-1: dv 24/2007 2624868420
+  chl-29/al-2: dv 24/2007 e914445c7e
+  chl-29/al-3: dv 24/2007 0ff5822f41
+  chl-29/al-4: dv 24/2007 a046b06f7d
+  chl-29/al-5: dv 24/2007 a4f3f3d7b1
+  chl-29/al-6: dv 24/2007 72e9ac4f7c
+  chl-29a: dv 24/2007 b1510d9da4
+  chl-30/al-1: supported ns-1951+31/1990 98d5877064
+  chl-30/al-2: supported ns-1951 5db4b63029
+  chl-30/al-3: supported ns-1951 2b5d00023c
+  chl-31/al-1: supported ns-1951 3cddac7364
+  chl-31/al-2: supported ns-1951 f3d72c214f
+  chl-32/al-1: supported ns-1951 0a123d1c4e
+  chl-32/al-2: copy 1c58cf4deb
+  chl-33/al-1: supported ns-1951 1ef05767e2
+  chl-33/al-2: supported ns-1951 c85e23d3d0
+  chl-33/al-3: supported ns-1951 b169c34d2c
+  chl-34/al-1: supported ns-1951 b3fc55715c
+  chl-34/al-2: supported ns-1951 a18d852c8a
+  chl-34/al-3: supported ns-1951 179d3ff7b7
+  chl-35/al-1: supported ns-1951+33/1996+20/1999 a175842783
+  chl-35/al-2: copy 26ec32d061
+  chl-36: copy 7251b3d40f
+  chl-37: copy f6a24c2e6f
+  chl-38/al-1: supported ns-1951 5d46b0d615
+  chl-38/al-2: supported ns-1951 f8d3d5cfd7
+  chl-38/al-3: supported ns-1951 b4271b363b
+  chl-39/al-1: copy 01b6a36120
+  chl-39/al-2: copy 4634f20c38
+  chl-40/al-1: supported ns-1951 f91ee62eaa
+  chl-40/al-2: copy 58b4ff8275
+  chl-40/al-3: supported ns-1951 4c2a574cb3
+  chl-41: supported ns-1951 bcaa5f9e1d
+  chl-45/al-1: supported ns-1951+6/2009 06944ea756
+  chl-45/al-1/b-a: supported ns-1951 1f1172e5f1
+  chl-45/al-1/b-b: supported ns-1951+33/1996 26f29efe2e
+  chl-45/al-2: supported ns-1951 9e122d5b81
+  chl-46/al-1: copy 6db25885a6
+  chl-46/al-2: dv 59/2007 658d18c806
+  chl-50: supported ns-1951 9f735f6f16
+  chl-51: supported ns-1951 6bbc7af89c
+  chl-52: copy 8ecba31571
+  chl-53: supported ns-1951 338b858b90
+  chl-54: supported ns-1951 33184aaed3
+  chl-55: supported ns-1951 ef670d9308
+  chl-56/al-1: supported ns-1951 cd4393157a
+  chl-56/al-2: supported ns-1951 1e90b637e5
+  chl-57/al-1: supported ns-1951 67e2a37456
+  chl-57/al-2: supported ns-1951 eb34dfd5f6
+  chl-57/al-3: supported ns-1951 6083c73486
+  chl-57/al-4: supported ns-1951 1e90d11308
+  chl-58: supported ns-1951 4c349af0f6
+  chl-59/al-1: supported ns-1951 899adb0adb
+  chl-59/al-2: supported ns-1951 5f72ef506f
+  chl-59/al-3: supported ns-1951 99295d5f1d
+  chl-60: supported ns-1951 245ca82ee4
+  chl-61: supported ns-1951 e53b48cc3a
+  chl-62: dv 33/1996 d3ca7702b7
+  chl-63/al-1: supported ns-1951 a87be46909
+  chl-63/al-2: supported ns-1951 f8813cf0e0
+  chl-63/al-3: supported ns-1951 61aef0e6a7
+  chl-64: supported ns-1951 6770ba79b0
+  chl-65: copy 87a911066a
+  chl-66/al-1: supported ns-1951 d97ab6acdd
+  chl-66/al-2: dv 33/1996 f709973d7c
+  chl-66/al-3: dv 33/1996 9958a5ce4d
+  chl-66/al-4: dv 33/1996 5ab4f8f8d4
+  chl-67/al-1: supported ns-1951 3fce028930
+  chl-68/al-1: supported ns-1951 2c07077372
+  chl-68/al-2: supported ns-1951 d8f233ae6c
+  chl-69: supported ns-1951 54ccf9f2dd
+  chl-70/al-1: supported ns-1951 af7697de17
+  chl-70/al-2: supported ns-1951 5dacb5b2ff
+  chl-70/al-3: supported ns-1951 96bfa8f3b6
+  chl-71: supported ns-1951 6af8ab340a
+  chl-72/al-1: copy 6c9ca85b5d
+  chl-72/al-2: supported ns-1951 79bfc4aa5e
+  chl-72/al-3: supported ns-1951 a4f117500c
+  chl-73/al-1: supported ns-1951 89353f9a84
+  chl-73/al-2: supported ns-1951 bad7f03fdc
+  chl-74/al-1: supported ns-1951 21650a5cb7
+  chl-74/al-2: supported ns-1951 4b3e31589b
+  chl-75: supported ns-1951 6b7d1f4180
+  chl-76: supported ns-1951 ca691e617e
+  chl-77: supported ns-1951 438b90d369
+  chl-78/al-1: supported ns-1951+100/1997 d80b2f71af
+  chl-78/al-2: supported ns-1951+31/1990 6f2fd75536
+  chl-79/al-1: supported ns-1951 5e7c3a9488
+  chl-79/al-2: supported ns-1951 68c1af3249
+  chl-80/al-1: supported ns-1951 72439558fb
+  chl-80/al-2: supported ns-1951 1c36122c6f
+  chl-81: supported ns-1951 8f526af068
+  chl-82: supported ns-1951 3de4bc7a48
+  chl-83: supported ns-1951 4a7402e011
+  chl-84: supported ns-1951 e8b4ca4347
+  chl-85: supported ns-1951 bb4d7d4edd
+  chl-86: supported ns-1951+31/1990+33/1996 95436359ed
+  chl-87: supported ns-1951 51a7e3be07
+  chl-88/al-1: supported ns-1951+33/1996 23997b8acc
+  chl-88/al-2: supported ns-1951 b39c0f1530
+  chl-89/al-1: supported ns-1951+31/1990+33/1996 9d1fcd4839
+  chl-89/al-2: supported ns-1951 5568fd2a7b
+  chl-91/al-1: supported ns-1951 226a8065cb
+  chl-91/al-2: supported ns-1951 2a310d35bc
+  chl-92: supported ns-1951 6d876cd3c7
+  chl-93: supported ns-1951 809544b384
+  chl-94/al-1: supported ns-1951 baa2f75be5
+  chl-94/al-2: supported ns-1951 7d13bb9071
+  chl-95/al-1: supported ns-1951 27a9c01423
+  chl-95/al-2: supported ns-1951 af5ffdeba5
+  chl-96: supported ns-1951 aa541c5ce3
+  chl-97: supported ns-1951 3da1b1c8d7
+  chl-98: supported ns-1951 5a18723b5e
+  chl-99: supported ns-1951 d7fb03d4bf
+  chl-100/al-1: supported ns-1951+34/2000 a7983cdf8e
+  chl-100/al-2: dv 34/2000 183454c845
+  chl-101: dv 33/1996 e2210ee5ad
+  chl-108: supported ns-1951 4853bfeb76
+  chl-109/al-1: supported ns-1951 8315b1f919
+  chl-109a: dv 33/1996 4340a2dcbc
+  chl-110/al-1: supported ns-1951 b709d9f24d
+  chl-110/al-2: supported ns-1951 a407dbb39d
+  chl-111/al-1: supported ns-1951 bb81585462
+  chl-111/al-2: supported ns-1951 d0c89d0c42
+  chl-111/al-3: copy 89d4ecfc06
+  chl-112: supported ns-1951 612a45193b
+  chl-112/b-a: supported ns-1951+33/1996+34/2000 23f80385ce
+  chl-112/b-b: supported ns-1951 9ff7fa6780
+  chl-112/b-v: supported ns-1951 d648e3221d
+  chl-112/b-g: supported ns-1951 b6cede9308
+  chl-112/b-d: supported ns-1951 ca7f06a3eb
+  chl-112/b-e: supported ns-1951 326d204053
+  chl-112/b-zh: supported ns-1951 b8df232b94
+  chl-112/b-z: supported ns-1951 1fc0fd7ed9
+  chl-112/b-i: dv 34/2000 a4abc4f20d
+  chl-112/b-k: dv 100/2010 cbf848daa4
+  chl-113: supported ns-1951 c11cae1df9
+  chl-114/al-1: supported ns-1951 60ebcb3060
+  chl-114/al-1/b-a: supported ns-1951+33/1996 1f45e1aed4
+  chl-114/al-1/b-b: supported ns-1951+33/1996 aaae7f2128
+  chl-114/al-1/b-v: supported ns-1951 2e6884126d
+  chl-114/al-2: supported ns-1951 255f96c13d
+  chl-115/al-1: supported ns-1951 66bd7d6030
+  chl-115/al-2: supported ns-1951 41892e04a7
+  chl-115/al-3: supported ns-1951 048c67cc57
+  chl-115/al-4: supported ns-1951 d8000447e6
+  chl-116: supported ns-1951 82c2847fdc
+  pr/par-1: supported ns-1951 46e578d989
+  pr/par-1/t-1: supported ns-1951 e7d2445d99
+  pr/par-1/t-2: supported ns-1951 f6d65ed72c
+  pr/par-1/t-3: supported ns-1951 4a89d8fafb
+  pr/par-1/t-4: supported ns-1951 aa1d789978
+  pr/par-1/t-5: supported ns-1951 930944d311
+  pr/par-1/t-6: supported ns-1951 931aa50e36
+  pr/par-1/t-7: supported ns-1951 d49b7c3aef
+  pr/par-1/t-8: supported ns-1951 a26a59c2fa
+  pr/par-1/t-9: supported ns-1951 65e0abb4e8
+  pr/par-2: copy a37971daf6
+  pr/par-3: supported ns-1951 31e458e81b
+  pr/par-4: supported ns-1951 9e65795f8f
+  pr/par-5: supported ns-1951 4ce5298ecb
+  pr/par-6: copy bbb855f07f
+  pr/par-7: copy 671e493901

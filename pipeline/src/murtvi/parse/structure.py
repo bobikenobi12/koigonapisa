@@ -483,10 +483,35 @@ def _split_paras_run_on(lines: list[str]) -> list[str]:
     return out
 
 
+#: "З.трета степен - бронзов кръст …" between "2. втора степен …" and the next article (ДВ бр.
+#: 54/2003, ЗОМРБ чл. 7, ал. 2), "З.по т. 8 и 9 …" (ДВ бр. 26/2003, § 13, ЗНЗ): the letter З
+#: typed for the number 3
+_LETTER_THREE_RE = re.compile(r"^(?P<q>„?)З ?\.(?=\s*\S)")
+_LIST_NO_RE = re.compile(r"^„?(\d+)[а-я]?\s?\.(?!\d)")
+_NEW_LIST_RE = re.compile(r"^„?(?:Чл\.|Член\s|§|\(\d+[а-я]?\))")
+
+
+def _letter_threes(lines: list[str]) -> list[str]:
+    """ "З." typed for "3." where point 2 is the one before it in the same list; elsewhere the
+    letter stays (an initial, a буква)."""
+    out: list[str] = []
+    last = 0
+    for printed in lines:
+        line = printed
+        if last == 2 and (m := _LETTER_THREE_RE.match(line)) is not None:
+            line = f"{m['q']}3.{line[m.end() :]}"
+        if (n := _LIST_NO_RE.match(line)) is not None:
+            last = int(n[1])
+        elif _NEW_LIST_RE.match(line):
+            last = 0
+        out.append(line)
+    return out
+
+
 def _split_run_ins(lines: list[str]) -> list[str]:
     """Put an article heading and a first point that the HTML runs into the line before
     on lines of their own."""
-    lines = _split_paras_run_on(lines)
+    lines = _split_paras_run_on(_letter_threes(lines))
     out: list[str] = []
     for k, raw in enumerate(lines):
         line = _STACKED_DOT_RE.sub(r"\1\2", raw)
@@ -580,6 +605,8 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
     spilled = False
     last_line_open = False  # previous body line ended with ":"
     awaited: str | None = None  # the last new § a quoted block announced, not yet seen
+    few_headed = _few_headed(lines)
+    last_head, last_kind = -2, ""  # the line and the kind of the last heading's title
     i = 0
     n = len(lines)
     while i < n:
@@ -761,6 +788,7 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
                 title = f"{title} {lines[i + 1]}"
                 i += 1
             b.heading(seg, title, i)
+            last_head, last_kind = i, seg.t
             mode = "body"
             last_line_open = False
             i += 1
@@ -790,6 +818,8 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             b.top_unit(seg, m.group(4), i)
         elif b.top is not None and (m := _PARA_RE.match(line)):
             b.para_unit(m, i)
+        elif _heads_in_capitals(line, nxt):
+            b.pending_heading = line
         elif b.top is not None and (m := _ITEM_RE.match(line)):
             b.item_unit(m, i)
         elif b.top is not None and (m := _LETTER_RE.match(cyrillic_letter(line))):
@@ -802,7 +832,16 @@ def parse_structure(lines: list[str]) -> list[ParsedAct]:
             and len(line) < 250
             and not line.endswith((".", ";", ":", ","))
         ):
-            b.pending_heading = line
+            if last_head == i - 1 and few_headed:
+                # „Раздел VI / Подготовка на резервистите. / Подготовка на гражданите за защита
+                # на отечеството“ (ДВ бр. 20/2012, ЗРВСРБ), in a law whose articles have no
+                # headings: the title's second line
+                u = b.heads[last_kind]
+                u.heading = f"{u.heading} {line}"
+            elif few_headed and b.top is not None and last_head < i - 1 and _is_last_row(lines, i):
+                b.deepest().text_lines.append(line)  # type: ignore[union-attr]
+            else:
+                b.pending_heading = line
         elif (target := b.deepest()) is not None:
             target.text_lines.append(line)
         else:
@@ -856,6 +895,60 @@ def number_first_paras(act: ParsedAct) -> None:
                 u.path = (*first.path, *u.path[1:])
                 u.parent = path_slug(u.path[:-1])
         act.units.insert(act.units.index(top) + 1, first)
+
+
+def _few_headed(lines: list[str]) -> bool:
+    """Whether the articles of a text have no headings as a rule: one or two in it, or one of
+    twenty, has a line above that reads as one."""
+    arts = headed = 0
+    for i, line in enumerate(lines):
+        if _ART_RE.match(line):
+            arts += 1
+            above = lines[max(0, i - 2) : i]
+            headed += (
+                len(above) == 2
+                and arts > 1  # the title of the act is over the first
+                and _may_head(above[1])
+                and not _is_unit_start(above[1])
+                and parse_heading(above[0]) is None
+                and not (above[0].isupper() and above[1].isupper())
+            )
+    return arts >= 8 and headed <= max(2, arts // 20)
+
+
+def _may_head(line: str) -> bool:
+    return len(line) < 250 and not line.endswith((".", ";", ":", ","))
+
+
+#: „2. ФОРМА НА ЗАВЕЩАНИЕТО“, „ИЗМЕНЕНИЯ В ДРУГИ ЗАКОНИ“
+_CAPITALS_RE = re.compile(r"^(?:\d{1,2}\.\s+)?[А-Я]{4,}(?:[\s,–-]+[А-Я]+)+$")
+
+
+def _heads_in_capitals(line: str, after: str) -> bool:
+    """„2. ФОРМА НА ЗАВЕЩАНИЕТО“ over „Чл. 23.“ (ЗН: a numbered subtitle of a chapter, read as
+    т. 2 of чл. 22, ал. 2, and five more like it), „ИЗМЕНЕНИЯ В ДРУГИ ЗАКОНИ“ over „§ 1.“ after
+    the last article (НК, read as words of чл. 426): the heading of what follows, whatever
+    stands before it."""
+    if not _CAPITALS_RE.match(line):
+        return False
+    if line[0].isdigit():
+        return _ART_RE.match(after) is not None
+    return re.match(r"^§\s*1\.", after) is not None
+
+
+def _is_last_row(lines: list[str], i: int) -> bool:
+    """„Я, я Ya, ya“ over „Чл. 5.“, „България Bulgaria“ over „Чл. 7.“ (ДВ бр. 19/2009, Закон за
+    транслитерацията), „Генерал Адмирал“ over „Чл. 139.“ (ДВ бр. 35/2009, ЗОВСРБ): the last row
+    of the table or list of the article before, whose own lines end without a mark or with the
+    colon that announces it. The text of an article ends with a full stop before a heading."""
+    before = lines[i - 1] if i else ""
+    if before.endswith("⟨отм.⟩"):
+        # „32. (…, отм. – ДВ, бр. 61 от 2025 г.)“ / „Особена разпоредба“ / „Чл. 94.“ (НК, a
+        # consolidated text): a repealed point has no rows; the line is the article's heading
+        return False
+    return before.endswith(":") or (
+        _may_head(before) and not before.endswith(("“", ")")) and not before.isupper()
+    )
 
 
 def _heads_article(line: str, after: list[str]) -> bool:

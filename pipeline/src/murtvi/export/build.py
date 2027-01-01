@@ -22,6 +22,7 @@ from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
+from itertools import pairwise
 from pathlib import Path as FsPath
 from typing import Any, Literal
 
@@ -37,6 +38,7 @@ from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
     CLASH_DAYS,
+    SECOND_NOTE,
     ActState,
     Change,
     StepRescuer,
@@ -54,7 +56,7 @@ from murtvi.amend.instructions import (
 )
 from murtvi.certify import lean
 from murtvi.certify import semantics as sem
-from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, wording
+from murtvi.export import aireview, furniture, lawyerreview, repealed_acts, textbasis, wording
 from murtvi.export.spent import spent_refs
 from murtvi.legal.alphabet import index_letter, letter_index, transliterate
 from murtvi.legal.ordinals import from_roman
@@ -103,7 +105,9 @@ from murtvi.model import (
 from murtvi.parse.amending import (
     _CTX_ACT_RE,
     _MONTHS,
+    EVERY_NOTE,
     PARTIAL_NOTE,
+    PLACE_NOTE,
     AmendOp,
     _citations,
     _Ctx,
@@ -111,6 +115,8 @@ from murtvi.parse.amending import (
     about_spans,
     classify_text,
     extract_in_force,
+    unread_in_force,
+    unread_in_force_text,
 )
 from murtvi.parse.dvpdf import (
     denominate_leva,
@@ -130,7 +136,7 @@ from murtvi.parse.normalize import (
     text_tables,
 )
 from murtvi.parse.seed import REPEALED_MARK, SeedDoc, read_seed, sha256_text
-from murtvi.parse.structure import ParsedAct, parse_structure, text_sha256
+from murtvi.parse.structure import ParsedAct, join_lines, parse_structure, text_sha256
 from murtvi.refs.extract import (
     PREVIOUS_ARTICLE_RE,
     UNRESOLVED,
@@ -147,6 +153,8 @@ from murtvi.timeline import (
     History,
     Source,
     VersionRec,
+    _covers,
+    add_months,
     build_groups,
     in_force_date,
     resolve_in_force,
@@ -251,6 +259,11 @@ def load_pdf_lines(spec: dict[str, Any]) -> list[str]:
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"ДВ PDF text {path}: sha256 {got} != recorded {spec['textSha256']}")
     text = _pdf_readings(str(spec["text"]), text)
+    # ``reads`` of the source itself: how this one act's recipe reads the cut. A § that changes
+    # an amending § of its own law („В § 1, т. 1 от преходните и заключителните разпоредби … се
+    # създава нова буква „б“: …“, ДВ бр. 45/1998, ЗОСОИ) changes, for the act that § amended
+    # (ЗВСОНИ, чл. 2), the act itself
+    text = _read_as(str(spec["text"]), text, spec.get("reads") or [])
     fixes = config.data_dir() / "dvpdf/repairs.json"
     # a § whose sign the OCR read as a digit („61. По смисъла на този закон:“, ДВ бр. 1/2002,
     # ЗЗЛД): read as a § here too, the committed cut staying as it was made
@@ -315,7 +328,7 @@ def _load_lines(
 _SEE_PDF_RE = re.compile(r"^\(?Забележка на редакцията:\s*виж\s+приложени\w*\s+в\s+PDF", re.I)
 
 
-def pdf_annexes(path: FsPath | None = None) -> dict[int, dict[str, Any]]:
+def pdf_annexes(path: FsPath | None = None) -> dict[int, list[dict[str, Any]]]:
     """``data/dvpdf/annexes.yaml``: annexes ДВ's HTML leaves to the issue's PDF, written out
     by hand from the page images (a table in the markup of
     :data:`murtvi.parse.structure.TABLE_OPEN`), by the material's idMat."""
@@ -323,23 +336,43 @@ def pdf_annexes(path: FsPath | None = None) -> dict[int, dict[str, Any]]:
     if not p.exists():
         return {}
     raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    return {int(a["idMat"]): a for a in raw.get("annexes") or []}
+    out: dict[int, list[dict[str, Any]]] = {}
+    for a in raw.get("annexes") or []:
+        out.setdefault(int(a["idMat"]), []).append(a)
+    return out
 
 
 def with_pdf_annexes(id_mat: int, lines: list[str]) -> list[str]:
-    """A material's lines with the annex its HTML leaves to the issue's PDF put in where
-    the page says so (:func:`pdf_annexes`); the text is checked against its sha256."""
-    spec = pdf_annexes().get(id_mat)
-    if spec is None:
-        return lines
-    path = config.data_dir() / str(spec["text"])
-    text = path.read_text(encoding="utf-8")
-    if (got := sha256_text(text)) != spec["textSha256"]:
-        raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
-    hits = [i for i, x in enumerate(lines) if _SEE_PDF_RE.match(x.strip())]
-    if len(hits) != 1:
-        raise ValueError(f"idMat={id_mat}: the note on the PDF's annex found {len(hits)}×")
-    return [*lines[: hits[0]], *(x for x in text.splitlines() if x.strip()), *lines[hits[0] + 1 :]]
+    """A material's lines with the annexes its HTML leaves to the issue's PDF put in
+    (:func:`pdf_annexes`): where the page says so, or after the line the entry names (ДВ бр.
+    77/2005, ЗООС: one note for two annexes, under the first), or, with ``instead``, in place of
+    the line that follows it (бр. 21/2020, ППЗМИП: „ВИЖ приложението“ under two headings). Each
+    text is checked against its sha256."""
+    for spec in pdf_annexes().get(id_mat) or []:
+        path = config.data_dir() / str(spec["text"])
+        text = path.read_text(encoding="utf-8")
+        if (got := sha256_text(text)) != spec["textSha256"]:
+            raise ValueError(f"annex text {path}: sha256 {got} != recorded {spec['textSha256']}")
+        after, instead = spec.get("after"), spec.get("instead")
+        if after and instead:  # the line of that text standing right after the line named
+            hits = [
+                i + 1
+                for i, (x, y) in enumerate(pairwise(lines))
+                if x.strip() == after and y.strip() == instead
+            ]
+        else:
+            hits = [
+                i
+                for i, x in enumerate(lines)
+                if (x.strip() == after if after else _SEE_PDF_RE.match(x.strip()))
+            ]
+        if len(hits) != 1:
+            what = f"„{instead or after}“" if after else "the note on the PDF's annex"
+            raise ValueError(f"idMat={id_mat}: {what} found {len(hits)}×")
+        put = [x for x in text.splitlines() if x.strip()]
+        head = lines[: hits[0]] if instead or not after else lines[: hits[0] + 1]
+        lines = [*head, *put, *lines[hits[0] + 1 :]]
+    return lines
 
 
 def apply_reads(lines: list[str], spec: dict[str, Any]) -> list[str]:
@@ -410,6 +443,9 @@ class Consolidated:
     #: Units a seed lacks because a КС ruling before it voided them (seed "voidedBefore"):
     #: slug -> (the ruling's source, the path)
     voided_before: dict[str, tuple[Source, Path]] = field(default_factory=dict)
+    #: "… влиза в сила …" clauses that bear on this act and whose day no rule and no reading
+    #: gives (``unread_clauses``): the audit lists them (scripts/curation-audit.py)
+    unread_in_force: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def failed(self) -> list[dict[str, Any]]:
@@ -465,6 +501,10 @@ def load_seed(spec: dict[str, Any], kind: str) -> tuple[Source, SeedDoc]:
     text = path.read_text(encoding="utf-8")
     if (got := sha256_text(text)) != spec["textSha256"]:
         raise ValueError(f"seed {path}: sha256 {got} != recorded {spec['textSha256']}")
+    # words of the consolidator's where ДВ has others (ЗГВ чл. 122а, ал. 2, т. 4: „обучение и
+    # квалификация“ for „обучение, квалификация“): put right here, each with ДВ's issue; the
+    # committed text stays as it was published
+    text = _read_as(str(spec["text"]), text, spec.get("reads") or [])
     doc = read_seed(text, type_word=_TYPE_WORD.get(kind, "ЗАКОН"), layout=spec.get("layout"))
     last = doc.last
     want = spec.get("through") or {}
@@ -518,6 +558,19 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
         owner[u.line] = u.slug
     for u in parsed.units:
         n = st.nodes[u.slug]
+        if REPEALED_MARK in u.text_lines[:1] and len(u.text_lines) > 1 and u.parent:
+            # „г) (отм. – ДВ, бр. 15 от 2010 г.)“ / „Когато в периодите по букви „а“ – „в“ …“
+            # (КТ, ДР § 1, т. 9): the sentence after a repealed letter is not the letter's; it
+            # closes the point (ДВ бр. 52/2004, § 36 puts it after the letters), and stands
+            # after the last letter in force, as every sentence that closes a point does
+            before = [
+                st.nodes[x.slug]
+                for x in parsed.units[: parsed.units.index(u)]
+                if x.parent == u.parent and st.nodes[x.slug].status == "live"
+            ]
+            up = before[-1] if before else st.nodes[u.parent]
+            up.text = join_lines(x for x in (up.text, *u.text_lines[1:]) if x)
+            n.text = ""
         n.text = n.text.replace(REPEALED_MARK, "").strip()
         n.consolidation = "derived"
         n.change = Change("seed", src.id)
@@ -559,6 +612,28 @@ def seed_state(parsed: ParsedAct, doc: SeedDoc, src: Source) -> ActState:
                 k.status = "voided"
                 k.change = Change("ks-voided", src.id, raw=f"({void.raw})", dv=dv)
     return st
+
+
+def put_headings(slug: str, state: ActState, headings: Sequence[dict[str, Any]] | None) -> None:
+    """The titles of articles a consolidated text leaves out and ДВ prints (a seed's
+    ``headings``: the unit, its title on the seed's day, the ДВ issues that wrote it)."""
+    for h in headings or []:
+        n = state.nodes.get(h["unit"])
+        if n is None or n.heading or n.status != "live":
+            raise ValueError(f"{slug}: seed heading of {h['unit']}: no such unit without a title")
+        n.heading = h["heading"]
+
+
+def put_rulings(slug: str, state: ActState, rulings: dict[str, str] | None) -> None:
+    """The ruling behind the text of a seed's unit, and what it leaves unsaid (a seed's
+    ``rulings``: the unit and the words of the version's ``cause.ruling``): „Решение № 17/2026
+    … не посочва какво важи на мястото на …“ (КТ чл. 355, ДВ бр. 99/2026). The text and the
+    status of the unit stay as they are."""
+    for unit, words in (rulings or {}).items():
+        n = state.nodes.get(unit)
+        if n is None or n.change is None or n.status not in ("live", "voided"):
+            raise ValueError(f"{slug}: ruling of {unit}: no such unit in the seed")
+        n.change = replace(n.change, ruling=words)
 
 
 def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
@@ -834,8 +909,14 @@ def split_by_clauses(
                     if not (len(u) > 1 and path_slug(u[:1]) in created and u[0].t == "art"
                             and _named_date(u[:1], spec, rest) > d[0])]  # fmt: skip
             pieces = _split_insert(loc, spec)
-            out += [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
-                    for x in pieces]  # fmt: skip
+            pieces = [x if x.in_force else replace(x, in_force=_frame_date(x, spec) or rest)
+                      for x in pieces]  # fmt: skip
+            for x in pieces:
+                # „§ 23 относно чл. 39а, ал. 2, т. 5 – 7 и 9“ from 1.01.2021 on the new чл. 39а
+                # of 1.11.2019 (ДВ бр. 86/2018, § 141, ЗОП): the points come on their day
+                own = x.in_force or rest
+                later = [(u, d) for u, d in spec if d[0] > own[0]]
+                out += _split_points(x, later, strict=False) or [x]
             continue
         if (
             loc.op.kind == "replace"
@@ -844,11 +925,12 @@ def split_by_clauses(
             and len(loc.op.targets[0]) == 1
             and loc.op.targets[0][0].t == "art"
             and (late := [(u, d) for u, d in spec if d[0] > rest[0]])
-            and all(len(u) == 2 and u[1].t == "para" and u[1].n > 1 for u, _ in late)
+            and all(len(u) == 2 and u[1].t == "para" for u, _ in late)
             and all(u[:1] == loc.op.targets[0] for u, _ in late)
         ):
             # "Член 37 се изменя така: …" with "§ 39 относно чл. 37, ал. 3, 4, 5 и 6" a later
-            # day (ДВ бр. 105/2016, §§ 39 and 54, ЗОЗ): the whole article was given one date
+            # day (ДВ бр. 105/2016, §§ 39 and 54, ЗОЗ): the whole article was given one date;
+            # „§ 13 относно чл. 29, ал. 1“ (бр. 16/2024, § 27, ЗЗРН): the first paragraph too
             frame, *parts = _split_insert(loc, late)
             held = [p.op.targets[0] for p in parts]
             out.append(replace(frame, op=replace(frame.op, keep=held), in_force=rest))
@@ -869,6 +951,22 @@ def split_by_clauses(
             _, *parts = _split_insert(loc, spec)
             out += [replace(p, op=replace(p.op, late=True)) for p in parts]
             out.append(replace(loc, in_force=rest))
+            continue
+        if (
+            loc.op.kind == "replace"
+            and loc.op.payload
+            and len(loc.op.targets) == 1
+            and not loc.op.heading
+            and not loc.op.sentence
+            and (late := [(u, d) for u, d in spec if d[0] > rest[0]])
+            and (points := _split_points(loc, late)) is not None
+        ):
+            # "а) алинея 7 се изменя така: …" with „параграф 3, т. 2, буква „а“ относно чл. 5,
+            # ал. 7, т. 4“ two years later (ДВ бр. 99/2019, § 11, КСО); "Член 7 се изменя така:
+            # …" with „параграф 3 (относно чл. 7, т. 2)“ (бр. 37/2006, § 101, ЗПУ)
+            frame, *parts = points
+            out.append(replace(frame, in_force=rest))
+            out += parts
             continue
         # a clause added later ("… се добавя „която влиза в сила …“") overrides
         hit = [d for u, d in spec for t in loc.op.targets if u == t[: len(u)]]
@@ -1194,6 +1292,98 @@ def _is_art_heading(rest: list[str]) -> bool:
     return not re.match(r"(?:Глава|Раздел|Част|Дял)\s", before)
 
 
+_POINT_LINE_RE = re.compile(r"„?(\d+)([а-я]?)\.\s")
+_LETTER_LINE_RE = re.compile(r"„?([а-я])\)\s")
+
+
+def _ends_quoted(piece: list[str]) -> bool:
+    """A part taken out of a new text that opens no quotes of its own and ends with a name in
+    them („… наричана по-нататък „Директива 2009/103/ЕО“.“, ДВ бр. 63/2025, § 40, КЗ чл. 502,
+    ал. 4): that “ closes the name, not the text."""
+    if not piece or piece[0].startswith("„") or not re.search(r"“\s*[.;,]\s*$", piece[-1]):
+        return False
+    text = "\n".join(piece)
+    return text.count("„") == text.count("“")
+
+
+def _split_points(
+    loc: Located, late: list[tuple[Path, tuple[str, str]]], *, strict: bool = True
+) -> list[Located] | None:
+    """A new text whose points or букви ``late`` names stand from a later day („§ 19 относно чл.
+    80а, ал. 2, т. 1“, ДВ бр. 64/2025, § 113, ЗДвП): the text without them (what stood there
+    before stays until then), then each of them. None when one is not in that text, or, not
+    ``strict``, when none is."""
+    dates = {path_slug(u): (u, d) for u, d in late if u[-1].t in ("item", "letter")}
+    if not dates or (strict and len(dates) != len(late)):
+        return None
+    whole = loc.op.targets[0] if len(loc.op.targets) == 1 else ()
+    if whole and whole[-1].t in ("item", "letter") and loc.op.kind == "insert":
+        whole = whole[:-1]
+    elif len(up := {t[:-1] for t in loc.op.targets if t[-1].t == "item"}) == 1 and not whole:
+        # "В чл. 115м, ал. 1 се създават т. 12 – 14" with т. 14 from 1.01.2009 (ДВ бр. 71/2008)
+        (whole,) = up
+    if any(x.t == "letter" for x in whole):
+        return None
+    cur: Path = whole
+    if not whole and len(arts := {t[:1] for t in loc.op.targets if len(t) > 1}) == 1:
+        # "Създават се ал. 8 – 15" with ал. 15, т. 2 half a year later (ДВ бр. 14/2022, ЗДДС)
+        (cur,) = arts
+    rest: list[str] = []
+    taken: dict[str, list[str]] = {}
+    stay: list[Path] = []  # the points of the text left
+    now: str | None = None
+    for line in loc.op.payload:
+        if (h := _ART_LINE_RE.match(line)) is not None:
+            cur, now = (_art_seg(h),), None
+            if (mp := _PARA_LINE_RE.match(line[h.end() :].strip())) is not None:
+                cur = (*cur, _para_seg(mp.group(1)))
+        elif (mp := _PARA_LINE_RE.match(line)) is not None:
+            cur, now = (*(x for x in cur if x.t not in ("para", "item", "letter")),
+                        _para_seg(mp.group(1))), None  # fmt: skip
+        elif (m := _POINT_LINE_RE.match(line)) is not None or (
+            m := _LETTER_LINE_RE.match(line)
+        ) is not None:
+            item = m[1].isdigit()
+            seg = (
+                Segment(t="item", n=int(m[1]), s=letter_index(m[2]) if m[2] else 0)
+                if item
+                else Segment(t="letter", n=letter_index(m[1]))
+            )
+            cur = (*(x for x in cur if x.t != "letter" and not (item and x.t == "item")), seg)
+            now = next((k for k, (u, _) in dates.items() if cur[: len(u)] == u), None)
+            if now in taken and path_slug(cur) == now:
+                now = None  # its number once more, in a text it quotes
+            if now is None and item and cur[:-1] == whole and cur not in stay:
+                stay.append(cur)
+        elif not re.match(r"„?[а-я]{1,2}\)", line):
+            now = None
+        (rest if now is None else taken.setdefault(now, [])).append(line)
+    if not taken or not rest or (strict and taken.keys() != dates.keys()):
+        return None
+    for piece in (rest, *taken.values()):
+        # the “ that closes the whole text goes with its last point
+        text = "\n".join(piece)
+        if (over := text.count("„") - text.count("“")) > 0 and piece[0].startswith("„"):
+            piece[-1] += "“"
+        elif over < 0 and piece[-1].endswith("“"):
+            piece[-1] = piece[-1][:-1]
+        elif _ends_quoted(piece):
+            piece[-1] += "“"
+    replaced = loc.op.kind == "replace"
+    held = [dates[k][0] for k in taken] if replaced else loc.op.keep
+    frame = replace(loc.op, payload=rest, keep=held)
+    if any(path_slug(t) in taken for t in loc.op.targets):
+        if not stay:
+            return None
+        frame = replace(frame, targets=stay, ranges=[])
+    out = [replace(loc, op=frame)]
+    for slug, lines in taken.items():
+        unit, day = dates[slug]
+        op = replace(loc.op, payload=lines, targets=[unit], ranges=[], keep=[], late=replaced)
+        out.append(replace(loc, op=op, in_force=day))
+    return out
+
+
 def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> list[Located]:
     dates = {path_slug(p): d for p, d in spec}
     rest: list[str] = []
@@ -1256,6 +1446,14 @@ def _split_insert(loc: Located, spec: list[tuple[Path, tuple[str, str]]]) -> lis
         rest.append(line)
     if not later:
         return [loc]
+    # „(6) … в случаите по част пета „а“.“ with ал. 7 – 10 dated later (ДВ бр. 106/2023, § 3,
+    # ЗКПО чл. 5): the “ that closes the whole text went with ал. 10, and the last one of
+    # ал. 6 was taken for it, with the full stop
+    for piece in [rest, *(lines for _, _, lines in later.values())]:
+        if (piece and piece[0].startswith("„") and piece[-1] != loc.op.payload[-1]) or _ends_quoted(
+            piece
+        ):
+            piece[-1] += "“"
     kept = {path_slug((_art_seg(h),)) for line in rest if (h := _ART_LINE_RE.match(line))}
     gone = {path_slug(t) for t, _, _ in later.values()}
     targets = [
@@ -1370,6 +1568,12 @@ def words_that_wait(src: Source, located: list[Located]) -> list[Located]:
     return out
 
 
+def _source_key(src: Source) -> int:
+    """The key of ``src`` in moved-commencements.yaml (:func:`_material`); 0 when it has none."""
+    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
+    return src.id_mat or (-int(att[1]) if att else 0)
+
+
 def _clause_unit(unit: str) -> str:
     """„§ 45, т. 1“ of a clause's unit, written so or as a path („pzr/par-45/t-1“)."""
     m = re.fullmatch(r"(?:[a-z]+/)?par-(\w+)(?:/t-(\w+))?", unit)
@@ -1381,7 +1585,8 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
     law itself and every act its transitional §§ amend: the law that moved the day amends
     neither, so the recipe of an amended act does not list it."""
     out = list(ops)
-    for c in _clause_readings().get(src.id_mat, []) if src.id_mat else []:
+    key = _source_key(src)
+    for c in _clause_readings().get(key, []) if key else []:
         # the clause of that § in the form the reading gives it
         of = c["unit"]
         out = [
@@ -1393,8 +1598,6 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
         for text in c["reads"]:
             got, _ = classify_text(text, _Ctx(), unit=f"par-{n}", in_supplementary=True)
             out += [o for o in got if o.kind == "set-in-force"]
-    att = re.search(r"[?&]idFileAtt=(\d+)", src.url)
-    key = src.id_mat or (-int(att[1]) if att else 0)
     for mv in _moved_commencements().get(key, []):
         for k, o in enumerate(out):
             if (
@@ -1404,6 +1607,69 @@ def move_commencement(src: Source, ops: list[AmendOp]) -> list[AmendOp]:
             ):
                 by = f"срокът е изменен с ДВ, бр. {mv['dv']}"
                 out[k] = replace(o, in_force=mv["new"], in_force_rule="date", raw=f"{o.raw} [{by}]")
+    return terms_from_own_day(src.promulgated, out)
+
+
+def terms_from_own_day(promulgated: str, ops: list[AmendOp]) -> list[AmendOp]:
+    """ "§ 10. Законът влиза в сила в 14-дневен срок след обнародването му … с изключение на: 1.
+    член 51, който влиза в сила 12 месеца след влизането в сила на този закон" (ДВ бр. 32/2026,
+    ЗОТ): the term runs from the law's own day, which another line of the clause (or another §)
+    gives. Read alone, the point is counted from the third day after ДВ (ЗНА чл. 40)."""
+    own = next((o for o in ops if o.kind == "set-in-force" and not o.targets), None)
+    if own is None:
+        return ops
+    day, _ = in_force_date(promulgated, own.in_force_rule, own.in_force)
+    out = list(ops)
+    for k, o in enumerate(out):
+        m = re.fullmatch(r"promulgation\+3d\+(\d+)([my])", o.in_force_rule or "")
+        if o.kind == "set-in-force" and o.targets and o.in_force is None and m is not None:
+            end = add_months(dt.date.fromisoformat(day), int(m[1]) * (1 if m[2] == "m" else 12))
+            out[k] = replace(o, in_force=end.isoformat(), in_force_rule="date")
+    return out
+
+
+def unread_clauses(
+    src: Source, lines: list[str] | None, acts: list[ParsedAct], located: list[Located] | None
+) -> list[dict[str, str]]:
+    """The commencement clauses of ``acts`` (the acts of ``src``) no rule reads and no reading
+    of data/bulk/moved-commencements.yaml replaces, that bear on what ``located`` (the steps on
+    the act; None: the act itself) changes: so far they passed as the third day after ДВ."""
+    if lines is not None and not any("в сила" in x for x in lines):
+        return []
+    key = _source_key(src)
+    read = [c["unit"] for c in _clause_readings().get(key, [])] if key else []
+    out: list[dict[str, str]] = []
+    clauses = [x for a in acts for x in unread_in_force(a)]
+    if lines is not None and not acts:
+        # „Правилник за изменение и допълнение на Правилника за прилагане на Закона за данък върху
+        # добавената стойност“ of a minister: only its instructions are read, no act of its own.
+        # Its clauses passed unseen (ДВ бр. 105/2008, § 2; бр. 6/2010, § 57; бр. 84/2011, § 15)
+        todo = split_instructions(lines)
+        while todo:
+            ins = todo.pop(0)
+            clauses += unread_in_force_text(ins.text, ins.label)
+            todo = [*ins.children, *todo]
+    for o in clauses:
+        of = _clause_unit(o.unit)
+        if any(of == r or of.startswith(f"{r}, ") for r in read):
+            continue
+        if (
+            located is not None
+            and o.targets
+            and not any(
+                _covers(t, p)
+                for t in o.targets
+                for loc in located
+                for p in (loc.instruction.path, loc.top.path, *loc.op.targets)
+            )
+        ):
+            continue
+        if located is not None and not located:
+            continue
+        row = {"dv": f"бр. {src.dv.number}/{src.dv.year}", "url": src.url, "unit": of,
+               "text": o.raw}  # fmt: skip
+        if row not in out:
+            out.append(row)
     return out
 
 
@@ -1619,7 +1885,10 @@ def rest_excludes(located: list[Located]) -> list[Located]:
     заменят с „Описание на имуществото и местонахождението му“; … вв) навсякъде думите „или
     доказателствата“ … се заличават." (ДВ бр. 16/2018, § 4, on ЗПИПИАОИ): the remaining
     texts are those the law does not change by name for the same words; a unit it names for
-    them is left to that instruction."""
+    them is left to that instruction. "4. В чл. 31, ал. 2, изречение второ думата „Молбата“ се
+    заменя с „Искането“. 5. В останалите текстове на закона думата „молба“ се заменя с
+    „искане“" (ДВ бр. 24/2026, § 84, ЗТИС): only that sentence of ал. 2 is named, and
+    изречение първо is among the remaining texts."""
     out = list(located)
     for k, loc in enumerate(out):
         op = loc.op
@@ -1627,7 +1896,7 @@ def rest_excludes(located: list[Located]) -> list[Located]:
             continue
         words = _fold_ws(op.old)
         named = [
-            t
+            (t, other.op.sentence)
             for other in out
             if other.op.targets and other is not loc
             for w in (other.op.old, other.op.anchor)
@@ -1635,7 +1904,10 @@ def rest_excludes(located: list[Located]) -> list[Located]:
             for t in other.op.targets
         ]
         if named:
-            out[k] = replace(loc, op=replace(op, exclude=[*op.exclude, *named]))
+            whole = [t for t, s in named if s is None]
+            parts = [(t, s) for t, s in named if s is not None and t not in whole]
+            out[k] = replace(loc, op=replace(op, exclude=[*op.exclude, *whole],
+                                             exclude_sentences=parts))  # fmt: skip
     return out
 
 
@@ -1804,6 +2076,8 @@ def consolidate_sources(
         raise ValueError(f"{slug}: no base act in {base_src.url}")
     promulgated = base_src.dv
     base_later: dict[str, str] = {}
+    base_earlier: dict[str, str] = {}
+    unread: list[dict[str, str]] = []
     base_words: dict[str, tuple[str, str]] = {}
     unknown = (recipe.base.get("unknown") if recipe else None) or None
     if unknown is not None:
@@ -1813,6 +2087,8 @@ def consolidate_sources(
             promulgated = DvIssue(**recipe.promulgated)
     elif seed is not None:
         state = seed_state(base_act, seed, base_src)
+        put_headings(slug, state, (recipe.seed or {}).get("headings") if recipe else None)
+        put_rulings(slug, state, (recipe.seed or {}).get("rulings") if recipe else None)
         base_in_force = str((recipe.seed or {}).get("inForce") if recipe else "") or ""
         if not base_in_force:
             raise ValueError(f"{slug}: a seed needs 'inForce' (the day its text is in force)")
@@ -1825,6 +2101,8 @@ def consolidate_sources(
             # "§ 2. Постановлението влиза в сила от 15 април 2016 г." (ДВ бр. 28/2016): the
             # adopting decree's clause dates the act it adopts
             base_clauses = extract_in_force(decree)
+            unread = unread_clauses(base_src, None, [decree], None)
+        unread += unread_clauses(base_src, None, [base_act], None)
         base_in_force, _ = resolve_in_force(base_src.promulgated, base_clauses, ())
         # "… с изключение на чл. 48 – 52, които влизат в сила от 1 януари 2017 г." (ЗСч, ДВ
         # бр. 95/2015, § 29): units of the base itself in force on a later day. Only the
@@ -1833,9 +2111,19 @@ def consolidate_sources(
         for c in own_clauses:
             day, _ = in_force_date(base_src.promulgated, c.in_force_rule, c.in_force)
             if c.targets and day > base_in_force:
-                for t in (own_section(x, state) for x in c.targets):
+                for t in (own_section(x, state) for x in _in_their_chapters(c.targets)):
                     if t and path_slug(t) in state.nodes:
-                        base_later[path_slug(t)] = max(day, base_later.get(path_slug(t), day))
+                        # „глава седма, която влиза в сила от 1.01.2010 г.“ (ЗОБ, ДВ бр.
+                        # 42/2009, § 12): its articles stand under it, not in its path
+                        for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
+                            base_later[sub] = max(day, base_later.get(sub, day))
+            elif c.targets and base_src.promulgated <= day < base_in_force:
+                # "Законът влиза в сила един месец след обнародването му …, с изключение на § 7,
+                # който влиза в сила от деня на обнародването" (ЗПУ, ДВ бр. 31/2025, § 9)
+                for t in (own_section(x, state) for x in _in_their_chapters(c.targets)):
+                    if t and path_slug(t) in state.nodes:
+                        for sub in [path_slug(t), *_standing_under(state, path_slug(t))]:
+                            base_earlier[sub] = day
         for w in _waiting_words().get(base_src.id_mat, []) if base_src.id_mat else []:
             # one sentence of a unit of the base (its unit is a slug: "chl-63/al-12")
             if (node := state.nodes.get(w["unit"])) is not None:
@@ -1906,6 +2194,7 @@ def consolidate_sources(
             target_genitive=target_gen,
             aliases=names,
         )
+        located = [x for x in located if not _of_namesake(x, am_lines, base_src.dv)]
         for words, by in rewritten.get((src.dv.number, src.dv.year), []):
             for loc in located:
                 if words in loc.op.raw:
@@ -1955,12 +2244,16 @@ def consolidate_sources(
                         o, in_force=new_date, in_force_rule="date", raw=f"{o.raw} [{by}]"
                     )
         ops = move_commencement(src, ops)
-        located = rest_excludes([_override(loc, src, recipe) for loc in located])
+        located = [x for loc in located for x in _again_on(_override(loc, src, recipe), loc, src)]
+        located = rest_excludes(located)
         located, ops = split_partial(located, ops, src.promulgated)
         located = split_by_clauses(located, ops, src.promulgated)
         located = words_that_wait(src, located)
+        unread += unread_clauses(src, am_lines, parse_structure(am_lines), located)
         seen[(src.dv.number, src.dv.year)] = located
-        groups += build_groups(src, located, ops, order0=i * 100_000)
+        groups += from_entry(
+            src, build_groups(src, located, ops, order0=i * 100_000), base_in_force
+        )
     if base_later:
         _postpone_base_later(base_later, groups)
     groups = defer_to_pending(groups)
@@ -1970,7 +2263,8 @@ def consolidate_sources(
     # an annex (or a раздел of one) replaced whole, unless the recipe says its annexes are
     # not consolidated (ППЗДДС, #28: its forms' steps are logged, their units partial)
     state.whole_annexes = whole_annexes
-    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words)
+    hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words,
+               base_earlier=base_earlier)  # fmt: skip
     state.ai = None  # the state is pickled with the history; the applier stays behind
     return Consolidated(
         slug,
@@ -1984,6 +2278,7 @@ def consolidate_sources(
         promulgated=promulgated,
         seed=seed,
         voided_before=voided_before or {},
+        unread_in_force=unread,
     )
 
 
@@ -2032,6 +2327,39 @@ def own_section(t: Path, state: ActState) -> Path:
         if path_slug(at[:1]) in state.nodes:
             return at
     return t
+
+
+def from_entry(src: Source, groups: list[Group], base_in_force: str) -> list[Group]:
+    """A „Поправка“ of the act's own text published before the act is in force (ЗДВ: ДВ бр.
+    89/1995, in force 7.11.1995, corrected in бр. 92/1995): the act enters into force as
+    corrected, no part of it earlier."""
+    if src.title.startswith("Поправка"):
+        for g in groups:
+            g.in_force = max(g.in_force, base_in_force)
+    return groups
+
+
+#: „В Закона за Българската народна банка (обн., ДВ, бр. 46 от 1997 г.; …“
+_PROMULGATED_IN_RE = re.compile(
+    r"^\s*§\s*\d+[а-я]*\.\s*В(?:ъв)?\s+(?P<name>[А-Я][^()]*?)\s*"
+    r"\((?:обн\.,?\s*)?ДВ,\s*бр\.\s*(?P<n>\d+)\s+от\s+(?P<y>\d{4})\b"
+)
+
+
+def _of_namesake(loc: Located, lines: list[str], base: DvIssue) -> bool:
+    """An op of a § that amends the earlier law of the same title: ДВ бр. 50/2025, § 9 amends
+    Закона за Българската народна банка of бр. 46/1997 and § 10 the one of бр. 13/2024, not yet
+    in force that day. Only where the material itself has a § for each, so that a slip in a
+    lone history note leaves out nothing."""
+    m = _PROMULGATED_IN_RE.match(f"{loc.top.label}. {loc.top.text}".replace("..", "."))
+    if m is None or (int(m["n"]), int(m["y"])) == (base.number, base.year):
+        return False
+    return any(
+        " ".join(x["name"].split()) == " ".join(m["name"].split())
+        and (int(x["n"]), int(x["y"])) == (base.number, base.year)
+        for x in map(_PROMULGATED_IN_RE.match, lines)
+        if x is not None
+    )
 
 
 def _postpone_base_later(base_later: dict[str, str], groups: list[Group]) -> None:
@@ -2111,6 +2439,45 @@ def voided_before(
     return out
 
 
+def _in_their_chapters(targets: list[Path]) -> list[Path]:
+    """„Раздел V … от глава трета и раздел III … от глава четвърта влизат в сила от 1 януари 2003
+    г.“ (ЗБИЯЕ, ДВ бр. 63/2002, § 7), „глава четвърта, раздел II“ (§ 8): the раздел of that
+    глава, not the whole глава and a раздел of none."""
+
+    def kind(p: Path) -> str:
+        return p[0].t if len(p) == 1 else ""
+
+    out: list[Path] = []
+    sections: list[Path] = []  # waiting for the глава named after them
+    chapter: Path | None = None  # the глава the next раздели are of
+    # „чл. 82, ал. 1 и 4 и раздел II на глава шеста“ (ЗООС, ДВ бр. 91/2002, § 10, ал. 2)
+    after = next((k for p in targets if (k := kind(p)) in ("section", "chapter")), "") == "section"
+    for p in targets:
+        if after and kind(p) == "section":
+            sections.append(p)
+        elif after and kind(p) == "chapter" and sections:
+            out += [(*p, *x) for x in sections]
+            sections = []
+        elif not after and kind(p) == "section" and chapter is not None:
+            if out[-1] == chapter:
+                out.pop()
+            out.append((*chapter, *p))
+        else:
+            out.append(p)
+            chapter = p if kind(p) == "chapter" else None
+    return out + sections
+
+
+def _standing_under(state: ActState, head: str) -> list[str]:
+    """The articles that stand under a heading of the act (глава, раздел), which their own
+    path does not name."""
+    under = {head}
+    for n in state.nodes.values():  # headings come before what stands under them
+        if n.parent in under:
+            under.add(n.slug)
+    return [s for s in state.nodes if s in under and s != head and len(state.nodes[s].path) == 1]
+
+
 @cache
 def _text_readings(form: str = "overrides") -> dict[int, list[dict[str, Any]]]:
     """``data/bulk/text-readings.yaml``: slips of ДВ's own texts that change automatic acts, by
@@ -2144,7 +2511,8 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
 
     ("В ал. 4 думите „5 дни“ се заменят с „10 дни“", ДВ бр. 110/2026, § 32, ЗДДС чл. 113:
     one deadline written three times). ``redundant: true`` marks an op an earlier law
-    already carried out: an expected no-op, applied as nothing (#120)."""
+    already carried out: an expected no-op, applied as nothing (#120); ``second: true`` a new unit
+    under a number that an earlier law's unit keeps: both stand."""
     readings = list(_text_readings().get(src.id_mat or 0, []))
     for spec in recipe.amendments if recipe is not None else []:
         pdf = spec.get("pdf")
@@ -2167,10 +2535,24 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         note = "; ".join(x for x in (loc.op.note, "ambiguous" if ov.get("ambiguous")
                                      else None, "redundant" if ov.get("redundant")
                                      else None) if x) or None  # fmt: skip
+        if ov.get("second"):
+            note = "; ".join(x for x in (note, SECOND_NOTE) if x)
+        if ov.get("every"):
+            # "В чл. 51, ал. 1, т. 2 и ал. 2 думите …" (ДВ бр. 18/2006, § 17, ППЗП): every place
+            # in т. 2; ``everywhere`` would pass over an ал. 2 without the words in silence
+            note = "; ".join(x for x in (note, EVERY_NOTE + " ".join(ov["every"])) if x)
+        if ov.get("place"):
+            # "след думата „приема“ се добавя „и изменя“" in "приема годишния бюджет …, и приема
+            # отчета" (ДВ бр. 69/2003, § 14, ЗМСМА чл. 21): {unit: which of the places}
+            at = PLACE_NOTE + " ".join(f"{k}={int(v)}" for k, v in ov["place"].items())
+            note = "; ".join(x for x in (note, at) if x)
         # "след думите „чл. 163а“ се добавя „ал. 2“" where the text reads „чл. 161 и
         # 163а“ (ДВ бр. 102/2022, § 17, ЗДДС чл. 117, ал. 1, т. 4): the words as meant
         return replace(loc, op=replace(
             loc.op,
+            # words to delete that stand twice, only one of them meant (ДВ бр. 54/2023, § 14,
+            # ЗЗНН чл. 17): replaced together with their neighbours, which stay
+            kind=ov.get("as_kind", loc.op.kind),
             everywhere=bool(ov.get("everywhere", loc.op.everywhere)),
             # "Досегашната т. 6 става т. 7" where another law had just created a т. 7
             # (ДВ бр. 62/2015, § 11, ЗБН ДР § 1): the units as the later laws number them
@@ -2186,6 +2568,33 @@ def _override(loc: Located, src: Source, recipe: Recipe | None) -> Located:
         # ЗДДС): the day of one op of an instruction whose clause names only other words of it
         ), in_force=(ov["in_force"], "date") if "in_force" in ov else loc.in_force)  # fmt: skip
     return loc
+
+
+def _again_on(loc: Located, printed: Located, src: Source) -> list[Located]:
+    """A law amends a provision an earlier law has already written anew from a later day: „В ал.
+    1 думите „представено разрешението, издадено“ се заменят …“ (ДВ бр. 85/2006, § 16, ЗСБТ чл.
+    18, from 20.10.2006), where the wording of ДВ бр. 34/2006, § 31, enters into force on
+    1.01.2008 with the same words. ``again: <day>`` in data/bulk/text-readings.yaml carries the
+    op out on that day once more; ``was``, ``instruction``, ``kind`` and ``quoted`` pick it as
+    in ``overrides``, by the words printed."""
+    rows = [
+        r
+        for r in _text_readings("again").get(src.id_mat or 0, [])
+        if ("was" not in r or r["was"] == [path_slug(t) for t in printed.op.targets])
+        and r.get("instruction", printed.instruction.label) == printed.instruction.label
+        and r.get("kind", printed.op.kind) == printed.op.kind
+        and ("quoted" not in r or r["quoted"] in (printed.op.old, printed.op.anchor))
+    ]
+    # ``old``, ``new``, ``anchor``: the words as the wording to come has them
+    # ``instead``: the words are only in the wording to come, so not on the law's own day
+    return [*([] if any(r.get("instead") for r in rows) else [loc]), *(
+        replace(
+            loc,
+            op=replace(loc.op, again=True, **{k: r[k] for k in ("old", "new", "anchor") if k in r}),
+            in_force=(str(r["again"]), "date"),
+        )
+        for r in rows
+    )]  # fmt: skip
 
 
 #: "§ 45, т. 3 от Закона за изменение и допълнение на … (ДВ, бр. 64 от 2025 г.)"
@@ -2413,6 +2822,19 @@ def unit_label(path: Path, short: str) -> str:
     return f"{lab} {'на' if '§' in lab and ' от ' in lab else 'от'} {short}"
 
 
+#: A court decision by its number: „Решение № 8 от 23.06.2026 г. по к.д. № 19/2025 г.“
+_RULING_RE = re.compile(r"\b(?:[Рр]ешение|[Оо]пределение|[Пп]остановление)\s+№\s*\d+")
+
+
+def check_rulings(act: Act) -> None:
+    """``cause.ruling`` names a court decision, never the text the act starts from (КТ чл. 355,
+    ал. 2 said „Консолидиран текст …“): the export stops otherwise."""
+    for u in act.units:
+        for v in [*u.versions, *(u.parallel or [])]:
+            if v.cause.ruling is not None and not _RULING_RE.search(v.cause.ruling):
+                raise ValueError(f"{act.summary.slug}: {u.slug}: not a ruling: {v.cause.ruling}")
+
+
 def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     ch = rec.node.change
     typ = ch.type if ch else "enacted"
@@ -2429,7 +2851,13 @@ def _cause(rec: VersionRec, short_of: dict[str, str]) -> Cause:
     doc: dict[str, Any] = {"type": typ, "dv": dump(ch.dv if ch and ch.dv else rec.source.dv)}
     if by:
         doc["by"] = dump(by)
-    if typ == "ks-voided":
+    if ch and ch.ruling:
+        doc["ruling"] = ch.ruling
+    elif (typ == "ks-voided" or (typ == "repealed" and rec.source.ks)) and _RULING_RE.search(
+        rec.source.title
+    ):
+        # a unit struck in a starting text has the seed for its source: without an entry in the
+        # seed's ``rulings`` its ruling is not recorded, and none is named
         doc["ruling"] = rec.source.title
     if prev:
         doc["from"] = [dump(s) for s in prev]
@@ -4253,7 +4681,7 @@ def _finding(
     elif kind == "ks-voided":
         ruling, by_bg = None, None
         en = f"{src_e} cites {tgt_e}, which has been declared unconstitutional"
-        if cause_src:
+        if cause_src and _RULING_RE.search(cause_src.title):
             ruling, (by_bg, e) = cause_src.title, _dv(cause_src)
             en += f" ({cause_src.title}, {e})"
         bg += " " + wording.voided(cited, ruling, by_bg)
@@ -4548,8 +4976,24 @@ def _from_deferral(
 ) -> list[Reference]:
     """ "7. член 232, който влиза в сила от 1 септември 2016 г." (ЗОП, ПЗР § 29): the clause
     that puts a unit of the base in force later cites it as not yet in force. Until that
-    day the citation is the deferral itself, not a citation of a pending unit."""
+    day the citation is the deferral itself, not a citation of a pending unit. The same for a
+    unit in force before the rest of the act („§ 7 … от деня на обнародването“) that cites the
+    act's other units: those citations count from the day the act is in force."""
     later = c.history.base_later
+    if c.history.base_earlier:
+        early = c.history.base_earlier
+        first = c.history.base_in_force
+
+        def ahead(slug: str) -> bool:
+            return any(slug == x or slug.startswith(x + "/") for x in early)
+
+        refs = [
+            r if r.live.from_ >= first or r.tgt.act != c.slug or ahead(r.tgt.slug)
+            else r.model_copy(update={"live": r.live.model_copy(update={"from_": first})})
+            for r in refs
+            if not (r.live.to is not None and r.live.to <= first and r.live.from_ < first
+                    and r.tgt.act == c.slug and not ahead(r.tgt.slug))
+        ]  # fmt: skip
     if not later:
         return refs
     out: list[Reference] = []
@@ -5549,6 +5993,9 @@ def judge_all(
         if only is not None and slug not in only:
             continue
         a = finish_act(p, as_of, corpus=corpus, targets=targets, gone=gone)
+        a.summary.textBasis = textbasis.summary(
+            slug, (u.model_dump(mode="json", by_alias=True) for u in a.units), as_of
+        )
         changed = cap_automatic(a, by_slug)
         changed += provenance.cap(a, ai_units)  # at most „За проверка“, never lifted
         changed += aireview.apply(a, verdicts, units_of, auto, reread)  # docs/REVIEW-AI.md
@@ -5564,6 +6011,7 @@ def judge_all(
                     set(targets),
                     spent=spent_refs(p.units, p.refs, as_of),
                 )
+        check_rulings(a)
         doc = dump(a)
         validate(doc, "Act")
         write_json(out / "acts" / f"{slug}.json", doc)
@@ -5577,6 +6025,7 @@ def judge_all(
                 **({"unknownBase": c.recipe.base["unknown"]} if unknown_base(c) else {}),
                 **({"annexes": c.recipe.annexes} if c.recipe.annexes else {}),
                 "baseInForce": c.history.base_in_force,
+                **({"unreadInForce": c.unread_in_force} if c.unread_in_force else {}),
                 "steps": c.step_log(),
             },
         )

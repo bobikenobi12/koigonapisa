@@ -74,7 +74,10 @@ _SECTION_RE = re.compile(
 )
 #: „МИНИСТЕРСТВО“ / „НА ТРАНСПОРТА“: a ministry's section, when an act's heading follows
 _MINISTRY_RE = re.compile(rf"^{_spaced('МИНИСТЕРСТВО')}(?:\s+НА\s.*)?$")
-_PM_RE = re.compile(r"^(?:За\s+)?[Мм]инистър-председател\s*:")
+#: „Председател на Министерския съвет: Димитър Попов“: until the Constitution of July 1991
+_PM_RE = re.compile(
+    r"^(?:За\s+)?(?:[Мм]инистър-председател|[Пп]редседател\s+на\s+Министерския\s+съвет)\s*:"
+)
 #: what ends a material's text: the material's number, an ornament
 _TRAILER_RE = re.compile(r"^(?:\d{3,6}|[^\w\s]{1,8}|\$[%\"#$&]+)$")
 _TITLE_END_RE = re.compile(r"^М\s?И\s?Н\s?И\s?С\s?Т\s?Е\s?Р\s?С\s?К\s?И\s?Я\s?Т")
@@ -104,7 +107,8 @@ class Material:
     hand: bool = False
     lines: list[str] = field(default_factory=list)
     #: „ks“: a ruling of the Върховен административен съд that annuls provisions (its whole
-    #: title in :attr:`title`), from a transcription checked by hand
+    #: title in :attr:`title`); „correction“: a „Поправка“ of the act; both from a transcription
+    #: checked by hand
     kind: str = ""
 
     @property
@@ -113,7 +117,7 @@ class Material:
         приемане на Правилник за прилагане на Закона за ветераните от войните“; a ruling by its
         own title („Решение № 6288 от 31 юли 2001 г. по административно дело № 1062 от 2001
         г.“)."""
-        if self.kind == "ks":
+        if self.kind in ("ks", "correction"):
             return self.title
         return f"Постановление № {self.number} от {self.date.lower()} г. {self.title}"
 
@@ -204,6 +208,12 @@ def hand_materials(hand: list[pre.HandText]) -> list[Material]:
                                 any(re.match(r"^Председател\s*:", x) for x in lines),
                                 hand=True, lines=lines, kind="ks"))  # fmt: skip
             continue
+        if h.kind == "correction" and lines:
+            # „Поправка. Министерският съвет прави следните поправки в Правилника за прилагане
+            # на Закона за движението по пътищата, …“ (ДВ бр. 72/1996): it has no signature
+            out.append(Material(0, "", h.title, 0, len(lines) - 1, True, hand=True, lines=lines,
+                                kind="correction"))  # fmt: skip
+            continue
         m = _DECREE_RE.match(lines[0]) if lines else None
         d = _DATE_RE.match(lines[1]) if len(lines) > 1 else None
         t = re.match(r"^Постановление\s+№\s*\d+\s+от\s+.+?\s+г\.\s+(за\s.+)$", h.title)
@@ -218,14 +228,17 @@ def hand_materials(hand: list[pre.HandText]) -> list[Material]:
 #: the decree's closing lines, which a paragraph read runs on into its last provision
 _SIGN_SPLIT_RE = re.compile(
     r"(?<!\bЗа)\s+(?=(?:(?:За\s+)?[Мм]инистър-председател|(?:За\s+)?[Гг]лавен\s+секретар\s+на\s+"
-    r"Министерския|Министър\s+на\s+[а-я ]+:)\s*)"
+    r"Министерския|(?:За\s+)?[Пп]редседател\s+на\s+Министерския\s+съвет\s*:|"
+    r"Министър\s+на\s+[а-я ]+:)\s*)"
 )
 _DECREED_RE = re.compile(
     r"^(МИНИСТЕРСКИЯТ\s+СЪВЕТ)\s+П\s?О\s?С\s?Т\s?А\s?Н\s?О\s?В\s?И\s*:\s*(.*)$"
 )
 
 
-_SIGNED_LINE_RE = re.compile(r"^(?:За\s+)?(?:[Гг]лавен\s+секретар|[Мм]инистър)[^:]*:")
+_SIGNED_LINE_RE = re.compile(
+    r"^(?:За\s+)?(?:[Гг]лавен\s+секретар|[Мм]инистър|[Пп]редседател\s+на\s+Министерския\s+съвет)[^:]*:"
+)
 _ORNAMENT_TAIL_RE = re.compile(r"(?:\s+[!%$#&\"„“”'*]+)+$")
 _CITED_SEC_RE = re.compile(r"^§\s*\d+[а-я]?\s+(?:от|на|и|към|във|в)\s")
 
@@ -288,6 +301,8 @@ def amends(mat: Material, lines: list[str], e: dict[str, Any]) -> bool:
         k = next((i for i, x in enumerate(lines) if re.match(r"^Р\s?Е\s?Ш\s?И\s*:", x)), None)
         ops = normalize_inline(" ".join(lines[k + 1 :])) if k is not None else ""
         return bool(re.match(r"^Отменя", ops) and _names(ops, e))
+    if mat.kind == "correction":
+        return bool(_names(mat.title, e))
     if re.search(r"\b(?:изменение|допълнение|отменяне|отмяна)\b", mat.title) and _names(
         mat.title, e
     ):
@@ -301,6 +316,8 @@ def check(lines: list[str], *, amending: bool, signed: bool, kind: str = "") -> 
     if kind == "ks":
         ok = any(re.match(r"^Р\s?Е\s?Ш\s?И\s*:", x) for x in lines)
         return ([] if ok else ["no „РЕШИ:“"]) + ([] if signed else ["no chair's signature"])
+    if kind == "correction":
+        return [] if lines and lines[0].startswith("Поправка") else ["no „Поправка“"]
     if not amending:
         # the decree's own provisions, then the act it adopts, each numbered from 1
         k = next((i for i, x in enumerate(lines) if _ACT_HEAD_RE.match(x.strip())), None)
@@ -355,16 +372,24 @@ class Cutter:
     def _hand(self, ip: pre.IssuePdf) -> list[pre.HandText]:
         """The issue's materials transcribed by hand; annexes read by hand to go with the
         text layer's cut (:meth:`annexes`) are not among them."""
-        return [h for h in self.rd.hand.get(ip.sha256 or "", []) if h.kind != "annexes"]
+        return [h for h in self.rd.hand.get(ip.sha256 or "", []) if h.kind not in pre.HAND_ANNEXES]
 
     def annexes(self, ip: pre.IssuePdf, mat: Material, lines: list[str]) -> list[str]:
         """The cut with the annexes the issue prints as images (forms) put in, each before
         the first annex of a higher number the text layer gives, or at its end: read by hand
         from the page images (data/dvpdf/hand, kind „annexes“, the decree named in its
-        title; ДВ бр. 115/2002, ПМС № 276, приложения № 14, 15, 17 – 20 on pp. 89 – 92)."""
+        title; ДВ бр. 115/2002, ПМС № 276, приложения № 14, 15, 17 – 20 on pp. 89 – 92).
+        A text of the kind „annexes-whole“ takes the place of the cut's end, from the line that
+        begins as its own first one does."""
         for h in self.rd.hand.get(ip.sha256 or "", []):
             t = re.match(r"^Постановление\s+№\s*(\d+)\s", h.title)
-            if h.kind != "annexes" or t is None or int(t[1]) != mat.number:
+            if h.kind not in pre.HAND_ANNEXES or t is None or int(t[1]) != mat.number:
+                continue
+            if h.kind == "annexes-whole":
+                own_lines = [x.strip() for x in h.text.splitlines() if x.strip()]
+                starts = [i for i, x in enumerate(lines) if x[:40] == own_lines[0][:40]]
+                if len(starts) == 1:
+                    lines = [*lines[: starts[0]], *own_lines]
                 continue
             blocks: list[tuple[int, list[str]]] = []
             for x in (y.strip() for y in h.text.splitlines()):
@@ -430,6 +455,8 @@ class Cutter:
     ) -> dict[str, Any]:
         text = "\n".join(lines) + "\n"
         path = text_path((ip.number, ip.year), mat.number)
+        if mat.kind == "correction":
+            path = path.replace("-pms0.txt", "-popr.txt")
         self.texts[path] = text
         spec: dict[str, Any] = {
             "idFileAtt": ip.id_file_att, "sha256": ip.sha256, "year": ip.year,
@@ -511,6 +538,7 @@ class Cutter:
                         re.sub(r"^[Пп]равилник(?:а|ът)?", "Правилника", x.group(0).strip(" ,."))
                         for x in _names(whole, e)))  # fmt: skip
                     short = (f"Решение № {m.number} на ВАС" if m.kind == "ks"
+                             else f"Поправка {e['short']}" if m.kind == "correction"
                              else f"ПМС {m.number}/{m.date[-4:]}")  # fmt: skip
                     got.append({"short": short, "act": m.act, "names": named,
                                 **({"ks": True} if m.kind == "ks" else {}),

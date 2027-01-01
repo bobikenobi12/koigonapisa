@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zptsstsups
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  16/2026: {kind: note-error, why: "ДВ бр. 55/2026, § 26 изброява „бр. 16 от 2026 г.“, но изменението на чл. 56 е в ДВ бр. 13/2026, § 33; ДВ бр. 87/2026, § 79 вече сочи вярно бр. 13 и 55 от 2026 г."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-6, chl-56, chl-61, chl-57, chl-37, chl-42, pzr/par-8, chl-14, chl-35, chl-8]

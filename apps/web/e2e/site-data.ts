@@ -208,7 +208,8 @@ export async function collect(): Promise<SiteData> {
   const problem = act.findings.find((f) => f.tier === "probable")!;
   const issues = act.timeline.filter((e) => e.dv.number && e.dv.date <= index.asOf);
   const issue = issues.at(-1)!.dv;
-  const automatic = index.acts.filter((a) => a.curation === "automatic").sort((a, b) => b.health.findings.probable - a.health.findings.probable)[0];
+  // one the site labels so: an act made by a program that passed the checklist since is counted and not labelled
+  const automatic = index.acts.filter((a) => a.curation === "automatic" && !counted.has(a.slug)).sort((a, b) => b.health.findings.probable - a.health.findings.probable)[0];
   const within = (slug: string, base: string) => slug === base || slug.startsWith(`${base}/`);
   const still = act.units.find((u) => u.path.length === 1 && u.path[0]!.t === "art"
     && act.units.every((x) => !within(x.slug, u.slug) || x.versions.every((v) => v.span.from < yearAgo && (v.cause.dv?.date ?? "") < yearAgo))
