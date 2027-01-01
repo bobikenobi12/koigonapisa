@@ -134,6 +134,7 @@ from murtvi.parse.ks import is_vas_ruling, ks_ops
 from murtvi.parse.normalize import (
     join_broken_words,
     join_known_breaks,
+    lost_spaces,
     normalize_inline,
     pronoun,
     text_tables,
@@ -2259,6 +2260,16 @@ def moved_ops(
     return ops
 
 
+def space_texts(hist: History) -> None:
+    """The texts of ``hist`` with the spaces ДВ's page lost (:func:`lost_spaces`), once every step
+    is applied: no step, day or status rests on them."""
+    nodes = [r.node for recs in (*hist.versions.values(), *hist.parallel.values()) for r in recs]
+    nodes += hist.final.nodes.values() if hist.final is not None else []
+    for n in {id(n): n for n in nodes}.values():
+        n.text = lost_spaces(n.text) if n.text else n.text
+        n.heading = lost_spaces(n.heading) if n.heading else n.heading
+
+
 def consolidate_sources(
     *,
     slug: str,
@@ -2451,6 +2462,7 @@ def consolidate_sources(
     state.whole_annexes = whole_annexes
     hist = run(state, base_src, base_in_force, groups, base_later, base_words=base_words,
                base_earlier=base_earlier)  # fmt: skip
+    space_texts(hist)
     if copied is not None:
         hist.sources[copied.source.id] = copied.source
     state.ai = None  # the state is pickled with the history; the applier stays behind
