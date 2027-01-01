@@ -5,7 +5,7 @@ import type { Unit } from "@murtvi/schema";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { issueKey } from "@/lib/legal/changes";
-import type { HistoryEvent, PartChange } from "@/lib/provision-history";
+import type { HistoryEvent, PartChange, Ruling } from "@/lib/provision-history";
 import { plainTextOn } from "@/lib/provision-text";
 import { bareLabel } from "@/lib/ui/cite-words";
 import { ScopedMessages } from "../scoped-messages";
@@ -70,6 +70,23 @@ function Change({ part, self }: { part: PartChange; self: string }) {
       )}
       {part.kind === "renumbered" ? null : <WordDiff before={part.before ?? ""} after={part.after ?? ""} label={part.label} small className="max-w-[46em] [overflow-wrap:anywhere]" />}
     </li>
+  );
+}
+
+/** The rulings the list of changes does not say (lib/provision-history.ts rulingsLeft), in its words. */
+export function Rulings({ rulings, self }: { rulings: Ruling[]; self: string }) {
+  const t = useTranslations("provision");
+  return (
+    <div data-testid="rulings" className="space-y-2 py-4">
+      {rulings.map((r) => (
+        <Meta key={r.cause.ruling}>
+          {r.labels.length ? <b className="font-semibold text-ink">{r.labels.map((l) => under(l, self)).join(", ")}</b> : null}
+          {r.cause.dv ? <span>{joined(shortIssue(r.cause.dv))}</span> : null}
+          <span>{byOf(r.cause, t)}</span>
+          <span>{r.cause.ruling}</span>
+        </Meta>
+      ))}
+    </div>
   );
 }
 
