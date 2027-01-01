@@ -315,7 +315,8 @@ act-repealed dangling repealed ks-voided pending absent ambiguous`, labels `chec
 `tier` (the backing finding's tier, else `signal`), `text`, `version`, `source`, `href` (page on
 that day), `kernel {theorem, lemma, verdict, agrees}` and `trustBoundary`. For a text in force `version {from, to?}` and `source` are of the text with its
 `parts`: the newest change in any of them, a part that was struck included (`wholeSpan`; on MCP `get_provision`
-`lastChange`, beside the provision's own `versionSpan`). `euro? {label, href}`: from 1.01.2026, the text has an
+`lastChange`, beside the provision's own `versionSpan`).
+`version.partial`: a change is missing from the text or from one of its `parts` (on MCP `missingChange`). `euro? {label, href}`: from 1.01.2026, the text has an
 amount in leva written before that day; the provision of the law under which it is read in euro. `basis?` (also on MCP `get_provision`) says what the words rest on: `{scope, kind,
 part?, sources?, dv?}`. `scope: provision` comes from `Version.basis` of the provision and its parts:
 `copy` when any of them is from the copy (`part: true` when not all are), `supported` or `dv` when
