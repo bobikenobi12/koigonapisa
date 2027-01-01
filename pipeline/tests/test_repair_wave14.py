@@ -10,11 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from murtvi.amend.engine import path_slug
 from murtvi.config import repo_root
 from murtvi.export import lawyerreview, textbasis
 from murtvi.export.build import Consolidated, consolidate_sources
-from murtvi.legal.paths import parse_slug
+from murtvi.legal.paths import parse_slug, path_slug
 from murtvi.model import DvIssue
 from murtvi.refs.extract import extract_refs
 from murtvi.refs.registry import load_registry
