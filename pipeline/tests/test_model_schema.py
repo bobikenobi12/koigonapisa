@@ -82,7 +82,7 @@ UNIT = m.Unit(
                         textSha256="a" * 64, consolidation="verbatim")],
 )  # fmt: skip
 MATERIAL = m.Material(
-    id="246208", dv="92/2026", date="2026-10-06", title="ЗИД на ГПК", sections=20,
+    id="246208", dv="92/2026", date="2026-10-06", title="ЗИД на ГПК", sections=20, part=True,
     url="https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=246208",
     own=[
         m.OwnSection(label="§ 19", zone="pzr", text="Образуваните производства се довършват …",
