@@ -47,6 +47,11 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
     };
   }, []);
 
+  // what is wrong stands under its field: go there, so that it is also read aloud
+  useEffect(() => {
+    if (wrong && wrong.error !== "rate" && fieldOf(wrong.error)) document.querySelector<HTMLElement>(`main form [name="${fieldOf(wrong.error)}"]`)?.focus();
+  }, [wrong]);
+
   const inside = who.at === "known" && who.view.signedIn;
   useEffect(() => {
     if (inside && back && view !== "reset") router.replace(back);
@@ -69,7 +74,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
     if (!r.ok) setWrong(r);
     return r.ok;
   };
-  const submit = (then: (f: (name: string) => string) => Promise<void>) => (e: FormEvent<HTMLFormElement>) => {
+  const submit = (e: FormEvent<HTMLFormElement>, then: (f: (name: string) => string) => Promise<void>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     void then((name) => String(data.get(name) ?? ""));
@@ -116,10 +121,12 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
         key="code"
         method="post"
         className="grid grid-cols-1 gap-5"
-        onSubmit={submit(async (f) => {
-          const code = f("code");
-          if (await run(view === "reset" ? { step: "new-password", code, password: f("password") } : { step: "confirm", code })) await entered();
-        })}
+        onSubmit={(e) =>
+          submit(e, async (f) => {
+            const code = f("code");
+            if (await run(view === "reset" ? { step: "new-password", code, password: f("password") } : { step: "confirm", code })) await entered();
+          })
+        }
       >
         <p role="status"><Whole>{t(view === "reset" ? "sentReset" : "sent", { email: asked.email.trim() })}</Whole></p>
         {said}
@@ -138,7 +145,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
 
   if (view === "new" || view === "reset")
     return (
-      <form key="ask" method="post" className="grid grid-cols-1 gap-5" onSubmit={submit(async (f) => ask(view === "new" ? { step: "sign-up", email: f("email"), password: f("password") } : { step: "reset", email: f("email") }))}>
+      <form key="ask" method="post" className="grid grid-cols-1 gap-5" onSubmit={(e) => submit(e, async (f) => ask(view === "new" ? { step: "sign-up", email: f("email"), password: f("password") } : { step: "reset", email: f("email") }))}>
         {said}
         {email}
         {view === "new" ? password(true) : null}
@@ -151,7 +158,7 @@ export function SignIn({ view, back, offer }: { view: SignInView; back?: string;
   const passkeyDone = () => void entered();
   return (
     <div className="grid grid-cols-1 gap-7">
-      <form key="in" method="post" className="grid grid-cols-1 gap-5" onSubmit={submit(async (f) => { if (await run({ step: "sign-in", email: f("email"), password: f("password") })) await entered(); })}>
+      <form key="in" method="post" className="grid grid-cols-1 gap-5" onSubmit={(e) => submit(e, async (f) => { if (await run({ step: "sign-in", email: f("email"), password: f("password") })) await entered(); })}>
         {said}
         {email}
         {password(false)}
