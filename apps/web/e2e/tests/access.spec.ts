@@ -38,6 +38,8 @@ test("access/whole-way: a new person confirms Word with an invite code, and ends
   // no access yet: the page asks for the code
   const field = page.locator('main [name="code"]');
   await expect(field).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("main")).toContainText(bg.access.first);
+  await expect(field).toHaveValue("");
   await field.fill("AAAA-AAAA-AAAA-AAAA");
   await button(page, bg.access.redeem).click();
   await expect(page.locator("main")).toContainText(bg.account.note.badCode);
@@ -69,6 +71,42 @@ test("access/whole-way: a new person confirms Word with an invite code, and ends
   await expect(row).toHaveCount(0);
   expect((await request.get("/api/v1/me", { headers: bearer(t) })).status()).toBe(401);
   expect((await take(request, s)).status()).toBe(410);
+});
+
+test("access/mixed-codes: the application's code typed for the invite code is told apart, and kept for the next step", async ({ page, request }, info) => {
+  // its own for each try: an account that was just read is remembered
+  await signIn(page.context(), `00000000d${info.retry + (info.project.name === "mobile" ? 5 : 0)}`, { lawyer: false, access: false });
+  const s = await begin(request, "gdocs");
+  await open(page, "/dostup");
+  const field = page.locator('main [name="code"]');
+  await field.fill(s.user_code.toLowerCase());
+  await button(page, bg.access.redeem).click();
+  await expect(page.locator("main")).toContainText(bg.access.notInvite);
+  await expect(page.locator("main")).not.toContainText(bg.account.note.badCode);
+  await sound(page);
+  const { code } = (await (await hook(request, "invite")).json()) as { code: string };
+  await field.fill(code);
+  await button(page, bg.access.redeem).click();
+  await expect(page).toHaveURL(new RegExp(`/svurzhi\\?code=${s.user_code}$`));
+  await expect(page.locator("main")).toContainText(s.user_code);
+  await button(page, bg.access.connect).click();
+  await expect(page.locator("main").getByRole("status")).toContainText(bg.account.note.connected);
+  expect((await take(request, s)).status()).toBe(200);
+});
+
+test("access/signed-out: signing in comes first, and the application's code is still there after it", async ({ page, request }) => {
+  await passkeys(page);
+  const s = await begin(request, "gdocs");
+  await open(page, `/dostup?code=${s.user_code}`);
+  await expect(page).toHaveURL(new RegExp(`/svurzhi\\?code=${s.user_code}$`));
+  await expect(button(page, bg.account.login)).toBeVisible();
+  await expect(page.locator('main [name="code"]')).toHaveCount(0);
+  await button(page, bg.account.create).click();
+  await expect(page.locator("main")).toContainText(bg.access.first, { timeout: 20_000 });
+  const { code } = (await (await hook(request, "invite")).json()) as { code: string };
+  await page.locator('main [name="code"]').fill(code);
+  await button(page, bg.access.redeem).click();
+  await expect(page.locator("main")).toContainText(s.user_code);
 });
 
 test("access/typed-code: the code can be typed, and an old one says so", async ({ page, request }) => {

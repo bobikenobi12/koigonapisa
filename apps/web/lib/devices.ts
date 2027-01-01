@@ -5,7 +5,7 @@ import "server-only";
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { accountKey, relyingParty } from "./account-id";
 import type { Account } from "./accounts";
-import { ALPHABET, inFours, plainCode } from "./codes";
+import { ALPHABET, APP_CODE_LENGTH, inFours, plainCode } from "./codes";
 import { accountsById, entitlementOf } from "./entitlement";
 import { lawyerSecret, same, seal, sealKey, unseal } from "./seal";
 import { store, update } from "./store";
@@ -80,7 +80,7 @@ export function newUserCode(client: Client, secret: string, now = Date.now()): s
 
 /** The code, plain, and the application that shows it; undefined when mistyped or more than twenty minutes old. */
 export function readUserCode(typed: string, secret = lawyerSecret(), now = Date.now()): { code: string; client: Client } | undefined {
-  const code = plainCode(typed, 8);
+  const code = plainCode(typed, APP_CODE_LENGTH);
   if (!code || !secret) return undefined;
   const v = [...code].reduce((n, x) => n * 32 + ALPHABET.indexOf(x), 0);
   const [sum, rest] = [v % 1024, Math.floor(v / 1024)];
