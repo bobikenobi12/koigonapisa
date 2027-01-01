@@ -1758,6 +1758,9 @@ acts:
           differs:
             # the copy prints the heading of раздел VII over чл. 65 – 69 as repealed; ДВ repeals the раздел
             - {unit: glava-3/razdel-7, dv: "59/1998, § 3"}
+          later:
+            # the second sentence of § 7 of 1969, which бр. 102/1995 deletes, is on no state site
+            - {unit: dr/par-7, dv: "102/1995", by: "§ 5"}
           before:
             - {unit: chl-1, now: "и организациите", was: "и социалистическите организации", dv: "59/1992"}
             - {unit: chl-2/al-3, now: "Общинските съвети", was: "Народните съвети", dv: "59/1992"}
@@ -1797,7 +1800,7 @@ acts:
             - {unit: chl-83/al-1, now: " и еднолични търговци", was: "", dv: "15/1998"}
             - {unit: chl-83/al-1, now: " или общината", was: "", dv: "69/2006"}
             - {unit: chl-84, now: "касационни жалби пред окръжния съд и предложения", was: "предложения за преглед по реда на надзора и", dv: "59/1998"}
-            - {unit: dr/par-7, now: " и в глава четвърта от Закона за опазване на обществения ред при провеждането на спортни мероприятия.", was: ". […]", dv: "102/1995, 96/2004"}
+            - {unit: dr/par-7, now: " и в глава четвърта от Закона за опазване на обществения ред при провеждането на спортни мероприятия.", was: ".", dv: "96/2004"}
     promulgated: {year: 1969, number: 92, date: "1969-11-28"}
     amendments:
       # бр. 94/1990: § 3 repeals чл. 38. The issue PDF is a scan without a text layer: transcribed from the page image (OCR by macOS Vision, ru-RU, then checked word by word against the scan)
@@ -1838,9 +1841,6 @@ acts:
         overrides:
           - {instruction: "§ 4", new: ", данъчни, банкови, екологични",
              reason: "a comma before the added words, as both copies have it"}
-          - {instruction: "§ 5", as_kind: replace-words, old: " […]", new: "", sentence: null,
-             reason: "the second sentence of § 7 of 1969 is on no state site; „[…]“ holds its place
-               until this § deletes it"}
       # бр. 12/1996: § 9
       - short: ЗДФК
         act: "Закон за държавния финансов контрол"
