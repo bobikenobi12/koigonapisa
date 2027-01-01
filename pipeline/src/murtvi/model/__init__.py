@@ -618,41 +618,6 @@ def dump(model: BaseModel) -> dict[str, Any]:
 
 
 #: Map of schema ``$defs`` name → model, for contract tests and codegen checks.
-SCHEMA_MODELS: dict[str, type[BaseModel]] = {
-    "Segment": Segment,
-    "UnitRef": UnitRef,
-    "DvIssue": DvIssue,
-    "Interval": Interval,
-    "Cause": Cause,
-    "TextTable": TextTable,
-    "Version": Version,
-    "Unit": Unit,
-    "Anchor": Anchor,
-    "RefKernel": RefKernel,
-    "Reference": Reference,
-    "Proof": Proof,
-    "Finding": Finding,
-    "Review": Review,
-    "LawyerReview": LawyerReview,
-    "Timing": Timing,
-    "Deliberate": Deliberate,
-    "Coverage": Coverage,
-    "SecondText": SecondText,
-    "TextBasis": TextBasis,
-    "Health": Health,
-    "ActKernel": ActKernel,
-    "ActSummary": ActSummary,
-    "Act": Act,
-    "Graph": Graph,
-    "HeldBack": HeldBack,
-    "Totals": Totals,
-    "Index": Index,
-    "AiStep": AiStep,
-    "SupersededBy": SupersededBy,
-    "StepLogEntry": StepLogEntry,
-}
-
-
 EuKind = Literal["R", "L", "D", "F"]
 Celex = Annotated[str, StringConstraints(pattern=r"^3[0-9]{4}[RLDF][0-9]{4}(\([0-9]{2}\))?$")]
 
@@ -692,6 +657,43 @@ class EuAct(_Model):
     replacedBy: list[Celex] | None = None  # noqa: N815
     measures: list[EuMeasure] | None = None
     conflicts: list[Literal["inForce", "endOfValidity", "eli"]] | None = None
+
+
+SCHEMA_MODELS: dict[str, type[BaseModel]] = {
+    "Segment": Segment,
+    "UnitRef": UnitRef,
+    "DvIssue": DvIssue,
+    "EuAct": EuAct,
+    "EuMeasure": EuMeasure,
+    "Interval": Interval,
+    "Cause": Cause,
+    "TextTable": TextTable,
+    "Version": Version,
+    "Unit": Unit,
+    "Anchor": Anchor,
+    "RefKernel": RefKernel,
+    "Reference": Reference,
+    "Proof": Proof,
+    "Finding": Finding,
+    "Review": Review,
+    "LawyerReview": LawyerReview,
+    "Timing": Timing,
+    "Deliberate": Deliberate,
+    "Coverage": Coverage,
+    "SecondText": SecondText,
+    "TextBasis": TextBasis,
+    "Health": Health,
+    "ActKernel": ActKernel,
+    "ActSummary": ActSummary,
+    "Act": Act,
+    "Graph": Graph,
+    "HeldBack": HeldBack,
+    "Totals": Totals,
+    "Index": Index,
+    "AiStep": AiStep,
+    "SupersededBy": SupersededBy,
+    "StepLogEntry": StepLogEntry,
+}
 
 
 __all__ = [
