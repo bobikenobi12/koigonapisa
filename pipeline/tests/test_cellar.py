@@ -279,6 +279,30 @@ def test_framework_decisions_are_acts():
     assert cellar.totals(acts)["frameworkDecision"]["notInForce"] == 1
 
 
+def test_a_line_is_an_eu_act_of_the_schema():
+    import jsonschema
+    from referencing import Registry, Resource
+
+    from murtvi import model
+    from murtvi.config import schema_path
+
+    schema = json.loads(schema_path().read_text(encoding="utf-8"))
+    reg = Registry().with_resource(schema["$id"], Resource.from_contents(schema))
+    validator = jsonschema.Draft202012Validator(
+        {"$ref": f"{schema['$id']}#/$defs/EuAct"}, registry=reg
+    )
+    two_ends = [
+        {"celex": "31995L0026", "eov": "2000-03-27"},
+        {"celex": "31995L0026", "eov": "9999-12-31"},
+    ]
+    acts = [*cellar.snapshot(fake_select), *cellar.build_acts("L", two_ends)[0]]
+    assert len(acts) == 4
+    for act in acts:
+        doc = act.to_json()
+        validator.validate(doc)
+        assert model.EuAct.model_validate(doc).model_dump(exclude_none=True) == doc
+
+
 def test_select_pages_sends_a_generic_agent_and_nothing_else(monkeypatch):
     monkeypatch.setattr(cellar, "PAGE", 2)
     seen: list[httpx.Request] = []

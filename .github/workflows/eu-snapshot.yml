@@ -81,6 +81,10 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Pack
         run: |
+          # the shards the site reads: every act in the shard of its type and year, none lost
+          python3 scripts/eu-store.py shard "$RUNNER_TEMP/eu"
+          test "$(cat "$RUNNER_TEMP"/eu/shards/*.jsonl | wc -l)" -eq "$(grep -c . "$RUNNER_TEMP/eu/acts.jsonl")"
+          rm -r "$RUNNER_TEMP/eu/shards"
           python3 scripts/eu-store.py pack "$RUNNER_TEMP/eu" "$RUNNER_TEMP/eu/eu-acts.jsonl.gz"
           rm "$RUNNER_TEMP/eu/acts.jsonl"
           ls -l "$RUNNER_TEMP/eu"

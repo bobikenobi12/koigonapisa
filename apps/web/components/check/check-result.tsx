@@ -19,6 +19,7 @@ import { formatDate, formatDv } from "@/lib/format";
 import { copyWords } from "@/lib/legal/text-basis";
 import { answerOf, dayHref, isText, problemsToTell, provisionText, stateOfVerdict } from "@/lib/legal/answer";
 import type { CheckResult, CheckVerdictResult } from "@/lib/legal/check";
+import { euDetails, euHeadline, euMeasureLine } from "@/lib/legal/eu-words";
 import { latinLookalikes } from "@/lib/legal/homoglyph";
 import { documentFragment } from "@/lib/legal/permalink";
 import { ZONE_LABEL } from "@/lib/legal/path";
@@ -59,7 +60,7 @@ export function useAnswerText(lang: Lang) {
       case "no-act":
         return t("noAct", { label: r.label });
       case "uncovered":
-        return t("uncovered");
+        return r.eu ? euHeadline(r.eu, t, lang) : t("uncovered");
       case "ambiguous":
         return t("ambiguous");
       case "before-seed":
@@ -94,6 +95,26 @@ export function CheckResultView({ result: r, lang, demo, acts, examples, day }: 
         </EmptyState>
       );
     case "uncovered":
+      if (r.eu) {
+        const eu = r.eu;
+        return (
+          <EmptyState icon="doc" title={title} actions={eu.href ? <ButtonLink href={eu.href}>{t("euOpen")}</ButtonLink> : null}>
+            {eu.title ? <p>{eu.title}</p> : null}
+            <p>{[...(r.label ? [t("euArticle")] : []), ...euDetails(eu, t, lang)].join(" ")}</p>
+            {eu.measures?.length ? (
+              <div className="mt-3">
+                <p className="font-medium text-ink">{t("euMeasures")}</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {eu.measures.map((m) => (
+                    <li key={m.id}>{euMeasureLine(m, t, lang)}</li>
+                  ))}
+                </ul>
+                <p className="mt-1">{t("euMeasuresNote")}</p>
+              </div>
+            ) : null}
+          </EmptyState>
+        );
+      }
       return (
         <EmptyState icon="doc" title={title} actions={<><ButtonLink href="/pokritie">{t("coverageLink")}</ButtonLink><TextLink look="action" href={`/tarsene?${new URLSearchParams({ q: r.actText })}`}>{t("searchFor", { q: r.actText })}</TextLink></>}>
           {t("uncoveredDetail", { label: r.label, act: r.actText })}
