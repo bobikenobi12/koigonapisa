@@ -21,9 +21,7 @@ Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 #: An issue of ДВ, „59/2007“
 IssueNo = Annotated[str, StringConstraints(pattern=r"^[0-9]{1,3}/[0-9]{4}$")]
 #: An amending text: its idMat in ДВ, or „pdf-59-2007-1“ when cut from the PDF of an issue
-MaterialId = Annotated[
-    str, StringConstraints(pattern=r"^([0-9]+|pdf-[0-9]{1,3}-[0-9]{4}-[0-9]+)$")
-]
+MaterialId = Annotated[str, StringConstraints(pattern=r"^([0-9]+|pdf-[0-9]{1,3}-[0-9]{4}-[0-9]+)$")]
 ActSlug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]*$")]
 
 ActKind = Literal[
