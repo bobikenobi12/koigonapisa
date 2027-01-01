@@ -264,13 +264,13 @@ export function readerHtml(act: Act, { day, prefix, slug, labels, units }: Reade
     const dead = v.status === "repealed" || v.status === "voided";
     const tone = dead ? " data-tone='dead'" : "";
     const stripe = type === "seed" || !dv ? 1 : (age.get(dv.date) ?? 1);
-    const who = by ? bareAmender(by.label) : type === "seed" ? "" : type === "enacted" ? labels.original : (v.cause.ruling ?? "");
-    const said = `${dv ? issueKey(dv) : ""}|${type === "seed" ? type : who}|${tone}`;
+    const who = by ? bareAmender(by.label) : (v.cause.ruling ?? (type === "enacted" ? labels.original : ""));
+    const said = `${dv ? issueKey(dv) : ""}|${type === "seed" ? `${type} ${who}` : who}|${tone}`;
     const same = said === wrote;
     wrote = said;
     if (same) return `<div class='k-blame' data-age='${stripe}'${tone} data-same='true' aria-hidden='true'></div>`;
     const issue = dv ? `ДВ, бр. ${dv.number}/${dv.year}` : "";
-    const words = type === "seed" ? `<b>${esc(labels.seed)}</b>${issue ? `<span>${issue}</span>` : ""}` : `<span class='sr-only'>${esc(labels.wrote)} </span><b>${issue || esc(who)}</b>${issue && who ? `<span>${esc(who)}</span>` : ""}`;
+    const words = type === "seed" ? `<b>${esc(labels.seed)}</b>${issue ? `<span>${issue}</span>` : ""}${who ? `<span>${esc(who)}</span>` : ""}` : `<span class='sr-only'>${esc(labels.wrote)} </span><b>${issue || esc(who)}</b>${issue && who ? `<span>${esc(who)}</span>` : ""}`;
     // the act's first text is not a change: nothing to compare it with
     const link = dv && dv.number && type !== "seed" && type !== "enacted";
     return link

@@ -18,7 +18,7 @@ import { secondUnder } from "./legal/second-unit";
 import { sentenceStart } from "./legal/unit-noun";
 import { versionAt } from "./legal/timeline";
 import { plainFinding } from "./plain";
-import { historyOf } from "./provision-history";
+import { historyOf, rulingsLeft } from "./provision-history";
 import { hasTable, tableMarkdown, versionText } from "./legal/text-table";
 import { isDivision, plainTextOn } from "./provision-text";
 import { TIER_DEFINITION, TIER_LABEL, VERDICT, kernelVerdictWord, trustBoundary, type Lang } from "./trust";
@@ -173,12 +173,14 @@ export function provisionMarkdown(act: Act, unit: Unit, lang: Lang, opts: { demo
   const other = gap || !second.length ? undefined : plainTextOn(second, day);
   if (other) out.push(`### ${second[0]!.label}`, "", tableMarkdown(other), "");
   const events = isDivision(unit) ? [] : historyOf([...units, ...second]);
-  if (events.length) {
+  const rulings = gap || isDivision(unit) ? [] : rulingsLeft([...units, ...second], events, day);
+  if (events.length || rulings.length) {
     out.push(`## ${L ? "Редакции" : "Versions"}`, "");
     for (const e of events) {
       out.push(`- ${e.day} · ${formatCause(e.cause, lang)}`);
       if (!e.first) for (const p of e.parts) out.push(`  - ${p.label}: ${p.after ? tableMarkdown(p.after).replace(hasTable(p.after) ? /\n(?!\n)/g : /$^/g, "\n    ") : L ? "без текст" : "no text"}`);
     }
+    for (const r of rulings) out.push(`- ${formatCause(r.cause, lang)}${r.labels.length ? ` (${r.labels.join("; ")})` : ""}`);
   }
   const refs = act.references.filter((r) => r.src.slug === unit.slug || r.src.slug.startsWith(`${unit.slug}/`));
   if (refs.length) {

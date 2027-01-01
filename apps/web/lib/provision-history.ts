@@ -60,11 +60,37 @@ export function historyOf(units: readonly Unit[]): HistoryEvent[] {
         v.status === "repealed" ? "repealed" : v.status === "voided" ? "voided" : same ? "renumbered" : !before ? "inserted" : after ? "amended" : "other";
       const k = keyOf(v.span.from, v.cause);
       const e = events.get(k) ?? { day: v.span.from, cause: v.cause, first: v.span.from === first, parts: [] };
+      // the first text names no parts, so a ruling behind only some of them is not said of the whole (rulingsLeft)
+      if (e.first && e.cause.ruling && e.cause.ruling !== v.cause.ruling) {
+        const { ruling: _ruling, ...cause } = e.cause;
+        e.cause = cause;
+      }
       e.parts.push({ slug: u.slug, label: u.label, kind, ...(before ? { before } : {}), ...(after ? { after } : {}) });
       events.set(k, e);
     });
   }
   return [...events.values()].sort((a, b) => a.day.localeCompare(b.day));
+}
+
+/** Without a day: a text that starts with our first copy may have been struck years before it. */
+export interface Ruling {
+  cause: Cause & { ruling: string };
+  /** The parts whose text it is behind; empty when it is the provision itself. */
+  labels: string[];
+}
+
+/** The rulings behind the versions of the day that no entry of the history says: of a text with one version, or of a part. */
+export function rulingsLeft(units: readonly Unit[], events: readonly HistoryEvent[], day: string): Ruling[] {
+  const left = new Map<string, Ruling>();
+  for (const u of units) {
+    const v = versionAt(u, day);
+    const ruling = v?.cause.ruling;
+    if (!v || !ruling || events.some((e) => e.cause.ruling === ruling)) continue;
+    const r = left.get(ruling);
+    if (!r) left.set(ruling, { cause: { ...v.cause, ruling }, labels: u === units[0] ? [] : [u.label] });
+    else if (r.labels.length) r.labels.push(u.label);
+  }
+  return [...left.values()];
 }
 
 /**
