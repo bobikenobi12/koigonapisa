@@ -3092,7 +3092,16 @@ force as printed, no longer count as a step not applied.
 | ППЗАДС, ППЗДДС | annexes: forms or boxes that are not separate units with us |
 | ППЗНЗ, ППЗЛОД, ППЗРАСРБ | a heading in the wrong place; an annulment of 2004 in older text; an annulment in the table to чл. 1а |
 
-<!-- visible problems: after the batch -->
+**Visible problems** (against main, export-2026-12-28-52948460569; job `compare`, run 53079077192):
+
+| | main | here |
+|---|---|---|
+| „Вероятно“ | 551 | 553 |
+| and in ranges, per provision | 712 | 714 |
+| and in ranges, each range once | 654 | 656 |
+
+12 new, 12 gone, 3 up from „За проверка“, 1 down to it. Each of the 553 has at least two readings of its
+present text that hold, and none was refuted; 438 of them stand in acts that pass.
 
 **General faults repaired, and the check that finds each one from now on.** The checks run in
 `scripts/curation-audit.py facts`; `scripts/curation.py` fails the item until a record in
