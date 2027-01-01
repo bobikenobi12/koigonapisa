@@ -114,11 +114,12 @@ def issue_of(dv: str) -> tuple[int, int] | None:
 
 def held_seconds(step: dict[str, Any], units: dict[str, dict[str, Any]]) -> list[str]:
     """The second units of a step that ДВ gave numbers already taken, when the export holds
-    everything the step creates: each unit from that issue, at least one of them ``parallel``.
-    Else nothing: the step is not applied."""
+    everything the step creates, or moves to such a number (ППЗЛОД чл. 108: „Досегашната ал. 4
+    става ал. 5“, with an ал. 5 there): each unit from that issue, at least one of them
+    ``parallel``. Else nothing: the step is not applied."""
     op, issue = step["op"], issue_of(step["dv"])
-    made = [x["slug"] for x in op.get("targets") or []]
-    if step["ok"] or op.get("kind") != "insert" or not made:
+    made = [x["slug"] for x in op.get("to" if op.get("kind") == "renumber" else "targets") or []]
+    if step["ok"] or op.get("kind") not in ("insert", "renumber") or not made:
         return []
 
     def of_it(versions: list[dict[str, Any]] | None) -> bool:

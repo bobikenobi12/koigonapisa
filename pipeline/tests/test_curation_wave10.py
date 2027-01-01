@@ -306,6 +306,11 @@ def test_a_second_unit_under_one_number_counts_as_applied_only_when_held_and_rea
     other = {**first, "parallel": [version(18, 2026)]}
     assert not audit.held_seconds(step, {**held, "chl-21/al-6": other})
     assert not audit.held_seconds(step, {"chl-21/al-6": held["chl-21/al-6"]})
+    # a renumbering to a taken number: the unit counts at its new place, not at its old one
+    moved = {**step["op"], "kind": "renumber", "targets": [{"slug": "chl-21/al-5"}]}
+    moved["to"] = [{"slug": "chl-21/al-6"}]
+    assert audit.held_seconds({**step, "op": moved}, held) == ["chl-21/al-6"]
+    assert not audit.held_seconds({**step, "op": moved}, {**held, "chl-21/al-6": first})
     # an instruction that creates nothing is not one
     changed = {**step, "op": {**step["op"], "kind": "replace"}}
     assert not audit.held_seconds(changed, held)
