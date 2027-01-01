@@ -214,3 +214,11 @@ put back among the findings by an entry of its own:
 On 31.12.2026 there are two: ТЗ чл. 47, ал. 5 → чл. 4 (`repealed-together`: ДВ бр. 38/2006 repealed чл. 4 and
 amended чл. 47, and left „в срока по чл. 4“) and ТЗ чл. 262р, ал. 2 → чл. 488а ГПК (`predecessor-act`: the
 words are of 2003, and the ГПК of 2007 has no чл. 488а).
+
+## 6. A problem withheld until the next export (`data/review/withheld.jsonl`)
+
+One line per problem a later reading refuted while the next export is hours away: `{"id": "…", "fingerprint": "…", "date": "YYYY-MM-DD", "reason": "one line, English"}` (`fingerprint` is optional).
+The site reads the file where it opens the export (`apps/web/lib/withheld.ts`, `lib/data.ts`) and leaves those problems out of every page, list, count, check, feed, API and MCP answer.
+It can only hide: it adds no problem and changes no tier, and an id that is not in the export does nothing.
+A line that does not parse fails `apps/web/tests/withheld.test.ts`; the running site skips it. A change of the file deploys the site (`deploy-azure.yml`).
+The lasting fix is in the pipeline: the export check (with the next data batch) removes a line once the export no longer has its problem, or has it with another fingerprint.

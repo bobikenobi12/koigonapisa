@@ -16,7 +16,7 @@ name: e2e
 on:
   push:
     branches: [main, "redesign*"]
-    paths: &paths ["apps/web/**", "packages/**", "data/export.json", "scripts/export-store.py", "scripts/smoke-api.mjs", "pnpm-lock.yaml", ".github/workflows/e2e.yml"]
+    paths: &paths ["apps/web/**", "packages/**", "data/export.json", "data/review/withheld.jsonl", "scripts/export-store.py", "scripts/smoke-api.mjs", "pnpm-lock.yaml", ".github/workflows/e2e.yml"]
   pull_request:
     paths: *paths
   workflow_dispatch:
