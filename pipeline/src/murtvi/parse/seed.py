@@ -86,7 +86,7 @@ _NOTE_RE = re.compile(
 _ISSUE_RE = re.compile(r"(?:ДВ,?\s*)?бр\.\s*(\d+)\s+от\s+(\d{4})")
 _IN_FORCE_RE = re.compile(r"в\s+сила\s+от\s+(\d{1,2})\.(\d{1,2})\.(\d{4})")
 #: "заличен" ("Зал.") is how the 1982 amendments of НК strike a unit: repealed
-_REPEAL_RE = re.compile(r"\b(?:отм|зал)\.", re.I)
+_REPEAL_RE = re.compile(r"\b(?:отм|зал)\.|\bзаличен[ао]?\s[–-]\sДВ", re.I)
 _RESTORE_RE = re.compile(r"възстановен", re.I)
 #: "обявен(а/о) за противоконституцион(ен/на/но)", with "в частта „…“" before or after
 _VOID_RE = re.compile(

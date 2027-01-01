@@ -238,6 +238,9 @@
   "read": "§ 29. Създава се чл. 42а:\n„Чл. 42а. (1)"
   "reason": "ДВ prints a full stop for the colon and no opening quote; the closing one stands (ЗЛОД)."
 "zkfn-2003-8.txt":
+- was: "“Надзор на инвестиционната"
+  read: "„Надзор на инвестиционната"
+  reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
 - "was": "14. След чл. 111 се създава глава четиринадесета: “ Г л а в а ч е т и р и н а д е с е т а"
   "read": "14. След чл. 111 се създава глава четиринадесета:\n„Глава четиринадесета"
   "reason": "§ 11: чл. 112 – 114 are quoted, a new chapter of the ЗДДПО; without the opening mark\
@@ -633,6 +636,15 @@
   "read": "в тях думите „означава риск за период“ се заменят с „е рискът за период“."
   "reason": "§ 22, т. 4 (ЗЕЗ): „риск“ stands twice in each point; the word meant is the one after „означава“, as ДВ бр. 41/2007, § 8 prints the same points („„Краткосрочен риск“ е рискът за период“)."
 "history/tz-1994-063.txt":
+- was: "тези по чл. 616, ал.2."
+  read: "тези по чл. 616, ал. 2."
+  reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+- was: "ал.1,"
+  read: "ал. 1,"
+  reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+- was: "кредитори по чл. 616, ал.2."
+  read: "кредитори по чл. 616, ал. 2."
+  reason: "Printed without the space on ДВ's page; the issue's PDF has it."
 - "was": "Приключване на производството по несъстоятелност\nИЗВЪНСЪДЕБНО СПОРАЗУМЕНИЕ\n"
   "read": "Приключване на производството по несъстоятелност\n"
   "reason": "The heading of глава четиридесет и четвърта is cut into the column beside it; it is read in its place below."
@@ -1022,6 +1034,12 @@
   "read": "думите „на редовно обучение в средните и в средните специални училища“ се заменят с „които се обучават"
   "reason": "ДВ бр. 133/1998, чл. 10, ал. 3, т. 5 reads „на редовно обучение в средните и в средните специални училища“; бр. 97/2001 quotes it short."
 "history/tz-1991-048.txt":  # Търговски закон, ДВ бр. 48/1991
+- was: "2и5ичл. 155"
+  read: "2 и 5 и чл. 155"
+  reason: "Words joined in the cut."
+- was: "Прекратилия дейността си"
+  read: "Прекратилият дейността си"
+  reason: "The issue prints „Прекратилият“ (page 5); the cut lost the letter."
 - "was": "неограничено от СТР. 11 говорните"
   "read": "неограничено отговорните"
   "reason": "The word is broken or joined in the cut."
@@ -1038,3 +1056,31 @@
 - "was": "са длъжнида уведомят"
   "read": "са длъжни да уведомят"
   "reason": "Two words joined in the cut."
+"auto/1998-047-3a.txt":
+- was: "“държавен печат"
+  read: "„държавен печат"
+  reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
+"regs/1996-025-pms36.txt":
+- was: "“Съчленено пътно"
+  read: "„Съчленено пътно"
+  reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
+"auto/1996-001-1.txt":
+- was: "– “е“"
+  read: "– „е“"
+  reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
+"auto/1998-153-2.txt":
+- was: "7.“Битови отпадъци"
+  read: "7. „Битови отпадъци"
+  reason: "The opening quotation mark is a closing one in the text we take; the issue prints a pair."
+"zid-zvo-1999-60.txt":
+- was: "постъпления от такси за кандидатстване и за обучение;“, а в буква „г“ пред думата „дейности“ се добавя „други“."
+  read: "постъпления от такси за кандидатстване и за обучение;“\nв) в т. 4, буква „г“ пред думата „дейности“ се добавя „други“."
+  reason: "Two instructions in one sentence, read as two: the second is of б. „г“, not of the new words."
+"regs/1999-075-pms168.txt":
+- was: "ал.1."
+  read: "ал. 1."
+  reason: "Printed without the space on ДВ's page; the issue's PDF has it."
+"auto/2002-045-1a.txt":
+- was: "kод Месторабота"
+  read: "код Месторабота"
+  reason: "A Latin letter in a Cyrillic word on ДВ's page."
