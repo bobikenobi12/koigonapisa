@@ -1,0 +1,273 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗБСППМН: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст (data/curation/zbsppmn.yaml, start).
+act: zbsppmn
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2010-07-06', why: "Показваме закона от 6.7.2010 г.: консолидираният текст на Министерството на вътрешните работи включва промените до ДВ бр. 50/2010, следващите са приложени от ДВ."}
+latest: {matches: true, with: "консолидирания текст на mvr.bg, от който тръгваме (до ДВ бр. 50/2010), и ДВ след него"}
+notes:
+- "ДВ след 1989 г. е сравнен дума по дума: разпоредбата е изцяло в някой брой или е цяла в по-ранен брой и следващите броеве са ѝ сменили думи. Посочен е последният брой."
+- "Приетият на 5.2.1958 г. текст е прочетен на изображенията на страниците. Законът е изменян осем пъти между 1961 и 1988 г.; тези броеве не са на държавен сайт и разпоредбите по тях са „copy“."
+- "Чл. 25а, ал. 1: ДВ бр. 110/1996 пише „нарушение на чл. 15“, но бр. 66/2004, § 25 цитира „по чл. 15“, както е при нас."
+- "Чл. 20, ал. 8: ДВ бр. 66/2004 пише „В протокола са вписват“, а при нас е „се вписват“; затова е „copy“."
+settled:
+  chl-11/al-1: {ours: "противообществени", theirs: "протиообществени", why: misprint}
+differences:
+  chl-33/al-2: {with: ns-1958, ours: "от всякакви облагания", theirs: "от наряди и всякакви други облагания", about: sense}
+  chl-48: {with: ns-1958, ours: "и обществените организации … противообществените прояви на", theirs: "и на обществено-политическите организации … детската престъпност и нездравите прояви сред", about: sense}
+units:
+  chl-1: dv 110/1996 49878ec8a9
+  chl-2/al-1: dv 110/1996 b13ccf3c33
+  chl-2/al-1/b-a: dv 110/1996 01ef242d45
+  chl-2/al-1/b-b: dv 110/1996 c9b2919ffa
+  chl-2/al-1/b-v: dv 110/1996 4619cb3514
+  chl-2/al-1/b-g: dv 110/1996 a85be06a4c
+  chl-2/al-1/b-d: dv 110/1996 487d2ab379
+  chl-2/al-2: dv 110/1996 a947e4288f
+  chl-3: dv 110/1996 22f7bac112
+  chl-4/al-1: dv 68/2013 ac157e49b1
+  chl-4/al-2: dv 15/2013 e9d2f98bf5
+  chl-4/al-3: copy ec1ef642ce
+  chl-4/al-4: dv 66/2004 d9dfa4171d
+  chl-4/al-5: dv 66/2004 facc0deccb
+  chl-6/al-1: dv 110/1996 efa3b921a0
+  chl-6/al-2: dv 66/2004 06a7da9d66
+  chl-6/al-3: dv 66/2004 78ddd6b48d
+  chl-6/al-4: dv 110/1996 e17462b7c7
+  chl-6/al-5: dv 82/2012 d3e7aeb074
+  chl-7/al-1: copy 46a89396fa
+  chl-7/al-2: copy 2a57d75f30
+  chl-7/al-3: copy b7a2cbdd56
+  chl-8/al-1: dv 66/2004 28f78bf774
+  chl-8/al-1/b-a: dv 66/2004 82e2d426e9
+  chl-8/al-1/b-b: dv 66/2004 b76e7559ba
+  chl-8/al-1/b-v: dv 66/2004 9ff38bb105
+  chl-8/al-1/b-g: dv 66/2004 bc86b3e732
+  chl-8/al-1/b-d: dv 66/2004 6d5cc7b432
+  chl-8/al-2: dv 66/2004 a12abc87aa
+  chl-8/al-2/b-a: copy 11cdda4060
+  chl-8/al-2/b-v: copy 9d76af191c
+  chl-8/al-2/b-g: dv 66/2004 dd02b12b79
+  chl-8/al-2/b-d: copy 572d42c97e
+  chl-8/al-2/b-e: dv 66/2004 32dfdb3d8b
+  chl-8/al-2/b-zh: dv 66/2004 92a9eb907c
+  chl-8/al-2/b-z: dv 110/1996 eef4de2ed0
+  chl-8/al-2/b-i: dv 66/2004 32eaf96a5b
+  chl-8/al-3: dv 66/2004 9d02b7a04f
+  chl-8/al-4: dv 66/2004 243e43110a
+  chl-8/al-4/b-a: dv 66/2004 8b25df249a
+  chl-8/al-4/b-b: dv 66/2004 6250fa0323
+  chl-8/al-4/b-v: dv 66/2004 f5f9d6c53e
+  chl-10/al-1: copy 11d10b9fe4
+  chl-10/al-1/b-a: dv 66/2004 33f245c16f
+  chl-10/al-1/b-b: dv 66/2004 c34cb0bcd5
+  chl-10/al-1/b-v: dv 25/2009 8d506b7ddc
+  chl-10/al-1/b-g: dv 66/2004 6ab7725c50
+  chl-10/al-1/b-d: dv 24/2019 2143e12f92
+  chl-10/al-1/b-e: copy 232bd6370d
+  chl-10/al-1/b-zh: dv 110/1996 9620788e06
+  chl-10/al-1/b-z: copy 6887709cac
+  chl-10/al-1/b-i: copy 489e0b32d8
+  chl-10/al-1/b-k: dv 66/2004 e277dd3678
+  chl-10/al-1/b-l: copy a001d0a3ea
+  chl-10/al-1/b-m: dv 66/2004 086252c067
+  chl-10/al-2: dv 66/2004 9cbe1a0d31
+  chl-11/al-1: dv 66/2004 bd1304e7d9
+  chl-11/al-2: dv 66/2004 6f9fb4bbb8
+  chl-12: dv 66/2004 c74e03596d
+  chl-12/t-1: dv 66/2004 9e47a8177e
+  chl-12/t-2: dv 66/2004 8a9c578046
+  chl-12/t-3: dv 66/2004 aca18c5686
+  chl-13/al-1: dv 66/2004 a9b3f430d5
+  chl-13/al-1/t-1: dv 66/2004 fa5b2d3398
+  chl-13/al-1/t-2: dv 66/2004 62fa1b8ab3
+  chl-13/al-1/t-3: dv 66/2004 5f1e99f517
+  chl-13/al-1/t-4: dv 66/2004 f8c8260456
+  chl-13/al-1/t-5: dv 66/2004 c4f7734cf3
+  chl-13/al-1/t-6: dv 66/2004 2d7d9150cf
+  chl-13/al-1/t-7: dv 66/2004 362e131a0a
+  chl-13/al-1/t-8: dv 66/2004 157512d2c9
+  chl-13/al-1/t-9: dv 66/2004 0f16b5c26b
+  chl-13/al-1/t-10: dv 66/2004 4c410d8728
+  chl-13/al-1/t-11: dv 66/2004 068b4d18cc
+  chl-13/al-1/t-12: dv 66/2004 869df89bd6
+  chl-13/al-1/t-13: dv 66/2004 f035f345d0
+  chl-13/al-2: dv 66/2004 fb89d0670a
+  chl-13/al-3: dv 66/2004 13c5278f02
+  chl-13/al-4: dv 66/2004 4720ecd7b2
+  chl-13/al-5: dv 66/2004 7c36d2f6e1
+  chl-13/al-6: dv 66/2004 3aad514b18
+  chl-13/al-7: dv 96/2004 7b8c360ea9
+  chl-13/al-8: dv 96/2004 7b6d25bf34
+  chl-13/al-9: dv 96/2004 fe0c095e38
+  chl-13/al-10: dv 96/2004 78ea906e12
+  chl-13a: dv 66/2004 b5a6dd361a
+  chl-13b: dv 66/2004 74be790b59
+  chl-15/al-1: dv 66/2004 7ebfacf2d0
+  chl-15/al-1/t-1: dv 66/2004 fa5b2d3398
+  chl-15/al-1/t-2: dv 66/2004 71c4153398
+  chl-15/al-1/t-3: dv 66/2004 45c3ac5048
+  chl-15/al-2: dv 66/2004 13c1548295
+  chl-15/al-3: dv 66/2004 216f164cf7
+  chl-15/al-4: dv 66/2004 b1aa77b65d
+  chl-15/al-5: dv 66/2004 a59abb7042
+  chl-15/al-6: copy 0fb299b92d
+  chl-15/al-7: copy 40f8a383a3
+  chl-15a: dv 66/2004 c723b5abc8
+  chl-16/al-1: dv 66/2004 63b1d43713
+  chl-16/al-1/t-1: dv 66/2004 3493cd7530
+  chl-16/al-1/t-2: dv 66/2004 80c5c7f7dd
+  chl-16/al-1/t-3: dv 66/2004 8df30354f3
+  chl-16/al-2: dv 66/2004 e3479721aa
+  chl-16/al-3: dv 66/2004 469db78953
+  chl-16/al-4: dv 66/2004 bbe829c360
+  chl-16/al-4/t-1: dv 66/2004 0dd5e8f816
+  chl-16/al-4/t-2: dv 66/2004 503622d4cb
+  chl-16/al-5: dv 66/2004 9c86ed7c87
+  chl-16/al-5/t-1: dv 66/2004 7a8868df62
+  chl-16/al-5/t-2: dv 66/2004 7546a76c9b
+  chl-16/al-6: dv 66/2004 1f1ed3445b
+  chl-19/al-1: dv 66/2004 6d947ac690
+  chl-19/al-2: dv 66/2004 8cecd16b81
+  chl-19/al-3: dv 66/2004 923fb82f5a
+  chl-19/al-4: dv 66/2004 cf05ade832
+  chl-19/al-5: dv 66/2004 1cf0fff8b0
+  chl-19/al-6: dv 66/2004 04fc736f1f
+  chl-20/al-1: dv 66/2004 55b069d62b
+  chl-20/al-2: dv 66/2004 b74215f165
+  chl-20/al-3: dv 66/2004 2bfd1c86ce
+  chl-20/al-4: dv 66/2004 d3c695ed16
+  chl-20/al-4/t-1: dv 66/2004 3581d5bc35
+  chl-20/al-4/t-2: dv 66/2004 a2a60bf649
+  chl-20/al-4/t-3: dv 66/2004 0f125a9f0a
+  chl-20/al-5: dv 66/2004 0d9a0ea498
+  chl-20/al-6: dv 66/2004 9593c7f0ab
+  chl-20/al-7: dv 66/2004 31c8052030
+  chl-20/al-8: copy 7bf4809746
+  chl-21/al-1: dv 66/2004 b156ca04dd
+  chl-21/al-1/t-1: dv 66/2004 17d125b3b2
+  chl-21/al-1/t-2: dv 66/2004 08dc4479d5
+  chl-21/al-1/t-3: dv 66/2004 d6add7d826
+  chl-21/al-1/t-4: dv 66/2004 f474b26b7b
+  chl-21/al-2: dv 66/2004 5846b83a86
+  chl-21/al-3: dv 66/2004 497dde49f2
+  chl-22: copy 69644d121b
+  chl-23: dv 66/2004 d5ddbce819
+  chl-24/al-1: dv 66/2004 327665d256
+  chl-24/al-2: dv 66/2004 b789f9af1e
+  chl-24/al-3: dv 66/2004 af2cd6378a
+  chl-24/al-4: dv 66/2004 d13f5f6d28
+  chl-24/al-5: dv 66/2004 8dca280b47
+  chl-24/al-5/t-1: dv 66/2004 3fb473f227
+  chl-24/al-5/t-2: dv 66/2004 4496923e95
+  chl-24/al-5/t-3: dv 66/2004 34e7e80283
+  chl-24/al-5/t-4: dv 66/2004 3e7ca298f6
+  chl-24/al-6: dv 66/2004 132017d47a
+  chl-24/al-7: dv 66/2004 9d2eb4d450
+  chl-24a/al-1: dv 66/2004 d787737027
+  chl-24a/al-2: dv 66/2004 25a4c3c28e
+  chl-24a/al-3: dv 66/2004 d13f5f6d28
+  chl-24a/al-4: dv 66/2004 f7c26f072d
+  chl-24a/al-4/t-1: dv 66/2004 43612be636
+  chl-24a/al-4/t-2: dv 66/2004 3c7c4a3891
+  chl-24a/al-4/t-3: dv 66/2004 fe4c2ad390
+  chl-24a/al-4/t-4: dv 66/2004 a1bcd3b729
+  chl-24a/al-5: dv 66/2004 4c8e8bfbaa
+  chl-24b/al-1: dv 66/2004 7b2eaf947e
+  chl-24b/al-2: dv 66/2004 1cfe243be3
+  chl-24b/al-3: dv 66/2004 6e8ab044f9
+  chl-24b/al-4: dv 66/2004 fbb6d997e5
+  chl-24b/al-5: dv 66/2004 dcb595cb81
+  chl-24b/al-5/t-1: dv 66/2004 da5565f791
+  chl-24b/al-5/t-2: dv 66/2004 4edc4d1a64
+  chl-24b/al-5/t-3: dv 66/2004 06ee3a06ce
+  chl-24v/al-1: dv 66/2004 9d2eb4d450
+  chl-24v/al-2: dv 66/2004 5ca1a6c74b
+  chl-25: dv 66/2004 673bdf50d8
+  chl-25a/al-1: dv 66/2004 9f95cd28d3
+  chl-25a/al-2: dv 110/1996 b1fc6a5074
+  chl-26/al-1: dv 69/1999 811b81b31e
+  chl-26/al-2: dv 110/1996 eccdd898f0
+  chl-26/al-3: supported ns-1958+110/1996 5c113feeb1
+  chl-27: dv 110/1996 01836adb9f
+  chl-27/b-a: dv 66/2004 2622e6d56d
+  chl-27/b-b: dv 110/1996 3d21fd733a
+  chl-27/b-v: dv 110/1996 d3c1309473
+  chl-27/b-g: dv 110/1996 8a0708468e
+  chl-27/b-d: dv 66/2004 61bd0e4786
+  chl-28/al-1: dv 66/2004 6b2836d233
+  chl-28/al-2: dv 66/2004 ad9ad3b6fb
+  chl-30/al-1: dv 68/2013 4c7cd366d5
+  chl-30/al-2: dv 66/2004 b7e3f890bd
+  chl-30/al-3: dv 66/2004 5c1f5a041b
+  chl-30/al-4: dv 66/2004 44cd939c2a
+  chl-31/al-1: dv 66/2004 3138a3a124
+  chl-31/al-3: copy 7f34a1dfbf
+  chl-31/al-4: dv 66/2004 7d0ec2ba84
+  chl-31/al-5: dv 66/2004 a7e47b4ea7
+  chl-32/al-1: dv 110/1996 91713c916d
+  chl-32/al-2: supported ns-1958 627d2dc28a
+  chl-32/al-3: dv 59/2016 eccac4e0b9
+  chl-32/al-4: dv 110/1996 822c9e46d0
+  chl-33/al-1: supported ns-1958 05e62467c0
+  chl-33/al-2: copy b6f62b6307
+  chl-34: dv 110/1996 d2b4b04968
+  chl-35/al-1: copy f82be53b7a
+  chl-35/al-1/b-a: copy 52ae785be0
+  chl-35/al-1/b-b: dv 110/1996 ea80783f73
+  chl-35/al-1/b-v: copy e53053d6dc
+  chl-35/al-1/b-g: copy e1640a8ac0
+  chl-35/al-2: copy ea0c7026b9
+  chl-36: copy ebff416c5c
+  chl-36/b-a: copy 12d631b689
+  chl-36/b-b: dv 110/1996 0e43ba0626
+  chl-36/b-v: dv 110/1996 bd241178e4
+  chl-36/b-g: copy 47b5539479
+  chl-37/al-1: copy 40502241dc
+  chl-37/al-2: copy 986bade735
+  chl-38: dv 110/1996 f97345f5c5
+  chl-39: copy d72737ea9b
+  chl-40: copy b06f4bd86e
+  chl-41/al-1: copy 56c61aca81
+  chl-41/al-1/b-a: copy b98ec28c41
+  chl-41/al-1/b-b: copy 9a73c9cc64
+  chl-41/al-1/b-v: copy a8e43417f7
+  chl-41/al-1/b-g: dv 110/1996 79a76b4941
+  chl-41/al-1/b-d: dv 66/2004 85189b239e
+  chl-41/al-2: copy 73843bb1b3
+  chl-41/al-3: copy a5992ac835
+  chl-42/al-1: copy 118571f208
+  chl-42/al-2: copy 9f218ec9e1
+  chl-42/al-3: copy fe5b84d3f7
+  chl-43: copy 1f0f51f72e
+  chl-43/b-a: copy 336d7ccdf5
+  chl-43/b-b: copy 4868b413d3
+  chl-43/b-v: copy a9be3ded04
+  chl-43/b-g: dv 110/1996 ba2ac793d0
+  chl-43/b-d: dv 66/2004 eb903551be
+  chl-43/b-e: dv 66/2004 a602433201
+  chl-44/al-1: copy 85b28eda9c
+  chl-44/al-1/b-a: copy fc683c1edb
+  chl-44/al-1/b-b: copy a68aa20bd6
+  chl-44/al-1/b-v: copy edf4fb01d9
+  chl-44/al-1/b-g: copy d5272ae8e7
+  chl-44/al-2: copy 6589367527
+  chl-45: copy 525d546d92
+  chl-46: dv 110/1996 79b8a29c0e
+  chl-47/al-1: supported ns-1958 28b4c8e4cf
+  chl-47/al-2: dv 110/1996 dad09d8492
+  chl-47/al-3: copy db95783b63
+  chl-48: copy 9477ed4bd3
+  chl-49: dv 110/1996 098e3c3fec
+  chl-49a: dv 66/2004 bee33d8f32
+  chl-49a/t-1: dv 66/2004 903e7cc83c
+  chl-49a/t-2: dv 66/2004 f084824f5b
+  chl-49a/t-3: dv 66/2004 a4343ce5e4
+  chl-49a/t-4: dv 66/2004 b2775d384e
+  chl-49a/t-5: dv 66/2004 ed6a49e0a4
+  chl-50/al-1: supported ns-1958 5574a89aee
+  chl-50/al-2: copy deec27ede2
+  chl-50/al-3: supported ns-1958 084e96c9f2
+  chl-50/al-4: copy 6f5788c475

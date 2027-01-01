@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zaturb
+read: "2027-01-01"
+export: run-53055985659
+issues:
+  80/2003: {kind: other-act, why: "ДВ, бр. 80/2003 изменя § 2 от закона за изменение от ДВ, бр. 67/2003. Текстът на самия закон не се променя."}
+places:
+  "56dd45bcd4": {kind: all, why: "ДВ бр. 69/1999, § 34 (dr/par-3): Заедно с районните съветници отпада и изборът на кметове на райони: и правилото, и „само в тези райони и кметства“."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-30, chl-31, chl-9, chl-19, dr/par-3, chl-33, dr/par-4, chl-13, dr/par-2, chl-11]
+    wrong: [dr/par-4]
+  - round: 2
+    export: run-53024480370
+    read: [dr/par-4, chl-28, chl-36, chl-34, chl-27, chl-8, chl-37, chl-32, chl-10, dr/par-6, chl-23]
+    wrong: [chl-28]
+  - round: 3
+    export: run-53055985659
+    read: [dr/par-4, chl-28, chl-15, zr/par-13, chl-35, dr/par-1, pzr/par-7, chl-14, chl-4, chl-22, chl-5, chl-18]

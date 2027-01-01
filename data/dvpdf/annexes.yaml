@@ -4,7 +4,8 @@
 # in the markup of murtvi.parse.structure.TABLE_OPEN, and put in where the page says so
 # (murtvi.export.build.with_pdf_annexes). The text is the print's: dashes are ДВ's HTML
 # spaced en dash, quotes „…“; spelling, abbreviations ("кв.м") and Latin look-alikes ("PG")
-# as printed. pdf: the issue PDF on dv.parliament.bg (fileUploadShowing.jsp?idFileAtt=…).
+# as printed. after: the printed line it follows, where the page's note stands under another
+# annex or is missing; instead: the printed line after that one, whose place it takes. pdf: the issue PDF on dv.parliament.bg (fileUploadShowing.jsp?idFileAtt=…).
 annexes:
   - idMat: 3040
     act: Закон за устройството и застрояването на Столичната община
@@ -13,3 +14,47 @@ annexes:
     text: dvpdf/annex/zuzso-2006-106.txt
     textSha256: e6da7b2219f26a73c716182138b6a9e6874afb91ad1802623f0522777dc49a2c
     checked: "21.12.2026: 67 numbered rows (no т. 52 in the print), 19 rows without a number, the 9 notes after т. 68 as a row across the table; read against бр. 31/2018, § 21 and the other laws that quote it"
+  - idMat: 863
+    act: Закон за изменение и допълнение на Закона за опазване на околната среда
+    annex: Приложение № 2 към чл. 93, ал. 1, т. 1 и 2 (§ 99)
+    after: "„Приложение № 2 към чл. 93, ал. 1, т. 1 и 2"
+    pdf: {idFileAtt: 82095, sha256: a4af02a3316d1d0207d5c7aca718220360fb10d1891356c72f6f19fb930e7d7f, year: 2005, number: 77, date: "2005-09-27", idObj: 220, pages: "27 – 28"}
+    text: dvpdf/annex/zoos-pril-2-2005-77.txt
+    textSha256: e11ac0ca58e9fcd2db8af29762ee3e76f0100fcbc362f4fcb5792068f1ad1605
+    checked: "31.12.2026: 12 points with their letters; the text layer against the page images, and against the words that бр. 32/2012, 62/2015, 12/2017, 98/2018, 21/2021 and 42/2022 quote from it. The note on the PDF stands under § 98 (приложение № 1), whose table is not written out"
+  - idMat: 146798
+    act: Постановление № 42 от 10 март 2020 г. за изменение и допълнение на Правилника за прилагане на Закона за мерките срещу изпирането на пари
+    annex: Приложение № 2 към чл. 37, ал. 1 (§ 35), Декларация по чл. 59, ал. 1, т. 3 от ЗМИП
+    after: "по чл. 59, ал. 1, т. 3 от Закона за мерките срещу изпирането на пари"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 379014, sha256: a7d1004cfbed507fe411b7e3125a15d7697558f57ad2a678953f7e6e1e3669dd, year: 2020, number: 21, date: "2020-03-13", idObj: 10021, pages: "24 – 27"}
+    text: dvpdf/annex/ppzmip-pril-2-2020-21.txt
+    textSha256: f6d40d9fe4588779367ad3f5924e806b48400135c79f8658f44067e1c7235ee0
+    checked: "31.12.2026: the form from its first line to the signature, word by word against the text layer and the page images; „□“ is the print's box, the dotted fields are cut to one length, the seven notes stand after the part they belong to"
+  - idMat: 146798
+    act: Постановление № 42 от 10 март 2020 г. за изменение и допълнение на Правилника за прилагане на Закона за мерките срещу изпирането на пари
+    annex: Приложение № 1 към чл. 26, ал. 1 (§ 34), Декларация по чл. 42, ал. 2, т. 2 от ЗМИП
+    after: "по чл. 42, ал. 2, т. 2 от ЗМИП"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 379014, sha256: a7d1004cfbed507fe411b7e3125a15d7697558f57ad2a678953f7e6e1e3669dd, year: 2020, number: 21, date: "2020-03-13", idObj: 10021, pages: "23 – 24"}
+    text: dvpdf/annex/ppzmip-pril-1-2020-21.txt
+    textSha256: bed7b43b3dd9dca6e5747ac760168a877f291a1af086d764337c46c1a20aa936
+    checked: "31.12.2026: the form from its first line to the signature, word by word against the text layer and the page images; „□“ is the print's box, the dotted fields are cut to one length, the note stands after the part it belongs to"
+  - idMat: 153366
+    act: Постановление № 297 от 4 ноември 2020 г. за изменение и допълнение на Правилника за прилагане на Закона за насърчаване на инвестициите
+    annex: Приложение № 1 към чл. 4, ал. 1 (§ 29), Заявление по чл. 18, ал. 1 от ЗНИ
+    after: "„Приложение № 1 към чл. 4, ал. 1"
+    instead: "ВИЖ приложението"
+    pdf: {idFileAtt: 410014, sha256: eeec8df5b21659c1a6017b9e7eeb3e9bc457ce97ceb5aa316d396b82a5c95c43, year: 2020, number: 95, date: "2020-11-06", idObj: 10259, pages: "10 – 29"}
+    text: dvpdf/annex/ppzni-pril-1-2020-95.txt
+    textSha256: 37a3b201fd328b35e202293e6ff41ff75a1859010ec496158871527412c44f66
+    checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the parts set side by side in two columns (pp. 13, 16 – 17) one after the other; the dotted fields are cut to one length"
+  - idMat: 237565
+    act: Постановление № 192 от 24 септември 2025 г. за изменение и допълнение на Правилника за прилагане на Закона за насърчаване на инвестициите
+    annex: Приложение № 1 към чл. 4, ал. 1 (§ 62), Заявление по чл. 18, ал. 1 от ЗНИ
+    after: "„Приложение № 1 към чл. 4, ал. 1"
+    instead: "ВИЖ Приложението"
+    pdf: {idFileAtt: 775631, sha256: b9ba79f0c4ff2dec2ab76022a07fd0618cc2dee0d595bf76d6640781c6efbadd, year: 2025, number: 80, date: "2025-09-30", idObj: 12106, pages: "18 – 41"}
+    text: dvpdf/annex/ppzni-pril-1-2025-80.txt
+    textSha256: d5892d29cd2a8a349682570359193d1838ec39d89f449fcd2148f5f87c80abc1
+    checked: "31.12.2026: the form from its first line to the signature, from the text layer, no word lost or added against it; the tables („|“ between the columns, a row a line), the headings and the boxes („□“ at the end of the line they stand by) from the page images; the two notes at the foot of pp. 18 and 19 after the line they belong to; the dotted fields are cut to one length"

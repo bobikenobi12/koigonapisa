@@ -21,3 +21,9 @@
 {"id": "zppck-pzr-par-5-al-5--r2", "fingerprint": "2c8eb938d41c6176", "read": 3, "verdict": "spent", "date": "2026-12-29", "until": "2000-07-31"}
 {"id": "zppck-pzr-par-8--r1", "fingerprint": "68e18572a5604e9d", "read": 2, "verdict": "holds", "date": "2026-12-29"}
 {"id": "zppck-pzr-par-8--r2", "fingerprint": "74e7602e71719b09", "read": 2, "verdict": "holds", "date": "2026-12-29"}
+{"id": "zppck-chl-222a-al-1--r2", "fingerprint": "abf1c96b140bd5b5", "read": 1, "verdict": "false", "date": "2026-12-31"}
+{"id": "zppck-pzr-par-17-al-1--r3", "fingerprint": "44c566581f7828e9", "read": 1, "verdict": "spent", "date": "2026-12-31", "until": "2000-01-31"}
+{"id": "zppck-pzr-par-5-al-2--r3", "fingerprint": "94a19563873621d3", "read": 1, "verdict": "holds", "date": "2026-12-31", "lapsed": true}
+{"id": "zppck-pzr-par-5-al-2--r3", "fingerprint": "94a19563873621d3", "read": 2, "verdict": "holds", "date": "2026-12-31", "lapsed": true}
+{"id": "zppck-pzr-par-17-al-1--r3", "fingerprint": "44c566581f7828e9", "read": 2, "verdict": "spent", "date": "2026-12-31", "until": "2000-01-31"}
+{"id": "zppck-chl-222a-al-1--r2", "fingerprint": "abf1c96b140bd5b5", "read": 2, "verdict": "false", "date": "2026-12-31"}

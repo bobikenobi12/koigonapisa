@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗНА: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст (data/curation/zna.yaml, start).
+act: zna
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2026-03-31', why: "Показваме закона от 31.3.2026 г.: консолидираният текст на Министерството на правосъдието включва промените до ДВ бр. 30/2026."}
+latest: {matches: true, with: "консолидирания текст на mjs.bg, от който тръгваме (до ДВ бр. 30/2026)"}
+notes:
+- "ДВ след 1989 г. е сравнен дума по дума: разпоредбата е изцяло в някой брой или е цяла в по-ранен брой и следващите броеве са ѝ сменили думи. Посочен е последният брой."
+- "Останалите разпоредби, отбелязани като „copy“, нямат с какво да се сравнят: ДВ отпреди 1989 г. не е на държавен сайт, а дневникът отпраща към приложение, което не е публикувано."
+- "Чл. 26 – 28 са по ДВ бр. 46/2007, както ги изменят бр. 34/2016 и 30/2026."
+settled:
+  dr/par-1: {ours: "юридическите", theirs: "юрдическите", why: misprint}
+differences:
+units:
+  chl-1: copy 832cf2c98b
+  chl-1a: dv 46/2007 e9e9a95d91
+  chl-2/al-1: copy 8f8bc2a45c
+  chl-2/al-2: copy 3fdd0569f5
+  chl-3/al-1: dv 46/2007 52ebab0952
+  chl-3/al-2: copy 9b804740dc
+  chl-4/al-1: dv 46/2007 bc387bf2f4
+  chl-4/al-2: copy ffe6f3fb72
+  chl-6: copy d235467f2b
+  chl-7/al-1: dv 46/2007 d7d5103e39
+  chl-7/al-2: dv 46/2007 8302889cb9
+  chl-7/al-3: dv 46/2007 26943343ac
+  chl-7a: dv 46/2007 1f5f3d99de
+  chl-8: copy 90a13d3073
+  chl-9/al-1: copy 33aae96ece
+  chl-9/al-2: dv 46/2007 8cdc354aa6
+  chl-9/al-3: copy 665a108c22
+  chl-10/al-1: copy 0e1f0194c5
+  chl-10/al-2: copy de85a126a0
+  chl-11/al-1: copy 369c33325a
+  chl-11/al-2: copy 19d4475edf
+  chl-11/al-3: copy 559a0c7558
+  chl-12: copy 370ebe66f3
+  chl-13/al-1: copy cca0306e91
+  chl-13/al-2: copy 262108621c
+  chl-14/al-1: copy b3c4c52adc
+  chl-14/al-2: copy 8a84b1d01e
+  chl-14/al-3: copy 052242efe4
+  chl-15/al-1: copy 1e36d4ff23
+  chl-15/al-2: dv 46/2007 7e3c617b78
+  chl-15/al-3: copy 8468b24224
+  chl-16/al-1: copy 2ef3f6be03
+  chl-16/al-2: copy 28d285abee
+  chl-18/al-1: copy 83ce7440d4
+  chl-18/al-2: copy 276410a30e
+  chl-18a: dv 34/2016 3aa15c2734
+  chl-18b/al-1: dv 34/2016 055a4f99c4
+  chl-18b/al-2: dv 34/2016 428df4487b
+  chl-19/al-1: dv 34/2016 36761d2c87
+  chl-19/al-2: dv 34/2016 efc8b0f5e4
+  chl-19/al-3: dv 34/2016 1daa329796
+  chl-19/al-4: dv 34/2016 5bc5e673de
+  chl-20/al-1: dv 34/2016 85a39745ed
+  chl-20/al-2: dv 34/2016 e920089d5c
+  chl-20/al-3: dv 34/2016 6bd609e3cc
+  chl-20/al-3/t-1: dv 34/2016 bd03276b6d
+  chl-20/al-3/t-2: dv 34/2016 4a4d512569
+  chl-20/al-4: dv 34/2016 e5e02828e8
+  chl-21/al-1: dv 34/2016 0f736afdd9
+  chl-21/al-2: dv 34/2016 8feb5e4679
+  chl-21/al-3: dv 34/2016 dfeb46105c
+  chl-21/al-4: dv 34/2016 07456149e4
+  chl-21/al-5: dv 34/2016 3200ef368c
+  chl-22/al-1: dv 34/2016 064830a739
+  chl-22/al-2: dv 34/2016 c507e18f59
+  chl-22/al-3: dv 34/2016 d07d7944cd
+  chl-22/al-4: dv 34/2016 454efe79ae
+  chl-23: dv 34/2016 84f66ee355
+  chl-26/al-1: dv 34/2016 2ec0dd0e16
+  chl-26/al-2: dv 34/2016 478a321bf7
+  chl-26/al-3: dv 34/2016 a8ceea1124
+  chl-26/al-4: dv 34/2016 c2f7cbcf05
+  chl-26/al-5: dv 30/2026 9b1805ac4f
+  chl-27/al-1: dv 34/2016 dd6cccca2f
+  chl-27/al-2: dv 46/2007 ce7a3fcf9b
+  chl-28/al-1: dv 34/2016 e625b31b7b
+  chl-28/al-2: dv 46/2007 d9b3c8f8d4
+  chl-28/al-2/t-1: dv 46/2007 a29acb6ed7
+  chl-28/al-2/t-2: dv 46/2007 4a0852eba1
+  chl-28/al-2/t-3: dv 46/2007 f4e25547b0
+  chl-28/al-2/t-4: dv 46/2007 8edb462965
+  chl-28/al-2/t-5: dv 46/2007 7d55369670
+  chl-28/al-3: dv 34/2016 56a4b4a697
+  chl-28/al-4: dv 34/2016 3499d0725a
+  chl-34: dv 46/2007 e5b2a10ce7
+  chl-34/t-1: dv 46/2007 9f3525c3c8
+  chl-34/t-2: dv 46/2007 d52854c65b
+  chl-34/t-3: dv 46/2007 9e7190f00c
+  chl-35: copy c840961a91
+  chl-36/al-1: copy 8c6a07c4ed
+  chl-36/al-2: copy 1e95ef76bd
+  chl-36/al-3: copy 9ae0272b70
+  chl-37/al-1: copy 886886f23b
+  chl-37/al-2: dv 46/2007 4869bb6418
+  chl-37/al-3: copy bf5de06d2b
+  chl-38: copy 4604fce2ba
+  chl-39/al-1: dv 46/2007 92ec045877
+  chl-39/al-1/t-1: dv 46/2007 19d423653f
+  chl-39/al-1/t-2: dv 46/2007 91ab63c532
+  chl-39/al-1/t-3: dv 46/2007 9f97614307
+  chl-39/al-1/t-4: dv 46/2007 c25d94e8c8
+  chl-39/al-2: copy 3646e6ef30
+  chl-40/al-1: copy 1784d98b49
+  chl-40/al-2: copy 3b2a9158ea
+  chl-41/al-1: copy ca3f901bba
+  chl-41/al-2: copy 296c376b6e
+  chl-41/al-3: copy 9df951984c
+  chl-41/al-4: copy d8e68abf67
+  chl-42/al-1: copy 07070172c4
+  chl-42/al-2: copy 8bb9d159db
+  chl-43/al-1: copy 41449d6c00
+  chl-43/al-2: copy 06af02e5d7
+  chl-44: copy 36e1900f4b
+  chl-45/al-1: copy 479dd16206
+  chl-45/al-2: copy fed84c51f7
+  chl-46/al-1: copy 77f9d45da6
+  chl-46/al-2: copy 1ab1abe0f7
+  chl-46/al-3: copy e35277e6de
+  chl-50/al-1: copy b56409b772
+  chl-50/al-2: copy 4044d51593
+  chl-51/al-1: copy ef937ce790
+  chl-51/al-2: copy f176123d6b
+  dr/par-1: dv 34/2016 2af0b02f41
+  dr/par-1a: dv 34/2016 d3d457961a
+  dr/par-1a/t-1: dv 34/2016 cd6142e06c
+  dr/par-1a/t-2: dv 34/2016 47125588f0
+  dr/par-1a/t-3: dv 34/2016 9631808610
+  dr/par-1a/t-4: dv 34/2016 10737be656
+  pzr/par-1b: copy 8efac47cc9
+  pzr/par-2/al-1: copy 92d8977c30
+  pzr/par-2/al-2: copy 70062bed9a
+  pzr/par-3: copy 0d045b453a
+  pzr/par-4: copy cf935bdba6
+  pzr/par-5: copy 50dc3bd774
+  pzr/par-7: copy 6a31cf990e

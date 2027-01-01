@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zdpu
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  101/2019: {kind: commencement, why: "Законът за изменение на Закона за социалните услуги (ДВ бр. 101/2019) отлага § 45 от закона в бр. 24/2019 от 1.01.2020 г. на 1.07.2020 г., а с него и § 22 за чл. 2, ал. 2, т. 10 и § 1, т. 17 от ДР. Текст на този закон не променя. При нас т. 10 вече е от 1.07.2020 г."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-3, chl-30, chl-29a, chl-39, chl-7, chl-2, chl-11, pzr/par-13, dr/par-3, chl-41, dr/par-2, chl-20]

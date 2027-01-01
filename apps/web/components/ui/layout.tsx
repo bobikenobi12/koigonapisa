@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Borislav Borisov
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { joined } from "@/lib/ui/cite-words";
 import { cx } from "./cx";
 
@@ -21,6 +21,9 @@ export function Band({ children, className }: { children: ReactNode; className?:
 
 /** „чл. 5“ and „бр. 20“ in a heading stay on one line. */
 const fixed = (x: ReactNode) => (typeof x === "string" ? joined(x) : x);
+/** „ветеринарномедицинската“ is wider than the narrowest phone: a title with such a word is set smaller there. */
+const longWord = (x: ReactNode): boolean =>
+  typeof x === "string" ? /[\p{L}-]{20}/u.test(x) : isValidElement<{ full?: ReactNode }>(x) && longWord(x.props.full);
 
 /** The head of a page: what it is, one line at most under it, then what can be done here. */
 export function PageHead({ title, deck, trail, aside, children }: { title: ReactNode; deck?: ReactNode; trail?: ReactNode; /** Right of the title on wide screens: the date of the data, a mark. */ aside?: ReactNode; children?: ReactNode }) {
@@ -29,7 +32,7 @@ export function PageHead({ title, deck, trail, aside, children }: { title: React
       {trail ? <div className="mb-3">{trail}</div> : null}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div className="min-w-0">
-          <h1 className="max-w-[22em] text-display">{fixed(title)}</h1>
+          <h1 className={cx("max-w-[22em] text-display", longWord(title) && "max-[23rem]:text-[1.3125rem]")}>{fixed(title)}</h1>
           {deck ? <p className="mt-2.5 max-w-[46em] text-deck text-ink-2">{deck}</p> : null}
         </div>
         {aside ? <div className="text-small text-ink-2">{aside}</div> : null}

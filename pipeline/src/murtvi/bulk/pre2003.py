@@ -1067,7 +1067,7 @@ class Reader:
             key = (ip.number, ip.year)
             self._path[key] = path
             # annexes read by hand go with the text layer's cut (decrees.Cutter.annexes)
-            hand = [h for h in self.hand.get(f.sha256, []) if h.kind != "annexes"] or None
+            hand = [h for h in self.hand.get(f.sha256, []) if h.kind not in HAND_ANNEXES] or None
             if hand is not None:
                 # the materials of an issue transcribed from OCR and checked by hand against
                 # the page images (data/dvpdf/hand), pinned to this PDF by its sha256
@@ -1383,6 +1383,11 @@ def _row(r: Result) -> dict[str, Any]:
 
 HAND_NOTE = "OCR (tesseract, bul, 300 dpi), checked by hand against the page images"
 HAND_LAYER_NOTE = "the PDF's text layer, set in reading order by hand (data/dvpdf/hand)"
+
+
+#: Texts that go with the text layer's cut of a decree and do not make the issue a hand-read one:
+#: annexes put among the cut's own, or its whole end (:meth:`murtvi.bulk.decrees.Cutter.annexes`)
+HAND_ANNEXES = ("annexes", "annexes-whole")
 
 
 @dataclass

@@ -456,6 +456,22 @@ def test_one_order_of_an_instruction_on_its_own_day() -> None:
     assert out == {"replace-words": ("2027-01-01", "date"), "delete-words": None}
 
 
+def test_one_of_two_same_words_struck_with_its_neighbours_kept() -> None:
+    """ДВ бр. 54/2023, § 14 (ЗЗНН чл. 17, ал. 3, т. 3): the words struck stand twice, and only
+    those after „Европейския съюз“ are meant; „Европейския съюз“ itself stays."""
+    from types import SimpleNamespace
+
+    from murtvi.amend.instructions import ops_for_act, split_instructions
+    from murtvi.export.build import _override
+
+    lines = ["§ 14. В чл. 17, ал. 3, т. 3 думите „с приемателен акт“ се заличават."]
+    located, _ = ops_for_act(split_instructions(lines), own=True, target_title="Закон")
+    src = SimpleNamespace(id_mat=196462, url="", title="")
+    op = _override(located[0], src, None).op  # type: ignore[arg-type]
+    assert (op.kind, op.old, op.new) == (
+        "replace-words", "Европейския съюз с приемателен акт", "Европейския съюз")  # fmt: skip
+
+
 def test_the_text_before_a_law_of_the_acts_own_first_day() -> None:
     """КС, ДВ бр. 63/2008 on § 1 of the ЗИД of бр. 50/2008 (ГПК чл. 84): both the ЗИД and the
     code are in force from 1.03.2008, and the words struck stand in the promulgated text."""
@@ -1093,3 +1109,18 @@ def test_a_history_note_broken_over_two_lines_still_names_its_act() -> None:
         ]
     )
     assert (m.name, m.role) == ("Закона за митниците", "amend")
+
+
+def test_a_reading_of_an_op_without_a_target_names_its_instruction() -> None:
+    """„Досегашният текст става ал. 1“ names no unit: a reading with ``was: []`` alone takes every
+    such op of the material, those of other acts too (ДВ бр. 61/2014, § 86 for ЗПК took § 32 and
+    52, of the ЗЗП)."""
+    from pathlib import Path
+
+    import yaml
+
+    at = Path(__file__).resolve().parents[2] / "data/bulk/text-readings.yaml"
+    rows = yaml.safe_load(at.read_text("utf-8"))
+    for mat, entry in rows.items():
+        for ov in entry.get("overrides") or []:
+            assert ov.get("was") != [] or ov.get("instruction") or ov.get("quoted"), mat

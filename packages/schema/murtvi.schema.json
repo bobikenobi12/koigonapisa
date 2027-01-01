@@ -941,6 +941,76 @@
         }
       }
     },
+    "TextBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "dv",
+        "supported",
+        "copyOnly"
+      ],
+      "description": "What the provisions in force of an act that starts from a consolidated copy rest on (data/textbasis): each counts once.",
+      "properties": {
+        "start": {
+          "type": "string",
+          "description": "The day our text starts."
+        },
+        "dv": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Written or last changed by a ДВ issue we hold, and equal to it."
+        },
+        "supported": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Untouched since before our ДВ issues begin, and equal to a second official text made independently of the copy."
+        },
+        "copyOnly": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Resting on the consolidated copy alone."
+        },
+        "noText": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "In force, but we do not have the words."
+        },
+        "secondTexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecondText"
+          },
+          "description": "The texts „supported“ was compared with."
+        }
+      }
+    },
+    "SecondText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "date",
+        "url"
+      ],
+      "description": "A second official text the provisions of an act were compared with. adopted: the bill as adopted in plenary, which is not the promulgated text; a page that shows the act says so.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "promulgated",
+            "adopted",
+            "published"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "description": "The day of that text."
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
     "Coverage": {
       "type": "object",
       "additionalProperties": false,
@@ -1072,7 +1142,7 @@
             "curated",
             "automatic"
           ],
-          "description": "How the act was built. curated: a person wrote its recipe and checked the engine's work. automatic: the recipe was generated from the ДВ law index and nobody checked it; its findings are capped (at most probable, and only when no amendment step failed for the units involved or their parents and the act's history has nothing unresolved; never proven). Absent: curated (docs/SCALE.md)."
+          "description": "How the act was built. curated: its recipe was written act by act, with AI assistance; no separate check by a person is on record. automatic: the recipe was generated from the ДВ law index; its findings are capped (at most probable, and only when no amendment step failed for the units involved or their parents and the act's history has nothing unresolved; never proven). Absent: curated (docs/SCALE.md)."
         },
         "partial": {
           "type": "boolean",
@@ -1086,6 +1156,9 @@
         },
         "coverage": {
           "$ref": "#/$defs/Coverage"
+        },
+        "textBasis": {
+          "$ref": "#/$defs/TextBasis"
         }
       }
     },

@@ -27,6 +27,7 @@ from murtvi.bulk.recipes import Generated, generate
 from murtvi.bulk.regs import _law_key, material_short, ppz_law, ppz_name
 from murtvi.bulk.scan import name_key
 from murtvi.legal.alphabet import transliterate
+from murtvi.parse.ks import is_vas_ruling
 from murtvi.sources import dv
 from murtvi.sources.discover import acronym
 
@@ -291,6 +292,10 @@ def add_acts(
         g = generate(acts_by_id[a.id], records, ks, through=through)
         if row is not None:
             g = g.with_pdf(row.get("base") or {}, row["amendments"])
+        elif (more := (pdf or {}).get(a.id)) is not None and more.get("status") == "html":
+            # an act of ДВ HTML with a „Поправка“ that only the issue's PDF has (ДВ бр. 37/2003,
+            # ЗДРВЗ: the HTML contents of the issue leave it out)
+            g = g.with_pdf(g.base or {}, more["amendments"])
         if seed is not None:
             # the seed is the text through its last issue; the ДВ amendments after it apply
             t = (seed["through"]["year"], seed["through"]["number"])
@@ -469,9 +474,19 @@ def add_regs(
                                         + " (generated, murtvi.bulk regs wave 1)"},
         })  # fmt: skip
         through = max([b["date"], *(a["date"] for a in ams)])
+        # materials that change words in every act of the Council (data/bulk/regs-blanket.yaml):
+        # „В нормативните актове на Министерския съвет: 1. Думите …“ (ДВ бр. 62/2007, § 6)
+        for x in e.get("blanket") or []:
+            n_, y_ = (int(v) for v in x["issue"].split("/"))
+            if x.get("idMat") and (y_, n_) > since and (not as_of or y_ < int(as_of[:4])):
+                short = x["act"].replace("№ ", "")
+                ams.append({"idMat": x["idMat"], "idObj": None, "title": x["act"],
+                            "short": short, "year": y_, "number": n_})  # fmt: skip
+        if e.get("blanket"):
+            ams.sort(key=lambda a: (a.get("year") or int(a["date"][:4]), a.get("number") or 0))
         blank = "".join(
             f" Issue бр. {x['issue']} ({x['act']}) changes words in every act of the Council "
-            "(data/bulk/regs-blanket.yaml), not applied."
+            "(data/bulk/regs-blanket.yaml)."
             for x in e.get("blanket") or []
         )
         rec["acts"][slug] = {
@@ -479,7 +494,7 @@ def add_regs(
             "amendments": [*pre_ams, *(
                 {"idMat": a["idMat"], "idObj": a["idObj"], "parliament": None,
                  "short": a.get("short") or material_short(a["title"]), "act": a["title"],
-                 **({"ks": True} if a.get("ks") else {})}
+                 **({"ks": True} if a.get("ks") or is_vas_ruling([a["title"]]) else {})}
                 for a in ams
             )],
             "complete": {

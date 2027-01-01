@@ -1,0 +1,225 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+# На какво почива всяка действаща разпоредба на ЗА: ДВ, приетият в пленарно заседание текст или само
+# консолидираният текст (data/curation/za1988.yaml, start).
+act: za1988
+read: '2026-12-31'
+export: '2026-12-28'
+start: {day: '2026-03-02', why: "Показваме закона от 2.3.2026 г.: консолидираният текст на Министерството на правосъдието включва промените до ДВ бр. 87/2025."}
+latest: {matches: true, with: "консолидирания текст от регистъра на арбитражите (arbitrage.mjs.bg), от който тръгваме (до ДВ бр. 87/2025)"}
+notes:
+- "ДВ след 1989 г. е сравнен дума по дума: разпоредбата е изцяло в някой брой или е цяла в по-ранен брой и следващите броеве са ѝ сменили думи. Посочен е последният брой."
+- "Останалите разпоредби, отбелязани като „copy“, нямат с какво да се сравнят: ДВ бр. 60/1988 не е на държавен сайт, а дневниците от 28 и 29.7.1988 г. предават разискванията, не и текста на законопроекта."
+- "Чл. 51, ал. 1 е по ДВ бр. 93/1993, 8/2017 и 63/2025, но бр. 93/1993 пише „влязлото в сила арбитражното решение“, а при нас е „арбитражно решение“; затова е „copy“."
+differences:
+units:
+  chl-1/al-1: copy 157dfe60f8
+  chl-1/al-2: dv 63/2025 431d9efaf9
+  chl-3: dv 63/2025 e702d947cb
+  chl-4/al-1: dv 63/2025 d98dc01606
+  chl-4/al-1/t-1: dv 63/2025 565f2610e3
+  chl-4/al-1/t-2: dv 63/2025 1b79eb0e3d
+  chl-4/al-2: dv 63/2025 5f1f1defc7
+  chl-4/al-3: dv 63/2025 6e50cd1142
+  chl-4/al-3/t-1: dv 63/2025 36b5f2a48d
+  chl-4/al-3/t-2: dv 63/2025 2495639b07
+  chl-4/al-3/t-3: dv 63/2025 707250f334
+  chl-4/al-4: dv 63/2025 63be34c8a7
+  chl-5: copy 47b961d45f
+  chl-6: copy 7ab89a61b1
+  chl-6a/al-1: dv 63/2025 e4021b3232
+  chl-6a/al-2: dv 63/2025 b1d99cd8ad
+  chl-6a/al-3: dv 63/2025 efa2e308c9
+  chl-6a/al-4: dv 63/2025 2c9169269b
+  chl-6a/al-5: dv 63/2025 9d767bb091
+  chl-6a/al-6: dv 63/2025 071c39b906
+  chl-6a/al-6/t-1: dv 63/2025 97d56fcaea
+  chl-6a/al-6/t-2: dv 63/2025 6c520429ba
+  chl-6a/al-6/t-3: dv 63/2025 991f7a2e09
+  chl-6a/al-6/t-4: dv 63/2025 3c8b9d2ff8
+  chl-6a/al-6/t-5: dv 63/2025 bd48ccd7fe
+  chl-6a/al-6/t-6: dv 63/2025 418e3fac14
+  chl-6a/al-7: dv 63/2025 76e03c96f2
+  chl-6a/al-8: dv 87/2025 6a920f0b96
+  chl-6b/al-1: dv 63/2025 601be4d970
+  chl-6b/al-1/t-1: dv 63/2025 09d6a487a1
+  chl-6b/al-1/t-2: dv 63/2025 080e091088
+  chl-6b/al-1/t-3: dv 63/2025 b6f0efc983
+  chl-6b/al-1/t-4: dv 63/2025 d66a2d383b
+  chl-6b/al-1/t-5: dv 63/2025 7eec4e0d83
+  chl-6b/al-1/t-6: dv 63/2025 58b6915c0e
+  chl-6b/al-2: dv 63/2025 3bef7ad8a2
+  chl-6b/al-3: dv 63/2025 3d39eaaada
+  chl-6b/al-3/t-1: dv 63/2025 32e72f1d82
+  chl-6b/al-3/t-2: dv 63/2025 f11d42d0f8
+  chl-6b/al-3/t-3: dv 63/2025 7f4ffd6e8f
+  chl-6b/al-3/t-4: dv 63/2025 73b9b53c56
+  chl-6b/al-4: dv 63/2025 9e3dac7138
+  chl-6b/al-4/t-1: dv 63/2025 027ee321e5
+  chl-6b/al-4/t-2: dv 63/2025 5877de67ec
+  chl-6b/al-4/t-3: dv 63/2025 cc82b7ea93
+  chl-6v/al-1: dv 63/2025 01625ddb27
+  chl-6v/al-2: dv 63/2025 8037d9178c
+  chl-6v/al-3: dv 63/2025 d1edeb5091
+  chl-6v/al-4: dv 63/2025 dbbe408054
+  chl-6v/al-5: dv 63/2025 d3d145d7fd
+  chl-6g/al-1: dv 63/2025 1746fe2568
+  chl-6g/al-2: dv 63/2025 d9254891d4
+  chl-6d/al-1: dv 63/2025 6da209ca41
+  chl-6d/al-1/t-1: dv 63/2025 734e0da1f1
+  chl-6d/al-1/t-2: dv 63/2025 6c31f8664c
+  chl-6d/al-1/t-3: dv 63/2025 b9d3bf141e
+  chl-6d/al-2: dv 63/2025 d90209d396
+  chl-6d/al-3: dv 63/2025 eaa55f831d
+  chl-7/al-1: copy 28c8fc334e
+  chl-7/al-2: copy 90922f6fa7
+  chl-7/al-3: dv 63/2025 94cfdb948e
+  chl-7/al-4: dv 63/2025 e34f560a43
+  chl-8/al-1: copy 7ec65e352f
+  chl-8/al-2: copy 69ec87b63f
+  chl-9: copy 6066b66aa4
+  chl-10: copy 208e50d21c
+  chl-11/al-1: copy 17b55f2d95
+  chl-11/al-2: dv 63/2025 6b7cd8e1ea
+  chl-11/al-3: dv 63/2025 ca20db8abe
+  chl-11/al-4: dv 63/2025 30ffb8c0a8
+  chl-11/al-4/t-1: dv 63/2025 deeb569c92
+  chl-11/al-4/t-2: dv 63/2025 021b818c3d
+  chl-11/al-4/t-3: dv 63/2025 dfe2e70ddd
+  chl-11/al-4/t-4: dv 63/2025 713559b0c9
+  chl-11/al-4/t-5: dv 63/2025 444df55779
+  chl-11/al-4/t-6: dv 63/2025 04ba1aaa0b
+  chl-11/al-5: dv 63/2025 3851e52b4a
+  chl-11/al-6: dv 63/2025 824faccf89
+  chl-12/al-1: copy 25a4fbce4a
+  chl-12/al-2: copy a70a6d3341
+  chl-12/al-2/t-1: copy 08e6837bce
+  chl-12/al-2/t-2: dv 63/2025 f145d1ac58
+  chl-12/al-2/t-3: copy 6976b7a0ef
+  chl-12/al-3: copy 59d7c2d665
+  chl-12/al-4: copy d168d9a883
+  chl-13: copy 9ddfd86cd2
+  chl-14/al-1: copy d1fa6cf525
+  chl-14/al-2: copy 087a4b260d
+  chl-15/al-1: copy 14c049c021
+  chl-15/al-2: copy e0423faab6
+  chl-15/al-3: copy 50027aa4af
+  chl-15/al-4: copy 4280358a3a
+  chl-16/al-1: dv 59/2007 3b849304ec
+  chl-16/al-2: dv 38/2001 5a30a9fe70
+  chl-17/al-1: copy ea1c1b06c0
+  chl-17/al-2: copy bd7c0ab02a
+  chl-18: supported ns-1988 0a00374755
+  chl-19/al-1: copy a7874056b8
+  chl-19/al-2: copy 3ac309a54c
+  chl-20/al-1: copy 83c9337872
+  chl-20/al-2: copy eee944b18d
+  chl-20/al-3: copy a2b482ecbd
+  chl-20/al-4: copy fb338ad300
+  chl-21: copy 824010a1c5
+  chl-22: copy 9be185082f
+  chl-23: copy a838ee5495
+  chl-24: copy 1272a9db84
+  chl-25: copy a6f64e990f
+  chl-26: dv 63/2025 fcbd5a95f8
+  chl-27/al-1: copy aad3042375
+  chl-27/al-2: copy c01d741da8
+  chl-27/al-3: copy 52d1c1bc33
+  chl-28: copy f5ec0f4bda
+  chl-29: copy 78c0dd9c4e
+  chl-30/al-1: copy dc6e0641a6
+  chl-30/al-2: dv 63/2025 a658c07eb6
+  chl-30/al-3: dv 63/2025 c5f691f487
+  chl-31/al-1: copy ff1b08dfdd
+  chl-31/al-2: dv 8/2017 fbb579a33a
+  chl-31/al-3: copy 84f4465416
+  chl-32/al-1: dv 63/2025 b15f2e0175
+  chl-32/al-1/t-1: dv 63/2025 9dfecf3296
+  chl-32/al-1/t-2: dv 63/2025 6900ce1da0
+  chl-32/al-2: dv 63/2025 a668ab8ba3
+  chl-32/al-3: dv 63/2025 58c088bb18
+  chl-32/al-4: dv 63/2025 3deb195c0e
+  chl-32/al-5: dv 63/2025 510cba9a19
+  chl-32/al-6: dv 63/2025 e9e5e82658
+  chl-32/al-7: dv 63/2025 f94c307bee
+  chl-32/al-8: dv 63/2025 1fe52f2b38
+  chl-33: copy 7880566f34
+  chl-34: copy 3d831ae2e5
+  chl-35: copy c38bcb84ac
+  chl-36/al-1: copy 7ce90c261e
+  chl-36/al-2: copy 0af06ddc31
+  chl-37: copy cd23fd00cb
+  chl-38/al-1: copy 46f084fa7e
+  chl-38/al-2: copy a7b758e0cf
+  chl-38/al-3: copy 9b36a0eddb
+  chl-38/al-4: copy 116309186c
+  chl-39/al-1: copy 5645df978b
+  chl-39/al-2: copy f3ad49389d
+  chl-40: copy db4243878a
+  chl-41/al-1: copy 9175788b20
+  chl-41/al-2: copy 1b6d2920be
+  chl-41/al-3: dv 63/2025 08b9fd1b08
+  chl-42: copy 776a9ac8be
+  chl-42/t-1: copy f1ffb436e6
+  chl-42/t-2: copy 84210308d5
+  chl-42/t-3: copy 3bcd313323
+  chl-43/al-1: copy d655d168dc
+  chl-43/al-2: copy 783a2bcf54
+  chl-43/al-3: copy c0cf1f7a2f
+  chl-43/al-4: copy 0c7de05ff5
+  chl-44: copy f6b9a0f766
+  chl-45: copy d2fa9b04bc
+  chl-46: copy d6c57e6857
+  chl-46a/al-1: dv 63/2025 7fc4bd5dc1
+  chl-46a/al-2: dv 63/2025 4458be672a
+  chl-46a/al-3: dv 63/2025 1833656c2d
+  chl-47/al-1: dv 8/2017 7f04fd5e76
+  chl-47/al-1/t-1: dv 8/2017 5d7b35c4a4
+  chl-47/al-1/t-2: dv 63/2025 2d860f46e2
+  chl-47/al-1/t-3: dv 63/2025 903320a749
+  chl-47/al-1/t-4: dv 8/2017 48bfe79d8b
+  chl-47/al-1/t-5: dv 8/2017 a5cdde10fd
+  chl-47/al-1/t-6: dv 8/2017 35d39558d7
+  chl-47/al-2: dv 63/2025 001bf4d592
+  chl-47/al-2/t-1: dv 63/2025 7c6c619746
+  chl-47/al-2/t-2: dv 63/2025 9abd1682b3
+  chl-47/al-2/t-3: dv 63/2025 13d05d23ec
+  chl-47/al-3: dv 63/2025 f3ba6791ad
+  chl-48/al-1: copy c552029e3f
+  chl-48/al-2: dv 63/2025 9870fb521a
+  chl-48/al-3: dv 63/2025 0875211845
+  chl-48/al-4: dv 63/2025 d486fbc508
+  chl-48/al-5: dv 63/2025 b30ae5d07f
+  chl-49/al-1: dv 63/2025 d912e2ba1a
+  chl-49/al-2: dv 63/2025 42f42248d2
+  chl-51/al-1: copy 6558165d92
+  chl-51/al-2: dv 63/2025 657e6f2911
+  chl-51/al-3: dv 63/2025 6fe2690b5a
+  chl-51/al-4: dv 63/2025 6d7b6c8850
+  chl-52/al-1: dv 8/2017 83a81d747e
+  chl-52/al-2: dv 63/2025 83c9bc3ee6
+  chl-52/al-3: dv 8/2017 4fd018c800
+  chl-52/al-4: dv 8/2017 4a5effdf5b
+  chl-52/al-5: dv 8/2017 e2f407b690
+  chl-52/al-6: dv 63/2025 b0ec94fa8d
+  chl-53/al-1: dv 63/2025 7a8b5a68c2
+  chl-53/al-2: dv 63/2025 1aad2017ae
+  chl-53/al-3: dv 63/2025 49e775ff5d
+  chl-53/al-4: dv 63/2025 e65145a619
+  chl-53/al-5: dv 63/2025 c5b4605aba
+  chl-54/al-1: dv 8/2017 6b88429914
+  chl-54/al-2: dv 8/2017 5e52e14f91
+  dr/par-1: copy b5c6f79033
+  dr/par-1a: dv 63/2025 bee33d8f32
+  dr/par-1a/t-1: dv 63/2025 7307c1bac6
+  dr/par-1a/t-2: dv 63/2025 11ca7a624b
+  dr/par-1a/t-3: dv 63/2025 aea7e8104e
+  dr/par-1a/t-4: dv 63/2025 286c333b21
+  dr/par-1a/t-5: dv 63/2025 d3310809a7
+  dr/par-1a/t-6: dv 63/2025 5dc684594e
+  dr/par-1a/t-7: dv 63/2025 566e31d1ee
+  dr/par-1a/t-8: dv 63/2025 3ae4a99f25
+  pzr/par-2: dv 93/1993 b3926ba39d
+  pzr/par-4: dv 93/1993 8d6265ee98
+  pzr/par-5: dv 93/1993 663fef20b5
+  pzr/par-6: copy 8366a6f9a7

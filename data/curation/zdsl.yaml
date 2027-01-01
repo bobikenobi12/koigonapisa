@@ -1,13 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zdsl
-read: "2026-12-31"
-export: run-52905796834
+read: "2027-01-01"
+export: run-53055985659
 issues:
   103/2017: {kind: commencement, why: "§ 67 (idMat 121172) заменя „1 януари 2018 г.“ с „1 октомври 2019 г.“ в § 52 от ЗИД на ЗДСл (ДВ бр. 57/2016), тоест отлага централизирания тест. Засегнатите промени от бр. 57/2016 при нас са от 1.10.2019 г."}
   38/2010: {kind: note-error, why: "Бележката в ДВ бр. 81/2016 (idMat 108165) сочи „бр. 38 от 2010 г.“ за Решение № 5 на Конституционния съд от 2016 г.; вярното е ДВ бр. 38/2016, както е в останалите бележки. Единственият закон в ДВ бр. 38/2010 (ЗРАСРБ, idMat 33083) не споменава ЗДСл."}
+overwritten:
+  "675ca4b374": {kind: contained, why: "Чл. 61, ал. 2: Решението на КС в 91/2010 обявява за противоконституционни думи от 58/2010, § 21, т. 4, в сила от 1.01.2012 г.; текстът от този ден при нас е без тях."}
 sample:
   - round: 1
     export: run-52905796834
     read: [chl-35, chl-10b, chl-14, chl-10d, chl-94, chl-28, dr/par-1a, chl-41, chl-115, pzr/par-16, chl-112, chl-35a, chl-51a, chl-15, chl-13a, chl-11, chl-82, chl-38, chl-81a, chl-110, chl-123, chl-107, chl-10, chl-121, chl-7a, chl-103, chl-113, chl-10a, chl-92, chl-111, chl-73]
     older: [chl-73]
+  - round: 2
+    export: run-53024480370
+    read: [chl-118]
+    wrong: [chl-118]
+  - round: 3
+    export: run-53055985659
+    read: [chl-73, chl-118, pzr/par-8v, chl-43, chl-68, chl-74, chl-56, chl-50, chl-36, pzr/par-11, chl-54, chl-97]

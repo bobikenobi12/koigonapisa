@@ -142,12 +142,34 @@ def test_annexes_read_by_hand_go_into_the_text_layers_cut() -> None:
 
 
 def test_the_hand_read_annexes_of_ppzzki_are_on_file() -> None:
+    """All 25, in their order, after § 6, and the decree's file ends with the same lines."""
     from murtvi.bulk.pre2003 import hand_texts
 
-    root = Path(__file__).resolve().parents[2] / "data" / "dvpdf" / "hand"
-    hs = [h for v in hand_texts(root).values() for h in v if h.kind == "annexes"]
-    heads = [x for h in hs for x in h.text.splitlines() if x.startswith("Приложение №")]
-    assert heads == [f"Приложение № {n}" for n in (14, 15, 17, 18, 19, 20, 21)]
+    root = Path(__file__).resolve().parents[2] / "data" / "dvpdf"
+    (h,) = [h for v in hand_texts(root / "hand").values() for h in v if h.kind == "annexes-whole"]
+    heads = [x.split(" към ")[0] for x in h.text.splitlines() if x.startswith("Приложение №")]
+    assert heads == [f"Приложение № {n}" for n in range(1, 26)]
+    assert (root / "regs" / "2002-115-pms276.txt").read_text("utf-8").endswith("\n" + h.text)
+
+
+def test_a_hand_read_end_takes_the_place_of_the_cuts() -> None:
+    """ДВ бр. 115/2002, ПМС № 276: the layer reads the forms' columns through each other."""
+    hand = HandText("x.txt", "Постановление № 276 от 2 декември 2002 г. за …",
+                    "§ 6. Издава се.\nПриложение № 1\nСПИСЪК\n", "annexes-whole")  # fmt: skip
+
+    class Reader:
+        def __init__(self) -> None:
+            self.hand: dict[str, Any] = {"s": [hand]}
+
+    c = dc.Cutter(Reader())  # type: ignore[arg-type]
+    ip = IssuePdf(115, 2002, "2002-12-10", 1, 2, "s", text_layer=True)
+    mat = dc.Material(276, "2 декември 2002", "за …", 0, 0, True)
+    assert c._hand(ip) == [] and c.readable(ip)
+    assert c.annexes(ip, mat, ["§ 5. …", "§ 6. Издава се.", "СЪК СПИ", "Приложение № 1"]) == [
+        "§ 5. …", "§ 6. Издава се.", "Приложение № 1", "СПИСЪК",
+    ]  # fmt: skip
+    # another reading of the layer, without the line: left as it is
+    assert c.annexes(ip, mat, ["§ 5. …"]) == ["§ 5. …"]
 
 
 def test_an_annex_body_the_layer_read_before_its_heading_goes_under_it() -> None:

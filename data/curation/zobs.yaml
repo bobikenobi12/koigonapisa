@@ -1,11 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Borislav Borisov
 # SPDX-License-Identifier: LicenseRef-koigonapisa-data
 act: zobs
-read: "2026-12-29"
-export: export-2026-12-28-52294774896
+read: "2027-01-01"
+export: run-53055985659
 issues:
   "26/2002": {kind: note-error, why: "Има се предвид ДВ бр. 26/2000 (Закон за пътищата, § 5, чл. 2, ал. 1, т. 5), който е приложен; по-късните бележки в ДВ пишат „бр. 26 от 2000 г.“."}
   "34/2002": {kind: note-error, why: "Има се предвид ДВ бр. 34/2001, който е приложен; по-късните бележки в ДВ пишат „бр. 34 от 2001 г.“."}
+steps:
+  "6a6920b605": {kind: replaced, why: "ДВ бр. 96/1999 (§ 10, т. 4) маха и съюза „и“ в „частна и общинска собственост“; при нас той е останал в редакцията до 2004 г. От 20.11.2004 г. ал. 4 има нов текст и днешният е верен."}
+places:
+  "85be6e609a": {kind: all, why: "ДВ бр. 101/2004, § 59 (chl-62/al-3): Алинеята се отнася вече и за вещи, които не са недвижими; ДВ бр. 15/2011 цитира „или за който е съставен нов акт“, без думите и на второто място."}
 sample:  # what was wrong and how: koigonapisa-products, curation/records/zobs.yaml
   - round: 1
     export: export-2026-12-28-52294774896
@@ -19,3 +23,10 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zobs.y
   - round: 3
     export: run-52601830898
     read: [chl-7, chl-22, chl-46, chl-37, chl-6, chl-42, chl-58, chl-39, chl-16, chl-56, pzr/par-17, pzr/par-7, pzr/par-13]
+  - round: 4
+    export: run-53024480370
+    read: [chl-8]
+    wrong: [chl-8]
+  - round: 5
+    export: run-53055985659
+    read: [chl-7, chl-22, chl-8, chl-17, chl-61, chl-64, chl-48, chl-43, chl-49, chl-32, pzr/par-18, pzr/par-12, pzr/par-8]

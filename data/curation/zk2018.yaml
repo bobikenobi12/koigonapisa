@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zk2018
+read: "2026-12-31"
+export: run-52948460569
+gaps:
+  chl-29a: {kind: never-written, why: "ДВ, бр. 17/2026, § 36 и 37 минават от чл. 29 направо към чл. 29б. Член 29а не е създаван."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-10, chl-31, chl-7, chl-25, chl-21, chl-12, chl-20a, pzr/par-12, pzr/par-13, pzr/par-8, chl-27i, chl-27n, chl-1, chl-5, chl-29b, chl-2, dr/par-3, dr/par-2a, chl-27a, chl-22, chl-26, chl-4, chl-27o, dr/par-2, chl-27e, chl-27z, chl-27m, chl-27l, chl-3, chl-20]

@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zoik
+read: "2026-12-31"
+export: run-52948460569
+issues:
+  13/2021: {kind: note-error, why: "Само бележката в ДВ бр. 41/2024 сочи бр. 13/2021; в него няма закон, който да изменя този. В останалите бележки броят липсва."}
+  39/2024: {kind: note-error, why: "Само бележката в ДВ бр. 78/2025 сочи бр. 39/2024; в него няма закон, който да изменя този. В останалите бележки броят липсва."}
+  44/2025: {kind: note-error, why: "Само бележката в ДВ бр. 16/2026 сочи бр. 44/2025; в него няма закон, който да изменя този. В останалите бележки броят липсва."}
+steps:
+  "2179f89dfe": {kind: whole, why: "ДВ бр. 81/2025 (§ 30, т. 4): ал. 4 е станала ал. 5, а запетаята и думите след нея ги няма."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-4, chl-51b, chl-32, pzr/par-19, chl-6, chl-56, chl-8a, pzr/par-5, chl-82, chl-73, chl-70g, chl-57a, chl-39, chl-15, chl-46b, chl-57, chl-70d, chl-34, chl-1, chl-42, chl-49, chl-2a, chl-71a, chl-51e, chl-71, chl-47g, chl-70e, chl-33, chl-48a, chl-46v]

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: ppzhu
+read: "2026-12-31"
+export: run-52948460569
+issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
+places:
+  "d4ad7c3342": {kind: all, why: "ДВ бр. 28/2021, § 16 (pril-2): В колона 6 абревиатурата стои при две протези с едно и също изискване за протокола; ДВ допълва колоната без да посочи ред."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-83, chl-45, chl-25, chl-70, chl-15, chl-87, chl-68, chl-32, chl-61, chl-24, chl-37, chl-35, chl-69]

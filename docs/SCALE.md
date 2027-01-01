@@ -2673,7 +2673,7 @@ nothing above „Вероятно“.
 | | Item | Passes when |
 |---|---|---|
 | 1 | `issues` | every ДВ issue that the act's history notes or the ДВ law index name as amending it is in the recipe, and every material of the recipe gave at least one step; each exception has a reason |
-| 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
+| 2 | `steps` | no amendment step is left not applied, unless a later step replaced its unit whole, or a reader compared today's text with ДВ and wrote why it is right all the same, with the issue; a step that creates a unit under a number already taken counts as applied under the rule below; and no unit is missing from a numbered run (чл. 48а, чл. 48в and no чл. 48б) without a reason |
 | 3 | `start` | the history goes back to the promulgation, or to 1989 for an act promulgated earlier (dv.parliament.bg has no older issue). „We start from a ministry's text“ is a reason but not a pass while ДВ has the issues. For an act promulgated before 1989, a later day can pass too: „A later start“ below |
 | 4 | `sample` | a reader compared at least ten provisions, drawn by the act's name so that nobody picks them (seven amended, three not), and up to twenty more of those changed in the last three years, with ДВ. The last round found nothing wrong today and left nothing unsettled |
 | 5 | `problems` | every problem shown in the act has a current verdict against ДВ, „holds“, „false“ or „spent“ (docs/REVIEW-AI.md) |
@@ -2689,6 +2689,15 @@ Rules that keep it honest:
   the act. The site shows history, so these are fixed too, in the engine's rounds.
 - The gates do not move: 10 % for held-back acts, the cap on automatic acts, no verdict above
   „Вероятно“. Passing the checklist changes none of them.
+
+**Two units under one number.** ДВ sometimes creates „ал. 6“ where an ал. 6 already stands. The engine
+logs that step as not applied, because no number is free for it. Since 31.12.2026 the step counts as
+applied when all of these hold: the export holds every unit the step creates, the second one as
+`parallel` (`secondUnits` in the figures, computed, not written by a reader); so the site shows both; and
+the last round that read the provision compared the second text with ДВ and found nothing wrong or
+unsettled. The reader records it as `kind: parallel` with the two issues. Without the unit in the export
+the record passes nothing. It can let ЗЕС (чл. 21, ал. 6), КСО (ДР § 1, ал. 2, т. 38) and ЗСВ (чл. 37,
+ал. 9, once an export holds it) pass this item.
 
 **Where it is kept.** `data/curation/<act>.yaml` holds what a reader settled: reasons, which provisions
 each round read and which were wrong, annexes left out. The reading records themselves (what was wrong,
@@ -2707,18 +2716,19 @@ The recipe's own field, `curation: curated | automatic` (Decisions, below), stil
 built and still decides the cap and the headline totals. Whether the headline should count acts that
 pass the checklist instead is open: see „The 49 against the checklist“.
 
-**A later start.** An act promulgated before 1989 also passes `start` from a later day when all of
-these hold:
+**A later start.** An act promulgated before 1989 also passes `start` from a later day when all of these hold:
 
-1. the text of that day is authored or published by a state body on its own site, and is not a
-   republished export of a commercial database, whoever hosts it;
-2. it is current through a named ДВ issue and pinned by sha256;
-3. every ДВ amendment after that issue is applied, with no step left open;
-4. the result is the latest official text, and each difference is explained;
-5. the new texts of the last ДВ amendments before that day were looked up in the start text, and the
-   reading is recorded;
-6. the act's page says the day our text starts;
-7. the issues needed to start earlier are listed in #266.
+1. every provision in force that day of the export is in `data/textbasis/<act>.yaml` in exactly one class, and none is `copy`:
+   `dv`, written or last changed by a ДВ issue we hold and equal to it; `supported`, equal word for word to a second official text, with what the ДВ issues we hold changed in it since; `copy`, resting on the consolidated copy alone or different from the second text in a word. „Word for word“ allows typographic normalisation, the listed old spellings (`OLD_SPELLING`), and a letter OCR misread that the page's image settles; a different word is a difference. A stale or missing line, or a provision whose words we do not have, fails the item too, and the item's line gives the counts;
+2. the act's curation file states each second text (`start.sources`): kind, what, its day, URL, sha256, the day it was read, why it is independent of the copy, and what was compared to see that (marks, typos, footers). Two copies that descend from one database export are one text;
+3. the text is current through a named ДВ issue and pinned by sha256, every later amendment is applied with no issue or step open, the result was compared with the latest official text, and the start day is stated;
+4. no provision's text carries a database's name or footer (the export checks it).
+
+When a second text is the bill as adopted in plenary (`kind: adopted`), it is not the promulgated text: the item is `pass-limited`, the act „passes, with a stated limitation“, and is counted in `curatedWithLimitation`, never in `curated`. The export carries it in `summary.textBasis.secondTexts`. An act without a table is judged by its history note as before. The export carries the table's figures.
+
+The list replaces the one of 29.12.2026, whose first condition was that the text is not a republished
+export of a commercial database, whoever hosts it. What is asked now is asked of each provision, not of
+the file. **No act passes because of this change** (31.12.2026).
 
 ### The 49 against the checklist
 
@@ -3054,6 +3064,153 @@ stored verdict, so no stored fingerprint changes.
 No new problem, none gone, one changed: `zmpvvpprb-chl-115zh-al-2-t-3--r1` went to „За проверка“ for want
 of current readings. 214 provisions have a new version. Every
 problem of an act that passes the checklist has two readings or more that hold; 12 of the others have none.
+
+### Waves 11 and 12 (31.12.2026 – 1.01.2027, `curate-wave-12`)
+
+**Result: 359 of 395 acts pass the checklist (116 on main); 245 are new, 2 left the list.** Of the hundred
+most cited, 88 pass (79 on main).
+
+| left the list | provision | why |
+|---|---|---|
+| ЗБН | чл. 31, ал. 1, т. 17 | the sentences of the point stand in the wrong order. Repaired in wave 13 |
+| ЗВД | чл. 139 | „Държавен вестник“ does not say at which place the words on „субстанции“ go; чл. 34 and 143 were wrong too and are repaired |
+
+No act passes because of the rule on `start`. ЗБИЯЕ passes because two units under one number, both in
+force as printed, no longer count as a step not applied.
+
+**The 36 acts that do not pass:**
+
+| act | why |
+|---|---|
+| НК, КТ, КТК, ЗЗД, ЗС, ЗАНН, ЗДТ, ЗГВ, ЗН, ЗЛС, ЗОДОВ, ЗА (1988), ЗБСППМН, ЗОСИ, ЗНА | start late: part of today's text rests on one consolidated copy and is not confirmed in „Държавен вестник“ |
+| ЗМИП, ЗХ | one problem each without a verdict (чл. 46, ал. 1, т. 5; ПЗР § 4а, ал. 2, т. 3) |
+| ЗАДС, ЗЗДет, ЗТТСТИ | one day that depends on the European Commission and is not in „Държавен вестник“ (бр. 54/2025, § 32) |
+| КСО | чл. 178 has two ал. 16 until 31.12.2026; settles with the data of January |
+| ЗВД, ЗПУ, ЗЗВВХВС, ППЗУПГМЖСВ | the place of one change is not settled by „Държавен вестник“; in ЗПУ also ДР § 1, т. 28 and 31 (wave 13) |
+| ЗБН, ППЗСП, ППЗОЗЗ, ППЗДвП, ППЗСПЗЗ | wrong today in чл. 31; чл. 25; чл. 19, 37, 54; чл. 66; чл. 104а. Repairs in wave 13 |
+| ППЗЧРБ | чл. 39: two laws on the same points, the first day of бр. 81/2017, § 19 not read |
+| ППЗАДС, ППЗДДС | annexes: forms or boxes that are not separate units with us |
+| ППЗНЗ, ППЗЛОД, ППЗРАСРБ | a heading in the wrong place; an annulment of 2004 in older text; an annulment in the table to чл. 1а |
+
+**Visible problems** (against main, export-2026-12-28-52948460569; job `compare`, run 53079077192):
+
+| | main | here |
+|---|---|---|
+| „Вероятно“ | 551 | 553 |
+| and in ranges, per provision | 712 | 714 |
+| and in ranges, each range once | 654 | 656 |
+
+12 new, 12 gone, 3 up from „За проверка“, 1 down to it. Each of the 553 has at least two readings of its
+present text that hold, and none was refuted; 438 of them stand in acts that pass.
+
+**General faults repaired, and the check that finds each one from now on.** The checks run in
+`scripts/curation-audit.py facts`; `scripts/curation.py` fails the item until a record in
+`data/curation/<act>.yaml` says why the text is right.
+
+| fault | rule | check | acts it touched |
+|---|---|---|---|
+| A law whose title has a second pair of brackets („(ЕС)“, „(ЕО) № 1236/2005“) or „които не са …“ was cut short, so the laws that amend or repeal it were missed | the title is read whole | `byTitle`: every stored ДВ material is searched by the act's titles; an order to amend or repeal it that gave no step fails `issues` | the repealed law on Регламент (ЕО) № 1236/2005 (out: 352 laws, 395 acts), the act on Регламент (ЕС) 2019/125, ЗВПНРБЕСГЕСЧТС (four laws were missing), КЗ, ЗАНН, ППЗНЗ, ППЗП, ППЗСП, ППЗТТСТИ, ЗКСНС, ЗДВ, ЗТТСТИ, ЗЕЗ |
+| A renamed act kept its old title | the last title ДВ gives | `titleSteps` | ЗСВТС, ЗДФОПН, ЗИФОДРЮПДРСТЛТДС, ЗВПНРБ-ЕС, ЗВВРБ, ЗПООПЗПЕС, ЗСОМСААМСЗПФ, ЗИБКП… |
+| A law promulgated earlier but in force later overwrote what a newer law had written in the same place | the newer law's words are applied again on the older one's wording | `overwritten` | КСО (from 1.01.2027), ЗП чл. 28в, ЗСБТ чл. 18, ЗКПО чл. 188, ЗМДТ чл. 67, ЗБР чл. 31, ЗДвП чл. 148, ЗЛЗ чл. 40, 47, 51а, ЗППЦК чл. 92, ЗООС чл. 103а, ЗЗ чл. 215 |
+| „Навсякъде в закона думите „X“ се заменят“ changed nothing where X stands with an article, a case ending or a capital | the same phrase in its other forms, the new words in the same form; what no rule can settle is read | `wordsLeft` | ППЗДП, ППЗСПЗЗ, ЗООС, ЗКВНВП, ППЗСП, ЗСПЗЗ, ЗЕСМФИ, ЗУЕС, ЗВНАУА, ЗЕВИ, ЗПФ, ЗЗХОКТВТП, ЗЗБ, ЗДСл, ППЗП, ЗЛПХМ, ЗЛОД, ТЗ, ЗП, ЗАДС |
+| Words that stand several times in a provision: only the first place was changed | rules for the wordings that name the place; the rest read one by one (249: 87 repaired, 145 right, 17 not settled) | `firstPlaces` | not settled: КЗ, ППЗАДС, ППЗФИ, ППЗЛОД, ППЗСПД, ЗЕС, ЗГР, ЗОП, ЗПФИ, ЗППЦК, ЗПУ, ЗВД, ЗЗВВХВС |
+| Words struck or added with no „навсякъде“, where they stand several times: every place was changed | the places that can be meant (not inside a longer citation, a title, words the same § adds; the sentence, the point or the sign ДВ names); what no rule can settle is read (126 instructions: 54 repaired, 72 right) | `firstPlaces`, kind `all` | ИК, ППЗАДС, ППЗЧРБ, ППЗДАНС, ППЗЛОД, ППЗНИ, ППЗНСО, ППЗОВСРБ, ЗА, ЗАДС, ЗАТУРБ, ЗБН, ЗЧРБ, ЗДДФЛ, ЗДФО, ЗДКИСДПКИ, ЗДОИ, ЗДСл, ЗЕС, ЗМСФТРОМУ, ЗОбС, ЗППЦК, ЗУСЕФСУ, ЗВ, ЗВД, ЗВПКИИП |
+| An instruction with several parts was applied in part and logged as applied (a sentence missing or doubled, added words lost, a sign named by its word left) | each form read as ДВ writes it | `partlyRead`: every quoted passage, order and sign of an instruction is looked for in what it changed; one that is not there fails `steps` until it is repaired or a reader has said why the text is right | КСО, КЗ, ИК, ЗЕ, ЗЗБ, ЗУО, ЗППК, ЗСПЗЗ, ЗПУ, ЗЗ, ЗКВНВП, ЗАП, ЗПФИ and правилници |
+| A commencement clause no rule read left the default day | new forms by rule, 26 clauses by reading | `unreadInForce` | ЗКРПТ, ЗИБКП…, ЗОМРБ, ЗСВТС and the acts with a `commencement` record |
+| A decree or a ruling of the ВАС that changes a regulation gave no step | decrees that rename bodies in every act of the Council; more wordings of rulings | a decree or ruling of the act with no step fails `issues` | ППЗОЗЗ, ППЗАДС, ППЗЛОД, ППЗИНЗС, ППЗНЗ, ППЗВВ (1998) and other правилници |
+| „Приложението към чл. N се изменя така“ replaced the article | the annex named by its article is the annex | covered by `sample` | ЗДС чл. 42 (wrong on the site since ДВ бр. 69/2011) |
+| A unit struck in a starting text had the starting text's title where its ruling should stand | the real rulings, read in ДВ, in the seed's `rulings`; without one none is named | the export stops when `cause.ruling` names no numbered decision | КТ чл. 35, 355, 414а, ПР § 3е; НК чл. 79, 259а, 329, 343в |
+| A ruling of the ВАС that annuls some words was read as annulling the whole provision | a reading; the rulings behind all whole annulments were compared with their own words | covered by `sample` and by the readings of problems | ППЗМИП чл. 64, ал. 3 (the only one found) |
+| Old leva of a law adopted before 5.07.1999 and printed after it | divided by 1000 (ЗДЛ ПЗР § 4, ал. 1, ДВ бр. 65/1999); 7206 amounts in force looked at | a test | ЗАНН чл. 32, ал. 3 (the only one in a rule in force) |
+| A YAML key given twice in one entry dropped the first one's readings | joined | a test | ППЗНИ, ППЗОВСРБ |
+
+**Problems.** Both stores of readings (docs/REVIEW-AI.md) settle item 5. A problem that readers have refuted
+since the export was built is still shown until the next one: it is `refuted` in the figures and its act does
+not pass meanwhile. So before a publishing batch a dry batch is judged first, the problems whose text it
+changed are read, and the publishing batch is built with those readings.
+
+**Days ДВ does not print.** Some provisions start on a day set by an act outside „Държавен вестник“ (a
+decision of the Commission or the Council). (a) When a later ДВ issue shows that the provision is in force,
+the record is `commencement` with the latest possible day and the limitation is stated. (b) When nothing
+shows it took effect, the record is `open` and the act does not pass.
+
+### Issues no state site has: a list for a library
+
+Known limitation: fourteen acts cannot pass `start`, because the issue that promulgated them, or an early
+amendment, is on no state site. The list below can be handed to a library as it stands, best value first.
+The number after an act counts its provisions in force whose words rest today on one consolidated copy (for
+ЗАНН: that we show without words). It is an estimate from the notes in the consolidated texts; for КТ, НК, КТК
+and ЗГВ part of the provisions also needs the later changes applied. The first nine lines are eleven issues.
+
+Нужни са четливи копия (скан или снимка) на страниците с посочения акт или с изменението му:
+
+| № | Издание | Дата | Акт и брой разпоредби, които се уреждат |
+|---|---|---|---|
+| 1 | ДВ, бр. 60/1988 | 5.8.1988 | ЗА 73, ЗОДОВ 14 |
+| 2 | ДВ, бр. 27/1973 | 3.4.1973 | ЗНА 60 |
+| 3 | ДВ, бр. 94/1972 | 1.12.1972 | ЗГВ 200 |
+| 4 | ДВ, бр. 92/1969 | 28.11.1969 | ЗАНН 82 (заедно с изменителните броеве под таблицата) |
+| 5 | ДВ, бр. 26/1968 | 2.4.1968 | НК 591 |
+| 6 | ДВ, бр. 28/1982 | 9.4.1982 | НК 266, и ЗАНН |
+| 7 | ДВ, бр. 26/1986, с бр. 27/1986 | 1.4 и 4.4.1986 | КТ 460 |
+| 8 | ДВ, бр. 55/1970, с бр. 56/1970 | 14.7 и 17.7.1970 | КТК 819 |
+| 9 | ДВ, бр. 89/1986 | 18.11.1986 | НК 92, и ЗАНН |
+| 10 | ДВ, бр. 45/1984 | 8.6.1984 | ЗОСИ 88 |
+| 11 | ДВ, бр. 54/1974 | 12.7.1974 | ЗОСИ 79 |
+| 12 | ДВ, бр. 22/1949 | 29.1.1949 | ЗН 39 |
+| 13 | ДВ, бр. 95/1975 | 12.12.1975 | НК 36 |
+| 14 | „Известия“, бр. 275/1950 | 22.11.1950 | ЗЗД 34 |
+| 15 | „Известия“, бр. 13/1958 | 14.2.1958 | ЗБСППМН 32 |
+| 16 | ДВ, бр. 79/1985 | 11.10.1985 | НК 13 |
+| 17 | ДВ, бр. 182/1949 | 9.8.1949 | ЗЛС 12 |
+| 18 | „Известия“, бр. 92/1951 | 16.11.1951 | ЗС 11 |
+| 19 | ДВ, бр. 58/1970 | 24.7.1970 | КТК 11 |
+| 20 | ДВ, бр. 41/1985 | 28.5.1985 | НК 10, ЗН 1 |
+| 21 | ДВ, бр. 75/1988 | 30.9.1988 | ЗБСППМН 7 |
+| 22 | ДВ, бр. 53/1975 | 11.7.1975 | ЗБСППМН 7 |
+| 23 | „Известия“, бр. 11/1961 | 7.2.1961 | ЗБСППМН 6 |
+| 24 | ДВ, бр. 31/1982 | 20.4.1982 | НК 5 |
+| 25 | ДВ, бр. 87/1974 | 8.11.1974 | ЗС 3 |
+| 26 | ДВ, бр. 36/1979 | 8.5.1979 | ЗОСИ 2, ЗС 1 |
+| 27 | ДВ, бр. 22/1976 | 16.3.1976 | ЗОСИ 2 |
+| 28 | ДВ, бр. 54/1978 | 11.7.1978 | НК 2, и ЗАНН |
+| 29 | ДВ, бр. 29/1968 | 12.4.1968 | НК 1 |
+| 30 | ДВ, бр. 41/1949 | 21.2.1949 | ЗН 1 |
+| 31 | ДВ, бр. 89/1953 | 6.11.1953 | ЗЛС 1 |
+
+За ЗАНН са нужни и измененията му в ДВ, бр. 28/1983, бр. 101/1983 и бр. 24/1987 (датите не са установени).
+
+„ДВ“ е „Държавен вестник“, „Известия“ е „Известия на Президиума на Народното събрание“. Съкращения: КТК: Кодекс на търговското корабоплаване; НК: Наказателен кодекс; КТ: Кодекс на труда; ЗГВ: Закон за гражданското въздухоплаване; ЗОСИ: Закон за опазване на селскостопанското имущество; ЗА: Закон за арбитража (обнародван като Закон за международния търговски арбитраж); ЗОДОВ: Закон за отговорността на държавата и общините за вреди; ЗАНН: Закон за административните нарушения и наказания; ЗНА: Закон за нормативните актове; ЗН: Закон за наследството; ЗЗД: Закон за задълженията и договорите; ЗБСППМН: Закон за борба срещу противообществените прояви на малолетните и непълнолетните; ЗЛС: Закон за лицата и семейството; ЗС: Закон за собствеността.
+
+**Броевете от 1949 – 1963 г. са в цифровата библиотека на Народна библиотека „Иван Вазов“, Пловдив.** Сайтът не допуска
+програми до файловете (robots.txt), затова ги отваря човек в обикновен браузър и записва PDF файла. За ЗН е
+нужен и бр. 275/1950.
+
+| Акт | Брой | Страница |
+|---|---|---|
+| ЗЗД | 275/1950 („Известия“) | https://digital.libplovdiv.com/bg/view/6863bfcecdfa229bc2809dba |
+| ЗЗД (поправка) | 2/1950, 5.12.1950 | https://digital.libplovdiv.com/bg/view/6863c537b3f10202569d3d33 |
+| ЗЗД | 69/1951 | https://digital.libplovdiv.com/bg/view/6982ecd72f090aaf383a5bf1 |
+| ЗЗД, ЗЛС | 92/1952 | https://digital.libplovdiv.com/bg/view/698d9ad807ced1aca1f2ec67 |
+| ЗЗД | 85/1963 | https://digital.libplovdiv.com/bg/view/6aa7b5c3fe97adb16b8ff314 |
+| ЗС | 92/1951 | https://digital.libplovdiv.com/bg/view/6982ee6107ced1aca1f27158 |
+| ЗС | 12/1958 | https://digital.libplovdiv.com/bg/view/6a2136fb694a91601306242e |
+| ЗС | 90/1960 | https://digital.libplovdiv.com/bg/view/6a61d271694a916013092d5c |
+| ЗС | 99/1963 | https://digital.libplovdiv.com/bg/view/6aa7b6244db85245e1e022b6 |
+| ЗН | 22/1949 | https://digital.libplovdiv.com/bg/view/6808b0a3172ca0f37179d1cb |
+| ЗН (поправка) | 41/1949 | https://digital.libplovdiv.com/bg/view/6808b17b61f8f39c321b610b |
+| ЗЛС | 182/1949 | https://digital.libplovdiv.com/bg/view/6808bdca00bdcba58648e00d |
+| ЗЛС (поправка) | 193/1949 | https://digital.libplovdiv.com/bg/view/6808be6061f8f39c321b620c |
+| ЗЛС | 12/1951 | https://digital.libplovdiv.com/bg/view/6982e94293108050a269bd14 |
+| ЗЛС | 12/1952 | https://digital.libplovdiv.com/bg/view/698d949a4a84eb94b6333e8f |
+| ЗЛС | 15/1953 | https://digital.libplovdiv.com/bg/view/6996c3f507ced1aca1f371bb |
+| ЗЛС | 16/1953 | https://digital.libplovdiv.com/bg/view/6996c3fe93108050a26abebd |
+| ЗЛС | 89/1953 | https://digital.libplovdiv.com/bg/view/6996c68893108050a26abf5a |
+| ЗЛС | 90/1955 | https://digital.libplovdiv.com/bg/view/69b281952f090aaf383cbe4a |
+| ЗЛС | 90/1956 | https://digital.libplovdiv.com/bg/view/69b2882993108050a26c2367 |
+| ЗЛС | 50/1961 | https://digital.libplovdiv.com/bg/view/6a79b567700f4ceed6ddbe27 |
+| ЗБСППМН | 13/1958 (два файла) | https://digital.libplovdiv.com/bg/view/6a2137027d78b7877caee0c2 |
+| ЗБСППМН | 11/1961 | https://digital.libplovdiv.com/bg/view/6a79b41bf677f10865ee631c |
 
 ## as_of move (runbook)
 

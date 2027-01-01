@@ -119,28 +119,50 @@ def _bare(s: str) -> str:
     return re.sub(r"(?<=\w\w\w)(?:та|то|те|ът|ят)\b", "", s)
 
 
+#: an operative line that declares something unconstitutional („Отхвърля искането …“ does not)
+_VOIDS_LINE_RE = re.compile(
+    r"^\s*(?:[\dIVXІХ]+\.\s*)?(?:Обявява|ОБЯВЯВА|Установява)\b.*противоконституцион",
+    re.IGNORECASE | re.DOTALL,
+)
+
+#: a ruling in a history note: „Решение № 4 на Конституционния съд от 2011 г. – бр. 36 от 2011 г.“,
+#: „бр. 45 от 2005 г. - Решение № 5 на Конституционния съд от 2005 г.“
+_NOTE_RULING_RE = re.compile(
+    r"Решение\s+№\s*(?P<n>\d+)(?:\s+от\s+\d{4}\s*г\.)?\s+на\s+Конституционния\s+съд"
+    r"(?:\s+на\s+(?:РБ|Република\s+България))?(?:\s+от\s+\d{4}\s*г\.)?"
+    r"\s*[-–—]\s*бр\.\s*(?P<i>\d+)\s+от\s+(?P<y>\d{4})"
+    r"|бр\.\s*(?P<i2>\d+)\s+от\s+(?P<y2>\d{4})\s*г\.\s*[-–—]\s*Решение\s+№\s*(?P<n2>\d+)"
+    r"(?:\s+от\s+\d{4}\s*г\.)?\s+на\s+Конституционния\s+съд"
+)
+
+
+def _noted_rulings(note: str) -> set[tuple[int, int, int]]:
+    """The rulings a history note names: (number, ДВ issue, year)."""
+    return {
+        (int(m["n"] or m["n2"]), int(m["i"] or m["i2"]), int(m["y"] or m["y2"]))
+        for m in _NOTE_RULING_RE.finditer(note)
+    }
+
+
 def voids(dispositive: list[str], a: Act) -> bool:
     """Does a Constitutional Court decision declare a provision of ``a`` unconstitutional?
     Only its operative lines that do so count („Обявява за противоконституционен чл. 5 от
     Закона за X“); „Отхвърля искането …“ does not. Every decision names the Constitution,
     so for the Constitution only an amending law of it counts."""
     names = {n for n in a.names if len(n) > 12}
+    # „Закона за Конституционния съд“ of a law titled „Закон за Конституционен съд“ (КС Решение
+    # № 1/2006, ДВ бр. 23/2006): the adjective that opens the name, with its article
+    names |= {re.sub(r"^(Закона за \w+)ен(?= \w)", r"\1ния", n) for n in names}
     if a.kind == "konstitutsiya":
         names = {"Закона за изменение и допълнение на Конституцията"}
-    elif len(short := acronym(a.title or "")) > 3 and any(
-        _bare(n) in _bare(ln) for ln in dispositive for n in names
-    ):
+    elif any(_bare(n) in _bare(ln) for ln in dispositive for n in names):
         # „Обявява за противоконституционни … § 46, с който се създава чл. 115а ЗМПВВППРБ“ (КС
         # Решение № 5/2005): the abbreviation, of an act another line of the ruling names in full
-        # („… и пристанища на Република България“ there, without the article)
-        names = names | {short}
+        # („… и пристанища на Република България“ there, without the article). An act promulgated
+        # before the index has no title there: its names give the abbreviation too
+        names = names | {s for n in [a.title or "", *names] if len(s := acronym(n)) > 3}
     said = re.compile("|".join(rf"(?<!\w){re.escape(n)}(?!\w)" for n in names) or r"(?!)")
-    for ln in dispositive:
-        if not re.match(r"^\s*(?:[\dIVXІХ]+\.\s*)?(?:Обявява|ОБЯВЯВА|Установява)\b", ln):
-            continue
-        if "противоконституцион" in ln.lower() and said.search(ln):
-            return True
-    return False
+    return any(_VOIDS_LINE_RE.match(ln) and said.search(ln) for ln in dispositive)
 
 
 def generate(
@@ -165,6 +187,36 @@ def generate(
             zid[id_mat] = _entry(r, zid=True)
     for r in ks:
         if (r.get("date") or "") >= after and voids(r.get("dispositive") or [], a):
+            amend[r["id_mat"]] = _entry(r, ks=True)
+    found = {(e["number"], e["year"]) for e in [*amend.values(), *zid.values()]}
+    # a ruling the act's own history note counts among its changes, though the operative part
+    # names only the amending § („Установява противоконституционността на § 83 от Закона за
+    # държавния бюджет …“, КС Решение № 1/2011, ДВ бр. 31/2011, on ЗФИ чл. 17)
+    for date, id_mat, role in a.seen:
+        r = records.get(id_mat)
+        if role != "ref" or r is None or r.get("kind") != "ks" or (after and date < after):
+            continue
+        issue = (r["number"], r["year"])
+        if (
+            issue in a.note_issues
+            and issue not in found
+            and any(_VOIDS_LINE_RE.match(ln) for ln in r.get("dispositive") or [])
+        ):
+            amend[id_mat] = _entry(r, ks=True)
+    found = {(e["number"], e["year"]) for e in [*amend.values(), *zid.values()]}
+    # a ruling the note names by its own number and issue („Решение № 4 на Конституционния съд от
+    # 2011 г. – бр. 36 от 2011 г.“), which itself writes only the act's abbreviation (it voids
+    # § 19 of the Изборен кодекс, which changed ЗМСМА)
+    named = _noted_rulings(a.last_note[1] if a.last_note else "")
+    for r in ks:
+        num = re.match(r"\s*Решение\s+№\s*(\d+)\b", r.get("title") or "")
+        if (
+            num is not None
+            and (int(num[1]), r["number"], r["year"]) in named
+            and (r["number"], r["year"]) not in found
+            and (r.get("date") or "") >= after
+            and any(_VOIDS_LINE_RE.match(ln) for ln in r.get("dispositive") or [])
+        ):
             amend[r["id_mat"]] = _entry(r, ks=True)
     found = {(e["number"], e["year"]) for e in [*amend.values(), *zid.values()]}
     # an issue of the history note that no act of it amends by role: an act of that issue that

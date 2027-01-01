@@ -273,6 +273,7 @@ def _grid_rows(table: lhtml.HtmlElement) -> list[str] | None:
 def material_lines(body: lhtml.HtmlElement) -> list[str]:
     lines: list[str] = []
     done: set[lhtml.HtmlElement] = set()
+    heading = 0  # how many lines the heading just read has, when it is broken over lines
     for el in body.iter():
         if not isinstance(el.tag, str) or el in done:
             continue
@@ -286,7 +287,54 @@ def material_lines(body: lhtml.HtmlElement) -> list[str]:
             lines.extend(rows)
             done.update(el.iter())
         elif el.tag.lower() in _BLOCK_TAGS:
-            lines.extend(_element_lines(el))
+            got = _element_lines(el)
+            if got and _ARTICLE_RE.match(got[0]) and 1 < heading <= len(lines):
+                lines[-heading:] = [" ".join(lines[-heading:])]
+            if got:
+                heading = len(got) if _broken_heading(el, got) else 0
+            lines.extend(got)
+    return lines
+
+
+_ARTICLE_RE = re.compile(r"^„?Чл\.\s*\d")
+
+
+def _broken_heading(el: lhtml.HtmlElement, pieces: list[str]) -> bool:
+    """„Надзор върху изпълнението на мерки за<br />процесуална принуда“, centred over „Чл. 10.“
+    (ДВ бр. 33/2016, ЗПИИАНМППРМИЗ): one heading over two lines. Its first line was the last
+    words of the article before, and its second the heading. Not „ЗАКОН<br />за …“."""
+    centred = "center" in f"{el.get('align') or ''} {el.get('style') or ''}".lower()
+    return (
+        centred
+        and len(pieces) > 1
+        and not pieces[0].isupper()
+        and re.match(r"„?[А-Я]", pieces[0]) is not None
+        and all(re.match(r"[а-я]", x) for x in pieces[1:])
+        and not any(x.endswith((".", ";", ":")) for x in pieces)
+    )
+
+
+#: ДВ's page ends with the material's own number, alone on its line
+_OWN_NUMBER_RE = re.compile(r"\d{2,7}")
+#: … and before it, the signature of a minister's own act ("Министър: М. Попова", ППЗИНЗС)
+_SIGNATURE_RE = re.compile(
+    r"(?:За\s+министър|Министър)\s*:\s*[А-Я]\.\s*[А-Я][а-я]+(?:-[А-Я][а-я]+)?"
+)
+
+
+def without_own_number(lines: list[str]) -> list[str]:
+    """The lines without the material's own number at the end of the page ("9720" after the
+    last § of ППЗВВ, ДВ бр. 20/2008, idMat 4846): it is no word of the act, and where no
+    signature stands before it, it was read into the last paragraph. A minister's signature
+    before the number goes with it."""
+    end = len(lines)
+    while end and not lines[end - 1].strip():
+        end -= 1
+    if end > 1 and _OWN_NUMBER_RE.fullmatch(lines[end - 1].strip()):
+        end -= 1
+        if end > 1 and _SIGNATURE_RE.fullmatch(lines[end - 1].strip()):
+            end -= 1
+        return lines[:end]
     return lines
 
 
@@ -318,7 +366,7 @@ def parse_material(text: str) -> Material:
         section=section,
         issuer=issuer,
         page=page,
-        lines=material_lines(body),
+        lines=without_own_number(material_lines(body)),
     )
 
 

@@ -19,7 +19,7 @@
    2
   ],
   "title": "Законът за имуществото на Българската комунистическа партия, Българския земеделски народен съюз, Отечествения фронт, Димитровския комунистически младежки съюз, Съюза на активните борци против фашизма и капитализма и Българските професионални съюзи",
-  "from": "read from the page images of the scan (its OCR loses чл. 4) and checked word by word against them; ДВ's straight quotes set as „“, its misprint „сз“ (чл. 4, ал. 2) kept"
+  "from": "read from the page images of the scan (its OCR loses чл. 4) and checked word by word against them; ДВ's straight quotes set as „“, the damaged „са“ of чл. 4, ал. 2, cut as „сз“, is read in readings.yaml"
  },
  "1992-062-zid-zupgmzhsv.txt": {
   "issue": "бр. 62/1992",
@@ -419,14 +419,26 @@
   "idFileAtt": 142379,
   "sha256": "89c947d7609206edf35afce6617e73488ee17465a8bd00c8a8b79587b4b57d84",
   "pages": [
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
    89,
+   90,
    91,
    92,
-   93
+   93,
+   94,
+   95,
+   96
   ],
   "title": "Постановление № 276 от 2 декември 2002 г. за приемане на Правилник за прилагане на Закона за защита на класифицираната информация",
-  "kind": "annexes",
-  "from": "приложения № 14, 15, 17, 18, 19 and 20 of the Правилник, printed as images (no text layer on pp. 89, 91, 92): read from the page images (110 and 220 dpi) and checked word by word against them; put into the text layer’s cut of the decree, № 14 and 15 before приложение № 16 and № 17 – 20 after it (decrees.Cutter.annexes). Rows of dots or underscores to fill in are set as one run each, their length not kept; the boxes for the ЕГН in приложение № 17 left out; table cells parted by „|“, the empty rows of the forms left out; приложение № 20's specimen row kept as printed; приложение № 21 (p. 93) has a text layer, which reads its body before its heading (the heading at the page's top right), so the cut put the body at the end of приложение № 16: its body is set here as the layer's lines, verbatim (checked against the page image), and the cutter moves those lines under its heading"
+  "kind": "annexes-whole",
+  "from": "§ 6 of the closing provisions and приложения № 1 – 25 of the Правилник, in their order, in place of the same part of the text layer’s cut (decrees.Cutter.annexes): the layer reads the forms' columns through each other, sets the title of приложение № 1 on § 6 and the bodies of № 24 and 25 before their headings. № 14, 15, 17, 18, 19 and 20 (images, no text layer on pp. 89, 91, 92) read from the page images (110 and 220 dpi); № 1 – 8, 10 – 13 and 23 (I – II) set from the layer's words in the order of the page images and checked against them; № 9, 16, 21, 22, 23 (III – VI), 24 and 25 the layer's words. Rows of dots or underscores to fill in are set as one run each, their length not kept; the boxes for the ЕГН in приложение № 17 left out; table cells parted by „|“, the empty rows of the forms left out; приложение № 20's specimen row kept as printed"
  },
  "2001-058-pms151-ppzlod.txt": {
   "issue": "бр. 58/2001",
@@ -847,5 +859,236 @@
   ],
   "title": "Законът за възстановяване собствеността върху конфискуваните с Указ № 88 на Президиума на Народното събрание от 12 март 1953 г. (необнародван) недвижими и движими имоти, принадлежащи на Католическата черква в пределите на Народна република България",
   "from": "the scan's OCR, checked word by word against the page images and mended"
+ },
+ "1999-090-zid-znch.txt": {
+  "issue": "бр. 90/1999",
+  "idFileAtt": 201555,
+  "sha256": "955c3f95fb9c99b137bdcbc83c70f4436c3d46c9fbe38301b26b550dd2f8a99c",
+  "pages": [
+   10
+  ],
+  "title": "Законът за изменение на Закона за народните читалища",
+  "from": "the PDF's text layer, whose three columns the cut had joined: the decree of this law with the body of another of the same page (Закон за отменяне на Закона за откриване на извънбюджетна сметка на Бюрото за обслужване на дипломатическия корпус)"
+  },
+ "1991-055-zid-zdt.txt": {
+  "issue": "бр. 55/1991",
+  "idFileAtt": 269922,
+  "sha256": "02556e1039d7cdc8673e943ef7ba6ce80dbe5eb1b73ac51174edd9a0d67d2015",
+  "pages": [
+   2
+  ],
+  "title": "Законът за изменение и допълнение на Закона за държавните такси",
+  "from": "read from the page image of the scan; ДВ's straight quotes set as „“"
+ },
+ "1996-025-pms36-ppzdvp.txt": {
+  "issue": "бр. 25/1996",
+  "idFileAtt": 191036,
+  "sha256": "aebec07d838c0b85c0d8b0fd6b3ede87cdb2969f3ef1eacd5677f17df08f7866",
+  "pages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42
+  ],
+  "title": "Постановление № 36 от 5 март 1996 г. за приемане на Правилник за прилагане на Закона за движението по пътищата",
+  "from": "the issue PDF's own text layer in column order; the page of чл. 63 – 65, whose columns it mixes, the table of чл. 73, the lists of signs and the forms of the annex set as printed from the page images; every word compared with the consolidated text of the Министерство на вътрешните работи (data/seeds/ppzdvp.txt), each difference being a later amendment, the correction in ДВ бр. 72/1996 or the copy's own slip (чл. 73, ал. 1: „Категории Т, М“ in ДВ)"
+ },
+ "1996-072-popr-ppzdvp.txt": {
+  "issue": "бр. 72/1996",
+  "idFileAtt": 195778,
+  "sha256": "897557c434e55a854a17a5dae8eb4398833e792fce55caae6583590f9cb185bc",
+  "pages": [
+   18
+  ],
+  "kind": "correction",
+  "title": "Поправка в Правилника за прилагане на Закона за движението по пътищата (ДВ, бр. 25 от 1996 г.)",
+  "from": "the issue PDF's own text layer, its nested quotes closed as printed"
+ },
+ "1992-087-pms203-ppzupgmzhsv.txt": {
+  "issue": "бр. 87/1992",
+  "idFileAtt": 278208,
+  "sha256": "f8a79f0b89e9adaa4aeeebd44dc64f4f1b51b6438a52ae2dd67f5a2a86e81212",
+  "pages": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "title": "Постановление № 203 от 16 октомври 1992 г. за приемане на Правилник за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+  "from": "read from the page images of the scan (OCR, tesseract, bul, 300 dpi, every line read against them and put right as printed); the gazette’s own misprints stay („замеделски“ in § 3 and 8, „провоимащи“ in § 11)"
+ },
+ "1992-102-pms248-ppzupgmzhsv.txt": {
+  "issue": "бр. 102/1992",
+  "idFileAtt": 285675,
+  "sha256": "7bb26bc9c35d16b2753b922662cf188ef2d366127a6adb3e9de3161bd01e1d74",
+  "pages": [
+   4
+  ],
+  "title": "Постановление № 248 от 7 декември 1992 г. за изменение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+  "from": "read from the page images of the scan"
+ },
+ "1993-005-pms272-ppzupgmzhsv.txt": {
+  "issue": "бр. 5/1993",
+  "idFileAtt": 222056,
+  "sha256": "7346e79e7a0e7441edf1905ef4c42a432c276d30067ba05cc91f0cb8ac1a5055",
+  "pages": [
+   1
+  ],
+  "title": "Постановление № 272 от 30 декември 1992 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+  "from": "read from the page images of the scan; in the title of the decree the gazette prints „закона“"
+ },
+ "1993-010-pms17-ppzupgmzhsv.txt": {
+  "issue": "бр. 10/1993",
+  "idFileAtt": 222067,
+  "sha256": "7ee383ee0e7e490a3426b10eb1eb0571c0322cec53f46a866c267731571f9e5f",
+  "pages": [
+   9
+  ],
+  "title": "Постановление № 17 от 27 януари 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+  "from": "read from the page images of the scan"
+ },
+ "1995-023-pms50-ppzupgmzhsv.txt": {
+  "issue": "бр. 23/1995",
+  "idFileAtt": 198717,
+  "sha256": "b01cd09e47e53b894ddc0ed16b45f21901d107ac6659d35432f31b0096b66981",
+  "pages": [
+   3,
+   4
+  ],
+  "title": "Постановление № 50 от 28 февруари 1995 г. за изменение и допълнение на Правилника за прилагане на Закона за уреждане на жилищните въпроси на граждани с многогодишни жилищноспестовни влогове",
+  "from": "the issue PDF’s own text layer (cp1251 read as Latin-1), its quotes, dashes and line ends set as printed from the page images"
+ },
+ "1991-060-pms140-ppzspzz.txt": {
+  "issue": "бр. 60/1991",
+  "idFileAtt": 270132,
+  "sha256": "c1a5d85b3901c07555c2bace1982b1fd35de9850e70780d1c11b53a3347fd4e9",
+  "pages": [
+   4,
+   5
+  ],
+  "title": "Постановление № 140 от 18 юли 1991 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan; in the title of the decree the gazette prints „закона“"
+ },
+ "1991-080-pms184-ppzspzz.txt": {
+  "issue": "бр. 80/1991",
+  "idFileAtt": 282903,
+  "sha256": "601624a7540a3972547cfea7b40d4817bb9cf538c47f280bfdbab82948390561",
+  "pages": [
+   15,
+   16
+  ],
+  "title": "Постановление № 184 от 20 септември 1991 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan"
+ },
+ "1992-034-pms65-ppzspzz.txt": {
+  "issue": "бр. 34/1992",
+  "idFileAtt": 256902,
+  "sha256": "2c66d4bd86806fbdf6ef5a0f1a65291db8e81d8b1053f22935a0a94e8ffd732a",
+  "pages": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "title": "Постановление № 65 от 21 април 1992 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan; the gazette’s own misprint „организицията“ stays"
+ },
+ "1993-008-pms6-ppzspzz.txt": {
+  "issue": "бр. 8/1993",
+  "idFileAtt": 222062,
+  "sha256": "a0af727462d0175b8884d2c25d265a9023382c9f4fab6f7844a9cf7c39705027",
+  "pages": [
+   2
+  ],
+  "title": "Постановление № 6 от 22 януари 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan"
+ },
+ "1991-034-pms74-ppzspzz.txt": {
+  "issue": "бр. 34/1991",
+  "idFileAtt": 259349,
+  "sha256": "5829d5b5574124f2960ff5649940dc5c04ada332b156b364a61b70ec741b963d",
+  "pages": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "title": "Постановление № 74 от 25 април 1991 г. за приемане на Правилник за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan (the decree and the act it adopts, one paragraph a line as printed); the gazette’s own misprints stay („изполват“ in чл. 4, ал. 2, т. 3, „съгластно“ in чл. 18, ал. 1, т. 5)"
+ },
+ "1993-072-pms161-ppzspzz.txt": {
+  "issue": "бр. 72/1993",
+  "idFileAtt": 237628,
+  "sha256": "2cb031a14e66d9ca9b35096312f690ef2c4d16db4185cf4db4b36a14dffda45c",
+  "pages": [
+   5,
+   6,
+   7
+  ],
+  "title": "Постановление № 161 от 12 август 1993 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan; the closing quotation mark of the new ал. 3 in § 10, left out in print, is set"
+ },
+ "1994-100-pms288-ppzspzz.txt": {
+  "issue": "бр. 100/1994",
+  "idFileAtt": 248076,
+  "sha256": "5c9757652930a6f2e283056c947c52cbd69ceb57f31c903d1651a8edabea1bda",
+  "pages": [
+   9,
+   10
+  ],
+  "title": "Постановление № 288 от 30 ноември 1994 г. за изменение и допълнение на Правилника за прилагане на Закона за собствеността и ползването на земеделските земи",
+  "from": "read from the page images of the scan"
  }
 }

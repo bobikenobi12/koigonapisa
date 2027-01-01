@@ -20,3 +20,17 @@
 {"id": "ppzupgmzhsv-dr-par-1--r1", "fingerprint": "9dda2bc3cabd4710", "read": 2, "verdict": "holds", "date": "2026-12-31"}
 {"id": "ppzupgmzhsv-chl-3-al-1--r2", "fingerprint": "4a6bc042aa0a5bc5", "read": 1, "verdict": "holds", "date": "2026-12-31"}
 {"id": "ppzupgmzhsv-chl-3-al-1--r2", "fingerprint": "4a6bc042aa0a5bc5", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-chl-3-al-1--r5", "fingerprint": "4a6bc042aa0a5bc5", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-10-al-1--r2", "fingerprint": "cfc280e20f438d22", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-10-al-1--r3", "fingerprint": "818e50dce4168c9d", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-10-al-1--r4", "fingerprint": "3deed627472d26f5", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-6-al-1--r1", "fingerprint": "9d59c37fef78cff2", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-6-al-1--r2", "fingerprint": "00ab6b03a4560be4", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-9--r6", "fingerprint": "26a85d3315be1b2d", "read": 1, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-9--r6", "fingerprint": "26a85d3315be1b2d", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-6-al-1--r2", "fingerprint": "00ab6b03a4560be4", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-6-al-1--r1", "fingerprint": "9d59c37fef78cff2", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-10-al-1--r4", "fingerprint": "3deed627472d26f5", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-10-al-1--r3", "fingerprint": "818e50dce4168c9d", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-dr-par-10-al-1--r2", "fingerprint": "cfc280e20f438d22", "read": 2, "verdict": "holds", "date": "2026-12-31"}
+{"id": "ppzupgmzhsv-chl-3-al-1--r5", "fingerprint": "4a6bc042aa0a5bc5", "read": 2, "verdict": "holds", "date": "2026-12-31"}

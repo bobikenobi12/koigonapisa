@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zchav
+read: "2026-12-31"
+export: run-53024480370
+issues:
+  17/2017: {kind: note-error, why: "Само бележката в ДВ бр. 41/2024, § 56 изброява „бр. 12, 17, 58 и 85 от 2017 г.“. Бележките преди и след нея (ДВ бр. 98/2018, бр. 81/2019, бр. 102/2023, бр. 55/2026) дават „бр. 12, 58 и 85 от 2017 г.“, а измененията от бр. 12/2017 са приложени. Числото 17 е излишно."}
+  98/2017: {kind: note-error, why: "Само бележката в ДВ бр. 103/2018 пише „бр. 12, 58, 85 и 98 от 2017 г.“. Става дума за ДВ бр. 98/2018, § 38, който е приложен; следващите бележки го дават под 2018 г."}
+  85/2018: {kind: note-error, why: "Само бележката в ДВ бр. 18/2021 пише „бр. 85, 98 и 103 от 2018 г.“. Става дума за ДВ бр. 85/2017; другите бележки (бр. 81/2019, бр. 20/2022, бр. 55/2026) го дават под 2017 г."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-34b, chl-33g, chl-3, pzr/par-4a, chl-18a, chl-41, chl-18b, chl-5, chl-1, chl-26, chl-33a, chl-17v, chl-8, chl-18g, chl-43b, chl-17b, chl-33b, chl-34d, chl-8a, chl-30b, chl-30k, dr/par-1v, chl-11a, chl-9a, chl-17, chl-9v, chl-34l1, chl-27, chl-34l, dr/par-1g]
+    wrong: [chl-17]
+  - round: 2
+    export: run-53024480370
+    read: [chl-17, chl-10a, chl-18d, chl-21, chl-27a, chl-34a, chl-35, chl-9e, pzr/par-6, chl-12, pzr/par-4]

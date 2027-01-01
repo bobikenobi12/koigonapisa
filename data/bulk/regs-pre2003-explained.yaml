@@ -11,4 +11,24 @@
       the correction („в § 1 от Постановление № 250 от 2000 г. … (ДВ, бр. 98 от 2000 г.): в ал.
       8, 9 и 10 на чл. 15 думата “комисия” да се чете “агенция”“, ДВ бр. 100/2000, неофициален
       раздел) reads words of чл. 15, which ПМС № 183/2002 (ДВ бр. 81/2002, § 1: „Член 15 се
-      изменя така:“) replaced whole; not applied, it changes nothing after 2002.
+      изменя така:“) replaced whole; the cut of ПМС № 250 is read as corrected
+      (data/dvpdf/readings.yaml), so the correction is no amendment of its own.
+ППЗСПЗЗ:
+  - issue: 87/1993
+    material: Постановление № 188 на Министерския съвет от 7 октомври 1993 г.
+    why: >-
+      „Член единствен. Отменя § 21 от допълнителната разпоредба на Постановление № 161 на
+      Министерския съвет от 1993 г.“ (ДВ бр. 87/1993, p. 1): the decree's own supplementary
+      provision on the turnover tax of auctions, no text of the правилник.
+  - issue: 103/1994
+    material: Поправка на Министерския съвет в Постановления № 288 от 1994 г. и № 161 от 1993 г.
+    why: >-
+      the correction („в § 4 „§ 6г“ да се чете „§ 6в“ и в ПМС № 161 от 1993 г. … в § 20 „§ 6в“
+      да се чете „§ 6б““, ДВ бр. 103/1994, p. 32) gives two new paragraphs their right numbers;
+      both are read so in the two decrees (data/dvpdf/readings.yaml).
+  - issue: 43/1997
+    material: Поправка на Министерския съвет в Постановление № 121 от 1997 г.
+    why: >-
+      the correction (ДВ бр. 43/1997, p. 32) reads numbers cited in § 32, ал. 1 and 2 and § 37
+      of the decree's own transitional and final provisions (ДВ бр. 28/1997, §§ 29 – 38), which
+      are no text of the правилник.

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: ppzzki
+read: "2026-12-31"
+export: run-53024480370
+issuesRead: "бележките за измененията в ДВ са сравнени с рецептата на 31.12.2026: всеки брой, който назовават, дава стъпка или е обяснен тук"
+issues:
+  8/2010: {kind: other-act, why: "ДВ бр. 8/2010 поправя ПМС № 2 от 2010 г., което изменя Правилника за прилагане на Закона за Министерството на вътрешните работи."}
+sample:
+  - round: 1
+    export: run-53024480370
+    read: [chl-20, chl-144a, chl-182v, chl-39, chl-44, chl-81, chl-37, chl-105, chl-60, chl-159, chl-119]

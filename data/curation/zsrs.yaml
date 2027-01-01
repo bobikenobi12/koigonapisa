@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Borislav Borisov
+# SPDX-License-Identifier: LicenseRef-koigonapisa-data
+act: zsrs
+read: "2026-12-31"
+export: run-53024480370
+issues:
+  61/2011: {kind: note-error, why: "Броят е изписан само в три от по-късните бележки (ДВ, бр. 14/2015, 79/2015 и 81/2016). В материалите му няма закон, който да изменя този."}
+  1/2011: {kind: other-act, why: "ДВ, бр. 1/2011, § 135 изменя § 6, ал. 4 от закона за изменение от ДВ, бр. 88/2009, а не този закон."}
+  111/2013: {kind: commencement, why: "ДВ, бр. 111/2013 само премества на 1 януари 2015 г. деня, в който влиза в сила § 42 от закона за изменение от ДВ, бр. 70/2013. Промените са с тази дата."}
+sample:
+  - round: 1
+    export: run-52948460569
+    read: [chl-19b, chl-37, chl-19a, chl-34a, zr/par-2, chl-34zh, chl-19g, chl-11, chl-7, zr/par-1, chl-19v, chl-12, chl-14, chl-13, chl-3, chl-15, chl-34v]
+    wrong: [chl-13]
+    older: [chl-3]
+  - round: 2
+    export: run-53024480370
+    read: [chl-13, chl-3, chl-21, chl-32, chl-20, chl-34z, chl-30, chl-19zh, chl-19, chl-10, chl-24, chl-8]
