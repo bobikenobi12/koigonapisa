@@ -16,7 +16,7 @@ from murtvi import config
 from murtvi.blast import bill_text, is_scan
 from murtvi.draftcheck import check_draft
 from murtvi.draftcheck.check import NOT_UNDERSTOOD
-from murtvi.draftcheck.report import SCHEMA
+from murtvi.draftcheck.report import SCHEMA, standing_otherwise
 from murtvi.refs.registry import Registry, RegistryAct, load_registry
 from tests.conftest import FIXTURES
 from tests.test_draftcheck import ACT, DRAFT
@@ -152,10 +152,23 @@ def test_the_dopk_bill_52_602_01_10_on_the_day_it_was_introduced() -> None:
     ДОПК as it stood that day."""
     text = (FIXTURES / "draftcheck" / "bill-52-602-01-10.txt").read_text(encoding="utf-8")
     rep = check_draft(text, slug="dopk", export=DOPK, registry=load_registry(), day="2026-05-07")
-    print(json.dumps({k: v for k, v in rep.items() if k != "instructions"}, ensure_ascii=False))
-    for x in rep["instructions"]:
-        if x["state"] != "applied":
-            print(x["unit"], x["state"], json.dumps(x.get("reason"), ensure_ascii=False),
-                  x["instruction"][:160], "| found:", (x.get("found") or "")[:200])  # fmt: skip
     assert rep["schema"] == SCHEMA and rep["asOf"] == "2026-05-07"
-    assert rep["counts"]["instructions"] == 0  # PROBE
+    c = rep["counts"]
+    assert c["instructions"] == 86 and rep["sections"] == 32
+    # the law this bill became (ДВ, бр. 85 от 2026 г.) is in force from 1.1.2026; on 7.5.2026
+    # nobody had it, and the bill is not read against its own result
+    assert not any("dv-2026-85" in str(x.get("reason")) for x in rep["instructions"])
+    assert c["applied"] + c["applied-note"] >= 74 and c["not-applied"] <= 10
+    got = _by_unit(rep)
+    # the bill quotes „т. 1-3“; the Code prints „т. 1 – 3“ (the Assembly rewrote these points)
+    dash = got["§ 15, т. 2"]
+    assert dash["state"] == "not-applied" and dash["lookedFor"] == "т. 1-3"
+    assert dash["reason"]["code"] == "words-differ-in-marks" and "„т. 1 – 3“" in dash["reason"]["text"]
+    # „… и навсякъде след думите „финансова институция“ се поставя запетая“: not read, said so
+    assert got["§ 25, т. 2, б. „н“"]["state"] == "not-read"
+
+
+def test_words_that_stand_with_other_marks_are_told_apart() -> None:
+    assert standing_otherwise("т. 1-3", "посочените в ал. 2, т. 1 – 3, за които") == "т. 1 – 3"
+    assert standing_otherwise("имущество на", "цялото имущество – на длъжника") is None
+    assert standing_otherwise("т. 1-3", "в т. 1-3 и 5") is None  # the same words: another cause

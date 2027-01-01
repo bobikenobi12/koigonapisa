@@ -103,6 +103,29 @@ NOTES: list[tuple[re.Pattern[str], str, str]] = [
 ]  # fmt: skip
 
 
+_DASHES = "-–—‑−"
+_QUOTES = "„“”\"«»"
+
+
+def standing_otherwise(old: str | None, found: str | None) -> str | None:
+    """The words at the place that are ``old`` but for a dash, a space or a quotation mark
+    („т. 1-3“ quoted, „т. 1 – 3“ in the text); None when there are none."""
+    if not old or not found:
+        return None
+    parts: list[str] = []
+    for c in " ".join(old.split()):
+        if c in _DASHES:
+            parts.append(rf"\s*[{re.escape(_DASHES)}]\s*")
+        elif c == " ":
+            parts.append(r"\s*")
+        elif c in _QUOTES:
+            parts.append(f"[{re.escape(_QUOTES)}]")
+        else:
+            parts.append(re.escape(c))
+    m = re.search("".join(parts), found)
+    return m.group(0) if m and m.group(0) != old else None
+
+
 def _match(table: list[tuple[re.Pattern[str], str, str]], words: str) -> dict[str, str]:
     for rx, code, bg in table:
         if rx.search(words):
@@ -126,6 +149,14 @@ def instruction(res: Result) -> dict[str, Any]:
     }
     if state == "not-applied":
         out["reason"] = _match(REASONS, res.reason or "")
+        near = standing_otherwise(res.old, res.found)
+        if out["reason"]["code"] == "words-not-found" and near:
+            out["reason"] = {
+                "code": "words-differ-in-marks",
+                "text": "Цитираните думи стоят на мястото с друго тире, интервал или кавички: "
+                f"„{near}“.",
+                "engine": res.reason,
+            }
     elif state == "not-checked":
         out["reason"] = {
             "code": f"not-checked-{res.unchecked}",
