@@ -929,6 +929,7 @@ jobs:
           sparse-checkout: |
             pipeline
             packages/schema
+            data/curation
             data/registry
             data/review
       - uses: astral-sh/setup-uv@v5

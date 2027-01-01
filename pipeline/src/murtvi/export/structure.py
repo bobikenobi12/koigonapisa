@@ -134,7 +134,10 @@ def misplaced(units: Sequence[Unit]) -> list[Misplaced]:
 
 def recorded(act: str) -> dict[str, dict[str, str]]:
     """The places a reader found to be ДВ's own: unit → kind and why."""
-    p = config.repo_root() / "data" / "curation" / f"{act}.yaml"
+    d = config.repo_root() / "data" / "curation"
+    if not d.is_dir():  # a checkout without the records would call every recorded place wrong
+        raise FileNotFoundError(f"{d}: the recorded places are not in this checkout")
+    p = d / f"{act}.yaml"
     if not p.exists():
         return {}
     return (yaml.safe_load(p.read_text("utf-8")) or {}).get("structure") or {}
