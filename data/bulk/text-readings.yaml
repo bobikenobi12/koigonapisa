@@ -3008,6 +3008,9 @@
       reason: "The points of чл. 7 stand in its ал. 1; § 2 (ДВ бр. 69/2008) names the article only."
 143373:  # Закон за марките и географските означения, ДВ бр. 98/2019, § 7 (ЗПД)
   reads:
+    - was: "в размер, определенот Министерския съвет"
+      read: "в размер, определен от Министерския съвет"
+      reason: "Two words joined on ДВ's page."
     - was: "вляз ло"
       read: "влязло"
       reason: "A word broken in two on ДВ's page."
@@ -4476,6 +4479,10 @@
       place: {chl-83/al-2/t-3: 2}
       reason: "ЗЕС чл. 83, ал. 2, т. 3. The condition („ако лицето не е регистрирано …“) ends the point; so in the text of the regulator (crc.bg)."
 5325:  # ДВ бр. 54/2008 (ЗФ чл. 56, ал. 1)
+  reads:
+    - was: "и на Съветаот 22 септември 2003 г."
+      read: "и на Съвета от 22 септември 2003 г."
+      reason: "Two words joined on ДВ's page."
   overrides:
     - instruction: "§ 59, т. 1"
       was: [chl-56/al-1]
