@@ -63,6 +63,7 @@ from murtvi.export import (
     aireview,
     furniture,
     lawyerreview,
+    materials,
     repealed_acts,
     structure,
     textbasis,
@@ -471,6 +472,8 @@ class Consolidated:
     unread_in_force: list[dict[str, str]] = field(default_factory=list)
     #: The day of the export: a later law's change not in force by then supersedes no failure
     as_of: str | None = None
+    #: The amending texts with the §§ that are their own (:mod:`murtvi.export.materials`)
+    materials: list[materials.Read] = field(default_factory=list)
 
     @property
     def failed(self) -> list[dict[str, Any]]:
@@ -734,6 +737,19 @@ def ai_applier(slug: str, registry: Registry) -> StepRescuer | None:
 
 
 def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe) -> Consolidated:
+    reads: list[materials.Read] = []
+    c = _consolidate(slug, fetcher, registry, recipe, reads)
+    c.materials = reads
+    return c
+
+
+def _consolidate(
+    slug: str,
+    fetcher: Fetcher,
+    registry: Registry,
+    recipe: Recipe,
+    reads: list[materials.Read],
+) -> Consolidated:
     ract = registry.get(slug)
     ai = ai_applier(slug, registry)
     amendments: list[tuple[Source, list[str]]] = []
@@ -745,6 +761,8 @@ def consolidate(slug: str, fetcher: Fetcher, registry: Registry, recipe: Recipe)
             continue
         if spec.get("ks"):
             src = replace(src, ks=True)
+        else:
+            reads.append(materials.read(src.id, src.dv, src.title, src.url, src.id_mat, lines))
         amendments.append((src, lines))
     if recipe.seed is not None:
         seed_src, doc = load_seed({**recipe.seed, "slug": slug}, ract.kind)
@@ -7161,6 +7179,9 @@ def judge_all(
     if ai_log:
         print("export: AI step applier (docs/AI-STEPS.md): "
               + ", ".join(f"{k} {v}" for k, v in sorted(ai_log.items())))  # fmt: skip
+    texts = [r for p in prepared for r in p.c.materials]
+    materials.check(texts)
+    named = materials.ids(texts)
     prepared, held = hold_back(prepared)
     placed, left = place_zoneless_secs(prepared, exported_secs(out))
     if placed or left:
@@ -7195,6 +7216,7 @@ def judge_all(
             continue
         a = finish_act(p, as_of, corpus=corpus, targets=targets, gone=gone)
         put_basis(a, c, as_of)
+        materials.put(a, c.materials, named)
         changed = cap_automatic(a, by_slug)
         changed += provenance.cap(a, ai_units)  # at most „За проверка“, never lifted
         changed += aireview.apply(a, verdicts, units_of, auto, reread)  # docs/REVIEW-AI.md
@@ -7235,6 +7257,10 @@ def judge_all(
         cons.append(c)
     if not write_index:
         return ExportResult(acts, cons, out)
+    for i, m in materials.files(texts, named).items():
+        mdoc = dump(m)
+        validate(mdoc, "Material")
+        write_json(out / "materials" / f"{i}.json", mdoc)
     present = sorted((out / "acts").glob("*.json"))
     all_acts = [Act.model_validate_json(p.read_text(encoding="utf-8")) for p in present]
     furniture.check(all_acts)

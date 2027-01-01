@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 
 from murtvi.amend.instructions import Instruction, split_instructions
 from murtvi.legal.alphabet import index_letter
-from murtvi.legal.paths import Segment, parse_zone
+from murtvi.legal.paths import parse_zone
+from murtvi.model import Segment
 from murtvi.parse.amending import says_in_force
 
 AMENDS = "amends"

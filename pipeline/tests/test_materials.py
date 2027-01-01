@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2027 Borislav Borisov
+# SPDX-License-Identifier: Apache-2.0
+"""``materials/<id>.json``: an amending text once, whatever number of acts it amends, and no § of
+it lost in silence."""
+
+from __future__ import annotations
+
+import pytest
+
+from murtvi.export import materials
+from murtvi.model import DvIssue
+
+DV = DvIssue(year=2017, number=12, date="2017-02-03")
+LINES = [
+    "§ 1. Член 5 се отменя.",
+    "Преходни и заключителни разпоредби",
+    "§ 2. Заварените процедури се довършват по досегашния ред.",
+    "§ 3. Законът влиза в сила от 1 януари 2018 г.",
+]
+
+
+def _read(source: str, id_mat: int, lines: list[str] = LINES) -> materials.Read:
+    return materials.read(source, DV, "ЗИД на ЗООС", "https://dv.parliament.bg/x", id_mat, lines)
+
+
+def test_one_file_for_a_text_that_amends_two_acts() -> None:
+    reads = [_read("zid-a", 111), _read("zid-b", 111)]
+    named = materials.ids(reads)
+    (one,) = materials.files(reads, named).values()
+    assert one.id == "111"
+    assert one.dv == "12/2017"
+    assert one.sections == 3
+    assert [(s.label, s.kind, s.tags) for s in one.own] == [
+        ("§ 2", "own", ["pending-cases"]),
+        ("§ 3", "in-force", None),
+    ]
+
+
+def test_texts_from_a_pdf_are_counted_in_their_issue() -> None:
+    other = ["§ 4. Заварените договори запазват действието си."]
+    named = materials.ids([_read("a", 0), _read("b", 0, other), _read("c", 0)])
+    assert sorted(named.values()) == ["pdf-12-2017-1", "pdf-12-2017-2"]
+
+
+def test_a_text_with_no_section_of_its_own_has_no_file() -> None:
+    assert materials.ids([_read("a", 5, ["§ 1. Член 5 се отменя."])]) == {}
+
+
+def test_a_lost_section_stops_the_export() -> None:
+    lost = _read("a", 7, [LINES[0], LINES[3]])
+    with pytest.raises(ValueError, match="§ 3 after § 1"):
+        materials.check([lost], {})
+    materials.check([lost], {"7": {"§ 3 after § 1": "ДВ has no § 2"}})
+    # an issue's PDF: only the §§ on our act are cut, so the first number may be any
+    assert _read("a", 0, LINES[2:]).gaps == ()
