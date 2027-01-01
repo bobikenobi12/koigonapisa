@@ -140,7 +140,8 @@ def test_a_void_provision_with_its_ruling_passes() -> None:
         (act("2026-11-03", dv=SEED_ISSUE, ruling="Решение № 7/2012"), "is not the issue of"),
         (act("2026-11-03", dv=SEED_ISSUE, ruling="Решение № 3/2026 (ДВ, бр. 20/2026)"),
          "is not the issue of"),
-        (act(status="live", type="amended"), "a version that is live"),
+        (act(status="live", type="amended"), "its cause is amended"),
+        (act(type="renumbered"), "its cause is renumbered"),
     ],
 )  # fmt: skip
 def test_the_export_stops(made: Act, says: str) -> None:
