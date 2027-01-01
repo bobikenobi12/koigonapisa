@@ -19,11 +19,26 @@ Read on 1.01.2027 from the official pages:
 | Commission legal notice (`commission.europa.eu/legal-notice_en`) | The reuse policy is implemented by that decision; content owned by the EU is under CC BY 4.0 unless otherwise indicated: credit is given and changes are indicated. „Only the Official Journal of the European Union … is authentic and produces legal effects“ |
 | Publications Office copyright notice (`op.europa.eu`, Legal notices: Copyright) | For EUR-Lex content, see EUR-Lex's own notice. For „the conditions under which the content of the CELLAR … may be re-used“, it gives a contact address and states no conditions |
 
-**Not read:** the EUR-Lex legal notice (`eur-lex.europa.eu/content/legal-notice/legal-notice.html`)
-answers a plain client with a challenge page (HTTP 202, empty). Nobody worked around it. It
-has to be read in a browser before the data is shown on the site, for two things: whether it
-adds a condition for the national transposition measures (they are notified by the member
-states), and the exact credit line it asks for.
+The EUR-Lex legal notice (`eur-lex.europa.eu/content/legal-notice/legal-notice.html`) answers
+a plain client with a challenge page (HTTP 202, empty); nobody worked around it. The project's
+coordinator read it in a browser on 1.01.2027. What it says:
+
+- The reuse policy is Decision 2011/833/EU. „Unless otherwise specified, you can re-use the
+  legal documents published in EUR-Lex for commercial or non-commercial purposes“. Special
+  conditions hold only for some documents (for example International Accounting Standards)
+  and are named in the document itself.
+- Editorial content, summaries and consolidated texts are under CC BY 4.0: acknowledge the
+  source, indicate changes.
+- „EUR-Lex metadata is dedicated to the public domain“ under CC0 1.0.
+- The EUR-Lex logo needs prior consent. We never use it.
+- Only the Official Journal is authentic.
+- It asks for no particular wording of the credit.
+
+**Not stated either way:** the page does not name the national transposition measures. We
+treat them as metadata (CC0) and show them with the same credit, labelled as what Bulgaria
+notified.
+
+No one was written to: the Publications Office's contact address for CELLAR reuse was not used.
 
 What we do, which satisfies every condition read above:
 
