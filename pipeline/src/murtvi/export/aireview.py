@@ -23,8 +23,9 @@ signal („За проверка“), a curated act's too.
 The second read (docs/REVIEW-AI.md §4) is another reader's, who does not see the first
 verdict. Here it is only its outcome, ``data/review/ai2/<act>.jsonl``: id, fingerprint, ``read``,
 verdict and date; the reasons and quotes are kept elsewhere. ``read`` is 2, or 3 for the read that
-settles a disagreement, or 1 for a first read that has no line in the first store. :func:`settle`
-says which verdict stands. ``spent`` (the second store only): the citing paragraph limits itself, in
+settles a disagreement, 4 and on for further ones, or 1 for a first read that has no line in the
+first store. :func:`settle` says which verdict stands, :func:`firm` whether the readings carry
+„Вероятно“; without that the finding is a signal. ``spent`` (the second store only): the citing paragraph limits itself, in
 its own words, to a period that is over (``until``: its last day) or to an act that is done. The
 finding goes to ``rejected`` too, with that verdict, so it can be listed apart. ``review.reads`` and
 ``review.agree`` tell a finding two independent reads agree on from one read once.
@@ -52,8 +53,11 @@ REVIEWERS = ("claude",)
 MAX_QUOTE = 200
 FIELDS = {"id", "fingerprint", "verdict", "reason", "evidence", "reviewer", "date"}
 
-#: a line of the second store; a „spent“ one also has ``until``
+#: a line of the second store; a „spent“ one also has ``until``, and one that answers the
+#: „false“ reading before it ``answers``
 FIELDS2 = {"id", "fingerprint", "read", "verdict", "date"}
+#: the blind reads (1, 2), the one that settles a disagreement (3), and the further ones
+READS = (1, 2, 3, 4, 5, 6)
 
 #: an automatic finding a review found to hold: what replaces the cap's sentence
 AI_HOLDS_BG = wording.AI_HOLDS
@@ -232,21 +236,35 @@ def settle(
     first: dict[str, Any] | None,
     second: dict[str, Any] | None,
     third: dict[str, Any] | None,
+    *later: dict[str, Any] | None,
 ) -> tuple[dict[str, Any] | None, int, bool | None]:
     """The verdict line that stands, how many reads there are, and whether they all agree
-    (None with fewer than two). The third decides between two that do not agree. Without it
-    nothing changes: the first stands."""
-    reads = [v for v in (first, second, third) if v is not None]
+    (None with fewer than two). The third decides between two that do not agree, and a later one
+    decides after it. Without a third nothing changes: the first stands."""
+    reads = [v for v in (first, second, third, *later) if v is not None]
     if not reads:
         return None, 0, None
     agree = len({v["verdict"] for v in reads}) == 1 if len(reads) > 1 else None
     last = reads[-1]
-    if third is None and agree is False:
+    if agree is False and not any(v is not None for v in (third, *later)):
         return first, len(reads), agree
     # the outcome's line has no reason of its own: the first read's, when it says the same
     if "reason" not in last and first is not None and first["verdict"] == last["verdict"]:
         last = {**last, "reason": first.get("reason")}
     return last, len(reads), agree
+
+
+def firm(*reads: dict[str, Any] | None) -> bool:
+    """Whether the readings on the present text carry „Вероятно“: at least two hold, and none says
+    „false“ unless a later one that holds answers it (``answers: "false"``: its reasons, kept with
+    the others, take up what the „false“ one said). Reads in their order."""
+    have = [v for v in reads if v is not None]
+    if sum(v["verdict"] == "holds" for v in have) < 2:
+        return False
+    wrong = [n for n, v in enumerate(have) if v["verdict"] == "false"]
+    return not wrong or any(
+        v["verdict"] == "holds" and v.get("answers") == "false" for v in have[wrong[-1] + 1 :]
+    )
 
 
 def standing(
@@ -257,7 +275,7 @@ def standing(
     def of(n: int) -> dict[str, Any] | None:
         return current([v for v in second or [] if v.get("read") == n], fp)
 
-    return settle(current(first, fp) or of(1), of(2), of(3))[0]
+    return settle(current(first, fp) or of(1), *(of(n) for n in READS[1:]))[0]
 
 
 # --------------------------------------------------------------------------- the export
@@ -301,10 +319,11 @@ def apply(
     # fingerprint is everything the verdict rests on. Ids still in use keep theirs only
     ids = {f.id for f in a.findings}
     one = _finder(mine, ids)
-    zero, two, three = (_finder(_of_read(others, n), ids) for n in (1, 2, 3))
+    zero, *more = (_finder(_of_read(others, n), ids) for n in READS)
     for f in a.findings:
         fp = finding_fingerprint(f, units_of)
-        v, reads, agree = settle(one(f.id, fp) or zero(f.id, fp), two(f.id, fp), three(f.id, fp))
+        lines = [one(f.id, fp) or zero(f.id, fp), *(m(f.id, fp) for m in more)]
+        v, reads, agree = settle(*lines)
         if v is None or v["verdict"] == "unsettled":
             # read against ДВ, and ДВ does not settle it (ЗМИП чл. 46, ал. 1, т. 5): not
             # „Вероятно“, whatever put it there
@@ -327,6 +346,11 @@ def apply(
             f.tier = "signal"
             f.explanation.bg = f"{f.explanation.bg} {LAPSED_BG}"
             f.explanation.en = f"{f.explanation.en} {LAPSED_EN}"
+            kept.append(f)
+            continue
+        # two readings that hold, and no „false“ one left unanswered (docs/REVIEW-AI.md §4)
+        if second is not None and not firm(*lines):
+            f.tier = "signal"
             kept.append(f)
             continue
         # a range member is a signal by design, whatever the reading (build: range)

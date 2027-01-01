@@ -245,10 +245,9 @@ def _act(basis: dict[str, object] | None, **counts: int) -> Act:
              "secondTexts": [{"id": "ns-1950", "kind": "adopted", "date": DAY, "url": "u"}],
              "copies": [{"id": "c", "publisher": "p", "url": "u", "through": "35/2021"}]}  # fmt: skip
     v = SimpleNamespace(basis=basis and VersionBasis.model_validate(basis))
-    return cast(Any, SimpleNamespace(
-        units=[SimpleNamespace(slug="chl-1", versions=[v])],
-        summary=SimpleNamespace(slug="a", textBasis=TextBasis.model_validate(table)),
-    ))  # fmt: skip
+    summary = SimpleNamespace(slug="a", textBasis=TextBasis.model_validate(table))
+    units = [SimpleNamespace(slug="chl-1", versions=[v])]
+    return cast(Act, SimpleNamespace(units=units, summary=summary))
 
 
 @pytest.mark.parametrize(("basis", "counts"), [

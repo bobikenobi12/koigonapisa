@@ -59,6 +59,8 @@ def schema_errors(v: Any) -> list[str]:
     fields = (FIELDS2 | {"until"} if spent else FIELDS2) if second else FIELDS
     if second and v.get("verdict") == "holds" and v.get("lapsed") is True:
         fields = fields | {"lapsed"}  # a duty whose term has passed (docs/REVIEW-AI.md §4)
+    if second and v.get("verdict") == "holds" and v.get("answers") == "false":
+        fields = fields | {"answers"}  # its reasons take up what the „false“ read before it said
     verdicts = VERDICTS2 if second else VERDICTS
     if set(v) != fields:
         missing, extra = fields - set(v), set(v) - fields
@@ -99,8 +101,8 @@ def schema_errors(v: Any) -> list[str]:
         errs.append("date: YYYY-MM-DD, not in the future")
     if spent and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(v.get("until"))):
         errs.append("until: YYYY-MM-DD, the day the provision ran out")
-    if second and v["read"] not in (1, 2, 3):
-        errs.append("read: 1, 2, or 3 for the read that settles a disagreement")
+    if second and v["read"] not in range(1, 7):
+        errs.append("read: 1, 2, 3 for the read that settles a disagreement, 4 to 6 for further ones")
     return errs
 
 

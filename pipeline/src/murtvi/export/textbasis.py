@@ -313,8 +313,8 @@ def check(a: Act) -> None:
     seconds = {x.id for x in s.secondTexts or []}
     copies = {x.id for x in s.copies or []}
     for slug, b in given:
-        known = {"dv": {None}, "supported": seconds, "copy": copies}[b.kind]
-        if b.text not in known or (b.kind != "dv" and b.text is None):
+        right = b.text is None if b.kind == "dv" else b.text is not None
+        if not right or (b.text and b.text not in (seconds if b.kind == "supported" else copies)):
             raise ValueError(f"{at}/{slug}: basis {b.kind}, text {b.text!r}")
         if (b.kind == "dv" and not b.dv) or (b.kind == "copy" and b.dv):
             raise ValueError(f"{at}/{slug}: basis {b.kind}, issues {b.dv}")

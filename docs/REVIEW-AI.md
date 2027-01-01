@@ -178,7 +178,16 @@ finding nobody had read before. Then the reads are compared (`aireview.settle`):
 
 1. Two reads that agree stand: `review.reads: 2, review.agree: true`.
 2. When they do not, a third reader reads the finding, without either verdict, and that verdict
-   stands: `reads: 3, agree: false`. Until there is a third read, the first one stands.
+   stands: `reads: 3, agree: false`. Until there is a third read, the first one stands. A further read
+   (`read: 4` and on) stands over the earlier ones.
+3. **„Вероятно“ needs at least two reads that hold and no „false“ on the present text** (`aireview.firm`, from
+   1.01.2027). One „false“ puts the finding at „За проверка“, until a further read resolves it: a blind one
+   first, and then one by a reader who is given the „false“ read's reasons and answers them. Only a `holds`
+   with `"answers": "false"` lifts it again; a „false“ that stands takes it out. `spent` and `unsettled` among
+   the reads are not „false“, and are not among the two that hold.
+
+   Applied to the 561 findings at „Вероятно“ in wave 14, rule 3 touched six. A fourth blind read and the answers
+   left one (ППЗОВСРБ чл. 71ж, ал. 1) and took out five.
 
 A date is never corrected from here. A wrong `brokenSince` comes from a wrong effective date in an
 act's amendment list, and that is where it is fixed.

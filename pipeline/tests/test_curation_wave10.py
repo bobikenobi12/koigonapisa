@@ -389,3 +389,39 @@ def test_the_second_store_alone_settles_a_problem_read_again() -> None:
     third = [*two[:1], {**two[1], "verdict": "holds"}, {**two[1], "read": 3, "verdict": "holds"}]
     got = aireview.standing(None, third, "b")
     assert got and got["verdict"] == "holds"
+
+
+def test_one_false_reading_is_not_outvoted() -> None:
+    from murtvi.export import aireview
+
+    def r(*verdicts: str) -> list[dict[str, str] | None]:
+        return [
+            {"verdict": "holds", "answers": "false"} if v == "answers" else {"verdict": v}
+            for v in verdicts
+        ]
+
+    assert aireview.firm(*r("holds", "holds"))
+    assert aireview.firm(*r("holds", "spent", "holds"))
+    assert aireview.firm(*r("unsettled", "holds", "holds"))
+    assert not aireview.firm(*r("holds"))
+    assert not aireview.firm(None, None)
+    assert not aireview.firm(*r("unsettled", "false", "holds"))
+    assert not aireview.firm(*r("holds", "false", "holds"))
+    assert not aireview.firm(*r("holds", "false", "holds", "holds"))  # blind again: no answer
+    assert aireview.firm(*r("false", "holds", "holds", "holds", "answers"))
+    assert not aireview.firm(*r("holds", "answers", "false"))
+
+
+def test_a_further_reading_stands() -> None:
+    from murtvi.export import aireview
+
+    def line(n: int, verdict: str) -> dict[str, object]:
+        return {"read": n, "verdict": verdict, "fingerprint": "b"}
+
+    got = aireview.standing(
+        [{"verdict": "holds", "fingerprint": "b"}],
+        [line(2, "false"), line(3, "holds"), line(4, "false")],
+        "b",
+    )
+    assert got is not None
+    assert got["verdict"] == "false"

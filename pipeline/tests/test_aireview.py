@@ -79,11 +79,14 @@ def test_holds_lifts_an_automatic_finding_to_probable(
 ) -> None:
     _, fps = judged
     fid, fp = fps["chl-6>chl-9"]
-    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "holds")])
+    once = rejudge(registry, tmp_path / "once", [verdict(fid, fp, "holds")])
+    assert {f["id"]: f["tier"] for f in once["findings"]}[fid] == "signal"  # one reading
+    a = rejudge(registry, tmp_path / "after", [verdict(fid, fp, "holds")],
+                second=[outcome(fid, fp, 2, "holds")])  # fmt: skip
     by = {f["id"]: f for f in a["findings"]}
     assert by[fid]["tier"] == "probable"
-    assert by[fid]["review"] == {"by": "ai", "date": "2026-12-16", "verdict": "holds",
-                                 "reason": "Чл. 9 няма в ДВ."}  # fmt: skip
+    assert by[fid]["review"] == {"by": "ai", "date": "2026-12-30", "verdict": "holds",
+                                 "reason": "Чл. 9 няма в ДВ.", "reads": 2, "agree": True}  # fmt: skip
     assert aireview.AI_HOLDS_BG in by[fid]["explanation"]["bg"]
     assert "най-много „За проверка“" not in by[fid]["explanation"]["bg"]
     other = fps["chl-8>chl-10"][0]
@@ -103,7 +106,8 @@ def test_a_renumbered_finding_keeps_its_verdict(
     _, fps = judged
     fid, fp = fps["chl-6>chl-9"]
     other = fps["chl-8>chl-10"][0]
-    a = rejudge(registry, tmp_path / "after", [verdict("zpp-chl-6--r99", fp, "holds")])
+    a = rejudge(registry, tmp_path / "after", [verdict("zpp-chl-6--r99", fp, "holds")],
+                second=[outcome("zpp-chl-6--r99", fp, 2, "holds")])  # fmt: skip
     by = {f["id"]: f for f in a["findings"]}
     assert by[fid]["tier"] == "probable" and by[other]["tier"] == "signal"
     b = rejudge(registry, tmp_path / "again", [verdict(other, fp, "holds")])
@@ -237,13 +241,30 @@ def test_a_finding_nobody_had_read_gets_both_reads_from_the_second_store(
                            "reads": 2, "agree": True}  # fmt: skip
 
 
+def test_a_false_reading_is_answered_or_it_counts(
+    registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
+) -> None:
+    _, fps = judged
+    fid, fp = fps["chl-6>chl-9"]
+
+    def tier(n: int, *more: dict[str, Any]) -> str:
+        a = rejudge(registry, tmp_path / str(n), [verdict(fid, fp, "holds")], curated=True,
+                    second=[outcome(fid, fp, 2, "false"), *more])  # fmt: skip
+        return {f["id"]: str(f["tier"]) for f in a["findings"]}[fid]
+
+    third = outcome(fid, fp, 3, "holds")
+    assert tier(1, third) == "signal"
+    assert tier(2, third, {**outcome(fid, fp, 4, "holds"), "answers": "false"}) == "probable"
+
+
 def test_a_curated_finding_gets_the_review_only(
     registry: Registry, tmp_path: Path, judged: tuple[Path, dict[str, tuple[str, str]]]
 ) -> None:
     _, fps = judged
     (fid, fp), (fid2, fp2) = fps["chl-6>chl-9"], fps["chl-8>chl-10"]
     a = rejudge(registry, tmp_path / "after",
-                [verdict(fid, fp, "holds"), verdict(fid2, fp2, "false")], curated=True)  # fmt: skip
+                [verdict(fid, fp, "holds"), verdict(fid2, fp2, "false")], curated=True,
+                second=[outcome(fid, fp, 2, "holds")])  # fmt: skip
     [f] = a["findings"]
     assert f["id"] == fid and f["tier"] == "probable" and f["review"]["by"] == "ai"
     assert aireview.AI_HOLDS_BG not in f["explanation"]["bg"]
@@ -356,7 +377,10 @@ def test_a_second_read_line_is_checked() -> None:
     ar = _script("ai-review")
     good = outcome("a", "0" * 16, 2, "false")
     assert ar.schema_errors(good) == []
-    assert ar.schema_errors({**good, "read": 4})
+    assert ar.schema_errors({**good, "read": 4}) == []
+    assert ar.schema_errors({**good, "read": 7})
+    assert ar.schema_errors({**good, "answers": "false"})  # only a reading that holds answers
+    assert ar.schema_errors({**good, "verdict": "holds", "answers": "false"}) == []
     assert ar.schema_errors({**good, "verdict": "spent"})
     assert ar.schema_errors({**good, "verdict": "spent", "until": "2012-12-31"}) == []
     assert ar.schema_errors({**good, "reason": "Само изходът е тук."})
