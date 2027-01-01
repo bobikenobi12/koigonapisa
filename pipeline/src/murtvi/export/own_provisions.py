@@ -39,13 +39,19 @@ _PART = (
     r"заключителн\w+\s+разпоредб\w+|текст\w*|основани\w+|дум(?:а|и|ата|ите)\b|забележк\w+|"
     r"колон\w+|ред(?:ове)?\b|таблиц\w+|абревиатур\w+|числ\w+|цифр\w+)"
 )
-_ACT = r"(?:закон\w*|кодекс\w*|правилник\w*|наредб\w+|постановлени\w+|тарифа\w*|устав\w*|устройствен\w+)"
+_ACT = (
+    r"(?:закон\w*|кодекс\w*|правилник\w*|наредб\w+|постановлени\w+|тарифа\w*|устав\w*|"
+    r"устройствен\w+|указ\w*|решение\w*)"
+)
 _DOES = (
     r"(?:се\s+(?:изменят?|заменят?|отменят?|създават?|правят|добавят?|заличават?|поправят?|"
     r"допълват?)|(?:да\s+)?се\s+(?:заменят?|заличат?|чете)\b|става(?:т)?\b|отпада(?:т)?\b)"
 )
 #: up to the end of the sentence, the dots of „чл.“, „т.“, „бр.“, „г.“ and of numbers aside
-_ON = r"(?:[^.;:]|(?<=\b(?:чл|ал|бр|пр))\.|(?<=\b[тгс])\.|(?<=\d)\.(?=\d)|(?<=\b(?:изм|доп|обн|отм|изр))\.|[;:](?=[^()]*\)))*?"
+_ON = (
+    r"(?:[^.;:]|(?<=\b(?:чл|ал|бр|пр))\.|(?<=\b[тгс])\.|(?<=\d)\.(?=\d)|"
+    r"(?<=\b(?:изм|доп|обн|отм|изр))\.|[;:](?=[^()]*\)))*?"
+)
 _AMENDS_RE = re.compile(
     # „В чл. 5 …“, „След чл. 10 се създават …“, „В Закона за … се правят следните изменения“
     rf"^\W*(?:\(\d+\)\s*)?(?:(?:навсякъде\s+)?(?:във?|в|след|към|пред)\s+"
@@ -54,17 +60,27 @@ _AMENDS_RE = re.compile(
     rf"|навсякъде\b{_ON}{_DOES}"
     # „Член 9 се отменя“, „Досегашният чл. 5 става чл. 6“, „Закон за … се отменя“
     rf"|(?:досегашн\w+\s+)?(?:{_PART}|{_ACT}){_ON}{_DOES}"
+    # „Този закон отменя Закона за туризма …“, „Този кодекс отменя: 1. …“
+    rf"|(?:(?:този|настоящ\w+)\s+)?{_ACT}\s+отменя\b"
     # „Създава се чл. 5а“, „Отменят се: 1. Закон …“
     rf"|(?:създават?|отменят?|заличават?|добавят?)\s+се\b\s*:?.{{0,60}}?(?:{_PART}|{_ACT}|:))",
     re.IGNORECASE | re.DOTALL,
 )
+#: „Законът влиза в сила …“, „Параграф 2, § 3, § 5, т. 1 и 3 … влизат в сила …“
 _FORCE_ONLY_RE = re.compile(
-    rf"^\W*(?:този\s+|настоящ\w+\s+)?(?:{_ACT}|{_PART}|разпоредб\w+)[^.]*?\bвлиза(?:т)?\s+в\s+сила\b",
-    re.IGNORECASE,
+    rf"^\W*(?:този\s+|настоящ\w+\s+)?(?:{_ACT}|{_PART}|разпоредб\w+){_ON}\bвлиза(?:т)?\s+в\s+сила\b",
+    re.IGNORECASE | re.DOTALL,
 )
+#: „Правилникът се приема на основание § 10 …“ (ППЗМИП): an annex printed after it is not its words
+_BASIS_RE = re.compile(r"\bсе\s+(?:приема|издава)\w*\s+на\s+основание\b", re.IGNORECASE)
 _PENDING_RE = re.compile(
     r"заварен|висящ|неприключ|незаверш|неприключен|по\s+досегашн\w+\s+(?:ред|услови|разпоред|правил)|"
     r"досегашни(?:я|те)\s+(?:ред|услови\w+|разпоредб\w+)|се\s+довършва|довършват\s+се|"
+    r"запазва(?:т)?\s+действието|оста(?:ва|ват)\s+в\s+сила|станал\w*\s+подсъдн|"
+    r"независимо\s+от\s+датата\s+на|продължава(?:т)?\b|"
+    r"(?:издаде|сключе|получи|осъществява|извършва|назначе|придоби|учреде|разреше)\w*\s+"
+    r"(?:[\w,]+\s+){0,8}?(?:до|преди)\s+(?:датата\s+на\s+)?влизане|"
+    r"(?:до|преди)\s+(?:датата\s+на\s+)?влизане\w*\s+(?:му\s+)?в\s+сила\s+(?:на\s+\w+\s+\w+\s+)?са\b|"
     r"(?:започна|образува|подаде|откри|предяве)\w*\s+(?:[\w,]+\s+){0,6}?(?:до|преди)\b",
     re.IGNORECASE,
 )
@@ -79,15 +95,31 @@ _SEC_HEAD_RE = re.compile(r"§\s*(?:\.\s*)?(\d+)\s*([а-яa-z]?)[⁰¹²³⁴-�
 _SOLE_RE = re.compile(r"(?:Параграф|§)\s+единствен\w*\s*\.?", re.IGNORECASE)
 #: what ends the last § of a part: the closing formula, a signature, an annex
 _END_RE = re.compile(
-    r"^(?:(?:Законът|Кодексът)\s+е\s+приет|Председател\s+на|Министър-председател|Главен\s+секретар|"
+    r"^(?:(?:Законът|Кодексът|Правилникът)\s+е\s+приет|Председател\s+на|"
+    r"Министър(?:-председател)?\s*:|Министър-председател|Главен\s+секретар|"
     r"Приложени[ея]\b|ПРИЛОЖЕНИ[ЕЯ]\b|За\s+министър)"
 )
+#: the same on the line of the last § („… 2000 г. Кодексът е приет от ХХХVIII Народно събрание …“)
+_ADOPTED_RE = re.compile(r"(?<=[.“])\s*(?:Законът|Кодексът)\s+е\s+приет\s+от\b.*$", re.DOTALL)
 _ALIKE = str.maketrans("aceopxyAEOPCXBHKMT", "асеорхуАЕОРСХВНКМТ")
 
 
 #: „… одобрен от … комисията.“ § 77. Създава се чл. 169а:“ (ДВ бр. 67/2003): the next § on the line
 #: that closes the new text before it
 _RUN_ON_RE = re.compile(r"(?<=[“”.;])\s+(?=§\s*\d+[а-я]?\s*\.\s*[А-Я(])")
+
+
+def _zone_heads(lines: list[str]) -> list[str]:
+    """„ПРЕХОДНИ И ЗАКЛЮЧИТЕЛНИ“ / „РАЗПОРЕДБИ“: one heading on two lines, on one."""
+    out: list[str] = []
+    for line in lines:
+        if out and re.fullmatch(r"\s*РАЗПОРЕДБ[ИА]\s*", line, re.IGNORECASE):
+            joined = f"{out[-1].strip()} {line.strip()}"
+            if parse_zone(out[-1].strip()) is None and parse_zone(joined) is not None:
+                out[-1] = joined
+                continue
+        out.append(line)
+    return out
 
 
 def _run_on(lines: list[str]) -> list[str]:
@@ -102,7 +134,8 @@ def _run_on(lines: list[str]) -> list[str]:
                 last = int(m[1])
             cut = next(
                 (x for x in _RUN_ON_RE.finditer(rest)
-                 if x.start() and (h := _SEC_HEAD_RE.match(rest, x.end())) and int(h[1]) == last + 1),
+                 if x.start() and (h := _SEC_HEAD_RE.match(rest, x.end()))
+                 and int(h[1]) == last + 1),
                 None,
             )  # fmt: skip
             if cut is None:
@@ -164,10 +197,17 @@ def fate(top: Instruction) -> str:
     """What a § does. One that amends anything amends; a § is in force only when it says that and
     no more. One that amends and sets a rule as well is its own: to show it twice hides nothing."""
     heads = list(_nodes(top))
+    if _BASIS_RE.search(heads[0]):
+        return OWN
     if any(_AMENDS_RE.search(h) for h in heads) or any(n.payload for n in top.walk()):
         return OWN if _own_rule(heads) else AMENDS
     words = " ".join(heads)
-    if says_in_force(words) and _FORCE_ONLY_RE.search(words) and not _PENDING_RE.search(words):
+    if (
+        says_in_force(words)
+        and _FORCE_ONLY_RE.search(words)
+        and not _PENDING_RE.search(words)
+        and not _APPLIES_RE.search(words)
+    ):
         return IN_FORCE
     return OWN
 
@@ -237,15 +277,19 @@ def _cut(lines: list[str], start: tuple[int, int], end: tuple[int, int] | None) 
             break
         if bare:
             got.append(line)
-    return "\n".join(x.strip() for x in got).strip()
+    return _ADOPTED_RE.sub("", "\n".join(x.strip() for x in got)).strip()
 
 
 def provisions(lines: list[str]) -> list[Provision]:
     """Every § of a material in its order, those that amend too (their text is left empty: it is
     in the acts). Raises when a § the splitter read is not found in the lines."""
-    lines = _run_on(lines)
+    lines = _run_on(_zone_heads(lines))
     tops = _missed(lines, split_instructions(lines))
     at = _starts(lines, tops)
+    if len(tops) == 1 and at[0] is None:
+        # a correction („В Закона за … (ДВ, бр. 9 от 2003 г.) да се чете: …“): the splitter counts
+        # it as § 1, ДВ gives it no §
+        return []
     out = []
     for k, top in enumerate(tops):
         seg = top.path[0]
@@ -273,8 +317,8 @@ def provisions(lines: list[str]) -> list[Provision]:
 
 def gaps(found: list[Provision]) -> list[str]:
     """Numbers ДВ's count of §§ passes over, or has twice. A count begins at § 1 and goes on, and
-    may begin again (a law and the act it approves). Of an issue read from its PDF only the §§ on our
-    act may be cut: its first number is then not 1, and the caller says the list is a part."""
+    may begin again (a law and the act it approves). Of an issue read from its PDF only the §§ on
+    our act may be cut: its first number is then not 1, and the caller says the list is a part."""
     out = []
     last = 0
     for p in found:
