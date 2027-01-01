@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from murtvi.blast import blast_radius, draft_lines, report_markdown
+from tests.conftest import FIXTURES
 from murtvi.parse.rtf import rtf_text
 
 
@@ -110,3 +111,29 @@ def test_rtf_reads_named_characters_and_each_font_in_its_code_page() -> None:
         f"\\par {cyr}{{\\super\\f1 \\'b9\\'b9}}, {words} \\endash  {no}\\par }}"
     ).encode("ascii")
     assert rtf_text(raw).strip() == "чл. 143я¹¹, такива – № 5"
+
+
+def _fixture(name: str) -> list[str]:
+    text = (FIXTURES / "draftcheck" / name).read_text(encoding="utf-8")
+    return draft_lines("ЗАКОН\n" + text)
+
+
+def test_a_sentence_broken_over_two_lines_inside_a_quote_is_one_line() -> None:
+    lines = _fixture("bill-802-01-40-par-14.txt")
+    new = next(x for x in lines if x.startswith("„Застрахователните посредници"))
+    assert "споразумение по чл. 110, подписват декларация" in new and new.endswith("“")
+    # a unit's own lines stay apart
+    assert draft_lines("ЗАКОН\n§ 1. Създава се чл. 2:\n„Заглавие\nЧл. 2. (1) Едно.\n(2) Две.“") == [
+        "ЗАКОН", "§ 1. Създава се чл. 2:", "„Заглавие", "Чл. 2. (1) Едно.", "(2) Две.“",
+    ]  # fmt: skip
+
+
+def test_digits_under_a_digit_are_read_as_letters() -> None:
+    lines = _fixture("bill-354-01-78-par-26.txt")
+    k = lines.index("10. В чл. 242 се правят следните изменения и допълнения:")
+    assert lines[k + 1].startswith("а) Досегашният текста става ал. 1")
+    assert lines[k + 2] == "б) Създава се ал. 2:"
+    # the outer list goes on, and points that announce nothing are left alone
+    assert any(x.startswith("11. В чл. 244 се правят следните изменения:") for x in lines)
+    assert any(x.startswith("2. В чл. 5, ал. 4, т. 1 се изменя така:") for x in lines)
+    assert any(x.startswith("13. Чл. 268 се отменя.") for x in lines)

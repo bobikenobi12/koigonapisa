@@ -64,7 +64,73 @@ def draft_lines(text: str) -> list[str]:
         (i for i, x in enumerate(lines) if i > start and re.match(r"^М\s*О\s*Т\s*И\s*В\s*И\b", x)),
         len(lines),
     )
-    return lines[start:end]
+    return points_under_points(join_broken_quotes(lines[start:end]))
+
+
+#: a line that begins a unit or an instruction: never the rest of a sentence broken in two
+_BEGINS_RE = re.compile(
+    r"^(?:[„“\"]|\(\d+[а-я]?\)|\d+[а-я]?\.(?:\s|$)|[а-я]{1,2}\)|[Чч]л\.\s*\d+[а-я]?\.|Член\s|§"
+    r"|Раздел\s|Глава\s|Приложение\s|[IVXХ]+\.\s)"
+)
+_ENDS_RE = re.compile(r"[.;:!?“”\"]$")
+
+
+def _open_quotes(depth: int, line: str) -> int:
+    return max(0, depth + line.count("„") - line.count("“") - line.count("”"))
+
+
+def join_broken_quotes(lines: list[str]) -> list[str]:
+    """A quoted sentence a bill's file breaks in two („… има споразумение по“ / „чл. 110,
+    подписват …“, bill 802-01-40, § 14, т. 3: a paragraph break inside the sentence) is one
+    line, as ДВ prints it. Joined only inside an open quote, when the line before does not end
+    a sentence and the line does not begin a unit."""
+    out: list[str] = []
+    depth = 0
+    for line in lines:
+        if line.startswith("§"):
+            depth = 0  # a quote the bill never closed ends with its §
+        if out and depth > 0 and not _ENDS_RE.search(out[-1]) and not _BEGINS_RE.match(line):
+            out[-1] = f"{out[-1]} {line}"
+        else:
+            out.append(line)
+        depth = _open_quotes(depth, line)
+    return out
+
+
+_POINT_RE = re.compile(r"^(\d+)\.\s+(?=\S)")
+_FOLLOWING_RE = re.compile(r"се правят следните (?:изменения|допълнения)[^:]*:$")
+_LETTERS = "абвгдежзийклмнопрстуфхцчшщъьюя"
+
+
+def points_under_points(lines: list[str]) -> list[str]:
+    """„10. В чл. 242 се правят следните изменения и допълнения: 1. Досегашният текст става
+    ал. 1 … 2. Създава се ал. 2:“ (bill 354-01-78, § 26): a bill that numbers the parts of a
+    point with digits again. ДВ prints them as letters, and so they are read here: „а)“, „б)“.
+    Only outside quoted text, only under a point numbered 2 or more that announces changes, and
+    only while the digits run on from 1; the next number of the outer list ends it."""
+    out: list[str] = []
+    depth = 0
+    outer = 0  # the number of the point the lines are under
+    inner = 0  # the last digit read as a letter under it; 0: not under such a point
+    announces = False
+    for line in lines:
+        if line.startswith("§"):
+            depth = 0
+        m = _POINT_RE.match(line) if depth == 0 else None
+        if line.startswith("§"):
+            outer = inner = 0
+            announces = False
+        elif m is not None:
+            n = int(m.group(1))
+            if (inner or announces) and outer >= 2 and n == inner + 1 and n != outer + 1:
+                inner = n
+                line = f"{_LETTERS[n - 1]}) {line[m.end() :]}" if n <= len(_LETTERS) else line
+            else:
+                outer, inner = n, 0
+            announces = inner == 0 and _FOLLOWING_RE.search(line) is not None
+        out.append(line)
+        depth = _open_quotes(depth, line)
+    return out
 
 
 @dataclass
