@@ -75,8 +75,10 @@ Status = Literal["live", "repealed", "voided"]
 #: accepted (docs/AI-STEPS.md); a later step that replaces the unit whole ends it
 Consolidation = Literal["verbatim", "derived", "partial", "ai"]
 ChangeType = Literal[
-    "enacted", "amended", "inserted", "renumbered", "repealed", "ks-voided", "seed"
+    "enacted", "amended", "inserted", "renumbered", "repealed", "ks-voided", "lapsed", "seed"
 ]
+#: The note of a repeal that is none: the last day ДВ gives the provision is over.
+LAPSED = "lapsed"
 
 
 @dataclass(frozen=True)
@@ -5898,11 +5900,13 @@ class ActState:
         # A Constitutional Court ruling voids a provision (parse.ks); the legislator repeals, and
         # the ВАС annuls („Отменя чл. 87а … от Правилника“): „отменен“, by its ruling
         voided = op.note == "ks-voided"
+        # … and a provision ДВ applied only until a day ends with it (``export.build.ended``)
+        typ: ChangeType = "ks-voided" if voided else "lapsed" if op.note == LAPSED else "repealed"
         for t in op.targets:
             for n in self.subtree(t) + self._members(t):
                 if n.status == "live":
                     n.status = "voided" if voided else "repealed"
-                    self._touch(n, change, step, "ks-voided" if voided else "repealed")
+                    self._touch(n, change, step, typ)
 
 
 #: "Наименованието на закона …", "В наименованието на кодекса накрая се добавя …"

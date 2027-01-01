@@ -38,6 +38,7 @@ from murtvi.amend.ai.applier import AiApplier
 from murtvi.amend.ai.store import store_from_env
 from murtvi.amend.engine import (
     CLASH_DAYS,
+    LAPSED,
     PARENT_ANEW,
     SECOND_NOTE,
     ActState,
@@ -2408,6 +2409,8 @@ def consolidate_sources(
     amendments = [
         (s, ocr.repair(ls) if "fileUploadShowing" in s.url else ls) for s, ls in amendments
     ]
+    #: what ends with a day ДВ gave it (:func:`ended`)
+    over: list[Group] = []
     groups: list[Group] = []
     target_gen = genitive or act_genitive(title)
     names = sorted({target_gen, act_genitive(title), *(ks_names or [])}, key=len, reverse=True)
@@ -2492,10 +2495,11 @@ def consolidate_sources(
         groups += from_entry(
             src, build_groups(src, located, ops, order0=i * 100_000), base_in_force
         )
+        over += ended(slug, src, am_lines, i * 100_000 + 90_000)
     if base_later:
         _postpone_base_later(base_later, groups)
     groups = written_anew_meanwhile(defer_to_pending(groups))
-    groups += given or []
+    groups += [*over, *(given or [])]
     if unknown is not None:
         state = assume_units(state, base_src, base_in_force, groups)
         if copied is not None:
@@ -2655,6 +2659,40 @@ class StateCopy:
     source: Source
     doc: SeedDoc
     spec: dict[str, Any]
+
+
+def ended(slug: str, src: Source, lines: list[str], order: int) -> list[Group]:
+    """What ДВ applied only until a day, once the day is over: „§ 11. Параграфи 1 и 2 се прилагат
+    до 31 декември 2022 г. включително“ (ДВ бр. 107/2020, ЗДДС чл. 36б and 64а). No later law
+    strikes such a provision, so its end is a change of its own, on the day after.
+
+    ``ends`` in ``data/bulk/text-readings.yaml``, by the idMat of the law that gives the last
+    day: the act, the instruction, its words (``says``, they must stand in the law's text), the
+    first day without (``from``), and the ``units`` that end or the ``words`` of a unit that go
+    (``new``: what ДВ had there before). A reader writes it once no later law is found to have
+    prolonged the day or written the provision anew."""
+    out: list[Group] = []
+    for k, r in enumerate(_text_readings("ends").get(src.id_mat or 0, [])):
+        if r["act"] != slug:
+            continue
+        label, says = str(r["instruction"]), str(r["says"])
+        if not any(says in " ".join(x.split()) for x in lines):
+            raise ValueError(f"text-readings.yaml: {src.id_mat}: {label} does not say „{says}“")
+        raw = f"{label}. {says}"
+        ins = Instruction(path=parse_slug(str(r["path"])), text=raw, line=0)
+        ops = [
+            AmendOp(kind="repeal", unit=label, raw=raw, targets=[parse_slug(u)], note=LAPSED)
+            for u in r.get("units") or []
+        ] + [
+            AmendOp(kind="replace-words", unit=label, raw=raw, targets=[parse_slug(w["unit"])],
+                    old=str(w["old"]), new=str(w.get("new") or ""), everywhere=True)
+            for w in r.get("words") or []
+        ]  # fmt: skip
+        out.append(
+            Group(src, ins.path, label, [Located(o, ins, ins) for o in ops], str(r["from"]),
+                  f"{label}: „{says}“", order + k)
+        )  # fmt: skip
+    return out
 
 
 def denomination(src: Source, spec: dict[str, Any], order: int) -> Group:
@@ -5309,7 +5347,12 @@ def _finding(
             d = tgt_v.cause.dv
             by_bg, noted = wording.issue(d.number, d.year), True
             en += f" by State Gazette No. {d.number}/{d.year} (per a note in the seed text)"
-        bg += f" {wording.repealed(cited, by_bg, noted)} {wording.LEADS_NOWHERE}"
+        what = wording.repealed(cited, by_bg, noted)
+        if tgt_v is not None and tgt_v.cause.type == "lapsed" and by_bg:
+            # its last day is over (:func:`ended`): no law repealed it
+            what = wording.gone(cited, tgt_v.span.from_, by_bg)
+            en = en.replace("has been repealed by", "ceased to apply under")
+        bg += f" {what} {wording.LEADS_NOWHERE}"
         en += ". The reference leads to no provision in force."
     elif kind == "ks-voided":
         ruling, by_bg = None, None
