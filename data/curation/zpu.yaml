@@ -29,6 +29,6 @@ sample:
     wrong: [chl-35, chl-74, chl-65]
   - round: 4
     export: run-53055985659
-    read: [chl-13a, dr/par-1, chl-43, chl-59, chl-35, chl-74, chl-41, chl-39, chl-100b, chl-105b, chl-15a, chl-17, chl-104, pzr/par-9, pzr/par-12, pzr/par-11]
+    read: [chl-13a, dr/par-1, chl-43, chl-59, chl-35, chl-74, chl-41, chl-39, chl-100b, chl-105b, chl-15a, chl-17, chl-104, pzr/par-9, pzr/par-12, pzr/par-11, chl-65]
     wrong: [dr/par-1]
     older: [chl-104, chl-105b]

@@ -37,4 +37,4 @@ sample:  # what was wrong and how: koigonapisa-products, curation/records/zspzz.
     wrong: [chl-10b, pzr/par-13]
   - round: 5
     export: run-53055985659
-    read: [chl-37v, chl-35, chl-37i, pzr/par-4a, chl-10b, pzr/par-4, pzr/par-4d, chl-3v, chl-37p, chl-12, chl-31, chl-37o, chl-25, chl-37zh, pzr/par-4l]
+    read: [chl-37v, chl-35, chl-37i, pzr/par-4a, chl-10b, pzr/par-4, pzr/par-4d, chl-3v, chl-37p, chl-12, chl-31, chl-37o, chl-25, chl-37zh, pzr/par-4l, pzr/par-13]

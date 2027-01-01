@@ -27,4 +27,4 @@ sample:
     wrong: [chl-177, chl-120]
   - round: 5
     export: run-53055985659
-    read: [chl-177, chl-233a, chl-10a, chl-230, chl-23, chl-122, chl-48, chl-206, chl-144, chl-199, pzr/par-14]
+    read: [chl-177, chl-233a, chl-10a, chl-230, chl-23, chl-122, chl-48, chl-206, chl-144, chl-199, pzr/par-14, chl-120]
